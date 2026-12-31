@@ -1,7 +1,8 @@
+import { duplicateOptionsSchema } from "../event-duplicate-schema"
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
-  copiedShift, dayOffset, DEFAULT_COPY, duplicateOptionsSchema, duplicatePlan, duplicateSummary, leadersChoiceHint, resolveChoices, shiftIsoDate, summaryAnnouncement,
+  copiedShift, dayOffset, DEFAULT_COPY, duplicatePlan, duplicateSummary, leadersChoiceHint, resolveChoices, shiftIsoDate, summaryAnnouncement,
   type DuplicableEvent, type DuplicableShift,
 } from "../event-duplicate"
 

@@ -8,14 +8,15 @@
  * its transaction and delivers after the commit. Logging stays with the caller.
  */
 
+import { clockSchema } from "@/lib/shift-time-schema"
+import { civilDateSchema } from "@/lib/civil-date-schema"
 import { frenchAnswers } from "@/i18n/answers"
 import { z } from "zod"
 import { placeChoiceProblem } from "@/lib/places"
-import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
-import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
+import { isDayInPeriod } from "@/lib/civil-date"
+import { isCoordinatePair } from "@/lib/map-link"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { minVolunteersSchema } from "@/lib/min-volunteers-schema"
-import { clockSchema, SAME_TIME_ERROR } from "@/lib/shift-time"
 import { diffFields, type LogActor } from "@/lib/event-log"
 import { registrationToken } from "@/lib/token-vault"
 import { collectNotifications } from "@/lib/notifications/outbox"
@@ -34,6 +35,7 @@ import { frenchShiftProblem } from "./shift-problem-answer"
 import { frenchPlaces } from "./places-answer"
 
 const say = frenchAnswers("planningAnswers")
+const common = frenchAnswers("commonAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -67,7 +69,7 @@ export const shiftUpdateSchema = z.object({
   // Caller can opt out of notifying volunteers (default true): of new hours, and of a cancellation
   // (AUTHZ-15, « Ne pas prévenir les inscrits »).
   notifyVolunteers: z.boolean().optional(),
-}).refine((d) => !(d.startTime && d.endTime) || d.startTime !== d.endTime, { message: SAME_TIME_ERROR, path: ["endTime"] }).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] })
+}).refine((d) => !(d.startTime && d.endTime) || d.startTime !== d.endTime, { message: say("shift.sameTime"), path: ["endTime"] }).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
 
 export type ShiftUpdateInput = Omit<z.infer<typeof shiftUpdateSchema>, "notifyVolunteers">
 
@@ -95,10 +97,10 @@ export const SHIFT_BEFORE_UPDATE_INCLUDE = {
 
 /** The checks made before an edit is written: the day, the length, the minimum, the place. */
 export async function shiftUpdateProblem(db: Db, before: ShiftBeforeUpdate, patch: ShiftUpdateInput): Promise<WriteProblem | null> {
-  if (patch.date && !isDayInPeriod(patch.date, before.event?.startDate, before.event?.endDate)) return { ok: false, status: 400, error: SHIFT_OUTSIDE_EVENT_ERROR }
+  if (patch.date && !isDayInPeriod(patch.date, before.event?.startDate, before.event?.endDate)) return { ok: false, status: 400, error: say("shift.outsideEvent") }
   // Start and end as they will be (#1024): a start moved alone keeps the stored end, so it is
   // refused when it lands on that end rather than saved as a shift of no length.
-  if ((patch.startTime ?? before.startTime) === (patch.endTime ?? before.endTime)) return { ok: false, status: 400, error: SAME_TIME_ERROR }
+  if ((patch.startTime ?? before.startTime) === (patch.endTime ?? before.endTime)) return { ok: false, status: 400, error: say("shift.sameTime") }
   // The minimum and the places as they will be (#949): lowering the places under the minimum is
   // refused until the minimum is lowered too.
   const minProblem = minVolunteersProblem(patch.minVolunteers !== undefined ? patch.minVolunteers : before.minVolunteers, patch.capacity ?? before.capacity)

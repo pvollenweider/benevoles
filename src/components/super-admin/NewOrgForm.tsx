@@ -5,7 +5,6 @@
 
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
-import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
 import { announce } from "@/lib/announce"
 import FormStatus from "@/components/FormStatus"
 import { useRequestJson, useSubmit } from "@/lib/use-submit"
@@ -106,9 +105,9 @@ export default function NewOrgForm() {
             </button>
           </div>
           <p role="status" className={copied ? "text-xs text-blue-900" : "sr-only"}>{copied}</p>
-          {linkRenewed && <p aria-hidden="true" className="text-xs text-blue-900">{RESENT_LINK_NOTICE}</p>}
+          {linkRenewed && <p aria-hidden="true" className="text-xs text-blue-900">{t("invite.renewedLink")}</p>}
           <div className="pt-1 space-y-2">
-            <p role="status" className={inviteSent === "sent" ? "text-sm text-green-800 font-medium" : "sr-only"}>{inviteSent === "sent" ? t("invite.sentNotice", { notice: RESENT_LINK_NOTICE }) : ""}</p>
+            <p role="status" className={inviteSent === "sent" ? "text-sm text-green-800 font-medium" : "sr-only"}>{inviteSent === "sent" ? t("invite.sentNotice") : ""}</p>
             <p role="alert" className={inviteSent === "error" ? "text-sm text-red-800" : "sr-only"}>{inviteSent === "error" ? t("invite.retryOrCopy", { error: inviteError ?? t("invite.sendFailed") }) : ""}</p>
             {/* Stays mounted once sent so the focus does not fall off the page. */}
             <button

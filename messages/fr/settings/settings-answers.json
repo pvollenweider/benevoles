@@ -17,7 +17,8 @@
     "invalid": "Slug invalide (2–40 caractères, lettres minuscules/chiffres/tirets, sans tiret en début ou fin).",
     "taken": "Ce slug est déjà utilisé par une autre organisation.",
     "reserved": "Ce slug est réservé.",
-    "missing": "Slug manquant."
+    "missing": "Slug manquant.",
+    "reservedByService": "Cette adresse est réservée par le service. Choisissez-en une autre."
   },
   "charter": "Valeur invalide pour la convention des bénévoles.",
   "word": "Choisissez « bénévole » ou « membre ».",
@@ -25,5 +26,12 @@
   "protected": "Indiquez si les nouveaux événements commencent protégés.",
   "title": "Titre invalide (2–100 caractères, ou vide pour « Bénévoles »).",
   "timeZone": "Fuseau horaire inconnu.",
-  "alreadyInTeam": "Cette adresse fait déjà partie de votre équipe, ou son invitation est encore valable."
+  "alreadyInTeam": "Cette adresse fait déjà partie de votre équipe, ou son invitation est encore valable.",
+  "beta": {
+    "choice": "Indiquez s'il faut activer ou non les fonctions bêta.",
+    "nothingOpen": "Aucune fonction bêta n'est ouverte à l'essai pour le moment."
+  },
+  "lastOwner": "L'organisation doit garder au moins un propriétaire actif. Nommez d'abord un autre propriétaire.",
+  "invitePending": "Votre espace est en attente de validation. Vous pourrez inviter d'autres organisateurs une fois qu'il sera validé ; vous recevrez un email.",
+  "removeSelf": "Vous ne pouvez pas vous retirer vous-même."
 }

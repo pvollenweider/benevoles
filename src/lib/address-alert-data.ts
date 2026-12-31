@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { alertWhenText, refusalsText } from "./address-alert-answer"
 import { prisma } from "./prisma"
 import { env } from "./env"
 import { IMPORTANT_NOTIFICATION_KINDS, summaryDayKey } from "./delivery-summary"
@@ -18,10 +19,8 @@ import {
   ADDRESS_ALERT_QUIET_HOURS,
   ADDRESS_ALERT_WINDOW_HOURS,
   addressAlertDedupeKey,
-  alertWhenText,
   alertWindowStart,
   nextShiftSoon,
-  refusalsText,
   type AddressAlertMember,
 } from "./address-alert"
 

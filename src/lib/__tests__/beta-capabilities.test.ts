@@ -1,18 +1,16 @@
+import { parseCapabilityRequest, decideBetaOptIn } from "../beta-decisions"
 import { describe, it, expect } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import {
   BETA_CAPABILITIES,
-  BETA_NOTHING_OPEN_ERROR,
   betaAdoptionAllowed,
   betaCardVisible,
   betaReadOnlyValue,
   betaStateSentence,
   betaSwitchHint,
   capabilityChanges,
-  decideBetaOptIn,
   isOpenableCapability,
   OPENABLE_CAPABILITY_IDS,
-  parseCapabilityRequest,
   parseOpenCapabilities,
   storedOpenList,
   type BetaRegistry,
@@ -176,7 +174,7 @@ describe("decideBetaOptIn", () => {
   })
 
   it("refuses to join when nothing is open", () => {
-    expect(decideBetaOptIn(false, { optIn: true }, [])).toEqual({ ok: false, status: 409, error: BETA_NOTHING_OPEN_ERROR })
+    expect(decideBetaOptIn(false, { optIn: true }, [])).toEqual({ ok: false, status: 409, error: "Aucune fonction bêta n'est ouverte à l'essai pour le moment." })
   })
 
   it("always lets an organisation leave, even when everything was closed", () => {

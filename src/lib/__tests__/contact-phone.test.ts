@@ -1,5 +1,6 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { contactPhone, contactPhoneLines, PHONE_NOTE_PROFILE, PHONE_NOTE_SIGNUP } from "../contact-phone"
+import { contactPhone, contactPhoneLines } from "../contact-phone"
 
 describe("contactPhone", () => {
   it("prefers the phone given for the registration", () => {
@@ -22,14 +23,14 @@ describe("contactPhone", () => {
 describe("contactPhoneLines", () => {
   it("flags a sign-up number that differs from the profile's, and shows both", () => {
     expect(contactPhoneLines({ phone: "079 111 22 33", source: "public_form", volunteer: { phone: "079 222 33 44" } })).toEqual([
-      { phone: "079 111 22 33", note: PHONE_NOTE_SIGNUP },
-      { phone: "079 222 33 44", note: PHONE_NOTE_PROFILE },
+      { phone: "079 111 22 33", note: "signup" },
+      { phone: "079 222 33 44", note: "profile" },
     ])
   })
 
   it("flags a sign-up number when the profile has none to compare with", () => {
     expect(contactPhoneLines({ phone: "079 111 22 33", source: "public_form", volunteer: { phone: null } })).toEqual([
-      { phone: "079 111 22 33", note: PHONE_NOTE_SIGNUP },
+      { phone: "079 111 22 33", note: "signup" },
     ])
   })
 
@@ -43,7 +44,7 @@ describe("contactPhoneLines", () => {
   // profile's own and lose its « non vérifié » note.
   it("still flags a number that only shares its last digits with the profile's", () => {
     for (const typed of ["+33 7 91 11 22 33", "+49 79 111 22 33", "079 111 22 330", "79 111 22 33"]) {
-      expect(contactPhoneLines({ phone: typed, source: "public_form", volunteer: { phone: "079 111 22 33" } })[0].note).toBe(PHONE_NOTE_SIGNUP)
+      expect(contactPhoneLines({ phone: typed, source: "public_form", volunteer: { phone: "079 111 22 33" } })[0].note).toBe("signup")
     }
   })
 
@@ -76,10 +77,10 @@ describe("contactPhoneLines", () => {
   })
 
   it("flags a sign-up number whose source is unknown rather than trusting it", () => {
-    expect(contactPhoneLines({ phone: "079 111 22 33", volunteer: { phone: null } })[0].note).toBe(PHONE_NOTE_SIGNUP)
+    expect(contactPhoneLines({ phone: "079 111 22 33", volunteer: { phone: null } })[0].note).toBe("signup")
   })
 
   it("says « non vérifié » in words", () => {
-    expect(PHONE_NOTE_SIGNUP).toContain("non vérifié")
+    expect(textsOf("registrationList")("phoneNotes.signup")).toBe("Numéro indiqué lors de l\u2019inscription (non vérifié)")
   })
 })

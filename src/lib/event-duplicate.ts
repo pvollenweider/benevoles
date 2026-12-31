@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { DuplicateOptions } from "./event-duplicate-schema"
 import type { useTranslations } from "next-intl"
-import { z } from "zod"
 import { generateRecurrence, recurrenceProblem, type HolidayCalendar, type MonthWeek, type RecurrenceInput, type Weekday } from "./shift-recurrence"
-import { civilDateSchema } from "./civil-date"
+
 import { duplicatedQuestionRole } from "./question-role"
 import { duplicatedParent } from "./question-follow-up"
 import { duplicatedScope } from "./question-scope"
@@ -21,19 +21,6 @@ import { compareCodeUnits } from "./sort-order"
  * pages, sector leaders, registration settings and messages. Registrations never follow. Pure:
  * the route reads the source, calls duplicatePlan and writes the plan.
  */
-
-export const duplicateOptionsSchema = z.object({
-  title: z.string().trim().min(1).max(200).optional(),
-  /** "YYYY-MM-DD"; the source's own start date when absent. */
-  startDate: civilDateSchema.optional(),
-  copy: z.object({
-    shifts: z.boolean().optional(),
-    pages: z.boolean().optional(),
-    leaders: z.boolean().optional(),
-    settings: z.boolean().optional(),
-  }).optional(),
-})
-export type DuplicateOptions = z.infer<typeof duplicateOptionsSchema>
 
 export type CopyChoices = { shifts: boolean; pages: boolean; leaders: boolean; settings: boolean }
 /** Everything but the sector leaders: they get an email with a link to the copy, so it's opt-in. */

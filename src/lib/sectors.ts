@@ -30,13 +30,6 @@ export type SectorsTexts = ReturnType<typeof useTranslations<"sectors">>
 
 export const SECTOR_NAME_MAX = 60
 
-export const SECTORS_CLOSED_ERROR = "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif."
-export const SECTORS_NOT_ENABLED_ERROR = "Activez d'abord « Organiser les postes par secteurs » dans les informations de l'événement."
-export const SECTORS_LOCKED_ERROR = "Cet événement utilise des secteurs depuis l'enregistrement du premier : cette organisation ne peut plus être désactivée."
-export const SECTOR_NAME_TAKEN_ERROR = "Un secteur porte déjà ce nom dans cet événement."
-export const SECTOR_NOT_FOUND_ERROR = "Secteur introuvable."
-export const SECTOR_ARCHIVED_ERROR = "Ce secteur est archivé : rétablissez-le avant d'y placer un poste."
-
 export type SectorsEventState = { sectorsEnabled: boolean; sectorsAdoptedAt: Date | string | null }
 
 /** Whether the event uses sectors: a sector was saved once. The admin views group by sector from then on. */
@@ -60,32 +53,6 @@ export const managePostesLabel = (t: SectorsTexts, event: SectorsEventState | nu
 /** Whether « Gérer les postes » shows the sectors: the option is on, or the event adopted them. */
 export function sectorsManaged(event: SectorsEventState | null | undefined): boolean {
   return !!event && (event.sectorsEnabled || sectorsAdopted(event))
-}
-
-export type SectorsDecision = { ok: true; change: boolean } | { ok: false; status: 403 | 409; error: string }
-
-/**
- * Turning the option on or off, read under the event's row lock. On needs the organisation to be
- * available (a new adoption), unless already on; off is refused once a sector was saved. Asking for
- * the current value again changes nothing.
- */
-export function sectorsSwitchDecision(event: SectorsEventState, enabled: boolean, canAdopt: boolean): SectorsDecision {
-  if (enabled === event.sectorsEnabled) return { ok: true, change: false }
-  if (!enabled) return sectorsAdopted(event) ? { ok: false, status: 409, error: SECTORS_LOCKED_ERROR } : { ok: true, change: true }
-  if (sectorsAdopted(event)) return { ok: true, change: true }
-  return canAdopt ? { ok: true, change: true } : { ok: false, status: 403, error: SECTORS_CLOSED_ERROR }
-}
-
-/**
- * Saving a sector, read under the event's row lock. An event that adopted sectors keeps full use
- * (BE06). Otherwise this is the first sector: the option must be on and the organisation available;
- * the caller then sets `sectorsAdoptedAt` in the same transaction (`adopt: true`).
- */
-export function firstSectorDecision(event: SectorsEventState, canAdopt: boolean): { ok: true; adopt: boolean } | { ok: false; status: 403 | 409; error: string } {
-  if (sectorsAdopted(event)) return { ok: true, adopt: false }
-  if (!event.sectorsEnabled) return { ok: false, status: 409, error: SECTORS_NOT_ENABLED_ERROR }
-  if (!canAdopt) return { ok: false, status: 403, error: SECTORS_CLOSED_ERROR }
-  return { ok: true, adopt: true }
 }
 
 /** A sector name as stored: trimmed, inner spaces collapsed. Null when empty or too long. */
@@ -176,8 +143,6 @@ export function groupedRoleOrder(groups: SectorGroup[]): string[] {
 
 /** The key of a group in the timeline's collapsed set: the sector's id, or « none ». */
 export const sectorGroupKey = (group: Pick<SectorGroup, "id">) => group.id ?? "none"
-
-export const PUBLIC_GROUPING_NOT_ADOPTED_ERROR = "Créez d'abord un secteur dans « Gérer les postes » : il n'y a encore rien à regrouper."
 
 export type PublicSector = { id: string; name: string }
 

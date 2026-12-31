@@ -43,5 +43,7 @@
     "unavailable": "Calendrier indisponible.",
     "notFound": "Calendrier introuvable.",
     "gone": "Ce calendrier n'est plus disponible : l'adresse a été remplacée ou arrêtée."
-  }
+  },
+  "keepLink": "Ce lien a expiré ou a déjà servi.",
+  "reactivationLink": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau."
 }

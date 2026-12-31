@@ -1,5 +1,6 @@
+import { sectorsSwitchDecision, firstSectorDecision } from "../sector-decisions"
 import { describe, it, expect } from "vitest"
-import { activeSectors, archivedSectors, firstSectorDecision, groupedRoleOrder, groupRolesBySector, isSectorPermutation, managePostesLabel, moveSector, sectorName, sectorNameTaken, sectorsAdopted, sectorsManaged, sectorsOptionOffered, sectorsSwitchDecision, sectorGroupKey, SECTORS_CLOSED_ERROR, SECTORS_LOCKED_ERROR, SECTORS_NOT_ENABLED_ERROR } from "../sectors"
+import { activeSectors, archivedSectors, groupedRoleOrder, groupRolesBySector, isSectorPermutation, managePostesLabel, moveSector, sectorName, sectorNameTaken, sectorsAdopted, sectorsManaged, sectorsOptionOffered, sectorGroupKey } from "../sectors"
 import { textsOf } from "@/i18n/testing"
 
 const tSectors = textsOf("sectors")
@@ -39,9 +40,9 @@ describe("the event option", () => {
 
   it("turns on only through the gate, and off only before the first sector (A02, A03)", () => {
     expect(sectorsSwitchDecision(OFF, true, true)).toEqual({ ok: true, change: true })
-    expect(sectorsSwitchDecision(OFF, true, false)).toEqual({ ok: false, status: 403, error: SECTORS_CLOSED_ERROR })
+    expect(sectorsSwitchDecision(OFF, true, false)).toEqual({ ok: false, status: 403, error: "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif." })
     expect(sectorsSwitchDecision(ON, false, false)).toEqual({ ok: true, change: true })
-    expect(sectorsSwitchDecision(ADOPTED, false, true)).toEqual({ ok: false, status: 409, error: SECTORS_LOCKED_ERROR })
+    expect(sectorsSwitchDecision(ADOPTED, false, true)).toEqual({ ok: false, status: 409, error: "Cet événement utilise des secteurs depuis l'enregistrement du premier : cette organisation ne peut plus être désactivée." })
     // Asking for the current value changes nothing, gate or not.
     expect(sectorsSwitchDecision(ON, true, false)).toEqual({ ok: true, change: false })
     expect(sectorsSwitchDecision(OFF, false, false)).toEqual({ ok: true, change: false })
@@ -50,8 +51,8 @@ describe("the event option", () => {
 
   it("adopts with the first sector only when on and the gate open; an adopted event keeps full use", () => {
     expect(firstSectorDecision(ON, true)).toEqual({ ok: true, adopt: true })
-    expect(firstSectorDecision(ON, false)).toEqual({ ok: false, status: 403, error: SECTORS_CLOSED_ERROR })
-    expect(firstSectorDecision(OFF, true)).toEqual({ ok: false, status: 409, error: SECTORS_NOT_ENABLED_ERROR })
+    expect(firstSectorDecision(ON, false)).toEqual({ ok: false, status: 403, error: "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif." })
+    expect(firstSectorDecision(OFF, true)).toEqual({ ok: false, status: 409, error: "Activez d'abord « Organiser les postes par secteurs » dans les informations de l'événement." })
     expect(firstSectorDecision(ADOPTED, false)).toEqual({ ok: true, adopt: false })
   })
 })

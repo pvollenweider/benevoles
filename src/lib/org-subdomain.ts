@@ -24,9 +24,6 @@ export function isReservedOrgSlug(slug: string): boolean {
   return RESERVED_KEYS.has(reservedKey(slug))
 }
 
-/** The refusal shown when an organization slug is one of the reserved subdomains. */
-export const RESERVED_SLUG_ERROR = "Cette adresse est réservée par le service. Choisissez-en une autre."
-
 // Extracts an org slug from a `[orgSlug].benevol.app` host, or null when the host doesn't
 // carry one (apex domain, a system subdomain, or a bare hostname like localhost).
 export function orgSlugFromHost(host: string): string | null {

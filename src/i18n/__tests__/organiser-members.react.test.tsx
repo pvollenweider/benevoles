@@ -67,7 +67,7 @@ const screens: [string, ReactNode, RegExp[]][] = [
   ["a member's absences", <MemberAbsences key="s" memberId="v1" memberName="Alix Roy" today="2031-03-01" initialAbsences={[]} />, [/absence/, /Voir|Aperçu|Continuer|Vérifier/]],
   ["a deletion", <MemberDeleteAction key="s" memberId="v1" memberName="Alix Roy" deletion={{ eligible: true } as never} />, []],
   ["an erasure done", <MemberEraseAction key="s" memberId="v1" memberName="Zed" erasure={{ kind: "erased", erasedAt: "2031-01-05T10:00:00.000Z" }} timeZone="Europe/Zurich" />, []],
-  ["an erasure refused", <MemberEraseAction key="s" memberId="v1" memberName="Zed" erasure={{ kind: "refused", reason: "mot" }} timeZone="Europe/Zurich" />, []],
+  ["an erasure refused", <MemberEraseAction key="s" memberId="v1" memberName="Zed" erasure={{ kind: "refused", reason: "tombstone" }} timeZone="Europe/Zurich" />, []],
   ["the duplicates", <MemberDuplicatesManager key="s" initialPairs={[pair] as never} isOwner prefilterMemberId="a" prefilterMemberName="Alix Roy" />, []],
   ["no duplicate for a member", <MemberDuplicatesManager key="s" initialPairs={[pair] as never} isOwner={false} prefilterMemberId="z" prefilterMemberName="Zed" />, []],
   ["the certificate", <CertificateView key="s" memberId="v1" memberName="Alix Roy" organizationName="Zed" entries={[hours("r1"), hours("r2", { attested: false }), hours("r3", { attested: false, endedEarly: true })] as never} defaultPeriod={year} generatedAt="mot" />, []],

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { appliedSentence, proposalExpiry, proposalMoment, proposalReview, proposalSummary } from "@/lib/mcp-change-review"
+import { appliedSentence } from "@/lib/mcp-applied-sentence"
+import { proposalExpiry, proposalMoment, proposalReview, proposalSummary } from "@/lib/mcp-change-review"
 
 /** The review of event changes an MCP assistant proposed (#1742, lot 5a), computed by the server. */
 

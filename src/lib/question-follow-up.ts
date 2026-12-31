@@ -71,21 +71,6 @@ export function followUpProblem(
 }
 
 /**
- * Why an edit of a parent can't be saved because of its follow-ups (#1016), or null: it must stay
- * a yes/no or choice question, and keep every choice a follow-up's condition uses.
- */
-export function parentEditProblem(after: { type: string; options: string[] }, followUps: { label: string; showIfValues: string[] }[]): string | null {
-  if (followUps.length === 0) return null
-  if (!canBeParent(after)) return `La question de suivi « ${followUps[0].label} » dépend de cette question : elle doit rester une question Oui / non ou à choix.`
-  const choices = parentChoices(after)
-  for (const f of followUps) {
-    const missing = f.showIfValues.filter((v) => !choices.includes(v))
-    if (missing.length > 0) return `La question de suivi « ${f.label} » s'affiche pour ${missing.map((v) => `« ${v} »`).join(", ")} : ${missing.length > 1 ? "ces choix ne peuvent" : "ce choix ne peut"} pas être retiré${missing.length > 1 ? "s" : ""}.`
-  }
-  return null
-}
-
-/**
  * The positions after a change of the list: the order given, each follow-up moved right after its
  * parent. Returns the ids in their new order.
  */

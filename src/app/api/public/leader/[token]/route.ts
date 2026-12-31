@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { leaderPageHeading } from "@/lib/leader-answer"
 import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
@@ -11,11 +12,13 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { contactPhone, contactPhoneLines } from "@/lib/contact-phone"
 import { linkToken } from "@/lib/token-vault"
 import { shiftStaffingState } from "@/lib/staffing"
-import { leaderPageHeading, leaderScopeOf, scopeRoleNames } from "@/lib/leader-scope"
+import { leaderScopeOf, scopeRoleNames } from "@/lib/leader-scope"
 import { loadPosteSectors } from "@/lib/leader-scope-data"
 import { sectorsAdopted } from "@/lib/sectors"
 import { pagesForPostes } from "@/lib/event-page-postes"
 import { orgBaseUrl } from "@/lib/urls"
+
+const list = frenchAnswers("registrationList")
 
 const say = frenchAnswers("volunteerAnswers")
 
@@ -106,7 +109,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
         phone: contactPhone(r) ?? "",
         // The same numbers with where each comes from: a number typed on the public form proves
         // nothing about the person, and the page says so. `phone` stays for a page loaded earlier.
-        phones: contactPhoneLines(r),
+        phones: contactPhoneLines(r).map((l) => ({ phone: l.phone, note: l.note && list(`phoneNotes.${l.note}`) })),
       },
       shift: {
         roleName: r.shift.roleName,

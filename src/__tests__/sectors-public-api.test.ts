@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { PUBLIC_GROUPING_NOT_ADOPTED_ERROR } from "@/lib/sectors"
 
 /**
  * « Regrouper les créneaux par secteur sur la page d'inscription » (#1469): its own route, a strict
@@ -56,7 +55,7 @@ describe("PUT /api/admin/events/[id]/sectors/public", () => {
     const db = dbWith({ ...ADOPTED, sectorsAdoptedAt: null })
     const res = await PUT(put({ enabled: true }), params)
     expect(res.status).toBe(409)
-    expect((await res.json()).error).toBe(PUBLIC_GROUPING_NOT_ADOPTED_ERROR)
+    expect((await res.json()).error).toBe("Créez d'abord un secteur dans « Gérer les postes » : il n'y a encore rien à regrouper.")
     expect(db.event.update).not.toHaveBeenCalled()
   })
 

@@ -6,7 +6,6 @@ import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import { AddMemberModal } from "@/components/admin/members/MemberFormModals"
 import ImportModal from "@/components/admin/members/ImportModal"
-import { MEMBER_TAGS_HINT } from "@/lib/role-reservation"
 
 afterEach(cleanup)
 
@@ -20,7 +19,7 @@ describe("member forms", () => {
     expect(screen.getByRole("textbox", { name: "Email" })).not.toBeRequired()
     expect(document.body.textContent).not.toContain("(obligatoire)")
     const tags = screen.getByRole("textbox", { name: "Étiquettes (séparées par des virgules)" })
-    expect(tags).toHaveAccessibleDescription(MEMBER_TAGS_HINT)
+    expect(tags).toHaveAccessibleDescription("Elles donnent accès aux postes réservés : un poste réservé à « sécurité » ne se prend qu'avec le lien d'invitation d'un membre qui a cette étiquette.")
     expect(document.body.textContent).not.toMatch(/\bTags\b/)
   })
 })

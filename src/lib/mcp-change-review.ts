@@ -148,19 +148,6 @@ export function proposalSummary(p: ProposalPreview): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
 }
 
-/** After applying: « Changements appliqués : 3 créneaux ajoutés, 2 modifiés. 3 emails envoyés. » */
-export function appliedSentence(r: { eventCreated?: boolean; created: number; edited: number; sectors: number; questions?: number; notified: number }): string {
-  const parts = [
-    r.created ? plural(r.created, "créneau ajouté", "créneaux ajoutés") : null,
-    r.edited ? plural(r.edited, "créneau modifié", "créneaux modifiés") : null,
-    r.sectors ? (r.eventCreated ? plural(r.sectors, "secteur créé", "secteurs créés") : plural(r.sectors, "secteur créé ou renommé", "secteurs créés ou renommés")) : null,
-    r.questions ? plural(r.questions, "question d'inscription ajoutée", "questions d'inscription ajoutées") : null,
-  ].filter((x): x is string => x !== null)
-  const mails = r.notified ? ` ${plural(r.notified, "email part", "emails partent")} vers les personnes dont l'horaire change.` : ""
-  if (r.eventCreated) return `Événement créé en brouillon${parts.length ? ` : ${parts.join(", ")}` : ""}. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt.`
-  return `Changements appliqués : ${parts.join(", ") || "rien à changer"}.${mails}`
-}
-
 /** « 16 décembre à 15:44 », in the organisation's zone: written out, never « 16 déc. ». */
 export function proposalMoment(d: Date, timeZone: string): string {
   const date = dateText(d, "fr", { timeZone, day: "numeric", month: "long" })

@@ -16,8 +16,12 @@
  * Pure and client-safe (no Prisma): team-notes-server.ts loads, these functions decide.
  */
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { shiftEndsAt, shiftStartsAt } from "./cancel-deadline"
+
+type WriteMessageTexts = ReturnType<typeof useTranslations<"writeMessage">>
+
 export const TEAM_NOTE_MAX = 500
 /** How long after the end of a shift its people still read and write the poste's notes. */
 export const TEAM_NOTE_ACCESS_DAYS = 7
@@ -84,12 +88,12 @@ export function newestNotes<T extends { id: string; createdAt: string }>(a: read
  */
 export type NoteMessage = { gone: true } | { gone: false; roleName: string; subject: string; message: string; posteGone: boolean }
 
-export function noteMessage(note: { roleName: string; text: string } | null, roles: readonly string[], subjectMax: number): NoteMessage {
+export function noteMessage(t: WriteMessageTexts, note: { roleName: string; text: string } | null, roles: readonly string[], subjectMax: number): NoteMessage {
   if (!note) return { gone: true }
-  const named = `Info pour le poste « ${note.roleName} »`
+  const named = t("noteSubject.poste", { role: note.roleName })
   return {
     gone: false, roleName: note.roleName, message: note.text, posteGone: !roles.includes(note.roleName),
-    subject: named.length > subjectMax ? "Info pour l'équipe" : named,
+    subject: named.length > subjectMax ? t("noteSubject.team") : named,
   }
 }
 

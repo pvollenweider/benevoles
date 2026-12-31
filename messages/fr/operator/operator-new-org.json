@@ -10,14 +10,15 @@
   "invite": {
     "failed": "L'invitation n'a pas pu être envoyée.",
     "renewed": "{error} Le lien ci-dessus a été renouvelé : copiez celui-ci.",
-    "sentNotice": "Invitation envoyée par email. {notice}",
+    "sentNotice": "Invitation envoyée par email. Un nouveau lien a été généré : l'ancien ne fonctionne plus. Celui-ci est identique à celui de l'email.",
     "retryOrCopy": "{error} Vous pouvez réessayer ou copier le lien.",
     "sending": "Envoi en cours…",
     "sent": "Invitation envoyée",
     "retry": "Réessayer l'envoi",
     "send": "Envoyer l'invitation par email",
     "notSent": "L'email n'a pas pu être envoyé.",
-    "sendFailed": "Échec de l'envoi."
+    "sendFailed": "Échec de l'envoi.",
+    "renewedLink": "Un nouveau lien a été généré : l'ancien ne fonctionne plus. Celui-ci est identique à celui de l'email."
   },
   "done": {
     "title": "Organisation créée",

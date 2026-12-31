@@ -9,7 +9,6 @@ import { flushSync } from "react-dom"
 import { useRequestJson } from "@/lib/use-submit"
 import { COLOR_OPTIONS, isColorKey } from "@/lib/roles"
 import { parseTagList } from "@/lib/role-reservation"
-import { ASSIGNED_ONLY_HELP } from "@/lib/role-assignment"
 import { answerConditionChoices, type AnswerConditionQuestion } from "@/lib/role-answer"
 import type { RawShift } from "./types"
 import type { PosteMealOnTheGo } from "@/lib/meal-on-the-go"
@@ -124,7 +123,7 @@ export function RoleReserveForm({
         />
         <label htmlFor={`assigned-only-${i}`} className="text-xs font-medium text-gray-700">{t("access.assignedOnly", { role })}</label>
       </div>
-      <p id={`assigned-only-help-${i}`} className="basis-full text-xs text-gray-600">{t("access.assignedOnlyHint", { help: ASSIGNED_ONLY_HELP })}</p>
+      <p id={`assigned-only-help-${i}`} className="basis-full text-xs text-gray-600">{t("access.assignedOnlyHint")}</p>
       {/* The tags apply only to a role open to sign-up: unmounted, not just hidden, while the box is ticked. */}
       {!assignedOnlyValue && (
         <div className="flex-1 min-w-48">

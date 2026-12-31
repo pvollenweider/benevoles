@@ -22,6 +22,9 @@ import {
   resolveGroupFilter,
   shiftsForGroup,
 } from "@/lib/group-links"
+import { textsOf } from "@/i18n/testing"
+
+const words = textsOf("groupLinks")
 
 const link = { code: "abcd2345", name: "Amicale des pompiers", roleNames: ["Bar", "Parking"], hideFull: false }
 
@@ -195,9 +198,9 @@ describe("attribution counts (groupLinkStats)", () => {
     expect(stats.size).toBe(2)
   })
   it("words the count", () => {
-    expect(groupLinkStatsText(undefined)).toBe("Aucune inscription pour l'instant")
-    expect(groupLinkStatsText({ registrations: 1, people: 1 })).toBe("1 personne inscrite, 1 créneau")
-    expect(groupLinkStatsText({ registrations: 5, people: 3 })).toBe("3 personnes inscrites, 5 créneaux")
+    expect(groupLinkStatsText(words, undefined)).toBe("Aucune inscription pour l'instant")
+    expect(groupLinkStatsText(words, { registrations: 1, people: 1 })).toBe("1 personne inscrite, 1 créneau")
+    expect(groupLinkStatsText(words, { registrations: 5, people: 3 })).toBe("3 personnes inscrites, 5 créneaux")
   })
   it("filters the registrations page by link, or without one", () => {
     expect(matchesGroupFilter("l1", "")).toBe(true)

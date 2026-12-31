@@ -8,7 +8,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { deletedPosteNames, livePosteNames } from "@/lib/leader-postes"
 import { canAdoptBeta } from "@/lib/beta-access"
-import { LEGACY_LEADERS_TITLE, posteSectorsOf, scopeRoleNames } from "@/lib/leader-scope"
+import { posteSectorsOf, scopeRoleNames } from "@/lib/leader-scope"
 import { activeSectors, sectorsAdopted } from "@/lib/sectors"
 import ViewTexts from "@/i18n/ViewTexts"
 
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const ctx = await getOrgContext()
   const { id } = await params
   const event = ctx ? await ctx.db.event.findFirst({ where: { id }, select: { sectorsEnabled: true, sectorsAdoptedAt: true } }) : null
-  return { title: event && sectorsAdopted(event) ? (await getTranslations("sectorLeaders"))("title") : LEGACY_LEADERS_TITLE }
+  return { title: (await getTranslations("sectorLeaders"))(event && sectorsAdopted(event) ? "title" : "titleWithoutSectors") }
 }
 
 export default async function SectorLeadersPage({ params }: { params: Promise<{ id: string }> }) {
@@ -85,7 +85,7 @@ export default async function SectorLeadersPage({ params }: { params: Promise<{ 
     <ViewTexts views={["planningConfirmations", "sectorLeaders"]}>
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{adopted ? t("title") : LEGACY_LEADERS_TITLE}</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t(adopted ? "title" : "titleWithoutSectors")}</h1>
         <HelpLink route="/admin/events/[id]/sector-leaders" />
         <p className="text-sm text-gray-500">
           {adopted

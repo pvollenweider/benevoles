@@ -11,9 +11,6 @@
 /** How long the emailed link works. */
 export const REACTIVATION_LINK_HOURS = 24
 
-/** What the link page and the API say when a link can't be used. */
-export const INVALID_REACTIVATION_LINK = "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau."
-
 type OrgState = { active: boolean; suspendedAt: Date | null; inactivityDeactivatedAt: Date | null }
 
 /** Whether the space's own administrators may reactivate it. */

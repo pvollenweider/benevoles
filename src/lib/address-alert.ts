@@ -10,7 +10,6 @@
  * Pure: no Prisma, no env. The loader (address-alert-data.ts) passes rows in.
  */
 
-import { dateText } from "@/lib/dates"
 import { compareCodeUnits } from "./sort-order"
 
 /** A shift counts as « soon » when it starts within this many hours: wide enough for the bounce of
@@ -50,37 +49,6 @@ export function nextShiftSoon(shifts: AlertShift[], now: Date, windowHours: numb
 }
 
 export type AlertOutcome = { outcome: string; kind: string; createdAt: Date }
-
-/**
- * What the recorded history says about this address, as a fact and nothing more: how many emails
- * it refused and since when, inside the retention window. Null for a single refusal (the alert
- * itself says it). Never « no email ever arrived »: the history is 30 days deep and an accepted
- * email proves nothing either way, so that claim could be false.
- */
-export function refusalsText(outcomes: AlertOutcome[], timeZone: string): string | null {
-  const rejected = outcomes.filter((o) => o.outcome === "rejected_permanent").sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-  if (rejected.length < 2) return null
-  const since = dateText(rejected[0].createdAt, "fr", { timeZone, day: "numeric", month: "long" })
-  const confirmation = rejected.some((o) => o.kind === "registration_confirmation")
-  return `Son adresse a refusé ${rejected.length} emails depuis le ${since}${confirmation ? ", dont la confirmation d'inscription" : ""}.`
-}
-
-const hour = (t: string) => {
-  const [h, m = "00"] = t.split(":")
-  return m === "00" ? `${Number.parseInt(h, 10)} h` : `${Number.parseInt(h, 10)} h ${m}`
-}
-
-/**
- * « aujourd'hui, vendredi 27 novembre, de 14 h à 16 h » in the organisation's zone. « aujourd'hui »
- * and « demain » come first: they are what makes an organiser pick up the phone.
- */
-export function alertWhenText(shift: { startsAt: Date; startTime: string; endTime: string }, now: Date, timeZone: string): string {
-  const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d)
-  const day = dateText(shift.startsAt, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const start = dayKey(shift.startsAt)
-  const relative = start === dayKey(now) ? "aujourd'hui, " : start === dayKey(new Date(now.getTime() + 24 * 60 * 60 * 1000)) ? "demain, " : ""
-  return `${relative}${day}, de ${hour(shift.startTime)} à ${hour(shift.endTime)}`
-}
 
 /** One email per organisation, recipient and day for the same set of people. */
 export function addressAlertDedupeKey(organizationId: string, dayKey: string, recipientEmail: string, memberIds: string[]): string {

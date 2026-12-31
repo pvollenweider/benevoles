@@ -25,12 +25,15 @@
   "problems": {
     "firstName": "Indiquez le prénom.",
     "lastName": "Indiquez le nom.",
-    "email": "Indiquez une adresse email complète, ou laissez le champ vide."
+    "email": "Indiquez une adresse email complète, ou laissez le champ vide.",
+    "emailRemoved": "Enregistrement impossible : l'adresse email ne peut pas rester vide."
   },
   "availability": {
     "usually": "Disponible en général",
     "optional": "(facultatif)",
     "except": "Sauf / à savoir",
     "exceptHint": "Une phrase courte, par exemple « pas le dimanche ». {count}/{max} caractères."
-  }
+  },
+  "tagsAccess": "Elles donnent accès aux postes réservés : un poste réservé à « sécurité » ne se prend qu'avec le lien d'invitation d'un membre qui a cette étiquette.",
+  "emailKept": "Vous pouvez corriger cette adresse email, mais pas la supprimer ici. Renseignez une adresse pour enregistrer."
 }

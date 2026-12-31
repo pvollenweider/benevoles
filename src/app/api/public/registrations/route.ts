@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { birthDateSchema } from "@/lib/civil-date-schema"
 import { frenchRefusal, refused } from "@/lib/signup-refusal-answer"
 import { dateText } from "@/lib/dates"
 import { shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { ORG_HEADER } from "@/lib/org-subdomain"
 import { NextResponse } from "next/server"
-import { birthDateSchema } from "@/lib/civil-date"
+
 import { prisma } from "@/lib/prisma"
 import type { Event, EventGroupLink, EventQuestion, Organization, Registration, Shift, ShiftShareLink } from "@/generated/prisma/client"
 import { formatCalendarDay, generateToken } from "@/lib/utils"

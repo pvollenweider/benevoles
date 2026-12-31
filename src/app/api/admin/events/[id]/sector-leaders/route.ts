@@ -10,7 +10,6 @@ import { z } from "zod"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { canAdoptBeta } from "@/lib/beta-access"
-import { SECTOR_LEADERS_CLOSED_ERROR } from "@/lib/leader-scope"
 
 const say = frenchAnswers("planningAnswers")
 
@@ -59,7 +58,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // A sector leader (#1169) follows the event's sectors: refused while the organisation's links are
   // not open. The event's sectors and adoption are checked under their locks by addSectorLeader.
   if (parsed.data.sectorId && !(await canAdoptBeta(guard.organizationId, "sectorLeaders"))) {
-    return NextResponse.json({ error: SECTOR_LEADERS_CLOSED_ERROR }, { status: 403 })
+    return NextResponse.json({ error: say("leader.closed") }, { status: 403 })
   }
 
   // Same path as the bulk "Rendre responsable" on the registrations list (#292).

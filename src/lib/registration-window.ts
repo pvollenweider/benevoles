@@ -59,8 +59,6 @@ export function localWindowOrderInvalid(opens?: string | null, closes?: string |
   return !!opens && !!closes && closes <= opens
 }
 
-export const WINDOW_ORDER_ERROR = "La fermeture des inscriptions doit venir après leur ouverture."
-
 /** « 2026-06-01T18:00 » (a datetime-local value) in `timeZone` to the real instant; null when empty or malformed. */
 export function localInputToUtc(value: string | null | undefined, timeZone: string, toUtc: (day: Date, hhmm: string, tz: string) => Date): Date | null {
   const m = (value ?? "").trim().match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/)

@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { contactEmail } from "./site"
-import { ORG_UNAVAILABLE_CODE, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS } from "./org-lifecycle"
+import { ORG_UNAVAILABLE_CODE, ORG_UNAVAILABLE_STATUS } from "./org-lifecycle"
+
+const say = frenchAnswers("volunteerAnswers")
 
 /**
  * What a link of a deactivated or suspended organisation answers (src/lib/org-lifecycle.ts): a
@@ -12,7 +15,7 @@ import { ORG_UNAVAILABLE_CODE, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS } f
  */
 export function orgUnavailableResponse(): NextResponse {
   return NextResponse.json(
-    { error: ORG_UNAVAILABLE_ERROR, code: ORG_UNAVAILABLE_CODE, contact: contactEmail() },
+    { error: say("spaceUnavailable"), code: ORG_UNAVAILABLE_CODE, contact: contactEmail() },
     { status: ORG_UNAVAILABLE_STATUS, headers: { "Cache-Control": "private, no-store" } },
   )
 }

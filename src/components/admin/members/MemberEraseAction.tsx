@@ -9,12 +9,12 @@ import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { eraseMemberRecap, ERASURE_CHALLENGE, type ErasureCounts } from "@/lib/member-erasure"
+import { eraseMemberRecap, ERASURE_CHALLENGE, type ErasureCounts, type MemberErasureReason } from "@/lib/member-erasure"
 
 export type MemberErasureState =
   | { kind: "eligible"; counts: ErasureCounts }
   | { kind: "erased"; erasedAt: string }
-  | { kind: "refused"; reason: string }
+  | { kind: "refused"; reason: MemberErasureReason | "notFound" }
 
 type Props = {
   memberId: string
@@ -26,10 +26,6 @@ type Props = {
 
 const formatDay = (iso: string, timeZone: string) =>
   dateText(new Date(iso), "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
-
-/** « C'est … » read after a colon: lower-case first letter. */
-const afterColon = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-
 
 /**
  * The member page's « Effacer les données personnelles » action (#516): a confirmation listing what
@@ -62,7 +58,7 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
   }
 
   if (erasure.kind === "refused") {
-    return <p className="text-sm text-gray-700">{t("erase.refused", { reason: afterColon(erasure.reason) })}</p>
+    return <p className="text-sm text-gray-700">{t(`erase.refusedFor.${erasure.reason}`)}</p>
   }
 
   async function runErase() {

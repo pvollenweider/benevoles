@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { duplicateOptionsSchema } from "@/lib/event-duplicate-schema"
 import { frenchAnswers } from "@/i18n/answers"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { DEFAULT_COPY, duplicatedWorkload, duplicateOptionsSchema, duplicatePlan } from "@/lib/event-duplicate"
+import { DEFAULT_COPY, duplicatedWorkload, duplicatePlan } from "@/lib/event-duplicate"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { validationError, notFoundResponse } from "@/lib/api-error"

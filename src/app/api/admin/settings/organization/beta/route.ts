@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { decideBetaOptIn } from "@/lib/beta-decisions"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { readOpenBetaCapabilities } from "@/lib/beta-access"
-import { decideBetaOptIn } from "@/lib/beta-capabilities"
+
 // The Organization row isn't a tenant-scoped model: read and written by its own id, from the session.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"

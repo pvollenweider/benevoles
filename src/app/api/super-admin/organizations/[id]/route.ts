@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { decideSuspension } from "@/lib/org-suspension-decision"
 import { frenchAnswers } from "@/i18n/answers"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { cancelPendingOutboxForOrganization } from "@/lib/notifications/org-send-guard"
@@ -10,8 +11,8 @@ import { requireSuperAdmin } from "@/lib/auth-guard"
 import { prisma } from "@/lib/prisma"
 import { z } from "zod"
 import { notFoundResponse, validationError } from "@/lib/api-error"
-import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
-import { decideSuspension, SUSPENSION_REASON_MAX } from "@/lib/org-suspension"
+import { isReservedOrgSlug } from "@/lib/org-subdomain"
+import { SUSPENSION_REASON_MAX } from "@/lib/org-suspension"
 import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
 
 const common = frenchAnswers("commonAnswers")
@@ -142,7 +143,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         { status: 400 },
       )
     }
-    if (isReservedOrgSlug(slug)) return NextResponse.json({ error: RESERVED_SLUG_ERROR }, { status: 400 })
+    if (isReservedOrgSlug(slug)) return NextResponse.json({ error: say("slug.reservedByService") }, { status: 400 })
     if (slug !== existing.slug) {
       const taken = await prisma.organization.findFirst({ where: { slug, id: { not: id } } })
       if (taken) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })

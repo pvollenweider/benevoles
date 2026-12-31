@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { firstIssueMessage } from "./shift-time-schema"
 import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import type { z } from "zod"
-import { firstIssueMessage } from "./shift-time"
+
 import type { SignupRefusalReason } from "./signup-refusal"
 import { TOO_LONG_MESSAGE } from "./text-limits"
 

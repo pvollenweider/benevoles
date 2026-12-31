@@ -54,38 +54,19 @@ export function erasedVolunteerData(now: Date) {
 /** Personal columns of each kept registration. Keys must match the "clear" columns of REGISTRATION_FIELDS_ON_ERASURE. */
 export const ERASED_REGISTRATION_DATA = { comment: null, phone: null } as const
 
-export const MEMBER_ERASURE_REASON = {
-  tombstone: "C'est une fiche fusionnée dans une autre : effacez les données de la fiche conservée.",
-  erased: "Les données personnelles de cette fiche ont déjà été effacées.",
-} as const
-
-/**
- * Why an organiser can no longer register or edit this record, or null: an erased record (#516)
- * stays empty, and a merge tombstone (#600) is only a pointer to the kept record, which is the one
- * to register or edit. Emails of both are null, so a lookup by address never finds them.
- */
-export const MEMBER_TOMBSTONE_WRITE = {
-  erased: "Les données personnelles de cette fiche ont été effacées : elle ne peut plus être inscrite ni modifiée.",
-  merged: "Cette fiche a été fusionnée dans une autre : inscrivez ou modifiez la fiche conservée.",
-} as const
-
-export function memberWriteRefusal(v: { erasedAt: Date | null; mergedIntoId: string | null }): string | null {
-  if (v.erasedAt) return MEMBER_TOMBSTONE_WRITE.erased
-  if (v.mergedIntoId) return MEMBER_TOMBSTONE_WRITE.merged
-  return null
-}
-
 export interface MemberErasureSubject {
   mergedIntoId: string | null
   erasedAt: Date | null
 }
 
-export type MemberErasureEligibility = { eligible: true } | { eligible: false; reason: string; alreadyErased: boolean }
+/** Why a record can't be erased: the code of a sentence (`erase.refusedFor` of memberActivity, `erasure` of memberAnswers). */
+export type MemberErasureReason = "tombstone" | "erased"
+export type MemberErasureEligibility = { eligible: true } | { eligible: false; reason: MemberErasureReason; alreadyErased: boolean }
 
 /** Any member can be erased, active or not, with or without history; never a tombstone, never twice. */
 export function memberErasureEligibility(member: MemberErasureSubject): MemberErasureEligibility {
-  if (member.erasedAt) return { eligible: false, reason: MEMBER_ERASURE_REASON.erased, alreadyErased: true }
-  if (member.mergedIntoId) return { eligible: false, reason: MEMBER_ERASURE_REASON.tombstone, alreadyErased: false }
+  if (member.erasedAt) return { eligible: false, reason: "erased", alreadyErased: true }
+  if (member.mergedIntoId) return { eligible: false, reason: "tombstone", alreadyErased: false }
   return { eligible: true }
 }
 

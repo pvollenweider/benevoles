@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { randomInt } from "node:crypto"
 import { z } from "zod"
 import { LIVE_STATUSES, isUniqueViolation } from "@/lib/registration-capacity"
@@ -9,9 +10,6 @@ import { publicShifts } from "@/lib/role-assignment"
 import {
   type AdminGroupLink,
   GROUP_LINK_NAME_MAX,
-  GROUP_LINK_NAME_REQUIRED,
-  GROUP_LINK_NAME_TOO_LONG,
-  GROUP_LINK_ROLES_REQUIRED,
   cleanRoleNames,
   generateGroupCode,
   groupLinkStats,
@@ -20,6 +18,8 @@ import {
   sameGroupName,
 } from "@/lib/group-links"
 
+const say = frenchAnswers("messageAnswers")
+
 /**
  * Server side of the share links per group (#947): validation of the admin form, the event's live
  * roles, the unique code and the shape the admin list reads. Reads go through the caller's
@@ -27,7 +27,7 @@ import {
  */
 
 export const groupLinkInput = z.object({
-  name: z.string().trim().min(1, GROUP_LINK_NAME_REQUIRED).max(GROUP_LINK_NAME_MAX, GROUP_LINK_NAME_TOO_LONG),
+  name: z.string().trim().min(1, say("groupLink.name")).max(GROUP_LINK_NAME_MAX, say("groupLink.nameTooLong", { max: String(GROUP_LINK_NAME_MAX) })),
   roleNames: z.array(z.string().max(100)).max(100),
   hideFull: z.boolean().optional().default(false),
 })
@@ -69,7 +69,7 @@ export async function liveRoleNames(db: Db, eventId: string): Promise<string[]> 
 export function checkRoles(requested: string[], live: string[]): { ok: true; roleNames: string[] } | { ok: false; error: string } {
   const liveSet = new Set(live)
   const roleNames = cleanRoleNames(requested).filter((n) => liveSet.has(n))
-  if (roleNames.length === 0) return { ok: false, error: GROUP_LINK_ROLES_REQUIRED }
+  if (roleNames.length === 0) return { ok: false, error: say("groupLink.roles") }
   return { ok: true, roleNames }
 }
 

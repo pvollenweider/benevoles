@@ -1,5 +1,6 @@
+import { messageSchema } from "../targeted-message-schema"
 import { describe, it, expect } from "vitest"
-import { audienceFromQuery, audienceLabel, countDeclinedExcluded, messagePageHref, messageSchema, recipientCountFailure, recipientCountOutcome, writeToSectorLabel, selectInvitedWithoutShift, selectRecipients, type RecipientRegistration } from "../targeted-message"
+import { audienceFromQuery, audienceLabel, countDeclinedExcluded, messagePageHref, recipientCountFailure, recipientCountOutcome, writeToSectorLabel, selectInvitedWithoutShift, selectRecipients, type RecipientRegistration } from "../targeted-message"
 import { textsOf } from "@/i18n/testing"
 
 const tMsg = textsOf("targetedMessage")

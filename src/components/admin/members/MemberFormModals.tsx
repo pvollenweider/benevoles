@@ -11,13 +11,12 @@ import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
 import { MEMBER_NOTES_MAX } from "@/lib/text-limits"
 import { parseTags, type Member } from "@/lib/members-list"
-import { MEMBER_TAGS_HINT as TAGS_HINT } from "@/lib/role-reservation"
 import { AVAILABILITY_NOTE_MAX, AVAILABILITY_PERIODS, type AvailabilityPeriod } from "@/lib/availability"
 import type { FocusCandidate } from "@/lib/focus-return"
 import RequiredMark from "@/components/RequiredMark"
 import { addressCorrected } from "@/lib/member-address-change"
 import { memberEditBody } from "@/lib/member-edit-body"
-import { EMAIL_REMOVAL_ERROR, EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from "@/lib/member-email-removal"
+import { emailRemovalRefused } from "@/lib/member-email-removal"
 import { looksLikeEmail } from "@/lib/email-format"
 
 
@@ -37,7 +36,7 @@ const availabilityTexts = (t: Texts, tShared: ReturnType<typeof useTranslations<
 function memberProblem(t: Texts, v: { firstName: string; lastName: string; email: string; savedEmail?: string | null }): { field: FieldKey; message: string } | null {
   if (!v.firstName.trim()) return { field: "firstName", message: t("problems.firstName") }
   if (!v.lastName.trim()) return { field: "lastName", message: t("problems.lastName") }
-  if (emailRemovalRefused(v.savedEmail, v.email)) return { field: "email", message: EMAIL_REMOVAL_ERROR }
+  if (emailRemovalRefused(v.savedEmail, v.email)) return { field: "email", message: t("problems.emailRemoved") }
   if (v.email.trim() && !looksLikeEmail(v.email.trim())) return { field: "email", message: t("problems.email") }
   return null
 }
@@ -94,11 +93,11 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
         <Field
           label={t("email")} type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off"
           liveHint
-          hint={emailRemovalRefused(member.email, email) ? EMAIL_REMOVAL_REFUSED
+          hint={emailRemovalRefused(member.email, email) ? t("emailKept")
             : looksLikeEmail(email.trim()) && addressCorrected(member.email, email) ? t("linksRenewed") : undefined}
         />
         <Field label={t("phone")} type="tel" value={phone} onChange={setPhone} autoComplete="off" />
-        <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("edit.tagsHint")} hint={TAGS_HINT} />
+        <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("edit.tagsHint")} hint={t("tagsAccess")} />
         <Field label={t("notes")} value={notes} onChange={setNotes} multiline maxLength={MEMBER_NOTES_MAX} />
         <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t, tShared)} />
         <div className="flex items-center gap-2">
@@ -161,7 +160,7 @@ export function AddMemberModal({ onClose, onCreated }: { onClose: () => void; on
         </div>
         <Field label={t("email")} type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off" />
         <Field label={t("phone")} type="tel" value={phone} onChange={setPhone} autoComplete="off" />
-        <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("add.tagsHint")} hint={TAGS_HINT} />
+        <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("add.tagsHint")} hint={t("tagsAccess")} />
         <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t, tShared)} />
         <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
         <Actions busy={busy} onClose={onClose} label={t("add.create")} />

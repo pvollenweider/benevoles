@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { clockSchema } from "./shift-time-schema"
+import { civilDateSchema } from "./civil-date-schema"
 import { z } from "zod"
-import { civilDateSchema } from "./civil-date"
+
 import { cappedText } from "./text-limits-schema"
 import { SHOW_NAME_MAX, SHOW_SCHEDULE_MAX } from "./text-limits"
-import { clockSchema } from "./shift-time"
+
 
 /** The shows of an event's schedule, as the create and update routes of an event receive them. */
 export const showScheduleSchema = z.array(z.object({

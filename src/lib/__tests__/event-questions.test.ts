@@ -1,7 +1,8 @@
+import { questionChangeProblem } from "../question-rules"
 import { describe, it, expect } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import { numberRangeText } from "../question-text"
-import { answerText, checkAnswers, parseWholeNumber, questionChangeProblem, planAnswerWrites, NUMBER_ANSWER_MAX } from "../event-questions"
+import { answerText, checkAnswers, parseWholeNumber, planAnswerWrites, NUMBER_ANSWER_MAX } from "../event-questions"
 import { questionSchema } from "../event-questions-schema"
 
 const words = textsOf("questions")

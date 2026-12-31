@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { memberWriteRefusal } from "./member-record-answer"
 import { frenchAnswers } from "@/i18n/answers"
-import { memberWriteRefusal } from "./member-erasure"
 import { clearShiftDeclines } from "./shift-decline-clear"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"

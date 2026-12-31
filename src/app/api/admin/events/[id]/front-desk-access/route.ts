@@ -21,7 +21,7 @@ import { rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import { apexBaseUrl } from "@/lib/urls"
 import { orgTimeZone } from "@/lib/time-zone"
-import { ADMIN_INVITE_PENDING_ERROR, canInviteAdmins } from "@/lib/org-approval"
+import { canInviteAdmins } from "@/lib/org-approval"
 import { findAdminEmailHolder } from "@/lib/admin-invitation-server"
 import { isNeverActivated, NEVER_ACTIVATED_WHERE } from "@/lib/admin-invitation"
 import { FRONT_DESK_ROLE, ORGANIZER_ROLE, OWNER_ROLE } from "@/lib/permissions"
@@ -37,6 +37,7 @@ import {
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("registrationAnswers")
+const settings = frenchAnswers("settingsAnswers")
 
 export const dynamic = "force-dynamic"
 
@@ -119,7 +120,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true, outboundEmailApprovedAt: true } })
   if (!org) return notFoundResponse(common("orgUnknown"))
   // A space awaiting validation invites nobody yet (#1045), like the team's own invitations.
-  if (!canInviteAdmins(org)) return NextResponse.json({ error: ADMIN_INVITE_PENDING_ERROR, code: "org_pending" }, { status: 403 })
+  if (!canInviteAdmins(org)) return NextResponse.json({ error: settings("invitePending"), code: "org_pending" }, { status: 403 })
 
   // Counted before the address is looked up, whatever the outcome, so the budget also bounds
   // attempts on addresses that receive nothing.

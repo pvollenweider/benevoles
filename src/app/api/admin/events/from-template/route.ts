@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { civilDateSchema } from "@/lib/civil-date-schema"
 import { frenchAnswers } from "@/i18n/answers"
 import { eventKindOf } from "@/lib/event-kind"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
-import { civilDateSchema } from "@/lib/civil-date"
+
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError } from "@/lib/api-error"

@@ -12,9 +12,6 @@ import { deleteGroupLinkRecap } from "@/lib/action-recap"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import {
   GROUP_LINK_NAME_MAX,
-  GROUP_LINK_NAME_REQUIRED,
-  GROUP_LINK_NAME_ERRORS,
-  GROUP_LINK_ROLES_REQUIRED,
   groupLinkStatsText,
   type AdminGroupLink,
 } from "@/lib/group-links"
@@ -177,7 +174,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
                       <p className="text-sm text-amber-900">{t("showsAll")}</p>
                     )}
                     <p className="text-sm text-gray-700">
-                      {groupLinkStatsText({ registrations: link.registrations, people: link.people })}
+                      {groupLinkStatsText(t, { registrations: link.registrations, people: link.people })}
                       {link.registrations > 0 && (
                         <>
                           {" · "}
@@ -274,8 +271,8 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!values.name.trim()) { fail(GROUP_LINK_NAME_REQUIRED, "name", nameRef.current); return }
-    if (values.roleNames.length === 0) { fail(GROUP_LINK_ROLES_REQUIRED, "roles", firstRoleRef.current); return }
+    if (!values.name.trim()) { fail(t("form.nameNeeded"), "name", nameRef.current); return }
+    if (values.roleNames.length === 0) { fail(t("form.rolesNeeded"), "roles", firstRoleRef.current); return }
     const outcome = await submit<AdminGroupLink>(() => fetch(
       link ? `/api/admin/events/${eventId}/group-links/${link.id}` : `/api/admin/events/${eventId}/group-links`,
       {
@@ -286,8 +283,8 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
     ), { silent: true })
     if (!outcome.ok) {
       if (!outcome.error) return // a second click while the first request runs
-      // The server names the field; its name messages are these two, anything else is about the roles.
-      const roleField = !GROUP_LINK_NAME_ERRORS.includes(outcome.error)
+      // The server names the field; anything but the name is about the roles.
+      const roleField = outcome.field !== "name"
       const fieldError = outcome.status === 400 || outcome.status === 409
       fail(outcome.error, fieldError ? (roleField ? "roles" : "name") : undefined, fieldError ? (roleField ? firstRoleRef.current : nameRef.current) : null)
       return

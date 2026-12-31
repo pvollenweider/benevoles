@@ -25,7 +25,6 @@ vi.mock("../token-vault", () => ({
 }))
 vi.mock("../utils", () => { let n = 0; return { generateToken: () => `new-${++n}` } })
 
-import { MEMBER_TOMBSTONE_WRITE } from "../member-erasure"
 import { ALREADY_LIVE, restoreRegistration } from "../registration-restore-action"
 import { answerRow, availabilityShift, availabilityTx } from "./fixtures/availability-tx"
 
@@ -107,7 +106,7 @@ describe("restoreRegistration (#809)", () => {
   it("refuses to restore for a member whose data was erased: 409, nothing written", async () => {
     const { db, tx } = makeDb({ reg: { ...reg, volunteer: { ...reg.volunteer, erasedAt: new Date() } } })
     const out = await restoreRegistration(db, actor, "r1", before)
-    expect(out).toEqual({ ok: false, httpStatus: 409, error: MEMBER_TOMBSTONE_WRITE.erased })
+    expect(out).toEqual({ ok: false, httpStatus: 409, error: "Les données personnelles de cette fiche ont été effacées : elle ne peut plus être inscrite ni modifiée." })
     expect(tx.registration.updateMany).not.toHaveBeenCalled()
     expect(enqueueNotifications).not.toHaveBeenCalled()
     expect(logEvent).not.toHaveBeenCalled()
@@ -116,7 +115,7 @@ describe("restoreRegistration (#809)", () => {
   it("refuses to restore for a member merged into another: 409, nothing written", async () => {
     const { db, tx } = makeDb({ reg: { ...reg, volunteer: { ...reg.volunteer, mergedIntoId: "v2" } } })
     const out = await restoreRegistration(db, actor, "r1", before)
-    expect(out).toEqual({ ok: false, httpStatus: 409, error: MEMBER_TOMBSTONE_WRITE.merged })
+    expect(out).toEqual({ ok: false, httpStatus: 409, error: "Cette fiche a été fusionnée dans une autre : inscrivez ou modifiez la fiche conservée." })
     expect(tx.registration.updateMany).not.toHaveBeenCalled()
     expect(logEvent).not.toHaveBeenCalled()
   })
@@ -124,7 +123,7 @@ describe("restoreRegistration (#809)", () => {
   it("re-reads the member under the lock: an erasure committed meanwhile refuses the restore", async () => {
     const { db, tx } = makeDb({ lockedVolunteer: { erasedAt: new Date(), mergedIntoId: null } })
     const out = await restoreRegistration(db, actor, "r1", before)
-    expect(out).toEqual({ ok: false, httpStatus: 409, error: MEMBER_TOMBSTONE_WRITE.erased })
+    expect(out).toEqual({ ok: false, httpStatus: 409, error: "Les données personnelles de cette fiche ont été effacées : elle ne peut plus être inscrite ni modifiée." })
     expect(tx.registration.updateMany).not.toHaveBeenCalled()
     expect(enqueueNotifications).not.toHaveBeenCalled()
     expect(logEvent).not.toHaveBeenCalled()

@@ -4,7 +4,7 @@
 import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
+import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { registrationToken } from "@/lib/token-vault"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -40,7 +40,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     include: { event: { select: { id: true, slug: true, publicStatus: true, title: true, location: true, latitude: true, longitude: true, updatedAt: true, organization: { select: { slug: true, timeZone: true, updatedAt: true, ...ORG_LIFECYCLE_SELECT } } } } },
   })
   if (!registration) return errorPage(replySentence("notFound"), 404)
-  if (!orgLinksOpen(registration.event.organization)) return errorPage(ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS)
+  if (!orgLinksOpen(registration.event.organization)) return errorPage(say("spaceUnavailable"), ORG_UNAVAILABLE_STATUS)
 
   const regs = await prisma.registration.findMany({
     where: { volunteerId: registration.volunteerId, eventId: registration.eventId, status: "active", ...(only ? { id: only } : {}) },

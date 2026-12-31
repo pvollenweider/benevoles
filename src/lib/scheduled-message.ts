@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
-import { z } from "zod"
-import { messageSchema, type Audience, type TargetedMessageTexts } from "./targeted-message"
+import { type Audience, type TargetedMessageTexts } from "./targeted-message"
 import { localDateTimeToUtc } from "./time-zone"
 import type { SCHEDULED_MESSAGE_STATUSES } from "./statuses"
 
@@ -22,12 +21,6 @@ export const SCHEDULE_DELAY_MINUTES = 5
 export const SCHEDULE_STALE_CLAIM_MS = 15 * 60 * 1000
 
 export type ScheduledStatus = (typeof SCHEDULED_MESSAGE_STATUSES)[number]
-
-export const scheduleSchema = messageSchema.omit({ dryRun: true }).extend({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "La date d'envoi est obligatoire."),
-  time: z.string().regex(/^\d{2}:\d{2}$/, "L'heure d'envoi est obligatoire."),
-})
-export type ScheduleInput = z.infer<typeof scheduleSchema>
 
 /** Today's date (YYYY-MM-DD) and the time (HH:MM) in `timeZone` at `now`. */
 export function localNow(now: Date, timeZone: string): { date: string; time: string } {

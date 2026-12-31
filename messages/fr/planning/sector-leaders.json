@@ -58,5 +58,6 @@
     "archived": "{count} {count, plural, one {responsable} other {responsables}}, dont {archived} sur un secteur archivé",
     "both": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur un poste aux créneaux tous annulés et {archived} sur un secteur archivé"
   },
-  "others": "Autres postes"
+  "others": "Autres postes",
+  "titleWithoutSectors": "Responsables de secteur"
 }

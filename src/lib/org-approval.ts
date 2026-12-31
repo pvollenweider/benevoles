@@ -34,13 +34,6 @@ export function canEmailThirdParties(org: Pick<OrgApprovals, "outboundEmailAppro
 /** Prisma filter of an organisation whose public pages may answer: active and allowed to publish. */
 export const PUBLIC_ORG_WHERE = { active: true, publicationApprovedAt: { not: null } } as const
 
-/** Shown when a space awaiting validation asks for the publication (#810), with no promised delay. */
-export const PUBLICATION_REQUESTED_MESSAGE =
-  "Votre espace est prêt ! Vous pouvez immédiatement préparer votre événement. Sa publication et l'envoi d'invitations seront possibles après une courte vérification de votre inscription. Vous recevrez un email dès que votre espace sera activé."
-
-export const PUBLICATION_PENDING_ERROR =
-  "Votre espace est en attente de validation : la publication sera possible dès qu'il sera activé. Vous recevrez un email."
-
 /**
  * Whether a pending organisation may email this address: only one of the addresses the caller
  * passes, its active owner account created by the sign-up (`signupOwnerEmails`, #1045).
@@ -77,6 +70,3 @@ export function signupOwnerEmails(orgCreatedAt: Date | string, admins: readonly 
 export function canInviteAdmins(org: Pick<OrgApprovals, "outboundEmailApprovedAt">): boolean {
   return canEmailThirdParties(org)
 }
-
-export const ADMIN_INVITE_PENDING_ERROR =
-  "Votre espace est en attente de validation. Vous pourrez inviter d'autres organisateurs une fois qu'il sera validé ; vous recevrez un email."

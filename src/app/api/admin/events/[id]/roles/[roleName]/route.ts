@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { answerConditionSettingProblem } from "@/lib/question-rules"
 import { frenchAnswers } from "@/i18n/answers"
 import { deletePosteNotes, renamePosteNotes } from "@/lib/team-notes-server"
 import { lockPosteTasks, renamePosteTasks, retirePosteTasks } from "@/lib/poste-tasks-server"
@@ -16,7 +17,7 @@ import { cancelShift } from "@/lib/shift-cancel"
 import { COLOR_OPTIONS } from "@/lib/roles"
 import { capacityPlan, roleMinimumPlan } from "@/lib/shift-quick-edit"
 import { parseTagList } from "@/lib/role-reservation"
-import { answerConditionSettingProblem } from "@/lib/role-answer"
+
 import { removeRoleFromLink, renameRoleInLink } from "@/lib/group-links"
 import { leaderRenamePlan } from "@/lib/sector-leader-rename"
 import { isCivilDate } from "@/lib/civil-date"

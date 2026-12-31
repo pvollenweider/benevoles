@@ -12,5 +12,3 @@ export function inviteLink(appUrl: string | undefined, token: string): string {
   const base = trimEndChars((appUrl && appUrl.trim() ? appUrl.trim() : "http://localhost:3000"), "/")
   return `${base}/admin/accept-invite?token=${encodeURIComponent(token)}`
 }
-
-export const RESENT_LINK_NOTICE = "Un nouveau lien a été généré : l'ancien ne fonctionne plus. Celui-ci est identique à celui de l'email."

@@ -1,16 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { civilDateSchema, shiftsOutsidePeriodError } from "@/lib/civil-date-schema"
 import { frenchAnswers } from "@/i18n/answers"
 import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
-import { canPublish, PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
+import { canPublish } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
-import { isValidWindow, localInputToUtc, OPEN_WEEKS_MAX, OPEN_WEEKS_MIN, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
+import { isValidWindow, localInputToUtc, OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "@/lib/registration-window"
 import { lockWorkloadExclusive } from "@/lib/workload-guard"
-import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod, shiftsOutsidePeriodError } from "@/lib/civil-date"
-import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
+import { isOrderedPeriod } from "@/lib/civil-date"
+import { isCoordinatePair } from "@/lib/map-link"
 import { ACCENT_KEYS } from "@/lib/event-accent"
 import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -87,7 +88,7 @@ const schema = z.object({
   ...dayContactSchema,
   /** Volunteer self-cancellation deadline (#946): days and hours before each shift, null = until the start. */
   ...cancelDeadlineSchema,
-}).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] })
+}).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireOrgSession()
@@ -133,7 +134,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // publication without a live shift.
   if (isPublishing(owned.publicStatus, data.publicStatus)) {
     // An organisation awaiting validation (#810) prepares everything but publishes nothing.
-    if (!canPublish(owned.organization)) return NextResponse.json({ error: PUBLICATION_PENDING_ERROR, code: "publication_pending" }, { status: 409 })
+    if (!canPublish(owned.organization)) return NextResponse.json({ error: say("publicationPending"), code: "publication_pending" }, { status: 409 })
     const blocker = await publishBlocker(db, id)
     if (blocker) return NextResponse.json({ error: blocker }, { status: 409 })
   }
@@ -141,7 +142,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const nextStart = data.startDate ?? owned.startDate.toISOString().slice(0, 10)
   const nextEnd = data.endDate ?? owned.endDate.toISOString().slice(0, 10)
   if ((data.startDate || data.endDate) && !isOrderedPeriod(nextStart, nextEnd)) {
-    return NextResponse.json({ error: DATE_ORDER_ERROR }, { status: 400 })
+    return NextResponse.json({ error: common("date.order") }, { status: 400 })
   }
   const updateData: Record<string, unknown> = { ...data }
   // The schedule arrives as local times: convert in the organisation's zone, keep the order.
@@ -151,7 +152,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (data.registrationClosesAt !== undefined) updateData.registrationClosesAt = toInstant(data.registrationClosesAt)
   const nextOpens = data.registrationOpensAt !== undefined ? (updateData.registrationOpensAt as Date | null) : owned.registrationOpensAt
   const nextCloses = data.registrationClosesAt !== undefined ? (updateData.registrationClosesAt as Date | null) : owned.registrationClosesAt
-  if (!isValidWindow(nextOpens, nextCloses)) return NextResponse.json({ error: WINDOW_ORDER_ERROR }, { status: 400 })
+  if (!isValidWindow(nextOpens, nextCloses)) return NextResponse.json({ error: say("windowOrder") }, { status: 400 })
   if (data.startDate) updateData.startDate = new Date(data.startDate)
   if (data.endDate) updateData.endDate = new Date(data.endDate)
 

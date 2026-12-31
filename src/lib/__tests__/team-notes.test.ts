@@ -69,12 +69,12 @@ it("mixes the teams' and the organisation's notes, newest first, up to the limit
 describe("« Envoyer par email » on a note of the organisation", () => {
   const note = { roleName: "Bar", text: "Chambre froide réparée." }
   it("starts from the text and its poste, with the note's id alone in the address", () => {
-    expect(noteMessage(note, ["Bar", "Accueil"], 120)).toEqual({ gone: false, roleName: "Bar", subject: "Info pour le poste « Bar »", message: note.text, posteGone: false })
+    expect(noteMessage(textsOf("writeMessage"), note, ["Bar", "Accueil"], 120)).toEqual({ gone: false, roleName: "Bar", subject: "Info pour le poste « Bar »", message: note.text, posteGone: false })
     expect(noteMessageHref("evt", "n 1")).toBe("/admin/events/evt/message?mot=n%201#message-write")
   })
   it("says when the poste or the note is gone, and never makes a subject too long", () => {
-    expect(noteMessage(note, ["Accueil"], 120)).toMatchObject({ posteGone: true })
-    expect(noteMessage(null, ["Bar"], 120)).toEqual({ gone: true })
-    expect(noteMessage({ ...note, roleName: "x".repeat(120) }, [], 120)).toMatchObject({ subject: "Info pour l'équipe" })
+    expect(noteMessage(textsOf("writeMessage"), note, ["Accueil"], 120)).toMatchObject({ posteGone: true })
+    expect(noteMessage(textsOf("writeMessage"), null, ["Bar"], 120)).toEqual({ gone: true })
+    expect(noteMessage(textsOf("writeMessage"), { ...note, roleName: "x".repeat(120) }, [], 120)).toMatchObject({ subject: "Info pour l'équipe" })
   })
 })

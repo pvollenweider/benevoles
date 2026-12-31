@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 const member = (over: Partial<Member> & { id: string }): Member => ({
   firstName: "Alice", lastName: "Martin", email: "alice@x.ch", phone: null, tags: [], active: true,
   hoursTotal: 0, hoursAttested: 0, lastShiftDate: null, lastPresenceDate: null, notes: null,
-  addressStatus: { kind: "ok" }, deletion: { eligible: false, reason: "Cette fiche est encore active. Désactivez-la d'abord." }, ...over,
+  addressStatus: { kind: "ok" }, deletion: { eligible: false, reason: "active" }, ...over,
 })
 
 afterEach(() => {
@@ -133,7 +133,7 @@ describe("MembersManager — deleting a member", () => {
   it("shows « Supprimer » only for an eligible row, never a dead button for the others", () => {
     const members = [
       member({ id: "a", lastName: "Eligible", deletion: { eligible: true } }),
-      member({ id: "b", lastName: "Active", active: true, deletion: { eligible: false, reason: "Cette fiche est encore active. Désactivez-la d'abord." } }),
+      member({ id: "b", lastName: "Active", active: true, deletion: { eligible: false, reason: "active" } }),
     ]
     render(<MembersManager initialMembers={members} allTags={[]} defaultHoursPeriod={period} />)
     expect(screen.getByRole("button", { name: "Supprimer Alice Eligible" })).toBeInTheDocument()

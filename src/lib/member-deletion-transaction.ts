@@ -24,6 +24,7 @@
  * imported from src/lib modules reachable by client components (see CLAUDE.md).
  */
 
+import { RETENTION_DAYS } from "./retention"
 import { frenchAnswers } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { memberDeletionEligibility, type MemberDeletionEligibility } from "./member-deletion"
@@ -56,7 +57,7 @@ export interface MemberDeletionResult {
 
 /** Message shown in the 409: the pure rule's reason when it's known, a generic fallback otherwise. */
 function conflictMessage(eligibility: MemberDeletionEligibility): string {
-  return eligibility.eligible ? say("notDeletable") : eligibility.reason
+  return eligibility.eligible ? say("notDeletable") : say(`deletion.${eligibility.reason}`, { days: String(RETENTION_DAYS.mergedMemberTombstone) })
 }
 
 /**

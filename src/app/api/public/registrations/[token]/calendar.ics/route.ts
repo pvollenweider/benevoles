@@ -4,7 +4,7 @@
 import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
+import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgTimeZone } from "@/lib/time-zone"
 import { eventPublicUrl, orgBaseUrl } from "@/lib/urls"
 import { buildIcs } from "@/lib/ics"
@@ -76,7 +76,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
 
   // The address stays valid but gives nothing while the organisation is closed; it works again
   // once the organisation is reactivated.
-  if (!orgLinksOpen(anchor.event.organization)) return text(ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS)
+  if (!orgLinksOpen(anchor.event.organization)) return text(say("spaceUnavailable"), ORG_UNAVAILABLE_STATUS)
 
   const { event } = anchor
   const regs = await prisma.registration.findMany({

@@ -33,9 +33,6 @@ export function orgLinksOpen(org: OrgLifecycleState | null | undefined): boolean
 /** The machine-readable refusal the pages recognise. */
 export const ORG_UNAVAILABLE_CODE = "org_unavailable"
 
-/** What a refused link answers: no detail about the organisation's state. */
-export const ORG_UNAVAILABLE_ERROR = "Cet espace n'est pas disponible."
-
 export const ORG_UNAVAILABLE_STATUS = 403
 
 /** Whether a JSON answer is that refusal. */

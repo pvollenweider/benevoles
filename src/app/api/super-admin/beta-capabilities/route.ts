@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { parseCapabilityRequest } from "@/lib/beta-decisions"
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { readOpenBetaCapabilities, setOpenBetaCapabilities } from "@/lib/beta-access"
-import { parseCapabilityRequest } from "@/lib/beta-capabilities"
+
 
 /** The capabilities open for a beta trial (#1168): super admin only, effective at once. */
 export async function GET() {

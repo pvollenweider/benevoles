@@ -68,8 +68,6 @@ export function parseCoordinates(input: string | null | undefined): Coordinates 
   return null
 }
 
-export const COORDINATE_PAIR_ERROR = "La latitude et la longitude vont ensemble : indiquez les deux, ou aucune."
-
 /**
  * A request body's coordinates form a pair: both absent (untouched), both null (cleared) or both
  * numbers. A lone value would be combined with the other half of another point (#191 audit).

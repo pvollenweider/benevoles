@@ -18,16 +18,26 @@
   "delete": {
     "failed": "La suppression n'a pas abouti. Réessayez.",
     "name": "Supprimer {memberName}",
-    "button": "Supprimer"
+    "button": "Supprimer",
+    "blocked": {
+      "tombstone": "Suppression impossible. C'est une fiche fusionnée : elle est supprimée automatiquement {days} jours après la fusion.",
+      "active": "Suppression impossible. Cette fiche est encore active. Désactivez-la d'abord.",
+      "hasRegistrations": "Suppression impossible. Cette fiche a des inscriptions, quel que soit leur statut : elles doivent rester dans l'historique des événements.",
+      "notFound": "Suppression impossible. Non trouvé."
+    }
   },
   "offline": "Connexion impossible : rien n'a changé. Réessayez.",
   "erase": {
     "done": "Les données personnelles de cette fiche ont été effacées le {date}. {text}",
-    "refused": "Les données personnelles de cette fiche ne peuvent pas être effacées : {reason}",
     "failed": "L'effacement n'a pas abouti : rien n'a changé. Réessayez.",
     "name": "Effacer les données personnelles de {memberName}",
     "button": "Effacer les données personnelles",
-    "confirm": "Pour confirmer, saisissez « {word} »"
+    "confirm": "Pour confirmer, saisissez « {word} »",
+    "refusedFor": {
+      "tombstone": "Les données personnelles de cette fiche ne peuvent pas être effacées : c'est une fiche fusionnée dans une autre : effacez les données de la fiche conservée.",
+      "erased": "Les données personnelles de cette fiche ne peuvent pas être effacées : les données personnelles de cette fiche ont déjà été effacées.",
+      "notFound": "Les données personnelles de cette fiche ne peuvent pas être effacées : non trouvé."
+    }
   },
   "absences": {
     "noFrom": "Indiquez la date de début.",
