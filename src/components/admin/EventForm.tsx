@@ -31,7 +31,6 @@ import { TEAM_NOTE_ACCESS_DAYS } from "@/lib/team-notes"
 import EventKindRadios from "@/components/admin/EventKindRadios"
 import { EVENT_KIND_TITLE } from "@/lib/event-kind-copy"
 import type { EventKind } from "@/lib/event-kind"
-import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "@/lib/registration-series-copy"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -154,7 +153,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
 
   const [form, setForm]       = useState<EventFormData>({ ...defaultData, confirmationMessage: t("defaultConfirmation"), ...initialData })
   // « La veille » chosen on an event that sends no reminder the day before (#1933).
-  const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? seriesDefaultEveWarning(seriesEveGap) : null
+  const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? t(`seriesReminders.eveGap.${seriesEveGap}`) : null
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
   const cancelErrors = cancelDeadlineFormErrors(form.cancelDeadline)
   // The new-event page chooses the window above this form (#1918).
@@ -822,7 +821,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             </select>
             <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
               {form.remindersEnabled
-                ? SERIES_DEFAULT_HINT
+                ? t("seriesReminders.hint")
                 : t("seriesReminders.off")}
             </p>
             {/* Its own paragraph, in the description too; the status line voices it when the choice

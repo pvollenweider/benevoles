@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import { deadlineMoment, hasEarlierDeadline, selfCancelDeadline, type CancelDeadlineSetting, type SelfCancelReason, type ShiftWhen } from "./cancel-deadline"
+import { deadlineMoment, hasEarlierDeadline, selfCancelDeadline, type CancelDeadlineSetting, type MomentTexts, type SelfCancelReason, type ShiftWhen } from "./cancel-deadline"
 import { teamNameOf } from "./team-name"
 
 /**
@@ -35,9 +35,9 @@ export const cancelRefusedError = (t: CancelDeadlineTexts, reason: SelfCancelRea
  * The cancellation line of an automatic reminder, for the group's first shift; null without an
  * earlier deadline. Says the date while it is ahead, and who to tell once it has passed.
  */
-export function reminderCancelNotice(t: CancelDeadlineTexts, shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date, organizationName?: string | null): string | null {
+export function reminderCancelNotice(t: CancelDeadlineTexts, tTime: MomentTexts, shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date, organizationName?: string | null): string | null {
   if (!hasEarlierDeadline(setting)) return null
   const team = teamNameOf(organizationName)
   const deadline = selfCancelDeadline(shift, setting, timeZone)
-  return now.getTime() < deadline.getTime() ? t("until", { moment: deadlineMoment(deadline, timeZone), team }) : t("passed", { team })
+  return now.getTime() < deadline.getTime() ? t("until", { moment: deadlineMoment(tTime, deadline, timeZone), team }) : t("passed", { team })
 }

@@ -405,3 +405,13 @@ test("Frise popover: places saved by clicking an admin link are still shown afte
   await expect(page).toHaveURL(shiftsUrl)
   await expect(bar).toContainText("0/9")
 })
+
+test("the form that repeats a shift names the days and the weeks of the month", async ({ page }) => {
+  await openShiftsPage(page)
+  await page.getByRole("button", { name: "Répéter un créneau" }).click()
+  const form = page.getByRole("region", { name: "Répéter un créneau" })
+  await expect(form.getByRole("checkbox", { name: "lundi" })).toBeVisible()
+  await expect(form.getByRole("checkbox", { name: "dimanche" })).toBeVisible()
+  // A missing zone of texts shows its key: « rhythm.day ».
+  await expect(form).not.toContainText("rhythm.")
+})

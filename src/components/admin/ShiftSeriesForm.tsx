@@ -50,6 +50,7 @@ type Props = {
 export default function ShiftSeriesForm({ panelId, eventId, dates, existingShifts, onCreated, onClose, sectors = null }: Props) {
   const t = useTranslations("shiftSeries")
   const tFields = useTranslations("shiftFields")
+  const tCommon = useTranslations("common")
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [roleName, setRoleName] = useState("")
@@ -319,7 +320,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
               {slots.map((s, i) => (
                 <li key={i}>
                   <span aria-hidden="true">{fmtRange(s.startTime, s.endTime)}</span>
-                  <span className="sr-only">{spokenTimeRange(s.startTime, s.endTime)}</span>
+                  <span className="sr-only">{spokenTimeRange(tCommon, s.startTime, s.endTime)}</span>
                   {s.date !== date && <span className="text-xs text-gray-600"> {t("nextDay")}</span>}
                 </li>
               ))}

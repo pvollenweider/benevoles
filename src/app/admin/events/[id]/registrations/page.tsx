@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
@@ -30,7 +30,7 @@ import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { createHash } from "node:crypto"
 import AdminSeriesSection from "@/components/admin/registrations/AdminSeriesSection"
 import { adminSeriesView } from "@/lib/registration-series-admin"
-import { seriesRhythm } from "@/lib/registration-series-copy"
+import { rhythmIn } from "@/lib/rhythm-texts"
 import { sectorFilterAnnouncement, sectorFilterOptions, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 import { compareCodeUnits } from "@/lib/sort-order"
 import ViewTexts from "@/i18n/ViewTexts"
@@ -49,6 +49,9 @@ export default async function RegistrationsPage({
 }) {
   const t = await getTranslations("registrationList")
   const tSectors = await getTranslations("sectors")
+  const tCommon = await getTranslations("common")
+  const tRhythm = await getTranslations("rhythm")
+  const rhythm = rhythmIn((key, values) => tRhythm(key, values as never), await getLocale())
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -94,7 +97,7 @@ export default async function RegistrationsPage({
     db.eventVolunteerLimit.findMany({ where: { eventId: event.id }, select: { volunteerId: true, values: true } }),
     db.eventPlace.findMany({ where: { eventId: event.id }, select: { id: true, name: true } }),
     loadOrganiserSwaps(db, id),
-    loadRecentCancellations(db, id, orgTimeZone(event.organization), now, sector.shiftWhere),
+    loadRecentCancellations(tCommon, db, id, orgTimeZone(event.organization), now, sector.shiftWhere),
     loadOrganiserHandovers(db, id, now),
   ])
   const personalLimits = Object.fromEntries(limitRows
@@ -118,7 +121,7 @@ export default async function RegistrationsPage({
   const leaderKeys = leaderKeySet(event.sectorLeaders)
   // Series (#1921): the section, and the rhythm of each row's live series for its badge.
   const seriesView = await adminSeriesView(db, id, orgTimeZone(event.organization), new Date())
-  const seriesRhythmById = new Map((seriesView?.series ?? []).map((s) => [s.id, seriesRhythm(s.pattern)]))
+  const seriesRhythmById = new Map((seriesView?.series ?? []).map((s) => [s.id, rhythm(s.pattern)]))
   // The list keeps its rows in client state: remounted when the page's rows changed (a series
   // started or stopped from the section above), never otherwise, so its filters stay.
   const rowsKey = createHash("sha1")
@@ -128,7 +131,7 @@ export default async function RegistrationsPage({
     .digest("hex").slice(0, 12)
 
   return (
-    <ViewTexts views={["availabilityFit", "manualAdd", "organiserSeries", "registrationConfirmations", "registrationDecisions", "registrationList", "sectors", "shiftOverride", "swapApprovals"]}>
+    <ViewTexts views={["availabilityFit", "common", "manualAdd", "organiserSeries", "registrationConfirmations", "registrationDecisions", "registrationList", "rhythm", "sectors", "shiftOverride", "swapApprovals"]}>
     <div className="space-y-6">
       <div>
         <div className="flex items-start justify-between gap-3 flex-wrap">

@@ -7,6 +7,7 @@ import {
   adminCommitText, adminCreatedMessage, adminOfferLine, adminOfferTitle, adminPreviewText, adminRemoveAheadLabel,
   adminSeriesActionLabel, adminSeriesLine, adminSlotHint, adminStopConfirmLabel, adminStoppedMessage, adminStopText,
 } from "@/lib/registration-series-admin-copy"
+import { frenchRhythm } from "../rhythm-answer"
 
 const t = textsOf("organiserSeries")
 
@@ -15,15 +16,15 @@ const slot = { person: "Claire Martin", pattern: tue, roleName: "Caisse", startT
 
 describe("organiser's series copy (#1921)", () => {
   it("reads each line as one sentence", () => {
-    expect(adminSeriesLine(t, { ...slot, untilDay: "2031-06-24", ahead: 8 })).toBe("Claire Martin, chaque mardi, Caisse 17:00–20:00, jusqu'au 24 juin 2031, 8 dates à venir")
-    expect(adminOfferLine(t, { ...slot, firstDay: "2031-03-04" })).toBe("Claire Martin, chaque mardi, Caisse 17:00–20:00, à partir du 4 mars 2031")
-    expect(adminSlotHint(t, slot)).toBe(" : Claire Martin, chaque mardi, Caisse 17:00–20:00")
+    expect(adminSeriesLine(t, frenchRhythm, { ...slot, untilDay: "2031-06-24", ahead: 8 })).toBe("Claire Martin, chaque mardi, Caisse 17:00–20:00, jusqu'au 24 juin 2031, 8 dates à venir")
+    expect(adminOfferLine(t, frenchRhythm, { ...slot, firstDay: "2031-03-04" })).toBe("Claire Martin, chaque mardi, Caisse 17:00–20:00, à partir du 4 mars 2031")
+    expect(adminSlotHint(t, frenchRhythm, slot)).toBe(" : Claire Martin, chaque mardi, Caisse 17:00–20:00")
   })
 
   it("names the action, the person and what the confirmation does", () => {
-    expect(adminSeriesActionLabel(t, tue)).toBe("Inscrire chaque mardi")
-    expect(adminOfferTitle(t, slot)).toBe("Inscrire chaque mardi : Claire Martin")
-    expect(adminCommitText(t, slot, "2031-06-24")).toMatch(/^On inscrit Claire Martin chaque mardi de 17:00 à 20:00 \(Caisse\), jusqu'au 24 juin 2031\. .*sans validation.*email/)
+    expect(adminSeriesActionLabel(t, frenchRhythm, tue)).toBe("Inscrire chaque mardi")
+    expect(adminOfferTitle(t, frenchRhythm, slot)).toBe("Inscrire chaque mardi : Claire Martin")
+    expect(adminCommitText(t, frenchRhythm, slot, "2031-06-24")).toMatch(/^On inscrit Claire Martin chaque mardi de 17:00 à 20:00 \(Caisse\), jusqu'au 24 juin 2031\. .*sans validation.*email/)
     expect(adminPreviewText(t, { total: 4, free: 2, waiting: 1, full: 0, mine: 1 })).toBe("4 dates : 2 avec une place libre, 1 en liste d'attente, 1 où la personne est déjà inscrite.")
     expect(adminPreviewText(t, { total: 0, free: 0, waiting: 0, full: 0, mine: 0 })).toBe("Aucune date ouverte pour l'instant.")
   })

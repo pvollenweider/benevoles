@@ -71,7 +71,8 @@
     "after": "après les brouillons",
     "dayTitle": "À pourvoir ce jour",
     "dayNone": "Tous les créneaux de ce jour sont pourvus, brouillons compris.",
-    "missing": "{missing}<span>, voir les créneaux du {day}</span>"
+    "missing": "{missing}<span>, voir les créneaux du {day}</span>",
+    "places": "{count, plural, =0 {Rien à pourvoir} one {{count} place à pourvoir} other {{count} places à pourvoir}}"
   },
   "item": {
     "locked": "Verrouillé",

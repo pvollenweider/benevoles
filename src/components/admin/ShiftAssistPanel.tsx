@@ -68,6 +68,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
   const t = useTranslations("shiftAssist")
   const tFit = useTranslations("availabilityFit")
   const tOverride = useTranslations("shiftOverride")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const [sort, setSort] = useState<AssistSort>("spread")
   const [fullOnly, setFullOnly] = useState(false)
@@ -298,7 +299,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         ))
       )}
       {overrideAsk && (() => {
-        const words = shiftOverrideWords(tOverride, "register", spokenName(overrideAsk.row), overrideAsk.shifts)
+        const words = shiftOverrideWords(tOverride, tCommon, "register", spokenName(overrideAsk.row), overrideAsk.shifts)
         return (
           <ConfirmActionModal
             recap={{ title: words.title, lead: words.lead, lines: [...words.lines, t("logged")], confirmLabel: words.confirmLabel, danger: false }}

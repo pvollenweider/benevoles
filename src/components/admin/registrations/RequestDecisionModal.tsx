@@ -32,6 +32,7 @@ type Props = {
 export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onCancel, onDecided, availability = false }: Props) {
   const t = useTranslations("registrationDecisions")
   const tOverride = useTranslations("shiftOverride")
+  const tCommon = useTranslations("common")
   const tConfirm = useTranslations("registrationConfirmations")
   const [decisionNote, setDecisionNote] = useState("")
   const [decisionBusy, setDecisionBusy] = useState(false)
@@ -85,10 +86,10 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
   return (
     <ConfirmActionModal
       recap={kind === "accept"
-        ? { ...acceptRequestRecap(tConfirm, { name: personName(reg), shift: shiftSpoken(reg), hasEmail: !!reg.volunteer.email }), ...(override ? { warning: shiftOverrideWarning(tOverride, override), confirmLabel: tOverride("confirm.accept") } : {}) }
+        ? { ...acceptRequestRecap(tConfirm, { name: personName(reg), shift: shiftSpoken(tCommon, reg), hasEmail: !!reg.volunteer.email }), ...(override ? { warning: shiftOverrideWarning(tOverride, override), confirmLabel: tOverride("confirm.accept") } : {}) }
         : refuseRequestRecap(tConfirm, {
           name: personName(reg),
-          shift: shiftSpoken(reg),
+          shift: shiftSpoken(tCommon, reg),
           hasEmail: !!reg.volunteer.email,
           waitlist,
         })}

@@ -88,6 +88,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
   const tState = useTranslations("staffingState")
   const tSectors = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")
+  const tCommon = useTranslations("common")
   const containerRef = useRef<HTMLDivElement>(null)
   const groupIdBase = useId()
 
@@ -533,7 +534,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                 </span>
               </div>
               {/* The hours and places in words (#587), read after the name. */}
-              <span id={`shift-bar-desc-${shift.id}`} hidden>{timelineBarDescription(t, tState, shift, isFull)}</span>
+              <span id={`shift-bar-desc-${shift.id}`} hidden>{timelineBarDescription(t, tState, tCommon, shift, isFull)}</span>
 
               {/* Left resize handle */}
               <div
@@ -731,7 +732,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                       width: Math.max((showSpan(show).end - showSpan(show).start) * PX_PER_MIN, 48),
                     }}
                   >
-                    <span aria-hidden="true">🎪 </span>{show.name}<span aria-hidden="true"> · {fmt(show.startTime)}–{fmt(show.endTime)}</span><span className="sr-only">, {spokenTimeRange(show.startTime, show.endTime)}</span>
+                    <span aria-hidden="true">🎪 </span>{show.name}<span aria-hidden="true"> · {fmt(show.startTime)}–{fmt(show.endTime)}</span><span className="sr-only">, {spokenTimeRange(tCommon, show.startTime, show.endTime)}</span>
                   </div>
                 ))}
               </div>
@@ -761,7 +762,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
 
       {pendingDelete && (
         <ConfirmActionModal
-          recap={deleteShiftRecapFor(tConfirm, { ...pendingDelete, date })}
+          recap={deleteShiftRecapFor(tConfirm, tCommon, { ...pendingDelete, date })}
           busy={deleting}
           error={deleteError}
           onConfirm={() => void runDelete(pendingDelete)}
@@ -771,7 +772,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
 
       {pendingCancel && (
         <ConfirmActionModal
-          recap={cancelShiftRecapFor(tConfirm, { ...pendingCancel, date }, !cancelSilently)}
+          recap={cancelShiftRecapFor(tConfirm, tCommon, { ...pendingCancel, date }, !cancelSilently)}
           busy={cancelling}
           error={cancelError}
           onConfirm={() => void runCancel(pendingCancel)}

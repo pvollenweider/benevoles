@@ -81,7 +81,12 @@
     "month": "Un récapitulatif chaque mois",
     "off": "Sans effet tant que les rappels automatiques sont coupés pour cet événement.",
     "warning": "<strong>Attention :</strong> {warning}",
-    "warningSpoken": "Attention : {warning}"
+    "warningSpoken": "Attention : {warning}",
+    "hint": "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels.",
+    "eveGap": {
+      "rules": "pour les inscriptions à une série, aucun rappel ne sera envoyé avec ce choix : cet événement n'envoie pas de rappel la veille. Pour qu'il parte, ajoutez un délai entre 12 et 36 heures avant le créneau dans l'onglet Messages, section Rappels.",
+      "organisation": "pour les inscriptions à une série, aucun rappel ne sera envoyé avec ce choix : cet événement n'envoie pas de rappel la veille. Pour qu'il parte, réactivez le rappel J-1 dans Paramètres, puis Emails, ou donnez à l'événement un délai entre 12 et 36 heures avant le créneau (onglet Messages, section Rappels)."
+    }
   },
   "minimumAlert": {
     "label": "Alerte sous le minimum",

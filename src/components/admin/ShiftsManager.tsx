@@ -80,6 +80,7 @@ export default function ShiftsManager({
   const tState = useTranslations("staffingState")
   const tSectors = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")
+  const tCommon = useTranslations("common")
   const formRef   = useRef<HTMLDivElement>(null)
   const dates     = eventDates(eventStartDate, eventEndDate)
   const singleDay = dates.length === 1
@@ -269,7 +270,7 @@ export default function ShiftsManager({
     if (!shift) return
     setDeleteError(null)
     setPendingDelete({
-      recap: deleteShiftRecapFor(tConfirm, shift),
+      recap: deleteShiftRecapFor(tConfirm, tCommon, shift),
       run: () => runDeleteShift(id),
     })
   }
@@ -589,7 +590,7 @@ export default function ShiftsManager({
                     {/* « 10:00–12:00 » is read « tiret »: the screen reader gets it in words (#587). */}
                     <p className="font-medium text-gray-700">
                       <span aria-hidden="true">{fmtRange(s.startTime, s.endTime)}</span>
-                      <span className="sr-only">{spokenTimeRange(s.startTime, s.endTime)}</span>
+                      <span className="sr-only">{spokenTimeRange(tCommon, s.startTime, s.endTime)}</span>
                     </p>
                   </td>
                   <td className="px-2 sm:px-4 py-3 [overflow-wrap:anywhere]">
@@ -662,14 +663,14 @@ export default function ShiftsManager({
                       className="text-xs font-medium text-blue-700 hover:text-blue-900 rounded-xl px-2 py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
                       {/* Named with the shift (#587): every row has a « Modifier » and a « Supprimer ». */}
-                      {t.rich("edit", { name: spokenShift(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                      {t.rich("edit", { name: spokenShift(tCommon, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteShift(s.id)}
                       className="text-xs font-medium text-red-700 hover:text-red-900 rounded-xl px-2 py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      {t.rich("remove", { name: spokenShift(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                      {t.rich("remove", { name: spokenShift(tCommon, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     </div>
                   </td>

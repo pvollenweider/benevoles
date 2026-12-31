@@ -13,6 +13,7 @@ import { seriesTitle } from "@/lib/registration-series-copy"
 import { effectiveSeriesReminderMode } from "@/lib/series-reminders"
 import { personalPageToken } from "@/lib/registration-series-job"
 import { digestMonthDue, digestSections, monthDays, type DigestSeriesInput } from "@/lib/series-digest"
+import { frenchRhythm } from "@/lib/rhythm-answer"
 
 /**
  * The monthly digest (#1933, lot 4b), a step of the hourly cron after the series passes. From the
@@ -155,7 +156,7 @@ export async function sendSeriesDigest(group: Group, now: Date): Promise<"sent" 
       }
       const pattern = { weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks }
       inputs.push({
-        title: seriesTitle(pattern, rule.roleName),
+        title: seriesTitle(frenchRhythm, pattern, rule.roleName),
         series: { pattern, roleName: rule.roleName },
         held,
         expected,

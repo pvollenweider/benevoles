@@ -5,6 +5,7 @@ import {
   shiftOverrideWarning, shiftOverrideWords, takenText, type ShiftOverrideNeed,
 } from "../shift-override"
 import { cancelledShiftMessage, overrideLogValue, shiftOverrideBody } from "../shift-override-answer"
+import { frenchTimes } from "../spoken-time-answer"
 
 const over = textsOf("shiftOverride")
 
@@ -53,7 +54,7 @@ describe("shiftOverrideKey", () => {
 
 describe("the confirmation's words", () => {
   it("one full shift: the state, the question, then what it becomes", () => {
-    expect(shiftOverrideWords(over, "manual_add", "Emma", [need()])).toEqual({
+    expect(shiftOverrideWords(over, frenchTimes, "manual_add", "Emma", [need()])).toEqual({
       title: "Créneau complet",
       lead: `Ce créneau est complet${NBSP}: 5 places sur 5 sont prises. Ajouter Emma quand même${NBSP}?`,
       lines: ["Bar, jeudi 4 juillet, de 10h à 12h.", "Il y aura 6 personnes pour 5 places."],
@@ -62,12 +63,12 @@ describe("the confirmation's words", () => {
   })
 
   it("a closed shift says so in its own sentence", () => {
-    expect(shiftOverrideWords(over, "restore", "Emma Rochat", [need({ closed: true, full: false, occupied: 2 })]).lead)
+    expect(shiftOverrideWords(over, frenchTimes, "restore", "Emma Rochat", [need({ closed: true, full: false, occupied: 2 })]).lead)
       .toBe(`Les inscriptions à ce créneau sont fermées${NBSP}: 2 places sur 5 sont prises. Rétablir l'inscription de Emma Rochat quand même${NBSP}?`)
   })
 
   it("several shifts: a plural title and one line each", () => {
-    const out = shiftOverrideWords(over, "manual_add", "Emma", [need(), need({ shiftId: "s2", closed: true, full: false, occupied: 1, capacity: 1, label: "Matin" })])
+    const out = shiftOverrideWords(over, frenchTimes, "manual_add", "Emma", [need(), need({ shiftId: "s2", closed: true, full: false, occupied: 1, capacity: 1, label: "Matin" })])
     expect(out.title).toBe("2 créneaux complets ou fermés")
     expect(out.lines).toEqual([
       `Bar, jeudi 4 juillet, de 10h à 12h${NBSP}: complet, 5 places sur 5 sont prises. Il y aura 6 personnes pour 5 places.`,
@@ -76,7 +77,7 @@ describe("the confirmation's words", () => {
   })
 
   it("the availability assistant's button says « Inscrire »", () => {
-    expect(shiftOverrideWords(over, "register", "Emma", [need()])).toMatchObject({ lead: expect.stringMatching(/Inscrire Emma quand même\u00a0\?$/), confirmLabel: "Inscrire quand même" })
+    expect(shiftOverrideWords(over, frenchTimes, "register", "Emma", [need()])).toMatchObject({ lead: expect.stringMatching(/Inscrire Emma quand même\u00a0\?$/), confirmLabel: "Inscrire quand même" })
   })
 
   it("counts the places taken in good French", () => {

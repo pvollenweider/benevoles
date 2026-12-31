@@ -33,6 +33,7 @@ import { formatCalendarDay } from "@/lib/utils"
 import { runSeriesPasses } from "@/lib/registration-series-job"
 import { runSeriesDigests } from "@/lib/series-digest-job"
 import { dayReminderPolicy, legacyReminderKept } from "@/lib/series-reminders"
+import { frenchTimes } from "@/lib/spoken-time-answer"
 
 /** The series step stops taking series after four minutes; the rest come first next hour. */
 const SERIES_RUN_BUDGET_MS = 4 * 60 * 1000
@@ -219,7 +220,7 @@ async function run(req: Request) {
             ...(recipient.orgToken ? { orgToken: recipient.orgToken } : {}),
             hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / (3600 * 1000))),
             // The event's earlier self-cancellation deadline (#946), for the group's first shift.
-            cancelNotice: reminderCancelNotice(frenchCancelDeadline, first.shift, first.event, orgTimeZone(first.event.organization), now, first.event.organization.name),
+            cancelNotice: reminderCancelNotice(frenchCancelDeadline, frenchTimes, first.shift, first.event, orgTimeZone(first.event.organization), now, first.event.organization.name),
             cancelClosed: hasEarlierDeadline(first.event) && now >= selfCancelDeadline(first.shift, first.event, orgTimeZone(first.event.organization)),
           },
         })

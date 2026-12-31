@@ -11,12 +11,13 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { cappedText } from "@/lib/text-limits-schema"
 import { SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
-import { describeWeekdays, generateRecurrence, recurrenceProblem, type MonthWeek, type RecurrenceInput } from "@/lib/shift-recurrence"
+import { generateRecurrence, recurrenceProblem, type MonthWeek, type RecurrenceInput } from "@/lib/shift-recurrence"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
 import { compareCodeUnits, compareNumbers } from "@/lib/sort-order"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+import { frenchRhythm } from "@/lib/rhythm-answer"
 
 const schema = z.object({
   eventId: z.string(),
@@ -133,7 +134,7 @@ export async function POST(req: Request) {
       from: { from: null, to: from },
       until: { from: null, to: until },
       // The rhythm in words (#1920): « chaque mardi », « le 2e samedi du mois ».
-      rhythm: { from: null, to: describeWeekdays(input.weekdays, everyWeeks, monthWeeks) },
+      rhythm: { from: null, to: frenchRhythm({ weekdays: input.weekdays, everyWeeks, monthWeeks: monthWeeks ?? [] }) },
       startTime: { from: null, to: startTime },
       endTime: { from: null, to: endTime },
       shiftCount: { from: null, to: count },

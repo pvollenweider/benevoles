@@ -33,6 +33,7 @@ import { outsideAnswer } from "./availability-answer"
 import type { AnyAckGiven } from "./availability-assist-data"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 import { isRetryableConflict, retryOnConflict } from "./db-conflict"
+import { frenchTimes } from "./spoken-time-answer"
 
 /** The swap code of a workload refusal (#1171): the first rule broken, never whose plan. */
 function workloadSwapCode(v: Exclude<WorkloadVerdict, { ok: true }>): SwapRefusalCode {
@@ -328,7 +329,7 @@ function offeredPayload(event: LoadedEvent, req: LockedRequest, mine: LoadedRegi
       volunteerName: nameOf(mine), eventTitle: event.title, orgSlug: event.organization.slug,
       otherName: rosterDisplayName(theirs.volunteer.firstName, theirs.volunteer.lastName),
       gives: shiftPart(mine.shift), receives: shiftPart(theirs.shift),
-      deadline: deadlineMoment(deadline, orgTimeZone(event.organization)), editToken,
+      deadline: deadlineMoment(frenchTimes, deadline, orgTimeZone(event.organization)), editToken,
     },
   }
 }
@@ -344,7 +345,7 @@ function approvalPayload(event: LoadedEvent, req: LockedRequest, admin: { email:
       eventId: event.id, eventTitle: event.title,
       requester: { name: nameOf(mine), shift: shiftPart(mine.shift) },
       counterpart: { name: nameOf(theirs), shift: shiftPart(theirs.shift) },
-      deadline: deadlineMoment(deadline, orgTimeZone(event.organization)),
+      deadline: deadlineMoment(frenchTimes, deadline, orgTimeZone(event.organization)),
     },
   }
 }

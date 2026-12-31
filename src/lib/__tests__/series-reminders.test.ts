@@ -12,10 +12,10 @@ import {
   legacyReminderKept,
   parseSeriesReminderMode,
 } from "../series-reminders"
-import { SERIES_DEFAULT_HINT, seriesDefaultEveWarning } from "../registration-series-copy"
 import { textsOf } from "@/i18n/testing"
 
 const emails = textsOf("seriesEmails")
+const form = textsOf("eventForm")
 
 const oneOff = { series: null }
 const series = (reminderMode: string | null) => ({ series: { reminderMode } })
@@ -132,10 +132,10 @@ describe("texts when « la veille » sends nothing (#1933)", () => {
 
 describe("organiser texts for the series default (#1933)", () => {
   it("the warning says no email goes, apart from the hint", () => {
-    expect(seriesDefaultEveWarning("rules")).toMatch(/aucun rappel ne sera envoyé avec ce choix/)
-    expect(seriesDefaultEveWarning("rules")).toMatch(/onglet Messages, section Rappels/)
-    expect(seriesDefaultEveWarning("organisation")).toMatch(/réactivez le rappel J-1 dans Paramètres, puis Emails/)
-    expect(SERIES_DEFAULT_HINT).not.toMatch(/Attention/)
+    expect(form("seriesReminders.eveGap.rules")).toMatch(/aucun rappel ne sera envoyé avec ce choix/)
+    expect(form("seriesReminders.eveGap.rules")).toMatch(/onglet Messages, section Rappels/)
+    expect(form("seriesReminders.eveGap.organisation")).toMatch(/réactivez le rappel J-1 dans Paramètres, puis Emails/)
+    expect(form("seriesReminders.hint")).not.toMatch(/Attention/)
   })
 })
 

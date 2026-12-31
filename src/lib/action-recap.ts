@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import { dayLabel, spokenShiftName, spokenTimeRange } from "./spoken-time"
+import { dayLabel, spokenShiftName, spokenTimeRange, type TimeTexts } from "./spoken-time"
 
 /**
  * What a sensitive action is about to do, in plain words, before the admin confirms (#379): how
@@ -176,8 +176,8 @@ export function bulkDeleteMembersRecap(t: Texts<"memberConfirmations">, count: n
  * "Samedi 4 juillet, de 18h à 23h": the moment of a shift, for a recap shown on screen, in words
  * (#587; an en dash between two hours is read « tiret »). Times are stored "HH:MM".
  */
-export function shiftWhen(date: string, startTime: string, endTime: string): string {
-  return `${dayLabel(date)}, ${spokenTimeRange(startTime, endTime)}`
+export function shiftWhen(t: TimeTexts, date: string, startTime: string, endTime: string): string {
+  return `${dayLabel(date)}, ${spokenTimeRange(t, startTime, endTime)}`
 }
 
 // Kept exported from here for existing callers; it lives in spoken-time.ts.
@@ -216,13 +216,13 @@ type RecapShift = { roleName: string; label?: string | null; date: string; start
  * alike (#587): « Bar, Soir » and « Samedi 4 juillet, de 10h30 à 12h15 », from the stored times
  * (the timeline used to pass « 10h30 », whose minutes were lost).
  */
-export function deleteShiftRecapFor(t: Texts<"planningConfirmations">, s: RecapShift): ActionRecap {
-  return deleteShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(s.date, s.startTime, s.endTime), registered: s.registrationCount })
+export function deleteShiftRecapFor(t: Texts<"planningConfirmations">, tTime: TimeTexts, s: RecapShift): ActionRecap {
+  return deleteShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(tTime, s.date, s.startTime, s.endTime), registered: s.registrationCount })
 }
 
 /** The status « Créneau annulé » chosen on a shift with people registered (AUTHZ-15). */
-export function cancelShiftRecapFor(t: Texts<"planningConfirmations">, s: RecapShift, notify: boolean): ActionRecap {
-  return cancelShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(s.date, s.startTime, s.endTime), registered: s.registrationCount, notify })
+export function cancelShiftRecapFor(t: Texts<"planningConfirmations">, tTime: TimeTexts, s: RecapShift, notify: boolean): ActionRecap {
+  return cancelShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(tTime, s.date, s.startTime, s.endTime), registered: s.registrationCount, notify })
 }
 
 export function removeLeaderRecap(t: Texts<"planningConfirmations">, name: string, role: string, kind?: "sector"): ActionRecap {

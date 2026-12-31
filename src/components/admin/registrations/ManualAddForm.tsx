@@ -57,6 +57,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
   const t = useTranslations("manualAdd")
   const tFit = useTranslations("availabilityFit")
   const tOverride = useTranslations("shiftOverride")
+  const tCommon = useTranslations("common")
   // The request the role-limit warning is about: the override only applies to that exact form.
   const [overLimitFor, setOverLimitFor] = useState<string | null>(null)
   // Manual addition: what this shift would add to the workload of a volunteer already registered.
@@ -420,7 +421,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     flushSync(() => setOverrideAsk(null))
     submitRef.current?.focus()
   }
-  const overrideWords = overrideAsk ? shiftOverrideWords(tOverride, "manual_add", addForm.firstName.trim() || t("thisPerson"), overrideAsk.shifts) : null
+  const overrideWords = overrideAsk ? shiftOverrideWords(tOverride, tCommon, "manual_add", addForm.firstName.trim() || t("thisPerson"), overrideAsk.shifts) : null
 
   return (
     <>
