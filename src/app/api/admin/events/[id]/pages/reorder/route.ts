@@ -3,9 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { orderMatchesLive } from "@/lib/reorder-check"
+
+const say = frenchAnswers("eventAnswers")
 
 // Page ids only, bounded: the event's whole list, each one a scoped update below.
 const schema = z.object({ pageIds: z.array(z.string().min(1).max(64)).max(200) })
@@ -27,7 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // old position among the new ones. One transaction, in sequence, never half applied.
   const live = await db.eventPage.findMany({ where: { eventId }, select: { id: true } })
   if (!orderMatchesLive(pageIds, live.map((p) => p.id), "exact")) {
-    return NextResponse.json({ error: "La liste des pages a changé : rechargez la page." }, { status: 409 })
+    return NextResponse.json({ error: say("pagesChanged") }, { status: 409 })
   }
   await db.$transaction(pageIds.map((pageId, index) => db.eventPage.updateMany({ where: { id: pageId, eventId }, data: { displayOrder: index } })))
 

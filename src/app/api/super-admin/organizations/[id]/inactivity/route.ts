@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
@@ -9,6 +10,9 @@ import { logOperator, organizationTarget } from "@/lib/operator-log"
 import { isPostponeMonths, postponedUntil } from "@/lib/org-inactivity"
 import { prisma } from "@/lib/prisma"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("operatorAnswers")
 
 /**
  * The operator's hand on the periodic check of inactive organisations (#811): postpone it by 3,
@@ -21,17 +25,17 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params
 
   const body = (await req.json().catch(() => null)) as { postponeMonths?: unknown; exempt?: unknown } | null
-  if (body === null || typeof body !== "object") return NextResponse.json({ error: "Indiquez un report ou une exclusion." }, { status: 400 })
+  if (body === null || typeof body !== "object") return NextResponse.json({ error: say("inactivity.none") }, { status: 400 })
   const hasPostpone = "postponeMonths" in body
   const hasExempt = "exempt" in body
-  if (hasPostpone === hasExempt) return NextResponse.json({ error: "Indiquez un report ou une exclusion, pas les deux." }, { status: 400 })
+  if (hasPostpone === hasExempt) return NextResponse.json({ error: say("inactivity.both") }, { status: 400 })
   if (hasPostpone && body.postponeMonths !== null && !isPostponeMonths(body.postponeMonths)) {
-    return NextResponse.json({ error: "Choisissez un report de 3, 6 ou 12 mois." }, { status: 400 })
+    return NextResponse.json({ error: say("inactivity.months") }, { status: 400 })
   }
-  if (hasExempt && typeof body.exempt !== "boolean") return NextResponse.json({ error: "Indiquez s'il faut exclure l'organisation ou non." }, { status: 400 })
+  if (hasExempt && typeof body.exempt !== "boolean") return NextResponse.json({ error: say("inactivity.exclude") }, { status: 400 })
 
   const org = await prisma.organization.findUnique({ where: { id }, select: { id: true, name: true, slug: true } })
-  if (!org) return notFoundResponse("Organisation non trouvée")
+  if (!org) return notFoundResponse(common("orgNotFound"))
 
   const now = new Date()
   const until = hasPostpone && isPostponeMonths(body.postponeMonths) ? postponedUntil(now, body.postponeMonths) : null

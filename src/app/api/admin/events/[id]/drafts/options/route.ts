@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { loadDraftOptions } from "@/lib/draft-board-data"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * GET /api/admin/events/[id]/drafts/options?volunteerId=…&date=YYYY-MM-DD (#1146, lot C): the
@@ -19,7 +22,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const url = new URL(req.url)
   const volunteerId = url.searchParams.get("volunteerId") ?? ""
   const date = url.searchParams.get("date") ?? ""
-  if (!volunteerId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: "Choisissez une personne et une date." }, { status: 400 })
+  if (!volunteerId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: say("drafts.options") }, { status: 400 })
   const result = await loadDraftOptions(guard.db, id, volunteerId, date)
   if (!result) return notFoundResponse()
   return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } })

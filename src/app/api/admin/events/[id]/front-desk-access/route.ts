@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 // AdminUser and AdminEventAccess are written across the account/grant boundary here: the event
 // and the account were both checked against the caller's organisation first. AdminUser is not
@@ -34,6 +35,9 @@ import {
   listEventFrontDeskAccesses,
 } from "@/lib/front-desk-access"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("registrationAnswers")
+
 export const dynamic = "force-dynamic"
 
 const INVITE_WINDOW_MS = 24 * 60 * 60 * 1000
@@ -52,7 +56,7 @@ const ACCEPTED = () => NextResponse.json({ accepted: true }, { status: 202 })
  * may retry, and a retry is safe. Never a success, which would leave nothing created or re-opened.
  */
 const NOT_APPLIED = () => NextResponse.json(
-  { error: "L'accès n'a pas pu être ajouté. Rien n'a été modifié. Réessayez.", notApplied: true },
+  { error: say("frontDesk.notAdded"), notApplied: true },
   { status: 500 },
 )
 
@@ -61,8 +65,8 @@ const generateToken = () => randomBytes(32).toString("hex")
 /** « le 14 juin 2026 » or « du 12 au 14 juin 2026 », in the event's stored calendar days. */
 function eventDatesLabel(startDate: Date, endDate: Date): string {
   return formatFrontDeskDay(startDate) === formatFrontDeskDay(endDate)
-    ? `le ${formatFrontDeskDay(startDate)}`
-    : `du ${formatFrontDeskDay(startDate)} au ${formatFrontDeskDay(endDate)}`
+    ? say("frontDesk.day", { day: formatFrontDeskDay(startDate) })
+    : say("frontDesk.days", { start: formatFrontDeskDay(startDate), end: formatFrontDeskDay(endDate) })
 }
 
 type InviteDb = {
@@ -113,14 +117,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { name, email } = parsed.data
 
   const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true, outboundEmailApprovedAt: true } })
-  if (!org) return notFoundResponse("Organisation introuvable.")
+  if (!org) return notFoundResponse(common("orgUnknown"))
   // A space awaiting validation invites nobody yet (#1045), like the team's own invitations.
   if (!canInviteAdmins(org)) return NextResponse.json({ error: ADMIN_INVITE_PENDING_ERROR, code: "org_pending" }, { status: 403 })
 
   // Counted before the address is looked up, whatever the outcome, so the budget also bounds
   // attempts on addresses that receive nothing.
   const rl = await rateLimit(`org:${organizationId}`, "front-desk-invite", FRONT_DESK_INVITES_PER_DAY, INVITE_WINDOW_MS)
-  if (!rl.ok) return tooManyRequestsResponse("Trop d'invitations aujourd'hui. Réessayez demain.", { headers: { "Retry-After": String(rl.retryAfter) } })
+  if (!rl.ok) return tooManyRequestsResponse(common("tooManyInvitations"), { headers: { "Retry-After": String(rl.retryAfter) } })
 
   const event = await (db as unknown as InviteDb).event.findFirst({
     where: { id: eventId },
@@ -163,7 +167,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const setupTokenExpiresAt = setupToken ? new Date(now.getTime() + SETUP_TOKEN_MS) : null
   const organizationName = event.organization?.name ?? org.name
   const inviteUrl = setupToken ? `${apexBaseUrl()}/admin/accept-invite?token=${setupToken}` : null
-  const inviterName = guard.session.user?.name?.trim() || "Un propriétaire de l'organisation"
+  const inviterName = guard.session.user?.name?.trim() || say("frontDesk.inviter")
 
   const payload = (adminName: string, adminId: string) => ({
     kind: "front_desk_invite" as const,

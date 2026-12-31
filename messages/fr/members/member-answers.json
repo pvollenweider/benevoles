@@ -1,0 +1,32 @@
+{
+  "emailTaken": "Un membre avec cet email existe déjà.",
+  "emailTakenByOther": "Un autre membre de l'organisation utilise déjà cette adresse email.",
+  "notFound": "Membre introuvable.",
+  "absence": {
+    "notFound": "Absence introuvable.",
+    "ended": "Absence introuvable ou déjà terminée."
+  },
+  "eraseFailed": "L'effacement n'a pas pu être fait. Rien n'a été modifié.",
+  "merge": {
+    "conflicts": "Des conflits doivent être résolus avant de confirmer la fusion.",
+    "failed": "La fusion n'a pas pu être faite. Rien n'a été modifié."
+  },
+  "bulk": {
+    "max": "{max} membres au maximum par requête. Envoyez la sélection par lots de {max}.",
+    "invalid": "Sélection invalide : envoyez une liste d'identifiants de membres.",
+    "none": "Sélectionnez au moins un membre.",
+    "deactivations": "Trop de désactivations groupées cette heure. Réessayez plus tard.",
+    "deletions": "Trop de suppressions groupées cette heure. Réessayez plus tard."
+  },
+  "pair": "Paire invalide.",
+  "period": "La période est invalide : la date de fin précède la date de début.",
+  "import": {
+    "analyseFirst": "Analysez le fichier avant de l'importer.",
+    "tooMany": "Trop d'imports cette heure-ci. Réessayez plus tard.",
+    "otherFile": "Ce n'est pas le fichier analysé. Analysez-le à nouveau avant d'importer.",
+    "changed": "Les membres ont changé depuis l'analyse. Voici l'analyse à jour : vérifiez-la puis confirmez.",
+    "notUpdated": "Mise à jour impossible",
+    "notCreated": "Création impossible (membre créé entre-temps ?)",
+    "tooManyPreviews": "Trop d'analyses de fichiers cette heure-ci. Réessayez plus tard."
+  }
+}

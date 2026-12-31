@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { workloadProtectionOffered, WORKLOAD_NOT_OFFERED } from "@/lib/workload-policy-data"
 import { orderedPlaces, placeName, placeNameTaken, PLACE_NAME_MAX } from "@/lib/places"
 import { frenchPlaces } from "@/lib/places-answer"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * The places of an event (#1171, lot 2): where missions happen, for the travel margin of the
@@ -39,7 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const body = await req.json().catch(() => null)
   const name = placeName((body as { name?: unknown } | null)?.name)
-  if (!name) return NextResponse.json({ error: `Indiquez le nom du lieu (${PLACE_NAME_MAX} caractères au plus).`, field: "name" }, { status: 400 })
+  if (!name) return NextResponse.json({ error: say("place.name", { max: PLACE_NAME_MAX }), field: "name" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, workloadProtectionEnabled: true } })
   if (!event) return notFoundResponse()

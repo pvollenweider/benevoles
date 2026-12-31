@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
 import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
 import { z } from "zod"
@@ -19,6 +20,8 @@ import { minVolunteersProblem } from "@/lib/staffing"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+
+const common = frenchAnswers("commonAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = any
@@ -72,7 +75,7 @@ export async function POST(req: Request) {
   if (problem) return NextResponse.json({ error: frenchShiftProblem(problem) }, { status: 400 })
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return notFoundResponse("Événement introuvable")
+  if (!owned) return notFoundResponse(common("eventUnknown"))
   if (!isDayInPeriod(parsed.data.date, owned.startDate, owned.endDate)) return NextResponse.json({ error: SHIFT_OUTSIDE_EVENT_ERROR }, { status: 400 })
 
   const slots = generateShiftSeries({ date, startTime, endTime, slotMinutes, breakMinutes })

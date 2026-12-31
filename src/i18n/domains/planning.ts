@@ -6,6 +6,7 @@ import availabilityFit from "../../../messages/fr/planning/availability-fit.json
 import draftAnswers from "../../../messages/fr/planning/draft-answers.json"
 import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import places from "../../../messages/fr/planning/places.json"
+import planningAnswers from "../../../messages/fr/planning/planning-answers.json"
 import planningConfirmations from "../../../messages/fr/planning/planning-confirmations.json"
 import posteSettings from "../../../messages/fr/planning/poste-settings.json"
 import proposalAnswers from "../../../messages/fr/planning/proposal-answers.json"
@@ -31,6 +32,7 @@ export const planningViews = {
   draftAnswers,
   draftBoard,
   places,
+  planningAnswers,
   planningConfirmations,
   posteSettings,
   proposalAnswers,

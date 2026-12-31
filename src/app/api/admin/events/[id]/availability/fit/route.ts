@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { loadPersonFits } from "@/lib/availability-assist-data"
 import { MANUAL_ADD_MAX_SHIFTS } from "@/lib/manual-add-notice"
+
+const say = frenchAnswers("eventAnswers")
 
 
 /**
@@ -21,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const url = new URL(req.url)
   const volunteerId = url.searchParams.get("volunteerId") ?? ""
   const shiftIds = [...new Set(url.searchParams.getAll("shiftId").filter(Boolean))]
-  if (!volunteerId || shiftIds.length === 0 || shiftIds.length > MANUAL_ADD_MAX_SHIFTS) return NextResponse.json({ error: "Choisissez une personne et au moins un créneau." }, { status: 400 })
+  if (!volunteerId || shiftIds.length === 0 || shiftIds.length > MANUAL_ADD_MAX_SHIFTS) return NextResponse.json({ error: say("availability.fit") }, { status: 400 })
   const result = await loadPersonFits(guard.db, id, volunteerId, shiftIds)
   if (!result) return notFoundResponse()
   return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } })

@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { loadAdminShiftLink, shiftShareLinkLogValues, type ShiftShareLinkRow } from "@/lib/shift-share-links-data"
+
+const common = frenchAnswers("commonAnswers")
 
 // The only change a shift share link accepts (#1386): « Accepter une inscription même si les
 // inscriptions de l'événement sont fermées ». The code never changes, so the URL and the printed QR
@@ -22,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const { id, linkId } = await params
   const parsed = patch.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides.", field: "acceptsAfterClose" }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidData"), field: "acceptsAfterClose" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
   if (!event) return notFoundResponse()

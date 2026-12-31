@@ -1,0 +1,42 @@
+{
+  "frontDesk": {
+    "notAdded": "L'accès n'a pas pu être ajouté. Rien n'a été modifié. Réessayez.",
+    "day": "le {day}",
+    "days": "du {start} au {end}",
+    "inviter": "Un propriétaire de l'organisation",
+    "notRevoked": "La révocation n'a pas pu être faite. Rien n'a été modifié. Réessayez.",
+    "inactive": "Cet accès n'est plus actif.",
+    "activated": "Ce compte est déjà activé."
+  },
+  "handover": "Indiquez s'il faut valider ou refuser la passation.",
+  "notFound": "Inscription introuvable",
+  "series": {
+    "choose": "Choisissez l'inscription de départ de la série.",
+    "gone": "Cette inscription n'existe plus ou n'appartient pas à un créneau qui revient.",
+    "lastDate": "Choisissez une dernière date dans la période du créneau.",
+    "already": "Cette personne suit déjà ce créneau en série.",
+    "stopBody": "Indiquez s'il faut aussi retirer les dates à venir.",
+    "stopped": "Cette série est déjà arrêtée ou n'existe plus."
+  },
+  "swap": {
+    "decision": "Indiquez s'il faut valider ou refuser l'échange.",
+    "mode": "Indiquez s'il faut activer ou non les échanges de créneaux."
+  },
+  "tasks": {
+    "closed": "Les tâches de ce créneau ne peuvent plus être cochées.",
+    "retired": "Cette tâche a été retirée."
+  },
+  "noteGone": "Ce mot n'existe plus.",
+  "add": {
+    "names": "Prénom et nom requis pour une nouvelle personne.",
+    "shift": "Choisissez au moins un créneau.",
+    "shiftNotFound": "Créneau introuvable",
+    "memberGone": "Ce membre n'existe plus. Cherchez-le à nouveau.",
+    "memberJustCreated": "Un membre avec cet email vient d'être créé : cherchez-le dans la liste et ajoutez-le.",
+    "alreadyOne": "Cette personne est déjà inscrite sur l'un de ces créneaux : rien n'a été ajouté.",
+    "already": "Cette personne est déjà inscrite sur ce créneau."
+  },
+  "noPlace": "Cette inscription n'occupe pas de place : rien à retirer.",
+  "inactive": "Cette inscription n'est plus active.",
+  "noEmail": "Aucun email enregistré pour ce bénévole."
+}

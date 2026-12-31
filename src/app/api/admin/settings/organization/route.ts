@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // Organization itself isn't tenant-scoped, and the slug checks look at other orgs on purpose.
@@ -26,6 +27,9 @@ import type { EventKind } from "@/lib/event-kind"
 import { LOGGED_ORGANIZATION_SETTINGS, organizationSettingsChanges } from "@/lib/org-settings-log"
 import { hourRateRefusal } from "@/lib/hour-rate-answer"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("settingsAnswers")
+
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
 export async function PATCH(req: Request) {
@@ -36,7 +40,7 @@ export async function PATCH(req: Request) {
   const body = await req.json().catch(() => null)
   // Anything but a JSON object (`null`, a number, a list, a body that does not parse) holds no change.
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json({ error: "Aucune modification." }, { status: 400 })
+    return NextResponse.json({ error: common("noChange") }, { status: 400 })
   }
   const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; eventKindDefault?: EventKind; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
   let oldSlug: string | null = null
@@ -44,7 +48,7 @@ export async function PATCH(req: Request) {
   if (typeof body.name === "string") {
     const name = body.name.trim()
     if (name.length < 2 || name.length > 100) {
-      return NextResponse.json({ error: "Nom invalide (2–100 caractères)." }, { status: 400 })
+      return NextResponse.json({ error: say("name") }, { status: 400 })
     }
     updates.name = name
   }
@@ -53,7 +57,7 @@ export async function PATCH(req: Request) {
     const slug = body.slug.trim().toLowerCase()
     if (!SLUG_RE.test(slug) || slug.length < 2 || slug.length > 40) {
       return NextResponse.json(
-        { error: "Slug invalide (2–40 caractères, lettres minuscules/chiffres/tirets, sans tiret en début ou fin)." },
+        { error: say("slug.invalid") },
         { status: 400 },
       )
     }
@@ -63,17 +67,17 @@ export async function PATCH(req: Request) {
       where: { id: organizationId },
       select: { slug: true },
     })
-    if (!current) return notFoundResponse("Organisation introuvable.")
+    if (!current) return notFoundResponse(common("orgUnknown"))
 
     if (current.slug !== slug) {
       const taken = await prisma.organization.findFirst({ where: { slug, id: { not: organizationId } } })
-      if (taken) return NextResponse.json({ error: "Ce slug est déjà utilisé par une autre organisation." }, { status: 409 })
+      if (taken) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })
 
       // Deliberately cross-tenant: is this slug reserved by *another* organization's history?
       const inHistory = await prisma.orgSlugHistory.findFirst({
         where: { slug, organizationId: { not: organizationId } },
       })
-      if (inHistory) return NextResponse.json({ error: "Ce slug est réservé." }, { status: 409 })
+      if (inHistory) return NextResponse.json({ error: say("slug.reserved") }, { status: 409 })
 
       oldSlug = current.slug
       updates.slug = slug
@@ -97,7 +101,7 @@ export async function PATCH(req: Request) {
   // silently ignored.
   if ("volunteerConventionEnabled" in body) {
     if (typeof body.volunteerConventionEnabled !== "boolean") {
-      return NextResponse.json({ error: "Valeur invalide pour la convention des bénévoles." }, { status: 400 })
+      return NextResponse.json({ error: say("charter") }, { status: 400 })
     }
     updates.volunteerConventionEnabled = body.volunteerConventionEnabled
   }
@@ -110,7 +114,7 @@ export async function PATCH(req: Request) {
   // The word for the people who sign up (#1919): one of the two, anything else is refused.
   if (body.registrantWord !== undefined) {
     if (!(REGISTRANT_WORDS as readonly unknown[]).includes(body.registrantWord)) {
-      return NextResponse.json({ error: "Choisissez « bénévole » ou « membre »." }, { status: 400 })
+      return NextResponse.json({ error: say("word") }, { status: 400 })
     }
     updates.registrantWord = body.registrantWord as RegistrantWord
   }
@@ -118,7 +122,7 @@ export async function PATCH(req: Request) {
   // The kind a new event starts with (#2049); no existing event changes.
   if (body.eventKindDefault !== undefined) {
     if (!(EVENT_KINDS as readonly unknown[]).includes(body.eventKindDefault)) {
-      return NextResponse.json({ error: "Choisissez « Bénévolat » ou « Activité »." }, { status: 400 })
+      return NextResponse.json({ error: say("eventKind") }, { status: 400 })
     }
     updates.eventKindDefault = body.eventKindDefault as EventKind
   }
@@ -154,7 +158,7 @@ export async function PATCH(req: Request) {
       }
       const checked = checkPolicyValues(value?.values, WRITE_SECTIONS)
       if (typeof value?.enabled !== "boolean" || !checked.ok) {
-        return NextResponse.json(checked.ok ? { error: "Indiquez si les nouveaux événements commencent protégés.", problems: [] } : answeredProblems(checked.problems), { status: 400 })
+        return NextResponse.json(checked.ok ? { error: say("protected"), problems: [] } : answeredProblems(checked.problems), { status: 400 })
       }
       // Dates mean nothing before an event exists: a default's meal rule applies every day.
       if (checked.values.meal?.apply && checked.values.meal.days !== "all") {
@@ -170,7 +174,7 @@ export async function PATCH(req: Request) {
     if (title.length === 0) {
       updates.publicTitle = null
     } else if (title.length < 2 || title.length > 100) {
-      return NextResponse.json({ error: "Titre invalide (2–100 caractères, ou vide pour « Bénévoles »)." }, { status: 400 })
+      return NextResponse.json({ error: say("title") }, { status: 400 })
     } else {
       updates.publicTitle = title
     }
@@ -182,7 +186,7 @@ export async function PATCH(req: Request) {
     if (!timeZone) {
       updates.timeZone = null
     } else if (!isValidTimeZone(timeZone)) {
-      return NextResponse.json({ error: "Fuseau horaire inconnu." }, { status: 400 })
+      return NextResponse.json({ error: say("timeZone") }, { status: 400 })
     } else {
       updates.timeZone = timeZone
     }
@@ -209,7 +213,7 @@ export async function PATCH(req: Request) {
   }
 
   if (Object.keys(updates).length === 0) {
-    return NextResponse.json({ error: "Aucune modification." }, { status: 400 })
+    return NextResponse.json({ error: common("noChange") }, { status: 400 })
   }
 
   const saved = await prisma.$transaction(async (tx) => {
@@ -232,7 +236,7 @@ export async function PATCH(req: Request) {
     if (updates.slug && isUniqueViolation(e)) return null
     throw e
   })
-  if (!saved) return NextResponse.json({ error: "Ce slug est déjà utilisé par une autre organisation." }, { status: 409 })
+  if (!saved) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })
   const { org, before } = saved
 
   // Who changed what (S-1): with several owners, the slug, the time zone or the charter must not

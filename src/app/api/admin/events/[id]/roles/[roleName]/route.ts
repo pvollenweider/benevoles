@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { deletePosteNotes, renamePosteNotes } from "@/lib/team-notes-server"
 import { lockPosteTasks, renamePosteTasks, retirePosteTasks } from "@/lib/poste-tasks-server"
 import { NextResponse } from "next/server"
@@ -29,6 +30,9 @@ import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
 
 /** What the three functions below need: the scoped client, or a transaction of it. */
 type RoleNamesDb = Pick<OrgScopedPrisma, "eventGroupLink" | "eventPage" | "eventQuestion">
@@ -121,18 +125,18 @@ const updateSchema = z.object({
   label: z.string().trim().min(1).max(SHIFT_LABEL_MAX, { message: tooLongMessage("Le libellé du créneau", SHIFT_LABEL_MAX) }).optional(),
   /** Day the places, minimum and label apply to (#1017, « ce jour »); absent: the whole event. */
   date: z.string().refine(isCivilDate).optional(),
-}).refine((d) => d.name !== undefined || d.colorKey !== undefined || d.capacity !== undefined || d.minVolunteers !== undefined || d.label !== undefined || d.maxPerVolunteer !== undefined || d.reservedTags !== undefined || d.reservedQuestionId !== undefined || d.reservedAnswers !== undefined || d.overlapAllowed !== undefined || d.assignedOnly !== undefined || d.sectorId !== undefined || d.mealOnTheGo !== undefined, { message: "Rien à modifier." })
+}).refine((d) => d.name !== undefined || d.colorKey !== undefined || d.capacity !== undefined || d.minVolunteers !== undefined || d.label !== undefined || d.maxPerVolunteer !== undefined || d.reservedTags !== undefined || d.reservedQuestionId !== undefined || d.reservedAnswers !== undefined || d.overlapAllowed !== undefined || d.assignedOnly !== undefined || d.sectorId !== undefined || d.mealOnTheGo !== undefined, { message: common("nothingToChange") })
   // The question and its accepted answers are one setting: send both, or neither.
-  .refine((d) => (d.reservedQuestionId === undefined) === (d.reservedAnswers === undefined), { message: "La question et ses réponses vont ensemble." })
+  .refine((d) => (d.reservedQuestionId === undefined) === (d.reservedAnswers === undefined), { message: say("poste.questionAnswers") })
   // A day only narrows the places, minimum and label: the poste's own settings are event-wide.
-  .refine((d) => d.date === undefined || (d.name === undefined && d.colorKey === undefined && d.maxPerVolunteer === undefined && d.reservedTags === undefined && d.reservedQuestionId === undefined && d.reservedAnswers === undefined && d.overlapAllowed === undefined && d.assignedOnly === undefined && d.sectorId === undefined && d.mealOnTheGo === undefined), { message: "Un jour ne vaut que pour les places, le minimum et le libellé." })
+  .refine((d) => d.date === undefined || (d.name === undefined && d.colorKey === undefined && d.maxPerVolunteer === undefined && d.reservedTags === undefined && d.reservedQuestionId === undefined && d.reservedAnswers === undefined && d.overlapAllowed === undefined && d.assignedOnly === undefined && d.sectorId === undefined && d.mealOnTheGo === undefined), { message: say("poste.dayOnly") })
   // The meal and the sector are written under their own check (the workload of the people holding
   // the shifts, the sector's row lock), so each is sent alone (#1821): a refusal of one never leaves
   // another setting of the same request applied. The screens send them alone.
   .refine((d) => {
     const settings = [d.name, d.colorKey, d.capacity, d.minVolunteers, d.label, d.maxPerVolunteer, d.reservedTags, d.reservedQuestionId, d.overlapAllowed, d.assignedOnly, d.sectorId, d.mealOnTheGo].filter((v) => v !== undefined).length
     return (d.sectorId === undefined && d.mealOnTheGo === undefined) || settings === 1
-  }, { message: "Le secteur et le repas sur le pouce s'enregistrent seuls, une modification à la fois." })
+  }, { message: say("poste.oneAtATime") })
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string; roleName: string }> }) {
   const guard = await requireOrgSession()
@@ -162,7 +166,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     where: { eventId: id, roleName: decodedRole, event: { organizationId } },
     select: { id: true, label: true, date: true, startTime: true, endTime: true, colorKey: true, capacity: true, minVolunteers: true, status: true, maxPerVolunteer: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true, overlapAllowed: true, assignedOnly: true, sectorId: true, mealOnTheGo: true, _count: { select: { registrations: { where: { status: "active" } } } } },
   })
-  if (shifts.length === 0) return notFoundResponse("Poste introuvable")
+  if (shifts.length === 0) return notFoundResponse(say("poste.notFound"))
 
   // Places, minimum and label (#398, #949, #1017), planned before anything is written: a minimum
   // above a shift's places refuses the whole request, with its message, rather than half-applying it.
@@ -172,7 +176,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     shifts.map((s) => ({ ...s, roleName: decodedRole, date: dayOf(s.date) })),
     decodedRole, date === undefined ? "event" : "day", date ?? "",
   )
-  if (date !== undefined && live.length === 0) return notFoundResponse("Aucun créneau du poste ce jour.")
+  if (date !== undefined && live.length === 0) return notFoundResponse(say("poste.noShiftThatDay"))
   const plan = capacity !== undefined
     ? capacityPlan(live.map((s) => ({ id: s.id, capacity: s.capacity, active: s._count.registrations })), capacity)
     : { updates: [] as { id: string; capacity: number }[], keptHigher: [] as string[] }
@@ -187,7 +191,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (newName !== undefined && newName !== decodedRole) {
     const clash = await db.shift.findFirst({ where: { eventId: id, roleName: newName, event: { organizationId } } })
     if (clash) {
-      return NextResponse.json({ error: `Le poste « ${newName} » existe déjà — fusionner deux postes par renommage n'est pas pris en charge.` }, { status: 409 })
+      return NextResponse.json({ error: say("poste.nameTaken", { name: newName }) }, { status: 409 })
     }
   }
   // A choice question asked to every volunteer (#962), with at least one of its choices accepted.
@@ -454,7 +458,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
       registrations: { where: { status: { in: [...NOTIFIED_COMMITTED_STATUSES] } }, include: { volunteer: true } },
     },
   })
-  if (shifts.length === 0) return notFoundResponse("Poste introuvable")
+  if (shifts.length === 0) return notFoundResponse(say("poste.notFound"))
 
   const actor = adminActor(guard.session)
   let cancelledRegistrations = 0

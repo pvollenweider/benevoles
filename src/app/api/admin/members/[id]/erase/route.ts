@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { runMemberErasure, MemberErasureConflictError } from "@/lib/member-erasure-transaction"
 import { reportError } from "@/lib/report-error"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * Erases a member's personal data (#516, owner decision: anonymise, not delete). Owners and
@@ -29,6 +32,6 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     // One transaction: a failure rolls everything back. Say so in JSON (the dialog shows it) rather
     // than a bare 500 page, like the merge route.
     reportError("member.erase")(e)
-    return NextResponse.json({ error: "L'effacement n'a pas pu être fait. Rien n'a été modifié.", notApplied: true }, { status: 500 })
+    return NextResponse.json({ error: say("eraseFailed"), notApplied: true }, { status: 500 })
   }
 }

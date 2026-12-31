@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { exportFileName, memberHoursCsv } from "@/lib/data-export"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -11,6 +12,8 @@ import { defaultPeriod, memberHourTotals, volunteerHourEntries, type Period } fr
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 import { frenchMembersExport } from "@/lib/members-export-answer"
+
+const say = frenchAnswers("memberAnswers")
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -38,7 +41,7 @@ export async function GET(req: Request) {
   const qTo = url.searchParams.get("to")
   const hasExplicitPeriod = ISO_DATE.test(qFrom ?? "") && ISO_DATE.test(qTo ?? "")
   if (hasExplicitPeriod && qFrom! > qTo!) {
-    return NextResponse.json({ error: "La période est invalide : la date de fin précède la date de début." }, { status: 400 })
+    return NextResponse.json({ error: say("period") }, { status: 400 })
   }
   const period: Period = hasExplicitPeriod ? { from: qFrom!, to: qTo! } : defaultPeriod(now, timeZone)
   const includeAll = url.searchParams.get("includeAll") === "1"

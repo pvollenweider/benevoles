@@ -1,0 +1,43 @@
+{
+  "archiveFirst": "Archivez l'événement avant de le supprimer.",
+  "wrongTitle": "Le titre saisi ne correspond pas à celui de l'événement.",
+  "availability": {
+    "nobody": "Choisissez au moins une personne.",
+    "changed": "Cette réponse a encore changé : relisez-la avant de la marquer comme vue.",
+    "fit": "Choisissez une personne et au moins un créneau.",
+    "mode": "Indiquez s'il faut recueillir ou non les disponibilités."
+  },
+  "drafts": {
+    "revision": "Révision manquante\u00a0: rechargez la page.",
+    "options": "Choisissez une personne et une date."
+  },
+  "duplicateBody": "Corps de requête invalide.",
+  "sheetUnknown": "Vue inconnue",
+  "log": {
+    "limit": "Paramètre limit invalide.",
+    "date": "Date invalide."
+  },
+  "pagesChanged": "La liste des pages a changé : rechargez la page.",
+  "previewNoShift": "Aucun créneau de cet événement sélectionné.",
+  "proposals": {
+    "tooMany": "Trop de propositions lancées : réessayez dans un moment.",
+    "notFound": "Proposition introuvable."
+  },
+  "alreadyApproved": "Votre espace est validé : vous pouvez publier.",
+  "publicationRequest": {
+    "title": "Demande de publication",
+    "message": "{organisation} demande à publier « {event} » : son espace attend une validation."
+  },
+  "questions": {
+    "max": "{max} questions au plus par événement.",
+    "notFound": "Question introuvable",
+    "changed": "La liste des questions a changé : rechargez la page."
+  },
+  "workload": {
+    "person": "Personne introuvable sur cet événement.",
+    "body": "Indiquez s'il faut activer la protection, et ses valeurs.",
+    "values": "Indiquez les valeurs à essayer.",
+    "tooManyPreviews": "Trop d'aperçus cette heure-ci. Réessayez plus tard."
+  },
+  "templateUnknown": "Modèle inconnu."
+}

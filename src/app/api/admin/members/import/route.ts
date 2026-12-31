@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { rateLimit } from "@/lib/rate-limit"
 import { analyseImport, readImportForm } from "@/lib/member-import-server"
 import { memberUpdateData, parseOnDuplicate } from "@/lib/member-import-plan"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * Applies a member import the admin has previewed (#464). The same file must come back (same
@@ -24,11 +27,11 @@ export async function POST(req: Request) {
   const fileHash = form.get("fileHash")
   const planHash = form.get("planHash")
   if (typeof fileHash !== "string" || typeof planHash !== "string" || !fileHash || !planHash) {
-    return NextResponse.json({ error: "Analysez le fichier avant de l'importer." }, { status: 400 })
+    return NextResponse.json({ error: say("import.analyseFirst") }, { status: 400 })
   }
 
   const rl = await rateLimit(`org:${organizationId}`, "member-import", 10, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop d'imports cette heure-ci. Réessayez plus tard.")
+  if (!rl.ok) return tooManyRequestsResponse(say("import.tooMany"))
 
   const onDuplicate = parseOnDuplicate(form.get("onDuplicate"))
   const result = await analyseImport(form.get("file"), db, organizationId, onDuplicate)
@@ -36,11 +39,11 @@ export async function POST(req: Request) {
   const { analysis } = result
 
   if (analysis.fileHash !== fileHash) {
-    return NextResponse.json({ error: "Ce n'est pas le fichier analysé. Analysez-le à nouveau avant d'importer." }, { status: 409 })
+    return NextResponse.json({ error: say("import.otherFile") }, { status: 409 })
   }
   if (analysis.planHash !== planHash) {
     return NextResponse.json(
-      { error: "Les membres ont changé depuis l'analyse. Voici l'analyse à jour : vérifiez-la puis confirmez.", preview: analysis },
+      { error: say("import.changed"), preview: analysis },
       { status: 409 },
     )
   }
@@ -65,7 +68,7 @@ export async function POST(req: Request) {
     } catch (err) {
       // Only the error code: the message can quote the member's email.
       console.error("Member import row error:", (err as { code?: string })?.code ?? "unknown")
-      errors.push({ line: line.line, reason: line.action === "create" ? "Création impossible (membre créé entre-temps ?)" : "Mise à jour impossible" })
+      errors.push({ line: line.line, reason: line.action === "create" ? say("import.notCreated") : say("import.notUpdated") })
     }
   }
   errors.sort((a, b) => a.line - b.line)

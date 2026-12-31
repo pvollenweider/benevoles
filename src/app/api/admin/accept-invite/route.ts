@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 // Pre-login route: no org session yet, the invite token is the only credential.
+import { frenchAnswers } from "@/i18n/answers"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
@@ -15,13 +16,16 @@ import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/li
 import { activateAccount } from "@/lib/account-activation-server"
 import { activationAllowed } from "@/lib/activation-budget"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("accountAnswers")
+
 const schema = z.object({
   token: z.string().min(1),
   password: passwordSchema,
 })
 
-const INVALID_ERROR = "Lien invalide ou déjà utilisé."
-const EXPIRED_ERROR = "Ce lien a expiré. Contactez le propriétaire de votre espace."
+const INVALID_ERROR = say("invite.used")
+const EXPIRED_ERROR = say("invite.expired")
 
 /** Looks up an invite token and returns its status, without consuming it. */
 async function checkToken(token: string) {
@@ -50,7 +54,7 @@ async function checkToken(token: string) {
 export async function GET(req: Request) {
   const rl = await rateLimit(getClientIp(req), "accept-invite-check", 30, 60 * 60 * 1000)
   if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
+    return tooManyRequestsResponse(common("tooManyLater"))
   }
 
   const token = new URL(req.url).searchParams.get("token") ?? ""
@@ -72,7 +76,7 @@ export async function POST(req: Request) {
 
   // Counted before the token lookup and bcrypt, so parallel requests can't all get through.
   if (!(await activationAllowed(getClientIp(req), token))) {
-    return tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
+    return tooManyRequestsResponse(common("tooManyLater"))
   }
 
   const result = await checkToken(token)

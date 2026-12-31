@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { resendManagementLinks } from "@/lib/admin-registration-actions"
 import { registrationToken } from "@/lib/token-vault"
+
+const say = frenchAnswers("registrationAnswers")
 
 // Lets an admin resend a volunteer their own personal management link (/my/[token]) — e.g. when
 // they accidentally deleted the confirmation email that carried it. Any of a volunteer's active
@@ -22,7 +25,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const owned = await db.registration.findFirst({ where: { id }, select: { id: true, status: true } })
   if (!owned) return notFoundResponse()
   if (owned.status !== "active") {
-    return NextResponse.json({ error: "Cette inscription n'est plus active." }, { status: 409 })
+    return NextResponse.json({ error: say("inactive") }, { status: 409 })
   }
 
   const registration = await db.registration.findUniqueOrThrow({
@@ -34,7 +37,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   })
 
   if (!registration.volunteer.email) {
-    return NextResponse.json({ error: "Aucun email enregistré pour ce bénévole." }, { status: 400 })
+    return NextResponse.json({ error: say("noEmail") }, { status: 400 })
   }
 
   // Through the outbox (#1844), like the bulk action: an email held by a sending limit waits

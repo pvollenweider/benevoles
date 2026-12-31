@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { PUBLIC_GROUPING_NOT_ADOPTED_ERROR, sectorsAdopted } from "@/lib/sectors"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * « Regrouper les créneaux par secteur sur la page d'inscription » (#1469): whether the sign-up page
@@ -23,7 +26,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut regrouper ou non les créneaux par secteur." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("sector.public") }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, sectorsEnabled: true, sectorsAdoptedAt: true, publicSectorGrouping: true } })
   if (!event) return notFoundResponse()

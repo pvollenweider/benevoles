@@ -3,12 +3,15 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { BULK_DELETE_MAX } from "@/lib/member-bulk-deletion"
 import { runBulkMemberDeletion } from "@/lib/member-deletion-transaction"
 import { rateLimit } from "@/lib/rate-limit"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * Bulk permanent deletion of member records (#1305), same level as the single-member deletion
@@ -26,7 +29,7 @@ import { rateLimit } from "@/lib/rate-limit"
  * exactly like the single actions.
  */
 
-const MAX_MESSAGE = `${BULK_DELETE_MAX} membres au maximum par requête. Envoyez la sélection par lots de ${BULK_DELETE_MAX}.`
+const MAX_MESSAGE = say("bulk.max", { max: BULK_DELETE_MAX })
 
 const schema = z.object({
   ids: z.array(z.string().trim().min(1)).min(1),
@@ -42,7 +45,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     const empty = parsed.error.issues.some((issue) => issue.code === "too_small" && issue.path[0] === "ids")
     return NextResponse.json(
-      { error: empty ? "Sélectionnez au moins un membre." : "Sélection invalide : envoyez une liste d'identifiants de membres." },
+      { error: empty ? say("bulk.none") : say("bulk.invalid") },
       { status: 400 },
     )
   }
@@ -55,7 +58,7 @@ export async function POST(req: Request) {
   // the other destructive admin routes do for their own quotas.
   const rl = await rateLimit(`org:${organizationId}`, "member-bulk-delete", 60, 60 * 60 * 1000)
   if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de suppressions groupées cette heure. Réessayez plus tard.", {
+    return tooManyRequestsResponse(say("bulk.deletions"), {
       headers: { "Retry-After": String(rl.retryAfter) },
     })
   }

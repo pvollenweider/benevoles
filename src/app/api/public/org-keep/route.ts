@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
 import { INVALID_KEEP_LINK, keepLinkValid, keepUpdate } from "@/lib/org-keep"
 import { clearProcedure } from "@/lib/org-inactivity-clear"
+
+const say = frenchAnswers("accountAnswers")
 
 /**
  * « Conserver mon organisation » (#811): the link's token, sent by the button of the link page
@@ -17,7 +20,7 @@ import { clearProcedure } from "@/lib/org-inactivity-clear"
  */
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "org-keep", 20, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de tentatives. Réessayez dans une heure.")
+  if (!rl.ok) return tooManyRequestsResponse(say("space.tooMany"))
 
   const { token } = await req.json().catch(() => ({}))
   if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: INVALID_KEEP_LINK }, { status: 400 })

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { memberInvitePayload } from "@/lib/notification-helpers"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -14,6 +15,9 @@ import { linkToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { inviteState, inviteStateCounts } from "@/lib/invite-state"
 import { formatCalendarDay } from "@/lib/utils"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 const postSchema = z.object({
   volunteerIds: z.array(z.string()).min(1).max(500),
@@ -110,7 +114,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     include: { organization: { select: { name: true, slug: true, registrantWord: true } } },
   })
-  if (!event) return notFoundResponse("Événement non trouvé")
+  if (!event) return notFoundResponse(common("eventNotFound"))
 
   // Only consider volunteers that belong to this org.
   const volunteers = await db.volunteer.findMany({
@@ -118,7 +122,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
 
   if (volunteers.length === 0) {
-    return NextResponse.json({ error: "Aucun membre valide à inviter" }, { status: 400 })
+    return NextResponse.json({ error: say("nobodyToInvite") }, { status: 400 })
   }
 
   const now = new Date()

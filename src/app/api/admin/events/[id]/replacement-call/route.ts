@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
@@ -23,6 +24,9 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { hashToken } from "@/lib/token-hash"
 import { apexBaseUrl } from "@/lib/urls"
 import { generateToken } from "@/lib/utils"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 const bodySchema = z.object({
   shiftId: z.string().min(1),
@@ -49,20 +53,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { shiftId, note, dryRun } = parsed.data
 
   const ctx = await loadOpenShiftsContext(db, id)
-  if (!ctx) return notFoundResponse("Événement non trouvé")
+  if (!ctx) return notFoundResponse(common("eventNotFound"))
   const { event } = ctx
-  if (!event.replacementCallsEnabled) return conflict("Les appels aux remplaçants ne sont pas activés pour cet événement.")
-  if (event.publicStatus !== "published") return conflict("L'événement n'est pas publié : personne ne pourrait prendre la place.")
+  if (!event.replacementCallsEnabled) return conflict(say("call.off"))
+  if (event.publicStatus !== "published") return conflict(say("call.unpublished"))
   const [target] = await loadReplacementAudiences(db, ctx, shiftId)
   const shift = target?.shift
   const full = shift && await db.shift.findFirst({ where: { id: shiftId, eventId: id }, select: { capacity: true, date: true, startTime: true, requiresApproval: true, place: { select: { name: true } }, _count: { select: { registrations: { where: { status: { in: [...OCCUPYING_STATUSES] } } } } } } })
-  if (!shift || !full) return conflict("Ce créneau est complet ou fermé depuis l'ouverture de la page. Rechargez-la.")
-  if (shiftStartsAt(full, orgTimeZone(event.organization)) <= new Date()) return conflict("Ce créneau a déjà commencé.")
-  if (target.waitlist) return conflict("Des personnes sont en liste d'attente sur ce créneau : la place leur revient d'abord.")
-  if (full._count.registrations >= full.capacity) return conflict("Les places restantes de ce créneau sont retenues par une demande ou une proposition en cours.")
+  if (!shift || !full) return conflict(say("call.full"))
+  if (shiftStartsAt(full, orgTimeZone(event.organization)) <= new Date()) return conflict(say("call.started"))
+  if (target.waitlist) return conflict(say("call.waitlist"))
+  if (full._count.registrations >= full.capacity) return conflict(say("call.held"))
 
   const { recipients } = target.audience
-  if (recipients.length === 0) return conflict("Personne ne peut recevoir cet appel pour l'instant.")
+  if (recipients.length === 0) return conflict(say("call.nobody"))
 
   const payloadFor = (m: { id: string; firstName: string }, token: string, batchId: string): NotificationPayload => ({
     kind: "replacement_call",
@@ -91,11 +95,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Shared with the targeted messages (#396): one budget per organization and hour.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés cette heure. Réessayez plus tard.")
+  if (!rl.ok) return tooManyRequestsResponse(say("tooManySent"))
 
   const batchId = crypto.randomUUID()
   const name = `${shiftName(shift)}, ${shiftDay(shift.date, "short")}, ${shiftHours(frenchFinder, shift)}`
-  const audienceLabel = `les personnes qui peuvent dépanner (${name})`
+  const audienceLabel = say("call.audience", { name })
   const sent = await db.$transaction(async (tx) => {
     // The agreements as they are now, held until the links hang on them: one taken back meanwhile gets nothing.
     const agreed = await tx.$queryRaw<{ id: string; volunteerId: string }[]>`SELECT "id", "volunteerId" FROM "ReplacementPoolMember" WHERE "eventId" = ${id} AND "volunteerId" = ANY(${recipients.map((m) => m.id)}) ORDER BY "id" FOR SHARE`
@@ -110,7 +114,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         authorId: guard.session.user?.id ?? null,
         authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
         subject: REPLACEMENT_CALL_SUBJECT,
-        message: note ? `${note}\n\nCréneau proposé : ${name}` : `Créneau proposé : ${name}`,
+        message: note ? say("call.offeredWithNote", { note, shift: name }) : say("call.offered", { shift: name }),
         audienceLabel,
         recipientCount: targets.length,
       },
@@ -119,7 +123,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const outboxIds = await enqueueBatch(targets.map((t) => payloadFor(t.m, t.token, batchId)), tx, { organizationId, targetedMessageId: row.id, batch: { kind: "replacement_call", eventId: id, actorId: guard.session.user?.id ?? null } })
     return { count: targets.length, outboxIds }
   })
-  if (!sent) return conflict("Personne ne peut recevoir cet appel pour l'instant.")
+  if (!sent) return conflict(say("call.nobody"))
   deliverAfterResponse(sent.outboxIds)
 
   await logEvent({

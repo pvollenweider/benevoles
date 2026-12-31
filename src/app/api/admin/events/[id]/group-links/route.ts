@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -17,6 +18,8 @@ import {
   nameTaken,
   toAdminGroupLink,
 } from "@/lib/group-links-data"
+
+const common = frenchAnswers("commonAnswers")
 
 // Share links per group (#947): list and create. An event's links are its organisation's business,
 // like its pages or milestones: organiser level (src/lib/permissions.ts).
@@ -45,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const field = issue?.path[0] === "name" ? "name" : "roleNames"
-    return NextResponse.json({ error: field === "name" ? issue.message : "Données invalides.", field }, { status: 400 })
+    return NextResponse.json({ error: field === "name" ? issue.message : common("invalidData"), field }, { status: 400 })
   }
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })

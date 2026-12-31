@@ -4,6 +4,7 @@
 import { after, NextResponse } from "next/server"
 import { randomBytes } from "crypto"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
@@ -28,9 +29,12 @@ import {
   OPEN_SHIFTS_MAX_RECIPIENTS, OPEN_SHIFTS_MAX_SHIFTS, OPEN_SHIFTS_NOTE_MAX,
 } from "@/lib/open-shifts"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
+
 const bodySchema = z.object({
-  shiftIds: z.array(z.string().min(1)).min(1, "Choisissez au moins un créneau.").max(OPEN_SHIFTS_MAX_SHIFTS),
-  volunteerIds: z.array(z.string().min(1)).min(1, "Cochez au moins une personne.").max(OPEN_SHIFTS_MAX_RECIPIENTS, `${OPEN_SHIFTS_MAX_RECIPIENTS} personnes au plus par envoi.`),
+  shiftIds: z.array(z.string().min(1)).min(1, say("openShifts.shift")).max(OPEN_SHIFTS_MAX_SHIFTS),
+  volunteerIds: z.array(z.string().min(1)).min(1, say("openShifts.person")).max(OPEN_SHIFTS_MAX_RECIPIENTS, say("openShifts.max", { max: OPEN_SHIFTS_MAX_RECIPIENTS })),
   note: z.string().trim().max(OPEN_SHIFTS_NOTE_MAX).optional(),
   /** Members who answered « pas disponible » (#558) were shown on request. */
   includeDeclined: z.boolean().optional(),
@@ -68,11 +72,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { shiftIds, volunteerIds, note, includeDeclined, registeredToday, push, dryRun } = parsed.data
 
   const ctx = await loadOpenShiftsContext(db, id)
-  if (!ctx) return notFoundResponse("Événement non trouvé")
+  if (!ctx) return notFoundResponse(common("eventNotFound"))
   const { event } = ctx
 
   if (!acceptsRegistrations(event)) {
-    return NextResponse.json({ error: "Les inscriptions ne sont pas ouvertes pour cet événement : les personnes contactées ne pourraient pas s'inscrire. Ouvrez-les avant d'écrire." }, { status: 409 })
+    return NextResponse.json({ error: say("openShifts.closed") }, { status: 409 })
   }
 
   // Still underfilled now: a shift filled since the page was opened is no longer proposed.
@@ -80,7 +84,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const shifts = ctx.openShifts.filter((s) => wanted.has(s.id))
   const noLongerOpen = shiftIds.length - shifts.length
   if (shifts.length === 0) {
-    return NextResponse.json({ error: "Ces créneaux sont complets ou fermés depuis l'ouverture de la page. Rechargez-la." }, { status: 409 })
+    return NextResponse.json({ error: say("openShifts.full") }, { status: 409 })
   }
 
   const timeZone = orgTimeZone(event.organization)
@@ -95,7 +99,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
   const recipients = selectedRecipients(candidates, volunteerIds)
   const skipped = new Set(volunteerIds).size - recipients.length
-  if (recipients.length === 0) return NextResponse.json({ error: "Aucune des personnes cochées ne peut recevoir ces créneaux." }, { status: 400 })
+  if (recipients.length === 0) return NextResponse.json({ error: say("openShifts.nobody") }, { status: 400 })
 
   const publicUrl = eventPublicUrl(event.organization.slug, event.slug)
   const orgBase = orgBaseUrl(event.organization.slug)
@@ -154,7 +158,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Shared with the targeted messages (#396): one budget per organization and hour.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés cette heure. Réessayez plus tard.")
+  if (!rl.ok) return tooManyRequestsResponse(say("tooManySent"))
 
   // Personal page of members already registered without an invitation.
   const editTokens = new Map<string, string>()
@@ -281,13 +285,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { db } = guard
   const { id } = await params
   const shiftId = new URL(req.url).searchParams.get("shift")?.trim()
-  if (!shiftId) return NextResponse.json({ error: "Créneau manquant." }, { status: 400 })
+  if (!shiftId) return NextResponse.json({ error: say("openShifts.missing") }, { status: 400 })
 
   const ctx = await loadOpenShiftsContext(db, id)
-  if (!ctx) return notFoundResponse("Événement non trouvé")
+  if (!ctx) return notFoundResponse(common("eventNotFound"))
   const shift = ctx.openShifts.find((s) => s.id === shiftId)
   if (!shift) {
-    return notFoundResponse("Ce créneau n'est plus à compléter. Rechargez la page.")
+    return notFoundResponse(say("openShifts.gone"))
   }
   return NextResponse.json({
     shift,

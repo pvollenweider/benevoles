@@ -3,9 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { decideHandover } from "@/lib/series-handover-server"
+
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * An organiser validates or refuses a series handover waiting for them (#1923, lot 5d-4). Every
@@ -21,7 +24,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { db, organizationId, session } = guard
   const { id, handoverId } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut valider ou refuser la passation." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("handover") }, { status: 400 })
   const handover = await db.seriesHandover.findFirst({ where: { id: handoverId, eventId: id }, select: { id: true } })
   if (!handover) return notFoundResponse()
   const out = await decideHandover({ organizationId, eventId: id, handoverId, approve: parsed.data.approve, adminId: session.user?.id ?? "", now: new Date() })

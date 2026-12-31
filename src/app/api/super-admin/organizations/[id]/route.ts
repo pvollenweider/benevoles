@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { cancelPendingOutboxForOrganization } from "@/lib/notifications/org-send-guard"
 import { NextResponse } from "next/server"
@@ -12,6 +13,9 @@ import { notFoundResponse, validationError } from "@/lib/api-error"
 import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
 import { decideSuspension, SUSPENSION_REASON_MAX } from "@/lib/org-suspension"
 import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("operatorAnswers")
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -49,7 +53,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     },
   })
 
-  if (!org) return notFoundResponse("Organisation non trouvée")
+  if (!org) return notFoundResponse(common("orgNotFound"))
   return NextResponse.json(org)
 }
 
@@ -67,10 +71,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     where: { id },
     select: { id: true, name: true, slug: true, active: true },
   })
-  if (!org) return notFoundResponse("Organisation non trouvée")
+  if (!org) return notFoundResponse(common("orgNotFound"))
   if (org.active) {
     return NextResponse.json(
-      { error: "Désactivez l'organisation avant de la supprimer." },
+      { error: say("deactivateFirst") },
       { status: 409 },
     )
   }
@@ -79,7 +83,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const parsed = deleteSchema.safeParse(body)
   if (!parsed.success || parsed.data.confirmSlug !== org.slug) {
     return NextResponse.json(
-      { error: "Confirmation invalide : le slug saisi ne correspond pas." },
+      { error: say("wrongSlug") },
       { status: 400 },
     )
   }
@@ -116,7 +120,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const existing = await prisma.organization.findUnique({ where: { id }, select: { id: true, name: true, slug: true, active: true, suspendedAt: true } })
-  if (!existing) return notFoundResponse("Organisation non trouvée")
+  if (!existing) return notFoundResponse(common("orgNotFound"))
 
   // Activation, deactivation and suspension (#810): decided by src/lib/org-suspension.ts.
   const decision = decideSuspension(existing, parsed.data)
@@ -134,19 +138,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const slug = parsed.data.slug.trim().toLowerCase()
     if (!SLUG_RE.test(slug)) {
       return NextResponse.json(
-        { error: "Slug invalide (lettres minuscules, chiffres, tirets, sans tiret en début/fin)." },
+        { error: say("slug.invalid") },
         { status: 400 },
       )
     }
     if (isReservedOrgSlug(slug)) return NextResponse.json({ error: RESERVED_SLUG_ERROR }, { status: 400 })
     if (slug !== existing.slug) {
       const taken = await prisma.organization.findFirst({ where: { slug, id: { not: id } } })
-      if (taken) return NextResponse.json({ error: "Ce slug est déjà utilisé." }, { status: 409 })
+      if (taken) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })
 
       const inHistory = await prisma.orgSlugHistory.findFirst({
         where: { slug, organizationId: { not: id } },
       })
-      if (inHistory) return NextResponse.json({ error: "Ce slug est réservé." }, { status: 409 })
+      if (inHistory) return NextResponse.json({ error: say("slug.reserved") }, { status: 409 })
 
       oldSlug = existing.slug
       updates.slug = slug
@@ -163,7 +167,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     // on the older state.
     await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${id} FOR NO KEY UPDATE`
     const current = await tx.organization.findUnique({ where: { id }, select: { active: true, suspendedAt: true } })
-    if (!current) return { refused: { status: 404, error: "Organisation non trouvée" } } as const
+    if (!current) return { refused: { status: 404, error: common("orgNotFound") } } as const
     const again = decideSuspension(current, parsed.data)
     if (!again.ok) return { refused: { status: again.status, error: again.error } } as const
     // Deactivation and suspension (#814, #810): queued emails cancelled with it, never sent later.
@@ -213,7 +217,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }).catch((e: unknown) => {
     // Another organisation took the slug between the checks above and this write (#1858): the
     // unique index refuses it, answered like the check would have been rather than a 500.
-    if (updates.slug && isUniqueViolation(e)) return { org: null, refused: { error: "Ce slug est déjà utilisé.", status: 409 } } as const
+    if (updates.slug && isUniqueViolation(e)) return { org: null, refused: { error: say("slug.taken"), status: 409 } } as const
     throw e
   })
 

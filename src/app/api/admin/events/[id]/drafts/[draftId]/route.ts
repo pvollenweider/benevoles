@@ -3,9 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError } from "@/lib/api-error"
 import { discardDraft, reviewDraft } from "@/lib/draft-assignments-server"
+
+const say = frenchAnswers("eventAnswers")
 
 const reviewSchema = z.object({ revision: z.number().int().min(1), ackKey: z.string().max(400).nullish() })
 
@@ -32,7 +35,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (guard instanceof NextResponse) return guard
   const { id, draftId } = await params
   const revision = Number(new URL(req.url).searchParams.get("revision"))
-  if (!Number.isInteger(revision) || revision < 1) return NextResponse.json({ error: "Révision manquante : rechargez la page." }, { status: 400 })
+  if (!Number.isInteger(revision) || revision < 1) return NextResponse.json({ error: say("drafts.revision") }, { status: 400 })
   const result = await discardDraft(guard.db, { eventId: id, draftId, revision })
   if (!result.ok) return respond(result)
   return NextResponse.json({ ok: true })

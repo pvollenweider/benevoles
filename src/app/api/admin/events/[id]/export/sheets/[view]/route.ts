@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
@@ -16,6 +17,8 @@ import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFilterCaption } from "@/lib/sector-filter"
 import { frenchSectors } from "@/lib/sectors-answer"
 
+const say = frenchAnswers("eventAnswers")
+
 /**
  * GET /api/admin/events/[id]/export/sheets/[view] (#400): one printable sheet of the event.
  * `?secteur=` (#1170) keeps the postes of one sector, read now, and says so under the title.
@@ -24,7 +27,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const guard = await requireOrgSession()
   if (guard instanceof NextResponse) return guard
   const { id, view } = await params
-  if (!isSheetView(view)) return notFoundResponse("Vue inconnue")
+  if (!isSheetView(view)) return notFoundResponse(say("sheetUnknown"))
   const sector = await sectorFilterOfRequest(guard.db, id, req)
   if (!sector) return notFoundResponse()
 

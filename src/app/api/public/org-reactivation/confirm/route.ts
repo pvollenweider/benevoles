@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
 import { INVALID_REACTIVATION_LINK, SELF_REACTIVATION_WHERE, reactivationLinkValid, reactivationUpdate } from "@/lib/org-reactivation"
 import { isOrgAccountRole } from "@/lib/permissions"
+
+const say = frenchAnswers("accountAnswers")
 
 /**
  * « Réactiver mon espace » (#811), step 2: the link's token, sent by the button of the link page
@@ -16,7 +19,7 @@ import { isOrgAccountRole } from "@/lib/permissions"
  */
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "org-reactivation-confirm", 20, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de tentatives. Réessayez dans une heure.")
+  if (!rl.ok) return tooManyRequestsResponse(say("space.tooMany"))
 
   const { token } = await req.json().catch(() => ({}))
   if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: INVALID_REACTIVATION_LINK }, { status: 400 })

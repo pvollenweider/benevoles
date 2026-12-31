@@ -3,12 +3,16 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { beginSecondFactorAttempt, regenerateRecoveryCodes } from "@/lib/second-factor-server"
 import { secondFactorAnswer } from "@/lib/second-factor-answer"
 import { getClientIp } from "@/lib/rate-limit"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("operatorAnswers")
 
 /**
  * New recovery codes for the signed-in super admin (pentest F6), with a current code of the app:
@@ -21,20 +25,20 @@ export async function POST(req: Request) {
   const guard = await requireSuperAdmin()
   if (guard instanceof NextResponse) return guard
   const id = guard.session.user.id
-  if (!id) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  if (!id) return NextResponse.json({ error: common("unauthorized") }, { status: 401 })
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: secondFactorAnswer("invalidCode") }, { status: 400 })
 
   const account = await prisma.adminUser.findUnique({ where: { id }, select: { id: true, email: true, role: true, sessionVersion: true, isActive: true } })
-  if (!account) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  if (!account) return NextResponse.json({ error: common("unauthorized") }, { status: 401 })
 
   const attempt = await beginSecondFactorAttempt(account.id, getClientIp(req))
   if (!attempt.allowed) return tooManyRequestsResponse(secondFactorAnswer("tooManyAttempts"))
 
   const outcome = await regenerateRecoveryCodes(account, parsed.data.code, Date.now())
   if (!outcome.ok) {
-    const error = outcome.reason === "not_enrolled" ? "La double authentification n'est pas activée sur ce compte." : secondFactorAnswer("invalidCode")
+    const error = outcome.reason === "not_enrolled" ? say("twoFactorOff") : secondFactorAnswer("invalidCode")
     return NextResponse.json({ error }, { status: 400, headers: { "Cache-Control": "no-store" } })
   }
   await attempt.succeeded()

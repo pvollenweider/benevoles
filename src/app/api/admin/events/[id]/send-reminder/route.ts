@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -10,6 +11,8 @@ import { lockSameEmails } from "@/lib/invitation-outbox"
 import { OUTSTANDING_OUTBOX_STATUSES, RESEND_GUARD_MS, SEND_TRANSACTION_OPTIONS, manualReminderDedupeKey, manualReminderKeyPrefix, sendCutoff } from "@/lib/invitation-sending"
 import { registrationToken } from "@/lib/token-vault"
 import { formatCalendarDay } from "@/lib/utils"
+
+const say = frenchAnswers("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/send-reminder
@@ -44,7 +47,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   })
 
   if (regs.length === 0) {
-    return NextResponse.json({ error: "Aucun bénévole inscrit" }, { status: 400 })
+    return NextResponse.json({ error: say("reminder.nobody") }, { status: 400 })
   }
 
   // Group registrations by volunteer (one email per person, even if
@@ -116,10 +119,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return enqueueBatch(payloads, tx, { organizationId: event.organizationId, batch: { kind: "manual_reminder", eventId: id, actorId: guard.session.user?.id ?? null } })
   }, SEND_TRANSACTION_OPTIONS)
   if (outcome === "recent") {
-    return NextResponse.json({ error: "Ce rappel a déjà été lancé il y a moins de 5 minutes. Il n'est pas renvoyé, pour que personne ne le reçoive deux fois." }, { status: 409 })
+    return NextResponse.json({ error: say("reminder.justSent") }, { status: 409 })
   }
   if (outcome === "pending") {
-    return NextResponse.json({ error: "Le rappel précédent n'est pas encore parti en entier : une partie de ses emails attend son tour. Il n'est pas renvoyé, pour que personne ne le reçoive deux fois. Vous pourrez en lancer un autre une fois ces emails partis." }, { status: 409 })
+    return NextResponse.json({ error: say("reminder.stillSending") }, { status: 409 })
   }
   const outboxIds = outcome
   deliverAfterResponse(outboxIds)

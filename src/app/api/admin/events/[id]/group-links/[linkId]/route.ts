@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent, type LogChanges } from "@/lib/event-log"
@@ -9,6 +10,8 @@ import { eventPublicUrl } from "@/lib/urls"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { checkRoles, groupLinkLogValues, groupLinkPatch, liveRoleNames, nameTaken, toAdminGroupLink } from "@/lib/group-links-data"
 import { GROUP_LINK_NAME_TAKEN, groupLinkStats } from "@/lib/group-links"
+
+const common = frenchAnswers("commonAnswers")
 
 // One share link per group (#947): rename it, change its roles or option, delete it. The code (and
 // so the URL and the printed QR codes) never changes. Deleting keeps the registrations it brought;
@@ -26,7 +29,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
     const field = issue?.path[0] === "name" ? "name" : "roleNames"
-    return NextResponse.json({ error: field === "name" ? issue.message : "Données invalides.", field }, { status: 400 })
+    return NextResponse.json({ error: field === "name" ? issue.message : common("invalidData"), field }, { status: 400 })
   }
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })

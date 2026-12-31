@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -10,6 +11,8 @@ import { taskListProblem } from "@/lib/poste-tasks"
 import { savePosteTasks } from "@/lib/poste-tasks-server"
 import { frenchPosteSettings } from "@/lib/poste-settings-answer"
 import { taskListProblemText } from "@/lib/poste-task-text"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * The tasks of a poste (#1928), from its editor: PUT the whole list as edited, with the list it was
@@ -35,12 +38,12 @@ export async function PUT(req: Request, ctx: Ctx) {
   const problem = taskListProblem(parsed.data.tasks.map((t) => t.label))
   if (problem) return NextResponse.json({ index: problem.index, error: taskListProblemText(frenchPosteSettings, problem) }, { status: 400 })
   const result = await savePosteTasks(event.id, roleName, parsed.data.tasks, parsed.data.known, new Date())
-  if (result.status === "no_poste") return notFoundResponse("Poste introuvable")
-  if (result.status === "anonymised") return NextResponse.json({ error: "Cet événement est anonymisé : ses tâches ne se modifient plus." }, { status: 409 })
+  if (result.status === "no_poste") return notFoundResponse(say("poste.notFound"))
+  if (result.status === "anonymised") return NextResponse.json({ error: say("tasks.anonymised") }, { status: 409 })
   if (result.status !== "saved") {
     const error = result.status === "ticked"
-      ? "Une tâche vient d'être cochée, son texte ne peut plus changer. Vérifiez la liste, puis enregistrez."
-      : "La liste a changé entre-temps. La voici à jour, avec vos ajouts : vérifiez-la, puis enregistrez."
+      ? say("tasks.ticked")
+      : say("tasks.changed")
     return NextResponse.json({ error, code: result.status, tasks: result.tasks, taskId: result.taskId }, { status: 409 })
   }
   await logEvent({

@@ -3,11 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { MAX_REMINDER_RULES } from "@/lib/reminder-rules"
 import { loadEventReminderRulesState, saveEventReminderRules } from "@/lib/reminder-rules-data"
+
+const say = frenchAnswers("messageAnswers")
 
 /**
  * Per-event reminder delays (#1139): GET the current mode, rules and next send; PUT replace them.
@@ -47,8 +50,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json(
       {
         error: index
-          ? `Rappel ${index} : indiquez un délai entier et son unité.`
-          : "Indiquez s'il faut garder les délais habituels ou définir ceux de l'événement.",
+          ? say("reminder.delay", { index })
+          : say("reminder.mode"),
         ...(index ? { rule: index } : {}),
       },
       { status: 400 },

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 // AdminUser isn't tenant-scoped; email uniqueness must be checked across all orgs. Scoped by organizationId explicitly.
 // eslint-disable-next-line no-restricted-imports
@@ -20,6 +21,8 @@ import { ADMIN_INVITE_SAME_ORG_ERROR, ADMIN_INVITES_PER_DAY, adminInviteCheck } 
 import { findAdminEmailHolder, releaseExpiredInvitation } from "@/lib/admin-invitation-server"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { rateLimit } from "@/lib/rate-limit"
+
+const common = frenchAnswers("commonAnswers")
 
 const postSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -82,14 +85,14 @@ export async function POST(req: Request) {
   const { email, name, role } = parsed.data
 
   const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true, outboundEmailApprovedAt: true } })
-  if (!org) return notFoundResponse("Organisation introuvable.")
+  if (!org) return notFoundResponse(common("orgUnknown"))
   // A space awaiting validation invites nobody yet (#1045): before any account or email exists.
   if (!canInviteAdmins(org)) return NextResponse.json({ error: ADMIN_INVITE_PENDING_ERROR, code: "org_pending" }, { status: 403 })
 
   // Counted before the address is looked up, whatever the outcome, so the budget also bounds
   // attempts on addresses that receive nothing.
   const rl = await rateLimit(`org:${organizationId}`, "admin-invite", ADMIN_INVITES_PER_DAY, 24 * 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop d'invitations aujourd'hui. Réessayez demain.", { headers: { "Retry-After": String(rl.retryAfter) } })
+  if (!rl.ok) return tooManyRequestsResponse(common("tooManyInvitations"), { headers: { "Retry-After": String(rl.retryAfter) } })
 
   // An expired, never-activated invitation into a team with an active admin no longer holds the
   // address (#1053); an active account, a valid invitation or a space's first account does.

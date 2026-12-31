@@ -3,11 +3,15 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { updateSector } from "@/lib/sector-adoption"
 import { sectorName, SECTOR_NAME_MAX, SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
 
 /**
  * One sector (#1147): rename, archive, restore. Never deleted. Archiving a sector that still groups
@@ -19,7 +23,7 @@ const patchSchema = z.object({
   name: z.string().optional(),
   archived: z.boolean().optional(),
   detachPostes: z.boolean().optional(),
-}).refine((d) => d.name !== undefined || d.archived !== undefined, { message: "Rien à modifier." })
+}).refine((d) => d.name !== undefined || d.archived !== undefined, { message: common("nothingToChange") })
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string; sectorId: string }> }) {
   const guard = await requireOrgSession()
@@ -28,9 +32,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id, sectorId } = await params
 
   const parsed = patchSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidData") }, { status: 400 })
   const name = parsed.data.name === undefined ? undefined : sectorName(parsed.data.name)
-  if (name === null) return NextResponse.json({ error: `Indiquez le nom du secteur (${SECTOR_NAME_MAX} caractères au plus).`, field: "name" }, { status: 400 })
+  if (name === null) return NextResponse.json({ error: say("sector.name", { max: SECTOR_NAME_MAX }), field: "name" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
   if (!event) return notFoundResponse()

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { sendMemberInvite } from "@/lib/notification-helpers"
@@ -9,6 +10,9 @@ import { rateLimit } from "@/lib/rate-limit"
 import { INVITE_TEST_LIMIT, INVITE_TEST_RATE_ERROR, INVITE_TEST_WINDOW_MS, inviteTestFailure } from "@/lib/invite-test-email"
 import { z } from "zod"
 import { formatCalendarDay } from "@/lib/utils"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 const schema = z.object({
   email: z.string().email(),
@@ -28,20 +32,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
-  if (!parsed.success) return NextResponse.json({ error: "Email invalide." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidEmail") }, { status: 400 })
 
   const event = await db.event.findFirst({
     where: { id: eventId },
     include: { organization: { select: { name: true, slug: true, registrantWord: true } } },
   })
-  if (!event) return notFoundResponse("Événement introuvable.")
+  if (!event) return notFoundResponse(common("eventUnknownDot"))
 
   const rl = await rateLimit(`org:${organizationId}`, "invitation-test", INVITE_TEST_LIMIT, INVITE_TEST_WINDOW_MS)
   if (!rl.ok) return tooManyRequestsResponse(INVITE_TEST_RATE_ERROR)
 
   const result = await sendMemberInvite({
     to: parsed.data.email,
-    memberName: "Prénom Nom",
+    memberName: say("testInvitation.name"),
     organizationName: event.organization.name,
     registrantWord: event.organization.registrantWord,
     eventKind: event.kind,
@@ -50,7 +54,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     eventLocation: event.location,
     orgSlug: event.organization.slug,
     eventSlug: event.slug,
-    message: "[Ceci est un email de test — les liens sont fictifs]",
+    message: say("testInvitation.note"),
     token: "test-token-preview",
     organizationId,
   })

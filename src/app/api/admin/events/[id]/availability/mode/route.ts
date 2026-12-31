@@ -3,9 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { setAvailabilityOption } from "@/lib/event-availability-server"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * « Recueillir les disponibilités pour cet événement » and its deadline (#1146), under the event's
@@ -20,7 +23,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut recueillir ou non les disponibilités." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("availability.mode") }, { status: 400 })
   const result = await setAvailabilityOption(guard.db, guard.organizationId, id, parsed.data)
   if (!result.ok) return NextResponse.json({ error: result.error, ...(result.liveLinks ? { liveLinks: result.liveLinks } : {}) }, { status: result.status })
   const { ok: _ok, changes, ...state } = result

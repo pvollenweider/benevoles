@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { setPersonalLimits } from "@/lib/workload-personal-data"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * One person's own workload limits on the event (#1171, lot 2): PUT sets them (each stricter than
@@ -21,7 +24,7 @@ async function handle(guard: Guard, req: Request, params: Promise<{ id: string; 
   if (!event) return notFoundResponse()
   // The person must be a member of this organisation (the scoped client says so).
   const member = await db.volunteer.findFirst({ where: { id: volunteerId }, select: { id: true } })
-  if (!member) return notFoundResponse("Personne introuvable sur cet événement.")
+  if (!member) return notFoundResponse(say("workload.person"))
   const body = remove ? null : ((await req.json().catch(() => null)) as { limits?: unknown } | null)?.limits ?? {}
   const result = await setPersonalLimits(db, id, volunteerId, body, "admin")
   if (!result.ok) return NextResponse.json({ error: result.error, problems: result.problems, workload: result.workload, code: result.workload ? "workload" : undefined }, { status: result.status })

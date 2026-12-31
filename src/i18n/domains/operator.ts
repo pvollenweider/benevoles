@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import operatorAnswers from "../../../messages/fr/operator/operator-answers.json"
 import operatorBeta from "../../../messages/fr/operator/operator-beta.json"
 import operatorConfirmations from "../../../messages/fr/operator/operator-confirmations.json"
 import operatorEmails from "../../../messages/fr/operator/operator-emails.json"
@@ -23,6 +24,7 @@ import operatorVideos from "../../../messages/fr/operator/operator-videos.json"
 
 /** The views of messages/fr/operator/, one file each. */
 export const operatorViews = {
+  operatorAnswers,
   operatorBeta,
   operatorConfirmations,
   operatorEmails,

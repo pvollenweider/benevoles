@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { sendNotification } from "@/lib/notifications"
 import { unsubscribeToken } from "@/lib/product-updates"
 import { z } from "zod"
 import { notFoundResponse, validationError } from "@/lib/api-error"
+
+const say = frenchAnswers("operatorAnswers")
 
 const schema = z.object({
   subject: z.string().min(1).max(150),
@@ -30,9 +33,9 @@ export async function POST(req: Request) {
   if (!parsed.success) return validationError(parsed.error)
   const { subject, content, email } = parsed.data
 
-  if (!session.user?.id) return NextResponse.json({ error: "Session invalide" }, { status: 401 })
+  if (!session.user?.id) return NextResponse.json({ error: say("session") }, { status: 401 })
   const self = await db.adminUser.findUnique({ where: { id: session.user.id }, select: { id: true, email: true, name: true } })
-  if (!self) return notFoundResponse("Compte introuvable")
+  if (!self) return notFoundResponse(say("accountUnknown"))
 
   // The unsubscribe link always signs the calling super admin's own id, even when the test is
   // sent to a custom address — that address isn't necessarily a real AdminUser, and this is only
@@ -44,6 +47,6 @@ export async function POST(req: Request) {
     data: { subject: `[Test] ${subject}`, content, unsubscribeUrl },
   })
 
-  if (!result.ok) return NextResponse.json({ error: "Échec de l'envoi du test." }, { status: 502 })
+  if (!result.ok) return NextResponse.json({ error: say("testFailed") }, { status: 502 })
   return NextResponse.json({ success: true })
 }

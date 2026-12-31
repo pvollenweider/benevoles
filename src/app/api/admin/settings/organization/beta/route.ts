@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
@@ -10,6 +11,8 @@ import { decideBetaOptIn } from "@/lib/beta-capabilities"
 // The Organization row isn't a tenant-scoped model: read and written by its own id, from the session.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * « Essayer les fonctions avancées en bêta » (#1168): an owner joins or leaves the beta for the
@@ -26,7 +29,7 @@ export async function PUT(req: Request) {
     prisma.organization.findUnique({ where: { id: organizationId }, select: { betaOptInAt: true } }),
     readOpenBetaCapabilities(),
   ])
-  if (!org) return notFoundResponse("Organisation introuvable.")
+  if (!org) return notFoundResponse(common("orgUnknown"))
 
   const decision = decideBetaOptIn(!!org.betaOptInAt, body, open)
   if (!decision.ok) return NextResponse.json({ error: decision.error }, { status: decision.status })

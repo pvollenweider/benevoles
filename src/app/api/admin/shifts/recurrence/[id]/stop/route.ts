@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -13,6 +14,8 @@ import { addDays } from "@/lib/shift-series"
 import { planStop } from "@/lib/shift-recurrence"
 import { stopSeriesWithRule } from "@/lib/registration-series-rule"
 import { loadRuleShifts, RULE_SHIFT_ORDER, RULE_SHIFT_SELECT, toRuleShifts } from "@/lib/shift-recurrence-data"
+
+const say = frenchAnswers("planningAnswers")
 
 const schema = z.object({
   from: civilDateSchema,
@@ -37,15 +40,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { from, confirm } = parsed.data
 
   const loaded = await loadRuleShifts(db, id)
-  if (!loaded) return notFoundResponse("Permanence introuvable")
+  if (!loaded) return notFoundResponse(say("rota.notFound"))
   const { rule, shifts } = loaded
   const plan = planStop(shifts, from)
   if (plan.remove.length + plan.cancelQuiet.length + plan.withPeople.length === 0) {
-    return NextResponse.json({ error: "Aucune date de cette permanence à partir de ce jour." }, { status: 400 })
+    return NextResponse.json({ error: say("rota.noDate") }, { status: 400 })
   }
   if (plan.withPeople.length > 0 && !confirm) {
     return NextResponse.json({
-      error: `${plan.withPeople.length} date${plan.withPeople.length > 1 ? "s ont" : " a"} déjà des inscrits.`,
+      error: say("rota.withPeople", { count: plan.withPeople.length }),
       withPeople: plan.withPeople.map((s) => ({ date: s.date, startTime: s.startTime, committed: s.committed })),
     }, { status: 409 })
   }
@@ -143,7 +146,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
 }
 
-const RULE_CHANGED_ERROR = "Des inscriptions sont arrivées sur cette permanence entre-temps : rechargez la page et recommencez."
+const RULE_CHANGED_ERROR = say("rota.newSignups")
 
 /** The rule's dates got people since the organiser's confirmation (#1787): nothing is changed. */
 class RuleChangedError extends Error {}

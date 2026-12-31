@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { z } from "zod"
@@ -20,6 +21,8 @@ import { endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+
+const say = frenchAnswers("planningAnswers")
 
 const schema = z.object({
   from: civilDateSchema,
@@ -47,7 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { from, notifyVolunteers, ...change } = parsed.data
 
   const loaded = await loadRuleShifts(db, id)
-  if (!loaded) return notFoundResponse("Permanence introuvable")
+  if (!loaded) return notFoundResponse(say("rota.notFound"))
   const { rule, shifts } = loaded
 
   const plan = planChange(rule, shifts, from, change)

@@ -11,6 +11,7 @@ import leaderPage from "../../../messages/fr/registrations/leader-page.json"
 import manualAdd from "../../../messages/fr/registrations/manual-add.json"
 import organiserEmails from "../../../messages/fr/registrations/organiser-emails.json"
 import organiserSeries from "../../../messages/fr/registrations/organiser-series.json"
+import registrationAnswers from "../../../messages/fr/registrations/registration-answers.json"
 import registrationConfirmations from "../../../messages/fr/registrations/registration-confirmations.json"
 import registrationDecisions from "../../../messages/fr/registrations/registration-decisions.json"
 import registrationList from "../../../messages/fr/registrations/registration-list.json"
@@ -29,6 +30,7 @@ export const registrationsViews = {
   manualAdd,
   organiserEmails,
   organiserSeries,
+  registrationAnswers,
   registrationConfirmations,
   registrationDecisions,
   registrationList,

@@ -1,0 +1,46 @@
+{
+  "nobodyToInvite": "Aucun membre valide à inviter",
+  "testInvitation": {
+    "name": "Prénom Nom",
+    "note": "[Ceci est un email de test — les liens sont fictifs]"
+  },
+  "shiftUnknown": "Créneau introuvable dans cet événement.",
+  "nobodySelected": "Personne à qui écrire dans cette sélection.",
+  "tooManySent": "Trop de messages envoyés cette heure. Réessayez plus tard.",
+  "messageNotFound": "Message introuvable",
+  "openShifts": {
+    "shift": "Choisissez au moins un créneau.",
+    "max": "{max} personnes au plus par envoi.",
+    "person": "Cochez au moins une personne.",
+    "closed": "Les inscriptions ne sont pas ouvertes pour cet événement : les personnes contactées ne pourraient pas s'inscrire. Ouvrez-les avant d'écrire.",
+    "full": "Ces créneaux sont complets ou fermés depuis l'ouverture de la page. Rechargez-la.",
+    "nobody": "Aucune des personnes cochées ne peut recevoir ces créneaux.",
+    "missing": "Créneau manquant.",
+    "gone": "Ce créneau n'est plus à compléter. Rechargez la page."
+  },
+  "reminder": {
+    "delay": "Rappel {index} : indiquez un délai entier et son unité.",
+    "mode": "Indiquez s'il faut garder les délais habituels ou définir ceux de l'événement.",
+    "nobody": "Aucun bénévole inscrit",
+    "justSent": "Ce rappel a déjà été lancé il y a moins de 5 minutes. Il n'est pas renvoyé, pour que personne ne le reçoive deux fois.",
+    "stillSending": "Le rappel précédent n'est pas encore parti en entier : une partie de ses emails attend son tour. Il n'est pas renvoyé, pour que personne ne le reçoive deux fois. Vous pourrez en lancer un autre une fois ces emails partis."
+  },
+  "call": {
+    "off": "Les appels aux remplaçants ne sont pas activés pour cet événement.",
+    "unpublished": "L'événement n'est pas publié : personne ne pourrait prendre la place.",
+    "full": "Ce créneau est complet ou fermé depuis l'ouverture de la page. Rechargez-la.",
+    "started": "Ce créneau a déjà commencé.",
+    "waitlist": "Des personnes sont en liste d'attente sur ce créneau : la place leur revient d'abord.",
+    "held": "Les places restantes de ce créneau sont retenues par une demande ou une proposition en cours.",
+    "nobody": "Personne ne peut recevoir cet appel pour l'instant.",
+    "audience": "les personnes qui peuvent dépanner ({name})",
+    "offered": "Créneau proposé : {shift}",
+    "offeredWithNote": "{note}\n\nCréneau proposé : {shift}"
+  },
+  "scheduled": {
+    "archived": "Cet événement est archivé : aucun message ne peut y être programmé.",
+    "tooMany": "Trop de messages envoyés ou programmés cette heure. Réessayez plus tard.",
+    "notFound": "Message programmé introuvable",
+    "tooLate": "Trop tard : ce message est déjà parti ou a déjà été annulé."
+  }
+}

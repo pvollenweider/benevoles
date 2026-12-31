@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { validationError } from "@/lib/api-error"
@@ -15,6 +16,8 @@ import { reportError } from "@/lib/report-error"
 import { personWorkloadReport } from "@/lib/workload-policy-data"
 import { formatCalendarDay } from "@/lib/utils"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * Executes a member merge (#600): one transaction (src/lib/member-merge-transaction.ts), then —
@@ -39,12 +42,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (e) {
     if (e instanceof MergeConflictError) return NextResponse.json({ error: e.message }, { status: e.status })
     if (e instanceof UnresolvedConflictsError) {
-      return NextResponse.json({ error: "Des conflits doivent être résolus avant de confirmer la fusion.", conflicts: e.conflicts }, { status: 400 })
+      return NextResponse.json({ error: say("merge.conflicts"), conflicts: e.conflicts }, { status: 400 })
     }
     // Anything else thrown here comes from inside the transaction, which rolled back: say so in
     // words (the client otherwise read the HTML error page as a cut connection) and report it.
     reportError("member.merge")(e)
-    return NextResponse.json({ error: "La fusion n'a pas pu être faite. Rien n'a été modifié.", notApplied: true }, { status: 500 })
+    return NextResponse.json({ error: say("merge.failed"), notApplied: true }, { status: 500 })
   }
 
   let resend: { sent: number; failed: number } | null = null
