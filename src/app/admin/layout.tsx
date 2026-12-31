@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <ViewTexts>
     <div className="min-h-screen bg-gray-50 print:min-h-0 print:bg-white">
-      <SkipLink />
+      <SkipLink>{t("skip")}</SkipLink>
       <AdminNav userName={session.user?.name ?? t("account")} role={session.user?.role} orgName={orgName} pendingSpaces={pendingSpaces} />
       {pending && (
         <section aria-label={t("pending.title")} className="bg-amber-50 border-b border-amber-200 px-4 py-3 print:hidden">

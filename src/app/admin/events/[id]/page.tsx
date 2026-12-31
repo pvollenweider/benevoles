@@ -8,7 +8,7 @@ import MilestonesSection from "@/components/admin/MilestonesSection"
 import EventLifecycleBar from "@/components/admin/EventLifecycleBar"
 import ReviewChecklist from "@/components/admin/ReviewChecklist"
 import HelpLink from "@/components/admin/HelpLink"
-import DocMoreLink from "@/components/DocMoreLink"
+import DocTopicLink from "@/components/admin/DocTopicLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { orgTimeZone } from "@/lib/time-zone"
 import { eligibleOwnerWhere } from "@/lib/milestones"
@@ -241,7 +241,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
 
       <section aria-labelledby="jalons" className={sectionClass}>
         <h2 id="jalons" tabIndex={-1} className={`${h2Class} focus:outline-none scroll-mt-4`}>{t("milestones.title")}</h2>
-        <p className="text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.admin.milestones)} about={t("milestones.about")} /></p>
+        <p className="text-sm"><DocTopicLink href={docHref(SECTION_DOC_LINKS.admin.milestones)} about={t("milestones.about")} /></p>
         <MilestonesSection
           eventId={event.id}
           initialMilestones={event.milestones.map((m) => ({

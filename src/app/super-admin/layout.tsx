@@ -5,6 +5,7 @@ import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import { superAdminOrgCookie } from "@/lib/super-admin-org-cookie"
 import AdminNav from "@/components/admin/AdminNav"
+import ViewTexts from "@/i18n/ViewTexts"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import ReleaseBanner from "@/components/super-admin/ReleaseBanner"
 import pkg from "../../../package.json"
@@ -15,7 +16,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
   // Signed out, or a super admin still to give the second factor (pentest F6): no navigation, the
   // page is the login or the two-factor step (the proxy sends every other admin page there).
   if (!session || session.secondFactor?.pending) {
-    return <>{children}</>
+    return <ViewTexts>{children}</ViewTexts>
   }
 
   const cookieStore = await cookies()
@@ -43,8 +44,9 @@ export default async function SuperAdminLayout({ children }: { children: React.R
   const pendingCount = session.user?.role === "super_admin" ? await prisma.organization.count({ where: PENDING_ORG_WHERE }) : 0
 
   return (
+    <ViewTexts>
     <div className="min-h-screen bg-gray-50">
-      <SkipLink />
+      <SkipLink>Aller au contenu</SkipLink>
       <AdminNav userName={session.user?.name ?? "Super Admin"} role={session.user?.role} orgName={orgName} pendingSpaces={pendingCount} />
       {pendingCount > 0 && (
         <section aria-label="Espaces en attente de validation" className="bg-amber-50 border-b border-amber-200 px-4 py-3">
@@ -64,5 +66,6 @@ export default async function SuperAdminLayout({ children }: { children: React.R
       )}
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="max-w-5xl mx-auto px-4 py-6 focus:outline-none">{children}</main>
     </div>
+    </ViewTexts>
   )
 }

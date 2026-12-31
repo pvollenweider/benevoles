@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor, within } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor, within } from "@/i18n/testing-render"
 import AutoApprovalSettings from "../super-admin/AutoApprovalSettings"
 import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_INVALID_NOTICE, AUTO_APPROVAL_UNTIL_REFUSED, type AutoApprovalView } from "@/lib/auto-approval"
 

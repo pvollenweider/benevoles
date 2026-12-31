@@ -10,8 +10,8 @@ import { announce } from "@/lib/announce"
 import { requestJson } from "@/lib/use-submit"
 import { personalLimitsLines, type PersonalLayers } from "@/lib/workload-personal"
 import { personalFormFrom, personalValuesFromForm, type PersonalFormState } from "@/lib/workload-policy-form"
-import type { PersonalField, PersonalLimits } from "@/lib/workload-policy"
-import PersonalLimitsFields, { personalInputId } from "@/components/workload/PersonalLimitsFields"
+import { STRICTER_LABELS, type PersonalField, type PersonalLimits } from "@/lib/workload-policy"
+import PersonalLimitsFields, { personalInputId, type PersonalLimitsTexts } from "@/components/workload/PersonalLimitsFields"
 
 type Row = { volunteerId: string; name: string; layers: PersonalLayers }
 type Person = { volunteerId: string; name: string }
@@ -30,6 +30,12 @@ const secondary = `min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py
  */
 export default function PersonalLimitsEditor({ eventId, event }: { eventId: string; event: Record<PersonalField, number> }) {
   const t = useTranslations("workloadProtection")
+  const texts: PersonalLimitsTexts = {
+    field: STRICTER_LABELS,
+    hours: t("personal.hours"),
+    minutes: t("personal.minutes"),
+    event: (duration, atLeast) => t(atLeast ? "personal.eventAtLeast" : "personal.eventAtMost", { duration }),
+  }
   const [rows, setRows] = useState<Row[] | null>(null)
   const [people, setPeople] = useState<Person[]>([])
   const [editing, setEditing] = useState<{ volunteerId: string | null; name: string | null } | null>(null)
@@ -178,7 +184,7 @@ export default function PersonalLimitsEditor({ eventId, event }: { eventId: stri
               {whoError && <p id={`${ID}-who-error`} className="mt-1 text-sm text-red-700">{whoError}</p>}
             </div>
           )}
-          <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={event} />
+          <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={event} texts={texts} />
           <div className="flex flex-wrap gap-2">
             <button type="submit" aria-disabled={busy || undefined} className={`min-h-11 sm:min-h-6 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 ${busy ? "opacity-50" : ""} ${focusRing}`}>
               {busy ? t("personal.saving") : t("personal.save")}

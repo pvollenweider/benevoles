@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs"
+import { createTranslator } from "next-intl"
 import path from "node:path"
+import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import { describe, expect, test } from "vitest"
-import { createTranslator } from "use-intl/core"
 import { messagesFor } from "../../../src/i18n/messages"
 import { shiftFit, shiftInterval } from "../../../src/lib/availability-assist"
 import { answersEditable, correctionUntil, newlyOutside } from "../../../src/lib/availability-correction"
@@ -40,7 +41,9 @@ const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, " ")
 const plainMail = (mail: { subject: string; text: string; html: string }) => ({ subject: plain(mail.subject), text: plain(mail.text), html: plain(mail.html) })
 const recorder = readFileSync(path.join(root, "videos/lib/record-assignment-publication.ts"), "utf8")
 const seed = readFileSync(path.join(root, "scripts/seed-video-publication.ts"), "utf8")
-const board = plain(readFileSync(path.join(root, "src/components/admin/DraftBoard.tsx"), "utf8"))
+const boardTexts = createTranslator({ locale: "fr", messages: { draftBoard }, namespace: "draftBoard" })
+/** A text of « Affectations en brouillon », as the screen shows it. */
+const board = (...args: Parameters<typeof boardTexts>) => plain(boardTexts(...args))
 const boardText = plain(readFileSync(path.join(root, "src/lib/draft-board.ts"), "utf8"))
 const myPage = plain(readFileSync(path.join(root, "src/app/my/[token]/page.tsx"), "utf8"))
 /** Delays read from their modules' source (they load the database client, never imported by a unit test). */
@@ -96,15 +99,15 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
   })
 
   test("the confirmation and « Publication faite » say what the take reads", () => {
-    expect(board).toContain('title: "Publier les affectations ?"')
-    expect(board).toContain('pour ${plural(summary.people, "personne", "personnes")} : chaque personne avec une adresse email reçoit un seul email avec ses missions.`')
-    expect("29 affectations pour 11 personnes : chaque personne avec une adresse email reçoit un seul email avec ses missions.").toMatch(PB_EXPECTED.confirm)
+    expect(board("publish.confirmTitle")).toBe("Publier les affectations ?")
+    const lead = board("publish.confirmLead", { count: 29, people: 11 })
+    expect(lead).toBe("29 affectations pour 11 personnes : chaque personne avec une adresse email reçoit un seul email avec ses missions.")
+    expect(lead).toMatch(PB_EXPECTED.confirm)
     expect("Les places sont prises maintenant ; tout est publié d'un coup, ou rien si un point bloque.").toMatch(PB_EXPECTED.confirmTakes)
-    expect(board).toContain('confirmLabel: "Publier"')
-    expect(board).toContain('{plural(published.count, "affectation publiée", "affectations publiées")} pour {plural(published.people, "personne", "personnes")}. Chaque personne avec une adresse email reçoit un seul email avec ses missions.')
-    expect(PB_EXPECTED.published).toBe("29 affectations publiées pour 11 personnes. Chaque personne avec une adresse email reçoit un seul email avec ses missions.")
-    expect(board).toContain(PB_EXPECTED.noDraft)
-    expect(board).toContain(">Voir les inscriptions<")
+    expect(board("publish.confirm")).toBe("Publier")
+    expect(board("publish.doneText", { count: 29, people: 11 })).toBe(PB_EXPECTED.published)
+    expect(board("counts.none")).toBe(PB_EXPECTED.noDraft)
+    expect(board("publish.seeRegistrations")).toBe("Voir les inscriptions")
   })
 
   test("the placement emails: one per person, every mission, the button and the way to cancel; about ten minutes later", () => {
@@ -182,10 +185,8 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
   })
 
   test("the organiser's « mission à revoir » words", () => {
-    expect(board).toContain('"1 mission à revoir"} après une correction des disponibilités')
-    expect(PB_EXPECTED.toReview).toBe("1 mission à revoir après une correction des disponibilités")
-    expect(board).toContain("Ces missions sont actuellement en dehors des disponibilités corrigées. Personne n&apos;a été déplacé ni désinscrit.")
-    expect(PB_EXPECTED.toReviewNote).toBe("Ces missions sont actuellement en dehors des disponibilités corrigées. Personne n'a été déplacé ni désinscrit.")
+    expect(board("review.title", { count: 1 })).toBe(PB_EXPECTED.toReview)
+    expect(board("review.text")).toBe(PB_EXPECTED.toReviewNote)
     expect(boardText).toContain(PB_EXPECTED.cellReview)
   })
 

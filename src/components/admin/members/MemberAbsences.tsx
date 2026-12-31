@@ -13,7 +13,7 @@ import {
 } from "@/lib/volunteer-absence"
 import { absenceLengthSummary, absenceSavingStatus, absencePreviewRange, absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
 import AbsenceLineItem from "@/components/AbsenceLineItem"
-import DocMoreLink from "@/components/DocMoreLink"
+import DocTopicLink from "@/components/admin/DocTopicLink"
 import { memberAbsenceConfirmWarning, MEMBER_ABSENCE_PREVIEW_EMPTY, memberAbsenceEffects, memberAbsenceEmailLine, memberAbsenceLineParts,
   MEMBER_ABSENCE_BACK, MEMBER_ABSENCE_CLOSE, MEMBER_ABSENCE_CONFIRM, MEMBER_ABSENCE_EMPTY, MEMBER_ABSENCE_END_DETAIL,
   MEMBER_ABSENCE_DOC_LINK, MEMBER_ABSENCE_HINT, MEMBER_ABSENCE_INTRO, MEMBER_ABSENCE_KEEP_NOTE, MEMBER_ABSENCE_KEEP_TITLE, MEMBER_ABSENCE_LOADING,
@@ -285,7 +285,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
   return (
     <section id={REGION_ID} aria-labelledby={TITLE_ID} className="bg-white rounded-xl border border-gray-200 p-4">
       <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{MEMBER_ABSENCE_TITLE}</h2>
-      <p className="text-sm text-gray-700 mt-1 max-w-prose">{MEMBER_ABSENCE_INTRO} <DocMoreLink href={MEMBER_ABSENCE_DOC_LINK} about={t("absences.title")} /></p>
+      <p className="text-sm text-gray-700 mt-1 max-w-prose">{MEMBER_ABSENCE_INTRO} <DocTopicLink href={MEMBER_ABSENCE_DOC_LINK} about={t("absences.title")} /></p>
 
       {result && (
         <div id={RESULT_ID} tabIndex={-1} role="group" aria-label={t("absences.result")} className={`mt-3 rounded-lg border p-3 text-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 forced-colors:border-[CanvasText] ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>

@@ -1,0 +1,176 @@
+{
+  "title": "Proposition d'affectations",
+  "intro": "Choisissez les dates, les postes et les personnes\u00a0: une répartition est proposée selon les disponibilités, les règles de l'événement et l'objectif d'heures de chacun, puis écrite dans les affectations en brouillon. Rien n'est publié\u00a0: vous comparez, verrouillez ou corrigez les brouillons, puis vous publiez vous-même.",
+  "backToDrafts": "Retour aux affectations en brouillon",
+  "done": {
+    "finished": "Proposition terminée\u00a0: {state}.",
+    "written": "{count, plural, one {{count} affectation écrite} other {{count} affectations écrites}} en brouillon.",
+    "state": "Proposition\u00a0: {state}."
+  },
+  "removedPerson": "Personne retirée",
+  "blocked": {
+    "protection": "La protection des pauses et de la charge n'est pas activée et complète\u00a0: activez-la dans les informations de l'événement.",
+    "running": "Une proposition est en cours\u00a0: attendez qu'elle finisse ou arrêtez-la."
+  },
+  "followUpLost": "Le suivi du calcul est interrompu\u00a0: rechargez la page pour voir où il en est.",
+  "targets": {
+    "unchanged": "Aucun objectif modifié\u00a0: la suggestion est déjà appliquée.",
+    "changed": "Objectif rempli pour {count, plural, one {{count} personne} other {{count} personnes}}\u00a0; {unchanged} {unchanged, plural, one {inchangé} other {inchangés}}.",
+    "filled": "Objectif suggéré appliqué à {count, plural, one {{count} personne} other {{count} personnes}}. Vérifiez-le, puis générez la proposition.",
+    "saveFailed": "Les objectifs d'heures n'ont pas été enregistrés.",
+    "title": "Personnes et objectifs d'heures",
+    "intro": "L'objectif est l'engagement de chaque personne, en heures sur l'événement (0 pour aucun objectif)\u00a0: la proposition compare la charge de chacun à son propre objectif, sans chercher l'égalité. Les valeurs d'une personne non incluse sont gardées mais ne servent pas.",
+    "suggest": "Appliquer la suggestion\u00a0: 6 h par date où la personne a indiqué une plage libre",
+    "nobody": "Personne n'a encore été sollicité pour ses disponibilités sur cet événement.",
+    "caption": "Personnes à inclure, leur réponse, leur objectif d'heures et leurs postes souhaités ou à éviter",
+    "answered": "A répondu",
+    "noAnswer": "Sans réponse",
+    "suggested": "{hours} suggérées",
+    "includeNamed": "Inclure <span>{who}</span>",
+    "hoursNamed": "Objectif d'heures <span>{who}</span>",
+    "preferNamed": "Poste souhaité <span>{who}</span>",
+    "avoidNamed": "Poste à éviter <span>{who}</span>",
+    "missing": "{error} Suggestion\u00a0: {hours}.",
+    "hint": "Par exemple\u00a0: 12 h ou 7 h 30. Vous pouvez aussi saisir 7,5. Suggestion plafonnée par le maximum de l'événement.",
+    "hintMax": "Par exemple\u00a0: 12 h ou 7 h 30. Vous pouvez aussi saisir 7,5. Suggestion plafonnée par le maximum de l'événement ({max}).",
+    "answeredLine": "A répondu. Suggestion\u00a0: <shown>{hours}</shown><read>{spoken}</read>.",
+    "noAnswerLine": "Sans réponse. Suggestion\u00a0: <shown>{hours}</shown><read>{spoken}</read>."
+  },
+  "rotation": {
+    "filled": "Au plus {days} jours d'affilée sur une même catégorie et {nights} ajouts de nuit par personne.",
+    "title": "Rotation, nuit et réserve (facultatif)",
+    "categoryHint": "<span>Catégorie de rotation</span>\u00a0: les postes au même nom comptent ensemble\u00a0; vide, le poste est seul dans la sienne (80 caractères au plus).",
+    "nightHint": "<span>Ajout de nuit</span>\u00a0: une mission courte après une soirée, répartie entre les personnes.",
+    "reserveHint": "<span>Réserve</span>\u00a0: des personnes présentes sur place, gardées en priorité comme un minimum.",
+    "region": "Rotation, nuit et réserve par poste",
+    "caption": "Catégorie de rotation, ajout de nuit et réserve de chaque poste",
+    "categoryNamed": "Catégorie de rotation <span>{poste}</span>",
+    "nightNamed": "Ajout de nuit <span>{poste}</span>",
+    "reserveNamed": "Réserve à garder par créneau <span>{poste}</span>",
+    "consecutive": "Jours d'affilée sur une même catégorie, au plus",
+    "nights": "Ajouts de nuit par personne, au plus",
+    "empty": "Laissez vide pour ne pas en tenir compte.",
+    "fill": "Remplir avec {days} jours d'affilée et {nights} ajouts de nuit au plus",
+    "reserveRange": "0 à {max}"
+  },
+  "launch": {
+    "notLaunched": "{error} Aucune proposition n'a été lancée.",
+    "failed": "La proposition n'a pas pu être lancée.",
+    "doneNotice": "Proposition lancée. {notice}",
+    "done": "Proposition lancée\u00a0: calcul en attente.",
+    "noFollowUp": "La proposition est lancée, mais son suivi ne s'affiche pas\u00a0: rechargez la page pour voir où elle en est.",
+    "busy": "Lancement…",
+    "title": "Lancer le calcul",
+    "refused": "La proposition n'a pas été lancée",
+    "fillMissing": "Appliquer la suggestion aux {count} personnes sans objectif",
+    "button": "Générer une proposition",
+    "hint": "La proposition est écrite dans les affectations en brouillon et remplace les brouillons proposés non verrouillés de ce périmètre. Rien n'est publié et personne n'est prévenu.",
+    "toFix": "{count, plural, one {1 point à corriger} other {{count} points à corriger}}"
+  },
+  "another": {
+    "failed": "L'autre répartition n'a pas pu être lancée.",
+    "nothingReplaced": "{error} Rien n'a été remplacé.",
+    "failedNothing": "L'autre répartition n'a pas pu être lancée. Rien n'a été remplacé.",
+    "doneNotice": "Autre répartition demandée. {notice}",
+    "done": "Autre répartition demandée\u00a0: calcul en attente.",
+    "button": "Proposer une autre répartition"
+  },
+  "stop": {
+    "failed": "L'arrêt n'a pas abouti.",
+    "asked": "Arrêt demandé : la recherche s'arrête dans quelques secondes.",
+    "busy": "Arrêt…",
+    "button": "Arrêter la recherche"
+  },
+  "write": {
+    "failed": "L'écriture n'a pas abouti. Rien n'a été écrit.",
+    "none": "Aucune affectation écrite\u00a0: toutes ont été écartées, les données ayant changé. Relancez la proposition.",
+    "button": "Utiliser ce résultat partiel"
+  },
+  "reload": "Recharger la page",
+  "result": {
+    "title": "Résultat de la proposition",
+    "running": "Proposition en cours",
+    "failed": "Le calcul a échoué\u00a0; rien n'a été écrit. Relancez la proposition.",
+    "noneWritten": "Aucune affectation n'a été écrite\u00a0: toutes ont été écartées à l'écriture, les données ayant changé. Relancez la proposition pour tenir compte des données actuelles.",
+    "written": "{count, plural, one {{count} affectation écrite} other {{count} affectations écrites}} dans les brouillons{replaced, plural, =0 {} one {\u00a0; {replaced} brouillon proposé remplacé} other {\u00a0; {replaced} brouillons proposés remplacés}}.",
+    "nothingWritten": "Rien n'a été écrit dans les brouillons."
+  },
+  "progress": {
+    "queued": "En attente d'une place de calcul.",
+    "running": "Calcul en cours.",
+    "runs": "Calcul en cours\u00a0: {count, number} essais.",
+    "stopAsked": "Arrêt demandé."
+  },
+  "seeDrafts": "Voir les affectations en brouillon",
+  "prepareNew": "Préparer une nouvelle proposition",
+  "gaps": {
+    "title": "Places restées vides ({count})",
+    "shift": "Créneau"
+  },
+  "assignments": {
+    "title": "Affectations proposées ({count})",
+    "show": "Afficher chaque affectation et sa raison",
+    "shift": "créneau"
+  },
+  "newTitle": "Nouvelle proposition",
+  "checks": {
+    "title": "Ce qui est vérifié",
+    "text": "La proposition ne place une personne que sur un créneau couvert entièrement par ses disponibilités, et respecte les places, l'âge, les postes réservés, les chevauchements, les limites par poste et la protection des pauses et de la charge. Les inscriptions et les brouillons manuels ou verrouillés restent tels quels.",
+    "on": "Protection des pauses et de la charge\u00a0: activée.",
+    "off": "Protection des pauses et de la charge\u00a0: désactivée. <link>Activer la protection dans les informations de l'événement</link>",
+    "incomplete": "Protection des pauses et de la charge\u00a0: incomplète. <link>Activer la protection dans les informations de l'événement</link>"
+  },
+  "scope": {
+    "title": "Périmètre",
+    "dates": "Dates (au moins une)",
+    "allDates": "Tout cocher<span> les dates</span>",
+    "noDate": "Tout décocher<span> les dates</span>",
+    "postes": "Postes (au moins un)",
+    "allPostes": "Tout cocher<span> les postes</span>",
+    "noPoste": "Tout décocher<span> les postes</span>",
+    "noSector": "Sans secteur",
+    "count": "{shifts, plural, one {{shifts} créneau} other {{shifts} créneaux}}, {seats, plural, one {{seats} place à pourvoir} other {{seats} places à pourvoir}}"
+  },
+  "columns": {
+    "name": "Nom",
+    "include": "Inclure",
+    "answer": "Réponse",
+    "target": "Objectif d'heures",
+    "suggestion": "Suggestion",
+    "prefer": "Poste souhaité",
+    "avoid": "Poste à éviter",
+    "poste": "Poste",
+    "category": "Catégorie de rotation",
+    "night": "Ajout de nuit",
+    "reserve": "Réserve à garder par créneau"
+  },
+  "noPoste": "Aucun",
+  "history": "Propositions précédentes",
+  "replace": {
+    "title": "Remplacer {count, plural, one {{count} brouillon proposé} other {{count} brouillons proposés}}\u00a0?",
+    "lead": "La nouvelle proposition remplace {count, plural, one {le brouillon proposé non verrouillé} other {les {count} brouillons proposés non verrouillés}} de ce périmètre.",
+    "kept": "Les brouillons verrouillés et manuels ne changent pas.",
+    "confirm": "Remplacer et générer"
+  },
+  "nothingPublished": "Rien n'est publié et personne n'est prévenu.",
+  "stale": {
+    "title": "Les données ont changé depuis ce calcul",
+    "lead": "Relancez la proposition pour tenir compte des données actuelles.",
+    "warning": "{stale} Si vous écrivez ce résultat quand même, chaque affectation est vérifiée de nouveau et celles qui ne conviennent plus sont écartées.",
+    "relaunch": "Relancer la proposition",
+    "writeAnyway": "Écrire quand même"
+  },
+  "partial": {
+    "title": "Utiliser ce résultat partiel\u00a0?",
+    "lead": "{count, plural, one {{count} affectation sera écrite} other {{count} affectations seront écrites}} dans les brouillons, après une nouvelle vérification\u00a0; les brouillons proposés non verrouillés de ce périmètre seront remplacés. Les brouillons verrouillés et manuels ne changent pas.",
+    "confirm": "Écrire dans les brouillons"
+  },
+  "load": {
+    "title": "Charge par personne",
+    "skip": "Passer le tableau de charge",
+    "caption": "Objectif, heures prévues et écart de chaque personne, avec ses activités",
+    "load": "Charge",
+    "activitiesTitle": "Activités",
+    "activities": "{count, plural, =0 {Aucune mission} one {{count} activité{nights, plural, =0 {} one {, {nights} ajout de nuit} other {, {nights} ajouts de nuit}}} other {{count} activités{nights, plural, =0 {} one {, {nights} ajout de nuit} other {, {nights} ajouts de nuit}}}}"
+  }
+}

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import type { ActionRecap } from "@/lib/action-recap"
 

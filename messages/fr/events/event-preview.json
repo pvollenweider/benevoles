@@ -1,0 +1,21 @@
+{
+  "title": "Aperçu bénévole",
+  "banner": {
+    "published": "<strong>Aperçu</strong> : la page telle que la verront les bénévoles. Rien n'est enregistré ni envoyé.",
+    "draft": "<strong>Aperçu</strong> : la page telle que la verront les bénévoles, alors que l'événement n'est pas encore publié. Rien n'est enregistré ni envoyé.",
+    "back": "Retour à l'événement"
+  },
+  "unavailable": "Aperçu indisponible.",
+  "offline": "Aperçu indisponible. Vérifiez votre connexion et réessayez.",
+  "submit": "Voir la confirmation (aperçu)",
+  "result": {
+    "title": "Aperçu de la confirmation (rien n'a été enregistré)",
+    "full": "{count, plural, one {{count} créneau déjà complet} other {{count} créneaux déjà complets}} : le bénévole y serait placé en liste d'attente et recevrait un autre email.",
+    "message": "Message affiché après l'inscription",
+    "noMessage": "Aucun message de confirmation personnalisé (réglable dans les paramètres de l'événement).",
+    "email": "Email de confirmation : {subject}",
+    "frame": "Aperçu de l'email : {subject}",
+    "link": "Le lien personnel de l'email est factice dans cet aperçu.",
+    "back": "Revenir au formulaire"
+  }
+}

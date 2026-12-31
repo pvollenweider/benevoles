@@ -13,7 +13,7 @@ import {
   planInsuranceParagraphUpdate,
 } from "@/lib/volunteer-charter"
 import { focusFirstAvailableNextFrame } from "@/lib/focus-return"
-import DocMoreLink from "@/components/DocMoreLink"
+import DocTopicLink from "@/components/admin/DocTopicLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 
@@ -171,7 +171,7 @@ export default function OrgCharterForm({
     <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
       <div>
         <h2 id={titleId} className="text-sm font-semibold text-gray-800">{t("title")}</h2>
-        <p className="text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.admin.charter)} about={t("docTopic")} /></p>
+        <p className="text-sm"><DocTopicLink href={docHref(SECTION_DOC_LINKS.admin.charter)} about={t("docTopic")} /></p>
       </div>
 
       {/* First in the section, before everything it controls: its state says whether the rest

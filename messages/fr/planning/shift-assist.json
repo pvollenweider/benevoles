@@ -1,0 +1,67 @@
+{
+  "title": "Affecter selon les disponibilités",
+  "intro": "Choisissez un créneau\u00a0: chaque personne apparaît avec ses disponibilités indiquées, les heures déjà prévues et les limites de charge. Vous décidez qui ajouter\u00a0; personne n'est ajouté sans votre clic.",
+  "wholePlanning": "Pour préparer tout le planning avant de le publier d'un coup\u00a0: <link>Affectations en brouillon</link>",
+  "collectionStopped": "La collecte est arrêtée\u00a0: les réponses déjà données restent utilisées ici.",
+  "noShift": "Aucun créneau pour l'instant. <link>Créer des créneaux</link>",
+  "shift": {
+    "field": "Créneau",
+    "choose": "Choisir un créneau…",
+    "show": "Afficher",
+    "line": "{day}, de {start} à {end}. {occupied, plural, one {{occupied} place prise} other {{occupied} places prises}} sur {capacity}.",
+    "lineNextDay": "{day}, de {start} à {end} le lendemain. {occupied, plural, one {{occupied} place prise} other {{occupied} places prises}} sur {capacity}.",
+    "option": "{name}, {start} à {end}, {occupied} sur {capacity} {capacity, plural, one {place} other {places}}",
+    "optionNextDay": "{name}, {start} à {end} le lendemain, {occupied} sur {capacity} {capacity, plural, one {place} other {places}}"
+  },
+  "protection": {
+    "on": "Cet événement protège les pauses et la charge\u00a0: une personne que ses limites empêchent d'ajouter n'a pas de bouton.",
+    "incomplete": "La protection des pauses et de la charge est incomplète\u00a0: plus aucune inscription n'est acceptée."
+  },
+  "scope": {
+    "seeEvent": "Voir seulement les personnes sollicitées ou déjà prévues",
+    "seeAll": "Voir tous les membres actifs",
+    "all": "Tous les membres actifs de l'organisation{already, plural, =0 {} one {\u00a0; {already} déjà sur ce créneau, non listée} other {\u00a0; {already} déjà sur ce créneau, non listées}}.",
+    "event": "Les personnes sollicitées pour leurs disponibilités ou déjà prévues sur l'événement{already, plural, =0 {} one {\u00a0; {already} déjà sur ce créneau, non listée} other {\u00a0; {already} déjà sur ce créneau, non listées}}."
+  },
+  "back": "Retour aux disponibilités",
+  "sort": {
+    "byNameDone": "Tri par nom dans chaque groupe.",
+    "spreadDone": "Tri pour répartir la charge dans chaque groupe.",
+    "title": "Trier dans chaque groupe",
+    "spread": "Pour répartir la charge",
+    "byName": "Par nom"
+  },
+  "shown": {
+    "all": "{count, plural, =0 {Aucune personne affichée} one {{count} personne affichée} other {{count} personnes affichées}}.",
+    "free": "{count, plural, =0 {Aucune personne affichée} one {{count} personne affichée, disponibles sur tout le créneau} other {{count} personnes affichées, disponibles sur tout le créneau}}."
+  },
+  "running": "Un ajout est en cours\u00a0: attendez sa réponse.",
+  "registerFailed": "L'inscription n'a pas abouti.",
+  "registered": "{name} est maintenant inscrit·e sur {shift}.",
+  "draftFailed": "Le brouillon n'a pas été ajouté.",
+  "fullOnly": "Disponibles sur tout le créneau seulement",
+  "peopleTitle": "Personnes à affecter ({count})",
+  "hint": "«\u00a0Ajouter en brouillon\u00a0» prépare l'affectation sans prendre de place ni rien envoyer, jusqu'à la publication. «\u00a0Inscrire maintenant\u00a0» inscrit la personne tout de suite\u00a0: elle reçoit un email si elle a une adresse.",
+  "nobody": "Personne à proposer pour ce créneau.",
+  "nobodyFree": "Personne n'est disponible sur tout le créneau\u00a0: décochez «\u00a0Disponibles sur tout le créneau seulement\u00a0» pour voir tout le monde.",
+  "logged": "L'ajout est journalisé, avec la confirmation.",
+  "backToBack": "Enchaîne sans pause avec {shifts}.",
+  "overlaps": "Chevauche {shifts}.",
+  "impossible": "Ajout impossible\u00a0:",
+  "limits": {
+    "title": "Si vous l'ajoutez, cette personne aura\u00a0:",
+    "stillPossible": "L'ajout reste possible."
+  },
+  "alreadyDrafted": "Un brouillon existe déjà pour ce créneau\u00a0: publiez-le ou retirez-le dans <link>Affectations en brouillon</link>.",
+  "hoursSameDay": "{hours}, dont {duration} {day}.",
+  "addDraft": "Ajouter en brouillon <span>: {name}</span>",
+  "addingDraft": "Ajout en cours… <span>: {name}</span>",
+  "registerNow": "Inscrire maintenant <span>: {name}</span>",
+  "registering": "Inscription en cours… <span>: {name}</span>",
+  "ack": {
+    "absence": "Cochez cette case pour ajouter {name} malgré l'absence déclarée\u00a0: rien n'a encore été fait.",
+    "absenceChanged": "Son absence a changé entre-temps\u00a0: relisez-la, puis cochez de nouveau. Cochez cette case pour ajouter {name} malgré l'absence déclarée\u00a0: rien n'a encore été fait.",
+    "outside": "Cochez cette case pour ajouter {name} malgré ses disponibilités\u00a0: rien n'a encore été fait.",
+    "outsideChanged": "Ses disponibilités ou les horaires ont changé entre-temps\u00a0: relisez-les, puis cochez de nouveau. Cochez cette case pour ajouter {name} malgré ses disponibilités\u00a0: rien n'a encore été fait."
+  }
+}

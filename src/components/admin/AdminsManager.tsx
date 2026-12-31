@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation"
 import { useSubmit } from "@/lib/use-submit"
 import FormStatus from "@/components/FormStatus"
 import { ORGANIZER_ROLE, OWNER_ROLE, ROLE_LABEL, type OrgRole } from "@/lib/permissions"
-import DocMoreLink from "@/components/DocMoreLink"
+import DocTopicLink from "@/components/admin/DocTopicLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { looksLikeEmail } from "@/lib/email-format"
 
@@ -145,7 +145,7 @@ export default function AdminsManager({
             <span aria-hidden="true">+ </span>{t("invite.open")}
           </button>}
         </div>
-        <p className="px-4 pt-2 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.admin.adminTeam)} about={t("docTopic")} /></p>
+        <p className="px-4 pt-2 text-sm"><DocTopicLink href={docHref(SECTION_DOC_LINKS.admin.adminTeam)} about={t("docTopic")} /></p>
         {!canManage && (
           <p className="px-4 py-2 border-b border-gray-100 text-xs text-gray-700">
             {t("ownersOnly")}

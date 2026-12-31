@@ -299,6 +299,23 @@ export const CONVERTED_FILES = [
   "src/components/admin/messages/MessageTemplatesManager.tsx",
   "src/components/second-factor/RecoveryCodesPanel.tsx",
   "src/components/second-factor/TwoFactorStep.tsx",
+  "src/app/\\[eventSlug\\]/EventPageClient.tsx",
+  "src/app/admin/events/\\[id\\]/availability/assign/page.tsx",
+  "src/app/admin/events/\\[id\\]/availability/drafts/page.tsx",
+  "src/app/admin/events/\\[id\\]/availability/proposal/page.tsx",
+  "src/app/admin/events/\\[id\\]/preview/page.tsx",
+  "src/app/passation/\\[token\\]/page.tsx",
+  "src/components/DialogShell.tsx",
+  "src/components/DocMoreLink.tsx",
+  "src/components/admin/ConfirmActionModal.tsx",
+  "src/components/admin/DocTopicLink.tsx",
+  "src/components/admin/DraftBoard.tsx",
+  "src/components/admin/HelpLink.tsx",
+  "src/components/admin/ModalShell.tsx",
+  "src/components/admin/ProposalWorkspace.tsx",
+  "src/components/admin/ShiftAssistPanel.tsx",
+  "src/components/admin/SkipLink.tsx",
+  "src/components/workload/PersonalLimitsFields.tsx",
 ]
 
 const MESSAGE = "This file's texts are in the catalogue: add this one to messages/fr and read it with t() (docs/textes-et-langues.md)."

@@ -1,0 +1,13 @@
+{
+  "close": "Fermer",
+  "docMore": "En savoir plus <span>sur {about} (ouvre dans un nouvel onglet)</span>",
+  "confirm": {
+    "mismatch": "Le texte saisi ne correspond pas à « {expected} ». Rien n'a été fait.",
+    "warning": "<strong>Attention\u00a0:</strong> {warning}",
+    "cancel": "Annuler",
+    "busy": "En cours…",
+    "retryNamed": "{action}\u00a0: réessayer",
+    "retry": "Réessayer",
+    "running": "Action en cours…"
+  }
+}

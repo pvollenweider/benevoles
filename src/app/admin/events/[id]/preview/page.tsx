@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { NextIntlClientProvider } from "next-intl"
-import { getLocale } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { eventMessages } from "@/i18n/event-messages"
 import { eventKindOf } from "@/lib/event-kind"
 import { getOrgContext } from "@/lib/auth-guard"
@@ -13,7 +13,9 @@ import { consentPrivacyHref } from "@/lib/public-signup"
 import HelpLink from "@/components/admin/HelpLink"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Aperçu bénévole", robots: { index: false, follow: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("eventPreview"))("title"), robots: { index: false, follow: false } }
+}
 
 // The public event page as volunteers will see it, drafts included (#370): same component, fed by
 // the admin preview API, registering nothing.
@@ -28,15 +30,16 @@ export default async function EventPreviewPage({ params }: { params: Promise<{ i
   })
   if (!event) notFound()
 
-  const { common, eventPage, eventSchedule, footer, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload } = await eventMessages(eventKindOf(event.kind))
+  const t = await getTranslations("eventPreview")
+  const { common, eventPage, eventPreview, eventSchedule, footer, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload } = await eventMessages(eventKindOf(event.kind))
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ common, eventPage, eventSchedule, footer, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ common, eventPage, eventPreview, eventSchedule, footer, rhythm, shiftInfo, signupErrors, signupFields, signupForm, withdrawal, workload }}>
       <EventPageClient
         kind={eventKindOf(event.kind)}
         privacyHref={consentPrivacyHref()}
         orgSlug={event.organization.slug}
         eventSlug={event.slug}
-        preview={{ eventId: event.id, adminEventUrl: `/admin/events/${event.id}`, helpLink: <HelpLink route="/admin/events/[id]/preview" /> }}
+        preview={{ eventId: event.id, adminEventUrl: `/admin/events/${event.id}`, helpLink: <HelpLink route="/admin/events/[id]/preview" />, texts: { unavailable: t("unavailable"), offline: t("offline"), submit: t("submit") } }}
       />
     </NextIntlClientProvider>
   )

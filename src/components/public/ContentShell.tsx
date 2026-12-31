@@ -72,7 +72,7 @@ export default function ContentShell({ children, layout = "article" }: { childre
       className="min-h-screen bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark] motion-safe:data-[theme-switching]:transition-colors"
     >
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      <SkipLink />
+      <SkipLink>Aller au contenu</SkipLink>
 
       <header className="border-b border-gray-100 dark:border-gray-800">
         {/* relative: the « Pour qui ? » list of ContentNav opens under the header on a phone. */}

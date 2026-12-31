@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("token=invite-123"),
 }))
 
+import eventPreview from "../../../messages/fr/events/event-preview.json"
 import EventPageClient from "@/app/[eventSlug]/EventPageClient"
 
 // Preview mode of the public event page (#370): data from the admin preview API (drafts
@@ -31,7 +32,7 @@ describe("EventPageClient — preview mode", () => {
     vi.stubGlobal("fetch", fetchMock)
     const getItem = vi.spyOn(Storage.prototype, "getItem")
 
-    render(<EventPageClient orgSlug="org" eventSlug="fete" preview={{ eventId: "evt-1", adminEventUrl: "/admin/events/evt-1" }} />)
+    render(<EventPageClient orgSlug="org" eventSlug="fete" preview={{ eventId: "evt-1", adminEventUrl: "/admin/events/evt-1", texts: eventPreview }} />)
 
     expect(await screen.findByRole("heading", { level: 1, name: "Fête d'été" })).toBeInTheDocument()
     expect(screen.getByText(/alors que l'événement n'est pas encore publié/)).toBeInTheDocument()

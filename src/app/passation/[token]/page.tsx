@@ -10,7 +10,7 @@ import { useParams } from "next/navigation"
 import { useLocale, useMessages, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
 import OrgPageFooter from "@/components/OrgPageFooter"
-import ModalShell from "@/components/admin/ModalShell"
+import DialogShell from "@/components/DialogShell"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
 import { tokenPath } from "@/lib/token-path"
 import { titleWithSiteName } from "@/lib/document-title"
@@ -501,7 +501,7 @@ export default function HandoverPage() {
         </>,
       )}
       {showCharter && offer.convention && (
-        <ModalShell title={t("convention.title")} closeLabel={tCommon("close")} onClose={() => { setShowCharter(false); charterTriggerRef.current?.focus() }} closeOnBackdrop={false} panelClassName="max-w-lg">
+        <DialogShell title={t("convention.title")} closeLabel={tCommon("close")} onClose={() => { setShowCharter(false); charterTriggerRef.current?.focus() }} closeOnBackdrop={false} panelClassName="max-w-lg">
           <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{offer.convention}</div>
           <div className="pt-4 mt-4 border-t border-gray-100">
             <button
@@ -512,7 +512,7 @@ export default function HandoverPage() {
               {t("convention.confirm")}
             </button>
           </div>
-        </ModalShell>
+        </DialogShell>
       )}
     </>
   )

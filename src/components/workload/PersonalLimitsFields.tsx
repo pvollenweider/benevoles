@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { fmtDuration } from "@/lib/signup-recap"
-import { isMinimumField, PERSONAL_FIELDS, STRICTER_LABELS, type PersonalField } from "@/lib/workload-policy"
+import { isMinimumField, PERSONAL_FIELDS, type PersonalField } from "@/lib/workload-policy"
 import type { DurationInput, PersonalFormState } from "@/lib/workload-policy-form"
 
 /** The key of a personal field in the problems (`personalMaxDailyMinutes`) and in the ids. */
@@ -15,27 +15,20 @@ export const personalInputId = (idPrefix: string, field: string) => `${idPrefix}
 
 export type PersonalLimitsTexts = { field: Record<PersonalField, string>; hours: string; minutes: string; /** « Événement : 8 h au plus ». */ event: (duration: string, atLeast: boolean) => string }
 
-const ORGANISER: PersonalLimitsTexts = {
-  field: STRICTER_LABELS,
-  hours: "heures",
-  minutes: "minutes",
-  event: (duration, atLeast) => `Événement : ${duration}${atLeast ? " au moins" : " au plus"}`,
-}
-
 /**
  * The five optional limits of a person (#1171, lot 2), shared by the organiser's card and the
  * personal page: « heures » and « minutes », empty = the event's limit, which is said under each
  * (« Événement : 8 h au plus »). Errors under their field with `aria-invalid`.
  */
-export default function PersonalLimitsFields({ idPrefix, form, onChange, errors, event, texts = ORGANISER, errorLang }: {
+export default function PersonalLimitsFields({ idPrefix, form, onChange, errors, event, texts, errorLang }: {
   idPrefix: string
   form: PersonalFormState
   onChange: (next: PersonalFormState) => void
   errors: Map<string, string>
   /** The event's values, for the help under each field. */
   event: Record<PersonalField, number>
-  /** The volunteer's come from the catalogue; the organisers' by default. */
-  texts?: PersonalLimitsTexts
+  /** From the catalogue: the volunteer's or the organisers'. */
+  texts: PersonalLimitsTexts
   /** The language of the server's errors, when the page has another one. */
   errorLang?: string
 }) {

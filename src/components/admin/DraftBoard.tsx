@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import { startTransition, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -23,7 +24,6 @@ import type { DraftProblem } from "@/lib/draft-assignments"
 import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
 import ModalShell from "@/components/admin/ModalShell"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { plural } from "@/lib/plural"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`
@@ -38,10 +38,10 @@ type Layout = "grid" | "day"
  * One pill per item, its kind (DESIGN.md §2 pairs, never colour alone: the word is always there). A
  * generated draft says « Proposé » instead of « Brouillon », never both (independent review, P1 #5).
  */
-const KIND_BADGE: Record<BoardItem["kind"], { label: string; className: string }> = {
-  confirmed: { label: "Confirmée", className: "bg-[#dcfce7] text-[#15803d]" },
-  pending: { label: "En attente", className: "bg-[#fef3c7] text-[#78350f]" },
-  draft: { label: "Brouillon", className: "bg-[#f3f4f6] text-[#4b5563]" },
+const KIND_BADGE: Record<BoardItem["kind"], string> = {
+  confirmed: "bg-[#dcfce7] text-[#15803d]",
+  pending: "bg-[#fef3c7] text-[#78350f]",
+  draft: "bg-[#f3f4f6] text-[#4b5563]",
 }
 const OUTSIDE_FITS: FitState[] = ["partial", "outside"]
 
@@ -71,8 +71,10 @@ function WarningIcon() {
   return <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-px h-3.5 w-3.5 shrink-0" fill="currentColor"><path d="M8.9 1.6a1 1 0 0 0-1.8 0L.2 13.5A1 1 0 0 0 1.1 15h13.8a1 1 0 0 0 .9-1.5L8.9 1.6ZM8 5a.8.8 0 0 1 .8.8v3.6a.8.8 0 0 1-1.6 0V5.8A.8.8 0 0 1 8 5Zm0 6.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" /></svg>
 }
 
-function hoursText(r: BoardRow): string {
-  const parts = [r.committedMinutes > 0 ? `${fmtDuration(r.committedMinutes)} confirmées ou en attente` : "Aucune mission", r.draftMinutes > 0 ? `${fmtDuration(r.draftMinutes)} en brouillon` : null]
+type Texts = ReturnType<typeof useTranslations<"draftBoard">>
+
+function hoursText(t: Texts, r: BoardRow): string {
+  const parts = [r.committedMinutes > 0 ? t("hours.committed", { duration: fmtDuration(r.committedMinutes) }) : t("hours.none"), r.draftMinutes > 0 ? t("hours.draft", { duration: fmtDuration(r.draftMinutes) }) : null]
   return parts.filter(Boolean).join(", ")
 }
 
@@ -119,6 +121,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
   scope: "event" | "all"
   basePath: string
 }) {
+  const t = useTranslations("draftBoard")
   const router = useRouter()
   const { status, later } = useLaterStatus()
   const [view, setView] = useState<Layout>(initialView)
@@ -143,7 +146,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
   const { summary } = board
   const blocking = summary.problems.length
   const nothing = summary.selection.length === 0
-  const publishBlocked = nothing ? "Aucune affectation en brouillon à publier." : blocking > 0 ? `Réglez d'abord ${blocking > 1 ? `les ${blocking} points listés` : "le point listé"} ci-dessus.` : null
+  const publishBlocked = nothing ? t("publish.nothing") : blocking > 0 ? t("publish.blocked", { count: blocking }) : null
 
   // A server refusal: its problems the summary does not list are shown in the block itself.
   const listed = useMemo(() => new Set(summary.problems.map(problemKey)), [summary.problems])
@@ -183,14 +186,14 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
       data = await apiFetch<{ error?: string; code?: string; problems?: DraftProblem[]; published?: number; people?: number }>(
         `/api/admin/events/${eventId}/drafts/publish`,
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ selection: summary.selection, idempotencyKey: publishKey.current }) },
-        { fallback: "La publication n'a pas abouti. Rien n'a été publié." }
+        { fallback: t("publish.failed") }
       )
     } catch (err) {
       if (err instanceof ApiError && err.details && typeof err.details === "object" && "problems" in err.details && Array.isArray((err.details as { problems?: unknown }).problems)) {
         publishKey.current = null
         const problems = (err.details as { problems: DraftProblem[] }).problems
         setPublished(null)
-        setRefusal({ lead: err.message || "Rien n'a été publié.", problems, unlisted: null, board })
+        setRefusal({ lead: err.message || t("publish.nothingPublished"), problems, unlisted: null, board })
         setConfirming(null)
         startTransition(() => router.refresh())
         return
@@ -249,7 +252,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
   /** « Marquer comme vu » (#1146, lot C): the person's flag goes, at the revision shown. */
   async function markSeen(row: BoardRow, layout: Layout) {
     if (row.seenRevision === null) return
-    if (seen && !seen.error) { later("Une action est en cours : attendez sa réponse."); return }
+    if (seen && !seen.error) { later(t("actionRunning")); return }
     setSeen({ id: row.volunteerId, error: null })
     try {
       await apiFetch(`/api/admin/events/${eventId}/availability/${row.volunteerId}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision: row.seenRevision }) })
@@ -259,7 +262,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
     }
     flushSync(() => setSeen(null))
     document.getElementById(ids.row(layout, row.volunteerId))?.focus()
-    later(`Disponibilités ${de(personName(row))} marquées comme vues.`)
+    later(t("seen.done", { ofName: de(personName(row)) }))
     startTransition(() => router.refresh())
   }
 
@@ -273,27 +276,24 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
       <p role="status" className={status ? "text-sm text-gray-800" : "sr-only"}>{status}</p>
 
       <section aria-labelledby="drafts-publish-heading" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
-        <h2 id="drafts-publish-heading" ref={publishHeading} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Publier les affectations</h2>
+        <h2 id="drafts-publish-heading" ref={publishHeading} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("publish.title")}</h2>
         {published && (
           <div ref={publishedRef} tabIndex={-1} role="group" aria-labelledby="drafts-published-heading" aria-describedby="drafts-published-text" className="rounded-lg border border-[#15803d] bg-[#f0fdf4] px-3 py-2 text-sm text-gray-900 outline-none">
-            <h3 id="drafts-published-heading" className="font-semibold text-[#15803d]">Publication faite</h3>
+            <h3 id="drafts-published-heading" className="font-semibold text-[#15803d]">{t("publish.done")}</h3>
             <p id="drafts-published-text">
-              {plural(published.count, "affectation publiée", "affectations publiées")} pour {plural(published.people, "personne", "personnes")}. Chaque personne avec une adresse email reçoit un seul email avec ses missions.
-              {published.withoutEmail > 0 && ` ${published.withoutEmail > 1 ? `${published.withoutEmail} personnes n'ont pas d'adresse email` : "1 personne n'a pas d'adresse email"} : prévenez-les vous-même.`}
+              {t("publish.doneText", { count: published.count, people: published.people })}
+              {published.withoutEmail > 0 && ` ${t("publish.doneWithoutEmail", { count: published.withoutEmail })}`}
             </p>
-            <p className="mt-1"><Link href={`/admin/events/${eventId}/registrations`} className={linkClass}>Voir les inscriptions</Link></p>
+            <p className="mt-1"><Link href={`/admin/events/${eventId}/registrations`} className={linkClass}>{t("publish.seeRegistrations")}</Link></p>
           </div>
         )}
         <p className="text-sm text-gray-800" data-drafts-counts="1">
-          {nothing ? "Aucune affectation en brouillon pour l'instant." : `${plural(summary.drafts, "affectation en brouillon", "affectations en brouillon")} pour ${plural(summary.people, "personne", "personnes")}`}
-          {!nothing && summary.stale > 0 && ` ; ${plural(summary.stale, "à revoir", "à revoir")}`}
-          {!nothing && summary.ackMissing > 0 && ` ; ${plural(summary.ackMissing, "confirmation à donner", "confirmations à donner")}`}
-          {!nothing && "."}
+          {nothing ? t("counts.none") : t("counts.some", { count: summary.drafts, people: summary.people, stale: summary.stale, missing: summary.ackMissing })}
         </p>
         {summary.toReview.length > 0 && (
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">{summary.toReview.length > 1 ? `${summary.toReview.length} missions à revoir` : "1 mission à revoir"} après une correction des disponibilités</h3>
-            <p className="text-sm text-gray-700">Ces missions sont actuellement en dehors des disponibilités corrigées. Personne n&apos;a été déplacé ni désinscrit.</p>
+            <h3 className="text-sm font-semibold text-gray-900">{t("review.title", { count: summary.toReview.length })}</h3>
+            <p className="text-sm text-gray-700">{t("review.text")}</p>
             <ul role="list" className="mt-1 space-y-1 text-sm text-gray-800">
               {summary.toReview.map((m) => <li key={`${m.volunteerId}-${m.date}-${m.name}-${m.time}`}>{personLink(m.volunteerId, m.date)} : <ShiftName name={m.name} />, {m.time}</li>)}
             </ul>
@@ -301,7 +301,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
         )}
         {blocking > 0 && (
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">{blocking > 1 ? `${blocking} points empêchent la publication` : "1 point empêche la publication"}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{t("problems", { count: blocking })}</h3>
             <ul role="list" className="mt-1 space-y-1 text-sm text-gray-800">
               {summary.problems.map((p, i) => {
                 const link = problemLink(p)
@@ -317,11 +317,11 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
         )}
         {refusal && refusal.unlisted !== null && (
           <div ref={refusalRef} tabIndex={-1} role="group" aria-labelledby="drafts-refusal-heading" aria-describedby="drafts-refusal-lead" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 outline-none">
-            <h3 id="drafts-refusal-heading" className="font-semibold">La publication n&apos;a pas eu lieu</h3>
+            <h3 id="drafts-refusal-heading" className="font-semibold">{t("refusal.title")}</h3>
             <p id="drafts-refusal-lead">
-              Rien n&apos;a été publié : la situation a changé pendant la confirmation.
-              {unlisted.length < refusal.problems.length && " Les points à régler sont listés ci-dessus."}
-              {unlisted.length > 0 && ` ${unlisted.length < refusal.problems.length ? "Et aussi" : "Points à régler"} :`}
+              {t("refusal.text")}
+              {unlisted.length < refusal.problems.length && ` ${t("refusal.listed")}`}
+              {unlisted.length > 0 && ` ${t(unlisted.length < refusal.problems.length ? "refusal.also" : "refusal.toFix")}`}
             </p>
             {unlisted.length > 0 && <ul role="list" className="mt-1 list-disc pl-5 space-y-0.5">{unlisted.map((p, i) => <li key={i}>{p.message}</li>)}</ul>}
           </div>
@@ -334,24 +334,24 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
           className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-60 aria-disabled:cursor-not-allowed ${focusRing}`}
           data-drafts-publish="1"
         >
-          Publier les affectations
+          {t("publish.title")}
         </button>
         {publishBlocked && <p id="drafts-publish-blocked" className="text-xs text-gray-700">{publishBlocked}</p>}
-        <p className="text-xs text-gray-700">Chaque personne avec une adresse email reçoit un seul email avec toutes ses missions. Les places ne sont prises qu&apos;à la publication.</p>
+        <p className="text-xs text-gray-700">{t("publish.hint")}</p>
       </section>
 
       <section aria-labelledby="drafts-grid-heading" className="space-y-3">
-        <h2 id="drafts-grid-heading" className="text-base font-semibold text-gray-900">Planning par personne et par jour</h2>
+        <h2 id="drafts-grid-heading" className="text-base font-semibold text-gray-900">{t("grid.title")}</h2>
         <p className="text-sm text-gray-700">
-          <span id="drafts-scope">{scope === "all" ? "Tous les membres actifs de l'organisation." : "Les personnes sollicitées pour leurs disponibilités, déjà prévues sur l'événement ou avec un brouillon."}</span>{" "}
+          <span id="drafts-scope">{scope === "all" ? t("scope.all") : t("scope.event")}</span>{" "}
           <Link href={scope === "all" ? `${basePath}${view === "day" ? "?view=day" : ""}` : `${basePath}?scope=all${view === "day" ? "&view=day" : ""}`} aria-describedby="drafts-scope" className={linkClass}>
-            {scope === "all" ? "Voir seulement les personnes concernées" : "Voir tous les membres actifs"}
+            {scope === "all" ? t("scope.seeEvent") : t("scope.seeAll")}
           </Link>
         </p>
         <div className="hidden md:block">
-          <p id="drafts-view-label" className="text-xs font-medium text-gray-700 mb-1">Affichage</p>
+          <p id="drafts-view-label" className="text-xs font-medium text-gray-700 mb-1">{t("view.title")}</p>
           <div role="group" aria-labelledby="drafts-view-label" className="flex">
-            {([["grid", "Tout l'événement"], ["day", "Par jour"]] as const).map(([value, label]) => (
+            {([["grid", t("view.grid")], ["day", t("view.day")]] as const).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}
                 className={`min-h-9 border border-gray-500 px-3 py-1.5 text-sm font-medium first:rounded-l-xl last:rounded-r-xl -ml-px first:ml-0 ${view === value ? "bg-blue-50 text-blue-800 border-blue-600 font-semibold ring-2 ring-inset ring-blue-600 relative z-10" : "bg-white text-gray-800 hover:bg-gray-50"} forced-colors:aria-pressed:bg-[Highlight] ${focusRing} focus-visible:relative focus-visible:z-20`}>
                 {label}
@@ -361,21 +361,21 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
         </div>
 
         {board.rows.length === 0 ? (
-          <p className="text-sm text-gray-700 bg-white border border-gray-200 rounded-xl p-6 text-center">Personne à afficher : demandez d&apos;abord leurs disponibilités, ou voyez tous les membres actifs.</p>
+          <p className="text-sm text-gray-700 bg-white border border-gray-200 rounded-xl p-6 text-center">{t("grid.empty")}</p>
         ) : (
           <>
             {!showDay && (
               <div className="hidden md:block space-y-2">
-                <a href="#drafts-after-grid" className={`text-sm ${linkClass}`}>Passer le planning</a>
+                <a href="#drafts-after-grid" className={`text-sm ${linkClass}`}>{t("grid.skip")}</a>
                 {hides && <p id="drafts-grid-hint" className="max-w-[65ch] text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>}
-                <div ref={regionRef} role="region" aria-label="Planning des affectations" aria-describedby={hides ? "drafts-grid-hint" : undefined} tabIndex={hides ? 0 : undefined} className={`relative bg-white border border-gray-200 rounded-xl overflow-x-auto ${focusRing}`}>
+                <div ref={regionRef} role="region" aria-label={t("grid.region")} aria-describedby={hides ? "drafts-grid-hint" : undefined} tabIndex={hides ? 0 : undefined} className={`relative bg-white border border-gray-200 rounded-xl overflow-x-auto ${focusRing}`}>
                   {/* Fixed layout (polish pass): every date column the same width, the table never narrower than its columns. */}
                   <table className="w-full table-fixed text-sm border-collapse" style={{ minWidth: `${21 + board.dates.length * 11}rem` }}>
-                    <caption className="sr-only">Affectations par personne et par jour, avec les brouillons et les places à pourvoir</caption>
+                    <caption className="sr-only">{t("grid.caption")}</caption>
                     <thead className="bg-gray-50 text-xs text-gray-700">
                       <tr>
-                        <th scope="col" className="text-left px-3 py-2 font-medium w-40">Personne</th>
-                        <th scope="col" className="text-left px-3 py-2 font-medium w-44">Résumé</th>
+                        <th scope="col" className="text-left px-3 py-2 font-medium w-40">{t("grid.person")}</th>
+                        <th scope="col" className="text-left px-3 py-2 font-medium w-44">{t("grid.summary")}</th>
                         {board.dates.map((d) => (
                           <th key={d} scope="col" className="text-left px-3 py-2 font-medium whitespace-nowrap">
                             <span aria-hidden="true">{fmtShortDate(d)}</span><span className="sr-only">{dayLabel(d)}</span>
@@ -384,12 +384,12 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
                       </tr>
                       {/* Coverage (PRODUCT.md capability 4): one row, read once with its date (accessibility plan review). */}
                       <tr className="border-t border-gray-200">
-                        <th scope="row" className="text-left px-3 py-1.5 font-medium">À pourvoir</th>
-                        <td className="px-3 py-1.5 text-gray-700">après les brouillons</td>
+                        <th scope="row" className="text-left px-3 py-1.5 font-medium">{t("coverage.title")}</th>
+                        <td className="px-3 py-1.5 text-gray-700">{t("coverage.after")}</td>
                         {summary.coverage.map((c) => (
                           <td key={c.date} className="px-3 py-1.5">
                             {c.missing === 0 ? <span className="text-gray-700">{missingText(0)}</span> : (
-                              <a href={`${query({ day: c.date, view: "day" })}#${COVERAGE_ID}`} className={linkClass}>{missingText(c.missing)}<span className="sr-only">, voir les créneaux du {lowerFirst(dayLabel(c.date))}</span></a>
+                              <a href={`${query({ day: c.date, view: "day" })}#${COVERAGE_ID}`} className={linkClass}>{t.rich("coverage.missing", { missing: missingText(c.missing), day: lowerFirst(dayLabel(c.date)), span: (chunks) => <span className="sr-only">{chunks}</span> })}</a>
                             )}
                           </td>
                         ))}
@@ -422,12 +422,12 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
                   {scope === "all" && <input type="hidden" name="scope" value="all" />}
                   {showDay && <input type="hidden" name="view" value="day" />}
                   <div className="min-w-0 flex-1 basis-48">
-                    <label htmlFor="drafts-day" className="block text-sm font-medium text-gray-700 mb-1">Jour</label>
+                    <label htmlFor="drafts-day" className="block text-sm font-medium text-gray-700 mb-1">{t("view.dayField")}</label>
                     <select id="drafts-day" name="day" defaultValue={day} className="input w-full">
                       {board.dates.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
                     </select>
                   </div>
-                  <button type="submit" className={`min-h-11 rounded-xl border border-blue-600 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 ${focusRing}`}>Afficher</button>
+                  <button type="submit" className={`min-h-11 rounded-xl border border-blue-600 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 ${focusRing}`}>{t("view.show")}</button>
                 </form>
               )}
               {day && <h3 className="text-sm font-semibold text-gray-900">{dayLabel(day)}</h3>}
@@ -456,13 +456,13 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
       {confirming && (
         <ConfirmActionModal
           recap={{
-            title: "Publier les affectations ?",
-            lead: `${plural(summary.drafts, "affectation", "affectations")} pour ${plural(summary.people, "personne", "personnes")} : chaque personne avec une adresse email reçoit un seul email avec ses missions.`,
+            title: t("publish.confirmTitle"),
+            lead: t("publish.confirmLead", { count: summary.drafts, people: summary.people }),
             lines: [
-              "Les places sont prises maintenant ; tout est publié d'un coup, ou rien si un point bloque.",
-              ...(summary.withoutEmail > 0 ? [`${summary.withoutEmail > 1 ? `${summary.withoutEmail} personnes n'ont pas d'adresse email` : "1 personne n'a pas d'adresse email"} : elles ne reçoivent rien, prévenez-les vous-même.`] : []),
+              t("publish.confirmPlaces"),
+              ...(summary.withoutEmail > 0 ? [t("publish.confirmWithoutEmail", { count: summary.withoutEmail })] : []),
             ],
-            confirmLabel: "Publier",
+            confirmLabel: t("publish.confirm"),
             danger: false,
           }}
           busy={confirming.busy}
@@ -479,10 +479,11 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
 
 /** The day view's places to fill, shift by shift (the capacity and coverage links land here). */
 function DayCoverageList({ coverage }: { coverage: DayCoverage }) {
+  const t = useTranslations("draftBoard")
   return (
     <div id={COVERAGE_ID} tabIndex={-1} className={`rounded-xl border border-gray-200 bg-white p-3 text-sm ${targetRing}`}>
-      <h4 className="font-semibold text-gray-900">À pourvoir ce jour</h4>
-      {coverage.shifts.length === 0 ? <p className="text-gray-700">Tous les créneaux de ce jour sont pourvus, brouillons compris.</p> : (
+      <h4 className="font-semibold text-gray-900">{t("coverage.dayTitle")}</h4>
+      {coverage.shifts.length === 0 ? <p className="text-gray-700">{t("coverage.dayNone")}</p> : (
         <ul role="list" className="mt-1 space-y-0.5 text-gray-800">
           {coverage.shifts.map((s) => <li key={s.shiftId} className="break-words"><ShiftName name={s.name} />, {s.time} : {missingText(s.missing).toLowerCase()}</li>)}
         </ul>
@@ -492,18 +493,19 @@ function DayCoverageList({ coverage }: { coverage: DayCoverage }) {
 }
 
 function RowSummary({ row, layout, seen, onSeen }: { row: BoardRow; layout: Layout; seen: { id: string; error: string | null } | null; onSeen: (row: BoardRow, layout: Layout) => void }) {
+  const t = useTranslations("draftBoard")
   const errorId = ids.seen(layout, row.volunteerId)
   const mine = seen?.id === row.volunteerId
   const busy = mine && !seen!.error
   const failed = mine && !!seen!.error
   return (
     <div className="space-y-1 text-xs text-gray-700">
-      <p>{hoursText(row)}</p>
-      {row.reviewTexts.map((t) => <p key={t} className="text-[#92400e]">{t}</p>)}
+      <p>{hoursText(t, row)}</p>
+      {row.reviewTexts.map((text) => <p key={text} className="text-[#92400e]">{text}</p>)}
       {row.seenRevision !== null && (
         <>
           <button type="button" onClick={() => onSeen(row, layout)} aria-disabled={(!!seen && !seen.error) || undefined} aria-busy={busy || undefined} aria-describedby={failed ? errorId : undefined} className={smallButton}>
-            {busy ? "Enregistrement…" : "Marquer comme vu"}<span className="sr-only">{` : disponibilités ${de(personName(row))}`}</span>
+            {t.rich(busy ? "seen.busy" : "seen.button", { ofName: de(personName(row)), span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </button>
           <p id={errorId} role="alert" className={failed ? "text-red-700" : "sr-only"}>{failed ? seen!.error : null}</p>
         </>
@@ -518,16 +520,17 @@ function RowSummary({ row, layout, seen, onSeen }: { row: BoardRow; layout: Layo
  * grey « Brouillon » or « Proposé » pill, and never in the action blue.
  */
 function LockedChip() {
+  const t = useTranslations("draftBoard")
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-gray-700 bg-white px-2 py-0.5 font-medium text-gray-900 forced-colors:border-[CanvasText]">
       <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 shrink-0" fill="currentColor"><path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 12 6h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5H6V4.5a2 2 0 1 1 4 0V6Z" /></svg>
-      Verrouillé
+      {t("item.locked")}
     </span>
   )
 }
 
 /** The item's kind, in one word: « Proposé » for a generated draft, never next to « Brouillon ». */
-const kindLabel = (item: BoardItem) => (item.draft?.source === "proposal" ? "Proposé" : KIND_BADGE[item.kind].label)
+const shownKind = (item: BoardItem) => (item.draft?.source === "proposal" ? "proposal" : item.kind)
 
 /**
  * One cell (independent review, P1 #5): the shift, then the most important fact, availability
@@ -535,6 +538,7 @@ const kindLabel = (item: BoardItem) => (item.draft?.source === "proposal" ? "Pro
  * what is left to do in short words; the full sentences are in the summary and the dialog.
  */
 function CellContent({ eventId, row, cell, layout, onDraft, onAdd }: { eventId: string; row: BoardRow; cell: BoardRow["cells"][number]; layout: Layout; onDraft: (item: BoardItem) => void; onAdd: () => void }) {
+  const t = useTranslations("draftBoard")
   const who = `${personName(row)}${row.sameNameHint ? ` (${row.sameNameHint})` : ""}`
   const date = lowerFirst(dayLabel(cell.date))
   return (
@@ -556,7 +560,7 @@ function CellContent({ eventId, row, cell, layout, onDraft, onAdd }: { eventId: 
                 <div className="py-0.5 text-xs text-gray-900">
                   <ItemLines item={item} />
                   {item.registrationId && item.review && (
-                    <Link href={registrationHref(eventId, item.shiftId, row)} className={`inline-block min-h-6 ${linkClass}`}>Voir l&apos;inscription<span className="sr-only">, {who}, {spokenName(item.name)}, {date}</span></Link>
+                    <Link href={registrationHref(eventId, item.shiftId, row)} className={`inline-block min-h-6 ${linkClass}`}>{t.rich("item.seeRegistration", { who, date, shift: spokenName(item.name), span: (chunks) => <span className="sr-only">{chunks}</span> })}</Link>
                   )}
                 </div>
               )}
@@ -566,7 +570,7 @@ function CellContent({ eventId, row, cell, layout, onDraft, onAdd }: { eventId: 
       )}
       <button id={ids.add(layout, row.volunteerId, cell.date)} type="button" onClick={onAdd}
         className={`-ml-1 inline-flex ${layout === "day" ? "min-h-11" : "min-h-6"} items-center rounded px-1 text-xs font-medium text-blue-700 underline-offset-2 hover:underline ${focusRing}`}>
-        <span aria-hidden="true">+ </span>Ajouter{" "}<span className="sr-only">une affectation pour {who} le {date}</span>
+        <span aria-hidden="true">+ </span>{t.rich("item.add", { who, date, span: (chunks) => <span className="sr-only">{chunks}</span> })}
       </button>
     </div>
   )
@@ -578,12 +582,13 @@ function CellContent({ eventId, row, cell, layout, onDraft, onAdd }: { eventId: 
  * pill for the kind and the lock, then what is left to do in short words.
  */
 function ItemLines({ item }: { item: BoardItem }) {
+  const t = useTranslations("draftBoard")
   const outside = !!item.fit && OUTSIDE_FITS.includes(item.fit)
   const warning = item.review ?? (outside ? item.fitLabel : null)
   const pills = (
     <>
       <span className="sr-only">, </span>
-      <span className={`${pill} ${KIND_BADGE[item.kind].className}`}>{kindLabel(item)}</span>
+      <span className={`${pill} ${KIND_BADGE[item.kind]}`}>{t(`kinds.${shownKind(item)}`)}</span>
       {item.draft?.locked && <><span className="sr-only">, </span><LockedChip /></>}
     </>
   )
@@ -602,7 +607,7 @@ function ItemLines({ item }: { item: BoardItem }) {
         </>
       )}
       {item.draft?.staleText && <span className="block text-[#92400e]"><span className="sr-only">, </span>{item.draft.staleText}</span>}
-      {item.draft && !item.draft.stale && item.draft.ackKey && !item.draft.acked && <span className="block text-[#92400e]"><span className="sr-only">, </span>Confirmation à donner avant publication.</span>}
+      {item.draft && !item.draft.stale && item.draft.ackKey && !item.draft.acked && <span className="block text-[#92400e]">{t.rich("item.ackMissing", { span: (chunks) => <span className="sr-only">{chunks}</span> })}</span>}
       {item.draft?.markers.map((m) => <span key={m} className="block font-medium text-red-800"><span className="sr-only">, </span>{m}</span>)}
     </span>
   )
@@ -616,6 +621,7 @@ function liveDraft(board: DraftBoardData, id: string | undefined): { locked: boo
 }
 
 function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: string; target: DraftTarget; live: { locked: boolean; revision: number } | null; canLock: boolean; onClose: (removed: boolean, text: string | null) => void }) {
+  const t = useTranslations("draftBoard")
   const router = useRouter()
   const { row, item, date } = target
   const draft = item.draft!
@@ -636,7 +642,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     setSeenLive(liveKey)
     if (live) {
       // A label change on the focused button is not reliably voiced: the real state is said.
-      if (live.locked !== locked) announce(setDialogStatus, live.locked ? "Ce brouillon est verrouillé." : "Ce brouillon n'est plus verrouillé.")
+      if (live.locked !== locked) announce(setDialogStatus, live.locked ? t("draft.isLocked") : t("draft.noLongerLocked"))
       setLocked(live.locked)
       setRevision(live.revision)
     }
@@ -645,7 +651,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
   const who = personName(row)
   const day = lowerFirst(dayLabel(date))
   // The person in the title (independent review, P2 #12), as in the name of the draft's button.
-  const title = `Brouillon ${de(who)} : ${spokenName(item.name)}, ${day}, ${item.time}`
+  const title = t("draft.title", { day, time: item.time, ofName: de(who), shift: spokenName(item.name) })
   const canReview = draft.stale || needsAck
   // Reviewing a generated draft locks it (#1172): said before the button, not discovered after.
   const reviewLocks = canLock && draft.source === "proposal" && !locked
@@ -666,7 +672,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     }
     try {
       const url = `/api/admin/events/${eventId}/drafts/${draft.id}`
-      const fallback = "L'action n'a pas abouti."
+      const fallback = t("actionFailed")
       if (kind === "review") {
         await apiFetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, ackKey: acked ? draft.ackKey : null }) }, { fallback })
       } else {
@@ -677,7 +683,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
       return
     }
     const what = `${who}, ${spokenName(item.name)}, ${day}`
-    onClose(kind === "remove", kind === "remove" ? `Brouillon retiré : ${what}.` : reviewLocks ? `Relecture enregistrée, brouillon verrouillé : ${what}.` : `Relecture enregistrée : ${what}.`)
+    onClose(kind === "remove", kind === "remove" ? t("draft.removed", { draft: what }) : reviewLocks ? t("draft.reviewedAndLocked", { draft: what }) : t("draft.reviewed", { draft: what }))
   }
 
   /** « Verrouiller » / « Déverrouiller » (#1172): the dialog stays open, its own status says the result. */
@@ -689,12 +695,12 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
       const data = await apiFetch<{ draft?: { locked?: boolean; revision?: number } }>(
         `/api/admin/events/${eventId}/drafts/${draft.id}/lock`,
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, locked: !locked }) },
-        { fallback: "L'action n'a pas abouti." }
+        { fallback: t("actionFailed") }
       )
       setBusy(null)
       setLocked(!!data?.draft?.locked)
       setRevision(data?.draft?.revision ?? revision + 1)
-      announce(setDialogStatus, data?.draft?.locked ? "Brouillon verrouillé." : "Brouillon déverrouillé.")
+      announce(setDialogStatus, data?.draft?.locked ? t("draft.locked") : t("draft.unlocked"))
       startTransition(() => router.refresh())
     } catch (err) {
       setBusy(null)
@@ -707,23 +713,23 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
     <>
       <ModalShell title={title} onClose={() => onClose(false, null)} busy={!!busy}>
         <div className="space-y-3 text-sm text-gray-800">
-          <p>{who}{row.sameNameHint ? ` (${row.sameNameHint})` : ""}. {draft.source === "proposal" ? "Brouillon venu d'une proposition." : "Brouillon préparé par l'organisation."} Il ne prend aucune place et n&apos;envoie rien avant la publication.</p>
+          <p>{t(draft.source === "proposal" ? "draft.fromProposal" : "draft.fromOrganisation", { who: row.sameNameHint ? `${who} (${row.sameNameHint})` : who })}</p>
           {item.fitLabel && (
             <p id="draft-fit" className={item.fit && OUTSIDE_FITS.includes(item.fit) ? "flex items-start gap-1 text-[#92400e]" : undefined}>
               {item.fit && OUTSIDE_FITS.includes(item.fit) && <WarningIcon />}
               <span><span className="font-semibold">{item.fitLabel}.</span> {item.fitDetail}</span>
             </p>
           )}
-          {draft.staleText && <p className="text-[#92400e]">{draft.staleText} Relisez-le, puis enregistrez la relecture.</p>}
+          {draft.staleText && <p className="text-[#92400e]">{t("draft.toReview", { reason: draft.staleText })}</p>}
           {draft.problems.length > 0 && (
             <div className="text-red-800">
-              <p className="font-medium">Empêche la publication :</p>
+              <p className="font-medium">{t("draft.problems")}</p>
               <ul role="list" className="space-y-0.5">{draft.problems.map((p) => <li key={p}>{p}</li>)}</ul>
             </div>
           )}
-          {draft.acked && !draft.stale && <p>Affectation confirmée malgré les disponibilités indiquées.</p>}
-          {canLock && <p>{locked ? "Ce brouillon est verrouillé." : "Ce brouillon n'est pas verrouillé."} <span id="draft-lock-hint">Une nouvelle proposition ne remplace jamais un brouillon verrouillé.</span></p>}
-          {canReview && reviewLocks && <p id="draft-review-locks">Enregistrer la relecture verrouille ce brouillon : une nouvelle proposition ne le remplacera pas.</p>}
+          {draft.acked && !draft.stale && <p>{t("draft.acked")}</p>}
+          {canLock && <p>{locked ? t("draft.isLocked") : t("draft.notLocked")} <span id="draft-lock-hint">{t("draft.lockHint")}</span></p>}
+          {canReview && reviewLocks && <p id="draft-review-locks">{t("draft.reviewLocks")}</p>}
           <p role="status" className="sr-only">{dialogStatus}</p>
           {needsAck && (
             <label className="flex min-h-11 items-start gap-2 py-1 cursor-pointer">
@@ -734,22 +740,22 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
               <span>{ackLabel(who, "Garder")}</span>
             </label>
           )}
-          {needsAck && ackError && <p id="draft-ack-error" className="text-red-700">Cochez cette case pour garder ce brouillon malgré ses disponibilités.</p>}
+          {needsAck && ackError && <p id="draft-ack-error" className="text-red-700">{t("draft.ackMissing")}</p>}
           {/* Mounted from the start, filled on error: an alert that appears with its text is not always read. */}
           <p role="alert" className={error ? "text-red-700" : "sr-only"}>{error}</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {canReview && (
               <button type="button" onClick={() => void send("review")} aria-disabled={!!busy || undefined} aria-busy={busy === "review" || undefined} aria-describedby={reviewLocks ? "draft-review-locks" : undefined} className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-60 ${focusRing}`}>
-                {busy === "review" ? "Enregistrement…" : "Enregistrer la relecture"}
+                {busy === "review" ? t("saving") : t("draft.review")}
               </button>
             )}
             {canLock && (
               <button type="button" onClick={() => void toggleLock()} aria-describedby="draft-lock-hint" aria-disabled={!!busy || undefined} aria-busy={busy === "lock" || undefined} className={`min-h-11 rounded-xl border border-gray-500 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 aria-disabled:opacity-60 ${focusRing}`}>
-                {busy === "lock" ? "Enregistrement…" : locked ? "Déverrouiller" : "Verrouiller"}
+                {busy === "lock" ? t("saving") : locked ? t("draft.unlock") : t("draft.lock")}
               </button>
             )}
             <button type="button" onClick={() => { if (!busy) setRemoving({ error: null }) }} aria-disabled={!!busy || undefined} className={`min-h-11 rounded-xl border border-[#b91c1c] bg-white px-4 py-2 text-sm font-medium text-[#b91c1c] hover:bg-red-50 aria-disabled:opacity-60 ${focusRing}`}>
-              Retirer ce brouillon
+              {t("draft.remove")}
             </button>
           </div>
         </div>
@@ -757,10 +763,10 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
       {removing && (
         <ConfirmActionModal
           recap={{
-            title: "Retirer ce brouillon ?",
-            lead: `${who}, ${spokenName(item.name)}, ${day} : le brouillon disparaît du planning. Rien n'a été publié ni envoyé.`,
+            title: t("draft.removeTitle"),
+            lead: t("draft.removeLead", { who, day, shift: spokenName(item.name) }),
             lines: [],
-            confirmLabel: "Retirer le brouillon",
+            confirmLabel: t("draft.removeConfirm"),
             danger: true,
           }}
           busy={busy === "remove"}
@@ -776,6 +782,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
 type OptionState = { option: DraftOption; added: boolean; acked: boolean; ackError: boolean; error: string | null }
 
 function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: CellTarget; onClose: () => void }) {
+  const t = useTranslations("draftBoard")
   const { row, date } = target
   const who = personName(row)
   const [items, setItems] = useState<OptionState[] | null>(null)
@@ -785,28 +792,32 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
   const day = lowerFirst(dayLabel(date))
+  // Read by the loading effect, which the texts must not start again.
+  const texts = useEffectEvent(() => ({ loading: t("options.loading"), failed: t("options.loadFailed") }))
+  const countText = useEffectEvent((count: number) => t("options.count", { count, day }))
 
   useEffect(() => {
     let live = true
-    announce(setStatus, "Chargement…")
-    apiFetch<{ options?: DraftOption[]; absence?: string | null }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" }, { fallback: "Les créneaux n'ont pas pu être lus." })
+    const words = texts()
+    announce(setStatus, words.loading)
+    apiFetch<{ options?: DraftOption[]; absence?: string | null }>(`/api/admin/events/${eventId}/drafts/options?volunteerId=${encodeURIComponent(row.volunteerId)}&date=${date}`, { cache: "no-store" }, { fallback: words.failed })
       .then((data) => {
         if (!live) return
         const options = (data?.options ?? []) as DraftOption[]
         const away = data?.absence ? data.absence.trimEnd().replace(/\.$/, "") : null
         setAbsence(away)
         setItems(options.map((option) => ({ option, added: false, acked: false, ackError: false, error: null })))
-        const count = options.length === 0 ? `Aucun créneau le ${day}.` : `${plural(options.length, "créneau", "créneaux")} le ${day}.`
+        const count = countText(options.length)
         announce(setStatus, away ? `${away}. ${count}` : count)
       })
       .catch((err) => { if (live) { setLoadError(err instanceof ApiError ? err.message : NETWORK_ERROR); setStatus("") } })
     return () => { live = false }
-  }, [eventId, row.volunteerId, date, day])
+  }, [eventId, row.volunteerId, date])
 
   const update = (shiftId: string, patch: Partial<OptionState>) => setItems((list) => list?.map((x) => (x.option.shiftId === shiftId ? { ...x, ...patch } : x)) ?? null)
 
   async function add(it: OptionState) {
-    if (busy) { announce(setStatus, "Un ajout est en cours : attendez sa réponse."); return }
+    if (busy) { announce(setStatus, t("options.running")); return }
     const o = it.option
     if (o.ackKey && !it.acked) {
       flushSync(() => update(o.shiftId, { ackError: true }))
@@ -817,7 +828,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
     update(o.shiftId, { error: null })
     let error: string | null = null
     try {
-      await apiFetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) }, { fallback: "Le brouillon n'a pas été ajouté." })
+      await apiFetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) }, { fallback: t("options.failed") })
     } catch (err) {
       error = err instanceof ApiError ? err.message : NETWORK_ERROR
     }
@@ -829,17 +840,17 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   }
 
   return (
-    <ModalShell title={`Ajouter une affectation pour ${who}, ${day}`} onClose={onClose} busy={!!busy} panelClassName="max-w-2xl">
+    <ModalShell title={t("options.title", { who, day })} onClose={onClose} busy={!!busy} panelClassName="max-w-2xl">
       <div className="space-y-3 text-sm text-gray-800">
         <p role="status" className={status ? "text-sm text-gray-800" : "sr-only"}>{status}</p>
         <div role="alert">{loadError && <p className="text-red-700">{loadError}</p>}</div>
         {absence && (
-          <div role="group" aria-label="Absence déclarée" className="flex items-start gap-1.5 text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5">
+          <div role="group" aria-label={t("options.absence")} className="flex items-start gap-1.5 text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1.5">
             <WarningIcon />
-            <p>{absence}. Une affectation ce jour-là ne pourra pas être publiée. Si vous savez que {who} sera là, ajoutez cette personne à la main depuis l&apos;onglet Inscriptions : la confirmation vous sera demandée.</p>
+            <p>{t("options.absenceText", { absence, who })}</p>
           </div>
         )}
-        {items && items.length > 0 && !absence && <p className="text-xs text-gray-700">Un brouillon ne prend une place qu&apos;à la publication : les places prises et les brouillons déjà prévus sont comptés à part.</p>}
+        {items && items.length > 0 && !absence && <p className="text-xs text-gray-700">{t("options.placesHint")}</p>}
         {items && (
           <ul role="list" className="space-y-3">
             {items.map((it) => {
@@ -849,26 +860,25 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
                 <li key={o.shiftId} className="rounded-xl border border-gray-200 p-3 space-y-1.5">
                   <h3 className="text-sm font-semibold text-gray-900"><ShiftName name={o.name} />, {o.time}</h3>
                   <p className="text-xs text-gray-700">
-                    {o.occupied === 0 ? "Aucune place prise" : `${o.occupied} ${o.occupied > 1 ? "places prises" : "place prise"}`} sur {o.capacity}
-                    {o.drafted > 0 && ` ; ${plural(o.drafted, "brouillon déjà prévu", "brouillons déjà prévus")}`}
+                    {t("options.places", { occupied: o.occupied, capacity: o.capacity, drafted: o.drafted })}
                   </p>
                   {o.fitLabel ? (
                     <p id={`option-fit-${o.shiftId}`} className={`text-xs ${o.fit && OUTSIDE_FITS.includes(o.fit) ? "flex items-start gap-1 text-[#92400e]" : ""}`}>
                       {o.fit && OUTSIDE_FITS.includes(o.fit) && <WarningIcon />}
                       <span><span className="font-semibold">{o.fitLabel}.</span> {o.fitDetail}</span>
                     </p>
-                  ) : <p className="text-xs text-gray-700">Pas de disponibilités indiquées.</p>}
+                  ) : <p className="text-xs text-gray-700">{t("options.noAnswer")}</p>}
                   {o.workload.length > 0 && (
                     <div id={workloadId} className="text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1">
-                      <p className="font-medium">Une fois publié avec ses autres brouillons, ce programme ne respecterait plus les limites :</p>
+                      <p className="font-medium">{t("options.overLimits")}</p>
                       <ul role="list">{o.workload.map((w) => <li key={w}>{w}</li>)}</ul>
-                      {!absence && <p>Le brouillon reste possible ; la publication sera refusée tant que ce point demeure.</p>}
+                      {!absence && <p>{t("options.stillPossible")}</p>}
                     </div>
                   )}
-                  {o.taken === "registered" ? <p className="text-xs text-gray-700">Déjà inscrit·e sur ce créneau.</p>
-                    : o.taken === "draft" ? <p className="text-xs text-gray-700">Brouillon déjà prévu sur ce créneau.</p>
+                  {o.taken === "registered" ? <p className="text-xs text-gray-700">{t("options.registered")}</p>
+                    : o.taken === "draft" ? <p className="text-xs text-gray-700">{t("options.drafted")}</p>
                       : absence ? null
-                      : it.added ? <p id={`option-added-${o.shiftId}`} tabIndex={-1} className={`text-xs font-medium text-[#15803d] rounded ${focusRing}`}>Brouillon ajouté<span className="sr-only"> : {spokenName(o.name)}, {o.time}</span>.</p>
+                      : it.added ? <p id={`option-added-${o.shiftId}`} tabIndex={-1} className={`text-xs font-medium text-[#15803d] rounded ${focusRing}`}>{t.rich("options.added", { time: o.time, shift: spokenName(o.name), span: (chunks) => <span className="sr-only">{chunks}</span> })}</p>
                         : (
                           <>
                             {o.ackKey && (
@@ -880,12 +890,12 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
                                     className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" />
                                   <span>{ackLabel(who)}</span>
                                 </label>
-                                {it.ackError && <p id={`option-ack-error-${o.shiftId}`} className="text-xs text-red-700">Cochez cette case pour préparer ce brouillon malgré ses disponibilités.</p>}
+                                {it.ackError && <p id={`option-ack-error-${o.shiftId}`} className="text-xs text-red-700">{t("options.ackMissing")}</p>}
                               </div>
                             )}
                             <button type="button" onClick={() => void add(it)} aria-disabled={!!busy || undefined} aria-describedby={[o.workload.length > 0 && workloadId, it.error && `option-error-${o.shiftId}`].filter(Boolean).join(" ") || undefined}
                               className={`min-h-11 rounded-xl border border-blue-600 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 aria-disabled:opacity-60 ${focusRing}`}>
-                              {busy === o.shiftId ? "Ajout en cours…" : "Ajouter en brouillon"}{" "}<span className="sr-only">: {spokenName(o.name)}, {o.time}</span>
+                              {t.rich(busy === o.shiftId ? "options.adding" : "options.add", { shift: spokenName(o.name), time: o.time, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                             </button>
                             <p id={it.error ? `option-error-${o.shiftId}` : undefined} role="alert" className={it.error ? "text-xs text-red-700" : "sr-only"}>{it.error}</p>
                           </>

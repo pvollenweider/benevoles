@@ -19,7 +19,7 @@ import { DAY_CONTACT_NAME_MAX, DAY_CONTACT_PHONE_MAX } from "@/lib/day-contact"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX } from "@/lib/text-limits"
 import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT, ROSTER_SETTING_LABEL } from "@/lib/shift-roster-text"
 import { CONFIRMATION_VARIABLES } from "@/lib/markdown"
-import DocMoreLink from "@/components/DocMoreLink"
+import DocTopicLink from "@/components/admin/DocTopicLink"
 import { CANCEL_DEADLINE_CREATE_ERROR, cancelDeadlineFormErrors, cancelDeadlinePayload, type CancelDeadlineForm } from "@/lib/cancel-deadline"
 import RequiredMark from "@/components/RequiredMark"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
@@ -689,7 +689,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             {/* The organiser's duty to inform, once on: a polite status, so that ticking the box says it. */}
             <p id="event-shift-roster-reminder" role="status" className={form.shiftRosterEnabled ? "mt-1 text-xs text-gray-800" : "sr-only"}>{form.shiftRosterEnabled ? ROSTER_ENABLE_REMINDER : ""}</p>
             {/* The details are in the guide; outside the texts the box's description reads. */}
-            <p className="text-xs"><DocMoreLink href={ROSTER_DOC_LINKS.setting} about={ROSTER_DOC_TOPIC} /></p>
+            <p className="text-xs"><DocTopicLink href={ROSTER_DOC_LINKS.setting} about={ROSTER_DOC_TOPIC} /></p>
           </div>
         </div>
 
