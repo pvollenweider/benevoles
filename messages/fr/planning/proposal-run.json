@@ -172,5 +172,155 @@
     "load": "Charge",
     "activitiesTitle": "Activités",
     "activities": "{count, plural, =0 {Aucune mission} one {{count} activité{nights, plural, =0 {} one {, {nights} ajout de nuit} other {, {nights} ajouts de nuit}}} other {{count} activités{nights, plural, =0 {} one {, {nights} ajout de nuit} other {, {nights} ajouts de nuit}}}}"
+  },
+  "words": {
+    "state": {
+      "queued": "En attente",
+      "no_other": "Aucune autre répartition",
+      "running": "Calcul en cours",
+      "failed": "Échec du calcul",
+      "queue_expired": "Calcul non démarré",
+      "interrupted": "Calcul arrêté avant la fin",
+      "complete": "Toutes les places couvertes",
+      "proven_impossible": "Couverture complète impossible",
+      "incomplete": "Couverture partielle"
+    },
+    "about": {
+      "cancelled": "Vous avez arrêté la recherche\u00a0: la proposition montrée est la meilleure trouvée jusque-là. Elle n'est écrite dans les brouillons que si vous le choisissez.",
+      "timeUp": "Le temps de calcul est écoulé\u00a0: la proposition montrée est la meilleure trouvée jusque-là. Elle n'est écrite dans les brouillons que si vous le choisissez.",
+      "complete": "Tous les besoins choisis sont couverts, réserve comprise, sans enfreindre aucune règle. Les objectifs d'heures, la rotation et les préférences restent des objectifs\u00a0: comparez avant de publier.",
+      "proven_impossible": "Certains besoins de ce périmètre ne peuvent être couverts par personne, quelle que soit la répartition\u00a0: les places restantes sont signalées ci-dessous, avec leur raison.",
+      "incomplete": "Des besoins restent sans personne. Rien ne prouve qu'ils sont impossibles à couvrir\u00a0: la recherche n'a pas trouvé de répartition qui les couvre en respectant toutes les règles.",
+      "lease_expired": "Le calcul s'est arrêté avant la fin\u00a0; rien n'a été écrit dans les brouillons. Relancez-le depuis «\u00a0Nouvelle proposition\u00a0».",
+      "queue_expired": "Le calcul n'a pas pu démarrer\u00a0; rien n'a été écrit dans les brouillons. Relancez-le depuis «\u00a0Nouvelle proposition\u00a0».",
+      "no_other": "Aucune autre répartition trouvée avec ces données et ces réglages. Vos brouillons n'ont pas changé.",
+      "only_one": "Aucune autre répartition ne peut couvrir autant de places avec ces données et ces règles.",
+      "sameAs": "Aucune autre répartition trouvée\u00a0: cette recherche a retrouvé la même répartition que la proposition {ordinal}.",
+      "anotherHint": "Même périmètre et mêmes réglages\u00a0: rechercher une autre répartition, si elle existe."
+    },
+    "why": {
+      "available": "Disponible sur tout le créneau.",
+      "reserve": "Place de la réserve demandée.",
+      "critical": "Place du minimum de ce créneau.",
+      "target": "Charge prévue\u00a0: {planned} pour un objectif de {target}.",
+      "noTarget": "Charge prévue\u00a0: {planned}, sans objectif d'heures.",
+      "otherCategory": "Autre activité que la veille.",
+      "preferred": "Poste souhaité.",
+      "avoided": "Poste à éviter\u00a0: aucune autre personne ne convenait mieux selon les critères de la proposition."
+    },
+    "gap": {
+      "places": {
+        "plain": "{count, plural, one {{count} place vide} other {{count} places vides}}.",
+        "min": "{count, plural, one {{count} place vide} other {{count} places vides}}, dont {critical} pour atteindre le minimum du créneau.",
+        "reserve": "{count, plural, one {{count} place vide} other {{count} places vides}}, dont {reserve} de la réserve.",
+        "both": "{count, plural, one {{count} place vide} other {{count} places vides}}, dont {critical} pour atteindre le minimum du créneau, dont {reserve} de la réserve."
+      },
+      "nobody": "Personne n'est disponible sur tout ce créneau.",
+      "excluded": "Parmi les personnes choisies, {list}.",
+      "blocked": "Parmi les {count, plural, one {{count} personne disponible} other {{count} personnes disponibles}} sur tout le créneau, {list}.",
+      "addable": "Aucune affectation supplémentaire trouvée dans le temps de calcul.",
+      "proven": "Trop peu de personnes peuvent prendre ce créneau, quelle que soit la répartition.",
+      "overlap": "{count, plural, one {{count} a une autre mission proposée à la même heure} other {{count} ont une autre mission proposée à la même heure}}",
+      "role_limit": "{count, plural, one {{count} atteindrait la limite de ce poste} other {{count} atteindraient la limite de ce poste}}",
+      "workload": "{count, plural, one {{count} dépasserait {rules}} other {{count} dépasseraient {rules}}}",
+      "people": {
+        "no_answer": "{count, plural, one {{count} n'a pas donné ses disponibilités} other {{count} n'ont pas donné leurs disponibilités}}",
+        "absent": "{count, plural, one {{count} a déclaré une absence ce jour-là} other {{count} ont déclaré une absence ce jour-là}}",
+        "availability_unknown": "{count, plural, one {{count} n'a pas répondu pour ces heures} other {{count} n'ont pas répondu pour ces heures}}",
+        "availability_partial": "{count, plural, one {{count} n'est disponible que sur une partie du créneau} other {{count} ne sont disponibles que sur une partie du créneau}}",
+        "availability_outside": "{count, plural, one {{count} n'est pas disponible à ces heures} other {{count} ne sont pas disponibles à ces heures}}",
+        "already_on_shift": "{count, plural, one {{count} est déjà inscrite sur ce créneau} other {{count} sont déjà inscrites sur ce créneau}}",
+        "birthdate_missing": "{count, plural, one {{count} n'a pas de date de naissance connue (âge minimum)} other {{count} n'ont pas de date de naissance connue (âge minimum)}}",
+        "min_age": "{count, plural, one {{count} n'a pas l'âge minimum} other {{count} n'ont pas l'âge minimum}}",
+        "reserved": "{count, plural, one {{count} n'a pas l'étiquette requise} other {{count} n'ont pas l'étiquette requise}}",
+        "role_limit": "{count, plural, one {{count} a déjà atteint la limite de ce poste} other {{count} ont déjà atteint la limite de ce poste}}",
+        "overlap": "{count, plural, one {{count} a une mission à la même heure} other {{count} ont une mission à la même heure}}",
+        "workload_birthdate": "{count, plural, one {{count} n'a pas de date de naissance connue (protection des moins de 18 ans)} other {{count} n'ont pas de date de naissance connue (protection des moins de 18 ans)}}",
+        "workload_existing": "{count, plural, one {{count} a déjà un programme hors des limites de charge} other {{count} ont déjà un programme hors des limites de charge}}",
+        "workload": "{count, plural, one {{count} dépasserait les pauses et limites de charge} other {{count} dépasseraient les pauses et limites de charge}}"
+      },
+      "rules": {
+        "continuous": "la durée maximale sans vraie pause",
+        "daily": "la durée maximale par journée de service",
+        "event": "la durée maximale sur l'événement",
+        "rest": "le repos entre deux journées de service",
+        "idle": "l'attente maximale entre deux missions",
+        "meal": "la pause repas",
+        "offday": "les jours sans mission",
+        "travel": "le trajet entre deux lieux",
+        "places": "deux lieux en même temps"
+      }
+    },
+    "person": {
+      "noTarget": "{planned} prévues, sans objectif d'heures.",
+      "reached": "{planned} prévues pour un objectif de {target}\u00a0: objectif atteint.",
+      "under": "{planned} prévues pour un objectif de {target}\u00a0: {gap} sous l'objectif.",
+      "over": "{planned} prévues pour un objectif de {target}\u00a0: {gap} au-dessus de l'objectif."
+    },
+    "form": {
+      "dates": "Choisissez au moins une date.",
+      "postes": "Choisissez au moins un poste.",
+      "noShift": "Aucun créneau à pourvoir pour ces dates et ces postes.",
+      "people": "Choisissez au moins une personne.",
+      "target": "Indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif.",
+      "targetOf": "{name}\u00a0: indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif.",
+      "bothWays": "Un poste ne peut pas être à la fois souhaité et à éviter.",
+      "bothWaysOf": "{name}\u00a0: un poste ne peut pas être à la fois souhaité et à éviter.",
+      "consecutive": "Indiquez un nombre de jours entre 1 et 31, ou laissez vide.",
+      "nights": "Indiquez un nombre entre 0 et 100, ou laissez vide.",
+      "reserve": "{role}\u00a0: indiquez une réserve entre 0 et {max}.",
+      "category": "{role}\u00a0: un nom de catégorie tient en 80 caractères.",
+      "targetsMissing": "{count} personnes sans objectif d'heures",
+      "targetField": "Objectif à indiquer (0 pour aucun)."
+    },
+    "spoken": {
+      "minutes": "{count, plural, one {{count} minute} other {{count} minutes}}",
+      "hours": "{count, plural, one {{count} heure} other {{count} heures}}",
+      "both": "{count, plural, one {{count} heure} other {{count} heures}} {minutes}"
+    },
+    "coverage": {
+      "line": "{count, plural, one {{count} place couverte} other {{count} places couvertes}} sur {seats}",
+      "minimum": "Places du minimum de chaque créneau\u00a0: {count, plural, one {{count} couverte} other {{count} couvertes}} sur {seats}",
+      "reserve": "Réserve gardée sur place\u00a0: {count, plural, one {{count} personne} other {{count} personnes}} sur {seats}"
+    },
+    "history": {
+      "lead": "Proposition {ordinal}, {date}\u00a0: {state}",
+      "written": "{count, plural, one {{count} affectation écrite} other {{count} affectations écrites}}",
+      "nothing": "rien d'écrit"
+    },
+    "line": "Proposition {ordinal}, lancée le {date}.",
+    "recap": {
+      "none": "Aucun réglage",
+      "categories": "catégorie sur {count, plural, one {{count} poste} other {{count} postes}}",
+      "nights": "ajout de nuit sur {count, plural, one {{count} poste} other {{count} postes}}",
+      "reserves": "réserve sur {count, plural, one {{count} poste} other {{count} postes}}",
+      "days": "{count, plural, one {{count} jour d'affilée au plus} other {{count} jours d'affilée au plus}}",
+      "nightMax": "{count, plural, one {{count} ajout de nuit par personne au plus} other {{count} ajouts de nuit par personne au plus}}"
+    },
+    "dropped": "{count, plural, one {{count} affectation écartée} other {{count} affectations écartées}} à l'écriture, les données ayant changé pendant le calcul\u00a0: {list}.",
+    "drop": "{reason} ({count})",
+    "drops": {
+      "gone": "créneau ou personne plus dans la proposition",
+      "already_on_shift": "déjà inscrite ou en brouillon sur ce créneau",
+      "availability": "disponibilités changées",
+      "capacity": "plus de place",
+      "workload": "pauses et limites de charge",
+      "overlap": "chevauchement",
+      "role_limit": "limite du poste",
+      "min_age": "âge minimum",
+      "reserved": "poste réservé",
+      "ended": "créneau terminé",
+      "other": "règle non respectée"
+    },
+    "stale": "Proposition périmée\u00a0: {parts}. Relancez une proposition pour en tenir compte\u00a0; la publication vérifie de toute façon chaque règle.",
+    "staleParts": {
+      "availability": "des disponibilités ont changé",
+      "shifts": "des créneaux ont changé",
+      "commitments": "des inscriptions ou des brouillons ont changé",
+      "people": "des fiches de membres ont changé (âge, étiquettes, limites personnelles)",
+      "policy": "la protection des pauses et de la charge a changé",
+      "targets": "des objectifs d'heures ont changé",
+      "choices": "le périmètre a changé"
+    }
   }
 }

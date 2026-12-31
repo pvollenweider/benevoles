@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { z } from "zod"
 import { DEFAULT_PROPOSAL_BUDGET, MAX_PROPOSAL_PEOPLE, MAX_PROPOSAL_SHIFTS, type ProposalInput } from "./proposal-input"
 import { compareCodeUnits } from "./sort-order"
+
+/** The texts of « Proposition d'affectations » (messages/fr/planning/proposal-run.json). */
+export type ProposalTexts = ReturnType<typeof useTranslations<"proposalRun">>
 
 /**
  * The assignment proposal (#1172): what the organiser chooses for one run, its checks, its
@@ -146,15 +150,7 @@ function sortKeys(value: unknown): unknown {
  */
 export type InputPart = "availability" | "shifts" | "commitments" | "people" | "policy" | "targets" | "choices"
 
-export const INPUT_PART_WORDS: Record<InputPart, string> = {
-  availability: "des disponibilités ont changé",
-  shifts: "des créneaux ont changé",
-  commitments: "des inscriptions ou des brouillons ont changé",
-  people: "des fiches de membres ont changé (âge, étiquettes, limites personnelles)",
-  policy: "la protection des pauses et de la charge a changé",
-  targets: "des objectifs d'heures ont changé",
-  choices: "le périmètre a changé",
-}
+const INPUT_PARTS: readonly InputPart[] = ["availability", "shifts", "commitments", "people", "policy", "targets", "choices"]
 
 export function inputParts(input: ProposalInput): Record<InputPart, string> {
   const byId = <T extends { id: string }>(list: readonly T[]) => [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
@@ -173,13 +169,12 @@ export function inputParts(input: ProposalInput): Record<InputPart, string> {
 
 /** The parts that differ between two sets of fingerprints, in a stable order. */
 export function changedParts(before: Partial<Record<InputPart, string>>, after: Partial<Record<InputPart, string>>): InputPart[] {
-  return (Object.keys(INPUT_PART_WORDS) as InputPart[]).filter((k) => before[k] !== after[k])
+  return INPUT_PARTS.filter((k) => before[k] !== after[k])
 }
 
 /** « Proposition périmée : des disponibilités ont changé, des créneaux ont changé. » */
-export function staleSentence(parts: readonly InputPart[]): string | null {
-  if (parts.length === 0) return null
-  return `Proposition périmée : ${parts.map((p) => INPUT_PART_WORDS[p]).join(", ")}. Relancez une proposition pour en tenir compte ; la publication vérifie de toute façon chaque règle.`
+export function staleSentence(t: ProposalTexts, parts: readonly InputPart[]): string | null {
+  return parts.length === 0 ? null : t("words.stale", { parts: parts.map((p) => t(`words.staleParts.${p}`)).join(", ") })
 }
 
 // ── Scrubbing ─────────────────────────────────────────────────────────────────────────────────

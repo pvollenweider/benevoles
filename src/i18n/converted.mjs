@@ -161,6 +161,8 @@ export const CONVERTED_FILES = [
   "src/lib/rhythm-texts.ts",
   "src/lib/workload-texts.ts",
   "src/lib/personal-limit-texts.ts",
+  "src/lib/proposal-explanations.ts",
+  "src/lib/proposal-view.ts",
   "src/lib/notifications/templates/absence.ts",
   "src/lib/notifications/templates/targeted-message.ts",
   "src/lib/notifications/templates/availability.ts",

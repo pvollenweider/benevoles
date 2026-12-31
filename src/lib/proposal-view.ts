@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import type { ProposalConfig } from "./proposal-config"
+import type { ProposalConfig, ProposalTexts } from "./proposal-config"
+import { textForCode } from "./text-for-code"
 import { compareCodeUnits } from "./sort-order"
 
 /**
@@ -74,17 +75,14 @@ export function formatHours(minutes: number): string {
  * The same duration in words, for a screen reader (« 7 h 30 » can be spelled out letter by letter):
  * 450 → « 7 heures 30 », 60 → « 1 heure », 20 → « 20 minutes », 0 → « 0 heure ».
  */
-export function spokenHours(minutes: number): string {
+export function spokenHours(t: ProposalTexts, minutes: number): string {
   const total = Math.round(minutes)
   const h = Math.floor(total / 60)
   const m = total % 60
-  if (h === 0 && m > 0) return `${m} minute${m >= 2 ? "s" : ""}`
-  const hours = `${h} heure${h >= 2 ? "s" : ""}`
-  return m === 0 ? hours : `${hours} ${m}`
+  if (h === 0 && m > 0) return t("words.spoken.minutes", { count: m })
+  return m === 0 ? t("words.spoken.hours", { count: h }) : t("words.spoken.both", { count: h, minutes: m })
 }
 
-/** The error of a target field that is not a duration (#1588). */
-export const TARGET_FORMAT_ERROR = "Indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."
 
 const normalise = (s: string) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase("fr-FR")
 
@@ -102,34 +100,33 @@ const wholeOrNull = (text: string): number | null => {
 export type FormProblem = { field: string; message: string; kind?: "target_missing" }
 
 /** What the form says, as a configuration, or the problems to fix (each with its field id). */
-export function formToConfig(form: ProposalForm, shifts: readonly PageShift[], nameOf: (volunteerId: string) => string = () => ""): { ok: true; config: ProposalConfig; targets: { volunteerId: string; targetMinutes: number }[] } | { ok: false; problems: FormProblem[] } {
+export function formToConfig(t: ProposalTexts, form: ProposalForm, shifts: readonly PageShift[], nameOf: (volunteerId: string) => string = () => ""): { ok: true; config: ProposalConfig; targets: { volunteerId: string; targetMinutes: number }[] } | { ok: false; problems: FormProblem[] } {
   const problems: FormProblem[] = []
   const shiftIds = scopeShiftIds(shifts, form.dates, form.postes)
-  if (form.dates.length === 0) problems.push({ field: "proposal-dates", message: "Choisissez au moins une date." })
-  if (form.postes.length === 0) problems.push({ field: "proposal-postes", message: "Choisissez au moins un poste." })
-  if (form.dates.length > 0 && form.postes.length > 0 && shiftIds.length === 0) problems.push({ field: "proposal-postes", message: "Aucun créneau à pourvoir pour ces dates et ces postes." })
+  if (form.dates.length === 0) problems.push({ field: "proposal-dates", message: t("words.form.dates") })
+  if (form.postes.length === 0) problems.push({ field: "proposal-postes", message: t("words.form.postes") })
+  if (form.dates.length > 0 && form.postes.length > 0 && shiftIds.length === 0) problems.push({ field: "proposal-postes", message: t("words.form.noShift") })
   const people = form.people.filter((p) => p.included)
-  if (people.length === 0) problems.push({ field: "proposal-people", message: "Choisissez au moins une personne." })
+  if (people.length === 0) problems.push({ field: "proposal-people", message: t("words.form.people") })
   const targets: { volunteerId: string; targetMinutes: number }[] = []
   for (const p of people) {
     const minutes = parseHours(p.targetHours)
     // The person's name leads the message: a list of these must tell its links apart (WCAG 2.4.4).
     const who = nameOf(p.volunteerId)
-    const lead = (text: string) => (who ? `${who} : ${text.charAt(0).toLocaleLowerCase("fr-FR")}${text.slice(1)}` : text)
-    if (p.targetHours.trim() === "") problems.push({ field: `target-${p.volunteerId}`, message: lead(TARGET_FORMAT_ERROR), kind: "target_missing" })
-    else if (minutes === null) problems.push({ field: `target-${p.volunteerId}`, message: lead(TARGET_FORMAT_ERROR) })
+    if (p.targetHours.trim() === "") problems.push({ field: `target-${p.volunteerId}`, message: who ? t("words.form.targetOf", { name: who }) : t("words.form.target"), kind: "target_missing" })
+    else if (minutes === null) problems.push({ field: `target-${p.volunteerId}`, message: who ? t("words.form.targetOf", { name: who }) : t("words.form.target") })
     else targets.push({ volunteerId: p.volunteerId, targetMinutes: minutes })
-    if (p.prefer && p.prefer === p.avoid) problems.push({ field: `avoid-${p.volunteerId}`, message: lead("Un poste ne peut pas être à la fois souhaité et à éviter.") })
+    if (p.prefer && p.prefer === p.avoid) problems.push({ field: `avoid-${p.volunteerId}`, message: who ? t("words.form.bothWaysOf", { name: who }) : t("words.form.bothWays") })
   }
   const maxConsecutiveDays = wholeOrNull(form.maxConsecutiveDays)
-  if (maxConsecutiveDays !== null && !(maxConsecutiveDays >= 1 && maxConsecutiveDays <= 31)) problems.push({ field: "proposal-consecutive", message: "Indiquez un nombre de jours entre 1 et 31, ou laissez vide." })
+  if (maxConsecutiveDays !== null && !(maxConsecutiveDays >= 1 && maxConsecutiveDays <= 31)) problems.push({ field: "proposal-consecutive", message: t("words.form.consecutive") })
   const maxNightAddOns = wholeOrNull(form.maxNightAddOns)
-  if (maxNightAddOns !== null && !(maxNightAddOns >= 0 && maxNightAddOns <= 100)) problems.push({ field: "proposal-nights", message: "Indiquez un nombre entre 0 et 100, ou laissez vide." })
+  if (maxNightAddOns !== null && !(maxNightAddOns >= 0 && maxNightAddOns <= 100)) problems.push({ field: "proposal-nights", message: t("words.form.nights") })
   form.posteChoices.forEach((c, i) => {
     const cap = Math.max(0, ...shifts.filter((s) => s.roleName === c.roleName).map((s) => s.capacity))
     const bad = (c.reserveText !== undefined && !/^\d+$/.test(c.reserveText.trim())) || !Number.isInteger(c.reserve) || c.reserve < 0 || c.reserve > cap
-    if (bad) problems.push({ field: `reserve-${i}`, message: `${c.roleName} : indiquez une réserve entre 0 et ${cap}.` })
-    if (c.category.trim().length > 80) problems.push({ field: `category-${i}`, message: `${c.roleName} : un nom de catégorie tient en 80 caractères.` })
+    if (bad) problems.push({ field: `reserve-${i}`, message: t("words.form.reserve", { role: c.roleName, max: cap }) })
+    if (c.category.trim().length > 80) problems.push({ field: `category-${i}`, message: t("words.form.category", { role: c.roleName }) })
   })
   if (problems.length > 0) return { ok: false, problems }
 
@@ -175,14 +172,11 @@ export function posteChoicesFrom(config: Partial<ProposalConfig> | null, shifts:
  * The state of a run in plain words, for its badge, the history and the announcement. Never solver
  * terms: a run that proved full coverage impossible is a normal outcome, said as such.
  */
-export function runStateLabel(run: { status: string; outcome: string | null; stopReason?: string | null }): string {
-  if (run.status === "queued") return "En attente"
-  if (run.status === "finished" && run.stopReason === "no_other") return "Aucune autre répartition"
-  if (run.status === "running") return "Calcul en cours"
-  if (run.status === "failed") return "Échec du calcul"
-  if (run.status === "interrupted" && run.stopReason === "queue_expired") return "Calcul non démarré"
-  if (run.status === "interrupted") return "Calcul arrêté avant la fin"
-  return run.outcome === "complete" ? "Toutes les places couvertes" : run.outcome === "proven_impossible" ? "Couverture complète impossible" : "Couverture partielle"
+export function runStateLabel(t: ProposalTexts, run: { status: string; outcome: string | null; stopReason?: string | null }): string {
+  if (run.status === "queued" || run.status === "running" || run.status === "failed") return t(`words.state.${run.status}`)
+  if (run.status === "finished" && run.stopReason === "no_other") return t("words.state.no_other")
+  if (run.status === "interrupted") return t(run.stopReason === "queue_expired" ? "words.state.queue_expired" : "words.state.interrupted")
+  return t(run.outcome === "complete" || run.outcome === "proven_impossible" ? `words.state.${run.outcome}` : "words.state.incomplete")
 }
 
 /**
@@ -200,60 +194,47 @@ export function runTone(run: { status: string; outcome: string | null; stopReaso
 }
 
 /** « 29 places couvertes sur 31 » (« 1 place couverte sur 1 »). */
-export function coverageLine(c: { filled: number; seats: number }): string {
-  return `${c.filled} ${c.filled > 1 ? "places couvertes" : "place couverte"} sur ${c.seats}`
+export function coverageLine(t: ProposalTexts, c: { filled: number; seats: number }): string {
+  return t("words.coverage.line", { count: c.filled, seats: c.seats })
 }
 
 /**
  * The result's lines under the coverage, in plain words, never repeating it: the places of each
  * shift's minimum only when they are not all the places, and the reserve when one was asked.
  */
-export function coverageDetails(c: { seats: number; filled: number; criticalSeats: number; criticalFilled: number; reserveSeats: number; reserveFilled: number }): string[] {
+export function coverageDetails(t: ProposalTexts, c: { seats: number; filled: number; criticalSeats: number; criticalFilled: number; reserveSeats: number; reserveFilled: number }): string[] {
   const out: string[] = []
-  if (c.criticalSeats > 0 && c.criticalSeats !== c.seats) out.push(`Places du minimum de chaque créneau : ${c.criticalFilled} ${c.criticalFilled > 1 ? "couvertes" : "couverte"} sur ${c.criticalSeats}`)
-  if (c.reserveSeats > 0) out.push(`Réserve gardée sur place : ${c.reserveFilled} ${c.reserveFilled > 1 ? "personnes" : "personne"} sur ${c.reserveSeats}`)
+  if (c.criticalSeats > 0 && c.criticalSeats !== c.seats) out.push(t("words.coverage.minimum", { count: c.criticalFilled, seats: c.criticalSeats }))
+  if (c.reserveSeats > 0) out.push(t("words.coverage.reserve", { count: c.reserveFilled, seats: c.reserveSeats }))
   return out
 }
 
 /** The text of a run in « Propositions précédentes »: its ordinal, date, state, coverage, what was written. */
-export function historyEntry(r: { ordinal: number; status: string; outcome: string | null; stopReason?: string | null; writtenAt: Date | string | null; writtenCount: number; coverage?: { filled: number; seats: number } | null }, date: string): string {
-  const parts = [`Proposition ${r.ordinal}, ${date} : ${runStateLabel(r).toLowerCase()}`]
-  if (r.coverage) parts.push(coverageLine(r.coverage))
-  parts.push(r.writtenAt ? `${r.writtenCount} ${r.writtenCount > 1 ? "affectations écrites" : "affectation écrite"}` : "rien d'écrit")
+export function historyEntry(t: ProposalTexts, r: { ordinal: number; status: string; outcome: string | null; stopReason?: string | null; writtenAt: Date | string | null; writtenCount: number; coverage?: { filled: number; seats: number } | null }, date: string): string {
+  const parts = [t("words.history.lead", { ordinal: r.ordinal, date, state: runStateLabel(t, r).toLowerCase() })]
+  if (r.coverage) parts.push(coverageLine(t, r.coverage))
+  parts.push(r.writtenAt ? t("words.history.written", { count: r.writtenCount }) : t("words.history.nothing"))
   return parts.join(", ")
 }
 
 /** The line under a run's result: « Proposition 3, lancée le 31 octobre à 14:05. » */
-export function runLine(ordinal: number, date: string): string {
-  return `Proposition ${ordinal}, lancée le ${date}.`
+export function runLine(t: ProposalTexts, ordinal: number, date: string): string {
+  return t("words.line", { ordinal, date })
 }
 
-/** What « Proposer une autre répartition » does, in one plain line (Codex 2026-10-31: no promise of quality). */
-export const ANOTHER_HINT = "Même périmètre et mêmes réglages : rechercher une autre répartition, si elle existe."
 
-/** Said on an alternative whose search found nothing different: nothing written (coordinator review 2026-10-31). */
-export const NO_OTHER_SENTENCE = "Aucune autre répartition trouvée avec ces données et ces réglages. Vos brouillons n'ont pas changé."
 
-/**
- * Said on a run whose attempt stopped renewing its lease (lease_expired): its process was lost,
- * stalled or too slow to finish. The cause is not known, so none is named.
- */
-export const LEASE_EXPIRED_SENTENCE = "Le calcul s'est arrêté avant la fin ; rien n'a été écrit dans les brouillons. Relancez-le depuis « Nouvelle proposition »."
 
-/** Said on a run that waited too long for a place and never started (queue_expired). */
-export const QUEUE_EXPIRED_SENTENCE = "Le calcul n'a pas pu démarrer ; rien n'a été écrit dans les brouillons. Relancez-le depuis « Nouvelle proposition »."
 
 /** Said when a run stopped without a result of its own (no report): why, and what to do. */
-export function expiredSentence(stopReason: string | null | undefined): string | null {
-  return stopReason === "lease_expired" ? LEASE_EXPIRED_SENTENCE : stopReason === "queue_expired" ? QUEUE_EXPIRED_SENTENCE : null
+export function expiredSentence(t: ProposalTexts, stopReason: string | null | undefined): string | null {
+  return stopReason === "lease_expired" || stopReason === "queue_expired" ? t(`words.about.${stopReason}`) : null
 }
 
-/** Said instead of the button when the search proved no other assignment covers as many seats. */
-export const ONLY_ONE_SENTENCE = "Aucune autre répartition ne peut couvrir autant de places avec ces données et ces règles."
 
 /** Said on a run whose search found again the result of an earlier run with the same choices and data. */
-export function sameAsSentence(ordinal: number): string {
-  return `Aucune autre répartition trouvée : cette recherche a retrouvé la même répartition que la proposition ${ordinal}.`
+export function sameAsSentence(t: ProposalTexts, ordinal: number): string {
+  return t("words.about.sameAs", { ordinal })
 }
 
 /**
@@ -284,19 +265,17 @@ export function anotherReplaceRecap(t: ReturnType<typeof useTranslations<"planni
  * to the first field. Malformed targets and every other problem keep their own item.
  */
 export type SummaryItem = FormProblem & { missingTargets?: number }
-export function summaryProblems(problems: readonly FormProblem[]): SummaryItem[] {
+export function summaryProblems(t: ProposalTexts, problems: readonly FormProblem[]): SummaryItem[] {
   const missing = problems.filter((p) => p.kind === "target_missing")
   if (missing.length < 2) return [...problems]
   const out: SummaryItem[] = []
   for (const p of problems) {
     if (p.kind !== "target_missing") out.push(p)
-    else if (p === missing[0]) out.push({ field: p.field, message: `${missing.length} personnes sans objectif d'heures`, kind: "target_missing", missingTargets: missing.length })
+    else if (p === missing[0]) out.push({ field: p.field, message: t("words.form.targetsMissing", { count: missing.length }), kind: "target_missing", missingTargets: missing.length })
   }
   return out
 }
 
-/** The short error under a target field (the summary names the person). */
-export const TARGET_FIELD_ERROR = "Objectif à indiquer (0 pour aucun)."
 
 /**
  * Fills the suggestion only where an included person has no target yet: a typed value is never
@@ -321,19 +300,19 @@ export function withoutProblem(problems: readonly FormProblem[], field: string):
  * The one-line recap of « Rotation, nuit et réserve » when folded: what differs from nothing set,
  * or « Aucun réglage ».
  */
-export function rotationSummary(choices: readonly PosteChoice[], maxConsecutiveDays: string, maxNightAddOns: string): string {
-  const n = (count: number) => `${count} ${count > 1 ? "postes" : "poste"}`
+export function rotationSummary(t: ProposalTexts, choices: readonly PosteChoice[], maxConsecutiveDays: string, maxNightAddOns: string): string {
   const parts: string[] = []
   const categories = choices.filter((c) => c.category.trim() !== "").length
   const nights = choices.filter((c) => c.night).length
   const reserves = choices.filter((c) => c.reserve > 0).length
-  if (categories > 0) parts.push(`catégorie sur ${n(categories)}`)
-  if (nights > 0) parts.push(`ajout de nuit sur ${n(nights)}`)
-  if (reserves > 0) parts.push(`réserve sur ${n(reserves)}`)
+  if (categories > 0) parts.push(t("words.recap.categories", { count: categories }))
+  if (nights > 0) parts.push(t("words.recap.nights", { count: nights }))
+  if (reserves > 0) parts.push(t("words.recap.reserves", { count: reserves }))
+  // A field still being typed can hold anything: only a whole number is summed up.
   const days = maxConsecutiveDays.trim(), nightMax = maxNightAddOns.trim()
-  if (days !== "") parts.push(`${days} ${Number(days) > 1 ? "jours" : "jour"} d'affilée au plus`)
-  if (nightMax !== "") parts.push(`${nightMax} ${Number(nightMax) > 1 ? "ajouts" : "ajout"} de nuit par personne au plus`)
-  if (parts.length === 0) return "Aucun réglage"
+  if (/^\d+$/.test(days)) parts.push(t("words.recap.days", { count: Number(days) }))
+  if (/^\d+$/.test(nightMax)) parts.push(t("words.recap.nightMax", { count: Number(nightMax) }))
+  if (parts.length === 0) return t("words.recap.none")
   const text = parts.join(", ")
   return text.charAt(0).toLocaleUpperCase("fr-FR") + text.slice(1)
 }
@@ -346,24 +325,12 @@ export function replacedDraftCount(proposedByShift: Readonly<Record<string, numb
   return scope.reduce((n, id) => n + (proposedByShift[id] ?? 0), 0)
 }
 
-const DROP_WORDS: Record<string, string> = {
-  gone: "créneau ou personne plus dans la proposition",
-  already_on_shift: "déjà inscrite ou en brouillon sur ce créneau",
-  availability: "disponibilités changées",
-  capacity: "plus de place",
-  workload: "pauses et limites de charge",
-  overlap: "chevauchement",
-  role_limit: "limite du poste",
-  min_age: "âge minimum",
-  reserved: "poste réservé",
-  ended: "créneau terminé",
-}
 
 /** « 2 écartées à l'écriture : disponibilités changées (1), plus de place (1). » */
-export function droppedSentence(dropped: readonly { reason: string }[]): string | null {
+export function droppedSentence(t: ProposalTexts, dropped: readonly { reason: string }[]): string | null {
   if (dropped.length === 0) return null
   const counts = new Map<string, number>()
   for (const d of dropped) counts.set(d.reason, (counts.get(d.reason) ?? 0) + 1)
-  const parts = [...counts].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${DROP_WORDS[r] ?? "règle non respectée"} (${n})`)
-  return `${dropped.length} ${dropped.length > 1 ? "affectations écartées" : "affectation écartée"} à l'écriture, les données ayant changé pendant le calcul : ${parts.join(", ")}.`
+  const list = [...counts].sort((a, b) => b[1] - a[1]).map(([r, count]) => t("words.drop", { reason: textForCode(t, "words.drops", r) ?? t("words.drops.other"), count }))
+  return t("words.dropped", { count: dropped.length, list: list.join(", ") })
 }

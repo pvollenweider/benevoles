@@ -3,7 +3,9 @@
 
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { coverageLine, droppedSentence, expiredSentence, LEASE_EXPIRED_SENTENCE, QUEUE_EXPIRED_SENTENCE, fillMissingTargets, formatHours, spokenHours, ANOTHER_HINT, anotherOffer, anotherReplaceRecap, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE, runLine, sameAsSentence, parseHours, posteChoicesFrom, replacedDraftCount, rotationSummary, runStateLabel, runTone, scopeShiftIds, summaryProblems, withoutProblem, type PageShift, type ProposalForm } from "../proposal-view"
+import { coverageLine, droppedSentence, expiredSentence, fillMissingTargets, formatHours, spokenHours, anotherOffer, anotherReplaceRecap, formToConfig, historyEntry, runLine, sameAsSentence, parseHours, posteChoicesFrom, replacedDraftCount, rotationSummary, runStateLabel, runTone, scopeShiftIds, summaryProblems, withoutProblem, type PageShift, type ProposalForm } from "../proposal-view"
+
+const t = textsOf("proposalRun")
 
 // The page « Proposition d'affectations » (#1172): the form turned into a run's configuration.
 const shifts: PageShift[] = [
@@ -35,7 +37,7 @@ const form = (extra: Partial<ProposalForm> = {}): ProposalForm => ({
 
 describe("form to configuration", () => {
   it("resolves the scope, categories over the whole event, night add-ons, the reserve capped by capacity, targets and wishes", () => {
-    const r = formToConfig(form(), shifts)
+    const r = formToConfig(t, form(), shifts)
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.config.scope).toEqual({ shiftIds: ["a1", "b1", "n1", "r1"], volunteerIds: ["p1", "p2"] })
@@ -51,16 +53,16 @@ describe("form to configuration", () => {
   })
 
   it("lists every problem with the field to fix", () => {
-    const r = formToConfig(form({ dates: [], maxConsecutiveDays: "0", people: [{ volunteerId: "p1", included: true, targetHours: "beaucoup", prefer: "Nuit", avoid: "Nuit" }] }), shifts)
+    const r = formToConfig(t, form({ dates: [], maxConsecutiveDays: "0", people: [{ volunteerId: "p1", included: true, targetHours: "beaucoup", prefer: "Nuit", avoid: "Nuit" }] }), shifts)
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.problems.map((p) => p.field)).toEqual(["proposal-dates", "target-p1", "avoid-p1", "proposal-consecutive"])
-    expect(formToConfig(form({ people: [] }), shifts)).toMatchObject({ ok: false, problems: [{ field: "proposal-people" }] })
-    expect(formToConfig(form({ dates: ["2031-07-01"] }), shifts)).toMatchObject({ ok: false, problems: [{ field: "proposal-postes", message: expect.stringContaining("Aucun créneau") }] })
+    expect(formToConfig(t, form({ people: [] }), shifts)).toMatchObject({ ok: false, problems: [{ field: "proposal-people" }] })
+    expect(formToConfig(t, form({ dates: ["2031-07-01"] }), shifts)).toMatchObject({ ok: false, problems: [{ field: "proposal-postes", message: expect.stringContaining("Aucun créneau") }] })
   })
 
   it("names the person in each message, and checks the reserve against the poste's capacity", () => {
-    const r = formToConfig(form({ people: [{ volunteerId: "p1", included: true, targetHours: "?", prefer: "", avoid: "" }], posteChoices: [{ roleName: "Renfort", category: "", night: false, reserve: 2 }, { roleName: "Nuit", category: "", night: false, reserve: 0, reserveText: "deux" }] }), shifts, (id) => (id === "p1" ? "Léa Favre" : ""))
+    const r = formToConfig(t, form({ people: [{ volunteerId: "p1", included: true, targetHours: "?", prefer: "", avoid: "" }], posteChoices: [{ roleName: "Renfort", category: "", night: false, reserve: 2 }, { roleName: "Nuit", category: "", night: false, reserve: 0, reserveText: "deux" }] }), shifts, (id) => (id === "p1" ? "Léa Favre" : ""))
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.problems).toEqual([
@@ -71,12 +73,12 @@ describe("form to configuration", () => {
   })
 
   it("allows no rotation limit (empty fields)", () => {
-    const r = formToConfig(form({ maxConsecutiveDays: "", maxNightAddOns: "" }), shifts)
+    const r = formToConfig(t, form({ maxConsecutiveDays: "", maxNightAddOns: "" }), shifts)
     expect(r.ok && r.config.rotation).toEqual({ maxConsecutiveDays: null, maxNightAddOns: null })
   })
 
   it("prefills poste choices from a previous run", () => {
-    const r = formToConfig(form(), shifts)
+    const r = formToConfig(t, form(), shifts)
     if (!r.ok) throw new Error("form")
     expect(posteChoicesFrom(r.config, shifts, ["Camion 1", "Camion 2", "Nuit", "Renfort", "Nouveau"])).toEqual([
       { roleName: "Camion 1", category: "Camions", night: false, reserve: 0 },
@@ -106,12 +108,12 @@ describe("helpers", () => {
   })
 
   it("says the duration in words for a screen reader", () => {
-    expect(spokenHours(450)).toBe("7 heures 30")
-    expect(spokenHours(720)).toBe("12 heures")
-    expect(spokenHours(60)).toBe("1 heure")
-    expect(spokenHours(0)).toBe("0 heure")
-    expect(spokenHours(20)).toBe("20 minutes")
-    expect(spokenHours(1)).toBe("1 minute")
+    expect(spokenHours(t, 450)).toBe("7 heures 30")
+    expect(spokenHours(t, 720)).toBe("12 heures")
+    expect(spokenHours(t, 60)).toBe("1 heure")
+    expect(spokenHours(t, 0)).toBe("0 heure")
+    expect(spokenHours(t, 20)).toBe("20 minutes")
+    expect(spokenHours(t, 1)).toBe("1 minute")
   })
 
   it("keeps the exact minutes on a round trip", () => {
@@ -124,22 +126,22 @@ describe("helpers", () => {
   })
 
   it("names the states and the drops", () => {
-    expect(runStateLabel({ status: "queued", outcome: null })).toBe("En attente")
-    expect(runStateLabel({ status: "running", outcome: null })).toBe("Calcul en cours")
-    expect(runStateLabel({ status: "interrupted", outcome: "complete" })).toBe("Calcul arrêté avant la fin")
-    expect(runStateLabel({ status: "interrupted", outcome: null, stopReason: "lease_expired" })).toBe("Calcul arrêté avant la fin")
-    expect(runStateLabel({ status: "interrupted", outcome: null, stopReason: "queue_expired" })).toBe("Calcul non démarré")
-    expect(historyEntry({ ordinal: 2, status: "interrupted", outcome: null, stopReason: "queue_expired", writtenAt: null, writtenCount: 0 }, "31 octobre")).toMatch(/calcul non démarré/)
-    expect(expiredSentence("lease_expired")).toBe(LEASE_EXPIRED_SENTENCE)
-    expect(expiredSentence("queue_expired")).toBe(QUEUE_EXPIRED_SENTENCE)
-    expect(expiredSentence("cancelled")).toBeNull()
-    expect(expiredSentence(null)).toBeNull()
-    expect(runStateLabel({ status: "finished", outcome: "complete" })).toBe("Toutes les places couvertes")
-    expect(runStateLabel({ status: "finished", outcome: "incomplete" })).toBe("Couverture partielle")
-    expect(runStateLabel({ status: "finished", outcome: "proven_impossible" })).toBe("Couverture complète impossible")
-    expect(runStateLabel({ status: "failed", outcome: null })).toBe("Échec du calcul")
-    expect(droppedSentence([])).toBeNull()
-    expect(droppedSentence([{ reason: "availability" }, { reason: "capacity" }, { reason: "availability" }])).toBe("3 affectations écartées à l'écriture, les données ayant changé pendant le calcul : disponibilités changées (2), plus de place (1).")
+    expect(runStateLabel(t, { status: "queued", outcome: null })).toBe("En attente")
+    expect(runStateLabel(t, { status: "running", outcome: null })).toBe("Calcul en cours")
+    expect(runStateLabel(t, { status: "interrupted", outcome: "complete" })).toBe("Calcul arrêté avant la fin")
+    expect(runStateLabel(t, { status: "interrupted", outcome: null, stopReason: "lease_expired" })).toBe("Calcul arrêté avant la fin")
+    expect(runStateLabel(t, { status: "interrupted", outcome: null, stopReason: "queue_expired" })).toBe("Calcul non démarré")
+    expect(historyEntry(t, { ordinal: 2, status: "interrupted", outcome: null, stopReason: "queue_expired", writtenAt: null, writtenCount: 0 }, "31 octobre")).toMatch(/calcul non démarré/)
+    expect(expiredSentence(t, "lease_expired")).toBe(t("words.about.lease_expired"))
+    expect(expiredSentence(t, "queue_expired")).toBe(t("words.about.queue_expired"))
+    expect(expiredSentence(t, "cancelled")).toBeNull()
+    expect(expiredSentence(t, null)).toBeNull()
+    expect(runStateLabel(t, { status: "finished", outcome: "complete" })).toBe("Toutes les places couvertes")
+    expect(runStateLabel(t, { status: "finished", outcome: "incomplete" })).toBe("Couverture partielle")
+    expect(runStateLabel(t, { status: "finished", outcome: "proven_impossible" })).toBe("Couverture complète impossible")
+    expect(runStateLabel(t, { status: "failed", outcome: null })).toBe("Échec du calcul")
+    expect(droppedSentence(t, [])).toBeNull()
+    expect(droppedSentence(t, [{ reason: "availability" }, { reason: "capacity" }, { reason: "availability" }])).toBe("3 affectations écartées à l'écriture, les données ayant changé pendant le calcul : disponibilités changées (2), plus de place (1).")
   })
 })
 
@@ -151,7 +153,7 @@ describe("outcome wording (#1172 review)", () => {
   ]
 
   it("never uses solver words in any state", () => {
-    for (const r of states) expect(runStateLabel(r)).not.toMatch(/démontr|impossible démontré|recherche|graine|budget|incomplet\b/i)
+    for (const r of states) expect(runStateLabel(t, r)).not.toMatch(/démontr|impossible démontré|recherche|graine|budget|incomplet\b/i)
   })
 
   it("keeps red for a real failure only; a proven maximum is neutral, partial coverage amber", () => {
@@ -159,14 +161,14 @@ describe("outcome wording (#1172 review)", () => {
   })
 
   it("leads with the coverage and names the history entries apart", () => {
-    expect(coverageLine({ filled: 29, seats: 31 })).toBe("29 places couvertes sur 31")
-    expect(coverageLine({ filled: 1, seats: 1 })).toBe("1 place couverte sur 1")
+    expect(coverageLine(t, { filled: 29, seats: 31 })).toBe("29 places couvertes sur 31")
+    expect(coverageLine(t, { filled: 1, seats: 1 })).toBe("1 place couverte sur 1")
     // Runs are told apart by their ordinal, never by a draw number (owner decision 2026-10-31).
     const base = { ordinal: 3, status: "finished", outcome: "proven_impossible", writtenAt: new Date(), writtenCount: 29, coverage: { filled: 29, seats: 31 } }
-    expect(historyEntry(base, "30 octobre à 22:59")).toBe("Proposition 3, 30 octobre à 22:59\u00a0: couverture complète impossible, 29 places couvertes sur 31, 29 affectations écrites")
-    expect(historyEntry({ ...base, ordinal: 1, writtenAt: null, coverage: null, status: "failed", outcome: null }, "1er mai à 10:00")).toBe("Proposition 1, 1er mai à 10:00\u00a0: échec du calcul, rien d'écrit")
-    expect(historyEntry(base, "x")).not.toMatch(/tirage|graine|seed/i)
-    expect(runLine(3, "31 octobre à 14:05")).toBe("Proposition 3, lancée le 31 octobre à 14:05.")
+    expect(historyEntry(t, base, "30 octobre à 22:59")).toBe("Proposition 3, 30 octobre à 22:59\u00a0: couverture complète impossible, 29 places couvertes sur 31, 29 affectations écrites")
+    expect(historyEntry(t, { ...base, ordinal: 1, writtenAt: null, coverage: null, status: "failed", outcome: null }, "1er mai à 10:00")).toBe("Proposition 1, 1er mai à 10:00\u00a0: échec du calcul, rien d'écrit")
+    expect(historyEntry(t, base, "x")).not.toMatch(/tirage|graine|seed/i)
+    expect(runLine(t, 3, "31 octobre à 14:05")).toBe("Proposition 3, lancée le 31 octobre à 14:05.")
   })
 })
 
@@ -183,21 +185,21 @@ describe("« Proposer une autre répartition » (owner decision 2026-10-31)", ()
   it("says plainly that no other assignment covers as many seats when the search proved it, unless the data changed since", () => {
     expect(anotherOffer({ ...finished, report: { onlyOne: true } })).toBe("only_one")
     expect(anotherOffer({ ...finished, report: { onlyOne: true }, stale: ["availability"] })).toBe("button")
-    expect(ONLY_ONE_SENTENCE).toBe("Aucune autre répartition ne peut couvrir autant de places avec ces données et ces règles.")
+    expect(t("words.about.only_one")).toBe("Aucune autre répartition ne peut couvrir autant de places avec ces données et ces règles.")
   })
 
   it("explains itself in one line and names the earlier proposal it found again", () => {
-    expect(ANOTHER_HINT).toBe("Même périmètre et mêmes réglages\u00a0: rechercher une autre répartition, si elle existe.")
-    expect(sameAsSentence(2)).toBe("Aucune autre répartition trouvée\u00a0: cette recherche a retrouvé la même répartition que la proposition 2.")
+    expect(t("words.about.anotherHint")).toBe("Même périmètre et mêmes réglages\u00a0: rechercher une autre répartition, si elle existe.")
+    expect(sameAsSentence(t, 2)).toBe("Aucune autre répartition trouvée\u00a0: cette recherche a retrouvé la même répartition que la proposition 2.")
   })
 
   it("says plainly when nothing different was found, keeps the drafts and still offers to try again", () => {
     const none = { status: "finished", outcome: null, stopReason: "no_other" }
-    expect(runStateLabel(none)).toBe("Aucune autre répartition")
+    expect(runStateLabel(t, none)).toBe("Aucune autre répartition")
     expect(runTone(none)).toBe("neutral")
     expect(anotherOffer({ ...none, stale: [], report: null })).toBe("button")
-    expect(NO_OTHER_SENTENCE).toBe("Aucune autre répartition trouvée avec ces données et ces réglages. Vos brouillons n'ont pas changé.")
-    expect(historyEntry({ ...none, ordinal: 4, writtenAt: null, writtenCount: 0, coverage: null }, "1er mai à 10:00")).toBe("Proposition 4, 1er mai à 10:00\u00a0: aucune autre répartition, rien d'écrit")
+    expect(t("words.about.no_other")).toBe("Aucune autre répartition trouvée avec ces données et ces réglages. Vos brouillons n'ont pas changé.")
+    expect(historyEntry(t, { ...none, ordinal: 4, writtenAt: null, writtenCount: 0, coverage: null }, "1er mai à 10:00")).toBe("Proposition 4, 1er mai à 10:00\u00a0: aucune autre répartition, rien d'écrit")
   })
 
   it("asks before replacing proposed drafts, with its own words", () => {
@@ -221,19 +223,19 @@ describe("missing hour targets (#1172 review)", () => {
   ]
 
   it("tells an empty target from a malformed one, and collapses empty ones into one summary item", () => {
-    const r = formToConfig(form({ people }), shifts, (id) => id.toUpperCase())
+    const r = formToConfig(t, form({ people }), shifts, (id) => id.toUpperCase())
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.problems.filter((p) => p.kind === "target_missing").map((p) => p.field)).toEqual(["target-p1", "target-p2"])
-    const items = summaryProblems(r.problems)
+    const items = summaryProblems(t, r.problems)
     expect(items.map((i) => i.message)).toEqual(["2 personnes sans objectif d'heures", "P3 : indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."])
     expect(items[0]).toMatchObject({ field: "target-p1", missingTargets: 2 })
   })
 
   it("keeps a single missing target as its own named item", () => {
-    const r = formToConfig(form({ people: [people[0], people[4]] }), shifts, () => "Noah De Jong")
+    const r = formToConfig(t, form({ people: [people[0], people[4]] }), shifts, () => "Noah De Jong")
     if (r.ok) throw new Error("expected problems")
-    expect(summaryProblems(r.problems).map((i) => i.message)).toEqual(["Noah De Jong : indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."])
+    expect(summaryProblems(t, r.problems).map((i) => i.message)).toEqual(["Noah De Jong : indiquez une durée, par exemple 12 h ou 7 h 30\u00a0; 0 pour aucun objectif."])
   })
 
   it("fills the suggestion only where an included person has no target, never over a typed value", () => {
@@ -256,8 +258,8 @@ describe("folded settings and relaunch (#1172 review)", () => {
   ]
 
   it("sums up « Rotation, nuit et réserve » in one line", () => {
-    expect(rotationSummary(choices, "", "")).toBe("Aucun réglage")
-    expect(rotationSummary([{ ...choices[0], category: "Bars", night: true }, { ...choices[1], category: "bars", reserve: 1 }], "2", "1"))
+    expect(rotationSummary(t, choices, "", "")).toBe("Aucun réglage")
+    expect(rotationSummary(t, [{ ...choices[0], category: "Bars", night: true }, { ...choices[1], category: "bars", reserve: 1 }], "2", "1"))
       .toBe("Catégorie sur 2 postes, ajout de nuit sur 1 poste, réserve sur 1 poste, 2 jours d'affilée au plus, 1 ajout de nuit par personne au plus")
   })
 

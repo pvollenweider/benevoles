@@ -19,8 +19,8 @@ import { staleSentence, type InputPart, type ProposalConfig } from "@/lib/propos
 import { ROTATION_SUGGESTION } from "@/lib/proposal-input"
 import { assignmentSentence, gapSentence, personSentence, stateSentence, type ProposalReport } from "@/lib/proposal-explanations"
 import {
-  ANOTHER_HINT, anotherOffer, anotherReplaceRecap, coverageDetails, coverageLine, droppedSentence, expiredSentence, fillMissingTargets, formatHours, spokenHours, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE,
-  posteChoicesFrom, replacedDraftCount, rotationSummary, runLine, runStateLabel, runTone, sameAsSentence, scopeShiftIds, summaryProblems, TARGET_FIELD_ERROR, withoutProblem,
+  anotherOffer, anotherReplaceRecap, coverageDetails, coverageLine, droppedSentence, expiredSentence, fillMissingTargets, formatHours, spokenHours, formToConfig, historyEntry, 
+  posteChoicesFrom, replacedDraftCount, rotationSummary, runLine, runStateLabel, runTone, sameAsSentence, scopeShiftIds, summaryProblems, withoutProblem,
   type FormProblem, type PersonChoice, type PosteChoice, type RunTone,
 } from "@/lib/proposal-view"
 import type { ProposalPageData } from "@/lib/proposal-page-data"
@@ -47,7 +47,8 @@ const TONE_CLASS: Record<RunTone, string> = {
   error: "bg-[#fee2e2] text-[#b91c1c]",
 }
 function StateBadge({ run }: { run: { status: string; outcome: string | null; stopReason?: string | null } }) {
-  return <span className={`inline-block rounded-full border border-transparent px-2 py-0.5 text-xs font-medium ${TONE_CLASS[runTone(run)]}`}>{runStateLabel(run)}</span>
+  const t = useTranslations("proposalRun")
+  return <span className={`inline-block rounded-full border border-transparent px-2 py-0.5 text-xs font-medium ${TONE_CLASS[runTone(run)]}`}>{runStateLabel(t, run)}</span>
 }
 
 const isDone = (r: { status: string } | null) => !!r && r.status !== "queued" && r.status !== "running"
@@ -57,16 +58,16 @@ type Texts = ReturnType<typeof useTranslations<"proposalRun">>
 
 /** What is announced when a run changes state: its state and, once done, the key counts. */
 function doneText(t: Texts, r: Run): string {
-  if (!isDone(r)) return t("done.state", { state: runStateLabel(r).toLowerCase() })
+  if (!isDone(r)) return t("done.state", { state: runStateLabel(t, r).toLowerCase() })
   const cov = r.report?.coverage
-  const parts = [t("done.finished", { state: runStateLabel(r).toLowerCase() })]
-  if (cov) parts.push(`${coverageLine(cov)}.`)
+  const parts = [t("done.finished", { state: runStateLabel(t, r).toLowerCase() })]
+  if (cov) parts.push(`${coverageLine(t, cov)}.`)
   if (r.writtenAt) parts.push(t("done.written", { count: r.writtenCount }))
   // Said once the run ends, as the page shows it under the result.
-  if (expiredSentence(r.stopReason)) parts.push(expiredSentence(r.stopReason)!)
-  else if (r.stopReason === "no_other") parts.push(NO_OTHER_SENTENCE)
-  else if (r.sameAs) parts.push(sameAsSentence(r.sameAs))
-  else if (anotherOffer(r) === "only_one") parts.push(ONLY_ONE_SENTENCE)
+  if (expiredSentence(t, r.stopReason)) parts.push(expiredSentence(t, r.stopReason)!)
+  else if (r.stopReason === "no_other") parts.push(t("words.about.no_other"))
+  else if (r.sameAs) parts.push(sameAsSentence(t, r.sameAs))
+  else if (anotherOffer(r) === "only_one") parts.push(t("words.about.only_one"))
   return parts.join(" ")
 }
 
@@ -180,7 +181,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   const protectionOn = data.protection === "on"
   const active = !!run && !isDone(run)
   const launchBlocked = !protectionOn ? t("blocked.protection") : active ? t("blocked.running") : null
-  const items = summaryProblems(problems)
+  const items = summaryProblems(t, problems)
   const suggestionOf = (id: string) => data.people.find((x) => x.volunteerId === id)?.suggestionMinutes ?? 0
 
   // The count line, announced once the choices settle.
@@ -274,7 +275,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   }
 
   function checkForm() {
-    return formToConfig({ dates, postes, people, posteChoices, maxConsecutiveDays: maxConsecutive, maxNightAddOns: maxNights }, pageShifts, nameOf)
+    return formToConfig(t, { dates, postes, people, posteChoices, maxConsecutiveDays: maxConsecutive, maxNightAddOns: maxNights }, pageShifts, nameOf)
   }
 
   /** « Générer une proposition »: checks the form, then asks first when proposed drafts would be replaced. */
@@ -480,7 +481,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   const sectors = [...new Set(data.postes.map((p) => p.sector))]
   const report = run?.report ?? null
   const written = (run?.written ?? null) as Written
-  const recap = rotationSummary(posteChoices, maxConsecutive, maxNights)
+  const recap = rotationSummary(t, posteChoices, maxConsecutive, maxNights)
   const offer = run ? anotherOffer(run) : null
   const canWritePartial = !!run && !run.writtenAt && !!report && (run.status === "interrupted" || run.status === "finished") && report.assignments.length > 0
 
@@ -498,8 +499,8 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
         <section aria-labelledby="proposal-result" className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
           <div className="space-y-1">
             <h2 id="proposal-result" ref={resultHeading} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus:outline-none">{isDone(run) ? t("result.title") : t("result.running")}</h2>
-            {isDone(run) && report && <p className="text-lg font-semibold text-gray-900">{coverageLine(report.coverage)}</p>}
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700"><StateBadge run={run} /><span>{runLine(run.ordinal, runDate(run.createdAt, data.timeZone))}</span></p>
+            {isDone(run) && report && <p className="text-lg font-semibold text-gray-900">{coverageLine(t, report.coverage)}</p>}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700"><StateBadge run={run} /><span>{runLine(t, run.ordinal, runDate(run.createdAt, data.timeZone))}</span></p>
           </div>
           {!isDone(run) && (
             <div className="space-y-2">
@@ -509,29 +510,29 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
           )}
           {isDone(run) && (
             <>
-              {report && <p className="max-w-[75ch] text-sm text-gray-800">{stateSentence({ outcome: report.outcome, execution: run.status === "interrupted" ? "interrupted" : "finished", stopReason: (run.stopReason ?? "budget") as ProposalReport["stopReason"] })}</p>}
+              {report && <p className="max-w-[75ch] text-sm text-gray-800">{stateSentence(t, { outcome: report.outcome, execution: run.status === "interrupted" ? "interrupted" : "finished", stopReason: (run.stopReason ?? "budget") as ProposalReport["stopReason"] })}</p>}
               {run.status === "failed" && <p className="max-w-[75ch] text-sm text-gray-800">{t("result.failed")}</p>}
-              {expiredSentence(run.stopReason) && <p className="max-w-[75ch] text-sm text-gray-800">{expiredSentence(run.stopReason)}</p>}
-              {run.stale.length > 0 && <p className="max-w-[75ch] text-sm text-[#92400e]">{staleSentence(run.stale)}</p>}
+              {expiredSentence(t, run.stopReason) && <p className="max-w-[75ch] text-sm text-gray-800">{expiredSentence(t, run.stopReason)}</p>}
+              {run.stale.length > 0 && <p className="max-w-[75ch] text-sm text-[#92400e]">{staleSentence(t, run.stale)}</p>}
               {run.writtenAt && run.writtenCount === 0 && (
                 <p className="max-w-[75ch] rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 forced-colors:border-[CanvasText]">{t("result.noneWritten")}</p>
               )}
               <ul role="list" className="max-w-[75ch] text-sm text-gray-800 space-y-0.5">
-                {report && coverageDetails(report.coverage).map((line) => <li key={line}>{line}</li>)}
+                {report && coverageDetails(t, report.coverage).map((line) => <li key={line}>{line}</li>)}
                 {run.writtenAt && run.writtenCount > 0 && <li>{t("result.written", { count: run.writtenCount, replaced: written?.replaced?.length ?? 0 })}</li>}
-                {written?.dropped && droppedSentence(written.dropped) && <li>{droppedSentence(written.dropped)}</li>}
+                {written?.dropped && droppedSentence(t, written.dropped) && <li>{droppedSentence(t, written.dropped)}</li>}
                 {written?.error && <li className="text-[#b91c1c]">{written.error}</li>}
                 {!run.writtenAt && run.status === "interrupted" && report && <li>{t("result.nothingWritten")}</li>}
               </ul>
-              {run.stopReason === "no_other" && <p className="max-w-[75ch] text-sm text-gray-800">{NO_OTHER_SENTENCE}</p>}
-              {offer === "only_one" && !run.sameAs && <p className="max-w-[75ch] text-sm text-gray-800">{ONLY_ONE_SENTENCE}</p>}
-              {run.sameAs && <p className="max-w-[75ch] text-sm text-gray-800">{sameAsSentence(run.sameAs)}</p>}
+              {run.stopReason === "no_other" && <p className="max-w-[75ch] text-sm text-gray-800">{t("words.about.no_other")}</p>}
+              {offer === "only_one" && !run.sameAs && <p className="max-w-[75ch] text-sm text-gray-800">{t("words.about.only_one")}</p>}
+              {run.sameAs && <p className="max-w-[75ch] text-sm text-gray-800">{sameAsSentence(t, run.sameAs)}</p>}
               {offer === "button" && (
                 <div className="space-y-1">
                   <button id="proposal-another" type="button" onClick={requestAnother} aria-disabled={launching || !!launchBlocked || undefined} aria-busy={launching || undefined} aria-describedby={launchBlocked ? "proposal-another-hint proposal-another-blocked" : "proposal-another-hint"} className={smallButton}>
                     {launching ? t("launch.busy") : t("another.button")}
                   </button>
-                  <p id="proposal-another-hint" className="max-w-[75ch] text-sm text-gray-700">{ANOTHER_HINT}</p>
+                  <p id="proposal-another-hint" className="max-w-[75ch] text-sm text-gray-700">{t("words.about.anotherHint")}</p>
                   {launchBlocked && <p id="proposal-another-blocked" className="max-w-[75ch] text-sm text-gray-800">{launchBlocked}</p>}
                 </div>
               )}
@@ -544,7 +545,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold text-gray-900">{t("gaps.title", { count: report.gaps.length })}</h3>
                   <ul role="list" className="max-w-[75ch] space-y-1 text-sm text-gray-800">
-                    {report.gaps.map((g) => <li key={g.shiftId}><span className="font-medium">{data.shiftWords[g.shiftId] ?? t("gaps.shift")}</span> : {gapSentence(g)}</li>)}
+                    {report.gaps.map((g) => <li key={g.shiftId}><span className="font-medium">{data.shiftWords[g.shiftId] ?? t("gaps.shift")}</span> : {gapSentence(t, g)}</li>)}
                   </ul>
                 </div>
               )}
@@ -555,7 +556,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                   <details>
                     <summary className={summaryClass}>{t("assignments.show")}</summary>
                     <ul role="list" className="mt-1 max-w-[75ch] space-y-2 text-sm text-gray-800">
-                      {report.assignments.map((a) => <li key={`${a.shiftId}-${a.volunteerId}`}><span className="font-medium">{nameOf(a.volunteerId)}</span>, {data.shiftWords[a.shiftId] ?? t("assignments.shift")} : {assignmentSentence(a)}</li>)}
+                      {report.assignments.map((a) => <li key={`${a.shiftId}-${a.volunteerId}`}><span className="font-medium">{nameOf(a.volunteerId)}</span>, {data.shiftWords[a.shiftId] ?? t("assignments.shift")} : {assignmentSentence(t, a)}</li>)}
                     </ul>
                   </details>
                 </div>
@@ -656,7 +657,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                           <input id={`target-${p.volunteerId}`} type="text" autoComplete="off" className={`${input} w-24`} aria-labelledby={`col-target ${rowId}`} aria-describedby={[err && `target-err-${p.volunteerId}`, "target-hint"].filter(Boolean).join(" ")} aria-invalid={err ? true : undefined} value={c.targetHours} onChange={(e) => updatePerson(p.volunteerId, { targetHours: e.target.value })} />
                           {err && <p id={`target-err-${p.volunteerId}`} className="mt-1 max-w-[30ch] text-xs text-red-700">{targetError(t, err, p.suggestionMinutes)}</p>}
                         </td>
-                        <td className="px-3 py-2 text-gray-800"><span aria-hidden="true">{formatHours(p.suggestionMinutes)}</span><span className="sr-only">{t("targets.suggested", { hours: spokenHours(p.suggestionMinutes) })}</span></td>
+                        <td className="px-3 py-2 text-gray-800"><span aria-hidden="true">{formatHours(p.suggestionMinutes)}</span><span className="sr-only">{t("targets.suggested", { hours: spokenHours(t, p.suggestionMinutes) })}</span></td>
                         <td className="px-3 py-2">
                           <select className={input} aria-labelledby={`col-prefer ${rowId}`} value={c.prefer} onChange={(e) => updatePerson(p.volunteerId, { prefer: e.target.value })}>
                             <option value="">{t("noPoste")}</option>
@@ -691,7 +692,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                     <legend className="px-1 text-sm font-medium text-gray-900 break-words">{who}</legend>
                     <label className="flex min-h-11 items-center gap-2 text-sm text-gray-900"><input type="checkbox" className="h-6 w-6 accent-blue-600" checked={c.included} onChange={(e) => updatePerson(p.volunteerId, { included: e.target.checked })} />{t.rich("targets.includeNamed", { who, span: (chunks) => <span className="sr-only">{chunks}</span> })}</label>
                     <p className="text-sm text-gray-800">{t.rich(p.answered ? "targets.answeredLine" : "targets.noAnswerLine", {
-                      hours: formatHours(p.suggestionMinutes), spoken: spokenHours(p.suggestionMinutes),
+                      hours: formatHours(p.suggestionMinutes), spoken: spokenHours(t, p.suggestionMinutes),
                       shown: (chunks) => <span aria-hidden="true">{chunks}</span>, read: (chunks) => <span className="sr-only">{chunks}</span>,
                     })}</p>
                     <div>
@@ -865,7 +866,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
               return (
                 <li key={r.id}>
                   <Link href={`${basePath}?run=${r.id}`} aria-current={current ? "page" : undefined} className={`inline-block py-1.5 ${current ? linkClass.replace("font-medium", "font-bold") : linkClass}`}>
-                    {historyEntry(r, runDate(r.createdAt, data.timeZone))}
+                    {historyEntry(t, r, runDate(r.createdAt, data.timeZone))}
                   </Link>
                 </li>
               )
@@ -904,7 +905,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
             recap={{
               title: t("stale.title"),
               lead: t("stale.lead"),
-              warning: t("stale.warning", { stale: staleSentence(run.stale)! }),
+              warning: t("stale.warning", { stale: staleSentence(t, run.stale)! }),
               lines: [t("nothingPublished")],
               confirmLabel: t("stale.relaunch"),
               danger: false,
@@ -938,7 +939,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
 /** The error under a target field: short, with the suggested value when the field is empty. */
 function targetError(t: Texts, p: FormProblem, suggestionMinutes: number): string {
   if (p.kind !== "target_missing") return p.message
-  return t("targets.missing", { error: TARGET_FIELD_ERROR, hours: formatHours(suggestionMinutes) })
+  return t("targets.missing", { error: t("words.form.targetField"), hours: formatHours(suggestionMinutes) })
 }
 
 /** Each person's target against what is planned: a table from md up, a list below (no sideways scroll at 320 px). */
@@ -967,7 +968,7 @@ function PeopleLoad({ report, nameOf, skipTo }: { report: ProposalReport; nameOf
               {report.people.map((p) => (
                 <tr key={p.volunteerId} className="border-t border-gray-100 align-top">
                   <th scope="row" className="px-3 py-2 text-left font-medium text-gray-900 break-words">{nameOf(p.volunteerId)}</th>
-                  <td className="px-3 py-2 text-gray-800">{personSentence(p)}</td>
+                  <td className="px-3 py-2 text-gray-800">{personSentence(t, p)}</td>
                   <td className="px-3 py-2 text-gray-800">{activities(p)}</td>
                 </tr>
               ))}
@@ -979,7 +980,7 @@ function PeopleLoad({ report, nameOf, skipTo }: { report: ProposalReport; nameOf
         {report.people.map((p) => (
           <li key={p.volunteerId} className="px-3 py-2 text-sm">
             <p className="font-medium text-gray-900 break-words">{nameOf(p.volunteerId)}</p>
-            <p className="text-gray-800">{personSentence(p)} {activities(p)}.</p>
+            <p className="text-gray-800">{personSentence(t, p)} {activities(p)}.</p>
           </li>
         ))}
       </ul>
