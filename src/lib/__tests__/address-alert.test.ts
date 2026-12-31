@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { ADDRESS_ALERT_MAX_LOOKBACK_HOURS, ADDRESS_ALERT_WINDOW_HOURS, addressAlertDedupeKey, addressAlertSubject, alertWhenText, alertWindowStart, nextShiftSoon, refusalsText, type AlertOutcome, type AlertShift } from "../address-alert"
+import { ADDRESS_ALERT_MAX_LOOKBACK_HOURS, ADDRESS_ALERT_WINDOW_HOURS, addressAlertDedupeKey, alertWhenText, alertWindowStart, nextShiftSoon, refusalsText, type AlertOutcome, type AlertShift } from "../address-alert"
 
 const now = new Date("2026-11-27T09:15:00Z")
 const shift = (startsAt: string, roleName = "Stand de vente"): AlertShift => ({ startsAt: new Date(startsAt), endsAt: new Date(new Date(startsAt).getTime() + 2 * 3600_000), roleName, label: null, eventTitle: "Marché de Noël" })
@@ -79,15 +79,11 @@ describe("alertWhenText", () => {
   })
 })
 
-describe("addressAlertDedupeKey and addressAlertSubject", () => {
+describe("addressAlertDedupeKey", () => {
   it("is the same key for the same people in any order, and another for another set", () => {
     const a = addressAlertDedupeKey("org", "2026-11-27", "a@example.org", ["m2", "m1"])
     expect(a).toBe(addressAlertDedupeKey("org", "2026-11-27", "a@example.org", ["m1", "m2"]))
     expect(a).not.toBe(addressAlertDedupeKey("org", "2026-11-27", "a@example.org", ["m1"]))
     expect(a).not.toBe(addressAlertDedupeKey("org", "2026-11-28", "a@example.org", ["m1", "m2"]))
-  })
-  it("names the person when there is one, counts otherwise", () => {
-    expect(addressAlertSubject([{ name: "Julie Martin" }])).toBe("À joindre avant son créneau : Julie Martin")
-    expect(addressAlertSubject([{ name: "A" }, { name: "B" }])).toBe("2 bénévoles à joindre avant leur créneau")
   })
 })

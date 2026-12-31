@@ -97,9 +97,3 @@ export type AddressAlertMember = {
   /** A sentence on earlier refusals of the same address; null when this is the first on record. */
   refusals: string | null
 }
-
-export function addressAlertSubject(members: { name: string }[]): string {
-  return members.length === 1
-    ? `À joindre avant son créneau : ${members[0].name}`
-    : `${members.length} bénévoles à joindre avant leur créneau`
-}

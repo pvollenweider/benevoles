@@ -7,35 +7,33 @@
  */
 
 import type { NotificationPayload } from "../types"
-import { escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { btn, wrap, type RenderedEmail } from "./shared"
+import { emailTexts } from "./texts"
 import { siteName } from "@/lib/site"
 
 // ── Invitation d'un admin ────────────────────────────────────────────────────
 
-export function renderAdminInvite(p: NotificationPayload): RenderedEmail {  const d = p.data as {
+export function renderAdminInvite(p: NotificationPayload): RenderedEmail {
+  const d = p.data as {
     adminName: string
     organizationName: string
     inviteUrl: string
   }
-  const subject = `Invitation à rejoindre ${d.organizationName} sur ${siteName()}`
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { organisation: d.organizationName, site: siteName() }
+  const [hello, lead] = [say("helloName", { name: d.adminName }), say("invite.text", values)]
 
-  const text = [
-    `Bonjour ${d.adminName},`,
-    ``,
-    `Nous vous invitons à rejoindre ${d.organizationName} en tant qu'organisatrice ou organisateur sur ${siteName()}.`,
-    ``,
-    `Créez votre compte en cliquant sur ce lien (valable 7 jours) :`,
-    d.inviteUrl,
-  ].join("\n")
+  const text = [hello.text, ``, lead.text, ``, say("invite.linkText").text, d.inviteUrl].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(d.adminName)},</h2>
-    <p>Nous vous invitons à rejoindre <strong>${escapeHtml(d.organizationName)}</strong> en tant qu'organisatrice ou organisateur sur ${escapeHtml(siteName())}.</p>
-    <p style="margin-top:1.5em">${btn(d.inviteUrl, "Créer mon compte")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Ce lien est valable 7 jours. Si vous n'attendiez pas cette invitation, ignorez cet email.</p>
-  `, `Créez votre compte en un clic — lien valable 7 jours.`)
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p>${lead.html}</p>
+    <p style="margin-top:1.5em">${btn(d.inviteUrl, say("invite.create").html)}</p>
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${say("invite.valid").html}</p>
+  `, say("invite.preview").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("invite.subject", values).text, html, text }
 }
 
 // ── Invitation à un accès accueil, limité à un événement (#1142) ─────────────
@@ -52,34 +50,34 @@ export function renderFrontDeskInvite(p: NotificationPayload): RenderedEmail {
     inviterName: string
     inviteUrl: string
   }
-  const subject = `${d.organizationName} : votre accès accueil pour ${d.eventTitle}`
-  const allows = "Il vous permet de marquer les présences le jour de l'événement et de voir le nom et le téléphone des bénévoles attendus."
-  const until = `Il est valable jusqu'à la fin de l'événement, le ${d.untilLabel} inclus.`
-  const only = "Aucune autre partie de l'espace de l'organisation ne vous est ouverte : vous ne verrez ni ses autres événements, ni ses membres, ni ses réglages."
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { organisation: d.organizationName, event: d.eventTitle, dates: d.eventDates, day: d.untilLabel, inviter: d.inviterName, site: siteName() }
+  const [hello, lead, allows, until, only] = [say("helloName", { name: d.adminName }), say("frontDesk.text", values), say("frontDesk.allows"), say("frontDesk.until", values), say("frontDesk.only")]
 
   const text = [
-    `Bonjour ${d.adminName},`,
+    hello.text,
     ``,
-    `${d.inviterName} vous invite à un accès accueil pour ${d.eventTitle}, ${d.eventDates}, sur ${siteName()}.`,
+    lead.text,
     ``,
-    allows,
-    until,
+    allows.text,
+    until.text,
     ``,
-    `Pour l'activer, choisissez votre mot de passe avec ce lien (valable 7 jours) :`,
+    say("frontDesk.linkText").text,
     d.inviteUrl,
     ``,
-    only,
+    only.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(d.adminName)},</h2>
-    <p><strong>${escapeHtml(d.inviterName)}</strong> vous invite à un accès accueil pour <strong>${escapeHtml(d.eventTitle)}</strong>, ${escapeHtml(d.eventDates)}, sur ${escapeHtml(siteName())}.</p>
-    <p>${escapeHtml(allows)}</p>
-    <p>${escapeHtml(until)}</p>
-    <p style="margin-top:1.5em">${btn(d.inviteUrl, "Choisir mon mot de passe")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Ce lien est valable 7 jours. Si vous n'attendiez pas cette invitation, ignorez cet email.</p>
-    <p>${escapeHtml(only)}</p>
-  `, `Votre accès accueil pour ${d.eventTitle}, ${d.eventDates} — lien valable 7 jours.`)
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p>${lead.html}</p>
+    <p>${allows.html}</p>
+    <p>${until.html}</p>
+    <p style="margin-top:1.5em">${btn(d.inviteUrl, say("choosePassword").html)}</p>
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${say("invite.valid").html}</p>
+    <p>${only.html}</p>
+  `, say("frontDesk.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("frontDesk.subject", values).text, html, text }
 }

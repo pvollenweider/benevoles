@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import accountEmails from "../../../messages/fr/account/account-emails.json"
 import account from "../../../messages/fr/account/account.json"
 import assistantConsent from "../../../messages/fr/account/assistant-consent.json"
 import keepSpace from "../../../messages/fr/account/keep-space.json"
@@ -12,6 +13,7 @@ import twoFactor from "../../../messages/fr/account/two-factor.json"
 /** The views of messages/fr/account/, one file each. */
 export const accountViews = {
   account,
+  accountEmails,
   assistantConsent,
   keepSpace,
   passwordRules,

@@ -10,15 +10,10 @@
  * secteur », and a sign-up or withdrawal names the sector the poste belongs to (`sectorName`).
  */
 
-/** « , un poste du secteur « Parking », » for a sector leader; nothing for a poste leader. */
-function sectorClause(d: { sectorName?: string | null }): { text: string; html: string } {
-  if (!d.sectorName) return { text: "", html: "" }
-  return { text: `, un poste du secteur « ${d.sectorName} »,`, html: `, un poste du secteur <strong>${escapeHtml(d.sectorName)}</strong>,` }
-}
-
 import type { NotificationPayload } from "../types"
-import { clockTime } from "../../gantt-utils"
 import { leaderPageUrl, escapeHtml, btn, wrap, type RenderedEmail } from "./shared"
+import { lateLineIn, organiserSay, spotLineIn, whenIn } from "./organiser-words"
+import { emailTexts } from "./texts"
 
 // ── Responsable de secteur (#186) ────────────────────────────────────────────
 
@@ -31,48 +26,33 @@ export function renderSectorLeaderInvite(p: NotificationPayload): RenderedEmail 
     token: string
     scopeKind?: "sector"
   }
-  const firstName = d.leaderName.split(" ")[0]
+  const { locale, say: any, of } = emailTexts(p)
+  const say = of("leaderEmails")
+  const scope = d.scopeKind === "sector" ? "sector" : "poste"
+  const values = { role: d.roleName, event: d.eventTitle }
   const leaderUrl = leaderPageUrl(d.orgSlug, d.token)
-  const subject = `Vous êtes responsable de « ${d.roleName} » — ${d.eventTitle}`
-  if (d.scopeKind === "sector") {
-    const text = [
-      `Bonjour ${firstName},`,
-      ``,
-      `Vous avez été désigné·e responsable du secteur « ${d.roleName} » pour ${d.eventTitle}.`,
-      ``,
-      `Ce lien personnel vous permet de consulter qui est inscrit sur les postes de ce secteur (nom, email, téléphone) :`,
-      leaderUrl,
-      ``,
-      `Conservez ce lien, il reste valable pour toute la durée de l'événement.`,
-    ].join("\n")
-    const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">Vous avez été désigné·e responsable du secteur <strong>${escapeHtml(d.roleName)}</strong> pour <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <p style="margin-top:1.25em">${btn(leaderUrl, "Voir qui est inscrit")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:1.5em">Ce lien reste valable pour toute la durée de l'événement.</p>
-  `, `Consultez la liste des bénévoles inscrits sur les postes du secteur « ${d.roleName} ».`)
-    return { subject, html, text }
-  }
+  const hello = any("emails.bonjour", { firstName: d.leaderName.split(" ")[0] })
+  const lead = say(`invite.${scope}`, values)
 
   const text = [
-    `Bonjour ${firstName},`,
+    hello.text,
     ``,
-    `Vous avez été désigné·e responsable du poste « ${d.roleName} » pour ${d.eventTitle}.`,
+    lead.text,
     ``,
-    `Ce lien personnel vous permet de consulter qui est inscrit sur ce poste (nom, email, téléphone) :`,
+    say(scope === "sector" ? "invite.linkSector" : "invite.linkPoste").text,
     leaderUrl,
     ``,
-    `Conservez ce lien, il reste valable pour toute la durée de l'événement.`,
+    say("invite.keep").text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p style="color:#555">Vous avez été désigné·e responsable du poste <strong>${escapeHtml(d.roleName)}</strong> pour <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <p style="margin-top:1.25em">${btn(leaderUrl, "Voir qui est inscrit")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:1.5em">Ce lien reste valable pour toute la durée de l'événement.</p>
-  `, `Consultez la liste des bénévoles inscrits sur « ${d.roleName} ».`)
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p style="color:#555">${lead.html}</p>
+    <p style="margin-top:1.25em">${btn(leaderUrl, say("invite.see").html)}</p>
+    <p style="color:#666;font-size:0.85em;margin-top:1.5em">${say("invite.valid").html}</p>
+  `, say(scope === "sector" ? "invite.previewSector" : "invite.previewPoste", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("invite.subject", values).text, html, text }
 }
 
 export function renderSectorLeaderNewSignup(p: NotificationPayload): RenderedEmail {
@@ -89,26 +69,24 @@ export function renderSectorLeaderNewSignup(p: NotificationPayload): RenderedEma
     token: string
     sectorName?: string | null
   }
-  const firstName = d.leaderName.split(" ")[0]
+  const texts = emailTexts(p)
+  const { locale } = texts
+  const say = texts.of("leaderEmails")
+  const sayBoth = organiserSay(texts)
+  const values = { role: d.roleName, event: d.eventTitle, name: d.volunteerName, shift: d.shiftLabel, when: whenIn(sayBoth, d.shiftDate, d), sector: d.sectorName ?? "" }
+  const scope = d.sectorName ? "sector" : "poste"
   const leaderUrl = leaderPageUrl(d.orgSlug, d.token)
-  const subject = `Nouvelle inscription — ${d.roleName}`
-  const sector = sectorClause(d)
+  const hello = texts.say("emails.bonjour", { firstName: d.leaderName.split(" ")[0] })
+  const lead = say(`signup.${scope}`, values)
 
-  const text = [
-    `Bonjour ${firstName},`,
-    ``,
-    `${d.volunteerName} vient de s'inscrire sur « ${d.shiftLabel} » (${d.shiftDate} · ${clockTime(d.startTime)}–${clockTime(d.endTime)})${sector.text || ","} dont vous êtes responsable pour ${d.eventTitle}.`,
-    ``,
-    `Voir la liste complète :`,
-    leaderUrl,
-  ].join("\n")
+  const text = [hello.text, ``, lead.text, ``, say("seeListText").text, leaderUrl].join("\n")
 
   const html = wrap(`
-    <p><strong>${escapeHtml(d.volunteerName)}</strong> vient de s'inscrire sur <strong>${escapeHtml(d.shiftLabel)}</strong> (${escapeHtml(d.shiftDate)} · ${escapeHtml(clockTime(d.startTime))}–${escapeHtml(clockTime(d.endTime))})${sector.html || ","} dont vous êtes responsable pour <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <p style="margin-top:1.25em">${btn(leaderUrl, "Voir la liste complète")}</p>
-  `, `${d.volunteerName} vient de s'inscrire sur ${d.roleName}.`)
+    <p>${lead.html}</p>
+    <p style="margin-top:1.25em">${btn(leaderUrl, say("seeList").html)}</p>
+  `, say("signup.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("signup.subject", values).text, html, text }
 }
 
 // ── Désistement d'un poste dont le destinataire est responsable (#559) ──────
@@ -133,46 +111,48 @@ export function renderSectorLeaderWithdrawal(p: NotificationPayload): RenderedEm
     startsAt?: string
     sectorName?: string | null
   }
-  const sector = sectorClause(d)
-  const firstName = d.leaderName.split(" ")[0]
+  const texts = emailTexts(p)
+  const { locale } = texts
+  const say = texts.of("leaderEmails")
+  const sayBoth = organiserSay(texts)
+  const values = { role: d.roleName, event: d.eventTitle, name: d.volunteerName, shift: d.shiftLabel, when: whenIn(sayBoth, d.shiftDate, d), sector: d.sectorName ?? "" }
+  const scope = d.sectorName ? "sector" : "poste"
   const leaderUrl = leaderPageUrl(d.orgSlug, d.token)
-  const subject = d.late ? `Désistement de dernière minute — ${d.roleName}` : `Désistement — ${d.roleName}`
-  const lateLine = d.late ? `Désistement de dernière minute : le créneau commence ${d.startsAt ? `le ${d.startsAt}` : "dans moins de 24 heures"}.` : null
+  const hello = texts.say("emails.bonjour", { firstName: d.leaderName.split(" ")[0] })
+  const lateLine = d.late ? lateLineIn(sayBoth, d.startsAt) : null
+  const lead = say(`withdrawal.${scope}`, values)
   // A place left empty with nobody waiting: the organisers have the « Trouver un remplaçant » page;
   // the leader, who has no admin access, is told they are on it and who to tell of a replacement.
-  const replaceLine = d.late && !d.waitlistTookSpot && d.placesMissing > 0
-    ? "Pour remplacer cette personne : l'organisation est prévenue en même temps. Si vous connaissez quelqu'un de disponible, voyez avec elle."
-    : null
-
-  const spotLine = d.waitlistTookSpot
-    ? "La place a été reprise automatiquement par la personne suivante sur la liste d'attente."
-    : d.placesMissing > 0
-      ? `Il manque maintenant ${d.placesMissing} place${d.placesMissing > 1 ? "s" : ""} sur ce créneau.`
-      : "Ce créneau n'a pas de place manquante."
+  const replaceLine = d.late && !d.waitlistTookSpot && d.placesMissing > 0 ? say("withdrawal.replace") : null
+  const spot = spotLineIn(sayBoth, d)
+  const [subject, preview] = [
+    sayBoth(d.late ? "withdrawal.subjectLate" : "withdrawal.subject", { event: d.roleName }),
+    sayBoth(d.late ? "withdrawal.previewLate" : "withdrawal.preview", { name: d.volunteerName, shift: d.roleName }),
+  ]
 
   const text = [
-    `Bonjour ${firstName},`,
+    hello.text,
     ``,
-    ...(lateLine ? [lateLine, ``] : []),
-    `${d.volunteerName} se désiste de « ${d.shiftLabel} » (${d.shiftDate} · ${clockTime(d.startTime)}–${clockTime(d.endTime)})${sector.text || ","} dont vous êtes responsable pour ${d.eventTitle}.`,
+    ...(lateLine ? [lateLine.text, ``] : []),
+    lead.text,
     ``,
-    spotLine,
-    ...(replaceLine ? [``, replaceLine] : []),
-    ...(d.message ? [``, `Message laissé :`, `« ${d.message} »`] : []),
+    spot.text,
+    ...(replaceLine ? [``, replaceLine.text] : []),
+    ...(d.message ? [``, sayBoth("withdrawal.message").text, sayBoth("withdrawal.quote", { message: d.message }).text] : []),
     ``,
-    `Voir la liste complète :`,
+    say("seeListText").text,
     leaderUrl,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>${lateLine ? `
-    <p style="color:#991b1b;font-weight:600">${escapeHtml(lateLine)}</p>` : ""}
-    <p style="color:#555"><strong>${escapeHtml(d.volunteerName)}</strong> se désiste de <strong>${escapeHtml(d.shiftLabel)}</strong> (${escapeHtml(d.shiftDate)} · ${escapeHtml(clockTime(d.startTime))}–${escapeHtml(clockTime(d.endTime))})${sector.html || ","} dont vous êtes responsable pour <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <p style="color:#555">${escapeHtml(spotLine)}</p>${replaceLine ? `
-    <p style="color:#555">${escapeHtml(replaceLine)}</p>` : ""}
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>${lateLine ? `
+    <p style="color:#991b1b;font-weight:600">${lateLine.html}</p>` : ""}
+    <p style="color:#555">${lead.html}</p>
+    <p style="color:#555">${spot.html}</p>${replaceLine ? `
+    <p style="color:#555">${replaceLine.html}</p>` : ""}
     ${d.message ? `<p style="color:#444;background:#f3f4f6;border-radius:8px;padding:10px 14px;white-space:pre-wrap">${escapeHtml(d.message)}</p>` : ""}
-    <p style="margin-top:1.25em">${btn(leaderUrl, "Voir la liste complète")}</p>
-  `, d.late ? `Dernière minute : ${d.volunteerName} se désiste de ${d.roleName}.` : `${d.volunteerName} se désiste de ${d.roleName}.`)
+    <p style="margin-top:1.25em">${btn(leaderUrl, say("seeList").html)}</p>
+  `, preview.text, locale)
 
-  return { subject, html, text }
+  return { subject: subject.text, html, text }
 }
