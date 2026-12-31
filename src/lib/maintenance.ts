@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import fs from "node:fs"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { siteName } from "@/lib/site"
@@ -106,8 +107,8 @@ export const MAINTENANCE_API_ERROR = "Le service est en maintenance. Réessayez 
 
 /** « lundi 14 décembre à 07:00 », in the instance's time zone. */
 export function maintenanceReturnLabel(until: Date, timeZone: string = APP_TIME_ZONE): string {
-  const day = until.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = until.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const day = dateText(until, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const time = dateText(until, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
 }
 
@@ -118,7 +119,7 @@ export const MAINTENANCE_HEADING = "On repeint les créneaux."
 /** « 07:30 » for the card's slot when the return time is known and ahead, else a vaguer line. */
 function sceneSlot(state: Maintenance, now: number, timeZone: string): string {
   if (!state.until || state.until.getTime() <= now) return "Quelques minutes"
-  const time = state.until.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const time = dateText(state.until, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `Jusqu'à ${time}`
 }
 

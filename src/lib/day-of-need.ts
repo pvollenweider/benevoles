@@ -9,6 +9,7 @@
  * and the confirmation of the created shift. Times are the organisation's wall-clock times (#344).
  */
 
+import { dateText } from "@/lib/dates"
 import { addMinutes, clockTime } from "./gantt-utils"
 import { formatMoment, registrationState, type RegistrationState, type RegistrationWindow } from "./registration-window"
 import { localDay, shiftPhase, type DayOfBoard, type DayOfShift } from "./day-of"
@@ -74,7 +75,7 @@ export function nextDay(day: string): string {
 
 /** « samedi 12 décembre », from a "YYYY-MM-DD" day. */
 export function needDayName(day: string): string {
-  return new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(`${day.slice(0, 10)}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 export type NeedDayChoice = { date: string; label: string }

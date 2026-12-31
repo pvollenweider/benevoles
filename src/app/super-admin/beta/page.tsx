@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
@@ -32,7 +33,7 @@ export default async function BetaPage() {
     }),
   ])
   const capabilities = OPENABLE_CAPABILITY_IDS.map((id) => ({ id, ...BETA_CAPABILITIES[id] }))
-  const since = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "long", year: "numeric" })
+  const since = (d: Date) => dateText(d, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "long", year: "numeric" })
 
   return (
     <div className="space-y-6">

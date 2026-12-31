@@ -6,13 +6,14 @@
  * (never stored — see event-log.ts). A missing join (removed admin, RGPD-purged volunteer)
  * falls back to a generic label per actorType, not an error.
  */
+import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import type { EventLog as EventLogRow } from "@/generated/prisma/client"
 import { fmtRange } from "./gantt-utils"
 import { APP_TIME_ZONE } from "./time-zone"
 
 // A shift's day is stored at midnight UTC: read in UTC, whatever the zone of the server (#1581).
-const shiftDateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "2-digit", month: "2-digit" })
+const shiftDateFmt = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "2-digit", month: "2-digit" })
 
 export interface EventLogEntry {
   id: string
@@ -128,7 +129,7 @@ export async function getCausalChain(eventId: string, rootLogId: string): Promis
 
 function formatShiftLabel(s: { roleName: string; label: string; date: Date; startTime: string; endTime: string }): ShiftLabel {
   const name = s.roleName === s.label ? s.label : `${s.roleName} · ${s.label}`
-  const dateLabel = shiftDateFmt.format(s.date)
+  const dateLabel = shiftDateFmt(s.date)
   const range = fmtRange(s.startTime, s.endTime)
   return { compact: `${name} · ${dateLabel} ${range}`, prose: `${name} du ${dateLabel}, ${range}` }
 }
@@ -284,13 +285,13 @@ export async function listStoryCandidates(eventId: string, timeZone: string = AP
   if (candidates.length === 0) return []
 
   const actorLabelById = await buildActorLabelMap(candidates)
-  const dateTimeFmt = new Intl.DateTimeFormat("fr-FR", { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+  const dateTimeFmt = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
   return candidates
     .slice(0, 100)
     .map((c) => ({
       logId: c.id,
-      label: `${actorLabelById.get(c.id) ?? c.actorType} · ${dateTimeFmt.format(c.createdAt)} (${(chainSize.get(c.id) ?? 0) + 1} étapes)`,
+      label: `${actorLabelById.get(c.id) ?? c.actorType} · ${dateTimeFmt(c.createdAt)} (${(chainSize.get(c.id) ?? 0) + 1} étapes)`,
       entryCount: (chainSize.get(c.id) ?? 0) + 1,
     }))
 }

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { startTransition, useEffect, useEffectEvent, useMemo, useRef, useState, type MouseEvent } from "react"
 import { flushSync } from "react-dom"
@@ -50,7 +51,7 @@ function StateBadge({ run }: { run: { status: string; outcome: string | null; st
 }
 
 const isDone = (r: { status: string } | null) => !!r && r.status !== "queued" && r.status !== "running"
-const runDate = (d: Date | string, timeZone: string) => new Date(d).toLocaleString("fr-FR", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+const runDate = (d: Date | string, timeZone: string) => dateText(new Date(d), "fr", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
 
 type Texts = ReturnType<typeof useTranslations<"proposalRun">>
 

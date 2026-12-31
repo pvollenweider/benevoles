@@ -8,6 +8,7 @@
  * (requireFrontDeskOrOrganizer, src/lib/auth-guard.ts): a revocation, an expiry, an archived event
  * or an event that is over refuses the next request, whatever session is still open.
  */
+import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import { FRONT_DESK_ROLE } from "./permissions"
 import { orgTimeZone, localDateTimeToUtc } from "./time-zone"
@@ -294,7 +295,7 @@ export type FrontDeskAccessView = {
  */
 export function formatFrontDeskDay(day: Date | string): string {
   const iso = typeof day === "string" ? day.slice(0, 10) : day.toISOString().slice(0, 10)
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  return dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 }
 
 const endsOnLabel = (endsOn: string): string => formatFrontDeskDay(endsOn)

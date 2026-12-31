@@ -79,7 +79,7 @@
   "tasks": {
     "title": "Tâches des équipes",
     "intro": "Une liste par créneau, commune à toute l'équipe et sans nom. Une case vide ne veut pas dire que la tâche n'a pas été faite : elle n'a peut-être pas été cochée.",
-    "opens": "Tu pourras cocher à partir du <time></time>.",
+    "opens": "Vous pourrez cocher à partir du <time></time>.",
     "saved": "Enregistré.",
     "failed": {
       "tick": "Impossible d'enregistrer « {task} ». La case reste décochée. {reason}",

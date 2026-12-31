@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -17,9 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("operatorInactivity"))("title") }
 }
 
-const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric" })
+const day = (d: Date) => dateText(d, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric" })
 /** A procedure's dates, in the organisation's own zone (#1114). */
-const dayIn = (timeZone: string) => (d: Date) => d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "short", year: "numeric" })
+const dayIn = (timeZone: string) => (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "short", year: "numeric" })
 
 /**
  * The periodic check of #811 in report mode: the organisations it would write to soon, and why.

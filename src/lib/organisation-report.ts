@@ -13,6 +13,7 @@
  * whole period, so a person on two overlapping shifts of two events is counted once there.
  */
 
+import { dateText } from "@/lib/dates"
 import { csvDocument } from "./data-export"
 import { csvAmount, hoursValuation, type VolunteerHourRate } from "./volunteer-hour-value"
 import { personMinutes, splitMinutes, type HourEntry } from "./volunteer-hours"
@@ -129,7 +130,7 @@ export function organisationReportCsv(report: OrganisationReport, rate?: Volunte
 }
 
 const longDay = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ")
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 /** « 3 mars 2026 » or « du 12 juin 2026 au 13 juin 2026 », for the printable report. */
 export function reportDaysLong(first: string, last: string): string {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { esc, volunteersOf, type SheetShift } from "./print-sheets"
 import type { ColorKey } from "./roles"
 import { clockTime } from "@/lib/gantt-utils"
@@ -75,7 +76,7 @@ const hexOf = (key: string | null | undefined): string | null =>
   key && Object.prototype.hasOwnProperty.call(PALETTE_HEX, key) ? PALETTE_HEX[key as ColorKey] : null
 
 const fmtDayShort = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
 
 /** The badges to print, one per volunteer, filtered and coloured per the options. */

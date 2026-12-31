@@ -85,7 +85,7 @@ const prepared = [
   "1 à créer, 1 à mettre à jour, 1 déjà présent ignoré, 1 ligne en erreur.",
   "2 dates sur 2",
   "2 mai 2031",
-  "Lien envoyé le dimanche 1 juin à 10h",
+  "Lien envoyé le dimanche 1er juin à 10h",
 ]
 
 const left = () => outside([...prepared, ...names])

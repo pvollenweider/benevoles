@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { inviteResultText, remindResultText, remindWaitHint } from "@/lib/invitation-summary"
 import { inviteState, inviteStateCounts, type InviteState } from "@/lib/invite-state"
@@ -252,7 +253,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
             </thead>
             <tbody>
               {visibleInvites.map((i) => {
-                const date = new Date(i.sentAt).toLocaleDateString("fr-FR")
+                const date = dateText(new Date(i.sentAt), "fr", { timeZone: undefined })
                 const state = inviteState({ declinedAt: i.declinedAt, hasActiveRegistration: i.registered })
                 return (
                   <tr key={i.id} className="border-t border-gray-100">

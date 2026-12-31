@@ -15,6 +15,7 @@
  * Europe/Zurich, computed once by the loader; no time-zone arithmetic happens here.
  */
 
+import { dateText } from "@/lib/dates"
 import { addDays, civilDayOffset, fillRate } from "./operator-activity"
 
 // ── Ranges ────────────────────────────────────────────────────────────────────────────────────
@@ -360,34 +361,34 @@ export function loadAxes(buckets: readonly LoadBucket[]): { shifts: LoadAxis; ev
 
 // ── Titles and qualifiers ────────────────────────────────────────────────────────────────────
 
-const LONG_DAY = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
-const SHORT_DAY = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "short" })
-const DAY_MONTH_YEAR = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
+const LONG_DAY = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+const SHORT_DAY = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "short" })
+const DAY_MONTH_YEAR = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })
 const NUMBER_FORMAT = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 })
 
 const dayDate = (day: string): Date => new Date(`${day}T00:00:00Z`)
 
 /** « vendredi 20 novembre »: the long label of one day in the detail. */
 export function formatLongDay(day: string): string {
-  return LONG_DAY.format(dayDate(day))
+  return LONG_DAY(dayDate(day))
 }
 
 /** « 20 nov. »: the short label of the x axis and of a week's first day. */
 export function formatShortDay(day: string): string {
-  return SHORT_DAY.format(dayDate(day))
+  return SHORT_DAY(dayDate(day))
 }
 
-const MONTH_YEAR = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "short", year: "2-digit" })
-const DAY_MONTH_LONG_YEAR = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const MONTH_YEAR = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "short", year: "2-digit" })
+const DAY_MONTH_LONG_YEAR = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 /** Axis label of a period: « 20 nov. » up to a month either side, « 20 nov. 26 » beyond, where a year spans two Novembers. */
 export function formatAxisDay(day: string, rangeDays: number): string {
-  return rangeDays > 31 ? MONTH_YEAR.format(dayDate(day)) : SHORT_DAY.format(dayDate(day))
+  return rangeDays > 31 ? MONTH_YEAR(dayDate(day)) : SHORT_DAY(dayDate(day))
 }
 
 /** « 9 juin 2026 »: a day with its full year, for the chart's accessible description. */
 export function formatDayWithYear(day: string): string {
-  return DAY_MONTH_LONG_YEAR.format(dayDate(day))
+  return DAY_MONTH_LONG_YEAR(dayDate(day))
 }
 
 /** « 0 événement », « 1 événement », « 3 événements » (French: singular below two): the counts written in the detail, tooltip and labels. */
@@ -398,8 +399,8 @@ export function countLabel(value: number, singular: string, plural: string): str
 /** « vendredi 20 novembre » or « Semaine du 17 nov. au 23 nov. 2026 ». */
 export function periodTitle(bucket: Pick<LoadBucket, "from" | "to">, unit: LoadRangeUnit): string {
   return unit === "day"
-    ? LONG_DAY.format(dayDate(bucket.from))
-    : `Semaine du ${SHORT_DAY.format(dayDate(bucket.from))} au ${DAY_MONTH_YEAR.format(dayDate(bucket.to))}`
+    ? LONG_DAY(dayDate(bucket.from))
+    : `Semaine du ${SHORT_DAY(dayDate(bucket.from))} au ${DAY_MONTH_YEAR(dayDate(bucket.to))}`
 }
 
 /**

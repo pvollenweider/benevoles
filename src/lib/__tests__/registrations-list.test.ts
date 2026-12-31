@@ -95,9 +95,9 @@ describe("leaders and announcements", () => {
   // #555, #574: a registration added by hand is announced, with its shift spelt out, without
   // « ·e » or the middle dot that screen readers read aloud.
   it("manual addition, with or without a label distinct from the role", () => {
-    expect(manualAddAnnouncement("Chloé Roy", bar)).toBe("Inscription de Chloé Roy ajoutée : Bar, sam. 1 juin, de 10h à 12h.")
+    expect(manualAddAnnouncement("Chloé Roy", bar)).toBe("Inscription de Chloé Roy ajoutée : Bar, sam. 1er juin, de 10h à 12h.")
     const soir = manualAddAnnouncement("Chloé Roy", shift("s", { label: "Soir", startTime: "18:30", endTime: "20:00" }))
-    expect(soir).toBe("Inscription de Chloé Roy ajoutée : Bar, Soir, sam. 1 juin, de 18h30 à 20h.")
+    expect(soir).toBe("Inscription de Chloé Roy ajoutée : Bar, Soir, sam. 1er juin, de 18h30 à 20h.")
     expect(soir).not.toMatch(/·/)
   })
 

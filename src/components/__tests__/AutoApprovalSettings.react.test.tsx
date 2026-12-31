@@ -124,7 +124,7 @@ describe("the automatic validation section (#1371)", () => {
   })
 
   it("changes the end day through the same dialog", async () => {
-    const fetch = vi.fn().mockResolvedValue(ok(on({ until: "2026-12-01", untilLabel: "1 décembre 2026" })))
+    const fetch = vi.fn().mockResolvedValue(ok(on({ until: "2026-12-01", untilLabel: "1er décembre 2026" })))
     vi.stubGlobal("fetch", fetch)
     render(<AutoApprovalSettings initial={on()} />)
     fireEvent.click(screen.getByRole("button", { name: "Modifier la date de fin" }))
@@ -133,10 +133,10 @@ describe("the automatic validation section (#1371)", () => {
     fireEvent.change(input, { target: { value: "2026-12-01" } })
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer la date de fin" }))
     const dialog = await screen.findByRole("dialog")
-    expect(dialog).toHaveAccessibleName("Fixer la fin au 1 décembre 2026 inclus ?")
+    expect(dialog).toHaveAccessibleName("Fixer la fin au 1er décembre 2026 inclus ?")
     fireEvent.click(within(dialog).getByRole("button", { name: "Enregistrer" }))
-    await waitFor(() => expect(screen.getByText(/Activée jusqu'au 1 décembre 2026 inclus/)).toBeInTheDocument(), { timeout: 3000 })
-    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Date de fin modifiée : jusqu'au 1 décembre 2026 inclus."))
+    await waitFor(() => expect(screen.getByText(/Activée jusqu'au 1er décembre 2026 inclus/)).toBeInTheDocument(), { timeout: 3000 })
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Date de fin modifiée : jusqu'au 1er décembre 2026 inclus."))
   })
 
   it("does not announce a success when the returned state is not on", async () => {

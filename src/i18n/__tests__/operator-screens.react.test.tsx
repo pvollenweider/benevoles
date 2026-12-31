@@ -53,7 +53,7 @@ import VideoFeedbackTable from "@/components/super-admin/VideoFeedbackTable"
 // The super admin's screens (#1981) in the pseudo-language: a text without brackets is not in the
 // catalogue. The value « mot » stands for what people wrote.
 const names = ["Alix Roy", "a@x.ch", "zed", "Zed", "mot"]
-const date = /^(\p{L}+ )?\d{1,2} \p{L}+\.?( \d{2,4})?(, \d\d:\d\d)?$/u
+const date = /^(\p{L}+ )?(1er|\d{1,2}) \p{L}+\.?( \d{2,4})?(, \d\d:\d\d)?$/u
 /** Sentences the shared modules put together (operator-load.ts, auto-approval.ts, action-recap.ts, past-event-retention.ts). */
 const composed = /Afficher le détail\.$|, \d+ inscrits?$|^(Les barres empilées|Semaine du|6 mois\s:|Activée jusqu'au|\d+ événements? terminés? depuis)|^(Désactiver|Lever|Refuser|Envoyer|Suspendre) .*\s\?$/
 const left = () => outside(names).filter((text) => !date.test(text) && !composed.test(text))

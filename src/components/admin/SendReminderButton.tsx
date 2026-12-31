@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useRef, useState, useTransition } from "react"
 import { flushSync } from "react-dom"
@@ -79,7 +80,7 @@ export default function SendReminderButton({ eventId, hasMessage, volunteerCount
           {t("manual.send", { count: volunteerCount })}
         </button>
         {lastSentAt && (
-          <span className="text-xs text-gray-500">{t("manual.last", { when: last ? t(`manual.ago.${last.unit}`, { count: last.count }) : new Date(lastSentAt).toLocaleDateString("fr-FR") })}</span>
+          <span className="text-xs text-gray-500">{t("manual.last", { when: last ? t(`manual.ago.${last.unit}`, { count: last.count }) : dateText(new Date(lastSentAt), "fr", { timeZone: undefined }) })}</span>
         )}
       </div>
 

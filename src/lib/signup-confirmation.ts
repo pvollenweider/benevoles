@@ -8,6 +8,8 @@
  */
 
 /** How long a provisional reservation stays, like a waitlist offer (#946). */
+import { dateText } from "@/lib/dates"
+
 export const SIGNUP_CONFIRMATION_HOURS = 24
 
 const HOUR = 60 * 60 * 1000
@@ -26,8 +28,8 @@ export function confirmationDeadlineLabel(expiresAt: Date | string | null | unde
   if (!expiresAt) return null
   const date = new Date(expiresAt)
   if (Number.isNaN(date.getTime())) return null
-  const day = date.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = date.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const day = dateText(date, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const time = dateText(date, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
 }
 

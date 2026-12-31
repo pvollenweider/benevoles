@@ -47,7 +47,7 @@ const later = [
   "Aller au contenu", "Si une inscription existe à cette adresse", "Adresse email", "Recevoir mon lien", "Email",
   "La page ne s'est pas chargée", "Recharger la page",
 ]
-const dates = /\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|juin|juillet|mai|de|à|h|et)\b|\d+h?\d*/giu
+const dates = /\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|juin|juillet|mai|de|à|h|et)\b|1er|\d+h?\d*/giu
 const outside = () => textsOutsideCatalogue(known).filter((text) => !later.some((part) => text.includes(part)) && /\p{L}/u.test(known.reduce((rest, k) => rest.replaceAll(k, ""), text).replace(/^[\w-]+: /, "").replace(/\[[^\]]*\]/g, "").replace(dates, "")))
 
 const settle = async () => { for (let i = 0; i < 3; i++) await act(async () => { await new Promise((done) => setTimeout(done, 20)) }) }

@@ -61,7 +61,7 @@ it.each<[string, ReactNode]>([
 
 it("a rule's change and stop have no text outside the catalogue", () => {
   show(<RecurrenceList recurrences={[rule] as never} shifts={[{ ...shift, recurrenceId: "r1", committed: 1 }] as never} today="2031-07-01" onShiftsChanged={vi.fn()} onShiftsStopped={vi.fn()} onRuleChanged={vi.fn()} onAnnounce={vi.fn()} />)
-  const dates = [...names, "vendredi 4 juillet 2031", "mardi 1 juillet 2031", "jeudi 31 juillet 2031"]
+  const dates = [...names, "vendredi 4 juillet 2031", "mardi 1er juillet 2031", "jeudi 31 juillet 2031"]
   expect(outside(dates)).toEqual([])
   press(/Modifier à partir/)
   expect(outside(dates)).toEqual([])

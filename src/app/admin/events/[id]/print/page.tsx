@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import { loadReturningVolunteerIds } from "@/lib/returning-volunteers"
@@ -31,7 +32,7 @@ const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 // Shift.date is a UTC midnight for the calendar day.
-const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+const day = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
 /**
  * Reports of an event (#400): sheets for volunteers, then organizer-only documents (the full export
@@ -264,7 +265,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
               <p className="text-sm text-gray-800 mt-1">
                 {t.rich(hourRate.setAt ? "summary.valueSetOn" : "summary.value", {
                   planned: formatMoney(valuation.plannedCents, hourRate.currency), attested: formatMoney(valuation.attestedCents, hourRate.currency), rate: hourRateLabel(hourRate),
-                  date: hourRate.setAt?.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" }) ?? "",
+                  date: hourRate.setAt ? dateText(hourRate.setAt, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" }) : "",
                   strong: (chunks) => <strong>{chunks}</strong>,
                 })}
               </p>

@@ -19,6 +19,7 @@
  * src/lib/past-event-retention.ts.
  */
 
+import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import { generateToken } from "./utils"
 import { registrationToken } from "./token-vault"
@@ -200,9 +201,9 @@ export async function sendPastEventNotice(
   const recipients = await loadSummaryRecipients(organizationId)
   const data = {
     organizationName: org.name,
-    firstBatchOn: firstBatchOn.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: orgTimeZone(org) }),
+    firstBatchOn: dateText(firstBatchOn, "fr", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: orgTimeZone(org) }),
     // An event's dates are calendar days stored at midnight UTC.
-    events: events.map((e) => ({ title: e.title, ended: e.endDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) })),
+    events: events.map((e) => ({ title: e.title, ended: dateText(e.endDate, "fr", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) })),
     registrations: observation?.registrations ?? 0,
     membersOnlyOld: observation?.membersOnlyOld ?? 0,
   }

@@ -22,7 +22,7 @@ describe("registration window", () => {
   it("says why registrations are closed, as the API's refusal does", () => {
     expect(closed.map((s) => s.open ? "" : s.reason)).toEqual(["not_yet", "ended", "closed", "not_published"])
     for (const state of closed) expect(windowClosedText(state, TZ, t)).toBe(closedMessage(state, TZ))
-    expect(windowClosedText(closed[0], TZ, t)).toBe("Les inscriptions ouvrent le lundi 1 juin à 18h. Le planning est déjà consultable.")
+    expect(windowClosedText(closed[0], TZ, t)).toBe("Les inscriptions ouvrent le lundi 1er juin à 18h. Le planning est déjà consultable.")
     expect(windowClosedText(registrationState(published), TZ, t)).toBeNull()
   })
   it("says until when while open with a closing time", () => {

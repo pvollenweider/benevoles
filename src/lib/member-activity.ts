@@ -8,6 +8,7 @@
  * their date and the event they belong to. Pure; the loader reads the sources.
  */
 
+import { dateText } from "@/lib/dates"
 import { attendanceStateOf } from "./attendance-state"
 import { plural } from "./plural"
 
@@ -42,7 +43,7 @@ export type ActivitySources = {
   orgLog: { createdAt: Date; action: string; actorType?: string; changes?: unknown }[]
 }
 
-const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" })
+const day = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" })
 const shiftName = (s: { roleName: string; label: string; date: Date }) => `${s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName} (${day(s.date)})`
 
 const PROFILE_ACTIONS: Record<string, string> = {
@@ -54,7 +55,7 @@ const PROFILE_ACTIONS: Record<string, string> = {
 }
 
 const absenceDay = (key: unknown) => typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key)
-  ? new Date(`${key}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long", year: "numeric" })
+  ? dateText(new Date(`${key}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long", year: "numeric" })
   : null
 const absenceSpan = (from: string | null, until: string | null) => from && until ? (from === until ? `le ${from}` : `du ${from} au ${until}`) : null
 

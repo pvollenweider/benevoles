@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -68,7 +69,7 @@ const emptyChoices = (): Choices => ({ fields: {}, answerConflicts: {}, inviteCo
 
 const fieldValueLabel = (t: Texts, v: string | number | null, field: MergeableField) => {
   if (v === null || v === "") return t("fields.empty")
-  if (field === "birthDate" && typeof v === "number") return new Date(v).toLocaleDateString("fr-FR")
+  if (field === "birthDate" && typeof v === "number") return dateText(new Date(v), "fr", { timeZone: "UTC" })
   return String(v)
 }
 

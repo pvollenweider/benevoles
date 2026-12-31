@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
+
 /**
  * CHANGELOG.md, the only editorial source of what changed (Keep a Changelog, in French), read for
  * people rather than for developers: the public page /nouveautes (#757) and the product
@@ -170,10 +172,7 @@ export function repositoryLinks(markdown: string, repositoryUrl: string): string
   return markdown.replace(/\]\((?!\/|#|[a-z][a-z0-9+.-]*:)(?:\.\/)?([^)\s]+)\)/gi, (_match, target: string) => `](${repositoryUrl}/blob/main/${target})`)
 }
 
-const MONTHS =["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-
 /** "2026-10-06" as people read it: "6 octobre 2026" ("1er" for the first of the month). */
 export function formatReleaseDate(iso: string): string {
-  const [year, month, day] = iso.split("-").map(Number)
-  return `${day === 1 ? "1er" : day} ${MONTHS[month - 1]} ${year}`
+  return dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -62,7 +63,7 @@ export default async function AssistantsSettingsPage() {
   // A beta capability (« aiAssistants »): the switch while it can be adopted or is already on.
   const offer = mcpSwitchOffer(Boolean(org?.mcpEnabled), canAdopt, openBeta.includes("aiAssistants"))
   const tz = orgTimeZone(org)
-  const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: tz, day: "numeric", month: "long", year: "numeric" })
+  const day = (d: Date) => dateText(d, "fr", { timeZone: tz, day: "numeric", month: "long", year: "numeric" })
   const views: AssistantGrantView[] = grants.map((g) => ({
     id: g.id,
     clientName: g.clientName,

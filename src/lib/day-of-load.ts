@@ -6,6 +6,7 @@
  * for the refresh route the page polls (#1141): one query, the same facts both ways. Server only.
  */
 
+import { dateText } from "@/lib/dates"
 import { volunteeringOnly } from "./event-kind"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { orgTimeZone } from "./time-zone"
@@ -100,7 +101,7 @@ export async function loadDayOf(
       }))
       .sort((a, b) => a.lastName.localeCompare(b.lastName, "fr") || a.firstName.localeCompare(b.firstName, "fr")),
   }))
-  const clock = now.toLocaleTimeString("fr-CH", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  const clock = dateText(now, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
   const baseEvent: DayOfEventBase = { id: event.id, startDate: event.startDate, endDate: event.endDate }
   // Present only when selected above: the role's page leaves these columns unread.
   const registration = event as Partial<DayOfRegistrationWindow>

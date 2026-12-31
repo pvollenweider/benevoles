@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
@@ -48,7 +49,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       entityType: "Organization",
       entityId: id,
       target: organizationTarget(org),
-      detail: until ? `Jusqu'au ${until.toLocaleDateString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "long", year: "numeric" })}` : null,
+      detail: until ? `Jusqu'au ${dateText(until, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "long", year: "numeric" })}` : null,
     })
     return row
   })

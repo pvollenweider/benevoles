@@ -9,6 +9,7 @@
  *     chain that happens to have gaps just reads as a sequence of separate sentences instead
  *     of inventing a "which caused" that isn't backed by data.
  */
+import { dateText } from "@/lib/dates"
 import type { EventLogEntry, ShiftLabel } from "./event-log-read"
 import { APP_TIME_ZONE } from "./time-zone"
 import { listingChangeLabel } from "./event-visibility"
@@ -16,7 +17,7 @@ import { logValueLabel } from "./log-value-labels"
 import { ATTENDANCE_LABELS, type AttendanceState } from "./attendance-state"
 import { fmtDuration } from "./signup-recap"
 
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" })
+const dateFmt = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long" })
 
 
 /** The action an availability acknowledgement was given for (#1146, lot B), as stored in `via`. */
@@ -49,14 +50,14 @@ export function absenceAckEvidenceText(v: unknown): string | null {
   const e = v as { via?: unknown; fromDay?: unknown; untilDay?: unknown }
   if (typeof e.fromDay !== "string" || typeof e.untilDay !== "string") return null
   const how = typeof e.via === "string" && ACK_VIA_WORDS[e.via] ? ` (${ACK_VIA_WORDS[e.via]})` : ""
-  const days = e.fromDay === e.untilDay ? `le ${dateFmt.format(new Date(`${e.fromDay}T12:00:00Z`))}` : `du ${dateFmt.format(new Date(`${e.fromDay}T12:00:00Z`))} au ${dateFmt.format(new Date(`${e.untilDay}T12:00:00Z`))}`
+  const days = e.fromDay === e.untilDay ? `le ${dateFmt(new Date(`${e.fromDay}T12:00:00Z`))}` : `du ${dateFmt(new Date(`${e.fromDay}T12:00:00Z`))} au ${dateFmt(new Date(`${e.untilDay}T12:00:00Z`))}`
   return `absence déclarée ${days}${how}`
 }
 
 function fmtValue(v: unknown): string {
   if (v === null || v === undefined) return "—"
   if (typeof v === "boolean") return v ? "oui" : "non"
-  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return dateFmt.format(new Date(v))
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return dateFmt(new Date(v))
   return String(v)
 }
 
@@ -392,16 +393,16 @@ export function describeEntry(entry: Pick<EventLogEntry, "action" | "actorLabel"
 export function narrateChain(chain: EventLogEntry[], shiftLabels?: Record<string, ShiftLabel>, timeZone: string = APP_TIME_ZONE): string {
   if (chain.length === 0) return ""
 
-  const dayFmt = new Intl.DateTimeFormat("fr-FR", { timeZone, day: "numeric", month: "long" })
-  const dateTimeFmt = new Intl.DateTimeFormat("fr-FR", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
-  const timeFmt = new Intl.DateTimeFormat("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const dayFmt = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long" })
+  const dateTimeFmt = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+  const timeFmt = (d: Date) => dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
 
   const byId = new Map(chain.map((e) => [e.id, e]))
   const parts: string[] = []
   let lastDay = ""
 
   chain.forEach((entry, i) => {
-    const day = dayFmt.format(entry.createdAt)
+    const day = dayFmt(entry.createdAt)
     const sentence = buildSentence(entry, shiftLabels)
     const causedByPrevious = i > 0 && entry.causedByLogId != null && byId.get(entry.causedByLogId)?.id === chain[i - 1].id
 
@@ -416,8 +417,8 @@ export function narrateChain(chain: EventLogEntry[], shiftLabels?: Record<string
     }
 
     const withTime = day !== lastDay
-      ? `Le ${dateTimeFmt.format(entry.createdAt)} : ${sentence}.`
-      : `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)} à ${timeFmt.format(entry.createdAt)}.`
+      ? `Le ${dateTimeFmt(entry.createdAt)} : ${sentence}.`
+      : `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)} à ${timeFmt(entry.createdAt)}.`
     parts.push(withTime)
     lastDay = day
   })

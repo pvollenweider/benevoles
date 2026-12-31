@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import type { ProposalOperation, ProposalPreview } from "@/lib/mcp-change-proposals"
 import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
 import { conditionText, QUESTION_TYPE_LABEL, type QuestionType } from "@/lib/event-questions"
@@ -28,7 +29,7 @@ export type ReviewQuestion = { label: string; details: string[] }
 
 export type ProposalReview = { event: ReviewNewEvent | null; sectors: ReviewSectorLine[]; created: ReviewCreatedShift[]; edited: ReviewEditedShift[]; questions: ReviewQuestion[]; rescheduledPeople: number }
 
-const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+const longDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 const dayOf = (d: Date) => d.toISOString().slice(0, 10)
 const hours = (start: string, end: string) => `${start}–${end}${end <= start ? " (jusqu'au lendemain)" : ""}`
 const SCHEDULE = new Set(["date", "startTime", "endTime"])
@@ -159,12 +160,12 @@ export function appliedSentence(r: { eventCreated?: boolean; created: number; ed
 
 /** « 16 décembre à 15:44 », in the organisation's zone: written out, never « 16 déc. ». */
 export function proposalMoment(d: Date, timeZone: string): string {
-  const date = d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" })
-  const time = d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const date = dateText(d, "fr", { timeZone, day: "numeric", month: "long" })
+  const time = dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${date} à ${time}`
 }
 
 /** « 15 janvier », the day an unapplied proposal is deleted. */
 export function proposalExpiry(d: Date, timeZone: string): string {
-  return d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" })
+  return dateText(d, "fr", { timeZone, day: "numeric", month: "long" })
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { absentOn } from "@/lib/volunteer-absence-db"
 import { prisma } from "./prisma"
 import { acceptsRegistrations } from "./registration-window"
@@ -122,7 +123,7 @@ export async function promoteNextInWaitlist(shiftId: string, causedByLogId?: str
     })
     const orgSlug = next.event.organization.slug
     const confirmUrl = `${orgBaseUrl(orgSlug)}/waitlist/${registrationToken.reveal(next)}/confirm`
-    const expiresAtLabel = expiresAt.toLocaleDateString("fr-FR", {
+    const expiresAtLabel = dateText(expiresAt, "fr", {
       weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: orgTimeZone(next.event.organization),
     })
 

@@ -47,7 +47,7 @@ describe("absenceLengthSummary", () => {
     expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-03-31" }, "2031-01-01")).toEqual({ text: "22 jours, du lundi 10 mars au lundi 31 mars.", warning: null })
     expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-03-10" }, "2031-01-01")?.text).toBe("1 jour, le lundi 10 mars.")
     const long = absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2032-03-01" }, "2031-01-01")
-    expect(long?.text).toBe("358 jours, du lundi 10 mars au lundi 1 mars 2032.")
+    expect(long?.text).toBe("358 jours, du lundi 10 mars au lundi 1er mars 2032.")
     expect(long?.warning?.replace(/\u00a0/g, " ")).toBe("Plus de deux mois : vérifiez l'année.")
     expect(absenceLengthSummary({ fromDay: "2031-03-10", untilDay: "2031-06-10" }, "2031-01-01")?.warning).toMatch(/vérifiez l'année\.$/)
   })

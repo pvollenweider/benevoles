@@ -1,3 +1,4 @@
+import { dateText } from "@/lib/dates"
 import { describe, it, expect, afterAll, afterEach, vi } from "vitest"
 
 /**
@@ -118,7 +119,7 @@ describe.skipIf(!url)("periodic check, ORG_INACTIVITY=on, on Postgres (#811, #11
     expect(new Set(notices.map((d) => d.deactivationOn)).size).toBe(1)
     expect(notices.map((d) => d.previousDeactivationOn)).toEqual([null, null, null])
     // Each reminder dates the previous message instead of « a month ago ».
-    expect(notices[1].previousSentOn).toBe(at(0).toLocaleDateString("fr-FR", { timeZone: "Europe/Zurich", day: "numeric", month: "long", year: "numeric" }))
+    expect(notices[1].previousSentOn).toBe(dateText(at(0), "fr", { timeZone: "Europe/Zurich", day: "numeric", month: "long", year: "numeric" }))
     expect((await prisma.organization.findUniqueOrThrow({ where: { id: org.id } })).inactivityPlannedAt).toEqual(planned)
 
     // Not on the 75th night (still the announced day in Zurich), the night after.

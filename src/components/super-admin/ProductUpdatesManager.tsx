@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useState, useId } from "react"
 import { announce } from "@/lib/announce"
@@ -23,7 +24,7 @@ export type ProductUpdateSendRow = {
 }
 
 function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  return dateText(new Date(iso), "fr", { timeZone: undefined, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
 }
 
 export default function ProductUpdatesManager({

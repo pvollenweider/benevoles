@@ -92,7 +92,7 @@ describe("days without mission (#1171, lot 2)", () => {
   it("warns when the period is longer than the event, from its dates", () => {
     const form = { ...policyFormFrom(VALUES), offDay: { apply: "yes" as const, minOffDays: "1", windowDays: "7" } }
     const festival = { firstDay: "2026-07-01", lastDay: "2026-07-06" }
-    expect(offDayExample(form, festival)).toBe("Selon les dates de l'événement au chargement de la page, il compte 6 journées de service (du mercredi 1 juillet au lundi 6 juillet) : une période de 7 journées n'y tient jamais, la règle ne vérifierait rien. Choisissez 6 journées ou moins pour demander des jours sans mission.")
+    expect(offDayExample(form, festival)).toBe("Selon les dates de l'événement au chargement de la page, il compte 6 journées de service (du mercredi 1er juillet au lundi 6 juillet) : une période de 7 journées n'y tient jamais, la règle ne vérifierait rien. Choisissez 6 journées ou moins pour demander des jours sans mission.")
     expect(offDayExample({ ...form, offDay: { ...form.offDay, windowDays: "6" } }, festival)).toContain("chaque période de 6 journées d'affilée y est vérifiée")
     expect(offDayExample({ ...form, offDay: { ...form.offDay, apply: "no" } }, festival)).toBeNull()
   })

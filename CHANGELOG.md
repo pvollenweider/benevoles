@@ -41,10 +41,14 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, paramètres et comptes** (#1981) : les paramètres de l'organisation, l'équipe, les emails, les modèles de messages, le journal d'activité, les assistants IA, la recherche, le compte, l'agenda, la double authentification et les pages de connexion prennent aussi leurs textes dans des fichiers à part, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, affectations** (#1981) : les affectations en brouillon, les propositions d'affectations, l'affectation selon les disponibilités, l'aperçu de la page publique et les pièces communes des écrans (confirmations, liens d'aide, « Aller au contenu ») prennent aussi leurs textes dans des fichiers à part, sans un mot changé. <!-- interne -->
 - **Catalogue de textes, espace super admin** (#1981) : les statistiques, les organisations, la vérification d'inactivité, les inscriptions et blocages, les communications, la santé du service, le journal, la bêta, les avis sur les vidéos et le profil prennent aussi leurs textes dans des fichiers à part, sans un mot changé. <!-- interne -->
+- **Dates et heures** (#1981) : une seule fonction, `dateText` (`src/lib/dates.ts`), écrit les jours et les heures ; elle demande toujours le fuseau horaire, et un test refuse une date écrite ailleurs. Une deuxième langue les changera toutes d'un coup. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé
 
+- **Dates** : le premier jour du mois s'écrit « 1er juin », plus « 1 juin », sur les pages, dans les emails et dans les documents à imprimer.
+- **Pointage** : la note sous les tâches d'un créneau vouvoie les organisateurs : « Vous pourrez cocher à partir du… ».
+- **Affiche avec le code QR** : ses dates ne dépendent plus du fuseau horaire de l'ordinateur, qui pouvait afficher la veille.
 - **Récapitulatif du mois** : l'email écrit « Tes créneaux d'août », et non « de août » ; de même pour avril et octobre.
 - **Guides** : relus face à l'application, ils emploient les mêmes mots que les écrans. La description d'un créneau est bien publique, sous « Détails », et l'étape d'un événement se lit à côté de son titre. « Mes inscriptions » donne les deux adresses, celle de toutes tes inscriptions et celle d'un seul événement. « Exporter et conserver ses données » résume les durées de conservation en cinq lignes, au-dessus du tableau complet.
 - **Documents internes** : l'état du passage à PostgreSQL 19, celui des activités régulières et celui des constats A3 et A4 de l'audit du connecteur MCP sont à jour. <!-- interne -->

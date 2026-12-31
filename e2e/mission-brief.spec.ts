@@ -82,7 +82,7 @@ test("the next shift with the event's place, instructions and pages, and the day
   await expect(brief.getByRole("term")).toHaveText(["Quand", "Lieu", "Contact le jour J", "Responsable du poste", "À savoir"])
   await expect(brief.getByText(LEADER)).toBeVisible()
   expect(await page.content()).not.toContain(LEADER_EMAIL)
-  await expect(brief.getByText(/mardi 1 octobre, 10:00/)).toBeVisible()
+  await expect(brief.getByText(/mardi 1er octobre, 10:00/)).toBeVisible()
   await expect(brief.getByText("Salle communale")).toBeVisible()
   await expect(brief.getByRole("link", { name: /^Voir sur la carte/ })).toHaveAttribute("href", /openstreetmap\.org\/\?mlat=46\.2&mlon=6\.1/)
   await expect(brief.getByRole("link", { name: `${PHONE}, appeler ${NAME}` })).toHaveAttribute("href", "tel:0791112233")

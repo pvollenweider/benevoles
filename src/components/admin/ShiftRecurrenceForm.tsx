@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -42,7 +43,7 @@ const RHYTHMS: readonly Rhythm[] = ["weekly", "biweekly", "monthly"]
 
 /** Long weekday, never « ven. »: an abbreviation is read letter by letter by screen readers. */
 const fmtDay = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
 type Props = {
   panelId?: string

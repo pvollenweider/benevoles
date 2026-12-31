@@ -277,7 +277,7 @@ describe("evaluateWorkload: days without mission", () => {
   it("1 in 6 over a 6-day festival: every day worked is caught, one day off passes", () => {
     const all = offday(days(1, 6), rule(1, 6))
     expect(all).toEqual([expect.objectContaining({ rule: "offday", serviceDay: "2026-07-01", minutes: 0, limit: 1 })])
-    expect(workloadFindingMessage(all[0], rule(1, 6))).toBe("Du mercredi 1 juillet au lundi 6 juillet : 6 journées de service d'affilée, toutes avec une mission. Cet événement demande au moins 1 jour sans mission sur 6 journées de service.")
+    expect(workloadFindingMessage(all[0], rule(1, 6))).toBe("Du mercredi 1er juillet au lundi 6 juillet : 6 journées de service d'affilée, toutes avec une mission. Cet événement demande au moins 1 jour sans mission sur 6 journées de service.")
     expect(offday([...days(1, 3), ...days(5, 6)], rule(1, 6))).toEqual([])
   })
 
@@ -290,7 +290,7 @@ describe("evaluateWorkload: days without mission", () => {
     const f = offday(days(1, 8), rule(1, 7, tenDays))
     expect(f).toHaveLength(1)
     expect(f[0]).toEqual(expect.objectContaining({ serviceDay: "2026-07-01", minutes: 0 }))
-    expect(workloadFindingMessage(f[0], rule(1, 7, tenDays))).toMatch(/^Du mercredi 1 juillet au mercredi 8 juillet : 8 journées de service d'affilée/)
+    expect(workloadFindingMessage(f[0], rule(1, 7, tenDays))).toMatch(/^Du mercredi 1er juillet au mercredi 8 juillet : 8 journées de service d'affilée/)
   })
 
   it("counts empty days of the event as days off, and says how many were found when some", () => {

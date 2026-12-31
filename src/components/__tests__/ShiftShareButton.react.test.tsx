@@ -26,7 +26,7 @@ function setNavigator(props: Record<string, unknown>) {
 
 async function openPanel(fetchMock: ReturnType<typeof vi.fn>) {
   vi.stubGlobal("fetch", fetchMock)
-  render(<ShiftShareButton eventId="evt-1" shiftId="s1" shiftName="Bar, sam. 1 juin, 18h–20h" />)
+  render(<ShiftShareButton eventId="evt-1" shiftId="s1" shiftName="Bar, sam. 1er juin, 18h–20h" />)
   fireEvent.click(screen.getByRole("button", { name: /^Partager ce créneau/ }))
   const dialog = await screen.findByRole("dialog", { name: "Partager ce créneau" })
   await within(dialog).findByText(LINK.url)

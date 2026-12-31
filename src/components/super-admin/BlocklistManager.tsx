@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -16,7 +17,7 @@ type Block = { id: string; kind: string; label: string; reason: string; expiresA
 
 const KINDS = ["email", "domain", "ip"] as const satisfies readonly BlockKind[]
 const inputClass = "w-full rounded-xl border border-gray-500 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-const when = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" })
+const when = (iso: string) => dateText(new Date(iso), "fr", { timeZone: undefined, day: "numeric", month: "short", year: "numeric" })
 
 /**
  * Block list of the self-service sign-up (#810, part 5): add an address, a domain (a common mail

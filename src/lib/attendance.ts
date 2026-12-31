@@ -58,7 +58,7 @@ const oneLine = (v: string | null | undefined) => (v ?? "").replace(/\r?\n/g, " 
 export function formatCheckIn(d: Date | null, timeZone: string): string {
   if (!d) return ""
   // Assembled from parts: locale output varies (separators, non-breaking spaces) across runtimes.
-  const parts = new Intl.DateTimeFormat("fr-CH", { timeZone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d)
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d)
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
   return `${get("day")}.${get("month")}.${get("year")} ${get("hour")}:${get("minute")}`
 }

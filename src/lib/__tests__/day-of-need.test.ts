@@ -63,7 +63,7 @@ describe("registrations closed on the day (#1304)", () => {
   it("names what blocks: the switch, an opening date not reached, a closing date passed", () => {
     expect(notificationBlockedText({ open: false, reason: "closed", opensAt: null, closesAt: null }, TZ)).toContain("case « Inscriptions ouvertes »")
     expect(notificationBlockedText({ open: false, reason: "not_yet", opensAt, closesAt: null }, TZ)).toContain("date d'ouverture, le vendredi 10 juillet à 18h, n'est pas atteinte")
-    expect(notificationBlockedText({ open: false, reason: "ended", opensAt: null, closesAt }, TZ)).toContain("date de fermeture, le mercredi 1 juillet à 22h, est passée")
+    expect(notificationBlockedText({ open: false, reason: "ended", opensAt: null, closesAt }, TZ)).toContain("date de fermeture, le mercredi 1er juillet à 22h, est passée")
     expect(notificationBlockedText({ open: false, reason: "not_published", opensAt: null, closesAt: null }, TZ)).toContain("n'est pas publié")
     expect(notificationBlockedText({ open: true, closesAt: null }, TZ)).toBeNull()
   })

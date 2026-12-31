@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useState, useId, useRef, useLayoutEffect } from "react"
 import { flushSync } from "react-dom"
@@ -37,7 +38,7 @@ function toRow(m: MilestoneResponse): MilestoneRow {
 
 // The due day as picked (stored at midnight UTC), whatever the browser's zone.
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+  return dateText(new Date(iso), "fr", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
 }
 
 const primaryButton =

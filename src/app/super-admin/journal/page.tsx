@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
@@ -59,7 +60,7 @@ export default async function OperatorJournalPage() {
             {entries.map((e) => (
               <tr key={e.id}>
                 <td className="px-4 py-2 text-gray-800 whitespace-nowrap tabular-nums">
-                  <time dateTime={e.createdAt.toISOString()}>{e.createdAt.toLocaleString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
+                  <time dateTime={e.createdAt.toISOString()}>{dateText(e.createdAt, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
                 </td>
                 <th scope="row" className="px-4 py-2 text-left font-medium text-gray-900">{operatorActionLabel(e.action)}</th>
                 <td className="px-4 py-2 text-gray-800 break-words">{e.target}</td>

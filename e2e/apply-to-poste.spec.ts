@@ -31,7 +31,7 @@ test("places and label applied to the whole event, across two days", async ({ pa
   await page.goto(`/admin/events/${event.id}/shifts`)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 
-  const firstDay = page.getByRole("region", { name: /Planning du mardi 1 octobre/i })
+  const firstDay = page.getByRole("region", { name: /Planning du mardi 1er octobre/i })
   const secondDay = page.getByRole("region", { name: /Planning du mercredi 2 octobre/i })
   await firstDay.getByRole("button", { name: /^Bar, 10h–12h/ }).click()
   const popover = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: /^Bar ?, de 10h à 12h/ }) })
@@ -57,5 +57,5 @@ test("places and label applied to the whole event, across two days", async ({ pa
   // And it is saved.
   await page.reload()
   await expect(page.getByRole("region", { name: /Planning du mercredi 2 octobre/i }).getByRole("button", { name: /^Bar, 10h–12h, Bar soir, 0\/5 inscrit/ })).toBeVisible()
-  await expect(page.getByRole("region", { name: /Planning du mardi 1 octobre/i }).getByRole("button", { name: /^Bar, 14h–16h, Bar soir, 0\/5 inscrit/ })).toBeVisible()
+  await expect(page.getByRole("region", { name: /Planning du mardi 1er octobre/i }).getByRole("button", { name: /^Bar, 14h–16h, Bar soir, 0\/5 inscrit/ })).toBeVisible()
 })

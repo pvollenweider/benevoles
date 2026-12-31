@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { printLogoHtml, type OrgLogo } from "./org-logo"
 import { emergencyNoteFor, readBeforePages, shiftInfoLines, shiftInfoText, type ShiftInfo, type ShiftInfoLine } from "./shift-info"
 import { buildDayParts, ganttColumnWidths, type ShiftRow } from "./pdf-export-gantt"
@@ -151,12 +152,12 @@ export const esc = (s: string | null | undefined) =>
   (s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 const fmtDay = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 const fmtDayShort = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 /** Spoken form of the short day header: « samedi 5 décembre », without the year (the document has it). */
 const fmtDayLong = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 const fmtRange = (s: string, e: string) => `${s}–${e}`
 const fullName = (v: SheetVolunteer) => personName(v)
 const shiftName = (s: SheetShift) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)

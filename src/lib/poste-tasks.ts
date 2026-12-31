@@ -13,6 +13,7 @@
  * Pure and client-safe (no Prisma): poste-tasks-server.ts loads, these functions decide.
  */
 
+import { dateText } from "@/lib/dates"
 import { shiftEndsAt, shiftStartsAt } from "./cancel-deadline"
 
 export const POSTE_TASKS_MAX = 10
@@ -136,11 +137,11 @@ export type ShiftTasksView = {
   tasks: ShiftTaskView[]
 }
 
-const dayFormat = new Intl.DateTimeFormat("fr-CH", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+const dayFormat = (d: Date) => dateText(d, "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
 
 /** « Bar, samedi 4 juillet, 18:00 à 22:00 », numbered when two shifts would read the same. */
 export function shiftTaskHeadings(shifts: readonly ShiftTasksView[]): Map<string, string> {
-  const base = shifts.map((s) => `${s.roleName}${s.label && s.label !== s.roleName ? ` (${s.label})` : ""}, ${dayFormat.format(new Date(`${s.date}T00:00:00Z`))}, ${s.startTime} à ${s.endTime}`)
+  const base = shifts.map((s) => `${s.roleName}${s.label && s.label !== s.roleName ? ` (${s.label})` : ""}, ${dayFormat(new Date(`${s.date}T00:00:00Z`))}, ${s.startTime} à ${s.endTime}`)
   return new Map(shifts.map((s, i) => {
     const same = base.filter((b) => b === base[i]).length > 1
     return [s.shiftId, same ? `${base[i]} (${base.slice(0, i + 1).filter((b) => b === base[i]).length})` : base[i]]

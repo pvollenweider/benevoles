@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -44,7 +45,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
   const now = new Date()
   const entries = volunteerHourEntries(data.registrations, timeZone)
   const period = defaultPeriod(now, timeZone)
-  const generatedAt = now.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  const generatedAt = dateText(now, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
 
   return (
     <ViewTexts views={["certificate"]}>

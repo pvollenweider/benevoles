@@ -143,7 +143,7 @@ describe("the view of the section", () => {
     expect(view.today).toBe("2026-11-16")
     expect(view.maxUntil).toBe("2026-12-16")
     expect(view.maxUntilLabel).toBe("16 décembre 2026")
-    expect(autoApprovalStateSentence(view)).toBe("Activée jusqu'au 20 novembre 2026 inclus, par Opérateur le 1 novembre 2026 à 10:00.")
+    expect(autoApprovalStateSentence(view)).toBe("Activée jusqu'au 20 novembre 2026 inclus, par Opérateur le 1er novembre 2026 à 10:00.")
     expect(autoApprovalCounterSentences(view)).toEqual(["Aujourd'hui : 3 sur 20", "Depuis l'activation : 12"])
     expect(view.cutOffNotice).toBeNull()
   })

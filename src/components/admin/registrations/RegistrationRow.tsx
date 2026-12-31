@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import StatusBadge from "../StatusBadge"
 import { contactPhoneLines } from "@/lib/contact-phone"
@@ -78,7 +79,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
           )}
           {attendance === "present" && reg.checkedInAt && (
             <span className="inline-flex items-center rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800">
-              <span aria-hidden="true">✓ </span>{t.rich("row.present", { time: new Date(reg.checkedInAt).toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+              <span aria-hidden="true">✓ </span>{t.rich("row.present", { time: dateText(new Date(reg.checkedInAt), "fr", { timeZone, hour: "2-digit", minute: "2-digit" }), span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </span>
           )}
           {attendance === "absent" && (

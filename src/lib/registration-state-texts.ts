@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import type { useTranslations } from "next-intl"
 
 /**
@@ -35,7 +36,7 @@ export function offerDeadlineText(expiresAt: string | Date | null | undefined, t
   const d = new Date(expiresAt)
   if (Number.isNaN(d.getTime())) return null
   return t("offerDeadline", {
-    day: d.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" }),
-    time: d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }),
+    day: dateText(d, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" }),
+    time: dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" }),
   })
 }

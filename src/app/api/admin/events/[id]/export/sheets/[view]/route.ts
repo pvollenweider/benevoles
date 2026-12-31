@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
@@ -60,7 +61,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     eventTitle: event.title,
     organizationName: event.organization.name,
     logo: orgLogoOf(guard.organizationId, event.organization.logo),
-    printedAt: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone }),
+    printedAt: dateText(new Date(), "fr", { dateStyle: "short", timeStyle: "short", timeZone }),
     leaders: event.sectorLeaders,
     answers: forAnswers ? answerSummary(forAnswers.questions, forAnswers.registrations) : undefined,
     sectorCaption: sectorFilterCaption(sector.filter),

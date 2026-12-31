@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -25,7 +26,7 @@ type Props = {
 }
 
 const formatDay = (iso: string, timeZone: string) =>
-  new Date(iso).toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(iso), "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
 
 /** « C'est … » read after a colon: lower-case first letter. */
 const afterColon = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)

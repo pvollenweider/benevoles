@@ -34,7 +34,7 @@ describe("EventPageClient — server-rendered data", () => {
     const html = renderToString(inFrench(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />))
     expect(html).toContain("Fête d&#x27;été")
     expect(html).toContain("Rendez-vous à l&#x27;entrée.")
-    expect(html).toContain("samedi 1 juin")
+    expect(html).toContain("samedi 1er juin")
     expect(html).toContain('data-shift-id="s1"')
     expect(html).not.toContain("Chargement")
   })

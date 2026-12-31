@@ -20,7 +20,7 @@ export type SignupConfirmationDetails = {
   firstShifts: { label: string; roleName: string; date: string; startTime: string; endTime: string; waitlist: boolean; requiresApproval: boolean }[]
   /** While the request waits; null otherwise. */
   identity: ConfirmationIdentity | null
-  /** « vendredi 1 novembre » and « 18:00 », or null once settled. */
+  /** « vendredi 1er novembre » and « 18:00 », or null once settled. */
   deadline: { day: string; time: string } | null
   counts: { active: number; requested: number; waiting: number } | null
 }

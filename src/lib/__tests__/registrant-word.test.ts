@@ -20,7 +20,7 @@ const event = { title: "Fête", description: null, startDate: new Date("2026-06-
 
 /** Every sentence that follows the word. */
 const everySentence = (word: "benevole" | "membre") => [
-  registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), textsOf("signupForm")("consent", { word }), wantedOn(word, "le 1 juin"),
+  registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), textsOf("signupForm")("consent", { word }), wantedOn(word, "le 1er juin"),
   textsOf("signupFields")("visibility.anonymous", { word }), textsOf("signupFields")("visibility.minor", { word }), textsOf("eventPage")("roster.explain", { word }),
   textsOf("shiftRoster")("othersAlone", { count: 1, word }), textsOf("shiftRoster")("othersAfterNames", { count: 3, word }), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
@@ -81,7 +81,7 @@ describe("an activity, shared or listed", () => {
 })
 
 describe("member invitation email", () => {
-  const data: MemberInviteEmailData = { to: "m@example.org", memberName: "Mia", organizationName: "Le Club", registrantWord: "membre", eventKind: "benevolat", eventTitle: "Fête", eventDate: "lundi 1 juin", eventLocation: null, orgSlug: "club", eventSlug: "fete", message: null, token: "t" }
+  const data: MemberInviteEmailData = { to: "m@example.org", memberName: "Mia", organizationName: "Le Club", registrantWord: "membre", eventKind: "benevolat", eventTitle: "Fête", eventDate: "lundi 1er juin", eventLocation: null, orgSlug: "club", eventSlug: "fete", message: null, token: "t" }
   const all = (d: MemberInviteEmailData) => { const m = renderMemberInvite(memberInvitePayload(d)); return `${m.subject}\n${m.text}\n${m.html}` }
 
   it("follows the word set when the email was created", () => {

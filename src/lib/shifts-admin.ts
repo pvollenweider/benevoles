@@ -7,6 +7,7 @@
  * component so it can be tested on its own.
  */
 
+import { dateText } from "@/lib/dates"
 import { cancelShiftRecap, deleteShiftRecap, shiftWhen, type ActionRecap } from "./action-recap"
 import { fmt } from "./gantt-utils"
 import { spokenShiftName, spokenTimeRange } from "./spoken-time"
@@ -59,9 +60,9 @@ export function normalizeTime(val: string): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
 }
 
-/** "samedi 1 juin". */
+/** "samedi 1er juin". */
 export function fmtLongDate(iso: string): string {
-  return new Date(iso + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(iso + "T00:00:00Z"), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 const active = <S extends ShiftLike>(shifts: S[]) => shifts.filter((s) => s.status !== "cancelled")

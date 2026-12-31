@@ -163,7 +163,7 @@ describe("outcome wording (#1172 review)", () => {
     // Runs are told apart by their ordinal, never by a draw number (owner decision 2026-10-31).
     const base = { ordinal: 3, status: "finished", outcome: "proven_impossible", writtenAt: new Date(), writtenCount: 29, coverage: { filled: 29, seats: 31 } }
     expect(historyEntry(base, "30 octobre à 22:59")).toBe("Proposition 3, 30 octobre à 22:59\u00a0: couverture complète impossible, 29 places couvertes sur 31, 29 affectations écrites")
-    expect(historyEntry({ ...base, ordinal: 1, writtenAt: null, coverage: null, status: "failed", outcome: null }, "1 mai à 10:00")).toBe("Proposition 1, 1 mai à 10:00\u00a0: échec du calcul, rien d'écrit")
+    expect(historyEntry({ ...base, ordinal: 1, writtenAt: null, coverage: null, status: "failed", outcome: null }, "1er mai à 10:00")).toBe("Proposition 1, 1er mai à 10:00\u00a0: échec du calcul, rien d'écrit")
     expect(historyEntry(base, "x")).not.toMatch(/tirage|graine|seed/i)
     expect(runLine(3, "31 octobre à 14:05")).toBe("Proposition 3, lancée le 31 octobre à 14:05.")
   })
@@ -196,7 +196,7 @@ describe("« Proposer une autre répartition » (owner decision 2026-10-31)", ()
     expect(runTone(none)).toBe("neutral")
     expect(anotherOffer({ ...none, stale: [], report: null })).toBe("button")
     expect(NO_OTHER_SENTENCE).toBe("Aucune autre répartition trouvée avec ces données et ces réglages. Vos brouillons n'ont pas changé.")
-    expect(historyEntry({ ...none, ordinal: 4, writtenAt: null, writtenCount: 0, coverage: null }, "1 mai à 10:00")).toBe("Proposition 4, 1 mai à 10:00\u00a0: aucune autre répartition, rien d'écrit")
+    expect(historyEntry({ ...none, ordinal: 4, writtenAt: null, writtenCount: 0, coverage: null }, "1er mai à 10:00")).toBe("Proposition 4, 1er mai à 10:00\u00a0: aucune autre répartition, rien d'écrit")
   })
 
   it("asks before replacing proposed drafts, with its own words", () => {

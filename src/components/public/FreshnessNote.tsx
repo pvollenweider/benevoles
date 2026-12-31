@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { freshness, freshnessDate, type FreshnessDates } from "@/lib/freshness"
 import FreshnessBadge from "./FreshnessBadge"
 
-const longDate = (d: Date) => d.toLocaleDateString("fr-CH", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const longDate = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 /**
  * Under the title of a unit or a video page (#763): the label, then the sentence with its date,

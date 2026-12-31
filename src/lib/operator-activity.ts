@@ -12,6 +12,7 @@
  * previous one. Drafts and archived events never count; unlisted events are published, so they do.
  */
 
+import { dateText, dayOfMonthText } from "@/lib/dates"
 import { APP_TIME_ZONE } from "./time-zone"
 import { isoDay } from "./iso-day"
 
@@ -245,9 +246,6 @@ export function busiestHour(buckets: readonly HourBucket[]): HourBucket | null {
   return best
 }
 
-const WEEKDAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-
 /** « jeudi 9 juillet, de 18h à 19h » for a bucket returned by the SQL aggregate. */
 export function hourBucketLabel(hour: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2})/.exec(hour)
@@ -256,7 +254,7 @@ export function hourBucketLabel(hour: string): string {
   const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
   const start = Number(localHour)
   const next = (start + 1) % 24
-  return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}, de ${start}h à ${next}h`
+  return `${dateText(date, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })}, de ${start}h à ${next}h`
 }
 
 export function busiestHourSentence(bucket: HourBucket | null): string {
@@ -275,9 +273,9 @@ export function civilDayOffset(day: string, today: string): number {
 
 // ── Formatting ──────────────────────────────────────────────────────────────────────────────
 
-const fullDate = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
-const dayOfMonth = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric" })
-const monthAndYear = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", month: "long", year: "numeric" })
+const fullDate = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const dayOfMonth = (d: Date) => dayOfMonthText(d, "fr", "UTC")
+const monthAndYear = (d: Date) => dateText(d, "fr", { timeZone: "UTC", month: "long", year: "numeric" })
 
 /** « 10 juillet 2026 », « 10–12 juillet 2026 » or « 30 juin – 2 juillet 2026 » (stored days, read in UTC). */
 export function eventDatesLabel(startDate: Date | string, endDate: Date | string): string {
@@ -285,11 +283,11 @@ export function eventDatesLabel(startDate: Date | string, endDate: Date | string
   const end = isoDay(endDate)
   const startAt = new Date(`${start}T00:00:00Z`)
   const endAt = new Date(`${end}T00:00:00Z`)
-  if (start === end) return fullDate.format(startAt)
+  if (start === end) return fullDate(startAt)
   if (start.slice(0, 4) === end.slice(0, 4) && start.slice(0, 7) === end.slice(0, 7)) {
-    return `${dayOfMonth.format(startAt)}–${dayOfMonth.format(endAt)} ${monthAndYear.format(endAt)}`
+    return `${dayOfMonth(startAt)}–${dayOfMonth(endAt)} ${monthAndYear(endAt)}`
   }
-  return `${fullDate.format(startAt)} – ${fullDate.format(endAt)}`
+  return `${fullDate(startAt)} – ${fullDate(endAt)}`
 }
 
 /** Filled share of an event, 0–100; null when its shifts have no place at all. */

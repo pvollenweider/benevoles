@@ -26,14 +26,14 @@ test("a tapped bar is pressed; the selection card and one « Continuer » follow
   // The day (10h–16h) fits the phone's width: no « Fais défiler » sentence above the chart.
   await page.addInitScript(() => localStorage.setItem("benevoles:public-shift-view", "frise"))
   await page.goto(`/${event.slug}?org=default`)
-  const region = page.getByRole("region", { name: "Planning du mardi 1 octobre" })
+  const region = page.getByRole("region", { name: "Planning du mardi 1er octobre" })
   const bar = region.getByRole("button", { name: /^10h–12h \d+\/\d+, Bar\b/ })
   await waitForHydration(bar)
 
   await expect(page.getByRole("main")).toMatchAriaSnapshot(`
     - main:
-      - heading "mardi 1 octobre" [level=2]
-      - region "Planning du mardi 1 octobre":
+      - heading "mardi 1er octobre" [level=2]
+      - region "Planning du mardi 1er octobre":
         - button /^10h–12h \\d+.\\d+, Bar\\W+sélectionner/ [pressed=false]
         - button /^14h–16h \\d+.\\d+, Accueil\\W+sélectionner/ [pressed=false]
   `)
@@ -41,7 +41,7 @@ test("a tapped bar is pressed; the selection card and one « Continuer » follow
   await bar.tap()
   await expect(page.getByRole("main")).toMatchAriaSnapshot(`
     - main:
-      - region "Planning du mardi 1 octobre":
+      - region "Planning du mardi 1er octobre":
         - button /^10h–12h \\d+.3, Bar\\W+désélectionner \\(\\d+ places? libres? sur 3\\)$/ [pressed]
         - button /^14h–16h \\d+.\\d+, Accueil\\W+sélectionner/ [pressed=false]
       - button "Retirer Bar de la sélection"
