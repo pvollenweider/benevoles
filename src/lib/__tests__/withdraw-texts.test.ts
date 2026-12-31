@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import { cancelRefusedError, cancelUntilText } from "../cancel-deadline"
+import { deadlineMoment } from "../cancel-deadline"
+import { frenchCancelDeadline } from "../cancel-deadline-answer"
+import { cancelRefusedError } from "../cancel-deadline-text"
 import { WITHDRAWABLE_STATUSES } from "../volunteer-withdraw"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen } from "../withdraw-texts"
 
@@ -65,7 +67,7 @@ describe("a failure", () => {
   })
 
   it.each(["ended", "started", "deadline"] as const)("too late (%s): the same words as the server", (reason) => {
-    expect(withdrawFailureText({ status: 409, reason, error: "other" }, t, "Les Amis")).toBe(cancelRefusedError(reason))
+    expect(withdrawFailureText({ status: 409, reason, error: "other" }, t, "Les Amis")).toBe(cancelRefusedError(frenchCancelDeadline, reason))
   })
 
   it("a reason unknown here shows the server's sentence, else a general one", () => {
@@ -77,7 +79,7 @@ describe("a failure", () => {
 it("the deadline reads as in the reminder emails", () => {
   const at = new Date("2026-07-02T08:00:00Z")
   expect(cancelUntil(at, "Europe/Zurich", t)).toBe("Tu peux annuler toi-même jusqu'au jeudi 2 juillet à 10:00.")
-  expect(cancelUntil(at, "Europe/Zurich", t)).toBe(cancelUntilText(at, "Europe/Zurich"))
+  expect(frenchCancelDeadline("until", { moment: deadlineMoment(at, "Europe/Zurich"), team: "l'équipe" }).startsWith(cancelUntil(at, "Europe/Zurich", t))).toBe(true)
 })
 
 it("the message's hint counts, says who reads it and that no reason is needed", () => {

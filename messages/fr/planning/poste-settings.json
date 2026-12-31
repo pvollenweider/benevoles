@@ -53,7 +53,19 @@
   "meal": {
     "label": "Poste « {role} » : repas sur le pouce possible sur ses créneaux",
     "mixed": "Pour l'instant : sur certains créneaux seulement.",
-    "hint": "Tous les créneaux du poste suivent : cochée, sur tous ; décochée, sur aucun. Chaque créneau peut ensuite être réglé dans sa fiche. Le repas peut se prendre pendant ces missions, qui restent comptées comme du travail. Retirer ce réglage est refusé s'il privait quelqu'un de sa pause repas."
+    "hint": "Tous les créneaux du poste suivent : cochée, sur tous ; décochée, sur aucun. Chaque créneau peut ensuite être réglé dans sa fiche. Le repas peut se prendre pendant ces missions, qui restent comptées comme du travail. Retirer ce réglage est refusé s'il privait quelqu'un de sa pause repas.",
+    "button": {
+      "all": "Repas : sur le pouce",
+      "some": "Repas : sur certains créneaux",
+      "none": "Repas : non"
+    },
+    "name": {
+      "all": "Repas : sur le pouce, poste « {role} », possible sur tous ses créneaux",
+      "some": "Repas : sur certains créneaux, poste « {role} », repas sur le pouce possible",
+      "none": "Repas : non, poste « {role} » sans repas sur le pouce"
+    },
+    "on": "Poste « {role} » : repas sur le pouce possible sur tous ses créneaux.",
+    "off": "Poste « {role} » : repas sur le pouce retiré de tous ses créneaux."
   },
   "color": {
     "failed": "Erreur lors du changement de couleur.",
@@ -124,7 +136,13 @@
     "new": "Nouvelle tâche",
     "add": "Ajouter la tâche",
     "full": "Maximum de {max} tâches atteint.",
-    "added": "Tâche ajoutée, {number} sur {max}."
+    "added": "Tâche ajoutée, {number} sur {max}.",
+    "problems": {
+      "tooMany": "Un poste a {max} tâches au plus.",
+      "empty": "Écrivez la tâche ou retirez la ligne.",
+      "tooLong": "Une tâche fait {max} caractères au plus.",
+      "duplicate": "« {label} » est déjà dans la liste."
+    }
   },
   "title": "Postes",
   "close": "Fermer",

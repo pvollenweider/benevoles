@@ -21,7 +21,7 @@ import { moveRole, moveRoleInGroup, roleMoveBoundaryMessage, roleMoveMessage, ty
 import { RoleColorPicker, RoleLimitForm, RoleMealForm, RoleOverlapForm, RoleReserveForm, RoleSectorForm } from "./RoleSettings"
 import RoleTasksForm, { type TaskEditor } from "./RoleTasksForm"
 import { taskDrafts, type PosteTaskRow } from "@/lib/poste-tasks"
-import { posteMealOnTheGo, posteMealOnTheGoLabel } from "@/lib/meal-on-the-go"
+import { posteMealOnTheGo } from "@/lib/meal-on-the-go"
 import type { RawShift } from "./types"
 import SectorsSection from "./SectorsSection"
 import type { AdminSectorsState } from "../ShiftsManager"
@@ -517,7 +517,6 @@ export default function RoleManagerPanel({
           const answerQuestion = conditionQuestions.find((q) => q.id === answerCondition?.questionId)
           const cumulable = overlapAllowedOf(role)
           const meal = posteMealOnTheGo(shifts, role)
-          const mealLabel = posteMealOnTheGoLabel(meal, role)
           const taskCount = taskLists.get(role)?.length ?? 0
           const roleSectorId = sectorsInUse ? sectorOfRole(role) : null
           return (
@@ -669,10 +668,10 @@ export default function RoleManagerPanel({
                       disabled={isBusy}
                       aria-expanded={mealRole === role}
                       aria-controls={mealRole === role ? `meal-form-${i}` : undefined}
-                      aria-label={mealLabel.name}
+                      aria-label={t(`meal.name.${meal}`, { role })}
                       className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                     >
-                      {mealLabel.text}
+                      {t(`meal.button.${meal}`)}
                     </button>
                   )}
                   {sectorsInUse && (liveSectors.length > 0 || roleSectorId) && (

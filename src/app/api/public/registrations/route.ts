@@ -13,7 +13,8 @@ import { formatCalendarDay, generateToken } from "@/lib/utils"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { buildSignupNotifications, type CreatedRegistration } from "@/lib/signup-notifications"
 import { groupsConfirmation, queueAddedShiftsConfirmation } from "@/lib/notifications/added-shifts-confirmation"
-import { cancelPolicySentence } from "@/lib/cancel-deadline"
+import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
+import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { logEvent } from "@/lib/event-log"
 import { reportError } from "@/lib/report-error"
@@ -654,7 +655,7 @@ export async function POST(req: Request) {
               eventTitle: event.title,
               orgSlug: event.organization.slug,
               confirmationMessage: event.confirmationMessage ?? undefined,
-              cancelNotice: cancelPolicySentence(event, event.organization.name),
+              cancelNotice: cancelPolicySentence(frenchCancelDeadline, event, event.organization.name),
               eventId,
             },
             registrationIds: activeCreated.map((r) => r.id),

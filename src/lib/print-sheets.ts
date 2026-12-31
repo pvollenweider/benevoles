@@ -15,7 +15,7 @@ import { placesInWords, staffingStateText } from "./staffing-text"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
 import { compareCodeUnits } from "./sort-order"
-import { pluralNoun as plural } from "./plural"
+import { frenchSheets as say } from "./print-sheets-answer"
 
 /**
  * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
@@ -27,14 +27,15 @@ import { pluralNoun as plural } from "./plural"
  * loads the data and calls renderSheet.
  */
 
+/** The seven sheets; their names and descriptions are in the catalogue (view `printSheets`). */
 export const SHEET_VIEWS = [
-  { id: "day", name: "Planning par jour", description: "Pour chaque jour, la frise des postes avec les prénoms dans les créneaux, puis le détail avec les places libres.", audience: "volunteers" },
-  { id: "role", name: "Planning par poste", description: "Une page par poste : ses créneaux, ses bénévoles, son responsable. À donner à chaque responsable.", audience: "volunteers" },
-  { id: "week", name: "Planning de la semaine", description: "Une page par semaine, ou tous les jours sur une page : les jours en colonnes, les horaires en lignes, les prénoms et le nombre d'inscrits dans chaque case. À afficher pour des permanences.", audience: "volunteers" },
-  { id: "individual", name: "Planning individuel", description: "Une page par bénévole : ses contacts, puis ses créneaux de chaque jour avec ses coéquipiers. À remettre à l'arrivée.", audience: "volunteers" },
-  { id: "attendance", name: "Feuille de présence", description: "Par créneau, une case à cocher par bénévole et des lignes vides pour les arrivées imprévues.", audience: "organizers" },
-  { id: "phones", name: "Liste avec téléphones", description: "Tous les bénévoles par ordre alphabétique, une colonne par jour, avec téléphone, email et créneaux.", audience: "organizers" },
-  { id: "answers", name: "Synthèse des réponses", description: "Par question posée aux bénévoles, le nombre de réponses des confirmés et des personnes en attente, sans nom ni coordonnées. Pour passer commande (t-shirts, repas).", audience: "organizers" },
+  { id: "day", audience: "volunteers" },
+  { id: "role", audience: "volunteers" },
+  { id: "week", audience: "volunteers" },
+  { id: "individual", audience: "volunteers" },
+  { id: "attendance", audience: "organizers" },
+  { id: "phones", audience: "organizers" },
+  { id: "answers", audience: "organizers" },
 ] as const
 
 export type SheetView = (typeof SHEET_VIEWS)[number]["id"]
@@ -287,8 +288,8 @@ export function staffingLine(shifts: SheetShift[]): string {
   const capacity = shifts.reduce((n, s) => n + s.capacity, 0)
   const filled = shifts.reduce((n, s) => n + s.registrations.length, 0)
   const missing = Math.max(0, capacity - filled)
-  const figures = `<span aria-hidden="true">${filled}/${capacity} inscrits</span><span class="sr-only">${placesInWords(frenchStaffingState, filled, capacity)}</span>`
-  return `${plural(shifts.length, "créneau")} · ${figures} · ${missing ? `<strong>${plural(missing, "place")} à pourvoir</strong>` : "complet"}`
+  const figures = `<span aria-hidden="true">${say("filled", { filled, capacity })}</span><span class="sr-only">${placesInWords(frenchStaffingState, filled, capacity)}</span>`
+  return `${say("shifts", { count: shifts.length })} · ${figures} · ${missing ? `<strong>${say("toFill", { count: missing })}</strong>` : say("full")}`
 }
 
 type TimelineCandidate = { startTime: string; endTime: string; label?: string | null; roleName?: string | null }
@@ -370,27 +371,27 @@ function fillState(s: SheetShift): "complete" | "free" | "empty" {
   return filled < s.capacity ? "free" : "complete"
 }
 
-/** « de 6h à 12h », « de 18h à 24h », « de 0h à 2h (lendemain) » for a band caption. */
-function bandCaptionRange(band: DayBand): string {
+/** « Frise horaire du samedi 5 décembre 2026 de 6h à 12h », « … de 0h à 2h (lendemain) ». */
+function bandCaption(day: string, band: DayBand): string {
   const fmt = (mins: number) => {
     const h = Math.floor(mins / 60)
     const m = mins % 60
     return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
   }
-  if (band.nextDay) return `de ${fmt(band.startMin - 1440)} à ${fmt(band.endMin - 1440)} (lendemain)`
-  return `de ${fmt(band.startMin)} à ${fmt(band.endMin)}`
+  if (band.nextDay) return say("bandNextDay", { day, start: fmt(band.startMin - 1440), end: fmt(band.endMin - 1440) })
+  return say("band", { day, start: fmt(band.startMin), end: fmt(band.endMin) })
 }
 
 /** `dash` says what « — » means on the sheet: nobody on a shift (day sheet), no shift that day (week). */
-function bandLegend(dash = "personne d'inscrit", showBelowMinimum = false): string {
-  return `<ul class="legend" aria-label="Légende">
-        <li aria-hidden="true">Légende :</li>
-        <li><span class="swatch" aria-hidden="true"></span>complet</li>
-        <li><span class="swatch swatch-free" aria-hidden="true"></span>places libres</li>
-        <li><span class="swatch swatch-empty" aria-hidden="true"></span>personne</li>
-        <li>2/3 inscrits / places</li>
-        <li>— ${dash}</li>${showBelowMinimum ? `
-        <li><span class="fill-count mono week-minimum-frame" aria-hidden="true">1/3</span>sous le minimum</li>` : ""}
+function bandLegend(dash: "dashNobody" | "dashOtherTime" = "dashNobody", showBelowMinimum = false): string {
+  return `<ul class="legend" aria-label="${say("legend.label")}">
+        <li aria-hidden="true">${say("legend.title")}</li>
+        <li><span class="swatch" aria-hidden="true"></span>${say("full")}</li>
+        <li><span class="swatch swatch-free" aria-hidden="true"></span>${say("legend.free")}</li>
+        <li><span class="swatch swatch-empty" aria-hidden="true"></span>${say("nobody")}</li>
+        <li>${say("legend.ratio")}</li>
+        <li>${say(`legend.${dash}`)}</li>${showBelowMinimum ? `
+        <li><span class="fill-count mono week-minimum-frame" aria-hidden="true">1/3</span>${say("legend.belowMinimum")}</li>` : ""}
       </ul>`
 }
 
@@ -486,8 +487,8 @@ function timelineTable(o: TimelineOptions): string {
           ${colgroup}
           <thead>
             <tr>
-              <th scope="col" class="th-role">Poste</th>
-              ${o.hasLabel ? `<th scope="col" class="th-label">Libellé</th>` : ""}
+              <th scope="col" class="th-role">${say("columns.poste")}</th>
+              ${o.hasLabel ? `<th scope="col" class="th-label">${say("columns.label")}</th>` : ""}
               ${slotHeaders}
             </tr>
           </thead>
@@ -499,14 +500,14 @@ function timelineTable(o: TimelineOptions): string {
 /** « 1/2 » only, in tabular figures: the overview shows the gaps at a glance. */
 function overviewCell(s: SheetShift): string {
   const filled = s.registrations.length
-  return `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
+  return `<span class="sr-only">${say("cell", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)), places: placesInWords(frenchStaffingState, filled, s.capacity) })}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
 }
 
 /** Names one per line; an empty shift says « — » and « personne » for screen readers. */
 function bandCell(s: SheetShift, smartName: (v: SheetVolunteer) => string): string {
-  const time = `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}</span>`
+  const time = `<span class="sr-only">${say("hours", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)) })}</span>`
   const filled = s.registrations.length
-  if (filled === 0) return `${time}<span aria-hidden="true">—</span><span class="sr-only">personne</span>`
+  if (filled === 0) return `${time}<span aria-hidden="true">—</span><span class="sr-only">${say("nobody")}</span>`
   const names = [...s.registrations].sort(byName).map((v) => esc(smartName(v))).join("<br>")
   // A partial shift shows its count too, on its own line and in normal weight: the names alone
   // never tell how many of the places are taken.
@@ -521,7 +522,7 @@ function bandedDay(shifts: SheetShift[], date: string): string {
   const smartName = smartNameOf(shifts)
   const overview = timelineTable({
     allShifts: shifts, rangeShifts: shifts, startMin: axis.startMin, endMin: axis.endMin, step: axis.step,
-    caption: `Vue d'ensemble du ${dayLabel}`, tableClass: "overview-table", hasLabel, smartName, cell: overviewCell,
+    caption: say("overview", { day: dayLabel }), tableClass: "overview-table", hasLabel, smartName, cell: overviewCell,
   })
   const bands = dayBands(shifts).map((band) => timelineTable({
     allShifts: shifts,
@@ -531,7 +532,7 @@ function bandedDay(shifts: SheetShift[], date: string): string {
       return start < band.endMin && end > band.startMin
     }),
     startMin: band.startMin, endMin: band.endMin, step: axis.step,
-    caption: `Frise horaire du ${dayLabel} ${bandCaptionRange(band)}`, tableClass: "band-table", hasLabel, smartName, cell: bandCell,
+    caption: bandCaption(dayLabel, band), tableClass: "band-table", hasLabel, smartName, cell: bandCell,
   })).join("")
   return `${bandLegend()}${overview}${bands}`
 }
@@ -541,21 +542,23 @@ function bandedDay(shifts: SheetShift[], date: string): string {
 function namesCell(s: SheetShift): string {
   const names = [...s.registrations].sort(byName).map((v) => esc(fullName(v)))
   const missing = s.capacity - s.registrations.length
-  const blanks = missing > 0 ? `<span class="muted">${plural(missing, "place")} libre${missing > 1 ? "s" : ""}</span>` : ""
+  const blanks = missing > 0 ? `<span class="muted">${say("freePlaces", { count: missing })}</span>` : ""
   return [names.join(", "), blanks].filter(Boolean).join(names.length ? " · " : "")
 }
 
 /** « 2/4 », then « · sous le minimum (2) » or « · minimum atteint » for a shift with a minimum (#949): words, for black and white. */
 export function effectifCell(s: SheetShift): string {
   const figures = `${s.registrations.length}/${s.capacity}`
-  const state = s.registrations.length < s.capacity ? staffingStateText(frenchStaffingState, s, shiftStaffingState({ ...s, active: s.registrations.length })) : null
-  return state ? `${figures} · ${state === "minimum atteint" ? state : `<strong>${state}</strong>`}` : figures
+  if (s.registrations.length >= s.capacity) return figures
+  const state = shiftStaffingState({ ...s, active: s.registrations.length })
+  const words = staffingStateText(frenchStaffingState, s, state)
+  return words ? `${figures} · ${state === "minimum_reached" ? words : `<strong>${words}</strong>`}` : figures
 }
 
 /** Under a detail table whose shifts have a minimum (#949): what the words in « Effectif » mean. */
 export function minimumLegend(shifts: SheetShift[]): string {
   if (!shifts.some((s) => effectiveMinimum(s) != null)) return ""
-  return `<p class="meta">Effectif : inscrits sur les places. « Sous le minimum (2) » : moins de personnes que le minimum avec lequel le créneau peut tourner ; « minimum atteint » : le créneau peut tourner, sans être complet.</p>`
+  return `<p class="meta">${say("minimumLegend")}</p>`
 }
 
 /** A second column of the detail table: its header and the text of a shift. */
@@ -565,7 +568,7 @@ function detailTable(shifts: SheetShift[], caption: string, second?: DetailColum
   return `
       <table class="detail">
         <caption class="sr-only">${caption}</caption>
-        <thead><tr><th scope="col" class="w-time">Horaire</th>${second ? `<th scope="col" class="w-role">${second.title}</th>` : ""}<th scope="col">Bénévoles</th><th scope="col" class="num">Effectif</th></tr></thead>
+        <thead><tr><th scope="col" class="w-time">${say("columns.time")}</th>${second ? `<th scope="col" class="w-role">${second.title}</th>` : ""}<th scope="col">${say("columns.volunteers")}</th><th scope="col" class="num">${say("columns.filling")}</th></tr></thead>
         <tbody>
           ${shifts.map((s) => `<tr>
             <td class="nowrap mono">${esc(fmtRange(s.startTime, s.endTime))}</td>
@@ -586,7 +589,7 @@ function dayView(d: SheetData): string {
     const body = shouldSplitDay(shifts)
       ? bandedDay(shifts, date)
       : `${ganttOf(shifts)}
-      ${detailTable(shifts, `Détail des créneaux du ${esc(fmtDay(date))}`, { title: "Poste", of: shiftName })}`
+      ${detailTable(shifts, say("dayDetail", { day: esc(fmtDay(date)) }), { title: say("columns.poste"), of: shiftName })}`
     return `
     <section class="block${i > 0 ? " page-before" : ""}">
       ${sectionHead(esc(cap(fmtDay(date))), staffingLine(shifts))}
@@ -603,7 +606,7 @@ function roleView(d: SheetData): string {
     return `
     <section class="block page${i > 0 ? " page-before" : ""}">
       ${sectionHead(esc(role), staffingLine(shifts))}
-      <p class="meta">${leaders.length ? `Responsable${leaders.length > 1 ? "s" : ""} : ${leaders.map((l) => `<strong>${esc(l.name)}</strong>` + (l.email ? ` (${esc(l.email)})` : "")).join(", ")}` : "Pas de responsable de secteur désigné."}</p>
+      <p class="meta">${leaders.length ? say("leaders", { count: leaders.length, names: leaders.map((l) => `<strong>${esc(l.name)}</strong>` + (l.email ? ` (${esc(l.email)})` : "")).join(", ") }) : say("noLeader")}</p>
       ${groupBy(shifts, (s) => s.date).map(([date, dayShifts]) => {
         // A single lane of identical labels adds nothing to the detail table (#1444): no timeline
         // then. When it stays, a dense day uses the day sheet's overview and 6-hour bands.
@@ -615,7 +618,7 @@ function roleView(d: SheetData): string {
         return `
       <h3>${esc(cap(fmtDay(date)))}</h3>
       ${timeline}
-      ${detailTable(dayShifts, `${esc(role)} : détail des créneaux du ${esc(fmtDay(date))}`, ownLabels ? { title: "Créneau", of: (s) => ownLabel(s) || role } : null)}`
+      ${detailTable(dayShifts, say("roleDetail", { role: esc(role), day: esc(fmtDay(date)) }), ownLabels ? { title: say("columns.shift"), of: (s) => ownLabel(s) || role } : null)}`
       }).join("")}
     </section>`
   }).join("")
@@ -701,7 +704,7 @@ function individualContacts(info: VolunteerInfoLines, roleCount: number, note: s
     ...[...info.leaders].flatMap(([role, lines]) => lines.map((text) => `<li>${esc(text)}${roleSuffix(role, roleCount)}</li>`)),
   ]
   if (items.length === 0 && !note) return ""
-  return `<h3>Contacts</h3>
+  return `<h3>${say("individual.contacts")}</h3>
       ${items.length ? `<ul class="contact-list">${items.join("")}</ul>` : ""}
       ${note ? `<p class="contact-note">${esc(note)}</p>` : ""}`
 }
@@ -709,15 +712,15 @@ function individualContacts(info: VolunteerInfoLines, roleCount: number, note: s
 function individualInfo(info: VolunteerInfoLines): string {
   const roleLines = [...info.roleInfo].filter(([, lines]) => lines.length > 0)
   if (info.info.length === 0 && roleLines.length === 0) return ""
-  return `<h3>Informations</h3>
+  return `<h3>${say("individual.info")}</h3>
       ${info.info.map((text) => `<p class="role-info">${esc(text)}</p>`).join("")}
-      ${roleLines.map(([role, lines]) => `<p class="role-info"><strong>${esc(role)}</strong> : ${lines.map(esc).join("<br>")}</p>`).join("")}`
+      ${roleLines.map(([role, lines]) => `<p class="role-info">${say("individual.roleInfo", { role: `<strong>${esc(role)}</strong>`, lines: lines.map(esc).join("<br>") })}</p>`).join("")}`
 }
 
 /** A merged line's time, with the phone list's « fin le lendemain » note past midnight. */
 function individualTimeCell(s: MergedShift): string {
   const nextDay = toMinEnd(s.endTime, s.startTime) >= 1440
-  return `<span class="nowrap mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> à </span>${esc(clockTime(s.endTime))}</span>${nextDay ? ` <span class="next-day" aria-hidden="true">(fin le lendemain)</span><span class="sr-only"> le lendemain</span>` : ""}`
+  return `<span class="nowrap mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> ${say("to")} </span>${esc(clockTime(s.endTime))}</span>${nextDay ? ` <span class="next-day" aria-hidden="true">${say("nextDay")}</span><span class="sr-only"> ${say("nextDaySpoken")}</span>` : ""}`
 }
 
 function individualDayTable(date: string, dayShifts: SheetShift[], info: VolunteerInfoLines, volunteer: SheetVolunteer): string {
@@ -731,20 +734,20 @@ function individualDayTable(date: string, dayShifts: SheetShift[], info: Volunte
     return `<tr>
             <td>${individualTimeCell(m)}</td>
             <td>${esc(mergedShiftName(m))}${extra.map((line) => `<span class="sr-only">. </span><span class="shift-extra">${esc(line)}</span>`).join("")}</td>
-            <td class="with-cell">${otherNames.length ? otherNames.join(", ") : `<span aria-hidden="true">—</span><span class="sr-only">personne d'autre</span>`}</td>
+            <td class="with-cell">${otherNames.length ? otherNames.join(", ") : `<span aria-hidden="true">—</span><span class="sr-only">${say("individual.alone")}</span>`}</td>
           </tr>`
   }).join("")
   return `
       <table class="detail individual-table">
         <caption>${esc(cap(fmtDay(date)))}</caption>
-        <thead><tr><th scope="col" class="w-time">Horaire</th><th scope="col">Poste</th><th scope="col">Avec</th></tr></thead>
+        <thead><tr><th scope="col" class="w-time">${say("columns.time")}</th><th scope="col">${say("columns.poste")}</th><th scope="col">${say("individual.with")}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`
 }
 
 function individualView(d: SheetData): string {
   const rows = volunteersOf(d.shifts)
-  if (rows.length === 0) return `<p class="meta">Aucun bénévole inscrit.</p>`
+  if (rows.length === 0) return `<p class="meta">${say("individual.none")}</p>`
   return rows.map(({ volunteer: v, shifts }, i) => {
     const info = volunteerInfoLines(shifts)
     const note = emergencyNoteFor(shifts)
@@ -753,10 +756,10 @@ function individualView(d: SheetData): string {
     const infoBlock = individualInfo(info)
     // Once a Contacts or Informations heading precedes them, the day tables get their own heading
     // so heading navigation does not file the schedule under the previous one.
-    const slotsHeading = contacts.trim() || infoBlock.trim() ? `<h3>Créneaux</h3>` : ""
+    const slotsHeading = contacts.trim() || infoBlock.trim() ? `<h3>${say("individual.shifts")}</h3>` : ""
     return `
     <section class="block page${i > 0 ? " page-before" : ""}">
-      ${sectionHead(esc(fullName(v)), `${plural(shifts.length, "créneau")} · ${esc(d.eventTitle)}`)}
+      ${sectionHead(esc(fullName(v)), `${say("shifts", { count: shifts.length })} · ${esc(d.eventTitle)}`)}
       ${contacts}
       ${infoBlock}
       ${slotsHeading}
@@ -772,18 +775,18 @@ function individualView(d: SheetData): string {
  * reader); any other shows « 1/3 » in the cell's bottom right corner, spoken « 1 inscrit sur 3 places ».
  */
 function weekCellState(c: WeekCell<SheetShift>): string {
-  if (c.registered >= c.capacity) return `<span class="sr-only">complet</span>`
+  if (c.registered >= c.capacity) return `<span class="sr-only">${say("full")}</span>`
   const minimum = weekCellMinimumText(c, true)
   const spoken = `${placesInWords(frenchStaffingState, c.registered, c.capacity)}${minimum ? `, ${minimum}` : ""}`
   return `<span class="week-state"><span class="fill-count mono${minimum ? " week-minimum-frame" : ""}" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${spoken}</span></span>`
 }
 
 function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): string {
-  if (!c) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">pas de créneau</span></td>`
+  if (!c) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">${say("week.noShift")}</span></td>`
   if (hideCounts) {
     // Names only. A cell nobody took shows a dash, like a day without the shift (owner's choice);
     // a screen reader still hears « personne ».
-    if (c.names.length === 0) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">personne</span></td>`
+    if (c.names.length === 0) return `<td class="week-none"><span aria-hidden="true">—</span><span class="sr-only">${say("nobody")}</span></td>`
     const people = `<ul class="week-names" role="list">${c.names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`
     return `<td${c.names.length > 4 ? ` class="dense"` : ""}>${people}</td>`
   }
@@ -796,7 +799,7 @@ function weekCellHtml(c: WeekCell<SheetShift> | null, hideCounts = false): strin
 
 /** A row header: the label and the time range (or the label alone when it already says the time). */
 function weekRowHeader(role: string, label: string, startTime: string, endTime: string, roleCount: number): string {
-  const range = `<span class="mono nowrap">${esc(clockTime(startTime))}<span aria-hidden="true">–</span><span class="sr-only"> à </span>${esc(clockTime(endTime))}</span>`
+  const range = `<span class="mono nowrap">${esc(clockTime(startTime))}<span aria-hidden="true">–</span><span class="sr-only"> ${say("to")} </span>${esc(clockTime(endTime))}</span>`
   const showRange = rowTimeShown({ label, startTime, endTime })
   // With several postes, the poste heads each row header, in place of a group row: more compact,
   // and every reader hears it with the row. With one poste it adds nothing and is left out.
@@ -820,15 +823,15 @@ function weekView(d: SheetData): string {
     const showBelowMinimum = !hide && w.groups.some((g) => g.rows.some((r) => r.cells.some((c) => c !== null && c.belowMinimum !== null)))
     // In the joined table, the first column of each calendar week after the first gets a thick left border.
     const weekStarts = new Set(d.daysTogether ? w.days.flatMap((day, di) => (di > 0 && weekStartOf(day) !== weekStartOf(w.days[di - 1]) ? [di] : [])) : [])
-    const title = `${d.daysTogether ? "Du" : "Semaine du"} ${fmtDayLong(w.start)} au ${fmtDay(w.end)}`
+    const title = say(d.daysTogether ? "week.days" : "week.title", { start: fmtDayLong(w.start), end: fmtDay(w.end) })
     return `
     <section class="block${i > 0 ? " page-before" : ""}">
-      ${sectionHead(esc(title), hide ? plural(w.shifts.length, "créneau") : staffingLine(w.shifts))}
-      ${hide ? "" : bandLegend("pas cet horaire ce jour-là", showBelowMinimum)}
+      ${sectionHead(esc(title), hide ? say("shifts", { count: w.shifts.length }) : staffingLine(w.shifts))}
+      ${hide ? "" : bandLegend("dashOtherTime", showBelowMinimum)}
       <table class="week-table${d.daysTogether ? " together" : ""}">
-        <caption class="sr-only">${esc(title)} : bénévoles et places par horaire et par jour</caption>
+        <caption class="sr-only">${say("week.caption", { title: esc(title) })}</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
-        <thead><tr><th scope="col">${roleCount > 1 ? "Poste et horaire" : "Horaire"}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${d.daysTogether ? dayHeadShort(day) : esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">${say(roleCount > 1 ? "week.posteAndTime" : "columns.time")}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${d.daysTogether ? dayHeadShort(day) : esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
           ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c, ci) => markWeekStart(weekCellHtml(c, hide), weekStarts.has(ci))).join("")}</tr>`).join("")}
         </tbody>`).join("")}
@@ -850,13 +853,13 @@ function attendanceView(d: SheetData): string {
         return `
         <table class="attendance">
           <caption>${esc(shiftName(s))} · ${esc(fmtRange(s.startTime, s.endTime))} · ${people.length}/${s.capacity}</caption>
-          <thead><tr><th scope="col" class="box">Présent</th><th scope="col" class="w-name">Nom</th><th scope="col" class="w-name">Prénom</th><th scope="col" class="w-phone">Téléphone</th><th scope="col" class="w-time">Arrivée</th><th scope="col">Remarque</th></tr></thead>
+          <thead><tr><th scope="col" class="box">${say("attendance.present")}</th><th scope="col" class="w-name">${say("attendance.lastName")}</th><th scope="col" class="w-name">${say("attendance.firstName")}</th><th scope="col" class="w-phone">${say("attendance.phone")}</th><th scope="col" class="w-time">${say("attendance.arrival")}</th><th scope="col">${say("attendance.note")}</th></tr></thead>
           <tbody>
             ${people.map((v) => `<tr>
-              <td class="box"><span class="checkbox" aria-hidden="true">${v.checkedIn ? "☑" : "☐"}</span><span class="sr-only">${v.checkedIn ? "présent" : "à cocher"}</span></td>
-              <td><strong>${esc(normalizeName(v.lastName))}</strong></td><td>${esc(normalizeName(v.firstName))}</td><td class="nowrap mono">${esc(v.phone)}</td><td></td><td>${esc([v.outsideVolunteering ? "(hors bénévolat)" : "", v.comment].filter(Boolean).join(" "))}</td>
+              <td class="box"><span class="checkbox" aria-hidden="true">${v.checkedIn ? "☑" : "☐"}</span><span class="sr-only">${say(v.checkedIn ? "attendance.here" : "attendance.toTick")}</span></td>
+              <td><strong>${esc(normalizeName(v.lastName))}</strong></td><td>${esc(normalizeName(v.firstName))}</td><td class="nowrap mono">${esc(v.phone)}</td><td></td><td>${esc([v.outsideVolunteering ? say("attendance.outside") : "", v.comment].filter(Boolean).join(" "))}</td>
             </tr>`).join("")}
-            ${Array.from({ length: blanks }, () => `<tr class="blank"><td class="box"><span class="checkbox" aria-hidden="true">☐</span><span class="sr-only">ligne vide</span></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}
+            ${Array.from({ length: blanks }, () => `<tr class="blank"><td class="box"><span class="checkbox" aria-hidden="true">☐</span><span class="sr-only">${say("attendance.blank")}</span></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("")}
           </tbody>
         </table>`
       }).join("")}
@@ -868,10 +871,10 @@ const mergedShiftName = (s: MergedShift) => (s.label && s.label !== s.roleName ?
 
 /** One day cell: a list of shifts, each a subgrid row aligning its time column with its role column. */
 function phoneDayCell(shifts: MergedShift[]): string {
-  if (shifts.length === 0) return `<span aria-hidden="true">—</span><span class="sr-only">aucun créneau</span>`
+  if (shifts.length === 0) return `<span aria-hidden="true">—</span><span class="sr-only">${say("phones.noShift")}</span>`
   return `<ul class="shifts" role="list">${shifts.map((s) => {
     const nextDay = toMinEnd(s.endTime, s.startTime) >= 1440
-    return `<li><span class="shift-time mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> à </span>${esc(clockTime(s.endTime))}${nextDay ? `<span class="sr-only"> le lendemain</span>` : ""}<span class="sr-only"> : </span></span><span class="shift-role">${esc(mergedShiftName(s))}${nextDay ? ` <span class="next-day" aria-hidden="true">(fin le lendemain)</span>` : ""}</span></li>`
+    return `<li><span class="shift-time mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> ${say("to")} </span>${esc(clockTime(s.endTime))}${nextDay ? `<span class="sr-only"> ${say("nextDaySpoken")}</span>` : ""}<span class="sr-only"> : </span></span><span class="shift-role">${esc(mergedShiftName(s))}${nextDay ? ` <span class="next-day" aria-hidden="true">${say("nextDay")}</span>` : ""}</span></li>`
   }).join("")}</ul>`
 }
 
@@ -879,11 +882,11 @@ function phonesView(d: SheetData): string {
   const rows = volunteersOf(d.shifts)
   const days = phoneDays(d.shifts)
   return `
-    <p class="notice" role="note">Document pour les organisateurs : contient des numéros de téléphone. Ne pas afficher ni distribuer.</p>
+    <p class="notice" role="note">${say("phones.notice")}</p>
     <table class="phones-table">
-      <caption class="sr-only">Bénévoles, coordonnées et créneaux par jour</caption>
+      <caption class="sr-only">${say("phones.caption")}</caption>
       <colgroup><col class="w-vol">${days.map(() => `<col class="w-day">`).join("")}</colgroup>
-      <thead><tr><th scope="col">Bénévole</th>${days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(day.label)}</span><span class="sr-only">${esc(day.full)}</span></th>`).join("")}</tr></thead>
+      <thead><tr><th scope="col">${say("phones.volunteer")}</th>${days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(day.label)}</span><span class="sr-only">${esc(day.full)}</span></th>`).join("")}</tr></thead>
       <tbody>
         ${rows.map(({ volunteer: v, shifts }) => {
           const byDay = new Map(groupBy(mergeTouchingShifts(shifts), (s) => s.date))
@@ -898,22 +901,22 @@ function phonesView(d: SheetData): string {
         }).join("")}
       </tbody>
     </table>
-    <p class="meta">${plural(rows.length, "bénévole")}.</p>`
+    <p class="meta">${say("phones.total", { count: rows.length })}</p>`
 }
 
 /** The answers to the custom questions (#686): one table per question, counts only, no names. */
 function answersView(d: SheetData): string {
   const a = d.answers
-  if (!a || a.questions.length === 0) return `<p class="meta">Aucune question posée aux bénévoles pour cet événement.</p>`
-  if (a.confirmedCount === 0) return `<p class="meta">Aucun bénévole confirmé pour l'instant.${a.waitingCount ? ` ${esc(waitingLine(frenchQuestions, a.waitingCount))}.` : ""}</p>`
+  if (!a || a.questions.length === 0) return `<p class="meta">${say("answers.none")}</p>`
+  if (a.confirmedCount === 0) return `<p class="meta">${say("answers.noneConfirmed")}${a.waitingCount ? ` ${esc(waitingLine(frenchQuestions, a.waitingCount))}.` : ""}</p>`
   const waiting = a.waitingCount > 0
   return `
-    <p class="meta">Chaque bénévole compte une fois, quel que soit son nombre de créneaux : <strong>${esc(confirmedLine(frenchQuestions, a.confirmedCount))}</strong>${waiting ? `, et ${esc(waitingLine(frenchQuestions, a.waitingCount))}` : ""}. Les inscriptions annulées ne comptent pas, ni les questions retirées.</p>
+    <p class="meta">${say(waiting ? "answers.introWaiting" : "answers.intro", { confirmed: `<strong>${esc(confirmedLine(frenchQuestions, a.confirmedCount))}</strong>`, waiting: esc(waitingLine(frenchQuestions, a.waitingCount)) })}</p>
     ${a.questions.map((q) => `
     <section class="block${q.condition ? " follow-up" : ""}">
       <table class="detail answers">
         <caption>${esc(q.label)}${q.condition ? `<span class="caption-note">${esc(conditionLine(frenchQuestions, q.condition, waiting))}</span>` : ""}${q.scope ? `<span class="caption-note">${esc(scopeLine(frenchQuestions, q.scope, waiting))}</span>` : ""}${q.type === "multiple" ? `<span class="caption-note">${esc(frenchQuestions("summary.multiple"))}</span>` : ""}${q.type === "number" ? `<span class="caption-note">${esc(numberNote(frenchQuestions, waiting))}</span>` : ""}</caption>
-        <thead><tr><th scope="col">Réponse</th><th scope="col" class="num">Confirmés</th>${waiting ? `<th scope="col" class="num">En attente</th>` : ""}</tr></thead>
+        <thead><tr><th scope="col">${say("answers.answer")}</th><th scope="col" class="num">${say("answers.confirmed")}</th>${waiting ? `<th scope="col" class="num">${say("answers.waiting")}</th>` : ""}</tr></thead>
         <tbody>
           ${q.rows.map((r) => `<tr>
             <th scope="row"${r.kind === "none" || r.kind === "removed" ? ` class="muted"` : r.kind === "total" ? ` class="total"` : ""}>${esc(rowLabel(frenchQuestions, r))}</th>
@@ -933,7 +936,7 @@ const BUILDERS: Record<SheetView, (d: SheetData) => string> = {
  * the Gantt bars are white with a 2px ink outline and the light grey band is the only fill.
  */
 export function renderSheet(view: SheetView, d: SheetData): string {
-  const meta = SHEET_VIEWS.find((s) => s.id === view)!
+  const name = say(`views.${view}.name`)
   const landscape = view === "day" || view === "role" || view === "week" || view === "phones"
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -941,7 +944,7 @@ export function renderSheet(view: SheetView, d: SheetData): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>${esc(meta.name)} – ${esc(d.eventTitle)}${d.sectorCaption ? ` – ${esc(d.sectorCaption)}` : ""}</title>
+  <title>${esc(name)} – ${esc(d.eventTitle)}${d.sectorCaption ? ` – ${esc(d.sectorCaption)}` : ""}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --ink: #111; --ink-2: #444; --rule: #bbb; --rule-soft: #ddd; --band: #f2f2f2; }
@@ -1160,20 +1163,20 @@ export function renderSheet(view: SheetView, d: SheetData): string {
       ${printLogoHtml(d.logo, "org-logo", { maxWidth: 160, maxHeight: 56 })}
       <div>
         <h1>${esc(d.eventTitle)}</h1>
-        <p class="kind"><strong>${esc(meta.name)}</strong> · ${esc(d.organizationName)} · imprimé le ${esc(d.printedAt)}</p>
+        <p class="kind"><strong>${esc(name)}</strong> · ${esc(d.organizationName)} · ${say("printedOn", { date: esc(d.printedAt) })}</p>
         ${d.sectorCaption ? `<p class="kind"><strong>${esc(d.sectorCaption)}</strong></p>` : ""}
       </div>
     </div>
     <div class="doc-actions">
-      ${view === "week" && d.countsToggleHref ? `<a class="toggle-link" href="${esc(d.countsToggleHref)}">${d.hideCounts ? "Afficher le nombre d'inscrits" : "Masquer le nombre d'inscrits"}</a>` : ""}
-      ${view === "week" && d.daysToggleHref && (d.daysTogether || weekJoinedOffered(d.shifts)) ? `<a class="toggle-link" href="${esc(d.daysToggleHref)}">${d.daysTogether ? "Une page par semaine" : "Tous les jours dans un seul tableau"}</a>` : ""}
-      ${view === "week" && d.paperToggleHref ? `<a class="toggle-link" href="${esc(d.paperToggleHref)}">${d.paperA3 ? "Mettre en page pour A4" : "Mettre en page pour A3"}</a>` : ""}
-      <button type="button" class="print-btn" data-print>Imprimer</button>
+      ${view === "week" && d.countsToggleHref ? `<a class="toggle-link" href="${esc(d.countsToggleHref)}">${say(d.hideCounts ? "week.showCounts" : "week.hideCounts")}</a>` : ""}
+      ${view === "week" && d.daysToggleHref && (d.daysTogether || weekJoinedOffered(d.shifts)) ? `<a class="toggle-link" href="${esc(d.daysToggleHref)}">${say(d.daysTogether ? "week.onePerWeek" : "week.oneTable")}</a>` : ""}
+      ${view === "week" && d.paperToggleHref ? `<a class="toggle-link" href="${esc(d.paperToggleHref)}">${say(d.paperA3 ? "week.a4" : "week.a3")}</a>` : ""}
+      <button type="button" class="print-btn" data-print>${say("print")}</button>
     </div>
   </header>
   <main>
-    ${view === "week" && d.paperA3 ? `<p class="print-hint">Format A3 paysage : choisissez aussi A3 dans la fenêtre d'impression.</p>` : ""}
-    ${d.shifts.length === 0 && view !== "answers" ? `<p class="meta">${d.sectorCaption ? `Aucun créneau dans ce choix (${esc(d.sectorCaption)}).` : "Aucun créneau."}</p>` : BUILDERS[view](d)}
+    ${view === "week" && d.paperA3 ? `<p class="print-hint">${say("week.a3Hint")}</p>` : ""}
+    ${d.shifts.length === 0 && view !== "answers" ? `<p class="meta">${d.sectorCaption ? say("noneInScope", { scope: esc(d.sectorCaption) }) : say("noShifts")}</p>` : BUILDERS[view](d)}
   </main>
   ${PRINT_BUTTON_SCRIPT_TAG}
 </body>

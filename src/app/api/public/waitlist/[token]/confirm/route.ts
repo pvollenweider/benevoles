@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { cancelPolicySentence } from "@/lib/cancel-deadline"
+import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
+import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -142,7 +143,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
           shifts: [{ ...shiftWords, ...pickShiftInfo(reg.shift, reg.event) }],
           editToken: token,
           orgSlug: reg.event.organization.slug,
-          cancelNotice: cancelPolicySentence(reg.event, reg.event.organization.name),
+          cancelNotice: cancelPolicySentence(frenchCancelDeadline, reg.event, reg.event.organization.name),
         },
       }], tx)
     })

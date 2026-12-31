@@ -15,6 +15,7 @@
 import { icsEscape, icsFold, shiftInstants, stamp } from "./ics"
 import { isoDay } from "./iso-day"
 import { siteName } from "./site"
+import { frenchTeamCalendar as say } from "./team-calendar-answer"
 
 export type TeamCalendarEvent = { id: string; title: string; publicStatus: string; location: string | null }
 
@@ -38,7 +39,6 @@ export const TEAM_CALENDAR_PAST_DAYS = 30
 export const TEAM_CALENDAR_MAX_LINES = 40
 
 const shiftName = (s: Pick<TeamCalendarShift, "roleName" | "label">) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
-const places = (filled: number, capacity: number) => `${filled}/${capacity} ${capacity > 1 ? "places" : "place"}`
 
 export type TeamCalendarEntry = {
   uid: string
@@ -74,15 +74,15 @@ export function teamCalendarEntries(
     list.sort((a, b) => a.start.getTime() - b.start.getTime() || shiftName(a).localeCompare(shiftName(b), "fr"))
     const filled = list.reduce((n, s) => n + Math.min(s.filled, s.capacity), 0)
     const capacity = list.reduce((n, s) => n + s.capacity, 0)
-    const draft = event.publicStatus === "draft" ? " (brouillon)" : ""
+    const draft = event.publicStatus === "draft"
     const lines = list.slice(0, TEAM_CALENDAR_MAX_LINES).map((s) => `${s.startTime}–${s.endTime} ${shiftName(s)} · ${s.filled}/${s.capacity}`)
-    if (list.length > TEAM_CALENDAR_MAX_LINES) lines.push(`… et ${list.length - TEAM_CALENDAR_MAX_LINES} autres créneaux`)
+    if (list.length > TEAM_CALENDAR_MAX_LINES) lines.push(say("more", { count: list.length - TEAM_CALENDAR_MAX_LINES }))
     entries.push({
       uid: `team-${event.id}-${day}@${opts.host}`,
       eventId: event.id,
       day,
-      summary: `${event.title}${draft} · ${places(filled, capacity)}`,
-      description: [`${list.length} ${list.length > 1 ? "créneaux" : "créneau"}, ${places(filled, capacity)} prises :`, ...lines].join("\n"),
+      summary: say(draft ? "draft" : "entry", { event: event.title, filled, capacity }),
+      description: [say("places", { count: list.length, filled, capacity }), ...lines].join("\n"),
       location: event.location?.trim() || null,
       start: new Date(Math.min(...list.map((s) => s.start.getTime()))),
       end: new Date(Math.max(...list.map((s) => s.end.getTime()))),

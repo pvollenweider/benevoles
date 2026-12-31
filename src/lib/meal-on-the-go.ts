@@ -14,22 +14,3 @@ export function posteMealOnTheGo(shifts: { roleName: string; status?: string; me
   const on = own.filter((s) => !!s.mealOnTheGo).length
   return on === 0 ? "none" : on === own.length ? "all" : "some"
 }
-
-/** The panel's button text, and its accessible name. */
-export function posteMealOnTheGoLabel(value: PosteMealOnTheGo, role: string): { text: string; name: string } {
-  const text = value === "all" ? "Repas : sur le pouce" : value === "some" ? "Repas : sur certains créneaux" : "Repas : non"
-  // The visible text first, then the poste (Label in Name), like the panel's other buttons.
-  const name = value === "all"
-    ? `${text}, poste « ${role} », possible sur tous ses créneaux`
-    : value === "some"
-      ? `${text}, poste « ${role} », repas sur le pouce possible`
-      : `${text}, poste « ${role} » sans repas sur le pouce`
-  return { text, name }
-}
-
-/** Announced once saved. */
-export function mealOnTheGoAnnouncement(role: string, on: boolean): string {
-  return on
-    ? `Poste « ${role} » : repas sur le pouce possible sur tous ses créneaux.`
-    : `Poste « ${role} » : repas sur le pouce retiré de tous ses créneaux.`
-}

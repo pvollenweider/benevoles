@@ -54,7 +54,13 @@
     "earlier": "Plus tôt : un délai avant le début de chaque créneau",
     "days": "Jours",
     "hours": "Heures",
-    "zone": "Avant le début de chaque créneau, à l'heure du fuseau de l'organisation ({timeZone}). Ne concerne que les places confirmées : une personne en liste d'attente ou en attente de validation peut se retirer jusqu'au début du créneau."
+    "zone": "Avant le début de chaque créneau, à l'heure du fuseau de l'organisation ({timeZone}). Ne concerne que les places confirmées : une personne en liste d'attente ou en attente de validation peut se retirer jusqu'au début du créneau.",
+    "errors": {
+      "days": "Nombre de jours entier, de 0 à {max}. Ce délai n'est pas enregistré tant qu'il n'est pas corrigé.",
+      "hours": "Nombre d'heures entier, de 0 à {max}. Au-delà, utilisez les jours. Ce délai n'est pas enregistré tant qu'il n'est pas corrigé.",
+      "total": "Indiquez au moins un jour ou une heure, ou choisissez « Jusqu'au début du créneau ». Ce délai n'est pas enregistré tant qu'il n'est pas corrigé.",
+      "create": "Le délai d'annulation n'est pas valide : corrigez-le avant de créer l'événement."
+    }
   },
   "confirmation": {
     "label": "Message de confirmation",

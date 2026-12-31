@@ -12,7 +12,7 @@ import { parseTagList } from "@/lib/role-reservation"
 import { ASSIGNED_ONLY_HELP } from "@/lib/role-assignment"
 import { answerConditionChoices, type AnswerConditionQuestion } from "@/lib/role-answer"
 import type { RawShift } from "./types"
-import { mealOnTheGoAnnouncement, type PosteMealOnTheGo } from "@/lib/meal-on-the-go"
+import type { PosteMealOnTheGo } from "@/lib/meal-on-the-go"
 import { accessAnnouncement, overlapAnnouncement, sectorAnnouncement } from "@/lib/role-announcements"
 
 // The inline editors of one role in the « Gérer les postes » panel: its access, tags reserving it
@@ -439,7 +439,7 @@ export function RoleMealForm({
     }
     setShifts(prev => prev.map(s => s.roleName === role && s.status !== "cancelled" ? { ...s, mealOnTheGo: next } : s))
     onClose(role)
-    onAnnounce(mealOnTheGoAnnouncement(role, next))
+    onAnnounce(t(next ? "meal.on" : "meal.off", { role }))
   }
 
   return (

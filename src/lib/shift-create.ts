@@ -21,6 +21,7 @@ import { minVolunteersProblem } from "@/lib/staffing"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
 import { frenchShiftProblem } from "./shift-problem-answer"
+import { frenchPlaces } from "./places-answer"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -74,7 +75,7 @@ export async function shiftCreateProblem(db: Db, organizationId: string, data: S
   if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return { ok: false, status: 400, error: SHIFT_OUTSIDE_EVENT_ERROR }
   if (data.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: data.eventId }, select: { id: true, name: true, archivedAt: true } }), data.placeId, null)
-    if (placeProblem) return { ok: false, status: 400, error: placeProblem, field: "placeId" }
+    if (placeProblem) return { ok: false, status: 400, error: frenchPlaces(`refused.${placeProblem}`), field: "placeId" }
   }
   return null
 }

@@ -22,7 +22,9 @@ import { orgTimeZone } from "./time-zone"
 import { reminderPlaceActiveAt, reminderRuleAppliedAt, reminderRuleDueAt, reminderRuleHours, type ReminderRuleInput } from "./reminder-rules"
 import { pickShiftInfo, withDayContact, withSectorLeaders } from "./shift-info"
 import { registrationToken } from "./token-vault"
-import { hasEarlierDeadline, reminderCancelNotice, selfCancelDeadline } from "./cancel-deadline"
+import { hasEarlierDeadline, selfCancelDeadline } from "./cancel-deadline"
+import { frenchCancelDeadline } from "./cancel-deadline-answer"
+import { reminderCancelNotice } from "./cancel-deadline-text"
 import type { NotificationPayload } from "./notifications/types"
 import { formatCalendarDay } from "./utils"
 import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
@@ -150,7 +152,7 @@ export function buildCustomReminderPayload(input: {
       editToken: registrationToken.reveal(first),
       hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / 3_600_000)),
       ruleHours: reminderRuleHours(rule) ?? 0,
-      cancelNotice: reminderCancelNotice(first.shift, event, timeZone, now, event.organization.name),
+      cancelNotice: reminderCancelNotice(frenchCancelDeadline, first.shift, event, timeZone, now, event.organization.name),
       cancelClosed: hasEarlierDeadline(event) && now >= selfCancelDeadline(first.shift, event, timeZone),
     },
   }

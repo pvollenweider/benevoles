@@ -20,7 +20,7 @@ import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX }
 import { ROSTER_DOC_LINKS } from "@/lib/shift-roster-text"
 import { CONFIRMATION_VARIABLES } from "@/lib/markdown"
 import DocTopicLink from "@/components/admin/DocTopicLink"
-import { CANCEL_DEADLINE_CREATE_ERROR, cancelDeadlineFormErrors, cancelDeadlinePayload, type CancelDeadlineForm } from "@/lib/cancel-deadline"
+import { CANCEL_DEADLINE_DAYS_MAX, CANCEL_DEADLINE_HOURS_MAX, cancelDeadlineFormErrors, cancelDeadlinePayload, type CancelDeadlineForm } from "@/lib/cancel-deadline"
 import RequiredMark from "@/components/RequiredMark"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
@@ -374,7 +374,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
     e.preventDefault()
     // An invalid deadline is never dropped silently (#946): said, and focus on the field to fix.
     if (Object.keys(cancelErrors).length > 0) {
-      setError(CANCEL_DEADLINE_CREATE_ERROR)
+      setError(t("cancellation.errors.create"))
       document.getElementById(cancelErrors.hours && !cancelErrors.days && !cancelErrors.total ? "event-cancel-hours" : "event-cancel-days")?.focus()
       return
     }
@@ -742,7 +742,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                     className={`${inputCls}${cancelErrors.days || cancelErrors.total ? " !border-red-600" : ""}`}
                   />
                   {/* Always mounted: an error that appears while typing is voiced (polite). */}
-                  <div aria-live="polite">{cancelErrors.days && <p id="event-cancel-days-error" className="text-xs text-red-700 mt-1">{cancelErrors.days}</p>}</div>
+                  <div aria-live="polite">{cancelErrors.days && <p id="event-cancel-days-error" className="text-xs text-red-700 mt-1">{t("cancellation.errors.days", { max: CANCEL_DEADLINE_DAYS_MAX })}</p>}</div>
                 </div>
                 <div>
                   <label htmlFor="event-cancel-hours" className="block text-sm font-medium text-gray-700 mb-1">{t("cancellation.hours")}</label>
@@ -758,10 +758,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                     aria-describedby={[cancelErrors.hours && "event-cancel-hours-error", cancelErrors.total && "event-cancel-total-error", "event-cancel-zone"].filter(Boolean).join(" ")}
                     className={`${inputCls}${cancelErrors.hours || cancelErrors.total ? " !border-red-600" : ""}`}
                   />
-                  <div aria-live="polite">{cancelErrors.hours && <p id="event-cancel-hours-error" className="text-xs text-red-700 mt-1">{cancelErrors.hours}</p>}</div>
+                  <div aria-live="polite">{cancelErrors.hours && <p id="event-cancel-hours-error" className="text-xs text-red-700 mt-1">{t("cancellation.errors.hours", { max: CANCEL_DEADLINE_HOURS_MAX })}</p>}</div>
                 </div>
               </div>
-              <div aria-live="polite">{cancelErrors.total && <p id="event-cancel-total-error" className="text-xs text-red-700 mt-1">{cancelErrors.total}</p>}</div>
+              <div aria-live="polite">{cancelErrors.total && <p id="event-cancel-total-error" className="text-xs text-red-700 mt-1">{t("cancellation.errors.total")}</p>}</div>
               <p id="event-cancel-zone" className="text-xs text-gray-600 mt-1">
                 {t("cancellation.zone", { timeZone })}
               </p>

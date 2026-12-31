@@ -1,0 +1,6 @@
+{
+  "entry": "{event} · {filled}/{capacity, plural, one {{capacity} place} other {{capacity} places}}",
+  "draft": "{event} (brouillon) · {filled}/{capacity, plural, one {{capacity} place} other {{capacity} places}}",
+  "places": "{count, plural, one {{count} créneau} other {{count} créneaux}}, {filled}/{capacity, plural, one {{capacity} place} other {{capacity} places}} prises :",
+  "more": "… et {count} autres créneaux"
+}

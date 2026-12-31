@@ -17,6 +17,7 @@ import { PRINT_BUTTON_SCRIPT_TAG } from "@/lib/inline-scripts"
 import { frenchStaffingState } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
 import { frenchSectors } from "@/lib/sectors-answer"
+import { frenchExport as say } from "@/lib/event-export-answer"
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -103,7 +104,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const totalCapacity = event.shifts.reduce((n, s) => n + s.capacity, 0)
   const totalFilled = event.shifts.reduce((n, s) => n + s.registrations.filter((r) => r.status === "active").length, 0)
   const statsHtml = totalCapacity > 0
-    ? `<p class="event-stats"><span aria-hidden="true">${totalFilled}/${totalCapacity} inscrits</span><span class="sr-only">${placesInWords(frenchStaffingState, totalFilled, totalCapacity)}</span></p>`
+    ? `<p class="event-stats"><span aria-hidden="true">${say("filled", { filled: totalFilled, capacity: totalCapacity })}</span><span class="sr-only">${placesInWords(frenchStaffingState, totalFilled, totalCapacity)}</span></p>`
     : ""
 
   const volMap = new Map<string, VolData>()
@@ -133,7 +134,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>${esc(event.title)} – Export${caption ? ` – ${esc(caption)}` : ""}</title>
+  <title>${say("title", { event: esc(event.title) })}${caption ? ` – ${esc(caption)}` : ""}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -351,29 +352,29 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   <div class="toolbar">
     <div>
       <div class="event-title">${esc(event.title)}</div>
-      <div class="event-meta">Export du ${esc(ts)}</div>
+      <div class="event-meta">${say("exportedOn", { date: esc(ts) })}</div>
       ${caption ? `<div class="event-meta"><strong>${esc(caption)}</strong></div>` : ""}
     </div>
-    <button type="button" class="print-btn" data-print>Imprimer / Enregistrer en PDF</button>
+    <button type="button" class="print-btn" data-print>${say("print")}</button>
   </div>
 
-  <section class="section section-planning" aria-label="Planning">
-    <h2 class="section-title">Planning</h2>
+  <section class="section section-planning" aria-label="${say("sections.planning")}">
+    <h2 class="section-title">${say("sections.planning")}</h2>
     ${statsHtml}
     ${allGantts}
   </section>
 
-  <section class="section section-recap" aria-label="Récap par poste">
-    <h2 class="section-title">Récap par poste</h2>
+  <section class="section section-recap" aria-label="${say("sections.byPoste")}">
+    <h2 class="section-title">${say("sections.byPoste")}</h2>
     ${allRecaps}
   </section>
 
-  <section class="section section-vols" aria-label="Liste des bénévoles">
-    <h2 class="section-title">Liste des bénévoles</h2>
+  <section class="section section-vols" aria-label="${say("sections.volunteers")}">
+    <h2 class="section-title">${say("sections.volunteers")}</h2>
     <table class="vol-table">
       <thead>
         <tr>
-          <th>Nom</th><th>Prénom</th><th>Email</th><th>Téléphone</th>
+          <th>${say("columns.lastName")}</th><th>${say("columns.firstName")}</th><th>${say("columns.email")}</th><th>${say("columns.phone")}</th>
         </tr>
       </thead>
       <tbody>${volRows}</tbody>

@@ -14,7 +14,9 @@ import type { NotificationPayload } from "./notifications"
 import { collectNotifications } from "./notifications/outbox"
 import { notifySectorLeadersOfSignup } from "./sector-leaders"
 import { pickShiftInfo, type ShiftInfo } from "./shift-info"
-import { cancelPolicySentence, type CancelDeadlineSetting } from "./cancel-deadline"
+import { type CancelDeadlineSetting } from "./cancel-deadline"
+import { frenchCancelDeadline } from "./cancel-deadline-answer"
+import { cancelPolicySentence } from "./cancel-deadline-text"
 import { formatNumericCalendarDay, formatCalendarDay } from "./utils"
 import { prisma } from "./prisma"
 import { absenceRanges } from "./volunteer-absence-db"
@@ -102,7 +104,7 @@ export async function buildSignupNotifications(
       editToken,
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
-      cancelNotice: cancelPolicySentence(event, event.organization.name),
+      cancelNotice: cancelPolicySentence(frenchCancelDeadline, event, event.organization.name),
       absence: absence("held", activeRegs),
       volunteerId,
       organizationId: event.organizationId,

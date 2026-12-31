@@ -15,6 +15,7 @@ import { frenchStaffingState } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
 import { groupedRoleOrder, groupRolesBySector, type SectorGroup, type SectorLike } from "@/lib/sectors"
 import { frenchSectors } from "@/lib/sectors-answer"
+import { frenchExport as say } from "@/lib/event-export-answer"
 
 // Re-exported for the printable sheets, which import it from here (#923); the implementation now
 // lives in gantt-utils so day-sheet-bands can use it without a circular import.
@@ -172,21 +173,21 @@ export function buildDayParts(
       const m = mins % 60
       return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
     }
-    const bandRange = (band: { startMin: number; endMin: number; nextDay: boolean }) =>
+    const bandCaption = (day: string, band: { startMin: number; endMin: number; nextDay: boolean }) =>
       band.nextDay
-        ? `de ${fmtBound(band.startMin - 1440)} à ${fmtBound(band.endMin - 1440)} (lendemain)`
-        : `de ${fmtBound(band.startMin)} à ${fmtBound(band.endMin)}`
+        ? say("bandNextDay", { day, start: fmtBound(band.startMin - 1440), end: fmtBound(band.endMin - 1440) })
+        : say("band", { day, start: fmtBound(band.startMin), end: fmtBound(band.endMin) })
     const fillState = (s: ShiftRow) =>
       s.registrations.length === 0 ? "empty" : s.registrations.length < s.capacity ? "free" : "complete"
     const timeSpan = (s: ShiftRow) =>
-      `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}</span>`
+      `<span class="sr-only">${say("hours", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)) })}</span>`
     const overviewCell = (s: ShiftRow) => {
       const filled = s.registrations.length
-      return `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
+      return `<span class="sr-only">${say("cell", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)), places: placesInWords(frenchStaffingState, filled, s.capacity) })}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
     }
     const bandCell = (s: ShiftRow) => {
       const filled = s.registrations.length
-      if (filled === 0) return `${timeSpan(s)}<span aria-hidden="true">—</span><span class="sr-only">personne</span>`
+      if (filled === 0) return `${timeSpan(s)}<span aria-hidden="true">—</span><span class="sr-only">${say("nobody")}</span>`
       const names = smartVolsList(s.registrations)
       // A partial shift carries its count after the names, on its own line: the dense note says
       // the counts are in the timeline, and the overview alone is not printed with the names.
@@ -262,7 +263,7 @@ export function buildDayParts(
       let showRow = ""
       const spans = showSpansFor(startMin, endMin)
       if (spans.length > 0) {
-        showRow = `<tr class="show-row"><th scope="row" class="show-label-cell"${hasAnyLabel ? ` colspan="2"` : ""}>Spectacles</th>`
+        showRow = `<tr class="show-row"><th scope="row" class="show-label-cell"${hasAnyLabel ? ` colspan="2"` : ""}>${say("shows")}</th>`
         let s = 0
         while (s < count) {
           const span = spans.find((sp) => sp.start === s)
@@ -305,8 +306,8 @@ export function buildDayParts(
       ${colgroup}
       <thead>
         <tr>
-          <th scope="col" class="th-role">Poste</th>
-          ${hasAnyLabel ? `<th scope="col" class="th-label">Libellé</th>` : ""}
+          <th scope="col" class="th-role">${say("columns.poste")}</th>
+          ${hasAnyLabel ? `<th scope="col" class="th-label">${say("columns.label")}</th>` : ""}
           ${slotHeaders}
         </tr>
       </thead>
@@ -331,20 +332,20 @@ export function buildDayParts(
       return slots
     }
 
-    const overview = tableFor(axis.startMin, axis.endMin, shifts, `Vue d'ensemble du ${fmtDate(date)}`, overviewCell, "overview")
+    const overview = tableFor(axis.startMin, axis.endMin, shifts, say("overview", { day: fmtDate(date) }), overviewCell, "overview")
     const bands = dayBands([...shifts, ...shows]).map((band) => {
       const inBand = shifts.filter((s) => {
         const start = toMin(s.startTime)
         const end = toMinEnd(s.endTime, s.startTime)
         return start < band.endMin && end > band.startMin
       })
-      return tableFor(band.startMin, band.endMin, inBand, `Frise horaire du ${fmtDate(date)} ${bandRange(band)}`, bandCell, "band")
+      return tableFor(band.startMin, band.endMin, inBand, bandCaption(fmtDate(date), band), bandCell, "band")
     }).join("")
 
     const denseDayLabel = `<h3 class="day-sub-title">${fmtDate(date)}</h3>`
     return {
       gantt: `<div class="day-block dense-day">${denseDayLabel}${overview}${bands}</div>`,
-      recap: `<div class="day-block dense-recap">${denseDayLabel}<p class="dense-note">Journée dense : le récapitulatif par poste de cette journée n'est pas repris ; les noms et les effectifs figurent dans la frise par tranches de 6 h.</p></div>`,
+      recap: `<div class="day-block dense-recap">${denseDayLabel}<p class="dense-note">${say("denseDay")}</p></div>`,
     }
   }
 
@@ -394,7 +395,7 @@ export function buildDayParts(
         }
         const colspan = endSlot - startSlot
         // The time survives the colspan for screen readers (column headers only cover the first slot).
-        const vols    = `<span class="sr-only">de ${esc(clockTime(sh.startTime))} à ${esc(clockTime(sh.endTime))} : </span>${smartVolsList(sh.registrations)}`
+        const vols    = `<span class="sr-only">${say("hoursBefore", { start: esc(clockTime(sh.startTime)), end: esc(clockTime(sh.endTime)) })} </span>${smartVolsList(sh.registrations)}`
         row += colspan > 1
           ? `<td class="shift-cell" colspan="${colspan}">${vols}</td>`
           : `<td class="shift-cell">${vols}</td>`
@@ -414,7 +415,7 @@ export function buildDayParts(
 
   let showRow = ""
   if (shows.length > 0) {
-    showRow = `<tr class="show-row"><th scope="row" class="show-label-cell"${hasAnyLabel ? ` colspan="2"` : ""}>Spectacles</th>`
+    showRow = `<tr class="show-row"><th scope="row" class="show-label-cell"${hasAnyLabel ? ` colspan="2"` : ""}>${say("shows")}</th>`
     let s = 0
     while (s < slots.length) {
       const show = shows.find((sh) => Math.round((toMin(sh.startTime) - dayStart) / STEP) === s)
@@ -447,12 +448,12 @@ export function buildDayParts(
 
   const ganttHtml = `
     <table class="gantt-table">
-      <caption class="sr-only">Frise horaire du ${fmtDate(date)}</caption>
+      <caption class="sr-only">${say("timeline", { day: fmtDate(date) })}</caption>
       ${colgroup}
       <thead>
         <tr>
-          <th scope="col" class="th-role">Poste</th>
-          ${hasAnyLabel ? `<th scope="col" class="th-label">Libellé</th>` : ""}
+          <th scope="col" class="th-role">${say("columns.poste")}</th>
+          ${hasAnyLabel ? `<th scope="col" class="th-label">${say("columns.label")}</th>` : ""}
           ${slotHeaders}
         </tr>
       </thead>
@@ -496,13 +497,13 @@ export function buildDayParts(
     ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, recapColumns)}${g.roles.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`).join("")
     : `<tbody>${roleOrder.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`
 
-  const waitlistHeader = showWaitlist ? `<th scope="col" class="waitlist-th">File d'attente</th>` : ""
+  const waitlistHeader = showWaitlist ? `<th scope="col" class="waitlist-th">${say("columns.waitlist")}</th>` : ""
   const recapHtml = `
     <table class="recap-table">
       <thead>
         <tr>
-          <th scope="col">Poste</th>${hasAnyLabel ? `<th scope="col">Libellé</th>` : ""}<th scope="col" class="center">Début</th><th scope="col" class="center">Fin</th>
-          <th scope="col" class="center">Places</th><th scope="col" class="center">Inscrits</th><th scope="col">Bénévoles</th>
+          <th scope="col">${say("columns.poste")}</th>${hasAnyLabel ? `<th scope="col">${say("columns.label")}</th>` : ""}<th scope="col" class="center">${say("columns.start")}</th><th scope="col" class="center">${say("columns.end")}</th>
+          <th scope="col" class="center">${say("columns.places")}</th><th scope="col" class="center">${say("columns.filled")}</th><th scope="col">${say("columns.volunteers")}</th>
           ${waitlistHeader}
         </tr>
       </thead>
@@ -519,7 +520,7 @@ export function buildDayParts(
 
 /** The first row of a sector's body (#1147): its name across every column, heading the group. */
 function sectorHeaderRow(g: SectorGroup, columns: number): string {
-  const name = g.name === null ? esc(frenchSectors("others")) : `Secteur ${esc(g.name)}`
+  const name = g.name === null ? esc(frenchSectors("others")) : say("sector", { name: esc(g.name) })
   return `<tr class="sector-row"><th scope="rowgroup" colspan="${columns}" class="sector-cell">${name}</th></tr>`
 }
 

@@ -1,0 +1,13 @@
+{
+  "days": "{count, plural, one {{count} jour} other {{count} jours}}",
+  "hours": "{count, plural, one {{count} heure} other {{count} heures}}",
+  "daysAndHours": "{days, plural, one {{days} jour} other {{days} jours}} et {hours, plural, one {{hours} heure} other {{hours} heures}}",
+  "policy": "Tu peux annuler toi-même jusqu'à {delay} avant le début de chaque créneau. Passé ce délai, préviens {team}.",
+  "until": "Tu peux annuler toi-même jusqu'au {moment}. Passé ce délai, préviens {team}.",
+  "passed": "Le délai pour annuler toi-même est passé : en cas d'empêchement, préviens directement {team}.",
+  "refused": {
+    "deadline": "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste.",
+    "ended": "Ce créneau est terminé : rien n'a été annulé.",
+    "started": "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
+  }
+}

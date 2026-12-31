@@ -12,6 +12,7 @@ import {
   cleanTaskLabel, mergeTaskDraft, POSTE_TASK_LABEL_MAX, POSTE_TASKS_MAX, taskDraftChanged, taskListProblem,
   type PosteTaskRow, type TaskDraft,
 } from "@/lib/poste-tasks"
+import { taskListProblemText } from "@/lib/poste-task-text"
 
 /**
  * « Tâches » of a poste (#1928), in « Gérer les postes »: the whole list is edited here, then saved
@@ -71,7 +72,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     if (busy || full) return
     const found = taskListProblem([...draft.map((t) => t.label), pending])
     // An older row's problem waits for the save: only the new text is judged here.
-    if (found && (found.index === draft.length || !pending.trim())) { refuse(NEW, found.index === draft.length ? found.error : text("tasks.empty")); return }
+    if (found && (found.index === draft.length || !pending.trim())) { refuse(NEW, found.index === draft.length ? taskListProblemText(text, found) : text("tasks.empty")); return }
     change({ draft: [...draft, { key: `new-${Date.now()}-${nextKey.current++}`, label: cleanTaskLabel(pending), ticked: false }], pending: "" })
     focus(NEW)
     const number = draft.length + 1
@@ -100,7 +101,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     // The text still in « Nouvelle tâche » is saved with the list.
     const rows: { key: string; id?: string; label: string }[] = pending.trim() ? [...draft, { key: NEW, label: pending }] : draft
     const found = taskListProblem(rows.map((t) => t.label))
-    if (found) { refuse(rows[found.index]?.key ?? NEW, found.error); return }
+    if (found) { refuse(rows[found.index]?.key ?? NEW, taskListProblemText(text, found)); return }
     setProblem(null)
     setFormError("")
     onBusyRoleChange(role)

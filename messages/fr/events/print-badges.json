@@ -1,0 +1,17 @@
+{
+  "title": "Badges",
+  "count": "{count, plural, one {{count} badge} other {{count} badges}}",
+  "cutting": "{count} par feuille A4, à découper sur les pointillés",
+  "print": "Imprimer",
+  "sheet": "Feuille {number} sur {count}",
+  "poste": "poste « {role} »",
+  "moreShifts": "+ {count, plural, one {{count} autre} other {{count} autres}}",
+  "empty": {
+    "gone": "Ce bénévole n'a plus d'inscription active sur cet événement.",
+    "notOnPoste": "{name} n'est inscrit·e sur aucun créneau du poste « {role} ». Choisissez « Tous les postes » pour imprimer son badge.",
+    "poste": "Aucun bénévole inscrit pour le poste « {role} ».",
+    "none": "Aucun bénévole inscrit."
+  },
+  "noEmail": "sans email",
+  "sameName": "{name} n° {number}"
+}

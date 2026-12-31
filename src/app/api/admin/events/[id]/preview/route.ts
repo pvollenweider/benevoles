@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
-import { cancelPolicySentence } from "@/lib/cancel-deadline"
+import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
+import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -89,7 +90,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       editToken: "apercu",
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
-      cancelNotice: cancelPolicySentence(event, event.organization.name),
+      cancelNotice: cancelPolicySentence(frenchCancelDeadline, event, event.organization.name),
     },
   })
 
