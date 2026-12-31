@@ -7,10 +7,11 @@ import {
   eventPageRosterViewer, inviteRosterAudience, noticeReaches, rosterAfterSignup, rosterEventHref, ROSTER_NOTICE_V2, savedVisibility, signupNoticeVersion, signupRosterRefused,
 } from "../shift-roster"
 import {
-  ROSTER_DOC_LINKS, ROSTER_ORG_DEFAULT_HINT, rosterDisplayName, rosterSpokenName, rosterVisibleName,
-  ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT,
-  ROSTER_PUBLISH_NOTE_ON, ROSTER_PUBLISH_NOTE,
+  ROSTER_DOC_LINKS, rosterDisplayName, rosterSpokenName, rosterVisibleName,
 } from "../shift-roster-text"
+
+const formTexts = textsOf("eventForm")
+const reviewTexts = textsOf("eventReview")
 
 const cardTexts = textsOf("shiftRoster")
 const others = (count: number, withNames: boolean, word = "benevole") => cardTexts(withNames ? "othersAfterNames" : "othersAlone", { count, word })
@@ -279,8 +280,8 @@ describe("count of the others", () => {
     expect(others(2, false)).toBe("2 autres bénévoles, sans nom affiché")
   })
   it("organisers are told the count needs no choice", () => {
-    expect(ROSTER_ENABLE_REMINDER).toContain("y compris les personnes déjà inscrites")
-    expect(ROSTER_ENABLE_REMINDER).toContain("comptée même si leur nom reste masqué")
+    expect(formTexts("roster.reminder")).toContain("y compris les personnes déjà inscrites")
+    expect(formTexts("roster.reminder")).toContain("comptée même si leur nom reste masqué")
   })
 })
 
@@ -436,8 +437,8 @@ describe("a shift's roster in one sentence", () => {
     expect(rosterEventHref("http://localhost:3000/fete?org=club")).toBe("http://localhost:3000/fete?org=club&inscrits=1")
   })
   it("the publication note says it is on and recalls the duty to inform; the done texts", () => {
-    expect(ROSTER_PUBLISH_NOTE_ON).toContain("est activé")
-    expect(ROSTER_PUBLISH_NOTE_ON).toContain("prévenez vos bénévoles")
+    expect(reviewTexts("roster.on")).toContain("est activé")
+    expect(reviewTexts("roster.on")).toContain("prévenez vos bénévoles")
     expect(cardTexts("done.widen")).toContain("membres invités")
     expect(cardTexts("done.hide")).toBe("C'est enregistré\u00a0: les autres ne voient plus ton nom.")
   })
@@ -472,10 +473,10 @@ describe("buildShiftRoster reads each registration a bounded number of times", (
 
 describe("the organisers' short texts (#1068)", () => {
   it("one sentence each; the details are behind « En savoir plus »", () => {
-    expect(ROSTER_SETTING_HINT).toBe("Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.")
-    expect(ROSTER_PUBLISH_NOTE_ON).toBe("« Qui est inscrit » est activé : prévenez vos bénévoles.")
-    expect(ROSTER_PUBLISH_NOTE).toContain("ne change rien à la publication")
-    expect(ROSTER_ORG_DEFAULT_HINT).toContain("créés ensuite")
+    expect(formTexts("roster.hint")).toBe("Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.")
+    expect(reviewTexts("roster.on")).toBe("« Qui est inscrit » est activé : prévenez vos bénévoles.")
+    expect(reviewTexts("roster.off")).toContain("ne change rien à la publication")
+    expect(textsOf("orgSettings")("roster.hint")).toContain("créés ensuite")
     for (const href of Object.values(ROSTER_DOC_LINKS)) expect(href).toMatch(/^\/doc\/[a-z-]+#[a-z-]+$/)
   })
 })

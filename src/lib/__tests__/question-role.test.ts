@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import {
   QUESTION_ROLE_PROBLEM, duplicatedQuestionRole, questionErrorField, questionRoleOptions, questionRoleProblem, questionRoleText,
 } from "../question-role"
+
+const words = textsOf("questions")
 
 // A sign-up question attached to a poste (#984, part 3).
 
@@ -9,7 +12,7 @@ describe("questionRoleOptions", () => {
   const roles = [{ roleName: "Parking", leaders: 0 }, { roleName: "Cuisine", leaders: 2 }]
 
   it("« Aucun » first, then the postes by name, saying which have no leader", () => {
-    expect(questionRoleOptions(roles, null)).toEqual([
+    expect(questionRoleOptions(words, roles, null)).toEqual([
       { value: "", label: "Aucun" },
       { value: "Cuisine", label: "Cuisine" },
       { value: "Parking", label: "Parking (aucun responsable)" },
@@ -17,12 +20,12 @@ describe("questionRoleOptions", () => {
   })
 
   it("keeps a poste no live shift carries any more when the question still has it, saying so", () => {
-    expect(questionRoleOptions(roles, "Bar").at(-1)).toEqual({ value: "Bar", label: "Bar (plus aucun créneau)" })
-    expect(questionRoleOptions(roles, "Cuisine")).toHaveLength(3)
+    expect(questionRoleOptions(words, roles, "Bar").at(-1)).toEqual({ value: "Bar", label: "Bar (plus aucun créneau)" })
+    expect(questionRoleOptions(words, roles, "Cuisine")).toHaveLength(3)
   })
 
   it("only « Aucun » for an event without postes", () => {
-    expect(questionRoleOptions([], null)).toEqual([{ value: "", label: "Aucun" }])
+    expect(questionRoleOptions(words, [], null)).toEqual([{ value: "", label: "Aucun" }])
   })
 })
 
@@ -59,8 +62,8 @@ describe("questionErrorField", () => {
 
 describe("questionRoleText and duplicatedQuestionRole", () => {
   it("names the poste in the list, nothing without one", () => {
-    expect(questionRoleText("Cuisine")).toBe("Poste : Cuisine")
-    expect(questionRoleText(null)).toBeNull()
+    expect(questionRoleText(words, "Cuisine")).toBe("Poste : Cuisine")
+    expect(questionRoleText(words, null)).toBeNull()
   })
 
   it("keeps the poste in a copy that has it, clears it otherwise", () => {

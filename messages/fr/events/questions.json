@@ -61,12 +61,103 @@
     "waiting": "En attente",
     "noneConfirmed": "Aucun bénévole confirmé pour l'instant : la synthèse compte les réponses des bénévoles qui ont au moins un créneau confirmé.{waiting}",
     "intro": "Chaque bénévole compte une fois, quel que soit son nombre de créneaux : <strong>{confirmed}</strong>{waiting}. Les inscriptions annulées ne comptent pas, ni les questions retirées.",
-    "andWaiting": ", et {waiting}"
+    "andWaiting": ", et {waiting}",
+    "total": "Total",
+    "count": "Nombre de réponses",
+    "noAnswer": "Sans réponse",
+    "removedChoice": "{answer} (choix retiré)",
+    "question": "Question",
+    "people": "{count, plural, one {{count} bénévole confirmé} other {{count} bénévoles confirmés}}",
+    "waitingPeople": "{count} en attente (liste d'attente ou demande à valider)",
+    "stamp": "État au {date} à {time}",
+    "multiple": "Plusieurs choix possibles : le total peut dépasser le nombre de bénévoles.",
+    "number": "Somme des nombres indiqués par les bénévoles confirmés.",
+    "numberWaiting": "Somme des nombres indiqués, séparément pour les confirmés et les personnes en attente."
   },
   "page": {
     "title": "Questions aux bénévoles",
     "intro": "Jusqu'à {max} questions ajoutées au formulaire d'inscription (taille de t-shirt, permis, régime…). Chaque bénévole y répond une fois pour l'événement ; les réponses apparaissent dans les inscriptions et les exports.",
     "onlyNeeded": "<strong>Demandez juste ce qui vous sert.</strong> Les réponses sont conservées et supprimées avec l'événement."
   },
-  "required": " (obligatoire)"
+  "required": " (obligatoire)",
+  "types": {
+    "text": "Texte court",
+    "yesno": "Oui / non",
+    "single": "Choix unique",
+    "multiple": "Choix multiple",
+    "number": "Nombre"
+  },
+  "range": {
+    "from": "{min} ou plus",
+    "upTo": "{max} au plus",
+    "between": "de {min} à {max}"
+  },
+  "refused": {
+    "parentUnknown": "Cette question n'existe pas dans cet événement : choisissez-en une dans la liste.",
+    "parentSelf": "Une question ne peut pas dépendre d'elle-même.",
+    "parentNested": "Une question de suivi ne peut pas avoir elle-même de question de suivi : choisissez une question sans condition.",
+    "parentType": "Seule une question Oui / non ou à choix peut afficher une question de suivi.",
+    "hasFollowUps": "Cette question a une question de suivi : elle ne peut pas dépendre elle-même d'une autre question.",
+    "valuesEmpty": "Cochez au moins une réponse qui affiche cette question.",
+    "valuesUnknown": "Une des réponses cochées n'est pas un choix de cette question.",
+    "parentLocked": "Cette question a déjà des réponses : elle ne peut plus dépendre d'une autre question. Vous pouvez la poser sans condition.",
+    "valuesLocked": "Cette question a déjà des réponses : vous pouvez ajouter des réponses qui l'affichent, pas en retirer.",
+    "scopeEmpty": "Cochez au moins un poste, ou posez la question à tous les bénévoles.",
+    "scopeUnknown": "Un des postes cochés n'existe pas dans cet événement : choisissez-les dans la liste.",
+    "roleUnknown": "Ce poste n'existe pas dans cet événement : choisissez-en un dans la liste."
+  },
+  "condition": {
+    "value": "« {value} »",
+    "or": "{first} ou {second}",
+    "text": "Si {values} à « {label} »",
+    "asked": "Posée seulement si {values} à « {label} » : {count, plural, one {{count} bénévole confirmé concerné} other {{count} bénévoles confirmés concernés}}.",
+    "askedWaiting": "Posée seulement si {values} à « {label} » : {count, plural, one {{count} bénévole confirmé concerné} other {{count} bénévoles confirmés concernés}}, {waiting} en attente.",
+    "csv": "{question} (si {values} à « {label} »)"
+  },
+  "scope": {
+    "legend": "À qui poser cette question ?",
+    "everyone": "Tous les bénévoles",
+    "some": "Certains postes seulement",
+    "roles": "Postes à qui la poser",
+    "hint": "La question n'apparaît qu'aux bénévoles qui choisissent au moins un créneau de ces postes. Une réponse déjà donnée reste enregistrée si le bénévole quitte ces créneaux.",
+    "noRoles": "Ajoutez des créneaux à l'événement pour poser cette question à certains postes seulement.",
+    "nobody": "Plus aucun de ses postes n'a de créneau : cette question n'est actuellement posée à personne. Cochez un poste, ou posez-la à tous les bénévoles.",
+    "stale": "{role} (plus aucun créneau)",
+    "text": "Posée seulement pour : {roles}",
+    "textNobody": "Posée à personne (plus aucun de ses postes)",
+    "inherited": {
+      "everyone": "Une question de suivi est posée aux mêmes bénévoles que « {label} » : à tous les bénévoles.",
+      "nobody": "Une question de suivi est posée aux mêmes bénévoles que « {label} » : à personne pour l'instant.",
+      "roles": "Une question de suivi est posée aux mêmes bénévoles que « {label} » : aux bénévoles des postes {roles}."
+    },
+    "asked": "Posée seulement pour {roles}. {count, plural, one {{count} bénévole confirmé concerné} other {{count} bénévoles confirmés concernés}}.",
+    "askedWaiting": "Posée seulement pour {roles}. {count, plural, one {{count} bénévole confirmé concerné} other {{count} bénévoles confirmés concernés}}, {waiting} en attente.",
+    "askedNobody": "Posée à personne : plus aucun de ses postes n'a de créneau.",
+    "csv": "{question} (postes : {roles})",
+    "csvNobody": "{question} (postes : aucun)"
+  },
+  "role": {
+    "label": "Poste concerné",
+    "none": "Aucun",
+    "hint": "Quand un bénévole modifie sa réponse depuis sa page « Mes inscriptions », l'email part aux responsables de ce poste au lieu de vous : ils voient son nom et sa réponse. Sans responsable pour ce poste, vous restez prévenu. Ce paramètre ne change pas à qui la question est posée : c'est le rôle de « À qui poser cette question ? ».",
+    "noRoles": "Ajoutez des créneaux à l'événement pour rattacher cette question à un poste.",
+    "noLeader": "{role} (aucun responsable)",
+    "stale": "{role} (plus aucun créneau)",
+    "text": "Poste : {role}"
+  },
+  "followUps": {
+    "label": "Afficher seulement si…",
+    "always": "Toujours (sans condition)",
+    "values": "Réponses qui affichent cette question",
+    "hint": "Choisissez une question Oui / non ou à choix : celle-ci n'apparaîtra, juste après elle, qu'aux bénévoles qui y donnent l'une des réponses cochées ; sinon elle reste cachée et n'est pas obligatoire.",
+    "noParent": "Pour poser cette question seulement après une réponse donnée, ajoutez d'abord une question Oui / non ou à choix.",
+    "locked": "Cette question a déjà des réponses : elle ne peut plus dépendre d'une autre question. Vous pouvez seulement ajouter des réponses qui l'affichent, ou la poser sans condition."
+  },
+  "removal": {
+    "answered": "Elle disparaît du formulaire. Ses {count, plural, one {{count} réponse restent} other {{count} réponses restent}} dans les inscriptions et les exports, jusqu'à la suppression de l'événement.",
+    "unanswered": "Elle disparaît du formulaire. Personne n'y a encore répondu.",
+    "followUp": "Sa question de suivi « {label} » est retirée aussi.",
+    "followUpAnswered": "Sa question de suivi « {label} » est retirée aussi ; ses {count, plural, one {{count} réponse restent} other {{count} réponses restent}} dans les exports."
+  },
+  "moved": "{count, plural, =0 {« {label} » est} =1 {« {label} » et sa question de suivi sont} other {« {label} » et ses questions de suivi sont}} maintenant en position {position} sur {total}."
 }

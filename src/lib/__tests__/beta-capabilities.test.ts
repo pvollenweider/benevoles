@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import {
   BETA_CAPABILITIES,
   BETA_NOTHING_OPEN_ERROR,
@@ -17,10 +18,13 @@ import {
   type BetaRegistry,
 } from "../beta-capabilities"
 
+const words = textsOf("orgSettings")
+const features = textsOf("betaFeatures")
+
 // The rules still in the beta, checked against a small registry: one shipped, one not.
 const SHIPPED: BetaRegistry = {
-  swaps: { label: "Échanges", description: "Échanger un créneau.", shipped: true },
-  future: { label: "À venir", description: "Pas encore livrée.", shipped: false },
+  swaps: { shipped: true },
+  future: { shipped: false },
 }
 
 const OPTED_IN = { active: true, suspendedAt: null, betaOptInAt: new Date("2026-10-26T10:00:00Z") }
@@ -43,8 +47,8 @@ describe("registry", () => {
     expect(BETA_CAPABILITIES.availability.shipped).toBe(true)
     expect(BETA_CAPABILITIES.assignmentProposals.shipped).toBe(true)
     expect(BETA_CAPABILITIES.aiAssistants.shipped).toBe(true)
-    expect(BETA_CAPABILITIES.sectors.label).toBe("Secteurs")
-    expect(BETA_CAPABILITIES.sectors.description).toMatch(/^Regrouper plusieurs postes sous une même coordination\.$/)
+    expect(features("sectors.label")).toBe("Secteurs")
+    expect(features("sectors.description")).toMatch(/^Regrouper plusieurs postes sous une même coordination\.$/)
   })
 })
 
@@ -196,24 +200,24 @@ describe("card texts", () => {
   const off = { optedIn: false, optedInAt: null, optedInByName: null }
 
   it("says since when and who turned the beta on", () => {
-    expect(betaStateSentence(on, "Europe/Zurich")).toBe("Votre organisation participe à la bêta depuis le 26 octobre 2026 (activée par Marie Dupont).")
-    expect(betaStateSentence({ ...on, optedInByName: null }, "Europe/Zurich")).toBe("Votre organisation participe à la bêta depuis le 26 octobre 2026.")
-    expect(betaStateSentence(off, "Europe/Zurich")).toBe("Votre organisation ne participe pas à la bêta.")
+    expect(betaStateSentence(words, on, "Europe/Zurich")).toBe("Votre organisation participe à la bêta depuis le 26 octobre 2026 (activée par Marie Dupont).")
+    expect(betaStateSentence(words, { ...on, optedInByName: null }, "Europe/Zurich")).toBe("Votre organisation participe à la bêta depuis le 26 octobre 2026.")
+    expect(betaStateSentence(words, off, "Europe/Zurich")).toBe("Votre organisation ne participe pas à la bêta.")
   })
 
   it("labels leaving « Ne plus activer de nouvelles fonctions bêta » and says what is in use keeps working", () => {
-    expect(betaSwitchHint(true, false)).toMatch(/^Ne plus activer de nouvelles fonctions bêta/)
-    expect(betaSwitchHint(true, true)).toMatch(/continue de fonctionner, rien n'est supprimé/)
+    expect(betaSwitchHint(words, true, false)).toMatch(/^Ne plus activer de nouvelles fonctions bêta/)
+    expect(betaSwitchHint(words, true, true)).toMatch(/continue de fonctionner, rien n'est supprimé/)
   })
 
   it("says joining changes no existing event and sends nothing", () => {
-    expect(betaSwitchHint(false, true)).toMatch(/Vos événements existants ne changent pas/)
-    expect(betaSwitchHint(false, true)).toMatch(/Rien n'est envoyé/)
-    expect(betaSwitchHint(false, false)).toMatch(/participer de nouveau dès qu'une fonction sera ouverte/)
+    expect(betaSwitchHint(words, false, true)).toMatch(/Vos événements existants ne changent pas/)
+    expect(betaSwitchHint(words, false, true)).toMatch(/Rien n'est envoyé/)
+    expect(betaSwitchHint(words, false, false)).toMatch(/participer de nouveau dès qu'une fonction sera ouverte/)
   })
 
   it("gives organisers a read-only value", () => {
-    expect(betaReadOnlyValue(on, "Europe/Zurich")).toBe("oui, depuis le 26 octobre 2026")
-    expect(betaReadOnlyValue(off, "Europe/Zurich")).toBe("non")
+    expect(betaReadOnlyValue(words, on, "Europe/Zurich")).toBe("oui, depuis le 26 octobre 2026")
+    expect(betaReadOnlyValue(words, off, "Europe/Zurich")).toBe("non")
   })
 })

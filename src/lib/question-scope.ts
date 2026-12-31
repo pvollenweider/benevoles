@@ -20,22 +20,15 @@
  * Pure and client-safe (no Prisma, no zod): the public form, the personal page, the editor, the
  * admin API and the summary read the same rules.
  */
+import type { QuestionRefusal, QuestionTexts } from "./question-text"
 
 export const SCOPE_EVENT = "event"
 export const SCOPE_ROLES = "roles"
 export const DISPLAY_SCOPES = [SCOPE_EVENT, SCOPE_ROLES] as const
 export type DisplayScope = (typeof DISPLAY_SCOPES)[number]
 
-export const SCOPE_LEGEND = "À qui poser cette question ?"
-export const SCOPE_EVENT_LABEL = "Tous les bénévoles"
-export const SCOPE_ROLES_LABEL = "Certains postes seulement"
-export const SCOPE_ROLES_LEGEND = "Postes à qui la poser"
-export const SCOPE_HINT = "La question n'apparaît qu'aux bénévoles qui choisissent au moins un créneau de ces postes. Une réponse déjà donnée reste enregistrée si le bénévole quitte ces créneaux."
-export const SCOPE_NO_ROLES_HINT = "Ajoutez des créneaux à l'événement pour poser cette question à certains postes seulement."
-export const SCOPE_NOBODY = "Plus aucun de ses postes n'a de créneau : cette question n'est actuellement posée à personne. Cochez un poste, ou posez-la à tous les bénévoles."
-export const SCOPE_ROLES_EMPTY = "Cochez au moins un poste, ou posez la question à tous les bénévoles."
-export const SCOPE_ROLE_UNKNOWN = "Un des postes cochés n'existe pas dans cet événement : choisissez-les dans la liste."
-export const SCOPE_STALE_SUFFIX = " (plus aucun créneau)"
+export const SCOPE_ROLES_EMPTY = "scopeEmpty"
+export const SCOPE_ROLE_UNKNOWN = "scopeUnknown"
 
 export type ScopeFields = { displayScope?: string | null; displayRoleNames?: string[] | null }
 type Scoped = ScopeFields & { id: string; parentId?: string | null }
@@ -100,7 +93,7 @@ export function scopeProblem(
   input: { displayScope: DisplayScope; displayRoleNames: string[] },
   liveRoles: string[],
   existing?: ScopeFields,
-): string | null {
+): QuestionRefusal | null {
   if (input.displayScope !== SCOPE_ROLES) return null
   const before = scopeRoles(existing ?? {})
   if (input.displayRoleNames.length === 0) return before !== null && before.length === 0 ? null : SCOPE_ROLES_EMPTY
@@ -109,27 +102,27 @@ export function scopeProblem(
 }
 
 /** The scope in the list of questions: « Posée seulement pour : Bar, Cuisine », nothing for all. */
-export function scopeText(q: ScopeFields): string | null {
+export function scopeText(t: QuestionTexts, q: ScopeFields): string | null {
   const roles = scopeRoles(q)
   if (roles === null) return null
-  return roles.length === 0 ? "Posée à personne (plus aucun de ses postes)" : `Posée seulement pour : ${roles.join(", ")}`
+  return roles.length === 0 ? t("scope.textNobody") : t("scope.text", { roles: roles.join(", ") })
 }
 
 /** A follow-up's scope in the editor: it follows its parent's. */
-export function inheritedScopeText(parent: ScopeFields & { label: string }): string {
+export function inheritedScopeText(t: QuestionTexts, parent: ScopeFields & { label: string }): string {
   const roles = scopeRoles(parent)
-  const who = roles === null ? "à tous les bénévoles" : roles.length === 0 ? "à personne pour l'instant" : `aux bénévoles des postes ${roles.join(", ")}`
-  return `Une question de suivi est posée aux mêmes bénévoles que « ${parent.label} » : ${who}.`
+  if (roles === null) return t("scope.inherited.everyone", { label: parent.label })
+  return roles.length === 0 ? t("scope.inherited.nobody", { label: parent.label }) : t("scope.inherited.roles", { label: parent.label, roles: roles.join(", ") })
 }
 
 /**
  * The checkboxes of « Postes à qui la poser »: the event's live postes in name order, then the ticked
  * ones that no shift carries any more, saying so, so the current value shows and can be unticked.
  */
-export function scopeRoleChoices(liveRoles: string[], selected: string[]): { value: string; label: string }[] {
+export function scopeRoleChoices(t: QuestionTexts, liveRoles: string[], selected: string[]): { value: string; label: string }[] {
   const sorted = [...new Set(liveRoles)].sort((a, b) => a.localeCompare(b, "fr"))
   const out = sorted.map((r) => ({ value: r, label: r }))
-  for (const r of selected) if (!sorted.includes(r)) out.push({ value: r, label: `${r}${SCOPE_STALE_SUFFIX}` })
+  for (const r of selected) if (!sorted.includes(r)) out.push({ value: r, label: t("scope.stale", { role: r }) })
   return out
 }
 

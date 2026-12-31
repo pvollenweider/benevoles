@@ -147,5 +147,6 @@
       "marked": "{count, plural, one {{count} autre personne non modifiée : déjà marquée sur un autre appareil.} other {{count} autres personnes non modifiées : déjà marquées sur un autre appareil.}}",
       "modified": "{count, plural, one {{count} autre personne non modifiée : inscription modifiée entre-temps. Rechargez la page pour voir son état actuel.} other {{count} autres personnes non modifiées : inscriptions modifiées entre-temps. Rechargez la page pour voir leur état actuel.}}"
     }
-  }
+  },
+  "archivedQuestion": "{label} (question retirée)"
 }

@@ -8,7 +8,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-rend
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 
 import QuestionsEditor from "../admin/QuestionsEditor"
-import { QUESTION_ROLE_PROBLEM } from "@/lib/question-role"
+import { refusalBody } from "@/lib/question-answer"
 
 // « Poste concerné » in the questions editor (#984, part 3).
 
@@ -51,14 +51,14 @@ describe("QuestionsEditor: poste of a question", () => {
   })
 
   it("a refused poste marks the select, describes and focuses it", async () => {
-    vi.stubGlobal("fetch", reply(400, { error: QUESTION_ROLE_PROBLEM, field: "roleName" }))
+    vi.stubGlobal("fetch", reply(400, { ...refusalBody("roleUnknown"), field: "roleName" }))
     render(<QuestionsEditor eventId="evt-1" initialQuestions={[meal]} roles={roles} />)
     fireEvent.click(screen.getByRole("button", { name: "Modifier la question « Repas ? »" }))
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     const select = screen.getByRole("combobox", { name: "Poste concerné" })
     await waitFor(() => expect(select).toHaveAttribute("aria-invalid", "true"))
     expect(select).toHaveFocus()
-    expect(select).toHaveAccessibleDescription(new RegExp(QUESTION_ROLE_PROBLEM.slice(0, 20)))
+    expect(select).toHaveAccessibleDescription(/Ce poste n'existe pas dans cet événement/)
   })
 
   it("any other refusal is shown without marking the select", async () => {

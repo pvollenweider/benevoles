@@ -1,10 +1,13 @@
 import { describe, it, expect } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import {
   SCOPE_ROLES_EMPTY, SCOPE_ROLE_UNKNOWN, askedQuestions, detachedScope, duplicatedScope, effectiveScope, inheritedScopeText, isAsked,
   normalisedScope, removeRoleFromScope, renameRoleInScope, scopeLogText, scopeProblem, scopeRoleChoices, scopeText, splitByScope,
 } from "../question-scope"
 import { checkAnswers, planAnswerWrites, type Question } from "../event-questions"
 import { questionSchema } from "../event-questions-schema"
+
+const words = textsOf("questions")
 
 // Questions shown only for the roles a volunteer picks (#1140).
 
@@ -125,18 +128,18 @@ describe("scope as stored and checked (#1140)", () => {
 
 describe("texts of the scope (#1140)", () => {
   it("in the list, the event log and for a follow-up", () => {
-    expect(scopeText(all)).toBeNull()
-    expect(scopeText(kitchen)).toBe("Posée seulement pour : Cuisine, Plonge")
-    expect(scopeText(nobody)).toBe("Posée à personne (plus aucun de ses postes)")
+    expect(scopeText(words, all)).toBeNull()
+    expect(scopeText(words, kitchen)).toBe("Posée seulement pour : Cuisine, Plonge")
+    expect(scopeText(words, nobody)).toBe("Posée à personne (plus aucun de ses postes)")
     expect(scopeLogText(all)).toBe("tous les bénévoles")
     expect(scopeLogText(kitchen)).toBe("Cuisine, Plonge")
     expect(scopeLogText(nobody)).toBe("aucun poste")
-    expect(inheritedScopeText(bar)).toBe("Une question de suivi est posée aux mêmes bénévoles que « Service au bar ? » : aux bénévoles des postes Bar.")
-    expect(inheritedScopeText(all)).toContain("à tous les bénévoles")
+    expect(inheritedScopeText(words, bar)).toBe("Une question de suivi est posée aux mêmes bénévoles que « Service au bar ? » : aux bénévoles des postes Bar.")
+    expect(inheritedScopeText(words, all)).toContain("à tous les bénévoles")
   })
 
   it("the editor's checkboxes: live postes by name, then a ticked poste without shifts, saying so", () => {
-    expect(scopeRoleChoices(["Parking", "Bar", "Bar"], ["Ancien", "Bar"])).toEqual([
+    expect(scopeRoleChoices(words, ["Parking", "Bar", "Bar"], ["Ancien", "Bar"])).toEqual([
       { value: "Bar", label: "Bar" },
       { value: "Parking", label: "Parking" },
       { value: "Ancien", label: "Ancien (plus aucun créneau)" },

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
+import { textsOf } from "@/i18n/testing"
 import { answerSummary, answerSummaryCsv, answerSummarySelect, answerSummarySelectFor, countedPeople, numberNote, rowLabel, scopeLine, stateAt, textKey, type SummaryQuestion } from "../question-answer-summary"
+
+const words = textsOf("questions")
 
 const sizes: SummaryQuestion = {
   id: "q1", label: "Taille de t-shirt", type: "single", options: ["S", "M", "L"],
@@ -20,7 +23,7 @@ const registrations = [
   { volunteerId: "eve", status: "active" }, // no answer
 ]
 const rows = (q: { rows: { answer: string; kind: string; confirmed: number; waiting: number }[] }) =>
-  q.rows.map((r) => `${rowLabel(r as never)}:${r.confirmed}/${r.waiting}`)
+  q.rows.map((r) => `${rowLabel(words, r as never)}:${r.confirmed}/${r.waiting}`)
 
 describe("answerSummary (#686)", () => {
   it("counts each confirmed volunteer once, waitlist apart, cancelled out", () => {
@@ -100,7 +103,7 @@ describe("answerSummary (#686)", () => {
 
   it("exports one CSV line per answer, formulas neutralised", () => {
     const q: SummaryQuestion = { id: "q5", label: "Remarque", type: "text", options: [], answers: [{ volunteerId: "alice", values: ["=1+1"] }] }
-    const lines = answerSummaryCsv(answerSummary([sizes, q], registrations)).replace(/^﻿/, "").split("\r\n")
+    const lines = answerSummaryCsv(words, answerSummary([sizes, q], registrations)).replace(/^﻿/, "").split("\r\n")
     expect(lines[0]).toBe("Question;Réponse;Confirmés;En attente")
     expect(lines.slice(1, 5)).toEqual(["Taille de t-shirt;S;0;1", "Taille de t-shirt;M;1;0", "Taille de t-shirt;L;1;0", "Taille de t-shirt;Sans réponse;1;0"])
     expect(lines[5]).toBe("Remarque;'=1+1;1;0")
@@ -130,15 +133,15 @@ describe("answerSummary (#686)", () => {
 
   it("exports the total of a number question in the CSV (#1015)", () => {
     const q: SummaryQuestion = { id: "q8", label: "Combien ?", type: "number", options: [], answers: [{ volunteerId: "alice", values: ["3"] }, { volunteerId: "bob", values: ["2"] }] }
-    const lines = answerSummaryCsv(answerSummary([q], registrations)).replace(/^\uFEFF/, "").split("\r\n")
+    const lines = answerSummaryCsv(words, answerSummary([q], registrations)).replace(/^\uFEFF/, "").split("\r\n")
     expect(lines.slice(1, 4)).toEqual(["Combien ?;Total;5;0", "Combien ?;Nombre de réponses;2;0", "Combien ?;Sans réponse;1;1"])
-    expect(numberNote(true)).toMatch(/séparément/)
-    expect(numberNote(false)).toBe("Somme des nombres indiqués par les bénévoles confirmés.")
+    expect(numberNote(words, true)).toMatch(/séparément/)
+    expect(numberNote(words, false)).toBe("Somme des nombres indiqués par les bénévoles confirmés.")
   })
 
   it("says when it was computed, in the organization's time zone", () => {
-    expect(stateAt(new Date("2026-10-05T12:32:00Z"), "Europe/Zurich")).toBe("État au 5 octobre 2026 à 14h32")
-    expect(stateAt(new Date("2026-01-05T08:05:00Z"), "UTC")).toBe("État au 5 janvier 2026 à 8h05")
+    expect(stateAt(words, new Date("2026-10-05T12:32:00Z"), "Europe/Zurich")).toBe("État au 5 octobre 2026 à 14h32")
+    expect(stateAt(words, new Date("2026-01-05T08:05:00Z"), "UTC")).toBe("État au 5 janvier 2026 à 8h05")
   })
 })
 
@@ -172,10 +175,10 @@ describe("questions asked to some postes (#1140)", () => {
   })
 
   it("says whom it was asked to, in the page and the CSV", () => {
-    expect(scopeLine({ roles: ["Bar", "Cuisine"], confirmed: 3, waiting: 1 }, true)).toBe("Posée seulement pour Bar, Cuisine. 3 bénévoles confirmés concernés, 1 en attente.")
-    expect(scopeLine({ roles: ["Bar"], confirmed: 1, waiting: 0 }, false)).toBe("Posée seulement pour Bar. 1 bénévole confirmé concerné.")
-    expect(scopeLine({ roles: [], confirmed: 0, waiting: 0 }, false)).toMatch(/^Posée à personne/)
-    expect(answerSummaryCsv(answerSummary([cash], regs))).toContain("Caisse ? (postes : Bar)")
+    expect(scopeLine(words, { roles: ["Bar", "Cuisine"], confirmed: 3, waiting: 1 }, true)).toBe("Posée seulement pour Bar, Cuisine. 3 bénévoles confirmés concernés, 1 en attente.")
+    expect(scopeLine(words, { roles: ["Bar"], confirmed: 1, waiting: 0 }, false)).toBe("Posée seulement pour Bar. 1 bénévole confirmé concerné.")
+    expect(scopeLine(words, { roles: [], confirmed: 0, waiting: 0 }, false)).toMatch(/^Posée à personne/)
+    expect(answerSummaryCsv(words, answerSummary([cash], regs))).toContain("Caisse ? (postes : Bar)")
   })
 })
 

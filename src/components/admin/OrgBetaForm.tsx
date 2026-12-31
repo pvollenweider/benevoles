@@ -8,7 +8,7 @@ import { useState } from "react"
 import { announce } from "@/lib/announce"
 import FormStatus from "@/components/FormStatus"
 import Switch from "@/components/public/Switch"
-import { BETA_NOTHING_OPEN_ERROR, BETA_SWITCH_LABEL, betaStateSentence, betaSwitchHint, type BetaParticipation } from "@/lib/beta-capabilities"
+import { betaStateSentence, betaSwitchHint, type BetaParticipation } from "@/lib/beta-capabilities"
 
 type Capability = { id: string; label: string; description: string }
 
@@ -54,7 +54,7 @@ export default function OrgBetaForm({ initial, capabilities, timeZone, contact }
           ? t("beta.joined")
           : t("beta.left"))
       } else {
-        announce(setError, typeof data.error === "string" ? data.error : res.status === 409 ? BETA_NOTHING_OPEN_ERROR : t("saveFailed"))
+        announce(setError, typeof data.error === "string" ? data.error : res.status === 409 ? t("beta.none") : t("saveFailed"))
       }
     } catch {
       announce(setError, t("saveOffline"))
@@ -65,7 +65,7 @@ export default function OrgBetaForm({ initial, capabilities, timeZone, contact }
   return (
     <section aria-labelledby="org-beta-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
       <h2 id="org-beta-title" className="text-sm font-semibold text-gray-800">{t("beta.title")}</h2>
-      <p className="text-sm text-gray-800">{betaStateSentence(state, timeZone)}</p>
+      <p className="text-sm text-gray-800">{betaStateSentence(t, state, timeZone)}</p>
       <p className="text-sm text-gray-700">{t("beta.intro")}</p>
       {somethingOpen ? (
         <>
@@ -86,9 +86,9 @@ export default function OrgBetaForm({ initial, capabilities, timeZone, contact }
           onToggle={() => void toggle()}
           describedBy={`org-beta-hint${error ? " org-beta-error" : ""}`}
         >
-          {BETA_SWITCH_LABEL}
+          {t("beta.switch")}
         </Switch>
-        <p id="org-beta-hint" className="text-xs text-gray-600">{betaSwitchHint(state.optedIn, somethingOpen)}</p>
+        <p id="org-beta-hint" className="text-xs text-gray-600">{betaSwitchHint(t, state.optedIn, somethingOpen)}</p>
       </div>
       {/* Visible only: the result is said once by the status line (DESIGN.md). */}
       {saving && <p className="text-sm text-gray-700">{t("saving")}</p>}

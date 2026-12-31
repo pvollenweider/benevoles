@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { prisma } from "@/lib/prisma"
+// The names the operator's log keeps, in French whatever the reader's language.
+import betaFeatures from "../../messages/fr/settings/beta-features.json"
 import { logOperator } from "@/lib/operator-log"
-import { BETA_CAPABILITIES, BETA_SETTING_KEY, betaAdoptionAllowed, capabilityChanges, parseOpenCapabilities, storedOpenList, type BetaCapabilityId } from "@/lib/beta-capabilities"
+import { BETA_SETTING_KEY, betaAdoptionAllowed, capabilityChanges, parseOpenCapabilities, storedOpenList, type BetaCapabilityId } from "@/lib/beta-capabilities"
 
 /**
  * The single server entry point of the beta gate (#1168): routes, background jobs and pages call
@@ -57,10 +59,10 @@ export async function setOpenBetaCapabilities(open: BetaCapabilityId[], actor: {
       update: { value, updatedById: actor?.id ?? null },
     })
     for (const id of opened) {
-      await logOperator(tx, { action: "beta.capability_opened", actor, entityType: "Platform", entityId: BETA_SETTING_KEY, target: BETA_CAPABILITIES[id].label })
+      await logOperator(tx, { action: "beta.capability_opened", actor, entityType: "Platform", entityId: BETA_SETTING_KEY, target: betaFeatures[id].label })
     }
     for (const id of closed) {
-      await logOperator(tx, { action: "beta.capability_closed", actor, entityType: "Platform", entityId: BETA_SETTING_KEY, target: BETA_CAPABILITIES[id].label })
+      await logOperator(tx, { action: "beta.capability_closed", actor, entityType: "Platform", entityId: BETA_SETTING_KEY, target: betaFeatures[id].label })
     }
     return open
   })

@@ -16,7 +16,7 @@ import { canPublish as orgCanPublish } from "@/lib/org-approval"
 import EventShareLink from "@/components/admin/EventShareLink"
 import HelpLink from "@/components/admin/HelpLink"
 import ReviewChecklist from "@/components/admin/ReviewChecklist"
-import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_PUBLISH_NOTE, ROSTER_PUBLISH_NOTE_ON, ROSTER_SETTING_LINK } from "@/lib/shift-roster-text"
+import { ROSTER_DOC_LINKS } from "@/lib/shift-roster-text"
 import DocTopicLink from "@/components/admin/DocTopicLink"
 import ViewTexts from "@/i18n/ViewTexts"
 
@@ -91,9 +91,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             {/* Shift roster (#1068): an informative note, never a condition of publication; on by
                 default for a new event, so it recalls the duty to inform and where to turn it off. */}
             <p className="text-sm text-gray-700">
-              {event.shiftRosterEnabled ? ROSTER_PUBLISH_NOTE_ON : ROSTER_PUBLISH_NOTE}{" "}
-              {event.shiftRosterEnabled && <><DocTopicLink href={ROSTER_DOC_LINKS.publish} about={ROSTER_DOC_TOPIC} />{" "}<span aria-hidden="true">·</span>{" "}</>}
-              <Link href={`/admin/events/${event.id}/edit#event-shift-roster-setting`} className={linkClass}>{ROSTER_SETTING_LINK}</Link>
+              {event.shiftRosterEnabled ? t("roster.on") : t("roster.off")}{" "}
+              {event.shiftRosterEnabled && <><DocTopicLink href={ROSTER_DOC_LINKS.publish} about={t("roster.topic")} />{" "}<span aria-hidden="true">·</span>{" "}</>}
+              <Link href={`/admin/events/${event.id}/edit#event-shift-roster-setting`} className={linkClass}>{t("roster.link")}</Link>
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {ready ? <PublishToggle eventId={event.id} currentStatus={event.publicStatus} awaitingValidation={!orgCanPublish(event.organization)} /> : null}

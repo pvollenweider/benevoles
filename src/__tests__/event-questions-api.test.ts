@@ -190,7 +190,7 @@ describe("questions admin API", () => {
 
     const refused = await POST(json("POST", { label: "Repas ?", type: "yesno", roleName: "Accueil" }), params)
     expect(refused.status).toBe(400)
-    expect(await refused.json()).toEqual({ error: "Ce poste n'existe pas dans cet événement : choisissez-en un dans la liste.", field: "roleName" })
+    expect(await refused.json()).toEqual({ error: "Ce poste n'existe pas dans cet événement : choisissez-en un dans la liste.", code: "roleUnknown", field: "roleName" })
     expect(d.eventQuestion.create).toHaveBeenCalledTimes(1)
   })
 

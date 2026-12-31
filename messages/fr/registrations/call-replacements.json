@@ -47,5 +47,19 @@
   "registrations": "Voir les inscriptions",
   "willReceiveHint": "{count, plural, one {{count} personne recevra} other {{count} personnes recevront}} l'appel.",
   "leftOut": "{count, plural, one {{count} personne ne le recevra pas} other {{count} personnes ne le recevront pas}}",
-  "leftOutPerson": "{name}\u00a0: {reason}"
+  "leftOutPerson": "{name}\u00a0: {reason}",
+  "reasons": {
+    "no_place": "n'a plus d'inscription à cet événement",
+    "inactive": "membre inactif",
+    "no_email": "sans adresse email",
+    "already": "déjà inscrit sur ce créneau, ou en attente",
+    "reserved": "poste réservé à d'autres",
+    "age": "âge minimum non atteint, ou date de naissance non indiquée",
+    "absent": "absence ce jour-là",
+    "overlap": "autre créneau au même moment",
+    "role_limit": "a déjà le nombre maximum de créneaux sur ce poste",
+    "workload": "dépasserait les limites de charge de l'événement",
+    "incomplete": "il manque son téléphone ou une réponse demandée pour ce poste",
+    "declined": "a répondu « Je ne peux pas » pour ce créneau"
+  }
 }

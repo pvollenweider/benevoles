@@ -37,20 +37,7 @@
  * details (who never sees, minors, duration, people already registered, the duty to inform and a
  * message to send). The duty to inform is recalled on the publication page.
  */
-export const ROSTER_SETTING_LABEL = "Montrer aux bénévoles qui est inscrit"
-export const ROSTER_SETTING_HINT = "Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent."
-/** Under the setting while it is on (also once the event is published), said when ticked. */
-export const ROSTER_ENABLE_REMINDER = "Informez vos bénévoles, y compris les personnes déjà inscrites : leur place confirmée est comptée même si leur nom reste masqué."
-/** The publication page's note, the setting on (the default for a new event) or off. */
-export const ROSTER_PUBLISH_NOTE_ON = "« Qui est inscrit » est activé : prévenez vos bénévoles."
-export const ROSTER_PUBLISH_NOTE = "« Qui est inscrit » est désactivé. L'activer, maintenant ou plus tard, ne change rien à la publication."
-export const ROSTER_SETTING_LINK = "Modifier le paramètre « Qui est inscrit »"
-/** The organisation's default for its new events (Paramètres, owners only). */
-export const ROSTER_ORG_DEFAULT_LABEL = "Par défaut, montrer aux bénévoles qui est inscrit"
-export const ROSTER_ORG_DEFAULT_HINT = "S'applique aux événements créés ensuite ; les événements existants conservent leur valeur actuelle."
 
-/** The topic of the « En savoir plus » links (said to screen readers: « En savoir plus sur … »). */
-export const ROSTER_DOC_TOPIC = "« Qui est inscrit »"
 /**
  * Where « En savoir plus » leads, per screen: a heading of a unit of content/guide/
  * (src/lib/__tests__/shift-roster-doc-links.test.ts fails when one no longer exists).

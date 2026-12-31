@@ -5,9 +5,13 @@ import {
   canMove, duplicatedParent, followUpErrorField, followUpProblem, followUpText, moveInGroups, moveStatus, normalisedOrder, normalisedShowIf,
   parentCandidates, parentEditProblem, removalLines,
 } from "@/lib/question-follow-up"
+import { textsOf } from "@/i18n/testing"
+import { refusalBody } from "@/lib/question-answer"
 import { answerSummary, answerSummaryCsv, conditionLine } from "@/lib/question-answer-summary"
 import { myAnswerRows, shownRows, storedAnswers } from "@/lib/my-answers"
 import { duplicatePlan } from "@/lib/event-duplicate"
+
+const words = textsOf("questions")
 
 // Follow-up questions (#1016): « Tu manges avec nous vendredi soir ? » then, if « Oui », « Combien de personnes ? ».
 const meal: Question = { id: "meal", label: "Tu manges avec nous vendredi soir ?", type: "yesno", options: [], required: true }
@@ -154,21 +158,24 @@ describe("the organiser's rules", () => {
   })
 
   it("says the removal of a parent removes its follow-ups too, and the moves of a block", () => {
-    expect(removalLines({ answers: 0 }, [{ label: "Combien ?", answers: 2 }])).toEqual([
+    expect(removalLines(words, { answers: 0 }, [{ label: "Combien ?", answers: 2 }])).toEqual([
       "Elle disparaît du formulaire. Personne n'y a encore répondu.",
       "Sa question de suivi « Combien ? » est retirée aussi ; ses 2 réponses restent dans les exports.",
     ])
-    expect(removalLines({ answers: 1 }, [])).toHaveLength(1)
-    expect(moveStatus("Repas ?", 1, 2, 5)).toBe("« Repas ? » et sa question de suivi sont maintenant en position 2 sur 5.")
-    expect(moveStatus("Taille", 0, 1, 5)).toBe("« Taille » est maintenant en position 1 sur 5.")
+    expect(removalLines(words, { answers: 1 }, [])).toHaveLength(1)
+    expect(moveStatus(words, "Repas ?", 1, 2, 5)).toBe("« Repas ? » et sa question de suivi sont maintenant en position 2 sur 5.")
+    expect(moveStatus(words, "Taille", 0, 1, 5)).toBe("« Taille » est maintenant en position 1 sur 5.")
   })
 
   it("names the condition in the list, and ties a refusal to its field", () => {
-    expect(followUpText({ parentId: "meal", showIfValues: ["Oui"] }, questions)).toBe("Si « Oui » à « Repas ? »")
-    expect(followUpText({ parentId: null }, questions)).toBeNull()
+    expect(followUpText(words, { parentId: "meal", showIfValues: ["Oui"] }, questions)).toBe("Si « Oui » à « Repas ? »")
+    expect(followUpText(words, { parentId: null }, questions)).toBeNull()
     expect(followUpErrorField(VALUES_EMPTY)).toBe("showif")
     expect(followUpErrorField(PARENT_NESTED)).toBe("parent")
     expect(followUpErrorField("autre")).toBeNull()
+    // The API answers the sentence with its code: the editor finds the field without reading the sentence.
+    expect(refusalBody(VALUES_EMPTY)).toEqual({ error: "Cochez au moins une réponse qui affiche cette question.", code: "valuesEmpty" })
+    expect(refusalBody(PARENT_NESTED).error).toMatch(/^Une question de suivi ne peut pas avoir elle-même/)
     expect(duplicatedParent("a", new Map([["a", "a2"]]))).toBe("a2")
     expect(duplicatedParent("z", new Map())).toBeNull()
     expect(duplicatedParent(null, new Map())).toBeNull()
@@ -201,21 +208,21 @@ describe("the summary of a follow-up (#686)", () => {
     const s = answerSummary(questions, regs)
     expect(s.questions.map((q) => q.id)).toEqual(["meal", "count"])
     const f = s.questions[1]
-    expect(f.condition).toEqual({ text: "Si « Oui » à « Repas ? »", confirmed: 2, waiting: 1 })
+    expect(f.condition).toEqual({ values: ["Oui"], parent: "Repas ?", confirmed: 2, waiting: 1 })
     expect(f.rows).toEqual([
-      { answer: "Total", kind: "total", confirmed: 3, waiting: 2 },
-      { answer: "Nombre de réponses", kind: "count", confirmed: 1, waiting: 1 },
+      { answer: "", kind: "total", confirmed: 3, waiting: 2 },
+      { answer: "", kind: "count", confirmed: 1, waiting: 1 },
       // v3 said « Oui » without a number; v2 said « Non » and is not « sans réponse ».
-      { answer: "Sans réponse", kind: "none", confirmed: 1, waiting: 0 },
+      { answer: "", kind: "none", confirmed: 1, waiting: 0 },
     ])
     expect(s.questions[0].condition).toBeUndefined()
   })
 
   it("says whom it was asked to, and its condition in the CSV", () => {
     const s = answerSummary(questions, regs)
-    expect(conditionLine(s.questions[1].condition!, true)).toBe("Posée seulement si « Oui » à « Repas ? » : 2 bénévoles confirmés concernés, 1 en attente.")
-    expect(conditionLine({ text: "Si « Oui » à « Repas ? »", confirmed: 1, waiting: 0 }, false)).toBe("Posée seulement si « Oui » à « Repas ? » : 1 bénévole confirmé concerné.")
-    expect(answerSummaryCsv(s)).toContain("Combien de personnes ? (si « Oui » à « Repas ? »)")
+    expect(conditionLine(words, s.questions[1].condition!, true)).toBe("Posée seulement si « Oui » à « Repas ? » : 2 bénévoles confirmés concernés, 1 en attente.")
+    expect(conditionLine(words, { values: ["Oui"], parent: "Repas ?", confirmed: 1, waiting: 0 }, false)).toBe("Posée seulement si « Oui » à « Repas ? » : 1 bénévole confirmé concerné.")
+    expect(answerSummaryCsv(words, s)).toContain("Combien de personnes ? (si « Oui » à « Repas ? »)")
   })
 
   it("counts nobody for a follow-up whose parent is gone", () => {

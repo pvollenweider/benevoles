@@ -32,12 +32,17 @@ export const MAYBE_DONE_ERROR = "La connexion a été coupée : l'action a peut-
 /** A same-task refill may be coalesced by the browser and stay silent; a little later it is a new change. */
 const ALERT_REFILL_MS = 100
 
-export type SubmitOutcome<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number | null }
+export type SubmitOutcome<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number | null; /** What was refused, when the API names it (`{ error, code }`). */ code?: string }
+
+async function refusalOf(res: Response, fallback = GENERIC_ERROR): Promise<{ error: string; code?: string }> {
+  const data = await res.json().catch(() => ({}))
+  const error = typeof data?.error === "string" && data.error.trim() ? data.error : fallback
+  return typeof data?.code === "string" ? { error, code: data.code } : { error }
+}
 
 /** Reads `{ error }` from a failed response, with a fallback. */
 export async function errorOf(res: Response, fallback = GENERIC_ERROR): Promise<string> {
-  const data = await res.json().catch(() => ({}))
-  return typeof data?.error === "string" && data.error.trim() ? data.error : fallback
+  return (await refusalOf(res, fallback)).error
 }
 
 /**
@@ -162,9 +167,9 @@ export function useSubmit() {
     try {
       const res = await request()
       if (!res.ok) {
-        const error = await errorOf(res, opts.fallback)
-        if (!opts.silent) { setError(error); alertHasTextRef.current = true }
-        return { ok: false, error, status: res.status }
+        const refusal = await refusalOf(res, opts.fallback)
+        if (!opts.silent) { setError(refusal.error); alertHasTextRef.current = true }
+        return { ok: false, ...refusal, status: res.status }
       }
       const data = opts.parse ? await opts.parse(res) : ((await res.json().catch(() => ({}))) as T)
       return { ok: true, data, status: res.status }

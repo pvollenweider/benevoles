@@ -154,7 +154,25 @@
     "intro": "Des fonctions encore en cours de mise au point, que vous pouvez essayer avant leur sortie pour tous.",
     "list": "Ce que la bêta vous permet d'essayer :",
     "none": "Aucune fonction bêta n'est ouverte à l'essai pour le moment.",
-    "contact": "Une remarque, un problème ? Écrivez-nous à <link>{contact}</link>."
+    "contact": "Une remarque, un problème ? Écrivez-nous à <link>{contact}</link>.",
+    "switch": "Essayer les fonctions avancées en bêta",
+    "state": {
+      "out": "Votre organisation ne participe pas à la bêta.",
+      "in": "Votre organisation participe à la bêta.",
+      "since": "Votre organisation participe à la bêta depuis le {date}.",
+      "by": "Votre organisation participe à la bêta (activée par {name}).",
+      "sinceBy": "Votre organisation participe à la bêta depuis le {date} (activée par {name})."
+    },
+    "hint": {
+      "in": "Ne plus activer de nouvelles fonctions bêta : désactivez l'interrupteur. Ce que vos événements utilisent déjà continue de fonctionner, rien n'est supprimé. Vous pourrez revenir à la bêta plus tard.",
+      "nothing": "Vous pourrez participer de nouveau dès qu'une fonction sera ouverte à l'essai.",
+      "out": "Vos événements existants ne changent pas : chaque fonction se choisit ensuite dans les paramètres de l'événement. Rien n'est envoyé à vos bénévoles."
+    },
+    "readOnly": {
+      "no": "non",
+      "yes": "oui",
+      "since": "oui, depuis le {date}"
+    }
   },
   "sectors": {
     "title": "Secteurs",
@@ -164,10 +182,13 @@
   },
   "swaps": {
     "title": "Échanges de créneaux <span>bêta</span>",
-    "label": "{option} pour les nouveaux événements",
+    "label": "Autoriser les demandes d'échange de créneaux pour les nouveaux événements",
     "hint": "Valeur de départ de l'option dans chaque nouvel événement ; vos événements existants ne changent pas. Fonction en bêta."
   },
   "roster": {
-    "title": "Qui est inscrit"
+    "title": "Qui est inscrit",
+    "label": "Par défaut, montrer aux bénévoles qui est inscrit",
+    "hint": "S'applique aux événements créés ensuite ; les événements existants conservent leur valeur actuelle.",
+    "topic": "« Qui est inscrit »"
   }
 }

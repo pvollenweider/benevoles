@@ -17,7 +17,7 @@ import { announce } from "@/lib/announce"
 import { type SaveFailure, type SaveState, formatSavedAt, saveErrorText, saveFailure, shouldAnnounceSaved, visibleSaveText } from "@/lib/event-autosave"
 import { DAY_CONTACT_NAME_MAX, DAY_CONTACT_PHONE_MAX } from "@/lib/day-contact"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX } from "@/lib/text-limits"
-import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT, ROSTER_SETTING_LABEL } from "@/lib/shift-roster-text"
+import { ROSTER_DOC_LINKS } from "@/lib/shift-roster-text"
 import { CONFIRMATION_VARIABLES } from "@/lib/markdown"
 import DocTopicLink from "@/components/admin/DocTopicLink"
 import { CANCEL_DEADLINE_CREATE_ERROR, cancelDeadlineFormErrors, cancelDeadlinePayload, type CancelDeadlineForm } from "@/lib/cancel-deadline"
@@ -26,7 +26,6 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
-import { REPLACEMENT_SETTING_HINT, REPLACEMENT_SETTING_LABEL } from "@/lib/replacement-send"
 import { RETENTION_DAYS } from "@/lib/retention"
 import { TEAM_NOTE_ACCESS_DAYS } from "@/lib/team-notes"
 import EventKindRadios from "@/components/admin/EventKindRadios"
@@ -685,12 +684,12 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
             className="mt-0.5 h-4 w-4"
           />
           <div>
-            <label htmlFor="event-shift-roster" className="text-sm font-medium text-gray-700">{ROSTER_SETTING_LABEL}</label>
-            <p id="event-shift-roster-hint" className="text-xs text-gray-600">{ROSTER_SETTING_HINT}</p>
+            <label htmlFor="event-shift-roster" className="text-sm font-medium text-gray-700">{t("roster.label")}</label>
+            <p id="event-shift-roster-hint" className="text-xs text-gray-600">{t("roster.hint")}</p>
             {/* The organiser's duty to inform, once on: a polite status, so that ticking the box says it. */}
-            <p id="event-shift-roster-reminder" role="status" className={form.shiftRosterEnabled ? "mt-1 text-xs text-gray-800" : "sr-only"}>{form.shiftRosterEnabled ? ROSTER_ENABLE_REMINDER : ""}</p>
+            <p id="event-shift-roster-reminder" role="status" className={form.shiftRosterEnabled ? "mt-1 text-xs text-gray-800" : "sr-only"}>{form.shiftRosterEnabled ? t("roster.reminder") : ""}</p>
             {/* The details are in the guide; outside the texts the box's description reads. */}
-            <p className="text-xs"><DocTopicLink href={ROSTER_DOC_LINKS.setting} about={ROSTER_DOC_TOPIC} /></p>
+            <p className="text-xs"><DocTopicLink href={ROSTER_DOC_LINKS.setting} about={t("roster.topic")} /></p>
           </div>
         </div>
 
@@ -881,8 +880,8 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               className="mt-0.5 h-4 w-4 shrink-0"
             />
             <div>
-              <label htmlFor="event-replacement-calls" className="text-sm font-medium text-gray-700">{REPLACEMENT_SETTING_LABEL}</label>
-              <p id="event-replacement-calls-hint" className="text-xs text-gray-600">{REPLACEMENT_SETTING_HINT}</p>
+              <label htmlFor="event-replacement-calls" className="text-sm font-medium text-gray-700">{t("replacements.label")}</label>
+              <p id="event-replacement-calls-hint" className="text-xs text-gray-600">{t("replacements.hint")}</p>
             </div>
           </div>
         )}

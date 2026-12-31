@@ -7,7 +7,8 @@ import { emergencyNoteFor, readBeforePages, shiftInfoLines, shiftInfoText, type 
 import { buildDayParts, ganttColumnWidths, type ShiftRow } from "./pdf-export-gantt"
 import { clockTime, normalizeName, personName, toMin, toMinEnd } from "./gantt-utils"
 import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-bands"
-import { conditionLine, scopeLine, confirmedLine, MULTIPLE_NOTE, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
+import { frenchQuestions } from "./question-answer"
+import { conditionLine, scopeLine, confirmedLine, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
 import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText } from "./staffing"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
@@ -902,18 +903,18 @@ function phonesView(d: SheetData): string {
 function answersView(d: SheetData): string {
   const a = d.answers
   if (!a || a.questions.length === 0) return `<p class="meta">Aucune question posée aux bénévoles pour cet événement.</p>`
-  if (a.confirmedCount === 0) return `<p class="meta">Aucun bénévole confirmé pour l'instant.${a.waitingCount ? ` ${esc(waitingLine(a.waitingCount))}.` : ""}</p>`
+  if (a.confirmedCount === 0) return `<p class="meta">Aucun bénévole confirmé pour l'instant.${a.waitingCount ? ` ${esc(waitingLine(frenchQuestions, a.waitingCount))}.` : ""}</p>`
   const waiting = a.waitingCount > 0
   return `
-    <p class="meta">Chaque bénévole compte une fois, quel que soit son nombre de créneaux : <strong>${esc(confirmedLine(a.confirmedCount))}</strong>${waiting ? `, et ${esc(waitingLine(a.waitingCount))}` : ""}. Les inscriptions annulées ne comptent pas, ni les questions retirées.</p>
+    <p class="meta">Chaque bénévole compte une fois, quel que soit son nombre de créneaux : <strong>${esc(confirmedLine(frenchQuestions, a.confirmedCount))}</strong>${waiting ? `, et ${esc(waitingLine(frenchQuestions, a.waitingCount))}` : ""}. Les inscriptions annulées ne comptent pas, ni les questions retirées.</p>
     ${a.questions.map((q) => `
     <section class="block${q.condition ? " follow-up" : ""}">
       <table class="detail answers">
-        <caption>${esc(q.label)}${q.condition ? `<span class="caption-note">${esc(conditionLine(q.condition, waiting))}</span>` : ""}${q.scope ? `<span class="caption-note">${esc(scopeLine(q.scope, waiting))}</span>` : ""}${q.type === "multiple" ? `<span class="caption-note">${esc(MULTIPLE_NOTE)}</span>` : ""}${q.type === "number" ? `<span class="caption-note">${esc(numberNote(waiting))}</span>` : ""}</caption>
+        <caption>${esc(q.label)}${q.condition ? `<span class="caption-note">${esc(conditionLine(frenchQuestions, q.condition, waiting))}</span>` : ""}${q.scope ? `<span class="caption-note">${esc(scopeLine(frenchQuestions, q.scope, waiting))}</span>` : ""}${q.type === "multiple" ? `<span class="caption-note">${esc(frenchQuestions("summary.multiple"))}</span>` : ""}${q.type === "number" ? `<span class="caption-note">${esc(numberNote(frenchQuestions, waiting))}</span>` : ""}</caption>
         <thead><tr><th scope="col">Réponse</th><th scope="col" class="num">Confirmés</th>${waiting ? `<th scope="col" class="num">En attente</th>` : ""}</tr></thead>
         <tbody>
           ${q.rows.map((r) => `<tr>
-            <th scope="row"${r.kind === "none" || r.kind === "removed" ? ` class="muted"` : r.kind === "total" ? ` class="total"` : ""}>${esc(rowLabel(r))}</th>
+            <th scope="row"${r.kind === "none" || r.kind === "removed" ? ` class="muted"` : r.kind === "total" ? ` class="total"` : ""}>${esc(rowLabel(frenchQuestions, r))}</th>
             <td class="num mono">${r.confirmed}</td>${waiting ? `<td class="num mono">${r.waiting}</td>` : ""}
           </tr>`).join("")}
         </tbody>

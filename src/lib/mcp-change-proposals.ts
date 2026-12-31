@@ -33,6 +33,7 @@ import { localDateTimeToUtc } from "@/lib/time-zone"
 import { newEventDefaults } from "@/lib/event-create"
 import { QUESTION_LIMIT, QUESTION_TYPES } from "@/lib/event-questions"
 import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
+import { refusalBody } from "@/lib/question-answer"
 import { followUpProblem } from "@/lib/question-follow-up"
 import { questionRoleProblem } from "@/lib/question-role"
 import { DISPLAY_SCOPES, scopeProblem } from "@/lib/question-scope"
@@ -318,14 +319,14 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
       const q = parsed.question
       if (candidates.length >= QUESTION_LIMIT) return fail(`${QUESTION_LIMIT} questions au plus par événement${ctx.questions.length ? ` (il en a déjà ${ctx.questions.length})` : ""}.`)
       const roleProblem = questionRoleProblem(q.roleName, roles)
-      if (roleProblem) return fail(roleProblem)
+      if (roleProblem) return fail(refusalBody(roleProblem).error)
       if (!q.parentId && q.displayScope) {
         const scope = scopeProblem({ displayScope: q.displayScope, displayRoleNames: q.displayRoleNames ?? [] }, roles)
-        if (scope) return fail(scope)
+        if (scope) return fail(refusalBody(scope).error)
       }
       if (q.parentId) {
         const follow = followUpProblem({ selfId: null, parentId: q.parentId, showIfValues: q.showIfValues ?? [] }, candidates)
-        if (follow) return fail(follow)
+        if (follow) return fail(refusalBody(follow).error)
       }
       candidates.push({ id: o.ref ? questionRefId(o.ref) : `new:${index}`, label: q.label, type: q.type, options: q.options, parentId: q.parentId ?? null })
       if (o.ref) questionRefs.add(o.ref)
