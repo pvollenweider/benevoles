@@ -7,7 +7,12 @@ import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-rend
 import StoryView from "../admin/event-log/StoryView"
 import ReplayView from "../admin/event-log/ReplayView"
 import { ReplayPicker, StoryPicker } from "../admin/event-log/Pickers"
-import { REPLAY_CANDIDATES_LOAD_ERROR, REPLAY_LOAD_ERROR, STORY_CANDIDATES_LOAD_ERROR, STORY_LOAD_ERROR } from "@/lib/event-log-explorer"
+import eventLog from "../../../messages/fr/events/event-log.json"
+
+const REPLAY_CANDIDATES_LOAD_ERROR = eventLog.replays.listFailed
+const REPLAY_LOAD_ERROR = eventLog.replays.failed
+const STORY_CANDIDATES_LOAD_ERROR = eventLog.stories.listFailed
+const STORY_LOAD_ERROR = eventLog.stories.failed
 
 // #1272: a refused or failed read of the event log used to end in the empty state, as if there
 // were nothing to show, with the error swallowed. It is now said in the status element.

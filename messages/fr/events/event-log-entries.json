@@ -1,0 +1,377 @@
+{
+  "actions": {
+    "shift": {
+      "created": "{actor} a créé ce créneau",
+      "updated": "{actor} a modifié ce créneau",
+      "cancelled": "{actor} a annulé ce créneau",
+      "baseline": "état initial observé (avant le suivi du journal)"
+    },
+    "recurrence": {
+      "created": "{actor} a créé une permanence récurrente",
+      "updated": "{actor} a modifié une permanence récurrente à partir d'une date",
+      "stopped": "{actor} a arrêté une permanence récurrente à partir d'une date"
+    },
+    "registration": {
+      "created": "{actor} a enregistré une inscription",
+      "updated": "{actor} a modifié l'inscription",
+      "cancelled": "{actor} a annulé une inscription",
+      "restored": "{actor} a rétabli une inscription annulée",
+      "waitlist_joined": "{actor} a rejoint la liste d'attente",
+      "waitlist_offered": "une place s'est libérée et a été proposée",
+      "waitlist_confirmed": "{actor} a confirmé sa place",
+      "checked_in": "{actor} a marqué la personne présente",
+      "check_in_undone": "{actor} a annulé la présence",
+      "marked_absent": "{actor} a marqué la personne absente",
+      "absence_undone": "{actor} a annulé l'absence",
+      "marked_left_early": "{actor} a marqué la personne partie avant la fin",
+      "departure_undone": "{actor} a annulé le départ",
+      "marked_outside_volunteering": "{actor} a marqué l'inscription hors bénévolat",
+      "counted_as_volunteering": "{actor} a compté l'inscription comme bénévolat",
+      "requested": "{actor} a demandé une inscription",
+      "confirmation_requested": "{actor} a demandé une inscription à confirmer par email",
+      "confirmed_by_email": "{actor} a confirmé son inscription par email",
+      "confirmation_expired": "une demande en attente de confirmation par email a expiré",
+      "accepted": "{actor} a accepté la demande d'inscription",
+      "refused": "{actor} a refusé la demande d'inscription",
+      "swapped": "l'inscription a changé de créneau par un échange entre bénévoles",
+      "availability_acknowledged": "{actor} a confirmé l'affectation malgré les disponibilités indiquées",
+      "absence_acknowledged": "{actor} a confirmé l'affectation malgré une absence déclarée",
+      "baseline": "état initial observé (avant le suivi du journal)"
+    },
+    "frontdesk": {
+      "access_granted": "{actor} a donné un accès accueil",
+      "access_reopened": "{actor} a rouvert un accès accueil",
+      "invitation_resent": "{actor} a renvoyé l'invitation à un accès accueil",
+      "access_revoked": "{actor} a révoqué un accès accueil"
+    },
+    "event": {
+      "created": "{actor} a créé l'événement",
+      "published": "{actor} a publié l'événement",
+      "unpublished": "l'événement est repassé en brouillon, son dernier créneau ayant été annulé",
+      "archived": "{actor} a archivé l'événement",
+      "updated": "{actor} a modifié les paramètres de l'événement",
+      "links_regenerated": "{actor} a régénéré les liens personnels de l'événement",
+      "personal_data_anonymized": "les données personnelles des bénévoles ont été anonymisées, 3 ans après la fin de l'événement",
+      "sectors_adopted": "{actor} a enregistré le premier secteur : l'événement garde désormais l'organisation par secteurs",
+      "baseline": "état initial observé (avant le suivi du journal)"
+    },
+    "message": {
+      "sent": "{actor} a envoyé un message",
+      "resent": "{actor} a relancé les emails non distribués d'un message",
+      "scheduled": "{actor} a programmé un message",
+      "schedule_cancelled": "{actor} a annulé un message programmé",
+      "schedule_skipped": "un message programmé n'est pas parti",
+      "draft_prepared": "l'assistant IA de {actor} a préparé un brouillon de message",
+      "draft_discarded": "{actor} a supprimé un brouillon de message préparé par un assistant"
+    },
+    "proposal": {
+      "prepared": "l'assistant IA de {actor} a proposé des changements de créneaux",
+      "applied": "{actor} a appliqué des changements proposés par un assistant",
+      "rejected": "{actor} a rejeté des changements proposés par un assistant",
+      "written": "{actor} a écrit une proposition d'affectations dans les brouillons"
+    },
+    "question": {
+      "created": "{actor} a ajouté une question",
+      "updated": "{actor} a modifié une question",
+      "removed": "{actor} a retiré une question",
+      "answer_changed": "{actor} a modifié sa réponse à une question"
+    },
+    "roster": {
+      "choice_changed": "{actor} a changé l'affichage de son nom aux autres bénévoles"
+    },
+    "memberinvite": {
+      "sent": "{actor} a envoyé une invitation",
+      "reminded": "{actor} a relancé les invités sans réponse",
+      "resent": "{actor} a renvoyé l'invitation à des personnes déjà invitées",
+      "declined": "{actor} a indiqué ne pas être disponible pour cet événement",
+      "baseline": "état initial observé (avant le suivi du journal)"
+    },
+    "shiftdecline": {
+      "declined": "{actor} a indiqué ne pas pouvoir prendre un créneau"
+    },
+    "eventpage": {
+      "created": "{actor} a créé une page",
+      "updated": "{actor} a modifié une page",
+      "deleted": "{actor} a supprimé une page"
+    },
+    "sectorleader": {
+      "added": "{actor} a désigné une personne responsable de secteur",
+      "removed": "{actor} a retiré une personne responsable de secteur"
+    },
+    "eventmilestone": {
+      "created": "{actor} a ajouté un jalon",
+      "updated": "{actor} a modifié un jalon",
+      "deleted": "{actor} a supprimé un jalon"
+    },
+    "grouplink": {
+      "created": "{actor} a créé un lien de groupe",
+      "updated": "{actor} a modifié un lien de groupe",
+      "deleted": "{actor} a supprimé un lien de groupe"
+    },
+    "shiftshare": {
+      "created": "{actor} a créé un lien pour un créneau",
+      "updated": "{actor} a modifié un lien de créneau"
+    },
+    "sector": {
+      "created": "{actor} a créé un secteur",
+      "updated": "{actor} a renommé un secteur",
+      "archived": "{actor} a archivé un secteur",
+      "restored": "{actor} a rétabli un secteur",
+      "reordered": "{actor} a changé l'ordre des secteurs"
+    },
+    "place": {
+      "created": "{actor} a créé un lieu",
+      "updated": "{actor} a renommé un lieu",
+      "archived": "{actor} a archivé un lieu",
+      "restored": "{actor} a rétabli un lieu"
+    },
+    "workload": {
+      "personal_limits_set": "{actor} a fixé des limites personnelles de charge",
+      "personal_limits_removed": "{actor} a retiré des limites personnelles de charge"
+    },
+    "swap": {
+      "published": "{actor} a proposé d'échanger un de ses créneaux",
+      "offered": "{actor} a proposé un de ses créneaux en échange",
+      "offer_declined": "{actor} a refusé la proposition d'échange",
+      "offer_withdrawn": "{actor} a retiré sa proposition d'échange",
+      "confirmed": "{actor} a accepté l'échange, qui attend la validation de l'organisation",
+      "applied": "l'échange de créneaux a été effectué",
+      "refused": "{actor} n'a pas validé l'échange de créneaux",
+      "withdrawn": "{actor} a retiré sa demande d'échange",
+      "expired": "la demande d'échange a expiré",
+      "ended": "la demande d'échange a pris fin sans échange"
+    },
+    "postetasks": {
+      "updated": "{actor} a modifié les tâches d'un poste"
+    },
+    "teamnote": {
+      "created": "{actor} a affiché un mot de l'organisation à un poste",
+      "deleted": "{actor} a supprimé un mot laissé entre équipes"
+    },
+    "replacement_pool": {
+      "joined": "{actor} a indiqué pouvoir dépanner",
+      "left": "{actor} a indiqué ne plus pouvoir dépanner"
+    },
+    "availability": {
+      "requested": "{actor} a demandé ses disponibilités à un membre",
+      "answered": "{actor} a indiqué ses disponibilités",
+      "corrected": "{actor} a corrigé les disponibilités d'un membre"
+    },
+    "drafts": {
+      "published": "{actor} a publié des affectations en brouillon"
+    }
+  },
+  "unknownAction": "{actor} : {action}",
+  "forShift": "{sentence} pour le créneau {shift}",
+  "answerChanged": "{actor} a modifié sa réponse à « {question} »",
+  "change": "{field} : {from} → {to}",
+  "fields": {
+    "registrations": "inscriptions anonymisées",
+    "answers": "réponses aux questions",
+    "invites": "invitations",
+    "shiftDeclines": "réponses « Je ne peux pas » pour un créneau",
+    "sectorLeaders": "responsables de secteur",
+    "capacity": "places",
+    "minVolunteers": "minimum de personnes",
+    "status": "statut",
+    "date": "date",
+    "startTime": "heure de début",
+    "rhythm": "rythme",
+    "endTime": "heure de fin",
+    "roleName": "poste",
+    "label": "libellé",
+    "waitlistEnabled": "liste d'attente",
+    "requiresApproval": "sur validation",
+    "overlapAllowed": "cumulable avec un autre créneau",
+    "assignedOnly": "attribué par l'organisation uniquement",
+    "acceptsAfterClose": "accepte après la fermeture des inscriptions",
+    "reservedAnswer": "accès par une réponse",
+    "mealOnTheGo": "repas sur le pouce possible",
+    "placeId": "lieu de la mission",
+    "shiftId": "créneau",
+    "source": "origine",
+    "comment": "commentaire",
+    "title": "titre",
+    "kind": "type d'événement",
+    "publicStatus": "statut de publication",
+    "startDate": "date de début",
+    "endDate": "date de fin",
+    "publicInstructions": "instructions publiques",
+    "remindersEnabled": "rappels automatiques",
+    "requirePhone": "téléphone obligatoire",
+    "shiftRosterEnabled": "qui est inscrit, visible des bénévoles confirmés et des membres invités",
+    "publicShiftView": "affichage des créneaux par défaut",
+    "overlapsAllowed": "créneaux qui se chevauchent",
+    "teamNotesEnabled": "mots entre équipes",
+    "posteTasks": "nombre de tâches du poste",
+    "replacementCallsEnabled": "appels de remplacement",
+    "rosterName": "nom affiché aux autres bénévoles",
+    "rosterAudience": "nom visible par",
+    "isListed": "visibilité",
+    "audience": "destinataires",
+    "recipients": "nombre de destinataires",
+    "subject": "objet",
+    "resent": "envois relancés",
+    "scheduledFor": "envoi prévu",
+    "reason": "raison",
+    "swapStatus": "demande d'échange",
+    "swapReason": "motif",
+    "personalLink": "lien personnel",
+    "confirmationEmail": "email de confirmation",
+    "outsideVolunteering": "hors bénévolat",
+    "name": "nom",
+    "roleNames": "postes",
+    "hideFull": "créneaux complets masqués",
+    "groupLink": "lien de groupe",
+    "ownerId": "qui s'en occupe",
+    "checkedInAt": "présence",
+    "attendance": "pointage",
+    "answer": "réponse",
+    "condition": "affichée seulement",
+    "displayScope": "posée à",
+    "sector": "secteur",
+    "sectorsEnabled": "organisation des postes par secteurs",
+    "publicSectorGrouping": "créneaux regroupés par secteur sur la page d'inscription",
+    "shiftSwapsEnabled": "demandes d'échange de créneaux",
+    "shiftSwapsApproval": "validation de chaque échange",
+    "workloadProtectionEnabled": "protection des pauses et de la charge",
+    "workloadPolicy": "limites de pauses et de charge",
+    "availabilityEnabled": "collecte des disponibilités",
+    "availabilityDeadline": "date limite des disponibilités",
+    "dates": "dates",
+    "outsideAvailability": "ajout confirmé hors des disponibilités indiquées",
+    "availabilityAck": "hors des disponibilités indiquées",
+    "absenceAck": "pendant une absence déclarée",
+    "shiftOverride": "ajout confirmé sur un créneau complet ou fermé",
+    "volunteersNotified": "inscrits prévenus par email",
+    "postes": "postes"
+  },
+  "values": {
+    "kind": {
+      "benevolat": "bénévolat",
+      "activite": "activité"
+    },
+    "registrationStatus": {
+      "active": "confirmée",
+      "waiting": "liste d'attente",
+      "offered": "place proposée",
+      "requested": "demande à traiter",
+      "unconfirmed": "en attente de confirmation par email",
+      "cancelled": "annulée",
+      "refused": "refusée",
+      "deleted": "supprimée"
+    },
+    "shiftStatus": {
+      "open": "ouvert",
+      "full": "complet",
+      "closed": "fermé",
+      "cancelled": "annulé"
+    },
+    "source": {
+      "public_form": "formulaire",
+      "admin_manual": "manuel",
+      "admin_draft": "affectation publiée",
+      "replacement_call": "appel de remplacement"
+    },
+    "publicStatus": {
+      "draft": "brouillon",
+      "published": "publié",
+      "archived": "archivé"
+    },
+    "publicShiftView": {
+      "auto": "automatique",
+      "frise": "frise",
+      "liste": "liste"
+    },
+    "rosterName": {
+      "visible": "affiché",
+      "pending": "à confirmer",
+      "hidden": "masqué"
+    },
+    "rosterAudience": {
+      "confirmed": "bénévoles confirmés",
+      "confirmed_and_invited": "bénévoles confirmés et membres invités"
+    },
+    "swapStatus": {
+      "open": "ouverte",
+      "offered": "proposition en attente",
+      "approval": "validation attendue",
+      "applied": "échange effectué",
+      "withdrawn": "retirée",
+      "refused": "non validée",
+      "expired": "expirée",
+      "impossible": "devenue impossible",
+      "cancelled": "annulée par l'organisation"
+    },
+    "swapReason": {
+      "overlap": "conflit d'horaire",
+      "role_limit": "limite de créneaux par personne",
+      "min_age": "âge minimum",
+      "reserved": "poste réservé",
+      "already_on_shift": "déjà inscrit sur l'autre créneau",
+      "not_possible": "conditions d'une des deux personnes",
+      "deadline": "délai passé",
+      "volunteer_gone": "inscription plus confirmée",
+      "registration_gone": "inscription plus confirmée",
+      "not_confirmed": "inscription plus confirmée",
+      "shift_cancelled": "créneau annulé",
+      "shift_changed": "créneau modifié",
+      "link_revoked": "lien personnel renouvelé",
+      "option_off": "échanges désactivés",
+      "organiser": "refus de l'organisation",
+      "assigned_only": "poste attribué par l'organisation",
+      "other_poste": "postes différents",
+      "other_sector": "postes de secteurs différents",
+      "sector_changed": "poste déplacé dans un autre secteur",
+      "same_person": "même personne",
+      "same_registration": "même inscription",
+      "same_shift": "même créneau",
+      "other_event": "autre événement",
+      "workload_continuous": "durée sans vraie pause",
+      "workload_daily": "durée par journée de service",
+      "workload_event": "durée sur l'événement",
+      "workload_rest": "repos minimum",
+      "workload_idle": "attente entre deux missions",
+      "workload_incomplete": "protection des pauses incomplète",
+      "workload_offday": "jours sans mission",
+      "workload_meal": "pause repas",
+      "workload_travel": "trajet entre deux lieux",
+      "workload_places": "deux lieux à la fois",
+      "workload_birthdate": "date de naissance manquante"
+    },
+    "attendance": {
+      "expected": "attendu",
+      "present": "présent",
+      "absent": "absent",
+      "left_early": "parti avant la fin"
+    },
+    "listed": "répertorié",
+    "unlisted": "non répertorié",
+    "yes": "oui",
+    "no": "non",
+    "none": "—",
+    "deletedAccount": "compte supprimé",
+    "noAnswer": "pas de réponse",
+    "checkedIn": "enregistrée",
+    "confirmed": "confirmé"
+  },
+  "evidence": {
+    "via": {
+      "manual_add": "ajout par l'organisation",
+      "accept": "acceptation d'une demande",
+      "restore": "inscription rétablie",
+      "swap": "échange validé"
+    },
+    "unavailable": "pas disponible {outside} sur {total}",
+    "absentOn": "absence déclarée le {day}",
+    "absentFrom": "absence déclarée du {from} au {to}",
+    "how": "{evidence} ({via})"
+  },
+  "story": {
+    "first": "Le {moment} : {sentence}.",
+    "next": "{sentence} à {time}.",
+    "caused": "{story} — {sentence}.",
+    "offered": "{story} — ce qui a libéré une place, proposée à {name}.",
+    "nextInLine": "la personne suivante en liste d'attente"
+  }
+}

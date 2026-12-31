@@ -5,7 +5,6 @@
 
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, type Ref } from "react"
-import { REPLAY_CANDIDATES_LOAD_ERROR, STORY_CANDIDATES_LOAD_ERROR } from "@/lib/event-log-explorer"
 
 /** Shown on programmatic focus after a keyboard action only; a mouse user sees no ring. */
 const FOCUS_TARGET = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -104,7 +103,7 @@ export function ReplayPicker({ eventId, onPick }: { eventId: string; onPick: (c:
   const t = useTranslations("eventLog")
   const { candidates, failed, loading, retry, region } = useCandidates<ReplayCandidate>(`/api/admin/events/${eventId}/log/candidates?kind=replay`)
 
-  if (failed || candidates === null) return <ListStatus failed={failed} loading={loading} text={REPLAY_CANDIDATES_LOAD_ERROR} onRetry={retry} />
+  if (failed || candidates === null) return <ListStatus failed={failed} loading={loading} text={t("replays.listFailed")} onRetry={retry} />
   if (candidates.length === 0) {
     return <EmptyTabPrompt focusRef={region} text={t("replays.none")} />
   }
@@ -134,7 +133,7 @@ export function StoryPicker({ eventId, onPick }: { eventId: string; onPick: (log
   const t = useTranslations("eventLog")
   const { candidates, failed, loading, retry, region } = useCandidates<StoryCandidate>(`/api/admin/events/${eventId}/log/candidates?kind=story`)
 
-  if (failed || candidates === null) return <ListStatus failed={failed} loading={loading} text={STORY_CANDIDATES_LOAD_ERROR} onRetry={retry} />
+  if (failed || candidates === null) return <ListStatus failed={failed} loading={loading} text={t("stories.listFailed")} onRetry={retry} />
   if (candidates.length === 0) {
     return <EmptyTabPrompt focusRef={region} text={t("stories.none")} />
   }

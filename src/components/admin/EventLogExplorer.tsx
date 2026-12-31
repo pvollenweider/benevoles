@@ -7,8 +7,6 @@ import { useTranslations } from "next-intl"
 import { useState, useEffect, useCallback, useRef } from "react"
 import type { ShiftLabel } from "@/lib/event-log-read"
 import {
-  baselineAnnouncement,
-  loadedAnnouncement,
   logQueryParams,
   tabForKey,
   type ExplorerEntry as EventLogEntry,
@@ -30,7 +28,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   // A sentence, or the key of a failure: the read does not depend on the texts, and is not done again with them.
-  const [announcement, setAnnouncement] = useState<string | { key: "failed" | "baselineFailed" }>("")
+  const [announcement, setAnnouncement] = useState<{ key: "failed" | "baselineFailed" | "found" | "loadedMore" | "generatedCount"; count?: number } | null>(null)
 
   const [entityType, setEntityType] = useState("")
   const [actorType, setActorType] = useState("")
@@ -87,14 +85,14 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       // Cleared first: if two consecutive fetches announce identical text (same count, twice
       // in a row), React won't touch the live region's text node and most screen readers stay
       // silent even though the visible list changed underneath. Clearing forces a real mutation.
-      setAnnouncement("")
+      setAnnouncement(null)
       requestAnimationFrame(() => {
-        setAnnouncement(loadedAnnouncement(data.entries.length, Boolean(cursor)))
+        setAnnouncement({ key: cursor ? "loadedMore" : "found", count: data.entries.length })
       })
     } catch {
       if (stale()) return
       setFailed(true)
-      setAnnouncement("")
+      setAnnouncement(null)
       requestAnimationFrame(() => { setAnnouncement({ key: "failed" }) })
     } finally {
       if (!stale()) setLoading(false)
@@ -131,7 +129,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       const res = await fetch(`/api/admin/events/${eventId}/log/baseline`, { method: "POST" })
       if (!res.ok) throw new Error("baseline")
       const data = await res.json()
-      setAnnouncement(baselineAnnouncement(data.created))
+      setAnnouncement({ key: "generatedCount", count: data.created })
       if (data.created > 0) void fetchEntries()
       setBaselineDone(true)
       try {
@@ -171,7 +169,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
         </div>
       )}
 
-      <div role="status" aria-live="polite" className="sr-only">{typeof announcement === "string" ? announcement : t(announcement.key)}</div>
+      <div role="status" aria-live="polite" className="sr-only">{announcement && t(announcement.key, { count: announcement.count ?? 0 })}</div>
 
       <div
         role="tablist"

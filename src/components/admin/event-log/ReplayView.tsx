@@ -4,10 +4,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { describeChanges, describeEntry } from "@/lib/event-log-narrative"
 import type { ShiftLabel } from "@/lib/event-log-read"
-import { fmtDateTime, replayHeading, isBaseline, REPLAY_LOAD_ERROR, type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
+import { fmtDateTime, replayHeading, isBaseline, type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
 import { EmptyTabPrompt } from "./Pickers"
 
 export default function ReplayView({
@@ -18,6 +18,7 @@ export default function ReplayView({
   onClear: () => void
 }) {
   const t = useTranslations("eventLog")
+  const tEntry = useTranslations("eventLogEntries")
   const [entries, setEntries] = useState<EventLogEntry[]>([])
   const [shiftLabels, setShiftLabels] = useState<Record<string, ShiftLabel>>({})
   const [loading, setLoading] = useState(true)
@@ -45,6 +46,10 @@ export default function ReplayView({
       .finally(() => setLoading(false))
   }, [eventId, scope])
 
+  const say = useEffectEvent((entry: EventLogEntry) => {
+    setAnnouncement([describeEntry(tEntry, entry, shiftLabels), ...describeChanges(tEntry, entry.changes, shiftLabels, entry.entityType)].join(". ") + ".")
+  })
+
   // Debounced: the range input's own aria-valuetext already announces "Étape X sur Y" on every
   // step, natively and instantly. This live region only adds the entry's content (what changed),
   // and only after the user pauses — during rapid arrow-key stepping it would otherwise queue
@@ -52,9 +57,7 @@ export default function ReplayView({
   useEffect(() => {
     if (entries.length === 0) return
     const entry = entries[step]
-    const id = setTimeout(() => {
-      setAnnouncement([describeEntry(entry, shiftLabels), ...describeChanges(entry.changes, shiftLabels, entry.entityType)].join(". ") + ".")
-    }, 400)
+    const id = setTimeout(() => say(entry), 400)
     return () => clearTimeout(id)
   }, [step, entries, shiftLabels])
 
@@ -63,7 +66,7 @@ export default function ReplayView({
   if (loading || failed) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p role="status" className={`text-sm ${failed && !loading ? "text-red-700" : "text-gray-500"}`}>{loading ? t("loading") : REPLAY_LOAD_ERROR}</p>
+        <p role="status" className={`text-sm ${failed && !loading ? "text-red-700" : "text-gray-500"}`}>{loading ? t("loading") : t("replays.failed")}</p>
         {failed && !loading && <button onClick={onClear} className="text-xs text-gray-500 hover:text-gray-800">{t("replays.change")}</button>}
       </div>
     )
@@ -76,7 +79,7 @@ export default function ReplayView({
     <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-xs text-gray-500">
-          {t("replays.steps", { element: replayHeading(scope.entityType), count: entries.length })}
+          {t("replays.steps", { element: replayHeading(t, scope.entityType), count: entries.length })}
         </p>
         <button onClick={onClear} className="text-xs text-gray-500 hover:text-gray-800">{t("replays.change")}</button>
       </div>
@@ -92,10 +95,10 @@ export default function ReplayView({
             </span>
           )}
         </div>
-        <p className={`text-sm font-medium ${isBaseline(entry.action) ? "text-gray-500 italic" : "text-gray-900"}`}>{describeEntry(entry, shiftLabels)}</p>
+        <p className={`text-sm font-medium ${isBaseline(entry.action) ? "text-gray-500 italic" : "text-gray-900"}`}>{describeEntry(tEntry, entry, shiftLabels)}</p>
         {entry.changes && (
           <ul className="mt-2 space-y-0.5">
-            {describeChanges(entry.changes, shiftLabels, entry.entityType).map((line) => (
+            {describeChanges(tEntry, entry.changes, shiftLabels, entry.entityType).map((line) => (
               <li key={line} className="text-xs text-gray-600 tabular-nums">{line}</li>
             ))}
           </ul>

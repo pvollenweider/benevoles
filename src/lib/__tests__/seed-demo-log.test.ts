@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { REGISTRATION_STATUS_LOG_LABELS } from "../log-value-labels"
+import { REGISTRATION_STATUSES } from "../statuses"
 
 /**
  * The demo seed writes the event journal by hand (scripts/seed-demo.ts). A registration status it
@@ -19,8 +19,8 @@ describe("demo seed journal", () => {
     expect(registrationEntries.length).toBeGreaterThan(0)
     for (const line of registrationEntries) {
       for (const [, from, to] of line.matchAll(/status: \{ from: "([^"]+)", to: "([^"]+)" \}/g)) {
-        expect(Object.keys(REGISTRATION_STATUS_LOG_LABELS)).toContain(from)
-        expect(Object.keys(REGISTRATION_STATUS_LOG_LABELS)).toContain(to)
+        expect(REGISTRATION_STATUSES).toContain(from)
+        expect(REGISTRATION_STATUSES).toContain(to)
       }
     }
   })

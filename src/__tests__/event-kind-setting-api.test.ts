@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextResponse } from "next/server"
 import { createEventRecord } from "@/lib/event-create"
@@ -52,7 +53,7 @@ describe("PATCH /api/admin/events/[id] — kind", () => {
     expect(lock).toHaveBeenCalledWith(expect.anything(), "evt-1")
     const { changes } = vi.mocked(logEvent).mock.calls[0][0]
     expect(changes).toEqual({ kind: { from: "benevolat", to: "activite" } })
-    expect(describeChanges(changes as Parameters<typeof describeChanges>[0])).toEqual(["type d'événement : bénévolat → activité"])
+    expect(describeChanges(textsOf("eventLogEntries"), changes as Parameters<typeof describeChanges>[1])).toEqual(["type d'événement : bénévolat → activité"])
   })
 
   it("refuses any other value", async () => {

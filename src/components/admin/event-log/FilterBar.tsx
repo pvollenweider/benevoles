@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl"
-import { ACTION_PREFIXES, ACTOR_TYPE_LABELS, ENTITY_LABELS } from "@/lib/event-log-explorer"
+import { ACTION_PREFIXES, ACTOR_TYPES, ENTITY_TYPES } from "@/lib/event-log-explorer"
 
 export default function FilterBar(props: {
   entityType: string; onEntityType: (v: string) => void
@@ -17,18 +17,19 @@ export default function FilterBar(props: {
       <Field label={t("filters.type")}>
         <select className="input" value={props.entityType} onChange={(e) => props.onEntityType(e.target.value)}>
           <option value="">{t("filters.all")}</option>
-          {Object.entries(ENTITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {ENTITY_TYPES.map((v) => <option key={v} value={v}>{t(`types.${v}`)}</option>)}
         </select>
       </Field>
       <Field label={t("filters.who")}>
         <select className="input" value={props.actorType} onChange={(e) => props.onActorType(e.target.value)}>
           <option value="">{t("filters.all")}</option>
-          {Object.entries(ACTOR_TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {ACTOR_TYPES.map((v) => <option key={v} value={v}>{t(`actors.${v}`)}</option>)}
         </select>
       </Field>
       <Field label={t("filters.action")}>
         <select className="input" value={props.action} onChange={(e) => props.onAction(e.target.value)}>
-          {ACTION_PREFIXES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+          <option value="">{t("actions.all")}</option>
+          {ACTION_PREFIXES.map((a) => <option key={a} value={a}>{t(`actions.${a}`)}</option>)}
         </select>
       </Field>
       <Field label={t("filters.from")}>

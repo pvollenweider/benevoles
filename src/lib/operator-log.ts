@@ -9,6 +9,9 @@
  * entry stays readable after its space or its author is gone. Pure, Prisma-free.
  */
 
+import type { useTranslations } from "next-intl"
+import { textForCode } from "./text-for-code"
+
 export const OPERATOR_ACTIONS = [
   "organization.approved",
   "organization.refused",
@@ -39,37 +42,9 @@ export const OPERATOR_ACTIONS = [
 
 export type OperatorAction = (typeof OPERATOR_ACTIONS)[number]
 
-export const OPERATOR_ACTION_LABELS: Record<OperatorAction, string> = {
-  "organization.approved": "Espace validé",
-  "organization.refused": "Espace refusé et supprimé",
-  "organization.suspended": "Organisation suspendue",
-  "organization.suspension_lifted": "Suspension levée",
-  "organization.deactivated": "Organisation désactivée",
-  "organization.reactivated": "Organisation réactivée",
-  "organization.deleted": "Organisation supprimée",
-  "organization.entered": "Entrée dans l'administration de l'organisation",
-  "organization.inactivity_postponed": "Vérification d'inactivité reportée",
-  "organization.inactivity_postponement_cancelled": "Report de la vérification d'inactivité annulé",
-  "organization.inactivity_exempted": "Jamais désactivée automatiquement",
-  "organization.inactivity_exemption_lifted": "Vérification d'inactivité rétablie",
-  "blocklist.added": "Ajout à la liste de blocage",
-  "blocklist.removed": "Retrait de la liste de blocage",
-  "signup.closed": "Inscriptions fermées",
-  "signup.opened": "Inscriptions rouvertes",
-  "auto_approval.activated": "Validation automatique activée",
-  "auto_approval.until_changed": "Date de fin de la validation automatique modifiée",
-  "auto_approval.deactivated": "Validation automatique désactivée",
-  "auto_approval.cut_off": "Validation automatique coupée par le plafond",
-  "auto_approval.expired": "Validation automatique expirée",
-  "auto_approval.reviewed": "Espace validé automatiquement relu",
-  "auto_approval.notice_dismissed": "Avis de coupure de la validation automatique masqué",
-  "beta.capability_opened": "Fonction bêta ouverte à l'essai",
-  "beta.capability_closed": "Fonction bêta fermée aux nouvelles adoptions",
-}
-
-/** The label of an action, or the raw action for an unknown one (an entry older than this list). */
-export function operatorActionLabel(action: string): string {
-  return (OPERATOR_ACTION_LABELS as Record<string, string>)[action] ?? action
+/** The words of an action (operatorJournal, « actions »), or the raw action for an unknown one (an entry older than this list). */
+export function operatorActionLabel(t: ReturnType<typeof useTranslations<"operatorJournal">>, action: string): string {
+  return textForCode(t, "actions", action) ?? action
 }
 
 /**

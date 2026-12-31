@@ -1,10 +1,9 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
-  baselineAnnouncement,
   entityBadgeClass,
   entryCountByEntity,
   isBaseline,
-  loadedAnnouncement,
   logQueryParams,
   replayHeading,
   tabForKey,
@@ -30,16 +29,16 @@ describe("logQueryParams", () => {
 
 describe("announcements", () => {
   it("first page and more, singular and plural", () => {
-    expect(loadedAnnouncement(1, false)).toBe("1 entrée trouvée.")
-    expect(loadedAnnouncement(0, false)).toBe("0 entrée trouvée.")
-    expect(loadedAnnouncement(3, false)).toBe("3 entrées trouvées.")
-    expect(loadedAnnouncement(2, true)).toBe("2 entrées supplémentaires chargées.")
+    expect(textsOf("eventLog")("found", { count: 1 })).toBe("1 entrée trouvée.")
+    expect(textsOf("eventLog")("found", { count: 0 })).toBe("0 entrée trouvée.")
+    expect(textsOf("eventLog")("found", { count: 3 })).toBe("3 entrées trouvées.")
+    expect(textsOf("eventLog")("loadedMore", { count: 2 })).toBe("2 entrées supplémentaires chargées.")
   })
 
   it("initial state generation", () => {
-    expect(baselineAnnouncement(0)).toBe("Rien à générer : tout est déjà suivi.")
-    expect(baselineAnnouncement(1)).toBe("1 état initial généré.")
-    expect(baselineAnnouncement(4)).toBe("4 états initiaux générés.")
+    expect(textsOf("eventLog")("generatedCount", { count: 0 })).toBe("Rien à générer : tout est déjà suivi.")
+    expect(textsOf("eventLog")("generatedCount", { count: 1 })).toBe("1 état initial généré.")
+    expect(textsOf("eventLog")("generatedCount", { count: 4 })).toBe("4 états initiaux générés.")
   })
 })
 
@@ -79,16 +78,16 @@ describe("entries", () => {
 
 describe("replayHeading", () => {
   it("elides « de » before a vowel", () => {
-    expect(replayHeading("Registration")).toBe("Historique d'inscription")
-    expect(replayHeading("Event")).toBe("Historique d'événement")
+    expect(replayHeading(textsOf("eventLog"), "Registration")).toBe("Historique d'inscription")
+    expect(replayHeading(textsOf("eventLog"), "Event")).toBe("Historique d'événement")
   })
 
   it("keeps « de » before a consonant", () => {
-    expect(replayHeading("Shift")).toBe("Historique de créneau")
-    expect(replayHeading("EventMilestone")).toBe("Historique de jalon")
+    expect(replayHeading(textsOf("eventLog"), "Shift")).toBe("Historique de créneau")
+    expect(replayHeading(textsOf("eventLog"), "EventMilestone")).toBe("Historique de jalon")
   })
 
   it("falls back to the raw entity type", () => {
-    expect(replayHeading("Ticket")).toBe("Historique de Ticket")
+    expect(replayHeading(textsOf("eventLog"), "Ticket")).toBe("Historique de Ticket")
   })
 })
