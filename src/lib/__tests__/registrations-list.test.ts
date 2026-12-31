@@ -1,23 +1,12 @@
 import { describe, it, expect } from "vitest"
-import {
-  isAddFormPerson, shiftsOfAddFormPerson, manualAddManyAnnouncement, chosenOverlapMessage, memberChoiceLabel, memberResultsSentence, MEMBER_CHOICES_SHOWN,
-  addConflictMessage,
-  charterAcceptanceLabel,
-  cancelAnnouncement, heldAnnouncement, undoneAnnouncement,
-  filterRegistrations,
-  fmtHour,
-  leaderAnnouncement,
-  leaderDesignatedAnnouncement,
-  leaderRemovedAnnouncement,
-  leaderRoleOptions,
-  listCountAnnouncement,
-  manualAddAnnouncement,
-  overlappingShiftIds,
-  registrationsSummary,
-  resendAnnouncement,
-  shiftsOfEmail,
-  type ShiftRef,
-} from "../registrations-list"
+import { isAddFormPerson, shiftsOfAddFormPerson, MEMBER_CHOICES_SHOWN, filterRegistrations, fmtHour, leaderRoleOptions, overlappingShiftIds, shiftsOfEmail, type ShiftRef } from "../registrations-list"
+import { manualAddManyAnnouncement, charterAcceptanceLabel, cancelAnnouncement, leaderAnnouncement, registrationsSummary, resendAnnouncement } from "../registration-sentences"
+import { chosenOverlapMessage, memberChoiceLabel, memberResultsSentence, addConflictMessage } from "../manual-add-text"
+import { textsOf } from "@/i18n/testing"
+
+const tAdd = textsOf("manualAdd")
+const tReg = textsOf("registrationList")
+const tCommon = textsOf("organiserCommon")
 
 const shift = (id: string, over: Partial<ShiftRef> = {}): ShiftRef => ({
   id, roleName: "Bar", label: "Bar", date: "2030-06-01", startTime: "10:00", endTime: "12:00", capacity: 5, registrationCount: 0, ...over,
@@ -61,10 +50,10 @@ describe("adding someone by hand", () => {
 
   it("explains a duplicate or an overlap", () => {
     const held = [bar]
-    expect(addConflictMessage(bar, held)).toContain("déjà inscrit à ce créneau")
-    expect(addConflictMessage(accueil, held)).toContain("plage horaire")
-    expect(addConflictMessage(late, held)).toBeNull()
-    expect(addConflictMessage(null, held)).toBeNull()
+    expect(addConflictMessage(tAdd, bar, held)).toContain("déjà inscrit à ce créneau")
+    expect(addConflictMessage(tAdd, accueil, held)).toContain("plage horaire")
+    expect(addConflictMessage(tAdd, late, held)).toBeNull()
+    expect(addConflictMessage(tAdd, null, held)).toBeNull()
   })
 
   it("marks overlapping shifts, not the ones already held", () => {
@@ -84,67 +73,67 @@ describe("leaders and announcements", () => {
   })
 
   it("bulk messages, singular and plural", () => {
-    expect(cancelAnnouncement(1, 0)).toBe("1 bénévole retiré.")
-    expect(cancelAnnouncement(2, 1)).toBe("2 bénévoles retirés, 1 échec.")
-    expect(leaderAnnouncement(2, 0, 1)).toBe("2 responsables ajoutés. 1 ignoré (pas d'email).")
-    expect(leaderAnnouncement(0, 3, 0)).toBe("3 échecs.")
-    expect(resendAnnouncement(1, 0)).toBe("Lien renvoyé à 1 bénévole.")
-    expect(resendAnnouncement(3, 2)).toBe("Lien renvoyé à 3 bénévoles, 2 échecs.")
+    expect(cancelAnnouncement(tReg, 1, 0)).toBe("1 bénévole retiré.")
+    expect(cancelAnnouncement(tReg, 2, 1)).toBe("2 bénévoles retirés, 1 échec.")
+    expect(leaderAnnouncement(tReg, 2, 0, 1)).toBe("2 responsables ajoutés. 1 ignoré (pas d'email).")
+    expect(leaderAnnouncement(tReg, 0, 3, 0)).toBe("3 échecs.")
+    expect(resendAnnouncement(tReg, 1, 0)).toBe("Lien renvoyé à 1 bénévole.")
+    expect(resendAnnouncement(tReg, 3, 2)).toBe("Lien renvoyé à 3 bénévoles, 2 échecs.")
   })
 
   // #555, #574: a registration added by hand is announced, with its shift spelt out, without
   // « ·e » or the middle dot that screen readers read aloud.
   it("manual addition, with or without a label distinct from the role", () => {
-    expect(manualAddAnnouncement("Chloé Roy", bar)).toBe("Inscription de Chloé Roy ajoutée : Bar, sam. 1er juin, de 10h à 12h.")
-    const soir = manualAddAnnouncement("Chloé Roy", shift("s", { label: "Soir", startTime: "18:30", endTime: "20:00" }))
+    expect(manualAddManyAnnouncement(tReg, "Chloé Roy", [bar])).toBe("Inscription de Chloé Roy ajoutée : Bar, sam. 1er juin, de 10h à 12h.")
+    const soir = manualAddManyAnnouncement(tReg, "Chloé Roy", [shift("s", { label: "Soir", startTime: "18:30", endTime: "20:00" })])
     expect(soir).toBe("Inscription de Chloé Roy ajoutée : Bar, Soir, sam. 1er juin, de 18h30 à 20h.")
     expect(soir).not.toMatch(/·/)
   })
 
   it("sector leader designation, the same for everyone", () => {
-    const text = leaderDesignatedAnnouncement("Chloé Roy", "Bar")
+    const text = tCommon("leader.designated.poste", { name: "Chloé Roy", role: "Bar" })
     expect(text).toBe("Chloé Roy est maintenant responsable de « Bar », invitation envoyée par email.")
     expect(text).not.toMatch(/·/)
   })
 
   it("sector leader removal, without « ·e »", () => {
-    const text = leaderRemovedAnnouncement("Chloé Roy", "Bar")
+    const text = tCommon("leader.removed.poste", { name: "Chloé Roy", role: "Bar" })
     expect(text).toBe("Chloé Roy n'est plus responsable de « Bar ».")
     expect(text).not.toMatch(/·/)
   })
 
   it("rows left by the filters, singular and plural", () => {
-    expect(listCountAnnouncement(0)).toBe("0 inscription affichée")
-    expect(listCountAnnouncement(1)).toBe("1 inscription affichée")
-    expect(listCountAnnouncement(2)).toBe("2 inscriptions affichées")
+    expect(tReg("said.listed", { count: 0 })).toBe("0 inscription affichée")
+    expect(tReg("said.listed", { count: 1 })).toBe("1 inscription affichée")
+    expect(tReg("said.listed", { count: 2 })).toBe("2 inscriptions affichées")
   })
 })
 
 describe("undo window wording (#379)", () => {
   it("says how long is left and what cancelling keeps", () => {
-    expect(heldAnnouncement(3, 10)).toBe("3 bénévoles seront retirés dans 10 secondes. « Annuler le retrait » pour les garder.")
-    expect(heldAnnouncement(1, 4)).toBe("1 bénévole sera retiré dans 4 secondes. « Annuler le retrait » pour le garder.")
-    expect(undoneAnnouncement(2)).toBe("Retrait annulé : les 2 bénévoles restent inscrits, aucun email envoyé.")
-    expect(undoneAnnouncement(1)).toBe("Retrait annulé : le bénévole reste inscrit, aucun email envoyé.")
+    expect(tReg("said.held", { count: 3, seconds: 10 })).toBe("3 bénévoles seront retirés dans 10 secondes. « Annuler le retrait » pour les garder.")
+    expect(tReg("said.held", { count: 1, seconds: 4 })).toBe("1 bénévole sera retiré dans 4 secondes. « Annuler le retrait » pour le garder.")
+    expect(tReg("said.undone", { count: 2 })).toBe("Retrait annulé : les 2 bénévoles restent inscrits, aucun email envoyé.")
+    expect(tReg("said.undone", { count: 1 })).toBe("Retrait annulé : le bénévole reste inscrit, aucun email envoyé.")
   })
 })
 
 // #582: the counts under the page heading, with real plurals and commas (no « (s) », no « · »).
 describe("registrationsSummary", () => {
   it("active registrations alone, singular, plural and zero", () => {
-    expect(registrationsSummary({ active: 0, waiting: 0, requested: 0 })).toBe("Aucune inscription active")
-    expect(registrationsSummary({ active: 1, waiting: 0, requested: 0 })).toBe("1 inscription active")
-    expect(registrationsSummary({ active: 3, waiting: 0, requested: 0 })).toBe("3 inscriptions actives")
+    expect(registrationsSummary(tReg, { active: 0, waiting: 0, requested: 0 })).toBe("Aucune inscription active")
+    expect(registrationsSummary(tReg, { active: 1, waiting: 0, requested: 0 })).toBe("1 inscription active")
+    expect(registrationsSummary(tReg, { active: 3, waiting: 0, requested: 0 })).toBe("3 inscriptions actives")
   })
 
   it("adds the waiting list and the requests only when there are any", () => {
-    expect(registrationsSummary({ active: 3, waiting: 2, requested: 1 })).toBe("3 inscriptions actives, 2 en liste d'attente, 1 demande à traiter")
-    expect(registrationsSummary({ active: 1, waiting: 0, requested: 2 })).toBe("1 inscription active, 2 demandes à traiter")
-    expect(registrationsSummary({ active: 0, waiting: 1, requested: 0 })).toBe("Aucune inscription active, 1 en liste d'attente")
+    expect(registrationsSummary(tReg, { active: 3, waiting: 2, requested: 1 })).toBe("3 inscriptions actives, 2 en liste d'attente, 1 demande à traiter")
+    expect(registrationsSummary(tReg, { active: 1, waiting: 0, requested: 2 })).toBe("1 inscription active, 2 demandes à traiter")
+    expect(registrationsSummary(tReg, { active: 0, waiting: 1, requested: 0 })).toBe("Aucune inscription active, 1 en liste d'attente")
   })
 
   it("has no middle dot nor bracketed plural", () => {
-    expect(registrationsSummary({ active: 2, waiting: 2, requested: 2 })).not.toMatch(/[·()]/)
+    expect(registrationsSummary(tReg, { active: 2, waiting: 2, requested: 2 })).not.toMatch(/[·()]/)
   })
 })
 
@@ -152,22 +141,22 @@ describe("charterAcceptanceLabel (#569)", () => {
   const acceptedAt = new Date("2026-10-05T12:32:00Z")
 
   it("words the date and hour in the organization's time zone, and says the text is current", () => {
-    expect(charterAcceptanceLabel({ acceptedAt, hash: "abc", currentHash: "abc", timeZone: "Europe/Zurich" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "abc", currentHash: "abc", timeZone: "Europe/Zurich" }))
       .toBe("Convention acceptée le 5 octobre 2026 à 14h32 (version en vigueur)")
   })
 
   it("does not depend on the viewer's zone: the same instant reads differently in another organization's zone", () => {
-    expect(charterAcceptanceLabel({ acceptedAt, hash: "abc", currentHash: "abc", timeZone: "America/New_York" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "abc", currentHash: "abc", timeZone: "America/New_York" }))
       .toBe("Convention acceptée le 5 octobre 2026 à 8h32 (version en vigueur)")
   })
 
   it("tells an older text apart by the start of its hash", () => {
-    expect(charterAcceptanceLabel({ acceptedAt, hash: "3fa9c1e2deadbeef", currentHash: "abc", timeZone: "Europe/Zurich" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "3fa9c1e2deadbeef", currentHash: "abc", timeZone: "Europe/Zurich" }))
       .toBe("Convention acceptée le 5 octobre 2026 à 14h32 (version précédente, empreinte 3fa9c1e2)")
   })
 
   it("crosses midnight with the zone, not the server", () => {
-    expect(charterAcceptanceLabel({ acceptedAt: new Date("2026-10-05T22:30:00Z"), hash: null, currentHash: "abc", timeZone: "Europe/Zurich" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt: new Date("2026-10-05T22:30:00Z"), hash: null, currentHash: "abc", timeZone: "Europe/Zurich" }))
       .toBe("Convention acceptée le 6 octobre 2026 à 0h30")
   })
 })
@@ -194,12 +183,12 @@ describe("add form person (#914)", () => {
   })
 
   it("labels a member and announces the search results", () => {
-    expect(memberChoiceLabel({ id: "m", firstName: "René", lastName: "Meyer", email: null, phone: null, active: false })).toBe("René Meyer (fiche inactive)")
-    expect(memberChoiceLabel({ id: "m", firstName: "Aline", lastName: "Exemple", email: "a@x.org", phone: null, active: true })).toBe("Aline Exemple, a@x.org")
-    expect(memberResultsSentence(0)).toBe("Aucun membre trouvé. Remplissez les champs pour une nouvelle personne.")
-    expect(memberResultsSentence(1)).toBe("1 membre trouvé.")
-    expect(memberResultsSentence(3)).toBe("3 membres trouvés.")
-    expect(memberResultsSentence(MEMBER_CHOICES_SHOWN + 4)).toBe(`${MEMBER_CHOICES_SHOWN + 4} membres trouvés, les ${MEMBER_CHOICES_SHOWN} premiers affichés : précisez la recherche.`)
+    expect(memberChoiceLabel(tAdd, { id: "m", firstName: "René", lastName: "Meyer", email: null, phone: null, active: false })).toBe("René Meyer (fiche inactive)")
+    expect(memberChoiceLabel(tAdd, { id: "m", firstName: "Aline", lastName: "Exemple", email: "a@x.org", phone: null, active: true })).toBe("Aline Exemple, a@x.org")
+    expect(memberResultsSentence(tAdd, 0)).toBe("Aucun membre trouvé. Remplissez les champs pour une nouvelle personne.")
+    expect(memberResultsSentence(tAdd, 1)).toBe("1 membre trouvé.")
+    expect(memberResultsSentence(tAdd, 3)).toBe("3 membres trouvés.")
+    expect(memberResultsSentence(tAdd, MEMBER_CHOICES_SHOWN + 4)).toBe(`${MEMBER_CHOICES_SHOWN + 4} membres trouvés, les ${MEMBER_CHOICES_SHOWN} premiers affichés\u00a0: précisez la recherche.`)
   })
 })
 
@@ -209,13 +198,13 @@ describe("several shifts in the add form (#918)", () => {
   const c = { ...a, id: "s3", startTime: "14:00", endTime: "16:00" }
 
   it("announces one or several shifts", () => {
-    expect(manualAddManyAnnouncement("Chloé Roy", [a])).toBe(manualAddAnnouncement("Chloé Roy", a))
-    expect(manualAddManyAnnouncement("Chloé Roy", [a, c])).toMatch(/^Inscriptions de Chloé Roy ajoutées sur 2 créneaux : Bar, .+, de 10h à 12h ; Bar, .+, de 14h à 16h\.$/)
+    expect(manualAddManyAnnouncement(tReg, "Chloé Roy", [a])).toMatch(/^Inscription de Chloé Roy ajoutée : Bar, /)
+    expect(manualAddManyAnnouncement(tReg, "Chloé Roy", [a, c])).toMatch(/^Inscriptions de Chloé Roy ajoutées sur 2 créneaux : Bar, .+, de 10h à 12h ; Bar, .+, de 14h à 16h\.$/)
   })
 
   it("flags a chosen shift overlapping another chosen one, not itself", () => {
-    expect(chosenOverlapMessage(b, [a, b])).toBe("Ce créneau chevauche un autre créneau choisi dans ce formulaire.")
-    expect(chosenOverlapMessage(c, [a, c])).toBeNull()
-    expect(chosenOverlapMessage(null, [a])).toBeNull()
+    expect(chosenOverlapMessage(tAdd, b, [a, b])).toBe("Ce créneau chevauche un autre créneau choisi dans ce formulaire.")
+    expect(chosenOverlapMessage(tAdd, c, [a, c])).toBeNull()
+    expect(chosenOverlapMessage(tAdd, null, [a])).toBeNull()
   })
 })

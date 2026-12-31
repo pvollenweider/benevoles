@@ -9,9 +9,9 @@ import { useId, useRef, useState } from "react"
 import { toMin, toMinEnd } from "@/lib/gantt-utils"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
-import { describeWeekdays, timeRange, type MonthWeek, type Weekday } from "@/lib/shift-recurrence"
 import type { AdminRecurrence, RawShift } from "./shifts/types"
 import { compareCodeUnits } from "@/lib/sort-order"
+import { useRhythm } from "@/components/public/useRhythm"
 
 const fmtDay = (iso: string) =>
   dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -52,6 +52,7 @@ export default function RecurrenceList({ recurrences, shifts, today, onShiftsCha
 
 function RecurrenceItem({ rule, shifts, today, onShiftsChanged, onShiftsStopped, onRuleChanged, onAnnounce }: Omit<Props, "recurrences"> & { rule: AdminRecurrence }) {
   const t = useTranslations("shiftRepeat")
+  const rhythmOf = useRhythm()
   const id = useId()
   const [mode, setMode] = useState<"none" | "change" | "stop">("none")
   const changeBtn = useRef<HTMLButtonElement>(null)
@@ -72,8 +73,8 @@ function RecurrenceItem({ rule, shifts, today, onShiftsChanged, onShiftsStopped,
     <li className="py-3 space-y-2">
       <p className="text-sm text-gray-900">
         {t.rich("rules.line", {
-          label: rule.label, days: describeWeekdays(rule.weekdays as Weekday[], rule.everyWeeks === 2 ? 2 : 1, (rule.monthWeeks ?? []) as MonthWeek[]),
-          time: timeRange(rule.startTime, rule.endTime), from: fmtDay(rule.fromDate), until: fmtDay(rule.untilDate),
+          label: rule.label, days: rhythmOf({ weekdays: rule.weekdays, everyWeeks: rule.everyWeeks, monthWeeks: rule.monthWeeks ?? [] }),
+          time: t("rules.time", { start: rule.startTime, end: rule.endTime }), from: fmtDay(rule.fromDate), until: fmtDay(rule.untilDate),
           strong: (chunks) => <span className="font-medium">{chunks}</span>,
         })}
         {" "}<span className="text-gray-700">{days === 0 ? t("rules.over") : t("rules.toCome", { count: days })}</span>

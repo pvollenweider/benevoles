@@ -6,7 +6,7 @@ import { civilDateSchema, isCivilDate } from "./civil-date"
 import { isOrgAccountRole, ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 
 /**
- * Milestone form logic shared by creation and edition (#989): the same checks and messages for
+ * Milestone form logic shared by creation and edition (#989): the same checks for
  * both, the date input value of a stored due date, and the list order; the owner (#985), and when
  * a milestone is overdue or its owner due for a reminder. No Prisma here: the module is imported
  * by the client component MilestonesSection.
@@ -15,22 +15,25 @@ import { isOrgAccountRole, ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 /** `ownerId`: an admin account id, `null` (or "" from the form) for none, absent when not sent. */
 export type MilestoneInput = { title: string; dueDate: string; ownerId?: string | null }
 
+/** Why the form is refused; its sentence is `milestones.form.problems` of the view `eventHome`. */
+export type MilestoneProblem = "titleNeeded" | "titleTooLong" | "dueNeeded"
+
 export type MilestoneValidation =
   | { ok: true; value: MilestoneInput }
-  | { ok: false; field: "title" | "dueDate"; message: string }
+  | { ok: false; field: "title" | "dueDate"; problem: MilestoneProblem }
 
 export const MILESTONE_TITLE_MAX = 140
 
 /** Checks the form fields, in the order they are shown; the title is sent trimmed. */
 export function validateMilestoneInput(input: MilestoneInput): MilestoneValidation {
   const title = input.title.trim()
-  if (!title) return { ok: false, field: "title", message: "Indiquez le titre du jalon." }
+  if (!title) return { ok: false, field: "title", problem: "titleNeeded" }
   if (title.length > MILESTONE_TITLE_MAX) {
-    return { ok: false, field: "title", message: `Le titre du jalon ne doit pas dépasser ${MILESTONE_TITLE_MAX} caractères.` }
+    return { ok: false, field: "title", problem: "titleTooLong" }
   }
   // A real calendar day: JavaScript would read "2026-02-30" as 2 March (#1563).
   if (!isCivilDate(input.dueDate)) {
-    return { ok: false, field: "dueDate", message: "Indiquez l'échéance." }
+    return { ok: false, field: "dueDate", problem: "dueNeeded" }
   }
   const value: MilestoneInput = { title, dueDate: input.dueDate }
   if (input.ownerId !== undefined) value.ownerId = input.ownerId || null
@@ -111,10 +114,6 @@ export function ownerOptions(team: { id: string; name: string }[], current?: { i
     .map(({ id, name }) => ({ id, name }))
   if (current && !options.some((o) => o.id === current.id)) options.push({ id: current.id, name: current.name, inactive: true })
   return options
-}
-
-export function ownerOptionLabel(option: OwnerOption): string {
-  return option.inactive ? `${option.name} (compte désactivé)` : option.name
 }
 
 // ── Due day (#985) ────────────────────────────────────────────────────────────────────────────

@@ -12,7 +12,6 @@ import PosteHint from "@/components/admin/shifts/PosteHint"
 import SectorSelect from "@/components/admin/shifts/SectorSelect"
 import { usePosteSector, type SectorOption } from "@/components/admin/shifts/usePosteSector"
 import type { PosteSectorShift } from "@/lib/poste-sector"
-import { NO_SECTOR_LABEL } from "@/lib/sectors"
 import { fmtRange, resolveNewShiftDisplayOrder } from "@/lib/gantt-utils"
 import { fmtLongDate as fmtDate, normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
@@ -22,6 +21,7 @@ import { fmtDuration } from "@/lib/signup-recap"
 import { describeSeries, generateShiftSeries, seriesProblem, SERIES_MAX_BREAK_MINUTES, SERIES_MIN_SLOT_MINUTES, type SeriesSlot } from "@/lib/shift-series"
 import { minVolunteersProblem, parseMinVolunteers } from "@/lib/staffing"
 import type { AdminShift } from "./AdminDayTimeline"
+import { shiftProblemText } from "@/lib/shift-problem-text"
 
 const SLOT_OPTIONS = [30, 45, 60, 90, 120, 180, 240]
 
@@ -89,7 +89,8 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
   }
   const missingFields = SERIES_REQUIRED.filter((f) => missing[f])
   const complete = missingFields.length === 0
-  const problem = complete ? seriesProblem({ date, startTime, endTime, slotMinutes, breakMinutes }) : null
+  const refused = complete ? seriesProblem({ date, startTime, endTime, slotMinutes, breakMinutes }) : null
+  const problem = refused && shiftProblemText(tFields, refused)
   const slots: SeriesSlot[] = complete && !problem ? generateShiftSeries({ date, startTime, endTime, slotMinutes, breakMinutes }) : []
   const minimumValue = parseMinVolunteers(minimum)
   const minimumProblem = minVolunteersProblem(minimumValue, Number(capacity))
@@ -97,7 +98,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
   const mismatchInvalid = attempted && !!sector.mismatch
   const mismatchText = sector.message ? `${sector.message}${mismatchInvalid ? t("chooseSector") : ""}` : null
   // Where the shifts go, under the summary, and part of the create button's description.
-  const sectorLine = sector.shown ? t("sector", { name: sector.sectorName ?? NO_SECTOR_LABEL }) : null
+  const sectorLine = sector.shown ? sector.sectorName === null ? t("others") : t("sector", { name: sector.sectorName }) : null
   const sectorLineId = `${id}-sector-line`
 
   function switchToPosteSector() {
@@ -286,7 +287,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
             aria-describedby={minimumInvalid ? `${id}-minimum-error ${id}-minimum-hint` : `${id}-minimum-hint`}
             onChange={(e) => setMinimum(e.target.value)} className={`input ${minimumInvalid ? "!border-red-600" : ""}`}
           />
-          {minimumInvalid && <p id={`${id}-minimum-error`} className="text-xs text-red-700 mt-1">{minimumProblem}</p>}
+          {minimumInvalid && <p id={`${id}-minimum-error`} className="text-xs text-red-700 mt-1">{shiftProblemText(tFields, minimumProblem)}</p>}
           <p id={`${id}-minimum-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.minimumHint")}</p>
         </div>
         <div className="flex items-center gap-2 min-h-11">
@@ -308,7 +309,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
         <p id={summaryId} aria-live="polite" aria-atomic="true" className={!complete ? "text-gray-600" : problem ? "text-red-700" : "font-medium text-gray-800"}>
           {!complete
             ? t("fillIn")
-            : problem ?? t("summary", { slots: describeSeries(slots), count: capacity, minimum: minimumValue != null && !minimumProblem ? t("summaryMinimum", { count: minimumValue }) : "" })}
+            : problem ?? t("summary", { slots: describeSeries(t, slots), count: capacity, minimum: minimumValue != null && !minimumProblem ? t("summaryMinimum", { count: minimumValue }) : "" })}
         </p>
         {/* Not live: the summary above is read at each keystroke, the sector would only repeat. */}
         {sectorLine && <p id={sectorLineId} className="mt-1 text-gray-700">{sectorLine}</p>}

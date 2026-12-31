@@ -9,7 +9,9 @@ import { clockTime, normalizeName, personName, toMin, toMinEnd } from "./gantt-u
 import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-bands"
 import { frenchQuestions } from "./question-answer"
 import { conditionLine, scopeLine, confirmedLine, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
-import { effectiveMinimum, placesInWords, shiftStaffingState, staffingStateText } from "./staffing"
+import { effectiveMinimum, shiftStaffingState } from "./staffing"
+import { frenchStaffingState } from "./staffing-answer"
+import { placesInWords, staffingStateText } from "./staffing-text"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
 import { compareCodeUnits } from "./sort-order"
@@ -285,7 +287,7 @@ export function staffingLine(shifts: SheetShift[]): string {
   const capacity = shifts.reduce((n, s) => n + s.capacity, 0)
   const filled = shifts.reduce((n, s) => n + s.registrations.length, 0)
   const missing = Math.max(0, capacity - filled)
-  const figures = `<span aria-hidden="true">${filled}/${capacity} inscrits</span><span class="sr-only">${placesInWords(filled, capacity)}</span>`
+  const figures = `<span aria-hidden="true">${filled}/${capacity} inscrits</span><span class="sr-only">${placesInWords(frenchStaffingState, filled, capacity)}</span>`
   return `${plural(shifts.length, "créneau")} · ${figures} · ${missing ? `<strong>${plural(missing, "place")} à pourvoir</strong>` : "complet"}`
 }
 
@@ -497,7 +499,7 @@ function timelineTable(o: TimelineOptions): string {
 /** « 1/2 » only, in tabular figures: the overview shows the gaps at a glance. */
 function overviewCell(s: SheetShift): string {
   const filled = s.registrations.length
-  return `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}, ${placesInWords(filled, s.capacity)}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
+  return `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
 }
 
 /** Names one per line; an empty shift says « — » and « personne » for screen readers. */
@@ -509,7 +511,7 @@ function bandCell(s: SheetShift, smartName: (v: SheetVolunteer) => string): stri
   // A partial shift shows its count too, on its own line and in normal weight: the names alone
   // never tell how many of the places are taken.
   if (filled >= s.capacity) return time + names
-  return `${time}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(filled, s.capacity)}</span>`
+  return `${time}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span>`
 }
 
 function bandedDay(shifts: SheetShift[], date: string): string {
@@ -546,7 +548,7 @@ function namesCell(s: SheetShift): string {
 /** « 2/4 », then « · sous le minimum (2) » or « · minimum atteint » for a shift with a minimum (#949): words, for black and white. */
 export function effectifCell(s: SheetShift): string {
   const figures = `${s.registrations.length}/${s.capacity}`
-  const state = s.registrations.length < s.capacity ? staffingStateText(s, shiftStaffingState({ ...s, active: s.registrations.length })) : null
+  const state = s.registrations.length < s.capacity ? staffingStateText(frenchStaffingState, s, shiftStaffingState({ ...s, active: s.registrations.length })) : null
   return state ? `${figures} · ${state === "minimum atteint" ? state : `<strong>${state}</strong>`}` : figures
 }
 
@@ -772,7 +774,7 @@ function individualView(d: SheetData): string {
 function weekCellState(c: WeekCell<SheetShift>): string {
   if (c.registered >= c.capacity) return `<span class="sr-only">complet</span>`
   const minimum = weekCellMinimumText(c, true)
-  const spoken = `${placesInWords(c.registered, c.capacity)}${minimum ? `, ${minimum}` : ""}`
+  const spoken = `${placesInWords(frenchStaffingState, c.registered, c.capacity)}${minimum ? `, ${minimum}` : ""}`
   return `<span class="week-state"><span class="fill-count mono${minimum ? " week-minimum-frame" : ""}" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${spoken}</span></span>`
 }
 

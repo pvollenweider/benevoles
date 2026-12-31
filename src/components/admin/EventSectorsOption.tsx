@@ -8,7 +8,6 @@ import { useState } from "react"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
 import Switch from "@/components/public/Switch"
-import { PUBLIC_GROUPING_HINT, PUBLIC_GROUPING_LABEL, SECTORS_ADOPTED_NOTICE, SECTORS_OPTION_HINT, SECTORS_OPTION_LABEL } from "@/lib/sectors"
 
 /**
  * « Organiser les postes par secteurs » (#1147), on the event's information page: an immediate
@@ -20,6 +19,7 @@ import { PUBLIC_GROUPING_HINT, PUBLIC_GROUPING_LABEL, SECTORS_ADOPTED_NOTICE, SE
  */
 export default function EventSectorsOption({ eventId, initialEnabled, adopted, initialPublicGrouping = false }: { eventId: string; initialEnabled: boolean; adopted: boolean; initialPublicGrouping?: boolean }) {
   const t = useTranslations("eventSettings")
+  const tSectors = useTranslations("sectors")
   const [enabled, setEnabled] = useState(initialEnabled)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -60,7 +60,7 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
       </h2>
       {adopted ? (
         <>
-          <p className="text-sm text-gray-800">{SECTORS_ADOPTED_NOTICE}</p>
+          <p className="text-sm text-gray-800">{tSectors("notices.adopted")}</p>
           <PublicGroupingSwitch eventId={eventId} initial={initialPublicGrouping} />
           <p className="text-sm">
             <Link href={shiftsLink} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("sectors.organise")}</Link>
@@ -69,10 +69,10 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
       ) : (
         <>
           <Switch checked={enabled} onToggle={toggle} busy={saving} describedBy={error ? "event-sectors-hint event-sectors-error" : "event-sectors-hint"} data-sectors-switch="1">
-            {SECTORS_OPTION_LABEL}
+            {tSectors("option.label")}
           </Switch>
           <p id="event-sectors-hint" className="text-xs text-gray-600">
-            {SECTORS_OPTION_HINT} {enabled
+            {tSectors("option.hint")} {enabled
               ? t("sectors.canTurnOff")
               : t("sectors.cannotTurnOff")}
           </p>
@@ -95,6 +95,7 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
  */
 function PublicGroupingSwitch({ eventId, initial }: { eventId: string; initial: boolean }) {
   const t = useTranslations("eventSettings")
+  const tSectors = useTranslations("sectors")
   const [on, setOn] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -129,9 +130,9 @@ function PublicGroupingSwitch({ eventId, initial }: { eventId: string; initial: 
   return (
     <div className="space-y-2 pt-1">
       <Switch checked={on} onToggle={toggle} busy={saving} describedBy={error ? "event-sectors-public-hint event-sectors-public-error" : "event-sectors-public-hint"} data-sectors-public-switch="1">
-        {PUBLIC_GROUPING_LABEL}
+        {tSectors("option.groupLabel")}
       </Switch>
-      <p id="event-sectors-public-hint" className="text-xs text-gray-600">{PUBLIC_GROUPING_HINT}</p>
+      <p id="event-sectors-public-hint" className="text-xs text-gray-600">{tSectors("option.groupHint")}</p>
       <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       <p id="event-sectors-public-error" role="alert" className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>
     </div>

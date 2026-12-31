@@ -1,0 +1,45 @@
+{
+  "loading": "Chargement…",
+  "heading": "Responsable · {role}",
+  "failures": {
+    "not_found": {
+      "title": "Lien introuvable",
+      "text": "Ce lien n'est plus valide."
+    },
+    "too_many": {
+      "title": "Trop de tentatives",
+      "text": "Ce lien a été ouvert trop de fois en peu de temps. Attendez quelques minutes, puis réessayez."
+    },
+    "unavailable": {
+      "title": "Page indisponible pour le moment",
+      "text": "La page n'a pas pu être chargée. Le problème ne vient pas de votre lien, gardez-le\u00a0: réessayez dans quelques minutes."
+    },
+    "offline": {
+      "title": "Connexion impossible",
+      "text": "La page n'a pas pu être chargée : vérifiez votre connexion à internet, puis réessayez."
+    }
+  },
+  "retry": "Réessayer",
+  "retrying": "Nouvelle tentative…",
+  "stillFailing": "Toujours impossible de charger la page. Réessayez dans un moment.",
+  "people": "{count, plural, one {{count} bénévole inscrit} other {{count} bénévoles inscrits}}",
+  "peopleAllDays": "{count, plural, one {{count} bénévole inscrit} other {{count} bénévoles inscrits}}, tous les jours",
+  "peopleOnDay": "{count, plural, one {{count} bénévole inscrit} other {{count} bénévoles inscrits}}, {day}",
+  "day": "Jour",
+  "allDays": "Tous les jours",
+  "readBefore": {
+    "title": "À lire avant les créneaux",
+    "hint": "{count, plural, one {Les bénévoles de vos postes reçoivent ce lien avec leur confirmation et leurs rappels.} other {Les bénévoles de vos postes reçoivent ces liens avec leur confirmation et leurs rappels.}}"
+  },
+  "below": {
+    "count": "{count, plural, one {{count} créneau sous son minimum} other {{count} créneaux sous leur minimum}}",
+    "hint": "Sous ce nombre de personnes, le créneau ne peut pas tourner."
+  },
+  "noPoste": "Aucun poste n'est dans ce secteur pour l'instant.",
+  "nobodyYet": "Personne n'est encore inscrit·e sur ce poste.",
+  "nobodyThatDay": "Personne n'est inscrit·e ce jour-là.",
+  "registered": "{count, plural, one {{count} inscrit} other {{count} inscrits}}",
+  "waiting": "Liste d'attente",
+  "phoneNote": "{note} :",
+  "comment": "Commentaire écrit lors de l’inscription\u00a0: «\u00a0{comment}\u00a0»"
+}

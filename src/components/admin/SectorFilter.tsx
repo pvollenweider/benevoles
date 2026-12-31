@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState, useTransition } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
-import { SECTOR_FILTER_LABEL, sectorFilterSearch, type SectorFilterOption } from "@/lib/sector-filter"
+import { sectorFilterSearch, type SectorFilterOption } from "@/lib/sector-filter"
 
 type Props = {
   options: SectorFilterOption[]
@@ -69,7 +69,7 @@ export default function SectorFilter({ options, value, announcement, hint, clear
   const hintId = `${id}-hint`
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700">{SECTOR_FILTER_LABEL}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700">{t("select")}</label>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <select
           id={id}

@@ -13,18 +13,19 @@ import PosteHint from "@/components/admin/shifts/PosteHint"
 import SectorSelect from "@/components/admin/shifts/SectorSelect"
 import { usePosteSector, type SectorOption } from "@/components/admin/shifts/usePosteSector"
 import type { PosteSectorShift } from "@/lib/poste-sector"
-import { NO_SECTOR_LABEL } from "@/lib/sectors"
 import { resolveNewShiftDisplayOrder, toMin, toMinEnd } from "@/lib/gantt-utils"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
 import { fmtDuration } from "@/lib/signup-recap"
 import {
-  describeWeekdays, generateRecurrence, HOLIDAY_CALENDARS, MONTH_WEEKS, recurrenceIssue, WEEKDAYS,
+  generateRecurrence, HOLIDAY_CALENDARS, MONTH_WEEKS, recurrenceIssue, WEEKDAYS,
   type HolidayCalendar, type MonthWeek, type RecurrenceInput, type Weekday,
 } from "@/lib/shift-recurrence"
 import type { AdminShift } from "./AdminDayTimeline"
 import type { AdminRecurrence } from "./shifts/types"
 import { compareCodeUnits, compareNumbers } from "@/lib/sort-order"
+import { shiftProblemText } from "@/lib/shift-problem-text"
+import { useRhythm } from "@/components/public/useRhythm"
 
 /** « Toute la plage » = one shift per day covering the whole time range. */
 const WHOLE_RANGE = 0
@@ -66,6 +67,9 @@ type Props = {
  */
 export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, eventEnd, defaultHolidays, existingShifts, onCreated, onClose, sectors = null }: Props) {
   const t = useTranslations("shiftRepeat")
+  const tFields = useTranslations("shiftFields")
+  const tRhythm = useTranslations("rhythm")
+  const rhythmOf = useRhythm()
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [roleName, setRoleName] = useState("")
@@ -124,7 +128,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const slotMinutes = slotChoice === WHOLE_RANGE ? rangeMinutes : slotChoice
   const input: RecurrenceInput = { from, until, weekdays, everyWeeks, monthWeeks, startTime, endTime, slotMinutes, breakMinutes: 0, holidays, closures }
   const issue = complete ? recurrenceIssue(input, { start: eventStart, end: eventEnd }) : null
-  const problem = issue?.message ?? null
+  const problem = issue ? shiftProblemText(tFields, issue.problem) : null
   const preview = complete && !problem ? generateRecurrence(input) : null
   const days = preview ? [...new Set(preview.shifts.map((s) => s.day))] : []
 
@@ -226,12 +230,12 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const mismatchInvalid = attempted && !!sector.mismatch
   const mismatchText = sector.message ? `${sector.message}${mismatchInvalid ? t("chooseSector") : ""}` : null
   // Where the shifts go, in the summary the create button is described by.
-  const inSector = sector.shown ? t("inSector", { sector: sector.sectorName ?? NO_SECTOR_LABEL }) : ""
+  const inSector = sector.shown ? sector.sectorName === null ? t("inOthers") : t("inSector", { sector: sector.sectorName }) : ""
 
   const summary = !complete
     ? t("fillIn")
     : problem ?? t("preview.summary", {
-      days: describeWeekdays(weekdays, everyWeeks, monthWeeks), start: startTime, end: endTime, dates: days.length, count: shiftCount, people,
+      days: rhythmOf({ weekdays, everyWeeks, monthWeeks }), start: startTime, end: endTime, dates: days.length, count: shiftCount, people,
       slot: slotChoice !== WHOLE_RANGE ? t("preview.slot", { duration: fmtDuration(slotChoice) }) : "",
       excluded: skippedCount > 0 ? t("preview.without", { count: skippedCount }) : "",
       sector: inSector,
@@ -303,7 +307,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
           {WEEKDAYS.map((w) => (
             <label key={w.value} htmlFor={`${id}-wd-${w.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
               <input id={`${id}-wd-${w.value}`} type="checkbox" checked={weekdays.includes(w.value)} aria-invalid={invalid("weekdays") || undefined} aria-describedby={invalid("weekdays") ? errorIdOf("weekdays") : undefined} onChange={() => toggleWeekday(w.value)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-              {w.label}
+              {tRhythm("day", { day: String(w.value) })}
             </label>
           ))}
         </div>
@@ -329,7 +333,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
             {MONTH_WEEKS.map((m) => (
               <label key={m.value} htmlFor={`${id}-mw-${m.value === -1 ? "last" : m.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
                 <input id={`${id}-mw-${m.value === -1 ? "last" : m.value}`} type="checkbox" checked={monthWeeksChoice.includes(m.value)} aria-invalid={invalid("monthWeeks") || undefined} aria-describedby={invalid("monthWeeks") ? errorIdOf("monthWeeks") : undefined} onChange={() => toggleMonthWeek(m.value)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-                {m.label}{" "}<span className="sr-only">{t("fields.ofMonth")}</span>
+                {t("fields.monthWeek", { position: String(m.value) })}{" "}<span className="sr-only">{t("fields.ofMonth")}</span>
               </label>
             ))}
           </div>
@@ -367,7 +371,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
         <div>
           <label htmlFor={`${id}-holidays`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.holidays")}</label>
           <select id={`${id}-holidays`} value={holidays} aria-describedby={`${id}-holidays-hint`} onChange={(e) => setHolidays(e.target.value as HolidayCalendar)} className="input">
-            {HOLIDAY_CALENDARS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            {HOLIDAY_CALENDARS.map((c) => <option key={c} value={c}>{t(`calendars.${c}`)}</option>)}
           </select>
           <p id={`${id}-holidays-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.holidaysHint")}</p>
         </div>
@@ -424,7 +428,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
           <div>
             <p id={`${id}-skipped`} className="text-xs font-medium text-gray-700">{t("preview.excluded")}</p>
             <ul aria-labelledby={`${id}-skipped`} className="mt-1 space-y-0.5 text-gray-700">
-              {preview.skipped.map((s) => <li key={s.date}>{fmtDay(s.date)} : {s.reason}</li>)}
+              {preview.skipped.map((s) => <li key={s.date}>{s.holiday ? t("preview.holiday", { date: fmtDay(s.date), name: t(`holidays.${s.holiday}`) }) : t("preview.closure", { date: fmtDay(s.date) })}</li>)}
             </ul>
           </div>
         )}

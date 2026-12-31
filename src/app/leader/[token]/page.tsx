@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
+import { useMessages, useTranslations } from "next-intl"
 import { useParams } from "next/navigation"
 import { fmtRange } from "@/lib/gantt-utils"
 import { formatCalendarDay, slugify } from "@/lib/utils"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import OrgUnavailableNotice from "@/components/public/OrgUnavailableNotice"
-import { isOrgUnavailable, orgUnavailableContact } from "@/lib/org-lifecycle"
-import { spokenStaffingState, staffingStateText, type StaffingState } from "@/lib/staffing"
+import { isOrgUnavailable, orgUnavailableContact, orgUnavailableCopy } from "@/lib/org-lifecycle"
+import type { StaffingState } from "@/lib/staffing"
+import { spokenStaffingState, staffingStateText } from "@/lib/staffing-text"
 import { isTokenShaped, tokenPath } from "@/lib/token-path"
 import { mailtoHref } from "@/lib/email-address"
 import { telHref } from "@/lib/shift-info"
@@ -49,14 +51,14 @@ type PageData = {
 
 const shiftKey = (s: { label: string; date: string; startTime: string }) => `${s.label}__${s.date}__${s.startTime}`
 
-
 /** The pages attached to the postes the leader covers (#1324), one link per page. */
 function ReadBeforeLinks({ pages }: { pages?: { title: string; url: string }[] }) {
+  const t = useTranslations("leaderPage")
   if (!pages || pages.length === 0) return null
   return (
     <section aria-labelledby="leader-read-before" className="bg-white rounded-xl border border-gray-200 p-4">
-      <h2 id="leader-read-before" className="text-sm font-semibold text-gray-900">À lire avant les créneaux</h2>
-      <p className="text-xs text-gray-600 mt-0.5">{pages.length > 1 ? "Les bénévoles de vos postes reçoivent ces liens avec leur confirmation et leurs rappels." : "Les bénévoles de vos postes reçoivent ce lien avec leur confirmation et leurs rappels."}</p>
+      <h2 id="leader-read-before" className="text-sm font-semibold text-gray-900">{t("readBefore.title")}</h2>
+      <p className="text-xs text-gray-600 mt-0.5">{t("readBefore.hint", { count: pages.length })}</p>
       <LinksToPages pages={pages} className="mt-1" />
     </section>
   )
@@ -64,13 +66,14 @@ function ReadBeforeLinks({ pages }: { pages?: { title: string; url: string }[] }
 
 /** « 2/4 · minimum atteint », « 1/4 · sous le minimum (2) » (#949), read « 2 inscrits sur 4, minimum atteint ». */
 function StaffingLine({ s }: { s: StaffingItem }) {
-  const text = staffingStateText(s, s.state)
+  const t = useTranslations("staffingState")
+  const text = staffingStateText(t, s, s.state)
   if (!text) return null
   const below = s.state === "below_minimum"
   return (
     <p className={`text-xs mt-0.5 ${below ? "font-semibold text-red-800" : "text-gray-700"}`}>
       <span aria-hidden="true">{below ? "⚠ " : ""}{s.active}/{s.capacity} · {text}</span>
-      <span className="sr-only">{s.active} inscrit{s.active > 1 ? "s" : ""} sur {s.capacity}, {spokenStaffingState(s, s.state)}</span>
+      <span className="sr-only">{t("registered", { count: s.active, capacity: s.capacity })}, {spokenStaffingState(t, s, s.state)}</span>
     </p>
   )
 }
@@ -105,19 +108,6 @@ function groupByShift(registrations: RegistrationItem[]): ShiftGroup[] {
 type Failure = { kind: "not_found"; message: string | null } | { kind: "too_many" | "unavailable" | "offline" }
 type Loaded = { data: PageData } | { failure: Failure } | { orgUnavailable: { contact: string | null } }
 
-const FAILURE_TITLE: Record<Failure["kind"], string> = {
-  not_found: "Lien introuvable",
-  too_many: "Trop de tentatives",
-  unavailable: "Page indisponible pour le moment",
-  offline: "Connexion impossible",
-}
-
-const FAILURE_TEXT: Record<Exclude<Failure["kind"], "not_found">, string> = {
-  too_many: "Ce lien a été ouvert trop de fois en peu de temps. Attendez quelques minutes, puis réessayez.",
-  unavailable: "La page n'a pas pu être chargée. Le problème ne vient pas de votre lien, gardez-le\u00a0: réessayez dans quelques minutes.",
-  offline: "La page n'a pas pu être chargée : vérifiez votre connexion à internet, puis réessayez.",
-}
-
 export default function SectorLeaderPage() {
   const params = useParams()
   const token = params.token as string
@@ -132,6 +122,9 @@ export default function SectorLeaderPage() {
   const [retryStatus, setRetryStatus] = useState("")
   const [retried, setRetried] = useState(false)
   const failureTitleRef = useRef<HTMLHeadingElement>(null)
+  const t = useTranslations("leaderPage")
+  const tUnavailable = useTranslations("orgUnavailable")
+  const footerTexts = useMessages().footer
   const url = tokenPath("/api/public/leader", token)
 
   /** What the link gives: the page, or why not (#1593); nothing is set here, so it can run from an effect. */
@@ -164,10 +157,11 @@ export default function SectorLeaderPage() {
     return () => { live = false }
   }, [url, fetchPage, apply])
 
+  const heading = data ? data.heading ?? t("heading", { role: data.roleName }) : null
+  const title = heading ?? (failure ? t(`failures.${failure.kind}.title`) : null)
   useEffect(() => {
-    if (data) document.title = titleWithSiteName(data.heading ?? `Responsable · ${data.roleName}`)
-    else if (failure) document.title = titleWithSiteName(FAILURE_TITLE[failure.kind])
-  }, [data, failure])
+    if (title) document.title = titleWithSiteName(title)
+  }, [title])
 
   async function retry() {
     if (retrying) return
@@ -185,32 +179,32 @@ export default function SectorLeaderPage() {
       title?.focus()
       return
     }
-    announce(setRetryStatus, "Toujours impossible de charger la page. Réessayez dans un moment.")
+    announce(setRetryStatus, t("stillFailing"))
   }
 
-  if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">Chargement…</div>
+  if (loading) return <div role="status" className="flex items-center justify-center min-h-screen text-gray-500">{t("loading")}</div>
 
-  if (orgUnavailable) return <OrgUnavailableNotice audience="leader" contact={orgUnavailable.contact} focusHeading={retried} />
+  if (orgUnavailable) return <OrgUnavailableNotice audience="leader" contact={orgUnavailable.contact} copy={orgUnavailableCopy("leader", tUnavailable)} focusHeading={retried} />
 
-  if (failure || !data) {
+  if (failure || !data || heading === null) {
     // A value that is not a token makes no request: the link is invalid straight away.
     const f: Failure = failure ?? { kind: "not_found", message: null }
     return (
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center space-y-3" data-leader-failure={f.kind}>
-          <h1 ref={failureTitleRef} tabIndex={-1} className="text-lg font-semibold text-gray-700 outline-none">{FAILURE_TITLE[f.kind]}</h1>
+          <h1 ref={failureTitleRef} tabIndex={-1} className="text-lg font-semibold text-gray-700 outline-none">{t(`failures.${f.kind}.title`)}</h1>
           {f.kind === "not_found" ? (
-            <p className="text-sm text-gray-500">{f.message ?? "Ce lien n'est plus valide."}</p>
+            <p className="text-sm text-gray-500">{f.message ?? t("failures.not_found.text")}</p>
           ) : (
             <>
-              <p className="text-sm text-gray-700">{FAILURE_TEXT[f.kind]}</p>
+              <p className="text-sm text-gray-700">{t(`failures.${f.kind}.text`)}</p>
               <button
                 type="button"
                 onClick={() => void retry()}
                 aria-disabled={retrying || undefined}
                 className="min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                {retrying ? "Nouvelle tentative…" : "Réessayer"}
+                {retrying ? t("retrying") : t("retry")}
               </button>
               <p role="status" className={retryStatus ? "text-sm text-gray-800" : "sr-only"}>{retryStatus}</p>
             </>
@@ -226,7 +220,7 @@ export default function SectorLeaderPage() {
       <>
       <main className="flex-1 bg-gray-50 px-4 py-10">
         <SectorLeaderRoster
-          heading={data.heading ?? `Responsable · ${data.roleName}`}
+          heading={heading}
           eventTitle={data.event.title}
           postes={data.postes ?? []}
           registrations={data.registrations as unknown as RosterRegistration[]}
@@ -234,7 +228,7 @@ export default function SectorLeaderPage() {
           readBefore={data.readBefore}
         />
       </main>
-      <div className="px-4"><OrgPageFooter /></div>
+      <div className="px-4"><OrgPageFooter texts={footerTexts} /></div>
       </>
     )
   }
@@ -252,9 +246,9 @@ export default function SectorLeaderPage() {
       <div className="max-w-lg mx-auto space-y-4">
         <div>
           <p className="text-sm text-gray-500">{data.event.title}</p>
-          <h1 className="text-xl font-bold text-gray-900">{data.heading ?? `Responsable · ${data.roleName}`}</h1>
+          <h1 className="text-xl font-bold text-gray-900">{heading}</h1>
           <p className="text-sm text-gray-600 mt-1">
-            {peopleCount} bénévole{peopleCount > 1 ? "s" : ""} inscrit{peopleCount > 1 ? "s" : ""}
+            {t("people", { count: peopleCount })}
           </p>
         </div>
 
@@ -264,9 +258,9 @@ export default function SectorLeaderPage() {
         {belowMinimum.length > 0 && (
           <section aria-labelledby="below-minimum-heading" className="bg-white rounded-xl border border-red-200 p-4">
             <h2 id="below-minimum-heading" className="font-medium text-gray-900 text-sm">
-              <span aria-hidden="true">⚠ </span>{belowMinimum.length > 1 ? `${belowMinimum.length} créneaux sous leur minimum` : "1 créneau sous son minimum"}
+              <span aria-hidden="true">⚠ </span>{t("below.count", { count: belowMinimum.length })}
             </h2>
-            <p className="text-xs text-gray-600 mt-0.5">Sous ce nombre de personnes, le créneau ne peut pas tourner.</p>
+            <p className="text-xs text-gray-600 mt-0.5">{t("below.hint")}</p>
             <ul role="list" className="mt-2 space-y-1 text-sm text-gray-900">
               {belowMinimum.map((s) => (
                 <li key={shiftKey(s)}>
@@ -280,7 +274,7 @@ export default function SectorLeaderPage() {
 
         {groups.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
-            Personne n&apos;est encore inscrit·e sur ce poste.
+            {t("nobodyYet")}
           </div>
         ) : (
           <div className="space-y-4">
@@ -299,7 +293,7 @@ export default function SectorLeaderPage() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm text-gray-900">{reg.volunteer.firstName} {reg.volunteer.lastName}</span>
                           {reg.status === "waiting" && (
-                            <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">Liste d&apos;attente</span>
+                            <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">{t("waiting")}</span>
                           )}
                         </div>
                         <div className="text-xs text-gray-500 mt-0.5 flex flex-wrap gap-x-3">
@@ -308,14 +302,14 @@ export default function SectorLeaderPage() {
                           ) : reg.volunteer.email && <span>{reg.volunteer.email}</span>}
                           {(reg.volunteer.phones ?? (reg.volunteer.phone ? [{ phone: reg.volunteer.phone, note: null }] : [])).map((l) => (
                             <span key={l.phone} className="text-gray-700">
-                              {l.note ? `${l.note} : ` : ""}
+                              {l.note && <>{t("phoneNote", { note: l.note })}{" "}</>}
                               {telHref(l.phone) !== "tel:" ? (
                                 <a href={telHref(l.phone)} className="inline-block py-1 underline-offset-2 hover:text-blue-600 hover:underline">{l.phone}</a>
                               ) : l.phone}
                             </span>
                           ))}
                         </div>
-                        {reg.comment && <p className="text-xs text-gray-700 mt-1 italic">Commentaire écrit lors de l’inscription : « {reg.comment} »</p>}
+                        {reg.comment && <p className="text-xs text-gray-700 mt-1 italic">{t("comment", { comment: reg.comment })}</p>}
                       </li>
                     ))}
                   </ul>
@@ -327,7 +321,7 @@ export default function SectorLeaderPage() {
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><OrgPageFooter /></div>
+    <div className="px-4"><OrgPageFooter texts={footerTexts} /></div>
     </>
   )
 }

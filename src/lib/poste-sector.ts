@@ -4,7 +4,7 @@
 import { KNOWN_ROLES } from "./roles"
 import { eventPostes, posteKey, posteSettingsHint, type PosteShift } from "./poste-suggestions"
 import { roleSectorOf } from "./role-settings"
-import { NO_SECTOR_LABEL } from "./sectors"
+import type { ShiftFieldsTexts } from "./shift-problem-text"
 
 /**
  * Sector first, then poste (#1147): the shift form of an event that adopted sectors asks for the
@@ -61,21 +61,22 @@ export function posteSectorMismatch(
   return sectorId === chosen ? null : { poste, sectorId }
 }
 
-const where = (sectorName: string | null) => (sectorName ? `le secteur « ${sectorName} »` : `« ${NO_SECTOR_LABEL} »`)
+const say = (t: ShiftFieldsTexts, key: "isIn" | "use" | "conflict" | "follows" | "created" | "createdMany", sector: string | null, values: { poste?: string; settings?: string } = {}): string =>
+  t(`poste.${key}.${sector === null ? "others" : "sector"}` as "poste.isIn.sector", { poste: "", ...values, sector: sector ?? "" })
 
 /** Under the poste field: « Le poste « Accueil » est dans le secteur « Entrées ». » */
-export function posteSectorMessage(poste: string, sectorName: string | null): string {
-  return `Le poste « ${poste} » est dans ${where(sectorName)}.`
+export function posteSectorMessage(t: ShiftFieldsTexts, poste: string, sectorName: string | null): string {
+  return say(t, "isIn", sectorName, { poste })
 }
 
 /** The button that switches the form's sector to the poste's: « Utiliser ce poste dans « Entrées » ». */
-export function switchSectorLabel(sectorName: string | null): string {
-  return `Utiliser ce poste dans « ${sectorName ?? NO_SECTOR_LABEL} »`
+export function switchSectorLabel(t: ShiftFieldsTexts, sectorName: string | null): string {
+  return say(t, "use", sectorName)
 }
 
 /** The server's refusal (409) of a shift whose sector disagrees with its existing poste. */
-export function posteSectorConflictError(poste: string, sectorName: string | null): string {
-  return `Le poste « ${poste} » est dans ${where(sectorName)} : choisissez ce secteur, ou un autre nom pour créer un nouveau poste.`
+export function posteSectorConflictError(t: ShiftFieldsTexts, poste: string, sectorName: string | null): string {
+  return say(t, "conflict", sectorName, { poste })
 }
 
 export type NewShiftSectorDecision =
@@ -116,14 +117,14 @@ export function effectiveSector(chosen: boolean, typedSector: string | null | un
 }
 
 /** Under the poste field while the select follows the poste: where it is, then its settings. */
-export function posteFollowHint(poste: string, sectorName: string | null): string {
-  return `Secteur du poste : « ${sectorName ?? NO_SECTOR_LABEL} ». ${posteSettingsHint(poste)}`
+export function posteFollowHint(t: ShiftFieldsTexts, poste: string, sectorName: string | null): string {
+  return say(t, "follows", sectorName, { settings: posteSettingsHint(t, poste) })
 }
 
 /**
  * What saving creates while the poste typed is new: « Le poste sera créé dans « Bar » avec son
  * premier créneau. » (one shift) or « … avec ses créneaux. » (a series or a weekly permanence).
  */
-export function newPosteSectorHint(sectorName: string | null, many = false): string {
-  return `Le poste sera créé dans « ${sectorName ?? NO_SECTOR_LABEL} » avec ${many ? "ses créneaux" : "son premier créneau"}.`
+export function newPosteSectorHint(t: ShiftFieldsTexts, sectorName: string | null, many = false): string {
+  return say(t, many ? "createdMany" : "created", sectorName)
 }

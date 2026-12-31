@@ -10,7 +10,7 @@ import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
 import { deleteMilestoneRecap } from "@/lib/action-recap"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
-import { dueDateInputValue, isMilestoneOverdue, milestoneChanges, MILESTONE_TITLE_MAX, ownerOptionLabel, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput, type OwnerOption } from "@/lib/milestones"
+import { dueDateInputValue, isMilestoneOverdue, milestoneChanges, MILESTONE_TITLE_MAX, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput, type OwnerOption } from "@/lib/milestones"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
 import { CONNECTION_ERROR, requestJson, useSubmit } from "@/lib/use-submit"
@@ -88,7 +88,7 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
     e.preventDefault()
     const checked = validateMilestoneInput({ title, dueDate, ownerId })
     if (!checked.ok) {
-      fail(checked.message, checked.field, checked.field === "title" ? titleRef.current : dateRef.current)
+      fail(t(`milestones.form.problems.${checked.problem}`, { max: MILESTONE_TITLE_MAX }), checked.field, checked.field === "title" ? titleRef.current : dateRef.current)
       return
     }
     if (milestone) {
@@ -181,7 +181,7 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
         >
           <option value="">{t("milestones.form.nobody")}</option>
           {options.map((o) => (
-            <option key={o.id} value={o.id}>{ownerOptionLabel(o)}</option>
+            <option key={o.id} value={o.id}>{o.inactive ? t("milestones.form.disabledAccount", { name: o.name }) : o.name}</option>
           ))}
         </select>
       </div>

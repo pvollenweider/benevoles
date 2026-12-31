@@ -199,7 +199,7 @@ export default function ShiftSelect({
             <span aria-hidden="true">
               {`${fmtShortDate(selected.date)} · ${fmtHour(selected.startTime)}–${fmtHour(selected.endTime)} · ${selected.roleName}${selected.label !== selected.roleName ? ` · ${selected.label}` : ""}`}
             </span>
-            <span className="sr-only">{shiftValueText(selected)}</span>
+            <span className="sr-only">{shiftValueText(t, selected)}</span>
           </span>
         ) : (
           <span className="text-left min-w-0 wrap-break-word sm:truncate text-gray-500">{placeholder ?? t("select.choose")}</span>
@@ -263,7 +263,7 @@ export default function ShiftSelect({
                 id={options[index].domId}
                 role="option"
                 aria-selected={isSelected}
-                aria-label={shiftOptionLabel(s, { alreadyRegistered: alreadyReg, conflict: isConflict })}
+                aria-label={shiftOptionLabel(t, s, { alreadyRegistered: alreadyReg, conflict: isConflict })}
                 onClick={() => commit(index)}
                 onMouseMove={() => setActiveIndex(index)}
                 className={`relative flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 pl-3 pr-4 py-2 cursor-pointer border-l-2 transition-colors

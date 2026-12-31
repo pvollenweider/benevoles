@@ -33,13 +33,13 @@ import {
   roleOrder,
   shiftListStatus,
   sortShifts,
-  spokenPlaces,
 } from "@/lib/shifts-admin"
 import type { PosteTaskRow } from "@/lib/poste-tasks"
 import StatusBadge from "./StatusBadge"
 import { roleSectorOf } from "@/lib/role-settings"
 import PlacesSection, { type AdminPlace } from "./shifts/PlacesSection"
 import { activeSectors, groupedRoleOrder, groupRolesBySector, managePostesLabel, sectorsAdopted, sectorsManaged, type SectorLike } from "@/lib/sectors"
+import { spokenPlaces } from "@/lib/staffing-text"
 
 /** The event's sectors as « Gérer les postes » holds them (#1147). */
 export type AdminSector = SectorLike & { archivedAt: string | null }
@@ -77,6 +77,8 @@ export default function ShiftsManager({
   overlapsAllowed?: boolean
 }) {
   const t = useTranslations("shiftList")
+  const tState = useTranslations("staffingState")
+  const tSectors = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")
   const formRef   = useRef<HTMLDivElement>(null)
   const dates     = eventDates(eventStartDate, eventEndDate)
@@ -349,7 +351,7 @@ export default function ShiftsManager({
   // With sectors on, « Gérer les postes » is where the sectors are created: shown before any poste.
   const sectorsShown = sectorsManaged(sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)
   // « Gérer les secteurs et postes » once the event adopted sectors (server-confirmed adoptedAt), like the panel's heading.
-  const managePostes = managePostesLabel(sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)
+  const managePostes = managePostesLabel(tSectors, sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)
 
   // Group by day (all dates, not just those with shifts)
   const shiftsByDay = activeShiftsByDay(shifts)
@@ -603,7 +605,7 @@ export default function ShiftsManager({
                   <td className="px-4 py-3 hidden sm:table-cell tabular-nums">
                     <p className="text-gray-700 font-medium">
                       <span aria-hidden="true">{s.registrationCount}/{s.capacity}</span>
-                      <span className="sr-only">{spokenPlaces(s.registrationCount, s.capacity)}</span>
+                      <span className="sr-only">{spokenPlaces(tState, s.registrationCount, s.capacity)}</span>
                     </p>
                     {(s.pendingConfirmationCount ?? 0) > 0 && (
                       <p className="text-[11px] text-amber-800">

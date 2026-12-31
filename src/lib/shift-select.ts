@@ -1,8 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { fold } from "./text-fold"
 import { fmtHour, fmtShortDate, type ShiftRef } from "./registrations-list"
+
+type Texts = ReturnType<typeof useTranslations<"registrationList">>
+
+/** The role, then the label when it says something else. */
+const shiftName = (s: ShiftRef) => (s.label !== s.roleName ? [s.roleName, s.label] : [s.roleName])
 
 /**
  * Pure logic of the shift picker (ShiftSelect, #555): the spoken name of each option and the
@@ -15,22 +21,21 @@ import { fmtHour, fmtShortDate, type ShiftRef } from "./registrations-list"
  * row let a voice command reach the option (WCAG 2.5.3, axe `label-content-name-mismatch`); the
  * « 1/3 » that screen readers read « barre » is then said in words. « ⚠ conflit » is « conflit ».
  */
-export function shiftOptionLabel(s: ShiftRef, f: { alreadyRegistered: boolean; conflict: boolean }): string {
-  const n = s.registrationCount
-  const fill = n >= s.capacity
-    ? "Complet"
-    : `${n}/${s.capacity}, ${n === 0 ? "aucun inscrit" : `${n} inscrit${n > 1 ? "s" : ""}`} sur ${s.capacity}`
-  return `${fmtShortDate(s.date)}, ${fmtHour(s.startTime)}–${fmtHour(s.endTime)}, ${s.roleName}`
-    + `${s.label !== s.roleName ? `, ${s.label}` : ""}`
-    + `${f.alreadyRegistered ? ", Déjà inscrit" : ""}${f.conflict ? ", conflit" : ""}, ${fill}`
+export function shiftOptionLabel(t: Texts, s: ShiftRef, f: { alreadyRegistered: boolean; conflict: boolean }): string {
+  return [
+    fmtShortDate(s.date), `${fmtHour(s.startTime)}–${fmtHour(s.endTime)}`, ...shiftName(s),
+    ...(f.alreadyRegistered ? [t("select.registered")] : []),
+    ...(f.conflict ? [t("select.conflict")] : []),
+    ...(s.registrationCount >= s.capacity ? [t("select.full")] : [`${s.registrationCount}/${s.capacity}`, t("select.filled", { count: s.registrationCount, capacity: s.capacity })]),
+  ].join(", ")
 }
 
 /**
  * The chosen shift as the trigger speaks it, e.g. « sam. 4 juil., de 10h à 12h, Bar, Soir »: the
  * visible « · » and en dash are read aloud by screen readers (#574).
  */
-export function shiftValueText(s: ShiftRef): string {
-  return `${fmtShortDate(s.date)}, de ${fmtHour(s.startTime)} à ${fmtHour(s.endTime)}, ${s.roleName}${s.label !== s.roleName ? `, ${s.label}` : ""}`
+export function shiftValueText(t: Texts, s: ShiftRef): string {
+  return t("select.chosen", { date: fmtShortDate(s.date), start: fmtHour(s.startTime), end: fmtHour(s.endTime), name: shiftName(s).join(", ") })
 }
 
 /** Text an option is found by when typing its first letters: role name, then label. */

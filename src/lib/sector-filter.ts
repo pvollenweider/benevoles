@@ -21,13 +21,11 @@
  */
 
 import { slugify } from "./utils"
-import { NO_SECTOR_LABEL, activeSectors, sectorsAdopted, type SectorLike, type SectorsEventState } from "./sectors"
+import { activeSectors, sectorsAdopted, type SectorLike, type SectorsEventState, type SectorsTexts } from "./sectors"
 
 export const SECTOR_FILTER_PARAM = "secteur"
 /** The URL value of « Autres postes ». */
 export const SECTOR_FILTER_OTHERS = "autres"
-export const SECTOR_FILTER_LABEL = "Secteur"
-export const SECTOR_FILTER_ALL_LABEL = "Tous les secteurs"
 
 export type SectorFilter =
   | { kind: "all" }
@@ -62,26 +60,19 @@ export function sectorFilterValue(filter: SectorFilter): string {
 }
 
 /** The choices of the select: all sectors, each active sector in its order, then « Autres postes ». */
-export function sectorFilterOptions(sectors: SectorLike[]): SectorFilterOption[] {
+export function sectorFilterOptions(t: SectorsTexts, sectors: SectorLike[]): SectorFilterOption[] {
   return [
-    { value: "", label: SECTOR_FILTER_ALL_LABEL },
+    { value: "", label: t("filter.all") },
     ...activeSectors(sectors).map((s) => ({ value: s.id, label: s.name })),
-    { value: SECTOR_FILTER_OTHERS, label: NO_SECTOR_LABEL },
+    { value: SECTOR_FILTER_OTHERS, label: t("others") },
   ]
 }
 
-/** Where a filter looks, in a sentence's words: « dans le secteur « Parking » », « dans « Autres postes » », « tous secteurs ». */
-export function sectorFilterScope(filter: SectorFilter): string {
-  if (filter.kind === "sector") return `dans le secteur « ${filter.name} »`
-  if (filter.kind === "others") return `dans « ${NO_SECTOR_LABEL} »`
-  return "tous secteurs"
-}
+const named = (filter: SectorFilter) => ({ sector: filter.kind === "sector" ? filter.name : "" })
 
 /** The line under a filtered document's title: « Secteur : Parking », « Secteur : Autres postes ». Null when not filtered. */
-export function sectorFilterCaption(filter: SectorFilter): string | null {
-  if (filter.kind === "sector") return `${SECTOR_FILTER_LABEL} : ${filter.name}`
-  if (filter.kind === "others") return `${SECTOR_FILTER_LABEL} : ${NO_SECTOR_LABEL}`
-  return null
+export function sectorFilterCaption(t: SectorsTexts, filter: SectorFilter): string | null {
+  return filter.kind === "all" ? null : t(`filter.caption.${filter.kind}`, named(filter))
 }
 
 /**
@@ -102,7 +93,7 @@ export function postesInSectorFilter(filter: SectorFilter, sectorOf: Map<string,
 /** The end of a filtered export's file name: « -secteur-parking », « -autres-postes », "" when not filtered. */
 export function sectorFileSuffix(filter: SectorFilter): string {
   if (filter.kind === "sector") return `-secteur-${slugify(filter.name) || "sans-nom"}`
-  if (filter.kind === "others") return `-${slugify(NO_SECTOR_LABEL)}`
+  if (filter.kind === "others") return "-autres-postes"
   return ""
 }
 
@@ -149,24 +140,15 @@ export function sectorFilterSearch(current: string, value: string, clear: string
   return query ? `?${query}` : ""
 }
 
-/** What a page counts, in its three forms: « Aucune inscription », « inscription », « inscriptions ». */
-export type CountWords = { none: string; one: string; many: string }
-
-export const REGISTRATION_WORDS: CountWords = { none: "Aucune inscription", one: "inscription", many: "inscriptions" }
-export const SHIFT_WORDS: CountWords = { none: "Aucun créneau", one: "créneau", many: "créneaux" }
-/** « Jour J » counts what it shows first: the shifts running now or starting in the next hours. */
-export const CURRENT_SHIFT_WORDS: CountWords = { none: "Aucun créneau en cours ou à venir", one: "créneau en cours ou à venir", many: "créneaux en cours ou à venir" }
+/** What a page counts; « Jour J » counts what it shows first: the shifts running now or starting in the next hours. */
+export type SectorFilterCount = "registrations" | "shifts" | "currentShifts"
 
 /**
  * What the filter announces once the chosen view is shown: « Aucune inscription dans le secteur
  * « Parking ». », « 1 inscription dans « Autres postes ». », « 40 inscriptions, tous secteurs. ».
  */
-export function sectorFilterAnnouncement(filter: SectorFilter, count: number, words: CountWords): string {
-  const counted = count === 0 ? words.none : `${count} ${count > 1 ? words.many : words.one}`
-  return filter.kind === "all" ? `${counted}, ${sectorFilterScope(filter)}.` : `${counted} ${sectorFilterScope(filter)}.`
-}
+export const sectorFilterAnnouncement = (t: SectorsTexts, filter: SectorFilter, count: number, what: SectorFilterCount): string =>
+  t(`filter.found.${what}.${filter.kind}`, { count, ...named(filter) })
 
 /** What « Documents à imprimer » announces: no count, the documents' scope. */
-export function documentsScopeAnnouncement(filter: SectorFilter): string {
-  return filter.kind === "all" ? "Documents pour tous les secteurs." : `Documents limités ${filter.kind === "sector" ? `au secteur « ${filter.name} »` : `à « ${NO_SECTOR_LABEL} »`}.`
-}
+export const documentsScopeAnnouncement = (t: SectorsTexts, filter: SectorFilter): string => t(`filter.documents.${filter.kind}`, named(filter))

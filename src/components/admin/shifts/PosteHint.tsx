@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { posteSettingsHint } from "@/lib/poste-suggestions"
 
@@ -28,7 +29,8 @@ export default function PosteHint({ id, poste, message = null, invalid = false, 
   invalid?: boolean
   quiet?: boolean
 }) {
-  const text = message ?? (poste ? posteSettingsHint(poste) : null)
+  const t = useTranslations("shiftFields")
+  const text = message ?? (poste ? posteSettingsHint(t, poste) : null)
   const [settled, setSettled] = useState<string | null>(null)
   useEffect(() => {
     if (!text) return

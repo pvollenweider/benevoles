@@ -44,6 +44,7 @@ import { posteSectorOf } from "@/lib/poste-sector"
 import { sectorName, sectorNameTaken, SECTOR_NAME_MAX } from "@/lib/sectors"
 import { orgTimeZone } from "@/lib/time-zone"
 import { compareCodeUnits } from "./sort-order"
+import { frenchShiftProblem } from "./shift-problem-answer"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -362,7 +363,7 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
       if (o.startTime === o.endTime) return fail(SAME_TIME_ERROR)
       if (!isDayInPeriod(o.date, event.startDate, event.endDate)) return fail(SHIFT_OUTSIDE_EVENT_ERROR)
       const min = minVolunteersProblem(o.minVolunteers ?? null, o.capacity)
-      if (min) return fail(min)
+      if (min) return fail(frenchShiftProblem(min))
       if (o.sectorId && o.sectorRef) return fail("Un secteur existant (sectorId) ou créé ici (sectorRef), pas les deux.")
       if (o.sectorRef && !refs.has(o.sectorRef)) return fail(`La clé locale « ${o.sectorRef} » doit être créée par une opération create_sector placée avant.`)
       if (o.sectorId) {
@@ -398,7 +399,7 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     if (set.date && !isDayInPeriod(set.date, event.startDate, event.endDate)) return fail(SHIFT_OUTSIDE_EVENT_ERROR)
     if (start === end) return fail(SAME_TIME_ERROR)
     const min = minVolunteersProblem(set.minVolunteers !== undefined ? set.minVolunteers : (shift.minVolunteers as number | null), capacity)
-    if (min) return fail(min)
+    if (min) return fail(frenchShiftProblem(min))
     if (capacity < people) return fail(`${people} personne${people > 1 ? "s tiennent" : " tient"} déjà ce créneau : les places ne peuvent pas descendre sous ce nombre.`)
     const fields: Record<string, unknown> = {}
     for (const f of EDIT_FIELDS) if (set[f] !== undefined) fields[f] = f === "date" ? dayOf(shift.date as Date) : (shift[f] ?? null)

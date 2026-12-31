@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { movePageId, pageMoveBoundaryMessage, pageMoveMessage, PAGE_ORDER_FAILED } from "../page-order"
+import { movePageId, pageMoveBoundaryMessage, pageMoveMessage } from "../page-order"
 import { moveRole } from "../role-order"
+import { textsOf } from "@/i18n/testing"
+
+const tPages = textsOf("infoPages")
 
 describe("movePageId", () => {
   it("is role-order's moveRole, generic over ids", () => {
@@ -25,24 +28,24 @@ describe("movePageId", () => {
 
 describe("pageMoveMessage", () => {
   it("says the position in the middle, with feminine agreement", () => {
-    expect(pageMoveMessage("FAQ", 1, 4)).toBe("Page « FAQ » déplacée en position 2 sur 4.")
+    expect(pageMoveMessage(tPages, "FAQ", 1, 4)).toBe("Page « FAQ » déplacée en position 2 sur 4.")
   })
 
   it("says first and last instead of a number", () => {
-    expect(pageMoveMessage("FAQ", 0, 4)).toBe("Page « FAQ » déplacée en première position.")
-    expect(pageMoveMessage("FAQ", 3, 4)).toBe("Page « FAQ » déplacée en dernière position.")
+    expect(pageMoveMessage(tPages, "FAQ", 0, 4)).toBe("Page « FAQ » déplacée en première position.")
+    expect(pageMoveMessage(tPages, "FAQ", 3, 4)).toBe("Page « FAQ » déplacée en dernière position.")
   })
 })
 
 describe("pageMoveBoundaryMessage", () => {
   it("says the page is already at that end, quoted and feminine", () => {
-    expect(pageMoveBoundaryMessage("FAQ", "up")).toBe("La page « FAQ » est déjà en première position.")
-    expect(pageMoveBoundaryMessage("FAQ", "down")).toBe("La page « FAQ » est déjà en dernière position.")
+    expect(pageMoveBoundaryMessage(tPages, "FAQ", "up")).toBe("La page « FAQ » est déjà en première position.")
+    expect(pageMoveBoundaryMessage(tPages, "FAQ", "down")).toBe("La page « FAQ » est déjà en dernière position.")
   })
 })
 
-describe("PAGE_ORDER_FAILED", () => {
+describe("a refused order", () => {
   it("says the order could not be saved and was reverted", () => {
-    expect(PAGE_ORDER_FAILED).toBe("L'ordre des pages n'a pas pu être enregistré. L'ordre enregistré est rétabli.")
+    expect(tPages("move.failed")).toBe("L'ordre des pages n'a pas pu être enregistré. L'ordre enregistré est rétabli.")
   })
 })

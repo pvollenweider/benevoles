@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { manualAddNotice, manualAddNoticeLog, manualAddNoticeSentence } from "../manual-add-notice"
+import { manualAddNotice, manualAddNoticeLog } from "../manual-add-notice"
+import { manualAddNoticeSentence } from "../manual-add-text"
+import { textsOf } from "@/i18n/testing"
+
+const tAdd = textsOf("manualAdd")
 
 // #916: a registration added by an organizer always emails the volunteer, with three exceptions.
 const now = new Date("2026-10-12T10:00:00Z")
@@ -25,10 +29,10 @@ describe("manualAddNotice", () => {
   })
 
   it("words the outcome for the form and the log", () => {
-    expect(manualAddNoticeSentence({ send: true, email: "a@x.org" })).toBe("Un email de confirmation partira à a@x.org dans une dizaine de minutes, avec tous les créneaux ajoutés pour cette personne d'ici là.")
-    expect(manualAddNoticeSentence({ send: false, reason: "no_email" })).toBe("Pas d'email de confirmation : cette personne n'a pas d'adresse email.")
-    expect(manualAddNoticeSentence({ send: false, reason: "self" })).toBe("Pas d'email de confirmation : vous vous inscrivez vous-même.")
-    expect(manualAddNoticeSentence({ send: false, reason: "past" })).toBe("Pas d'email de confirmation : ce créneau a déjà commencé.")
+    expect(manualAddNoticeSentence(tAdd, { send: true, email: "a@x.org" })).toBe("Un email de confirmation partira à a@x.org dans une dizaine de minutes, avec tous les créneaux ajoutés pour cette personne d'ici là.")
+    expect(manualAddNoticeSentence(tAdd, { send: false, reason: "no_email" })).toBe("Pas d'email de confirmation : cette personne n'a pas d'adresse email.")
+    expect(manualAddNoticeSentence(tAdd, { send: false, reason: "self" })).toBe("Pas d'email de confirmation : vous vous inscrivez vous-même.")
+    expect(manualAddNoticeSentence(tAdd, { send: false, reason: "past" })).toBe("Pas d'email de confirmation : ce créneau a déjà commencé.")
     expect(manualAddNoticeLog({ send: true, email: "a@x.org" })).toBe("prévu, regroupé avec les autres ajouts des prochaines minutes")
     expect(manualAddNoticeLog({ send: false, reason: "past" })).toBe("non envoyé : créneau déjà commencé")
   })

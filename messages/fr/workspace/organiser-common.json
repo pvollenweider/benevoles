@@ -9,5 +9,15 @@
     "retryNamed": "{action}\u00a0: réessayer",
     "retry": "Réessayer",
     "running": "Action en cours…"
+  },
+  "leader": {
+    "designated": {
+      "poste": "{name} est maintenant responsable de « {role} », invitation envoyée par email.",
+      "sector": "{name} est maintenant responsable du secteur « {role} », invitation envoyée par email."
+    },
+    "removed": {
+      "poste": "{name} n'est plus responsable de « {role} ».",
+      "sector": "{name} n'est plus responsable du secteur « {role} »."
+    }
   }
 }

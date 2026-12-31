@@ -40,7 +40,8 @@
     "holidays": "Jours fériés exclus",
     "holidaysHint": "Les jours fériés propres à un canton ou à une région s'ajoutent dans les fermetures.",
     "waitlist": "Activer la liste d'attente",
-    "onRequest": "Sur validation (chaque inscription est une demande à accepter ou refuser)"
+    "onRequest": "Sur validation (chaque inscription est une demande à accepter ou refuser)",
+    "monthWeek": "{position, select, 1 {1er} 2 {2e} 3 {3e} 4 {4e} other {dernier}}"
   },
   "preview": {
     "created": "Dates créées",
@@ -48,7 +49,9 @@
     "excluded": "Dates exclues",
     "summary": "Aperçu : {days} de {start} à {end}, {dates} {dates, plural, one {date} other {dates}}, {count} {count, plural, one {créneau} other {créneaux}}{slot}, {people} {people, plural, one {personne} other {personnes}} par créneau{excluded}{sector}.",
     "slot": " de {duration}",
-    "without": ", {count} {count, plural, one {date exclue} other {dates exclues}}"
+    "without": ", {count} {count, plural, one {date exclue} other {dates exclues}}",
+    "holiday": "{date} : jour férié ({name})",
+    "closure": "{date} : fermeture"
   },
   "missing": "À compléter : {fields}.",
   "fixSector": "À corriger : le secteur du poste.",
@@ -64,7 +67,8 @@
     "stop": "Arrêter à partir d'une date<hidden> : {label}</hidden>",
     "line": "<strong>{label}</strong> : {days}, {time}, du {from} au {until}.",
     "over": "Plus aucune date à venir.",
-    "toCome": "{count} {count, plural, one {date} other {dates}} à venir."
+    "toCome": "{count} {count, plural, one {date} other {dates}} à venir.",
+    "time": "de {start} à {end}"
   },
   "change": {
     "oneAtLeast": "Indiquez au moins une personne par créneau.",
@@ -117,5 +121,26 @@
     "weekly": "Chaque semaine",
     "biweekly": "Une semaine sur deux",
     "monthly": "Certains jours du mois"
+  },
+  "inOthers": ", dans « Autres postes »",
+  "calendars": {
+    "none": "Aucun",
+    "FR": "France (jours fériés nationaux)",
+    "CH": "Suisse (jours fériés communs à la plupart des cantons)"
+  },
+  "holidays": {
+    "newYear": "Nouvel an",
+    "easterMonday": "Lundi de Pâques",
+    "labourDay": "Fête du travail",
+    "victory1945": "Victoire 1945",
+    "ascension": "Ascension",
+    "whitMonday": "Lundi de Pentecôte",
+    "nationalDay": "Fête nationale",
+    "assumption": "Assomption",
+    "allSaints": "Toussaint",
+    "armistice1918": "Armistice 1918",
+    "christmas": "Noël",
+    "goodFriday": "Vendredi saint",
+    "saintStephen": "Saint-Étienne"
   }
 }

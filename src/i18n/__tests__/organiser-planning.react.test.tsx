@@ -25,11 +25,8 @@ const shift: RawShift = { id: "s1", roleName: "Bar", label: "Bar", date: "2031-0
 const rule = { id: "r1", label: "Bar", weekdays: [3], everyWeeks: 1, monthWeeks: [], fromDate: "2031-07-01", untilDate: "2031-07-31", startTime: "10:00", endTime: "12:00", slotMinutes: 120 }
 const sectors = [{ id: "z1", name: "Nord", displayOrder: 0, archivedAt: null }, { id: "z2", name: "Sud", displayOrder: 1, archivedAt: "2031-01-01" }]
 const names = ["Bar", "Nord", "Sud", "Alix", "a@x.ch"]
-/** Dates, and sentences put together by shifts-admin.ts, sectors.ts and shift-editor-form.ts. */
-const prepared = [
-  "vendredi 4 juillet", "10h–12h, 1/2 inscrit, minimum atteint, modifier", "10h–12h · 1/2 inscrit · minimum atteint", "1/2 inscrit · minimum atteint",
-  "de 10h à 12h, 1 inscrit sur 2, minimum atteint", "11h", "13h", "1 poste", "0 poste", "À remplir : le poste, l'heure de début et l'heure de fin.",
-]
+/** Dates and hours. */
+const prepared = ["vendredi 4 juillet", "de 10h à 12h", "10h–12h", "11h", "13h"]
 const show = (ui: ReactNode) => render(ui, { wrapper: textsIn(PSEUDO) })
 const press = (name: string | RegExp) => fireEvent.click(screen.getAllByRole("button", { name })[0])
 

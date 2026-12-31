@@ -202,7 +202,7 @@ export default function ShiftDayList({
     )
   }
 
-  const sectorTitle = (group: { id: string | null; name: string }) => (group.id === null ? t("day.noSector") : group.name)
+  const sectorTitle = (group: { name: string | null }) => group.name ?? t("day.noSector")
   return (
     <div className="mb-5">
       {shows.length > 0 && <ul aria-label={t("day.shows", { day: dayLabel })}>{showItems}</ul>}

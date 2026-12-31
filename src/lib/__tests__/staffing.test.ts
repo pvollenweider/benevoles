@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest"
-import { fillPercent, SHIFT_PLACES_MAX, shiftCapacityProblem, staffingHeadline, staffingSummary, type StaffingShift } from "../staffing"
+import { fillPercent, SHIFT_PLACES_MAX, shiftCapacityProblem, staffingSummary, type StaffingShift } from "../staffing"
+import { staffingHeadline } from "../staffing-text"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
+const tStaffing = textsOf("staffing")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 const shift = (over: Partial<StaffingShift> & { id: string }): StaffingShift => ({
   roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00",
@@ -53,10 +62,10 @@ describe("staffingSummary", () => {
 
 describe("staffingHeadline", () => {
   it("says what's missing, or that everything is full", () => {
-    expect(staffingHeadline({ shifts: 0, capacity: 0, active: 0, missing: 0, waiting: 0, requested: 0 })).toBe("Aucun créneau pour l'instant.")
-    expect(staffingHeadline({ shifts: 2, capacity: 4, active: 4, missing: 0, waiting: 0, requested: 0 })).toBe("Tous les créneaux sont complets.")
-    expect(staffingHeadline({ shifts: 7, capacity: 20, active: 8, missing: 12, waiting: 0, requested: 0 })).toBe("Il manque encore 12 personnes sur 20 places (7 créneaux).")
-    expect(staffingHeadline({ shifts: 1, capacity: 1, active: 0, missing: 1, waiting: 0, requested: 0 })).toBe("Il manque encore 1 personne sur 1 place (1 créneau).")
+    expect(staffingHeadline(tStaffing, { shifts: 0, capacity: 0, active: 0, missing: 0, waiting: 0, requested: 0 })).toBe("Aucun créneau pour l'instant.")
+    expect(staffingHeadline(tStaffing, { shifts: 2, capacity: 4, active: 4, missing: 0, waiting: 0, requested: 0 })).toBe("Tous les créneaux sont complets.")
+    expect(staffingHeadline(tStaffing, { shifts: 7, capacity: 20, active: 8, missing: 12, waiting: 0, requested: 0 })).toBe("Il manque encore 12 personnes sur 20 places (7 créneaux).")
+    expect(staffingHeadline(tStaffing, { shifts: 1, capacity: 1, active: 0, missing: 1, waiting: 0, requested: 0 })).toBe("Il manque encore 1 personne sur 1 place (1 créneau).")
   })
 
   it("fillPercent: clamped share, an empty capacity counts as full", () => {
@@ -83,15 +92,15 @@ describe("staffing with pending requests", () => {
 
 describe("shiftCapacityProblem", () => {
   it("accepts a whole number from 1 to SHIFT_PLACES_MAX", () => {
-    expect(shiftCapacityProblem(1)).toBeNull()
-    expect(shiftCapacityProblem(SHIFT_PLACES_MAX)).toBeNull()
+    expect(said(shiftCapacityProblem(1))).toBeNull()
+    expect(said(shiftCapacityProblem(SHIFT_PLACES_MAX))).toBeNull()
   })
 
   it("refuses more places than SHIFT_PLACES_MAX, none, or a fraction", () => {
-    expect(shiftCapacityProblem(SHIFT_PLACES_MAX + 1)).toBe(`Un créneau ne peut pas dépasser ${SHIFT_PLACES_MAX} places.`)
-    expect(shiftCapacityProblem(2 ** 31)).not.toBeNull()
-    expect(shiftCapacityProblem(0)).toBe("Indiquez au moins une personne par créneau.")
-    expect(shiftCapacityProblem(-1)).not.toBeNull()
-    expect(shiftCapacityProblem(2.5)).toBe("Les places sont un nombre entier de personnes.")
+    expect(said(shiftCapacityProblem(SHIFT_PLACES_MAX + 1))).toBe(`Un créneau ne peut pas dépasser ${SHIFT_PLACES_MAX} places.`)
+    expect(said(shiftCapacityProblem(2 ** 31))).not.toBeNull()
+    expect(said(shiftCapacityProblem(0))).toBe("Indiquez au moins une personne par créneau.")
+    expect(said(shiftCapacityProblem(-1))).not.toBeNull()
+    expect(said(shiftCapacityProblem(2.5))).toBe("Les places sont un nombre entier de personnes.")
   })
 })

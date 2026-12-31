@@ -24,7 +24,7 @@
     "sector": "Archiver le secteur {name}",
     "button": "Archiver",
     "list": "Secteurs archivés ({count})",
-    "doneWithPostes": "Secteur « {name} » archivé ; {postes} {count, plural, one {passe} other {passent}} dans « {group} »."
+    "doneWithPostes": "Secteur « {name} » archivé ; {count, plural, one {{count} poste passe} other {{count} postes passent}} dans « Autres postes »."
   },
   "restore": {
     "failed": "Le secteur n'a pas pu être rétabli.",
@@ -45,5 +45,52 @@
   "select": "Secteur",
   "filtering": "Mise à jour…",
   "added": "Secteur « {name} » ajouté.",
-  "addedFirst": "Secteur « {name} » ajouté. Cet événement utilise maintenant des secteurs."
+  "addedFirst": "Secteur « {name} » ajouté. Cet événement utilise maintenant des secteurs.",
+  "others": "Autres postes",
+  "othersOption": "Autres postes (aucun secteur)",
+  "postes": "{count, plural, one {{count} poste} other {{count} postes}}",
+  "manage": {
+    "postes": "Gérer les postes",
+    "sectors": "Gérer les secteurs et postes"
+  },
+  "notices": {
+    "firstSave": "En créant ce premier secteur, vous conservez l'organisation par secteurs pour cet événement.",
+    "adopted": "Cet événement utilise des secteurs. Vous pouvez les réorganiser, mais vous ne pouvez plus désactiver cette organisation.",
+    "existingPostes": "Vos postes existants restent dans « Autres postes ». Utilisez « Déplacer… » pour les ranger dans vos secteurs."
+  },
+  "option": {
+    "label": "Organiser les postes par secteurs",
+    "hint": "Un secteur regroupe plusieurs postes, par exemple « Parking » pour « Parking Nord » et « Parking Mairie ». Les secteurs servent à l'organisation : les bénévoles ne les voient pas, sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription.",
+    "groupLabel": "Regrouper les créneaux par secteur sur la page d'inscription",
+    "groupHint": "Les bénévoles voient alors le nom de vos secteurs, en titre au-dessus de leurs postes. Désactivé, la page d'inscription reste sans secteurs."
+  },
+  "filter": {
+    "all": "Tous les secteurs",
+    "caption": {
+      "sector": "Secteur : {sector}",
+      "others": "Secteur : Autres postes"
+    },
+    "documents": {
+      "all": "Documents pour tous les secteurs.",
+      "sector": "Documents limités au secteur « {sector} ».",
+      "others": "Documents limités à « Autres postes »."
+    },
+    "found": {
+      "registrations": {
+        "all": "{count, plural, =0 {Aucune inscription} one {{count} inscription} other {{count} inscriptions}}, tous secteurs.",
+        "sector": "{count, plural, =0 {Aucune inscription} one {{count} inscription} other {{count} inscriptions}} dans le secteur « {sector} ».",
+        "others": "{count, plural, =0 {Aucune inscription} one {{count} inscription} other {{count} inscriptions}} dans « Autres postes »."
+      },
+      "shifts": {
+        "all": "{count, plural, =0 {Aucun créneau} one {{count} créneau} other {{count} créneaux}}, tous secteurs.",
+        "sector": "{count, plural, =0 {Aucun créneau} one {{count} créneau} other {{count} créneaux}} dans le secteur « {sector} ».",
+        "others": "{count, plural, =0 {Aucun créneau} one {{count} créneau} other {{count} créneaux}} dans « Autres postes »."
+      },
+      "currentShifts": {
+        "all": "{count, plural, =0 {Aucun créneau en cours ou à venir} one {{count} créneau en cours ou à venir} other {{count} créneaux en cours ou à venir}}, tous secteurs.",
+        "sector": "{count, plural, =0 {Aucun créneau en cours ou à venir} one {{count} créneau en cours ou à venir} other {{count} créneaux en cours ou à venir}} dans le secteur « {sector} ».",
+        "others": "{count, plural, =0 {Aucun créneau en cours ou à venir} one {{count} créneau en cours ou à venir} other {{count} créneaux en cours ou à venir}} dans « Autres postes »."
+      }
+    }
+  }
 }

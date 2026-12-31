@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"infoPages">>
+
 /**
  * Information pages attached to postes (#1324). A page can be read before a shift by the
  * volunteers who hold a confirmed place on one of its postes; a page attached to no poste stays
@@ -67,19 +71,16 @@ export function cleanPageRoleNames(requested: readonly string[], livePosteNames:
 }
 
 /** The third line of the admin page list: « Pour le poste Bar », « Pour 3 postes : … », or nothing. */
-export function pagePostesLine(roleNames: readonly string[]): string | null {
+export function pagePostesLine(t: Texts, roleNames: readonly string[]): string | null {
   const names = roleNames.map((n) => n.trim()).filter(Boolean)
   if (names.length === 0) return null
-  if (names.length === 1) return `Pour le poste ${names[0]}`
-  return `Pour ${names.length} postes : ${names.join(", ")}`
+  if (names.length === 1) return t("postes.one", { name: names[0] })
+  return t("postes.several", { count: names.length, names: names.join(", ") })
 }
 
-/** A stored name no live poste carries is kept ticked and listed last, marked as such. */
-export const DELETED_POSTE_SUFFIX = " (poste supprimé)"
-
 /** The checkbox label of a stored name: its live name, or the deleted-postes marker. */
-export function posteChoiceLabel(name: string, livePosteNames: readonly string[]): string {
-  return livePosteNames.includes(name) ? name : `${name}${DELETED_POSTE_SUFFIX}`
+export function posteChoiceLabel(t: Texts, name: string, livePosteNames: readonly string[]): string {
+  return livePosteNames.includes(name) ? name : t("postes.deleted", { name })
 }
 
 /** A poste renamed (#218): every page that named it follows, like a group link. */

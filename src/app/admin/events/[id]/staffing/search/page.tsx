@@ -67,7 +67,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
   )
 
   return (
-    <ViewTexts views={["callReplacements", "findVolunteers"]}>
+    <ViewTexts views={["callReplacements", "findVolunteers", "staffingState"]}>
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>

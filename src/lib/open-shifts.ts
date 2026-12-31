@@ -20,6 +20,7 @@ import { answerDay, declinedShiftsOf, type ShiftDeclineRef } from "./shift-decli
 import { shiftInstants } from "./ics"
 import { localDateTimeToUtc } from "./time-zone"
 import { isoDay } from "./iso-day"
+import type { StaffingState } from "./staffing"
 
 export const OPEN_SHIFTS_MAX_SHIFTS = 20
 export const OPEN_SHIFTS_MAX_RECIPIENTS = 200
@@ -42,10 +43,8 @@ export type OpenShift = EventShiftRef & { placesLeft: number; reservedTags?: str
   minAge?: number | null
   /** « Sur validation »: whoever takes it only asks for it (#1927). */
   requiresApproval?: boolean
-  /** « sous le minimum (2) », « minimum atteint » (#949), shown to the organizer, never in the email; null without a minimum. */
-  staffingState?: string | null
-  /** The same for screen readers: « sous le minimum de 2 ». */
-  spokenStaffingState?: string | null }
+  /** Where the shift stands against its minimum (#949), shown to the organizer, never in the email; null without a minimum. */
+  staffing?: { capacity: number; minVolunteers: number; state: StaffingState } | null }
 
 export type PoolMember = {
   id: string

@@ -7,7 +7,7 @@ import { LIVE_STATUSES } from "./registration-capacity"
 import { reservedRoles } from "./role-reservation"
 import { reservedAnswerConditions } from "./role-answer"
 import { assignedOnlyRoles } from "./role-assignment"
-import { spokenStaffingState, staffingStateText, staffingSummary } from "./staffing"
+import { staffingSummary } from "./staffing"
 import { openHorizonDay } from "./registration-window"
 import { orgTimeZone } from "./time-zone"
 import { absenceDayDate, absenceDayKey, todayInZone } from "./volunteer-absence"
@@ -98,7 +98,7 @@ export async function loadOpenShiftsContext(db: OrgScopedPrisma, eventId: string
     .filter((s) => !assignedOnly.has(s.roleName))
     .map((s) => ({ id: s.id, roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime, placesLeft: s.missing, reservedTags: reserved.get(s.roleName) ?? [], answerCondition: answerConditions.get(s.roleName) ?? null, minAge: minAgeOf.get(s.id) ?? null, requiresApproval: approvalOf.get(s.id) ?? false, overlapAllowed: overlapAllowedOf.get(s.id) ?? false,
       // The state against the minimum (#949), for the organizer's list only: never in the email.
-      staffingState: staffingStateText(s, s.state ?? "open"), spokenStaffingState: spokenStaffingState(s, s.state ?? "open") }))
+      staffing: s.minVolunteers == null ? null : { capacity: s.capacity, minVolunteers: s.minVolunteers, state: s.state ?? "open" } }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime) || a.roleName.localeCompare(b.roleName, "fr"))
 
   const openShifts = replacementShifts.filter((s) => !beyondWindow({ date: String(s.date) }))

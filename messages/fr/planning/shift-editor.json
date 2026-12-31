@@ -9,7 +9,8 @@
   "fields": {
     "poste": "Poste",
     "posteExample": "ex. Billetterie",
-    "sectorHint": "Secteur : {name}. Le secteur appartient au poste : pour le changer, utilisez « Déplacer… » dans « {panel} ».",
+    "sectorHint": "Secteur : {name}. Le secteur appartient au poste : pour le changer, utilisez « Déplacer… » dans « Gérer les secteurs et postes ».",
+    "othersHint": "Secteur : Autres postes. Le secteur appartient au poste : pour le changer, utilisez « Déplacer… » dans « Gérer les secteurs et postes ».",
     "label": "Libellé",
     "labelExample": "ex. Entrée principale",
     "date": "Date",

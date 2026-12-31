@@ -16,10 +16,13 @@ import {
   confirmRefusedState,
 } from "../signup-confirmation"
 import { COMMITTED_STATUSES, LIVE_STATUSES, OCCUPYING_STATUSES, BOOKED_STATUSES } from "../registration-capacity"
-import { registrationsSummary } from "../registrations-list"
 import { render } from "../notifications/templates"
 import { successPath } from "../registration-success"
 import { readOutcome, outcomeHeading } from "../signup-outcome"
+import { registrationsSummary } from "../registration-sentences"
+import { textsOf } from "@/i18n/testing"
+
+const tReg = textsOf("registrationList")
 
 const now = new Date("2026-11-10T10:00:00Z")
 const hours = (n: number) => new Date(now.getTime() + n * 3600 * 1000)
@@ -139,7 +142,7 @@ describe("what the organizer counts", () => {
     expect(LIVE_STATUSES).not.toContain("unconfirmed")
   })
   it("counts it apart from the confirmed registrations", () => {
-    expect(registrationsSummary({ active: 2, waiting: 0, requested: 0, unconfirmed: 3 }))
+    expect(registrationsSummary(tReg, { active: 2, waiting: 0, requested: 0, unconfirmed: 3 }))
       .toBe("2 inscriptions actives, 3 en attente de confirmation par email")
   })
 })

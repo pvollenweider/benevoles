@@ -14,5 +14,62 @@
     "capacity": "le nombre de places"
   },
   "missing": "À remplir : {field}.",
-  "missingMany": "À remplir : {fields} et {last}."
+  "missingMany": "À remplir : {fields} et {last}.",
+  "problems": {
+    "capacityWhole": "Les places sont un nombre entier de personnes.",
+    "capacityMin": "Indiquez au moins une personne par créneau.",
+    "capacityMax": "Un créneau ne peut pas dépasser {max} places.",
+    "minimumWhole": "Le minimum est un nombre entier de personnes. Laissez le champ vide pour ne pas fixer de minimum.",
+    "minimumMin": "Le minimum est d'au moins 1 personne. Laissez le champ vide pour ne pas fixer de minimum.",
+    "minimumMax": "Le minimum ne peut pas dépasser {max} personnes.",
+    "minimumOverPlaces": "Le minimum ({min}) dépasse les places ({capacity}) : baissez le minimum ou augmentez les places.",
+    "minimumOnShifts": "Sur {count, plural, one {{count} créneau} other {{count} créneaux}} du poste, le minimum dépasserait les places : baissez d'abord le minimum.",
+    "timeFormat": "Heure invalide : format HH:MM, de 00:00 à 23:59.",
+    "sameTimes": "L'heure de fin doit être différente de l'heure de début.",
+    "slotMin": "La durée d'un créneau est d'au moins {min} minutes.",
+    "breakRange": "La pause entre deux créneaux va de 0 à {max} minutes.",
+    "slotTooLong": "La durée d'un créneau dépasse la plage horaire.",
+    "seriesMax": "Une série compte au plus {max} créneaux.",
+    "periodNeeded": "Indiquez la date de début et la date de fin.",
+    "periodOrder": "La date de fin est avant la date de début.",
+    "outsideEvent": "Les dates doivent rester dans la période de l'événement.",
+    "periodMax": "La période dépasse {max} jours : raccourcissez-la ou créez une deuxième répétition.",
+    "weekdayNeeded": "Choisissez au moins un jour de la semaine.",
+    "monthWeek": "Choisissez la place du jour dans le mois : 1er, 2e, 3e, 4e ou dernier.",
+    "closure": "Une date de fermeture n'est pas valide.",
+    "noDate": "Aucune date ne correspond : vérifiez les jours et la période.",
+    "repeatMax": "Cette répétition créerait {count} créneaux ; le maximum est de {max}. Raccourcissez la période ou espacez les créneaux.",
+    "nothingToChange": "Rien à modifier.",
+    "noDateLeft": "Aucune date de cette permanence à partir de ce jour.",
+    "severalSlots": "Les horaires ne se modifient d'un coup que pour une permanence d'un seul créneau par jour : modifiez chaque créneau séparément.",
+    "moreRegistered": "{capacity, plural, one {Plus de {capacity} personne est déjà inscrite} other {Plus de {capacity} personnes sont déjà inscrites}} sur {count, plural, one {{count} date} other {{count} dates}}.",
+    "minimumOnDates": "{count, plural, one {Sur {count} date, le minimum de personnes dépasserait {capacity, plural, one {{capacity} place} other {{capacity} places}} : baissez d'abord le minimum de ce créneau.} other {Sur {count} dates, le minimum de personnes dépasserait {capacity, plural, one {{capacity} place} other {{capacity} places}} : baissez d'abord le minimum de ces créneaux.}}"
+  },
+  "poste": {
+    "settings": "Les paramètres du poste «\u00a0{poste}\u00a0» s'appliquent (couleur, limite, accès, chevauchement).",
+    "isIn": {
+      "sector": "Le poste « {poste} » est dans le secteur « {sector} ».",
+      "others": "Le poste « {poste} » est dans « Autres postes »."
+    },
+    "use": {
+      "sector": "Utiliser ce poste dans « {sector} »",
+      "others": "Utiliser ce poste dans « Autres postes »"
+    },
+    "conflict": {
+      "sector": "Le poste « {poste} » est dans le secteur « {sector} » : choisissez ce secteur, ou un autre nom pour créer un nouveau poste.",
+      "others": "Le poste « {poste} » est dans « Autres postes » : choisissez ce secteur, ou un autre nom pour créer un nouveau poste."
+    },
+    "follows": {
+      "sector": "Secteur du poste : « {sector} ». {settings}",
+      "others": "Secteur du poste : « Autres postes ». {settings}"
+    },
+    "created": {
+      "sector": "Le poste sera créé dans « {sector} » avec son premier créneau.",
+      "others": "Le poste sera créé dans « Autres postes » avec son premier créneau."
+    },
+    "createdMany": {
+      "sector": "Le poste sera créé dans « {sector} » avec ses créneaux.",
+      "others": "Le poste sera créé dans « Autres postes » avec ses créneaux."
+    }
+  }
 }

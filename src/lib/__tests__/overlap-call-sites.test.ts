@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { existingOverlapRefusal, findOverlap, selectionOverlapRefusal } from "../signup-eligibility"
 import { conflictingShiftIds, type SignupShift } from "../public-signup"
-import { addConflictMessage, allowedOverlapMarks, chosenOverlapMessage, overlappingShiftIds, type ShiftRef } from "../registrations-list"
+import { allowedOverlapMarks, overlappingShiftIds, type ShiftRef } from "../registrations-list"
 import { mergeConflicts, type MemberMergeInput, type ShiftMeta } from "../member-merge"
 import { findCandidates, type EventShiftRef } from "../open-shifts"
 import { gapAfter, hasOverlap, recapShifts, type RecapShiftInput } from "../signup-recap"
@@ -10,6 +10,9 @@ import { copiedShift } from "../event-duplicate"
 import { describeChanges } from "../event-log-narrative"
 import { textsOf } from "@/i18n/testing"
 import { shiftListText, shiftViewState } from "../public-timeline"
+import { addConflictMessage, chosenOverlapMessage } from "../manual-add-text"
+
+const tAdd = textsOf("manualAdd")
 
 // Every place that refuses or flags an overlap applies the rule of shift-overlap.ts (#986): a
 // cumulable role (« Assurer les premiers secours ») may overlap any other shift, here « Buvette ».
@@ -77,15 +80,15 @@ describe("manual placement (registrations-list)", () => {
   const accueil = ref("accueil", "12:00", "13:00")
 
   it("does not warn about an overlap with a cumulable role", () => {
-    expect(addConflictMessage(secours, [buvette])).toBeNull()
-    expect(addConflictMessage(buvette, [secours])).toBeNull()
-    expect(chosenOverlapMessage(secours, [buvette])).toBeNull()
+    expect(addConflictMessage(tAdd, secours, [buvette])).toBeNull()
+    expect(addConflictMessage(tAdd, buvette, [secours])).toBeNull()
+    expect(chosenOverlapMessage(tAdd, secours, [buvette])).toBeNull()
   })
 
   it("still warns about an ordinary overlap and an already held shift", () => {
-    expect(addConflictMessage(accueil, [buvette])).toMatch(/plage horaire/)
-    expect(addConflictMessage(secours, [secours])).toMatch(/déjà inscrit à ce créneau/)
-    expect(chosenOverlapMessage(accueil, [buvette])).toMatch(/chevauche/)
+    expect(addConflictMessage(tAdd, accueil, [buvette])).toMatch(/plage horaire/)
+    expect(addConflictMessage(tAdd, secours, [secours])).toMatch(/déjà inscrit à ce créneau/)
+    expect(chosenOverlapMessage(tAdd, accueil, [buvette])).toMatch(/chevauche/)
   })
 
   it("marks only the clashing shifts in the picker (the « conflit » mention and its name come from it)", () => {
@@ -199,10 +202,10 @@ describe("the event setting, at each call site (#1467)", () => {
   it("manual placement: no warning for an allowed overlap", () => {
     const ref = (id: string, startTime: string, endTime: string): ShiftRef => ({ id, roleName: id, label: id, date: DAY2, startTime, endTime, capacity: 2, registrationCount: 0 })
     const a = ref("buvette", "10:00", "14:00"), b = ref("accueil", "12:00", "13:00")
-    expect(addConflictMessage(b, [a])).toMatch(/plage horaire/)
-    expect(addConflictMessage(b, [a], true)).toBeNull()
-    expect(chosenOverlapMessage(b, [a])).toMatch(/chevauche/)
-    expect(chosenOverlapMessage(b, [a], true)).toBeNull()
+    expect(addConflictMessage(tAdd, b, [a])).toMatch(/plage horaire/)
+    expect(addConflictMessage(tAdd, b, [a], true)).toBeNull()
+    expect(chosenOverlapMessage(tAdd, b, [a])).toMatch(/chevauche/)
+    expect(chosenOverlapMessage(tAdd, b, [a], true)).toBeNull()
   })
 
   it("registrations list: marks the two rows of any overlap a person holds", () => {

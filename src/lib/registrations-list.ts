@@ -10,9 +10,8 @@ import { clockTime } from "./gantt-utils"
 import { matchesGroupFilter, type RegistrationGroupFilter } from "./group-links"
 
 /**
- * Pure logic of the admin registrations list (RegistrationsManager, #291): filtering, conflicts
- * when adding someone by hand, and the messages announced after a bulk action. Kept out of the
- * component so it can be tested on its own.
+ * Pure logic of the admin registrations list (RegistrationsManager, #291): filtering and conflicts.
+ * Its sentences are in registration-sentences.ts and manual-add-text.ts.
  */
 
 export type ShiftRef = {
@@ -37,18 +36,6 @@ type ListRegistration = {
 /** Short date, e.g. "sam. 1er juin". */
 export function fmtShortDate(iso: string): string {
   return dateText(new Date(iso + "T00:00:00Z"), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
-}
-
-/** Proof of charter acceptance (#569) as shown under a registration in the admin list, e.g.
- * "Convention acceptée le 5 octobre 2026 à 14h32 (version en vigueur)". Built on the server, in the
- * organization's time zone, so the hour does not depend on the viewer. An older text is told apart
- * by the start of its hash, which the charter version table resolves back to the text. */
-export function charterAcceptanceLabel(input: { acceptedAt: Date; hash: string | null; currentHash: string; timeZone: string }): string {
-  const { acceptedAt, hash, currentHash, timeZone } = input
-  const day = dateText(acceptedAt, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
-  const hour = fmtHour(dateText(acceptedAt, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }))
-  const version = !hash ? "" : hash === currentHash ? " (version en vigueur)" : ` (version précédente, empreinte ${hash.slice(0, 8)})`
-  return `Convention acceptée le ${day} à ${hour}${version}`
 }
 
 /** "10:00" → "10h", "10:30" → "10h30"; legacy "25:30" → "1h30" (modulo 24). */
@@ -104,31 +91,10 @@ export type MemberChoice = { id: string; firstName: string; lastName: string; em
 /** How many search results the add form lists; the rest asks for a narrower search. */
 export const MEMBER_CHOICES_SHOWN = 8
 
-/** « Aline Exemple, aline@example.org » — commas, read naturally by screen readers. */
-export function memberChoiceLabel(m: MemberChoice): string {
-  return `${m.firstName} ${m.lastName}${m.email ? `, ${m.email}` : ""}${m.active ? "" : " (fiche inactive)"}`
-}
-
-/** The sentence announced after a member search of the add form. */
-export function memberResultsSentence(found: number): string {
-  if (found === 0) return "Aucun membre trouvé. Remplissez les champs pour une nouvelle personne."
-  if (found === 1) return "1 membre trouvé."
-  if (found > MEMBER_CHOICES_SHOWN) return `${found} membres trouvés, les ${MEMBER_CHOICES_SHOWN} premiers affichés : précisez la recherche.`
-  return `${found} membres trouvés.`
-}
-
-/** Why the selected shift can't be added for that volunteer, or null. */
-export function addConflictMessage(selected: ShiftRef | null, volunteerShifts: ShiftRef[] | undefined, eventOverlapsAllowed = false): string | null {
-  if (!selected || !volunteerShifts) return null
-  if (volunteerShifts.some((e) => e.id === selected.id)) return "Ce bénévole est déjà inscrit à ce créneau."
-  if (volunteerShifts.some((e) => shiftsClash(selected, e, eventOverlapsAllowed))) return "Ce bénévole est déjà inscrit à un autre créneau pour cette plage horaire."
-  return null
-}
-
 /**
  * Shifts (not already held) that clash with one of `existing` (#986: not with a cumulable role).
  * The admin picker keeps this informational « conflit » mention, so callers may leave the event's
- * setting (#1467) out on purpose; the warning that blocks a choice is `addConflictMessage`'s.
+ * setting (#1467) out on purpose; the warning that blocks a choice is `addConflictMessage`'s (manual-add-text.ts).
  */
 export function overlappingShiftIds(shifts: ShiftRef[], existing: ShiftRef[] | undefined, eventOverlapsAllowed = false): Set<string> {
   if (!existing) return new Set()
@@ -164,90 +130,4 @@ export function allowedOverlapMarks(
 /** Roles a volunteer is registered on, to offer when making them sector leader. */
 export function leaderRoleOptions(registrations: ListRegistration[], volunteerId: string): string[] {
   return [...new Set(registrations.filter((r) => r.volunteer.id === volunteerId).map((r) => r.shift.roleName))]
-}
-
-const plural = (n: number, word: string) => `${word}${n > 1 ? "s" : ""}`
-
-export function cancelAnnouncement(done: number, failed: number): string {
-  const base = `${done} ${plural(done, "bénévole")} ${plural(done, "retiré")}`
-  return failed > 0 ? `${base}, ${failed} ${plural(failed, "échec")}.` : `${base}.`
-}
-
-/** Rows taken out of the list, with the seconds left to change one's mind (#379). */
-export function heldAnnouncement(count: number, seconds: number): string {
-  return `${count} ${plural(count, "bénévole")} ${count > 1 ? "seront retirés" : "sera retiré"} dans ${seconds} secondes. « Annuler le retrait » pour ${count > 1 ? "les" : "le"} garder.`
-}
-
-export function undoneAnnouncement(count: number): string {
-  return `Retrait annulé : ${count > 1 ? `les ${count} bénévoles restent inscrits` : "le bénévole reste inscrit"}, aucun email envoyé.`
-}
-
-export function leaderAnnouncement(succeeded: number, failed: number, withoutEmail: number): string {
-  return [
-    succeeded > 0 ? `${succeeded} ${plural(succeeded, "responsable")} ${plural(succeeded, "ajouté")}.` : null,
-    failed > 0 ? `${failed} ${plural(failed, "échec")}.` : null,
-    withoutEmail > 0 ? `${withoutEmail} ${plural(withoutEmail, "ignoré")} (pas d'email).` : null,
-  ].filter(Boolean).join(" ")
-}
-
-/**
- * A registration the organizer just added by hand, e.g. « Inscription de Chloé Roy ajoutée : Bar,
- * Soir, sam. 4 juil., de 18h30 à 20h. ». « ajoutée » agrees with « inscription », so the sentence
- * needs no « ·e », and commas replace the middle dot, which screen readers read aloud (#574).
- */
-export function manualAddAnnouncement(person: string, shift: Pick<ShiftRef, "roleName" | "label" | "date" | "startTime" | "endTime">): string {
-  const name = shift.label !== shift.roleName ? `${shift.roleName}, ${shift.label}` : shift.roleName
-  return `Inscription de ${person} ajoutée : ${name}, ${fmtShortDate(shift.date)}, de ${fmtHour(shift.startTime)} à ${fmtHour(shift.endTime)}.`
-}
-
-/** Several shifts added at once (#918): one sentence naming each of them. */
-export function manualAddManyAnnouncement(person: string, shifts: Pick<ShiftRef, "roleName" | "label" | "date" | "startTime" | "endTime">[], outsideVolunteering = false): string {
-  // Said at the end, as its own sentence (#1929): the marker applies to every shift just added.
-  const outside = outsideVolunteering ? " Hors bénévolat." : ""
-  if (shifts.length === 1) return `${manualAddAnnouncement(person, shifts[0])}${outside}`
-  const names = shifts.map((s) => `${s.label !== s.roleName ? `${s.roleName}, ${s.label}` : s.roleName}, ${fmtShortDate(s.date)}, de ${fmtHour(s.startTime)} à ${fmtHour(s.endTime)}`)
-  return `Inscriptions de ${person} ajoutées sur ${shifts.length} créneaux : ${names.join(" ; ")}.${outside}`
-}
-
-/** A shift chosen in the add form that overlaps another one chosen in the same form (#918). */
-export function chosenOverlapMessage(selected: ShiftRef | null, otherChosen: ShiftRef[], eventOverlapsAllowed = false): string | null {
-  if (!selected) return null
-  return otherChosen.some((o) => o.id !== selected.id && shiftsClash(selected, o, eventOverlapsAllowed))
-    ? "Ce créneau chevauche un autre créneau choisi dans ce formulaire."
-    : null
-}
-
-/** A volunteer just made sector leader of a role (« responsable » is the same for everyone). */
-export function leaderDesignatedAnnouncement(name: string, role: string, kind?: "sector"): string {
-  return `${name} est maintenant responsable ${kind === "sector" ? "du secteur " : "de "}« ${role} », invitation envoyée par email.`
-}
-
-/** A sector leader just removed from a role, without « ·e ». */
-export function leaderRemovedAnnouncement(name: string, role: string, kind?: "sector"): string {
-  return `${name} n'est plus responsable ${kind === "sector" ? "du secteur " : "de "}« ${role} ».`
-}
-
-/**
- * The counts under the heading of the registrations page, e.g. « 3 inscriptions actives, 2 en
- * liste d'attente, 1 demande à traiter » (#582): commas, not the « · » read « point », and real
- * plurals instead of « inscription(s) », « Aucune » for zero. The waiting list and the requests only
- * when there are any.
- */
-export function registrationsSummary(c: { active: number; waiting: number; requested: number; unconfirmed?: number }): string {
-  return [
-    c.active === 0 ? "Aucune inscription active" : `${c.active} ${plural(c.active, "inscription")} ${plural(c.active, "active")}`,
-    (c.unconfirmed ?? 0) > 0 ? `${c.unconfirmed} en attente de confirmation par email` : null,
-    c.waiting > 0 ? `${c.waiting} en liste d'attente` : null,
-    c.requested > 0 ? `${c.requested} ${plural(c.requested, "demande")} à traiter` : null,
-  ].filter(Boolean).join(", ")
-}
-
-/** How many registrations the filters leave on the list, e.g. « 2 inscriptions affichées ». */
-export function listCountAnnouncement(count: number): string {
-  return `${count} ${plural(count, "inscription")} ${plural(count, "affichée")}`
-}
-
-export function resendAnnouncement(succeeded: number, failed: number): string {
-  const base = `Lien renvoyé à ${succeeded} ${plural(succeeded, "bénévole")}`
-  return failed > 0 ? `${base}, ${failed} ${plural(failed, "échec")}.` : `${base}.`
 }

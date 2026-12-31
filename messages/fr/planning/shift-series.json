@@ -38,5 +38,11 @@
   "createNone": "Créer les créneaux",
   "cancel": "Annuler",
   "summary": "Aperçu : {slots}, {count} {count, plural, one {personne} other {personnes}} par créneau{minimum}.",
-  "summaryMinimum": ", {count} au minimum"
+  "summaryMinimum": ", {count} au minimum",
+  "slots": {
+    "none": "Aucun créneau.",
+    "same": "{count, plural, one {{count} créneau} other {{count} créneaux}} de {duration}",
+    "lastShorter": "{count, plural, one {{count} créneau} other {{count} créneaux}} de {duration}, le dernier de {last}"
+  },
+  "others": "Secteur : « Autres postes »."
 }

@@ -69,7 +69,8 @@
     "confirm": "Déplacer",
     "hint": "Tous les créneaux du poste suivent, sur tous les jours.",
     "poste": "Déplacer le poste « {role} »",
-    "button": "Déplacer…"
+    "button": "Déplacer…",
+    "others": "Autres postes (aucun secteur)"
   },
   "order": {
     "failed": "L'ordre n'a pas pu être enregistré.",
@@ -78,7 +79,16 @@
     "title": "Ordre des postes",
     "save": "Enregistrer l'ordre",
     "up": "Monter le poste {role}",
-    "down": "Descendre le poste {role}"
+    "down": "Descendre le poste {role}",
+    "moved": {
+      "first": "{role} déplacé en première position.",
+      "last": "{role} déplacé en dernière position.",
+      "middle": "{role} déplacé en position {position} sur {count}."
+    },
+    "boundary": {
+      "up": "{role} est déjà en première position.",
+      "down": "{role} est déjà en dernière position."
+    }
   },
   "rename": {
     "failed": "Erreur lors du renommage.",
@@ -140,10 +150,10 @@
       "middle": "Poste « {role} » déplacé dans le secteur « {sector} », en position {position} sur {total}."
     },
     "noSector": {
-      "plain": "Poste « {role} » déplacé dans « {none} », sans secteur.",
-      "first": "Poste « {role} » déplacé dans « {none} », sans secteur, en première position (1 sur {total}).",
-      "last": "Poste « {role} » déplacé dans « {none} », sans secteur, en dernière position ({total} sur {total}).",
-      "middle": "Poste « {role} » déplacé dans « {none} », sans secteur, en position {position} sur {total}."
+      "plain": "Poste « {role} » déplacé dans « Autres postes », sans secteur.",
+      "first": "Poste « {role} » déplacé dans « Autres postes », sans secteur, en première position (1 sur {total}).",
+      "last": "Poste « {role} » déplacé dans « Autres postes », sans secteur, en dernière position ({total} sur {total}).",
+      "middle": "Poste « {role} » déplacé dans « Autres postes », sans secteur, en position {position} sur {total}."
     }
   }
 }

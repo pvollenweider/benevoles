@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 
 // The sector leader's page: the link's token goes into the request as one encoded segment (or no
 // request at all), and the contact links carry one address and a dialable number, nothing more.

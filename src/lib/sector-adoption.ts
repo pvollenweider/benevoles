@@ -12,6 +12,7 @@ import { eventPostes, posteKey } from "@/lib/poste-suggestions"
 import { ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { recomputeSwapsIn } from "@/lib/shift-swap-server"
 import { SYSTEM_ACTOR, type LogActor } from "@/lib/event-log"
+import { frenchShiftFields } from "@/lib/shift-problem-answer"
 
 /**
  * Writes of the sectors (#1147), server only. Every change of the event's sector mode goes through
@@ -257,7 +258,7 @@ export async function newShiftsSector(tx: Tx, organizationId: string, eventId: s
   const decision = newShiftSectorDecision(existing === undefined ? undefined : posteSectorOf(live, existing), requested)
   if (!decision.ok) {
     const other = decision.posteSectorId ? await tx.sector.findFirst({ where: { id: decision.posteSectorId, eventId }, select: { name: true } }) : null
-    return { ok: false, status: 409, error: posteSectorConflictError(existing!, other?.name ?? null) }
+    return { ok: false, status: 409, error: posteSectorConflictError(frenchShiftFields, existing!, other?.name ?? null) }
   }
   const poste = roleSettingsOf(live, roleName)
   const sectorId = poste ? poste.sectorId : decision.sectorId

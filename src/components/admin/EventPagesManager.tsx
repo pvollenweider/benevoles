@@ -9,7 +9,7 @@ import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
 import { deletePageRecap } from "@/lib/action-recap"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
-import { movePageId, pageMoveBoundaryMessage, pageMoveMessage, PAGE_ORDER_FAILED, type MoveDirection } from "@/lib/page-order"
+import { movePageId, pageMoveBoundaryMessage, pageMoveMessage, type MoveDirection } from "@/lib/page-order"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
 import { CONNECTION_ERROR, requestJson, useSubmit } from "@/lib/use-submit"
@@ -56,7 +56,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
   // A stored name no live poste carries any more is never counted in the page list (#1324); the
   // form still shows it, ticked, so the organiser can untick it.
   const livePosteNames = new Set(postes.map((p) => p.name))
-  const attachedPostes = (page: EventPageRow) => pagePostesLine(page.roleNames.filter((name) => livePosteNames.has(name)))
+  const attachedPostes = (page: EventPageRow) => pagePostesLine(t, page.roleNames.filter((name) => livePosteNames.has(name)))
   const [editing, setEditing] = useState<EventPageRow | "new" | null>(null)
   const [announcement, setAnnouncement] = useState("")
   // Deletion goes through a confirmation (#379); its failure stays in the dialog.
@@ -107,13 +107,13 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ pageIds: order }),
-    }), PAGE_ORDER_FAILED)
+    }), t("move.failed"))
     savingRef.current = false
     if (!result.ok) {
       const confirmed = confirmedOrderRef.current
       pendingOrderRef.current = null
       setPages((prev) => reorderByIds(prev, confirmed))
-      setOutcome({ kind: "error", text: PAGE_ORDER_FAILED })
+      setOutcome({ kind: "error", text: t("move.failed") })
       const lastPress = lastPressRef.current
       if (lastPress) focusMoveButtons(lastPress.pageId, lastPress.dir)
       return
@@ -127,12 +127,12 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
     if (!page) return
     setOutcome(null)
     const moved = movePageId(pages.map((p) => p.id), pageId, dir)
-    if (!moved) { announce(setAnnouncement, pageMoveBoundaryMessage(page.title, dir)); return }
+    if (!moved) { announce(setAnnouncement, pageMoveBoundaryMessage(t, page.title, dir)); return }
     const next = moved.roles.map((id) => pages.find((p) => p.id === id)!)
     setPages(next)
     lastPressRef.current = { pageId, dir }
     focusMoveButtons(pageId, dir)
-    announce(setAnnouncement, pageMoveMessage(page.title, moved.index, next.length))
+    announce(setAnnouncement, pageMoveMessage(t, page.title, moved.index, next.length))
     pendingOrderRef.current = next.map((p) => p.id)
     void flushOrderSave()
   }
@@ -380,7 +380,7 @@ function PageFormModal({
               <fieldset className="space-y-1">
                 <legend className="text-xs text-gray-600">{t("form.gonePostes")}</legend>
                 <ul role="list" className="grid gap-x-4 sm:grid-cols-2">
-                  {missing.map((name) => checkbox(name, posteChoiceLabel(name, liveNames)))}
+                  {missing.map((name) => checkbox(name, posteChoiceLabel(t, name, liveNames)))}
                 </ul>
               </fieldset>
             )}
@@ -400,7 +400,7 @@ function PageFormModal({
               <fieldset className="mt-2 space-y-1">
                 <legend className="text-xs text-gray-600">{t("form.gonePostes")}</legend>
                 <ul role="list" className="grid gap-x-4 sm:grid-cols-2">
-                  {missing.map((name) => checkbox(name, posteChoiceLabel(name, liveNames)))}
+                  {missing.map((name) => checkbox(name, posteChoiceLabel(t, name, liveNames)))}
                 </ul>
               </fieldset>
             )}

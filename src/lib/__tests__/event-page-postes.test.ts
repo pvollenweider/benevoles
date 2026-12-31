@@ -8,6 +8,9 @@ import {
   removeRoleFromPage,
   renameRoleInPage,
 } from "../event-page-postes"
+import { textsOf } from "@/i18n/testing"
+
+const tPages = textsOf("infoPages")
 
 const page = (slug: string, roleNames: string[], displayOrder = 0, title = slug) => ({ slug, title, displayOrder, roleNames })
 
@@ -85,14 +88,14 @@ describe("admin attachment helpers (#1324)", () => {
   })
 
   it("describes the page list in words", () => {
-    expect(pagePostesLine([])).toBeNull()
-    expect(pagePostesLine(["Bar"])).toBe("Pour le poste Bar")
-    expect(pagePostesLine(["Bar", "Accueil", "Caisse"])).toBe("Pour 3 postes : Bar, Accueil, Caisse")
+    expect(pagePostesLine(tPages, [])).toBeNull()
+    expect(pagePostesLine(tPages, ["Bar"])).toBe("Pour le poste Bar")
+    expect(pagePostesLine(tPages, ["Bar", "Accueil", "Caisse"])).toBe("Pour 3 postes : Bar, Accueil, Caisse")
   })
 
   it("marks a stored name no live poste carries", () => {
-    expect(posteChoiceLabel("Bar", ["Bar"])).toBe("Bar")
-    expect(posteChoiceLabel("Bar", ["Accueil"])).toBe("Bar (poste supprimé)")
+    expect(posteChoiceLabel(tPages, "Bar", ["Bar"])).toBe("Bar")
+    expect(posteChoiceLabel(tPages, "Bar", ["Accueil"])).toBe("Bar (poste supprimé)")
   })
 
   it("follows a rename and a deletion", () => {

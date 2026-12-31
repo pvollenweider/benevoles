@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, within } from "@/i18n/testing-render"
 import SectorLeaderRoster from "../public/SectorLeaderRoster"
 
 // #1169: a sector leader's page, grouped by poste, with a day filter.

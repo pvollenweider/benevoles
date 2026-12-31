@@ -21,8 +21,9 @@ import HelpLink from "@/components/admin/HelpLink"
 import { statusBoxClass } from "@/lib/status-message"
 import SectorFilter from "@/components/admin/SectorFilter"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
-import { CURRENT_SHIFT_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { sectorFilterAnnouncement, sectorFilterOptions, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 import ViewTexts from "@/i18n/ViewTexts"
+import { activeSectors } from "@/lib/sectors"
 
 export const dynamic = "force-dynamic"
 
@@ -40,6 +41,7 @@ const navLinkClass =
  */
 export default async function DayOfPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
   const t = await getTranslations("dayOf")
+  const tSectors = await getTranslations("sectors")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -74,7 +76,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
   const frontDeskAccesses = owner ? await listEventFrontDeskAccesses(ctx.db, ctx.organizationId, id, now) : []
 
   return (
-    <ViewTexts views={["addNeed", "dayOf", "findVolunteers", "frontDesk", "sectors"]}>
+    <ViewTexts views={["addNeed", "dayOf", "findVolunteers", "frontDesk", "sectors", "staffingState"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
@@ -91,9 +93,9 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
 
       {sector.offered && (
         <SectorFilter
-          options={sector.options}
+          options={sectorFilterOptions(tSectors, sector.sectors)}
           value={sectorValue}
-          announcement={sectorFilterAnnouncement(sector.filter, board.inProgress.concat(board.upcoming).reduce((n, g) => n + g.shifts.length, 0), CURRENT_SHIFT_WORDS)}
+          announcement={sectorFilterAnnouncement(tSectors, sector.filter, board.inProgress.concat(board.upcoming).reduce((n, g) => n + g.shifts.length, 0), "currentShifts")}
         />
       )}
 
@@ -115,7 +117,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
         }}
         overlapsAllowed={event.overlapsAllowed}
         eventDays={{ start: event.startDate.toISOString().slice(0, 10), end: event.endDate.toISOString().slice(0, 10) }}
-        activeSectorIds={sector.options.filter((o) => o.value && o.value !== "autres").map((o) => o.value)}
+        activeSectorIds={activeSectors(sector.sectors).map((s) => s.id)}
       />
 
       {/* Tasks of the postes (#1928): nothing on the page while no shift has some to tick. */}

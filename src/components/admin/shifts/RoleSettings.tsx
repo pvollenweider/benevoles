@@ -12,7 +12,6 @@ import { parseTagList } from "@/lib/role-reservation"
 import { ASSIGNED_ONLY_HELP } from "@/lib/role-assignment"
 import { answerConditionChoices, type AnswerConditionQuestion } from "@/lib/role-answer"
 import type { RawShift } from "./types"
-import { NO_SECTOR_OPTION } from "@/lib/sectors"
 import { mealOnTheGoAnnouncement, type PosteMealOnTheGo } from "@/lib/meal-on-the-go"
 import { accessAnnouncement, overlapAnnouncement, sectorAnnouncement } from "@/lib/role-announcements"
 
@@ -642,7 +641,7 @@ export function RoleSectorForm({
         className="input py-1 text-sm min-w-40"
       >
         {sectors.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        <option value="">{NO_SECTOR_OPTION}</option>
+        <option value="">{t("move.others")}</option>
       </select>
       <button type="submit" aria-disabled={isBusy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
         {isBusy ? t("move.moving") : t("move.confirm")}

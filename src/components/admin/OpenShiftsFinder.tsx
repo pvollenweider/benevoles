@@ -17,6 +17,7 @@ import type { ShiftDeclineRef } from "@/lib/shift-declines"
 
 const NO_ABSENCES: AbsenceRef[] = []
 import { fold } from "@/lib/text-fold"
+import { spokenStaffingState, staffingStateText } from "@/lib/staffing-text"
 
 type Props = {
   eventId: string
@@ -59,6 +60,7 @@ const linkClass =
  */
 export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members, registrations, invites, declines, absences = NO_ABSENCES, tags, initialShiftIds, today, timeZone, registeredTodayDefault = false, pushDefaultOn = false, lockedShift = false, eventOverlapsAllowed = false, nested = false, onSent }: Props) {
   const t = useTranslations("findVolunteers")
+  const tState = useTranslations("staffingState")
   const router = useRouter()
   const Heading = nested ? "h3" : "h2"
   const id = useId()
@@ -216,7 +218,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                 <p className="font-medium text-gray-900">{shiftName(s)}, {shiftDay(s.date, "short")}, {shiftHours(t, s)}</p>
                 <p className="text-gray-700">
                   {placesLeftLabel(t, s.placesLeft)}
-                  {s.staffingState && <>, <span aria-hidden="true">{s.staffingState}</span><span className="sr-only">{s.spokenStaffingState ?? s.staffingState}</span></>}
+                  {s.staffing && staffingStateText(tState, s.staffing, s.staffing.state) && <>, <span aria-hidden="true">{staffingStateText(tState, s.staffing, s.staffing.state)}</span><span className="sr-only">{spokenStaffingState(tState, s.staffing, s.staffing.state)}</span></>}
                   {(s.reservedTags ?? []).length > 0 && `, ${reservedForText(t, s.reservedTags!)}`}
                 </p>
               </li>
@@ -239,7 +241,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                   <label htmlFor={`${id}-shift-${s.id}`} className="font-medium text-gray-900">{shiftName(s)}, {shiftDay(s.date, "short")}, {shiftHours(t, s)}</label>
                   <p id={`${id}-shift-${s.id}-detail`} className="text-gray-700">
                     {placesLeftLabel(t, s.placesLeft)}
-                    {s.staffingState && <>, <span aria-hidden="true">{s.staffingState}</span><span className="sr-only">{s.spokenStaffingState ?? s.staffingState}</span></>}
+                    {s.staffing && staffingStateText(tState, s.staffing, s.staffing.state) && <>, <span aria-hidden="true">{staffingStateText(tState, s.staffing, s.staffing.state)}</span><span className="sr-only">{spokenStaffingState(tState, s.staffing, s.staffing.state)}</span></>}
                     {(s.reservedTags ?? []).length > 0 && `, ${reservedForText(t, s.reservedTags!)}`}
                   </p>
                 </div>

@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest"
 import { capacityPlan, moveProblem, slotAfter } from "../shift-quick-edit"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 describe("slotAfter", () => {
   it("places the copy right after the original, same length", () => {
@@ -28,10 +35,10 @@ describe("capacityPlan", () => {
 
 describe("moveProblem", () => {
   it("accepts valid ranges, overnight included, and refuses bad or equal times", () => {
-    expect(moveProblem("10:00", "12:00")).toBeNull()
-    expect(moveProblem("22:00", "02:00")).toBeNull()
-    expect(moveProblem("10:00", "10:00")).toMatch(/différente/)
-    expect(moveProblem("25:00", "12:00")).toMatch(/invalide/)
-    expect(moveProblem("9:00", "12:00")).toMatch(/invalide/)
+    expect(said(moveProblem("10:00", "12:00"))).toBeNull()
+    expect(said(moveProblem("22:00", "02:00"))).toBeNull()
+    expect(said(moveProblem("10:00", "10:00"))).toMatch(/différente/)
+    expect(said(moveProblem("25:00", "12:00"))).toMatch(/invalide/)
+    expect(said(moveProblem("9:00", "12:00"))).toMatch(/invalide/)
   })
 })

@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 
 // The poste leader's page (#1594): « N bénévoles inscrits » counts people, not registrations,
 // like the sector view (leaderRosterCount). People on a waiting list count, as they do there.

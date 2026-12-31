@@ -31,7 +31,7 @@ describe("loadSectorFilter (#1170)", () => {
     const { db: d, findMany } = db({ sectorsEnabled: true, sectorsAdoptedAt: at("2026-10-01"), sectors })
     const state = await loadSectorFilter(d, "evt-1", undefined)
     expect(state).toMatchObject({ offered: true, filter: { kind: "all" }, postes: null, shiftWhere: {}, registrationWhere: {} })
-    expect(state!.options.map((o) => o.value)).toEqual(["", "sec-park", "autres"])
+    expect(state!.sectors.map((s) => s.id)).toContain("sec-park")
     expect(findMany).not.toHaveBeenCalled()
   })
 

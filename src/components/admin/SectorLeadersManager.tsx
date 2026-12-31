@@ -9,9 +9,7 @@ import { removeLeaderRecap } from "@/lib/action-recap"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
-import { leaderDesignatedAnnouncement, leaderRemovedAnnouncement } from "@/lib/registrations-list"
 import { outcomeClass } from "@/lib/status-message"
-import { MANAGE_SECTORS_POSTES_LABEL, NO_SECTOR_LABEL } from "@/lib/sectors"
 import { leaderSectorGroups } from "@/lib/leader-groups"
 import { looksLikeEmail } from "@/lib/email-format"
 
@@ -73,6 +71,7 @@ export default function SectorLeadersManager({
 }) {
   const t = useTranslations("sectorLeaders")
   const tConfirm = useTranslations("planningConfirmations")
+  const tCommon = useTranslations("organiserCommon")
   const [leaders, setLeaders] = useState(initialLeaders)
   const [announcement, setAnnouncement] = useState("")
   const [showForm, setShowForm] = useState(false)
@@ -171,8 +170,8 @@ export default function SectorLeadersManager({
     const leader = outcome.data
     setLeaders((prev) => [...prev, leader])
     setAnnouncement(leader.sectorId
-      ? leaderDesignatedAnnouncement(leader.name, sectorById.get(leader.sectorId)?.name ?? "", "sector")
-      : leaderDesignatedAnnouncement(leader.name, leader.roleName ?? ""))
+      ? tCommon("leader.designated.sector", { name: leader.name, role: sectorById.get(leader.sectorId)?.name ?? "" })
+      : tCommon("leader.designated.poste", { name: leader.name, role: leader.roleName ?? "" }))
     setRoleName("")
     setSectorId("")
     setName("")
@@ -195,8 +194,8 @@ export default function SectorLeadersManager({
       }
       setLeaders((prev) => prev.filter((l) => l.id !== leader.id))
       setOutcome({ kind: "ok", text: leader.sectorId
-        ? leaderRemovedAnnouncement(leader.name, sectorById.get(leader.sectorId)?.name ?? "", "sector")
-        : leaderRemovedAnnouncement(leader.name, leader.roleName ?? "") })
+        ? tCommon("leader.removed.sector", { name: leader.name, role: sectorById.get(leader.sectorId)?.name ?? "" })
+        : tCommon("leader.removed.poste", { name: leader.name, role: leader.roleName ?? "" }) })
     } catch {
       setOutcome({ kind: "error", text: t("remove.offline") })
     } finally {
@@ -299,7 +298,7 @@ export default function SectorLeadersManager({
           {sectors && !offerScope && (
             <p id={noScopeHintId} className="text-xs text-gray-600">
               {sectors.canAdd
-                ? t("scope.createSector", { panel: MANAGE_SECTORS_POSTES_LABEL })
+                ? t("scope.createSector")
                 : t("scope.needsSectors")}
             </p>
           )}
@@ -440,7 +439,7 @@ export default function SectorLeadersManager({
             const hintId = `${groupId}-s-${i}-hint`
             const sectorLeadersHere = group.sector ? leaders.filter((l) => l.sectorId === group.sector!.id) : []
             const archived = !!group.sector?.archived
-            const groupName = group.sector ? group.sector.name : NO_SECTOR_LABEL
+            const groupName = group.sector ? group.sector.name : t("others")
             return (
               <section key={group.sector?.id ?? "none"} className="bg-white border border-gray-200 rounded-xl p-4 space-y-3" aria-labelledby={headingId}>
                 <div>

@@ -8,7 +8,6 @@ import { render, screen, cleanup, fireEvent, within } from "@/i18n/testing-rende
 import DayTimeline, { type TimelineShift } from "../DayTimeline"
 import ShiftDayList from "../ShiftDayList"
 import EventSectorsOption from "../admin/EventSectorsOption"
-import { NO_SECTOR_LABEL, PUBLIC_GROUPING_LABEL } from "@/lib/sectors"
 
 // Shifts grouped by sector on the sign-up page (#1469), when the event chose it.
 
@@ -33,11 +32,11 @@ describe("ShiftDayList grouped by sector", () => {
 
   it("puts one heading and one list per sector, in the sectors' order, « Autres postes » last", () => {
     list(day)
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Buvette", "Parking", NO_SECTOR_LABEL])
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Buvette", "Parking", "Autres postes"])
     const parking = screen.getByRole("list", { name: "Créneaux Parking, samedi 4 juillet" })
     // Inside a group, the start time decides, as in the list without sectors.
     expect(within(parking).getAllByRole("button").map((b) => b.getAttribute("data-shift-id"))).toEqual(["sud", "nord"])
-    expect(within(screen.getByRole("list", { name: `Créneaux ${NO_SECTOR_LABEL}, samedi 4 juillet` })).getAllByRole("button")).toHaveLength(1)
+    expect(within(screen.getByRole("list", { name: `Créneaux Autres postes, samedi 4 juillet` })).getAllByRole("button")).toHaveLength(1)
   })
 
   it("keeps the shows out of the sector lists, in their own list first", () => {
@@ -66,7 +65,7 @@ describe("DayTimeline grouped by sector", () => {
   it("wraps each sector's bars in a group named by its band, in the sectors' order", () => {
     frise()
     const groups = screen.getAllByRole("group")
-    expect(groups.map((g) => g.getAttribute("aria-labelledby") && document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent)).toEqual(["Buvette", "Parking", NO_SECTOR_LABEL])
+    expect(groups.map((g) => g.getAttribute("aria-labelledby") && document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent)).toEqual(["Buvette", "Parking", "Autres postes"])
     const parking = screen.getByRole("group", { name: "Parking" })
     expect(within(parking).getAllByRole("button").map((b) => b.getAttribute("data-shift-id"))).toEqual(["nord", "sud"])
     // The bands carry no control: the arrows go from bar to bar.
@@ -95,7 +94,7 @@ describe("DayTimeline grouped by sector", () => {
   it("draws no band without a sector on the day", () => {
     render(<DayTimeline shifts={[day[1]]} shows={[]} selected={new Set()} onToggle={() => {}} sectors={sectors} />)
     expect(screen.queryByRole("group")).toBeNull()
-    expect(screen.queryByText(NO_SECTOR_LABEL)).toBeNull()
+    expect(screen.queryByText("Autres postes")).toBeNull()
   })
 })
 
@@ -104,31 +103,31 @@ describe("EventSectorsOption: the sign-up page grouping", () => {
 
   it("is offered once the event adopted sectors, off by default, with its hint", () => {
     render(<EventSectorsOption eventId="evt-1" initialEnabled adopted />)
-    const sw = screen.getByRole("switch", { name: PUBLIC_GROUPING_LABEL })
+    const sw = screen.getByRole("switch", { name: "Regrouper les créneaux par secteur sur la page d'inscription" })
     expect(sw).toHaveAttribute("aria-checked", "false")
     expect(sw).toHaveAccessibleDescription(/Les bénévoles voient alors le nom de vos secteurs/)
   })
 
   it("is not offered before a sector exists", () => {
     render(<EventSectorsOption eventId="evt-1" initialEnabled adopted={false} />)
-    expect(screen.queryByRole("switch", { name: PUBLIC_GROUPING_LABEL })).toBeNull()
+    expect(screen.queryByRole("switch", { name: "Regrouper les créneaux par secteur sur la page d'inscription" })).toBeNull()
   })
 
   it("turns on once the server agreed, and says so", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ publicSectorGrouping: true }) })
     vi.stubGlobal("fetch", fetchMock)
     render(<EventSectorsOption eventId="evt-1" initialEnabled adopted />)
-    fireEvent.click(screen.getByRole("switch", { name: PUBLIC_GROUPING_LABEL }))
+    fireEvent.click(screen.getByRole("switch", { name: "Regrouper les créneaux par secteur sur la page d'inscription" }))
     expect(await screen.findByText("Regroupement activé : la page d'inscription montre vos secteurs.")).toBeInTheDocument()
-    expect(screen.getByRole("switch", { name: PUBLIC_GROUPING_LABEL })).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("switch", { name: "Regrouper les créneaux par secteur sur la page d'inscription" })).toHaveAttribute("aria-checked", "true")
     expect(fetchMock).toHaveBeenCalledWith("/api/admin/events/evt-1/sectors/public", expect.objectContaining({ method: "PUT", body: JSON.stringify({ enabled: true }) }))
   })
 
   it("stays off and names the problem when the server refuses", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "Refusé." }) }))
     render(<EventSectorsOption eventId="evt-1" initialEnabled adopted />)
-    fireEvent.click(screen.getByRole("switch", { name: PUBLIC_GROUPING_LABEL }))
+    fireEvent.click(screen.getByRole("switch", { name: "Regrouper les créneaux par secteur sur la page d'inscription" }))
     expect(await screen.findByText("Refusé.")).toHaveAttribute("role", "alert")
-    expect(screen.getByRole("switch", { name: PUBLIC_GROUPING_LABEL })).toHaveAttribute("aria-checked", "false")
+    expect(screen.getByRole("switch", { name: "Regrouper les créneaux par secteur sur la page d'inscription" })).toHaveAttribute("aria-checked", "false")
   })
 })

@@ -176,7 +176,7 @@
   },
   "sectors": {
     "title": "Secteurs",
-    "label": "{option} pour les nouveaux événements",
+    "label": "Organiser les postes par secteurs pour les nouveaux événements",
     "hint": "Valeur de départ de l'option dans chaque nouvel événement ; vos événements existants ne changent pas.",
     "unavailable": " Sans effet pour le moment : les secteurs ne sont pas disponibles pour cette organisation."
   },

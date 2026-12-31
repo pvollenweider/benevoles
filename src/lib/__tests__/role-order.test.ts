@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { moveRole, moveRoleInGroup, roleMoveBoundaryMessage, roleMoveMessage, roleOrderUnsaved } from "../role-order"
+import { textsOf } from "@/i18n/testing"
+
+const tPoste = textsOf("posteSettings")
 
 describe("moveRole", () => {
   const roles = ["Bar", "Accueil", "Cuisine"]
@@ -27,19 +30,19 @@ describe("moveRole", () => {
 
 describe("roleMoveMessage", () => {
   it("says the position in the middle", () => {
-    expect(roleMoveMessage("Bar", 1, 5)).toBe("Bar déplacé en position 2 sur 5.")
+    expect(roleMoveMessage(tPoste, "Bar", 1, 5)).toBe("Bar déplacé en position 2 sur 5.")
   })
 
   it("says first and last instead of a number", () => {
-    expect(roleMoveMessage("Bar", 0, 5)).toBe("Bar déplacé en première position.")
-    expect(roleMoveMessage("Bar", 4, 5)).toBe("Bar déplacé en dernière position.")
+    expect(roleMoveMessage(tPoste, "Bar", 0, 5)).toBe("Bar déplacé en première position.")
+    expect(roleMoveMessage(tPoste, "Bar", 4, 5)).toBe("Bar déplacé en dernière position.")
   })
 })
 
 describe("roleMoveBoundaryMessage", () => {
   it("says the role is already at that end", () => {
-    expect(roleMoveBoundaryMessage("Bar", "up")).toBe("Bar est déjà en première position.")
-    expect(roleMoveBoundaryMessage("Bar", "down")).toBe("Bar est déjà en dernière position.")
+    expect(roleMoveBoundaryMessage(tPoste, "Bar", "up")).toBe("Bar est déjà en première position.")
+    expect(roleMoveBoundaryMessage(tPoste, "Bar", "down")).toBe("Bar est déjà en dernière position.")
   })
 })
 
