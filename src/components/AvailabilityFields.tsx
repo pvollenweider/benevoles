@@ -10,22 +10,14 @@ type Props = {
   periods: string[]
   note: string
   onChange: (next: { periods: AvailabilityPeriod[]; note: string }) => void
-  /** The volunteer's words, from the catalogue; the organiser's (« la personne est ») by default. */
-  texts?: AvailabilityTexts
+  /** The volunteer's words, or the organiser's, from the catalogue. */
+  texts: AvailabilityTexts
 }
 
 export type AvailabilityTexts = { usually: string; optional: string; period: Record<AvailabilityPeriod, string>; except: string; exceptHint: (length: number) => string }
 
-const ORGANISER: AvailabilityTexts = {
-  usually: "Disponible en général",
-  optional: "(facultatif)",
-  period: Object.fromEntries(AVAILABILITY_PERIODS.map((p) => [p.id, p.label])) as Record<AvailabilityPeriod, string>,
-  except: "Sauf / à savoir",
-  exceptHint: (length) => `Une phrase courte, par exemple « pas le dimanche ». ${length}/${AVAILABILITY_NOTE_MAX} caractères.`,
-}
-
 /** Optional availability (#402): three checkboxes and a short note, shared by both forms. */
-export default function AvailabilityFields({ periods, note, onChange, texts = ORGANISER }: Props) {
+export default function AvailabilityFields({ periods, note, onChange, texts }: Props) {
   const id = useId()
   const selected = AVAILABILITY_PERIODS.map((p) => p.id).filter((p) => periods.includes(p))
   return (

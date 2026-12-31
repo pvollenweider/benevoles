@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
@@ -23,19 +24,22 @@ import HelpLink from "@/components/admin/HelpLink"
 import MemberAbsences from "@/components/admin/members/MemberAbsences"
 import { currentAbsences } from "@/lib/volunteer-absence-db"
 import { todayInZone } from "@/lib/volunteer-absence"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const t = await getTranslations("memberActivity")
   const ctx = await getOrgContext()
-  if (!ctx) return { title: "Activité d'un membre" }
+  if (!ctx) return { title: t("title.any") }
   const { id } = await params
   const m = await ctx.db.volunteer.findFirst({ where: { id }, select: { firstName: true, lastName: true, mergedIntoId: true } })
   // An absorbed record has no name left (#1014).
-  return { title: m ? (m.mergedIntoId ? "Activité de la fiche fusionnée" : `Activité de ${m.firstName} ${m.lastName}`) : "Activité d'un membre" }
+  return { title: m ? (m.mergedIntoId ? t("title.merged") : t("title.name", { firstName: m.firstName, lastName: m.lastName })) : t("title.any") }
 }
 
 /** A member's factual chronology (#488): no score, only what happened, with the event. */
 export default async function MemberActivityPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations("memberActivity")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -60,7 +64,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   ])
   const status = statuses.get(member.id) ?? { kind: "ok" as const }
   const statusSentence = addressStatusSentence(status, fmtDay)
-  const deletion = (await loadMemberDeletionEligibility(ctx.db, member.id)) ?? { eligible: false as const, reason: "Non trouvé." }
+  const deletion = (await loadMemberDeletionEligibility(ctx.db, member.id)) ?? { eligible: false as const, reason: t("notFound") }
   // Erasure of personal data (#516): the counts of the confirmation's recap, or why it can't apply.
   const erasurePreview = await loadMemberErasurePreview(ctx.db, member.id)
   const erasedRow = await ctx.db.volunteer.findFirst({ where: { id: member.id }, select: { erasedAt: true } })
@@ -69,7 +73,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
     ? { kind: "erased", erasedAt: erasedRow!.erasedAt!.toISOString() }
     : erasurePreview?.eligible
       ? { kind: "eligible", counts: erasurePreview.counts }
-      : { kind: "refused", reason: erasurePreview && !erasurePreview.eligible ? erasurePreview.reason : "Non trouvé." }
+      : { kind: "refused", reason: erasurePreview && !erasurePreview.eligible ? erasurePreview.reason : t("notFound") }
   // Long absences (#1923, lot 5c): none for an erased or absorbed record, which has no future.
   const now = new Date()
   const absences = !erased && !merged ? await currentAbsences({ volunteerId: member.id, organizationId: ctx.organizationId }, timeZone, now) : []
@@ -77,15 +81,16 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   const hasSeries = !erased && !merged && (await ctx.db.registrationSeries.count({ where: { volunteerId: member.id, status: { in: ["active", "pending"] } } })) > 0
 
   return (
+    <ViewTexts views={["memberActivity"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <Link href="/admin/members" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          <span aria-hidden="true">← </span>Membres
+          <span aria-hidden="true">← </span>{t("members")}
         </Link>
         <h1 className="text-2xl font-bold text-gray-900 mt-1">{title}</h1>
         <HelpLink route="/admin/members/[id]" />
         {/* The contact line says nothing useful on an archived record (#1014): the block below does. */}
-        {record.kind === "ordinary" && <p className="text-sm text-gray-700 mt-1">{member.email ?? "Sans email"}{member.active ? "" : " · fiche désactivée"}</p>}
+        {record.kind === "ordinary" && <p className="text-sm text-gray-700 mt-1">{member.email ?? t("noEmail")}{member.active ? "" : t("inactive")}</p>}
         <p className="text-sm text-gray-700 mt-2">{activitySummary(data.sources)}</p>
         {merged && (
           // Static page content, not role="status" (same reasoning as the address block below).
@@ -106,24 +111,24 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
             {status.kind === "to_verify" && (
               <p className="mt-2 space-x-3">
                 <Link href={`/admin/members?edit=${member.id}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                  Modifier l&apos;adresse<span className="sr-only"> de {member.firstName} {member.lastName}</span>
+                  {t.rich("editAddress", { firstName: member.firstName, lastName: member.lastName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 </Link>
                 <Link href={`/admin/members?q=${encodeURIComponent(`${member.firstName} ${member.lastName}`)}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                  Chercher un doublon<span className="sr-only"> pour {member.firstName} {member.lastName}</span>
+                  {t.rich("findDuplicate", { firstName: member.firstName, lastName: member.lastName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 </Link>
               </p>
             )}
           </div>
         )}
         <p className="text-xs text-gray-600 mt-2">
-          Les faits enregistrés par l&apos;application (invitations, inscriptions, présences, responsabilités, modifications de la fiche), sans appréciation. Les notes internes sont sur la fiche du membre. Ces données disparaissent avec les événements et la fiche.
+          {t("intro")}
         </p>
         {!erased && !merged && <p className="mt-3 space-x-4">
           <Link href={`/admin/members/${member.id}/certificate`} className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Attestation de bénévolat
+            {t("certificate")}
           </Link>
           <Link href={`/admin/members/${member.id}/merge`} className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Fusionner avec un autre membre<span className="sr-only"> (doublon confirmé)</span>
+            {t.rich("merge", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </Link>
         </p>}
         {/* Permanent deletion (#667): a button only when eligible, a plain-words explanation
@@ -141,9 +146,9 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
       {!erased && !merged && (
         <MemberAbsences memberId={member.id} memberName={`${member.firstName} ${member.lastName}`} today={todayInZone(now, timeZone)} initialAbsences={absences} hasEmail={!!member.email} hasSeries={hasSeries} />
       )}
-      <h2 id="chronologie" className="sr-only">Chronologie</h2>
+      <h2 id="chronologie" className="sr-only">{t("timeline")}</h2>
       {facts.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucune activité enregistrée pour ce membre.</p>
+        <p className="text-sm text-gray-700">{t("nothing")}</p>
       ) : (
         <ol role="list" aria-labelledby="chronologie" className="space-y-2">
           {facts.map((f, i) => (
@@ -163,5 +168,6 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
         </ol>
       )}
     </div>
+    </ViewTexts>
   )
 }

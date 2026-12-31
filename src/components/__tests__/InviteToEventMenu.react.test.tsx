@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent } from "@/i18n/testing-render"
 import InviteToEventMenu from "../admin/InviteToEventMenu"
 
 // « Inviter à un événement » on the members page (#1098).

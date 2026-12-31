@@ -1,0 +1,92 @@
+{
+  "invite": {
+    "one": "Inviter à « {title} »",
+    "title": "Inviter à un événement"
+  },
+  "none": "Aucun membre ne correspond.",
+  "saved": {
+    "verified": "Fiche de {name} enregistrée. Statut « Adresse à vérifier » levé.",
+    "plain": "Fiche de {name} enregistrée."
+  },
+  "deleted": "{name} supprimé·e.",
+  "deactivate": {
+    "failed": "La désactivation n'a pas abouti. Réessayez.",
+    "stopped": "La désactivation s'est arrêtée après {count} {count, plural, one {membre désactivé} other {membres désactivés}}. {message} La liste va se rafraîchir.",
+    "stoppedOffline": "La désactivation s'est arrêtée après {count} {count, plural, one {membre désactivé} other {membres désactivés}}. Connexion impossible : la liste va se rafraîchir."
+  },
+  "deactivated": "{name} désactivé·e.",
+  "offline": "Connexion impossible : rien n'a changé. Réessayez.",
+  "delete": {
+    "failed": "La suppression n'a pas abouti. Réessayez.",
+    "stopped": "La suppression s'est arrêtée après {count} {count, plural, one {membre supprimé} other {membres supprimés}}. {message} La liste va se rafraîchir.",
+    "stoppedOffline": "La suppression s'est arrêtée après {count} {count, plural, one {membre supprimé} other {membres supprimés}}. Connexion impossible : la liste va se rafraîchir."
+  },
+  "title": "Membres",
+  "count": "{count} {count, plural, one {membre} other {membres}}",
+  "duplicates": "Doublons possibles ({duplicatesCount})",
+  "export": "Exporter les membres (CSV)<span> (télécharge un fichier)</span>",
+  "import": "Importer CSV/Excel",
+  "add": "+ Nouveau membre",
+  "hours": {
+    "title": "Heures par bénévole, pour une période (CSV)",
+    "from": "Du",
+    "to": "Au",
+    "all": "Inclure les membres sans créneau confirmé sur la période",
+    "download": "Télécharger (CSV)<span> (télécharge un fichier)</span>",
+    "reversed": "La date de fin précède la date de début : corrigez la période avant de télécharger."
+  },
+  "report": "<link>Bilan de l'activité bénévole</link> : une ligne par événement sur une période, avec le total, à imprimer ou à télécharger pour vos rapports d'activité.",
+  "filters": {
+    "search": "Rechercher un membre",
+    "searchHint": "Rechercher (nom, email, téléphone)…",
+    "tag": "Étiquette",
+    "allTags": "Toutes les étiquettes",
+    "inactive": "Inclure inactifs",
+    "archived": "Inclure les fiches fusionnées ou effacées ({archivedCount})",
+    "toVerify": "Adresses à vérifier{count, plural, =0 {} other { ({count})}}"
+  },
+  "select": {
+    "all": "Tout sélectionner",
+    "count": "{count} {count, plural, one {membre sélectionné} other {membres sélectionnés}}",
+    "none": "Tout désélectionner",
+    "deactivate": "Désactiver la sélection",
+    "delete": "Supprimer la sélection"
+  },
+  "empty": {
+    "title": "Aucun membre dans le pool",
+    "text": "Ajoutez des bénévoles à votre pool pour les inviter à vos événements. Vous pouvez aussi importer un fichier CSV ou Excel.",
+    "add": "Ajouter un membre",
+    "import": "Importer un fichier"
+  },
+  "noMatch": "Aucun membre ne correspond aux filtres.",
+  "table": {
+    "caption": "Liste des membres",
+    "selection": "Sélection",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "contact": "Contact",
+    "tags": "Étiquettes",
+    "planned": "Heures prévues",
+    "attested": "Heures attestées",
+    "last": "Dernière participation",
+    "actions": "Actions"
+  },
+  "row": {
+    "select": "Sélectionner {firstName} {lastName}",
+    "inactive": "inactif",
+    "available": "Disponible :",
+    "endedEarly": "{count} {count, plural, one {participation terminée} other {participations terminées}} avant la fin",
+    "lastPresence": "Présence le {lastPresenceDate}",
+    "noPresence": "Aucune présence saisie",
+    "activity": "Activité <span>de {subject}</span>",
+    "edit": "Modifier <span>{firstName} {lastName}</span>",
+    "duplicateOf": "Doublon ? Voir les doublons possibles de {firstName} {lastName}",
+    "duplicate": "Doublon ?",
+    "deactivateName": "Désactiver {firstName} {lastName}",
+    "deactivate": "Désactiver",
+    "deleteName": "Supprimer {firstName} {lastName}",
+    "delete": "Supprimer"
+  },
+  "shown": "{count} {count, plural, one {membre affiché} other {membres affichés}}.",
+  "shownRecords": "{count} {count, plural, one {fiche affichée} other {fiches affichées}}."
+}

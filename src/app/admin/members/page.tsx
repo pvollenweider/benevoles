@@ -18,6 +18,7 @@ import InviteToEventMenu from "@/components/admin/InviteToEventMenu"
 import { eventDatesLabel } from "@/lib/event-nav"
 import { inviteTargetsWhere } from "@/lib/invite-targets"
 import { sortTags } from "@/lib/sort-tags"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
@@ -81,6 +82,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const byId = new Map(volunteers.map((v) => [v.id, v]))
 
   return (
+    <ViewTexts views={["memberForm", "memberImport", "members"]}>
     <MembersManager
       initialMembers={volunteers.map((v) => {
         // « Heures prévues » over every confirmed shift, past and upcoming; « Heures attestées » the
@@ -120,5 +122,6 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         id: e.id, title: e.title, dateLabel: eventDatesLabel(e.startDate.toISOString(), e.endDate.toISOString()),
       }))} />}
     />
+    </ViewTexts>
   )
 }

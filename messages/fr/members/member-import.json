@@ -1,0 +1,60 @@
+{
+  "chooseFirst": "Choisissez un fichier CSV ou Excel.",
+  "analysing": "Analyse en cours…",
+  "analyseFailed": "Impossible d'analyser le fichier.",
+  "importing": "Import en cours…",
+  "importFailed": "Erreur lors de l'import.",
+  "title": "Importer des membres",
+  "done": "Import terminé : <strong>{created}</strong> {created, plural, one {créé} other {créés}}, <strong>{updated}</strong> mis à jour, <strong>{skipped}</strong> {skipped, plural, one {ignoré} other {ignorés}} ({count} {count, plural, one {ligne lue} other {lignes lues}}).",
+  "errors": {
+    "caption": "{count} {count, plural, one {ligne non importée} other {lignes non importées}}",
+    "reason": "Raison"
+  },
+  "close": "Fermer",
+  "plan": {
+    "intro": "Analyse du fichier, rien n'est encore enregistré.",
+    "newTags": "Étiquettes ajoutées :",
+    "knownTags": "Étiquettes existantes réutilisées :",
+    "columns": "Colonnes reconnues :",
+    "column": "{column} : colonne « {name} »",
+    "errors": "Lignes en erreur, non importées ({count})",
+    "members": "Membres du fichier ({count})",
+    "columnMissing": "{column} : absente"
+  },
+  "table": {
+    "line": "Ligne",
+    "name": "Nom",
+    "email": "Email",
+    "tags": "Étiquettes",
+    "action": "Action",
+    "lineNumber": "Ligne {line}"
+  },
+  "back": "Retour",
+  "import": "Importer {count} {count, plural, one {membre} other {membres}}",
+  "nothing": "Rien à importer dans ce fichier.",
+  "file": {
+    "label": "Choisir un fichier CSV ou Excel",
+    "none": "Aucun fichier choisi",
+    "hint": "Colonnes attendues : prénom, nom, email, téléphone, étiquettes (ou « tags »). Les variantes courantes sont reconnues. 2 Mo et 5000 lignes au plus. Vous verrez ce qui sera créé ou mis à jour avant de confirmer."
+  },
+  "existing": {
+    "title": "Si un email existe déjà",
+    "skip": "Ignorer",
+    "update": "Mettre à jour"
+  },
+  "cancel": "Annuler",
+  "analyse": "Analyser le fichier",
+  "none": "aucun",
+  "actions": {
+    "create": "Créer",
+    "update": "Mettre à jour",
+    "skip": "Ignorer (déjà présent)"
+  },
+  "columns": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "tags": "Étiquettes"
+  }
+}

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
@@ -22,6 +23,7 @@ type Props = {
  * announce the outcome (?deleted=, read by MembersManager).
  */
 export default function MemberDeleteAction({ memberId, memberName, deletion }: Props) {
+  const t = useTranslations("memberActivity")
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -38,12 +40,12 @@ export default function MemberDeleteAction({ memberId, memberName, deletion }: P
       const res = await fetch(`/api/admin/members/${memberId}/delete`, { method: "POST" })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(typeof data?.error === "string" ? data.error : "La suppression n'a pas abouti. Réessayez.")
+        setError(typeof data?.error === "string" ? data.error : t("delete.failed"))
         return
       }
       router.push(`/admin/members?deleted=${encodeURIComponent(memberName)}`)
     } catch {
-      setError("Connexion impossible : rien n'a changé. Réessayez.")
+      setError(t("offline"))
     } finally {
       setBusy(false)
     }
@@ -54,10 +56,10 @@ export default function MemberDeleteAction({ memberId, memberName, deletion }: P
       <button
         type="button"
         onClick={() => { setError(null); setConfirming(true) }}
-        aria-label={`Supprimer ${memberName}`}
+        aria-label={t("delete.name", { memberName })}
         className="text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
       >
-        Supprimer
+        {t("delete.button")}
       </button>
       {confirming && (
         <ConfirmActionModal

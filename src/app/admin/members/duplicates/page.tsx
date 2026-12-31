@@ -2,16 +2,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { hasLevel } from "@/lib/permissions"
 import { loadDuplicatePairs } from "@/lib/member-duplicates-data"
 import MemberDuplicatesManager from "@/components/admin/MemberDuplicatesManager"
 import HelpLink from "@/components/admin/HelpLink"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = { title: "Doublons possibles" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("memberDuplicates"))("title") }
+}
 
 /**
  * « Doublons possibles » (#601): organizer level, like the rest of the members area — only the
@@ -37,6 +41,7 @@ export default async function MemberDuplicatesPage({ searchParams }: { searchPar
   const isOwner = hasLevel(ctx.session.user?.role, "owner")
 
   return (
+    <ViewTexts views={["memberDuplicates"]}>
     <MemberDuplicatesManager
       initialPairs={pairs}
       isOwner={isOwner}
@@ -44,5 +49,6 @@ export default async function MemberDuplicatesPage({ searchParams }: { searchPar
       prefilterMemberName={prefilterMember ? `${prefilterMember.firstName} ${prefilterMember.lastName}` : undefined}
       helpLink={<HelpLink route="/admin/members/duplicates" />}
     />
+    </ViewTexts>
   )
 }

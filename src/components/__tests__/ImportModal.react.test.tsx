@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import ImportModal from "@/components/admin/members/ImportModal"
 
 // The result sentence after an import agrees each count with its number (#1546).

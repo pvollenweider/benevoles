@@ -3,8 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react"
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react"
 import { bulkDeactivateMembersRecap, bulkDeleteMembersRecap, deactivateMemberRecap, deleteMemberRecap } from "@/lib/action-recap"
 import { BULK_DELETE_MAX, bulkDeactivateKeptLabel, bulkDeletionResultText, selectedWithRegistrationsCount, type BulkDeletionResult } from "@/lib/member-bulk-deletion"
 import { BULK_DEACTIVATE_MAX, bulkDeactivationResultText, type BulkDeactivationResult } from "@/lib/member-bulk-deactivation"
@@ -53,6 +54,7 @@ const fmtDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(
 const fmtDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
 
 export default function MembersManager({ initialMembers, allTags, initialSearch, initialAddressToVerify, initialEditId, initialDeletedName, defaultHoursPeriod, duplicatesCount = 0, helpLink, inviteMenu }: Props) {
+  const t = useTranslations("members")
   const router = useRouter()
   const members = initialMembers
   const [search, setSearch] = useState(initialSearch ?? "")
@@ -100,6 +102,9 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
   const tableHidesColumns = useHidesColumns(tableRegionRef, [filtered])
 
   const [resultAnnouncement, setResultAnnouncement] = useState("")
+  // « fiches » once absorbed or erased records can be among them (#1014): they aren't members,
+  // and the header's member count leaves them out.
+  const sayResult = useEffectEvent((count: number) => announce(setResultAnnouncement, count === 0 ? t("none") : t(showArchived ? "shownRecords" : "shown", { count })))
   // Skips the very first run (mount): nothing changed yet, nothing to announce.
   const filtersEverChangedRef = useRef(false)
   useEffect(() => {
@@ -107,14 +112,10 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
     // Debounced (#599): `search` changes on every keystroke, and re-announcing the count on each
     // one would bury the person typing in noise. The other filters are discrete clicks, so the
     // same short delay just reads as a brief, acceptable pause before the result is announced.
-    const t = setTimeout(() => {
-      const n = filtered.length
-      // « fiches » once absorbed or erased records can be among them (#1014): they aren't members,
-      // and the header's member count leaves them out.
-      const noun = showArchived ? "fiche" : "membre"
-      announce(setResultAnnouncement, n === 0 ? "Aucun membre ne correspond." : `${n} ${noun}${n > 1 ? "s" : ""} affiché${noun === "fiche" ? "e" : ""}${n > 1 ? "s" : ""}.`)
+    const timer = setTimeout(() => {
+      sayResult(filtered.length)
     }, 400)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [search, tagFilter, showInactive, addressToVerify, showArchived, filtered.length])
 
   function refresh() {
@@ -226,7 +227,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
   /** Replaces the status line's text via announce() so identical consecutive messages (e.g.
    * désactiver the same way twice) still re-announce, same pattern as the sort announcement. */
   function announceAction(kind: "ok" | "error", text: string) {
-    announce((t) => setActionMessage(t ? { kind, text: t } : null), text)
+    announce((said) => setActionMessage(said ? { kind, text: said } : null), text)
   }
 
   // The row's « Désactiver » button is gone after a refresh: park the focus on the outcome line.
@@ -281,6 +282,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
     if (editSaveTick > 0) actionRef.current?.focus()
   }, [editSaveTick])
 
+  const saySaved = useEffectEvent((name: string, verified: boolean) => announceAction("ok", t(verified ? "saved.verified" : "saved.plain", { name })))
   // Once the refreshed list carries the edited member, decide whether to mention the address flag
   // (#599): one announcement, not two — this replaces any announcement the save itself would make.
   useEffect(() => {
@@ -289,12 +291,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
     const m = members.find((x) => x.id === pending.id)
     if (!m) return
     const cleared = pending.wasToVerify && m.addressStatus.kind !== "to_verify"
-    announceAction(
-      "ok",
-      cleared
-        ? `Fiche de ${pending.name} enregistrée. Statut « Adresse à vérifier » levé.`
-        : `Fiche de ${pending.name} enregistrée.`,
-    )
+    saySaved(pending.name, cleared)
     pendingEditCheckRef.current = null
   }, [members])
 
@@ -305,7 +302,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
     if (!initialDeletedName || announcedDeletionRef.current) return
     announcedDeletionRef.current = true
     suppressStatusFocusRef.current = true
-    announceAction("ok", `${initialDeletedName} supprimé·e.`)
+    announceAction("ok", t("deleted", { name: initialDeletedName }))
     headingRef.current?.focus()
     router.replace("/admin/members")
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -353,15 +350,15 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
       const res = await fetch(`/api/admin/members/${target.id}`, { method: "DELETE" })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setDeactivateError(typeof data?.error === "string" ? data.error : "La désactivation n'a pas abouti. Réessayez.")
+        setDeactivateError(typeof data?.error === "string" ? data.error : t("deactivate.failed"))
         setConfirmErrorTick((n) => n + 1)
         return
       }
-      announceAction("ok", `${target.name} désactivé·e.`)
+      announceAction("ok", t("deactivated", { name: target.name }))
       setPendingDeactivate(null)
       refresh()
     } catch {
-      setDeactivateError("Connexion impossible : rien n'a changé. Réessayez.")
+      setDeactivateError(t("offline"))
       setConfirmErrorTick((n) => n + 1)
     } finally {
       setDeactivating(false)
@@ -375,16 +372,16 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
       const res = await fetch(`/api/admin/members/${target.id}/delete`, { method: "POST" })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setDeleteError(typeof data?.error === "string" ? data.error : "La suppression n'a pas abouti. Réessayez.")
+        setDeleteError(typeof data?.error === "string" ? data.error : t("delete.failed"))
         setConfirmErrorTick((n) => n + 1)
         return
       }
-      announceAction("ok", `${target.name} supprimé·e.`)
+      announceAction("ok", t("deleted", { name: target.name }))
       setDeleteConfirmTick((n) => n + 1)
       setPendingDelete(null)
       refresh()
     } catch {
-      setDeleteError("Connexion impossible : rien n'a changé. Réessayez.")
+      setDeleteError(t("offline"))
       setConfirmErrorTick((n) => n + 1)
     } finally {
       setDeleting(false)
@@ -419,14 +416,14 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         })
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
-          const message = typeof data?.error === "string" ? data.error : "La suppression n'a pas abouti. Réessayez."
+          const message = typeof data?.error === "string" ? data.error : t("delete.failed")
           if (result.deleted.length > 0) {
             // A previous batch already went through: close the dialog and say exactly how far it
             // got, rather than offering a retry that would report those ids as not found.
             const done = result.deleted.length
             setPendingBulkDelete(null)
             setSelectedIds(new Set())
-            announceAction("error", `La suppression s'est arrêtée après ${done} membre${done > 1 ? "s" : ""} supprimé${done > 1 ? "s" : ""}. ${message} La liste va se rafraîchir.`)
+            announceAction("error", t("delete.stopped", { count: done, message }))
             refresh()
           } else {
             setBulkDeleteError(message)
@@ -451,10 +448,10 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         const done = result.deleted.length
         setPendingBulkDelete(null)
         setSelectedIds(new Set())
-        announceAction("error", `La suppression s'est arrêtée après ${done} membre${done > 1 ? "s" : ""} supprimé${done > 1 ? "s" : ""}. Connexion impossible : la liste va se rafraîchir.`)
+        announceAction("error", t("delete.stoppedOffline", { count: done }))
         refresh()
       } else {
-        setBulkDeleteError("Connexion impossible : rien n'a changé. Réessayez.")
+        setBulkDeleteError(t("offline"))
         setConfirmErrorTick((n) => n + 1)
       }
     } finally {
@@ -483,12 +480,12 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         })
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
-          const message = typeof data?.error === "string" ? data.error : "La désactivation n'a pas abouti. Réessayez."
+          const message = typeof data?.error === "string" ? data.error : t("deactivate.failed")
           if (result.deactivated.length > 0) {
             const done = result.deactivated.length
             setPendingBulkDeactivate(null)
             setSelectedIds(new Set())
-            announceAction("error", `La désactivation s'est arrêtée après ${done} membre${done > 1 ? "s" : ""} désactivé${done > 1 ? "s" : ""}. ${message} La liste va se rafraîchir.`)
+            announceAction("error", t("deactivate.stopped", { count: done, message }))
             refresh()
           } else {
             setBulkDeactivateError(message)
@@ -512,10 +509,10 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         const done = result.deactivated.length
         setPendingBulkDeactivate(null)
         setSelectedIds(new Set())
-        announceAction("error", `La désactivation s'est arrêtée après ${done} membre${done > 1 ? "s" : ""} désactivé${done > 1 ? "s" : ""}. Connexion impossible : la liste va se rafraîchir.`)
+        announceAction("error", t("deactivate.stoppedOffline", { count: done }))
         refresh()
       } else {
-        setBulkDeactivateError("Connexion impossible : rien n'a changé. Réessayez.")
+        setBulkDeactivateError(t("offline"))
         setConfirmErrorTick((n) => n + 1)
       }
     } finally {
@@ -587,8 +584,8 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
       </p>
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Membres</h1>
-          <p className="text-sm text-gray-500">{memberCount} membre{memberCount > 1 ? "s" : ""}</p>
+          <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
+          <p className="text-sm text-gray-500">{t("count", { count: memberCount })}</p>
           {helpLink}
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -598,7 +595,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
               href="/admin/members/duplicates"
               className="text-sm border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Doublons possibles ({duplicatesCount})
+              {t("duplicates", { duplicatesCount })}
             </Link>
           )}
           <a
@@ -606,25 +603,25 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
             download
             className="text-sm border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Exporter les membres (CSV)<span className="sr-only"> (télécharge un fichier)</span>
+            {t.rich("export", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </a>
           <button
             onClick={() => setShowImport(true)}
             className="text-sm border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Importer CSV/Excel
+            {t("import")}
           </button>
           <button
             onClick={() => setShowAdd(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700"
           >
-            + Nouveau membre
+            {t("add")}
           </button>
         </div>
       </div>
 
       <details className="bg-white border border-gray-200 rounded-xl p-3">
-        <summary className="text-sm font-medium text-gray-800 cursor-pointer select-none">Heures par bénévole, pour une période (CSV)</summary>
+        <summary className="text-sm font-medium text-gray-800 cursor-pointer select-none">{t("hours.title")}</summary>
         {/* A GET form: the period and the option travel in the link, the browser downloads the file
             (#557, same pattern as the badges form on Rapports). `min` on "Au" and the submit guard
             below catch an invalid range (end before start) before the request leaves — the route
@@ -638,7 +635,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
           }}
         >
           <div>
-            <label htmlFor="hours-from" className="block text-xs font-medium text-gray-700 mb-1">Du</label>
+            <label htmlFor="hours-from" className="block text-xs font-medium text-gray-700 mb-1">{t("hours.from")}</label>
             <input
               id="hours-from"
               name="from"
@@ -651,7 +648,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
             />
           </div>
           <div>
-            <label htmlFor="hours-to" className="block text-xs font-medium text-gray-700 mb-1">Au</label>
+            <label htmlFor="hours-to" className="block text-xs font-medium text-gray-700 mb-1">{t("hours.to")}</label>
             <input
               id="hours-to"
               name="to"
@@ -666,14 +663,14 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
           </div>
           <label className="text-sm text-gray-700 flex items-center gap-1.5 pb-1.5">
             <input type="checkbox" name="includeAll" value="1" className="h-4 w-4 rounded border-gray-500" />
-            Inclure les membres sans créneau confirmé sur la période
+            {t("hours.all")}
           </label>
           <button type="submit" className="text-sm border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Télécharger (CSV)<span className="sr-only"> (télécharge un fichier)</span>
+            {t.rich("hours.download", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </button>
           {!hoursRangeValid && (
             <p id="hours-period-error" role="alert" className="text-sm text-red-700 basis-full">
-              La date de fin précède la date de début : corrigez la période avant de télécharger.
+              {t("hours.reversed")}
             </p>
           )}
         </form>
@@ -681,10 +678,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
 
       {/* The organisation report per event (#1939): the same hours, one line per event, for funders. */}
       <p className="bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-700">
-        <Link href="/admin/members/report" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          Bilan de l&apos;activité bénévole
-        </Link>
-        {" "}: une ligne par événement sur une période, avec le total, à imprimer ou à télécharger pour vos rapports d&apos;activité.
+        {t.rich("report", { link: (chunks) => <Link href="/admin/members/report" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}
       </p>
 
       <div className="bg-white border border-gray-200 rounded-xl p-3 flex flex-wrap items-center gap-3">
@@ -692,31 +686,31 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          aria-label="Rechercher un membre"
-          placeholder="Rechercher (nom, email, téléphone)…"
+          aria-label={t("filters.search")}
+          placeholder={t("filters.searchHint")}
           className="flex-1 min-w-[200px] border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
         />
         <label htmlFor="members-tag-filter" className="text-sm text-gray-600">
-          Étiquette
+          {t("filters.tag")}
           <select
             id="members-tag-filter"
             value={tagFilter}
             onChange={(e) => setTagFilter(e.target.value)}
             className="ml-1.5 border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
           >
-            <option value="">Toutes les étiquettes</option>
-            {allTags.map((t) => (
-              <option key={t} value={t}>{t}</option>
+            <option value="">{t("filters.allTags")}</option>
+            {allTags.map((tag) => (
+              <option key={tag} value={tag}>{tag}</option>
             ))}
           </select>
         </label>
         <label className="text-sm text-gray-600 flex items-center gap-1.5">
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-          Inclure inactifs
+          {t("filters.inactive")}
         </label>
         <label className="text-sm text-gray-600 flex items-center gap-1.5">
           <input type="checkbox" checked={addressToVerify} onChange={(e) => setAddressToVerify(e.target.checked)} />
-          Adresses à vérifier{toVerifyCount > 0 ? ` (${toVerifyCount})` : ""}
+          {t("filters.toVerify", { count: toVerifyCount })}
         </label>
         {/* Only when there is at least one (#1014): absorbed records (deleted automatically after
             the merge delay) and erased ones (kept for staffing counts and hours). Adds rows, like
@@ -724,7 +718,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         {archivedCount > 0 && (
           <label className="text-sm text-gray-600 flex items-center gap-1.5">
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-            Inclure les fiches fusionnées ou effacées ({archivedCount})
+            {t("filters.archived", { archivedCount })}
           </label>
         )}
       </div>
@@ -743,10 +737,10 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
               onChange={toggleSelectAll}
               className="h-4 w-4 rounded border-gray-500"
             />
-            Tout sélectionner
+            {t("select.all")}
           </label>
           <p role="status" aria-live="polite" className={selectedIds.size > 0 ? "text-sm font-medium text-gray-900" : "sr-only"}>
-            {selectedIds.size > 0 ? `${selectedIds.size} membre${selectedIds.size > 1 ? "s" : ""} sélectionné${selectedIds.size > 1 ? "s" : ""}` : ""}
+            {selectedIds.size > 0 ? t("select.count", { count: selectedIds.size }) : ""}
           </p>
           {selectedIds.size > 0 && (
             <div className="ml-auto flex flex-wrap gap-2">
@@ -755,21 +749,21 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                 onClick={() => setSelectedIds(new Set())}
                 className="min-h-11 sm:min-h-6 text-sm text-gray-600 hover:text-gray-900 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                Tout désélectionner
+                {t("select.none")}
               </button>
               <button
                 type="button"
                 onClick={askBulkDeactivate}
                 className="min-h-11 sm:min-h-6 text-sm font-medium text-blue-700 border border-blue-600 rounded-xl px-3 py-1.5 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                Désactiver la sélection
+                {t("select.deactivate")}
               </button>
               <button
                 type="button"
                 onClick={askBulkDelete}
                 className="min-h-11 sm:min-h-6 text-sm font-medium text-red-700 border border-red-600 rounded-xl px-3 py-1.5 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
               >
-                Supprimer la sélection
+                {t("select.delete")}
               </button>
             </div>
           )}
@@ -789,30 +783,29 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
               </svg>
             </div>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Aucun membre dans le pool</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">{t("empty.title")}</h2>
             <p className="text-sm text-gray-500 max-w-xs mx-auto mb-6">
-              Ajoutez des bénévoles à votre pool pour les inviter à vos événements.
-              Vous pouvez aussi importer un fichier CSV ou Excel.
+              {t("empty.text")}
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <button
                 onClick={() => setShowAdd(true)}
                 className="inline-flex items-center gap-2 bg-blue-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-blue-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
               >
-                Ajouter un membre
+                {t("empty.add")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowImport(true)}
                 className="inline-flex items-center gap-2 border border-gray-300 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-full hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
               >
-                Importer un fichier
+                {t("empty.import")}
               </button>
             </div>
           </div>
         ) : (
           <div className="text-center py-12 text-gray-500 text-sm">
-            Aucun membre ne correspond aux filtres.
+            {t("noMatch")}
           </div>
         )
       ) : (
@@ -829,20 +822,20 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         {tableHidesColumns && (
           <p id={scrollHintId} className="max-w-[65ch] text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>
         )}
-        <div ref={tableRegionRef} role="region" aria-label="Liste des membres" aria-describedby={tableHidesColumns ? scrollHintId : undefined} tabIndex={0} className="relative bg-white border border-gray-200 rounded-xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          <table aria-label="Liste des membres" className="w-full text-sm min-w-[56rem]">
+        <div ref={tableRegionRef} role="region" aria-label={t("table.caption")} aria-describedby={tableHidesColumns ? scrollHintId : undefined} tabIndex={0} className="relative bg-white border border-gray-200 rounded-xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+          <table aria-label={t("table.caption")} className="w-full text-sm min-w-[56rem]">
             <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
-                <th scope="col" className="px-4 py-2 w-10 font-medium"><span className="sr-only">Sélection</span></th>
-                <SortTh col="firstName" label="Prénom" sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
-                <SortTh col="lastName"  label="Nom"    sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
-                <th scope="col" className="text-left px-4 py-2 font-medium">Contact</th>
-                <th scope="col" className="text-left px-4 py-2 font-medium">Étiquettes</th>
-                <SortTh col="hoursTotal" label="Heures prévues" sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
-                <SortTh col="hoursAttested" label="Heures attestées" sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
-                <SortTh col="lastShiftDate" label="Dernière participation" sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
+                <th scope="col" className="px-4 py-2 w-10 font-medium"><span className="sr-only">{t("table.selection")}</span></th>
+                <SortTh col="firstName" label={t("table.firstName")} sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
+                <SortTh col="lastName"  label={t("table.lastName")}    sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
+                <th scope="col" className="text-left px-4 py-2 font-medium">{t("table.contact")}</th>
+                <th scope="col" className="text-left px-4 py-2 font-medium">{t("table.tags")}</th>
+                <SortTh col="hoursTotal" label={t("table.planned")} sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
+                <SortTh col="hoursAttested" label={t("table.attested")} sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
+                <SortTh col="lastShiftDate" label={t("table.last")} sortCol={sortCol} sortDir={sortDir} onSort={toggleSort} />
                 <th scope="col" className="text-right px-4 py-2 font-medium">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("table.actions")}</span>
                 </th>
               </tr>
             </thead>
@@ -859,7 +852,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                     {!archived && (
                       <input
                         type="checkbox"
-                        aria-label={`Sélectionner ${m.firstName} ${m.lastName}`}
+                        aria-label={t("row.select", { firstName: m.firstName, lastName: m.lastName })}
                         checked={selectedIds.has(m.id)}
                         onChange={() => toggleSelected(m.id)}
                         className="h-4 w-4 rounded border-gray-500"
@@ -880,7 +873,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                         {ERASED_ROW.status}<span aria-hidden="true"> · </span>{ERASED_ROW.reason}
                       </div>
                     ) : (
-                      !m.active && <div className="text-xs text-gray-600">inactif</div>
+                      !m.active && <div className="text-xs text-gray-600">{t("row.inactive")}</div>
                     )}
                   </td>
                   {!archived && <td className="px-4 py-3 font-medium text-gray-900">{m.lastName}</td>}
@@ -889,7 +882,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                     {m.email && <div className="text-xs [overflow-wrap:anywhere]">{m.email}</div>}
                     {m.phone && <div className="text-xs text-gray-500 whitespace-nowrap">{m.phone}</div>}
                     {!m.email && !m.phone && <span className="text-xs text-gray-500">—</span>}
-                    {hasAvailability(m) && <div className="text-xs text-gray-700 mt-0.5"><span className="sr-only">Disponible : </span><span aria-hidden="true">🕒 </span>{availabilityLabel(m)}</div>}
+                    {hasAvailability(m) && <div className="text-xs text-gray-700 mt-0.5"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(m)}</div>}
                     {m.addressStatus.kind !== "ok" && (
                       <div
                         className={`inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-xs font-medium border forced-colors:border-[CanvasText] ${
@@ -905,9 +898,9 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
-                      {m.tags.map((t) => (
-                        <span key={t} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full whitespace-nowrap">
-                          {t}
+                      {m.tags.map((tag) => (
+                        <span key={tag} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full whitespace-nowrap">
+                          {tag}
                         </span>
                       ))}
                     </div>
@@ -921,7 +914,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                         unknown: counted here, never turned into hours (#1141). */}
                     {(m.participationsEndedEarly ?? 0) > 0 && (
                       <div className="text-xs text-gray-700">
-                        {m.participationsEndedEarly} participation{m.participationsEndedEarly! > 1 ? "s" : ""} terminée{m.participationsEndedEarly! > 1 ? "s" : ""} avant la fin
+                        {t("row.endedEarly", { count: m.participationsEndedEarly ?? 0 })}
                       </div>
                     )}
                   </td>
@@ -930,7 +923,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                       <>
                         <div>{fmtDay(m.lastShiftDate)}</div>
                         <div className="text-xs text-gray-500">
-                          {m.lastPresenceDate ? `Présence le ${fmtDay(m.lastPresenceDate)}` : "Aucune présence saisie"}
+                          {m.lastPresenceDate ? t("row.lastPresence", { lastPresenceDate: fmtDay(m.lastPresenceDate) }) : t("row.noPresence")}
                         </div>
                       </>
                     ) : (
@@ -946,7 +939,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                         prefetch={false}
                         className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs text-gray-700 hover:text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        Activité{" "}<span className="sr-only">de {subject}</span>
+                        {t.rich("row.activity", { subject, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                       </Link>
                       {/* Absorbed and erased records can't be edited, deactivated or merged (#1014): no dead buttons. */}
                       {!archived && <button
@@ -954,24 +947,24 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                         onClick={() => startEditing(m)}
                         className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs text-gray-500 hover:text-blue-600"
                       >
-                        Modifier{" "}<span className="sr-only">{m.firstName} {m.lastName}</span>
+                        {t.rich("row.edit", { firstName: m.firstName, lastName: m.lastName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                       </button>}
                       {!archived && m.addressStatus.kind === "to_verify" && (
                         <button
                           onClick={() => searchForDuplicate(m.id)}
-                          aria-label={`Doublon ? Voir les doublons possibles de ${m.firstName} ${m.lastName}`}
+                          aria-label={t("row.duplicateOf", { firstName: m.firstName, lastName: m.lastName })}
                           className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs text-gray-500 hover:text-blue-600"
                         >
-                          Doublon ?
+                          {t("row.duplicate")}
                         </button>
                       )}
                       {!archived && m.active && (
                         <button
                           onClick={() => deactivate(m.id, `${m.firstName} ${m.lastName}`)}
-                          aria-label={`Désactiver ${m.firstName} ${m.lastName}`}
+                          aria-label={t("row.deactivateName", { firstName: m.firstName, lastName: m.lastName })}
                           className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs text-gray-500 hover:text-red-600"
                         >
-                          Désactiver
+                          {t("row.deactivate")}
                         </button>
                       )}
                       {/* Only for an eligible record (#667): inactive, no registration at all, not a
@@ -979,12 +972,12 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                       {!archived && m.deletion.eligible && (
                         <button
                           onClick={() => askDelete(m.id, `${m.firstName} ${m.lastName}`)}
-                          aria-label={`Supprimer ${m.firstName} ${m.lastName}`}
+                          aria-label={t("row.deleteName", { firstName: m.firstName, lastName: m.lastName })}
                           // DESIGN.md « Texte (danger) » (#b91c1c, pas de fond, pas de bord) : cette
                           // action est permanente, à la différence de « Désactiver » juste au-dessus.
                           className="inline-flex items-center justify-center min-h-11 sm:min-h-6 px-1.5 text-xs font-medium text-red-700 hover:text-red-900"
                         >
-                          Supprimer
+                          {t("row.delete")}
                         </button>
                       )}
                     </div>

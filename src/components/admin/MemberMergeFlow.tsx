@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import ModalShell from "./ModalShell"
@@ -10,16 +11,8 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { mergeFailureMessage } from "@/lib/form-errors"
 
+type Texts = ReturnType<typeof useTranslations<"memberMerge">>
 type MergeableField = "firstName" | "lastName" | "email" | "phone" | "birthDate" | "availabilityNote"
-
-const FIELD_LABEL: Record<MergeableField, string> = {
-  firstName: "Prénom",
-  lastName: "Nom",
-  email: "Email",
-  phone: "Téléphone",
-  birthDate: "Date de naissance",
-  availabilityNote: "Note de disponibilité",
-}
 
 type FieldDiff = { field: MergeableField; keepValue: string | number | null; absorbValue: string | number | null; differs: boolean }
 
@@ -68,25 +61,22 @@ type Choices = {
   sendLinksToKeptAddress: boolean
 }
 
+/** The registration states that have a name in the catalogue. */
+const STATUSES = new Set(["active", "waiting", "offered", "requested", "cancelled", "refused", "deleted"])
+
 const emptyChoices = (): Choices => ({ fields: {}, answerConflicts: {}, inviteConflicts: {}, sendLinksToKeptAddress: false })
 
-const fieldValueLabel = (v: string | number | null, field: MergeableField) => {
-  if (v === null || v === "") return "(vide)"
+const fieldValueLabel = (t: Texts, v: string | number | null, field: MergeableField) => {
+  if (v === null || v === "") return t("fields.empty")
   if (field === "birthDate" && typeof v === "number") return new Date(v).toLocaleDateString("fr-FR")
   return String(v)
 }
 
-const STATUS_LABEL: Record<string, string> = { active: "confirmée", waiting: "liste d'attente", offered: "proposition en attente", requested: "demande en attente", cancelled: "annulée", refused: "refusée", deleted: "supprimée" }
-
-/** "1 résultat trouvé." / "3 résultats trouvés." / "Aucun autre membre trouvé." */
-function resultsSentence(count: number): string {
-  if (count === 0) return "Aucun autre membre trouvé."
-  return `${count} résultat${count > 1 ? "s" : ""} trouvé${count > 1 ? "s" : ""}.`
-}
 
 const RADIO_ROW = "flex items-center gap-2 min-h-6 py-1 text-sm text-gray-800"
 
 export default function MemberMergeFlow({ member, initialOther }: { member: MemberLite; initialOther?: MemberLite }) {
+  const t = useTranslations("memberMerge")
   const [step, setStep] = useState<"pick" | "preview" | "result">("pick")
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<SearchRow[] | null>(null)
@@ -123,15 +113,15 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
     try {
       const res = await fetch(`/api/admin/members?q=${encodeURIComponent(query)}`)
       if (!res.ok) {
-        setError("La recherche a échoué. Réessayez.")
+        setError(t("search.failed"))
         return
       }
       const rows = (await res.json()) as SearchRow[]
       const filtered = rows.filter((r) => r.id !== member.id)
       setResults(filtered)
-      announce(setAnnouncement, resultsSentence(filtered.length))
+      announce(setAnnouncement, t("search.results", { count: filtered.length }))
     } catch {
-      setError("Connexion interrompue : la recherche n'a pas abouti. Réessayez.")
+      setError(t("search.offline"))
     }
   }
 
@@ -163,7 +153,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
     const stale = () => seq !== previewSeq.current
     setLoading(true)
     setError(null)
-    announce(setAnnouncement, "Mise à jour de l'aperçu…")
+    announce(setAnnouncement, t("preview.updating"))
     try {
       const res = await fetch(`/api/admin/members/${member.id}/merge-preview`, {
         method: "POST",
@@ -173,7 +163,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
       const body = await res.json()
       if (stale()) return
       if (!res.ok) {
-        const message = body.error ?? "Aperçu impossible."
+        const message = body.error ?? t("preview.failed")
         setError(message)
         setPreview(null)
         setShownChoices(null)
@@ -184,15 +174,15 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
       setShownChoices(c)
       setStep("preview")
       if (opts.initial) {
-        announce(setAnnouncement, `Aperçu de la fusion avec ${otherMember.firstName} ${otherMember.lastName}.`)
+        announce(setAnnouncement, t("preview.said", { firstName: otherMember.firstName, lastName: otherMember.lastName }))
         setFocusRequest({ candidates: [() => previewHeadingRef.current] })
       } else {
-        announce(setAnnouncement, "Aperçu mis à jour.")
+        announce(setAnnouncement, t("preview.updated"))
       }
     } catch {
       if (stale()) return
-      setError("Connexion interrompue. Réessayez.")
-      announce(setAnnouncement, "Connexion interrompue. Réessayez.")
+      setError(t("offline"))
+      announce(setAnnouncement, t("offline"))
     } finally {
       if (!stale()) setLoading(false)
     }
@@ -223,10 +213,10 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
       setResult({ counts: body.counts, resend: body.resend })
       setConfirmOpen(false)
       setStep("result")
-      announce(setAnnouncement, `Fusion effectuée : la fiche de ${other.firstName} ${other.lastName} a été absorbée dans celle de ${member.firstName} ${member.lastName}.`)
+      announce(setAnnouncement, t("result.said", { firstName: other.firstName, lastName: other.lastName, firstName2: member.firstName, lastName2: member.lastName }))
       setFocusRequest({ candidates: [() => resultHeadingRef.current] })
     } catch {
-      setError("Connexion interrompue : la fusion n'a peut-être pas été reçue. Rechargez la fiche pour vérifier avant de réessayer.")
+      setError(t("confirm.offline"))
       setConfirmOpen(false)
     } finally {
       setBusy(false)
@@ -255,39 +245,39 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
 
       {step === "pick" && (
         <section aria-labelledby="pick-heading" className="space-y-4">
-          <h2 id="pick-heading" className="text-lg font-semibold text-gray-900">Choisir la fiche à absorber</h2>
+          <h2 id="pick-heading" className="text-lg font-semibold text-gray-900">{t("search.title")}</h2>
           <p className="text-sm text-gray-700">
-            Vous allez fusionner la fiche de <strong>{member.firstName} {member.lastName}</strong> avec une autre, confirmée comme la même personne. La fiche choisie ci-dessous sera absorbée et désactivée ; vous gardez {member.firstName} {member.lastName}.
+            {t.rich("search.intro", { firstName: member.firstName, lastName: member.lastName, strong: (chunks) => <strong>{chunks}</strong> })}
           </p>
           {error && (
             <p role="alert" className="rounded-lg border border-red-400 bg-red-50 px-4 py-2 text-sm text-red-900">{error}</p>
           )}
           <form onSubmit={runSearch} className="flex gap-2">
-            <label htmlFor="merge-search" className="sr-only">Rechercher un membre par nom ou email</label>
+            <label htmlFor="merge-search" className="sr-only">{t("search.region")}</label>
             <input
               id="merge-search"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Nom ou email"
+              placeholder={t("search.label")}
               className="flex-1 rounded-lg border border-gray-500 px-3 py-2 text-sm"
             />
             <button type="submit" className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Chercher
+              {t("search.button")}
             </button>
           </form>
           {results && (
             <ul className="space-y-2">
-              {results.length === 0 && <li className="text-sm text-gray-700">Aucun autre membre trouvé.</li>}
+              {results.length === 0 && <li className="text-sm text-gray-700">{t("search.none")}</li>}
               {results.map((r) => (
                 <li key={r.id} className="flex items-center justify-between rounded-xl border border-gray-300 px-4 py-2">
-                  <span className="text-sm text-gray-900">{r.firstName} {r.lastName}{r.email ? `, ${r.email}` : ""}{r.active ? "" : " (inactive)"}</span>
+                  <span className="text-sm text-gray-900">{r.firstName} {r.lastName}{r.email ? `, ${r.email}` : ""}{r.active ? "" : t("search.inactive")}</span>
                   <button
                     type="button"
                     onClick={() => pick(r)}
                     className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   >
-                    Fusionner avec cette fiche<span className="sr-only"> ({r.firstName} {r.lastName})</span>
+                    {t.rich("search.choose", { firstName: r.firstName, lastName: r.lastName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </button>
                 </li>
               ))}
@@ -299,21 +289,21 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
       {step === "preview" && other && preview && (
         <section aria-labelledby="preview-heading" className="space-y-6">
           <h2 id="preview-heading" tabIndex={-1} ref={previewHeadingRef} className="text-lg font-semibold text-gray-900 focus:outline-none">
-            Aperçu de la fusion avec {other.firstName} {other.lastName}
+            {t("preview.heading", { firstName: other.firstName, lastName: other.lastName })}
           </h2>
           {error && (
             <p role="alert" className="rounded-lg border border-red-400 bg-red-50 px-4 py-2 text-sm text-red-900">{error}</p>
           )}
-          {loading && <p className="text-sm text-gray-700">Mise à jour de l&apos;aperçu…</p>}
+          {loading && <p className="text-sm text-gray-700">{t("preview.updating")}</p>}
 
           <fieldset className="space-y-3 rounded-xl border border-gray-300 p-4">
-            <legend className="px-1 text-sm font-semibold text-gray-900">Champs du profil à conserver</legend>
+            <legend className="px-1 text-sm font-semibold text-gray-900">{t("fields.title")}</legend>
             {preview.fieldDiffs.filter((d) => d.differs).length === 0 && (
-              <p className="text-sm text-gray-700">Les deux fiches ont les mêmes valeurs pour ces champs.</p>
+              <p className="text-sm text-gray-700">{t("fields.same")}</p>
             )}
             {preview.fieldDiffs.filter((d) => d.differs).map((d) => (
               <fieldset key={d.field} className="space-y-1">
-                <legend className="text-sm font-medium text-gray-900">{FIELD_LABEL[d.field]}</legend>
+                <legend className="text-sm font-medium text-gray-900">{t(`names.${d.field}`)}</legend>
                 {(["keep", "absorb"] as const).map((choice) => (
                   <label key={choice} className={RADIO_ROW}>
                     <input
@@ -324,8 +314,8 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
                       className="h-4 w-4"
                     />
                     {choice === "keep"
-                      ? `Garder « ${fieldValueLabel(d.keepValue, d.field)} » (${member.firstName} ${member.lastName})`
-                      : `Prendre « ${fieldValueLabel(d.absorbValue, d.field)} » (${other.firstName} ${other.lastName})`}
+                      ? t("fields.keep", { value: fieldValueLabel(t, d.keepValue, d.field), firstName: member.firstName, lastName: member.lastName })
+                      : t("fields.take", { value: fieldValueLabel(t, d.absorbValue, d.field), firstName: other.firstName, lastName: other.lastName })}
                   </label>
                 ))}
               </fieldset>
@@ -333,7 +323,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
           </fieldset>
 
           <fieldset className="space-y-1 rounded-xl border border-gray-300 p-4">
-            <legend className="px-1 text-sm font-semibold text-gray-900">Notes internes</legend>
+            <legend className="px-1 text-sm font-semibold text-gray-900">{t("notes.title")}</legend>
             {(["keep", "absorb", "concatenate"] as const).map((mode) => (
               <label key={mode} className={RADIO_ROW}>
                 <input
@@ -343,36 +333,36 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
                   onChange={() => updateChoices({ ...choices, notesMode: mode })}
                   className="h-4 w-4"
                 />
-                {mode === "keep" && `Garder les notes de ${member.firstName} ${member.lastName}`}
-                {mode === "absorb" && `Prendre les notes de ${other.firstName} ${other.lastName}`}
-                {mode === "concatenate" && "Mettre les deux notes à la suite"}
+                {mode === "keep" && t("notes.keep", { firstName: member.firstName, lastName: member.lastName })}
+                {mode === "absorb" && t("notes.take", { firstName: other.firstName, lastName: other.lastName })}
+                {mode === "concatenate" && t("notes.both")}
               </label>
             ))}
           </fieldset>
 
           <div className="rounded-xl border border-gray-300 p-4">
-            <h3 className="text-sm font-semibold text-gray-900">Ce qui sera déplacé</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{t("moved.title")}</h3>
             <table className="mt-2 w-full text-sm text-gray-800">
-              <caption className="sr-only">Nombre de lignes concernées par la fusion, par type</caption>
+              <caption className="sr-only">{t("moved.caption")}</caption>
               <thead>
                 <tr className="text-left">
-                  <th scope="col" className="font-medium">Donnée</th>
-                  <th scope="col" className="font-medium">Nombre</th>
+                  <th scope="col" className="font-medium">{t("moved.data")}</th>
+                  <th scope="col" className="font-medium">{t("moved.count")}</th>
                 </tr>
               </thead>
               <tbody>
                 {Object.entries(preview.counts.registrationsByStatus).map(([status, count]) => (
                   <tr key={status}>
-                    <td>Inscriptions {STATUS_LABEL[status] ?? status}</td>
+                    <td>{t("moved.registrations", { status: STATUSES.has(status) ? t(`statuses.${status as "active"}`) : status })}</td>
                     <td>{count}</td>
                   </tr>
                 ))}
-                <tr><td>Invitations</td><td>{preview.counts.invites}</td></tr>
-                <tr><td>Réponses aux questions</td><td>{preview.counts.answers}</td></tr>
-                <tr><td>Abonnements aux notifications du navigateur (supprimés, jamais déplacés)</td><td>{preview.counts.pushSubscriptionsDropped}</td></tr>
-                <tr><td>Résultats d&apos;envoi repris sur l&apos;adresse conservée</td><td>{preview.counts.deliveryOutcomesReassigned}</td></tr>
+                <tr><td>{t("moved.invites")}</td><td>{preview.counts.invites}</td></tr>
+                <tr><td>{t("moved.answers")}</td><td>{preview.counts.answers}</td></tr>
+                <tr><td>{t("moved.push")}</td><td>{preview.counts.pushSubscriptionsDropped}</td></tr>
+                <tr><td>{t("moved.deliveries")}</td><td>{preview.counts.deliveryOutcomesReassigned}</td></tr>
                 {preview.counts.sectorLeadersToReview > 0 && (
-                  <tr><td>Responsables de secteur à vérifier à la main (email non repris automatiquement)</td><td>{preview.counts.sectorLeadersToReview}</td></tr>
+                  <tr><td>{t("moved.leaders")}</td><td>{preview.counts.sectorLeadersToReview}</td></tr>
                 )}
               </tbody>
             </table>
@@ -380,7 +370,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
 
           {preview.conflicts.length > 0 && (
             <div className="rounded-xl border border-amber-400 bg-amber-50 p-4">
-              <h3 className="text-sm font-semibold text-gray-900">Points à vérifier</h3>
+              <h3 className="text-sm font-semibold text-gray-900">{t("conflicts.title")}</h3>
               <ul className="mt-2 space-y-3 text-sm text-gray-900">
                 {preview.conflicts.map((c) => <ConflictItem key={conflictKey(c)} conflict={c} choices={choices} onChange={updateChoices} />)}
               </ul>
@@ -396,17 +386,17 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
                 className="h-4 w-4"
                 aria-describedby="send-links-hint"
               />
-              Envoyer les nouveaux liens personnels à l&apos;adresse conservée
+              {t("links.label")}
             </label>
             <p id="send-links-hint" className="ml-6 text-xs text-gray-600">
-              Un email est envoyé à l&apos;adresse de {member.firstName} {member.lastName} avec les liens des inscriptions et invitations déplacées.
+              {t("links.hint", { firstName: member.firstName, lastName: member.lastName })}
             </p>
           </div>
 
           <div className="rounded-xl border border-gray-400 p-4">
-            <h3 className="text-sm font-semibold text-gray-900">Résumé avant confirmation</h3>
+            <h3 className="text-sm font-semibold text-gray-900">{t("summary.title")}</h3>
             <p className="mt-1 text-sm text-gray-800">
-              La fiche de {other.firstName} {other.lastName} sera désactivée et vidée de ses informations personnelles. Cette action est irréversible. Les liens personnels déplacés seront régénérés : les anciens liens ne fonctionneront plus.
+              {t("summary.text", { firstName: other.firstName, lastName: other.lastName })}
             </p>
             <button
               type="button"
@@ -415,11 +405,11 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
               aria-describedby={blockingUnresolved > 0 ? "merge-remaining-conflicts" : previewPending ? "merge-preview-pending" : undefined}
               className="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
             >
-              Fusionner les deux fiches
+              {t("confirm.open")}
             </button>
             {blockingUnresolved === 0 && previewPending && (
               <p id="merge-preview-pending" className="mt-2 text-sm text-gray-700">
-                {previewFailed ? "L'aperçu n'a pas pu être mis à jour : réessayez avant de confirmer." : "Attendez la mise à jour de l'aperçu avant de confirmer."}
+                {previewFailed ? t("confirm.notUpdated") : t("confirm.wait")}
               </p>
             )}
             {previewFailed && other && (
@@ -428,20 +418,20 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
                 onClick={() => void loadPreview(other, choices)}
                 className="mt-2 rounded-lg border border-gray-400 px-3 py-1.5 text-sm font-medium text-gray-900 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                Réessayer l&apos;aperçu
+                {t("preview.retry")}
               </button>
             )}
             {blockingUnresolved > 0 && (
               <p id="merge-remaining-conflicts" className="mt-2 text-sm text-red-800">
-                {blockingUnresolved} choix restant{blockingUnresolved > 1 ? "s" : ""} avant de confirmer.
+                {t("confirm.left", { count: blockingUnresolved })}
               </p>
             )}
           </div>
 
           {confirmOpen && (
-            <ModalShell title="Confirmer la fusion" onClose={closeConfirm} role="alertdialog" busy={busy} describedBy="merge-confirm-desc">
+            <ModalShell title={t("confirm.title")} onClose={closeConfirm} role="alertdialog" busy={busy} describedBy="merge-confirm-desc">
               <p id="merge-confirm-desc" className="text-sm text-gray-800">
-                Fusionner {other.firstName} {other.lastName} dans {member.firstName} {member.lastName} ? Cette action est irréversible : la fiche absorbée sera désactivée et vidée, et les liens personnels déplacés seront régénérés.
+                {t("confirm.text", { firstName: other.firstName, lastName: other.lastName, firstName2: member.firstName, lastName2: member.lastName })}
               </p>
               <div className="mt-4 flex justify-end gap-3">
                 <button
@@ -450,7 +440,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
                   aria-disabled={busy || undefined}
                   className="rounded-lg border border-gray-400 px-4 py-2 text-sm font-medium text-gray-800 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                 >
-                  Annuler
+                  {t("cancel")}
                 </button>
                 <button
                   type="button"
@@ -458,7 +448,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
                   aria-disabled={busy || undefined}
                   className="rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                 >
-                  {busy ? "Fusion en cours…" : "Confirmer la fusion"}
+                  {busy ? t("confirm.busy") : t("confirm.title")}
                 </button>
               </div>
             </ModalShell>
@@ -469,18 +459,18 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
       {step === "result" && result && (
         <section aria-labelledby="result-heading" className="space-y-4">
           <h2 id="result-heading" tabIndex={-1} ref={resultHeadingRef} className="text-lg font-semibold text-gray-900 focus:outline-none">
-            Fusion effectuée
+            {t("result.title")}
           </h2>
           <p className="text-sm text-gray-800">
-            {result.counts.registrationsMoved} inscription{result.counts.registrationsMoved > 1 ? "s" : ""} déplacée{result.counts.registrationsMoved > 1 ? "s" : ""}, {result.counts.invitesMoved} invitation{result.counts.invitesMoved > 1 ? "s" : ""} déplacée{result.counts.invitesMoved > 1 ? "s" : ""}.
+            {t("result.moved", { count: result.counts.registrationsMoved, invites: result.counts.invitesMoved })}
           </p>
           {result.resend && (
             <p className="text-sm text-gray-800">
-              Liens envoyés à l&apos;adresse conservée : {result.resend.sent} réussi{result.resend.sent > 1 ? "s" : ""}, {result.resend.failed} en échec.
+              {t("result.links", { count: result.resend.sent, failed: result.resend.failed })}
             </p>
           )}
           <Link href={`/admin/members/${member.id}`} className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Retour à la fiche de {member.firstName} {member.lastName}
+            {t("result.back", { firstName: member.firstName, lastName: member.lastName })}
           </Link>
         </section>
       )}
@@ -489,29 +479,30 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
 }
 
 function ConflictItem({ conflict: c, choices, onChange }: { conflict: Conflict; choices: Choices; onChange: (c: Choices) => void }) {
+  const t = useTranslations("memberMerge")
   if (c.kind === "same_shift") {
-    return <li>Les deux fiches étaient inscrites au créneau « {c.shiftLabel} » : {c.resolvedBy === "rank" ? "l'inscription la plus avancée est conservée, l'autre est annulée." : "une des deux inscriptions a été conservée (statuts équivalents), l'autre est annulée."}</li>
+    return <li>{t(c.resolvedBy === "rank" ? "conflicts.sameShiftRank" : "conflicts.sameShift", { shiftLabel: c.shiftLabel })}</li>
   }
   if (c.kind === "overlap") {
-    return <li>Les créneaux « {c.labels[0]} » et « {c.labels[1]} » se chevauchent désormais pour cette personne. À vérifier après la fusion.</li>
+    return <li>{t("conflicts.overlap", { first: c.labels[0], second: c.labels[1] })}</li>
   }
   if (c.kind === "role_limit") {
-    return <li>Le poste « {c.roleName} » dépasse sa limite ({c.count} créneaux pour une limite de {c.limit}). À vérifier après la fusion.</li>
+    return <li>{t("conflicts.roleLimit", { roleName: c.roleName, count: c.count, limit: c.limit })}</li>
   }
   if (c.kind === "min_age") {
-    return <li>Le créneau « {c.shiftLabel} » demande un âge minimum de {c.minAge} ans. À vérifier après la fusion.</li>
+    return <li>{t("conflicts.minAge", { shiftLabel: c.shiftLabel, minAge: c.minAge })}</li>
   }
   if (c.kind === "reserved_role") {
-    return <li>Le créneau « {c.shiftLabel} » est réservé aux membres ayant une étiquette particulière, que cette fiche n&apos;a pas après fusion. À vérifier après la fusion.</li>
+    return <li>{t("conflicts.reservedTag", { shiftLabel: c.shiftLabel })}</li>
   }
   if (c.kind === "reserved_answer") {
-    return <li>Le créneau « {c.shiftLabel} » est réservé à une réponse à une question, que cette fiche n&apos;a pas après fusion. À vérifier après la fusion.</li>
+    return <li>{t("conflicts.reservedAnswer", { shiftLabel: c.shiftLabel })}</li>
   }
   if (c.kind === "same_question") {
     return (
       <li>
         <fieldset>
-          <legend>Les deux fiches ont répondu différemment à une même question. Quelle réponse garder ?{c.blocking ? " (obligatoire)" : ""}</legend>
+          <legend>{t(c.blocking ? "conflicts.questionRequired" : "conflicts.question")}</legend>
           {(["keep", "absorb"] as const).map((choice) => (
             <label key={choice} className={`mr-4 inline-flex ${RADIO_ROW}`}>
               <input
@@ -520,7 +511,7 @@ function ConflictItem({ conflict: c, choices, onChange }: { conflict: Conflict; 
                 checked={choices.answerConflicts[c.questionId] === choice}
                 onChange={() => onChange({ ...choices, answerConflicts: { ...choices.answerConflicts, [c.questionId]: choice } })}
               />
-              {choice === "keep" ? "Garder la réponse actuelle" : "Prendre la réponse de la fiche absorbée"}
+              {choice === "keep" ? t("conflicts.keepAnswer") : t("conflicts.takeAnswer")}
             </label>
           ))}
         </fieldset>
@@ -532,8 +523,7 @@ function ConflictItem({ conflict: c, choices, onChange }: { conflict: Conflict; 
     <li>
       <fieldset>
         <legend>
-          Les deux fiches ont été invitées au même événement{c.resolvedBy === "used_first" ? " (l'invitation déjà utilisée est conservée)" : ", laquelle garder ?"}
-          {c.resolvedBy !== "used_first" && c.blocking ? " (obligatoire)" : ""}
+          {t(c.resolvedBy === "used_first" ? "conflicts.inviteUsed" : c.blocking ? "conflicts.inviteRequired" : "conflicts.invite")}
         </legend>
         {c.resolvedBy !== "used_first" && (["keep", "absorb"] as const).map((choice) => (
           <label key={choice} className={`mr-4 inline-flex ${RADIO_ROW}`}>
@@ -543,7 +533,7 @@ function ConflictItem({ conflict: c, choices, onChange }: { conflict: Conflict; 
               checked={choices.inviteConflicts[c.eventId] === choice}
               onChange={() => onChange({ ...choices, inviteConflicts: { ...choices.inviteConflicts, [c.eventId]: choice } })}
             />
-            {choice === "keep" ? "Garder l'invitation actuelle" : "Prendre l'invitation de la fiche absorbée"}
+            {choice === "keep" ? t("conflicts.keepInvite") : t("conflicts.takeInvite")}
           </label>
         ))}
       </fieldset>

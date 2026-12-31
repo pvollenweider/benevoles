@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import { AddMemberModal } from "@/components/admin/members/MemberFormModals"
 import ImportModal from "@/components/admin/members/ImportModal"
 import { MEMBER_TAGS_HINT } from "@/lib/role-reservation"

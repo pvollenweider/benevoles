@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import { useLayoutEffect, useRef, useState } from "react"
 import ModalShell from "@/components/admin/ModalShell"
 import ImportModal from "@/components/admin/members/ImportModal"

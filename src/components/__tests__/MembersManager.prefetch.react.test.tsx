@@ -6,7 +6,7 @@
 
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render } from "@testing-library/react"
+import { cleanup, render } from "@/i18n/testing-render"
 import MembersManager from "@/components/admin/MembersManager"
 import type { Member } from "@/lib/members-list"
 

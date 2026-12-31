@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -10,9 +11,12 @@ import { COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { checkProposal, proposalOperationsSchema, sameBaseline } from "@/lib/mcp-change-proposals"
 import { proposalMoment, proposalReview } from "@/lib/mcp-change-review"
 import AssistantProposalReview from "@/components/admin/AssistantProposalReview"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Changements proposés" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("assistantProposal"))("pageTitle") }
+}
 
 const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -22,6 +26,7 @@ const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:
  * the event outgrew says so before the organiser tries to apply it.
  */
 export default async function ProposalReviewPage({ params }: { params: Promise<{ id: string; proposalId: string }> }) {
+  const t = await getTranslations("assistantProposal")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -38,11 +43,10 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
   if (!proposal) {
     return (
       <div className="space-y-4">
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Proposition introuvable</h1>
-        <p className="text-sm"><Link href={`/admin/events/${id}`} className={linkClass}>Retour à l&apos;événement</Link></p>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("gone.title")}</h1>
+        <p className="text-sm"><Link href={`/admin/events/${id}`} className={linkClass}>{t("backToEvent")}</Link></p>
         <p className="text-sm text-gray-800">
-          Cette proposition n&apos;attend plus de relecture : elle a été appliquée, rejetée, ou supprimée après 30 jours.
-          {" "}<Link href={`/admin/events/${id}/log`} className={linkClass}>Le journal de l&apos;événement</Link> en garde la trace.
+          {t.rich("gone.text", { link: (chunks) => <Link href={`/admin/events/${id}/log`} className={linkClass}>{chunks}</Link> })}
         </p>
       </div>
     )
@@ -73,6 +77,7 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
   )
 
   return (
+    <ViewTexts views={["assistantProposal"]}>
     <AssistantProposalReview
       eventId={id}
       eventTitle={event.title}
@@ -84,5 +89,6 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
       review={review}
       blocked={blocked}
     />
+    </ViewTexts>
   )
 }

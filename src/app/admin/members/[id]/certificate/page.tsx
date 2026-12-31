@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -11,15 +12,17 @@ import { orgTimeZone } from "@/lib/time-zone"
 import CertificateView from "@/components/admin/CertificateView"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
 import HelpLink from "@/components/admin/HelpLink"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const t = await getTranslations("certificate")
   const ctx = await getOrgContext()
-  if (!ctx) return { title: "Attestation de bénévolat" }
+  if (!ctx) return { title: t("title") }
   const { id } = await params
   const m = await ctx.db.volunteer.findFirst({ where: { id }, select: { firstName: true, lastName: true } })
-  return { title: m ? `Attestation de ${m.firstName} ${m.lastName}` : "Attestation de bénévolat" }
+  return { title: m ? t("titleName", { firstName: m.firstName, lastName: m.lastName }) : t("title") }
 }
 
 /**
@@ -29,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  * activity page it is linked from.
  */
 export default async function CertificatePage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations("certificate")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -43,10 +47,11 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
   const generatedAt = now.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
 
   return (
+    <ViewTexts views={["certificate"]}>
     <div className="max-w-3xl mx-auto space-y-4 print:max-w-none">
       <div className="print:hidden">
         <Link href={`/admin/members/${id}`} className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          <span aria-hidden="true">← </span>Retour à l&apos;activité de {data.member.firstName} {data.member.lastName}
+          <span aria-hidden="true">← </span>{t("back", { firstName: data.member.firstName, lastName: data.member.lastName })}
         </Link>
         <HelpLink route="/admin/members/[id]/certificate" />
       </div>
@@ -60,5 +65,6 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
         generatedAt={generatedAt}
       />
     </div>
+    </ViewTexts>
   )
 }

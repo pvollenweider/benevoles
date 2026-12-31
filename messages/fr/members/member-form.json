@@ -1,0 +1,36 @@
+{
+  "edit": {
+    "failed": "Erreur lors de la mise à jour.",
+    "title": "Modifier le membre",
+    "tagsHint": "bénévole, bar",
+    "save": "Enregistrer"
+  },
+  "required": "* champ obligatoire",
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "email": "Email",
+  "phone": "Téléphone",
+  "tags": "Étiquettes (séparées par des virgules)",
+  "notes": "Notes",
+  "active": "Membre actif",
+  "add": {
+    "failed": "Erreur lors de la création.",
+    "title": "Nouveau membre",
+    "tagsHint": "parent CM2, bar",
+    "create": "Créer"
+  },
+  "cancel": "Annuler",
+  "saving": "Enregistrement…",
+  "linksRenewed": "À l'enregistrement, les liens personnels de ce membre (y compris l'abonnement au calendrier) seront renouvelés\u00a0: ceux déjà envoyés à l'ancienne adresse ne fonctionneront plus, et les nouveaux seront envoyés à cette adresse pour ses événements à venir.",
+  "problems": {
+    "firstName": "Indiquez le prénom.",
+    "lastName": "Indiquez le nom.",
+    "email": "Indiquez une adresse email complète, ou laissez le champ vide."
+  },
+  "availability": {
+    "usually": "Disponible en général",
+    "optional": "(facultatif)",
+    "except": "Sauf / à savoir",
+    "exceptHint": "Une phrase courte, par exemple « pas le dimanche ». {count}/{max} caractères."
+  }
+}

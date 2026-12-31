@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
@@ -74,6 +75,7 @@ const FIELD = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-70
  * chronology below gets the new fact) and the focus stays on the result.
  */
 export default function MemberAbsences({ memberId, memberName, today, initialAbsences, hasEmail = true, hasSeries = false }: Props) {
+  const t = useTranslations("memberActivity")
   const router = useRouter()
   const [absences, setAbsences] = useState(initialAbsences)
   const [step, setStep] = useState<Step>({ kind: "closed" })
@@ -136,8 +138,8 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
     const checked = checkAbsenceRange({ fromDay: startedEdit ? today : fromValue || undefined, untilDay: until || undefined }, today)
     if (typeof checked === "string") {
       if (checked === "invalid") {
-        if (!fromValue) e.from = "Indiquez la date de début."
-        if (!until) e.until = "Indiquez la date de fin."
+        if (!fromValue) e.from = t("absences.noFrom")
+        if (!until) e.until = t("absences.noUntil")
         if (fromValue && until) e.from = ADMIN_ABSENCE_RANGE_ERRORS.invalid
       } else if (checked === "past") e.from = ADMIN_ABSENCE_RANGE_ERRORS.past
       else e.until = ADMIN_ABSENCE_RANGE_ERRORS[checked]
@@ -185,13 +187,13 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
         // A refusal about the dates: under its field, which takes the focus (read with its error).
         // Anything else: the alert under the form, the button keeping the focus.
         if (typeof data?.code === "string") refused(data.code, String(data.error), absenceId)
-        else setErrors({ form: typeof data?.error === "string" ? data.error : "L'aperçu n'a pas pu être calculé. Réessayez." })
+        else setErrors({ form: typeof data?.error === "string" ? data.error : t("absences.previewFailed") })
         return
       }
       setStep({ kind: "preview", absenceId, range: data.range as AbsenceRange, cancel: data.cancel as Line[], keep: (data.keep ?? []) as Line[] })
       setFocusRequest([byId(PREVIEW_TITLE_ID)])
     } catch {
-      setErrors({ form: "Connexion impossible : rien n'a changé. Réessayez." })
+      setErrors({ form: t("offline") })
     } finally {
       setBusy(false)
       setLoadingText("")
@@ -214,12 +216,12 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
       ({ ok, data } = await post({ fromDay: range.fromDay, untilDay: range.untilDay, ...(absenceId ? { absenceId } : {}) }))
     } catch {
       setBusy(false)
-      refused(null, "Connexion impossible : rien n'a changé. Réessayez.", absenceId)
+      refused(null, t("offline"), absenceId)
       return
     }
     setBusy(false)
     if (!ok || !data?.absence) {
-      refused(data?.code, typeof data?.error === "string" ? data.error : "L'absence n'a pas pu être enregistrée. Réessayez.", absenceId)
+      refused(data?.code, typeof data?.error === "string" ? data.error : t("absences.saveFailed"), absenceId)
       return
     }
     const saved = data.absence as AbsenceView
@@ -259,10 +261,10 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
       const res = await fetch(`/api/admin/members/${encodeURIComponent(memberId)}/absences/${encodeURIComponent(absence.id)}`, { method: "DELETE" })
       if (!res.ok) {
         const body = await res.json().catch(() => null)
-        failed = typeof body?.error === "string" ? body.error : "L'absence n'a pas pu être modifiée. Réessayez."
+        failed = typeof body?.error === "string" ? body.error : t("absences.changeFailed")
       }
     } catch {
-      failed = "Connexion impossible : rien n'a changé. Réessayez."
+      failed = t("offline")
     }
     setBusy(false)
     setEnding(null)
@@ -283,11 +285,11 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
   return (
     <section id={REGION_ID} aria-labelledby={TITLE_ID} className="bg-white rounded-xl border border-gray-200 p-4">
       <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{MEMBER_ABSENCE_TITLE}</h2>
-      <p className="text-sm text-gray-700 mt-1 max-w-prose">{MEMBER_ABSENCE_INTRO} <DocMoreLink href={MEMBER_ABSENCE_DOC_LINK} about="les absences" /></p>
+      <p className="text-sm text-gray-700 mt-1 max-w-prose">{MEMBER_ABSENCE_INTRO} <DocMoreLink href={MEMBER_ABSENCE_DOC_LINK} about={t("absences.title")} /></p>
 
       {result && (
-        <div id={RESULT_ID} tabIndex={-1} role="group" aria-label="Résultat" className={`mt-3 rounded-lg border p-3 text-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 forced-colors:border-[CanvasText] ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
-          <p>{result.error ? `Erreur : ${result.text}` : result.text}</p>
+        <div id={RESULT_ID} tabIndex={-1} role="group" aria-label={t("absences.result")} className={`mt-3 rounded-lg border p-3 text-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 forced-colors:border-[CanvasText] ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
+          <p>{result.error ? t("absences.error", { message: result.text }) : result.text}</p>
           {result.kept.length > 0 && (
             <ul role="list" className="mt-2 list-disc pl-5 space-y-1">
               {result.kept.map((line, i) => <li key={i}>{line}</li>)}
@@ -313,7 +315,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                 {step.kind === "closed" && !asking && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button id={changeId(absence.id)} type="button" onClick={() => open(absence)} aria-disabled={busy || undefined} className={quietButton}>
-                      Changer les dates<span className="sr-only"> : {label}</span>
+                      {t.rich("absences.change", { label, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     <button
                       id={endId(absence.id)}
@@ -345,10 +347,10 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                        
                         className={`inline-flex items-center justify-center min-h-10 bg-red-700 text-white rounded-lg px-4 py-1.5 text-sm font-medium hover:bg-red-800 aria-disabled:opacity-60 forced-colors:border forced-colors:border-[ButtonText] ${dangerFocus}`}
                       >
-                        {busy ? "Envoi en cours…" : memberAbsenceEndButton(started)}
+                        {busy ? t("absences.sending") : memberAbsenceEndButton(started)}
                       </button>
                       <button id={keepId(absence.id)} type="button" onClick={() => keepAbsence(absence)} aria-disabled={busy || undefined} className={quietButton}>
-                        Non, garder
+                        {t("absences.keep")}
                       </button>
                     </div>
                   </div>
@@ -369,9 +371,9 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
         <form noValidate onSubmit={(e) => void preview(e)} className="mt-3 space-y-3">
           <p id={HINT_ID} className="text-sm text-gray-700">{MEMBER_ABSENCE_HINT}</p>
           <fieldset className="grid gap-3 sm:grid-cols-2 max-w-md">
-            <legend className="sr-only">Dates de l&apos;absence</legend>
+            <legend className="sr-only">{t("absences.dates")}</legend>
             <div>
-              <label htmlFor={FROM_ID} className="block text-sm font-medium text-gray-900">Du</label>
+              <label htmlFor={FROM_ID} className="block text-sm font-medium text-gray-900">{t("absences.from")}</label>
               <input
                 id={FROM_ID}
                 type="date"
@@ -387,10 +389,10 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                 className={`${FIELD} ${startedEdit ? "bg-gray-100" : ""}`}
               />
               {startedEdit && <p id={STARTED_ID} className="text-xs text-gray-700 mt-1">{MEMBER_ABSENCE_STARTED}</p>}
-              {errors.from && <p id={`${FROM_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.from}</p>}
+              {errors.from && <p id={`${FROM_ID}-error`} className="text-sm text-red-800 mt-1">{t("absences.error", { message: errors.from })}</p>}
             </div>
             <div>
-              <label htmlFor={UNTIL_ID} className="block text-sm font-medium text-gray-900">Au</label>
+              <label htmlFor={UNTIL_ID} className="block text-sm font-medium text-gray-900">{t("absences.until")}</label>
               <input
                 id={UNTIL_ID}
                 type="date"
@@ -404,14 +406,14 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                 aria-describedby={describedBy(errors.until, UNTIL_ID)}
                 className={FIELD}
               />
-              {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">Erreur : {errors.until}</p>}
+              {errors.until && <p id={`${UNTIL_ID}-error`} className="text-sm text-red-800 mt-1">{t("absences.error", { message: errors.until })}</p>}
             </div>
           </fieldset>
           {/* The length and the range in words, said once the dates settle (critique F6). */}
           <p role="status" className="text-sm text-gray-800 empty:hidden">
             {summary && <>{summary.text}{summary.warning && <> <span className="block font-semibold text-gray-900">{summary.warning}</span></>}</>}
           </p>
-          <p id={FORM_ERROR_ID} role="alert" className="text-sm text-red-800 empty:hidden">{errors.form ? `Erreur : ${errors.form}` : ""}</p>
+          <p id={FORM_ERROR_ID} role="alert" className="text-sm text-red-800 empty:hidden">{errors.form ? t("absences.error", { message: errors.form }) : ""}</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="submit" aria-disabled={busy || undefined} className={primaryButton}>{MEMBER_ABSENCE_PREVIEW}</button>
             <button type="button" onClick={close} aria-disabled={busy || undefined} className={quietButton}>{MEMBER_ABSENCE_CLOSE}</button>
@@ -448,7 +450,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void confirm()} aria-describedby={`${PREVIEW_TITLE_ID}-before`} aria-disabled={busy || undefined} className={primaryButton}>
-              {busy ? "Enregistrement…" : MEMBER_ABSENCE_CONFIRM}
+              {busy ? t("absences.saving") : MEMBER_ABSENCE_CONFIRM}
             </button>
             <button type="button" onClick={back} aria-disabled={busy || undefined} className={quietButton}>{MEMBER_ABSENCE_BACK}</button>
           </div>
