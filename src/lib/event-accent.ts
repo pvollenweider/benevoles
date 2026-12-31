@@ -20,10 +20,9 @@ export type EventAccent = {
   focus: string
   /** Small swatch (admin form, lists). */
   swatch: string
-  label: string
 }
 
-const ACCENTS: Record<ColorKey, Omit<EventAccent, "label" | "swatch">> = {
+const ACCENTS: Record<ColorKey, Omit<EventAccent, "swatch">> = {
   blue:    { band: "bg-blue-700 text-white",    soft: "text-blue-100",    focus: "focus-visible:outline-white" },
   amber:   { band: "bg-amber-800 text-white",   soft: "text-amber-100",   focus: "focus-visible:outline-white" },
   pink:    { band: "bg-pink-700 text-white",    soft: "text-pink-100",    focus: "focus-visible:outline-white" },
@@ -50,5 +49,5 @@ export function isAccentKey(key: unknown): key is ColorKey {
 export function eventAccent(key: string | null | undefined): EventAccent | null {
   if (!isAccentKey(key)) return null
   const option = COLOR_OPTIONS.find((o) => o.key === key)!
-  return { ...ACCENTS[key], swatch: option.swatch, label: option.label }
+  return { ...ACCENTS[key], swatch: option.swatch }
 }

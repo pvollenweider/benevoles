@@ -4,6 +4,7 @@
 import emailLog from "../../../messages/fr/communication/email-log.json"
 import groupLinks from "../../../messages/fr/communication/group-links.json"
 import invitations from "../../../messages/fr/communication/invitations.json"
+import messageVariables from "../../../messages/fr/communication/message-variables.json"
 import reminders from "../../../messages/fr/communication/reminders.json"
 import sendBatches from "../../../messages/fr/communication/send-batches.json"
 import sentMessages from "../../../messages/fr/communication/sent-messages.json"
@@ -15,6 +16,7 @@ export const communicationViews = {
   emailLog,
   groupLinks,
   invitations,
+  messageVariables,
   reminders,
   sendBatches,
   sentMessages,

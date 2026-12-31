@@ -42,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function MemberActivityPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("memberActivity")
   const tFacts = await getTranslations("memberFacts")
+  const tShared = await getTranslations("organiserCommon")
   const tRecord = await getTranslations("memberRecord")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
@@ -66,7 +67,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
     { id: member.id, addressHash: member.email ? addressHash(member.email, env.AUTH_SECRET) : null },
   ])
   const status = statuses.get(member.id) ?? { kind: "ok" as const }
-  const statusSentence = addressStatusSentence(status, fmtDay)
+  const statusSentence = addressStatusSentence(tShared, status, fmtDay)
   const deletion = (await loadMemberDeletionEligibility(ctx.db, member.id)) ?? { eligible: false as const, reason: t("notFound") }
   // Erasure of personal data (#516): the counts of the confirmation's recap, or why it can't apply.
   const erasurePreview = await loadMemberErasurePreview(ctx.db, member.id)

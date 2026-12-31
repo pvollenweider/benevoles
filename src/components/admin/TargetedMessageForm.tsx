@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
 import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, recipientCountFailure, recipientCountOutcome, type Audience, type RecipientCountOutcome } from "@/lib/targeted-message"
 import { sendProblems, hasUnfilledPlaceholder, VARIABLES } from "@/lib/message-template"
-import { filterTemplates, groupTemplatesByCategory, TEMPLATE_SEARCH_THRESHOLD } from "@/lib/message-template-category"
+import { categoryName, filterTemplates, groupTemplatesByCategory, TEMPLATE_SEARCH_THRESHOLD } from "@/lib/message-template-category"
 import { announce } from "@/lib/announce"
 import type { NoteMessage } from "@/lib/team-notes"
 import RequiredMark from "@/components/RequiredMark"
@@ -54,6 +54,8 @@ type DryRun = { recipients: number; pushDevices?: number; waitlistOnly?: number;
 export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft, note }: Props) {
   const t = useTranslations("writeMessage")
   const tMessage = useTranslations("targetedMessage")
+  const tVariables = useTranslations("messageVariables")
+  const nameOfCategory = (category: string) => categoryName(tVariables, category)
   const audienceGone = draft?.audienceGone ?? (note?.gone ? t("audience.choose") : note?.posteGone ? t("audience.noteGone", { poste: note.roleName }) : null)
   const prefill = draft ?? (note && !note.gone ? note : undefined)
   const router = useRouter()
@@ -112,8 +114,8 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   const audienceKey = audience ? JSON.stringify(audience) : ""
   const audienceMissing = audience === null
   // Template variables and `[à compléter]` (#482, #1414) checked as the text is typed, with the same rule as the server.
-  const subjectProblems = sendProblems(subject, kind)
-  const messageProblems = sendProblems(message, kind)
+  const subjectProblems = sendProblems(tVariables, subject, kind)
+  const messageProblems = sendProblems(tVariables, message, kind)
   // Fields whose text itself must be corrected (variable or `[à compléter]`), for the summary.
   const subjectMissing = subject.trim().length === 0
   const messageMissing = message.trim().length === 0
@@ -153,12 +155,12 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   const countFailure = !counting && dryFor && !dryFor.outcome.ok ? recipientCountFailure(t, dryFor.outcome.reason) : null
 
   // The picker (#1414): grouped by category, filtered by the search field once the list is long.
-  const filteredTemplates = filterTemplates(templates, templateQuery)
+  const filteredTemplates = filterTemplates(templates, templateQuery, nameOfCategory)
   const filteredCount = filteredTemplates.length
   const templateGroups = groupTemplatesByCategory(filteredTemplates)
   const searchableTemplates = templates.length >= TEMPLATE_SEARCH_THRESHOLD
   // A filtered-out choice would leave the select blank: clear it instead.
-  const clearsTemplateSelection = (query: string) => Boolean(templateId) && !filterTemplates(templates, query).some((t) => t.id === templateId)
+  const clearsTemplateSelection = (query: string) => Boolean(templateId) && !filterTemplates(templates, query, nameOfCategory).some((t) => t.id === templateId)
 
   const [restartCount, setRestartCount] = useState(0)
   useEffect(() => { if (sent || scheduled) resultRef.current?.focus() }, [sent, scheduled])
@@ -319,7 +321,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
         <select id={`${id}-template`} value={templateId} onChange={(e) => setTemplateId(e.target.value)} aria-describedby={`${id}-template-hint`} className="input flex-1 min-w-48">
           <option value="">{t("templates.choose")}</option>
           {templateGroups.map((group) => (
-            <optgroup key={group.category} label={group.category}>
+            <optgroup key={group.category} label={nameOfCategory(group.category)}>
               {group.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </optgroup>
           ))}

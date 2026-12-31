@@ -23,5 +23,6 @@
   "copyFailed": "Copie impossible : le lien est sélectionné, copiez-le.",
   "shared": "Lien partagé.",
   "shareFailed": "Partage impossible : utilisez « Copier le lien ».",
-  "copiedNamed": "Lien copié : « {name} »."
+  "copiedNamed": "Lien copié : « {name} ».",
+  "registrations": "{count, plural, =0 {Aucune inscription par ce lien pour l'instant} one {{count} inscription par ce lien} other {{count} inscriptions par ce lien}}"
 }

@@ -8,12 +8,12 @@ import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSubmit } from "@/lib/use-submit"
 import FormStatus from "@/components/FormStatus"
-import { ORGANIZER_ROLE, OWNER_ROLE, ROLE_LABEL, type OrgRole } from "@/lib/permissions"
+import { ORGANIZER_ROLE, OWNER_ROLE, type OrgRole } from "@/lib/permissions"
 import DocTopicLink from "@/components/admin/DocTopicLink"
 import { SECTION_DOC_LINKS, docHref } from "@/lib/help-links"
 import { looksLikeEmail } from "@/lib/email-format"
+import { textForCode } from "@/lib/text-for-code"
 
-const roleLabel = (role: string) => ROLE_LABEL[role as OrgRole] ?? role
 
 type Admin = {
   id: string
@@ -124,7 +124,7 @@ export default function AdminsManager({
       router.refresh()
       return
     }
-    setStatus(t("role.changed", { name: admin.name, role: roleLabel(role).toLowerCase() }))
+    setStatus(t("role.changed", { name: admin.name, role: (textForCode(t, "roleNames", role) ?? role).toLowerCase() }))
     selectOf(admin.id)?.focus()
   }
 
@@ -197,7 +197,7 @@ export default function AdminsManager({
                   <div key={r} className="flex items-start gap-2">
                     <input id={`${id}-role-${r}`} type="radio" name={`${id}-role`} checked={form.role === r} onChange={() => setForm((f) => ({ ...f, role: r }))} aria-describedby={`${id}-role-${r}-help`} className="mt-0.5 h-4 w-4" />
                     <div>
-                      <label htmlFor={`${id}-role-${r}`} className="text-sm text-gray-800">{ROLE_LABEL[r]}</label>
+                      <label htmlFor={`${id}-role-${r}`} className="text-sm text-gray-800">{t(`roleNames.${r}`)}</label>
                       <p id={`${id}-role-${r}-help`} className="text-xs text-gray-600">{t(`role.help.${r}`)}</p>
                     </div>
                   </div>
@@ -243,7 +243,7 @@ export default function AdminsManager({
                     )}
                   </div>
                   <p className="text-xs text-gray-600 truncate">{admin.email}</p>
-                  {!canManage && <p className="text-xs text-gray-700">{t("role.line", { role: roleLabel(admin.role) })}</p>}
+                  {!canManage && <p className="text-xs text-gray-700">{t("role.line", { role: textForCode(t, "roleNames", admin.role) ?? admin.role })}</p>}
                 </div>
                 {canManage && (() => {
                   const current = draft[admin.id] ?? (admin.role as OrgRole)
@@ -261,8 +261,8 @@ export default function AdminsManager({
                           aria-describedby={roleErrorFor === admin.id && error ? `${id}-error` : undefined}
                           className="text-xs border border-gray-500 rounded-lg px-2 py-1 bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         >
-                          <option value={OWNER_ROLE}>{ROLE_LABEL.admin}</option>
-                          <option value={ORGANIZER_ROLE}>{ROLE_LABEL.organizer}</option>
+                          <option value={OWNER_ROLE}>{t("roleNames.admin")}</option>
+                          <option value={ORGANIZER_ROLE}>{t("roleNames.organizer")}</option>
                         </select>
                         {pendingChange && (
                           <button

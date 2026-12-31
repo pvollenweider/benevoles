@@ -16,7 +16,6 @@ export const ORGANIZER_ROLE = "organizer"
 export const ORG_ROLES = [OWNER_ROLE, ORGANIZER_ROLE] as const
 export type OrgRole = (typeof ORG_ROLES)[number]
 
-export const ROLE_LABEL: Record<OrgRole, string> = { admin: "Propriétaire", organizer: "Organisateur" }
 
 export const OWNER_ONLY_MESSAGE = "Réservé aux propriétaires de l'organisation. Demandez à un propriétaire de le faire."
 

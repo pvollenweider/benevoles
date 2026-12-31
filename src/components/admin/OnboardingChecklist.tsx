@@ -53,14 +53,14 @@ export default function OnboardingChecklist({ steps, viewerRole }: { steps: Onbo
                       step.done ? "text-gray-600" : "text-blue-700 hover:text-blue-900"
                     }`}
                   >
-                    {step.label}
+                    {t(`onboarding.steps.${step.id}.label`)}
                     {step.external && <span className="sr-only"> {t("onboarding.newTab")}</span>}
                   </Link>
                   <span className="text-gray-600">
                     {" "}— {step.done ? t("onboarding.done") : step.optional ? t("onboarding.optional") : isNext ? t("onboarding.next") : t("onboarding.toDo")}
                   </span>
                 </p>
-                <p className="text-xs text-gray-600 mt-0.5">{step.hint}</p>
+                <p className="text-xs text-gray-600 mt-0.5">{t(`onboarding.steps.${step.id}.hint`)}</p>
               </div>
             </li>
           )

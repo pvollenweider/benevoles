@@ -1,4 +1,4 @@
-import { CONNECTION_ERROR } from "@/lib/use-submit"
+import requestErrors from "../../../messages/fr/workspace/request-errors.json"
 /**
  * @vitest-environment jsdom
  */
@@ -537,7 +537,7 @@ describe("apiFetch review regressions (#1705)", () => {
     expect(button).not.toBeDisabled()
   })
 
-  it("shows CONNECTION_ERROR on a failed fetch during launch and keeps the same idempotencyKey on retry", async () => {
+  it("says the connection failed on a failed fetch during launch and keeps the same idempotencyKey on retry", async () => {
     let uuids = 0
     vi.stubGlobal("crypto", { randomUUID: () => `uuid-${++uuids}` })
     fetchMock
@@ -547,7 +547,7 @@ describe("apiFetch review regressions (#1705)", () => {
     view(data({ people: [{ ...data().people[0], targetMinutes: 360, targetRevision: 1 }, data().people[1]] }))
     const button = screen.getByRole("button", { name: "Générer une proposition" })
     fireEvent.click(button)
-    await waitFor(() => expect(status()).toHaveTextContent(CONNECTION_ERROR))
+    await waitFor(() => expect(status()).toHaveTextContent(requestErrors.connection))
     fireEvent.click(button)
     await waitFor(() => expect(screen.getByRole("heading", { name: "Proposition en cours" })).toHaveFocus())
     const firstBody = JSON.parse(fetchMock.mock.calls[0][1].body)

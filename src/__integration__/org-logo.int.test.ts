@@ -24,7 +24,7 @@ const tag = `int-logo-${Date.now()}`
 async function processed(color: string) {
   const png = await sharp({ create: { width: 800, height: 400, channels: 4, background: color } }).png().toBuffer()
   const result = await processLogo(png)
-  if (!result.ok) throw new Error(result.error)
+  if (!result.ok) throw new Error(result.problem)
   return result.logo
 }
 

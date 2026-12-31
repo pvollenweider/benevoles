@@ -77,6 +77,7 @@ const fieldValueLabel = (t: Texts, v: string | number | null, field: MergeableFi
 const RADIO_ROW = "flex items-center gap-2 min-h-6 py-1 text-sm text-gray-800"
 
 export default function MemberMergeFlow({ member, initialOther }: { member: MemberLite; initialOther?: MemberLite }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("memberMerge")
   const [step, setStep] = useState<"pick" | "preview" | "result">("pick")
   const [query, setQuery] = useState("")
@@ -207,7 +208,7 @@ export default function MemberMergeFlow({ member, initialOther }: { member: Memb
       // A server error page is not JSON: read it as a server error, never as a cut connection.
       const body = await res.json().catch(() => null)
       if (!res.ok || !body) {
-        setError(mergeFailureMessage(res.status, body))
+        setError(mergeFailureMessage(t, tRequest, res.status, body))
         setConfirmOpen(false)
         return
       }

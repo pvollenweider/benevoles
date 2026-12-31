@@ -13,7 +13,7 @@ import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import { dueDateInputValue, isMilestoneOverdue, milestoneChanges, MILESTONE_TITLE_MAX, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput, type OwnerOption } from "@/lib/milestones"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
-import { CONNECTION_ERROR, requestJson, useSubmit } from "@/lib/use-submit"
+import { useRequestJson, useSubmit } from "@/lib/use-submit"
 import { outcomeClass } from "@/lib/status-message"
 
 export type MilestoneRow = {
@@ -209,6 +209,7 @@ export default function MilestonesSection({
   /** The organisation's zone: a milestone is late once its due day is over there (#985). */
   timeZone: string
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("eventHome")
   const tConfirm = useTranslations("eventConfirmations")
   const [milestones, setMilestones] = useState(initialMilestones)
@@ -279,7 +280,7 @@ export default function MilestonesSection({
   async function runRemove(milestone: MilestoneRow) {
     setRemoving(true)
     setRemoveError(null)
-    const outcome = await requestJson(() => fetch(`/api/admin/events/${eventId}/milestones/${milestone.id}`, { method: "DELETE" }), t("milestones.deleteFailed", { title: milestone.title }), CONNECTION_ERROR)
+    const outcome = await requestJson(() => fetch(`/api/admin/events/${eventId}/milestones/${milestone.id}`, { method: "DELETE" }), t("milestones.deleteFailed", { title: milestone.title }), "connection")
     setRemoving(false)
     if (!outcome.ok) { setRemoveError(outcome.error); return }
     // The row's button that opened the dialog disappears with it: park the focus on the outcome.

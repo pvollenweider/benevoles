@@ -19,6 +19,7 @@ import MilestonesSection from "@/components/admin/MilestonesSection"
 import OnboardingChecklist from "@/components/admin/OnboardingChecklist"
 import PersonalLimitsEditor from "@/components/admin/PersonalLimitsEditor"
 import PublishToggle from "@/components/admin/PublishToggle"
+import { onboardingSteps } from "@/lib/onboarding"
 import { textsIn } from "../testing"
 import { outside, PSEUDO } from "./organiser-texts"
 
@@ -44,7 +45,7 @@ const screens: [string, ReactNode, string[]][] = [
   ["the milestones", <MilestonesSection key="s" eventId="e1" initialMilestones={[]} team={[]} timeZone="Europe/Zurich" />, []],
   ["the publication", <PublishToggle key="s" eventId="e1" currentStatus="draft" awaitingValidation />, []],
   ["what needs attention", <AttentionList key="s" items={[{ id: "a", severity: "high", eventTitle: "Fête", message: "Message", action: "Voir", href: "/x" } as never]} />, ["Fête", "Message", "Voir"]],
-  ["the first steps", <OnboardingChecklist key="s" steps={[{ id: "a", label: "Étape", href: "/x", done: true }, { id: "b", label: "Suite", href: "/y", done: false }, { id: "c", label: "Suite", href: "/y", done: false, optional: true }] as never} viewerRole="owner" />, ["Étape", "Suite"]],
+  ["the first steps", <OnboardingChecklist key="s" steps={onboardingSteps({ publicTitle: null, charterCustomized: false, timeZone: null, firstEventId: "e1", activeShiftCount: 1, publishedEventUrl: "/x", registrationCount: 0 })} viewerRole="owner" />, []],
 ]
 it.each(screens)("%s has no text outside the catalogue", (_name, ui, known) => {
   render(ui, { wrapper: textsIn(PSEUDO) })

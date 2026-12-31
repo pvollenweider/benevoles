@@ -1,6 +1,6 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { describeBulkFailure, describeSignupFailure as describe_, mergeFailureMessage, partialOutcome, type FailureInput } from "../form-errors"
+import { describeBulkFailure, describeSignupFailure as describe_, mergeFailureMessage, type FailureInput } from "../form-errors"
 import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRefusal } from "../signup-eligibility"
 
 const t = textsOf("signupErrors")
@@ -106,28 +106,29 @@ describe("describeSignupFailure", () => {
   })
 })
 
-describe("describeBulkFailure / partialOutcome", () => {
+const tRequest = textsOf("requestErrors")
+const tMerge = textsOf("memberMerge")
+
+describe("describeBulkFailure", () => {
   it("names the action and says whether anything was applied", () => {
-    expect(describeBulkFailure({ network: true }, "Retrait")).toMatchObject({ kind: "network", title: "Connexion interrompue", maybeRecorded: true })
-    expect(describeBulkFailure({ status: 409, body: { error: "Déjà responsable." } }, "Désignation")).toMatchObject({ kind: "conflict", title: "Désignation : refusé", hint: "Rien n'a été appliqué." })
-    expect(describeBulkFailure({ status: 500 }, "Retrait").retryable).toBe(true)
-    expect(partialOutcome(3, 0)).toBeNull()
-    expect(partialOutcome(3, 1)).toBe("3 inscriptions traitées, 1 inscription en échec : rechargez la liste et réessayez sur celles qui restent.")
+    expect(describeBulkFailure(tRequest, { network: true }, "Retrait")).toMatchObject({ kind: "network", title: "Connexion interrompue", maybeRecorded: true })
+    expect(describeBulkFailure(tRequest, { status: 409, body: { error: "Déjà responsable." } }, "Désignation")).toMatchObject({ kind: "conflict", title: "Désignation : refusé", hint: "Rien n'a été appliqué." })
+    expect(describeBulkFailure(tRequest, { status: 500 }, "Retrait").retryable).toBe(true)
   })
 })
 
 describe("mergeFailureMessage", () => {
   it("says nothing was changed when the server rolled the merge back", () => {
-    expect(mergeFailureMessage(500, { error: "La fusion n'a pas pu être faite. Rien n'a été modifié.", notApplied: true })).toBe("La fusion n'a pas pu être faite. Rien n'a été modifié.")
+    expect(mergeFailureMessage(tMerge, tRequest, 500, { error: "La fusion n'a pas pu être faite. Rien n'a été modifié.", notApplied: true })).toBe("La fusion n'a pas pu être faite. Rien n'a été modifié.")
   })
 
   it("reads a non-JSON error page as a server error, not a cut connection (regression)", () => {
-    const message = mergeFailureMessage(502, null)
+    const message = mergeFailureMessage(tMerge, tRequest, 502, null)
     expect(message).toContain("erreur du serveur")
     expect(message).not.toContain("Connexion interrompue")
   })
 
   it("keeps the server's refusal for a 409", () => {
-    expect(mergeFailureMessage(409, { error: "Une des deux fiches a déjà été fusionnée." })).toBe("Une des deux fiches a déjà été fusionnée.")
+    expect(mergeFailureMessage(tMerge, tRequest, 409, { error: "Une des deux fiches a déjà été fusionnée." })).toBe("Une des deux fiches a déjà été fusionnée.")
   })
 })

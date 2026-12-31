@@ -99,5 +99,6 @@
     "nobody": "Personne à relancer avec son lien actuel.",
     "people": "{count, plural, one {{count} personne sans réponse} other {{count} personnes sans réponse}}. Une personne contactée il y a moins de 48 h n'est pas relancée.",
     "withoutLink": "{count, plural, one {{count} personne sans réponse n'a plus de lien valable\u00a0: demandez de nouveau.} other {{count} personnes sans réponse n'ont plus de lien valable\u00a0: demandez de nouveau.}}"
-  }
+  },
+  "datesCount": "{count, plural, one {{count} date} other {{count} dates}} sur {total}"
 }

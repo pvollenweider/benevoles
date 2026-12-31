@@ -4,6 +4,10 @@
 import { describe, expect, it } from "vitest"
 import { organisationReport, organisationReportCsv, reportDays, type ReportEvent } from "../organisation-report"
 import { volunteerHourEntries, type HourRegistration } from "../volunteer-hours"
+import { textsOf } from "@/i18n/testing"
+
+const tExport = textsOf("membersExport")
+const tReport = textsOf("membersReport")
 
 const fete: ReportEvent = { id: "e1", title: "Fête du village", location: "Saint-Savin", startDate: "2026-06-12", endDate: "2026-06-13" }
 const repair: ReportEvent = { id: "e2", title: "Repair café", location: null, startDate: "2026-03-07", endDate: "2026-03-07" }
@@ -66,11 +70,11 @@ describe("organisation report per event (#1939)", () => {
 
   it("writes the CSV, with the valuation when a rate is set", () => {
     const r = report([reg("anna", fete, "2026-06-12", "18:00", "22:00", { checkedInAt: present })])
-    const plain = organisationReportCsv(r).split("\r\n")
+    const plain = organisationReportCsv(tExport, r).split("\r\n")
     expect(plain[0]).toBe("\uFEFFÉvénement;Lieu;Dates des créneaux;Bénévoles;Créneaux;Participations;Heures prévues;Heures attestées;Participations terminées avant la fin")
     expect(plain[1]).toBe("Fête du village;Saint-Savin;12.06.2026;1;1;1;4;4;0")
     expect(plain[2]).toBe("Total (1 événement);;;1;1;1;4;4;0")
-    const valued = organisationReportCsv(r, { cents: 1250, currency: "EUR", setAt: null } as never).split("\r\n")
+    const valued = organisationReportCsv(tExport, r, { cents: 1250, currency: "EUR", setAt: null } as never).split("\r\n")
     expect(valued[1].endsWith(";50;50;12.5;EUR")).toBe(true)
     expect(valued[2].endsWith(";50;50;12.5;EUR")).toBe(true)
   })
@@ -84,9 +88,9 @@ describe("organisation report per event (#1939)", () => {
 describe("organisation report wording (#1939)", () => {
   it("writes the period, days and hours in words", async () => {
     const { reportDaysLong, reportPeriodLabel, reportHours } = await import("../organisation-report")
-    expect(reportPeriodLabel("2026-01-01", "2026-12-31")).toBe("Du 1er janvier 2026 au 31 décembre 2026")
-    expect(reportDaysLong("2026-03-07", "2026-03-07")).toBe("7 mars 2026")
-    expect(reportDaysLong("2026-06-12", "2026-06-13")).toBe("du 12 juin 2026 au 13 juin 2026")
+    expect(reportPeriodLabel(tReport, "2026-01-01", "2026-12-31")).toBe("Du 1er janvier 2026 au 31 décembre 2026")
+    expect(reportDaysLong(tReport, "2026-03-07", "2026-03-07")).toBe("7 mars 2026")
+    expect(reportDaysLong(tReport, "2026-06-12", "2026-06-13")).toBe("du 12 juin 2026 au 13 juin 2026")
     expect(reportHours(780)).toBe("13\u00a0h")
     expect(reportHours(210)).toBe("3\u00a0h\u00a030")
     expect(reportHours(45)).toBe("45\u00a0min")
@@ -95,9 +99,9 @@ describe("organisation report wording (#1939)", () => {
   it("sums up the year with singular and plural, and the value when there is a rate", async () => {
     const { reportSummary } = await import("../organisation-report")
     const one = report([reg("anna", fete, "2026-06-12", "18:00", "22:00", { checkedInAt: present })])
-    expect(reportSummary(one)).toBe("1\u00a0événement, 1\u00a0bénévole, 4\u00a0h prévues dont 4\u00a0h attestées.")
+    expect(reportSummary(tReport, one)).toBe("1\u00a0événement, 1\u00a0bénévole, 4\u00a0h prévues dont 4\u00a0h attestées.")
     const two = report([reg("anna", fete, "2026-06-12", "18:00", "22:00"), reg("lucas", repair, "2026-03-07", "09:00", "12:00")])
-    expect(reportSummary(two, { attested: "0,00 €", rate: "25,00 € de l'heure" })).toBe(
+    expect(reportSummary(tReport, two, { attested: "0,00 €", rate: "25,00 € de l'heure" })).toBe(
       "2\u00a0événements, 2\u00a0bénévoles différents, 7\u00a0h prévues dont 0\u00a0min attestées. Valeur estimée des heures attestées : 0,00 € (25,00 € de l'heure).",
     )
   })

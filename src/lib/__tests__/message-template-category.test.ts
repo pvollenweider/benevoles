@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
-import { categoryRank, filterTemplates, groupTemplatesByCategory, OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "../message-template-category"
+import { categoryName, categoryRank, filterTemplates, groupTemplatesByCategory, OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "../message-template-category"
+import { textsOf } from "@/i18n/testing"
+
+const nameOf = (category: string) => categoryName(textsOf("messageVariables"), category)
 
 // Category grouping and search of the template picker (#1414).
 const templates = [
@@ -29,11 +32,17 @@ describe("template categories", () => {
   })
 
   it("filters on name, subject or category, ignoring accents and case", () => {
-    expect(filterTemplates(templates, "meteo").map((t) => t.id)).toEqual(["pluie", "chaleur"])
-    expect(filterTemplates(templates, "PLUIE").map((t) => t.id)).toEqual(["pluie"])
-    expect(filterTemplates(templates, "garer").map((t) => t.id)).toEqual(["parking"])
-    expect(filterTemplates(templates, "merci événement").map((t) => t.id)).toEqual(["merci"])
-    expect(filterTemplates(templates, "  ")).toHaveLength(templates.length)
-    expect(filterTemplates(templates, "introuvable")).toEqual([])
+    expect(filterTemplates(templates, "meteo", nameOf).map((t) => t.id)).toEqual(["pluie", "chaleur"])
+    expect(filterTemplates(templates, "PLUIE", nameOf).map((t) => t.id)).toEqual(["pluie"])
+    expect(filterTemplates(templates, "garer", nameOf).map((t) => t.id)).toEqual(["parking"])
+    expect(filterTemplates(templates, "merci événement", nameOf).map((t) => t.id)).toEqual(["merci"])
+    expect(filterTemplates(templates, "  ", nameOf)).toHaveLength(templates.length)
+    expect(filterTemplates(templates, "introuvable", nameOf)).toEqual([])
+  })
+
+  it("names every category from the catalogue, and an unknown one as it is stored", () => {
+    for (const category of TEMPLATE_CATEGORIES) expect(nameOf(category)).toBe(category)
+    expect(nameOf("Ancienne catégorie")).toBe("Ancienne catégorie")
+    expect(nameOf("toString")).toBe("toString")
   })
 })

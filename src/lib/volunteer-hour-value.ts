@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+
 /**
  * Valuing volunteer work (#867): hours given multiplied by an hourly rate the association chooses
  * in Paramètres, shown next to the hours in the event summary and the « Heures par bénévole »
@@ -50,10 +52,10 @@ export type HourRateInput =
   | { kind: "clear" }
   | { kind: "set"; cents: number; currency: HourRateCurrency }
   /** `field`: the control at fault, so the form marks that one only. */
-  | { kind: "error"; error: string; field: "rate" | "currency" }
+  | { kind: "error"; problem: HourRateProblem; field: "rate" | "currency" }
 
-export const RATE_FORMAT_ERROR = "Indiquez un montant positif, par exemple 28,50."
-export const CURRENCY_MISSING_ERROR = "Choisissez la devise du taux horaire."
+/** Why a rate is refused: a key of `rate.errors` in messages/fr/settings/org-settings.json. */
+export type HourRateProblem = "format" | "currency" | "zero" | "tooHigh"
 
 /**
  * The rate typed in Paramètres: empty clears the valuation; otherwise a positive amount with at
@@ -62,17 +64,17 @@ export const CURRENCY_MISSING_ERROR = "Choisissez la devise du taux horaire."
  */
 export function parseHourRateInput(rate: unknown, currency: unknown): HourRateInput {
   const raw = typeof rate === "number" ? String(rate) : typeof rate === "string" ? rate : rate == null ? "" : null
-  if (raw === null) return { kind: "error", error: RATE_FORMAT_ERROR, field: "rate" }
+  if (raw === null) return { kind: "error", problem: "format", field: "rate" }
   const text = raw.replace(/[\s  ']/g, "").replace(",", ".")
   if (text === "") return { kind: "clear" }
   if (!/^\d+(\.\d{1,2})?$/.test(text)) {
-    return { kind: "error", error: RATE_FORMAT_ERROR, field: "rate" }
+    return { kind: "error", problem: "format", field: "rate" }
   }
   const [units, decimals = ""] = text.split(".")
   const cents = Number(units) * 100 + Number(decimals.padEnd(2, "0"))
-  if (cents <= 0) return { kind: "error", error: "Le taux horaire doit être supérieur à zéro. Laissez le champ vide pour ne pas valoriser les heures.", field: "rate" }
-  if (cents > MAX_HOUR_RATE * 100) return { kind: "error", error: `Le taux horaire ne peut pas dépasser ${MAX_HOUR_RATE} par heure.`, field: "rate" }
-  if (!isHourRateCurrency(currency)) return { kind: "error", error: CURRENCY_MISSING_ERROR, field: "currency" }
+  if (cents <= 0) return { kind: "error", problem: "zero", field: "rate" }
+  if (cents > MAX_HOUR_RATE * 100) return { kind: "error", problem: "tooHigh", field: "rate" }
+  if (!isHourRateCurrency(currency)) return { kind: "error", problem: "currency", field: "currency" }
   return { kind: "set", cents, currency }
 }
 
@@ -101,7 +103,7 @@ export function hourRateFieldValue(cents: number | null | undefined): string {
 }
 
 /** « 25,00 CHF de l'heure ». */
-export const hourRateLabel = (rate: Pick<VolunteerHourRate, "cents" | "currency">): string => `${formatMoney(rate.cents, rate.currency)} de l'heure`
+export const hourRateLabel = (t: ReturnType<typeof useTranslations<"organiserCommon">>, rate: Pick<VolunteerHourRate, "cents" | "currency">): string => t("hourRate", { amount: formatMoney(rate.cents, rate.currency) })
 
 /** Amount in currency units for a CSV cell (a number, like the hours columns). */
 export const csvAmount = (cents: number): number => cents / 100

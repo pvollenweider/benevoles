@@ -5,7 +5,7 @@
 
 import { useTranslations } from "next-intl"
 import { useState } from "react"
-import { formatCoordinates, MAP_LINK_SR_SUFFIX, osmLink, parseCoordinates, type Coordinates } from "@/lib/map-link"
+import { formatCoordinates, osmLink, parseCoordinates, type Coordinates } from "@/lib/map-link"
 
 type Props = {
   id: string
@@ -69,7 +69,7 @@ export default function CoordinatesField({ id, value, onChange, hint, small }: P
           <>
             {" "}
             <a href={osmLink(stored)} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              {t.rich("check", { MAP_LINK_SR_SUFFIX, span: (chunks) => <span className="sr-only">{chunks}</span> })}
+              {t.rich("check", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </a>
           </>
         )}

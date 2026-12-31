@@ -8,7 +8,7 @@ import { useLayoutEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { flushSync } from "react-dom"
 import { deleteRoleRecap, type ActionRecap } from "@/lib/action-recap"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { getRoleAccent } from "@/lib/roles"
 import { roleLimits } from "@/lib/role-limit"
 import { reservedRoles } from "@/lib/role-reservation"
@@ -104,6 +104,7 @@ export default function RoleManagerPanel({
   /** The tasks of the postes that have some (#1928); null for an activity (#2049), which has none. */
   initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[] | null
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
   const tSectors = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")

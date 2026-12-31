@@ -10,7 +10,7 @@ import { beginSecondFactorAttempt, confirmEnrolment, secondFactorStatus, SecondF
 import { passwordRecentEnough } from "@/lib/second-factor-session"
 import { createSecondFactorProof } from "@/lib/second-factor-proof"
 import { PROOF_FIELD } from "@/lib/second-factor-update"
-import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
+import { secondFactorAnswer } from "@/lib/second-factor-answer"
 import { getClientIp } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 
@@ -31,9 +31,9 @@ const schema = z.union([
 const NO_STORE = { "Cache-Control": "no-store" }
 
 function refused(outcome: Extract<CodeOutcome, { ok: false }>) {
-  const error = outcome.reason === "expired" ? SECOND_FACTOR_MESSAGES.enrolmentExpired
-    : outcome.reason === "already_enrolled" ? SECOND_FACTOR_MESSAGES.alreadyEnrolled
-      : SECOND_FACTOR_MESSAGES.invalidCode
+  const error = outcome.reason === "expired" ? secondFactorAnswer("enrolmentExpired")
+    : outcome.reason === "already_enrolled" ? secondFactorAnswer("alreadyEnrolled")
+      : secondFactorAnswer("invalidCode")
   return NextResponse.json({ error, code: outcome.reason }, { status: 400, headers: NO_STORE })
 }
 
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   if (step instanceof NextResponse) return step
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.invalidCode }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: secondFactorAnswer("invalidCode") }, { status: 400 })
 
   const now = Date.now()
   const status = await secondFactorStatus(step.account.id)
@@ -50,10 +50,10 @@ export async function POST(req: Request) {
   if (!status.enrolled && !passwordRecentEnough(step.authAt, now)) {
     return NextResponse.json({ error: SIGN_IN_AGAIN_ERROR, code: "SIGN_IN_AGAIN" }, { status: 401 })
   }
-  if (!status.enrolled && !("code" in parsed.data)) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.invalidCode }, { status: 400 })
+  if (!status.enrolled && !("code" in parsed.data)) return NextResponse.json({ error: secondFactorAnswer("invalidCode") }, { status: 400 })
 
   const attempt = await beginSecondFactorAttempt(step.account.id, getClientIp(req))
-  if (!attempt.allowed) return tooManyRequestsResponse(SECOND_FACTOR_MESSAGES.tooManyAttempts)
+  if (!attempt.allowed) return tooManyRequestsResponse(secondFactorAnswer("tooManyAttempts"))
 
   let outcome: CodeOutcome
   try {
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
       ? await verifySecondFactor(step.account, parsed.data, now)
       : await confirmEnrolment(step.account, (parsed.data as { code: string }).code, now)
   } catch (e) {
-    if (e instanceof SecondFactorUnavailableError) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.unavailable }, { status: 503 })
+    if (e instanceof SecondFactorUnavailableError) return NextResponse.json({ error: secondFactorAnswer("unavailable") }, { status: 503 })
     throw e
   }
   if (!outcome.ok) return refused(outcome)
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   const updated = (await unstable_update({ [PROOF_FIELD]: proof } as never)) as { secondFactor?: { pending?: boolean } } | null
   if (!updated || updated.secondFactor?.pending !== false) {
     reportError("second_factor.session_update")(new Error("The session was not completed after a valid second factor"))
-    return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.sessionNotUpdated }, { status: 500, headers: NO_STORE })
+    return NextResponse.json({ error: secondFactorAnswer("sessionNotUpdated") }, { status: 500, headers: NO_STORE })
   }
   return NextResponse.json({ ok: true, recoveryCodes: outcome.recoveryCodes ?? null, usedRecoveryCode: outcome.usedRecoveryCode ?? false }, { headers: NO_STORE })
 }

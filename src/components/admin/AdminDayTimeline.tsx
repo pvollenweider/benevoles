@@ -11,7 +11,6 @@ import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
 import { cancelShiftRecapFor, deleteShiftRecapFor } from "@/lib/action-recap"
 import { timelineBarDescription, timelineBarName, timelineBarPlaces, timelineBarTime } from "@/lib/timeline-bar"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import { ApiError, apiFetch } from "@/lib/api-client"
 import { getBarClasses } from "@/lib/roles"
 import { shiftStaffingState } from "@/lib/staffing"
@@ -84,6 +83,7 @@ interface Props {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = shifts, shows = [], roleOrder, sectorGrouping, onCreated, onUpdated, onDeleted }: Props) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("shiftTimeline")
   const tState = useTranslations("staffingState")
   const tSectors = useTranslations("sectors")
@@ -204,7 +204,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
           )
           ok = true
         } catch (err) {
-          showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+          showToast(err instanceof ApiError ? err.message : tRequest("network"), "error")
         }
         if (ok) {
           onUpdated({ ...orig, ...overlay })
@@ -236,7 +236,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
           { fallback: t("notCreated") },
         )
       } catch (err) {
-        showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+        showToast(err instanceof ApiError ? err.message : tRequest("network"), "error")
       }
       if (data) {
         const created: AdminShift = {
@@ -249,7 +249,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       }
     }
     setDraft(null)
-  }, [draft, resize, resizeOverlay, shifts, eventId, date, onCreated, onUpdated, showToast, t])
+  }, [draft, resize, resizeOverlay, shifts, eventId, date, onCreated, onUpdated, showToast, t, tRequest])
 
   useEffect(() => {
     if (!draft && !resize) return
@@ -287,7 +287,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
         { fallback: t("changeFailed") },
       )
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      showToast(err instanceof ApiError ? err.message : tRequest("network"), "error")
       return false
     }
     onUpdated({ ...orig, ...patch })
@@ -334,7 +334,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       )
     } catch (err) {
       setCancelling(false)
-      setCancelError(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      setCancelError(err instanceof ApiError ? err.message : tRequest("network"))
       return
     }
     setCancelling(false)
@@ -355,7 +355,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       await apiFetch(`/api/admin/shifts/${shift.id}`, { method: "DELETE" }, { fallback: t("removeFailed") })
     } catch (err) {
       setDeleting(false)
-      setDeleteError(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      setDeleteError(err instanceof ApiError ? err.message : tRequest("network"))
       return
     }
     setDeleting(false)
@@ -378,7 +378,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
         { fallback: t("duplicateFailed") },
       )
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      showToast(err instanceof ApiError ? err.message : tRequest("network"), "error")
       return
     }
     if (!created) return
@@ -405,7 +405,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
         { fallback: t("nothingApplied") },
       )
     } catch (err) {
-      showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
+      showToast(err instanceof ApiError ? err.message : tRequest("network"), "error")
       return false
     }
     const targets = posteApplyTargets(eventShifts, roleName, scope, date)

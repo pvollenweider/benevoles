@@ -4,8 +4,9 @@
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
-import { LOGO_ERRORS, LOGO_MAX_UPLOAD_BYTES, orgLogoOf } from "@/lib/org-logo"
+import { LOGO_MAX_UPLOAD_BYTES, orgLogoOf } from "@/lib/org-logo"
 import { processLogo } from "@/lib/org-logo-image"
+import { logoRefusal } from "@/lib/org-logo-answer"
 
 /**
  * The organization's logo (#300), owners only (src/lib/permissions.ts).
@@ -22,12 +23,12 @@ export async function PUT(req: Request) {
 
   // Refused before reading the body when the announced size is already too large.
   const announced = Number(req.headers.get("content-length") ?? "0")
-  if (announced > LOGO_MAX_UPLOAD_BYTES) return NextResponse.json({ error: LOGO_ERRORS.tooLarge }, { status: 413 })
+  if (announced > LOGO_MAX_UPLOAD_BYTES) return NextResponse.json({ error: logoRefusal("tooLarge") }, { status: 413 })
 
   const bytes = new Uint8Array(await req.arrayBuffer())
   const result = await processLogo(bytes)
   if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: result.error === LOGO_ERRORS.tooLarge ? 413 : 400 })
+    return NextResponse.json({ error: logoRefusal(result.problem) }, { status: result.problem === "tooLarge" ? 413 : 400 })
   }
 
   const { data, mimeType, width, height, hash } = result.logo

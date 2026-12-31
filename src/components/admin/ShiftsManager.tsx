@@ -10,7 +10,7 @@ import { announce } from "@/lib/announce"
 import { deleteShiftRecapFor, unsavedRoleOrderRecap, type ActionRecap } from "@/lib/action-recap"
 import { roleOrderUnsaved } from "@/lib/role-order"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { CONNECTION_ERROR, requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { flushSync } from "react-dom"
 import { fmtRange } from "@/lib/gantt-utils"
 import { spokenShift, spokenTimeRange } from "@/lib/spoken-time"
@@ -76,6 +76,7 @@ export default function ShiftsManager({
   /** The event allows overlapping shifts (#1467): no per-poste « cumulable » mention nor control. */
   overlapsAllowed?: boolean
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("shiftList")
   const tState = useTranslations("staffingState")
   const tSectors = useTranslations("sectors")
@@ -278,7 +279,7 @@ export default function ShiftsManager({
   async function runDeleteShift(id: string) {
     setDeleting(true)
     setDeleteError(null)
-    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${id}`, { method: "DELETE" }), t("removeFailed"), CONNECTION_ERROR)
+    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${id}`, { method: "DELETE" }), t("removeFailed"), "connection")
     setDeleting(false)
     if (!outcome.ok) { setDeleteError(outcome.error); return }
     flushSync(() => { setPendingDelete(null); handleDeleted(id) })

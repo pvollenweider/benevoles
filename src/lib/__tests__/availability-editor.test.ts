@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { addRange, allUnavailable, chooseDay, copyPreviousDay, datesCountText, editorDirty, editorFrom, editorSubmission, endsNextDay, previousDay, removeRange, setRangeTime } from "../availability-editor"
+import { addRange, allUnavailable, chooseDay, copyPreviousDay, editorDirty, editorFrom, editorSubmission, endsNextDay, previousDay, removeRange, setRangeTime } from "../availability-editor"
+import { textsOf } from "@/i18n/testing"
 
 const dates = ["2099-07-10", "2099-07-11", "2099-07-12"]
 
@@ -79,6 +80,6 @@ describe("availability editor (#1146)", () => {
   it("tells a night range, and counts dates", () => {
     expect(endsNextDay({ start: "20:00", end: "03:00" })).toBe(true)
     expect(endsNextDay({ start: "08:00", end: "" })).toBe(false)
-    expect(datesCountText(1, 11)).toBe("1 date sur 11")
+    expect(textsOf("eventAvailability")("datesCount", { count: 1, total: 11 })).toBe("1 date sur 11")
   })
 })

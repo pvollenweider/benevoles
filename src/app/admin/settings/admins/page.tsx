@@ -11,7 +11,6 @@ import { orgHomeTitle, registrantForms, registrantWordOf } from "@/lib/registran
 import OrgRegistrantWordForm from "@/components/admin/OrgRegistrantWordForm"
 import OrgEventKindDefaultForm from "@/components/admin/OrgEventKindDefaultForm"
 import { eventKindOf } from "@/lib/event-kind"
-import { eventKindLabel } from "@/lib/event-kind-copy"
 import OrgPublicTitleForm from "@/components/admin/OrgPublicTitleForm"
 import OrgSlugForm from "@/components/admin/OrgSlugForm"
 import OrgTimeZoneForm from "@/components/admin/OrgTimeZoneForm"
@@ -20,7 +19,7 @@ import OrgCharterForm from "@/components/admin/OrgCharterForm"
 import OrgRosterDefaultForm from "@/components/admin/OrgRosterDefaultForm"
 import OrgHourRateForm from "@/components/admin/OrgHourRateForm"
 import { hourRateLabel, hourRateOf } from "@/lib/volunteer-hour-value"
-import { charterStatusLabel } from "@/lib/volunteer-charter"
+import { charterStatus } from "@/lib/volunteer-charter"
 import { hasLevel } from "@/lib/permissions"
 import HelpLink from "@/components/admin/HelpLink"
 import { siteDomain } from "@/lib/site"
@@ -44,6 +43,8 @@ export const dynamic = "force-dynamic"
 
 export default async function AdminsSettingsPage() {
   const t = await getTranslations("orgSettings")
+  const tActions = await getTranslations("eventActions")
+  const tShared = await getTranslations("organiserCommon")
   const features = await getTranslations("betaFeatures")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
@@ -143,11 +144,11 @@ export default async function AdminsSettingsPage() {
             <dt className="text-gray-600">{t("readOnly.publicTitle")}</dt><dd className="text-gray-900">{org.publicTitle || t("readOnly.none")}</dd>
             <dt className="text-gray-600">{t("readOnly.address")}</dt><dd className="text-gray-900 break-all">{org.slug}.{baseDomain}</dd>
             <dt className="text-gray-600">{t("timeZone.title")}</dt><dd className="text-gray-900">{org.timeZone || APP_TIME_ZONE}</dd>
-            <dt className="text-gray-600">{t("readOnly.charter")}</dt><dd className="text-gray-900">{charterStatusLabel(org.volunteerCharter, org.volunteerConventionEnabled)}</dd>
+            <dt className="text-gray-600">{t("readOnly.charter")}</dt><dd className="text-gray-900">{t(`readOnly.charterStatus.${charterStatus(org.volunteerCharter, org.volunteerConventionEnabled)}`)}</dd>
             <dt className="text-gray-600">{t("readOnly.word")}</dt><dd className="text-gray-900">{registrantForms(registrantWordOf(org.registrantWord)).one}</dd>
-            <dt className="text-gray-600">{t("kind.title")}</dt><dd className="text-gray-900">{eventKindLabel(eventKindOf(org.eventKindDefault))}</dd>
+            <dt className="text-gray-600">{t("kind.title")}</dt><dd className="text-gray-900">{tActions(`kind.choices.${eventKindOf(org.eventKindDefault)}.label`)}</dd>
             <dt className="text-gray-600">{t("readOnly.roster")}</dt><dd className="text-gray-900">{org.shiftRosterDefault ? t("readOnly.on") : t("readOnly.off")}</dd>
-            <dt className="text-gray-600">{t("readOnly.rate")}</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(hourRate) : t("readOnly.none")}</dd>
+            <dt className="text-gray-600">{t("readOnly.rate")}</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(tShared, hourRate) : t("readOnly.none")}</dd>
             {showSwapsDefault && <><dt className="text-gray-600">{t("readOnly.swaps")}</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
             {showWorkloadDefault && <><dt className="text-gray-600">{t("readOnly.workload")}</dt><dd className="text-gray-900">{workloadDefault ? (workloadDefault.enabled ? t("readOnly.workloadOn") : t("readOnly.workloadOff")) : t("readOnly.noWorkload")}</dd></>}
             {showSectorsDefault && <><dt className="text-gray-600">{t("readOnly.sectors")}</dt><dd className="text-gray-900">{org.sectorsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}

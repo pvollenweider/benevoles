@@ -12,7 +12,6 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailableNextFrame, isFocusDropped } from "@/lib/focus-return"
 import type { OrgLogo } from "@/lib/org-logo"
 import OrgLogoImage from "@/components/OrgLogoImage"
-import { OUTSIDE_VOLUNTEERING_CERTIFICATE_NOTE } from "@/lib/outside-volunteering"
 
 export const CERTIFICATE_NOTE_MAX = 300
 
@@ -282,7 +281,9 @@ export default function CertificateView({ memberId, memberName, organizationName
         )}
 
         {/* Always there (#1929): shown only when needed, it would disclose a paid place. */}
-        <p className="text-sm text-gray-700 mt-3">{OUTSIDE_VOLUNTEERING_CERTIFICATE_NOTE}</p>
+        {/* Always printed (#1929): shown only when needed, it would tell any reader that the person
+            also held a paid place. */}
+        <p className="text-sm text-gray-700 mt-3">{t("outsideNote")}</p>
 
         {note.trim() && (
           <div className="mt-4">

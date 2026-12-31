@@ -34,5 +34,6 @@
   "periodStatusOne": "{count} {count, plural, one {créneau confirmé} other {créneaux confirmés}}, {attested} attestée, du {from} au {to}.",
   "notRecorded": "{count} {count, plural, one {créneau confirmé sur cette période n'a} other {créneaux confirmés sur cette période n'ont}} pas de présence enregistrée :",
   "endedEarly": "{count} {count, plural, one {participation terminée avant la fin n'est pas comptée} other {participations terminées avant la fin ne sont pas comptées}} dans les heures attestées.",
-  "noteHint": "Par exemple le rôle tenu par la personne. {count}/{max} caractères."
+  "noteHint": "Par exemple le rôle tenu par la personne. {count}/{max} caractères.",
+  "outsideNote": "Les créneaux tenus hors bénévolat (emploi, stage, service civique) ne figurent pas sur cette attestation."
 }

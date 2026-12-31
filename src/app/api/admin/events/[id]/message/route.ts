@@ -19,6 +19,7 @@ import { loadAddressStatuses } from "@/lib/delivery-outcomes-data"
 import { addressHash } from "@/lib/notifications/smtp-outcome"
 import { env } from "@/lib/env"
 import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
+import { frenchMessageVariables } from "@/lib/message-variables-answer"
 
 /**
  * POST /api/admin/events/[id]/message (#396): a subject and a message to the volunteers of the
@@ -57,7 +58,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Template variables (#482): refused before anything is sent when unknown or out of place, then
   // replaced per recipient. The history keeps the text as written, variables included.
-  const problems = sendProblems(`${subject}\n${message}`, audience.kind)
+  const problems = sendProblems(frenchMessageVariables, `${subject}\n${message}`, audience.kind)
   if (problems.length > 0) return NextResponse.json({ error: problems.join(" ") }, { status: 400 })
   const payloadFor = (r: Target, batchId: string) => buildPayload(r, `message:${batchId}:${r.volunteerId}`)
 

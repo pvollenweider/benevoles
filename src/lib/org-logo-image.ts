@@ -5,12 +5,12 @@ import { createHash } from "node:crypto"
 import sharp, { type Metadata, type OutputInfo } from "sharp"
 import {
   checkLogoUpload,
-  LOGO_ERRORS,
   LOGO_MAX_INPUT_PIXELS,
   LOGO_MAX_SIDE,
   LOGO_MIN_SIDE,
   LOGO_TARGET_BYTES,
   type LogoMimeType,
+  type LogoProblem,
 } from "./org-logo"
 
 /**
@@ -27,7 +27,7 @@ import {
 
 export type ProcessedLogo = { data: Buffer; mimeType: LogoMimeType; width: number; height: number; hash: string }
 
-export type LogoResult = { ok: true; logo: ProcessedLogo } | { ok: false; error: string }
+export type LogoResult = { ok: true; logo: ProcessedLogo } | { ok: false; problem: LogoProblem }
 
 const FORMAT_OF: Record<LogoMimeType, string> = { "image/png": "png", "image/jpeg": "jpeg" }
 
@@ -49,15 +49,15 @@ export async function processLogo(bytes: Uint8Array): Promise<LogoResult> {
   try {
     meta = await decoder(input).metadata()
   } catch (err) {
-    return { ok: false, error: isPixelLimitError(err) ? LOGO_ERRORS.tooManyPixels : LOGO_ERRORS.unreadable }
+    return { ok: false, problem: isPixelLimitError(err) ? "tooManyPixels" : "unreadable" }
   }
   // The decoder must agree with the first bytes (a PNG signature glued on another format).
-  if (meta.format !== FORMAT_OF[checked.type]) return { ok: false, error: LOGO_ERRORS.format }
-  if (!meta.width || !meta.height) return { ok: false, error: LOGO_ERRORS.unreadable }
-  if (meta.width * meta.height > LOGO_MAX_INPUT_PIXELS) return { ok: false, error: LOGO_ERRORS.tooManyPixels }
+  if (meta.format !== FORMAT_OF[checked.type]) return { ok: false, problem: "format" }
+  if (!meta.width || !meta.height) return { ok: false, problem: "unreadable" }
+  if (meta.width * meta.height > LOGO_MAX_INPUT_PIXELS) return { ok: false, problem: "tooManyPixels" }
   // Orientations 5 to 8 swap width and height once turned upright.
   const [w, h] = (meta.orientation ?? 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height]
-  if (Math.min(w, h) < LOGO_MIN_SIDE) return { ok: false, error: LOGO_ERRORS.tooSmall }
+  if (Math.min(w, h) < LOGO_MIN_SIDE) return { ok: false, problem: "tooSmall" }
 
   const resized = (side: number) =>
     decoder(input)
@@ -80,7 +80,7 @@ export async function processLogo(bytes: Uint8Array): Promise<LogoResult> {
         if (fits(out)) break
       }
     }
-    if (!out) return { ok: false, error: LOGO_ERRORS.unreadable }
+    if (!out) return { ok: false, problem: "unreadable" }
     return {
       ok: true,
       logo: {
@@ -92,6 +92,6 @@ export async function processLogo(bytes: Uint8Array): Promise<LogoResult> {
       },
     }
   } catch (err) {
-    return { ok: false, error: isPixelLimitError(err) ? LOGO_ERRORS.tooManyPixels : LOGO_ERRORS.unreadable }
+    return { ok: false, problem: isPixelLimitError(err) ? "tooManyPixels" : "unreadable" }
   }
 }

@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
-import { shiftShareRegistrationsText, type AdminShiftLink } from "@/lib/shift-share-links"
+import { type AdminShiftLink } from "@/lib/shift-share-links"
 import ModalShell from "@/components/admin/ModalShell"
 import { useNativeShare } from "@/components/admin/EventShareLink"
 
@@ -186,7 +186,7 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
               {saveError && <p id={`${id}-error`} role="alert" className="text-sm text-red-800 mt-1">{saveError}</p>}
             </div>
 
-            <p className="text-gray-700">{shiftShareRegistrationsText(link.registrations)}</p>
+            <p className="text-gray-700">{t("registrations", { count: link.registrations })}</p>
           </>
         )}
 

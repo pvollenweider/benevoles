@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { RETENTION_DAYS } from "./retention"
+
+/** The words of messages/fr/workspace/organiser-common.json. */
+type Texts = ReturnType<typeof useTranslations<"organiserCommon">>
 
 /**
  * Whether a member's current email address needs checking (#599), from the delivery outcomes
@@ -36,17 +40,6 @@ export type AddressStatus =
   | { kind: "to_verify"; since: Date }
   | { kind: "temporary_incident"; since: Date }
 
-/** Plain explanation, never blaming the person (#599, GDPR wording requirement). */
-export const ADDRESS_STATUS_EXPLANATION: Record<"to_verify" | "temporary_incident", string> = {
-  to_verify: "boîte inexistante ou adresse refusée par le serveur",
-  temporary_incident: "nouvel essai prévu",
-}
-
-export const ADDRESS_STATUS_LABEL: Record<"to_verify" | "temporary_incident", string> = {
-  to_verify: "Adresse à vérifier",
-  temporary_incident: "Incident temporaire",
-}
-
 export function addressStatus(
   currentAddressHash: string | null,
   outcomes: AddressOutcomeInput[],
@@ -72,13 +65,11 @@ export function addressStatus(
   return { kind: "ok" }
 }
 
-/** One sentence for the member page and the members list, with the date in French. */
-export function addressStatusSentence(status: AddressStatus | AddressStatusView, formatDate: (d: Date) => string): string | null {
+/** One sentence for the member page and the members list: a plain explanation, never blaming the person (#599, GDPR wording requirement). */
+export function addressStatusSentence(t: Texts, status: AddressStatus | AddressStatusView, formatDate: (d: Date) => string): string | null {
   if (status.kind === "ok") return null
-  const explanation = ADDRESS_STATUS_EXPLANATION[status.kind]
-  const label = ADDRESS_STATUS_LABEL[status.kind]
   const since = typeof status.since === "string" ? new Date(status.since) : status.since
-  return `${label} (${formatDate(since)}) : ${explanation}.`
+  return t(`addressStatus.${status.kind}`, { date: formatDate(since) })
 }
 
 /**

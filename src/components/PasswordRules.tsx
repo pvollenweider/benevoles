@@ -21,7 +21,7 @@ export default function PasswordRules({ password, id }: { password: string; id?:
         return (
           <li key={rule.id} className={`flex items-center gap-1.5 text-xs ${color}`}>
             <span aria-hidden="true">{state === "ok" ? "✓" : state === "ko" ? "✗" : "•"}</span>
-            <span>{rule.label}</span>
+            <span>{t(`rules.${rule.id}`)}</span>
             {state !== "pending" && <span className="sr-only">{state === "ok" ? t("met") : t("notMet")}</span>}
           </li>
         )

@@ -6,9 +6,14 @@
  * (UTF-8 with BOM, semicolons, CRLF: opens as is in Excel), JSON for the full archive of an
  * event. Pure: the routes read through the org-scoped client and call these.
  */
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { csvAmount, hoursValuation, type VolunteerHourRate } from "./volunteer-hour-value"
 import { trimChars } from "./trim-chars"
+import { textForCode } from "./text-for-code"
+
+/** The words of messages/fr/members/members-export.json. */
+export type ExportTexts = ReturnType<typeof useTranslations<"membersExport">>
 
 /**
  * A text cell that a spreadsheet would read as a formula (#567): it starts with = + - @, possibly
@@ -53,15 +58,6 @@ const localDayLabel = (value: string) => {
   return year && month && date ? `${date}/${month}/${year}` : value
 }
 
-/** Plain French words for a reminder occurrence's state (#1139); the export never shows a raw value. */
-const REMINDER_OCCURRENCE_LABEL: Record<string, string> = {
-  pending: "en attente",
-  queued: "en file d'envoi",
-  sent: "envoyé",
-  cancelled: "annulé",
-  failed: "échec de l'envoi",
-}
-
 export type MemberExportRow = {
   firstName: string
   lastName: string
@@ -104,29 +100,35 @@ export type MemberExportRow = {
   }[]
 }
 
-export const MEMBERS_CSV_HEADER = ["Prénom", "Nom", "Email", "Téléphone", "Étiquettes", "Actif", "Date de naissance", "Disponibilités", "Remarque de disponibilité", "Notes", "Inscriptions", "Membre depuis", "Derniers envois (résultat)", "Convention acceptée (dernière fois)", "Rappels automatiques (historique)"]
+const MEMBER_COLUMNS = ["firstName", "lastName", "email", "phone", "tags", "active", "birthDate", "availability", "availabilityNote", "notes", "registrations", "since", "deliveries", "convention", "reminders"] as const
+
+/** The first line of the members' export. */
+export const membersCsvHeader = (t: ExportTexts): string[] => MEMBER_COLUMNS.map((c) => t(`members.${c}`))
 
 /** One member as the cells of its line. */
-export function memberCsvRow(r: MemberExportRow, timeZone: string): unknown[] {
+export function memberCsvRow(t: ExportTexts, r: MemberExportRow, timeZone: string): unknown[] {
   return [
-      r.firstName, r.lastName, r.email, r.phone, r.tags.join(", "), r.active ? "oui" : "non", day(r.birthDate),
+      r.firstName, r.lastName, r.email, r.phone, r.tags.join(", "), t(r.active ? "yes" : "no"), day(r.birthDate),
       r.availabilityPeriods.join(", "), r.availabilityNote, r.notes, r.registrationCount, when(r.createdAt, timeZone),
-      (r.deliveryOutcomes ?? []).map((o) => `${when(o.date, timeZone)} ${o.kind} : ${o.outcome}${o.reason ? ` (${o.reason})` : ""}`).join(" ; "),
+      (r.deliveryOutcomes ?? []).map((o) => {
+        const values = { date: when(o.date, timeZone), kind: o.kind, outcome: o.outcome }
+        return o.reason ? t("delivery.reason", { ...values, reason: o.reason }) : t("delivery.plain", values)
+      }).join(" ; "),
       when(r.charterAcceptedAt, timeZone),
       (r.reminderOccurrences ?? []).map((o) => {
-        const status = REMINDER_OCCURRENCE_LABEL[o.status] ?? o.status
+        const status = textForCode(t, "reminder.status", o.status) ?? o.status
         const timing = o.status === "sent"
-          ? o.sentAt ? ` le ${when(o.sentAt, timeZone)}` : ""
-          : o.dueAt ? ` (prévu le ${when(o.dueAt, timeZone)})` : ""
-        const delay = o.ruleHours === null ? "" : `, ${o.ruleHours} h avant`
-        return `${localDayLabel(o.localDay)} « ${o.eventTitle} » : ${status}${timing}${delay}`
+          ? o.sentAt ? t("reminder.sentOn", { date: when(o.sentAt, timeZone) }) : ""
+          : o.dueAt ? t("reminder.dueOn", { date: when(o.dueAt, timeZone) }) : ""
+        const delay = o.ruleHours === null ? "" : t("reminder.before", { hours: String(o.ruleHours) })
+        return t("reminder.line", { day: localDayLabel(o.localDay), title: o.eventTitle, status, timing, delay })
       }).join(" ; "),
   ]
 }
 
 /** Every member of the organization, one row each; the notes are the admins' own, exported too. */
-export function membersCsv(rows: MemberExportRow[], timeZone: string): string {
-  return csvDocument(MEMBERS_CSV_HEADER, rows.map((r) => memberCsvRow(r, timeZone)))
+export function membersCsv(t: ExportTexts, rows: MemberExportRow[], timeZone: string): string {
+  return csvDocument(membersCsvHeader(t), rows.map((r) => memberCsvRow(t, r, timeZone)))
 }
 
 export type MemberHoursExportRow = {
@@ -146,6 +148,11 @@ export type MemberHoursExportRow = {
   endedEarlyCount?: number
 }
 
+const HOUR_COLUMNS = ["firstName", "lastName", "events", "shifts", "planned", "attested", "endedEarly"] as const
+
+/** The valuation columns (#867), the same in the hours' and in the report's file. */
+export const valueColumns = (t: ExportTexts): string[] => (["planned", "attested", "rate", "currency"] as const).map((c) => t(`value.${c}`))
+
 /**
  * Hours by volunteer for a period (#557): one line per member with at least one confirmed shift in
  * the period (or every member, when the caller asked to include those without one — `rows` already
@@ -160,7 +167,7 @@ export type MemberHoursExportRow = {
  * amounts, so the file adds up), then the rate and its currency, repeated on every line so a line
  * read alone still says how it was valued. Without a rate, the file has no valuation columns.
  */
-export function memberHoursCsv(rows: MemberHoursExportRow[], rate?: VolunteerHourRate | null): string {
+export function memberHoursCsv(t: ExportTexts, rows: MemberHoursExportRow[], rate?: VolunteerHourRate | null): string {
   const total = rows.reduce(
     (acc, r) => ({ shiftsCount: acc.shiftsCount + r.shiftsCount, plannedHours: acc.plannedHours + r.plannedHours, attestedHours: acc.attestedHours + r.attestedHours, endedEarlyCount: acc.endedEarlyCount + (r.endedEarlyCount ?? 0) }),
     { shiftsCount: 0, plannedHours: 0, attestedHours: 0, endedEarlyCount: 0 },
@@ -169,9 +176,9 @@ export function memberHoursCsv(rows: MemberHoursExportRow[], rate?: VolunteerHou
   // artefacts (1.1 + 2.2 = 3.3000000000000003), so the total is rounded back to two decimals (#1552).
   total.plannedHours = Math.round(total.plannedHours * 100) / 100
   total.attestedHours = Math.round(total.attestedHours * 100) / 100
-  const header = ["Prénom", "Nom", "Événements", "Créneaux", "Heures prévues", "Heures attestées", "Participations terminées avant la fin"]
+  const header = HOUR_COLUMNS.map((c) => t(`hours.${c}`))
   const lines: unknown[][] = rows.map((r) => [r.firstName, r.lastName, r.eventsCount, r.shiftsCount, r.plannedHours, r.attestedHours, r.endedEarlyCount ?? 0])
-  const totalLine: unknown[] = ["Total", "", "", total.shiftsCount, total.plannedHours, total.attestedHours, total.endedEarlyCount]
+  const totalLine: unknown[] = [t("total"), "", "", total.shiftsCount, total.plannedHours, total.attestedHours, total.endedEarlyCount]
   if (!rate) return csvDocument(header, [...lines, totalLine])
 
   const values = rows.map((r) =>
@@ -179,7 +186,7 @@ export function memberHoursCsv(rows: MemberHoursExportRow[], rate?: VolunteerHou
   )
   const rateCells = [csvAmount(rate.cents), rate.currency]
   return csvDocument(
-    [...header, "Valorisation estimée des heures prévues", "Valorisation estimée des heures attestées", "Taux horaire", "Devise"],
+    [...header, ...valueColumns(t)],
     [
       ...lines.map((line, i) => [...line, csvAmount(values[i].plannedCents), csvAmount(values[i].attestedCents), ...rateCells]),
       [
@@ -202,10 +209,12 @@ export type ActivityExportRow = {
   changes: unknown
 }
 
+const ACTIVITY_COLUMNS = ["date", "actor", "actorType", "action", "entity", "id", "changes"] as const
+
 /** The organization's activity log, oldest first, one line per entry, changes as JSON. */
-export function activityCsv(rows: ActivityExportRow[], timeZone: string): string {
+export function activityCsv(t: ExportTexts, rows: ActivityExportRow[], timeZone: string): string {
   return csvDocument(
-    ["Date", "Acteur", "Type d'acteur", "Action", "Entité", "Identifiant", "Changements"],
+    ACTIVITY_COLUMNS.map((c) => t(`activity.${c}`)),
     rows.map((r) => [when(r.createdAt, timeZone), r.actorLabel, r.actorType, r.action, r.entityType, r.entityId, r.changes ? JSON.stringify(r.changes) : ""]),
   )
 }

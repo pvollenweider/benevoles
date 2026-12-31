@@ -8,12 +8,12 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
 import EventKindRadios from "@/components/admin/EventKindRadios"
-import { EVENT_KIND_TITLE } from "@/lib/event-kind-copy"
 import type { EventKind } from "@/lib/event-kind"
 
 /** The kind a new event starts with (#2049), Paramètres (owners). */
 export default function OrgEventKindDefaultForm({ initialValue }: { initialValue: EventKind }) {
   const t = useTranslations("orgSettings")
+  const tActions = useTranslations("eventActions")
   const router = useRouter()
   const [value, setValue] = useState(initialValue)
   const [saving, setSaving] = useState(false)
@@ -47,7 +47,7 @@ export default function OrgEventKindDefaultForm({ initialValue }: { initialValue
 
   return (
     <section aria-labelledby="org-event-kind-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-      <h2 id="org-event-kind-title" className="text-sm font-semibold text-gray-800">{EVENT_KIND_TITLE}</h2>
+      <h2 id="org-event-kind-title" className="text-sm font-semibold text-gray-800">{tActions("kind.title")}</h2>
       <EventKindRadios
         id="org-event-kind"
         legend={t("kind.title")}

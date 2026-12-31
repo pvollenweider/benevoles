@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 import ForgotPasswordPage from "../page"
-import { FORGOT_PASSWORD_DONE } from "@/lib/forgot-password-copy"
+import signIn from "../../../../../messages/fr/account/sign-in.json"
 
 // The « Mot de passe oublié » confirmation: one answer for every case (known address or not,
 // inactive account, a request over the per-address cap), which never claims an email left.
@@ -15,7 +15,7 @@ async function submitWith(response: { ok: boolean; status: number; body: unknown
   const { container } = render(<ForgotPasswordPage />)
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "admin@example.org" } })
   fireEvent.click(screen.getByRole("button", { name: "Envoyer le lien" }))
-  const heading = await screen.findByRole("heading", { level: 2, name: FORGOT_PASSWORD_DONE.title })
+  const heading = await screen.findByRole("heading", { level: 2, name: signIn.forgotten.done.title })
   return { heading, container }
 }
 

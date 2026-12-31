@@ -7,7 +7,7 @@ import { requireSuperAdmin } from "@/lib/auth-guard"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { beginSecondFactorAttempt, regenerateRecoveryCodes } from "@/lib/second-factor-server"
-import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
+import { secondFactorAnswer } from "@/lib/second-factor-answer"
 import { getClientIp } from "@/lib/rate-limit"
 
 /**
@@ -24,17 +24,17 @@ export async function POST(req: Request) {
   if (!id) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: SECOND_FACTOR_MESSAGES.invalidCode }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: secondFactorAnswer("invalidCode") }, { status: 400 })
 
   const account = await prisma.adminUser.findUnique({ where: { id }, select: { id: true, email: true, role: true, sessionVersion: true, isActive: true } })
   if (!account) return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
 
   const attempt = await beginSecondFactorAttempt(account.id, getClientIp(req))
-  if (!attempt.allowed) return tooManyRequestsResponse(SECOND_FACTOR_MESSAGES.tooManyAttempts)
+  if (!attempt.allowed) return tooManyRequestsResponse(secondFactorAnswer("tooManyAttempts"))
 
   const outcome = await regenerateRecoveryCodes(account, parsed.data.code, Date.now())
   if (!outcome.ok) {
-    const error = outcome.reason === "not_enrolled" ? "La double authentification n'est pas activée sur ce compte." : SECOND_FACTOR_MESSAGES.invalidCode
+    const error = outcome.reason === "not_enrolled" ? "La double authentification n'est pas activée sur ce compte." : secondFactorAnswer("invalidCode")
     return NextResponse.json({ error }, { status: 400, headers: { "Cache-Control": "no-store" } })
   }
   await attempt.succeeded()

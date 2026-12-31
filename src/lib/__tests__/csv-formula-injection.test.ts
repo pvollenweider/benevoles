@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest"
 import { activityCsv, csvCell, csvDocument, membersCsv } from "../data-export"
 import { attendanceCsv } from "../attendance"
+import { textsOf } from "@/i18n/testing"
+
+const tExport = textsOf("membersExport")
 
 // Regression (#567): text from the public sign-up form (names, comments, answers, phone numbers)
 // reached the CSV exports as is, so a value like =HYPERLINK(...) ran as a formula in Excel or
@@ -80,7 +83,7 @@ describe("csvCell formula neutralisation", () => {
 describe("members export", () => {
   it("neutralises every text column a member's data can fill", () => {
     const p = "=1+1"
-    const csv = membersCsv([{
+    const csv = membersCsv(tExport, [{
       firstName: p, lastName: "+1", email: "@x", phone: "+41 79 123 45 67", tags: ["=tag"], active: true, notes: "-note",
       birthDate: null, availabilityPeriods: ["morning"], availabilityNote: " =1", createdAt: "2026-06-01T10:00:00Z", registrationCount: 2,
     }], "Europe/Zurich")
@@ -99,7 +102,7 @@ describe("members export", () => {
 
 describe("activity export", () => {
   it("neutralises the actor label and the logged values", () => {
-    const csv = activityCsv([{
+    const csv = activityCsv(tExport, [{
       createdAt: "2026-06-01T10:00:00Z", actorType: "volunteer", actorLabel: "=evil", action: "registration.created",
       entityType: "Registration", entityId: "@id", changes: { comment: "=1+1" },
     }], "Europe/Zurich")

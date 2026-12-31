@@ -124,7 +124,7 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   const draftItems = assistantDraftItems(t, tMessage, drafts, choices, timeZone, opened?.id ?? null)
 
   return (
-    <ViewTexts views={["reminders", "sentMessages", "targetedMessage", "writeMessage"]}>
+    <ViewTexts views={["messageVariables", "reminders", "sentMessages", "targetedMessage", "writeMessage"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("page.title")}</h1>

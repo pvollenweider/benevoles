@@ -12,5 +12,3 @@ export function hidesColumns(scrollWidth: number, clientWidth: number): boolean 
   return scrollWidth - clientWidth > 1
 }
 
-/** The cue shown above a members table that scrolls sideways (#1102). */
-export const TABLE_SCROLL_HINT = "Le tableau est plus large que l'écran : faites-le défiler horizontalement pour voir toutes les colonnes (au clavier, sélectionnez-le puis utilisez les flèches gauche et droite)."

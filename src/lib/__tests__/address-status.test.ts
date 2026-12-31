@@ -3,6 +3,9 @@
 
 import { describe, it, expect } from "vitest"
 import { addressStatus, addressStatusSentence, type AddressOutcomeInput } from "../address-status"
+import { textsOf } from "@/i18n/testing"
+
+const tShared = textsOf("organiserCommon")
 
 const HASH_CURRENT = "hash-current"
 const HASH_OLD = "hash-old-address"
@@ -101,7 +104,7 @@ describe("addressStatusSentence", () => {
   const fmt = (d: Date) => d.toISOString().slice(0, 10)
 
   it("states the date and a plain, non-blaming explanation for « to verify »", () => {
-    const sentence = addressStatusSentence({ kind: "to_verify", since: new Date("2026-03-10T00:00:00Z") }, fmt)
+    const sentence = addressStatusSentence(tShared, { kind: "to_verify", since: new Date("2026-03-10T00:00:00Z") }, fmt)
     expect(sentence).toContain("Adresse à vérifier")
     expect(sentence).toContain("2026-03-10")
     expect(sentence).toContain("boîte inexistante ou adresse refusée par le serveur")
@@ -109,13 +112,13 @@ describe("addressStatusSentence", () => {
   })
 
   it("words a temporary incident differently", () => {
-    const sentence = addressStatusSentence({ kind: "temporary_incident", since: new Date("2026-03-10T00:00:00Z") }, fmt)
+    const sentence = addressStatusSentence(tShared, { kind: "temporary_incident", since: new Date("2026-03-10T00:00:00Z") }, fmt)
     expect(sentence).toContain("Incident temporaire")
     expect(sentence).toContain("nouvel essai prévu")
     expect(sentence).not.toContain("Adresse à vérifier")
   })
 
   it("is null when everything is fine", () => {
-    expect(addressStatusSentence({ kind: "ok" }, fmt)).toBeNull()
+    expect(addressStatusSentence(tShared, { kind: "ok" }, fmt)).toBeNull()
   })
 })

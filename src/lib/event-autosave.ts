@@ -5,6 +5,10 @@
 // Pure so the Vitest below exercises it without rendering the form.
 
 import { TOO_LONG_MESSAGE } from "./text-limits"
+import type { useTranslations } from "next-intl"
+
+/** The sentences of messages/fr/events/event-form.json. */
+type Texts = ReturnType<typeof useTranslations<"eventForm">>
 
 export type SaveState =
   | { kind: "idle" }
@@ -20,29 +24,22 @@ export function formatSavedAt(date: Date): string {
 }
 
 /** The small visible line, always one text for the current state. */
-export function visibleSaveText(s: SaveState): string {
+export function visibleSaveText(t: Texts, s: SaveState): string {
   switch (s.kind) {
     case "idle": return ""
-    case "saving": return "Enregistrement…"
-    case "saved": return `Modifications enregistrées à ${s.at}.`
-    case "error": return "Modifications non enregistrées."
+    case "saving": return t("autosave.saving")
+    case "saved": return t("autosave.saved", { time: s.at })
+    case "error": return t("autosave.notSaved")
   }
 }
 
 /** The alert's detail, next to « Réessayer ». */
-export function saveErrorText(reason: "server" | "network"): string {
-  return reason === "network"
-    ? "Connexion impossible : les modifications n'ont pas été enregistrées."
-    : "Les modifications n'ont pas été enregistrées."
+export function saveErrorText(t: Texts, reason: "server" | "network"): string {
+  return t(`autosave.failed.${reason}`)
 }
 
 /** What the alert shows after a failed save: its sentence, and whether « Réessayer » makes sense. */
 export type SaveFailure = { text: string; retry: boolean }
-
-/** Said after the refusal: the alert is the only place a screen reader hears that nothing was saved. */
-export const REFUSED_VALUE_CONSEQUENCE = "Les modifications ne sont pas enregistrées tant que cette valeur n'est pas corrigée."
-/** A refusal whose own sentence names code fields (« Données invalides (reminderMessage). »): not shown as is. */
-export const REFUSED_VALUE_TEXT = `Une valeur saisie est refusée : vérifiez les champs que vous venez de modifier. ${REFUSED_VALUE_CONSEQUENCE}`
 
 /**
  * The alert after a save the server did not accept (#1560). A 400 is a refused value, and sending
@@ -51,15 +48,16 @@ export const REFUSED_VALUE_TEXT = `Une valeur saisie est refusée : vérifiez le
  *   its cap is written for the person: that sentence is shown, followed by the consequence.
  * - A failed schema parse answers with `details` and a sentence that lists field keys: the
  *   general refusal sentence instead.
+ * The consequence is always said: the alert is the only place a screen reader hears that nothing was saved.
  * Anything else, or a 400 with no sentence, is a failure of the service: the general sentence,
  * with the retry.
  */
-export function saveFailure(status: number, body: unknown): SaveFailure {
+export function saveFailure(t: Texts, status: number, body: unknown): SaveFailure {
   const answer = body && typeof body === "object" ? (body as { error?: unknown; details?: unknown }) : {}
   const sentence = typeof answer.error === "string" ? answer.error.trim() : ""
-  if (status !== 400 || !sentence) return { text: saveErrorText("server"), retry: true }
+  if (status !== 400 || !sentence) return { text: saveErrorText(t, "server"), retry: true }
   const forThePerson = answer.details === undefined || TOO_LONG_MESSAGE.test(sentence)
-  return { text: forThePerson ? `${sentence} ${REFUSED_VALUE_CONSEQUENCE}` : REFUSED_VALUE_TEXT, retry: false }
+  return { text: t(forThePerson ? "autosave.refusedBecause" : "autosave.refused", { reason: sentence }), retry: false }
 }
 
 /**

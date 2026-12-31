@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest"
 import { hashCharterText } from "@/lib/charter-hash"
 import {
   buildVolunteerCharter,
-  charterStatusLabel,
+  charterStatus,
   charterTextAfterToggle,
   DEFAULT_VOLUNTEER_CHARTER,
   FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC,
@@ -214,19 +214,19 @@ describe("isVolunteerConventionAsked", () => {
   })
 })
 
-describe("charterStatusLabel", () => {
+describe("charterStatus", () => {
   it("reports the default convention when none was customized", () => {
-    expect(charterStatusLabel(null)).toBe("par défaut")
-    expect(charterStatusLabel(undefined)).toBe("par défaut")
+    expect(charterStatus(null)).toBe("default")
+    expect(charterStatus(undefined)).toBe("default")
   })
 
   it("reports a custom convention", () => {
-    expect(charterStatusLabel("Notre convention")).toBe("personnalisée")
+    expect(charterStatus("Notre convention")).toBe("custom")
   })
 
-  it("reports « aucune » when the organisation asks for no convention", () => {
-    expect(charterStatusLabel(null, false)).toBe("aucune")
-    expect(charterStatusLabel("Notre convention", false)).toBe("aucune")
-    expect(charterStatusLabel(undefined, undefined)).toBe("par défaut")
+  it("reports none when the organisation asks for no convention", () => {
+    expect(charterStatus(null, false)).toBe("none")
+    expect(charterStatus("Notre convention", false)).toBe("none")
+    expect(charterStatus(undefined, undefined)).toBe("default")
   })
 })

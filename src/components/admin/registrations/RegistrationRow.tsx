@@ -13,7 +13,6 @@ import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { spokenShortWhen } from "@/lib/spoken-time"
 import { attendanceStateOf } from "@/lib/attendance-state"
 import { personName, shiftName, shiftSpoken, type Registration } from "./types"
-import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import type { ShiftRef } from "@/lib/registrations-list"
 import { spokenShift } from "@/lib/spoken-time"
 
@@ -40,6 +39,7 @@ type Props = {
 
 // ── One row of the registrations table ──────────────────────────────────────
 export default function RegistrationRow({ reg, timeZone, selected, onToggleSelected, onDecision, answers, workload, workloadBlocks = false, overlapsWith }: Props) {
+  const tShared = useTranslations("organiserCommon")
   const t = useTranslations("registrationList")
   const tCommon = useTranslations("common")
   // Presence, absence and an early departure are shown for confirmed people only (#399, #1141).
@@ -76,7 +76,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
           {reg.outsideVolunteering && (
             // A classification, not a state: neutral grey, told by its words (#1929).
             <span className="inline-flex items-center rounded-full bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700">
-              {OUTSIDE_VOLUNTEERING_LABEL}
+              {tShared("outsideVolunteering")}
             </span>
           )}
           {attendance === "present" && reg.checkedInAt && (
@@ -139,7 +139,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
         {contactPhoneLines(reg).map((l) => (
           <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${l.note} : ` : ""}{l.phone}</p>
         ))}
-        {hasAvailability(reg.volunteer) && <p className="text-xs text-gray-700"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(reg.volunteer)}</p>}
+        {hasAvailability(reg.volunteer) && <p className="text-xs text-gray-700"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(tShared, reg.volunteer)}</p>}
         {reg.comment && <p className="text-xs text-gray-700 italic mt-0.5">{t("row.comment", { comment: reg.comment })}</p>}
         {reg.charterAcceptance && <p className="text-xs text-gray-500 mt-0.5">{reg.charterAcceptance}</p>}
       </td>

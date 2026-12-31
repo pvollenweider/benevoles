@@ -15,10 +15,15 @@ import { trimEndChars } from "./trim-chars"
 
 export type EventTabId = "overview" | "day-of" | "shifts" | "registrations" | "communication" | "share" | "documents" | "settings"
 
-/** A page of a tab: its path under /admin/events/[id] ("" = the overview) and its label in the tab's own navigation. */
+/** The key of a page's name in messages/fr/events/event-header.json (`pages`). */
+export type EventPageKey =
+  | "overview" | "review" | "dayOf" | "shifts" | "staffing" | "registrations" | "invitations" | "availability" | "message"
+  | "share" | "qr" | "pages" | "preview" | "print" | "edit" | "questions" | "sectorLeaders"
+
+/** A page of a tab: its path under /admin/events/[id] ("" = the overview) and the key of its name in the tab's own navigation. */
 export type EventSubPage = {
   path: string
-  label: string
+  key: EventPageKey
   /** Deeper pages shown as this one (staffing/search under staffing). */
   nested?: string[]
   /** Listed only for an event that uses this beta option (#1146), or while on the page itself. */
@@ -28,30 +33,33 @@ export type EventSubPage = {
 /** The optional pages an event shows (#1146: « Disponibilités » once the event collects availability). */
 export type EventOptionalPages = { availability?: boolean }
 
-export type EventTabDef = { id: EventTabId; label: string; pages: EventSubPage[] }
+/** The key of a tab's name in messages/fr/events/event-header.json (`tabs`). */
+export const tabKey = (id: EventTabId) => (id === "day-of" ? "dayOf" : id)
+
+export type EventTabDef = { id: EventTabId; pages: EventSubPage[] }
 
 /** In display order. « Jour J » is contextual (eventTabs decides whether it shows). */
 export const EVENT_TABS: EventTabDef[] = [
-  { id: "overview", label: "Aperçu", pages: [{ path: "", label: "Aperçu" }, { path: "review", label: "Vérification et publication" }] },
-  { id: "day-of", label: "Jour J", pages: [{ path: "day-of", label: "Jour J" }] },
-  { id: "shifts", label: "Créneaux", pages: [{ path: "shifts", label: "Créneaux" }, { path: "staffing", label: "Où manque-t-il du monde ?", nested: ["staffing/search"] }] },
-  { id: "registrations", label: "Inscriptions", pages: [{ path: "registrations", label: "Inscriptions" }, { path: "invitations", label: "Invitations" }, { path: "availability", label: "Disponibilités", when: "availability", nested: ["availability/assign", "availability/drafts", "availability/proposal"] }] },
-  { id: "communication", label: "Messages", pages: [{ path: "message", label: "Messages" }] },
+  { id: "overview", pages: [{ path: "", key: "overview" }, { path: "review", key: "review" }] },
+  { id: "day-of", pages: [{ path: "day-of", key: "dayOf" }] },
+  { id: "shifts", pages: [{ path: "shifts", key: "shifts" }, { path: "staffing", key: "staffing", nested: ["staffing/search"] }] },
+  { id: "registrations", pages: [{ path: "registrations", key: "registrations" }, { path: "invitations", key: "invitations" }, { path: "availability", key: "availability", when: "availability", nested: ["availability/assign", "availability/drafts", "availability/proposal"] }] },
+  { id: "communication", pages: [{ path: "message", key: "message" }] },
   {
-    id: "share", label: "Partage",
-    pages: [{ path: "share", label: "Liens" }, { path: "qr", label: "QR code" }, { path: "pages", label: "Pages d'information" }, { path: "preview", label: "Aperçu bénévole" }],
+    id: "share",
+    pages: [{ path: "share", key: "share" }, { path: "qr", key: "qr" }, { path: "pages", key: "pages" }, { path: "preview", key: "preview" }],
   },
-  { id: "documents", label: "Documents", pages: [{ path: "print", label: "Documents à imprimer" }] },
+  { id: "documents", pages: [{ path: "print", key: "print" }] },
   {
-    id: "settings", label: "Paramètres",
-    pages: [{ path: "edit", label: "Informations" }, { path: "questions", label: "Questions" }, { path: "sector-leaders", label: "Responsables de secteur" }],
+    id: "settings",
+    pages: [{ path: "edit", key: "edit" }, { path: "questions", key: "questions" }, { path: "sector-leaders", key: "sectorLeaders" }],
   },
 ]
 
 /** The pages of the « ⋯ » menu: they belong to no tab. */
 export const EVENT_MENU_PAGES = [
-  { path: "log", label: "Journal" },
-  { path: "duplicate", label: "Dupliquer" },
+  { path: "log", key: "log" },
+  { path: "duplicate", key: "duplicate" },
 ] as const
 
 /** Anchor of the permanent deletion section, at the bottom of the Paramètres page. */
@@ -102,7 +110,7 @@ export function inDayOfWindow(event: { startDate: string; endDate: string }, tod
 /** aria-current of a link: "page" on the exact page, "true" on another page of the same group. */
 export type Current = "page" | "true" | undefined
 
-export type EventTab = { id: EventTabId; label: string; href: string; current: Current }
+export type EventTab = { id: EventTabId; href: string; current: Current }
 
 export type EventNavFacts = {
   eventId: string
@@ -127,18 +135,18 @@ export function eventTabs(facts: EventNavFacts, pathname: string): EventTab[] {
     .map((t) => {
       const first = t.pages[0].path
       const current: Current = located?.tab !== t.id ? undefined : located.page === first && eventSubPath(pathname, facts.eventId) === first ? "page" : "true"
-      return { id: t.id, label: t.label, href: eventHref(facts.eventId, first), current }
+      return { id: t.id, href: eventHref(facts.eventId, first), current }
     })
 }
 
-export type SubNavLink = { label: string; href: string; current: Current }
+export type SubNavLink = { key: EventPageKey; href: string; current: Current }
 
 /**
  * The second-level navigation of the current tab, when it groups several pages (Créneaux,
  * Inscriptions, Partage, Paramètres). Null otherwise. The review page, reached from the overview's
  * checklist, is not listed: it is a step, not a page of the tab.
  */
-export function eventSubNav(pathname: string, eventId: string, optional: EventOptionalPages = {}): { tabLabel: string; links: SubNavLink[] } | null {
+export function eventSubNav(pathname: string, eventId: string, optional: EventOptionalPages = {}): { tab: EventTabId; links: SubNavLink[] } | null {
   const sub = eventSubPath(pathname, eventId)
   const located = locatePage(sub)
   if (!located || located.tab === "overview") return null
@@ -146,9 +154,9 @@ export function eventSubNav(pathname: string, eventId: string, optional: EventOp
   const pages = tab.pages.filter((p) => !p.when || optional[p.when] || p.path === located.page)
   if (pages.length < 2) return null
   return {
-    tabLabel: tab.label,
+    tab: tab.id,
     links: pages.map((p) => ({
-      label: p.label,
+      key: p.key,
       href: eventHref(eventId, p.path),
       current: p.path === located.page ? (sub === p.path ? "page" : "true") : undefined,
     })),
@@ -156,7 +164,7 @@ export function eventSubNav(pathname: string, eventId: string, optional: EventOp
 }
 
 export type PrimaryAction =
-  | { kind: "link"; label: string; href: string; /** The page it leads to: hidden there. */ path: string }
+  | { kind: "link"; key: "addShifts" | "openDayOf" | "shareLink" | "readSummary"; href: string; /** The page it leads to: hidden there. */ path: string }
   | { kind: "publish"; /** The review page publishes too: hidden there. */ path: string }
 
 export type PrimaryFacts = EventNavFacts & { shiftCount: number; isListed: boolean }
@@ -171,16 +179,16 @@ export function eventPrimaryAction(f: PrimaryFacts): PrimaryAction | null {
     publicStatus: f.publicStatus, isListed: f.isListed, endDate: f.endDate, today: f.today, shiftCount: f.shiftCount,
     confirmationMessage: null, remindersEnabled: false,
   })
-  const link = (label: string, path: string, hash = ""): PrimaryAction => ({ kind: "link", label, href: `${eventHref(f.eventId, path)}${hash}`, path })
+  const link = (key: Extract<PrimaryAction, { kind: "link" }>["key"], path: string, hash = ""): PrimaryAction => ({ kind: "link", key, href: `${eventHref(f.eventId, path)}${hash}`, path })
   switch (stage) {
     case "draft":
-      return link("Ajouter des créneaux", "shifts")
+      return link("addShifts", "shifts")
     case "ready":
       return { kind: "publish", path: "review" }
     case "published":
-      return inDayOfWindow(f, f.today) ? link("Ouvrir le jour J", "day-of") : link("Partager le lien", "share")
+      return inDayOfWindow(f, f.today) ? link("openDayOf", "day-of") : link("shareLink", "share")
     case "finished":
-      return link("Voir le résumé", "print", "#reports-summary")
+      return link("readSummary", "print", "#reports-summary")
     case "archived":
       return null
   }

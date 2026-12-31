@@ -10,9 +10,9 @@ import { useContext, useEffect, useRef, useState } from "react"
 import { ACCENT_KEYS, eventAccent } from "@/lib/event-accent"
 import CoordinatesField from "@/components/admin/CoordinatesField"
 import { useRouter } from "next/navigation"
-import { WINDOW_ORDER_ERROR, localWindowOrderInvalid } from "@/lib/registration-window"
+import { localWindowOrderInvalid } from "@/lib/registration-window"
 import { isCompleteTime, addMinutes } from "@/lib/gantt-utils"
-import { LISTED_FIELD_HELP, LISTED_FIELD_LABEL, UNLISTED_HINT, visibilityLabel } from "@/lib/event-visibility"
+import { visibilityKey } from "@/lib/event-visibility"
 import { announce } from "@/lib/announce"
 import { type SaveFailure, type SaveState, formatSavedAt, saveErrorText, saveFailure, shouldAnnounceSaved, visibleSaveText } from "@/lib/event-autosave"
 import { DAY_CONTACT_NAME_MAX, DAY_CONTACT_PHONE_MAX } from "@/lib/day-contact"
@@ -29,7 +29,6 @@ import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "
 import { RETENTION_DAYS } from "@/lib/retention"
 import { TEAM_NOTE_ACCESS_DAYS } from "@/lib/team-notes"
 import EventKindRadios from "@/components/admin/EventKindRadios"
-import { EVENT_KIND_TITLE } from "@/lib/event-kind-copy"
 import type { EventKind } from "@/lib/event-kind"
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
@@ -148,6 +147,8 @@ const inputCls = "w-full border border-gray-500 rounded-xl px-3 py-2.5 text-sm f
 
 export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveGap = null, volunteering = true }: Props) {
   const t = useTranslations("eventForm")
+  const tActions = useTranslations("eventActions")
+  const tShared = useTranslations("organiserCommon")
   const router = useRouter()
   const isEdit = !!initialData?.id
 
@@ -279,10 +280,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       }
       console.error("Save error:", res.status)
       setSave({ kind: "error", reason: "server" })
-      setSaveError(saveFailure(res.status, data))
+      setSaveError(saveFailure(t, res.status, data))
     } catch {
       setSave({ kind: "error", reason: "network" })
-      setSaveError({ text: saveErrorText("network"), retry: true })
+      setSaveError({ text: saveErrorText(t, "network"), retry: true })
     }
   }
 
@@ -413,7 +414,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         {isEdit && (
           <div className="flex flex-col items-end gap-1 -mb-3">
             <p ref={saveStatusRef} tabIndex={-1} className={`text-xs rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${save.kind === "error" ? "text-red-800" : save.kind === "saved" ? "text-green-800" : "text-gray-700"}`}>
-              {visibleSaveText(save)}
+              {visibleSaveText(t, save)}
             </p>
             <p role="status" className="sr-only">{savedAnnouncement}</p>
             <div role="alert" className={saveError ? "text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2 flex items-center gap-3" : "sr-only"}>
@@ -444,7 +445,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         </div>
 
         {!isEdit && (
-          <EventKindRadios id="event-kind" legend={EVENT_KIND_TITLE} value={form.kind ?? "benevolat"} onChange={(kind) => setForm((f) => ({ ...f, kind }))} />
+          <EventKindRadios id="event-kind" legend={tActions("kind.title")} value={form.kind ?? "benevolat"} onChange={(kind) => setForm((f) => ({ ...f, kind }))} />
         )}
 
         <div>
@@ -905,10 +906,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                 className="mt-1 h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
               />
               <div>
-                <label htmlFor="event-listed" className="text-sm font-medium text-gray-700">{LISTED_FIELD_LABEL}</label>
-                <p id="event-listed-help" className="text-xs text-gray-600 mt-0.5">{LISTED_FIELD_HELP}</p>
+                <label htmlFor="event-listed" className="text-sm font-medium text-gray-700">{t("listed.label")}</label>
+                <p id="event-listed-help" className="text-xs text-gray-600 mt-0.5">{t("listed.help")}</p>
                 {form.publicStatus === "published" && !form.isListed && (
-                  <p id="event-listed-warning" role="status" className="text-xs text-amber-900 mt-1"><strong>{visibilityLabel(form)}.</strong> {UNLISTED_HINT}</p>
+                  <p id="event-listed-warning" role="status" className="text-xs text-amber-900 mt-1"><strong>{tActions(`visibility.${visibilityKey(form)}`)}.</strong> {tActions("visibility.unlistedHint")}</p>
                 )}
               </div>
             </div>
@@ -940,7 +941,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               <div>
                 <label htmlFor="event-registrations-closes" className="block text-sm font-medium text-gray-700 mb-1">{t("signups.closesAt")}</label>
                 <input id="event-registrations-closes" type="datetime-local" value={form.registrationClosesAt} onChange={(e) => set("registrationClosesAt", e.target.value)} aria-invalid={windowOrderBad || undefined} aria-describedby={windowOrderBad ? "event-registrations-order event-registrations-zone" : "event-registrations-zone"} className={inputCls} />
-                {windowOrderBad && <p id="event-registrations-order" className="text-xs text-red-700 mt-1">{WINDOW_ORDER_ERROR}</p>}
+                {windowOrderBad && <p id="event-registrations-order" className="text-xs text-red-700 mt-1">{t("windowOrder")}</p>}
               </div>
             </div>
             <p id="event-registrations-zone" className="text-xs text-gray-600 mt-1">{t("signups.zone", { timeZone })}</p>
@@ -1027,7 +1028,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               return (
                 <AccentPill key={key} value={key} selected={form.accentColorKey === key} onSelect={() => setForm((f) => ({ ...f, accentColorKey: key }))}>
                   <span aria-hidden="true" className={`w-4 h-4 rounded-full ${a.swatch} forced-colors:border forced-colors:border-[CanvasText]`} />
-                  {a.label}
+                  {tShared(`colours.${key}`)}
                 </AccentPill>
               )
             })}

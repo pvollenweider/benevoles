@@ -101,7 +101,7 @@ export default function EventHeader({ facts, title, dates, location, stage, unli
         <div className="flex shrink-0 items-start justify-end gap-2">
           {showPrimary && primary.kind === "link" && (
             <Link href={primary.href} className={`inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 ${FOCUS}`}>
-              {primary.label}
+              {t(`primary.${primary.key}`)}
             </Link>
           )}
           {showPrimary && primary.kind === "publish" && (
@@ -118,7 +118,7 @@ export default function EventHeader({ facts, title, dates, location, stage, unli
         </div>
       </div>
       <EventTabs tabs={tabs} />
-      {subNav && <EventSubNav tabLabel={subNav.tabLabel} links={subNav.links} />}
+      {subNav && <EventSubNav tab={subNav.tab} links={subNav.links} />}
     </header>
   )
 }

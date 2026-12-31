@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { parseCsv } from "../csv-import"
-import { memberUpdateData, parseOnDuplicate, planDigest, planImport, planSummary } from "../member-import-plan"
+import { memberUpdateData, parseOnDuplicate, planDigest, planImport } from "../member-import-plan"
+import { textsOf } from "@/i18n/testing"
 
 const existing = [
   { id: "m-alice", email: "Alice@Example.com", tags: ["Bar", "parents"] },
@@ -85,10 +86,10 @@ describe("planDigest", () => {
   })
 })
 
-describe("planSummary and parseOnDuplicate", () => {
+describe("the plan in one sentence and parseOnDuplicate", () => {
   it("says the counts in one sentence, with plurals", () => {
-    expect(planSummary({ create: 180, update: 52, skip: 8, error: 1 })).toBe("180 à créer, 52 à mettre à jour, 8 déjà présents ignorés, 1 ligne en erreur.")
-    expect(planSummary({ create: 0, update: 0, skip: 1, error: 0 })).toBe("0 à créer, 0 à mettre à jour, 1 déjà présent ignoré, 0 ligne en erreur.")
+    expect(textsOf("memberImport")("plan.summary", { create: 180, update: 52, skip: 8, error: 1 })).toBe("180 à créer, 52 à mettre à jour, 8 déjà présents ignorés, 1 ligne en erreur.")
+    expect(textsOf("memberImport")("plan.summary", { create: 0, update: 0, skip: 1, error: 0 })).toBe("0 à créer, 0 à mettre à jour, 1 déjà présent ignoré, 0 ligne en erreur.")
   })
 
   it("defaults to skip for anything but « update »", () => {

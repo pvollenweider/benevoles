@@ -126,11 +126,6 @@ export function endsNextDay(r: { start: string; end: string }): boolean {
   return !!r.start && !!r.end && r.end < r.start
 }
 
-/** « 3 dates sur 11 ». */
-export function datesCountText(answered: number, total: number): string {
-  return `${answered} date${answered > 1 ? "s" : ""} sur ${total}`
-}
-
 /** Ids of the fields, so an error can point at one. */
 export function rangeFieldId(prefix: string, date: string, index: number, field: "start" | "end"): string {
   return `${prefix}-${date}-${index}-${field}`

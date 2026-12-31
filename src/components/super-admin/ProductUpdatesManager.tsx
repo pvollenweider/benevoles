@@ -7,7 +7,7 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useState, useId } from "react"
 import { announce } from "@/lib/announce"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { broadcastRecap, prefillNeedsConfirmation, prefillRecap } from "@/lib/action-recap"
 import type { ProductUpdateDraft } from "@/lib/product-update-draft"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
@@ -35,6 +35,7 @@ export default function ProductUpdatesManager({
   /** One per released version, newest first (#762): what « Préremplir » puts in the fields. */
   drafts?: ProductUpdateDraft[]
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("operatorUpdates")
   const tConfirm = useTranslations("operatorConfirmations")
   const [sends, setSends] = useState(initialSends)

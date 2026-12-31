@@ -19,7 +19,12 @@
   "forgotten": {
     "title": "Mot de passe oublié",
     "intro": "Entrez votre email pour recevoir un lien de réinitialisation.",
-    "submit": "Envoyer le lien"
+    "submit": "Envoyer le lien",
+    "done": {
+      "title": "Demande enregistrée",
+      "text": "Si cette adresse est associée à un compte, vous recevrez un lien valable 1 heure.",
+      "hint": "Rien reçu ? Regardez dans vos indésirables. Le dernier lien reçu reste valable. Après plusieurs demandes, attendez une heure avant de redemander."
+    }
   },
   "back": "Retour à la connexion",
   "sending": "Envoi…",

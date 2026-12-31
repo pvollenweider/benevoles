@@ -8,7 +8,7 @@ import { render, screen, fireEvent, cleanup, waitFor, within } from "@/i18n/test
 import ManualAddForm from "../admin/registrations/ManualAddForm"
 import { activePolicy, buildPolicy } from "@/lib/workload-policy"
 import { EMPTY_ADD_FORM, type AddFormValues, type Registration } from "../admin/registrations/types"
-import { NETWORK_ERROR } from "@/lib/use-submit"
+import requestErrors from "../../../messages/fr/workspace/request-errors.json"
 
 // Manual addition of a registration by the organizer, on its own (#402, #465, #466).
 const shift = { id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", capacity: 3, registrationCount: 1 }
@@ -159,7 +159,7 @@ describe("ManualAddForm", () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"))
     render(<Harness initial={{ ...EMPTY_ADD_FORM, firstName: "A", lastName: "B", shiftId: "s1" }} />)
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }))
-    await waitFor(() => expect(filledAlerts()[0]).toHaveTextContent(NETWORK_ERROR))
+    await waitFor(() => expect(filledAlerts()[0]).toHaveTextContent(requestErrors.network))
     expect(screen.getByRole("button", { name: "Ajouter" })).toBeEnabled()
   })
 

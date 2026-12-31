@@ -218,12 +218,12 @@ export const eventAsksConvention = (event: { kind: string }, organization: { vol
 
 /**
  * Read-only settings summary: a null charter is not missing, volunteers see the default text.
- * « aucune » when the organisation asks for no convention at all.
+ * "none" when the organisation asks for no convention at all.
  */
-export function charterStatusLabel(
+export function charterStatus(
   organizationCharter: string | null | undefined,
   volunteerConventionEnabled: boolean | null | undefined = true,
-): "personnalisée" | "par défaut" | "aucune" {
-  if (!isVolunteerConventionAsked(volunteerConventionEnabled)) return "aucune"
-  return organizationCharter == null ? "par défaut" : "personnalisée"
+): "custom" | "default" | "none" {
+  if (!isVolunteerConventionAsked(volunteerConventionEnabled)) return "none"
+  return organizationCharter == null ? "default" : "custom"
 }

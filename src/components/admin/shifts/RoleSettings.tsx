@@ -6,8 +6,8 @@
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { requestJson } from "@/lib/use-submit"
-import { COLOR_OPTIONS } from "@/lib/roles"
+import { useRequestJson } from "@/lib/use-submit"
+import { COLOR_OPTIONS, isColorKey } from "@/lib/roles"
 import { parseTagList } from "@/lib/role-reservation"
 import { ASSIGNED_ONLY_HELP } from "@/lib/role-assignment"
 import { answerConditionChoices, type AnswerConditionQuestion } from "@/lib/role-answer"
@@ -59,6 +59,7 @@ export function RoleReserveForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
@@ -222,6 +223,7 @@ export function RoleLimitForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
@@ -325,6 +327,7 @@ export function RoleOverlapForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
@@ -411,6 +414,7 @@ export function RoleMealForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
@@ -493,7 +497,9 @@ export function RoleColorPicker({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
+  const tShared = useTranslations("organiserCommon")
   // The picker stays open during the request, with focus on the picked swatch (aria-disabled, not
   // disabled), and closes once it succeeds, so that focus can go back to the colour button (#554).
   async function setRoleColor(role: string, colorKey: string | null) {
@@ -512,7 +518,7 @@ export function RoleColorPicker({
     }
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, colorKey } : s))
     onClose(role)
-    const label = COLOR_OPTIONS.find(c => c.key === colorKey)?.label ?? "automatique"
+    const label = isColorKey(colorKey) ? tShared(`colours.${colorKey}`) : t("color.noneInSentence")
     onAnnounce(t("color.saved", { role, color: label }))
   }
 
@@ -547,7 +553,7 @@ export function RoleColorPicker({
             key={c.key}
             type="button"
             onClick={() => void setRoleColor(role, c.key)}
-            aria-label={c.label}
+            aria-label={tShared(`colours.${c.key}`)}
             aria-pressed={selected}
             aria-disabled={busy || undefined}
             className={`relative w-8 h-8 inline-flex items-center justify-center rounded-full flex-shrink-0 aria-disabled:opacity-50 ${selected ? "border-2 border-gray-900" : "border-0"}`}
@@ -593,6 +599,7 @@ export function RoleSectorForm({
   /** The poste's place in the group it moves to, for the announcement. */
   placeAfter?:      (sectorId: string | null) => { index: number; total: number }
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role

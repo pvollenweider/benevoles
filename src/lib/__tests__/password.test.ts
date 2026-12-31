@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { MAX_PASSWORD_BYTES, passwordBytes, passwordErrors, passwordSchema } from "../password"
+import { MAX_PASSWORD_BYTES, passwordBytes } from "../password"
+import { passwordErrors, passwordSchema } from "../password-answer"
 
 // Password policy for every place a password is set (change, reset, invitation, super-admin
 // profile): the existing rules plus a 72-byte maximum, what bcrypt actually uses (#359).

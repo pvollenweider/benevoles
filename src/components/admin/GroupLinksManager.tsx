@@ -18,7 +18,7 @@ import {
   groupLinkStatsText,
   type AdminGroupLink,
 } from "@/lib/group-links"
-import { requestJson, useSubmit } from "@/lib/use-submit"
+import { useRequestJson, useSubmit } from "@/lib/use-submit"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
 import type { RegistrantWord } from "@/lib/registrant-word"
@@ -49,6 +49,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   published: boolean
   embed?: { publicUrl: string; eventTitle: string; eventSlug: string; eventKind?: string; registrantWord?: RegistrantWord }
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("groupLinks")
   const tLink = useTranslations("shareLink")
   const tConfirm = useTranslations("eventConfirmations")

@@ -12,7 +12,6 @@ import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
 import { useHydrated } from "@/lib/use-hydrated"
 import { codeDigits } from "@/lib/second-factor-display"
-import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
 import RecoveryCodesPanel, { copyText, secondaryButtonClass, textButtonClass, useAnnouncement } from "./RecoveryCodesPanel"
 
 const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -94,7 +93,7 @@ export default function TwoFactorStep(props: Props) {
           flushSync(() => { setPhase("signin"); setSignInAlert(data.error ?? t("signInAgainText")) })
           return
         }
-        fail(data.error ?? SECOND_FACTOR_MESSAGES.invalidCode, field, input)
+        fail(data.error ?? t("answers.invalidCode"), field, input)
         input?.select()
         return
       }
@@ -188,7 +187,7 @@ export default function TwoFactorStep(props: Props) {
           )}
 
           {phase !== "signin" && props.mode === "unavailable" && (
-            <p className="text-sm text-gray-700">{SECOND_FACTOR_MESSAGES.unavailable}</p>
+            <p className="text-sm text-gray-700">{t("answers.unavailable")}</p>
           )}
 
           {phase === "form" && props.mode === "verify" && (

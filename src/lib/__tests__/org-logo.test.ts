@@ -8,7 +8,6 @@ import {
   logoFileProblem,
   logoVersion,
   looksLikeSvg,
-  LOGO_ERRORS,
   LOGO_MAX_UPLOAD_BYTES,
   orgLogoAlt,
   orgLogoOf,
@@ -56,15 +55,15 @@ describe("checkLogoUpload", () => {
   })
 
   it("refuses SVG with its own message", () => {
-    expect(checkLogoUpload(text("<svg onload='alert(1)'/>"))).toEqual({ ok: false, error: LOGO_ERRORS.svg })
+    expect(checkLogoUpload(text("<svg onload='alert(1)'/>"))).toEqual({ ok: false, problem: "svg" })
   })
 
   it("refuses another format, an empty file and a file over 2 MB", () => {
-    expect(checkLogoUpload(text("GIF89a"))).toEqual({ ok: false, error: LOGO_ERRORS.format })
-    expect(checkLogoUpload(new Uint8Array())).toEqual({ ok: false, error: LOGO_ERRORS.empty })
+    expect(checkLogoUpload(text("GIF89a"))).toEqual({ ok: false, problem: "format" })
+    expect(checkLogoUpload(new Uint8Array())).toEqual({ ok: false, problem: "empty" })
     const big = new Uint8Array(LOGO_MAX_UPLOAD_BYTES + 1)
     big.set(PNG)
-    expect(checkLogoUpload(big)).toEqual({ ok: false, error: LOGO_ERRORS.tooLarge })
+    expect(checkLogoUpload(big)).toEqual({ ok: false, problem: "tooLarge" })
     const limit = new Uint8Array(LOGO_MAX_UPLOAD_BYTES)
     limit.set(PNG)
     expect(checkLogoUpload(limit).ok).toBe(true)
@@ -73,11 +72,11 @@ describe("checkLogoUpload", () => {
 
 describe("logoFileProblem (browser pre-check)", () => {
   it("says what is wrong before sending", () => {
-    expect(logoFileProblem(null)).toBe(LOGO_ERRORS.empty)
-    expect(logoFileProblem({ size: 0, type: "image/png" })).toBe(LOGO_ERRORS.empty)
-    expect(logoFileProblem({ size: 10, type: "image/svg+xml" })).toBe(LOGO_ERRORS.svg)
-    expect(logoFileProblem({ size: 10, type: "image/webp" })).toBe(LOGO_ERRORS.format)
-    expect(logoFileProblem({ size: LOGO_MAX_UPLOAD_BYTES + 1, type: "image/jpeg" })).toBe(LOGO_ERRORS.tooLarge)
+    expect(logoFileProblem(null)).toBe("empty")
+    expect(logoFileProblem({ size: 0, type: "image/png" })).toBe("empty")
+    expect(logoFileProblem({ size: 10, type: "image/svg+xml" })).toBe("svg")
+    expect(logoFileProblem({ size: 10, type: "image/webp" })).toBe("format")
+    expect(logoFileProblem({ size: LOGO_MAX_UPLOAD_BYTES + 1, type: "image/jpeg" })).toBe("tooLarge")
     expect(logoFileProblem({ size: 10, type: "image/png" })).toBeNull()
     // An unknown declared type is left to the server, which reads the bytes.
     expect(logoFileProblem({ size: 10, type: "" })).toBeNull()

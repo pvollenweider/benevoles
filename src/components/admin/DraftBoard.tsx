@@ -10,9 +10,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable } from "@/lib/focus-return"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import { ApiError, apiFetch } from "@/lib/api-client"
-import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 import { fmtShortDate } from "@/lib/registrations-list"
 import { dayLabel } from "@/lib/spoken-time"
 import { fmtDuration } from "@/lib/signup-recap"
@@ -120,6 +118,8 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
   scope: "event" | "all"
   basePath: string
 }) {
+  const tShared = useTranslations("organiserCommon")
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("draftBoard")
   const router = useRouter()
   const { status, later } = useLaterStatus()
@@ -197,7 +197,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
         startTransition(() => router.refresh())
         return
       }
-      setConfirming({ busy: false, error: err instanceof ApiError ? err.message : NETWORK_ERROR })
+      setConfirming({ busy: false, error: err instanceof ApiError ? err.message : tRequest("network") })
       return
     }
     publishKey.current = null
@@ -254,9 +254,9 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
     if (seen && !seen.error) { later(t("actionRunning")); return }
     setSeen({ id: row.volunteerId, error: null })
     try {
-      await apiFetch(`/api/admin/events/${eventId}/availability/${row.volunteerId}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision: row.seenRevision }) })
+      await apiFetch(`/api/admin/events/${eventId}/availability/${row.volunteerId}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision: row.seenRevision }) }, { fallback: tRequest("generic") })
     } catch (err) {
-      setSeen({ id: row.volunteerId, error: err instanceof ApiError ? err.message : NETWORK_ERROR })
+      setSeen({ id: row.volunteerId, error: err instanceof ApiError ? err.message : tRequest("network") })
       return
     }
     flushSync(() => setSeen(null))
@@ -366,7 +366,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
             {!showDay && (
               <div className="hidden md:block space-y-2">
                 <a href="#drafts-after-grid" className={`text-sm ${linkClass}`}>{t("grid.skip")}</a>
-                {hides && <p id="drafts-grid-hint" className="max-w-[65ch] text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>}
+                {hides && <p id="drafts-grid-hint" className="max-w-[65ch] text-sm text-gray-600">{tShared("tableScroll")}</p>}
                 <div ref={regionRef} role="region" aria-label={t("grid.region")} aria-describedby={hides ? "drafts-grid-hint" : undefined} tabIndex={hides ? 0 : undefined} className={`relative bg-white border border-gray-200 rounded-xl overflow-x-auto ${focusRing}`}>
                   {/* Fixed layout (polish pass): every date column the same width, the table never narrower than its columns. */}
                   <table className="w-full table-fixed text-sm border-collapse" style={{ minWidth: `${21 + board.dates.length * 11}rem` }}>
@@ -620,6 +620,7 @@ function liveDraft(board: DraftBoardData, id: string | undefined): { locked: boo
 }
 
 function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: string; target: DraftTarget; live: { locked: boolean; revision: number } | null; canLock: boolean; onClose: (removed: boolean, text: string | null) => void }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("draftBoard")
   const tFit = useTranslations("availabilityFit")
   const router = useRouter()
@@ -679,7 +680,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
         await apiFetch(`${url}?revision=${revision}`, { method: "DELETE" }, { fallback })
       }
     } catch (err) {
-      fail(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      fail(err instanceof ApiError ? err.message : tRequest("network"))
       return
     }
     const what = `${who}, ${spokenName(item.name)}, ${day}`
@@ -704,7 +705,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
       startTransition(() => router.refresh())
     } catch (err) {
       setBusy(null)
-      setError(err instanceof ApiError ? err.message : NETWORK_ERROR)
+      setError(err instanceof ApiError ? err.message : tRequest("network"))
       if (err instanceof ApiError) startTransition(() => router.refresh())
     }
   }
@@ -782,6 +783,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
 type OptionState = { option: DraftOption; added: boolean; acked: boolean; ackError: boolean; error: string | null }
 
 function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: CellTarget; onClose: () => void }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("draftBoard")
   const tFit = useTranslations("availabilityFit")
   const { row, date } = target
@@ -811,9 +813,9 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
         const count = countText(options.length)
         announce(setStatus, away ? `${away}. ${count}` : count)
       })
-      .catch((err) => { if (live) { setLoadError(err instanceof ApiError ? err.message : NETWORK_ERROR); setStatus("") } })
+      .catch((err) => { if (live) { setLoadError(err instanceof ApiError ? err.message : tRequest("network")); setStatus("") } })
     return () => { live = false }
-  }, [eventId, row.volunteerId, date])
+  }, [eventId, row.volunteerId, date, tRequest])
 
   const update = (shiftId: string, patch: Partial<OptionState>) => setItems((list) => list?.map((x) => (x.option.shiftId === shiftId ? { ...x, ...patch } : x)) ?? null)
 
@@ -831,7 +833,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
     try {
       await apiFetch(`/api/admin/events/${eventId}/drafts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shiftId: o.shiftId, volunteerId: row.volunteerId, ackKey: o.ackKey && it.acked ? o.ackKey : null }) }, { fallback: t("options.failed") })
     } catch (err) {
-      error = err instanceof ApiError ? err.message : NETWORK_ERROR
+      error = err instanceof ApiError ? err.message : tRequest("network")
     }
     setBusy(null)
     if (error) { update(o.shiftId, { error }); return }

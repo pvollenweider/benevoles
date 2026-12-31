@@ -7,14 +7,8 @@ import type { EventKind } from "./event-kind"
 
 /** What the organiser reads about the kind of an event (#2049): the choice, and what changing it does. */
 
-export const EVENT_KIND_TITLE = "Type d'événement"
-
-export const EVENT_KIND_CHOICES: { value: EventKind; label: string; hint: string }[] = [
-  { value: "benevolat", label: "Bénévolat", hint: "Des personnes viennent aider : une fête, une buvette, une permanence." },
-  { value: "activite", label: "Activité", hint: "Des personnes viennent participer : un cours, un atelier, une sortie. Les textes automatiques ne parlent pas de bénévoles." },
-]
-
-export const eventKindLabel = (kind: EventKind): string => EVENT_KIND_CHOICES.find((c) => c.value === kind)!.label
+/** In the order of the choice; the words are `kind` of messages/fr/events/event-actions.json. */
+export const EVENT_KIND_CHOICES: readonly EventKind[] = ["benevolat", "activite"]
 
 /** What the change to `next` does, said before it is made. */
 export function eventKindRecap(t: ReturnType<typeof useTranslations<"eventConfirmations">>, next: EventKind): ActionRecap {

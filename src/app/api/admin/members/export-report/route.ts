@@ -11,6 +11,7 @@ import { loadOrganisationReport, REPORT_PERIOD_ERROR, reportPeriod } from "@/lib
 // Reads the Organization row for its name, time zone and hourly rate (#867), not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+import { frenchMembersExport } from "@/lib/members-export-answer"
 
 /**
  * The organisation report of a period, per event (#1939), as a CSV: one line per event with a
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
   if (period === "invalid") return NextResponse.json({ error: REPORT_PERIOD_ERROR }, { status: 400 })
 
   const report = await loadOrganisationReport(db, period, timeZone)
-  return new NextResponse(organisationReportCsv(report, hourRateOf(org)), {
+  return new NextResponse(organisationReportCsv(frenchMembersExport, report, hourRateOf(org)), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${exportFileName(`${org?.name ?? "organisation"}-bilan-${period.from}-${period.to}`, now, "csv")}"`,

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import CoordinatesField from "@/components/admin/CoordinatesField"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { matchingPoste, posteKey } from "@/lib/poste-suggestions"
 import { resolveNewShiftDisplayOrder, isCompleteTime, endAfterStartChange } from "@/lib/gantt-utils"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
@@ -63,6 +63,7 @@ export default function ShiftEditor({
   /** Places of the event (#1171, lot 2), where the workload protection can be used; null: no field. */
   places?: { id: string; name: string; displayOrder: number; archivedAt: string | null }[] | null
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("shiftEditor")
   const tFields = useTranslations("shiftFields")
   const singleDay = dates.length === 1

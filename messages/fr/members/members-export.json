@@ -1,0 +1,75 @@
+{
+  "yes": "oui",
+  "no": "non",
+  "members": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "tags": "Étiquettes",
+    "active": "Actif",
+    "birthDate": "Date de naissance",
+    "availability": "Disponibilités",
+    "availabilityNote": "Remarque de disponibilité",
+    "notes": "Notes",
+    "registrations": "Inscriptions",
+    "since": "Membre depuis",
+    "deliveries": "Derniers envois (résultat)",
+    "convention": "Convention acceptée (dernière fois)",
+    "reminders": "Rappels automatiques (historique)"
+  },
+  "delivery": {
+    "plain": "{date} {kind} : {outcome}",
+    "reason": "{date} {kind} : {outcome} ({reason})"
+  },
+  "reminder": {
+    "line": "{day} « {title} » : {status}{timing}{delay}",
+    "sentOn": " le {date}",
+    "dueOn": " (prévu le {date})",
+    "before": ", {hours} h avant",
+    "status": {
+      "pending": "en attente",
+      "queued": "en file d'envoi",
+      "sent": "envoyé",
+      "cancelled": "annulé",
+      "failed": "échec de l'envoi"
+    }
+  },
+  "hours": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "events": "Événements",
+    "shifts": "Créneaux",
+    "planned": "Heures prévues",
+    "attested": "Heures attestées",
+    "endedEarly": "Participations terminées avant la fin"
+  },
+  "total": "Total",
+  "value": {
+    "planned": "Valorisation estimée des heures prévues",
+    "attested": "Valorisation estimée des heures attestées",
+    "rate": "Taux horaire",
+    "currency": "Devise"
+  },
+  "activity": {
+    "date": "Date",
+    "actor": "Acteur",
+    "actorType": "Type d'acteur",
+    "action": "Action",
+    "entity": "Entité",
+    "id": "Identifiant",
+    "changes": "Changements"
+  },
+  "report": {
+    "event": "Événement",
+    "place": "Lieu",
+    "dates": "Dates des créneaux",
+    "volunteers": "Bénévoles",
+    "shifts": "Créneaux",
+    "participations": "Participations",
+    "planned": "Heures prévues",
+    "attested": "Heures attestées",
+    "endedEarly": "Participations terminées avant la fin",
+    "total": "Total ({count, plural, one {{count} événement} other {{count} événements}})"
+  }
+}

@@ -10,6 +10,9 @@ import {
   type VolunteerHourRate,
 } from "../volunteer-hour-value"
 import { splitMinutes, volunteerHourEntries, type HourRegistration } from "../volunteer-hours"
+import { textsOf } from "@/i18n/testing"
+
+const tShared = textsOf("organiserCommon")
 
 // Intl writes a narrow no-break space as the thousands separator and before the currency.
 const plain = (s: string) => s.replace(/[  ]/g, " ")
@@ -60,7 +63,7 @@ describe("parseHourRateInput (#867)", () => {
   })
 
   it("a rate needs a currency from the list", () => {
-    expect(parseHourRateInput("25", "")).toEqual({ kind: "error", error: "Choisissez la devise du taux horaire.", field: "currency" })
+    expect(parseHourRateInput("25", "")).toEqual({ kind: "error", problem: "currency", field: "currency" })
     expect(parseHourRateInput("abc", "CHF")).toMatchObject({ kind: "error", field: "rate" })
     expect(parseHourRateInput("25", "USD").kind).toBe("error")
   })
@@ -96,7 +99,7 @@ describe("formatting (#867)", () => {
   it("French number format with the currency", () => {
     expect(plain(formatMoney(123450, "CHF"))).toBe("1 234,50 CHF")
     expect(plain(formatMoney(2500, "EUR"))).toBe("25,00 €")
-    expect(plain(hourRateLabel(rate(2550)))).toBe("25,50 CHF de l'heure")
+    expect(plain(hourRateLabel(tShared, rate(2550)))).toBe("25,50 CHF de l'heure")
   })
 
   it("the rate typed back into the settings field", () => {

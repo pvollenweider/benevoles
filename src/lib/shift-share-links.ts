@@ -127,12 +127,6 @@ export type AdminShiftLink = {
   registrations: number
 }
 
-/** « 3 inscriptions par ce lien », « Aucune inscription par ce lien pour l'instant ». */
-export function shiftShareRegistrationsText(registrations: number): string {
-  if (registrations <= 0) return "Aucune inscription par ce lien pour l'instant"
-  return `${registrations} inscription${registrations > 1 ? "s" : ""} par ce lien`
-}
-
 /** Refused creation for a role assigned by the organisation only: it has no public link. */
 export const SHIFT_SHARE_ASSIGNED_ONLY_ERROR =
   "Ce poste est attribué par l'organisation uniquement : il n'a pas de lien public."

@@ -27,5 +27,25 @@
     "archive": "Archiver",
     "doneNamed": "Événement archivé : {eventTitle}."
   },
-  "proposalRejected": "Changements rejetés. L'événement n'a pas changé."
+  "proposalRejected": "Changements rejetés. L'événement n'a pas changé.",
+  "visibility": {
+    "listed": "Publié",
+    "unlisted": "Publié, non répertorié",
+    "archived": "Archivé",
+    "draft": "Brouillon",
+    "unlistedHint": "Accessible uniquement par lien direct. Ce mode ne protège pas l'événement par mot de passe : toute personne qui a le lien peut l'ouvrir."
+  },
+  "kind": {
+    "title": "Type d'événement",
+    "choices": {
+      "benevolat": {
+        "label": "Bénévolat",
+        "hint": "Des personnes viennent aider : une fête, une buvette, une permanence."
+      },
+      "activite": {
+        "label": "Activité",
+        "hint": "Des personnes viennent participer : un cours, un atelier, une sortie. Les textes automatiques ne parlent pas de bénévoles."
+      }
+    }
+  }
 }

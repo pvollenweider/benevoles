@@ -10,9 +10,6 @@
 
 export type Coordinates = { latitude: number; longitude: number }
 
-/** Visually hidden suffix of the organiser's map link (same wording as the other external links of the site). */
-export const MAP_LINK_SR_SUFFIX = " (OpenStreetMap, ouvre dans un nouvel onglet)"
-
 const inRange = (lat: number, lon: number) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6

@@ -7,7 +7,7 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useRef, useState, useTransition } from "react"
 import { flushSync } from "react-dom"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
 
@@ -29,6 +29,7 @@ function ago(iso: string): { unit: "now" | "minutes" | "hours" | "days"; count: 
 }
 
 export default function SendReminderButton({ eventId, hasMessage, volunteerCount, lastSentAt }: Props) {
+  const requestJson = useRequestJson()
   const t = useTranslations("reminders")
   const router = useRouter()
   const last = lastSentAt ? ago(lastSentAt) : null

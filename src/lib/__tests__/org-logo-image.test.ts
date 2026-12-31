@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import sharp from "sharp"
 import { createHash } from "node:crypto"
 import { processLogo } from "../org-logo-image"
-import { LOGO_ERRORS, LOGO_MAX_SIDE, LOGO_TARGET_BYTES } from "../org-logo"
+import { LOGO_MAX_SIDE, LOGO_TARGET_BYTES } from "../org-logo"
 
 const solid = (width: number, height: number) =>
   sharp({ create: { width, height, channels: 4, background: { r: 20, g: 60, b: 160, alpha: 1 } } })
@@ -60,32 +60,32 @@ describe("processLogo (#300)", () => {
 
   it("refuses SVG, even named .png (the bytes decide)", async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><script>alert(1)</script></svg>')
-    expect(await processLogo(svg)).toEqual({ ok: false, error: LOGO_ERRORS.svg })
+    expect(await processLogo(svg)).toEqual({ ok: false, problem: "svg" })
   })
 
   it("refuses WebP and GIF, which sharp could decode", async () => {
-    expect(await processLogo(await solid(100, 100).webp().toBuffer())).toEqual({ ok: false, error: LOGO_ERRORS.format })
-    expect(await processLogo(await solid(100, 100).gif().toBuffer())).toEqual({ ok: false, error: LOGO_ERRORS.format })
+    expect(await processLogo(await solid(100, 100).webp().toBuffer())).toEqual({ ok: false, problem: "format" })
+    expect(await processLogo(await solid(100, 100).gif().toBuffer())).toEqual({ ok: false, problem: "format" })
   })
 
   it("refuses a file over 2 MB before decoding it", async () => {
     const big = Buffer.alloc(2 * 1024 * 1024 + 1)
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(big)
-    expect(await processLogo(big)).toEqual({ ok: false, error: LOGO_ERRORS.tooLarge })
+    expect(await processLogo(big)).toEqual({ ok: false, problem: "tooLarge" })
   })
 
   it("refuses a truncated or corrupt image", async () => {
     const png = await solid(300, 300).png().toBuffer()
-    expect(await processLogo(png.subarray(0, 60))).toEqual({ ok: false, error: LOGO_ERRORS.unreadable })
+    expect(await processLogo(png.subarray(0, 60))).toEqual({ ok: false, problem: "unreadable" })
     const fake = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("not really a png")])
-    expect(await processLogo(fake)).toEqual({ ok: false, error: LOGO_ERRORS.unreadable })
+    expect(await processLogo(fake)).toEqual({ ok: false, problem: "unreadable" })
   })
 
   it("refuses a decompression bomb (too many pixels) and a tiny image", async () => {
     // A small file that would decode to 36 million pixels.
     const bomb = await sharp({ create: { width: 6000, height: 6000, channels: 3, background: "#fff" } }).png({ compressionLevel: 9 }).toBuffer()
     expect(bomb.length).toBeLessThan(2 * 1024 * 1024)
-    expect(await processLogo(bomb)).toEqual({ ok: false, error: LOGO_ERRORS.tooManyPixels })
-    expect(await processLogo(await solid(20, 200).png().toBuffer())).toEqual({ ok: false, error: LOGO_ERRORS.tooSmall })
+    expect(await processLogo(bomb)).toEqual({ ok: false, problem: "tooManyPixels" })
+    expect(await processLogo(await solid(20, 200).png().toBuffer())).toEqual({ ok: false, problem: "tooSmall" })
   }, 30_000)
 })

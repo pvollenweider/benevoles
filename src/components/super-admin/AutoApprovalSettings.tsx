@@ -10,7 +10,7 @@ import RequiredMark from "@/components/RequiredMark"
 import FormStatus from "@/components/FormStatus"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { announce } from "@/lib/announce"
-import { requestJson, useSubmit } from "@/lib/use-submit"
+import { useRequestJson, useSubmit } from "@/lib/use-submit"
 import {
   AUTO_APPROVAL_MAX_DAYS,
   AUTO_APPROVAL_REVIEW_HREF,
@@ -29,6 +29,7 @@ const URL = "/api/super-admin/auto-approval"
  * The section's single status region takes a short outcome after each action.
  */
 export default function AutoApprovalSettings({ initial }: { initial: AutoApprovalView }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("operatorSignup")
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)

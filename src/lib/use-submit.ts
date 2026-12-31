@@ -5,10 +5,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
+import { useTranslations } from "next-intl"
 
 /**
  * The submit logic every admin form repeats (#380): one request at a time (a ref, so the guard
- * is synchronous), try/catch/finally, the API error shape `{ error }` turned into a French
+ * is synchronous), try/catch/finally, the API error shape `{ error }` turned into a
  * sentence, a network sentence when nothing answered, and a `fail(message, field)` that shows the
  * message, remembers which field (by key) it concerns and moves the focus to the element given once the message is in
  * the DOM, so the field is announced with its description.
@@ -22,26 +23,22 @@ import { flushSync } from "react-dom"
  * blanked, then filled again a little later so the browser does not coalesce the two writes.
  */
 
-export const NETWORK_ERROR = "Impossible d'enregistrer. Vérifiez votre connexion et réessayez."
-export const GENERIC_ERROR = "Une erreur est survenue."
-/** For a request that saves nothing (a deletion, a cancel, a launch, a read): no « enregistrer » (#1805). */
-export const CONNECTION_ERROR = "La connexion a échoué. Vérifiez votre connexion et réessayez."
-/** For a write whose answer was lost: it may have been recorded, so look before trying again. */
-export const MAYBE_DONE_ERROR = "La connexion a été coupée : l'action a peut-être eu lieu. Rechargez la page pour vérifier avant de réessayer."
+/** The sentences of messages/fr/workspace/request-errors.json: `network` for a save, `connection` for a request that saves nothing (#1805), `maybeDone` for a write whose answer was lost. */
+type Texts = ReturnType<typeof useTranslations<"requestErrors">>
 
 /** A same-task refill may be coalesced by the browser and stay silent; a little later it is a new change. */
 const ALERT_REFILL_MS = 100
 
 export type SubmitOutcome<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number | null; /** What was refused, when the API names it (`{ error, code }`). */ code?: string }
 
-async function refusalOf(res: Response, fallback = GENERIC_ERROR): Promise<{ error: string; code?: string }> {
+async function refusalOf(res: Response, fallback: string): Promise<{ error: string; code?: string }> {
   const data = await res.json().catch(() => ({}))
   const error = typeof data?.error === "string" && data.error.trim() ? data.error : fallback
   return typeof data?.code === "string" ? { error, code: data.code } : { error }
 }
 
 /** Reads `{ error }` from a failed response, with a fallback. */
-export async function errorOf(res: Response, fallback = GENERIC_ERROR): Promise<string> {
+export async function errorOf(res: Response, fallback: string): Promise<string> {
   return (await refusalOf(res, fallback)).error
 }
 
@@ -49,17 +46,24 @@ export async function errorOf(res: Response, fallback = GENERIC_ERROR): Promise<
  * One request outside the hook, same outcome shape: for components that fire several
  * independent requests (timeline drags, per-role actions) and keep their own busy flags.
  */
-export async function requestJson<T = unknown>(request: () => Promise<Response>, fallback = GENERIC_ERROR, networkError = NETWORK_ERROR): Promise<SubmitOutcome<T>> {
+export async function requestJson<T = unknown>(t: Texts, request: () => Promise<Response>, fallback = t("generic"), offline: "network" | "connection" = "network"): Promise<SubmitOutcome<T>> {
   try {
     const res = await request()
     if (!res.ok) return { ok: false, error: await errorOf(res, fallback), status: res.status }
     return { ok: true, data: (await res.json().catch(() => ({}))) as T, status: res.status }
   } catch {
-    return { ok: false, error: networkError, status: null }
+    return { ok: false, error: t(offline), status: null }
   }
 }
 
+/** `requestJson` with the page's texts: `const requestJson = useRequestJson()`. */
+export function useRequestJson() {
+  const t = useTranslations("requestErrors")
+  return useCallback(<T = unknown>(request: () => Promise<Response>, fallback?: string, offline?: "network" | "connection") => requestJson<T>(t, request, fallback, offline), [t])
+}
+
 export function useSubmit() {
+  const t = useTranslations("requestErrors")
   const busyRef = useRef(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -167,20 +171,20 @@ export function useSubmit() {
     try {
       const res = await request()
       if (!res.ok) {
-        const refusal = await refusalOf(res, opts.fallback)
+        const refusal = await refusalOf(res, opts.fallback ?? t("generic"))
         if (!opts.silent) { setError(refusal.error); alertHasTextRef.current = true }
         return { ok: false, ...refusal, status: res.status }
       }
       const data = opts.parse ? await opts.parse(res) : ((await res.json().catch(() => ({}))) as T)
       return { ok: true, data, status: res.status }
     } catch {
-      if (!opts.silent) { setError(NETWORK_ERROR); alertHasTextRef.current = true }
-      return { ok: false, error: NETWORK_ERROR, status: null }
+      if (!opts.silent) { setError(t("network")); alertHasTextRef.current = true }
+      return { ok: false, error: t("network"), status: null }
     } finally {
       busyRef.current = false
       setBusy(false)
     }
-  }, [cancelRefill])
+  }, [cancelRefill, t])
 
   return { submit, busy, error, status, setStatus, fail, reset, isInvalid, invalidField, quiet, alertShown }
 }

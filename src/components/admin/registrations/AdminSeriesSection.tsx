@@ -13,7 +13,6 @@ import {
   adminCommitText, adminCreatedMessage, adminOfferLine, adminOfferTitle, adminPreviewText, adminRemoveAheadLabel,
   adminSeriesActionLabel, adminSeriesLine, adminSlotHint, adminStopConfirmLabel, adminStoppedMessage, adminStopText,
 } from "@/lib/registration-series-admin-copy"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import { useRhythm } from "@/components/public/useRhythm"
 
 /**
@@ -31,6 +30,7 @@ const offerTriggerId = (id: string) => `series-offer-trigger-${id}`
 type Open = { kind: "stop"; id: string } | { kind: "offer"; id: string } | null
 
 export default function AdminSeriesSection({ eventId, initial }: { eventId: string; initial: AdminSeriesView }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("organiserSeries")
   const rhythm = useRhythm()
   const router = useRouter()
@@ -176,7 +176,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                               sending: t("sending"),
                               later: t("add.later"),
                               saveFailed: t("add.failed"),
-                              offline: NETWORK_ERROR,
+                              offline: tRequest("network"),
                               previewFailed: t("add.countFailed"),
                               outOfRange: (a, b) => t("add.outside", { from: a, until: b }),
                             }}
@@ -203,6 +203,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
   onCancel: () => void
   onStopped: (result: { removed: number; kept: number }) => void
 }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("organiserSeries")
   const id = `series-stop-${item.id}`
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -228,7 +229,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
       }
       if (typeof body?.error === "string") message = body.error
     } catch {
-      message = NETWORK_ERROR
+      message = tRequest("network")
     }
     setSending(false)
     announce(setAlertText, message)

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { passwordErrors } from "./password"
+import { passwordErrors } from "./password-answer"
 
 export type SeedPasswords = { superAdminPassword: string; orgAdminPassword: string }
 

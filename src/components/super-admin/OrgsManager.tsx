@@ -5,7 +5,7 @@
 
 import { useTranslations } from "next-intl"
 import { useId, useState, useTransition } from "react"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { announce } from "@/lib/announce"
 import { toggleOrgRecap } from "@/lib/action-recap"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
@@ -83,6 +83,7 @@ const ACTIVITY_TONE: Record<EventActivityTone, string | null> = {
 }
 
 export default function OrgsManager({ initialOrgs, initialSort = { col: null, dir: "asc" }, filter = false, activityFilter = false, limitHits = [], limitHitsZone = "", limitHitsTruncated = false }: Props) {
+  const requestJson = useRequestJson()
   const t = useTranslations("operatorOrgs")
   const tLimits = useTranslations("operatorLimits")
   const tConfirm = useTranslations("operatorConfirmations")

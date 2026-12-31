@@ -72,6 +72,7 @@ type Props = {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function RegistrationsManager({ eventId, initialRegistrations, shifts, initialShiftFilter, initialSearch, initialRequestsOnly = false, timeZone, workloadMode, personalLimits, answersByVolunteer = {}, organizerEmail = null, groupLinks = [], initialGroupFilter = "", sectorFilter = null, availability = false, eventOverlapsAllowed = false, volunteering = true }: Props) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("registrationList")
   const tConfirm = useTranslations("registrationConfirmations")
   const tCommon = useTranslations("organiserCommon")
@@ -250,13 +251,13 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
         keepalive: true,
       })
     } catch {
-      const f = describeBulkFailure({ network: true }, t(`actions.${action}`))
+      const f = describeBulkFailure(tRequest, { network: true }, t(`actions.${action}`))
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }
     if (!res.ok) {
       const body = await res.json().catch(() => null)
-      const f = describeBulkFailure({ status: res.status, body }, t(`actions.${action}`))
+      const f = describeBulkFailure(tRequest, { status: res.status, body }, t(`actions.${action}`))
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }
@@ -264,7 +265,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     // applied, as after a cut connection. Read before anything changes, so the list never stays busy.
     const result = await res.json().catch(() => null) as { done: number; failed?: number; skipped?: number; alreadyLeader?: number; cancelledIds?: string[]; changedIds?: string[]; results?: { id: string; changed: boolean; state: AttendanceState | null; checkedInAt: string | null; moved?: boolean; gone?: boolean }[] } | null
     if (!result || typeof result !== "object") {
-      const f = describeBulkFailure({ network: true }, t(`actions.${action}`))
+      const f = describeBulkFailure(tRequest, { network: true }, t(`actions.${action}`))
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }

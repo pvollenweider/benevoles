@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { ACCENT_KEYS, eventAccent, isAccentKey } from "../event-accent"
 import { COLOR_OPTIONS } from "../roles"
+import { textsOf } from "@/i18n/testing"
 
 // Accent colour of an event's public page (#300, part 1).
 describe("eventAccent", () => {
@@ -17,7 +18,8 @@ describe("eventAccent", () => {
     const a = eventAccent("blue")!
     expect(a.band).toBe("bg-blue-700 text-white")
     expect(a.soft).toBe("text-blue-100")
-    expect(a.label).toBe("Bleu")
+    expect(textsOf("organiserCommon")("colours.blue")).toBe("Bleu")
+    for (const key of ACCENT_KEYS) expect(textsOf("organiserCommon").has(`colours.${key}`), key).toBe(true)
     expect(a.swatch).toBe("bg-blue-600")
     for (const key of ACCENT_KEYS) {
       const { band, soft } = eventAccent(key)!

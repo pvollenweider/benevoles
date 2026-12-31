@@ -5,7 +5,6 @@
 
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import { announce } from "@/lib/announce"
 import FormStatus from "@/components/FormStatus"
 
@@ -17,6 +16,7 @@ type State = { open: boolean; closedBy: "config" | "operator" | null }
  * stays on the button (same element, new label).
  */
 export default function SignupSwitch({ initial }: { initial: State }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("operatorSignup")
   const id = useId()
   const [state, setState] = useState(initial)
@@ -37,7 +37,7 @@ export default function SignupSwitch({ initial }: { initial: State }) {
     setBusy(false)
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => null) : null
-      setError(data?.error ?? (res ? t("switch.failed") : NETWORK_ERROR))
+      setError(data?.error ?? (res ? t("switch.failed") : tRequest("network")))
       return
     }
     const next = (await res.json()) as State

@@ -24,6 +24,7 @@ import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { EVENT_KINDS, REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
 import type { EventKind } from "@/lib/event-kind"
 import { LOGGED_ORGANIZATION_SETTINGS, organizationSettingsChanges } from "@/lib/org-settings-log"
+import { hourRateRefusal } from "@/lib/hour-rate-answer"
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -190,7 +191,7 @@ export async function PATCH(req: Request) {
   // Hourly rate for valuing volunteer work (#867): set with its currency, or cleared (empty) with it.
   if ("volunteerHourRate" in body) {
     const parsed = parseHourRateInput(body.volunteerHourRate, body.volunteerHourRateCurrency)
-    if (parsed.kind === "error") return NextResponse.json({ error: parsed.error, field: parsed.field }, { status: 400 })
+    if (parsed.kind === "error") return NextResponse.json({ error: hourRateRefusal(parsed.problem), field: parsed.field }, { status: 400 })
     if (parsed.kind === "clear") {
       updates.volunteerHourRateCents = null
       updates.volunteerHourRateCurrency = null

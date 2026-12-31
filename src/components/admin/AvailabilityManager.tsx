@@ -8,8 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
-import { requestJson } from "@/lib/use-submit"
-import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
+import { useRequestJson } from "@/lib/use-submit"
 import { formatMoment } from "@/lib/registration-window"
 import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
 import ModalShell from "@/components/admin/ModalShell"
@@ -17,7 +16,6 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import OrganiserAvailabilityEditor from "@/components/admin/OrganiserAvailabilityEditor"
 import type { SaveOutcome } from "@/components/AvailabilityEditor"
 import { type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
-import { datesCountText } from "@/lib/availability-editor"
 import { linkStateText, remindHintText, sendResultIsWarning, sendResultText, type SendResult } from "@/lib/event-availability-text"
 import type { AvailabilityOverview, AvailabilityOverviewRow } from "@/lib/event-availability-server"
 import { reviewReasonTexts } from "@/lib/availability-correction"
@@ -73,6 +71,8 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
   members: Member[]
   allTags: string[]
 }) {
+  const tShared = useTranslations("organiserCommon")
+  const requestJson = useRequestJson()
   const t = useTranslations("eventAvailability")
   const tFit = useTranslations("availabilityFit")
   const router = useRouter()
@@ -211,7 +211,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
                 <p className="font-medium text-gray-900">{r.firstName} {r.lastName}</p>
                 {reviewReasonTexts(tFit, r.reviewReason).map((text) => <p key={text} className="text-xs text-amber-800">{text}</p>)}
                 <OutsideMissions missions={r.outsideMissions} />
-                <p><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{t(`answers.${r.state}`)}</span> <span className="text-gray-800">{datesCountText(r.answeredDates, overview.dates.length)}</span></p>
+                <p><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{t(`answers.${r.state}`)}</span> <span className="text-gray-800">{t("datesCount", { count: r.answeredDates, total: overview.dates.length })}</span></p>
                 <p className="text-gray-700">{t("answered.last", { answer: lastAnswerText(t, r, overview.timeZone) })}</p>
                 <p className="text-gray-700">{linkText(t, r, enabled, overview.timeZone)}</p>
                 {rowActions(r, "m")}
@@ -219,7 +219,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
             ))}
           </ul>
           <div className="hidden sm:block space-y-2">
-          {hides && <p id={hintId} className="max-w-[65ch] text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>}
+          {hides && <p id={hintId} className="max-w-[65ch] text-sm text-gray-600">{tShared("tableScroll")}</p>}
           <div ref={regionRef} role="region" aria-label={t("people")} aria-describedby={hides ? hintId : undefined} tabIndex={hides ? 0 : undefined} className={`relative bg-white border border-gray-200 rounded-xl overflow-x-auto ${focusRing}`}>
             <table className="w-full text-sm min-w-[44rem]">
               <caption className="sr-only">{t("caption")}</caption>
@@ -241,7 +241,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
                       {reviewReasonTexts(tFit, r.reviewReason).map((text) => <span key={text} className="block text-xs font-normal text-amber-800">{text}</span>)}
                     </th>
                     <td className="px-4 py-2"><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{t(`answers.${r.state}`)}</span></td>
-                    <td className="px-4 py-2 text-gray-800 whitespace-nowrap">{datesCountText(r.answeredDates, overview.dates.length)}</td>
+                    <td className="px-4 py-2 text-gray-800 whitespace-nowrap">{t("datesCount", { count: r.answeredDates, total: overview.dates.length })}</td>
                     <td className="px-4 py-2 text-gray-800">{lastAnswerText(t, r, overview.timeZone)}</td>
                     <td className="px-4 py-2 text-gray-800">{linkText(t, r, enabled, overview.timeZone)}</td>
                     <td className="px-4 py-2"><OutsideMissions missions={r.outsideMissions} />{rowActions(r, "t")}</td>
@@ -305,6 +305,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
 }
 
 function AskModal({ eventId, members, allTags, askedIds, onClose, onDone }: { eventId: string; members: Member[]; allTags: string[]; askedIds: Set<string>; onClose: () => void; onDone: (text: string, warning: boolean) => void }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("eventAvailability")
   const searchRef = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState("")
