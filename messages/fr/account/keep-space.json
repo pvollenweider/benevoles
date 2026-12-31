@@ -1,0 +1,22 @@
+{
+  "reactivate": {
+    "title": "Réactiver mon espace",
+    "done": "Espace réactivé",
+    "doneText": "L'espace de {organisation} est de nouveau actif. Vous pouvez vous connecter.",
+    "text": "L'espace de <strong>{organisation}</strong> a été désactivé faute d'activité. Ses événements, ses membres et ses paramètres sont toujours là. En le réactivant, vous confirmez que vous souhaitez le conserver.",
+    "busy": "Réactivation…",
+    "submit": "Réactiver l'espace",
+    "open": "Réactiver un espace désactivé"
+  },
+  "signIn": "Se connecter",
+  "expired": "Lien expiré ou déjà utilisé",
+  "newLink": "Demander un nouveau lien",
+  "keep": {
+    "title": "Conserver mon organisation",
+    "done": "C'est noté, merci",
+    "doneText": "L'espace de {organisation} est conservé. Nous vous reposerons la question seulement si l'espace reste {months} mois sans activité et sans événement prévu.",
+    "text": "Vous souhaitez conserver l'espace de <strong>{organisation}</strong> ? Il suffit d'appuyer sur le bouton : il restera actif, avec ses événements, ses membres et ses paramètres.",
+    "busy": "Enregistrement…",
+    "expiredText": "{reason} Si vous avez déjà appuyé sur « Conserver mon organisation », votre réponse est bien enregistrée : il n'y a rien d'autre à faire. Sinon, si l'espace est encore actif, connectez-vous et créez ou modifiez un événement : cela compte aussi comme une réponse. S'il a été désactivé, vous pouvez le réactiver."
+  }
+}

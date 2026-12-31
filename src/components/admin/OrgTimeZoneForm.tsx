@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 
 /**
@@ -18,6 +19,7 @@ export default function OrgTimeZoneForm({
   defaultTimeZone: string
   choices: string[]
 }) {
+  const t = useTranslations("orgSettings")
   const [saved, setSaved] = useState(initialTimeZone)
   const [value, setValue] = useState(initialTimeZone)
   const [loading, setLoading] = useState(false)
@@ -34,7 +36,7 @@ export default function OrgTimeZoneForm({
       setError(null)
       // Cleared first so a second click re-announces the same text.
       setStatus("")
-      requestAnimationFrame(() => setStatus("Aucune modification."))
+      requestAnimationFrame(() => setStatus(t("unchanged")))
       return
     }
     setLoading(true)
@@ -48,16 +50,16 @@ export default function OrgTimeZoneForm({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(typeof data?.error === "string" ? data.error : "Une erreur est survenue.")
+        setError(typeof data?.error === "string" ? data.error : t("error"))
         return
       }
       const data = await res.json()
       const stored: string = data.timeZone ?? ""
       setSaved(stored)
       setValue(stored)
-      setStatus(`Fuseau horaire enregistré : ${stored || `${defaultTimeZone} (par défaut)`}.`)
+      setStatus(t("timeZone.saved", { zone: stored || t("timeZone.byDefault", { zone: defaultTimeZone }) }))
     } catch {
-      setError("Impossible d'enregistrer. Vérifiez votre connexion et réessayez.")
+      setError(t("offline"))
     } finally {
       setLoading(false)
     }
@@ -65,10 +67,10 @@ export default function OrgTimeZoneForm({
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-gray-900">Fuseau horaire</h2>
+      <h2 className="text-sm font-semibold text-gray-900">{t("timeZone.title")}</h2>
       <div>
         <label htmlFor={selectId} className="block text-sm text-gray-800 mb-1">
-          Fuseau horaire de vos événements
+          {t("timeZone.label")}
         </label>
         <select
           id={selectId}
@@ -82,15 +84,13 @@ export default function OrgTimeZoneForm({
           aria-invalid={error ? true : undefined}
           className="w-full border border-gray-500 rounded-xl px-3 py-2 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">Par défaut ({defaultTimeZone})</option>
+          <option value="">{t("timeZone.default", { zone: defaultTimeZone })}</option>
           {choices.map((tz) => (
             <option key={tz} value={tz}>{tz}</option>
           ))}
         </select>
         <p id={helpId} className="mt-1 text-xs text-gray-600">
-          Les heures des créneaux sont lues dans ce fuseau : rappels par email, heure limite des places
-          proposées en liste d&apos;attente, journal de l&apos;événement et export PDF. Le changer décale
-          les rappels des créneaux existants, sans modifier leurs heures affichées.
+          {t("timeZone.hint")}
         </p>
       </div>
       <button
@@ -98,7 +98,7 @@ export default function OrgTimeZoneForm({
         disabled={loading}
         className="bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
       >
-        {loading ? "Enregistrement…" : "Enregistrer"}
+        {loading ? t("saving") : t("save")}
       </button>
       <p role="status" className="text-sm font-medium text-green-800 min-h-5">{status}</p>
       {error && <p id={errorId} role="alert" className="text-sm font-medium text-red-700">{error}</p>}

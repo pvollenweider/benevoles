@@ -3,13 +3,15 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@/i18n/testing-render"
 
 // Paramètres › Assistants IA (#1742): a super admin acting in an organisation is told why there is
 // nothing to set, instead of being sent back to Paramètres without a word.
 const getOrgContext = vi.hoisted(() => vi.fn())
 const globallyEnabled = vi.hoisted(() => vi.fn(async () => true))
 const orgFind = vi.hoisted(() => vi.fn(async () => ({ mcpEnabled: false, mcpPersonalDataAllowed: false, timeZone: null })))
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("@/lib/auth-guard", () => ({ getOrgContext }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn((url: string) => { throw new Error(`NEXT_REDIRECT:${url}`) }), useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock("@/lib/mcp-oauth-store", () => ({ listMcpGrants: vi.fn(async () => []), mcpGloballyEnabled: globallyEnabled }))

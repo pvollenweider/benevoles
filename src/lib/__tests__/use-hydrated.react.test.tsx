@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import { hydrateRoot } from "react-dom/client"
 import "@testing-library/jest-dom/vitest"
 import { renderToString } from "react-dom/server"
-import { act, cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react"
+import { act, cleanup, render, screen, fireEvent, waitFor, within } from "@/i18n/testing-render"
 import { useHydrated } from "../use-hydrated"
 
 const signIn = vi.hoisted(() => vi.fn())
@@ -13,7 +13,11 @@ const push = vi.hoisted(() => vi.fn())
 vi.mock("next-auth/react", () => ({ signIn }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }))
 
-import LoginPage from "@/app/admin/login/LoginForm"
+import LoginForm from "@/app/admin/login/LoginForm"
+import { textsIn } from "@/i18n/testing"
+
+const Texts = textsIn("fr")
+const LoginPage = () => <Texts><LoginForm /></Texts>
 
 // No Vitest globals here, so Testing Library does not unmount by itself between tests.
 afterEach(() => cleanup())

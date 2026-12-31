@@ -1,0 +1,173 @@
+{
+  "backToEvents": "← Événements",
+  "title": "Paramètres",
+  "links": {
+    "emails": "Emails",
+    "templates": "Modèles de messages",
+    "activity": "Journal d'activité",
+    "assistants": "Assistants IA"
+  },
+  "readOnly": {
+    "title": "Organisation",
+    "text": "Votre rôle : organisateur. Ces paramètres sont réservés aux propriétaires de l'organisation.",
+    "logo": "Logo",
+    "logoSet": "défini",
+    "publicTitle": "Titre public",
+    "address": "Adresse",
+    "charter": "Convention des bénévoles",
+    "word": "Mot pour les personnes inscrites",
+    "roster": "Qui est inscrit, nouveaux événements",
+    "on": "activé",
+    "off": "désactivé",
+    "rate": "Taux horaire de valorisation",
+    "swaps": "Échanges de créneaux, nouveaux événements",
+    "workload": "Protection des pauses et de la charge, nouveaux événements",
+    "workloadOn": "activée",
+    "workloadOff": "limites recopiées, désactivée",
+    "sectors": "Secteurs, nouveaux événements",
+    "beta": "Participation à la bêta",
+    "none": "aucun",
+    "noWorkload": "aucune"
+  },
+  "name": {
+    "label": "Nom",
+    "tooShort": "Le nom doit contenir au moins 2 caractères.",
+    "saved": "Nom mis à jour.",
+    "title": "Nom de l'organisation",
+    "hint": "2 à 100 caractères. Affiché dans l'administration, dans les emails et au-dessus du titre de la page publique."
+  },
+  "timeZone": {
+    "title": "Fuseau horaire",
+    "saved": "Fuseau horaire enregistré : {zone}.",
+    "label": "Fuseau horaire de vos événements",
+    "default": "Par défaut ({zone})",
+    "hint": "Les heures des créneaux sont lues dans ce fuseau : rappels par email, heure limite des places proposées en liste d'attente, journal de l'événement et export PDF. Le changer décale les rappels des créneaux existants, sans modifier leurs heures affichées.",
+    "byDefault": "{zone} (par défaut)"
+  },
+  "kind": {
+    "title": "Type des nouveaux événements",
+    "hint": "Vos événements existants ne changent pas : chacun garde son type. Ce choix adapte aussi les textes par défaut de votre page publique."
+  },
+  "error": "Une erreur est survenue.",
+  "address": {
+    "changed": "Identifiant modifié. Redirection vers la nouvelle adresse…",
+    "error": "Erreur.",
+    "removed": "Ancien identifiant « {oldSlug} » supprimé.",
+    "removeOffline": "Impossible de supprimer. Vérifiez votre connexion.",
+    "title": "Adresse de votre espace",
+    "slug": "Identifiant",
+    "placeholder": "votre-identifiant",
+    "change": "Modifier",
+    "current": "Adresse de votre espace :",
+    "rule": "2 à 40 caractères : lettres minuscules, chiffres et tirets, sans tiret au début ni à la fin.",
+    "confirmText": "Des événements publiés existent. L'ancien identifiant continuera de rediriger, mais les liens partagés afficheront la nouvelle adresse. Confirmer ?",
+    "confirm": "Confirmer",
+    "old": "Anciens identifiants (redirigent vers l'actuel)",
+    "oldWarning": "Attention : supprimer un ancien identifiant cassera les liens existants vers vos événements publiés.",
+    "removeNamed": "Supprimer l'ancien identifiant {slug}",
+    "removing": "Suppression…",
+    "remove": "Supprimer",
+    "removeFailed": "Impossible de supprimer « {slug} » : {error}"
+  },
+  "offline": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.",
+  "unchanged": "Aucune modification.",
+  "saving": "Enregistrement…",
+  "cancel": "Annuler",
+  "logo": {
+    "sending": "Envoi du logo en cours.",
+    "sendFailed": "Le logo n'a pas pu être enregistré. Réessayez.",
+    "saved": "Logo enregistré. Il apparaît maintenant sur vos pages publiques et vos documents.",
+    "sendOffline": "Impossible d'envoyer le logo. Vérifiez votre connexion et réessayez.",
+    "removeFailed": "Le logo n'a pas pu être retiré. Réessayez.",
+    "removed": "Logo retiré. Le nom de l'organisation reste affiché.",
+    "removeOffline": "Impossible de retirer le logo. Vérifiez votre connexion et réessayez.",
+    "title": "Logo de l'organisation",
+    "hint": "Affiché en haut de la page publique de l'organisation et de vos événements, sur les feuilles à imprimer, les badges, les attestations et dans les emails. Le nom de l'organisation reste toujours écrit à côté.",
+    "current": "Logo actuel",
+    "none": "Aucun logo pour l'instant.",
+    "replace": "Remplacer par une autre image",
+    "choose": "Choisir une image",
+    "noneChosen": "Aucune image choisie",
+    "preview": "Aperçu de l'image choisie",
+    "previewHint": "Aperçu avant envoi. L'image enregistrée sera réduite à 512 pixels de côté au plus.",
+    "uploading": "Envoi…",
+    "save": "Enregistrer le logo",
+    "remove": "Retirer le logo"
+  },
+  "workload": {
+    "savedOn": "Enregistré : les nouveaux événements commenceront protégés, avec ces limites.",
+    "savedOff": "Enregistré : les nouveaux événements recevront ces limites, protection désactivée.",
+    "removed": "Valeurs retirées : les nouveaux événements commenceront sans protection.",
+    "title": "Protection des pauses et de la charge <span>bêta</span>",
+    "intro": "Les limites que reçoit chaque nouvel événement, recopiées à sa création : les événements existants ne changent pas. Chaque événement garde ensuite les siennes.",
+    "enable": "Activer la protection sur les nouveaux événements",
+    "suggested": "Rempli avec les réglages d'avertissement existants : {labels}.",
+    "suggest": "Reprendre les réglages d'avertissement existants",
+    "suggestHint": "Ce sont les seuils des alertes « Charge élevée », ni des seuils légaux ni des recommandations.",
+    "remove": "Retirer ces valeurs"
+  },
+  "saveFailed": "Le paramètre n'a pas pu être enregistré. Réessayez.",
+  "saveOffline": "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+  "save": "Enregistrer",
+  "rate": {
+    "saveFailed": "Le taux n'a pas pu être enregistré. Réessayez.",
+    "saved": "Taux horaire enregistré : {rate}.",
+    "removed": "Taux horaire retiré : les heures ne sont plus valorisées.",
+    "title": "Valorisation du bénévolat",
+    "intro": "Pour estimer la valeur du travail bénévole (contribution volontaire en nature), par exemple pour un dossier de subvention : le résumé d'un événement et l'export des heures par bénévole multiplient alors les heures par ce taux. Indiquez le taux retenu par votre association ; ce n'est pas une valeur officielle.",
+    "label": "Taux horaire (facultatif)",
+    "hint": "Par exemple 28,50. Laissez vide pour ne rien valoriser.",
+    "currency": "Devise",
+    "choose": "Choisir",
+    "currencyHint": "Obligatoire si vous indiquez un taux.",
+    "savedOn": "Taux enregistré le {date} : {rate}."
+  },
+  "publicTitle": {
+    "tooShort": "Le titre doit contenir au moins 2 caractères, ou rester vide pour utiliser « {title} ».",
+    "saved": "Titre enregistré.",
+    "reset": "Titre rétabli.",
+    "title": "Titre de la page publique",
+    "label": "Titre affiché en haut de la page de vos événements",
+    "hint": "Il remplace « {title} » sur la page publique de l'organisation. Laissez vide pour utiliser « {title} ». Ce n'est pas le nom de l'organisation, qui reste affiché au-dessus.",
+    "restore": "Rétablir « {title} »"
+  },
+  "saved": "Paramètre enregistré.",
+  "word": {
+    "title": "Bénévoles ou membres",
+    "legend": "Comment appeler les personnes qui s'inscrivent",
+    "hint": "Ce mot apparaît sur les pages qu'elles voient et dans leurs emails. Vos écrans, les PDF et l'attestation d'heures gardent «\u00a0bénévole\u00a0», et la convention des bénévoles garde son nom.",
+    "choices": {
+      "benevole": {
+        "label": "Bénévole (par défaut)",
+        "example": "Exemple : « Bénévole anonyme »."
+      },
+      "membre": {
+        "label": "Membre",
+        "example": "Exemple : « Membre anonyme »."
+      }
+    }
+  },
+  "beta": {
+    "joined": "Votre organisation participe à la bêta.",
+    "left": "Votre organisation ne participe plus à la bêta : ce que vos événements utilisent déjà continue de fonctionner.",
+    "title": "Fonctions bêta",
+    "intro": "Des fonctions encore en cours de mise au point, que vous pouvez essayer avant leur sortie pour tous.",
+    "list": "Ce que la bêta vous permet d'essayer :",
+    "none": "Aucune fonction bêta n'est ouverte à l'essai pour le moment.",
+    "contact": "Une remarque, un problème ? Écrivez-nous à <link>{contact}</link>."
+  },
+  "sectors": {
+    "title": "Secteurs",
+    "label": "{option} pour les nouveaux événements",
+    "hint": "Valeur de départ de l'option dans chaque nouvel événement ; vos événements existants ne changent pas.",
+    "unavailable": " Sans effet pour le moment : les secteurs ne sont pas disponibles pour cette organisation."
+  },
+  "swaps": {
+    "title": "Échanges de créneaux <span>bêta</span>",
+    "label": "{option} pour les nouveaux événements",
+    "hint": "Valeur de départ de l'option dans chaque nouvel événement ; vos événements existants ne changent pas. Fonction en bêta."
+  },
+  "roster": {
+    "title": "Qui est inscrit"
+  }
+}

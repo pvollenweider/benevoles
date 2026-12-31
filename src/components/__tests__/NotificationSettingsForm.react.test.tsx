@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 
 import NotificationSettingsForm from "../admin/NotificationSettingsForm"
 import { DEFAULT_NOTIFICATION_SETTINGS } from "@/lib/notification-settings"

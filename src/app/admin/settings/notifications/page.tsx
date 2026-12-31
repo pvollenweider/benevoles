@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -18,9 +20,12 @@ import { prisma } from "@/lib/prisma"
 import HelpLink from "@/components/admin/HelpLink"
 import FocusTargetHeading from "@/components/admin/event-nav/FocusTargetHeading"
 import { loadSendBatches } from "@/lib/send-batches-data"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Emails" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("emailSettings"))("title") }
+}
 
 const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -35,6 +40,7 @@ const STATE_STYLE: Record<OutboxState, string> = {
 
 /** Emails of the organization (#382): pending, retrying, sent, failed, with the reason and a « Renvoyer ». */
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ envoi?: string | string[] }> }) {
+  const t = await getTranslations("emailSettings")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   // `?envoi=<id>`: only the emails of one batch (#1101) of this organisation; any other id is ignored.
@@ -47,16 +53,20 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   ])
   const tz = orgTimeZone(org)
   const when = (d: Date) => d.toLocaleString("fr-FR", { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-  const batchName = batch
-    ? `l'envoi «\u00a0${batch.kindLabel}\u00a0» du ${batch.createdAt.toLocaleDateString("fr-FR", { timeZone: tz, day: "numeric", month: "long" })} à ${batch.createdAt.toLocaleTimeString("fr-FR", { timeZone: tz, hour: "2-digit", minute: "2-digit" })} (${batch.eventTitle})`
-    : null
+  const ofBatch = batch && {
+    kind: batch.kindLabel,
+    date: batch.createdAt.toLocaleDateString("fr-FR", { timeZone: tz, day: "numeric", month: "long" }),
+    time: batch.createdAt.toLocaleTimeString("fr-FR", { timeZone: tz, hour: "2-digit", minute: "2-digit" }),
+    event: batch.eventTitle,
+  }
   const order: OutboxState[] = ["failed", "retrying", "pending", "sent"]
 
   return (
+    <ViewTexts views={["emailSettings"]}>
     <div className="space-y-6">
       <div>
-        <Link href="/admin/settings/admins" className={`text-sm ${linkClass}`}><span aria-hidden="true">← </span>Paramètres</Link>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 mt-1 focus:outline-none">Emails</h1>
+        <Link href="/admin/settings/admins" className={`text-sm ${linkClass}`}><span aria-hidden="true">← </span>{t("settings")}</Link>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 mt-1 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/settings/notifications" />
       </div>
 
@@ -69,31 +79,30 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       ) : (
         // Organisers see the deliveries below, not the email settings (#469).
         <section aria-labelledby="email-settings-ro" className="bg-white rounded-2xl border border-gray-200 p-4 space-y-2">
-          <h2 id="email-settings-ro" className="text-base font-semibold text-gray-900">Paramètres des emails</h2>
-          <p className="text-sm text-gray-700">Votre rôle : organisateur. Ces paramètres sont réservés aux propriétaires de l&apos;organisation.</p>
+          <h2 id="email-settings-ro" className="text-base font-semibold text-gray-900">{t("form.title")}</h2>
+          <p className="text-sm text-gray-700">{t("readOnly")}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-sm">
-            <dt className="text-gray-600">Adresse de réponse</dt>
-            <dd className="text-gray-900 break-all">{org?.replyToEmail ?? "celle de la plateforme"}</dd>
+            <dt className="text-gray-600">{t("replyTo.label")}</dt>
+            <dd className="text-gray-900 break-all">{org?.replyToEmail ?? t("replyTo.platform")}</dd>
           </dl>
         </section>
       )}
 
       <div>
         {/* Reached from an « envoi groupé » (#1101): the list, not the settings above, takes the focus. */}
-        <FocusTargetHeading id="emails-envoyes" className="text-base font-semibold text-gray-900">Emails envoyés</FocusTargetHeading>
-        {batchName && (
+        <FocusTargetHeading id="emails-envoyes" className="text-base font-semibold text-gray-900">{t("sent.title")}</FocusTargetHeading>
+        {ofBatch && (
           <p className="text-sm text-gray-900 mt-1">
-            Emails de {batchName}, encore dans la liste.{" "}
-            <Link href="/admin/settings/notifications" className={linkClass}>Voir tous les emails de l&apos;organisation</Link>
+            {t.rich("sent.ofBatch", { ...ofBatch, link: (chunks) => <Link href="/admin/settings/notifications" className={linkClass}>{chunks}</Link> })}
           </p>
         )}
         {askedBatch && !batch && (
-          <p className="text-sm text-gray-900 mt-1">Cet envoi groupé est introuvable : tous les emails de l&apos;organisation sont affichés.</p>
+          <p className="text-sm text-gray-900 mt-1">{t("sent.unknownBatch")}</p>
         )}
         <p className="text-sm text-gray-700 mt-1">{outboxHeadline(counts)}</p>
         <p className="text-sm text-gray-600 mt-1">
-          Les emails envoyés sont effacés chaque nuit (ils contiennent des données personnelles) ; ceux en échec ou annulés restent 30 jours.
-          {truncated && ` Seuls les ${OUTBOX_PAGE_LIMIT} plus récents sont affichés.`}
+          {t("sent.kept")}
+          {truncated && t("sent.truncated", { count: OUTBOX_PAGE_LIMIT })}
         </p>
       </div>
 
@@ -107,18 +116,18 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       </dl>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-gray-600">{batch ? "Aucun email de cet envoi n'est encore dans la liste : les emails partis sont effacés chaque nuit." : "Aucun email récent."}</p>
+        <p className="text-sm text-gray-600">{batch ? t("sent.noneInBatch") : t("sent.none")}</p>
       ) : (
         <div tabIndex={0} role="region" aria-labelledby="outbox-caption" className="bg-white border border-gray-200 rounded-xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <table className="w-full text-sm">
-            <caption id="outbox-caption" className="sr-only">{batchName ? `Emails de ${batchName}, du plus récent au plus ancien` : "Emails récents de l'organisation, du plus récent au plus ancien"}</caption>
+            <caption id="outbox-caption" className="sr-only">{ofBatch ? t("sent.captionOfBatch", ofBatch) : t("sent.caption")}</caption>
             <thead className="text-left text-xs text-gray-600 border-b border-gray-200">
               <tr>
-                <th scope="col" className="px-4 py-2 font-medium">Date</th>
-                <th scope="col" className="px-4 py-2 font-medium">Email</th>
-                <th scope="col" className="px-4 py-2 font-medium">Destinataire</th>
-                <th scope="col" className="px-4 py-2 font-medium">État</th>
-                <th scope="col" className="px-4 py-2 font-medium">Détail</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("sent.date")}</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("sent.email")}</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("sent.recipient")}</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("sent.state")}</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("sent.detail")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -128,10 +137,12 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         </div>
       )}
     </div>
+    </ViewTexts>
   )
 }
 
 function Row({ r, when }: { r: OutboxRowView; when: (d: Date) => string }) {
+  const t = useTranslations("emailSettings")
   return (
     <tr>
       <td className="px-4 py-2 whitespace-nowrap text-gray-700 tabular-nums align-top">{when(r.createdAt)}</td>
@@ -142,11 +153,11 @@ function Row({ r, when }: { r: OutboxRowView; when: (d: Date) => string }) {
         {r.attemptsLabel && <span className="block text-xs text-gray-600 mt-0.5">{r.attemptsLabel}</span>}
       </td>
       <td className="px-4 py-2 text-gray-700 align-top">
-        {r.state === "sent" && r.sentAt && <span className="block">Parti à {when(r.sentAt)}</span>}
-        {r.nextAttemptAt && <span className="block">Prochain essai {when(r.nextAttemptAt)}</span>}
+        {r.state === "sent" && r.sentAt && <span className="block">{t("sent.sentAt", { time: when(r.sentAt) })}</span>}
+        {r.nextAttemptAt && <span className="block">{t("sent.nextAttempt", { time: when(r.nextAttemptAt) })}</span>}
         {r.lastError && (r.lastErrorIsCancellation
           ? <span className="block text-xs text-gray-700 mt-0.5 break-words">{r.lastError}</span>
-          : <span className="block text-xs text-red-800 mt-0.5 break-words">Erreur : {r.lastError}</span>)}
+          : <span className="block text-xs text-red-800 mt-0.5 break-words">{t("sent.error", { error: r.lastError })}</span>)}
         <span className="block mt-1"><OutboxRetryButton id={r.id} recipient={r.recipient} canRetry={r.canRetry} /></span>
       </td>
     </tr>

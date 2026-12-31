@@ -1,0 +1,35 @@
+{
+  "title": "Agenda de l'organisation",
+  "intro": "Tous les événements de l'organisation dans votre agenda (Google Agenda, Apple Calendrier, Outlook) : une entrée par événement et par jour, avec le nombre de places prises. Il se met à jour tout seul et ne contient aucune donnée des bénévoles.",
+  "creating": "Création…",
+  "create": "Créer l'adresse de l'agenda",
+  "subscribe": "S'abonner avec l'agenda de cet appareil",
+  "subscribeHint": "Pour iPhone, iPad, Mac, Outlook ou Thunderbird. Sur un téléphone Android, passez plutôt par Google Agenda, ci-dessous.",
+  "online": {
+    "title": "Google Agenda ou autre agenda en ligne",
+    "text": "Sur un ordinateur, ouvrez Google Agenda dans votre navigateur, choisissez « Autres agendas », puis « À partir de l'URL », et collez cette adresse. L'agenda apparaît ensuite aussi sur votre téléphone.",
+    "address": "Adresse de l'agenda : <span>{https}</span>",
+    "keep": "Gardez cette adresse pour vous : toute personne qui la connaît voit vos événements et leur remplissage.",
+    "copy": "Copier l'adresse de l'agenda"
+  },
+  "renew": {
+    "warning": "L'adresse actuelle cessera de fonctionner : les agendas déjà abonnés devront s'abonner à la nouvelle.",
+    "confirm": "Confirmer : nouvelle adresse",
+    "open": "Nouvelle adresse"
+  },
+  "stop": {
+    "warning": "L'adresse cessera de fonctionner et les agendas abonnés ne recevront plus les événements.",
+    "confirm": "Confirmer : arrêter l'agenda",
+    "open": "Arrêter l'agenda"
+  },
+  "busy": "Un instant…",
+  "cancel": "Annuler",
+  "done": {
+    "create": "Adresse de l'agenda créée.",
+    "renew": "Nouvelle adresse créée : l'ancienne ne fonctionne plus.",
+    "stop": "Agenda arrêté : son adresse ne fonctionne plus.",
+    "copied": "Adresse copiée."
+  },
+  "failed": "L'opération n'a pas abouti. Réessayez dans un instant.",
+  "copyFailed": "La copie n'a pas fonctionné : l'adresse est sélectionnée, copiez-la avec le menu ou le raccourci de votre appareil."
+}

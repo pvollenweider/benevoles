@@ -1,0 +1,32 @@
+{
+  "turnedOn": "Convention réactivée. Enregistrez pour l'appliquer.",
+  "turnedOff": "Convention désactivée. Enregistrez pour l'appliquer.",
+  "kept": "Votre texte personnalisé n'a pas été modifié.",
+  "adapted": "Texte de la convention adapté à ce choix.",
+  "insurance": {
+    "updated": "Paragraphe sur l'assurance mis à jour. Enregistrez pour l'appliquer.",
+    "label": "Assurance RC fournie par l'organisation",
+    "on": "Votre assurance RC couvre les dommages causés à des tiers.",
+    "off": "La convention demande à chaque bénévole de vérifier sa propre assurance.",
+    "custom": "Votre texte de convention est personnalisé : il n'a pas été modifié par ce choix. Vérifiez que son paragraphe sur l'assurance y correspond.",
+    "update": "Mettre à jour le paragraphe sur l'assurance",
+    "replaced": "Ce paragraphe sera remplacé :",
+    "appended": "Ce paragraphe sera ajouté à la fin du texte :",
+    "by": "par :",
+    "replace": "Remplacer le paragraphe",
+    "append": "Ajouter le paragraphe"
+  },
+  "saved": "Enregistré",
+  "error": "Une erreur est survenue.",
+  "title": "Convention des bénévoles",
+  "docTopic": "la convention des bénévoles",
+  "ask": "Demander aux bénévoles d'accepter une convention",
+  "asked": "Les bénévoles lisent et acceptent ce texte en s'inscrivant.",
+  "notAsked": "Aucune convention n'est demandée à l'inscription.",
+  "offNotice": "Les bénévoles s'inscriront sans convention. Le texte sur l'assurance, s'il y en a un, ne s'affichera pas non plus.",
+  "cancel": "Annuler",
+  "resetDone": "Convention par défaut rétablie. Enregistrez pour l'appliquer.",
+  "reset": "Réinitialiser la convention par défaut",
+  "saving": "Enregistrement…",
+  "save": "Enregistrer"
+}

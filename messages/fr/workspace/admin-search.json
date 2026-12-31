@@ -1,0 +1,19 @@
+{
+  "pageTitle": "Recherche « {query} »",
+  "title": "Recherche",
+  "first": "{count} premiers",
+  "limit": "Seuls les {limit} premiers résultats sont affichés : précisez la recherche pour les autres.",
+  "form": {
+    "label": "Recherche dans l'organisation",
+    "field": "Nom, email, téléphone, événement ou poste",
+    "submit": "Rechercher"
+  },
+  "intro": "Retrouvez un bénévole, ses inscriptions, un événement ou un poste. Astuce : depuis n'importe quelle page de l'admin, <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> sur Mac) place le curseur dans le champ de recherche.",
+  "none": "Aucun résultat pour « {query} ». Vérifiez l'orthographe, les accents compris (« Zoe » ne trouve pas « Zoé »), ou essayez un seul mot.",
+  "total": "{count, plural, one {{count} résultat} other {{count} résultats}} pour « {query} »",
+  "volunteers": "Bénévoles",
+  "inactive": "(inactif)",
+  "registrations": "Inscriptions",
+  "events": "Événements",
+  "shifts": "Créneaux"
+}

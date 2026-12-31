@@ -1,0 +1,51 @@
+{
+  "settings": "Paramètres",
+  "title": "Assistants IA",
+  "superAdmin": "Les assistants IA se règlent avec un compte de l'organisation : un propriétaire les active, un organisateur les autorise. Un compte super admin ne peut ni les régler ni autoriser un assistant.",
+  "unavailable": "Les assistants IA ne sont pas disponibles sur ce service pour le moment.",
+  "intro": "Un assistant IA autorisé lit les données de l'organisation au nom de l'organisateur qui l'a autorisé, avec ses droits. Il ne peut rien envoyer, rien supprimer, ni changer les paramètres. Ce qu'il lit part chez le fournisseur de l'assistant.",
+  "failed": "L'action n'a pas abouti. Réessayez.",
+  "offline": "Connexion interrompue : rien n'a été modifié. Réessayez.",
+  "turnedOff": "Assistants IA désactivés. Les accès donnés ont été retirés.",
+  "turnedOn": "Assistants IA activés. Un organisateur peut maintenant autoriser un assistant depuis celui-ci.",
+  "off": {
+    "title": "Désactiver les assistants IA ?",
+    "line": "{client}, autorisé par {grantedBy}",
+    "lead": "{count, plural, one {L'accès de l'assistant connecté sera retiré.} other {L'accès des {count} assistants connectés sera retiré.}} Pour les réactiver, chaque organisateur devra les autoriser de nouveau.",
+    "confirm": "Désactiver"
+  },
+  "access": {
+    "title": "Accès des assistants IA",
+    "on": "Activé : un organisateur peut autoriser un assistant IA (Claude, par exemple) à lire les données de l'organisation en son nom.",
+    "off": "Désactivé : aucun assistant IA ne peut accéder aux données de l'organisation.",
+    "turnOff": "Désactiver les assistants IA",
+    "turnOn": "Activer les assistants IA",
+    "ownerOnly": "Seul un propriétaire peut changer ce réglage."
+  },
+  "beta": {
+    "intro": "Les assistants IA sont une fonction en bêta.",
+    "join": "Pour les activer, rejoignez d'abord la bêta dans <link>Paramètres, section Fonctions bêta</link>.",
+    "askOwner": "Un propriétaire de l'organisation peut rejoindre la bêta pour les activer.",
+    "closed": "Les assistants IA sont en bêta et ne sont pas encore ouverts à de nouvelles organisations.",
+    "contact": "Pour demander l'accès, écrivez à <link>{contact}</link>."
+  },
+  "saving": "Enregistrement…",
+  "personal": {
+    "title": "Coordonnées et réponses des bénévoles",
+    "on": "Autorisées : un organisateur peut donner à un assistant les emails, téléphones, réponses aux questions et commentaires des bénévoles. Ces données partent alors chez le fournisseur de l'assistant.",
+    "off": "Non autorisées : les assistants voient les prénoms, noms, créneaux et présences, jamais les emails, téléphones, réponses aux questions ni commentaires.",
+    "removed": "Coordonnées et réponses retirées aux assistants, y compris aux accès déjà donnés.",
+    "allowed": "Coordonnées et réponses autorisées. Chaque organisateur choisit de les donner ou non à son assistant.",
+    "stop": "Ne plus autoriser les coordonnées et réponses",
+    "allow": "Autoriser les coordonnées et réponses"
+  },
+  "connected": {
+    "title": "Assistants connectés",
+    "none": "Aucun assistant n'a accès à l'organisation.",
+    "removed": "Accès de {client} retiré.",
+    "removing": "Retrait…",
+    "remove": "Retirer l'accès<span> de {client} ({host}), autorisé par {grantedBy}</span>",
+    "used": "Autorisé par {grantedBy} le {date}, dernière utilisation le {used}.",
+    "unused": "Autorisé par {grantedBy} le {date}, pas encore utilisé."
+  }
+}

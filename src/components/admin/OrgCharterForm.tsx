@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState, type Ref } from "react"
 import {
   buildVolunteerCharter,
@@ -62,6 +63,7 @@ export default function OrgCharterForm({
   /** Missing means on, like the column's default (#1468). */
   initialVolunteerConventionEnabled?: boolean
 }) {
+  const t = useTranslations("charter")
   const conventionLabelId = useId()
   const conventionDescriptionId = useId()
   const insuranceLabelId = useId()
@@ -119,7 +121,7 @@ export default function OrgCharterForm({
     // An open preview goes with the controls it belongs to, and is not kept for later.
     setPreviewOpen(false)
     setError(null)
-    announce(next ? "Convention réactivée. Enregistrez pour l'appliquer." : "Convention désactivée. Enregistrez pour l'appliquer.")
+    announce(next ? t("turnedOn") : t("turnedOff"))
   }
 
   function handleToggle(value: boolean) {
@@ -129,7 +131,7 @@ export default function OrgCharterForm({
     setToggled(true)
     setPreviewOpen(false)
     setError(null)
-    announce(next.kept ? "Votre texte personnalisé n'a pas été modifié." : "Texte de la convention adapté à ce choix.")
+    announce(next.kept ? t("kept") : t("adapted"))
   }
 
   function closePreview() {
@@ -144,7 +146,7 @@ export default function OrgCharterForm({
     setError(null)
     // The update button goes away with the note: the switch is the nearest stable control.
     focusFirstAvailableNextFrame([() => switchRef.current, () => textareaRef.current])
-    announce("Paragraphe sur l'assurance mis à jour. Enregistrez pour l'appliquer.")
+    announce(t("insurance.updated"))
   }
 
   async function handleSave() {
@@ -158,18 +160,18 @@ export default function OrgCharterForm({
       body: JSON.stringify({ volunteerCharter: text, hasOrgInsurance, volunteerConventionEnabled: conventionEnabled }),
     })
     setSaving(false)
-    if (res.ok) announce("Enregistré", true)
+    if (res.ok) announce(t("saved"), true)
     else {
       const d = await res.json().catch(() => ({}))
-      setError(d.error ?? "Une erreur est survenue.")
+      setError(d.error ?? t("error"))
     }
   }
 
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
       <div>
-        <h2 id={titleId} className="text-sm font-semibold text-gray-800">Convention des bénévoles</h2>
-        <p className="text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.admin.charter)} about="la convention des bénévoles" /></p>
+        <h2 id={titleId} className="text-sm font-semibold text-gray-800">{t("title")}</h2>
+        <p className="text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.admin.charter)} about={t("docTopic")} /></p>
       </div>
 
       {/* First in the section, before everything it controls: its state says whether the rest
@@ -177,11 +179,11 @@ export default function OrgCharterForm({
       <div className="bg-gray-50 rounded-xl px-4 py-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p id={conventionLabelId} className="text-sm font-medium text-gray-800">Demander aux bénévoles d&apos;accepter une convention</p>
+            <p id={conventionLabelId} className="text-sm font-medium text-gray-800">{t("ask")}</p>
             <p id={conventionDescriptionId} className="text-xs text-gray-500 mt-0.5">
               {conventionEnabled
-                ? "Les bénévoles lisent et acceptent ce texte en s'inscrivant."
-                : "Aucune convention n'est demandée à l'inscription."}
+                ? t("asked")
+                : t("notAsked")}
             </p>
           </div>
           <SwitchKnob
@@ -194,7 +196,7 @@ export default function OrgCharterForm({
         {/* Under the row, on its full width: beside the knob it wrapped in a narrow column on a phone. */}
         {!conventionEnabled && (
           <p id={conventionWarningId} className="text-sm text-gray-800 mt-2">
-            Les bénévoles s&apos;inscriront sans convention. Le texte sur l&apos;assurance, s&apos;il y en a un, ne s&apos;affichera pas non plus.
+            {t("offNotice")}
           </p>
         )}
       </div>
@@ -204,11 +206,11 @@ export default function OrgCharterForm({
           <div className="bg-gray-50 rounded-xl px-4 py-3 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p id={insuranceLabelId} className="text-sm font-medium text-gray-800">Assurance RC fournie par l&apos;organisation</p>
+                <p id={insuranceLabelId} className="text-sm font-medium text-gray-800">{t("insurance.label")}</p>
                 <p id={insuranceDescriptionId} className="text-xs text-gray-500 mt-0.5">
                   {hasOrgInsurance
-                    ? "Votre assurance RC couvre les dommages causés à des tiers."
-                    : "La convention demande à chaque bénévole de vérifier sa propre assurance."}
+                    ? t("insurance.on")
+                    : t("insurance.off")}
                 </p>
               </div>
               <SwitchKnob
@@ -223,7 +225,7 @@ export default function OrgCharterForm({
             {showCustomNote && (
               <div className="space-y-2">
                 <p id={customNoteId} className="text-xs text-gray-700">
-                  Votre texte de convention est personnalisé : il n&apos;a pas été modifié par ce choix. Vérifiez que son paragraphe sur l&apos;assurance y correspond.
+                  {t("insurance.custom")}
                 </p>
                 <button
                   ref={updateButtonRef}
@@ -233,7 +235,7 @@ export default function OrgCharterForm({
                   onClick={openPreview}
                   className="bg-white border border-gray-500 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
-                  Mettre à jour le paragraphe sur l&apos;assurance
+                  {t("insurance.update")}
                 </button>
 
                 {previewShown && (
@@ -246,12 +248,12 @@ export default function OrgCharterForm({
                     className="space-y-2 rounded-lg bg-white border border-gray-200 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   >
                     <p id={previewIntroId} className="text-xs font-medium text-gray-800">
-                      {plan.kind === "replace" ? "Ce paragraphe sera remplacé :" : "Ce paragraphe sera ajouté à la fin du texte :"}
+                      {plan.kind === "replace" ? t("insurance.replaced") : t("insurance.appended")}
                     </p>
                     {plan.kind === "replace" && (
                       <>
                         <blockquote className="border-l-4 border-gray-300 pl-3 text-xs text-gray-700 whitespace-pre-wrap">{plan.removed}</blockquote>
-                        <p className="text-xs font-medium text-gray-800">par :</p>
+                        <p className="text-xs font-medium text-gray-800">{t("insurance.by")}</p>
                       </>
                     )}
                     <blockquote className="border-l-4 border-gray-300 pl-3 text-xs text-gray-700 whitespace-pre-wrap">{plan.added}</blockquote>
@@ -261,14 +263,14 @@ export default function OrgCharterForm({
                         onClick={applyPlan}
                         className="bg-blue-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                       >
-                        {plan.kind === "replace" ? "Remplacer le paragraphe" : "Ajouter le paragraphe"}
+                        {plan.kind === "replace" ? t("insurance.replace") : t("insurance.append")}
                       </button>
                       <button
                         type="button"
                         onClick={closePreview}
                         className="bg-white border border-gray-500 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                       >
-                        Annuler
+                        {t("cancel")}
                       </button>
                     </div>
                   </div>
@@ -293,10 +295,10 @@ export default function OrgCharterForm({
         {conventionEnabled && (
           <button
             type="button"
-            onClick={() => { setText(buildVolunteerCharter({ hasOrgInsurance })); setPreviewOpen(false); announce("Convention par défaut rétablie. Enregistrez pour l'appliquer.") }}
+            onClick={() => { setText(buildVolunteerCharter({ hasOrgInsurance })); setPreviewOpen(false); announce(t("resetDone")) }}
             className="text-xs text-gray-500 hover:text-gray-700 transition-colors"
           >
-            Réinitialiser la convention par défaut
+            {t("reset")}
           </button>
         )}
         <div className="ml-auto flex items-center gap-3">
@@ -313,7 +315,7 @@ export default function OrgCharterForm({
             aria-disabled={saving}
             className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700 aria-disabled:opacity-50 transition-colors"
           >
-            {saving ? "Enregistrement…" : "Enregistrer"}
+            {saving ? t("saving") : t("save")}
           </button>
         </div>
       </div>

@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useId, useRef, useState, Suspense } from "react"
+import { useTranslations } from "next-intl"
+import { useEffect, useEffectEvent, useId, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import PasswordRules from "@/components/PasswordRules"
@@ -14,6 +15,7 @@ const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-2.5 text-sm
 const buttonLink = "inline-block bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 function AcceptInviteForm() {
+  const t = useTranslations("signIn")
   const id = useId()
   const searchParams = useSearchParams()
   const token = searchParams.get("token") ?? ""
@@ -27,6 +29,9 @@ function AcceptInviteForm() {
   const [checking, setChecking] = useState(() => !!token)
   const { submit, busy, error, fail, isInvalid, quiet, alertShown } = useSubmit()
 
+  // Read by the check below, which the texts must not start again.
+  const expiredText = useEffectEvent(() => t("invite.expired"))
+
   useEffect(() => { if (done) doneRef.current?.focus() }, [done])
 
   useEffect(() => {
@@ -37,7 +42,7 @@ function AcceptInviteForm() {
       .then((data) => {
         if (cancelled) return
         if (data?.valid !== true) {
-          setTokenError(typeof data?.error === "string" ? data.error : "Ce lien n'est plus valide.")
+          setTokenError(typeof data?.error === "string" ? data.error : expiredText())
         }
       })
       .catch(() => {
@@ -54,7 +59,7 @@ function AcceptInviteForm() {
   if (!token) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-700">Lien invalide.</p>
+        <p className="text-gray-700">{t("invite.invalidSentence")}</p>
       </div>
     )
   }
@@ -62,7 +67,7 @@ function AcceptInviteForm() {
   if (checking) {
     return (
       <p className="text-sm text-gray-600 text-center py-12" role="status">
-        Vérification du lien…
+        {t("invite.checking")}
       </p>
     )
   }
@@ -70,9 +75,9 @@ function AcceptInviteForm() {
   if (tokenError) {
     return (
       <div className="text-center space-y-4 py-8" role="alert">
-        <h2 className="font-semibold text-gray-900">Lien invalide</h2>
+        <h2 className="font-semibold text-gray-900">{t("invite.invalid")}</h2>
         <p className="text-sm text-gray-600">{tokenError}</p>
-        <Link href="/admin/login" className={buttonLink}>Se connecter</Link>
+        <Link href="/admin/login" className={buttonLink}>{t("login.submit")}</Link>
       </div>
     )
   }
@@ -80,17 +85,17 @@ function AcceptInviteForm() {
   if (done) {
     return (
       <div className="text-center space-y-4 py-8">
-        <h2 ref={doneRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">Mot de passe créé</h2>
-        <p className="text-sm text-gray-600">Votre compte est actif. Vous pouvez vous connecter.</p>
-        <Link href="/admin/login" className={buttonLink}>Se connecter</Link>
+        <h2 ref={doneRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">{t("invite.done")}</h2>
+        <p className="text-sm text-gray-600">{t("invite.doneText")}</p>
+        <Link href="/admin/login" className={buttonLink}>{t("login.submit")}</Link>
       </div>
     )
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!password) { fail("Choisissez un mot de passe.", "password", passwordRef.current); return }
-    if (password !== confirm) { fail("Les mots de passe ne correspondent pas.", "confirm", confirmRef.current); return }
+    if (!password) { fail(t("password.missing"), "password", passwordRef.current); return }
+    if (password !== confirm) { fail(t("password.mismatch"), "confirm", confirmRef.current); return }
     const outcome = await submit(() => fetch("/api/admin/accept-invite", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -103,7 +108,7 @@ function AcceptInviteForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div>
-        <label htmlFor={`${id}-password`} className="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+        <label htmlFor={`${id}-password`} className="block text-sm font-medium text-gray-700 mb-1">{t("password.new")}</label>
         <input
           id={`${id}-password`}
           ref={passwordRef}
@@ -118,7 +123,7 @@ function AcceptInviteForm() {
         <PasswordRules password={password} id={`${id}-rules`} />
       </div>
       <div>
-        <label htmlFor={`${id}-confirm`} className="block text-sm font-medium text-gray-700 mb-1">Confirmer le mot de passe</label>
+        <label htmlFor={`${id}-confirm`} className="block text-sm font-medium text-gray-700 mb-1">{t("password.confirm")}</label>
         <input
           id={`${id}-confirm`}
           ref={confirmRef}
@@ -137,21 +142,22 @@ function AcceptInviteForm() {
         aria-disabled={busy || undefined}
         className={`w-full ${buttonLink} text-center ${busy ? "opacity-80 cursor-wait" : ""}`}
       >
-        {busy ? "Enregistrement…" : "Créer mon mot de passe"}
+        {busy ? t("saving") : t("invite.submit")}
       </button>
     </form>
   )
 }
 
 export default function AcceptInvitePage() {
+  const t = useTranslations("signIn")
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="bg-white border border-gray-200 rounded-2xl p-8 w-full max-w-sm space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Bienvenue</h1>
-          <p className="text-sm text-gray-600 mt-1">Créez votre mot de passe pour activer votre compte.</p>
+          <h1 className="text-xl font-bold text-gray-900">{t("invite.title")}</h1>
+          <p className="text-sm text-gray-600 mt-1">{t("invite.intro")}</p>
         </div>
-        <Suspense fallback={<p className="text-sm text-gray-600">Chargement…</p>}>
+        <Suspense fallback={<p className="text-sm text-gray-600">{t("loading")}</p>}>
           <AcceptInviteForm />
         </Suspense>
       </div>

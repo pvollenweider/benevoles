@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import adminSearch from "../../../messages/fr/workspace/admin-search.json"
 import adminShell from "../../../messages/fr/workspace/admin-shell.json"
 import dashboard from "../../../messages/fr/workspace/dashboard.json"
 import statusBadge from "../../../messages/fr/workspace/status-badge.json"
 
 /** The views of messages/fr/workspace/, one file each. */
 export const workspaceViews = {
+  adminSearch,
   adminShell,
   dashboard,
   statusBadge,

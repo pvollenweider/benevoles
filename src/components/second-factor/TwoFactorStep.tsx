@@ -3,12 +3,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import { signOut } from "next-auth/react"
 import FormStatus from "@/components/FormStatus"
-import { useSubmit, NETWORK_ERROR } from "@/lib/use-submit"
+import { useSubmit } from "@/lib/use-submit"
 import { useHydrated } from "@/lib/use-hydrated"
 import { codeDigits } from "@/lib/second-factor-display"
 import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
@@ -21,8 +22,6 @@ type Props =
   | { mode: "signin" | "unavailable" | "verify"; email: string; destination: string; secret?: undefined; secretFormatted?: undefined; uri?: undefined; qrSvg?: undefined }
   | { mode: "enrol"; email: string; destination: string; secret: string; secretFormatted: string; uri: string; qrSvg: string }
 
-const SIGN_IN_AGAIN_TEXT = "Pour des raisons de sécurité, reconnectez-vous avec votre mot de passe avant de continuer."
-
 /**
  * The second step of a super admin's sign-in (pentest F6), interactive part: the enrolment
  * (app, QR code or key, first code, then the recovery codes shown once) or the code check (code of
@@ -31,6 +30,7 @@ const SIGN_IN_AGAIN_TEXT = "Pour des raisons de sécurité, reconnectez-vous ave
  * from regions that stay mounted, focus moved to what replaces a form.
  */
 export default function TwoFactorStep(props: Props) {
+  const t = useTranslations("twoFactor")
   const id = useId()
   const router = useRouter()
   const hydrated = useHydrated()
@@ -72,12 +72,12 @@ export default function TwoFactorStep(props: Props) {
     let body: { code: string } | { recoveryCode: string }
     if (recovery) {
       const value = recoveryRef.current?.value.trim() ?? ""
-      if (!value) { fail("Saisissez un de vos codes de secours.", "recovery", recoveryRef.current); return }
+      if (!value) { fail(t("recovery.missing"), "recovery", recoveryRef.current); return }
       body = { recoveryCode: value }
     } else {
       const digits = codeDigits(codeRef.current?.value ?? "")
-      if (!digits) { fail("Saisissez le code à 6 chiffres.", "code", codeRef.current); return }
-      if (!/^\d{6}$/.test(digits)) { fail("Le code compte 6 chiffres.", "code", codeRef.current); return }
+      if (!digits) { fail(t("code.missing"), "code", codeRef.current); return }
+      if (!/^\d{6}$/.test(digits)) { fail(t("code.wrongLength"), "code", codeRef.current); return }
       body = { code: digits }
     }
     const field = recovery ? "recovery" : "code"
@@ -91,7 +91,7 @@ export default function TwoFactorStep(props: Props) {
       if (!res.ok) {
         if (data.code === "SIGN_IN_AGAIN") {
           pendingFocus.current = "signin"
-          flushSync(() => { setPhase("signin"); setSignInAlert(data.error ?? SIGN_IN_AGAIN_TEXT) })
+          flushSync(() => { setPhase("signin"); setSignInAlert(data.error ?? t("signInAgainText")) })
           return
         }
         fail(data.error ?? SECOND_FACTOR_MESSAGES.invalidCode, field, input)
@@ -100,13 +100,13 @@ export default function TwoFactorStep(props: Props) {
       }
       if (data.recoveryCodes && data.recoveryCodes.length > 0) {
         pendingFocus.current = "codes"
-        flushSync(() => { setCodes(data.recoveryCodes!); setPhase("codes"); setOutcome("Double authentification activée.") })
+        flushSync(() => { setCodes(data.recoveryCodes!); setPhase("codes"); setOutcome(t("enrol.done")) })
         return
       }
       router.replace(props.destination)
       router.refresh()
     } catch {
-      fail(NETWORK_ERROR.replace("d'enregistrer", "de vérifier le code"), field, input)
+      fail(t("offline"), field, input)
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -118,13 +118,13 @@ export default function TwoFactorStep(props: Props) {
   const recoveryHintId = `${id}-recovery-hint`
   const describedBy = (hint: string) => (error ? `${errorId} ${hint}` : hint)
 
-  const title = props.mode === "enrol" && phase !== "signin" ? "Activez la double authentification" : "Double authentification"
+  const title = props.mode === "enrol" && phase !== "signin" ? t("enrol.title") : t("title")
 
   const codeForm = (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {recovery ? (
         <div key="recovery">
-          <label htmlFor={`${id}-recovery`} className="block text-sm font-medium text-gray-700 mb-1">Code de secours</label>
+          <label htmlFor={`${id}-recovery`} className="block text-sm font-medium text-gray-700 mb-1">{t("recovery.label")}</label>
           <input
             id={`${id}-recovery`}
             ref={recoveryRef}
@@ -138,11 +138,11 @@ export default function TwoFactorStep(props: Props) {
             aria-describedby={describedBy(recoveryHintId)}
             className={`${inputClass} font-mono`}
           />
-          <p id={recoveryHintId} className="text-xs text-gray-600 mt-1">16 caractères, avec ou sans tirets.</p>
+          <p id={recoveryHintId} className="text-xs text-gray-600 mt-1">{t("recovery.hint")}</p>
         </div>
       ) : (
         <div key="code">
-          <label htmlFor={`${id}-code`} className="block text-sm font-medium text-gray-700 mb-1">Code à 6 chiffres affiché par l&apos;application</label>
+          <label htmlFor={`${id}-code`} className="block text-sm font-medium text-gray-700 mb-1">{t("code.label")}</label>
           <input
             id={`${id}-code`}
             ref={codeRef}
@@ -156,15 +156,15 @@ export default function TwoFactorStep(props: Props) {
             aria-describedby={describedBy(codeHintId)}
             className={`${inputClass} font-mono tracking-wider`}
           />
-          <p id={codeHintId} className="text-xs text-gray-600 mt-1">Le code change toutes les 30 secondes.</p>
+          <p id={codeHintId} className="text-xs text-gray-600 mt-1">{t("code.hint")}</p>
         </div>
       )}
       <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
       <button type="submit" disabled={!hydrated} aria-disabled={busy || undefined} className={primaryButtonClass}>
-        {busy ? "Vérification…" : props.mode === "enrol" ? "Activer" : "Valider"}
+        {busy ? t("checking") : props.mode === "enrol" ? t("enrol.submit") : t("submit")}
       </button>
       <noscript>
-        <p className="text-sm text-gray-700">JavaScript est nécessaire pour continuer.</p>
+        <p className="text-sm text-gray-700">{t("noScript")}</p>
       </noscript>
     </form>
   )
@@ -182,8 +182,8 @@ export default function TwoFactorStep(props: Props) {
 
           {phase === "signin" && (
             <>
-              {!signInAlert && <p id={`${id}-signin-text`} className="text-sm text-gray-700">{SIGN_IN_AGAIN_TEXT}</p>}
-              <button ref={signInRef} type="button" aria-describedby={signInAlert ? `${id}-signin-alert` : `${id}-signin-text`} onClick={signOutAndLogin} disabled={!hydrated} className={primaryButtonClass}>Se reconnecter</button>
+              {!signInAlert && <p id={`${id}-signin-text`} className="text-sm text-gray-700">{t("signInAgainText")}</p>}
+              <button ref={signInRef} type="button" aria-describedby={signInAlert ? `${id}-signin-alert` : `${id}-signin-text`} onClick={signOutAndLogin} disabled={!hydrated} className={primaryButtonClass}>{t("signInAgain")}</button>
             </>
           )}
 
@@ -194,12 +194,12 @@ export default function TwoFactorStep(props: Props) {
           {phase === "form" && props.mode === "verify" && (
             <>
               <p className="text-sm text-gray-700">
-                {recovery ? "Saisissez l'un de vos codes de secours. Chaque code ne sert qu'une fois." : "Saisissez le code à 6 chiffres affiché par votre application d'authentification."}
+                {recovery ? t("recovery.intro") : t("code.intro")}
               </p>
               {codeForm}
               <div className="text-center">
                 <button type="button" onClick={swapMode} disabled={!hydrated} className={textButtonClass}>
-                  {recovery ? "Utiliser plutôt le code de l'application" : "Utiliser un code de secours"}
+                  {recovery ? t("code.use") : t("recovery.use")}
                 </button>
               </div>
             </>
@@ -208,39 +208,39 @@ export default function TwoFactorStep(props: Props) {
           {phase === "form" && props.mode === "enrol" && (
             <>
               <p className="text-sm text-gray-700">
-                Votre compte super admin donne accès à toutes les organisations. En plus du mot de passe, un code à 6 chiffres de votre téléphone sera demandé à chaque connexion.
+                {t("enrol.intro")}
               </p>
               <ol className="list-decimal pl-5 space-y-6 text-sm text-gray-700 marker:font-semibold marker:text-gray-900">
                 <li>
-                  Installez une application d&apos;authentification sur votre téléphone, par exemple Aegis, Google Authenticator ou Microsoft Authenticator. Un gestionnaire de mots de passe qui produit ces codes convient aussi.
+                  {t("enrol.install")}
                 </li>
                 <li className="space-y-3">
-                  <p>Scannez ce code QR avec l&apos;application.</p>
+                  <p>{t("enrol.scan")}</p>
                   {/* SVG made on the server by the qrcode library from the otpauth address: no user input in it. */}
                   <div
                     role="img"
-                    aria-label="Code QR à scanner avec votre application d'authentification"
+                    aria-label={t("enrol.qr")}
                     className="w-48 max-w-full bg-white forced-color-adjust-none [&>svg]:block [&>svg]:w-full [&>svg]:h-auto"
                     dangerouslySetInnerHTML={{ __html: props.qrSvg }}
                   />
-                  <p>Pas de caméra, ou vous êtes sur ce téléphone ? Saisissez cette clé dans l&apos;application :</p>
+                  <p>{t("enrol.key")}</p>
                   <p><code className="font-mono slashed-zero text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 leading-8 [box-decoration-break:clone]">{props.secretFormatted}</code></p>
-                  <p className="text-xs text-gray-600">Lettres A à Z et chiffres 2 à 7. Les espaces ne comptent pas.</p>
+                  <p className="text-xs text-gray-600">{t("enrol.keyHint")}</p>
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       disabled={!hydrated}
-                      onClick={async () => copyKey.announce((await copyText(props.secret)) ? "Clé copiée." : "Copie impossible. Sélectionnez la clé et copiez-la.")}
+                      onClick={async () => copyKey.announce((await copyText(props.secret)) ? t("enrol.keyCopied") : t("enrol.keyNotCopied"))}
                       className={secondaryButtonClass}
                     >
-                      Copier la clé
+                      {t("enrol.copyKey")}
                     </button>
-                    <a href={props.uri} className={textButtonClass}>Ouvrir dans l&apos;application de cet appareil</a>
+                    <a href={props.uri} className={textButtonClass}>{t("enrol.openApp")}</a>
                   </div>
                   <p role="status" className={copyKey.message ? "text-sm font-medium text-gray-800" : "sr-only"}>{copyKey.message}</p>
                 </li>
                 <li className="space-y-3">
-                  <p>Saisissez le code que l&apos;application affiche pour ce compte.</p>
+                  <p>{t("enrol.typeCode")}</p>
                   {codeForm}
                 </li>
               </ol>
@@ -254,14 +254,14 @@ export default function TwoFactorStep(props: Props) {
                 onClick={() => { router.replace(props.destination); router.refresh() }}
                 className={primaryButtonClass}
               >
-                J&apos;ai noté mes codes, continuer
+                {t("codes.noted")}
               </button>
             </RecoveryCodesPanel>
           )}
 
           {(phase === "form" || props.mode === "unavailable") && phase !== "codes" && (
             <div className="text-center border-t border-gray-100 pt-4">
-              <button type="button" onClick={() => signOut({ callbackUrl: "/admin/login" })} disabled={!hydrated} className={textButtonClass}>Se déconnecter</button>
+              <button type="button" onClick={() => signOut({ callbackUrl: "/admin/login" })} disabled={!hydrated} className={textButtonClass}>{t("signOut")}</button>
             </div>
           )}
         </div>

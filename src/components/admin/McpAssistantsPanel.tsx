@@ -3,6 +3,7 @@
 
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -16,6 +17,7 @@ export type AssistantGrantView = { id: string; clientName: string; clientHost: s
  * with what it may do and a « Retirer l'accès » button (an organiser sees it on their own only).
  */
 export default function McpAssistantsPanel({ enabled, personalData, isOwner, grants, offer = "switch", contact = null }: { enabled: boolean; personalData: boolean; isOwner: boolean; grants: AssistantGrantView[]; offer?: McpSwitchOffer; contact?: string | null }) {
+  const t = useTranslations("assistants")
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
@@ -34,13 +36,13 @@ export default function McpAssistantsPanel({ enabled, personalData, isOwner, gra
     try {
       const res = await fetch(url, init)
       const body = (await res.json().catch(() => null)) as { error?: string } | null
-      if (!res.ok) setMessage({ kind: "error", text: body?.error ?? "L'action n'a pas abouti. Réessayez." })
+      if (!res.ok) setMessage({ kind: "error", text: body?.error ?? t("failed") })
       else {
         setMessage({ kind: "ok", text: done })
         router.refresh()
       }
     } catch {
-      setMessage({ kind: "error", text: "Connexion interrompue : rien n'a été modifié. Réessayez." })
+      setMessage({ kind: "error", text: t("offline") })
     }
     setBusy(null)
   }
@@ -55,7 +57,7 @@ export default function McpAssistantsPanel({ enabled, personalData, isOwner, gra
     }
     setConfirmOff(false)
     void send("switch", "/api/admin/mcp/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !enabled }) },
-      enabled ? "Assistants IA désactivés. Les accès donnés ont été retirés." : "Assistants IA activés. Un organisateur peut maintenant autoriser un assistant depuis celui-ci.")
+      enabled ? t("turnedOff") : t("turnedOn"))
   }
 
   return (
@@ -63,10 +65,10 @@ export default function McpAssistantsPanel({ enabled, personalData, isOwner, gra
       {confirmOff && (
         <ConfirmActionModal
           recap={{
-            title: "Désactiver les assistants IA ?",
-            lines: grants.map((g) => `${g.clientName}, autorisé par ${g.grantedBy}`),
-            lead: `L'accès ${grants.length > 1 ? `des ${grants.length} assistants connectés sera retiré` : "de l'assistant connecté sera retiré"}. Pour les réactiver, chaque organisateur devra les autoriser de nouveau.`,
-            confirmLabel: "Désactiver",
+            title: t("off.title"),
+            lines: grants.map((g) => t("off.line", { grantedBy: g.grantedBy, client: g.clientName })),
+            lead: t("off.lead", { count: grants.length }),
+            confirmLabel: t("off.confirm"),
             danger: true,
           }}
           busy={busy === "switch"}
@@ -79,72 +81,71 @@ export default function McpAssistantsPanel({ enabled, personalData, isOwner, gra
       </p>
 
       <section aria-labelledby="mcp-switch-heading" className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
-        <h2 id="mcp-switch-heading" className="text-sm font-semibold text-gray-900">Accès des assistants IA</h2>
+        <h2 id="mcp-switch-heading" className="text-sm font-semibold text-gray-900">{t("access.title")}</h2>
         <p className="text-sm text-gray-700">
           {enabled
-            ? "Activé : un organisateur peut autoriser un assistant IA (Claude, par exemple) à lire les données de l'organisation en son nom."
-            : "Désactivé : aucun assistant IA ne peut accéder aux données de l'organisation."}
+            ? t("access.on")
+            : t("access.off")}
         </p>
         {offer === "join_beta" ? (
           <p className="text-sm text-gray-700">
-            Les assistants IA sont une fonction en bêta.{" "}
+            {t("beta.intro")}{" "}
             {isOwner
-              ? <>Pour les activer, rejoignez d&apos;abord la bêta dans <Link href="/admin/settings/admins#org-beta-title" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Paramètres, section Fonctions bêta</Link>.</>
-              : "Un propriétaire de l'organisation peut rejoindre la bêta pour les activer."}
+              ? <>{t.rich("beta.join", { link: (chunks) => <Link href="/admin/settings/admins#org-beta-title" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}</>
+              : t("beta.askOwner")}
           </p>
         ) : offer === "unavailable" ? (
           <p className="text-sm text-gray-700">
-            Les assistants IA sont en bêta et ne sont pas encore ouverts à de nouvelles organisations.
-            {contact && <>{" "}Pour demander l&apos;accès, écrivez à{" "}
-              <a href={`mailto:${contact}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{contact}</a>.</>}
+            {t("beta.closed")}
+            {contact && <>{" "}{t.rich("beta.contact", { contact, link: (chunks) => <a href={`mailto:${contact}`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</a> })}</>}
           </p>
         ) : isOwner ? (
           <button type="button" onClick={toggle} aria-disabled={busy !== null || undefined}
             className={`rounded-lg px-4 py-2 text-sm font-semibold aria-disabled:opacity-60 ${enabled ? "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
-            {busy === "switch" ? "Enregistrement…" : enabled ? "Désactiver les assistants IA" : "Activer les assistants IA"}
+            {busy === "switch" ? t("saving") : enabled ? t("access.turnOff") : t("access.turnOn")}
           </button>
         ) : (
-          <p className="text-sm text-gray-600">Seul un propriétaire peut changer ce réglage.</p>
+          <p className="text-sm text-gray-600">{t("access.ownerOnly")}</p>
         )}
       </section>
 
       {enabled && (
         <section aria-labelledby="mcp-personal-heading" className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
-          <h2 id="mcp-personal-heading" className="text-sm font-semibold text-gray-900">Coordonnées et réponses des bénévoles</h2>
+          <h2 id="mcp-personal-heading" className="text-sm font-semibold text-gray-900">{t("personal.title")}</h2>
           <p className="text-sm text-gray-700">
             {personalData
-              ? "Autorisées : un organisateur peut donner à un assistant les emails, téléphones, réponses aux questions et commentaires des bénévoles. Ces données partent alors chez le fournisseur de l'assistant."
-              : "Non autorisées : les assistants voient les prénoms, noms, créneaux et présences, jamais les emails, téléphones, réponses aux questions ni commentaires."}
+              ? t("personal.on")
+              : t("personal.off")}
           </p>
           {isOwner && (
             <button type="button" aria-disabled={busy !== null || undefined}
               onClick={() => send("personal", "/api/admin/mcp/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personalData: !personalData }) },
-                personalData ? "Coordonnées et réponses retirées aux assistants, y compris aux accès déjà donnés." : "Coordonnées et réponses autorisées. Chaque organisateur choisit de les donner ou non à son assistant.")}
+                personalData ? t("personal.removed") : t("personal.allowed"))}
               className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 aria-disabled:opacity-60">
-              {busy === "personal" ? "Enregistrement…" : personalData ? "Ne plus autoriser les coordonnées et réponses" : "Autoriser les coordonnées et réponses"}
+              {busy === "personal" ? t("saving") : personalData ? t("personal.stop") : t("personal.allow")}
             </button>
           )}
         </section>
       )}
 
       <section aria-labelledby="mcp-grants-heading" className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
-        <h2 id="mcp-grants-heading" className="text-sm font-semibold text-gray-900">Assistants connectés</h2>
+        <h2 id="mcp-grants-heading" className="text-sm font-semibold text-gray-900">{t("connected.title")}</h2>
         {grants.length === 0 ? (
-          <p className="text-sm text-gray-600">Aucun assistant n&apos;a accès à l&apos;organisation.</p>
+          <p className="text-sm text-gray-600">{t("connected.none")}</p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {grants.map((g) => (
               <li key={g.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                 <p className="text-sm font-semibold text-gray-900">{g.clientName} <span className="font-normal text-gray-600">({g.clientHost})</span></p>
-                <p className="text-sm text-gray-700">Autorisé par {g.grantedBy} le {g.createdLabel}{g.lastUsedLabel ? `, dernière utilisation le ${g.lastUsedLabel}` : ", pas encore utilisé"}.</p>
+                <p className="text-sm text-gray-700">{g.lastUsedLabel ? t("connected.used", { grantedBy: g.grantedBy, date: g.createdLabel, used: g.lastUsedLabel }) : t("connected.unused", { grantedBy: g.grantedBy, date: g.createdLabel })}</p>
                 <ul className="list-disc pl-5 text-sm text-gray-700">
                   {g.rights.map((r) => <li key={r}>{r}</li>)}
                 </ul>
                 {(isOwner || g.mine) && (
                   <button type="button" aria-disabled={busy !== null || undefined}
-                    onClick={() => send(g.id, `/api/admin/mcp/grants/${encodeURIComponent(g.id)}`, { method: "DELETE" }, `Accès de ${g.clientName} retiré.`)}
+                    onClick={() => send(g.id, `/api/admin/mcp/grants/${encodeURIComponent(g.id)}`, { method: "DELETE" }, t("connected.removed", { client: g.clientName }))}
                     className="mt-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 aria-disabled:opacity-60">
-                    {busy === g.id ? "Retrait…" : <>Retirer l&apos;accès<span className="sr-only"> de {g.clientName} ({g.clientHost}), autorisé par {g.grantedBy}</span></>}
+                    {busy === g.id ? t("connected.removing") : <>{t.rich("connected.remove", { grantedBy: g.grantedBy, client: g.clientName, host: g.clientHost, span: (chunks) => <span className="sr-only">{chunks}</span> })}</>}
                   </button>
                 )}
               </li>

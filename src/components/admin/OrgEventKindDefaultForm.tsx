@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
@@ -12,6 +13,7 @@ import type { EventKind } from "@/lib/event-kind"
 
 /** The kind a new event starts with (#2049), Paramètres (owners). */
 export default function OrgEventKindDefaultForm({ initialValue }: { initialValue: EventKind }) {
+  const t = useTranslations("orgSettings")
   const router = useRouter()
   const [value, setValue] = useState(initialValue)
   const [saving, setSaving] = useState(false)
@@ -30,15 +32,15 @@ export default function OrgEventKindDefaultForm({ initialValue }: { initialValue
         body: JSON.stringify({ eventKindDefault: value }),
       })
       if (res.ok) {
-        announce(setStatus, "Paramètre enregistré.")
+        announce(setStatus, t("saved"))
         // The default title of the public page, named in a card above, follows it.
         router.refresh()
       } else {
         const d = await res.json().catch(() => ({}))
-        announce(setError, typeof d.error === "string" ? d.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setError, typeof d.error === "string" ? d.error : t("saveFailed"))
       }
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("saveOffline"))
     }
     setSaving(false)
   }
@@ -48,8 +50,8 @@ export default function OrgEventKindDefaultForm({ initialValue }: { initialValue
       <h2 id="org-event-kind-title" className="text-sm font-semibold text-gray-800">{EVENT_KIND_TITLE}</h2>
       <EventKindRadios
         id="org-event-kind"
-        legend="Type des nouveaux événements"
-        hint="Vos événements existants ne changent pas : chacun garde son type. Ce choix adapte aussi les textes par défaut de votre page publique."
+        legend={t("kind.title")}
+        hint={t("kind.hint")}
         value={value}
         onChange={(k) => { if (!saving) { setValue(k); setStatus(""); setError("") } }}
       />
@@ -60,9 +62,9 @@ export default function OrgEventKindDefaultForm({ initialValue }: { initialValue
           aria-disabled={saving || undefined}
           className="bg-blue-600 text-white text-sm font-medium px-4 py-2 min-h-11 rounded-xl hover:bg-blue-700 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Enregistrer
+          {t("save")}
         </button>
-        {saving && <span className="text-sm text-gray-700">Enregistrement…</span>}
+        {saving && <span className="text-sm text-gray-700">{t("saving")}</span>}
         <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       </div>
       <p role="alert" className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>

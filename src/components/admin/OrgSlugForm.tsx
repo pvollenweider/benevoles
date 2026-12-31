@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 
 type HistoryEntry = { slug: string; createdAt: string }
@@ -22,6 +23,7 @@ export default function OrgSlugForm({
   /** Domain the slug is a subdomain of, computed on the server so the server and client render the same text. */
   baseDomain: string
 }) {
+  const t = useTranslations("orgSettings")
   const [slug, setSlug] = useState(initialSlug)
   const [history, setHistory] = useState(initialHistory)
   const [hasPublishedEvents] = useState(initialHasPublishedEvents)
@@ -73,15 +75,15 @@ export default function OrgSlugForm({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(typeof data.error === "string" ? data.error : "Une erreur est survenue.")
+        setError(typeof data.error === "string" ? data.error : t("error"))
         inputRef.current?.focus()
         return
       }
       const data = await res.json()
-      setStatus("Identifiant modifié. Redirection vers la nouvelle adresse…")
+      setStatus(t("address.changed"))
       if (data.adminUrl) window.location.href = data.adminUrl
     } catch {
-      setError("Impossible d'enregistrer. Vérifiez votre connexion et réessayez.")
+      setError(t("offline"))
       inputRef.current?.focus()
     } finally {
       setSaving(false)
@@ -92,7 +94,7 @@ export default function OrgSlugForm({
     e.preventDefault()
     if (saving) return
     if (!changed) {
-      setStatus("Aucune modification.")
+      setStatus(t("unchanged"))
       return
     }
     if (hasPublishedEvents && !showConfirm) {
@@ -118,15 +120,15 @@ export default function OrgSlugForm({
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setDeleteErrors((prev) => ({ ...prev, [oldSlug]: typeof data.error === "string" ? data.error : "Erreur." }))
+        setDeleteErrors((prev) => ({ ...prev, [oldSlug]: typeof data.error === "string" ? data.error : t("address.error") }))
         return
       }
       setHistory((h) => h.filter((e) => e.slug !== oldSlug))
-      setStatus(`Ancien identifiant « ${oldSlug} » supprimé.`)
+      setStatus(t("address.removed", { oldSlug }))
       // The button that had focus is gone: keep focus inside the section.
       historyHeadingRef.current?.focus()
     } catch {
-      setDeleteErrors((prev) => ({ ...prev, [oldSlug]: "Impossible de supprimer. Vérifiez votre connexion." }))
+      setDeleteErrors((prev) => ({ ...prev, [oldSlug]: t("address.removeOffline") }))
     } finally {
       setDeletingSlug(null)
     }
@@ -134,11 +136,11 @@ export default function OrgSlugForm({
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-      <h2 className="text-sm font-semibold text-gray-900">Adresse de votre espace</h2>
+      <h2 className="text-sm font-semibold text-gray-900">{t("address.title")}</h2>
 
       <form onSubmit={handleSubmit} className="space-y-2">
         <label htmlFor={inputId} className="block text-sm text-gray-800">
-          Identifiant
+          {t("address.slug")}
         </label>
         <div className="flex gap-2">
           <input
@@ -155,7 +157,7 @@ export default function OrgSlugForm({
             onKeyDown={(e) => {
               if (e.key === "Escape" && showConfirm) cancelConfirm()
             }}
-            placeholder="votre-identifiant"
+            placeholder={t("address.placeholder")}
             minLength={2}
             maxLength={40}
             pattern="^[a-z0-9]([a-z0-9\-]*[a-z0-9])?$"
@@ -170,12 +172,12 @@ export default function OrgSlugForm({
             disabled={saving}
             className={`bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-60 ${focusRing}`}
           >
-            {saving ? "Enregistrement…" : "Modifier"}
+            {saving ? t("saving") : t("address.change")}
           </button>
         </div>
         <p id={helpId} className="text-xs text-gray-600">
-          Adresse de votre espace : <span className="font-mono break-all">{trimmed || "votre-identifiant"}.{baseDomain}</span>
-          <span className="block">2 à 40 caractères : lettres minuscules, chiffres et tirets, sans tiret au début ni à la fin.</span>
+          {t("address.current")} <span className="font-mono break-all">{trimmed || t("address.placeholder")}.{baseDomain}</span>
+          <span className="block">{t("address.rule")}</span>
         </p>
       </form>
 
@@ -189,8 +191,7 @@ export default function OrgSlugForm({
           className="bg-orange-50 border border-orange-300 rounded-xl p-3 space-y-2"
         >
           <p id={confirmId} className="text-sm text-orange-900">
-            Des événements publiés existent. L&apos;ancien identifiant continuera de rediriger, mais les liens partagés
-            afficheront la nouvelle adresse. Confirmer ?
+            {t("address.confirmText")}
           </p>
           <div className="flex gap-2">
             <button
@@ -199,14 +200,14 @@ export default function OrgSlugForm({
               onClick={() => void doSave()}
               className={`bg-orange-800 text-white rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-orange-900 ${focusRing}`}
             >
-              Confirmer
+              {t("address.confirm")}
             </button>
             <button
               type="button"
               onClick={cancelConfirm}
               className={`border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-800 hover:bg-gray-50 ${focusRing}`}
             >
-              Annuler
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -218,11 +219,11 @@ export default function OrgSlugForm({
       {history.length > 0 && (
         <div className="space-y-2 pt-2 border-t border-gray-100">
           <p ref={historyHeadingRef} tabIndex={-1} className="text-xs font-medium text-gray-700 outline-none">
-            Anciens identifiants (redirigent vers l&apos;actuel)
+            {t("address.old")}
           </p>
           {hasPublishedEvents && (
             <p id={warningId} className="text-sm text-orange-900">
-              Attention : supprimer un ancien identifiant cassera les liens existants vers vos événements publiés.
+              {t("address.oldWarning")}
             </p>
           )}
           <ul className="space-y-2">
@@ -233,18 +234,18 @@ export default function OrgSlugForm({
                   type="button"
                   onClick={() => handleDelete(entry.slug)}
                   disabled={deletingSlug === entry.slug}
-                  aria-label={`Supprimer l'ancien identifiant ${entry.slug}`}
+                  aria-label={t("address.removeNamed", { slug: entry.slug })}
                   aria-describedby={hasPublishedEvents ? warningId : undefined}
                   className={`text-sm px-2 py-1 rounded text-red-700 hover:text-red-900 hover:bg-red-50 disabled:opacity-60 ${focusRing}`}
                 >
-                  {deletingSlug === entry.slug ? "Suppression…" : "Supprimer"}
+                  {deletingSlug === entry.slug ? t("address.removing") : t("address.remove")}
                 </button>
               </li>
             ))}
           </ul>
           {Object.entries(deleteErrors).map(([s, msg]) => (
             <p key={s} role="alert" className="text-sm font-medium text-red-700">
-              Impossible de supprimer « {s} » : {msg}
+              {t("address.removeFailed", { slug: s, error: msg })}
             </p>
           ))}
         </div>

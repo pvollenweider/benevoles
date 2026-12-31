@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -14,6 +15,7 @@ const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-2.5 text-sm
 const buttonLink = "inline-block bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 function ResetForm() {
+  const t = useTranslations("signIn")
   const id = useId()
   const searchParams = useSearchParams()
   const token = searchParams.get("token") ?? ""
@@ -31,9 +33,9 @@ function ResetForm() {
   if (!token) {
     return (
       <div className="text-center py-8 space-y-3">
-        <p className="text-gray-700">Lien invalide ou manquant.</p>
+        <p className="text-gray-700">{t("reset.missingLink")}</p>
         <Link href="/admin/forgot-password" className="text-sm text-blue-700 underline underline-offset-2">
-          Demander un nouveau lien
+          {t("newLink")}
         </Link>
       </div>
     )
@@ -42,17 +44,17 @@ function ResetForm() {
   if (done) {
     return (
       <div className="text-center space-y-4 py-8">
-        <h2 ref={doneRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">Mot de passe mis à jour</h2>
-        <p className="text-sm text-gray-600">Vous pouvez maintenant vous connecter.</p>
-        <Link href="/admin/login" className={buttonLink}>Se connecter</Link>
+        <h2 ref={doneRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">{t("reset.done")}</h2>
+        <p className="text-sm text-gray-600">{t("reset.doneText")}</p>
+        <Link href="/admin/login" className={buttonLink}>{t("login.submit")}</Link>
       </div>
     )
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!password) { fail("Choisissez un mot de passe.", "password", passwordRef.current); return }
-    if (password !== confirm) { fail("Les mots de passe ne correspondent pas.", "confirm", confirmRef.current); return }
+    if (!password) { fail(t("password.missing"), "password", passwordRef.current); return }
+    if (password !== confirm) { fail(t("password.mismatch"), "confirm", confirmRef.current); return }
     const outcome = await submit(() => fetch("/api/public/reset-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -66,7 +68,7 @@ function ResetForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div>
-        <label htmlFor={`${id}-password`} className="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+        <label htmlFor={`${id}-password`} className="block text-sm font-medium text-gray-700 mb-1">{t("password.new")}</label>
         <input
           id={`${id}-password`}
           ref={passwordRef}
@@ -81,7 +83,7 @@ function ResetForm() {
         <PasswordRules password={password} id={`${id}-rules`} />
       </div>
       <div>
-        <label htmlFor={`${id}-confirm`} className="block text-sm font-medium text-gray-700 mb-1">Confirmer le mot de passe</label>
+        <label htmlFor={`${id}-confirm`} className="block text-sm font-medium text-gray-700 mb-1">{t("password.confirm")}</label>
         <input
           id={`${id}-confirm`}
           ref={confirmRef}
@@ -100,22 +102,23 @@ function ResetForm() {
         aria-disabled={busy || undefined}
         className={`w-full bg-gray-900 text-white rounded-xl py-3 text-sm font-medium hover:bg-gray-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 ${busy ? "opacity-80 cursor-wait" : ""}`}
       >
-        {busy ? "Enregistrement…" : "Mettre à jour le mot de passe"}
+        {busy ? t("saving") : t("reset.submit")}
       </button>
     </form>
   )
 }
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("signIn")
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Nouveau mot de passe</h1>
-          <p className="text-gray-600 text-sm mt-1">Choisissez un mot de passe sécurisé.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t("password.new")}</h1>
+          <p className="text-gray-600 text-sm mt-1">{t("reset.intro")}</p>
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 p-6">
-          <Suspense fallback={<p className="text-sm text-gray-600 text-center">Chargement…</p>}>
+          <Suspense fallback={<p className="text-sm text-gray-600 text-center">{t("loading")}</p>}>
             <ResetForm />
           </Suspense>
         </div>

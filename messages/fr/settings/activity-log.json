@@ -1,0 +1,92 @@
+{
+  "settings": "← Paramètres",
+  "title": "Journal d'activité",
+  "export": "Exporter tout le journal (CSV)<span> (télécharge un fichier)</span>",
+  "intro": "Membres et comptes organisateurs créés, modifiés ou retirés — indépendant du journal par événement.",
+  "found": "{count, plural, one {{count} entrée trouvée} other {{count} entrées trouvées}}.",
+  "moreFound": "{count, plural, one {{count} entrée supplémentaire chargée} other {{count} entrées supplémentaires chargées}}.",
+  "moreFailed": "Impossible de charger la suite du journal.",
+  "filter": {
+    "label": "Filtrer par type",
+    "types": {
+      "all": "Tous les types",
+      "Member": "Membres",
+      "AdminUser": "Comptes organisateurs",
+      "NotificationOutbox": "Emails",
+      "SendBatch": "Envois groupés",
+      "Organization": "Organisation"
+    }
+  },
+  "loading": "Chargement…",
+  "empty": "Aucune activité pour l'instant.",
+  "seeMessages": "Voir dans les messages de l'événement<span>\u00a0: {kind}, {event}, {date}</span>",
+  "loadMore": "Charger plus",
+  "actions": {
+    "member": {
+      "created": "a créé un membre",
+      "imported": "a importé des membres",
+      "updated": "a modifié un membre",
+      "deactivated": "a désactivé un membre",
+      "absence_recorded": "a indiqué une absence",
+      "absence_changed": "a modifié les dates d'une absence",
+      "absence_ended": "a terminé une absence en cours",
+      "absence_deleted": "a supprimé une absence à venir",
+      "series_handover_given": "a repris l'inscription à toutes les dates d'un créneau d'un membre",
+      "series_handover_received": "a repris une inscription à toutes les dates d'un créneau",
+      "links_renewed": "a corrigé l'adresse d'un membre\u00a0: ses liens personnels ont été renouvelés",
+      "erased": "a effacé les données personnelles d'un membre",
+      "merged": "a fusionné deux membres",
+      "deleted": "a supprimé un membre",
+      "duplicate_dismissed": "a ignoré un doublon possible"
+    },
+    "template": {
+      "created": "a créé un modèle de message",
+      "updated": "a modifié un modèle de message",
+      "deleted": "a supprimé un modèle de message"
+    },
+    "organization": {
+      "suspended": "a suspendu l'organisation pour abus",
+      "suspension_lifted": "a levé la suspension de l'organisation",
+      "reactivated_after_inactivity": "a réactivé l'espace, désactivé faute d'activité",
+      "kept": "a confirmé vouloir conserver l'espace",
+      "inactivity_email_sent": "a demandé si l'espace doit être conservé (vérification d'inactivité)",
+      "inactivity_email_queued": "a préparé l'envoi d'un message demandant si l'espace doit être conservé (vérification d'inactivité)",
+      "inactivity_check_blocked": "a mis en attente la vérification d'inactivité : un message n'a pu être envoyé à aucun organisateur, l'opérateur du service est prévenu",
+      "inactivity_check_stopped": "a arrêté la vérification d'inactivité en cours (activité, réponse, événement prévu ou décision de l'équipe du service)",
+      "deactivated_for_inactivity": "a désactivé l'espace, sans réponse à la vérification d'inactivité",
+      "approved": "a validé l'espace",
+      "mcp_enabled": "a activé l'accès des assistants IA",
+      "mcp_disabled": "a désactivé l'accès des assistants IA et retiré les accès donnés",
+      "mcp_grant_revoked": "a retiré l'accès d'un assistant IA",
+      "mcp_personal_data_allowed": "a autorisé les assistants IA à recevoir les coordonnées et les réponses des bénévoles",
+      "mcp_personal_data_withdrawn": "a retiré aux assistants IA l'accès aux coordonnées et aux réponses des bénévoles",
+      "notifications_updated": "a modifié les paramètres des emails",
+      "reply_to_defaulted": "a activé son compte : son adresse email est devenue l'adresse de réponse de l'organisation",
+      "settings_updated": "a modifié les paramètres de l'organisation",
+      "slug_alias_deleted": "a supprimé une ancienne adresse de l'organisation : les liens qui l'utilisaient ne mènent plus nulle part",
+      "logo_updated": "a changé le logo de l'organisation",
+      "logo_removed": "a retiré le logo de l'organisation",
+      "beta_opted_in": "a fait participer l'organisation à la bêta des fonctions avancées",
+      "beta_opted_out": "a arrêté la participation à la bêta : aucune nouvelle fonction bêta ne sera activée",
+      "links_regenerated": "a régénéré les liens personnels de tous les membres"
+    },
+    "adminuser": {
+      "invited": "a invité un organisateur",
+      "removed": "a retiré un organisateur",
+      "role_changed": "a changé le rôle d'un organisateur"
+    },
+    "notification": {
+      "retried": "a renvoyé un email"
+    },
+    "frontdesk": {
+      "account_purged": "a supprimé un compte d'accès accueil après la fin de son dernier accès"
+    },
+    "volunteer": {
+      "certificate_generated": "a généré une attestation de bénévolat"
+    },
+    "sendbatch": {
+      "queued": "a lancé un envoi groupé d'emails"
+    }
+  },
+  "loadFailed": "Impossible de charger le journal d'activité."
+}
