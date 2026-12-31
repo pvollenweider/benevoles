@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, within } from "@testing-library/react"
+import { render, screen, cleanup, within } from "@/i18n/testing-render"
 
 import WizardSteps from "../admin/WizardSteps"
 

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef } from "react"
 import Link from "next/link"
 import { useSearchParams, useSelectedLayoutSegments } from "next/navigation"
@@ -38,6 +39,7 @@ export type EventHeaderProps = {
  * <h1> on the overview only; every other page has its own <h1 id="page-heading">.
  */
 export default function EventHeader({ facts, title, dates, location, stage, unlisted, awaitingValidation, canDelete, availabilityPage = false }: EventHeaderProps) {
+  const t = useTranslations("eventHeader")
   const segments = useSelectedLayoutSegments()
   const subPath = segments.join("/")
   const pathname = eventHref(facts.eventId, subPath)
@@ -74,7 +76,7 @@ export default function EventHeader({ facts, title, dates, location, stage, unli
   return (
     <header className="space-y-3 print:hidden no-print">
       <Link href="/admin/events" className={`inline-flex min-h-6 items-center text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${FOCUS}`}>
-        <span aria-hidden="true">←&nbsp;</span>Événements
+        <span aria-hidden="true">←&nbsp;</span>{t("back")}
       </Link>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
@@ -88,7 +90,7 @@ export default function EventHeader({ facts, title, dates, location, stage, unli
               {stage.label}
             </span>
             {unlisted && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900">non répertorié</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900">{t("unlisted")}</span>
             )}
           </div>
           <p className="text-sm text-gray-700 mt-0.5">

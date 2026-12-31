@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, within, waitFor, act } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, within, waitFor, act } from "@/i18n/testing-render"
 
 import ShiftsManager from "../admin/ShiftsManager"
 import type { RawShift } from "../admin/shifts/types"

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, within } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, within } from "@/i18n/testing-render"
 import EventHeader, { type EventHeaderProps } from "../admin/event-nav/EventHeader"
 
 let segments: string[] = []

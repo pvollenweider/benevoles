@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent } from "@/i18n/testing-render"
 import PublishToggle from "../admin/PublishToggle"
 import { PUBLICATION_REQUESTED_MESSAGE } from "@/lib/org-approval"
 

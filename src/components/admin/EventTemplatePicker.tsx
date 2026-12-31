@@ -3,16 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { useRouter } from "next/navigation"
 import { findTemplate, templateRhythm, templatesFor, templateShiftCount, templateSummary, type EventStart } from "@/lib/event-templates"
 import { OPEN_WEEKS_DEFAULT, openWeeksError, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
 import OpenWeeksFields, { NewEventOpenWeeks, OPEN_WEEKS_COUNT_ID } from "@/components/admin/OpenWeeksFields"
 
-const STARTS: { id: EventStart; name: string; description: string; announced: string }[] = [
-  { id: "one_off", name: "Événement ponctuel", description: "Une fête, un festival, une course : un ou quelques jours.", announced: "Modèles d'événement ponctuel affichés, page blanche sélectionnée." },
-  { id: "regular", name: "Permanences régulières", description: "Une épicerie, une permanence, un repair café : une saison ou toute l'année.", announced: "Modèles de permanences régulières et réglage proposé affichés, page blanche sélectionnée." },
-]
+const STARTS: EventStart[] = ["one_off", "regular"]
 
 /** One radio drawn as a card. */
 function ChoiceCard({ group, value, checked, name, description, onChoose }: { group: string; value: string; checked: boolean; name: string; description: string; onChoose: () => void }) {
@@ -33,6 +31,7 @@ function ChoiceCard({ group, value, checked, name, description, onChoose }: { gr
  * draft: everything is editable afterwards.
  */
 export default function EventTemplatePicker({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("newEvent")
   const id = useId()
   const router = useRouter()
   const [start, setStart] = useState<EventStart>("one_off")
@@ -76,7 +75,7 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
     })
     const data = await res.json().catch(() => ({}))
     setSaving(false)
-    if (!res.ok) { setError(typeof data?.error === "string" ? data.error : "Erreur lors de la création."); return }
+    if (!res.ok) { setError(typeof data?.error === "string" ? data.error : t("error")); return }
     router.push(`/admin/events/${data.id}/shifts?wizard=1`)
     router.refresh()
   }
@@ -84,47 +83,47 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
   return (
     <div className="space-y-6">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-gray-800 mb-1">Que préparez-vous ?</legend>
+        <legend className="text-sm font-medium text-gray-800 mb-1">{t("start.title")}</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {STARTS.map((s) => (
-            <ChoiceCard key={s.id} group={`${id}-start`} value={s.id} checked={start === s.id} name={s.name} description={s.description}
-              onChoose={() => { setStart(s.id); setTemplateId(""); setStartAnnounced(s.announced) }} />
+            <ChoiceCard key={s} group={`${id}-start`} value={s} checked={start === s} name={t(`start.${s}.name`)} description={t(`start.${s}.description`)}
+              onChoose={() => { setStart(s); setTemplateId(""); setStartAnnounced(t(`start.${s}.announced`)) }} />
           ))}
         </div>
       </fieldset>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-gray-800 mb-1">Comment commencer ?</legend>
-        <p className="text-xs text-gray-600">Un modèle crée un brouillon déjà rempli (postes, créneaux, horaires) que vous ajustez ensuite.</p>
+        <legend className="text-sm font-medium text-gray-800 mb-1">{t("template.title")}</legend>
+        <p className="text-xs text-gray-600">{t("template.intro")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {[{ id: "", name: "Page blanche", description: "Vous créez l'événement puis ses créneaux vous-même." }, ...templatesFor(start)].map((t) => (
-            <ChoiceCard key={t.id || "blank"} group={`${id}-template`} value={t.id} checked={templateId === t.id} name={t.name} description={t.description} onChoose={() => setTemplateId(t.id)} />
+          {[{ id: "", name: t("template.blank.name"), description: t("template.blank.description") }, ...templatesFor(start)].map((choice) => (
+            <ChoiceCard key={choice.id || "blank"} group={`${id}-template`} value={choice.id} checked={templateId === choice.id} name={choice.name} description={choice.description} onChoose={() => setTemplateId(choice.id)} />
           ))}
         </div>
       </fieldset>
 
       {regular && (
         <section aria-labelledby={`${id}-regular`} className="bg-white rounded-2xl border border-gray-200 p-5">
-          <h2 id={`${id}-regular`} className="text-sm font-semibold text-gray-900">Réglage proposé pour des permanences régulières</h2>
-          <p className="text-xs text-gray-600 mt-0.5 mb-3">Déjà coché, à garder ou à changer. Il se retrouve ensuite dans les paramètres de l&apos;événement.</p>
+          <h2 id={`${id}-regular`} className="text-sm font-semibold text-gray-900">{t("regular.title")}</h2>
+          <p className="text-xs text-gray-600 mt-0.5 mb-3">{t("regular.intro")}</p>
           <OpenWeeksFields value={openWeeks} onChange={setOpenWeeks} />
         </section>
       )}
 
       {/* Arrow keys browse the radios: focus stays in the group, the choice is announced. */}
-      <p className="sr-only" aria-live="polite">{template ? `Modèle ${template.name} sélectionné.` : startAnnounced}</p>
+      <p className="sr-only" aria-live="polite">{template ? t("template.selected", { name: template.name }) : startAnnounced}</p>
 
       {template ? (
         <section aria-labelledby={`${id}-details`} className="bg-white rounded-2xl border border-blue-200 p-5 space-y-4">
           <h2 id={`${id}-details`} className="font-semibold text-gray-900">{template.name}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor={`${id}-title`} className="block text-xs font-medium text-gray-600 mb-1">Titre</label>
+              <label htmlFor={`${id}-title`} className="block text-xs font-medium text-gray-600 mb-1">{t("draft.title")}</label>
               <input id={`${id}-title`} type="text" value={title} maxLength={200} onChange={(e) => setTypedTitle(e.target.value)} className="input" />
             </div>
             <div>
               <label htmlFor={`${id}-date`} className={`block text-xs font-medium mb-1 ${attempted && dateMissing ? "text-red-700" : "text-gray-600"}`}>
-                {template.days > 1 ? "Premier jour" : "Date"} <span className="font-normal">(obligatoire)</span>
+                {template.days > 1 ? t("draft.firstDay") : t("draft.date")} <span className="font-normal">{t("draft.required")}</span>
               </label>
               <input
                 id={`${id}-date`} type="date" value={startDate} required
@@ -135,28 +134,28 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
               />
               <p id={`${id}-date-hint`} className="text-xs text-gray-600 mt-1">
                 {recurring
-                  ? `${template.days >= 364 ? "Un an" : `${Math.round(template.days / 7)} semaines`} à partir de cette date ; la période se modifie ensuite avec l'événement.`
-                  : template.days > 1 ? `${template.days} jours à partir de cette date.` : "Un seul jour."}
+                  ? template.days >= 364 ? t("draft.year") : t("draft.weeks", { count: Math.round(template.days / 7) })
+                  : template.days > 1 ? t("draft.days", { days: template.days }) : t("draft.oneDay")}
               </p>
             </div>
           </div>
 
           <div>
-            <h3 className="text-sm font-medium text-gray-800">Ce qui sera créé</h3>
+            <h3 className="text-sm font-medium text-gray-800">{t("draft.created")}</h3>
             <ul className="mt-1 text-sm text-gray-700 space-y-0.5">
               {recurring
                 ? templateRhythm(template).map((line) => <li key={line}>{line}</li>)
                 : templateSummary(template).map((r) => (
                   <li key={r.roleName}>
-                    <span className="font-medium">{r.roleName}</span> : {r.shiftCount} créneau{r.shiftCount > 1 ? "x" : ""}, {r.capacity} place{r.capacity > 1 ? "s" : ""}
+                    {t.rich("draft.role", { role: r.roleName, shifts: r.shiftCount, places: r.capacity, span: (chunks) => <span className="font-medium">{chunks}</span> })}
                   </li>
                 ))}
             </ul>
-            {recurring && <p className="text-xs text-gray-600 mt-2">Des permanences récurrentes : chaque date est créée, jours fériés exclus selon le pays de l&apos;organisation. Vous pouvez les modifier ou les arrêter à partir d&apos;une date.</p>}
-            <p className="text-xs text-gray-600 mt-2">Brouillon, non publié. Chaque créneau se modifie ou se supprime ensuite ; les horaires et effectifs sont des points de départ.</p>
+            {recurring && <p className="text-xs text-gray-600 mt-2">{t("draft.recurring")}</p>}
+            <p className="text-xs text-gray-600 mt-2">{t("draft.note")}</p>
           </div>
 
-          {attempted && dateMissing && <p id={`${id}-date-error`} role="alert" className="text-sm text-red-700">Champ obligatoire manquant : {template.days > 1 ? "premier jour" : "date"}.</p>}
+          {attempted && dateMissing && <p id={`${id}-date-error`} role="alert" className="text-sm text-red-700">{t(template.days > 1 ? "draft.firstDayMissing" : "draft.dateMissing")}</p>}
           {error && <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{error}</p>}
 
           <button
@@ -165,7 +164,7 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
             aria-disabled={saving}
             className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${saving ? "opacity-50" : ""}`}
           >
-            {saving ? "Création…" : shiftCount > 0 ? `Créer le brouillon (${shiftCount} créneau${shiftCount > 1 ? "x" : ""})` : "Créer le brouillon"}
+            {saving ? t("draft.creating") : shiftCount > 0 ? t("draft.createWithShifts", { count: shiftCount }) : t("draft.create")}
           </button>
         </section>
       ) : (

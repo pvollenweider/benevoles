@@ -16,6 +16,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `docs/fonctionnalites.md` reste l'inventaire détaillé pour l'équipe ; `content/pages/FEATURES.md` en est la présentation publique, par besoins.
 - Toute nouvelle page publique de contenu se déclare dans `src/lib/doc-pages.ts` (métadonnées propres, sitemap, navigation) et son fichier source, rangé sous `content/` (`pages/`, `legal/` ou `guide/`), est copié dans l'image (`Dockerfile`) ; `src/lib/__tests__/docker-public-sources.test.ts` et `doc-pages.test.ts` échouent sinon.
 
+## Textes de l'interface
+
+- Un fichier de textes par langue et par vue, dans un dossier par domaine (`messages/fr/events/event-form.json`). Ne jamais regrouper une langue dans un seul fichier, ni commiter un fichier généré ; pas de reformatage, de clés réordonnées ou de fichier de textes modifié sans rapport avec le changement. Règles complètes : `docs/textes-et-langues.md`.
+
 ## Interface et accessibilité
 
 - Tout changement d'interface relit `DESIGN.md` et `PRODUCT.md`.

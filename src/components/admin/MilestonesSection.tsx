@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useId, useRef, useLayoutEffect } from "react"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
@@ -56,6 +57,7 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
   onSaved: (milestone: MilestoneRow) => void
   onCancel: () => void
 }) {
+  const t = useTranslations("eventHome")
   const id = useId()
   const titleRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
@@ -126,12 +128,12 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
       onSubmit={handleSubmit}
       onKeyDown={handleKeyDown}
       noValidate
-      aria-label={milestone ? `Modifier le jalon « ${milestone.title} »` : "Nouveau jalon"}
+      aria-label={milestone ? t("milestones.form.edit", { title: milestone.title }) : t("milestones.form.new")}
       className={milestone ? "space-y-3" : "bg-white border border-gray-200 rounded-xl p-4 space-y-3"}
     >
       <div>
         <label htmlFor={`${id}-title`} className="block text-sm font-medium text-gray-700 mb-1">
-          Titre <span aria-hidden="true">*</span>
+          {t("milestones.form.title")} <span aria-hidden="true">*</span>
         </label>
         <input
           ref={titleRef}
@@ -143,13 +145,13 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
           aria-invalid={titleInvalid}
           aria-describedby={titleInvalid ? errorId : undefined}
           maxLength={MILESTONE_TITLE_MAX}
-          placeholder="ex. Fermer les inscriptions"
+          placeholder={t("milestones.form.titleExample")}
           className={`input w-full ${titleInvalid ? "!border-red-600" : ""}`}
         />
       </div>
       <div>
         <label htmlFor={`${id}-date`} className="block text-sm font-medium text-gray-700 mb-1">
-          Échéance <span aria-hidden="true">*</span>
+          {t("milestones.form.due")} <span aria-hidden="true">*</span>
         </label>
         <input
           ref={dateRef}
@@ -165,7 +167,7 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
       </div>
       <div>
         <label htmlFor={`${id}-owner`} className="block text-sm font-medium text-gray-700 mb-1">
-          Qui s&apos;en occupe <span className="text-gray-500 font-normal">(facultatif)</span>
+          {t.rich("milestones.form.owner", { span: (chunks) => <span className="text-gray-500 font-normal">{chunks}</span> })}
         </label>
         <select
           ref={ownerRef}
@@ -176,20 +178,20 @@ function MilestoneForm({ eventId, milestone, team, onSaved, onCancel }: {
           aria-describedby={ownerInvalid ? errorId : undefined}
           className={`input w-full ${ownerInvalid ? "!border-red-600" : ""}`}
         >
-          <option value="">Aucun</option>
+          <option value="">{t("milestones.form.nobody")}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>{ownerOptionLabel(o)}</option>
           ))}
         </select>
       </div>
       <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
-      <p role="status" className="sr-only">{busy ? "Enregistrement en cours…" : ""}</p>
+      <p role="status" className="sr-only">{busy ? t("milestones.form.savingStatus") : ""}</p>
       <div className="flex flex-wrap justify-end gap-2">
         <button type="button" onClick={cancel} aria-disabled={busy || undefined} className={quietButton}>
-          Annuler
+          {t("milestones.form.cancel")}
         </button>
         <button type="submit" aria-disabled={busy || undefined} className={primaryButton}>
-          {busy ? (milestone ? "Enregistrement…" : "Ajout…") : milestone ? "Enregistrer" : "Ajouter"}
+          {busy ? (milestone ? t("milestones.form.saving") : t("milestones.form.adding")) : milestone ? t("milestones.form.save") : t("milestones.form.add")}
         </button>
       </div>
     </form>
@@ -206,6 +208,7 @@ export default function MilestonesSection({
   /** The organisation's zone: a milestone is late once its due day is over there (#985). */
   timeZone: string
 }) {
+  const t = useTranslations("eventHome")
   const [milestones, setMilestones] = useState(initialMilestones)
   const [announcement, setAnnouncement] = useState("")
   // "new" for the creation form, a milestone id for its edit form, null when no form is open.
@@ -240,14 +243,14 @@ export default function MilestonesSection({
   function added(milestone: MilestoneRow) {
     setMilestones((prev) => sortMilestones([...prev, milestone]))
     setOutcome(null)
-    announce(setAnnouncement, `Jalon « ${milestone.title} » ajouté.`)
+    announce(setAnnouncement, t("milestones.added", { title: milestone.title }))
     closeForm([() => addButtonRef.current, editButtonOf(milestone.id)])
   }
 
   function edited(milestone: MilestoneRow) {
     setMilestones((prev) => replaceMilestone(prev, milestone))
     setOutcome(null)
-    announce(setAnnouncement, `Jalon « ${milestone.title} » enregistré.`)
+    announce(setAnnouncement, t("milestones.saved", { title: milestone.title }))
     closeForm([editButtonOf(milestone.id), () => addButtonRef.current])
   }
 
@@ -256,14 +259,14 @@ export default function MilestonesSection({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ done: !milestone.done }),
-    }), `Impossible de mettre à jour le jalon « ${milestone.title} ».`)
+    }), t("milestones.updateFailed", { title: milestone.title }))
     if (!outcome.ok) {
       setOutcome({ kind: "error", text: outcome.error })
       return
     }
     setMilestones((prev) => prev.map((m) => (m.id === milestone.id ? { ...m, done: !m.done } : m)))
     setOutcome(null)
-    announce(setAnnouncement, `Jalon « ${milestone.title} » marqué ${!milestone.done ? "fait" : "à faire"}.`)
+    announce(setAnnouncement, t(milestone.done ? "milestones.markedToDo" : "milestones.markedDone", { title: milestone.title }))
   }
 
   function handleRemove(milestone: MilestoneRow) {
@@ -274,14 +277,14 @@ export default function MilestonesSection({
   async function runRemove(milestone: MilestoneRow) {
     setRemoving(true)
     setRemoveError(null)
-    const outcome = await requestJson(() => fetch(`/api/admin/events/${eventId}/milestones/${milestone.id}`, { method: "DELETE" }), `Impossible de supprimer le jalon « ${milestone.title} ».`, CONNECTION_ERROR)
+    const outcome = await requestJson(() => fetch(`/api/admin/events/${eventId}/milestones/${milestone.id}`, { method: "DELETE" }), t("milestones.deleteFailed", { title: milestone.title }), CONNECTION_ERROR)
     setRemoving(false)
     if (!outcome.ok) { setRemoveError(outcome.error); return }
     // The row's button that opened the dialog disappears with it: park the focus on the outcome.
     flushSync(() => {
       setPendingRemove(null)
       setMilestones((prev) => prev.filter((m) => m.id !== milestone.id))
-      setOutcome({ kind: "ok", text: `Jalon « ${milestone.title} » supprimé.` })
+      setOutcome({ kind: "ok", text: t("milestones.deleted", { title: milestone.title }) })
     })
     outcomeRef.current?.focus()
   }
@@ -302,7 +305,7 @@ export default function MilestonesSection({
       </p>
 
       {milestones.length === 0 && editing !== "new" && (
-        <p className="text-sm text-gray-500">Aucun jalon pour l&apos;instant.</p>
+        <p className="text-sm text-gray-500">{t("milestones.none")}</p>
       )}
 
       {milestones.length > 0 && (
@@ -322,7 +325,7 @@ export default function MilestonesSection({
               )
             }
             const overdue = isMilestoneOverdue(m, new Date(), timeZone)
-            const ownerInactive = m.ownerId !== null && !team.some((t) => t.id === m.ownerId)
+            const ownerInactive = m.ownerId !== null && !team.some((member) => member.id === m.ownerId)
             const checkboxId = `${checkboxIdPrefix}-done-${m.id}`
             return (
               // On a narrow screen the date and the actions wrap under the title instead of squeezing it.
@@ -342,7 +345,7 @@ export default function MilestonesSection({
                   </label>
                   {m.ownerName && (
                     <p id={`${checkboxId}-owner`} className="text-xs text-gray-600 break-words">
-                      Qui s&apos;en occupe : {m.ownerName}{ownerInactive ? " (compte désactivé)" : ""}
+                      {t(ownerInactive ? "milestones.ownerInactive" : "milestones.owner", { name: m.ownerName })}
                     </p>
                   )}
                 </div>
@@ -350,7 +353,7 @@ export default function MilestonesSection({
                   <span className={`text-xs whitespace-nowrap ${overdue ? "text-red-600 font-medium" : "text-gray-500"}`}>
                     {overdue && <span aria-hidden="true">⚠ </span>}
                     {fmtDate(m.dueDate)}
-                    {overdue && <span className="sr-only"> (dépassé)</span>}
+                    {overdue && <span className="sr-only"> {t("milestones.late")}</span>}
                   </span>
                   <span className="flex items-center gap-1">
                     {/* Named with the milestone (#587): every row has a « Modifier ». */}
@@ -360,7 +363,7 @@ export default function MilestonesSection({
                       onClick={() => setEditing(m.id)}
                       className="inline-flex items-center min-h-6 px-1.5 rounded text-xs text-gray-600 hover:text-blue-700 transition-colors"
                     >
-                      Modifier<span className="sr-only"> le jalon « {m.title} »</span>
+                      {t.rich("milestones.edit", { title: m.title, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     <button
                       type="button"
@@ -368,7 +371,7 @@ export default function MilestonesSection({
                       className="inline-flex items-center min-h-6 px-1.5 rounded text-xs text-red-700 hover:text-red-900 transition-colors"
                     >
                       {/* Named with the milestone (#587), like « Modifier »: a bare « × » said nothing. */}
-                      Supprimer<span className="sr-only"> le jalon « {m.title} »</span>
+                      {t.rich("milestones.delete", { title: m.title, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                   </span>
                 </span>
@@ -387,7 +390,7 @@ export default function MilestonesSection({
           onClick={() => setEditing("new")}
           className="text-sm text-blue-600 hover:text-blue-800 transition-colors"
         >
-          + Ajouter un jalon
+          {t("milestones.add")}
         </button>
       )}
     </div>

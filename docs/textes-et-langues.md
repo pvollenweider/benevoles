@@ -5,6 +5,7 @@ L'application est en français seulement. Ses textes passent peu à peu dans un 
 ## Où sont les textes
 
 - `messages/fr/<zone>.json` : les textes, un fichier par zone. `src/i18n/messages.ts` les rassemble. Une clé inconnue est une erreur TypeScript. `common.json` tient les textes partagés par plusieurs pages.
+- Écrans d'organisation : un fichier par vue, dans un dossier par domaine (`messages/fr/events/event-form.json` se lit `eventForm`). Une nouvelle vue s'ajoute à l'index de son domaine (`src/i18n/domains/events.ts`) ; un test trouve un fichier oublié ou une clé écrite deux fois. Ne pas réordonner ni reformater un fichier sans rapport avec le changement : c'est ce qui crée les conflits entre branches. Rien de généré n'entre dans Git.
 - `src/i18n/converted.mjs` : les fichiers déjà convertis. ESLint y refuse un texte écrit en dur.
 - `src/i18n/locales.ts` : la langue d'une page et la liste des pages converties (`TRANSLATED_PATHS`).
 
@@ -95,6 +96,14 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
 - Fait : la page « Proposition de reprise » d'une passation, `/passation/[token]` (`handover.json`, choisie dans `src/lib/series-handover-page.ts`). Le serveur nomme chaque champ à corriger par un code. Reste : son chemin dans `TRANSLATED_PATHS`, avec les dates.
 - Fait : le rythme d'une activité régulière (« chaque mardi », « le 1er samedi du mois »), dans `rhythm.json` (`src/lib/rhythm-texts.ts`, `useRhythm`), pour les pages et les emails, et « Hors bénévolat » sur ses dates. Les écrans des organisateurs lisent encore `describeWeekdays` : un test vérifie que les mots sont les mêmes. Reste : les dates, encore en français partout.
+
+## Les écrans d'organisation, en cours
+
+Une page donne au navigateur les seules vues que ses composants lisent : `<ViewTexts views={["eventForm"]}>` (`src/i18n/ViewTexts.tsx`), autour de ce qu'elle affiche. Les vues communes (`SHARED_ORGANISER_VIEWS`) sont toujours données. `src/i18n/__tests__/organiser-views.test.ts` suit les imports de chaque page et échoue pour une vue oubliée ou inutile.
+
+- Fait : le tableau de bord, la liste des événements, la création, l'accueil d'un événement et ses jalons, ses paramètres, la duplication, la vérification avant publication, l'en-tête et ses onglets.
+- Reste sur ces écrans : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`event-lifecycle.ts`, `event-wizard.ts`, `event-overview.ts`, `event-templates.ts`, `event-duplicate.ts`, `attention.ts`, `workload-policy*.ts`, les réglages qui viennent de `*-text.ts` et `*-copy.ts`), et les fenêtres communes (`ConfirmActionModal`, `ModalShell`).
+- Reste : planning, inscriptions, messages, disponibilités, membres, paramètres, super admin. Un événement de type « Activité » y garde pour l'instant les mots du bénévolat.
 
 ## Emails aux bénévoles
 

@@ -1,0 +1,7 @@
+{
+  "account": "Admin",
+  "pending": {
+    "title": "Espace en attente de validation",
+    "text": "Votre espace est en attente de validation. Vous pouvez tout préparer dès maintenant ; la publication de vos événements et les emails à vos bénévoles seront possibles dès qu'il sera activé. Vous recevrez un email."
+  }
+}

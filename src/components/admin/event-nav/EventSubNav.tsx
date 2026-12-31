@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import type { SubNavLink } from "@/lib/event-nav"
 
@@ -10,8 +11,9 @@ import type { SubNavLink } from "@/lib/event-nav"
  * Canvas-coloured border in forced colours on the others so the mark stays readable there).
  */
 export default function EventSubNav({ tabLabel, links }: { tabLabel: string; links: SubNavLink[] }) {
+  const t = useTranslations("eventHeader")
   return (
-    <nav aria-label={`Pages de la section ${tabLabel}`}>
+    <nav aria-label={t("sectionPages", { section: tabLabel })}>
       <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1">
         {links.map((l) => (
           <li key={l.href}>

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
@@ -18,6 +19,7 @@ import { PUBLIC_GROUPING_HINT, PUBLIC_GROUPING_LABEL, SECTORS_ADOPTED_NOTICE, SE
  * saved by its own route, the only way the sector names reach the volunteers.
  */
 export default function EventSectorsOption({ eventId, initialEnabled, adopted, initialPublicGrouping = false }: { eventId: string; initialEnabled: boolean; adopted: boolean; initialPublicGrouping?: boolean }) {
+  const t = useTranslations("eventSettings")
   const [enabled, setEnabled] = useState(initialEnabled)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -40,13 +42,13 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
       if (res.ok) {
         setEnabled(!!data.sectorsEnabled)
         announce(setStatus, data.sectorsEnabled
-          ? "Secteurs activés : créez-les dans Créneaux, « Gérer les postes »."
-          : "Secteurs désactivés : l'événement garde ses postes et ses créneaux, sans secteur.")
+          ? t("sectors.turnedOn")
+          : t("sectors.turnedOff"))
       } else {
-        announce(setError, typeof data.error === "string" ? data.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setError, typeof data.error === "string" ? data.error : t("sectors.saveFailed"))
       }
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("sectors.saveOffline"))
     }
     setSaving(false)
   }
@@ -54,14 +56,14 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
   return (
     <section aria-labelledby="event-sectors-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-2" data-event-sectors="1">
       <h2 id="event-sectors-title" className="text-base font-semibold text-gray-900">
-        Secteurs
+        {t("sectors.title")}
       </h2>
       {adopted ? (
         <>
           <p className="text-sm text-gray-800">{SECTORS_ADOPTED_NOTICE}</p>
           <PublicGroupingSwitch eventId={eventId} initial={initialPublicGrouping} />
           <p className="text-sm">
-            <Link href={shiftsLink} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Organiser les secteurs dans Créneaux</Link>
+            <Link href={shiftsLink} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("sectors.organise")}</Link>
           </p>
         </>
       ) : (
@@ -71,12 +73,12 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
           </Switch>
           <p id="event-sectors-hint" className="text-xs text-gray-600">
             {SECTORS_OPTION_HINT} {enabled
-              ? "Tant qu'aucun secteur n'est enregistré, vous pouvez désactiver cette option."
-              : "Une fois le premier secteur enregistré, cette organisation ne peut plus être désactivée."}
+              ? t("sectors.canTurnOff")
+              : t("sectors.cannotTurnOff")}
           </p>
           {enabled && (
             <p className="text-sm">
-              <Link href={shiftsLink} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Organiser les secteurs dans Créneaux</Link>
+              <Link href={shiftsLink} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("sectors.organise")}</Link>
             </p>
           )}
           <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
@@ -92,6 +94,7 @@ export default function EventSectorsOption({ eventId, initialEnabled, adopted, i
  * not rendered once the event adopted sectors), the state flipping only once the server agreed.
  */
 function PublicGroupingSwitch({ eventId, initial }: { eventId: string; initial: boolean }) {
+  const t = useTranslations("eventSettings")
   const [on, setOn] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -112,13 +115,13 @@ function PublicGroupingSwitch({ eventId, initial }: { eventId: string; initial: 
       if (res.ok) {
         setOn(!!data.publicSectorGrouping)
         announce(setStatus, data.publicSectorGrouping
-          ? "Regroupement activé : la page d'inscription montre vos secteurs."
-          : "Regroupement désactivé : la page d'inscription reste sans secteurs.")
+          ? t("sectors.grouping.on")
+          : t("sectors.grouping.off"))
       } else {
-        announce(setError, typeof data.error === "string" ? data.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setError, typeof data.error === "string" ? data.error : t("sectors.saveFailed"))
       }
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("sectors.saveOffline"))
     }
     setSaving(false)
   }

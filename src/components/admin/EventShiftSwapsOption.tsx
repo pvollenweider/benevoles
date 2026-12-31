@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
@@ -18,6 +19,7 @@ import { SWAPS_APPROVAL_HINT, SWAPS_APPROVAL_LABEL, SWAPS_OPTION_HINT, SWAPS_OPT
  * « Valider chaque échange » appears once swaps are on.
  */
 export default function EventShiftSwapsOption({ eventId, initialEnabled, initialApproval }: { eventId: string; initialEnabled: boolean; initialApproval: boolean }) {
+  const t = useTranslations("eventSettings")
   const [enabled, setEnabled] = useState(initialEnabled)
   const [approval, setApproval] = useState(initialApproval)
   const [saving, setSaving] = useState(false)
@@ -37,9 +39,9 @@ export default function EventShiftSwapsOption({ eventId, initialEnabled, initial
       if (res.ok) {
         setEnabled(!!data.shiftSwapsEnabled)
         setApproval(!!data.shiftSwapsApproval)
-        if (body.enabled === true) announce(setStatus, "Demandes d'échange autorisées. Vous pouvez aussi faire valider chaque échange.")
-        else if (body.enabled === false) announce(setStatus, "Échanges désactivés : les bénévoles ne peuvent plus en demander.")
-        else announce(setStatus, data.shiftSwapsApproval ? "Chaque échange attendra votre validation." : "Seuls les échanges qui touchent un créneau sur validation attendront votre accord.")
+        if (body.enabled === true) announce(setStatus, t("swaps.turnedOn"))
+        else if (body.enabled === false) announce(setStatus, t("swaps.turnedOff"))
+        else announce(setStatus, data.shiftSwapsApproval ? t("swaps.approvalOn") : t("swaps.approvalOff"))
         return true
       }
       if (res.status === 409 && typeof data.openCount === "number") {
@@ -47,10 +49,10 @@ export default function EventShiftSwapsOption({ eventId, initialEnabled, initial
         setConfirmOff({ text: typeof data.error === "string" ? data.error : "" })
         return false
       }
-      announce(setError, typeof data.error === "string" ? data.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+      announce(setError, typeof data.error === "string" ? data.error : t("swaps.saveFailed"))
     } catch {
       setSaving(false)
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("swaps.saveOffline"))
     }
     return false
   }
@@ -62,20 +64,20 @@ export default function EventShiftSwapsOption({ eventId, initialEnabled, initial
       const res = await fetch(`/api/admin/events/${eventId}/swaps/mode`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: false, confirm: true }) })
       const data = await res.json().catch(() => ({}))
       setSaving(false)
-      if (!res.ok) { setConfirmError(typeof data.error === "string" ? data.error : "Le paramètre n'a pas pu être enregistré. Réessayez."); return }
+      if (!res.ok) { setConfirmError(typeof data.error === "string" ? data.error : t("swaps.saveFailed")); return }
       setEnabled(false)
       setConfirmOff(null)
-      announce(setStatus, "Échanges désactivés : les demandes en cours sont annulées et les personnes prévenues.")
+      announce(setStatus, t("swaps.stopped"))
     } catch {
       setSaving(false)
-      setConfirmError("La connexion a échoué : rien n'a été fait. Réessayez.")
+      setConfirmError(t("swaps.stopOffline"))
     }
   }
 
   return (
     <section aria-labelledby="event-swaps-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-2" data-event-swaps="1">
       <h2 id="event-swaps-title" className="text-base font-semibold text-gray-900">
-        Échanges de créneaux <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">bêta</span>
+        {t.rich("swaps.title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">{chunks}</span> })}
       </h2>
       <Switch checked={enabled} onToggle={() => { if (!saving) void save({ enabled: !enabled }) }} busy={saving} describedBy={error ? "event-swaps-hint event-swaps-error" : "event-swaps-hint"} data-swaps-switch="1">
         {SWAPS_OPTION_LABEL}
@@ -88,7 +90,7 @@ export default function EventShiftSwapsOption({ eventId, initialEnabled, initial
           </Switch>
           <p id="event-swaps-approval-hint" className="text-xs text-gray-600">{SWAPS_APPROVAL_HINT}</p>
           <p className="text-sm">
-            <Link href={`/admin/events/${eventId}/registrations#echanges`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Voir les échanges dans Inscriptions</Link>
+            <Link href={`/admin/events/${eventId}/registrations#echanges`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("swaps.see")}</Link>
           </p>
         </>
       )}
@@ -97,11 +99,11 @@ export default function EventShiftSwapsOption({ eventId, initialEnabled, initial
       {confirmOff && (
         <ConfirmActionModal
           recap={{
-            title: "Désactiver les échanges de créneaux ?",
+            title: t("swaps.stop.question"),
             lead: confirmOff.text,
-            lines: ["Les échanges déjà effectués restent.", "L'action est journalisée : vous la retrouverez dans le journal de l'événement."],
-            confirmLabel: "Désactiver et annuler les demandes",
-            cancelLabel: "Garder les échanges",
+            lines: [t("swaps.stop.done"), t("swaps.stop.logged")],
+            confirmLabel: t("swaps.stop.stop"),
+            cancelLabel: t("swaps.stop.keep"),
             danger: true,
           }}
           busy={saving}

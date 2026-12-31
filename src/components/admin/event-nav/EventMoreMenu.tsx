@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState, type Ref } from "react"
 import Link from "next/link"
 import PublishToggle from "@/components/admin/PublishToggle"
@@ -29,6 +30,7 @@ export default function EventMoreMenu({
   pathname: string
   onDone: (message: string) => void
 }) {
+  const t = useTranslations("eventHeader")
   const [open, setOpen] = useState(false)
   const [openedOn, setOpenedOn] = useState(pathname)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -81,7 +83,7 @@ export default function EventMoreMenu({
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label="Autres actions"
+        aria-label={t("more")}
         onClick={() => { setOpenedOn(pathname); setOpen((v) => !v) }}
         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-gray-300 bg-white text-lg leading-none text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
@@ -120,7 +122,7 @@ export default function EventMoreMenu({
                   }}
                   className={`${ITEM_BASE} text-red-700 hover:bg-red-50`}
                 >
-                  Supprimer définitivement…
+                  {t("delete")}
                 </Link>
               </li>
             )}

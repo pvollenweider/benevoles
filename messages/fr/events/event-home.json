@@ -1,0 +1,70 @@
+{
+  "staffing": {
+    "title": "Où manque-t-il du monde ?",
+    "fill": "Voir les créneaux à compléter ({count})",
+    "see": "Voir le détail des créneaux",
+    "add": "Ajouter des créneaux",
+    "waiting": "{count} {count, plural, one {personne} other {personnes}} en liste d'attente."
+  },
+  "proposals": {
+    "title": "Changements proposés par un assistant",
+    "intro": "Rien n'a encore changé : relisez chaque proposition avant de l'appliquer.",
+    "by": "Proposé par {clientName}, le {moment}",
+    "expires": "Supprimée le {expires} si elle n'est pas appliquée.",
+    "review": "Relire les changements<span> proposés par {clientName} le {moment}</span>"
+  },
+  "todo": {
+    "title": "À traiter",
+    "none": "Rien à traiter pour l'instant : ni demande en attente, ni place proposée qui expire, ni jalon en retard.",
+    "urgent": "Urgent :"
+  },
+  "next": {
+    "title": "Prochaines étapes",
+    "review": "Vérifier avant publication",
+    "reviewWhat": ": la même liste, l'aperçu bénévole et la publication.",
+    "todo": "À faire",
+    "means": "Concrètement"
+  },
+  "milestones": {
+    "title": "Jalons",
+    "about": "les jalons",
+    "form": {
+      "edit": "Modifier le jalon « {title} »",
+      "new": "Nouveau jalon",
+      "title": "Titre",
+      "titleExample": "ex. Fermer les inscriptions",
+      "due": "Échéance",
+      "owner": "Qui s'en occupe <span>(facultatif)</span>",
+      "nobody": "Aucun",
+      "savingStatus": "Enregistrement en cours…",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "adding": "Ajout…",
+      "save": "Enregistrer",
+      "add": "Ajouter"
+    },
+    "added": "Jalon « {title} » ajouté.",
+    "saved": "Jalon « {title} » enregistré.",
+    "updateFailed": "Impossible de mettre à jour le jalon « {title} ».",
+    "deleteFailed": "Impossible de supprimer le jalon « {title} ».",
+    "deleted": "Jalon « {title} » supprimé.",
+    "none": "Aucun jalon pour l'instant.",
+    "late": "(dépassé)",
+    "edit": "Modifier<span> le jalon « {title} »</span>",
+    "delete": "Supprimer<span> le jalon « {title} »</span>",
+    "add": "+ Ajouter un jalon",
+    "markedDone": "Jalon « {title} » marqué fait.",
+    "markedToDo": "Jalon « {title} » marqué à faire.",
+    "owner": "Qui s'en occupe : {name}",
+    "ownerInactive": "Qui s'en occupe : {name} (compte désactivé)"
+  },
+  "messages": {
+    "title": "Messages",
+    "last": "Dernier message :",
+    "none": "aucun message envoyé pour l'instant.",
+    "reminder": "<span>Prochain rappel automatique : </span>{label}, le {day}, pour les inscrits.",
+    "open": "Ouvrir les messages",
+    "openWhat": ": écrire aux bénévoles, rappels et messages envoyés.",
+    "afterPublication": "Ils ne partent qu'une fois l'événement publié."
+  }
+}

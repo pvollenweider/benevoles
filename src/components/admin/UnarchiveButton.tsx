@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAnnounceDone } from "@/components/admin/AnnounceProvider"
@@ -13,6 +14,7 @@ import { useAnnounceDone } from "@/components/admin/AnnounceProvider"
  * the organiser publishes it again. Same PATCH as every status change.
  */
 export default function UnarchiveButton({ eventId, eventTitle }: { eventId: string; eventTitle: string }) {
+  const t = useTranslations("eventList")
   const router = useRouter()
   const done = useAnnounceDone()
   const [loading, setLoading] = useState(false)
@@ -29,10 +31,10 @@ export default function UnarchiveButton({ eventId, eventTitle }: { eventId: stri
         body: JSON.stringify({ publicStatus: "draft" }),
       })
       if (!res.ok) throw new Error()
-      done(`Événement désarchivé, repassé en brouillon : ${eventTitle}.`, "page-heading")
+      done(t("unarchive.done", { eventTitle }), "page-heading")
       router.refresh()
     } catch {
-      setError("Impossible de désarchiver l'événement. Réessayez.")
+      setError(t("unarchive.failed"))
     } finally {
       setLoading(false)
     }
@@ -46,7 +48,7 @@ export default function UnarchiveButton({ eventId, eventTitle }: { eventId: stri
         aria-disabled={loading || undefined}
         className="text-xs text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg px-2 py-1 transition-colors aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        {loading ? "Désarchivage…" : "Désarchiver"}
+        {loading ? t("unarchive.busy") : t("unarchive.unarchive")}
         <span className="sr-only"> {eventTitle}</span>
       </button>
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}

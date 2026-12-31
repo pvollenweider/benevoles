@@ -4,7 +4,7 @@
 
 import "@testing-library/jest-dom/vitest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@/i18n/testing-render"
 import EventForm from "@/components/admin/EventForm"
 import EventKindOption from "@/components/admin/EventKindOption"
 import OrgEventKindDefaultForm from "@/components/admin/OrgEventKindDefaultForm"

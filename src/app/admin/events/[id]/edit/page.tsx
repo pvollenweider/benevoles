@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { eventKindOf, isVolunteering } from "@/lib/event-kind"
 import { notFound, redirect } from "next/navigation"
 import { openWeeksFormFrom } from "@/lib/open-weeks-form"
@@ -26,11 +27,13 @@ import { canAdoptBeta } from "@/lib/beta-access"
 import { eveReminderGap, parseSeriesReminderMode } from "@/lib/series-reminders"
 import { parseNotificationSettings } from "@/lib/notification-settings"
 import { sectorsAdopted, sectorsOptionOffered } from "@/lib/sectors"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Informations de l'événement" }
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("eventSettings"))("title") })
 
 export default async function EditEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ wizard?: string }> }) {
+  const t = await getTranslations("eventSettings")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -106,11 +109,12 @@ export default async function EditEventPage({ params, searchParams }: { params: 
   }
 
   return (
+    <ViewTexts views={["eventForm", "eventSettings", "mapPosition", "workloadProtection"]}>
     <div className="max-w-2xl space-y-6">
       {wizard && <WizardSteps current={1} eventId={id} />}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Informations de l&apos;événement</h1>
+          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
           <HelpLink route="/admin/events/[id]/edit" />
         </div>
         {wizard && (
@@ -118,7 +122,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
             href={`/admin/events/${id}/shifts?wizard=1`}
             className="inline-block bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Continuer : postes et créneaux
+            {t("continue")}
           </Link>
         )}
       </div>
@@ -143,10 +147,10 @@ export default async function EditEventPage({ params, searchParams }: { params: 
       {sectorsOffered && <EventSectorsOption eventId={event.id} initialEnabled={event.sectorsEnabled} adopted={sectorsAdopted(event)} initialPublicGrouping={event.publicSectorGrouping} />}
       {!wizard && (
         <section aria-labelledby={DELETE_SECTION_ID} className="border-t border-gray-200 pt-6 space-y-3">
-          <FocusTargetHeading id={DELETE_SECTION_ID} className="text-base font-semibold text-gray-900">Suppression définitive</FocusTargetHeading>
+          <FocusTargetHeading id={DELETE_SECTION_ID} className="text-base font-semibold text-gray-900">{t("deletion.title")}</FocusTargetHeading>
           {!hasLevel(ctx.session.user?.role, "owner") ? (
             // Permanent deletion is for owners (#469); the route refuses it too.
-            <p className="text-sm text-gray-700">Seul un propriétaire de l&apos;organisation peut supprimer définitivement cet événement.</p>
+            <p className="text-sm text-gray-700">{t("deletion.ownerOnly")}</p>
           ) : isArchived ? (
             <DeleteEventSection
               eventId={event.id}
@@ -155,10 +159,11 @@ export default async function EditEventPage({ params, searchParams }: { params: 
               exportUrl={`/api/admin/events/${event.id}/export/pdf`}
             />
           ) : (
-            <p className="text-sm text-gray-700">Archivez cet événement pour pouvoir le supprimer : bouton « Autres actions », en haut, puis Archiver.</p>
+            <p className="text-sm text-gray-700">{t("deletion.archiveFirst")}</p>
           )}
         </section>
       )}
     </div>
+    </ViewTexts>
   )
 }

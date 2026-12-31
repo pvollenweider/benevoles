@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
@@ -15,16 +16,13 @@ type Props = {
   exportUrl: string
 }
 
-function count(n: number, one: string, many: string) {
-  return `${new Intl.NumberFormat("fr-FR").format(n)} ${n > 1 ? many : one}`
-}
-
 /**
  * Permanent deletion of an archived event: an opener button and a confirmation
  * dialog with a strong warning, a way to save the event state first (PDF
  * export) and a typed-title confirmation.
  */
 export default function DeleteEventSection({ eventId, title, counts, exportUrl }: Props) {
+  const t = useTranslations("eventSettings")
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState("")
@@ -48,7 +46,7 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
   async function remove() {
     if (pending) return
     if (!matches) {
-      setError("Saisissez le titre exact de l'événement pour confirmer.")
+      setError(t("deletion.titleMissing"))
       inputRef.current?.focus()
       return
     }
@@ -62,14 +60,14 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(typeof data?.error === "string" ? data.error : "La suppression a échoué. Réessayez.")
+        setError(typeof data?.error === "string" ? data.error : t("deletion.failed"))
         setPending(false)
         return
       }
       router.push("/admin/events?deleted=1")
       router.refresh()
     } catch {
-      setError("La suppression a échoué. Vérifiez votre connexion et réessayez.")
+      setError(t("deletion.offline"))
       setPending(false)
     }
   }
@@ -77,19 +75,19 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
   return (
     <div className="space-y-2">
       <p className="text-sm text-gray-600">
-        Cet événement est archivé. Vous pouvez le supprimer définitivement, avec ses créneaux, inscriptions et invitations.
+        {t("deletion.intro")}
       </p>
       <button
         type="button"
         onClick={() => setOpen(true)}
         className="border-2 border-red-700 text-red-700 hover:bg-red-50 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
       >
-        Supprimer l&apos;événement…
+        {t("deletion.open")}
       </button>
 
       {open && (
         <ModalShell
-          title="Supprimer définitivement cet événement ?"
+          title={t("deletion.question")}
           onClose={close}
           panelClassName="max-w-lg"
           initialFocusRef={cancelRef}
@@ -101,30 +99,27 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
               <svg aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-red-700" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
               </svg>
-              Action irréversible
+              {t("deletion.irreversible")}
             </p>
             <p className="mt-2 text-sm">
-              « {title} » et tout ce qui s&apos;y rattache seront effacés définitivement :
+              {t("deletion.what", { title })}
             </p>
             <ul className="mt-2 text-sm list-disc pl-5 space-y-0.5">
-              <li>{count(counts.shifts, "créneau", "créneaux")}</li>
-              <li>{count(counts.registrations, "inscription", "inscriptions")} (listes d&apos;attente comprises)</li>
-              <li>{count(counts.invitations, "invitation", "invitations")}</li>
+              <li>{t("deletion.shifts", { count: counts.shifts })}</li>
+              <li>{t("deletion.registrations", { count: counts.registrations })}</li>
+              <li>{t("deletion.invitations", { count: counts.invitations })}</li>
             </ul>
             <p className="mt-2 text-sm">
-              Les membres du pool et l&apos;organisation sont conservés.{" "}
-              <strong>Les bénévoles ne sont pas prévenus</strong> : leur lien de gestion d&apos;inscription cessera de fonctionner.
-              Pour les prévenir, annulez d&apos;abord les créneaux depuis la page des créneaux.
+              {t.rich("deletion.kept", { strong: (chunks) => <strong>{chunks}</strong> })}
             </p>
           </div>
 
           <section aria-labelledby={`${warningId}-backup`} className="mt-4">
             <h3 id={`${warningId}-backup`} className="text-sm font-semibold text-gray-900">
-              Sauvegarder avant de supprimer
+              {t("deletion.backup.title")}
             </h3>
             <p className="mt-1 text-sm text-gray-700">
-              Ouvrez l&apos;export PDF (planning, récapitulatif par poste, liste des bénévoles), puis enregistrez-le
-              depuis la fenêtre d&apos;impression de votre navigateur.
+              {t("deletion.backup.text")}
             </p>
             <a
               href={exportUrl}
@@ -132,14 +127,13 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
               rel="noopener noreferrer"
               className="mt-2 inline-block text-sm text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
             >
-              Ouvrir l&apos;export PDF
-              <span className="sr-only"> (s&apos;ouvre dans un nouvel onglet)</span>
+              {t.rich("deletion.backup.open", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </a>
           </section>
 
           <div className="mt-4">
             <label htmlFor={inputId} className="block text-sm font-medium text-gray-900">
-              Pour confirmer, saisissez le titre de l&apos;événement : <strong>{title}</strong>
+              {t.rich("deletion.typeTitle", { title, strong: (chunks) => <strong>{chunks}</strong> })}
             </label>
             <input
               ref={inputRef}
@@ -158,8 +152,8 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
             />
             <p id={hintId} role="status" className={`mt-1 text-sm ${matches ? "text-green-800 font-medium" : "text-gray-700"}`}>
               {matches
-                ? "Le titre correspond. Vous pouvez supprimer."
-                : "Les majuscules et les accents ne comptent pas."}
+                ? t("deletion.titleMatches")
+                : t("deletion.titleHint")}
             </p>
           </div>
 
@@ -173,7 +167,7 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
               disabled={pending}
               className="min-h-11 px-4 text-sm text-gray-800 hover:text-gray-950 underline disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
             >
-              Annuler
+              {t("deletion.cancel")}
             </button>
             <button
               type="button"
@@ -185,7 +179,7 @@ export default function DeleteEventSection({ eventId, title, counts, exportUrl }
                   : "bg-red-100 text-red-900 border border-dashed border-red-700 cursor-not-allowed"
               }`}
             >
-              {pending ? "Suppression…" : "Supprimer définitivement"}
+              {pending ? t("deletion.deleting") : t("deletion.delete")}
             </button>
           </div>
         </ModalShell>

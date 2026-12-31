@@ -1,0 +1,104 @@
+{
+  "current": "Programmes qui dépassent les limites aujourd'hui",
+  "filledIn": "Rempli avec les réglages d'avertissement existants : {fields}. Vérifiez-les et complétez les autres.",
+  "previewFailed": "L'aperçu n'a pas pu être calculé. Réessayez.",
+  "previewOver": "Aperçu : programmes qui dépasseraient ces limites",
+  "previewNone": "Aperçu : aucun programme actuel ne dépasse ces limites. Rien n'est encore activé.",
+  "previewOffline": "La connexion a échoué : réessayez.",
+  "saved": "Limites enregistrées.",
+  "turnedOn": "Protection activée : toute affectation qui dépasse ces limites est désormais refusée.",
+  "toChange": "Programmes à modifier d'abord",
+  "saveFailed": "Les limites n'ont pas pu être enregistrées. Réessayez.",
+  "saveOffline": "La connexion a échoué : rien n'a été enregistré. Réessayez.",
+  "turnOffFailed": "La protection n'a pas pu être désactivée. Réessayez.",
+  "turnedOff": "Protection désactivée : les limites sont gardées, mais plus rien n'est refusé à cause d'elles.",
+  "turnOffOffline": "La connexion a échoué : rien n'a été fait. Réessayez.",
+  "title": "Protection des pauses et de la charge <span>bêta</span>",
+  "state": {
+    "incomplete": "Activée, mais incomplète",
+    "on": "Activée",
+    "off": "Désactivée",
+    "incompleteMeans": " : plus aucune inscription n'est acceptée tant que toutes les limites ne sont pas renseignées.",
+    "onMeans": " : toute affectation qui dépasse ces limites est refusée."
+  },
+  "toReview": "<link>{count} {count, plural, one {programme à revoir} other {programmes à revoir}}</link>, listés sous les limites.",
+  "intro": "Vous choisissez chaque limite. Aucune valeur n'est imposée, et un champ vide ne veut jamais dire « sans limite » : la protection ne s'active qu'une fois tout rempli. Heures lues dans le fuseau {timeZone}.",
+  "reuse": {
+    "button": "Reprendre les réglages d'avertissement existants",
+    "hint": "Remplit 6 h sans vraie pause, une pause de 30 min et 8 h par journée : ce sont les seuils des alertes « Charge élevée » de l'application, ni des seuils légaux ni des recommandations. Modifiez-les si besoin."
+  },
+  "summary": "En résumé",
+  "previewing": "Calcul de l'aperçu…",
+  "preview": "Aperçu",
+  "saving": "Enregistrement…",
+  "save": "Enregistrer les limites",
+  "turnOn": "Activer la protection",
+  "turnOff": "Désactiver la protection",
+  "off": {
+    "question": "Désactiver la protection des pauses et de la charge ?",
+    "what": "Plus aucune inscription, aucun ajout ni aucun échange ne sera refusé à cause de ces limites.",
+    "kept": "Les limites restent enregistrées : vous pourrez la réactiver.",
+    "logged": "L'action est journalisée : vous la retrouverez dans le journal de l'événement.",
+    "keep": "Garder la protection"
+  },
+  "fields": {
+    "examples": "Exemples :",
+    "hours": "heures",
+    "minutes": "minutes"
+  },
+  "rule": {
+    "apply": "Appliquer cette règle",
+    "skip": "Ne pas appliquer cette règle"
+  },
+  "travel": {
+    "hint": "Le temps d'aller d'un lieu de l'événement à un autre, une scène à l'autre par exemple.",
+    "places": "Choisir les lieux dans Créneaux"
+  },
+  "meal": {
+    "hint": "Un temps pour manger, dans les plages que vous choisissez, pour chaque personne dont une mission touche une plage.",
+    "add": "Ajouter une plage",
+    "max": "{max} plages au plus.",
+    "everyDay": "Tous les jours de l'événement",
+    "someDays": "Certains jours",
+    "newEvents": "Pour les nouveaux événements, la règle vaut pour tous les jours.",
+    "window": "Plage {number}",
+    "start": "Début <hidden>de la plage {number}</hidden>",
+    "end": "Fin <hidden>de la plage {number}</hidden>",
+    "remove": "Retirer <hidden>la plage {number}</hidden>"
+  },
+  "benchmarks": {
+    "title": "Repères et suggestions",
+    "hint": "Les repères viennent du droit du travail des salariés, la pause repas est une suggestion pour l'événementiel : rien de tout cela ne s'impose aux bénévoles. Chaque bouton remplit seulement les champs indiqués, que vous pouvez modifier.",
+    "source": "Source : {source}"
+  },
+  "personal": {
+    "choosePerson": "Choisissez une personne.",
+    "saveFailed": "Les limites n'ont pas pu être enregistrées. Réessayez.",
+    "saveOffline": "La connexion a échoué : rien n'a été enregistré. Réessayez.",
+    "saved": "Limites de {name} enregistrées.",
+    "removeFailed": "Les limites n'ont pas pu être retirées. Réessayez.",
+    "removedKeepingOwn": "Limites fixées pour {name} retirées. Celles que la personne a demandées restent.",
+    "removed": "Limites de {name} retirées : celles de l'événement s'appliquent.",
+    "title": "Limites personnelles",
+    "hint": "Une limite plus stricte pour une personne, sans motif à donner, jamais moins stricte que celle de l'événement. Laissez vide pour garder la limite de l'événement. Une personne peut aussi demander des limites depuis son lien personnel : vous ne pouvez pas les assouplir, la plus stricte s'applique.",
+    "loading": "Chargement…",
+    "none": "Aucune limite personnelle pour l'instant.",
+    "byOrganisation": "Fixées par l'organisation",
+    "byPerson": "Demandées par la personne",
+    "edit": "Modifier <span>les limites de {name}</span>",
+    "remove": "Retirer <span>les limites fixées pour {name}</span>",
+    "personNamed": "Personne : <span>{name}</span>",
+    "person": "Personne",
+    "choose": "Choisir une personne",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer les limites de la personne",
+    "cancel": "Annuler",
+    "add": "Ajouter des limites pour une personne"
+  },
+  "previewCount": "Aperçu : {count} {count, plural, one {personne dépasserait} other {personnes dépasseraient}} ces limites. Rien n'est encore activé.",
+  "minors": {
+    "eventMissing": "Événement : renseignez d'abord la limite de l'événement",
+    "eventAtLeast": "Événement : {duration} au moins",
+    "eventAtMost": "Événement : {duration} au plus"
+  }
+}

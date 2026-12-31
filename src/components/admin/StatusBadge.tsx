@@ -2,19 +2,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 export default function StatusBadge({ status }: { status: string }) {
+  const t = useTranslations("statusBadge")
   const map: Record<string, { label: string; className: string }> = {
-    draft: { label: "Brouillon", className: "bg-gray-100 text-gray-600" },
-    published: { label: "Publié", className: "bg-green-100 text-green-700" },
-    archived: { label: "Archivé", className: "bg-yellow-100 text-yellow-700" },
-    open: { label: "Ouvert", className: "bg-green-100 text-green-700" },
-    full: { label: "Complet", className: "bg-blue-100 text-blue-700" },
-    closed: { label: "Fermé", className: "bg-gray-100 text-gray-600" },
-    cancelled: { label: "Annulé", className: "bg-red-100 text-red-700" },
-    waiting: { label: "Liste d'attente", className: "bg-amber-100 text-amber-800" },
-    offered: { label: "Place proposée", className: "bg-purple-100 text-purple-800" },
-    requested: { label: "Demande à traiter", className: "bg-amber-100 text-amber-900" },
-    unconfirmed: { label: "En attente de confirmation par email", className: "bg-amber-100 text-amber-800" },
-    refused: { label: "Refusée", className: "bg-gray-100 text-gray-700" },
+    draft: { label: t("draft"), className: "bg-gray-100 text-gray-600" },
+    published: { label: t("published"), className: "bg-green-100 text-green-700" },
+    archived: { label: t("archived"), className: "bg-yellow-100 text-yellow-700" },
+    open: { label: t("open"), className: "bg-green-100 text-green-700" },
+    full: { label: t("full"), className: "bg-blue-100 text-blue-700" },
+    closed: { label: t("closed"), className: "bg-gray-100 text-gray-600" },
+    cancelled: { label: t("cancelled"), className: "bg-red-100 text-red-700" },
+    waiting: { label: t("waiting"), className: "bg-amber-100 text-amber-800" },
+    offered: { label: t("offered"), className: "bg-purple-100 text-purple-800" },
+    requested: { label: t("requested"), className: "bg-amber-100 text-amber-900" },
+    unconfirmed: { label: t("unconfirmed"), className: "bg-amber-100 text-amber-800" },
+    refused: { label: t("refused"), className: "bg-gray-100 text-gray-700" },
   }
 
   const config = map[status] ?? { label: status, className: "bg-gray-100 text-gray-600" }
@@ -24,4 +25,5 @@ export default function StatusBadge({ status }: { status: string }) {
       {config.label}
     </span>
   )
-}
+}import { useTranslations } from "next-intl"
+

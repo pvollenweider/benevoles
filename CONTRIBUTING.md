@@ -240,7 +240,7 @@ Toutes les routes répondent en erreur avec `{ error: string, details?: … }` :
 
 ## Textes de l'interface
 
-Les textes passent zone par zone dans un catalogue (`messages/fr/`). Dans un fichier déjà converti, ESLint refuse un texte écrit en dur. Règles et marche à suivre : [docs/textes-et-langues.md](docs/textes-et-langues.md).
+Les textes passent zone par zone dans un catalogue (`messages/fr/`). Dans un fichier déjà converti, ESLint refuse un texte écrit en dur. Un fichier de textes par langue et par vue, dans un dossier par domaine (`messages/fr/events/event-form.json`). Ne jamais regrouper une langue dans un seul fichier, ni commiter un fichier généré ; pas de reformatage, de clés réordonnées ou de fichier de textes modifié sans rapport avec le changement. Règles et marche à suivre : [docs/textes-et-langues.md](docs/textes-et-langues.md).
 
 ## Paramètres et limites par organisation
 

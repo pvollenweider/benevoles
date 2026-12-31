@@ -1,0 +1,49 @@
+{
+  "title": "Nouvel événement",
+  "error": "Erreur lors de la création.",
+  "start": {
+    "title": "Que préparez-vous ?",
+    "one_off": {
+      "name": "Événement ponctuel",
+      "description": "Une fête, un festival, une course : un ou quelques jours.",
+      "announced": "Modèles d'événement ponctuel affichés, page blanche sélectionnée."
+    },
+    "regular": {
+      "name": "Permanences régulières",
+      "description": "Une épicerie, une permanence, un repair café : une saison ou toute l'année.",
+      "announced": "Modèles de permanences régulières et réglage proposé affichés, page blanche sélectionnée."
+    }
+  },
+  "template": {
+    "title": "Comment commencer ?",
+    "intro": "Un modèle crée un brouillon déjà rempli (postes, créneaux, horaires) que vous ajustez ensuite.",
+    "blank": {
+      "name": "Page blanche",
+      "description": "Vous créez l'événement puis ses créneaux vous-même."
+    },
+    "selected": "Modèle {name} sélectionné."
+  },
+  "regular": {
+    "title": "Réglage proposé pour des permanences régulières",
+    "intro": "Déjà coché, à garder ou à changer. Il se retrouve ensuite dans les paramètres de l'événement."
+  },
+  "draft": {
+    "title": "Titre",
+    "firstDay": "Premier jour",
+    "date": "Date",
+    "required": "(obligatoire)",
+    "days": "{days} jours à partir de cette date.",
+    "oneDay": "Un seul jour.",
+    "created": "Ce qui sera créé",
+    "role": "<span>{role}</span> : {shifts} {shifts, plural, one {créneau} other {créneaux}}, {places} {places, plural, one {place} other {places}}",
+    "recurring": "Des permanences récurrentes : chaque date est créée, jours fériés exclus selon le pays de l'organisation. Vous pouvez les modifier ou les arrêter à partir d'une date.",
+    "note": "Brouillon, non publié. Chaque créneau se modifie ou se supprime ensuite ; les horaires et effectifs sont des points de départ.",
+    "creating": "Création…",
+    "createWithShifts": "Créer le brouillon ({count} {count, plural, one {créneau} other {créneaux}})",
+    "create": "Créer le brouillon",
+    "year": "Un an à partir de cette date ; la période se modifie ensuite avec l'événement.",
+    "weeks": "{count} semaines à partir de cette date ; la période se modifie ensuite avec l'événement.",
+    "firstDayMissing": "Champ obligatoire manquant : premier jour.",
+    "dateMissing": "Champ obligatoire manquant : date."
+  }
+}

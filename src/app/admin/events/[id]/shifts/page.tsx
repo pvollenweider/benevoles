@@ -12,6 +12,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { localDay } from "@/lib/day-of"
 import { sectorsManaged } from "@/lib/sectors"
 import { canAdoptBeta } from "@/lib/beta-access"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Créneaux" }
@@ -60,6 +61,7 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   const mealOnTheGoShown = volunteering && (event.workloadProtectionEnabled || await canAdoptBeta(event.organizationId, "workloadProtection"))
 
   return (
+    <ViewTexts views={["mapPosition"]}>
     <div className="space-y-6">
       {wizard && <WizardSteps current={2} eventId={id} />}
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -106,5 +108,6 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
         }))}
       />
     </div>
+    </ViewTexts>
   )
 }

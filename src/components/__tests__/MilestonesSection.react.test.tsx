@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, within } from "@/i18n/testing-render"
 import MilestonesSection, { type MilestoneRow } from "../admin/MilestonesSection"
 
 const MILESTONES: MilestoneRow[] = [
