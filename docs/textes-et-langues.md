@@ -105,7 +105,8 @@ Une page donne au navigateur les seules vues que ses composants lisent : `<ViewT
 - Fait aussi : le planning (créneaux en frise et en liste, séries, permanences récurrentes, postes, secteurs, lieux des missions), « Où manque-t-il du monde ? », les responsables et le partage d'un créneau.
 - Fait aussi : les inscriptions, le jour J, les messages, les invitations, les pages d'information, les disponibilités, les affectations, les membres, les paramètres, le compte, la connexion, et tout l'espace super admin (`messages/fr/operator/`).
 - Les pièces communes (confirmations, fenêtres, lien d'aide) lisent `organiser-common.json` et `admin-shell.json`. `DialogShell` sert aussi aux pages des bénévoles : chaque appel lui donne le nom de son bouton de fermeture.
-- Reste : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`src/lib/*.ts` : récapitulatifs des confirmations, étapes d'un événement, limites de charge, rôles, graphique du super admin…) et les dates. Un événement de type « Activité » garde pour l'instant les mots du bénévolat sur ces écrans.
+- Fait aussi : les récapitulatifs des confirmations (`src/lib/action-recap.ts`, effacement d'un membre, type d'événement, nouvelle répartition), dans un fichier `…-confirmations.json` par domaine. Chaque fonction reçoit les textes en premier (`t`), le composant les lui donne.
+- Reste : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`src/lib/*.ts` : étapes d'un événement, limites de charge, rôles, graphique du super admin…), et la langue à donner aux dates. Un événement de type « Activité » garde pour l'instant les mots du bénévolat sur ces écrans.
 
 ## Emails aux bénévoles
 

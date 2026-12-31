@@ -7,11 +7,9 @@
  * component so it can be tested on its own.
  */
 
-import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
-import { cancelShiftRecap, deleteShiftRecap, shiftWhen, type ActionRecap } from "./action-recap"
 import { fmt } from "./gantt-utils"
-import { spokenShiftName, spokenTimeRange } from "./spoken-time"
+import { spokenTimeRange } from "./spoken-time"
 import { shiftStaffingState, spokenStaffingState, staffingStateText } from "./staffing"
 
 type ShiftLike = {
@@ -177,20 +175,6 @@ export function timelineBarPlaces(s: { registrationCount: number; capacity: numb
   const minState = free > 0 ? staffingStateText(s, shiftStaffingState({ ...s, active: s.registrationCount })) : null
   const places = `${s.registrationCount}/${s.capacity} inscrit${s.registrationCount > 1 ? "s" : ""} · ${minState ?? (free > 0 ? `${free} libre${free > 1 ? "s" : ""}` : "Complet")}`
   return s.minAge != null ? `${s.minAge} ans min. · ${places}` : places
-}
-
-/**
- * What deleting one shift does, before the confirmation (#379), for the list and the timeline
- * alike (#587): « Bar, Soir » and « Samedi 4 juillet, de 10h30 à 12h15 », from the stored times
- * (the timeline used to pass « 10h30 », whose minutes were lost).
- */
-export function deleteShiftRecapFor(t: ReturnType<typeof useTranslations<"planningConfirmations">>, s: ShiftWords & { registrationCount: number }): ActionRecap {
-  return deleteShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(s.date, s.startTime, s.endTime), registered: s.registrationCount })
-}
-
-/** The status « Créneau annulé » chosen on a shift with people registered (AUTHZ-15). */
-export function cancelShiftRecapFor(t: ReturnType<typeof useTranslations<"planningConfirmations">>, s: ShiftWords & { registrationCount: number }, notify: boolean): ActionRecap {
-  return cancelShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(s.date, s.startTime, s.endTime), registered: s.registrationCount, notify })
 }
 
 export type ShiftListStatus = "open" | "full" | "closed"

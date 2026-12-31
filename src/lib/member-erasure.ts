@@ -230,8 +230,6 @@ export function outboxPayloadConcernsMember(payload: unknown, member: ErasedMemb
 
 // ── Recap ─────────────────────────────────────────────────────────────────────
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
-
 export type ErasureCounts = ErasurePlan["counts"]
 
 /** The confirmation's recap of what is removed and what is kept (#379 pattern, grouped). */

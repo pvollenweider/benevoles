@@ -1,10 +1,10 @@
+import { deleteShiftRecapFor } from "../action-recap"
 import { textsOf } from "@/i18n/testing"
 import { visibleTextInName } from "@/__tests__/helpers/label-in-name"
 import { describe, it, expect } from "vitest"
 import {
   activeShiftsByDay,
   applyRoleOrder,
-  deleteShiftRecapFor,
   eventDates,
   moveItem,
   normalizeTime,

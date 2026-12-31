@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import { dayLabel, spokenTimeRange } from "./spoken-time"
+import { dayLabel, spokenShiftName, spokenTimeRange } from "./spoken-time"
 
 /**
  * What a sensitive action is about to do, in plain words, before the admin confirms (#379): how
@@ -207,6 +207,22 @@ export function cancelShiftRecap(t: Texts<"planningConfirmations">, i: { name: s
     cancelLabel: t("cancelShift.keep"),
     danger: true,
   }
+}
+
+type RecapShift = { roleName: string; label?: string | null; date: string; startTime: string; endTime: string; registrationCount: number }
+
+/**
+ * What deleting one shift does, before the confirmation (#379), for the list and the timeline
+ * alike (#587): « Bar, Soir » and « Samedi 4 juillet, de 10h30 à 12h15 », from the stored times
+ * (the timeline used to pass « 10h30 », whose minutes were lost).
+ */
+export function deleteShiftRecapFor(t: Texts<"planningConfirmations">, s: RecapShift): ActionRecap {
+  return deleteShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(s.date, s.startTime, s.endTime), registered: s.registrationCount })
+}
+
+/** The status « Créneau annulé » chosen on a shift with people registered (AUTHZ-15). */
+export function cancelShiftRecapFor(t: Texts<"planningConfirmations">, s: RecapShift, notify: boolean): ActionRecap {
+  return cancelShiftRecap(t, { name: spokenShiftName(s), when: shiftWhen(s.date, s.startTime, s.endTime), registered: s.registrationCount, notify })
 }
 
 export function removeLeaderRecap(t: Texts<"planningConfirmations">, name: string, role: string, kind?: "sector"): ActionRecap {
