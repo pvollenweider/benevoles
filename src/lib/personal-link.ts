@@ -26,35 +26,9 @@ export function lastLinkEmailMoment(at: string | Date | null | undefined, timeZo
 export const LINK_REQUEST_RESPONSE =
   "Demande enregistrée. Si une inscription existe à cette adresse, tu recevras un email avec ton lien personnel pour toutes tes inscriptions auprès de cette association. Rien reçu ? Regarde dans tes indésirables. Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander."
 
-/**
- * From an old event page (#1429): the block « Retrouver toutes mes inscriptions » only emails the
- * organisation link. The answer never says whether the address exists, and never contains the link.
- */
-export const ORG_LINK_EMAILED_RESPONSE =
-  "Demande enregistrée : si une adresse email est enregistrée pour cette inscription, tu recevras le lien de toutes tes inscriptions auprès de cette association. Rien reçu ? Regarde dans tes indésirables."
-
-/**
- * The same neutral answer when the per-volunteer throttle already sent one recently (#1429). It
- * never says whether an address exists, and carries a next step; the route keeps the same HTTP
- * status as a normal request so the answer cannot be used to tell the two cases apart.
- */
-export const ORG_LINK_ALREADY_REQUESTED_RESPONSE =
-  "Une demande a déjà été faite il y a peu. Si une adresse email est enregistrée, le lien de toutes tes inscriptions est dans ta boîte de réception ou tes indésirables. Réessaie dans une heure."
-
 /** The renewal on the organisation page: an email is sent, the link is never returned on screen. */
 export const ORG_LINK_RENEWED_RESPONSE =
   "Ton lien a été renouvelé : un email avec le nouveau lien vient de partir. L'ancien lien ne fonctionne plus."
-
-/**
- * From the personal page: the throttle has its own answer (LINK_THROTTLED_RESPONSE), but the
- * per-address cap can still drop the email at delivery, so no « vient de partir ». The email
- * carries the link of this very page, which the request does not change.
- */
-export const LINK_RESENT_RESPONSE =
-  "Demande enregistrée : tu vas recevoir ce lien par email. Rien reçu ? Regarde dans tes indésirables. Le lien de cette page reste valable."
-
-export const LINK_THROTTLED_RESPONSE =
-  "Un email avec ton lien est déjà parti il y a peu. Vérifie ta boîte de réception et les courriers indésirables, puis réessaie dans une heure."
 
 /** Requests per address and per hour; the same throttle as the re-send from the sign-up form. */
 export const LINK_REQUEST_LIMIT = 3

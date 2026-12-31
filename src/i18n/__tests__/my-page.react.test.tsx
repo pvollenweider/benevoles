@@ -15,13 +15,15 @@ import MyShiftTaskLists from "@/components/public/MyShiftTaskLists"
 import MyWorkloadLimits from "@/components/public/MyWorkloadLimits"
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import type { AppLocale } from "../locales"
+import { accepted, refused } from "@/lib/route-replies"
 import { textsOutsideCatalogue } from "../outside-catalogue"
-import { textsIn } from "../testing"
+import { textsIn, textsOf } from "../testing"
 
 vi.mock("@/lib/event-kind-server", () => ({ kindOfPersonalLink: async () => "benevolat" }))
 vi.mock("next-intl/server", async () => (await import("../testing")).frenchServer)
 
 // The personal links, « Mes disponibilités », « Mes limites » and the tasks on the personal page (#648).
+const PSEUDO = "fr-x-pseudo" as AppLocale
 const link = "t".repeat(16)
 const panel = (linkEmailedAt: string | null) => <TeamNameProvider value="Les Amis"><PersonalLinkPanel token={link} linkEmailedAt={linkEmailedAt} timeZone="Europe/Zurich" contactEmail="contact@example.org" eventTitle="Fête" /></TeamNameProvider>
 const all = <TeamNameProvider value="Les Amis"><AllRegistrationsLinkCard token={link} /></TeamNameProvider>
@@ -119,6 +121,15 @@ describe("in another language", () => {
     expect(screen.getByRole("heading", { level: 2 }).closest("[lang]")?.getAttribute("lang")).not.toBe("fr")
   })
 
+  it("the tasks: a refusal the page knows is its own sentence, not marked French", async () => {
+    serve(myTasks, 409, refused("taskRetired", { code: "no_task" }))
+    const c = show(tasks, "de")
+    fireEvent.click(await screen.findByRole("checkbox"))
+    const alert = () => [...c.querySelectorAll('[role="alert"]')].find((e) => e.textContent)
+    await waitFor(() => expect(alert()).toHaveTextContent("Cette tâche a été retirée de la liste."))
+    expect(alert()).not.toHaveAttribute("lang")
+  })
+
   it("« Mes limites »: says a known problem itself, without marking it", async () => {
     serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long.", reason: { code: "looser", limit: "maxDailyMinutes", event: 480 } }] })
     const c = show(limits, "de")
@@ -164,4 +175,25 @@ it("the personal page's layout gives them their texts", async () => {
   const { container } = render(await MyRegistrationsLayout({ params: Promise.resolve({ token: "t".repeat(16) }), children: <>{panel(null)}{all}{availability}{limits}{tasks}</> }))
   for (const name of ["Ton lien personnel", "Retrouver toutes mes inscriptions", "Mes disponibilités", "Mes limites", "Tâches de mes créneaux"]) expect(await screen.findByRole("heading", { name })).toBeInTheDocument()
   expect(container.innerHTML).not.toMatch(/myPage\./)
+})
+
+describe("what the routes answer in words", () => {
+  it.each([["your link", panel(null)], ["all your sign-ups", all]])("%s: sent and refused, in the page's own words", async (_name, ui) => {
+    for (const [status, body, code] of [[200, accepted("linkSent"), "linkSent"], [429, refused("linkSentBefore"), "linkSentBefore"]] as const) {
+      answer(status, body)
+      const c = show(ui)
+      fireEvent.click(c.querySelector("button")!)
+      await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(textsOf("replies", PSEUDO)(code)))
+      expect(screen.getByRole("status")).not.toHaveAttribute("lang")
+      cleanup()
+    }
+  })
+
+  it("« Mes disponibilités », refused", async () => {
+    answer(404, refused("linkOrSignupGone"))
+    const c = show(availability)
+    fireEvent.click(screen.getByRole("checkbox", { name: "[Soir]" }))
+    fireEvent.submit(c.querySelector("form")!)
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(textsOf("replies", PSEUDO)("linkOrSignupGone")))
+  })
 })

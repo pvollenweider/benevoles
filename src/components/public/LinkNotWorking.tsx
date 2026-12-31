@@ -10,6 +10,7 @@ import DocMoreLink from "@/components/DocMoreLink"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import SeriesStop, { seriesStopKeepId, seriesStopTriggerId, type StopResult } from "@/components/public/SeriesStop"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import { announce } from "@/lib/announce"
 import { titleWithSiteName } from "@/lib/document-title"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
@@ -22,8 +23,8 @@ import { seriesHoursText, seriesStoppedText, seriesTitleText } from "@/lib/serie
 /**
  * « Ce lien ne fonctionne pas » on the personal page: why, and how to get a new link. The link of a
  * cancelled registration also shows the regular activities it may still stop (#1921), and nothing
- * else of the person: `stoppable`, empty for every other link. `message` is the server's reason, in
- * French; null for the page's own, about the link or, with `loadFailed`, about the connection.
+ * else of the person: `stoppable`, empty for every other link. `refusal` is what
+ * the route answered; null for the page's own reason, about the link or, with `loadFailed`, about the connection.
  */
 
 const TITLE_ID = "link-not-working-title"
@@ -31,11 +32,12 @@ const activityId = (id: string) => `stoppable-${id}`
 const activityTitleId = (id: string) => `stoppable-title-${id}`
 const byId = (id: string) => () => document.getElementById(id)
 
-export default function LinkNotWorking({ token, message, loadFailed = false, stoppable }: { token: string; message: string | null; loadFailed?: boolean; stoppable: StoppableSeries[] }) {
+export default function LinkNotWorking({ token, refusal, loadFailed = false, stoppable }: { token: string; refusal: { reply?: unknown; error?: unknown } | null; loadFailed?: boolean; stoppable: StoppableSeries[] }) {
   const t = useTranslations("series")
   const rhythm = useRhythm()
   const tLink = useTranslations("linkRequest.notWorking")
   const locale = useLocale()
+  const reason = replyText(refusal, useTranslations("replies"))
   // The tab opened as « Mes inscriptions » (the route's layout).
   useEffect(() => { document.title = titleWithSiteName(tLink("title")) }, [tLink])
   const [activities, setActivities] = useState(stoppable)
@@ -82,7 +84,7 @@ export default function LinkNotWorking({ token, message, loadFailed = false, sto
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10 wrap-anywhere">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
           <h1 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold text-gray-900 mb-2 focus:outline-none">{tLink("title")}</h1>
-          <p lang={message === null ? undefined : frenchLang(locale)} className="text-sm text-gray-700 mb-4">{message ?? tLink(loadFailed ? "loadFailed" : "invalid")}</p>
+          <p lang={reason?.french ? frenchLang(locale) : undefined} className="text-sm text-gray-700 mb-4">{reason?.text ?? tLink(loadFailed ? "loadFailed" : "invalid")}</p>
           <LinkRequestForm />
           <p className="mt-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.brokenLink)}>{tLink.rich("guide", { hidden: (chunks) => <span className="sr-only">{chunks}</span> })}</DocMoreLink></p>
           {activities.map((s) => (

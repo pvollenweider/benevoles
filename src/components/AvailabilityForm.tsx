@@ -5,6 +5,7 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import { useState } from "react"
 import AvailabilityFields, { type AvailabilityTexts } from "./AvailabilityFields"
 import { AVAILABILITY_NOTE_MAX, AVAILABILITY_PERIODS, type AvailabilityPeriod } from "@/lib/availability"
@@ -16,6 +17,7 @@ type Props = { token: string; initialPeriods: string[]; initialNote: string | nu
 /** « Mes disponibilités » on the personal page (#402): saved on demand, told when done. */
 export default function AvailabilityForm({ token, initialPeriods, initialNote }: Props) {
   const t = useTranslations("myPage.availability")
+  const tReplies = useTranslations("replies")
   const ownLang = frenchLang(useLocale())
   const texts: AvailabilityTexts = {
     usually: t("usually"),
@@ -50,9 +52,9 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const french = typeof data?.error === "string"
-        setFrenchFailure(french)
-        setError(french ? data.error : t("failed"))
+        const said = replyText(data, tReplies)
+        setFrenchFailure(!!said?.french)
+        setError(said?.text ?? t("failed"))
         return
       }
       setSaved({ periods, note: note.trim() })

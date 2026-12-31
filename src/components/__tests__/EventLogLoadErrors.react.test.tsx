@@ -152,7 +152,8 @@ describe("event log pickers when the list cannot be loaded", () => {
     const row = await screen.findByRole("button", { name: /Bar, samedi 10 h/ })
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(screen.queryByText(REPLAY_CANDIDATES_LOAD_ERROR)).toBeNull()
-    expect(screen.getByText("Choisissez un élément à rejouer pas à pas :")).toHaveFocus()
+    // The focus moves in an effect, which may run just after the list is on the page.
+    await waitFor(() => expect(screen.getByText("Choisissez un élément à rejouer pas à pas :")).toHaveFocus())
     fireEvent.click(row)
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ entityId: "s1" }))
   })

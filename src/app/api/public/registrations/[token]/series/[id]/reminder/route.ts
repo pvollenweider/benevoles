@@ -8,6 +8,7 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { setSeriesReminder } from "@/lib/registration-series-page"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { json, notFound, seriesHolder, tooManyAttempts } from "../../holder"
+import { refused } from "@/lib/route-replies"
 
 /**
  * The reminders before the dates of a series, chosen from the personal page (#1933): none, or one
@@ -19,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
   const { token, id } = await params
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
+  if (!parsed.success) return json(refused("failed"), 400)
   const h = await seriesHolder(token)
   if (!h) {
     await recordTokenMiss(req)
@@ -30,6 +31,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (h.volunteer.erasedAt || h.volunteer.mergedIntoId) return notFound()
 
   const saved = await setSeriesReminder({ volunteerId: h.volunteerId, eventId: h.eventId }, id.slice(0, 64), parsed.data.mode)
-  if (!saved) return json({ error: "Cette série est introuvable ou arrêtée." }, 404)
+  if (!saved) return json(refused("seriesGone"), 404)
   return json({ mode: parsed.data.mode })
 }

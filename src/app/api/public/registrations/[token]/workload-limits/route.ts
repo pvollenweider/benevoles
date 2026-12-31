@@ -11,6 +11,7 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { registrationToken } from "@/lib/token-vault"
 import { readWorkloadGate } from "@/lib/workload-guard"
 import { readPersonalLayers, setPersonalLimits } from "@/lib/workload-personal-data"
+import { refused } from "@/lib/route-replies"
 
 /**
  * The link holder's own workload limits on the event (#1171, lot 2, Codex point 8): GET reads them
@@ -20,8 +21,8 @@ import { readPersonalLayers, setPersonalLimits } from "@/lib/workload-personal-d
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooManyAttempts = () => json({ error: "Trop de tentatives." }, 429)
-const notFound = () => json({ error: "Inscription introuvable ou déjà annulée." }, 404)
+const tooManyAttempts = () => json(refused("tooMany"), 429)
+const notFound = () => json(refused("notFound"), 404)
 
 async function holder(token: string) {
   return prisma.registration.findFirst({
@@ -69,6 +70,9 @@ async function write(req: Request, params: Promise<{ token: string }>, remove: b
   if (response) return response
   const body = remove ? null : ((await req.json().catch(() => null)) as { limits?: unknown } | null)?.limits ?? {}
   const result = await setPersonalLimits(prisma, h.eventId, h.volunteerId, body, "volunteer")
+  // The two refusals without details; the others come with their reasons.
+  if (!result.ok && result.status === 404) return json(refused("personGone"), 404)
+  if (!result.ok && result.status === 409 && !result.facts) return json(refused("protectionOff"), 409)
   if (!result.ok) return json({ error: result.error, problems: result.problems, workload: result.workload, facts: result.facts }, result.status)
   if (result.changed) {
     await logEvent({ eventId: h.eventId, actor: { type: "volunteer", id: h.volunteerId }, action: remove ? "workload.personal_limits_removed" : "workload.personal_limits_set", entityType: "Event", entityId: h.eventId })

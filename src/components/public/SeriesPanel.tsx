@@ -39,6 +39,8 @@ export type SeriesPanelTexts = {
   notNow: string
   sending: string
   saveFailed: string
+  /** The page's own sentence for a refusal of the server (src/i18n/reply.ts); the organiser's screen shows the server's. */
+  refused?: (body: { reply?: unknown; error?: unknown }) => string | undefined
   offline: string
 }
 
@@ -122,7 +124,7 @@ export default function SeriesPanel({ offer, endpoint, texts, arrival = false, f
         onCreated(body as SeriesCreated)
         return
       }
-      if (typeof body?.error === "string") message = body.error
+      message = (body && texts.refused?.(body)) || (typeof body?.error === "string" ? body.error : message)
     } catch {
       message = texts.offline
     }

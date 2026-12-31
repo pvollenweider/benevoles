@@ -3,7 +3,6 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { lookupOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { orgLinksOpen } from "@/lib/org-lifecycle"
@@ -13,8 +12,9 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { WITHDRAWABLE_STATUSES } from "@/lib/volunteer-withdraw"
 import { withdrawRequestSchema } from "@/lib/volunteer-withdraw-schema"
 import { withdrawRegistration } from "@/lib/volunteer-withdraw-server"
+import { refused, refusedResponse } from "@/lib/route-replies"
 
-const tooManyAttempts = () => tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
+const tooManyAttempts = () => refusedResponse("tooManyHour", 429)
 
 const bodySchema = withdrawRequestSchema.extend({
   // The registration is an id from the client, but it is only ever read together with the
@@ -33,12 +33,12 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
 
   const { token } = await params
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Demande invalide." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json(refused("invalid"), { status: 400 })
 
   const target = await lookupOrgLink(prisma as unknown as OrgLinkDb, token)
   if (!target) {
     await recordTokenMiss(req)
-    return notFoundResponse("Inscription introuvable ou déjà annulée.")
+    return refusedResponse("notFound", 404)
   }
   if (!orgLinksOpen(target.organization)) return orgUnavailableResponse()
   if (!(await tokenUseAllowed(token, "withdraw"))) return tooManyAttempts()
@@ -72,7 +72,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
   })
   // With a valid token, a registration of another organisation (or none) is simply not found. Not
   // counted as a failed token lookup: the token itself is valid.
-  if (!registration) return notFoundResponse("Inscription introuvable ou déjà annulée.")
+  if (!registration) return refusedResponse("notFound", 404)
 
   const message = parsed.data.message?.trim() || null
   const outcome = await withdrawRegistration({
@@ -82,7 +82,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
     timeZone: orgTimeZone(registration.event.organization),
   })
   if (outcome.kind === "already_settled") {
-    return notFoundResponse("Inscription introuvable ou déjà annulée.")
+    return refusedResponse("notFound", 404)
   }
   if (outcome.kind === "refused") {
     return NextResponse.json({ error: outcome.error, code: "cancel_closed", reason: outcome.reason }, { status: 409 })

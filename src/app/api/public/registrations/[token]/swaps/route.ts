@@ -14,6 +14,7 @@ import { loadVolunteerSwapView } from "@/lib/shift-swap-data"
 import {
   confirmSwap, declineSwapOffer, offerSwap, publishSwapRequest, withdrawSwapOffer, withdrawSwapRequest, SWAP_NOT_FOUND, type SwapResult,
 } from "@/lib/shift-swap-server"
+import { refused } from "@/lib/route-replies"
 
 /**
  * Shift swaps from a personal link (#1174). GET: what the personal page shows (the person's own
@@ -30,8 +31,8 @@ import {
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooManyAttempts = () => json({ error: "Trop de tentatives." }, 429)
-const notFound = () => json({ error: "Inscription introuvable ou déjà annulée." }, 404)
+const tooManyAttempts = () => json(refused("tooMany"), 429)
+const notFound = () => json(refused("notFound"), 404)
 
 /** Publications and offers per person and day: plenty for real use, a wall against bulk requests. */
 const SWAP_PROPOSALS_PER_DAY = 10
@@ -74,7 +75,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
   const { token } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Action inconnue." }, 400)
+  if (!parsed.success) return json(refused("unknownAction"), 400)
   const h = await holder(token)
   if (!h) {
     await recordTokenMiss(req)
@@ -96,7 +97,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   }
   if (body.action === "publish" || body.action === "offer") {
     const allowance = await rateLimit(volunteerId, "swap-proposal", SWAP_PROPOSALS_PER_DAY, DAY)
-    if (!allowance.ok) return json({ error: "Trop de demandes d'échange aujourd'hui. Réessaie demain." }, 429)
+    if (!allowance.ok) return json(refused("swapTooMany"), 429)
   }
 
   switch (body.action) {

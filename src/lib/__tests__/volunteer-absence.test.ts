@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from "vitest"
 import {
-  ABSENCE_MAX_DAYS, ABSENCE_RANGE_ERRORS, absenceLastDay, absenceLengthDays, absencesOverlap,
+  ABSENCE_MAX_DAYS, ADMIN_ABSENCE_RANGE_ERRORS, absenceLastDay, absenceLengthDays, absencesOverlap,
   checkAbsenceRange, dayInAbsences, isDayKey, todayInZone,
 } from "../volunteer-absence"
 
@@ -51,7 +51,7 @@ describe("checkAbsenceRange", () => {
   })
 
   it("has a French message for every refusal", () => {
-    for (const error of ["invalid", "past", "order", "too_long", "overlap"] as const) expect(ABSENCE_RANGE_ERRORS[error]).toMatch(/\.$/)
+    for (const error of ["invalid", "past", "order", "too_long", "overlap"] as const) expect(ADMIN_ABSENCE_RANGE_ERRORS[error]).toMatch(/\.$/)
   })
 })
 

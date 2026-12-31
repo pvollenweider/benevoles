@@ -14,6 +14,8 @@ import { isKnownMinor, rosterOpen, signupNoticeVersion, viewerState } from "@/li
 import { rosterDisplayName } from "@/lib/shift-roster-text"
 import { logRosterChange, setPersonalRosterChoice, storedRosterChoice } from "@/lib/roster-consent-write"
 import { loadShiftRoster } from "@/lib/roster-read"
+import { refused } from "@/lib/route-replies"
+import frShiftRoster from "../../../../../../../messages/fr/shift-roster.json"
 
 /**
  * The shift roster of a personal link (#1068), read by the personal page (the holder's own shifts)
@@ -29,8 +31,8 @@ import { loadShiftRoster } from "@/lib/roster-read"
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooManyAttempts = () => json({ error: "Trop de tentatives." }, 429)
-const notFound = () => json({ error: "Inscription introuvable ou déjà annulée." }, 404)
+const tooManyAttempts = () => json(refused("tooMany"), 429)
+const notFound = () => json(refused("notFound"), 404)
 const UNAVAILABLE = { available: false } as const
 
 /** The link's registration, its volunteer and event; null when the link opens nothing. */
@@ -93,7 +95,7 @@ const patchSchema = z.object({ visible: z.boolean(), noticeVersion: z.string().m
 export async function PATCH(req: Request, { params }: { params: Promise<{ token: string }> }) {
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
   const parsed = patchSchema.safeParse(await req.json().catch(() => ({})))
-  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
+  if (!parsed.success) return json(refused("failed"), 400)
   const { token } = await params
   const h = await holder(token)
   if (!h) {
@@ -108,8 +110,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   // Hiding is always possible, whatever the event's state: withdrawing never waits on a deadline.
   // Showing needs the roster open and a choice the rules allow (never a known minor).
   if (visible) {
-    if (!eligible(h, now)) return json({ error: "Les noms ne sont pas affichés pour cet événement.", code: "closed" }, 409)
-    if (isKnownMinor(h.volunteer.birthDate, h.event.startDate)) return json({ error: "Les noms des personnes de moins de 18 ans ne sont jamais montrés.", code: "minor" }, 409)
+    if (!eligible(h, now)) return json({ error: frShiftRoster.error.closed, code: "closed" }, 409)
+    if (isKnownMinor(h.volunteer.birthDate, h.event.startDate)) return json({ error: frShiftRoster.error.minor, code: "minor" }, 409)
   }
   // Conditional on the record not being erased (#516): the volunteer row is locked meanwhile.
   const change = await prisma.$transaction(async (tx) => {

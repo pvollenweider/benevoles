@@ -4,7 +4,6 @@
 import { volunteeringOnly } from "@/lib/event-kind"
 import { registrantWordOf } from "@/lib/registrant-word"
 import { NextResponse } from "next/server"
-import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { blocksWorkload, workloadModeOf, workloadNotices, type WorkloadFact, type WorkloadMode } from "@/lib/workload-view"
 import { orgTimeZone } from "@/lib/time-zone"
 import { prisma } from "@/lib/prisma"
@@ -33,8 +32,9 @@ import { absenceDayDate, absenceDayKey, todayInZone } from "@/lib/volunteer-abse
 import { signupAbsence, type SignupAbsence } from "@/lib/volunteer-absence-copy"
 import { cancelledLinkSeries } from "@/lib/cancelled-link-series"
 import { pageSeries } from "@/lib/registration-series-page"
+import { refused, refusedResponse } from "@/lib/route-replies"
 
-const tooManyAttempts = () => tooManyRequestsResponse()
+const tooManyAttempts = () => refusedResponse("tooMany", 429)
 
 /** The personal page's workload notices (#1171): protected events only, committed missions only. */
 async function personalWorkload(regs: { status: string; shift: { id: string; date: Date; startTime: string; endTime: string; status: string; placeId?: string | null } }[], mode: WorkloadMode, eventId: string, volunteerId: string): Promise<WorkloadFact[]> {
@@ -91,10 +91,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     if (stoppable) {
       if (!orgLinksOpen(stoppable.organization)) return orgUnavailableResponse()
       if (!(await tokenUseAllowed(token, "read"))) return tooManyAttempts()
-      return NextResponse.json({ error: "Inscription introuvable ou déjà annulée.", stoppable: stoppable.series }, { status: 404 })
+      return NextResponse.json(refused("notFound", { stoppable: stoppable.series }), { status: 404 })
     }
     await recordTokenMiss(req)
-    return notFoundResponse("Inscription introuvable ou déjà annulée.")
+    return refusedResponse("notFound", 404)
   }
   // Nothing of the page while the organisation is deactivated or suspended (src/lib/org-lifecycle.ts).
   if (!orgLinksOpen(registration.event.organization)) return orgUnavailableResponse()
@@ -238,7 +238,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
   // database. Never stored on the registration nor in the event log — only in the outbox row
   // built below, until it is sent (src/lib/retention.ts).
   const parsedBody = withdrawRequestSchema.safeParse(await req.json().catch(() => ({})))
-  if (!parsedBody.success) return NextResponse.json({ error: "Message trop long." }, { status: 400 })
+  if (!parsedBody.success) return NextResponse.json(refused("messageTooLong"), { status: 400 })
   const message = parsedBody.data.message?.trim() || null
 
   // Every live registration the personal page shows can be withdrawn: a place, a pending
@@ -255,7 +255,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
 
   if (!registration || !plan) {
     await recordTokenMiss(req)
-    return notFoundResponse("Inscription introuvable ou déjà annulée.")
+    return refusedResponse("notFound", 404)
   }
   // No withdrawal either: the registrations stay as they are while the organisation is closed.
   if (!orgLinksOpen(registration.event.organization)) return orgUnavailableResponse()
@@ -264,7 +264,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
   const timeZone = orgTimeZone(registration.event.organization)
   const outcome = await withdrawRegistration({ registration, message, now: new Date(), timeZone })
   if (outcome.kind === "already_settled") {
-    return notFoundResponse("Inscription introuvable ou déjà annulée.")
+    return refusedResponse("notFound", 404)
   }
   if (outcome.kind === "refused") {
     return NextResponse.json({ error: outcome.error, code: "cancel_closed", reason: outcome.reason }, { status: 409 })

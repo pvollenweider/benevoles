@@ -93,7 +93,7 @@ describe("POST /api/public/mes-inscriptions/[token]/renouveler", () => {
     const { POST } = await import("@/app/api/public/mes-inscriptions/[token]/renouveler/route")
     const res = await POST(post(), { params: Promise.resolve({ token: "tok" }) })
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ error: "Ce lien ne fonctionne plus." })
+    expect(await res.json()).toEqual({ error: "Ce lien ne fonctionne plus.", reply: "linkGone" })
     expect(m.enqueue).not.toHaveBeenCalled()
     expect(m.deliver).not.toHaveBeenCalled()
   })

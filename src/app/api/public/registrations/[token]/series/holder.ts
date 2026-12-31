@@ -6,13 +6,14 @@ import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT } from "@/lib/org-lifecycle"
 import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
+import { refused } from "@/lib/route-replies"
 
 /** Shared by the series routes of a personal link (#1921): the link's person and event. */
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 export const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-export const tooManyAttempts = () => json({ error: "Trop de tentatives." }, 429)
-export const notFound = () => json({ error: "Inscription introuvable ou déjà annulée." }, 404)
+export const tooManyAttempts = () => json(refused("tooMany"), 429)
+export const notFound = () => json(refused("notFound"), 404)
 
 /** The link's registration, its volunteer and event; null when the link opens nothing. */
 export async function seriesHolder(token: string) {

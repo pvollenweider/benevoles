@@ -6,6 +6,7 @@
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import { useState } from "react"
 import { lastLinkEmailMoment } from "@/lib/personal-link"
 import { orgContactHref } from "@/lib/mission-brief"
@@ -25,12 +26,13 @@ type Props = {
  */
 export default function PersonalLinkPanel({ token, linkEmailedAt, timeZone, contactEmail, eventTitle }: Props) {
   const t = useTranslations("myPage.link")
+  const tReplies = useTranslations("replies")
   const ownLang = frenchLang(useLocale())
   const team = useTeamName()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  /** The answer is a sentence of the server: French. */
+  /** The answer is a sentence of the server the page has no text for: French. */
   const [frenchAnswer, setFrenchAnswer] = useState(false)
 
   async function resend() {
@@ -43,9 +45,9 @@ export default function PersonalLinkPanel({ token, linkEmailedAt, timeZone, cont
       const res = await fetch(requireTokenPath("/api/public/registrations", token, "/resend-link"), { method: "POST" })
       const data = await res.json().catch(() => ({}))
       setFailed(!res.ok)
-      const answer: string | undefined = data.message ?? data.error
-      setFrenchAnswer(answer !== undefined)
-      setMessage(answer ?? t(res.ok ? "sent" : "failed"))
+      const answer = replyText(data, tReplies)
+      setFrenchAnswer(!!answer?.french)
+      setMessage(answer?.text ?? t(res.ok ? "sent" : "failed"))
     } catch {
       setFailed(true)
       setMessage(t("offline"))

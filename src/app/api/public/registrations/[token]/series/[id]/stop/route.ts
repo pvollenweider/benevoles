@@ -8,6 +8,7 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { cancelledLinkSeries } from "@/lib/cancelled-link-series"
 import { stopSeries } from "@/lib/registration-series-page"
 import { json, notFound, seriesHolder, tooManyAttempts } from "../../holder"
+import { refused } from "@/lib/route-replies"
 
 /**
  * Stops a series from the personal page (#1921): no new date, and its dates still ahead cancelled
@@ -31,6 +32,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (!(await tokenUseAllowed(token, "series"))) return tooManyAttempts()
 
   const out = await stopSeries(who, id.slice(0, 64), orgTimeZone(organization), now, { onlyIfNothingAhead: !h })
-  if (out.kind === "not_found") return json({ error: "Cette série est introuvable ou déjà arrêtée." }, 404)
+  if (out.kind === "not_found") return json(refused("seriesStopped"), 404)
   return json({ cancelled: out.cancelled, kept: out.kept })
 }

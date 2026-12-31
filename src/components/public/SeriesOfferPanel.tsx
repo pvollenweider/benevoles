@@ -14,5 +14,5 @@ import SeriesPanel from "./SeriesPanel"
 /** The volunteer's panel « Venir chaque mardi » (#1921): the personal link's route and the catalogue's words. */
 export default function SeriesOfferPanel({ token, offer, arrival = false, ...rest }: { token: string; offer: SeriesOffer } & Omit<ComponentProps<typeof SeriesPanel>, "offer" | "endpoint" | "texts">) {
   const t = useTranslations("series")
-  return <SeriesPanel offer={offer} arrival={arrival} endpoint={requireTokenPath("/api/public/registrations", token, "/series")} texts={seriesPanelTexts(offer, arrival, t, useRhythm())} {...rest} />
+  return <SeriesPanel offer={offer} arrival={arrival} endpoint={requireTokenPath("/api/public/registrations", token, "/series")} texts={seriesPanelTexts(offer, arrival, t, useRhythm(), useTranslations("replies"))} {...rest} />
 }

@@ -7,6 +7,7 @@ import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
 import { refusalOf } from "@/i18n/refusal"
+import { replyText } from "@/i18n/reply"
 import { useRegistrantWord } from "@/components/public/RegistrantWordContext"
 import { useRef, useState } from "react"
 import { fmtRange } from "@/lib/gantt-utils"
@@ -61,6 +62,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
   eventPageUrl?: string | null
 }) {
   const t = useTranslations("shiftRoster")
+  const tReplies = useTranslations("replies")
   const tFields = useTranslations("signupFields")
   /** On what the association named, and on a sentence of the server. */
   const ownLang = frenchLang(useLocale())
@@ -86,6 +88,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
     const apply = beginChange()
     let next: RosterData | null = null
     let refusal: ReturnType<typeof refusalOf<(typeof REFUSALS)[number]>> = { code: "failed" }
+    let said: ReturnType<typeof replyText> = null
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, "/roster"), {
         method: "PATCH",
@@ -95,7 +98,10 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
       })
       const body = await res.json().catch(() => null)
       if (res.ok && body && typeof body.available === "boolean") next = body as RosterData
-      else if (res.status !== 500) refusal = refusalOf(body, REFUSALS, "failed")
+      else if (res.status !== 500) {
+        refusal = refusalOf(body, REFUSALS, "failed")
+        said = "french" in refusal ? replyText(body, tReplies) : null
+      }
     } catch {
       // No answer: the text says to check the connection.
     }
@@ -107,8 +113,8 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
       // The button unmounts with its state: focus to the choice.
       if (action === "widen") requestAnimationFrame(() => group.current?.querySelector<HTMLInputElement>("input:checked")?.focus())
     } else {
-      setFrenchFailure("french" in refusal)
-      announce(setFailure, "french" in refusal ? refusal.french : t(`error.${refusal.code}`))
+      setFrenchFailure(!!said?.french)
+      announce(setFailure, said?.text ?? t(`error.${"code" in refusal ? refusal.code : "failed"}`))
     }
   }
 

@@ -7,6 +7,7 @@ import { useTeamName } from "@/components/public/TeamNameContext"
 import { useLayoutEffect, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import { orgContactHref } from "@/lib/mission-brief"
 import { shownRows, startingAnswers, type KeptAnswerRow, type MyAnswerRow } from "@/lib/my-answers"
 import { checkAnswers, visibleQuestions, type AnswerProblem, type Question } from "@/lib/event-questions"
@@ -68,6 +69,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
 }) {
   const team = useTeamName()
   const t = useTranslations("myAnswers")
+  const tReplies = useTranslations("replies")
   const tErrors = useTranslations("signupErrors")
   /** On what the association wrote: the questions and their choices. */
   const ownLang = frenchLang(useLocale())
@@ -171,7 +173,8 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
     }
     // Rate limit, link or organisation no longer available: the server says why. Network, server
     // error: the card's own sentence. The typed answers stay.
-    if ([403, 404, 429].includes(statusCode) && typeof body.error === "string") fail(body.error, true)
+    const said = [403, 404, 429].includes(statusCode) ? replyText(body, tReplies) : null
+    if (said) fail(said.text, said.french)
     else fail(t("failed"))
   }
 

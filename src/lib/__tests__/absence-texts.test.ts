@@ -4,7 +4,6 @@
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import { absencePreviewText, absenceRangeText, absenceSavedText, absenceSummaryText } from "../absence-texts"
-import { ABSENCE_RANGE_ERRORS } from "../volunteer-absence"
 import { absenceLengthSummary, absencePreviewRange, absenceRangeLabel, absenceSavingStatus } from "../volunteer-absence-copy"
 
 const t = textsOf("absence")
@@ -57,8 +56,7 @@ describe("the texts of « Tes absences » (#648)", () => {
     expect(mine?.warning).toBe(theirs?.warning?.replace("vérifiez", "vérifie") ?? null)
   })
 
-  it("refuses dates and counts registrations in the same words as the server and the organiser's screen", () => {
-    for (const code of ["invalid", "past", "order", "too_long", "overlap"] as const) expect(t(`refused.${code}`)).toBe(ABSENCE_RANGE_ERRORS[code])
+  it("counts registrations in the same words as the organiser's screen", () => {
     for (const count of [0, 1, 3]) expect(t("preview.progress", { count })).toBe(absenceSavingStatus(count))
   })
 })

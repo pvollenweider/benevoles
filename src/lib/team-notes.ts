@@ -17,7 +17,6 @@
  */
 
 import { shiftEndsAt, shiftStartsAt } from "./cancel-deadline"
-
 export const TEAM_NOTE_MAX = 500
 /** How long after the end of a shift its people still read and write the poste's notes. */
 export const TEAM_NOTE_ACCESS_DAYS = 7
@@ -61,11 +60,6 @@ export function teamNoteProblem(raw: string): TeamNoteProblem | null {
   const text = cleanTeamNote(raw)
   if (!text) return "empty"
   return text.length > TEAM_NOTE_MAX ? "too_long" : null
-}
-
-export const TEAM_NOTE_ERRORS: Record<TeamNoteProblem, string> = {
-  empty: "Écris d'abord ton mot.",
-  too_long: `Ton mot est trop long : ${TEAM_NOTE_MAX} caractères au plus.`,
 }
 
 /** One note as the volunteer's page shows it; `author` null: not named (under 18). */

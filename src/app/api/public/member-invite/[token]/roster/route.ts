@@ -13,6 +13,7 @@ import { linkToken } from "@/lib/token-vault"
 import { orgTimeZone } from "@/lib/time-zone"
 import { inviteRosterAudience, rosterOpen } from "@/lib/shift-roster"
 import { loadShiftRoster } from "@/lib/roster-read"
+import { refused } from "@/lib/route-replies"
 
 /**
  * The shift roster of a member invitation (#1068): what the event page shows behind « Voir qui est
@@ -27,7 +28,7 @@ import { loadShiftRoster } from "@/lib/roster-read"
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const invalid = () => json({ error: "Ce lien ne fonctionne plus." }, 404)
+const invalid = () => json(refused("linkGone"), 404)
 const HOUR = 60 * 60 * 1000
 
 /** Refusals per IP per hour (unknown, other event's or closed invitation, roster closed), then refused. */
@@ -38,7 +39,7 @@ const MISS_ROUTE = "member-invite-roster-miss"
 
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const ip = getClientIp(req)
-  if (await isRateLimited(ip, MISS_ROUTE, INVITE_ROSTER_MISSES)) return json({ error: "Trop de tentatives." }, 429)
+  if (await isRateLimited(ip, MISS_ROUTE, INVITE_ROSTER_MISSES)) return json(refused("tooMany"), 429)
   const miss = async () => {
     await rateLimit(ip, MISS_ROUTE, INVITE_ROSTER_MISSES, HOUR)
     return invalid()
@@ -63,7 +64,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   if (!resolved || resolved.org.id !== invite.event.organizationId) return miss()
   if (!orgLinksOpen(invite.event.organization)) return orgUnavailableResponse()
 
-  if (!(await rateLimit(hashToken(token), "member-invite-roster-link", INVITE_ROSTER_READS, HOUR)).ok) return json({ error: "Trop de tentatives." }, 429)
+  if (!(await rateLimit(hashToken(token), "member-invite-roster-link", INVITE_ROSTER_READS, HOUR)).ok) return json(refused("tooMany"), 429)
 
   const { event, volunteer } = invite
   const open = event.publicStatus === "published" && rosterOpen(event, new Date(), orgTimeZone(event.organization))

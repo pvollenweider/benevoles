@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { replyText } from "@/i18n/reply"
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import SeriesHandoverBlock from "./SeriesHandoverBlock"
@@ -72,6 +73,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
   onStopped: (result: StopResult) => void
 }) {
   const t = useTranslations("series")
+  const tReplies = useTranslations("replies")
   const rhythm = useRhythm()
   const team = useTeamName()
   // Reminders before the dates (#1933): the option shown is the one chosen; it is saved half a second
@@ -154,7 +156,7 @@ export default function MySeriesCard({ token, series, open, onToggle, rowId, con
         body: JSON.stringify({ mode }),
       })
       const body = await res.json().catch(() => null)
-      if (!res.ok) error = typeof body?.error === "string" && res.status !== 500 ? body.error : t("reminder.failed")
+      if (!res.ok) error = (res.status !== 500 ? replyText(body, tReplies)?.text : null) ?? t("reminder.failed")
     } catch {
       error = t("reminder.failed")
     }

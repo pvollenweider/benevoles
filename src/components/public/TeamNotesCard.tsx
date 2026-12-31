@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
 import { refusalOf } from "@/i18n/refusal"
+import { replyText } from "@/i18n/reply"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { requireTokenPath } from "@/lib/token-path"
@@ -46,6 +47,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
 }) {
   const word = useRegistrantWord()
   const t = useTranslations("teamNotes")
+  const tReplies = useTranslations("replies")
   /** On the postes, which the association named. */
   const ownLang = frenchLang(useLocale())
   const [data, setData] = useState<TeamNotesData | null>(null)
@@ -94,8 +96,9 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
       if (res.status >= 500) return { error: null }
       const refusal = refusalOf(answer, [...REFUSALS, "none"], "none")
       if ("french" in refusal) {
-        setServerText(refusal.french)
-        return { error: refusal.french }
+        const said = replyText(answer, tReplies) ?? { text: refusal.french, french: true }
+        if (said.french) setServerText(said.text)
+        return { error: said.text }
       }
       return { error: refusal.code === "none" ? null : errorText(refusal.code) }
     } catch {

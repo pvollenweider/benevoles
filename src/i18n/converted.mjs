@@ -6,6 +6,13 @@
  * them. Add a file here in the same change that converts it.
  */
 export const CONVERTED_FILES = [
+  "src/app/api/public/mes-inscriptions/\\[token\\]/{route,absences/route,renouveler/route}.ts",
+  "src/app/api/public/push/route.ts",
+  "src/app/api/public/registrations/link/route.ts",
+  "src/app/api/public/registrations/\\[token\\]/{route,answers/route,availability/route,calendar/route,org-link/route,replacement-pool/route,resend-link/route,roster/route,swaps/route,tasks/route,team-notes/route,workload-limits/route}.ts",
+  "src/app/api/public/registrations/\\[token\\]/series/**/*.ts",
+  "src/app/api/public/remplacement/\\[token\\]/route.ts",
+  "src/app/api/public/member-invite/\\[token\\]/roster/route.ts",
   "src/app/confirmation/**/*.tsx",
   "src/app/disponibilites/**/*.{ts,tsx}",
   "src/app/mes-inscriptions/\\[token\\]/page.tsx",
