@@ -14,9 +14,9 @@ aliases: []
 
 En complément du champ unique « instructions publiques », ajoutez autant de pages libres que nécessaire à un événement : règlement, FAQ, accès et lieu, ce qu'il faut apporter…
 
-- **Ajouter** une page : titre + contenu rédigé en Markdown (gras, listes, titres, liens, tableaux). Une image s'affiche comme un lien vers elle, que le visiteur ouvre s'il le souhaite
+- **Ajouter** une page : un titre et un contenu. La mise en forme s'écrit avec quelques signes, rappelés au-dessus du champ : `**gras**`, un tiret pour une liste, `#` devant un titre, `[texte](adresse)` pour un lien. Les tableaux fonctionnent aussi. Une image s'affiche comme un lien vers elle, que le visiteur ouvre s'il le souhaite
 - **Rattacher la page à des postes** : dans « Pour les bénévoles de ces postes », cochez un ou plusieurs postes, ou aucun. Une page rattachée est proposée sous le lien « À lire avant ton créneau » aux bénévoles qui ont une place confirmée sur ces postes : email de confirmation, rappels et page Mes inscriptions. Renommer un poste met la page à jour ; le supprimer en détache le nom. La page et son titre restent publics pour tout le monde, même rattachés : n'y écrivez pas de code d'accès
-- L'adresse de la page (slug) est générée automatiquement depuis le titre
+- L'adresse de la page est générée automatiquement depuis le titre
 - **Réordonner** les pages avec leurs flèches Monter et Descendre (aussi au clavier) : l'ordre est enregistré à chaque déplacement ; si l'enregistrement échoue, un message le dit et l'ordre enregistré est rétabli
 - **Supprimer** une page (confirmation demandée)
 

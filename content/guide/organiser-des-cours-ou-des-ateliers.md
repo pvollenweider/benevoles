@@ -49,6 +49,6 @@ Les échanges de créneaux, la liste d'attente, les rappels et les présences fo
 
 ## Changer d'avis
 
-Vous pouvez changer le type à tout moment. Les inscriptions restent et personne ne reçoit d'email. Si vous revenez à **Bénévolat**, les fonctions masquées reviennent avec vos réglages. Les emails déjà préparés gardent leur texte.
+Vous pouvez changer le type à tout moment. Les inscriptions restent et personne ne reçoit d'email. Si vous revenez à **Bénévolat**, les fonctions masquées reviennent avec vos paramètres. Les emails déjà préparés gardent leur texte.
 
 Les textes que vous avez écrits (description, messages, pages) ne changent pas : relisez-les si vous changez le type.

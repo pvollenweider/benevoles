@@ -16,7 +16,7 @@ aliases: []
 
 <!-- video: FRONT_DESK_ACCESS -->
 
-Un **accès accueil** donne à une personne extérieure à votre équipe le droit de marquer les présences sur la page Jour J d'un seul événement. Elle n'a pas de compte organisateur : elle ne voit ni les autres événements, ni les membres, ni les réglages de l'organisation.
+Un **accès accueil** donne à une personne extérieure à votre équipe le droit de marquer les présences sur la page Jour J d'un seul événement. Elle n'a pas de compte organisateur : elle ne voit ni les autres événements, ni les membres, ni les paramètres de l'organisation.
 
 ## Ce que l'accès permet
 
@@ -40,7 +40,7 @@ Une adresse ne peut recevoir un accès accueil que si elle n'est pas déjà un c
 
 - Une page **Accès accueil** avec ses événements en cours, ou une phrase qui l'invite à s'adresser à la personne qui l'a invitée.
 - La page Jour J de l'événement, sans les autres pages de l'événement et sans **Ajouter un besoin**.
-- Rien d'autre de votre espace : ni tableau de bord, ni membres, ni réglages.
+- Rien d'autre de votre espace : ni tableau de bord, ni membres, ni paramètres.
 
 Si son accès se termine pendant qu'elle a la page ouverte, le tableau disparaît et un message le dit, avec l'invitation à s'adresser à vous.
 

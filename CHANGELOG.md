@@ -81,6 +81,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Guides relus face à l'application** : la description d'un créneau est bien publique, sous « Détails » ; l'étape d'un événement se lit à côté de son titre ; « Visibilité » remplace l'ancienne case à cocher. Les guides disent aussi quelles fonctions sont masquées pour une activité, et emploient les mêmes mots que les écrans.
 - **Récapitulatif du mois** : l'email écrit « Tes créneaux d'août », et non « de août » ; de même pour avril et octobre.
 - **Documentation** : le guide « Mes inscriptions » donne les deux adresses, celle de toutes tes inscriptions et celle d'un seul événement. « Exporter et conserver ses données » résume les durées de conservation en cinq lignes, au-dessus du tableau complet.
 - **Plans techniques** : l'état du passage à PostgreSQL 19 et celui des activités régulières sont à jour. <!-- interne -->

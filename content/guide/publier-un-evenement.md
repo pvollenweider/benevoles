@@ -21,7 +21,7 @@ aliases: []
 | Publié, **non répertorié** | accessible par son lien | non : absent de la page d'accueil, de la liste publique et du sitemap, et non indexé par les moteurs de recherche |
 | Archivé | inaccessible | non |
 
-**Où en est l'événement ?** En haut de sa page, une barre d'étapes le situe : **Brouillon**, puis **Prêt à publier**, puis **Publié**, puis **Terminé**, puis **Archivé**. « Prêt à publier » est un brouillon qui a au moins un créneau ; « Terminé » un événement publié dont le dernier jour est passé. Sous la barre, **À faire** dit ce qui manque encore (par exemple « aucun créneau ») et **Concrètement** ce que l'étape signifie : visible ou non pour les bénévoles, rappels envoyés ou non, suppression possible seulement une fois archivé.
+**Où en est l'événement ?** En haut de sa page, à côté du titre, une étiquette donne son étape : **Brouillon**, **Prêt à publier**, **Publié**, **Terminé** ou **Archivé**. « Prêt à publier » est un brouillon qui a au moins un créneau ; « Terminé » un événement publié dont le dernier jour est passé. Dans l'onglet **Aperçu**, **Prochaines étapes** dit la suite. Pour un brouillon, c'est la liste de ce qui est prêt et de ce qui manque. Ensuite, **À faire** dit ce qui reste à faire, s'il y a quelque chose, et **Concrètement** ce que l'étape signifie : visible ou non pour les bénévoles, rappels envoyés ou non, suppression possible seulement une fois archivé.
 
 **Non répertorié** sert à séparer des publics : par exemple un planning réservé aux organisateurs, avec les mêmes postes que celui de vos volontaires, que l'on ne veut pas voir sur la page d'accueil. Dans le formulaire d'édition, décochez **Afficher cet événement sur la page publique de l'organisation**, puis partagez le lien ou le QR code aux personnes concernées. L'administration affiche alors « Publié, non répertorié ».
 
@@ -51,10 +51,10 @@ Tant que l'événement est un brouillon, son aperçu reprend cette liste sous **
 L'événement devient alors visible à l'URL :
 
 ```
-https://[slug-organisation].benevol.app/[slug-evenement]
+https://[votre-organisation].benevol.app/[votre-evenement]
 ```
 
-Le slug de l'organisation est un sous-domaine, pas un chemin : chaque organisation a sa propre adresse.
+Chaque organisation a sa propre adresse : son nom vient avant `benevol.app`, et celui de l'événement après.
 
 ## Vue publique
 

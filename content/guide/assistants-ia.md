@@ -81,7 +81,7 @@ Les assistants IA sont une fonction en bêta : votre organisation doit d'abord r
 
 1. Ouvrez **Paramètres** › **Assistants IA**.
 2. Cliquez **Activer les assistants IA**.
-3. Si vos organisateurs ont besoin des emails, téléphones, réponses aux questions ou commentaires des bénévoles, cliquez **Autoriser les coordonnées et réponses**. Sans ce réglage, aucun assistant ne les reçoit, même si un organisateur les accepte.
+3. Si vos organisateurs ont besoin des emails, téléphones, réponses aux questions ou commentaires des bénévoles, cliquez **Autoriser les coordonnées et réponses**. Sans cette autorisation, aucun assistant ne les reçoit, même si un organisateur les accepte.
 
 Désactiver les assistants retire tous les accès déjà donnés. Ne plus autoriser les coordonnées les retire aussitôt aux assistants déjà connectés ; les autoriser de nouveau ne les leur rend pas : chaque organisateur doit redonner son accord.
 

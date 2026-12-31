@@ -30,7 +30,7 @@ Une barre affiche l'horaire du créneau, son libellé s'il diffère du poste, pu
 | Horaires | Heure de début et de fin, de `00:00` à `23:59` (voir [Horaires et créneaux de nuit](horaires-et-nuit.md)) |
 | Places | Nombre maximum de bénévoles |
 | Minimum (optionnel) | Nombre de personnes sous lequel le créneau ne peut pas tourner, de 1 au nombre de places (ex. : `2` pour un bar prévu à 4). Vide : le créneau a besoin de toutes ses places. Voir [Minimum de personnes](#minimum-de-personnes). |
-| Description | Texte court, qui n'est affiché ni sur la page d'inscription ni dans les emails. Ce n'est pas un champ confidentiel : pour ce qui doit rester à l'organisation, utilisez les notes internes ; pour ce que les bénévoles doivent savoir, les infos pratiques |
+| Description | Texte court, affiché sur la page d'inscription, sous **Détails**, à toute personne qui a le lien ; il n'est pas repris dans les emails. Pour ce qui doit rester à l'organisation, utilisez les notes internes ; pour ce que les inscrits doivent aussi retrouver dans leurs emails, les infos pratiques |
 | Infos pratiques pour les bénévoles | Lieu de rendez-vous et consigne pratique, visibles sur la page d'inscription et dans les emails ; personne de contact (nom, téléphone), envoyée seulement aux inscrits (email de confirmation, rappels, page **Mes inscriptions**), jamais affichée publiquement, sous le libellé « Contact pour ce créneau ». Sans contact sur le créneau, les bénévoles confirmés voient le **Contact le jour J** de l'événement, s'il est renseigné. Facultatifs, courts : pas de fiche de mission. |
 | Lieu de la mission (bêta) | Pour une organisation qui utilise la [protection des pauses et de la charge](suivre-les-inscriptions.md#protection-des-pauses-et-de-la-charge-beta) : le lieu où se passe la mission, choisi parmi les **Lieux des missions** de l'événement (une scène, un chapiteau, un dépôt), ou **Aucun lieu (trajet non vérifié)**. Il sert à la marge de trajet ; les bénévoles lisent toujours le lieu de rendez-vous. |
 | Notes internes | Jamais montrées aux bénévoles |
@@ -68,7 +68,7 @@ Les administrateurs de l'organisation reçoivent alors un seul email qui liste l
 - Chaque créneau est signalé **une fois**. S'il atteint son minimum puis repasse dessous avant de commencer, il est signalé à nouveau.
 - Les emails partent entre 7 h et 21 h. La nuit, seul un créneau qui commence dans les 12 heures est signalé.
 
-Une copie de l'événement garde ce réglage si vous reprenez ses paramètres.
+Une copie de l'événement garde ce choix si vous reprenez ses paramètres.
 
 Un créneau est créé ouvert ; son état (inscriptions ouvertes, fermées, complet, créneau annulé) se change ensuite depuis le planning (voir [Modifier vite depuis le planning](modifier-vite-depuis-le-planning.md)).
 
@@ -78,4 +78,4 @@ Pour couvrir une plage horaire avec des créneaux qui se suivent, voir [Créer u
 
 ### J'organise un événement sur plusieurs jours avec des postes différents chaque jour : comment je structure ça ?
 
-Un seul événement, un seul planning : la timeline des créneaux affiche chaque jour de l'événement l'un sous l'autre. Créez un poste par type de mission (« Sécurité », « Bar »…) une seule fois : il regroupe automatiquement tous ses créneaux, même sur des jours différents et avec des horaires ou des capacités qui changent d'un jour à l'autre.
+Un seul événement, un seul planning : la frise des créneaux affiche chaque jour de l'événement l'un sous l'autre. Créez un poste par type de mission (« Sécurité », « Bar »…) une seule fois : il regroupe automatiquement tous ses créneaux, même sur des jours différents et avec des horaires ou des capacités qui changent d'un jour à l'autre.

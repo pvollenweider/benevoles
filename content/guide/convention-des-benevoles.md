@@ -22,7 +22,7 @@ La convention est le texte que les bénévoles lisent et acceptent avant de fina
 
 Le texte par défaut ne cite la loi d'aucun pays, pour convenir en Suisse, en France, en Belgique ou au Canada. Il ne remplace pas une vérification des règles qui s'appliquent à votre association : demandez à votre assureur qui et quoi votre contrat couvre. En Belgique, par exemple, la plupart des organisations doivent assurer la responsabilité civile de leurs volontaires, et les informer de leur statut, des assurances, du remboursement éventuel des frais et du devoir de discrétion : complétez le texte en conséquence.
 
-Le changement ne s'applique qu'aux inscriptions suivantes. Les inscriptions déjà faites gardent la preuve de ce que la personne a accepté, ou son absence. Une demande d'inscription faite alors qu'aucune convention n'était demandée reste sans preuve même si vous activez la convention avant de la confirmer par courriel : la personne s'est inscrite selon les règles qui lui étaient présentées.
+Le changement ne s'applique qu'aux inscriptions suivantes. Les inscriptions déjà faites gardent la preuve de ce que la personne a accepté, ou son absence. Une demande d'inscription faite alors qu'aucune convention n'était demandée reste sans preuve même si vous activez la convention avant de la confirmer par email : la personne s'est inscrite selon les règles qui lui étaient présentées.
 
 Dans le formulaire d'inscription, les bénévoles cochent la case « J'ai lu et j'accepte la convention des bénévoles ». Le lien « convention des bénévoles » ouvre une fenêtre « Convention des bénévoles » avec le texte complet et un bouton « J'ai lu et j'accepte », qui coche la case.
 
