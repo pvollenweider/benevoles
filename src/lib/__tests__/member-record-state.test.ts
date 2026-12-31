@@ -1,16 +1,13 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, expect, it } from "vitest"
 import {
   activityTitle,
   formatRecordDay,
   memberRecordState,
-  mergedPageSentence,
   mergedRecordDeletionDay,
-  mergedRowSentence,
   recordDisplayName,
-  recordRowText,
   recordSubject,
   resolveMergeTarget,
-  sentenceText,
   type RecordStateSource,
 } from "../member-record-state"
 import { RETENTION_DAYS } from "../retention"
@@ -87,35 +84,16 @@ describe("row and page copy", () => {
     expect(formatRecordDay("2026-11-14")).toBe("14 novembre 2026")
   })
 
-  it("the absorbed row: kept name and deletion day", () => {
-    expect(recordRowText(merged, formatRecordDay)).toBe("Fusionnée dans Marie Dupont · supprimée automatiquement à partir du 14 novembre 2026")
-    expect(sentenceText(mergedRowSentence({ ...merged, keptId: null, keptName: null }, formatRecordDay)))
-      .toBe("Fusionnée dans une autre fiche · supprimée automatiquement à partir du 14 novembre 2026")
-  })
-
-  it("the erased row: why it stays", () => {
-    expect(recordRowText(erased, formatRecordDay)).toBe("Données effacées · gardée pour l'historique (effectifs et heures)")
-  })
-
-  it("an ordinary row has no explanation", () => {
-    expect(recordRowText({ kind: "ordinary" }, formatRecordDay)).toBeNull()
-  })
-
-  it("the absorbed record's page sentence states the delay and the day", () => {
-    expect(sentenceText(mergedPageSentence(merged, formatRecordDay)))
-      .toBe("Cette fiche a été fusionnée dans Marie Dupont. Elle est gardée 30 jours après la fusion, puis supprimée automatiquement à partir du 14 novembre 2026.")
-  })
-
   it("names: an absorbed record has none left, an erased one is « Bénévole effacé »", () => {
-    expect(recordDisplayName(merged, "", "")).toBe("Fiche fusionnée")
-    expect(recordDisplayName(erased, "Bénévole", "effacé")).toBe("Bénévole effacé")
-    expect(recordDisplayName({ kind: "ordinary" }, "Alice", "Martin")).toBe("Alice Martin")
+    expect(recordDisplayName(textsOf("memberRecord"), merged, "", "")).toBe("Fiche fusionnée")
+    expect(recordDisplayName(textsOf("memberRecord"), erased, "Bénévole", "effacé")).toBe("Bénévole effacé")
+    expect(recordDisplayName(textsOf("memberRecord"), { kind: "ordinary" }, "Alice", "Martin")).toBe("Alice Martin")
   })
 
   it("subjects stay unique per row and readable in a title", () => {
-    expect(activityTitle(recordSubject(merged, "", "", formatRecordDay))).toBe("Activité de la fiche fusionnée dans Marie Dupont")
-    expect(recordSubject({ ...merged, keptName: null, keptId: null }, "", "", formatRecordDay)).toBe("la fiche fusionnée")
-    expect(recordSubject(erased, "Bénévole", "effacé", formatRecordDay)).toBe("la fiche effacée le 3 mars 2026")
-    expect(recordSubject({ kind: "ordinary" }, "Alice", "Martin", formatRecordDay)).toBe("Alice Martin")
+    expect(activityTitle(textsOf("memberRecord"), recordSubject(textsOf("memberRecord"), merged, "", "", formatRecordDay))).toBe("Activité de la fiche fusionnée dans Marie Dupont")
+    expect(recordSubject(textsOf("memberRecord"), { ...merged, keptName: null, keptId: null }, "", "", formatRecordDay)).toBe("la fiche fusionnée")
+    expect(recordSubject(textsOf("memberRecord"), erased, "Bénévole", "effacé", formatRecordDay)).toBe("la fiche effacée le 3 mars 2026")
+    expect(recordSubject(textsOf("memberRecord"), { kind: "ordinary" }, "Alice", "Martin", formatRecordDay)).toBe("Alice Martin")
   })
 })

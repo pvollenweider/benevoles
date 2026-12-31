@@ -19,7 +19,7 @@ import MemberDeleteAction from "@/components/admin/members/MemberDeleteAction"
 import MemberEraseAction, { type MemberErasureState } from "@/components/admin/members/MemberEraseAction"
 import { loadMemberErasurePreview } from "@/lib/member-erasure-transaction"
 import { loadMemberRecordState } from "@/lib/member-record-state-data"
-import { activityTitle, formatRecordDay, mergedPageSentence, recordSubject } from "@/lib/member-record-state"
+import { activityTitle, formatRecordDay, recordSubject } from "@/lib/member-record-state"
 import MergedSentenceView from "@/components/admin/members/MergedSentenceView"
 import HelpLink from "@/components/admin/HelpLink"
 import MemberAbsences from "@/components/admin/members/MemberAbsences"
@@ -41,6 +41,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 /** A member's factual chronology (#488): no score, only what happened, with the event. */
 export default async function MemberActivityPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("memberActivity")
+  const tFacts = await getTranslations("memberFacts")
+  const tRecord = await getTranslations("memberRecord")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -48,7 +50,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   if (!data) notFound()
   const org = await ctx.db.organization.findUnique({ where: { id: ctx.organizationId }, select: { timeZone: true } })
   const timeZone = orgTimeZone(org)
-  const facts = memberTimeline(data.sources)
+  const facts = memberTimeline(tFacts, data.sources)
   const when = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })
   const fmtDay = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
   const { member } = data
@@ -56,8 +58,8 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   const record = (await loadMemberRecordState(ctx.db, member.id, timeZone)) ?? { kind: "ordinary" as const }
   const merged = record.kind === "merged" ? record : null
   const title = merged
-    ? activityTitle(recordSubject(record, member.firstName, member.lastName, formatRecordDay))
-    : activityTitle(`${member.firstName} ${member.lastName}`)
+    ? activityTitle(tRecord, recordSubject(tRecord, record, member.firstName, member.lastName, formatRecordDay))
+    : activityTitle(tRecord, `${member.firstName} ${member.lastName}`)
 
   // Whether the member's current address needs checking (#599), same rule as the members list.
   const statuses = await loadAddressStatuses(ctx.organizationId, [
@@ -82,7 +84,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   const hasSeries = !erased && !merged && (await ctx.db.registrationSeries.count({ where: { volunteerId: member.id, status: { in: ["active", "pending"] } } })) > 0
 
   return (
-    <ViewTexts views={["memberActivity", "memberConfirmations"]}>
+    <ViewTexts views={["memberAbsences", "memberActivity", "memberConfirmations", "memberRecord"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <Link href="/admin/members" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -92,11 +94,11 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
         <HelpLink route="/admin/members/[id]" />
         {/* The contact line says nothing useful on an archived record (#1014): the block below does. */}
         {record.kind === "ordinary" && <p className="text-sm text-gray-700 mt-1">{member.email ?? t("noEmail")}{member.active ? "" : t("inactive")}</p>}
-        <p className="text-sm text-gray-700 mt-2">{activitySummary(data.sources)}</p>
+        <p className="text-sm text-gray-700 mt-2">{activitySummary(tFacts, data.sources)}</p>
         {merged && (
           // Static page content, not role="status" (same reasoning as the address block below).
           <p className="mt-3 rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-800 forced-colors:border-[CanvasText]">
-            <MergedSentenceView sentence={mergedPageSentence(merged, formatRecordDay)} keptId={merged.keptId} deletionDay={merged.deletionDay} />
+            <MergedSentenceView state={merged} where="page" />
           </p>
         )}
         {statusSentence && (

@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { RETENTION_DAYS } from "./retention"
 import { localToday } from "./volunteer-hours"
 import { ERASED_DISPLAY_NAME } from "./member-erasure"
+
+type Texts = ReturnType<typeof useTranslations<"memberRecord">>
 
 /**
  * What a member record is, beyond active/inactive (#1014): an ordinary record, a record absorbed
@@ -98,8 +101,8 @@ export function isArchivedRecord(state: MemberRecordState): boolean {
 }
 
 /** Name shown in the list for a record: an absorbed record has no name left. */
-export function recordDisplayName(state: MemberRecordState, firstName: string, lastName: string): string {
-  if (state.kind === "merged") return "Fiche fusionnée"
+export function recordDisplayName(t: Texts, state: MemberRecordState, firstName: string, lastName: string): string {
+  if (state.kind === "merged") return t("name")
   if (state.kind === "erased") return ERASED_DISPLAY_NAME
   return `${firstName} ${lastName}`.trim()
 }
@@ -110,73 +113,16 @@ export function recordDisplayName(state: MemberRecordState, firstName: string, l
  * rarely share an accessible name (two records merged into the same person, or erased the same
  * day, still do; the row's identity cell, read first, tells them apart).
  */
-export function recordSubject(state: MemberRecordState, firstName: string, lastName: string, fmtDay: (iso: string) => string): string {
-  if (state.kind === "merged") return state.keptName ? `la fiche fusionnée dans ${state.keptName}` : "la fiche fusionnée"
-  if (state.kind === "erased") return `la fiche effacée le ${fmtDay(state.erasedDay)}`
+export function recordSubject(t: Texts, state: MemberRecordState, firstName: string, lastName: string, fmtDay: (iso: string) => string): string {
+  if (state.kind === "merged") return state.keptName ? t("subject.mergedInto", { name: state.keptName }) : t("subject.merged")
+  if (state.kind === "erased") return t("subject.erased", { day: fmtDay(state.erasedDay) })
   return `${firstName} ${lastName}`.trim()
 }
 
 /** « Activité de Marie Dupont », « Activité de la fiche fusionnée dans Marie Dupont ». */
-export function activityTitle(subject: string): string {
-  return `Activité de ${subject}`
+export function activityTitle(t: Texts, subject: string): string {
+  return t("activity", { subject })
 }
-
-/** The erased row's two clauses, shown separated by a decorative « · » (#1014). */
-export const ERASED_ROW = { status: "Données effacées", reason: "gardée pour l'historique (effectifs et heures)" } as const
-
-export type MergedSentence = {
-  /** Text before the kept record's name (or the whole lead when it is unknown). */
-  lead: string
-  /** The kept record's name, rendered as a link to it; null when unknown. */
-  keptName: string | null
-  /** Text between the name and the date. */
-  beforeDate: string
-  /** The deletion day, formatted. */
-  date: string
-  /** Text after the date. */
-  end: string
-}
-
-/** The row's explanation: « Fusionnée dans <nom> · supprimée automatiquement à partir du <date> ». */
-export function mergedRowSentence(state: Extract<MemberRecordState, { kind: "merged" }>, fmtDay: (iso: string) => string): MergedSentence {
-  return {
-    lead: state.keptName ? "Fusionnée dans " : "Fusionnée dans une autre fiche",
-    keptName: state.keptName,
-    beforeDate: " · supprimée automatiquement à partir du ",
-    date: fmtDay(state.deletionDay),
-    end: "",
-  }
-}
-
-/**
- * The member page's sentence: « Cette fiche a été fusionnée dans <nom>. Elle est gardée 30 jours
- * après la fusion, puis supprimée automatiquement à partir du <date>. »
- */
-export function mergedPageSentence(state: Extract<MemberRecordState, { kind: "merged" }>, fmtDay: (iso: string) => string): MergedSentence {
-  return {
-    lead: state.keptName ? "Cette fiche a été fusionnée dans " : "Cette fiche a été fusionnée dans une autre fiche",
-    keptName: state.keptName,
-    beforeDate: `. Elle est gardée ${RETENTION_DAYS.mergedMemberTombstone} jours après la fusion, puis supprimée automatiquement à partir du `,
-    date: fmtDay(state.deletionDay),
-    end: ".",
-  }
-}
-
-/** A sentence as plain text (tests, titles). */
-export function sentenceText(s: MergedSentence): string {
-  return `${s.lead}${s.keptName ?? ""}${s.beforeDate}${s.date}${s.end}`
-}
-
-/** Plain-text row explanation, null for an ordinary record. */
-export function recordRowText(state: MemberRecordState, fmtDay: (iso: string) => string): string | null {
-  if (state.kind === "erased") return `${ERASED_ROW.status} · ${ERASED_ROW.reason}`
-  if (state.kind === "merged") return sentenceText(mergedRowSentence(state, fmtDay))
-  return null
-}
-
-/** Second sentence of the erased notice (MemberEraseAction), why the record stays (#1014). */
-export const ERASED_PAGE_TEXT =
-  "Elle reste pour l'historique : ses inscriptions comptent toujours dans les effectifs et les heures, sans nom."
 
 /** "2026-11-14" → "14 novembre 2026" (a local calendar day, no time zone shift). */
 export function formatRecordDay(iso: string): string {

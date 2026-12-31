@@ -10,7 +10,6 @@ import { flushSync } from "react-dom"
 import { requestJson } from "@/lib/use-submit"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
-import { manualReminderResultText } from "@/lib/invitation-summary"
 
 type Props = {
   eventId: string
@@ -55,7 +54,7 @@ export default function SendReminderButton({ eventId, hasMessage, volunteerCount
     }
     // « Envoyer » disappears with the success (or the « already started » answer): commit first,
     // then park the focus on « Fermer ».
-    flushSync(() => setResult(outcome.ok ? { kind: "ok", text: manualReminderResultText(outcome.data.queued) } : { kind: "info", text: outcome.error }))
+    flushSync(() => setResult(outcome.ok ? { kind: "ok", text: t("queued", { count: outcome.data.queued }) } : { kind: "info", text: outcome.error }))
     cancelRef.current?.focus()
     startTransition(() => router.refresh())
   }

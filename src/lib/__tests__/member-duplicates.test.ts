@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   canonicalDomain,
@@ -12,6 +13,7 @@ import {
   signalsFingerprint,
   withoutDismissed,
   type DuplicateMemberInput,
+  type DuplicateReason,
 } from "../member-duplicates"
 
 function member(overrides: Partial<DuplicateMemberInput> & { id: string }): DuplicateMemberInput {
@@ -105,6 +107,8 @@ describe("email closeness", () => {
   })
 })
 
+const words = (reasons: DuplicateReason[]) => reasons.map((reason) => textsOf("memberDuplicates")(`reasons.${reason}`)).join(" ")
+
 describe("findDuplicatePairs — wording and ranking rules", () => {
   it("suggests homonyms (same name, different emails and phones) with only the name signal, worded as uncertain", () => {
     const pairs = findDuplicatePairs([
@@ -113,8 +117,8 @@ describe("findDuplicatePairs — wording and ranking rules", () => {
     ])
     expect(pairs).toHaveLength(1)
     expect(pairs[0].signals).toEqual(["name"])
-    expect(pairs[0].reasons.join(" ")).toMatch(/homonyme n'est pas forcément la même personne/)
-    expect(pairs[0].reasons.join(" ")).not.toMatch(/\bsont la même personne\b/) // never asserted as a fact
+    expect(words(pairs[0].reasons)).toMatch(/homonyme n'est pas forcément la même personne/)
+    expect(words(pairs[0].reasons)).not.toMatch(/\bsont la même personne\b/) // never asserted as a fact
   })
 
   it("flags a shared phone between two distinct identities as 'shared phone possible', never a likely duplicate", () => {
@@ -124,9 +128,9 @@ describe("findDuplicatePairs — wording and ranking rules", () => {
     ])
     expect(pairs).toHaveLength(1)
     expect(pairs[0].signals).toEqual(["phone"])
-    expect(pairs[0].reasons.join(" ")).toMatch(/Numéro partagé possible/)
-    expect(pairs[0].reasons.join(" ")).toMatch(/ne veut pas dire/)
-    expect(pairs[0].reasons.join(" ")).not.toMatch(/probablement|certainement|fiches peut-être/i)
+    expect(words(pairs[0].reasons)).toMatch(/Numéro partagé possible/)
+    expect(words(pairs[0].reasons)).toMatch(/ne veut pas dire/)
+    expect(words(pairs[0].reasons)).not.toMatch(/probablement|certainement|fiches peut-être/i)
   })
 
   it("ranks a name+phone combination above a name-only match, and name+birth date highest", () => {
@@ -156,7 +160,7 @@ describe("findDuplicatePairs — wording and ranking rules", () => {
       member({ id: "b", firstName: "Sami", lastName: "Haddad" }),
     ])
     expect(pairs[0].signals).toContain("address_to_verify")
-    expect(pairs[0].reasons.join(" ")).toMatch(/fiches peut-être en double/)
+    expect(words(pairs[0].reasons)).toMatch(/fiches peut-être en double/)
   })
 
   it("never suggests a pair involving a tombstone (mergedIntoId set)", () => {

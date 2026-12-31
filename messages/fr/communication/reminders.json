@@ -47,5 +47,6 @@
       "hours": "il y a {count} h",
       "days": "il y a {count} j"
     }
-  }
+  },
+  "queued": "{count, plural, one {{count} rappel en cours d'envoi} other {{count} rappels en cours d'envoi}}"
 }

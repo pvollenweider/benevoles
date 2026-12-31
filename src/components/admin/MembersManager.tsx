@@ -22,7 +22,7 @@ import ImportModal from "./members/ImportModal"
 import SortTh from "./members/SortTh"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { outcomeClass } from "@/lib/status-message"
-import { ERASED_ROW, formatRecordDay, isArchivedRecord, mergedRowSentence, recordDisplayName, recordSubject } from "@/lib/member-record-state"
+import { formatRecordDay, isArchivedRecord, recordDisplayName, recordSubject } from "@/lib/member-record-state"
 import MergedSentenceView from "./members/MergedSentenceView"
 import { useHidesColumns } from "./members/useHidesColumns"
 import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
@@ -56,6 +56,7 @@ const fmtDate = (d: Date) => dateText(d, "fr", { timeZone: undefined, day: "nume
 
 export default function MembersManager({ initialMembers, allTags, initialSearch, initialAddressToVerify, initialEditId, initialDeletedName, defaultHoursPeriod, duplicatesCount = 0, helpLink, inviteMenu }: Props) {
   const t = useTranslations("members")
+  const tRecord = useTranslations("memberRecord")
   const tConfirm = useTranslations("memberConfirmations")
   const router = useRouter()
   const members = initialMembers
@@ -87,7 +88,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
     const next = nextSort({ col: sortCol, dir: sortDir }, col)
     setSortCol(next.col)
     setSortDir(next.dir)
-    setSortAnnouncement(announceSort(next))
+    setSortAnnouncement(announceSort(t, next))
   }
 
   const filtered = useMemo(
@@ -439,7 +440,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         result.deactivated.push(...(chunkResult.deactivated ?? []))
       }
 
-      announceAction("ok", bulkDeletionResultText(result, deactivateKept))
+      announceAction("ok", bulkDeletionResultText(t, result, deactivateKept))
       setBulkDeleteTick((n) => n + 1)
       pendingBulkFocusRef.current = true
       setPendingBulkDelete(null)
@@ -500,7 +501,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
         result.skipped.push(...chunkResult.skipped)
       }
 
-      announceAction("ok", bulkDeactivationResultText(result))
+      announceAction("ok", bulkDeactivationResultText(t, result))
       setBulkDeactivateTick((n) => n + 1)
       pendingBulkFocusRef.current = true
       setPendingBulkDeactivate(null)
@@ -562,7 +563,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                 onChange={(e) => setBulkDeactivateKept(e.target.checked)}
                 className="mt-0.5 h-4 w-4 rounded border-gray-500"
               />
-              <span>{bulkDeactivateKeptLabel(pendingBulkDelete.withRegistrations)}</span>
+              <span>{bulkDeactivateKeptLabel(t, pendingBulkDelete.withRegistrations)}</span>
             </label>
           )}
         </ConfirmActionModal>
@@ -845,7 +846,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
               {filtered.map((m) => {
                 const record = m.record ?? { kind: "ordinary" as const }
                 const archived = isArchivedRecord(record)
-                const subject = recordSubject(record, m.firstName, m.lastName, formatRecordDay)
+                const subject = recordSubject(tRecord, record, m.firstName, m.lastName, formatRecordDay)
                 return (
                 <tr key={m.id} className={`border-t border-gray-100 ${!m.active ? "bg-gray-50" : ""}`}>
                   <td className="px-4 py-3 align-top">
@@ -865,14 +866,14 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                       identity cell over both name columns, wide enough for the sentence saying why
                       it is still listed, read with the record; the « · » is decorative. */}
                   <td className="px-4 py-3" colSpan={archived ? 2 : undefined}>
-                    <div className="font-medium text-gray-900">{archived ? recordDisplayName(record, m.firstName, m.lastName) : m.firstName}</div>
+                    <div className="font-medium text-gray-900">{archived ? recordDisplayName(tRecord, record, m.firstName, m.lastName) : m.firstName}</div>
                     {record.kind === "merged" ? (
                       <div className="text-xs text-gray-700 mt-0.5">
-                        <MergedSentenceView sentence={mergedRowSentence(record, formatRecordDay)} keptId={record.keptId} deletionDay={record.deletionDay} />
+                        <MergedSentenceView state={record} where="row" />
                       </div>
                     ) : record.kind === "erased" ? (
                       <div className="text-xs text-gray-700 mt-0.5">
-                        {ERASED_ROW.status}<span aria-hidden="true"> · </span>{ERASED_ROW.reason}
+                        {tRecord("erased.status")}<span aria-hidden="true"> · </span>{tRecord("erased.reason")}
                       </div>
                     ) : (
                       !m.active && <div className="text-xs text-gray-600">{t("row.inactive")}</div>

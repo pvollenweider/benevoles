@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
+import type { DuplicateReason } from "@/lib/member-duplicates"
 
 type SignalKind = "name" | "phone" | "email" | "address_to_verify" | "birth_date"
 type MemberView = { id: string; firstName: string; lastName: string; active: boolean }
@@ -15,7 +16,7 @@ export type DuplicatePairView = {
   memberIdB: string
   signals: SignalKind[]
   score: number
-  reasons: string[]
+  reasons: DuplicateReason[]
   memberA: MemberView
   memberB: MemberView
 }
@@ -164,7 +165,7 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
               >
                 <p className="text-sm font-medium text-gray-900">{t("pair", { nameA, nameB })}</p>
                 <ul className="list-disc pl-5 text-sm text-gray-700 space-y-0.5">
-                  {p.reasons.map((reason, i) => <li key={i}>{reason}</li>)}
+                  {p.reasons.map((reason) => <li key={reason}>{t(`reasons.${reason}`)}</li>)}
                 </ul>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button

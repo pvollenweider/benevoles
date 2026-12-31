@@ -16,5 +16,14 @@
   "searchMember": "Chercher {name} dans les membres",
   "thisMember": "ce membre",
   "dismiss": "Ignorer<span> la paire {nameA} et {nameB}</span>",
-  "dismissing": "Ignorer…<span> la paire {nameA} et {nameB}</span>"
+  "dismissing": "Ignorer…<span> la paire {nameA} et {nameB}</span>",
+  "reasons": {
+    "name": "Même nom et prénom, après normalisation : un homonyme n'est pas forcément la même personne.",
+    "phone": "Même numéro de téléphone, après normalisation.",
+    "phoneShared": "Numéro partagé possible : un numéro commun (famille, standard) ne veut pas dire la même personne.",
+    "email": "Adresses email très proches l'une de l'autre : une faute de frappe est possible.",
+    "emailShared": "Adresse partagée possible : une adresse commune ne veut pas dire la même personne.",
+    "addressToVerify": "L'une des deux fiches a une adresse à vérifier, proche de l'autre : fiches peut-être en double.",
+    "birthDate": "Même date de naissance."
+  }
 }

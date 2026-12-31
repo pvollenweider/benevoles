@@ -1,0 +1,66 @@
+{
+  "title": "Absences",
+  "intro": "Libère en une fois les inscriptions du membre sur une période, dans tous les événements, après un aperçu. Aucun motif n'est demandé.",
+  "empty": "Aucune absence en cours ou à venir.",
+  "open": "Enregistrer une absence",
+  "openAnother": "Enregistrer une autre absence",
+  "hint": "Jours compris, un an au plus à partir du premier jour.",
+  "preview": "Voir ce qui sera annulé",
+  "loading": "Calcul de ce qui sera annulé…",
+  "confirm": "Confirmer l'absence",
+  "back": "Modifier les dates",
+  "close": "Fermer",
+  "keepTitle": "Restent : délai d'annulation passé",
+  "keepNote": "Prévenez le membre pour ces dates s'il le faut.",
+  "started": "L'absence a commencé : seule la fin peut changer.",
+  "endDetail": "Les inscriptions déjà annulées ne reviennent pas : leur place a pu être prise.",
+  "previewEmpty": "L'absence sera quand même enregistrée.",
+  "previewTitle": "{count, plural, =0 {Rien à annuler sur ces dates} other {Inscriptions qui seront annulées ({count})}}",
+  "status": {
+    "waiting": "liste d'attente",
+    "offered": "place proposée",
+    "requested": "demande en attente"
+  },
+  "hours": "de {from} à {until}",
+  "effects": {
+    "series": "Pendant ces jours, ses inscriptions régulières n'ajoutent pas de date, aucune place en liste d'attente ne lui est proposée, et l'inscrire demande de confirmer que vous savez qu'il est absent.",
+    "plain": "Pendant ces jours, aucune place en liste d'attente ne lui est proposée, et l'inscrire demande de confirmer que vous savez qu'il est absent."
+  },
+  "email": {
+    "sent": "{name} reçoit un email qui le lui dit.",
+    "none": "Ce membre n'a pas d'adresse email : prévenez-le vous-même."
+  },
+  "origin": {
+    "admin": "Enregistrée par l'organisation",
+    "member": "Indiquée par le membre"
+  },
+  "saved": {
+    "new": {
+      "one": "Absence enregistrée le {from}.",
+      "span": "Absence enregistrée du {from} au {until}."
+    },
+    "changed": {
+      "one": "Dates de l'absence modifiées : désormais le {from}.",
+      "span": "Dates de l'absence modifiées : désormais du {from} au {until}."
+    },
+    "cancelled": "{count, plural, =0 {Aucune inscription à annuler sur ces dates.} one {{count} inscription annulée.} other {{count} inscriptions annulées.}}",
+    "kept": "{count, plural, one {{count} reste, son délai d'annulation est passé :} other {{count} restent, leur délai d'annulation est passé :}}",
+    "emailed": "Un email part au membre avec ce détail.",
+    "notEmailed": "Aucun email n'a pu partir : prévenez le membre vous-même."
+  },
+  "end": {
+    "button": {
+      "started": "Terminer l'absence",
+      "upcoming": "Supprimer l'absence"
+    },
+    "question": {
+      "started": "Terminer aujourd'hui l'absence de {name} ?",
+      "upcoming": "Supprimer l'absence à venir de {name} ?"
+    },
+    "done": {
+      "started": "Absence terminée : le membre est de nouveau disponible dès aujourd'hui.",
+      "upcoming": "Absence supprimée."
+    }
+  },
+  "warning": "{count, plural, one {Cette inscription sera annulée : sa place pourra être reprise, elle ne revient pas si vous supprimez l'absence ensuite.} other {Ces {count} inscriptions seront annulées : leur place pourra être reprise, elles ne reviennent pas si vous supprimez l'absence ensuite.}}"
+}

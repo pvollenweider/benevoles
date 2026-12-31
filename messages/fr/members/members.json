@@ -88,5 +88,33 @@
     "delete": "Supprimer"
   },
   "shown": "{count} {count, plural, one {membre affiché} other {membres affichés}}.",
-  "shownRecords": "{count} {count, plural, one {fiche affichée} other {fiches affichées}}."
+  "shownRecords": "{count} {count, plural, one {fiche affichée} other {fiches affichées}}.",
+  "sorting": {
+    "none": "Tri réinitialisé",
+    "by": "Trié par {column}, {dir, select, asc {croissant} other {décroissant}}",
+    "columns": {
+      "firstName": "prénom",
+      "lastName": "nom",
+      "hoursTotal": "heures prévues",
+      "hoursAttested": "heures attestées",
+      "lastShiftDate": "dernière participation"
+    }
+  },
+  "bulk": {
+    "names": " : {names}",
+    "namesMore": " : {names} et {count} {count, plural, one {autre} other {autres}}",
+    "deleted": "{count, plural, =0 {Aucun membre supprimé.} one {{count} membre supprimé.} other {{count} membres supprimés.}}",
+    "deactivatedKept": "{count, plural, one {{count} désactivé car il a des inscriptions{names}.} other {{count} désactivés car ils ont des inscriptions{names}.}}",
+    "inactiveKept": "{count, plural, one {{count} déjà inactif, laissé tel quel{names}.} other {{count} déjà inactifs, laissés tels quels{names}.}}",
+    "kept": "{count, plural, one {{count} laissé car il a des inscriptions{names}. Vous pouvez l'effacer depuis sa fiche.} other {{count} laissés car ils ont des inscriptions{names}. Vous pouvez les effacer depuis leur fiche.}}",
+    "mergedKept": "{count, plural, one {{count} laissé car la fiche est fusionnée{names}.} other {{count} laissés car les fiches sont fusionnées{names}.}}",
+    "notFound": "{count, plural, one {{count} identifiant introuvable dans votre organisation.} other {{count} identifiants introuvables dans votre organisation.}}",
+    "deactivated": "{count, plural, =0 {Aucun membre désactivé.} one {{count} membre désactivé.} other {{count} membres désactivés.}}",
+    "inactive": "{count, plural, one {{count} déjà inactif.} other {{count} déjà inactifs.}}",
+    "merged": "{count, plural, one {{count} fiche fusionnée ignorée.} other {{count} fiches fusionnées ignorées.}}",
+    "deactivateKept": {
+      "unknown": "Désactiver les membres qui ne peuvent pas être supprimés (ceux qui ont des inscriptions)",
+      "known": "{count, plural, one {Désactiver le membre qui a des inscriptions : il ne peut pas être supprimé} other {Désactiver les {count} membres qui ont des inscriptions : ils ne peuvent pas être supprimés}}"
+    }
+  }
 }

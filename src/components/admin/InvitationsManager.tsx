@@ -76,7 +76,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
   // Who « Relancer » reaches now (#1105): no answer, and not emailed in the last 48 h.
   const remindable = useMemo(() => invites.filter((i, idx) => states[idx] === "no_answer" && !i.recentlyContacted).length, [invites, states])
   const remindWait = noAnswer - remindable
-  const remindHint = remindWaitHint({ eligible: remindable, recent: remindWait })
+  const remindHint = remindWaitHint(t, { eligible: remindable, recent: remindWait })
   const remindHintId = useId()
   const visibleInvites = useMemo(
     () => (filter === "all" ? invites : invites.filter((i, idx) => states[idx] === filter)),
@@ -136,7 +136,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
     if (!outcome.ok) { setRemindError(outcome.error); return }
     const data = outcome.data
     setConfirmingRemind(false)
-    setRemindResult(remindResultText(data))
+    setRemindResult(remindResultText(t, data))
     refresh()
   }
 
@@ -395,7 +395,7 @@ function InviteModal({
       return
     }
     const data = outcome.data
-    setResult({ kind: "ok", text: inviteResultText(data) })
+    setResult({ kind: "ok", text: inviteResultText(t, data) })
     setTimeout(onDone, 1500)
   }
 

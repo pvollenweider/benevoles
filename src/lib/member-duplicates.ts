@@ -159,6 +159,8 @@ export interface DuplicateMemberInput {
   mergedIntoId: string | null
 }
 
+export type DuplicateReason = "name" | "phone" | "phoneShared" | "email" | "emailShared" | "addressToVerify" | "birthDate"
+
 export interface DuplicatePair {
   memberIdA: string
   memberIdB: string
@@ -166,8 +168,8 @@ export interface DuplicatePair {
   signals: SignalKind[]
   /** Ranking only — never shown as a probability or exposed as a merge trigger. */
   score: number
-  /** Worded reasons, in French, following the issue's wording rules. */
-  reasons: string[]
+  /** Which sentences of memberDuplicates (« reasons ») say why, following the issue's wording rules. */
+  reasons: DuplicateReason[]
 }
 
 function pairKey(idA: string, idB: string): string {
@@ -213,32 +215,14 @@ function pairScore(signals: SignalKind[]): number {
   return signals.includes("name") ? sum + 5 : sum
 }
 
-function reasonsFor(signals: SignalKind[]): string[] {
+function reasonsFor(signals: SignalKind[]): DuplicateReason[] {
   const has = (k: SignalKind) => signals.includes(k)
-  const reasons: string[] = []
-  if (has("name")) {
-    reasons.push("Même nom et prénom, après normalisation : un homonyme n'est pas forcément la même personne.")
-  }
-  if (has("phone")) {
-    reasons.push(
-      has("name")
-        ? "Même numéro de téléphone, après normalisation."
-        : "Numéro partagé possible : un numéro commun (famille, standard) ne veut pas dire la même personne.",
-    )
-  }
-  if (has("email")) {
-    reasons.push(
-      has("name")
-        ? "Adresses email très proches l'une de l'autre : une faute de frappe est possible."
-        : "Adresse partagée possible : une adresse commune ne veut pas dire la même personne.",
-    )
-  }
-  if (has("address_to_verify")) {
-    reasons.push("L'une des deux fiches a une adresse à vérifier, proche de l'autre : fiches peut-être en double.")
-  }
-  if (has("birth_date")) {
-    reasons.push("Même date de naissance.")
-  }
+  const reasons: DuplicateReason[] = []
+  if (has("name")) reasons.push("name")
+  if (has("phone")) reasons.push(has("name") ? "phone" : "phoneShared")
+  if (has("email")) reasons.push(has("name") ? "email" : "emailShared")
+  if (has("address_to_verify")) reasons.push("addressToVerify")
+  if (has("birth_date")) reasons.push("birthDate")
   return reasons
 }
 

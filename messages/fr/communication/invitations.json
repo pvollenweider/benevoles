@@ -61,5 +61,19 @@
     "noEmail": "⚠ pas d'email",
     "confirmed": "Participation confirmée"
   },
-  "title": "Invitations"
+  "title": "Invitations",
+  "results": {
+    "invited": "{count, plural, one {{count} invité} other {{count} invités}}",
+    "already": "{count, plural, one {{count} déjà invité} other {{count} déjà invités}}",
+    "queued": "{count, plural, one {{count} email en cours d'envoi} other {{count} emails en cours d'envoi}}",
+    "noEmail": "{count} sans email",
+    "recent": "{count, plural, one {{count} invitation pas renvoyée : la précédente est partie il y a moins de 5 minutes, ou attend encore son tour.} other {{count} invitations pas renvoyées : la précédente est partie il y a moins de 5 minutes, ou attend encore son tour.}}",
+    "reminded": "{count, plural, =0 {Personne n'a été relancé.} one {{count} relance en cours d'envoi.} other {{count} relances en cours d'envoi.}}",
+    "recentlyReminded": "{count, plural, one {{count} personne invitée ou relancée il y a moins de 48 heures n'est pas relancée à nouveau.} other {{count} personnes invitées ou relancées il y a moins de 48 heures ne sont pas relancées à nouveau.}}",
+    "notAvailable": "{count, plural, one {{count} personne pas disponible non relancée.} other {{count} personnes pas disponibles non relancées.}}"
+  },
+  "remindHint": {
+    "nobody": "{count, plural, one {La personne sans créneau a été invitée ou relancée il y a moins de 48 heures : vous pourrez la relancer après ce délai.} other {Les {count} sans créneau ont été invités ou relancés il y a moins de 48 heures : vous pourrez les relancer après ce délai.}}",
+    "some": "{count, plural, one {{count} personne invitée ou relancée il y a moins de 48 heures ne sera pas relancée cette fois.} other {{count} personnes invitées ou relancées il y a moins de 48 heures ne seront pas relancées cette fois.}}"
+  }
 }

@@ -45,6 +45,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, confirmations** (#1981) : ce qu'une action va faire, dit avant de confirmer (supprimer un créneau, retirer des bénévoles, effacer un membre, suspendre une organisation…), prend aussi ses textes dans des fichiers à part, sans changement à l'écran. <!-- interne -->
 - **Catalogue de textes, étapes d'un événement** (#1981) : ce qu'il reste à faire, la vérification avant publication, « À traiter », « Ce qui demande votre attention » et le résumé d'une duplication prennent aussi leurs textes dans des fichiers à part, sans changement à l'écran. <!-- interne -->
 - **Catalogue de textes, journaux** (#1981) : les phrases du journal d'un événement, son récit, les noms de ses champs et de leurs valeurs, et les décisions du journal super admin sont aussi dans des fichiers à part, sans changement à l'écran. <!-- interne -->
+- **Catalogue de textes, membres et invitations** (#1981) : les phrases des absences d'un membre, de sa chronologie, des fiches fusionnées ou effacées, des actions groupées, des doublons et des résultats d'invitation sont aussi dans des fichiers à part, sans changement à l'écran. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé
