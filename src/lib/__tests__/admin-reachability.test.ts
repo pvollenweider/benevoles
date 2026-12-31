@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { adminReachability, noReachableAdmin, reachabilityNote, unreachableNote } from "../admin-reachability"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorInactivityStatus")
 
 const now = new Date("2026-10-10T12:00:00Z")
 const at = (iso: string) => new Date(iso)
@@ -12,8 +15,8 @@ describe("adminReachability (#811)", () => {
     ], now)
     expect(r).toEqual({ active: 2, toVerify: 1 })
     expect(noReachableAdmin(r)).toBe(false)
-    expect(reachabilityNote(r)).toBe("dont 1 adresse à vérifier")
-    expect(unreachableNote(r)).toBe("")
+    expect(reachabilityNote(t, r)).toBe("dont 1 adresse à vérifier")
+    expect(unreachableNote(t, r)).toBe("")
   })
 
   it("clears the flag when a later send to the same address was accepted", () => {
@@ -22,7 +25,7 @@ describe("adminReachability (#811)", () => {
       { addressHash: "a", outcome: "accepted_by_relay", createdAt: at("2026-10-01T00:00:00Z") },
     ], now)
     expect(r.toVerify).toBe(0)
-    expect(reachabilityNote(r)).toBeNull()
+    expect(reachabilityNote(t, r)).toBeNull()
   })
 
   it("keeps a temporary incident reachable: a new attempt is planned", () => {
@@ -34,16 +37,16 @@ describe("adminReachability (#811)", () => {
     const outcomes = ["a", "b"].map((h) => ({ addressHash: h, outcome: "rejected_permanent", createdAt: at("2026-10-01T00:00:00Z") }))
     const r = adminReachability(["a", "b"], outcomes, now)
     expect(noReachableAdmin(r)).toBe(true)
-    expect(reachabilityNote(r)).toBe("toutes les adresses refusées : aucun organisateur joignable")
-    expect(unreachableNote(r)).toContain("Aucun organisateur joignable")
-    expect(reachabilityNote(adminReachability(["a"], outcomes, now))).toBe("adresse refusée : organisateur injoignable")
+    expect(reachabilityNote(t, r)).toBe("toutes les adresses refusées : aucun organisateur joignable")
+    expect(unreachableNote(t, r)).toContain("Aucun organisateur joignable")
+    expect(reachabilityNote(t, adminReachability(["a"], outcomes, now))).toBe("adresse refusée : organisateur injoignable")
   })
 
   it("flags a space with no active administrator at all", () => {
     const r = adminReachability([], [], now)
     expect(noReachableAdmin(r)).toBe(true)
-    expect(reachabilityNote(r)).toBe("aucun organisateur actif")
-    expect(unreachableNote(r)).toContain("Aucun organisateur actif")
+    expect(reachabilityNote(t, r)).toBe("aucun organisateur actif")
+    expect(unreachableNote(t, r)).toContain("Aucun organisateur actif")
   })
 
   it("ignores outcomes older than the retention window and other addresses", () => {

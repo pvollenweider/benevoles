@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { prisma } from "@/lib/prisma"
-import { countBy, cumulativeRows, currentRows, type UsageRow } from "@/lib/usage-counters"
+import { countBy, cumulativeRows, currentRows, type CurrentUsageKey, type UsageMetricKey, type UsageRow } from "@/lib/usage-counters"
 import { INDICATOR_DAYS, UNUSED_AFTER_DAYS, type SignupFacts } from "@/lib/signup-indicators"
 import { PENDING_ORG_WHERE } from "@/lib/org-review"
 import { DAY_MS } from "@/lib/retention"
@@ -12,7 +12,7 @@ import { DAY_MS } from "@/lib/retention"
  * from src/lib/usage-counters.ts, never this module (it imports Prisma).
  */
 
-export async function loadPlatformUsage(): Promise<{ cumulative: UsageRow[]; current: UsageRow[] }> {
+export async function loadPlatformUsage(): Promise<{ cumulative: UsageRow<UsageMetricKey>[]; current: UsageRow<CurrentUsageKey>[] }> {
   const [counters, orgs, admins, members, events, sectorLeaders] = await Promise.all([
     prisma.platformCounter.findMany(),
     prisma.organization.groupBy({ by: ["active"], _count: { _all: true } }),
@@ -33,7 +33,7 @@ export async function loadPlatformUsage(): Promise<{ cumulative: UsageRow[]; cur
 }
 
 /** An organisation's cumulative counters (its current counts are already on its detail page). */
-export async function loadOrganizationCumulative(organizationId: string): Promise<UsageRow[]> {
+export async function loadOrganizationCumulative(organizationId: string): Promise<UsageRow<UsageMetricKey>[]> {
   const counters = await prisma.organizationCounter.findMany({ where: { organizationId }, select: { metric: true, value: true } })
   return cumulativeRows(counters, "organization")
 }

@@ -16,5 +16,32 @@
     "noAnswer": "aucune réponse",
     "current": "actuelle",
     "older": "ancienne"
+  },
+  "sort": {
+    "reset": "Tri réinitialisé : ordre d'origine",
+    "video": {
+      "asc": "Trié par vidéo, croissant",
+      "desc": "Trié par vidéo, décroissant"
+    },
+    "revision": {
+      "asc": "Trié par révision, croissant",
+      "desc": "Trié par révision, décroissant"
+    },
+    "oui": {
+      "asc": "Trié par oui, croissant",
+      "desc": "Trié par oui, décroissant"
+    },
+    "non": {
+      "asc": "Trié par non, croissant",
+      "desc": "Trié par non, décroissant"
+    },
+    "total": {
+      "asc": "Trié par total, croissant",
+      "desc": "Trié par total, décroissant"
+    },
+    "utile": {
+      "asc": "Trié par pourcentage utile, croissant",
+      "desc": "Trié par pourcentage utile, décroissant"
+    }
   }
 }

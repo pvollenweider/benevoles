@@ -1,6 +1,6 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { decideSuspension, orgStatus, ORG_STATUS_LABELS } from "../org-suspension"
+import { decideSuspension, orgStatus } from "../org-suspension"
 import { liftSuspensionRecap, suspendOrgRecap, toggleOrgRecap } from "../action-recap"
 
 const now = new Date("2026-10-09T10:00:00Z")
@@ -14,7 +14,7 @@ describe("organisation suspension for abuse (#810)", () => {
     expect(orgStatus(inactive)).toBe("inactive")
     expect(orgStatus(suspended)).toBe("suspended")
     expect(orgStatus({ active: false, suspendedAt: "2026-10-01T00:00:00.000Z" })).toBe("suspended")
-    expect(ORG_STATUS_LABELS.suspended).toBe("Suspendue")
+    expect(textsOf("operatorOrg")("status.suspended")).toBe("Suspendue")
   })
 
   it("suspends with a reason: deactivated, dated, queued emails cancelled, logged", () => {

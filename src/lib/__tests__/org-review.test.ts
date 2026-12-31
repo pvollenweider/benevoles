@@ -1,7 +1,7 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { abandonedSignupSpaceWhere, decideReview, pendingSummary, PENDING_ORG_WHERE } from "../org-review"
-import { orgStatus, ORG_STATUS_LABELS } from "../org-suspension"
+import { orgStatus } from "../org-suspension"
 import { approveOrgRecap, refuseOrgRecap } from "../action-recap"
 
 const now = new Date("2026-10-09T12:00:00Z")
@@ -16,7 +16,7 @@ describe("review of a space awaiting validation (#810, part 4c)", () => {
     expect(orgStatus({ active: true, suspendedAt: null })).toBe("active") // grants not read: granted
     expect(orgStatus({ ...pending, active: false })).toBe("inactive")
     expect(orgStatus({ ...pending, active: false, suspendedAt: now })).toBe("suspended")
-    expect(ORG_STATUS_LABELS.pending).toBe("En attente de validation")
+    expect(textsOf("operatorOrg")("status.pending")).toBe("En attente de validation")
   })
 
   it("approves with both grants, or refuses; only a pending space, only a known decision", () => {

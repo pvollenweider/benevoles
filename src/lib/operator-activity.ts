@@ -15,6 +15,10 @@
 import { dateText, dayOfMonthText } from "@/lib/dates"
 import { APP_TIME_ZONE } from "./time-zone"
 import { isoDay } from "./iso-day"
+import type { useTranslations } from "next-intl"
+
+/** The sentences of messages/fr/operator/operator-stats.json. */
+type StatsTexts = ReturnType<typeof useTranslations<"operatorStats">>
 
 const DAY_MS = 86_400_000
 
@@ -103,12 +107,6 @@ export function eventWindowCounts(events: readonly EventWindowFacts[], now: Date
 /** The situation shown in the 10-next-events table: the window category, or « plus tard ». */
 export type UpcomingSituation = "now" | "soon7" | "soon30" | "later"
 
-export const UPCOMING_SITUATION_LABELS: Record<UpcomingSituation, string> = {
-  now: "En cours",
-  soon7: "Début dans les 7 jours",
-  soon30: "Début dans 8 à 30 jours",
-  later: "Début dans plus de 30 jours",
-}
 
 /**
  * Where a published event of the 10-next-events list stands. The list only contains events ending
@@ -170,61 +168,42 @@ export type PeriodComparison = {
   /** Percentage change, null when the previous period had no registration (no division by zero). */
   percent: number | null
   direction: "up" | "down" | "flat"
-  /** A short French phrase, never colour alone: « en hausse de 25 % par rapport à la période précédente ». */
-  text: string
 }
 
-function registrations(count: number): string {
-  return `${count} inscription${count > 1 ? "s" : ""}`
-}
 
 /** One period against the previous one of the same length. */
 export function comparePeriods(current: number, previous: number): PeriodComparison {
   const c = Math.max(0, Math.round(current))
   const p = Math.max(0, Math.round(previous))
   const delta = c - p
-  const direction = delta > 0 ? "up" : delta < 0 ? "down" : "flat"
-  if (p === 0) {
-    return {
-      current: c,
-      previous: p,
-      delta,
-      percent: null,
-      direction,
-      text: c === 0 ? "aucune inscription sur les deux périodes" : "aucune inscription sur la période précédente",
-    }
-  }
-  const percent = Math.round((delta / p) * 100)
-  if (percent === 0) {
-    return {
-      current: c,
-      previous: p,
-      delta,
-      percent,
-      direction,
-      text: delta === 0 ? "stable par rapport à la période précédente" : `${delta > 0 ? "+" : ""}${delta} inscription${Math.abs(delta) > 1 ? "s" : ""} par rapport à la période précédente`,
-    }
-  }
   return {
     current: c,
     previous: p,
     delta,
-    percent,
-    direction,
-    text: `${delta > 0 ? "en hausse" : "en baisse"} de ${Math.abs(percent)} % par rapport à la période précédente`,
+    percent: p === 0 ? null : Math.round((delta / p) * 100),
+    direction: delta > 0 ? "up" : delta < 0 ? "down" : "flat",
   }
 }
 
-export type ActivityRow = { key: "hour" | "day" | "week"; label: string; current: number; comparison: PeriodComparison }
+/** The comparison in words, never colour alone: « en hausse de 25 % par rapport à la période précédente ». */
+export function comparisonText(t: StatsTexts, { current, delta, percent }: PeriodComparison): string {
+  if (percent === null) return t(current === 0 ? "activity.change.none" : "activity.change.new")
+  if (delta === 0) return t("activity.change.same")
+  // Less than half a percent: the number of registrations says more than « 0 % ».
+  if (percent === 0) return t(delta > 0 ? "activity.change.more" : "activity.change.fewer", { count: Math.abs(delta) })
+  return t(delta > 0 ? "activity.change.up" : "activity.change.down", { percent: Math.abs(percent) })
+}
+
+export type ActivityRow = { key: "hour" | "day" | "week"; current: number; comparison: PeriodComparison }
 
 /** The three rows of the activity table, each with its previous period. */
 export function activityRows(counts: ActivityCounts): ActivityRow[] {
-  const rows: { key: ActivityRow["key"]; label: string; current: number; previous: number }[] = [
-    { key: "hour", label: "Dernière heure", current: counts.lastHour, previous: counts.previousHour },
-    { key: "day", label: "Dernières 24 heures", current: counts.last24h, previous: counts.previous24h },
-    { key: "week", label: "7 derniers jours", current: counts.last7d, previous: counts.previous7d },
+  const rows: { key: ActivityRow["key"]; current: number; previous: number }[] = [
+    { key: "hour", current: counts.lastHour, previous: counts.previousHour },
+    { key: "day", current: counts.last24h, previous: counts.previous24h },
+    { key: "week", current: counts.last7d, previous: counts.previous7d },
   ]
-  return rows.map((row) => ({ key: row.key, label: row.label, current: row.current, comparison: comparePeriods(row.current, row.previous) }))
+  return rows.map((row) => ({ key: row.key, current: row.current, comparison: comparePeriods(row.current, row.previous) }))
 }
 
 export type HourBucket = {
@@ -246,20 +225,16 @@ export function busiestHour(buckets: readonly HourBucket[]): HourBucket | null {
   return best
 }
 
-/** « jeudi 9 juillet, de 18h à 19h » for a bucket returned by the SQL aggregate. */
-export function hourBucketLabel(hour: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2})/.exec(hour)
-  if (!match) return hour
-  const [, year, month, day, localHour] = match
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
-  const start = Number(localHour)
-  const next = (start + 1) % 24
-  return `${dateText(date, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })}, de ${start}h à ${next}h`
-}
-
-export function busiestHourSentence(bucket: HourBucket | null): string {
-  if (!bucket) return "Aucune inscription sur les 7 derniers jours."
-  return `${hourBucketLabel(bucket.hour)} : ${registrations(bucket.count)}`
+/** « jeudi 9 juillet, de 18h à 19h : 12 inscriptions » for a bucket returned by the SQL aggregate. */
+export function busiestHourSentence(t: StatsTexts, bucket: HourBucket | null): string {
+  if (!bucket) return t("activity.quiet")
+  const [year, month, day, start] = bucket.hour.split(/[-T ]/).map(Number)
+  return t("activity.hour", {
+    day: dateText(new Date(Date.UTC(year, month - 1, day)), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }),
+    start: String(start),
+    end: String((start + 1) % 24),
+    count: bucket.count,
+  })
 }
 
 // ── Calendar day offsets ────────────────────────────────────────────────────────────────────

@@ -4,6 +4,7 @@
 import operatorBeta from "../../../messages/fr/operator/operator-beta.json"
 import operatorConfirmations from "../../../messages/fr/operator/operator-confirmations.json"
 import operatorHealth from "../../../messages/fr/operator/operator-health.json"
+import operatorInactivityStatus from "../../../messages/fr/operator/operator-inactivity-status.json"
 import operatorInactivity from "../../../messages/fr/operator/operator-inactivity.json"
 import operatorJournal from "../../../messages/fr/operator/operator-journal.json"
 import operatorLimits from "../../../messages/fr/operator/operator-limits.json"
@@ -16,6 +17,7 @@ import operatorShell from "../../../messages/fr/operator/operator-shell.json"
 import operatorSignup from "../../../messages/fr/operator/operator-signup.json"
 import operatorStats from "../../../messages/fr/operator/operator-stats.json"
 import operatorUpdates from "../../../messages/fr/operator/operator-updates.json"
+import operatorUsage from "../../../messages/fr/operator/operator-usage.json"
 import operatorVideos from "../../../messages/fr/operator/operator-videos.json"
 
 /** The views of messages/fr/operator/, one file each. */
@@ -24,6 +26,7 @@ export const operatorViews = {
   operatorConfirmations,
   operatorHealth,
   operatorInactivity,
+  operatorInactivityStatus,
   operatorJournal,
   operatorLimits,
   operatorLoad,
@@ -35,5 +38,6 @@ export const operatorViews = {
   operatorSignup,
   operatorStats,
   operatorUpdates,
+  operatorUsage,
   operatorVideos,
 }

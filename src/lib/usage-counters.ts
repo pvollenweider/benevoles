@@ -15,29 +15,33 @@
 
 /** The metrics the triggers count; `key` is the `metric` column, set by the migration. */
 export const USAGE_METRICS = [
-  { key: "organizations", label: "Organisations créées", platformOnly: true },
-  { key: "events", label: "Événements créés", platformOnly: false },
-  { key: "shifts", label: "Créneaux créés", platformOnly: false },
-  { key: "registrations", label: "Inscriptions enregistrées", platformOnly: false },
-  { key: "members", label: "Membres ajoutés", platformOnly: false },
-  { key: "admins", label: "Comptes organisateurs créés", platformOnly: false },
-  { key: "sector_leaders", label: "Responsables de secteur désignés", platformOnly: false },
-  { key: "member_invites", label: "Invitations envoyées", platformOnly: false },
+  { key: "organizations", platformOnly: true },
+  { key: "events", platformOnly: false },
+  { key: "shifts", platformOnly: false },
+  { key: "registrations", platformOnly: false },
+  { key: "members", platformOnly: false },
+  { key: "admins", platformOnly: false },
+  { key: "sector_leaders", platformOnly: false },
+  { key: "member_invites", platformOnly: false },
 ] as const
 
 export type UsageMetricKey = (typeof USAGE_METRICS)[number]["key"]
 
-export type UsageRow = { key: string; label: string; value: number }
+/** A count and its key: the label is `ever.<key>` or `now.<key>` of messages/fr/operator/operator-usage.json. */
+export type UsageRow<K extends string = string> = { key: K; value: number }
+
+export type CurrentUsageKey =
+  | "organizations_active" | "organizations_inactive" | "events_published" | "events_draft" | "events_archived"
+  | "members_active" | "members_inactive" | "admins_owners" | "admins_organizers" | "admins_super" | "sector_leaders"
 
 /**
  * The cumulative rows in the order of USAGE_METRICS, 0 for a metric not counted yet, unknown metrics
  * ignored; the organisation scope leaves out the platform-only ones.
  */
-export function cumulativeRows(counters: readonly { metric: string; value: bigint | number }[], scope: "platform" | "organization"): UsageRow[] {
+export function cumulativeRows(counters: readonly { metric: string; value: bigint | number }[], scope: "platform" | "organization"): UsageRow<UsageMetricKey>[] {
   const byMetric = new Map(counters.map((c) => [c.metric, Number(c.value)]))
   return USAGE_METRICS.filter((m) => scope === "platform" || !m.platformOnly).map((m) => ({
     key: m.key,
-    label: m.label,
     value: byMetric.get(m.key) ?? 0,
   }))
 }
@@ -52,19 +56,19 @@ export type CurrentCounts = {
 }
 
 /** The « en ce moment » rows of the platform page, in reading order. */
-export function currentRows(c: CurrentCounts): UsageRow[] {
+export function currentRows(c: CurrentCounts): UsageRow<CurrentUsageKey>[] {
   return [
-    { key: "organizations_active", label: "Organisations actives", value: c.organizations.active },
-    { key: "organizations_inactive", label: "Organisations désactivées", value: c.organizations.inactive },
-    { key: "events_published", label: "Événements publiés", value: c.events.published },
-    { key: "events_draft", label: "Événements en brouillon", value: c.events.draft },
-    { key: "events_archived", label: "Événements archivés", value: c.events.archived },
-    { key: "members_active", label: "Membres actifs", value: c.members.active },
-    { key: "members_inactive", label: "Membres désactivés", value: c.members.inactive },
-    { key: "admins_owners", label: "Propriétaires", value: c.admins.owners },
-    { key: "admins_organizers", label: "Organisateurs", value: c.admins.organizers },
-    { key: "admins_super", label: "Super admins", value: c.admins.superAdmins },
-    { key: "sector_leaders", label: "Responsables de secteur", value: c.sectorLeaders },
+    { key: "organizations_active", value: c.organizations.active },
+    { key: "organizations_inactive", value: c.organizations.inactive },
+    { key: "events_published", value: c.events.published },
+    { key: "events_draft", value: c.events.draft },
+    { key: "events_archived", value: c.events.archived },
+    { key: "members_active", value: c.members.active },
+    { key: "members_inactive", value: c.members.inactive },
+    { key: "admins_owners", value: c.admins.owners },
+    { key: "admins_organizers", value: c.admins.organizers },
+    { key: "admins_super", value: c.admins.superAdmins },
+    { key: "sector_leaders", value: c.sectorLeaders },
   ]
 }
 

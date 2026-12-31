@@ -71,7 +71,8 @@ vi.mock("@/lib/auto-approval-server", async (importOriginal) => {
 })
 
 import { APP_TIME_ZONE } from "@/lib/time-zone"
-import { addCalendarDays, autoApprovalBudgetDay, autoApprovalDayInZone, autoApprovalDayLabel, AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_HOSTED_ONLY, AUTO_APPROVAL_SETTING_KEY, AUTO_APPROVAL_UNTIL_REFUSED } from "@/lib/auto-approval"
+import { addCalendarDays, autoApprovalBudgetDay, autoApprovalDayInZone, autoApprovalDayLabel, AUTO_APPROVAL_SETTING_KEY } from "@/lib/auto-approval"
+import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_HOSTED_ONLY, AUTO_APPROVAL_UNTIL_REFUSED } from "@/lib/auto-approval-answer"
 
 const PUT_URL = "http://localhost/api/super-admin/auto-approval"
 const json = (method: string, body?: unknown) => new Request(PUT_URL, {
@@ -248,7 +249,7 @@ describe("the automatic validation routes (#1371)", () => {
     expect(res.status).toBe(200)
     const view = await res.json()
     expect(view.state).toBe("cut_off")
-    expect(view.cutOffNotice).toBeNull()
+    expect(view.cutOffUnseen).toBe(false)
     expect(store.setting?.value).toMatchObject({ cutOffAt, cutOffSeenAt: expect.any(String) })
     expect(store.logs).toEqual([expect.objectContaining({
       action: "auto_approval.notice_dismissed",

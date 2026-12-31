@@ -8,7 +8,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
-import { formatCount, type UsageRow } from "@/lib/usage-counters"
+import { formatCount } from "@/lib/usage-counters"
 import { loadPlatformUsage, loadSignupFacts, loadSignupSources } from "@/lib/usage-stats"
 import { signupSourceRows } from "@/lib/signup-source"
 import { signupIndicatorRows } from "@/lib/signup-indicators"
@@ -16,7 +16,7 @@ import { observePastEvents } from "@/lib/past-event-retention-data"
 import { PAST_EVENT_RETENTION_YEARS, pastEventRetentionMode } from "@/lib/past-event-retention"
 import { loadOperatorActivity, type NextEventRow, type OperatorActivity } from "@/lib/operator-activity-data"
 import { loadOperatorLoad } from "@/lib/operator-load-data"
-import { busiestHourSentence, eventDatesLabel, UPCOMING_SITUATION_LABELS } from "@/lib/operator-activity"
+import { busiestHourSentence, comparisonText, eventDatesLabel } from "@/lib/operator-activity"
 import OperatorLoadChart from "@/components/super-admin/OperatorLoadChart"
 import PastEventRetentionTable from "@/components/super-admin/PastEventRetentionTable"
 import ViewTexts from "@/i18n/ViewTexts"
@@ -51,7 +51,7 @@ const SECTIONS = [
  * The chart carries its own period/event detail, then a single merged list of the 10 next events.
  */
 export default async function StatsPage() {
-  const t = await getTranslations("operatorStats")
+  const [t, tUsage] = await Promise.all([getTranslations("operatorStats"), getTranslations("operatorUsage")])
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -64,7 +64,7 @@ export default async function StatsPage() {
     loadOperatorActivity(),
     loadOperatorLoad(),
   ])
-  const signup = signupIndicatorRows(signupFacts)
+  const signup = signupIndicatorRows(t, signupFacts)
 
   return (
     <div className="space-y-8">
@@ -123,13 +123,13 @@ export default async function StatsPage() {
             title={t("ever.title")}
             intro={t("ever.intro")}
             details={t("ever.details")}
-            rows={cumulative}
+            rows={cumulative.map((row) => ({ ...row, label: tUsage(`ever.${row.key}`) }))}
           />
           <UsageTable
             id="stats-current"
             title={t("now.title")}
             intro={t("now.intro")}
-            rows={current}
+            rows={current.map((row) => ({ ...row, label: tUsage(`now.${row.key}`) }))}
           />
           <UsageTable
             id="stats-signup"
@@ -223,9 +223,9 @@ function ActivityPanel({ activity }: { activity: OperatorActivity["activity"] })
           <tbody className="divide-y divide-gray-100">
             {activity.rows.map((row) => (
               <tr key={row.key}>
-                <th scope="row" className="px-4 py-2 text-left font-normal text-gray-900">{row.label}</th>
+                <th scope="row" className="px-4 py-2 text-left font-normal text-gray-900">{t(`activity.rows.${row.key}`)}</th>
                 <td className="px-4 py-2 text-right tabular-nums font-medium text-gray-900">{formatCount(row.current)}</td>
-                <td className="px-4 py-2 text-gray-700">{row.comparison.text}</td>
+                <td className="px-4 py-2 text-gray-700">{comparisonText(t, row.comparison)}</td>
               </tr>
             ))}
           </tbody>
@@ -233,7 +233,7 @@ function ActivityPanel({ activity }: { activity: OperatorActivity["activity"] })
       </div>
       <dl className="grid gap-x-6 gap-y-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <dt className="font-normal text-gray-900">{t("activity.busiest")}</dt>
-        <dd className="tabular-nums text-gray-700">{busiestHourSentence(activity.busiestHour)}</dd>
+        <dd className="tabular-nums text-gray-700">{busiestHourSentence(t, activity.busiestHour)}</dd>
         <dt className="font-normal text-gray-900">{t("activity.outbox")}</dt>
         <dd className="tabular-nums text-gray-700">{formatCount(activity.outboxWaiting)}</dd>
       </dl>
@@ -289,7 +289,7 @@ function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
                     </Link>
                   </th>
                   <td className="px-4 py-2 text-gray-700">{eventDatesLabel(row.startDate, row.endDate)}</td>
-                  <td className="px-4 py-2 text-gray-700">{UPCOMING_SITUATION_LABELS[row.situation]}</td>
+                  <td className="px-4 py-2 text-gray-700">{t(`next.situations.${row.situation}`)}</td>
                   <td className="px-4 py-2 text-right tabular-nums text-gray-900">{row.shifts}</td>
                   <td className="px-4 py-2 text-right tabular-nums text-gray-900">{row.registrations}</td>
                   <td className="px-4 py-2 text-right tabular-nums text-gray-900">
@@ -310,7 +310,7 @@ function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
   )
 }
 
-function UsageTable({ id, title, intro, details, rows }: { id: string; title: string; intro?: string; details?: ReactNode; rows: (UsageRow | { key: string; label: string; value: string | number })[] }) {
+function UsageTable({ id, title, intro, details, rows }: { id: string; title: string; intro?: string; details?: ReactNode; rows: { key: string; label: string; value: string | number }[] }) {
   const t = useTranslations("operatorStats")
   return (
     <section className="space-y-2" aria-labelledby={id}>

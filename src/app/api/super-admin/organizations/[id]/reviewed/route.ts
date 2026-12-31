@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { isHostedService } from "@/lib/site"
-import { AUTO_APPROVAL_HOSTED_ONLY } from "@/lib/auto-approval"
+import { AUTO_APPROVAL_HOSTED_ONLY } from "@/lib/auto-approval-answer"
 import { markAutoApprovalReviewed } from "@/lib/auto-approval-server"
 
 /**

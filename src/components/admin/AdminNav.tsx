@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -11,16 +12,17 @@ import UserMenu from "./UserMenu"
 import { SEARCH_MAX_LENGTH } from "@/lib/admin-search"
 
 const LINKS = [
-  { href: "/admin/dashboard", match: "/admin/dashboard", label: "Tableau de bord" },
-  { href: "/admin/events", match: "/admin/events", label: "Événements" },
-  { href: "/admin/members", match: "/admin/members", label: "Membres" },
-  { href: "/admin/settings/admins", match: "/admin/settings", label: "Paramètres" },
-]
+  { href: "/admin/dashboard", match: "/admin/dashboard", key: "dashboard" },
+  { href: "/admin/events", match: "/admin/events", key: "events" },
+  { href: "/admin/members", match: "/admin/members", key: "members" },
+  { href: "/admin/settings/admins", match: "/admin/settings", key: "settings" },
+] as const
 
 // Below `md` the links don't fit on one row next to the user menu (#361): they move behind a
 // "Menu" button that shows them as a list under the bar. A disclosure (aria-expanded + a plain
 // list of links), not role="menu": these are navigation links, read and tabbed through as such.
 export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }: { userName: string; role?: string; orgName?: string; pendingSpaces?: number }) {
+  const t = useTranslations("adminNavigation")
   const pathname = usePathname()
   const isSuperAdmin = role === "super_admin"
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -124,18 +126,18 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
   }
 
   return (
-    <nav aria-label="Navigation de l'administration" className="bg-white border-b border-gray-200 px-4 print:hidden">
+    <nav aria-label={t("label")} className="bg-white border-b border-gray-200 px-4 print:hidden">
       <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 h-14">
         <div className="flex items-center gap-4 lg:gap-6 min-w-0">
           <Link href="/admin/dashboard" className={`font-semibold text-gray-900 text-sm truncate ${focusRing}`}>
-            {orgName ?? "Admin"}
+            {orgName ?? t("home")}
           </Link>
           <div className="hidden md:flex items-center gap-4 lg:gap-6 shrink-0">
             {LINKS.map((l) => {
               const active = pathname.startsWith(l.match)
               return (
                 <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={linkClass(active)}>
-                  {l.label}
+                  {t(`links.${l.key}`)}
                 </Link>
               )
             })}
@@ -145,20 +147,20 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
           <div className="hidden md:flex items-center gap-3 lg:gap-4">
             {!onSearchPage && !searchOpen && (
               // Still a search landmark while closed, so it's found by landmark navigation.
-              <div role="search" aria-label="Recherche globale">
+              <div role="search" aria-label={t("search.label")}>
               <button
                 ref={searchToggleRef}
                 type="button"
                 onClick={openSearch}
                 aria-keyshortcuts="Control+K Meta+K"
-                title="Ctrl+K ou ⌘K"
+                title={t("search.keys")}
                 className="inline-flex items-center justify-center w-8 h-8 text-gray-700 rounded-lg hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
               >
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
                   <circle cx="8.5" cy="8.5" r="5.5" />
                   <path d="m13 13 4 4" strokeLinecap="round" />
                 </svg>
-                <span className="sr-only">Rechercher</span>
+                <span className="sr-only">{t("search.open")}</span>
               </button>
               </div>
             )}
@@ -166,7 +168,7 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
               <form
                 ref={searchFormRef}
                 role="search"
-                aria-label="Recherche globale"
+                aria-label={t("search.label")}
                 action="/admin/search"
                 className="flex"
                 onKeyDown={(e) => {
@@ -183,14 +185,14 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
                   if (!searchRef.current?.value) setSearchOpen(false)
                 }}
               >
-                <label htmlFor="admin-search" className="sr-only">Rechercher un bénévole, un événement ou un poste</label>
+                <label htmlFor="admin-search" className="sr-only">{t("search.field")}</label>
                 <input
                   ref={searchRef}
                   id="admin-search"
                   type="search"
                   name="q"
                   maxLength={SEARCH_MAX_LENGTH}
-                  placeholder="Rechercher"
+                  placeholder={t("search.placeholder")}
                   aria-keyshortcuts="Control+K Meta+K"
                   className="w-32 lg:w-48 border border-gray-500 rounded-l-lg px-2.5 py-1.5 text-sm placeholder:text-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
                 />
@@ -203,14 +205,13 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
                     <circle cx="8.5" cy="8.5" r="5.5" />
                     <path d="m13 13 4 4" strokeLinecap="round" />
                   </svg>
-                  <span className="sr-only">Rechercher</span>
+                  <span className="sr-only">{t("search.submit")}</span>
                 </button>
               </form>
             )}
             {isSuperAdmin && <SuperAdminMenu pendingSpaces={pendingSpaces} />}
             <Link href="/doc/admin" target="_blank" className="text-xs whitespace-nowrap text-gray-500 hover:text-gray-800 underline underline-offset-2">
-              Aide
-              <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+              {t.rich("help", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </Link>
           </div>
           <UserMenu userName={userName} isSuperAdmin={isSuperAdmin} />
@@ -223,28 +224,28 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
             className="md:hidden inline-flex items-center gap-1.5 min-h-11 px-2 text-sm text-gray-700 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             <span aria-hidden="true">{mobileOpen ? "✕" : "☰"}</span>
-            Menu
+            {t("menu")}
           </button>
         </div>
       </div>
 
       <div ref={panelRef} id={panelId} hidden={!mobileOpen} className="md:hidden border-t border-gray-100 -mx-4 py-1">
-        {!onSearchPage && <form role="search" aria-label="Recherche globale" action="/admin/search" className="flex gap-2 px-4 py-2">
-          <label htmlFor="admin-search-mobile" className="sr-only">Rechercher un bénévole, un événement ou un poste</label>
+        {!onSearchPage && <form role="search" aria-label={t("search.label")} action="/admin/search" className="flex gap-2 px-4 py-2">
+          <label htmlFor="admin-search-mobile" className="sr-only">{t("search.field")}</label>
           <input
             ref={mobileSearchRef}
             id="admin-search-mobile"
             type="search"
             name="q"
             maxLength={SEARCH_MAX_LENGTH}
-            placeholder="Rechercher"
+            placeholder={t("search.placeholder")}
             className="flex-1 min-w-0 min-h-11 border border-gray-500 rounded-lg px-3 text-sm placeholder:text-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
           />
           <button
             type="submit"
             className="min-h-11 px-3 text-sm font-medium text-blue-700 border border-gray-500 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Rechercher
+            {t("search.submit")}
           </button>
         </form>}
         <ul>
@@ -253,7 +254,7 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
             return (
               <li key={l.href}>
                 <Link href={l.href} aria-current={active ? "page" : undefined} onClick={onPanelLink(active)} className={mobileLinkClass(active)}>
-                  {l.label}
+                  {t(`links.${l.key}`)}
                 </Link>
               </li>
             )
@@ -263,15 +264,14 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
             return (
               <li key={item.href}>
                 <Link href={item.href} aria-current={active ? "page" : undefined} onClick={onPanelLink(active)} className={mobileLinkClass(active)}>
-                  {superAdminItemLabel(item, pendingSpaces)} <span className="ml-1.5 text-xs text-purple-700">Super admin</span>
+                  {superAdminItemLabel(t, item.key, pendingSpaces)} <span className="ml-1.5 text-xs text-purple-700">{t("operator.badge")}</span>
                 </Link>
               </li>
             )
           })}
           <li>
             <Link href="/doc/admin" target="_blank" onClick={onPanelLink(false)} className={mobileLinkClass(false)}>
-              Aide
-              <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+              {t.rich("help", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </Link>
           </li>
         </ul>

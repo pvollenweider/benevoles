@@ -13,7 +13,11 @@
  * enabled yet. Pure, Prisma-free.
  */
 
-import { procedureView, type ProcedureInput } from "./org-inactivity-steps"
+import { BLOCK_AFTER_DAYS, procedureView, type ProcedureInput } from "./org-inactivity-steps"
+import type { useTranslations } from "next-intl"
+
+/** The sentences of messages/fr/operator/operator-inactivity-status.json. */
+type Texts = ReturnType<typeof useTranslations<"operatorInactivityStatus">>
 
 export type InactivityMode = "off" | "report" | "on"
 
@@ -31,11 +35,11 @@ export const INACTIVITY_MONTHS = 18
  * confirmed, so these are the earliest dates, never a promise.
  */
 export const INACTIVITY_STEPS = [
-  { key: "first", label: "1er email « Souhaitez-vous conserver votre espace ? »", days: 0 },
-  { key: "second", label: "2e rappel", days: 30 },
-  { key: "last", label: "Dernier rappel", days: 60 },
-  { key: "deactivate", label: "Désactivation", days: 75 },
-  { key: "erase", label: "Effacement définitif", days: 165 },
+  { key: "first", days: 0 },
+  { key: "second", days: 30 },
+  { key: "last", days: 60 },
+  { key: "deactivate", days: 75 },
+  { key: "erase", days: 165 },
 ] as const
 
 export type InactivityStepKey = (typeof INACTIVITY_STEPS)[number]["key"]
@@ -60,7 +64,7 @@ export type InactivityFacts = {
 export type InactivityAssessment =
   | { state: "excluded"; reason: "suspended" | "deactivated" | "exempt" | "upcoming-event" }
   | { state: "active"; firstEmailAt: Date }
-  | { state: "due"; step: InactivityStepKey; stepLabel: string; firstEmailAt: Date; nextStep: { key: InactivityStepKey; label: string; at: Date } | null }
+  | { state: "due"; step: InactivityStepKey; firstEmailAt: Date; nextStep: { key: InactivityStepKey; at: Date } | null }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -93,9 +97,8 @@ export function assessInactivity(f: InactivityFacts, now: Date, fallback: Date =
   return {
     state: "due",
     step: step.key,
-    stepLabel: step.label,
     firstEmailAt,
-    nextStep: next ? { key: next.key, label: next.label, at: new Date(firstEmailAt.getTime() + next.days * DAY_MS) } : null,
+    nextStep: next ? { key: next.key, at: new Date(firstEmailAt.getTime() + next.days * DAY_MS) } : null,
   }
 }
 
@@ -135,6 +138,7 @@ export function isMeaningfulWrite(model: string, operation: string): boolean {
  * `day` formats a date (the page's time zone); `now` tells a running postponement from an old one.
  */
 export function inactivityStatusText(
+  t: Texts,
   info: {
     lastActivityAt: Date | null
     postponedUntil: Date | null
@@ -147,57 +151,49 @@ export function inactivityStatusText(
   now: Date,
   day: (d: Date) => string,
 ): string {
-  const last = `Dernière activité : ${info.lastActivityAt ? `le ${day(info.lastActivityAt)}` : "jamais mesurée"}.`
-  if (mode === "off") return `${last} La vérification est désactivée (ORG_INACTIVITY=off).`
+  const last = info.lastActivityAt ? t("last", { date: day(info.lastActivityAt) }) : t("lastUnknown")
+  const say = (...sentences: (string | null)[]) => [last, ...sentences].filter((sentence) => sentence !== null).join(" ")
+  if (mode === "off") return say(t("off"))
   const a = info.assessment
-  if (info.deactivatedAt) return `${last} Désactivée faute de réponse le ${day(info.deactivatedAt)} ; ses organisateurs peuvent la réactiver depuis la page de connexion.`
-  if (info.procedure && a.state === "due") {
-    const paused = mode === "report" ? " Mode observation : la procédure est en pause, rien de plus n'est envoyé ni désactivé." : ""
-    return `${last} ${procedureText(info.procedure, now, day)}${paused}`
-  }
-  if (a.state === "excluded") {
-    const why = {
-      suspended: "Organisation suspendue : la vérification ne la concerne pas.",
-      deactivated: "Organisation désactivée : la vérification ne la concerne pas.",
-      exempt: "Elle ne sera jamais désactivée automatiquement.",
-      "upcoming-event": "Un événement est à venir ou en cours : rien ne se passe avant qu'il soit terminé.",
-    }[a.reason]
-    return `${last} ${why}`
-  }
-  const postponed = info.postponedUntil && info.postponedUntil.getTime() > now.getTime() ? info.postponedUntil : null
-  const hold = postponed ? ` Reporté jusqu'au ${day(postponed)}.` : ""
-  if (a.state === "active") return `${last}${hold} Premier email « Souhaitez-vous conserver votre espace ? » prévu le ${day(a.firstEmailAt)}.`
-  const observe = mode === "report" ? " Mode observation : rien n'est envoyé." : ""
-  return `${last}${hold} Premier email dû le ${day(a.firstEmailAt)} ; étape atteinte : ${a.stepLabel.charAt(0).toLowerCase()}${a.stepLabel.slice(1)}.${observe}`
+  if (info.deactivatedAt) return say(t("deactivated", { date: day(info.deactivatedAt) }))
+  if (info.procedure && a.state === "due") return say(procedureText(t, info.procedure, now, day), mode === "report" ? t("paused") : null)
+  if (a.state === "excluded") return say(t(`excluded.${a.reason}`))
+  const postponed = info.postponedUntil && info.postponedUntil.getTime() > now.getTime() ? t("postponed", { date: day(info.postponedUntil) }) : null
+  if (a.state === "active") return say(postponed, t("first", { date: day(a.firstEmailAt) }))
+  return say(postponed, t("due", { date: day(a.firstEmailAt), stage: t(`stagesInSentence.${a.step}`) }), mode === "report" ? t("observed") : null)
 }
 
-/** How the sentence of a blocked procedure starts; the list puts it in bold. */
-export const BLOCKED_PREFIX = "Procédure bloquée"
+type SentenceKey = "steps" | "next" | "planned" | `blocked.${"never" | "waiting" | "neverBefore" | "notBefore"}`
 
 /**
- * The procedure under way in words, for the operator (#1114): each message queued, sent or
- * blocked, the real planned date, and what blocks it. `day` formats in the organisation's zone.
+ * The procedure under way, sentence by sentence, for the operator (#1114): each message queued, sent
+ * or blocked, the real planned date, and what blocks it. `day` formats in the organisation's zone. The
+ * page puts what `<strong>` holds in bold; `procedureText` gives the plain text.
  */
-export function procedureText(p: ProcedureInput, now: Date, day: (d: Date) => string): string {
+export function procedureSentences(t: Texts, p: ProcedureInput, now: Date, day: (d: Date) => string): { key: SentenceKey; values: Record<string, string> }[] {
   const v = procedureView(p, now)
-  const steps = v.steps.map((s) => {
-    const label = s.label.charAt(0).toUpperCase() + s.label.slice(1)
-    return s.state === "sent" ? `${label} : envoyé le ${day(s.at)}` : s.state === "queued" ? `${label} : en file d'attente depuis le ${day(s.at)}` : `${label} : bloqué (en file d'attente depuis le ${day(s.at)})`
-  })
-  const done = steps.length > 0 ? `${steps.join(" ; ")}.` : ""
+  const state = { sent: "sent", queued: "queued", blocked: "stuck" } as const
+  const steps = v.steps.map((s) => t(state[s.state], { message: t(`messages.${s.step}`), date: day(s.at) }))
+  const done = steps.length > 0 ? [{ key: "steps" as const, values: { steps: steps.join(" ; ") } }] : []
   if (v.blocked) {
     // The outcome first: what the operator scans for.
-    const todo = "à traiter manuellement (vérifier les adresses des organisateurs, les contacter autrement, reporter la vérification ou l'exclure)"
-    if (v.blocked.reason === "legacy") {
-      const floor = v.plannedAt ? ` Elle ne pourrait de toute façon pas être désactivée avant le ${day(v.plannedAt)}.` : ""
-      return `${BLOCKED_PREFIX} : ${v.blocked.text}. Jamais de désactivation automatique pour elle : ${todo}.${done ? ` ${done}` : ""}${floor}`
-    }
-    const floor = v.plannedAt ? ` Désactivation au plus tôt le ${day(v.plannedAt)}, une fois débloquée.` : ""
-    return `${BLOCKED_PREFIX} : ${v.blocked.text}. Pas de désactivation tant que c'est le cas (une acceptation tardive fait reprendre la procédure) : ${todo}.${done ? ` ${done}` : ""}${floor}`
+    const legacy = v.blocked === "legacy"
+    return [
+      { key: legacy ? "blocked.never" : "blocked.waiting", values: { reason: t(`reasons.${v.blocked}`, { days: BLOCK_AFTER_DAYS }) } },
+      ...done,
+      ...(v.plannedAt ? [{ key: legacy ? "blocked.neverBefore" as const : "blocked.notBefore" as const, values: { date: day(v.plannedAt) } }] : []),
+    ]
   }
-  const next = v.next ? ` Prochain message (${v.next.label.toLowerCase()}) au plus tôt le ${day(v.next.at)}.` : ""
-  const planned = v.deadline && v.plannedAt ? ` Sans réponse d'ici le ${day(v.deadline)} inclus, désactivation au plus tôt le ${day(v.plannedAt)}.` : ""
-  return `${done}${next}${planned}`
+  return [
+    ...done,
+    ...(v.next ? [{ key: "next" as const, values: { message: t(`stagesInSentence.${v.next.step}`), date: day(v.next.at) } }] : []),
+    ...(v.deadline && v.plannedAt ? [{ key: "planned" as const, values: { deadline: day(v.deadline), date: day(v.plannedAt) } }] : []),
+  ]
+}
+
+/** The same sentences as one plain text. */
+export function procedureText(t: Texts, p: ProcedureInput, now: Date, day: (d: Date) => string): string {
+  return procedureSentences(t, p, now, day).map(({ key, values }) => t.markup(key, { ...values, strong: (chunks) => chunks })).join(" ")
 }
 
 /** Days between an automatic deactivation and the planned erasure (step « erase » minus « deactivate »). */

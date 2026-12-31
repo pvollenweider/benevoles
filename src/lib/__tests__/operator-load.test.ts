@@ -10,7 +10,6 @@ import {
   bucketCount,
   bucketIndexForDay,
   buildLoadRange,
-  countLabel,
   detailHeadingFor,
   eventBand,
   eventDetail,
@@ -24,14 +23,16 @@ import {
   niceStep,
   periodAriaLabel,
   periodEventRows,
-  periodQualifier,
+  periodWhen,
   periodTitle,
-  periodWord,
   rangeAnnouncement,
   type LoadDay,
   type LoadEvent,
   type OperatorLoadData,
 } from "../operator-load"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorLoad")
 
 // The pure logic of « Charge par jour » (#1415): symmetric window, week buckets cut at today,
 // distinct events, top five, event band clipping and the two round axes. No Prisma, no volunteer
@@ -68,10 +69,10 @@ describe("ranges", () => {
   it("describes the four ranges, with « Un mois » as the default", () => {
     expect(LOAD_RANGE_KEYS).toEqual(["week", "month", "half", "year"])
     expect(DEFAULT_LOAD_RANGE).toBe("month")
-    expect(LOAD_RANGES.week).toMatchObject({ days: 7, unit: "day", buttonLabel: "Une semaine" })
-    expect(LOAD_RANGES.month).toMatchObject({ days: 31, unit: "day", buttonLabel: "Un mois" })
-    expect(LOAD_RANGES.half).toMatchObject({ days: 182, unit: "week", buttonLabel: "6 mois" })
-    expect(LOAD_RANGES.year).toMatchObject({ days: 364, unit: "week", buttonLabel: "Un an" })
+    expect(LOAD_RANGES.week).toMatchObject({ days: 7, unit: "day" })
+    expect(LOAD_RANGES.month).toMatchObject({ days: 31, unit: "day" })
+    expect(LOAD_RANGES.half).toMatchObject({ days: 182, unit: "week" })
+    expect(LOAD_RANGES.year).toMatchObject({ days: 364, unit: "week" })
   })
 
   it("spans the same length before and after today, today opening the future side", () => {
@@ -296,60 +297,60 @@ describe("titles", () => {
   })
 
   it("labels a day and a week, in French", () => {
-    expect(periodTitle(bucket(TODAY), "day")).toBe("vendredi 10 juillet")
-    expect(periodTitle({ from: "2026-07-10", to: "2026-07-16" }, "week")).toBe("Semaine du 10 juil. au 16 juil. 2026")
+    expect(periodTitle(t, bucket(TODAY), "day")).toBe("vendredi 10 juillet")
+    expect(periodTitle(t, { from: "2026-07-10", to: "2026-07-16" }, "week")).toBe("Semaine du 10 juil. au 16 juil. 2026")
     expect(formatLongDay(TODAY)).toBe("vendredi 10 juillet")
     expect(formatShortDay(TODAY)).toBe("10 juil.")
     expect(formatLoadNumber(1234)).toBe("1 234")
-    expect(periodWord("day")).toBe("ce jour")
-    expect(periodWord("week")).toBe("cette semaine")
   })
 
   it("qualifies past, today and current-week periods", () => {
-    expect(periodQualifier(bucket(TODAY), TODAY, "day")).toBe(" (aujourd'hui)")
-    expect(periodQualifier(bucket("2026-07-09"), TODAY, "day")).toBe(" (passé)")
-    expect(periodQualifier(bucket("2026-07-11"), TODAY, "day")).toBe("")
-    expect(periodQualifier({ from: "2026-07-10", to: "2026-07-16" }, TODAY, "week")).toBe(" (semaine en cours)")
-    expect(periodQualifier({ from: "2026-07-03", to: "2026-07-09" }, TODAY, "week")).toBe(" (passé)")
-    expect(periodQualifier({ from: "2026-07-17", to: "2026-07-23" }, TODAY, "week")).toBe("")
+    expect(periodWhen(t, bucket(TODAY), TODAY, "day")).toBe(`${periodTitle(t, bucket(TODAY), "day")} (aujourd'hui)`)
+    expect(periodWhen(t, bucket("2026-07-09"), TODAY, "day")).toBe(`${periodTitle(t, bucket("2026-07-09"), "day")} (passé)`)
+    expect(periodWhen(t, bucket("2026-07-11"), TODAY, "day")).toBe(`${periodTitle(t, bucket("2026-07-11"), "day")}`)
+    expect(periodWhen(t, { from: "2026-07-10", to: "2026-07-16" }, TODAY, "week")).toBe(`${periodTitle(t, { from: "2026-07-10", to: "2026-07-16" }, "week")} (semaine en cours)`)
+    expect(periodWhen(t, { from: "2026-07-03", to: "2026-07-09" }, TODAY, "week")).toBe(`${periodTitle(t, { from: "2026-07-03", to: "2026-07-09" }, "week")} (passé)`)
+    expect(periodWhen(t, { from: "2026-07-17", to: "2026-07-23" }, TODAY, "week")).toBe(`${periodTitle(t, { from: "2026-07-17", to: "2026-07-23" }, "week")}`)
     expect(range.todayIndex).toBe(31)
   })
 
   it("names the period with its qualifier and the figures in its button", () => {
     const button = { ...range.buckets[range.todayIndex], shifts: 3, events: 2, registrations: 4 }
-    expect(periodAriaLabel(button, TODAY, "day")).toBe(
+    expect(periodAriaLabel(t, button, TODAY, "day")).toBe(
       "vendredi 10 juillet (aujourd'hui) : 3 créneaux, 2 événements, 4 inscrits. Afficher le détail.",
     )
     const past = { ...button, from: "2026-07-09", to: "2026-07-09" }
-    expect(periodAriaLabel(past, TODAY, "day")).toBe(
+    expect(periodAriaLabel(t, past, TODAY, "day")).toBe(
       "jeudi 9 juillet (passé) : 3 créneaux, 2 événements, 4 inscrits. Afficher le détail.",
     )
     const week = { ...button, from: "2026-07-10", to: "2026-07-16" }
-    expect(periodAriaLabel(week, TODAY, "week")).toBe(
+    expect(periodAriaLabel(t, week, TODAY, "week")).toBe(
       "Semaine du 10 juil. au 16 juil. 2026 (semaine en cours) : 3 créneaux, 2 événements, 4 inscrits. Afficher le détail.",
     )
-    expect(detailHeadingFor(button, TODAY, "day")).toBe(
+    expect(detailHeadingFor(t, button, TODAY, "day")).toBe(
       "vendredi 10 juillet (aujourd'hui) : 2 événements, 3 créneaux, 4 inscrits",
     )
   })
 
-  it("writes counts in words and dates with the right precision", () => {
-    expect(countLabel(0, "événement", "événements")).toBe("0 événement")
-    expect(countLabel(1, "créneau", "créneaux")).toBe("1 créneau")
-    expect(countLabel(3, "inscrit", "inscrits")).toBe("3 inscrits")
+  it("writes dates with the right precision", () => {
     expect(formatAxisDay(TODAY, 31)).toBe("10 juil.")
     expect(formatAxisDay(TODAY, 32)).toBe("10 juil. 26")
     expect(formatDayWithYear(TODAY)).toBe("10 juillet 2026")
   })
 
+  it("counts in words, singular below two", () => {
+    const quiet = { ...range.buckets[range.todayIndex], shifts: 1, events: 0, registrations: 1234 }
+    expect(detailHeadingFor(t, quiet, TODAY, "day")).toBe(`vendredi 10 juillet (aujourd'hui) : 0 événement, 1 créneau, ${formatLoadNumber(1234)} inscrits`)
+  })
+
   it("announces a range switch and describes the hidden axes and window", () => {
-    expect(rangeAnnouncement(LOAD_RANGES.week)).toBe("Une semaine : 14 jours")
-    expect(rangeAnnouncement(LOAD_RANGES.month)).toBe("Un mois : 62 jours")
-    expect(rangeAnnouncement(LOAD_RANGES.half)).toBe("6 mois : 52 semaines")
-    expect(rangeAnnouncement(LOAD_RANGES.year)).toBe("Un an : 104 semaines")
-    expect(loadDescription(LOAD_RANGES.month, "2026-06-09", "2026-08-09")).toBe(
+    expect(rangeAnnouncement(t, LOAD_RANGES.week)).toBe("Une semaine : 14 jours")
+    expect(rangeAnnouncement(t, LOAD_RANGES.month)).toBe("Un mois : 62 jours")
+    expect(rangeAnnouncement(t, LOAD_RANGES.half)).toBe("6 mois : 52 semaines")
+    expect(rangeAnnouncement(t, LOAD_RANGES.year)).toBe("Un an : 104 semaines")
+    expect(loadDescription(t, LOAD_RANGES.month, "2026-06-09", "2026-08-09")).toBe(
       "Les barres empilées donnent les créneaux par jour (axe de gauche, les cinq plus gros événements de la période en couleur) et la courbe le nombre d'événements avec au moins un créneau (axe de droite). Le passé est grisé (événements archivés compris) et une règle marque aujourd'hui. Période affichée : un mois de part et d'autre, du 9 juin 2026 au 9 août 2026.",
     )
-    expect(loadDescription(LOAD_RANGES.year, "2025-07-11", "2027-07-08")).toContain("les créneaux par semaine")
+    expect(loadDescription(t, LOAD_RANGES.year, "2025-07-11", "2027-07-08")).toContain("les créneaux par semaine")
   })
 })

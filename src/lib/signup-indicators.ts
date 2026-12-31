@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { formatCount as count } from "@/lib/usage-counters"
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"operatorStats">>
 
 /**
  * The self-service sign-up indicators of the super admin statistics (#810): they decide whether
@@ -38,27 +41,27 @@ export function median(values: readonly number[]): number | null {
 }
 
 /** A delay in plain French: « 45 min », « 3 h 20 min », « 2 j 4 h ». */
-export function formatDelay(ms: number | null): string {
-  if (ms === null) return "Aucune validation"
+export function formatDelay(t: Texts, ms: number | null): string {
+  if (ms === null) return t("signup.delay.none")
   const minutes = Math.max(0, Math.round(ms / 60_000))
-  if (minutes < 60) return `${minutes} min`
+  if (minutes < 60) return t("signup.delay.minutes", { minutes })
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`
+  if (hours < 24) return minutes % 60 === 0 ? t("signup.delay.hours", { hours }) : t("signup.delay.hoursMinutes", { hours, minutes: minutes % 60 })
   const days = Math.floor(hours / 24)
-  return hours % 24 === 0 ? `${days} j` : `${days} j ${hours % 24} h`
+  return hours % 24 === 0 ? t("signup.delay.days", { days }) : t("signup.delay.daysHours", { days, hours: hours % 24 })
 }
 
-export function signupIndicatorRows(f: SignupFacts): IndicatorRow[] {
+export function signupIndicatorRows(t: Texts, f: SignupFacts): IndicatorRow[] {
   return [
-    { key: "requests", label: "Demandes d'espace (depuis le début)", value: count(f.requests) },
-    { key: "spaces", label: "Espaces créés par l'inscription (depuis le début)", value: count(f.spaces) },
-    { key: "approved", label: "Espaces validés (12 derniers mois)", value: count(f.approved) },
-    { key: "refused", label: "Espaces refusés (12 derniers mois)", value: count(f.refused) },
-    { key: "delay", label: "Délai médian de validation (12 derniers mois)", value: formatDelay(median(f.validationDelays)) },
-    { key: "pending", label: "Espaces en attente de validation", value: count(f.pending) },
-    { key: "unused", label: `Espaces jamais utilisés (aucun événement, créés il y a plus de ${UNUSED_AFTER_DAYS} jours)`, value: count(f.unused) },
-    { key: "held", label: "Envois reportés par un plafond d'envoi (depuis le début)", value: count(f.held) },
-    { key: "dropped", label: "Envois abandonnés, trop d'emails à la même adresse (depuis le début)", value: count(f.dropped) },
-    { key: "suspended", label: "Organisations suspendues", value: count(f.suspended) },
+    { key: "requests", label: t("signup.rows.requests"), value: count(f.requests) },
+    { key: "spaces", label: t("signup.rows.spaces"), value: count(f.spaces) },
+    { key: "approved", label: t("signup.rows.approved"), value: count(f.approved) },
+    { key: "refused", label: t("signup.rows.refused"), value: count(f.refused) },
+    { key: "delay", label: t("signup.rows.delay"), value: formatDelay(t, median(f.validationDelays)) },
+    { key: "pending", label: t("signup.rows.pending"), value: count(f.pending) },
+    { key: "unused", label: t("signup.rows.unused", { days: UNUSED_AFTER_DAYS }), value: count(f.unused) },
+    { key: "held", label: t("signup.rows.held"), value: count(f.held) },
+    { key: "dropped", label: t("signup.rows.dropped"), value: count(f.dropped) },
+    { key: "suspended", label: t("signup.rows.suspended"), value: count(f.suspended) },
   ]
 }

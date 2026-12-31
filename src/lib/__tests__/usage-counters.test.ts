@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
 import { countBy, cumulativeRows, currentRows, formatCount, USAGE_METRICS } from "../usage-counters"
+import { textsOf } from "@/i18n/testing"
 
 const MIGRATION = fs.readFileSync(path.join(process.cwd(), "prisma/migrations/20261008150000_usage_counters/migration.sql"), "utf8")
 
@@ -9,6 +10,7 @@ describe("cumulative usage rows (#805)", () => {
   it("lists every metric in order, 0 when not counted yet, BigInt values as numbers", () => {
     const rows = cumulativeRows([{ metric: "shifts", value: BigInt(12) }, { metric: "organizations", value: 3 }], "platform")
     expect(rows.map((r) => r.key)).toEqual(USAGE_METRICS.map((m) => m.key))
+    expect(rows.slice(0, 2).map((r) => textsOf("operatorUsage")(`ever.${r.key}`))).toEqual(["Organisations créées", "Événements créés"])
     expect(rows.find((r) => r.key === "shifts")?.value).toBe(12)
     expect(rows.find((r) => r.key === "organizations")?.value).toBe(3)
     expect(rows.find((r) => r.key === "registrations")?.value).toBe(0)
@@ -47,7 +49,7 @@ describe("current usage rows (#805)", () => {
       members: { active: 120, inactive: 3 },
       events: { draft: 2, published: 5, archived: 7 },
     })
-    expect(rows.map((r) => [r.label, r.value])).toEqual([
+    expect(rows.map((r) => [textsOf("operatorUsage")(`now.${r.key}`), r.value])).toEqual([
       ["Organisations actives", 4],
       ["Organisations désactivées", 1],
       ["Événements publiés", 5],

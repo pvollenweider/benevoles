@@ -12,8 +12,8 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import SortTh from "@/components/admin/members/SortTh"
-import { ORG_SORT_LABELS, ORG_STATE_LABELS, orgSortKey, orgState, type OrgSortCol } from "@/lib/super-admin-tables"
-import { nextSort, sortAnnouncement, sortParam, sortRows, urlWithSort, type SortState } from "@/lib/table-sort"
+import { orgSortKey, orgState, type OrgSortCol } from "@/lib/super-admin-tables"
+import { nextSort, sortAnnouncementKey, sortParam, sortRows, urlWithSort, type SortState } from "@/lib/table-sort"
 import { ORG_ACTIVITY_FILTER_HREF, type EventActivityTone } from "@/lib/org-list-activity"
 import LimitHitsList from "@/components/super-admin/LimitHitsList"
 import { LIMIT_HITS_ANCHOR, LIMIT_HITS_DAYS, type OrgLimitHits } from "@/lib/limit-hits-view"
@@ -102,7 +102,7 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
     setSort(next)
     // In the URL, so the order survives a reload; replaceState, not a new history entry per click.
     window.history.replaceState(null, "", urlWithSort(window.location.href, next))
-    announce(setSortStatus, sortAnnouncement(next, ORG_SORT_LABELS))
+    announce(setSortStatus, t(sortAnnouncementKey(next)))
   }
   const [, startTransition] = useTransition()
 
@@ -242,7 +242,7 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
                     )}
                   </td>
                   <td className="px-4 py-3 text-xs min-w-[8rem]">
-                    <span className={STATE_TONE[orgState(org)]}>{ORG_STATE_LABELS[orgState(org)]}</span>
+                    <span className={STATE_TONE[orgState(org)]}>{t(`states.${orgState(org)}`)}</span>
                     {org.ownerLabel && (
                       <>
                         {/* The line break alone runs both texts together in a screen reader. */}

@@ -38,5 +38,28 @@
     "backToWeek": "Revenir à la semaine du {date}"
   },
   "periods": "Périodes : flèches gauche et droite pour se déplacer, Entrée pour afficher le détail",
-  "tooltip": "{shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}} · {events, plural, one {{events, number} événement} other {{events, number} événements}} · {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}}"
+  "tooltip": "{shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}} · {events, plural, one {{events, number} événement} other {{events, number} événements}} · {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}}",
+  "ranges": {
+    "week": "Une semaine",
+    "month": "Un mois",
+    "half": "6 mois",
+    "year": "Un an"
+  },
+  "around": {
+    "week": "une semaine de part et d'autre",
+    "month": "un mois de part et d'autre",
+    "half": "6 mois de part et d'autre",
+    "year": "un an de part et d'autre"
+  },
+  "announcement": "{range} : {unit, select, day {{count, plural, one {{count, number} jour} other {{count, number} jours}}} other {{count, plural, one {{count, number} semaine} other {{count, number} semaines}}}}",
+  "week": "Semaine du {from} au {to}",
+  "when": {
+    "past": "{period} (passé)",
+    "today": "{period} (aujourd'hui)",
+    "current": "{period} (semaine en cours)",
+    "future": "{period}"
+  },
+  "bar": "{when} : {shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}}, {events, plural, one {{events, number} événement} other {{events, number} événements}}, {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}}. Afficher le détail.",
+  "heading": "{when} : {events, plural, one {{events, number} événement} other {{events, number} événements}}, {shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}}, {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}}",
+  "description": "Les barres empilées donnent les créneaux par {unit, select, day {jour} other {semaine}} (axe de gauche, les cinq plus gros événements de la période en couleur) et la courbe le nombre d'événements avec au moins un créneau (axe de droite). Le passé est grisé (événements archivés compris) et une règle marque aujourd'hui. Période affichée : {range}, du {start} au {end}."
 }

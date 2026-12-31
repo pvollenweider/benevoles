@@ -5,6 +5,9 @@ import { dateText } from "@/lib/dates"
 import { z } from "zod"
 import { APP_TIME_ZONE, localDateTimeToUtc } from "@/lib/time-zone"
 import { signupOwnerEmails } from "@/lib/org-approval"
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"operatorSignup">>
 
 /**
  * « Validation automatique des nouveaux espaces » (#1371): a temporary, default-off option of the
@@ -32,14 +35,6 @@ export const AUTO_APPROVAL_MIN_AGE_MINUTES = 5
 /** The operator's log target of a decision about the option itself. */
 export const AUTO_APPROVAL_TARGET = "Validation automatique des nouveaux espaces"
 
-/** Refusal of a new activation while the current UTC day's budget is already spent. */
-export const AUTO_APPROVAL_CEILING_REACHED =
-  `Le plafond de ${AUTO_APPROVAL_DAILY_CEILING} validations automatiques est atteint pour aujourd'hui. Vous pourrez réactiver l'option demain.`
-
-/** The screen's notice when the stored value cannot be read safely: the option is off. */
-export const AUTO_APPROVAL_INVALID_NOTICE =
-  "Réglage illisible : l'option est désactivée. Réactivez-la pour repartir d'un état propre."
-
 /** How far in the future a session instant may be before the value is considered corrupt. */
 export const AUTO_APPROVAL_CLOCK_SKEW_MS = 5 * 60 * 1000
 
@@ -48,20 +43,9 @@ export const AUTO_APPROVAL_EARLIEST_DAY = "2026-01-01"
 /** No stored instant may be further than this in the future (a little over a year). */
 export const AUTO_APPROVAL_MAX_STORED_FUTURE_DAYS = 366
 
-/** The message of a date the route accepts but that would not read back as an active option. */
-export const AUTO_APPROVAL_UNTIL_REFUSED =
-  "Cette date de fin ne serait pas lue comme une option active. Choisissez une autre date."
-
 /** The filtered organisations list: spaces validated automatically and not reread yet. */
 export const AUTO_APPROVAL_REVIEW_FILTER = "auto-a-relire"
 export const AUTO_APPROVAL_REVIEW_HREF = `/super-admin/organizations?filtre=${AUTO_APPROVAL_REVIEW_FILTER}`
-
-/** The answer of every route and the reason the section is hidden on a self-hosted instance. */
-export const AUTO_APPROVAL_HOSTED_ONLY = "La validation automatique n'existe que sur le service hébergé."
-
-/** The section's explanatory sentence, exactly as the operator wrote it. */
-export const AUTO_APPROVAL_EXPLANATION =
-  "Tant qu'elle est activée, un espace créé par l'inscription est validé tout seul, 5 à 10 minutes après que son responsable a activé son compte, sans aucune vérification. Les espaces déjà en attente vous restent."
 
 export type AutoApprovalState = "off" | "on" | "expired" | "cut_off"
 
@@ -341,15 +325,12 @@ function safeMomentLabel(iso: string | null, timeZone: string): string | null {
  * What is wrong with a chosen end day, or null. The same rule runs in the form and in the route:
  * a real day between today and today + 30 in the operator's zone, both included.
  */
-export function autoApprovalUntilError(until: unknown, now: Date, timeZone: string = APP_TIME_ZONE): string | null {
+export function autoApprovalUntilProblem(until: unknown, now: Date, timeZone: string = APP_TIME_ZONE): "missing" | "range" | null {
   const day = typeof until === "string" ? until.trim() : ""
-  if (!isCalendarDay(day)) return "Indiquez une date de fin."
+  if (!isCalendarDay(day)) return "missing"
   const today = autoApprovalDayInZone(now, timeZone)
   const max = autoApprovalMaxDay(now, timeZone)
-  if (day < today || day > max) {
-    return `Choisissez une date entre aujourd'hui et le ${autoApprovalDayLabel(max, timeZone)}.`
-  }
-  return null
+  return day < today || day > max ? "range" : null
 }
 
 /** The automatic validations still allowed today (a new UTC day starts from zero). */
@@ -403,7 +384,8 @@ export type AutoApprovalView = {
   totalSinceActivation: number
   cutOffAt: string | null
   cutOffLabel: string | null
-  cutOffNotice: string | null
+  /** The cut-off was not dismissed yet: the screen shows its notice. */
+  cutOffUnseen: boolean
   today: string
   maxUntil: string
   maxUntilLabel: string
@@ -431,9 +413,7 @@ export function autoApprovalView(value: unknown, now: Date, timeZone: string = A
     totalSinceActivation: v.totalSinceActivation,
     cutOffAt: v.cutOffAt,
     cutOffLabel,
-    cutOffNotice: v.cutOffAt && !v.cutOffSeenAt && cutOffLabel
-      ? `Attention : coupée automatiquement le ${cutOffLabel} : plafond de ${AUTO_APPROVAL_DAILY_CEILING} validations atteint.`
-      : null,
+    cutOffUnseen: v.cutOffAt !== null && !v.cutOffSeenAt && cutOffLabel !== null,
     today,
     maxUntil,
     maxUntilLabel: autoApprovalDayLabel(maxUntil, timeZone),
@@ -441,30 +421,30 @@ export function autoApprovalView(value: unknown, now: Date, timeZone: string = A
 }
 
 /** The state line of the section, one plain sentence (never a live region by itself). */
-export function autoApprovalStateSentence(view: AutoApprovalView): string {
+export function autoApprovalStateSentence(t: Texts, view: AutoApprovalView): string {
   switch (view.state) {
-    case "on": {
-      const by = view.activatedByLabel ? `, par ${view.activatedByLabel}` : ""
-      const at = view.activatedAtLabel ? ` le ${view.activatedAtLabel}` : ""
-      return `Activée jusqu'au ${view.untilLabel} inclus${by}${at}.`
-    }
+    case "on":
+      return t("auto.state.on", {
+        end: view.untilLabel ?? "",
+        named: view.activatedByLabel ? "yes" : "no", by: view.activatedByLabel ?? "",
+        dated: view.activatedAtLabel ? "yes" : "no", at: view.activatedAtLabel ?? "",
+      })
     case "expired":
-      return `Expirée le ${view.untilLabel} : les nouveaux espaces restent en attente jusqu'à votre validation.`
+      return t("auto.state.expired", { end: view.untilLabel ?? "" })
     case "cut_off":
       // The notice already carries the whole cut-off explanation: do not say it twice.
-      if (view.cutOffNotice) return "Désactivée."
-      return `Coupée automatiquement le ${view.cutOffLabel} : plafond de ${view.budgetCeiling} validations atteint. Les nouveaux espaces restent en attente jusqu'à votre validation.`
+      return view.cutOffUnseen ? t("auto.state.cutOff") : t("auto.state.cutOffSeen", { date: view.cutOffLabel ?? "", count: view.budgetCeiling })
     default:
-      return "Désactivée : les nouveaux espaces restent en attente jusqu'à votre validation."
+      return t("auto.state.off")
   }
 }
 
 /** The two counters, as plain sentences. Empty while the option was never activated, or unreadable. */
-export function autoApprovalCounterSentences(view: AutoApprovalView): string[] {
+export function autoApprovalCounterSentences(t: Texts, view: AutoApprovalView): string[] {
   if (view.invalid || !view.activatedAt) return []
   return [
-    `Aujourd'hui : ${view.budgetUsed} sur ${view.budgetCeiling}`,
-    `Depuis l'activation : ${view.totalSinceActivation}`,
+    t("auto.today", { count: view.budgetUsed, ceiling: view.budgetCeiling }),
+    t("auto.total", { count: view.totalSinceActivation }),
   ]
 }
 

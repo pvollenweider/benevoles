@@ -1,0 +1,73 @@
+{
+  "last": "Dernière activité : le {date}.",
+  "lastUnknown": "Dernière activité : jamais mesurée.",
+  "off": "La vérification est désactivée (ORG_INACTIVITY=off).",
+  "deactivated": "Désactivée faute de réponse le {date} ; ses organisateurs peuvent la réactiver depuis la page de connexion.",
+  "paused": "Mode observation : la procédure est en pause, rien de plus n'est envoyé ni désactivé.",
+  "excluded": {
+    "suspended": "Organisation suspendue : la vérification ne la concerne pas.",
+    "deactivated": "Organisation désactivée : la vérification ne la concerne pas.",
+    "exempt": "Elle ne sera jamais désactivée automatiquement.",
+    "upcoming-event": "Un événement est à venir ou en cours : rien ne se passe avant qu'il soit terminé."
+  },
+  "postponed": "Reporté jusqu'au {date}.",
+  "first": "Premier email « Souhaitez-vous conserver votre espace ? » prévu le {date}.",
+  "due": "Premier email dû le {date} ; étape atteinte : {stage}.",
+  "observed": "Mode observation : rien n'est envoyé.",
+  "stages": {
+    "first": "1er email « Souhaitez-vous conserver votre espace ? »",
+    "second": "2e rappel",
+    "last": "Dernier rappel",
+    "deactivate": "Désactivation",
+    "erase": "Effacement définitif"
+  },
+  "stagesInSentence": {
+    "first": "1er email « Souhaitez-vous conserver votre espace ? »",
+    "second": "2e rappel",
+    "last": "dernier rappel",
+    "deactivate": "désactivation",
+    "erase": "effacement définitif"
+  },
+  "messages": {
+    "first": "1er message « Souhaitez-vous conserver votre espace ? »",
+    "second": "2e rappel",
+    "last": "Dernier rappel"
+  },
+  "sent": "{message} : envoyé le {date}",
+  "queued": "{message} : en file d'attente depuis le {date}",
+  "stuck": "{message} : bloqué (en file d'attente depuis le {date})",
+  "steps": "{steps}.",
+  "next": "Prochain message ({message}) au plus tôt le {date}.",
+  "planned": "Sans réponse d'ici le {deadline} inclus, désactivation au plus tôt le {date}.",
+  "blocked": {
+    "never": "<strong>Procédure bloquée</strong> : {reason}. Jamais de désactivation automatique pour elle : à traiter manuellement (vérifier les adresses des organisateurs, les contacter autrement, reporter la vérification ou l'exclure).",
+    "waiting": "<strong>Procédure bloquée</strong> : {reason}. Pas de désactivation tant que c'est le cas (une acceptation tardive fait reprendre la procédure) : à traiter manuellement (vérifier les adresses des organisateurs, les contacter autrement, reporter la vérification ou l'exclure).",
+    "neverBefore": "Elle ne pourrait de toute façon pas être désactivée avant le {date}.",
+    "notBefore": "Désactivation au plus tôt le {date}, une fois débloquée."
+  },
+  "reasons": {
+    "legacy": "commencée avant le suivi des envois, aucun de ses messages n'est prouvé",
+    "no-recipient": "aucun organisateur avec une adresse email",
+    "undelivered": "aucune copie acceptée par le serveur d'envoi (envois échoués ou annulés)",
+    "held": "toujours en attente d'envoi après {days} jours"
+  },
+  "reach": {
+    "noAdmin": "aucun organisateur actif",
+    "refusedOne": "adresse refusée : organisateur injoignable",
+    "refusedAll": "toutes les adresses refusées : aucun organisateur joignable",
+    "toVerify": "dont {count, plural, one {{count} adresse à vérifier} other {{count} adresses à vérifier}}"
+  },
+  "alerts": {
+    "noAdmin": "Aucun organisateur actif : à contacter autrement.",
+    "refused": "Aucun organisateur joignable (adresses refusées) : à contacter autrement.",
+    "last": {
+      "title": "{site} : espace bientôt désactivé",
+      "message": "{name} : dernier rappel mis en file d'attente pour {count, plural, one {{count} organisateur} other {{count} organisateurs}}. Sans réponse, désactivation au plus tôt après le {date}, et seulement 15 jours après l'envoi effectif de ce rappel."
+    },
+    "blocked": {
+      "title": "{site} : vérification d'inactivité bloquée",
+      "message": "{name} : {reason}. Pas de désactivation tant que c'est le cas : à traiter depuis la page de l'organisation.",
+      "messageStep": "{name} : {step} : {reason}. Pas de désactivation tant que c'est le cas : à traiter depuis la page de l'organisation."
+    }
+  }
+}

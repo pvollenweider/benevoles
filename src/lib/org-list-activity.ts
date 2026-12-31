@@ -15,6 +15,9 @@
 
 import { dateText } from "@/lib/dates"
 import { compareCodeUnits } from "./sort-order"
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"operatorOrgs">>
 
 /** An event's days, as "YYYY-MM-DD". */
 export type EventSpan = { startDate: string; endDate: string }
@@ -94,18 +97,19 @@ function dayLabel(ymd: string, todayYmd: string): string {
 }
 
 /** Short, read under the « Activité » column header: « En cours », « Dans 3 jours, le 23 nov. », « À venir le 10 déc. ». */
-export function eventActivityLabel(a: EventActivity, today: string): string {
+export function eventActivityLabel(t: Texts, a: EventActivity, today: string): string {
   switch (a.kind) {
-    case "ongoing": return "En cours"
+    case "ongoing": return t("events.ongoing")
     case "upcoming": {
       // Within the 7-day pill, the delay is said in words too: colour never carries it alone.
       const days = dayNumber(a.startDate) - dayNumber(today)
-      if (days === 1) return `Demain, le ${dayLabel(a.startDate, today)}`
-      if (days <= EVENT_ACTIVITY_SOON_DAYS) return `Dans ${days} jours, le ${dayLabel(a.startDate, today)}`
-      return `À venir le ${dayLabel(a.startDate, today)}`
+      const date = dayLabel(a.startDate, today)
+      if (days === 1) return t("events.tomorrow", { date })
+      if (days <= EVENT_ACTIVITY_SOON_DAYS) return t("events.soon", { days, date })
+      return t("events.upcoming", { date })
     }
-    case "past": return `Dernier le ${dayLabel(a.endDate, today)}`
-    case "none": return "Aucun événement"
+    case "past": return t("events.past", { date: dayLabel(a.endDate, today) })
+    case "none": return t("events.none")
   }
 }
 
@@ -151,11 +155,11 @@ function instantLabel(at: Date, now: Date, timeZone: string): string {
 }
 
 /** What the list says when no owner is active; null when one is. */
-export function ownerActivationLabel(o: OwnerActivation, now: Date, timeZone: string): string | null {
+export function ownerActivationLabel(t: Texts, o: OwnerActivation, now: Date, timeZone: string): string | null {
   switch (o.kind) {
     case "active": return null
-    case "pending": return `Lien d'activation valable jusqu'au ${instantLabel(o.expiresAt, now, timeZone)}`
-    case "expired": return o.expiresAt ? `Propriétaire jamais activé (lien expiré le ${instantLabel(o.expiresAt, now, timeZone)})` : "Propriétaire jamais activé"
-    case "none": return "Aucun compte propriétaire"
+    case "pending": return t("owner.pending", { date: instantLabel(o.expiresAt, now, timeZone) })
+    case "expired": return o.expiresAt ? t("owner.expired", { date: instantLabel(o.expiresAt, now, timeZone) }) : t("owner.never")
+    case "none": return t("owner.none")
   }
 }

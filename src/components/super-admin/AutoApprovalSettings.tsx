@@ -12,11 +12,8 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { announce } from "@/lib/announce"
 import { requestJson, useSubmit } from "@/lib/use-submit"
 import {
-  AUTO_APPROVAL_EXPLANATION,
-  AUTO_APPROVAL_INVALID_NOTICE,
   AUTO_APPROVAL_MAX_DAYS,
   AUTO_APPROVAL_REVIEW_HREF,
-  AUTO_APPROVAL_UNTIL_REFUSED,
   autoApprovalCounterSentences,
   autoApprovalDayLabel,
   autoApprovalStateSentence,
@@ -46,8 +43,8 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
   const [dialogError, setDialogError] = useState<string | null>(null)
   const [outcome, setOutcome] = useState("")
 
-  const stateSentence = autoApprovalStateSentence(view)
-  const counters = autoApprovalCounterSentences(view)
+  const stateSentence = autoApprovalStateSentence(t, view)
+  const counters = autoApprovalCounterSentences(t, view)
 
   function untilProblem(): string | null {
     if (!date) return t("auto.missing")
@@ -94,7 +91,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
     // Only an option read back as on may be announced as a success. The server refuses such a
     // value before writing; should a response still carry an off state, the operator sees it here.
     if (result.data.state !== "on") {
-      fail(AUTO_APPROVAL_UNTIL_REFUSED, "until", dateRef.current)
+      fail(t("auto.untilRefused"), "until", dateRef.current)
       return
     }
     setShowForm(false)
@@ -170,17 +167,17 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
           {counters.map((sentence) => <span key={sentence} className="block">{sentence}</span>)}
         </p>
       )}
-      <p className="text-sm text-gray-700">{AUTO_APPROVAL_EXPLANATION}</p>
+      <p className="text-sm text-gray-700">{t("auto.explanation")}</p>
 
       {view.invalid && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <p>{AUTO_APPROVAL_INVALID_NOTICE}</p>
+          <p>{t("auto.invalid")}</p>
         </div>
       )}
 
-      {view.cutOffNotice && (
+      {view.cutOffUnseen && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <p>{view.cutOffNotice}</p>
+          <p>{t("auto.cutOff", { date: view.cutOffLabel ?? "", count: view.budgetCeiling })}</p>
           <button
             type="button"
             onClick={() => void dismissNotice()}

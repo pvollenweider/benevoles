@@ -16,7 +16,6 @@ import Link from "next/link"
 import { eventDatesLabel } from "@/lib/operator-activity"
 import {
   DEFAULT_LOAD_RANGE,
-  LOAD_RANGES,
   LOAD_RANGE_KEYS,
   buildLoadRange,
   detailHeadingFor,
@@ -147,7 +146,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
     setFocusIndex(index)
     setSelectedEventId(null)
     const bucket = range.buckets[index]
-    if (bucket) setAnnouncement(detailHeadingFor(bucket, range.today, range.definition.unit))
+    if (bucket) setAnnouncement(detailHeadingFor(t, bucket, range.today, range.definition.unit))
   }
 
   function chooseRange(key: (typeof LOAD_RANGE_KEYS)[number]) {
@@ -159,7 +158,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
     setSelectedEventId(null)
     setTooltip(null)
     setHoverIndex(null)
-    setAnnouncement(rangeAnnouncement(next.definition))
+    setAnnouncement(rangeAnnouncement(t, next.definition))
   }
 
   function chooseEvent(eventId: string) {
@@ -233,9 +232,9 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
     : ""
 
   const detailHeading = selectedBucket
-    ? detailHeadingFor(selectedBucket, range.today, range.definition.unit)
+    ? detailHeadingFor(t, selectedBucket, range.today, range.definition.unit)
     : ""
-  const description = loadDescription(range.definition, range.start, range.end)
+  const description = loadDescription(t, range.definition, range.start, range.end)
 
   return (
     <div className="space-y-4">
@@ -252,7 +251,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
                 pressed ? "z-10 border-blue-700 bg-blue-700 font-semibold text-white" : "bg-white text-gray-700 hover:bg-gray-50"
               }`}
             >
-              {LOAD_RANGES[key].buttonLabel}
+              {t(`ranges.${key}`)}
             </button>
           )
         })}
@@ -450,7 +449,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
                 type="button"
                 tabIndex={index === focusIndex ? 0 : -1}
                 aria-pressed={index === selectedIndex}
-                aria-label={periodAriaLabel(bucket, range.today, range.definition.unit)}
+                aria-label={periodAriaLabel(t, bucket, range.today, range.definition.unit)}
                 onClick={() => choosePeriod(index)}
                 onKeyDown={(event) => onPeriodKeyDown(event, index)}
                 onMouseMove={(event) => showTooltipFromPointer(event, index)}
@@ -485,7 +484,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
           className="pointer-events-none fixed z-20 max-w-xs rounded-md bg-gray-900 px-2.5 py-1.5 text-xs leading-snug text-white"
           style={{ left: tooltip.x, top: tooltip.y }}
         >
-          <p className="font-semibold">{periodTitle(range.buckets[tooltip.index], range.definition.unit)}</p>
+          <p className="font-semibold">{periodTitle(t, range.buckets[tooltip.index], range.definition.unit)}</p>
           <p>
             {t("tooltip", { shifts: range.buckets[tooltip.index].shifts, events: range.buckets[tooltip.index].events, registrations: range.buckets[tooltip.index].registrations })}
           </p>
@@ -708,7 +707,7 @@ function EventDetail({
       <div role="region" aria-labelledby={titleId} tabIndex={0} className={REGION_CLASS}>
         <table className="w-full text-sm">
           <caption className="px-4 pb-1 pt-3 text-left text-sm text-gray-600">
-            {t("event.caption", { range: range.definition.label.toLowerCase(), shifts: detail.shifts, registrations: detail.registrations })}
+            {t("event.caption", { range: t(`around.${range.key}`), shifts: detail.shifts, registrations: detail.registrations })}
           </caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>

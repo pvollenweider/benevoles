@@ -35,5 +35,60 @@
   "detail": "Détail",
   "toggleNamed": "{active, select, true {Désactiver} other {Réactiver}} l'organisation {name}",
   "deactivate": "Désactiver",
-  "reactivate": "Réactiver"
+  "reactivate": "Réactiver",
+  "states": {
+    "active": "Active",
+    "pending": "En attente de validation",
+    "deactivated": "Désactivée",
+    "suspended": "Suspendue"
+  },
+  "sort": {
+    "reset": "Tri réinitialisé : ordre d'origine",
+    "nom": {
+      "asc": "Trié par nom, croissant",
+      "desc": "Trié par nom, décroissant"
+    },
+    "slug": {
+      "asc": "Trié par slug, croissant",
+      "desc": "Trié par slug, décroissant"
+    },
+    "etat": {
+      "asc": "Trié par état, des actives aux suspendues",
+      "desc": "Trié par état, des suspendues aux actives"
+    },
+    "activite": {
+      "asc": "Trié par activité, des plus actives aux sans événement",
+      "desc": "Trié par activité, des sans événement aux plus actives"
+    },
+    "creation": {
+      "asc": "Trié par date de création, de la plus ancienne à la plus récente",
+      "desc": "Trié par date de création, de la plus récente à la plus ancienne"
+    },
+    "evenements": {
+      "asc": "Trié par événements, croissant",
+      "desc": "Trié par événements, décroissant"
+    },
+    "admins": {
+      "asc": "Trié par admins, croissant",
+      "desc": "Trié par admins, décroissant"
+    },
+    "membres": {
+      "asc": "Trié par membres, croissant",
+      "desc": "Trié par membres, décroissant"
+    }
+  },
+  "events": {
+    "ongoing": "En cours",
+    "tomorrow": "Demain, le {date}",
+    "soon": "Dans {days} jours, le {date}",
+    "upcoming": "À venir le {date}",
+    "past": "Dernier le {date}",
+    "none": "Aucun événement"
+  },
+  "owner": {
+    "pending": "Lien d'activation valable jusqu'au {date}",
+    "expired": "Propriétaire jamais activé (lien expiré le {date})",
+    "never": "Propriétaire jamais activé",
+    "none": "Aucun compte propriétaire"
+  }
 }

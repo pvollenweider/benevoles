@@ -5,10 +5,11 @@ import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Fragment } from "react"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
 import { loadDeactivatedForInactivity, loadExemptOrganizations, loadInactivityReport, SOON_DAYS } from "@/lib/org-inactivity-data"
-import { BLOCKED_PREFIX, erasureDate, erasureDue, inactivityMode, INACTIVITY_MONTHS, procedureText } from "@/lib/org-inactivity"
+import { erasureDate, erasureDue, inactivityMode, INACTIVITY_MONTHS, procedureSentences } from "@/lib/org-inactivity"
 import { decideProcedure, FINAL_NOTICE_DAYS, MIN_DEACTIVATION_DAYS, REMINDER_GAP_DAYS } from "@/lib/org-inactivity-steps"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { noReachableAdmin, reachabilityNote } from "@/lib/admin-reachability"
@@ -27,7 +28,7 @@ const dayIn = (timeZone: string) => (d: Date) => dateText(d, "fr", { timeZone, d
  * Nothing is sent, deactivated or deleted (`ORG_INACTIVITY=report`).
  */
 export default async function InactivityPage() {
-  const t = await getTranslations("operatorInactivity")
+  const [t, tStatus] = await Promise.all([getTranslations("operatorInactivity"), getTranslations("operatorInactivityStatus")])
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -39,7 +40,7 @@ export default async function InactivityPage() {
   // A procedure under way that cannot go on by itself (#1114): handled by hand, listed first.
   const isBlocked = (r: (typeof rows)[number]) => r.procedure !== null && r.assessment.state === "due" && decideProcedure(r.procedure, now).action === "blocked"
   const blocked = rows.filter(isBlocked)
-  const note = (r: (typeof rows)[number]) => reachabilityNote(r.reachability)
+  const note = (r: (typeof rows)[number]) => reachabilityNote(tStatus, r.reachability)
 
   return (
     <div className="space-y-6">
@@ -115,7 +116,12 @@ export default async function InactivityPage() {
                     {r.procedure && r.assessment.state === "due"
                       ? (
                         <>
-                          <ProcedureCell text={procedureText(r.procedure, now, dayIn(r.timeZone))} />
+                          {procedureSentences(tStatus, r.procedure, now, dayIn(r.timeZone)).map(({ key, values }, i) => (
+                            <Fragment key={key}>
+                              {i > 0 && " "}
+                              {tStatus.rich(key, { ...values, strong: (chunks) => <span className="font-semibold text-red-800">{chunks}</span> })}
+                            </Fragment>
+                          ))}
                           {r.timeZone !== APP_TIME_ZONE && <>{" "}{t("step.zone", { zone: r.timeZone })}</>}
                           {mode === "report" && <>{" "}{t("step.paused")}</>}
                         </>
@@ -123,8 +129,8 @@ export default async function InactivityPage() {
                       : r.assessment.state === "active"
                       ? t("step.first", { date: day(r.assessment.firstEmailAt) })
                       : r.assessment.nextStep
-                      ? t("step.currentAndNext", { step: r.assessment.stepLabel, date: day(r.assessment.firstEmailAt), next: r.assessment.nextStep.label.toLowerCase(), nextDate: day(r.assessment.nextStep.at) })
-                      : t("step.current", { step: r.assessment.stepLabel, date: day(r.assessment.firstEmailAt) })}
+                      ? t("step.currentAndNext", { step: tStatus(`stages.${r.assessment.step}`), date: day(r.assessment.firstEmailAt), next: tStatus(`stagesInSentence.${r.assessment.nextStep.key}`), nextDate: day(r.assessment.nextStep.at) })
+                      : t("step.current", { step: tStatus(`stages.${r.assessment.step}`), date: day(r.assessment.firstEmailAt) })}
                   </td>
                 </tr>
               ))}
@@ -162,17 +168,5 @@ export default async function InactivityPage() {
         </section>
       )}
     </div>
-  )
-}
-
-
-/** The procedure's sentence; a blocked one starts with « Procédure bloquée » in bold red, the word carrying the meaning. */
-function ProcedureCell({ text }: { text: string }) {
-  if (!text.startsWith(BLOCKED_PREFIX)) return <>{text}</>
-  return (
-    <>
-      <span className="font-semibold text-red-800">{BLOCKED_PREFIX}</span>
-      {text.slice(BLOCKED_PREFIX.length)}
-    </>
   )
 }

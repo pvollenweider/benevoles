@@ -14,14 +14,16 @@ import {
   eventWindowCategory,
   eventWindowCounts,
   fillRate,
-  hourBucketLabel,
   registrationOpeningSoon,
   registrationsOpenNow,
-  UPCOMING_SITUATION_LABELS,
+  comparisonText,
   upcomingSituation,
   type ActivityCounts,
   type EventWindowFacts,
 } from "../operator-activity"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorStats")
 
 // Super-admin statistics (#1415): event windows in APP_TIME_ZONE, comparisons, busiest hour and
 // the remaining date formatting. No Prisma and no volunteer data here.
@@ -87,12 +89,12 @@ describe("event windows in the Zurich day", () => {
     expect(upcomingSituation(event({ startDate: day("2026-07-13"), endDate: day("2026-07-13") }), now)).toBe("soon7")
     expect(upcomingSituation(event({ startDate: day("2026-07-20"), endDate: day("2026-07-20") }), now)).toBe("soon30")
     expect(upcomingSituation(event({ startDate: day("2026-08-19"), endDate: day("2026-08-19") }), now)).toBe("later")
-    expect(UPCOMING_SITUATION_LABELS).toEqual({
-      now: "En cours",
-      soon7: "Début dans les 7 jours",
-      soon30: "Début dans 8 à 30 jours",
-      later: "Début dans plus de 30 jours",
-    })
+    expect((["now", "soon7", "soon30", "later"] as const).map((key) => t(`next.situations.${key}`))).toEqual([
+      "En cours",
+      "Début dans les 7 jours",
+      "Début dans 8 à 30 jours",
+      "Début dans plus de 30 jours",
+    ])
   })
 })
 
@@ -122,18 +124,24 @@ describe("registration periods", () => {
 
 describe("registration rhythm and comparisons", () => {
   it("compares each period with the previous one of the same length", () => {
-    expect(comparePeriods(12, 10)).toMatchObject({ delta: 2, percent: 20, direction: "up", text: "en hausse de 20 % par rapport à la période précédente" })
-    expect(comparePeriods(5, 10)).toMatchObject({ delta: -5, percent: -50, direction: "down", text: "en baisse de 50 % par rapport à la période précédente" })
-    expect(comparePeriods(7, 7)).toMatchObject({ delta: 0, percent: 0, direction: "flat", text: "stable par rapport à la période précédente" })
-    expect(comparePeriods(1001, 1000)).toMatchObject({ delta: 1, percent: 0, direction: "up", text: "+1 inscription par rapport à la période précédente" })
-    expect(comparePeriods(3, 0)).toMatchObject({ percent: null, direction: "up", text: "aucune inscription sur la période précédente" })
-    expect(comparePeriods(0, 0)).toMatchObject({ percent: null, direction: "flat", text: "aucune inscription sur les deux périodes" })
+    expect(comparePeriods(12, 10)).toMatchObject({ delta: 2, percent: 20, direction: "up" })
+    expect(comparisonText(t, comparePeriods(12, 10))).toBe("en hausse de 20 % par rapport à la période précédente")
+    expect(comparePeriods(5, 10)).toMatchObject({ delta: -5, percent: -50, direction: "down" })
+    expect(comparisonText(t, comparePeriods(5, 10))).toBe("en baisse de 50 % par rapport à la période précédente")
+    expect(comparePeriods(7, 7)).toMatchObject({ delta: 0, percent: 0, direction: "flat" })
+    expect(comparisonText(t, comparePeriods(7, 7))).toBe("stable par rapport à la période précédente")
+    expect(comparePeriods(1001, 1000)).toMatchObject({ delta: 1, percent: 0, direction: "up" })
+    expect(comparisonText(t, comparePeriods(1001, 1000))).toBe("+1 inscription par rapport à la période précédente")
+    expect(comparePeriods(3, 0)).toMatchObject({ percent: null, direction: "up" })
+    expect(comparisonText(t, comparePeriods(3, 0))).toBe("aucune inscription sur la période précédente")
+    expect(comparePeriods(0, 0)).toMatchObject({ percent: null, direction: "flat" })
+    expect(comparisonText(t, comparePeriods(0, 0))).toBe("aucune inscription sur les deux périodes")
   })
 
   it("builds the three activity rows with their own comparison", () => {
     const counts: ActivityCounts = { lastHour: 4, previousHour: 2, last24h: 30, previous24h: 40, last7d: 200, previous7d: 160 }
     const rows = activityRows(counts)
-    expect(rows.map((row) => row.label)).toEqual(["Dernière heure", "Dernières 24 heures", "7 derniers jours"])
+    expect(rows.map((row) => t(`activity.rows.${row.key}`))).toEqual(["Dernière heure", "Dernières 24 heures", "7 derniers jours"])
     expect(rows.map((row) => row.comparison.direction)).toEqual(["up", "down", "up"])
   })
 
@@ -145,9 +153,9 @@ describe("registration rhythm and comparisons", () => {
       { hour: "2026-07-09T18", count: 12 },
       { hour: "2026-07-09T20", count: 5 },
     ])).toEqual({ hour: "2026-07-09T18", count: 12 })
-    expect(hourBucketLabel("2026-07-09T18")).toBe("jeudi 9 juillet, de 18h à 19h")
-    expect(busiestHourSentence({ hour: "2026-07-09T18", count: 12 })).toBe("jeudi 9 juillet, de 18h à 19h : 12 inscriptions")
-    expect(busiestHourSentence(null)).toBe("Aucune inscription sur les 7 derniers jours.")
+    expect(busiestHourSentence(t, { hour: "2026-07-09T23", count: 1 })).toBe("jeudi 9 juillet, de 23h à 0h : 1 inscription")
+    expect(busiestHourSentence(t, { hour: "2026-07-09T18", count: 12 })).toBe("jeudi 9 juillet, de 18h à 19h : 12 inscriptions")
+    expect(busiestHourSentence(t, null)).toBe("Aucune inscription sur les 7 derniers jours.")
   })
 })
 

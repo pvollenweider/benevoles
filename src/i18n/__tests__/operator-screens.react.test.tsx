@@ -20,21 +20,21 @@ const load = vi.hoisted(() => ({ report: vi.fn(), exempt: vi.fn(), deactivated: 
 
 vi.mock("@/auth", () => ({ auth: load.session }))
 vi.mock("@/lib/prisma", () => ({ prisma: db }))
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), redirect: vi.fn(), notFound: vi.fn() }))
+vi.mock("next/navigation", () => ({ usePathname: () => "/super-admin/stats", useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }), redirect: vi.fn(), notFound: vi.fn() }))
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }))
 vi.mock("next-intl/server", () => ({ getLocale: async () => PSEUDO, getTranslations: async (view: keyof Messages) => textsOf(view, PSEUDO) }))
 vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
-vi.mock("@/components/admin/AdminNav", () => ({ default: () => null }))
 vi.mock("@/lib/request-session", () => ({ requestSession: load.session }))
 vi.mock("@/lib/beta-access", () => ({ readOpenBetaCapabilities: async () => [] }))
 vi.mock("@/lib/health-data", () => ({ loadHealth: load.health }))
-vi.mock("@/lib/usage-stats", () => ({ loadPlatformUsage: async () => ({ cumulative: [], current: [] }), loadSignupFacts: async () => ({}), loadSignupSources: async () => [] }))
-vi.mock("@/lib/signup-indicators", () => ({ signupIndicatorRows: () => [] }))
+vi.mock("@/lib/usage-stats", () => ({ loadPlatformUsage: async () => ({ cumulative: [{ key: "events", value: 1 }], current: [{ key: "events_draft", value: 1 }] }), loadSignupFacts: async () => ({ validationDelays: [5_000_000] }), loadSignupSources: async () => [] }))
 vi.mock("@/lib/past-event-retention-data", () => ({ observePastEvents: load.past }))
 vi.mock("@/lib/operator-activity-data", () => ({ loadOperatorActivity: load.activity }))
 vi.mock("@/lib/operator-load-data", () => ({ loadOperatorLoad: async () => LOAD }))
 vi.mock("@/lib/org-inactivity-data", () => ({ SOON_DAYS: 90, loadInactivityReport: load.report, loadExemptOrganizations: load.exempt, loadDeactivatedForInactivity: load.deactivated }))
 
+import { activityRows } from "@/lib/operator-activity"
+import AdminNav from "@/components/admin/AdminNav"
 import ProfileForm from "@/app/super-admin/profile/ProfileForm"
 import SecondFactorCard from "@/app/super-admin/profile/SecondFactorCard"
 import AutoApprovalSettings from "@/components/super-admin/AutoApprovalSettings"
@@ -54,9 +54,9 @@ import VideoFeedbackTable from "@/components/super-admin/VideoFeedbackTable"
 // catalogue. The value « mot » stands for what people wrote.
 const names = ["Alix Roy", "a@x.ch", "zed", "Zed", "mot"]
 const date = /^(\p{L}+ )?(1er|\d{1,2}) \p{L}+\.?( \d{2,4})?(, \d\d:\d\d)?$/u
-/** Sentences the shared modules put together (operator-load.ts, auto-approval.ts, past-event-retention.ts). */
-const composed = /Afficher le détail\.$|, \d+ inscrits?$|^(Les barres empilées|Semaine du|6 mois\s:|Activée jusqu'au|\d+ événements? terminés? depuis)/
-const left = () => outside(names).filter((text) => !date.test(text) && !composed.test(text))
+/** The answers to « Comment avez-vous connu… », shared with the public sign-up form (signup-source.ts). */
+const publicAnswers = /^(Moteur de recherche|Une autre association ou un bénévole|Réseau social|Article ou blog|Salon ou événement|Autre|Sans réponse)$/
+const left = () => outside(names).filter((text) => !date.test(text) && !publicAnswers.test(text))
 const show = (ui: ReactNode) => render(ui, { wrapper: textsIn(PSEUDO) })
 const press = (name: RegExp) => fireEvent.click(screen.getAllByRole("button", { name })[0])
 const answer = (body: unknown, status = 200) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })))
@@ -81,7 +81,7 @@ const org = (over: object = {}) => ({
 const hits = { key: "o1", name: "Zed", slug: "zed", queueStatus: "mot", stillHeld: 1, refusedTotal: 1, hits: [{ id: "h", label: "mot", kind: "mot", when: "mot", firstAt: "2031-01-05T10:00:00Z", lastAt: "2031-01-05T10:00:00Z", held: "mot", refused: "mot" }] }
 const row = (over: object = {}) => ({ ...org(), createdLabel: "mot", activityLabel: "mot", activityTone: "soon" as const, activityRank: 1, ownerLabel: "mot", ownerAlert: true, ...over })
 const approval = (over: Partial<AutoApprovalView> = {}): AutoApprovalView => ({
-  state: "off", invalid: true, until: null, untilLabel: null, activatedAt: null, activatedAtLabel: null, activatedByLabel: null, budgetUsed: 0, budgetCeiling: 20, totalSinceActivation: 0, cutOffAt: null, cutOffLabel: null, cutOffNotice: "mot",
+  state: "off", invalid: true, until: null, untilLabel: null, activatedAt: null, activatedAtLabel: null, activatedByLabel: null, budgetUsed: 0, budgetCeiling: 20, totalSinceActivation: 0, cutOffAt: null, cutOffLabel: null, cutOffUnseen: true,
   today: "2031-07-10", maxUntil: "2031-08-10", maxUntilLabel: "mot", ...over,
 })
 const send = { id: "s", subject: "mot", content: "mot", recipientCount: 2, successCount: 1, createdAt: "2031-01-05T10:00:00Z" }
@@ -110,10 +110,11 @@ const forms: [string, ReactNode, RegExp[]][] = [
   ["the sign-up switch, closed", <SignupSwitch key="s" initial={{ open: false, closedBy: "operator" }} />, [/Rouvrir/]],
   ["the sign-up switch, closed by the server", <SignupSwitch key="s" initial={{ open: false, closedBy: "config" }} />, []],
   ["the videos", <VideoFeedbackTable key="s" rows={[{ videoId: "zed", title: null, revision: 1, current: false, yes: 0, no: 0, total: 0 }, { videoId: "zed", title: "mot", revision: 2, current: true, yes: 1, no: 1, total: 2 }]} initialSort={{ col: null, dir: "asc" }} />, []],
-  ["an organisation", <OrgDetail key="s" org={org()} cumulative={[]} frontDeskCount={2} zone="mot" limitHits={{ group: hits, zone: "mot", truncated: false }} recentBatches={[{ id: "b", line: "mot", createdAt: "2031-01-05T10:00:00Z", heldSentence: "mot", failed: false }]} adminEmails={{ rows: [{ dateTime: "2031-01-05", dateLabel: "mot", kindLabel: "mot", accepted: 1, failed: 1 }], days: 30, zone: "mot" }} />, [/Marquer/, /Renvoyer/, /^.?Désactiver/, /Annuler/, /Suspendre/, /^.?Suspendre\]?$/]],
+  ["an organisation", <OrgDetail key="s" org={org()} cumulative={[{ key: "events", value: 2 }]} frontDeskCount={2} zone="mot" limitHits={{ group: hits, zone: "mot", truncated: false }} recentBatches={[{ id: "b", line: "mot", createdAt: "2031-01-05T10:00:00Z", heldSentence: "mot", failed: false }]} adminEmails={{ rows: [{ dateTime: "2031-01-05", dateLabel: "mot", kindLabel: "mot", accepted: 1, failed: 1 }], days: 30, zone: "mot" }} />, [/Marquer/, /Renvoyer/, /^.?Désactiver/, /Annuler/, /Suspendre/, /^.?Suspendre\]?$/]],
   ["an organisation to validate", <OrgDetail key="s" org={org({ publicationApprovedAt: null, outboundEmailApprovedAt: null, autoApprovedAt: null, admins: [] })} cumulative={[]} />, [/Refuser/]],
   ["a suspended organisation", <OrgDetail key="s" org={org({ active: false, suspendedAt: "2031-01-05T10:00:00Z", suspensionReason: "mot", autoApprovalReviewedAt: "2031-01-05T10:00:00Z" })} cumulative={[]} />, [/Lever/]],
   ["the load of the days to come", <OperatorLoadChart key="s" data={LOAD} />, [/^.?Zed/, /Revenir/, /6 mois/, /^.?Zed/, /Revenir/]],
+  ["the navigation", <AdminNav key="s" userName="mot" role="super_admin" pendingSpaces={2} />, [/Rechercher/, /Super Admin/, /^mot/, /Menu/]],
   ["no load", <OperatorLoadChart key="s" data={{ ...LOAD, events: [], days: [] }} />, []],
 ]
 
@@ -172,7 +173,7 @@ describe("the super admin's pages have no text outside the catalogue", () => {
     const { default: Page } = await import("@/app/super-admin/stats/page")
     const event = { id: "e", organizationName: "Zed", organizationSlug: "zed", title: "Zed", startDate: NOW, endDate: NOW, situation: "now", roles: 1, shifts: 1, registrations: 1, capacity: 0, fillPercent: null }
     for (const nextEvents of [[event], []]) {
-      load.activity.mockResolvedValueOnce({ generatedAt: NOW, counts: { now: 1, startingWithin7: 1, startingWithin30: 1, registrationsOpenNow: 1, registrationOpeningsNext7Days: 1 }, activity: { rows: [], busiestHour: null, outboxWaiting: 0 }, nextEvents })
+      load.activity.mockResolvedValueOnce({ generatedAt: NOW, counts: { now: 1, startingWithin7: 1, startingWithin30: 1, registrationsOpenNow: 1, registrationOpeningsNext7Days: 1 }, activity: { rows: activityRows({ lastHour: 1, previousHour: 0, last24h: 1, previous24h: 2, last7d: 3, previous7d: 3 }), busiestHour: nextEvents.length ? { hour: "2031-07-09T18", count: 2 } : null, outboxWaiting: 0 }, nextEvents })
       load.past.mockResolvedValueOnce([{ organizationId: "o", organizationName: "Zed", events: 1, registrations: 1, members: 1, membersOnlyOld: 1, answers: 1, invites: 1, sectorLeaders: 1 }])
       await check(Page())
     }
@@ -181,12 +182,16 @@ describe("the super admin's pages have no text outside the catalogue", () => {
   it("the inactive organisations, checked or only observed", async () => {
     const { default: Page } = await import("@/app/super-admin/inactivity/page")
     const at = (days: number) => new Date(Date.now() + days * DAY)
-    const base = { slug: "zed", name: "Zed", lastActivityAt: null, lastEventEnd: at(-900), everUsed: false, activeAdmins: 0, reachability: { active: 0, toCheck: 0 }, noticeAt: null, stepCount: 0, timeZone: "Europe/Paris", procedure: null }
-    const due = { state: "due", step: "first", stepLabel: "mot", firstEmailAt: at(-3), nextStep: null }
+    const base = { slug: "zed", name: "Zed", lastActivityAt: null, lastEventEnd: at(-900), everUsed: false, activeAdmins: 0, reachability: { active: 0, toVerify: 0 }, noticeAt: null, stepCount: 0, timeZone: "Europe/Paris", procedure: null }
+    const due = { state: "due", step: "first", firstEmailAt: at(-3), nextStep: null }
+    const step = { step: "first", queuedAt: at(-3), confirmedAt: at(-3), recipients: 1, plannedAt: at(90) }
+    const procedure = { due: true, noticeAt: at(-3), steps: [step], waiting: 0, plannedAt: at(90), timeZone: "Europe/Paris" }
     const rows = [
+      { ...base, id: "4", postponedUntil: null, reachability: { active: 2, toVerify: 1 }, assessment: due, procedure },
+      { ...base, id: "5", postponedUntil: null, reachability: { active: 1, toVerify: 1 }, assessment: due, procedure: { ...procedure, steps: [] } },
       { ...base, id: "1", postponedUntil: at(30), assessment: { state: "active", firstEmailAt: at(3) } },
       { ...base, id: "2", postponedUntil: null, assessment: due },
-      { ...base, id: "3", postponedUntil: null, assessment: { ...due, nextStep: { key: "second", label: "mot", at: at(20) } } },
+      { ...base, id: "3", postponedUntil: null, assessment: { ...due, nextStep: { key: "second", at: at(20) } } },
     ]
     for (const [mode, listed] of [["on", rows], ["report", rows], ["report", []], ["off", []]] as const) {
       vi.stubEnv("ORG_INACTIVITY", mode)

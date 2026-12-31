@@ -24,7 +24,7 @@ export default function PastEventRetentionTable({ rows, mode = "observe" }: { ro
           ? t("past.on")
           : t("past.observed")}
         {" "}
-        {pastEventSummary(totals, mode)}
+        {pastEventSummary(t, totals, mode)}
       </p>
       {rows.length > 0 && (
         <div tabIndex={0} role="region" aria-labelledby="stats-past-events" className="bg-white border border-gray-200 rounded-2xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -13,6 +14,7 @@ import { signOutOfAdmin } from "./sign-out"
 // (button + role="menu", focus into the first item on open, back to the trigger on Escape,
 // Up/Down between items), plus closing when focus leaves the menu (Tab past the last item).
 export default function UserMenu({ userName, isSuperAdmin }: { userName: string; isSuperAdmin: boolean }) {
+  const t = useTranslations("adminNavigation")
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -92,7 +94,7 @@ export default function UserMenu({ userName, isSuperAdmin }: { userName: string;
           id={menuId}
           ref={menuRef}
           role="menu"
-          aria-label="Menu du compte"
+          aria-label={t("account.label")}
           className="absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-50"
         >
           <Link
@@ -104,7 +106,7 @@ export default function UserMenu({ userName, isSuperAdmin }: { userName: string;
               onAccountPage ? "text-blue-700 font-medium bg-blue-50" : "text-gray-700 hover:bg-gray-50"
             }`}
           >
-            Mon compte
+            {t("account.mine")}
           </Link>
           <button
             type="button"
@@ -112,7 +114,7 @@ export default function UserMenu({ userName, isSuperAdmin }: { userName: string;
             onClick={() => signOutOfAdmin()}
             className="block w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 focus-visible:bg-gray-100"
           >
-            Se déconnecter
+            {t("account.signOut")}
           </button>
         </div>
       )}

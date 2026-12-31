@@ -1,0 +1,25 @@
+{
+  "ever": {
+    "organizations": "Organisations créées",
+    "events": "Événements créés",
+    "shifts": "Créneaux créés",
+    "registrations": "Inscriptions enregistrées",
+    "members": "Membres ajoutés",
+    "admins": "Comptes organisateurs créés",
+    "sector_leaders": "Responsables de secteur désignés",
+    "member_invites": "Invitations envoyées"
+  },
+  "now": {
+    "organizations_active": "Organisations actives",
+    "organizations_inactive": "Organisations désactivées",
+    "events_published": "Événements publiés",
+    "events_draft": "Événements en brouillon",
+    "events_archived": "Événements archivés",
+    "members_active": "Membres actifs",
+    "members_inactive": "Membres désactivés",
+    "admins_owners": "Propriétaires",
+    "admins_organizers": "Organisateurs",
+    "admins_super": "Super admins",
+    "sector_leaders": "Responsables de secteur"
+  }
+}

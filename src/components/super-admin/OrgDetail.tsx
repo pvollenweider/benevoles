@@ -11,8 +11,8 @@ import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
 import { announce } from "@/lib/announce"
 import { requestJson } from "@/lib/use-submit"
 import { approveOrgRecap, deleteOrgRecap, liftSuspensionRecap, refuseOrgRecap, suspendOrgRecap, toggleOrgRecap } from "@/lib/action-recap"
-import { ORG_STATUS_LABELS, orgStatus, SUSPENSION_REASON_MAX, SUSPENSION_REASON_MIN } from "@/lib/org-suspension"
-import { formatCount, type UsageRow } from "@/lib/usage-counters"
+import { orgStatus, SUSPENSION_REASON_MAX, SUSPENSION_REASON_MIN } from "@/lib/org-suspension"
+import { formatCount, type UsageMetricKey, type UsageRow } from "@/lib/usage-counters"
 import { signupSourceLabel } from "@/lib/signup-source"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import InactivityPanel from "@/components/super-admin/InactivityPanel"
@@ -69,9 +69,10 @@ const EMPTY_ADMIN_EMAILS = {
   truncated: false,
 }
 
-export default function OrgDetail({ org, cumulative, inactivity, limitHits, recentBatches = [], frontDeskCount = 0, zone = "", adminEmails = EMPTY_ADMIN_EMAILS }: { org: Org; cumulative: UsageRow[]; inactivity?: ComponentProps<typeof InactivityPanel>; limitHits?: { group: OrgLimitHits; zone: string; truncated: boolean }; recentBatches?: { id: string; line: string; createdAt: string; heldSentence: string | null; failed: boolean }[]; frontDeskCount?: number; zone?: string; adminEmails?: { unavailable?: boolean; rows?: AdminEmailDisplayRow[]; days: number; zone?: string; truncated?: boolean } }) {
+export default function OrgDetail({ org, cumulative, inactivity, limitHits, recentBatches = [], frontDeskCount = 0, zone = "", adminEmails = EMPTY_ADMIN_EMAILS }: { org: Org; cumulative: UsageRow<UsageMetricKey>[]; inactivity?: ComponentProps<typeof InactivityPanel>; limitHits?: { group: OrgLimitHits; zone: string; truncated: boolean }; recentBatches?: { id: string; line: string; createdAt: string; heldSentence: string | null; failed: boolean }[]; frontDeskCount?: number; zone?: string; adminEmails?: { unavailable?: boolean; rows?: AdminEmailDisplayRow[]; days: number; zone?: string; truncated?: boolean } }) {
   const t = useTranslations("operatorOrg")
   const tLimits = useTranslations("operatorLimits")
+  const tUsage = useTranslations("operatorUsage")
   const tConfirm = useTranslations("operatorConfirmations")
   const router = useRouter()
   const sourceLabel = signupSourceLabel(org.signupSource, org.signupSourceDetail)
@@ -297,7 +298,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
           <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mt-1 focus:outline-none">{org.name}</h1>
           <div className="flex flex-wrap items-center gap-3 mt-1">
             <span className="font-mono text-xs text-gray-500">{org.slug}</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${status === "active" ? "bg-green-100 text-green-800" : status === "pending" ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-800"}`}>{ORG_STATUS_LABELS[status]}</span>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${status === "active" ? "bg-green-100 text-green-800" : status === "pending" ? "bg-amber-100 text-amber-900" : "bg-red-100 text-red-800"}`}>{t(`status.${status}`)}</span>
             {org.autoApprovedAt && (
               <>
                 {/* The pill alone does not say it is a second status in a screen reader. */}
@@ -475,7 +476,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
         <dl className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
           {cumulative.map((r) => (
             <div key={r.key}>
-              <dt className="text-xs text-gray-600">{r.label}</dt>
+              <dt className="text-xs text-gray-600">{tUsage(`ever.${r.key}`)}</dt>
               <dd className="text-lg font-semibold text-gray-900 tabular-nums">{formatCount(r.value)}</dd>
             </div>
           ))}

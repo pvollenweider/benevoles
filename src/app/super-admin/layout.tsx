@@ -46,7 +46,7 @@ export default async function SuperAdminLayout({ children }: { children: React.R
   const pendingCount = session.user?.role === "super_admin" ? await prisma.organization.count({ where: PENDING_ORG_WHERE }) : 0
 
   return (
-    <ViewTexts views={["operatorShell"]}>
+    <ViewTexts views={["adminNavigation", "operatorShell"]}>
     <div className="min-h-screen bg-gray-50">
       <SkipLink>{t("skip")}</SkipLink>
       <AdminNav userName={session.user?.name ?? "Super Admin"} role={session.user?.role} orgName={orgName} pendingSpaces={pendingCount} />

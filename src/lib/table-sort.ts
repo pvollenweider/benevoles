@@ -66,17 +66,11 @@ export function parseSortParam<C extends string>(value: string | string[] | unde
 }
 
 /**
- * A column's name in the announcement, with its own words for each direction when « croissant »
- * doesn't say which end comes first (a date, a state).
+ * Key of the live region text after a sort change, in the `sort` group of the table's view: one
+ * sentence per column and direction (« Trié par état, des actives aux suspendues »).
  */
-export type SortLabel = string | { name: string; asc: string; desc: string }
-
-/** Live region text after a sort change. */
-export function sortAnnouncement<C extends string>({ col, dir }: SortState<C>, labels: Record<C, SortLabel>): string {
-  if (!col) return "Tri réinitialisé : ordre d'origine"
-  const label = labels[col]
-  if (typeof label === "string") return `Trié par ${label}, ${dir === "asc" ? "croissant" : "décroissant"}`
-  return `Trié par ${label.name}, ${label[dir]}`
+export function sortAnnouncementKey<C extends string>({ col, dir }: SortState<C>): "sort.reset" | `sort.${C}.${SortDir}` {
+  return col ? `sort.${col}.${dir}` : "sort.reset"
 }
 
 /** The current URL with its `?tri=` replaced, for `history.replaceState`. */

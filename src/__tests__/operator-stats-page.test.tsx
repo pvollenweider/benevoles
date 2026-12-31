@@ -59,9 +59,9 @@ const operator: OperatorActivity = {
   activity: {
     counts: { lastHour: 2, previousHour: 1, last24h: 10, previous24h: 8, last7d: 50, previous7d: 40 },
     rows: [
-      { key: "hour", label: "Dernière heure", current: 2, comparison: { current: 2, previous: 1, delta: 1, percent: 100, direction: "up", text: "en hausse de 100 % par rapport à la période précédente" } },
-      { key: "day", label: "Dernières 24 heures", current: 10, comparison: { current: 10, previous: 8, delta: 2, percent: 25, direction: "up", text: "en hausse de 25 % par rapport à la période précédente" } },
-      { key: "week", label: "7 derniers jours", current: 50, comparison: { current: 50, previous: 40, delta: 10, percent: 25, direction: "up", text: "en hausse de 25 % par rapport à la période précédente" } },
+      { key: "hour", current: 2, comparison: { current: 2, previous: 1, delta: 1, percent: 100, direction: "up" } },
+      { key: "day", current: 10, comparison: { current: 10, previous: 8, delta: 2, percent: 25, direction: "up" } },
+      { key: "week", current: 50, comparison: { current: 50, previous: 40, delta: 10, percent: 25, direction: "up" } },
     ],
     busiestHour: { hour: "2026-07-09T18", count: 12 },
     outboxWaiting: 3,

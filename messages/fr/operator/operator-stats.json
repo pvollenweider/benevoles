@@ -26,7 +26,27 @@
   "signup": {
     "title": "Inscription en libre-service",
     "intro": "Ce qui dit si la validation à la main reste nécessaire.",
-    "details": "Les décisions comptent sur 12 mois (le journal de l'opérateur les garde un an) ; un envoi reporté plusieurs fois compte à chaque fois."
+    "details": "Les décisions comptent sur 12 mois (le journal de l'opérateur les garde un an) ; un envoi reporté plusieurs fois compte à chaque fois.",
+    "rows": {
+      "requests": "Demandes d'espace (depuis le début)",
+      "spaces": "Espaces créés par l'inscription (depuis le début)",
+      "approved": "Espaces validés (12 derniers mois)",
+      "refused": "Espaces refusés (12 derniers mois)",
+      "delay": "Délai médian de validation (12 derniers mois)",
+      "pending": "Espaces en attente de validation",
+      "held": "Envois reportés par un plafond d'envoi (depuis le début)",
+      "dropped": "Envois abandonnés, trop d'emails à la même adresse (depuis le début)",
+      "suspended": "Organisations suspendues",
+      "unused": "Espaces jamais utilisés (aucun événement, créés il y a plus de {days} jours)"
+    },
+    "delay": {
+      "none": "Aucune validation",
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "days": "{days} j",
+      "daysHours": "{days} j {hours} h"
+    }
   },
   "source": {
     "title": "Comment les espaces nous ont connus",
@@ -53,7 +73,23 @@
     "registrations": "Inscriptions",
     "comparison": "Comparaison",
     "busiest": "Heure la plus chargée des 7 derniers jours",
-    "outbox": "Emails en attente dans la file d'envoi"
+    "outbox": "Emails en attente dans la file d'envoi",
+    "rows": {
+      "hour": "Dernière heure",
+      "day": "Dernières 24 heures",
+      "week": "7 derniers jours"
+    },
+    "change": {
+      "none": "aucune inscription sur les deux périodes",
+      "new": "aucune inscription sur la période précédente",
+      "same": "stable par rapport à la période précédente",
+      "more": "{count, plural, one {+{count} inscription} other {+{count} inscriptions}} par rapport à la période précédente",
+      "fewer": "{count, plural, one {-{count} inscription} other {-{count} inscriptions}} par rapport à la période précédente",
+      "up": "en hausse de {percent} % par rapport à la période précédente",
+      "down": "en baisse de {percent} % par rapport à la période précédente"
+    },
+    "quiet": "Aucune inscription sur les 7 derniers jours.",
+    "hour": "{day}, de {start}h à {end}h : {count, plural, one {{count} inscription} other {{count} inscriptions}}"
   },
   "next": {
     "title": "Les 10 prochains événements",
@@ -68,7 +104,13 @@
     "fill": "Remplissage",
     "none": "Aucun événement publié à venir.",
     "orgPage": "(fiche de l'organisation)",
-    "noFill": "non calculable, aucune place"
+    "noFill": "non calculable, aucune place",
+    "situations": {
+      "now": "En cours",
+      "soon7": "Début dans les 7 jours",
+      "soon30": "Début dans 8 à 30 jours",
+      "later": "Début dans plus de 30 jours"
+    }
   },
   "usage": {
     "indicator": "Indicateur",
@@ -89,6 +131,11 @@
       "answers": "Réponses aux questions",
       "invites": "Invitations",
       "sectorLeaders": "Responsables de secteur"
+    },
+    "summary": {
+      "none": "Aucun événement terminé depuis plus de 3 ans.",
+      "on": "{events, plural, one {{events} événement terminé} other {{events} événements terminés}} depuis plus de 3 ans dans {organizations, plural, one {{organizations} organisation} other {{organizations} organisations}} : {registrations, plural, one {{registrations} inscription} other {{registrations} inscriptions}} de {members, plural, one {{members} membre} other {{members} membres}} restent à anonymiser (préavis de 30 jours, puis un lot par mois).",
+      "observed": "{events, plural, one {{events} événement terminé} other {{events} événements terminés}} depuis plus de 3 ans dans {organizations, plural, one {{organizations} organisation} other {{organizations} organisations}} : {registrations, plural, one {{registrations} inscription} other {{registrations} inscriptions}} de {members, plural, one {{members} membre} other {{members} membres}} seraient anonymisées (aucune modification pour l'instant)."
     }
   }
 }

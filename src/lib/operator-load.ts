@@ -17,6 +17,10 @@
 
 import { dateText } from "@/lib/dates"
 import { addDays, civilDayOffset, fillRate } from "./operator-activity"
+import type { useTranslations } from "next-intl"
+
+/** The sentences of messages/fr/operator/operator-load.json. */
+type Texts = ReturnType<typeof useTranslations<"operatorLoad">>
 
 // ── Ranges ────────────────────────────────────────────────────────────────────────────────────
 
@@ -29,17 +33,13 @@ export type LoadRangeDefinition = {
   days: number
   /** One bar per day for a week or a month, per week for six months or a year. */
   unit: LoadRangeUnit
-  /** Sentence read in the chart's accessible description, lower-case after the colon. */
-  label: string
-  /** Text of the segmented control. */
-  buttonLabel: string
 }
 
 export const LOAD_RANGES: Record<LoadRangeKey, LoadRangeDefinition> = {
-  week: { key: "week", days: 7, unit: "day", label: "Une semaine de part et d'autre", buttonLabel: "Une semaine" },
-  month: { key: "month", days: 31, unit: "day", label: "Un mois de part et d'autre", buttonLabel: "Un mois" },
-  half: { key: "half", days: 182, unit: "week", label: "6 mois de part et d'autre", buttonLabel: "6 mois" },
-  year: { key: "year", days: 364, unit: "week", label: "Un an de part et d'autre", buttonLabel: "Un an" },
+  week: { key: "week", days: 7, unit: "day" },
+  month: { key: "month", days: 31, unit: "day" },
+  half: { key: "half", days: 182, unit: "week" },
+  year: { key: "year", days: 364, unit: "week" },
 }
 
 /** Reading order of the segmented control. */
@@ -49,11 +49,8 @@ export const LOAD_RANGE_KEYS = ["week", "month", "half", "year"] as const
 export const DEFAULT_LOAD_RANGE: LoadRangeKey = "month"
 
 /** « Un an : 104 semaines »: what the live region says after a range switch. */
-export function rangeAnnouncement(definition: LoadRangeDefinition): string {
-  const count = bucketCount(definition)
-  const singular = definition.unit === "day" ? "jour" : "semaine"
-  const plural = definition.unit === "day" ? "jours" : "semaines"
-  return `${definition.buttonLabel} : ${countLabel(count, singular, plural)}`
+export function rangeAnnouncement(t: Texts, definition: LoadRangeDefinition): string {
+  return t("announcement", { range: t(`ranges.${definition.key}`), unit: definition.unit, count: bucketCount(definition) })
 }
 
 // ── Plain data returned by the server loader ───────────────────────────────────────────────────
@@ -391,26 +388,21 @@ export function formatDayWithYear(day: string): string {
   return DAY_MONTH_LONG_YEAR(dayDate(day))
 }
 
-/** « 0 événement », « 1 événement », « 3 événements » (French: singular below two): the counts written in the detail, tooltip and labels. */
-export function countLabel(value: number, singular: string, plural: string): string {
-  return `${formatLoadNumber(value)} ${value < 2 ? singular : plural}`
-}
 
 /** « vendredi 20 novembre » or « Semaine du 17 nov. au 23 nov. 2026 ». */
-export function periodTitle(bucket: Pick<LoadBucket, "from" | "to">, unit: LoadRangeUnit): string {
+export function periodTitle(t: Texts, bucket: Pick<LoadBucket, "from" | "to">, unit: LoadRangeUnit): string {
   return unit === "day"
     ? LONG_DAY(dayDate(bucket.from))
-    : `Semaine du ${SHORT_DAY(dayDate(bucket.from))} au ${DAY_MONTH_YEAR(dayDate(bucket.to))}`
+    : t("week", { from: SHORT_DAY(dayDate(bucket.from)), to: DAY_MONTH_YEAR(dayDate(bucket.to)) })
 }
 
 /**
- * The qualifier that says where the period stands: « (passé) », « (aujourd'hui) » for a day,
- * « (semaine en cours) » for the week that contains today, nothing for a future period.
+ * The period with where it stands: « (passé) », « (aujourd'hui) » for a day, « (semaine en cours) »
+ * for the week that contains today, nothing for a future period.
  */
-export function periodQualifier(bucket: Pick<LoadBucket, "from" | "to">, today: string, unit: LoadRangeUnit): string {
-  if (bucket.to < today) return " (passé)"
-  if (bucket.from <= today && today <= bucket.to) return unit === "day" ? " (aujourd'hui)" : " (semaine en cours)"
-  return ""
+export function periodWhen(t: Texts, bucket: Pick<LoadBucket, "from" | "to">, today: string, unit: LoadRangeUnit): string {
+  const when = bucket.to < today ? "past" : bucket.from <= today && today <= bucket.to ? (unit === "day" ? "today" : "current") : "future"
+  return t(`when.${when}`, { period: periodTitle(t, bucket, unit) })
 }
 
 /** French number formatting shared by the chart, the legend and the detail tables. */
@@ -419,27 +411,20 @@ export function formatLoadNumber(value: number): string {
 }
 
 /** Accessible label of a period button: its date or week, its place in time, shifts, events, registrations. */
-export function periodAriaLabel(bucket: LoadBucket, today: string, unit: LoadRangeUnit): string {
-  const qualifier = periodQualifier(bucket, today, unit)
-  return `${periodTitle(bucket, unit)}${qualifier} : ${countLabel(bucket.shifts, "créneau", "créneaux")}, ${countLabel(bucket.events, "événement", "événements")}, ${countLabel(bucket.registrations, "inscrit", "inscrits")}. Afficher le détail.`
+export function periodAriaLabel(t: Texts, bucket: LoadBucket, today: string, unit: LoadRangeUnit): string {
+  return t("bar", { when: periodWhen(t, bucket, today, unit), shifts: bucket.shifts, events: bucket.events, registrations: bucket.registrations })
 }
 
 /** The detail heading of a period, also announced by the live region: date, qualifier and counts. */
-export function detailHeadingFor(bucket: LoadBucket, today: string, unit: LoadRangeUnit): string {
-  const qualifier = periodQualifier(bucket, today, unit)
-  return `${periodTitle(bucket, unit)}${qualifier} : ${countLabel(bucket.events, "événement", "événements")}, ${countLabel(bucket.shifts, "créneau", "créneaux")}, ${countLabel(bucket.registrations, "inscrit", "inscrits")}`
+export function detailHeadingFor(t: Texts, bucket: LoadBucket, today: string, unit: LoadRangeUnit): string {
+  return t("heading", { when: periodWhen(t, bucket, today, unit), shifts: bucket.shifts, events: bucket.events, registrations: bucket.registrations })
 }
 
 /**
  * Accessible description of the chart, replacing the facts the sighted reader gets from the hidden
  * SVG (axes, past shading, today rule) and naming the exact window.
  */
-export function loadDescription(definition: LoadRangeDefinition, start: string, end: string): string {
-  const unitWord = definition.unit === "day" ? "jour" : "semaine"
-  return `Les barres empilées donnent les créneaux par ${unitWord} (axe de gauche, les cinq plus gros événements de la période en couleur) et la courbe le nombre d'événements avec au moins un créneau (axe de droite). Le passé est grisé (événements archivés compris) et une règle marque aujourd'hui. Période affichée : ${definition.label.toLowerCase()}, du ${formatDayWithYear(start)} au ${formatDayWithYear(end)}.`
+export function loadDescription(t: Texts, definition: LoadRangeDefinition, start: string, end: string): string {
+  return t("description", { unit: definition.unit, range: t(`around.${definition.key}`), start: formatDayWithYear(start), end: formatDayWithYear(end) })
 }
 
-/** « ce jour » / « cette semaine » in the detail captions. */
-export function periodWord(unit: LoadRangeUnit): string {
-  return unit === "day" ? "ce jour" : "cette semaine"
-}

@@ -12,11 +12,9 @@ import { logOperator, organizationTarget } from "@/lib/operator-log"
 import { notifyOperator, sendNtfy, type OperatorAlert } from "@/lib/operator-alerts"
 import { reportError } from "@/lib/report-error"
 import {
-  AUTO_APPROVAL_CEILING_REACHED,
   AUTO_APPROVAL_DAILY_CEILING,
   AUTO_APPROVAL_SETTING_KEY,
   AUTO_APPROVAL_TARGET,
-  AUTO_APPROVAL_UNTIL_REFUSED,
   EMPTY_AUTO_APPROVAL,
   autoApprovalActivationCutoff,
   autoApprovalBudgetDay,
@@ -34,6 +32,7 @@ import {
   type AutoApprovalView,
 } from "@/lib/auto-approval"
 import { trimEndChars } from "./trim-chars"
+import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_UNTIL_REFUSED } from "@/lib/auto-approval-answer"
 
 /**
  * Server side of « Validation automatique des nouveaux espaces » (#1371): the setting row, the

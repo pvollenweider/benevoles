@@ -64,6 +64,7 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
 
   const now = new Date()
   // Sending limits reached lately (#1100): the block above the list and each row's marker.
+  const t = await getTranslations("operatorOrgs")
   const tLimits = await getTranslations("operatorLimits")
   const limitHits = await loadLimitHits(tLimits, await getTranslations("emailLog"), { now })
 
@@ -79,10 +80,10 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
       org: {
         ...o,
         // Computed here, with one « now »: the label, the badge and the sort key always agree.
-        activityLabel: eventActivityLabel(activity, today),
+        activityLabel: eventActivityLabel(t, activity, today),
         activityTone: eventActivityTone(activity, today),
         activityRank: eventActivityRank(activity, today),
-        ownerLabel: ownerActivationLabel(owner, now, zone),
+        ownerLabel: ownerActivationLabel(t, owner, now, zone),
         ownerAlert: owner.kind === "expired" || owner.kind === "none",
         createdAt: o.createdAt.toISOString(),
         // Formatted here, in the organisation's zone: the same text on the server and in the browser.

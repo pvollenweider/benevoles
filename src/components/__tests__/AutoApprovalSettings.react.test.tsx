@@ -5,7 +5,10 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, fireEvent, waitFor, within } from "@/i18n/testing-render"
 import AutoApprovalSettings from "../super-admin/AutoApprovalSettings"
-import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_INVALID_NOTICE, AUTO_APPROVAL_UNTIL_REFUSED, type AutoApprovalView } from "@/lib/auto-approval"
+import type { AutoApprovalView } from "@/lib/auto-approval"
+import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_UNTIL_REFUSED } from "@/lib/auto-approval-answer"
+
+const INVALID_NOTICE = "Réglage illisible : l'option est désactivée. Réactivez-la pour repartir d'un état propre."
 
 const view = (over: Partial<AutoApprovalView> = {}): AutoApprovalView => ({
   state: "off",
@@ -20,7 +23,7 @@ const view = (over: Partial<AutoApprovalView> = {}): AutoApprovalView => ({
   totalSinceActivation: 0,
   cutOffAt: null,
   cutOffLabel: null,
-  cutOffNotice: null,
+  cutOffUnseen: false,
   today: "2026-11-16",
   maxUntil: "2026-12-16",
   maxUntilLabel: "16 décembre 2026",
@@ -158,12 +161,12 @@ describe("the automatic validation section (#1371)", () => {
     expect(screen.queryByText(/Validation automatique activée/)).toBeNull()
     expect(screen.getByLabelText(/Jusqu'au/)).toHaveAccessibleDescription(new RegExp(AUTO_APPROVAL_UNTIL_REFUSED.replaceAll(".", "\\.")))
     // The returned value is shown as it is: the unreadable notice replaces any success.
-    expect(screen.getByText(AUTO_APPROVAL_INVALID_NOTICE)).toBeInTheDocument()
+    expect(screen.getByText(INVALID_NOTICE)).toBeInTheDocument()
   })
 
   it("dismisses the cut-off notice and moves focus to the heading", async () => {
-    const before = on({ state: "cut_off", cutOffAt: "2026-11-16T09:30:00.000Z", cutOffLabel: "16 novembre 2026 à 10:30", cutOffNotice: "Attention : coupée automatiquement le 16 novembre 2026 à 10:30 : plafond de 20 validations atteint." })
-    const fetch = vi.fn().mockResolvedValue(ok({ ...before, cutOffNotice: null }))
+    const before = on({ state: "cut_off", cutOffAt: "2026-11-16T09:30:00.000Z", cutOffLabel: "16 novembre 2026 à 10:30", cutOffUnseen: true })
+    const fetch = vi.fn().mockResolvedValue(ok({ ...before, cutOffUnseen: false }))
     vi.stubGlobal("fetch", fetch)
     render(<AutoApprovalSettings initial={before} />)
     expect(screen.getByText(/^Attention : coupée automatiquement le 16 novembre 2026 à 10:30/)).toBeInTheDocument()
@@ -189,7 +192,7 @@ describe("the automatic validation section (#1371)", () => {
 
   it("shows an amber, non-live notice when the stored setting is unreadable", () => {
     render(<AutoApprovalSettings initial={view({ invalid: true })} />)
-    const notice = screen.getByText(AUTO_APPROVAL_INVALID_NOTICE)
+    const notice = screen.getByText(INVALID_NOTICE)
     expect(notice).toBeInTheDocument()
     expect(notice.closest("[role='alert'], [role='status']")).toBeNull()
     expect(screen.getByText("Désactivée : les nouveaux espaces restent en attente jusqu'à votre validation.")).toBeInTheDocument()
@@ -221,7 +224,7 @@ describe("the automatic validation section (#1371)", () => {
 
   it("does not repeat the cut-off explanation under its notice", () => {
     const notice = "Attention : coupée automatiquement le 16 novembre 2026 à 10:30 : plafond de 20 validations atteint."
-    render(<AutoApprovalSettings initial={on({ state: "cut_off", cutOffAt: "2026-11-16T09:30:00.000Z", cutOffLabel: "16 novembre 2026 à 10:30", cutOffNotice: notice })} />)
+    render(<AutoApprovalSettings initial={on({ state: "cut_off", cutOffAt: "2026-11-16T09:30:00.000Z", cutOffLabel: "16 novembre 2026 à 10:30", cutOffUnseen: true })} />)
     expect(screen.getByText("Désactivée.")).toBeInTheDocument()
     expect(screen.getByText(notice)).toBeInTheDocument()
     expect(screen.queryByText(/^Coupée automatiquement/)).toBeNull()
