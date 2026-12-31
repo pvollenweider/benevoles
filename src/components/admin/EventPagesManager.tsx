@@ -51,6 +51,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
   sectorsAdopted: boolean
 }) {
   const t = useTranslations("infoPages")
+  const tConfirm = useTranslations("eventConfirmations")
   const [pages, setPages] = useState(initialPages)
   // A stored name no live poste carries any more is never counted in the page list (#1324); the
   // form still shows it, ticked, so the organiser can untick it.
@@ -168,7 +169,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
     <div className="space-y-4">
       <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
       {pendingDelete && (
-        <ConfirmActionModal recap={deletePageRecap(pendingDelete.title)} busy={deleting} error={deleteError} onConfirm={() => void runDelete(pendingDelete)} onCancel={() => setPendingDelete(null)} />
+        <ConfirmActionModal recap={deletePageRecap(tConfirm, pendingDelete.title)} busy={deleting} error={deleteError} onConfirm={() => void runDelete(pendingDelete)} onCancel={() => setPendingDelete(null)} />
       )}
       <p
         ref={outcomeRef}

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useId, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
-import { unsavedRoleOrderRecap, type ActionRecap } from "@/lib/action-recap"
+import { deleteShiftRecapFor, unsavedRoleOrderRecap, type ActionRecap } from "@/lib/action-recap"
 import { roleOrderUnsaved } from "@/lib/role-order"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { CONNECTION_ERROR, requestJson } from "@/lib/use-submit"
@@ -28,7 +28,6 @@ import RoleManagerPanel, { type RoleManagerQuestion } from "./shifts/RoleManager
 import type { AdminRecurrence, RawShift } from "./shifts/types"
 import {
   activeShiftsByDay,
-  deleteShiftRecapFor,
   eventDates,
   fmtLongDate as fmtDate,
   roleOrder,
@@ -78,6 +77,7 @@ export default function ShiftsManager({
   overlapsAllowed?: boolean
 }) {
   const t = useTranslations("shiftList")
+  const tConfirm = useTranslations("planningConfirmations")
   const formRef   = useRef<HTMLDivElement>(null)
   const dates     = eventDates(eventStartDate, eventEndDate)
   const singleDay = dates.length === 1
@@ -267,7 +267,7 @@ export default function ShiftsManager({
     if (!shift) return
     setDeleteError(null)
     setPendingDelete({
-      recap: deleteShiftRecapFor(shift),
+      recap: deleteShiftRecapFor(tConfirm, shift),
       run: () => runDeleteShift(id),
     })
   }
@@ -311,7 +311,7 @@ export default function ShiftsManager({
     if (!roleOrderUnsaved(drawnRoleOrder(reorderRoles), drawnRoleOrder(uniqueRoles))) { closeReorder(); return }
     setDeleteError(null)
     setPendingDelete({
-      recap: unsavedRoleOrderRecap(),
+      recap: unsavedRoleOrderRecap(tConfirm),
       run: async () => {
         flushSync(() => {
           setPendingDelete(null)

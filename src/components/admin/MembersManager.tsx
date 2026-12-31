@@ -56,6 +56,7 @@ const fmtDate = (d: Date) => dateText(d, "fr", { timeZone: undefined, day: "nume
 
 export default function MembersManager({ initialMembers, allTags, initialSearch, initialAddressToVerify, initialEditId, initialDeletedName, defaultHoursPeriod, duplicatesCount = 0, helpLink, inviteMenu }: Props) {
   const t = useTranslations("members")
+  const tConfirm = useTranslations("memberConfirmations")
   const router = useRouter()
   const members = initialMembers
   const [search, setSearch] = useState(initialSearch ?? "")
@@ -527,7 +528,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
     <div data-admin-wide="" className="space-y-5">
       {pendingDeactivate && (
         <ConfirmActionModal
-          recap={deactivateMemberRecap(pendingDeactivate.name)}
+          recap={deactivateMemberRecap(tConfirm, pendingDeactivate.name)}
           busy={deactivating}
           error={deactivateError}
           onConfirm={() => void runDeactivate(pendingDeactivate)}
@@ -536,7 +537,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
       )}
       {pendingDelete && (
         <ConfirmActionModal
-          recap={deleteMemberRecap(pendingDelete.name)}
+          recap={deleteMemberRecap(tConfirm, pendingDelete.name)}
           busy={deleting}
           error={deleteError}
           onConfirm={() => void runDelete(pendingDelete)}
@@ -545,7 +546,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
       )}
       {pendingBulkDelete && (
         <ConfirmActionModal
-          recap={bulkDeleteMembersRecap(pendingBulkDelete.count, pendingBulkDelete.withRegistrations)}
+          recap={bulkDeleteMembersRecap(tConfirm, pendingBulkDelete.count, pendingBulkDelete.withRegistrations)}
           busy={bulkDeleting}
           error={bulkDeleteError}
           onConfirm={() => void runBulkDelete(pendingBulkDelete, bulkDeactivateKept)}
@@ -568,7 +569,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
       )}
       {pendingBulkDeactivate && (
         <ConfirmActionModal
-          recap={bulkDeactivateMembersRecap(pendingBulkDeactivate.count)}
+          recap={bulkDeactivateMembersRecap(tConfirm, pendingBulkDeactivate.count)}
           busy={bulkDeactivating}
           error={bulkDeactivateError}
           onConfirm={() => void runBulkDeactivate(pendingBulkDeactivate)}

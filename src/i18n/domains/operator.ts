@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import operatorBeta from "../../../messages/fr/operator/operator-beta.json"
+import operatorConfirmations from "../../../messages/fr/operator/operator-confirmations.json"
 import operatorHealth from "../../../messages/fr/operator/operator-health.json"
 import operatorInactivity from "../../../messages/fr/operator/operator-inactivity.json"
 import operatorJournal from "../../../messages/fr/operator/operator-journal.json"
@@ -20,6 +21,7 @@ import operatorVideos from "../../../messages/fr/operator/operator-videos.json"
 /** The views of messages/fr/operator/, one file each. */
 export const operatorViews = {
   operatorBeta,
+  operatorConfirmations,
   operatorHealth,
   operatorInactivity,
   operatorJournal,

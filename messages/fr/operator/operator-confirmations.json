@@ -1,0 +1,57 @@
+{
+  "noEmail": "Aucun email n'est envoyé.",
+  "closed": "Ses organisateurs ne peuvent plus se connecter et ses pages publiques ne répondent plus.",
+  "deactivate": {
+    "title": "Désactiver l'organisation « {name} » ?",
+    "emails": "Ses emails en attente sont annulés et ne partiront jamais.",
+    "kept": "Aucune donnée n'est supprimée : l'organisation peut être réactivée à tout moment, mais elle est effacée 30 jours après sa désactivation.",
+    "confirm": "Désactiver"
+  },
+  "reactivate": {
+    "title": "Réactiver l'organisation « {name} » ?",
+    "open": "Ses organisateurs peuvent de nouveau se connecter et ses pages publiques répondent.",
+    "confirm": "Réactiver"
+  },
+  "suspend": {
+    "title": "Suspendre l'organisation « {name} » pour abus ?",
+    "emails": "Ses emails en attente sont annulés et ne partiront jamais ; aucune inscription n'est plus possible.",
+    "kept": "Ses données sont conservées pour l'enquête : jamais effacées automatiquement.",
+    "lift": "Seul le super admin peut lever la suspension ; « Réactiver » reste impossible tant qu'elle dure.",
+    "confirm": "Suspendre"
+  },
+  "liftSuspension": {
+    "title": "Lever la suspension de « {name} » ?",
+    "inactive": "L'organisation reste désactivée : il faudra ensuite la réactiver, à part.",
+    "erased": "Elle redevient soumise au nettoyage : effacée 30 jours après sa désactivation si elle n'est pas réactivée.",
+    "confirm": "Lever la suspension"
+  },
+  "approve": {
+    "title": "Valider l'espace « {name} » ?",
+    "publish": "Il peut publier ses événements : ses pages publiques répondent.",
+    "write": "Il peut écrire à ses bénévoles et à ses membres.",
+    "email": "Ses organisateurs reçoivent un email « Votre espace est activé ».",
+    "confirm": "Valider l'espace"
+  },
+  "refuse": {
+    "title": "Refuser et supprimer l'espace « {name} » ?",
+    "gone": "L'espace est supprimé définitivement, avec ses événements, ses membres et ses comptes organisateurs.",
+    "confirm": "Refuser et supprimer"
+  },
+  "delete": {
+    "title": "Supprimer définitivement « {name} » ?",
+    "gone": "Toutes ses données sont effacées : {events, plural, one {{events} événement} other {{events} événements}}, {volunteers, plural, one {{volunteers} membre} other {{volunteers} membres}}, {admins, plural, one {{admins} organisateur} other {{admins} organisateurs}}, inscriptions et journaux.",
+    "final": "Cette action est irréversible : aucune sauvegarde applicative ne permet de la défaire.",
+    "confirm": "Supprimer définitivement"
+  },
+  "broadcast": {
+    "title": "{count, plural, one {Envoyer cette communication à {count} organisateur ?} other {Envoyer cette communication à {count} organisateurs ?}}",
+    "now": "Chaque destinataire reçoit un email tout de suite ; l'envoi ne peut pas être annulé.",
+    "history": "Le message est conservé dans l'historique des communications.",
+    "confirm": "Envoyer"
+  },
+  "prefill": {
+    "title": "Remplacer le brouillon par les nouveautés de la version {version} ?",
+    "replaced": "L'objet et le contenu actuels sont remplacés. Rien n'est envoyé.",
+    "confirm": "Remplacer le brouillon"
+  }
+}

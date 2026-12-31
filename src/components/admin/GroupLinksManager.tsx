@@ -51,6 +51,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
 }) {
   const t = useTranslations("groupLinks")
   const tLink = useTranslations("shareLink")
+  const tConfirm = useTranslations("eventConfirmations")
   const [links, setLinks] = useState(initialLinks)
   // "new" for the creation form, a link id for its edit form, null when no form is open.
   const [editing, setEditing] = useState<string | null>(null)
@@ -136,7 +137,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
 
       {pendingDelete && (
         <ConfirmActionModal
-          recap={deleteGroupLinkRecap(pendingDelete.name, pendingDelete.registrations)}
+          recap={deleteGroupLinkRecap(tConfirm, pendingDelete.name, pendingDelete.registrations)}
           busy={deleting}
           error={deleteError}
           onConfirm={() => void runDelete(pendingDelete)}

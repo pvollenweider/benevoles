@@ -8,6 +8,7 @@ import findVolunteers from "../../../messages/fr/registrations/find-volunteers.j
 import frontDesk from "../../../messages/fr/registrations/front-desk.json"
 import manualAdd from "../../../messages/fr/registrations/manual-add.json"
 import organiserSeries from "../../../messages/fr/registrations/organiser-series.json"
+import registrationConfirmations from "../../../messages/fr/registrations/registration-confirmations.json"
 import registrationDecisions from "../../../messages/fr/registrations/registration-decisions.json"
 import registrationList from "../../../messages/fr/registrations/registration-list.json"
 import swapApprovals from "../../../messages/fr/registrations/swap-approvals.json"
@@ -21,6 +22,7 @@ export const registrationsViews = {
   frontDesk,
   manualAdd,
   organiserSeries,
+  registrationConfirmations,
   registrationDecisions,
   registrationList,
   swapApprovals,

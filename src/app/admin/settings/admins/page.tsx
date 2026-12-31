@@ -105,7 +105,7 @@ export default async function AdminsSettingsPage() {
   const showWorkloadDefault = !!org && (await canAdoptBeta(organizationId, "workloadProtection") || workloadDefault !== null)
 
   return (
-    <ViewTexts views={["charter", "orgSettings", "team", "workloadProtection"]}>
+    <ViewTexts views={["charter", "eventConfirmations", "orgSettings", "team", "workloadProtection"]}>
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>

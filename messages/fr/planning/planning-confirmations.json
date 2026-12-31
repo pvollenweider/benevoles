@@ -1,0 +1,55 @@
+{
+  "logged": "L'action est journalisée : vous la retrouverez dans le journal de l'événement.",
+  "nobody": "Personne n'est inscrit : aucun email.",
+  "lastShift": "Si c'était le dernier créneau d'un événement publié, l'événement repasse en brouillon.",
+  "when": "{when}.",
+  "registeredTold": "{count, plural, one {{count} bénévole inscrit : son inscription est annulée et il est prévenu par email.} other {{count} bénévoles inscrits : leurs inscriptions sont annulées et ils sont prévenus par email.}}",
+  "deleteShift": {
+    "title": "Supprimer le créneau « {name} » ?",
+    "confirm": "Supprimer"
+  },
+  "cancelShift": {
+    "title": "Annuler le créneau « {name} »\u00a0?",
+    "leadTold": "{count, plural, one {{count} personne est inscrite. Elle recevra un email d'annulation.} other {{count} personnes sont inscrites. Elles recevront un email d'annulation.}}",
+    "leadSilent": "{count, plural, one {{count} personne est inscrite. Elle ne recevra pas d'email\u00a0: pensez à la prévenir autrement.} other {{count} personnes sont inscrites. Elles ne recevront pas d'email\u00a0: pensez à les prévenir autrement.}}",
+    "cancelled": "{count, plural, one {Son inscription est annulée, comme les demandes en attente. Le créneau disparaît du planning.} other {Leurs inscriptions sont annulées, comme les demandes en attente. Le créneau disparaît du planning.}}",
+    "confirm": "Annuler le créneau",
+    "confirmSilent": "Annuler sans prévenir",
+    "keep": "Garder le créneau"
+  },
+  "removeLeader": {
+    "title": "Retirer {name} des responsables de « {role} » ?",
+    "titleSector": "Retirer {name} des responsables du secteur « {role} » ?",
+    "link": "Son lien de responsable cesse de fonctionner tout de suite.",
+    "tag": "Aucun email n'est envoyé. Si la personne n'est plus responsable d'aucun poste, son tag « responsable » lui est retiré.",
+    "tagSector": "Aucun email n'est envoyé. Si la personne n'est plus responsable d'aucun poste ni secteur, son tag « responsable » lui est retiré.",
+    "confirm": "Retirer"
+  },
+  "deletePoste": {
+    "title": "Supprimer le poste « {role} » ?",
+    "shifts": "{count, plural, one {{count} créneau supprimé.} other {{count} créneaux supprimés.}}",
+    "lastShifts": "Si c'étaient les derniers créneaux d'un événement publié, l'événement repasse en brouillon.",
+    "confirm": "Supprimer"
+  },
+  "posteOrder": {
+    "title": "L'ordre des postes n'est pas enregistré",
+    "lead": "Si vous fermez maintenant, le nouvel ordre est perdu. Pour le garder, revenez aux postes et choisissez « Enregistrer l'ordre ».",
+    "confirm": "Fermer sans enregistrer",
+    "cancel": "Revenir aux postes"
+  },
+  "archiveSector": {
+    "title": "Archiver le secteur « {name} » ?",
+    "postes": "{count, plural, one {{count} poste passe dans « Autres postes » : il garde ses créneaux et ses inscriptions.} other {{count} postes passent dans « Autres postes » : ils gardent leurs créneaux et leurs inscriptions.}}",
+    "undo": "Vous pourrez rétablir le secteur, mais ses postes n'y reviennent pas tout seuls.",
+    "unseen": "Les bénévoles ne voient aucun changement.",
+    "confirm": "Archiver le secteur"
+  },
+  "anotherProposal": {
+    "title": "{count, plural, one {Remplacer {count} brouillon proposé\u00a0?} other {Remplacer {count} brouillons proposés\u00a0?}}",
+    "lead": "{count, plural, one {Si une autre répartition est trouvée, elle remplace le brouillon proposé non verrouillé de ce périmètre. Sinon, rien ne change.} other {Si une autre répartition est trouvée, elle remplace les {count} brouillons proposés non verrouillés de ce périmètre. Sinon, rien ne change.}}",
+    "previous": "La proposition {ordinal} reste consultable dans Propositions précédentes.",
+    "kept": "Les brouillons verrouillés et manuels ne changent pas.",
+    "private": "Rien n'est publié et personne n'est prévenu.",
+    "confirm": "Remplacer et proposer"
+  }
+}

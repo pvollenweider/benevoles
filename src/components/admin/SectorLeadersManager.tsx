@@ -72,6 +72,7 @@ export default function SectorLeadersManager({
   sectors?: { list: LeaderSectorOption[]; canAdd: boolean }
 }) {
   const t = useTranslations("sectorLeaders")
+  const tConfirm = useTranslations("planningConfirmations")
   const [leaders, setLeaders] = useState(initialLeaders)
   const [announcement, setAnnouncement] = useState("")
   const [showForm, setShowForm] = useState(false)
@@ -246,7 +247,7 @@ export default function SectorLeadersManager({
     <div className="space-y-4">
       <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
       {pendingRemove && (
-        <ConfirmActionModal recap={pendingRemove.sectorId ? removeLeaderRecap(pendingRemove.name, pendingSector?.name ?? "", "sector") : removeLeaderRecap(pendingRemove.name, pendingRemove.roleName ?? "")} busy={removing} onConfirm={() => void runRemove(pendingRemove)} onCancel={() => setPendingRemove(null)} />
+        <ConfirmActionModal recap={pendingRemove.sectorId ? removeLeaderRecap(tConfirm, pendingRemove.name, pendingSector?.name ?? "", "sector") : removeLeaderRecap(tConfirm, pendingRemove.name, pendingRemove.roleName ?? "")} busy={removing} onConfirm={() => void runRemove(pendingRemove)} onCancel={() => setPendingRemove(null)} />
       )}
       <p
         ref={outcomeRef}

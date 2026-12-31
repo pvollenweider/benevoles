@@ -1,0 +1,58 @@
+{
+  "loggedOrg": "L'action est journalisée : vous la retrouverez dans le journal d'activité de l'organisation.",
+  "noEmail": "Aucun email n'est envoyé.",
+  "deactivateMember": {
+    "title": "Désactiver {name} ?",
+    "kept": "La personne disparaît de la liste des membres actifs et des filtres ; ses inscriptions passées restent.",
+    "undo": "Aucun email n'est envoyé. Un membre désactivé peut être réactivé depuis sa fiche (cochez « Inclure inactifs » pour la retrouver).",
+    "confirm": "Désactiver"
+  },
+  "deleteMember": {
+    "title": "Supprimer {name} ?",
+    "final": "Cette action est irréversible : la fiche ne peut pas être récupérée ensuite.",
+    "gone": "Disparaissent avec elle : ses invitations, ses réponses aux questions des événements, ses abonnements aux notifications, les suivis d'envoi d'email et les doublons possibles écartés la concernant.",
+    "confirm": "Supprimer"
+  },
+  "deactivateMembers": {
+    "title": "{count, plural, one {Désactiver {count} membre ?} other {Désactiver {count} membres ?}}",
+    "lead": "{count, plural, one {Cette fiche sera désactivée.} other {{count} fiches seront désactivées.}}",
+    "kept": "{count, plural, one {La personne disparaît de la liste des membres actifs et des filtres ; ses inscriptions passées restent.} other {Elles disparaissent de la liste des membres actifs et des filtres ; leurs inscriptions passées restent.}}",
+    "undo": "{count, plural, one {Aucun email n'est envoyé. Vous pourrez le réactiver en affichant les inactifs.} other {Aucun email n'est envoyé. Vous pourrez les réactiver en affichant les inactifs.}}",
+    "confirm": "Désactiver"
+  },
+  "deleteMembers": {
+    "title": "{count, plural, one {Supprimer {count} membre ?} other {Supprimer {count} membres ?}}",
+    "all": "{count, plural, one {Cette fiche sera supprimée définitivement.} other {{count} fiches seront supprimées définitivement.}}",
+    "none": "{count, plural, one {Cette fiche ne sera pas supprimée : ce membre a des inscriptions.} other {Aucune fiche ne sera supprimée : les {count} membres sélectionnés ont des inscriptions.}}",
+    "some": "{goes, plural, one {{goes} fiche sera supprimée définitivement.} other {{goes} fiches seront supprimées définitivement.}} {stays, plural, one {{stays} membre a des inscriptions et sera conservé.} other {{stays} membres ont des inscriptions et seront conservés.}}",
+    "final": "Cette action est irréversible : les fiches ne peuvent pas être récupérées ensuite.",
+    "withRegistrations": "Les membres qui ont des inscriptions ne seront pas supprimés : leurs inscriptions doivent rester dans l'historique des événements.",
+    "gone": "Disparaissent avec chaque fiche : ses invitations, ses réponses aux questions des événements, ses abonnements aux notifications, les suivis d'envoi d'email et les doublons possibles écartés la concernant.",
+    "confirm": "Supprimer"
+  },
+  "eraseMember": {
+    "title": "Effacer les données personnelles de {name} ?",
+    "lead": "Cette action est irréversible : rien ne pourra être récupéré.",
+    "upcoming": "{count, plural, one {{count} inscription à venir reste comptée dans les effectifs. Retirez-la d'abord si la personne ne viendra pas.} other {{count} inscriptions à venir restent comptées dans les effectifs. Retirez-les d'abord si la personne ne viendra pas.}}",
+    "erased": "Effacé :",
+    "kept": "Conservé :",
+    "identity": "nom et prénom : la fiche s'appellera « Bénévole effacé » et sera désactivée",
+    "contact": "email et téléphone",
+    "birthDate": "date de naissance",
+    "notes": "notes, étiquettes et disponibilités",
+    "comments": "commentaires et téléphones laissés à ses inscriptions ; ses liens personnels ne fonctionneront plus",
+    "invites": "{count, plural, one {{count} invitation (et sa réponse « pas disponible » éventuelle)} other {{count} invitations (et leurs réponses « pas disponible » éventuelles)}}",
+    "declines": "{count, plural, one {{count} réponse « Je ne peux pas » pour un créneau} other {{count} réponses « Je ne peux pas » pour des créneaux}}",
+    "answers": "{count, plural, one {{count} réponse aux questions des événements} other {{count} réponses aux questions des événements}}",
+    "push": "{count, plural, one {{count} abonnement aux notifications} other {{count} abonnements aux notifications}}",
+    "leaders": "{count, plural, one {{count} désignation comme responsable de secteur} other {{count} désignations comme responsable de secteur}}",
+    "merged": "{count, plural, one {{count} ancienne fiche fusionnée dans la sienne} other {{count} anciennes fiches fusionnées dans la sienne}}",
+    "emails": "emails en attente ou envoyés qui la concernent, et suivis d'envoi",
+    "registrations": "{count, plural, one {{count} inscription (créneau, statut, présence), sans identité, pour que les effectifs, les heures et l'historique restent justes} other {{count} inscriptions (créneau, statut, présence), sans identité, pour que les effectifs, les heures et l'historique restent justes}}",
+    "noRegistration": "aucune inscription à conserver",
+    "journals": "les journaux d'activité, où elle apparaît comme « Bénévole effacé »",
+    "certificates": "Les attestations de bénévolat et les exports d'heures ne la nommeront plus.",
+    "journal": "Le journal d'activité de l'organisation indiquera qu'un effacement a eu lieu, sans dire qui.",
+    "confirm": "Effacer les données"
+  }
+}

@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { decideSuspension, orgStatus, ORG_STATUS_LABELS } from "../org-suspension"
 import { liftSuspensionRecap, suspendOrgRecap, toggleOrgRecap } from "../action-recap"
@@ -49,8 +50,8 @@ describe("organisation suspension for abuse (#810)", () => {
   })
 
   it("says what each action does, in the confirmation", () => {
-    expect(suspendOrgRecap("Club").lines.join(" ")).toContain("jamais effacées automatiquement")
-    expect(liftSuspensionRecap("Club").lines[0]).toBe("L'organisation reste désactivée : il faudra ensuite la réactiver, à part.")
-    expect(toggleOrgRecap("Club", true).lines).toContain("Ses emails en attente sont annulés et ne partiront jamais.")
+    expect(suspendOrgRecap(textsOf("operatorConfirmations"), "Club").lines.join(" ")).toContain("jamais effacées automatiquement")
+    expect(liftSuspensionRecap(textsOf("operatorConfirmations"), "Club").lines[0]).toBe("L'organisation reste désactivée : il faudra ensuite la réactiver, à part.")
+    expect(toggleOrgRecap(textsOf("operatorConfirmations"), "Club", true).lines).toContain("Ses emails en attente sont annulés et ne partiront jamais.")
   })
 })

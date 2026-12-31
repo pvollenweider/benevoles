@@ -105,6 +105,7 @@ export default function RoleManagerPanel({
   initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[] | null
 }) {
   const t = useTranslations("posteSettings")
+  const tConfirm = useTranslations("planningConfirmations")
   const [dragRoleIdx, setDragRoleIdx]     = useState<number | null>(null)
   const [savingOrder, setSavingOrder]     = useState(false)
   const [renamingRole, setRenamingRole]   = useState<string | null>(null)
@@ -285,7 +286,7 @@ export default function RoleManagerPanel({
   function handleDeleteRole(role: string) {
     const own = shifts.filter((s) => s.roleName === role && s.status !== "cancelled")
     onRequestDelete({
-      recap: deleteRoleRecap({ role, shifts: own.length, registered: own.reduce((sum, s) => sum + s.registrationCount, 0) }),
+      recap: deleteRoleRecap(tConfirm, { role, shifts: own.length, registered: own.reduce((sum, s) => sum + s.registrationCount, 0) }),
       run: () => runDeleteRole(role),
     })
   }

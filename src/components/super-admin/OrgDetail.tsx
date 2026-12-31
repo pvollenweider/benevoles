@@ -73,6 +73,7 @@ const EMPTY_ADMIN_EMAILS = {
 export default function OrgDetail({ org, cumulative, inactivity, limitHits, recentBatches = [], frontDeskCount = 0, zone = "", adminEmails = EMPTY_ADMIN_EMAILS }: { org: Org; cumulative: UsageRow[]; inactivity?: ComponentProps<typeof InactivityPanel>; limitHits?: { group: OrgLimitHits; zone: string; truncated: boolean }; recentBatches?: { id: string; line: string; createdAt: string; heldSentence: string | null; failed: boolean }[]; frontDeskCount?: number; zone?: string; adminEmails?: { unavailable?: boolean; rows?: AdminEmailDisplayRow[]; days: number; zone: string; truncated?: boolean } }) {
   const t = useTranslations("operatorOrg")
   const tLimits = useTranslations("operatorLimits")
+  const tConfirm = useTranslations("operatorConfirmations")
   const router = useRouter()
   const sourceLabel = signupSourceLabel(org.signupSource, org.signupSourceDetail)
   const [, startTransition] = useTransition()
@@ -395,14 +396,14 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       <p role="status" className={outcome ? "text-sm text-gray-800 bg-green-50 border border-green-200 rounded-xl px-3 py-2" : "sr-only"}>{outcome}</p>
       <p role="alert" className={markError ? "text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}>{markError ?? ""}</p>
       {confirming === "toggle" && (
-        <ConfirmActionModal recap={toggleOrgRecap(org.name, org.active)} busy={toggling} error={toggleError} onConfirm={() => void runToggle()} onCancel={() => setConfirming(null)} />
+        <ConfirmActionModal recap={toggleOrgRecap(tConfirm, org.name, org.active)} busy={toggling} error={toggleError} onConfirm={() => void runToggle()} onCancel={() => setConfirming(null)} />
       )}
       {confirming === "approve" && (
-        <ConfirmActionModal recap={approveOrgRecap(org.name)} busy={toggling} error={toggleError} onConfirm={() => void runReview("approve")} onCancel={() => setConfirming(null)} />
+        <ConfirmActionModal recap={approveOrgRecap(tConfirm, org.name)} busy={toggling} error={toggleError} onConfirm={() => void runReview("approve")} onCancel={() => setConfirming(null)} />
       )}
       {confirming === "refuse" && (
         <ConfirmActionModal
-          recap={refuseOrgRecap(org.name)}
+          recap={refuseOrgRecap(tConfirm, org.name)}
           challenge={{ label: t("typeSlug", { slug: org.slug }), expected: org.slug }}
           busy={toggling}
           error={toggleError}
@@ -411,7 +412,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
         />
       )}
       {confirming === "suspend" && (
-        <ConfirmActionModal recap={suspendOrgRecap(org.name)} busy={toggling} error={toggleError} onConfirm={() => void runSuspension("suspend")} onCancel={() => setConfirming(null)}>
+        <ConfirmActionModal recap={suspendOrgRecap(tConfirm, org.name)} busy={toggling} error={toggleError} onConfirm={() => void runSuspension("suspend")} onCancel={() => setConfirming(null)}>
           <label htmlFor="suspension-reason" className="block text-sm font-medium text-gray-900">{t("suspension.reasonLabel")}</label>
           <p id="suspension-reason-hint" className="text-xs text-gray-600">{t("suspension.hint", { min: SUSPENSION_REASON_MIN, max: SUSPENSION_REASON_MAX })}</p>
           <textarea
@@ -431,11 +432,11 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
         </ConfirmActionModal>
       )}
       {confirming === "lift" && (
-        <ConfirmActionModal recap={liftSuspensionRecap(org.name)} busy={toggling} error={toggleError} onConfirm={() => void runSuspension("lift")} onCancel={() => setConfirming(null)} />
+        <ConfirmActionModal recap={liftSuspensionRecap(tConfirm, org.name)} busy={toggling} error={toggleError} onConfirm={() => void runSuspension("lift")} onCancel={() => setConfirming(null)} />
       )}
       {confirming === "delete" && (
         <ConfirmActionModal
-          recap={deleteOrgRecap({ name: org.name, events: org._count.events, volunteers: org._count.volunteers, admins: org._count.admins })}
+          recap={deleteOrgRecap(tConfirm, { name: org.name, events: org._count.events, volunteers: org._count.volunteers, admins: org._count.admins })}
           challenge={{ label: t("typeSlug", { slug: org.slug }), expected: org.slug }}
           busy={deleting}
           error={deleteError}

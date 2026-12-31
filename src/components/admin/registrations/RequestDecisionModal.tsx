@@ -31,6 +31,7 @@ type Props = {
 // ── Sign-up approval (#484): accept or refuse a request, with an optional message ──
 export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onCancel, onDecided, availability = false }: Props) {
   const t = useTranslations("registrationDecisions")
+  const tConfirm = useTranslations("registrationConfirmations")
   const [decisionNote, setDecisionNote] = useState("")
   const [decisionBusy, setDecisionBusy] = useState(false)
   const [decisionError, setDecisionError] = useState<string | null>(null)
@@ -83,8 +84,8 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
   return (
     <ConfirmActionModal
       recap={kind === "accept"
-        ? { ...acceptRequestRecap({ name: personName(reg), shift: shiftSpoken(reg), hasEmail: !!reg.volunteer.email }), ...(override ? { warning: shiftOverrideWarning(override), confirmLabel: OVERRIDE_CONFIRM_LABEL.accept } : {}) }
-        : refuseRequestRecap({
+        ? { ...acceptRequestRecap(tConfirm, { name: personName(reg), shift: shiftSpoken(reg), hasEmail: !!reg.volunteer.email }), ...(override ? { warning: shiftOverrideWarning(override), confirmLabel: OVERRIDE_CONFIRM_LABEL.accept } : {}) }
+        : refuseRequestRecap(tConfirm, {
           name: personName(reg),
           shift: shiftSpoken(reg),
           hasEmail: !!reg.volunteer.email,

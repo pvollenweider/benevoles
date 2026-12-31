@@ -95,7 +95,7 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
   const longDay = (day: string) => dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
   return (
-    <ViewTexts views={["operatorLimits", "operatorOrg"]}>
+    <ViewTexts views={["operatorConfirmations", "operatorLimits", "operatorOrg"]}>
       <OrgDetail
         org={{
           ...org,

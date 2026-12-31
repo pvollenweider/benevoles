@@ -45,7 +45,7 @@ export default async function ProposalPage({ params, searchParams }: { params: P
         </p>
         <p className="text-sm text-gray-700 mt-1"><Link href={drafts} className={linkClass}>{t("backToDrafts")}</Link></p>
       </div>
-      <ViewTexts views={["proposalRun"]}>
+      <ViewTexts views={["planningConfirmations", "proposalRun"]}>
         <ProposalWorkspace key={id} data={data} eventInfoHref={`/admin/events/${id}/edit`} draftsHref={drafts} basePath={`/admin/events/${id}/availability/proposal`} />
       </ViewTexts>
     </div>

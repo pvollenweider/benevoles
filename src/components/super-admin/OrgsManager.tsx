@@ -85,6 +85,7 @@ const ACTIVITY_TONE: Record<EventActivityTone, string | null> = {
 export default function OrgsManager({ initialOrgs, initialSort = { col: null, dir: "asc" }, filter = false, activityFilter = false, limitHits = [], limitHitsZone = "", limitHitsTruncated = false }: Props) {
   const t = useTranslations("operatorOrgs")
   const tLimits = useTranslations("operatorLimits")
+  const tConfirm = useTranslations("operatorConfirmations")
   const hitOrgIds = new Set(limitHits.map((g) => g.key))
   const router = useRouter()
   const [sort, setSort] = useState(initialSort)
@@ -138,7 +139,7 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
   return (
     <div className="space-y-5">
       {pending && (
-        <ConfirmActionModal recap={toggleOrgRecap(pending.name, pending.active)} busy={busy} error={pendingError} onConfirm={() => void runToggle(pending)} onCancel={() => setPending(null)} />
+        <ConfirmActionModal recap={toggleOrgRecap(tConfirm, pending.name, pending.active)} busy={busy} error={pendingError} onConfirm={() => void runToggle(pending)} onCancel={() => setPending(null)} />
       )}
       <p role="status" className={outcome ? "text-sm text-gray-800 bg-green-50 border border-green-200 rounded-xl px-3 py-2" : "sr-only"}>{outcome}</p>
       <p role="status" className="sr-only">{sortStatus}</p>

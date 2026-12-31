@@ -6,6 +6,7 @@ import documents from "../../../messages/fr/events/documents.json"
 import duplicateEvent from "../../../messages/fr/events/duplicate-event.json"
 import eventActions from "../../../messages/fr/events/event-actions.json"
 import eventAvailability from "../../../messages/fr/events/event-availability.json"
+import eventConfirmations from "../../../messages/fr/events/event-confirmations.json"
 import eventForm from "../../../messages/fr/events/event-form.json"
 import eventHeader from "../../../messages/fr/events/event-header.json"
 import eventHome from "../../../messages/fr/events/event-home.json"
@@ -28,6 +29,7 @@ export const eventsViews = {
   duplicateEvent,
   eventActions,
   eventAvailability,
+  eventConfirmations,
   eventForm,
   eventHeader,
   eventHome,

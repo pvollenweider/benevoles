@@ -8,7 +8,8 @@ import { useState, useRef, useCallback, useEffect, useId } from "react"
 import { announce } from "@/lib/announce"
 import { flushSync } from "react-dom"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
-import { cancelShiftRecapFor, deleteShiftRecapFor, timelineBarDescription, timelineBarName, timelineBarPlaces, timelineBarTime } from "@/lib/shifts-admin"
+import { cancelShiftRecapFor, deleteShiftRecapFor } from "@/lib/action-recap"
+import { timelineBarDescription, timelineBarName, timelineBarPlaces, timelineBarTime } from "@/lib/shifts-admin"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { NETWORK_ERROR } from "@/lib/use-submit"
 import { ApiError, apiFetch } from "@/lib/api-client"
@@ -84,6 +85,7 @@ interface Props {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = shifts, shows = [], roleOrder, sectorGrouping, onCreated, onUpdated, onDeleted }: Props) {
   const t = useTranslations("shiftTimeline")
+  const tConfirm = useTranslations("planningConfirmations")
   const containerRef = useRef<HTMLDivElement>(null)
   const groupIdBase = useId()
 
@@ -757,7 +759,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
 
       {pendingDelete && (
         <ConfirmActionModal
-          recap={deleteShiftRecapFor({ ...pendingDelete, date })}
+          recap={deleteShiftRecapFor(tConfirm, { ...pendingDelete, date })}
           busy={deleting}
           error={deleteError}
           onConfirm={() => void runDelete(pendingDelete)}
@@ -767,7 +769,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
 
       {pendingCancel && (
         <ConfirmActionModal
-          recap={cancelShiftRecapFor({ ...pendingCancel, date }, !cancelSilently)}
+          recap={cancelShiftRecapFor(tConfirm, { ...pendingCancel, date }, !cancelSilently)}
           busy={cancelling}
           error={cancelError}
           onConfirm={() => void runCancel(pendingCancel)}

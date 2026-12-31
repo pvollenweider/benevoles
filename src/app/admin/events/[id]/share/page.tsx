@@ -47,7 +47,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   const [groupLinks, roles] = archived ? [[], []] : await Promise.all([loadAdminGroupLinks(db, event), liveRoleNames(db, event.id)])
 
   return (
-    <ViewTexts views={["groupLinks", "shareLink"]}>
+    <ViewTexts views={["eventConfirmations", "groupLinks", "shareLink"]}>
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("page.title")}</h1>

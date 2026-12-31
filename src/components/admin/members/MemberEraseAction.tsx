@@ -40,6 +40,7 @@ const afterColon = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
  */
 export default function MemberEraseAction({ memberId, memberName, erasure, timeZone }: Props) {
   const t = useTranslations("memberActivity")
+  const tConfirm = useTranslations("memberConfirmations")
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -104,7 +105,7 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
       </button>
       {confirming && erasure.kind === "eligible" && (
         <ConfirmActionModal
-          recap={eraseMemberRecap(memberName, erasure.counts)}
+          recap={eraseMemberRecap(tConfirm, memberName, erasure.counts)}
           busy={busy}
           error={error}
           challenge={{ label: t("erase.confirm", { word: ERASURE_CHALLENGE }), expected: ERASURE_CHALLENGE }}

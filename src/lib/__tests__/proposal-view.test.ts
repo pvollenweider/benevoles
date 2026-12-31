@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { coverageLine, droppedSentence, expiredSentence, LEASE_EXPIRED_SENTENCE, QUEUE_EXPIRED_SENTENCE, fillMissingTargets, formatHours, spokenHours, ANOTHER_HINT, anotherOffer, anotherReplaceRecap, formToConfig, historyEntry, NO_OTHER_SENTENCE, ONLY_ONE_SENTENCE, runLine, sameAsSentence, parseHours, posteChoicesFrom, replacedDraftCount, rotationSummary, runStateLabel, runTone, scopeShiftIds, summaryProblems, withoutProblem, type PageShift, type ProposalForm } from "../proposal-view"
 
@@ -200,13 +201,13 @@ describe("« Proposer une autre répartition » (owner decision 2026-10-31)", ()
   })
 
   it("asks before replacing proposed drafts, with its own words", () => {
-    const one = anotherReplaceRecap(1, 3)
+    const one = anotherReplaceRecap(textsOf("planningConfirmations"), 1, 3)
     expect(one.title).toBe("Remplacer 1 brouillon proposé\u00a0?")
     expect(one.lead).toBe("Si une autre répartition est trouvée, elle remplace le brouillon proposé non verrouillé de ce périmètre. Sinon, rien ne change.")
     expect(one.lines[0]).toBe("La proposition 3 reste consultable dans Propositions précédentes.")
     expect(one.confirmLabel).toBe("Remplacer et proposer")
-    expect(anotherReplaceRecap(29, 1).title).toBe("Remplacer 29 brouillons proposés\u00a0?")
-    expect(anotherReplaceRecap(29, 1).lead).toContain("les 29 brouillons proposés non verrouillés")
+    expect(anotherReplaceRecap(textsOf("planningConfirmations"), 29, 1).title).toBe("Remplacer 29 brouillons proposés\u00a0?")
+    expect(anotherReplaceRecap(textsOf("planningConfirmations"), 29, 1).lead).toContain("les 29 brouillons proposés non verrouillés")
   })
 })
 

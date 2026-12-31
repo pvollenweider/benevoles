@@ -17,6 +17,7 @@
  * Deliberately pure (no Prisma, no node:crypto): the recap is built here for the member page.
  */
 
+import type { useTranslations } from "next-intl"
 import type { ActionRecap } from "./action-recap"
 import { normalizeEmail } from "./email-address"
 import { LIVE_STATUSES } from "./registration-capacity"
@@ -229,48 +230,35 @@ export function outboxPayloadConcernsMember(payload: unknown, member: ErasedMemb
 
 // ── Recap ─────────────────────────────────────────────────────────────────────
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
-
 export type ErasureCounts = ErasurePlan["counts"]
 
 /** The confirmation's recap of what is removed and what is kept (#379 pattern, grouped). */
-export function eraseMemberRecap(name: string, c: ErasureCounts): ActionRecap {
+export function eraseMemberRecap(t: ReturnType<typeof useTranslations<"memberConfirmations">>, name: string, c: ErasureCounts): ActionRecap {
   const erased = [
-    "nom et prénom : la fiche s'appellera « Bénévole effacé » et sera désactivée",
-    "email et téléphone",
-    "date de naissance",
-    "notes, étiquettes et disponibilités",
-    ...(c.registrations > 0 ? ["commentaires et téléphones laissés à ses inscriptions ; ses liens personnels ne fonctionneront plus"] : []),
-    ...(c.invites > 0 ? [n(c.invites, "invitation (et sa réponse « pas disponible » éventuelle)", "invitations (et leurs réponses « pas disponible » éventuelles)")] : []),
-    ...(c.shiftDeclines > 0 ? [n(c.shiftDeclines, "réponse « Je ne peux pas » pour un créneau", "réponses « Je ne peux pas » pour des créneaux")] : []),
-    ...(c.answers > 0 ? [n(c.answers, "réponse aux questions des événements", "réponses aux questions des événements")] : []),
-    ...(c.pushSubscriptions > 0 ? [n(c.pushSubscriptions, "abonnement aux notifications", "abonnements aux notifications")] : []),
-    ...(c.sectorLeaders > 0 ? [n(c.sectorLeaders, "désignation comme responsable de secteur", "désignations comme responsable de secteur")] : []),
-    ...(c.tombstones > 0 ? [n(c.tombstones, "ancienne fiche fusionnée dans la sienne", "anciennes fiches fusionnées dans la sienne")] : []),
-    "emails en attente ou envoyés qui la concernent, et suivis d'envoi",
+    t("eraseMember.identity"),
+    t("eraseMember.contact"),
+    t("eraseMember.birthDate"),
+    t("eraseMember.notes"),
+    ...(c.registrations > 0 ? [t("eraseMember.comments")] : []),
+    ...(c.invites > 0 ? [t("eraseMember.invites", { count: c.invites })] : []),
+    ...(c.shiftDeclines > 0 ? [t("eraseMember.declines", { count: c.shiftDeclines })] : []),
+    ...(c.answers > 0 ? [t("eraseMember.answers", { count: c.answers })] : []),
+    ...(c.pushSubscriptions > 0 ? [t("eraseMember.push", { count: c.pushSubscriptions })] : []),
+    ...(c.sectorLeaders > 0 ? [t("eraseMember.leaders", { count: c.sectorLeaders })] : []),
+    ...(c.tombstones > 0 ? [t("eraseMember.merged", { count: c.tombstones })] : []),
+    t("eraseMember.emails"),
   ]
-  const kept = [
-    c.registrations > 0
-      ? `${n(c.registrations, "inscription", "inscriptions")} (créneau, statut, présence), sans identité, pour que les effectifs, les heures et l'historique restent justes`
-      : "aucune inscription à conserver",
-    "les journaux d'activité, où elle apparaît comme « Bénévole effacé »",
-  ]
+  const kept = [c.registrations > 0 ? t("eraseMember.registrations", { count: c.registrations }) : t("eraseMember.noRegistration"), t("eraseMember.journals")]
   return {
-    title: `Effacer les données personnelles de ${name} ?`,
-    lead: "Cette action est irréversible : rien ne pourra être récupéré.",
-    ...(c.upcomingLive > 0
-      ? { warning: `${n(c.upcomingLive, "inscription à venir reste comptée", "inscriptions à venir restent comptées")} dans les effectifs. ${c.upcomingLive > 1 ? "Retirez-les" : "Retirez-la"} d'abord si la personne ne viendra pas.` }
-      : {}),
+    title: t("eraseMember.title", { name }),
+    lead: t("eraseMember.lead"),
+    ...(c.upcomingLive > 0 ? { warning: t("eraseMember.upcoming", { count: c.upcomingLive }) } : {}),
     groups: [
-      { heading: "Effacé :", items: erased },
-      { heading: "Conservé :", items: kept },
+      { heading: t("eraseMember.erased"), items: erased },
+      { heading: t("eraseMember.kept"), items: kept },
     ],
-    lines: [
-      "Les attestations de bénévolat et les exports d'heures ne la nommeront plus.",
-      "Aucun email n'est envoyé.",
-      "Le journal d'activité de l'organisation indiquera qu'un effacement a eu lieu, sans dire qui.",
-    ],
-    confirmLabel: "Effacer les données",
+    lines: [t("eraseMember.certificates"), t("noEmail"), t("eraseMember.journal")],
+    confirmLabel: t("eraseMember.confirm"),
     danger: true,
   }
 }

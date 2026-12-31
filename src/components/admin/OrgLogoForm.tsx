@@ -19,6 +19,7 @@ const BUTTON_FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visibl
  */
 export default function OrgLogoForm({ initialLogo, organizationName }: { initialLogo: OrgLogo | null; organizationName: string }) {
   const t = useTranslations("orgSettings")
+  const tConfirm = useTranslations("eventConfirmations")
   const [logo, setLogo] = useState<OrgLogo | null>(initialLogo)
   // The chosen file and its preview, a local object URL released when replaced or unmounted.
   const [chosen, setChosen] = useState<{ file: File; url: string } | null>(null)
@@ -200,7 +201,7 @@ export default function OrgLogoForm({ initialLogo, organizationName }: { initial
 
       {confirming && (
         <ConfirmActionModal
-          recap={removeLogoRecap()}
+          recap={removeLogoRecap(tConfirm)}
           busy={loading}
           error={removeError}
           onConfirm={() => void remove()}

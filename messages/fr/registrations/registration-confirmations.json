@@ -1,0 +1,58 @@
+{
+  "logged": "L'action est journalisée : vous la retrouverez dans le journal de l'événement.",
+  "noAddress": "Aucun email : cette personne n'a pas d'adresse.",
+  "bulkCancel": {
+    "title": "{count, plural, one {Retirer {count} bénévole de leur créneau ?} other {Retirer {count} bénévoles de leur créneau ?}}",
+    "cancelled": "{count, plural, one {{count} inscription annulée. Les places sont libérées immédiatement.} other {{count} inscriptions annulées. Les places sont libérées immédiatement.}}",
+    "emails": "{count, plural, one {{count} email d'annulation envoyé, un par personne, avec le lien vers ses autres créneaux s'il lui en reste.} other {{count} emails d'annulation envoyés, un par personne, avec le lien vers ses autres créneaux s'il lui en reste.}}",
+    "noEmails": "Aucun email : personne n'a d'adresse.",
+    "withoutAddress": "{count, plural, one {{count} personne sans adresse ne reçoit rien.} other {{count} personnes sans adresse ne reçoivent rien.}}",
+    "unconfirmed": "{count, plural, one {{count} inscription en attente de confirmation par email sera retirée, sans email : la personne n'a rien confirmé.} other {{count} inscriptions en attente de confirmation par email seront retirées, sans email : la personne n'a rien confirmé.}}",
+    "kept": "{count, plural, one {{count} inscription sélectionnée est en liste d'attente, avec une place proposée ou en demande : elle reste telle quelle, sans email.} other {{count} inscriptions sélectionnées sont en liste d'attente, avec une place proposée ou en demande : elles restent telles quelles, sans email.}}",
+    "waitlist": "{count, plural, one {{count} place libérée sera proposée à la liste d'attente.} other {{count} places libérées seront proposées à la liste d'attente.}}",
+    "noWaitlist": "Pas de liste d'attente sur ces créneaux.",
+    "undo": "Vous aurez 10 secondes pour annuler : rien n'est envoyé ni enregistré avant. Quitter la page valide le retrait.",
+    "confirm": "Retirer"
+  },
+  "bulkLeader": {
+    "title": "{count, plural, one {Rendre {count} bénévole responsable de leur poste ?} other {Rendre {count} bénévoles responsable de leur poste ?}}",
+    "named": "{count, plural, one {{count} responsable de secteur désigné, chacun pour le poste de son inscription.} other {{count} responsables de secteur désignés, chacun pour le poste de son inscription.}}",
+    "emails": "{count, plural, one {{count} email envoyé avec le lien de responsable.} other {{count} emails envoyés avec le lien de responsable.}}",
+    "skipped": "{count, plural, one {{count} personne ignorée : pas d'adresse email.} other {{count} personnes ignorées : pas d'adresse email.}}",
+    "confirm": "Désigner"
+  },
+  "bulkResend": {
+    "title": "{count, plural, one {Renvoyer leur lien personnel à {count} bénévole ?} other {Renvoyer leur lien personnel à {count} bénévoles ?}}",
+    "emails": "{count, plural, one {{count} email envoyé : un seul email par personne, même si plusieurs de ses inscriptions sont sélectionnées.} other {{count} emails envoyés : un seul email par personne, même si plusieurs de ses inscriptions sont sélectionnées.}}",
+    "nothingElse": "Rien d'autre ne change.",
+    "confirm": "Renvoyer"
+  },
+  "remind": {
+    "title": "{count, plural, one {Relancer {count} membre invité sans créneau confirmé ?} other {Relancer {count} membres invités sans créneau confirmé ?}}",
+    "emails": "{count, plural, one {{count} email de relance part dans les minutes qui suivent.} other {{count} emails de relance partent dans les minutes qui suivent.}}",
+    "registered": "Les membres déjà inscrits ne reçoivent rien.",
+    "declined": "{count, plural, one {{count} membre ayant indiqué ne pas être disponible ne reçoit rien non plus.} other {{count} membres ayant indiqué ne pas être disponibles ne reçoivent rien non plus.}}",
+    "recent": "{count, plural, one {{count} membre invité ou relancé il y a moins de 48 heures ne reçoit rien cette fois.} other {{count} membres invités ou relancés il y a moins de 48 heures ne reçoivent rien cette fois.}}",
+    "confirm": "Relancer"
+  },
+  "acceptRequest": {
+    "title": "Accepter la demande de {name} ?",
+    "becomes": "La demande de {name} sur « {shift} » devient une inscription confirmée.",
+    "email": "Un email de confirmation lui est envoyé, avec son lien personnel.",
+    "confirm": "Accepter"
+  },
+  "refuseRequest": {
+    "title": "Refuser la demande de {name} ?",
+    "refused": "La demande sur « {shift} » est refusée et la place est libérée.",
+    "email": "Un email poli le lui dit, sans raison sauf si vous écrivez un message ci-dessous.",
+    "waitlist": "La place libérée sera proposée à la liste d'attente.",
+    "confirm": "Refuser"
+  },
+  "restore": {
+    "title": "Rétablir l'inscription de {name} ?",
+    "request": "La demande de {name} sur « {shift} » revient, en attente de votre réponse.",
+    "place": "{name} retrouve sa place sur « {shift} ».",
+    "email": "Un email le lui dit, avec son lien personnel.",
+    "confirm": "Rétablir"
+  }
+}

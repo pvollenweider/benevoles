@@ -25,6 +25,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
   availability?: boolean
 }) {
   const t = useTranslations("registrationDecisions")
+  const tConfirm = useTranslations("registrationConfirmations")
   const router = useRouter()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const checkboxId = useId()
@@ -129,7 +130,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
       {target && (
         <ConfirmActionModal
           recap={{
-            ...restoreRecap({ name: target.volunteerName, shift: target.shift, hasEmail: target.hasEmail, previousStatus: target.previousStatus }),
+            ...restoreRecap(tConfirm, { name: target.volunteerName, shift: target.shift, hasEmail: target.hasEmail, previousStatus: target.previousStatus }),
             ...(override ? { warning: shiftOverrideWarning(override), confirmLabel: OVERRIDE_CONFIRM_LABEL.restore } : {}),
           }}
           lateWarning={lateWarning}
