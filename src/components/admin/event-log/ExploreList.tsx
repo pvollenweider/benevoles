@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { describeChanges, describeEntry } from "@/lib/event-log-narrative"
 import type { ShiftLabel } from "@/lib/event-log-read"
 import { ENTITY_LABELS, entityBadgeClass, entryCountByEntity, fmtDateTime, isBaseline, type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
@@ -18,9 +19,10 @@ export default function ExploreList({
   onReplay: (e: EventLogEntry) => void
   onStory: (e: EventLogEntry) => void
 }) {
+  const t = useTranslations("eventLog")
   if (error) return <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
-  if (loading && entries.length === 0) return <p role="status" className="text-sm text-gray-500">Chargement…</p>
-  if (entries.length === 0) return <EmptyTabPrompt text="Aucune entrée pour ces filtres." />
+  if (loading && entries.length === 0) return <p role="status" className="text-sm text-gray-500">{t("loading")}</p>
+  if (entries.length === 0) return <EmptyTabPrompt text={t("none")} />
 
   const entryCountByEntityId = entryCountByEntity(entries)
 
@@ -38,7 +40,7 @@ export default function ExploreList({
                 </span>
                 {baseline && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                    Généré, pas une action réelle
+                    {t("generated")}
                   </span>
                 )}
                 <span className="text-xs text-gray-600">{fmtDateTime(entry.createdAt)}</span>
@@ -55,11 +57,11 @@ export default function ExploreList({
             <div className="flex gap-2 flex-shrink-0">
               {(entryCountByEntityId.get(entry.entityId) ?? 0) > 1 && (
                 <button onClick={() => onReplay(entry)} className="text-xs border border-gray-200 px-2.5 py-1 rounded-full hover:bg-gray-50 transition-colors">
-                  Rejouer
+                  {t("replay")}
                 </button>
               )}
               <button onClick={() => onStory(entry)} className="text-xs border border-gray-200 px-2.5 py-1 rounded-full hover:bg-gray-50 transition-colors">
-                Voir le récit
+                {t("seeStory")}
               </button>
             </div>
           </div>
@@ -68,7 +70,7 @@ export default function ExploreList({
       })}
       {nextCursor && (
         <button onClick={onLoadMore} disabled={loading} className="w-full text-sm text-blue-600 py-2 hover:underline disabled:opacity-50">
-          {loading ? "Chargement…" : "Charger plus"}
+          {loading ? t("loading") : t("more")}
         </button>
       )}
     </div>

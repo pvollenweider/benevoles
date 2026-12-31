@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
@@ -6,11 +7,15 @@ import HelpLink from "@/components/admin/HelpLink"
 import { eventPostes } from "@/lib/poste-suggestions"
 import { roleSectorOf } from "@/lib/role-settings"
 import { sectorsAdopted } from "@/lib/sectors"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Pages d'information" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("infoPages"))("title") }
+}
 
 export default async function EventPagesPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations("infoPages")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -47,14 +52,16 @@ export default async function EventPagesPage({ params }: { params: Promise<{ id:
   })
 
   return (
+    <ViewTexts views={["infoPages"]}>
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Pages d&apos;information</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/events/[id]/pages" />
-        <p className="text-sm text-gray-500">Règlement, FAQ, infos pratiques — du contenu libre en plus des instructions publiques, visible sur la page d&apos;inscription.</p>
+        <p className="text-sm text-gray-500">{t("intro")}</p>
       </div>
 
       <EventPagesManager eventId={id} initialPages={event.pages} postes={postes} sectorsAdopted={adopted} />
     </div>
+    </ViewTexts>
   )
 }

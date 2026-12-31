@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 import StoryView from "../admin/event-log/StoryView"
 import ReplayView from "../admin/event-log/ReplayView"
 import { ReplayPicker, StoryPicker } from "../admin/event-log/Pickers"

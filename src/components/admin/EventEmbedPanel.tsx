@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import type { RegistrantWord } from "@/lib/registrant-word"
@@ -13,8 +14,6 @@ const outlineButton =
 const quietButton =
   "inline-flex items-center min-h-9 text-sm font-medium border border-gray-300 text-gray-800 px-3 py-1.5 rounded-xl hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
-export const EMBED_COPIED = "Code copié."
-export const EMBED_COPY_FAILED = "Copie impossible : le code est sélectionné, copiez-le."
 
 /**
  * « Intégrer à votre site » (#948), in the event's « Liens à partager » page of a published
@@ -34,6 +33,7 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
   /** The event's group links, by code and name, to embed one of them instead of the whole event. */
   groupLinks: { code: string; name: string }[]
 }) {
+  const t = useTranslations("groupLinks")
   const id = useId()
   const [open, setOpen] = useState(false)
   const [groupCode, setGroupCode] = useState("")
@@ -53,12 +53,12 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
     try {
       await navigator.clipboard.writeText(snippet)
       setFailed(false)
-      announce(setMessage, EMBED_COPIED)
+      announce(setMessage, t("embed.copied"))
     } catch {
       codeRef.current?.focus()
       codeRef.current?.select()
       setFailed(true)
-      announce(setMessage, EMBED_COPY_FAILED)
+      announce(setMessage, t("embed.copyFailed"))
     }
   }
 
@@ -68,13 +68,13 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
   return (
     <div className="space-y-3 border-t border-gray-200 pt-3">
       <div>
-        <h3 className="text-sm font-semibold text-gray-900">Intégrer à votre site</h3>
+        <h3 className="text-sm font-semibold text-gray-900">{t("embed.title")}</h3>
         <p className="text-sm text-gray-700">
-          Affichez l&apos;inscription sur le site de votre association : les bénévoles choisissent leurs créneaux et s&apos;inscrivent sans quitter votre site.
+          {t("embed.intro")}
         </p>
       </div>
       <button type="button" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen((o) => !o)} className={outlineButton}>
-        Code d&apos;intégration
+        {t("embed.code")}
       </button>
 
       {/* Always there for aria-controls; its content only once opened (no hidden copy of the URL). */}
@@ -82,16 +82,16 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
         {open && <>
         {groupLinks.length > 0 && (
           <div>
-            <label htmlFor={`${id}-group`} className="block text-sm font-medium text-gray-700 mb-1">Postes affichés</label>
+            <label htmlFor={`${id}-group`} className="block text-sm font-medium text-gray-700 mb-1">{t("embed.postes")}</label>
             <select
               id={`${id}-group`}
               value={code}
               onChange={(e) => setGroupCode(e.target.value)}
               className="input w-full sm:w-auto"
             >
-              <option value="">Tout l&apos;événement</option>
+              <option value="">{t("embed.all")}</option>
               {groupLinks.map((l) => (
-                <option key={l.code} value={l.code}>Lien « {l.name} »</option>
+                <option key={l.code} value={l.code}>{t("embed.link", { name: l.name })}</option>
               ))}
             </select>
           </div>
@@ -106,15 +106,15 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
               aria-describedby={`${id}-resize-hint`}
               className="h-4 w-4 rounded border-gray-500"
             />
-            Ajuster la hauteur automatiquement
+            {t("embed.auto")}
           </label>
           <p id={`${id}-resize-hint`} className="text-xs text-gray-600">
-            Ajoute quelques lignes de script au code, pour que le cadre prenne la hauteur de la page. Si votre éditeur de site refuse les scripts, laissez la case décochée : le cadre garde une hauteur fixe de {EMBED_DEFAULT_HEIGHT} pixels et la page défile à l&apos;intérieur.
+            {t("embed.autoHint", { height: String(EMBED_DEFAULT_HEIGHT) })}
           </p>
         </div>
 
         <div>
-          <label htmlFor={`${id}-code`} className="block text-sm font-medium text-gray-700 mb-1">Code à coller dans votre site</label>
+          <label htmlFor={`${id}-code`} className="block text-sm font-medium text-gray-700 mb-1">{t("embed.paste")}</label>
           <textarea
             ref={codeRef}
             id={`${id}-code`}
@@ -127,7 +127,7 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => void copy()} className={outlineButton}>
-            Copier le code
+            {t("embed.copy")}
           </button>
           <button
             type="button"
@@ -136,17 +136,17 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
             onClick={() => setShowPreview((p) => !p)}
             className={quietButton}
           >
-            Aperçu en direct
+            {t("embed.preview")}
           </button>
         </div>
         <p role="status" className={message ? `text-sm ${failed ? "text-red-800" : "text-green-800"}` : "sr-only"}>{message}</p>
 
         <div id={previewId} hidden={!showPreview} className="space-y-1">
-          <p className="text-xs text-gray-600">Aperçu : c&apos;est la vraie page d&apos;inscription, une inscription faite ici est enregistrée.</p>
+          <p className="text-xs text-gray-600">{t("embed.previewReal")}</p>
           {showPreview && (
             <iframe
               src={url}
-              title={`Aperçu : ${embedFrameTitle(eventTitle, registrantWord, eventKind)}${chosenName ? `, lien « ${chosenName} »` : ""}`}
+              title={t(chosenName ? "embed.frameTitleLink" : "embed.frameTitle", { title: embedFrameTitle(eventTitle, registrantWord, eventKind), name: chosenName ?? "" })}
               loading="lazy"
               className="w-full h-[600px] rounded-xl border border-gray-200 bg-white"
             />
@@ -154,13 +154,13 @@ export default function EventEmbedPanel({ publicUrl, eventTitle, eventSlug, even
         </div>
 
         <div>
-          <h4 className="text-sm font-medium text-gray-900">Comment l&apos;ajouter à votre site</h4>
+          <h4 className="text-sm font-medium text-gray-900">{t("embed.how")}</h4>
           <ol className="mt-1 list-decimal pl-5 text-sm text-gray-700 space-y-1">
-            <li>Copiez le code.</li>
-            <li>Dans l&apos;éditeur de votre site, ouvrez la page voulue et ajoutez un bloc de type « HTML », « Code personnalisé » ou « Intégrer ».</li>
-            <li>Collez le code dans ce bloc, puis enregistrez et publiez la page.</li>
+            <li>{t("embed.step1")}</li>
+            <li>{t("embed.step2")}</li>
+            <li>{t("embed.step3")}</li>
           </ol>
-          <p className="text-xs text-gray-600 mt-1">Le cadre affiche le nom et le logo de votre organisation. Les liens qui quittent l&apos;inscription (lien personnel, pages de l&apos;événement, mentions légales) s&apos;ouvrent dans un nouvel onglet.</p>
+          <p className="text-xs text-gray-600 mt-1">{t("embed.frame")}</p>
         </div>
         </>}
       </div>

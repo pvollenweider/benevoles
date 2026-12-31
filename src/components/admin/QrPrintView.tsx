@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 
 type Props = {
   eventId: string
@@ -25,6 +26,19 @@ function formatDateRange(startISO: string, endISO: string) {
   return `${start.toLocaleDateString("fr-FR", opts)} → ${end.toLocaleDateString("fr-FR", opts)}`
 }
 
+const PRINT_STYLE = `
+  @media print {
+    @page { size: A4; margin: 1.5cm; }
+    body { background: white; }
+    .no-print { display: none !important; }
+    .print-page {
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 auto !important;
+    }
+  }
+`
+
 export default function QrPrintView({
   eventId,
   title,
@@ -34,6 +48,7 @@ export default function QrPrintView({
   publicUrl,
   helpLink,
 }: Props) {
+  const t = useTranslations("documents")
   const pngUrl = `/api/admin/events/${eventId}/qr?format=png`
   const svgUrl = `/api/admin/events/${eventId}/qr?format=svg`
 
@@ -41,7 +56,7 @@ export default function QrPrintView({
     <div className="space-y-5">
       <div className="no-print flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">QR code</h1>
+          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("qr.title")}</h1>
           {helpLink}
         </div>
         <div className="flex gap-2">
@@ -50,20 +65,20 @@ export default function QrPrintView({
             download={`qr-${eventId}.png`}
             className="text-sm border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50"
           >
-            Télécharger PNG
+            {t("qr.png")}
           </a>
           <a
             href={svgUrl}
             download={`qr-${eventId}.svg`}
             className="text-sm border border-gray-200 px-3 py-1.5 rounded-lg hover:bg-gray-50"
           >
-            Télécharger SVG
+            {t("qr.svg")}
           </a>
           <button
             onClick={() => window.print()}
             className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700"
           >
-            Imprimer
+            {t("qr.print")}
           </button>
         </div>
       </div>
@@ -77,27 +92,16 @@ export default function QrPrintView({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={pngUrl}
-            alt={`QR code vers ${publicUrl}`}
+            alt={t("qr.alt", { url: publicUrl })}
             className="w-72 h-72"
           />
         </div>
 
-        <p className="text-base font-medium text-gray-700 mb-1">Scanner pour s&apos;inscrire</p>
+        <p className="text-base font-medium text-gray-700 mb-1">{t("qr.scan")}</p>
         <p className="text-xs text-gray-500 break-all">{publicUrl}</p>
       </div>
 
-      <style>{`
-        @media print {
-          @page { size: A4; margin: 1.5cm; }
-          body { background: white; }
-          .no-print { display: none !important; }
-          .print-page {
-            border: none !important;
-            box-shadow: none !important;
-            margin: 0 auto !important;
-          }
-        }
-      `}</style>
+      <style>{PRINT_STYLE}</style>
     </div>
   )
 }

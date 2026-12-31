@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
@@ -5,15 +6,19 @@ import InvitationsManager from "@/components/admin/InvitationsManager"
 import HelpLink from "@/components/admin/HelpLink"
 import { REMIND_COOLDOWN_MS, emailedWithin } from "@/lib/invitation-sending"
 import { sortTags } from "@/lib/sort-tags"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Invitations" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("invitations"))("title") }
+}
 
 export default async function EventInvitationsPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
+  const t = await getTranslations("invitations")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -67,9 +72,10 @@ export default async function EventInvitationsPage({
   for (const v of volunteers) for (const t of v.tags) allTags.add(t)
 
   return (
+    <ViewTexts views={["invitations"]}>
     <div className="space-y-5">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Invitations</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/events/[id]/invitations" />
       </div>
 
@@ -98,5 +104,6 @@ export default async function EventInvitationsPage({
         }))}
       />
     </div>
+    </ViewTexts>
   )
 }

@@ -1,0 +1,48 @@
+{
+  "title": "Journal",
+  "intro": "Qui a fait quoi, et pourquoi — explorez, rejouez une plage horaire ou lisez le récit d'un enchaînement.",
+  "failed": "Impossible de charger le journal. Réessayez.",
+  "baselineFailed": "Échec de la génération de l'état initial. Réessayez.",
+  "baselineHint": "Le journal ne trace que les actions faites depuis sa mise en place. Pour les créneaux et inscriptions déjà existants, générez un état initial pour ne pas laisser le journal vide.",
+  "baselineBusy": "Génération…",
+  "baseline": "Générer l'état initial",
+  "modes": {
+    "label": "Mode d'affichage du journal",
+    "explore": "Explorer",
+    "replay": "Rejouer",
+    "story": "Récit"
+  },
+  "loading": "Chargement…",
+  "none": "Aucune entrée pour ces filtres.",
+  "generated": "Généré, pas une action réelle",
+  "replay": "Rejouer",
+  "seeStory": "Voir le récit",
+  "more": "Charger plus",
+  "filters": {
+    "type": "Type d'élément",
+    "all": "Tous",
+    "who": "Qui",
+    "action": "Action",
+    "from": "Depuis",
+    "to": "Jusqu'à"
+  },
+  "retry": "Réessayer",
+  "replays": {
+    "none": "Rien à rejouer pour l'instant : aucun créneau ni inscription n'a plusieurs entrées dans le journal.",
+    "choose": "Choisissez un élément à rejouer pas à pas :",
+    "entries": "{count} entrées",
+    "change": "Changer d'élément",
+    "noHistory": "Aucun historique pour cet élément.",
+    "steps": "{element} · {count} {count, plural, one {étape} other {étapes}}",
+    "previous": "Étape précédente",
+    "position": "Étape dans l'historique",
+    "next": "Étape suivante",
+    "step": "Étape {number} sur {count} : {date}"
+  },
+  "stories": {
+    "none": "Aucun enchaînement à raconter pour l'instant : le récit relie des actions qui en ont provoqué une autre (ex : une annulation qui libère une place).",
+    "choose": "Choisissez un enchaînement à lire :",
+    "change": "Changer d'entrée",
+    "nothing": "Rien à raconter pour cette entrée."
+  }
+}

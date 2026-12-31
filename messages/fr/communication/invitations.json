@@ -1,0 +1,65 @@
+{
+  "filter": {
+    "none": "Aucun invité dans ce filtre.",
+    "label": "Filtrer les invités par statut",
+    "all": "Invités",
+    "registered": "Inscrits",
+    "not_available": "Pas disponible",
+    "no_answer": "Sans réponse",
+    "noneShowAll": "Aucun invité dans ce filtre. <button>Voir tout le monde</button>.",
+    "shown": "{filter} : {count} {count, plural, one {invité affiché} other {invités affichés}}."
+  },
+  "test": {
+    "address": "Indiquez une adresse email complète.",
+    "failed": "L'email de test n'a pas pu être envoyé.",
+    "title": "Tester l'envoi d'email",
+    "label": "Envoyer un exemple d'email d'invitation à :",
+    "example": "votre@email.com",
+    "send": "Envoyer le test",
+    "sent": "Envoyé.",
+    "failedShort": "Échec de l'envoi."
+  },
+  "remind": {
+    "failed": "Les relances n'ont pas pu être lancées.",
+    "one": "Relancer la personne sans créneau",
+    "nobody": "Relancer les sans créneau",
+    "several": "Relancer les {count} sans créneau"
+  },
+  "invite": {
+    "open": "+ Inviter des membres",
+    "failed": "Les invitations n'ont pas pu être envoyées.",
+    "failedKept": "{error} Votre sélection est conservée.",
+    "title": "Inviter des membres",
+    "searchLabel": "Rechercher un membre",
+    "search": "Rechercher…",
+    "byTag": "Filtrer par étiquette",
+    "allTags": "Toutes les étiquettes",
+    "hideInvited": "Cacher déjà invités",
+    "counts": "{count} {count, plural, one {membre affiché} other {membres affichés}} · {selected} {selected, plural, one {sélectionné} other {sélectionnés}}",
+    "selectAll": "Tout sélectionner",
+    "clear": "Effacer",
+    "nobody": "Aucun membre à inviter",
+    "one": "Inviter {firstName} {lastName}",
+    "noEmail": "pas d'email",
+    "message": "Message (optionnel)",
+    "messageHint": "Un mot d'accompagnement court qui sera inclus dans l'email",
+    "cancel": "Annuler",
+    "send": "Envoyer {count} {count, plural, one {invitation} other {invitations}}"
+  },
+  "write": {
+    "one": "Écrire un message à la personne sans créneau",
+    "several": "Écrire un message aux {count} sans créneau"
+  },
+  "sending": "Envoi…",
+  "sendingStatus": "Envoi en cours…",
+  "none": "Aucune invitation envoyée pour cet événement.",
+  "table": {
+    "member": "Membre",
+    "tags": "Étiquettes",
+    "invitedOn": "Invité le",
+    "status": "Statut",
+    "noEmail": "⚠ pas d'email",
+    "confirmed": "Participation confirmée"
+  },
+  "title": "Invitations"
+}

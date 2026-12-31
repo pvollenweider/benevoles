@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -15,7 +16,9 @@ import HelpLink from "@/components/admin/HelpLink"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Liens à partager" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("groupLinks"))("page.title") }
+}
 
 const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -25,6 +28,7 @@ const linkClass =
  * site. The QR code, the information pages and the volunteer preview are the other pages of the tab.
  */
 export default async function SharePage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations("groupLinks")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -43,45 +47,44 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   const [groupLinks, roles] = archived ? [[], []] : await Promise.all([loadAdminGroupLinks(db, event), liveRoleNames(db, event.id)])
 
   return (
-    <ViewTexts views={["shareLink"]}>
+    <ViewTexts views={["groupLinks", "shareLink"]}>
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Liens à partager</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("page.title")}</h1>
         <HelpLink route="/admin/events/[id]/share" />
       </div>
 
       {isUnlistedPublic(event) && (
         <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">
-          <strong>{visibilityLabel(event)}.</strong> {UNLISTED_HINT} L&apos;événement n&apos;apparaît pas sur la page publique de l&apos;organisation ; partagez son lien ou son QR code.
+          {t.rich("page.unlisted", { visibility: visibilityLabel(event), hint: UNLISTED_HINT, strong: (chunks) => <strong>{chunks}</strong> })}
         </p>
       )}
 
       {archived ? (
-        <p className="text-sm text-gray-800">L&apos;événement est archivé : sa page d&apos;inscription est fermée et ses liens ne mènent plus nulle part.</p>
+        <p className="text-sm text-gray-800">{t("page.archived")}</p>
       ) : (
         <>
           <section aria-labelledby="share-link" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
-            <h2 id="share-link" className="text-base font-semibold text-gray-900">Lien de l&apos;événement</h2>
+            <h2 id="share-link" className="text-base font-semibold text-gray-900">{t("page.eventLink")}</h2>
             {published ? (
               <>
                 <EventShareLink url={publicUrl} />
                 <p className="text-sm">
                   <a href={publicUrl} target="_blank" rel="noopener" className={linkClass}>
-                    Ouvrir la page d&apos;inscription<span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                    {t.rich("page.openPage", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     <span aria-hidden="true" className="ml-1 font-normal">↗</span>
                   </a>
                 </p>
               </>
             ) : (
               <p className="text-sm text-gray-800">
-                Le lien fonctionnera une fois l&apos;événement publié. En attendant,{" "}
-                <Link href={`/admin/events/${event.id}/preview`} className={linkClass}>prévisualisez la page comme un bénévole</Link>.
+                {t.rich("page.later", { link: (chunks) => <Link href={`/admin/events/${event.id}/preview`} className={linkClass}>{chunks}</Link> })}
               </p>
             )}
           </section>
 
           <section aria-labelledby="share-groups" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
-            <h2 id="share-groups" className="text-base font-semibold text-gray-900">Liens par groupe et intégration</h2>
+            <h2 id="share-groups" className="text-base font-semibold text-gray-900">{t("page.groups")}</h2>
             <GroupLinksManager
               eventId={event.id}
               roles={roles}

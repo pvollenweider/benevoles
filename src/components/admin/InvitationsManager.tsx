@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { inviteResultText, remindResultText, remindWaitHint } from "@/lib/invitation-summary"
 import { inviteState, inviteStateCounts, type InviteState } from "@/lib/invite-state"
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react"
@@ -48,15 +49,8 @@ type Props = {
 
 type Filter = "all" | InviteState
 
-/** « Tous », « Inscrits »… the filter's own name, for its announcement and its accessible name. */
-const FILTER_LABELS: Record<Filter, string> = {
-  all: "Invités",
-  registered: "Inscrits",
-  not_available: "Pas disponible",
-  no_answer: "Sans réponse",
-}
-
 export default function InvitationsManager({ eventId, members, allTags, invites }: Props) {
+  const t = useTranslations("invitations")
   const router = useRouter()
   const [showInvite, setShowInvite] = useState(false)
   const [, startTransition] = useTransition()
@@ -94,8 +88,8 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
     if (firstFilterRender.current) { firstFilterRender.current = false; return }
     const count = visibleInvites.length
     const text = count === 0
-      ? "Aucun invité dans ce filtre."
-      : `${FILTER_LABELS[filter]} : ${count} ${count > 1 ? "invités affichés" : "invité affiché"}.`
+      ? t("filter.none")
+      : t("filter.shown", { filter: t(`filter.${filter}`), count })
     announce(setFilterAnnouncement, text)
     // Only the filter itself triggers an announcement, not every change to the invite list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,7 +103,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
     if (testState === "sending") return
     if (!looksLikeEmail(testEmail.trim())) {
       // Committed before the focus moves, so the field already carries its description.
-      flushSync(() => { setTestFieldError("Indiquez une adresse email complète."); setTestError(null); setTestState("error") })
+      flushSync(() => { setTestFieldError(t("test.address")); setTestError(null); setTestState("error") })
       document.getElementById(`${testId}-email`)?.focus()
       return
     }
@@ -120,7 +114,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: testEmail.trim() }),
-    }), "L'email de test n'a pas pu être envoyé.")
+    }), t("test.failed"))
     if (!outcome.ok) setTestError(outcome.error)
     setTestState(outcome.ok ? "sent" : "error")
   }
@@ -134,7 +128,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
     setReminding(true)
     setRemindResult(null)
     setRemindError(null)
-    const outcome = await requestJson<{ queued: number; recentlySkipped?: number; declinedSkipped?: number }>(() => fetch(`/api/admin/events/${eventId}/invitations/remind`, { method: "POST" }), "Les relances n'ont pas pu être lancées.")
+    const outcome = await requestJson<{ queued: number; recentlySkipped?: number; declinedSkipped?: number }>(() => fetch(`/api/admin/events/${eventId}/invitations/remind`, { method: "POST" }), t("remind.failed"))
     setReminding(false)
     // A failure stays in the dialog, where « Réessayer » is at hand.
     if (!outcome.ok) { setRemindError(outcome.error); return }
@@ -149,11 +143,11 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
       {confirmingRemind && (
         <ConfirmActionModal recap={remindInvitedRecap({ people: remindable, declined: notAvailable, recent: remindWait })} busy={reminding} error={remindError} onConfirm={() => void runRemind()} onCancel={() => setConfirmingRemind(false)} />
       )}
-      <div role="group" aria-label="Filtrer les invités par statut" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Invités" value={total} active={filter === "all"} onClick={() => setFilter("all")} />
-        <StatCard label="Inscrits" value={registered} positive={registered > 0} active={filter === "registered"} onClick={() => setFilter("registered")} />
-        <StatCard label="Pas disponible" value={notAvailable} muted={notAvailable > 0} active={filter === "not_available"} onClick={() => setFilter("not_available")} />
-        <StatCard label="Sans réponse" value={noAnswer} warning={noAnswer > 0} active={filter === "no_answer"} onClick={() => setFilter("no_answer")} />
+      <div role="group" aria-label={t("filter.label")} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <StatCard label={t("filter.all")} value={total} active={filter === "all"} onClick={() => setFilter("all")} />
+        <StatCard label={t("filter.registered")} value={registered} positive={registered > 0} active={filter === "registered"} onClick={() => setFilter("registered")} />
+        <StatCard label={t("filter.not_available")} value={notAvailable} muted={notAvailable > 0} active={filter === "not_available"} onClick={() => setFilter("not_available")} />
+        <StatCard label={t("filter.no_answer")} value={noAnswer} warning={noAnswer > 0} active={filter === "no_answer"} onClick={() => setFilter("no_answer")} />
       </div>
       {/* Always mounted, so the filter's result is voiced even when the same text repeats. */}
       <p id="invitations-filter-status" role="status" className="sr-only">{filterAnnouncement}</p>
@@ -164,7 +158,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
           onClick={() => setShowInvite(true)}
           className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700"
         >
-          + Inviter des membres
+          {t("invite.open")}
         </button>
         {noAnswer > 0 && (
           // Stays mounted when nobody can be reminded yet (#1105): the focus returned here after a
@@ -176,7 +170,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
             aria-describedby={remindHint ? remindHintId : undefined}
             className="text-sm border border-gray-300 px-3 py-2 rounded-xl hover:bg-gray-50 aria-disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent"
           >
-            {remindable === 0 ? (noAnswer === 1 ? "Relancer la personne sans créneau" : "Relancer les sans créneau") : remindable === 1 ? "Relancer la personne sans créneau" : `Relancer les ${remindable} sans créneau`}
+            {remindable === 0 ? (noAnswer === 1 ? t("remind.one") : t("remind.nobody")) : remindable === 1 ? t("remind.one") : t("remind.several", { count: remindable })}
           </button>
         )}
         {noAnswer > 0 && (
@@ -185,14 +179,14 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
             href={`/admin/events/${eventId}/message?audience=invited`}
             className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 self-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            {noAnswer === 1 ? "Écrire un message à la personne sans créneau" : `Écrire un message aux ${noAnswer} sans créneau`}
+            {noAnswer === 1 ? t("write.one") : t("write.several", { count: noAnswer })}
           </Link>
         )}
         <button
           onClick={() => setShowTest((v) => !v)}
           className="text-xs text-gray-500 hover:text-gray-700 ml-auto self-center"
         >
-          Tester l&apos;envoi d&apos;email
+          {t("test.title")}
         </button>
       </div>
       {/* Not live: it changes with each refresh, and would talk over the result below (#1105). */}
@@ -210,7 +204,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
         >
           <div className="flex-1">
             <label htmlFor={`${testId}-email`} className="block text-xs font-medium text-amber-900 mb-1">
-              Envoyer un exemple d&apos;email d&apos;invitation à :
+              {t("test.label")}
             </label>
             <input
               id={`${testId}-email`}
@@ -219,7 +213,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
               aria-invalid={testFieldError ? true : undefined}
               aria-describedby={testFieldError ? `${testId}-error` : undefined}
               onChange={(e) => { setTestEmail(e.target.value); setTestState("idle"); setTestFieldError(null) }}
-              placeholder="votre@email.com"
+              placeholder={t("test.example")}
               className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm bg-white"
             />
           </div>
@@ -228,32 +222,32 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
             aria-disabled={testState === "sending" || undefined}
             className="text-sm bg-amber-700 text-white px-4 py-1.5 rounded-lg hover:bg-amber-800 aria-disabled:cursor-wait shrink-0"
           >
-            {testState === "sending" ? "Envoi…" : "Envoyer le test"}
+            {testState === "sending" ? t("sending") : t("test.send")}
           </button>
           <span role="status" className={`text-sm text-green-800 self-center ${testState === "sent" ? "" : "sr-only"}`}>
-            {testState === "sent" ? "Envoyé." : testState === "sending" ? "Envoi en cours…" : ""}
+            {testState === "sent" ? t("test.sent") : testState === "sending" ? t("sendingStatus") : ""}
           </span>
-          <span id={`${testId}-error`} role="alert" className={`text-sm text-red-700 self-center ${testState === "error" ? "" : "sr-only"}`}>{testState === "error" ? (testFieldError ?? testError ?? "Échec de l'envoi.") : ""}</span>
+          <span id={`${testId}-error`} role="alert" className={`text-sm text-red-700 self-center ${testState === "error" ? "" : "sr-only"}`}>{testState === "error" ? (testFieldError ?? testError ?? t("test.failedShort")) : ""}</span>
         </form>
       )}
 
       {invites.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-gray-500">
-          Aucune invitation envoyée pour cet événement.
+          {t("none")}
         </div>
       ) : visibleInvites.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-gray-500">
-          Aucun invité dans ce filtre. <button type="button" onClick={() => setFilter("all")} className="text-blue-600 underline underline-offset-2">Voir tout le monde</button>.
+          {t.rich("filter.noneShowAll", { button: (chunks) => <button type="button" onClick={() => setFilter("all")} className="text-blue-600 underline underline-offset-2">{chunks}</button> })}
         </div>
       ) : (
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
-                <th className="text-left px-4 py-2 font-medium">Membre</th>
-                <th className="text-left px-4 py-2 font-medium">Étiquettes</th>
-                <th className="text-left px-4 py-2 font-medium">Invité le</th>
-                <th className="text-left px-4 py-2 font-medium">Statut</th>
+                <th className="text-left px-4 py-2 font-medium">{t("table.member")}</th>
+                <th className="text-left px-4 py-2 font-medium">{t("table.tags")}</th>
+                <th className="text-left px-4 py-2 font-medium">{t("table.invitedOn")}</th>
+                <th className="text-left px-4 py-2 font-medium">{t("table.status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -267,14 +261,14 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
                       {i.email ? (
                         <div className="text-xs text-gray-500">{i.email}</div>
                       ) : (
-                        <div className="text-xs text-orange-500">⚠ pas d&apos;email</div>
+                        <div className="text-xs text-orange-500">{t("table.noEmail")}</div>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
-                        {i.tags.map((t) => (
-                          <span key={t} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
-                            {t}
+                        {i.tags.map((tag) => (
+                          <span key={tag} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">
+                            {tag}
                           </span>
                         ))}
                       </div>
@@ -283,15 +277,15 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
                     <td className="px-4 py-3">
                       {state === "registered" ? (
                         <span className="text-xs font-medium text-green-700 bg-green-50 px-2 py-1 rounded-full">
-                          <span aria-hidden="true">✓ </span>Participation confirmée
+                          <span aria-hidden="true">✓ </span>{t("table.confirmed")}
                         </span>
                       ) : state === "not_available" ? (
                         <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
-                          Pas disponible
+                          {t("filter.not_available")}
                         </span>
                       ) : (
                         <span className="text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded-full">
-                          Sans réponse
+                          {t("filter.no_answer")}
                         </span>
                       )}
                     </td>
@@ -335,6 +329,7 @@ function InviteModal({
   onClose: () => void
   onDone: () => void
 }) {
+  const t = useTranslations("invitations")
   const searchRef = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState("")
   const [tagFilter, setTagFilter] = useState("")
@@ -390,11 +385,11 @@ function InviteModal({
         volunteerIds: Array.from(selected),
         message: message.trim() || undefined,
       }),
-    }), "Les invitations n'ont pas pu être envoyées.")
+    }), t("invite.failed"))
     setSubmitting(false)
     if (!outcome.ok) {
       // The selection stays: « Envoyer » again retries with the same people.
-      setResult({ kind: "error", text: `${outcome.error} Votre sélection est conservée.` })
+      setResult({ kind: "error", text: t("invite.failedKept", { error: outcome.error }) })
       return
     }
     const data = outcome.data
@@ -404,7 +399,7 @@ function InviteModal({
 
   return (
     <ModalShell
-      title="Inviter des membres"
+      title={t("invite.title")}
       onClose={onClose}
       panelClassName="max-w-2xl flex flex-col"
       initialFocusRef={searchRef}
@@ -415,52 +410,52 @@ function InviteModal({
           <input
             ref={searchRef}
             type="search"
-            aria-label="Rechercher un membre"
+            aria-label={t("invite.searchLabel")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher…"
+            placeholder={t("invite.search")}
             className="flex-1 min-w-[180px] border border-gray-500 rounded-lg px-3 py-1.5 text-sm placeholder:text-gray-500"
           />
           <select
-            aria-label="Filtrer par étiquette"
+            aria-label={t("invite.byTag")}
             value={tagFilter}
             onChange={(e) => setTagFilter(e.target.value)}
             className="border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
           >
-            <option value="">Toutes les étiquettes</option>
-            {allTags.map((t) => <option key={t} value={t}>{t}</option>)}
+            <option value="">{t("invite.allTags")}</option>
+            {allTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
           </select>
           <label className="text-xs text-gray-600 flex items-center gap-1">
             <input type="checkbox" checked={hideInvited} onChange={(e) => setHideInvited(e.target.checked)} />
-            Cacher déjà invités
+            {t("invite.hideInvited")}
           </label>
         </div>
 
         <div className="flex justify-between text-xs text-gray-500 mb-2">
-          <span>{filtered.length} membre{filtered.length > 1 ? "s" : ""} affiché{filtered.length > 1 ? "s" : ""} · {selected.size} sélectionné{selected.size > 1 ? "s" : ""}</span>
+          <span>{t("invite.counts", { count: filtered.length, selected: selected.size })}</span>
           <div className="flex gap-2">
-            <button onClick={selectAllVisible} className="text-blue-600 hover:underline">Tout sélectionner</button>
-            <button onClick={clearSelection} className="text-gray-500 hover:underline">Effacer</button>
+            <button onClick={selectAllVisible} className="text-blue-600 hover:underline">{t("invite.selectAll")}</button>
+            <button onClick={clearSelection} className="text-gray-500 hover:underline">{t("invite.clear")}</button>
           </div>
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto border border-gray-200 rounded-xl">
           {filtered.length === 0 ? (
-            <div className="p-8 text-center text-sm text-gray-500">Aucun membre à inviter</div>
+            <div className="p-8 text-center text-sm text-gray-500">{t("invite.nobody")}</div>
           ) : (
             <ul className="divide-y divide-gray-100">
               {filtered.map((m) => (
                 <li key={m.id} className="flex items-center gap-3 p-3">
                   <input
                     type="checkbox"
-                    aria-label={`Inviter ${m.firstName} ${m.lastName}`}
+                    aria-label={t("invite.one", { firstName: m.firstName, lastName: m.lastName })}
                     checked={selected.has(m.id)}
                     onChange={() => toggle(m.id)}
                   />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-gray-900">{m.firstName} {m.lastName}</div>
                     <div className="text-xs text-gray-500 truncate">
-                      {m.email ?? <span className="text-orange-500">pas d&apos;email</span>}
+                      {m.email ?? <span className="text-orange-500">{t("invite.noEmail")}</span>}
                       {m.tags.length > 0 && <> · {m.tags.join(", ")}</>}
                     </div>
                   </div>
@@ -472,14 +467,14 @@ function InviteModal({
 
         <div className="mt-4 space-y-3">
           <div>
-            <label htmlFor="invite-message" className="block text-sm text-gray-700 mb-1">Message (optionnel)</label>
+            <label htmlFor="invite-message" className="block text-sm text-gray-700 mb-1">{t("invite.message")}</label>
             <textarea
               id="invite-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={500}
               rows={2}
-              placeholder="Un mot d'accompagnement court qui sera inclus dans l'email"
+              placeholder={t("invite.messageHint")}
               className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm placeholder:text-gray-500"
             />
           </div>
@@ -489,7 +484,7 @@ function InviteModal({
 
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className="text-sm px-4 py-2 text-gray-600 hover:text-gray-900">
-              Annuler
+              {t("invite.cancel")}
             </button>
             <button
               type="button"
@@ -498,9 +493,9 @@ function InviteModal({
               aria-disabled={submitting || undefined}
               className="bg-blue-600 text-white text-sm px-4 py-2 rounded-xl font-medium hover:bg-blue-700 disabled:opacity-50 aria-disabled:cursor-wait"
             >
-              {submitting ? "Envoi…" : `Envoyer ${selected.size} invitation${selected.size > 1 ? "s" : ""}`}
+              {submitting ? t("sending") : t("invite.send", { count: selected.size })}
             </button>
-            <span role="status" className="sr-only">{submitting ? "Envoi en cours…" : ""}</span>
+            <span role="status" className="sr-only">{submitting ? t("sendingStatus") : ""}</span>
           </div>
         </div>
     </ModalShell>

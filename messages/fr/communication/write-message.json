@@ -1,0 +1,136 @@
+{
+  "audience": {
+    "choose": "Choisissez les destinataires.",
+    "noteGone": "Le poste « {poste} » n'a plus de créneau : choisissez les destinataires.",
+    "title": "Destinataires",
+    "all": "Tous les bénévoles inscrits",
+    "sector": "Les bénévoles d'un secteur",
+    "poste": "Les bénévoles d'un poste",
+    "shift": "Les bénévoles d'un créneau",
+    "waitlist": "Les personnes en liste d'attente",
+    "invited": "Les invités sans créneau confirmé",
+    "noShift": "(aucun créneau)",
+    "sectorField": "Secteur",
+    "posteField": "Poste",
+    "shiftField": "Créneau",
+    "chooseFirst": "Choisissez d'abord les destinataires.",
+    "nobody": "Personne à qui écrire dans cette sélection.",
+    "counting": "Comptage…",
+    "recount": "Recompter les destinataires",
+    "declinedPart": " ({count} {count, plural, one {personne pas disponible non incluse} other {personnes pas disponibles non incluses}})",
+    "waitingPart": ", dont {count} en liste d'attente",
+    "today": "{count} {count, plural, one {personne} other {personnes}} aujourd'hui{waiting} ; le nombre est recalculé au moment de l'envoi.",
+    "willReceive": "{count} {count, plural, one {personne recevra} other {personnes recevront}} ce message{waiting}.",
+    "declined": " {count} {count, plural, one {personne a indiqué ne pas être disponible et ne reçoit rien} other {personnes ont indiqué ne pas être disponibles et ne reçoivent rien}}."
+  },
+  "templates": {
+    "none": "Aucun modèle ne correspond.",
+    "count": "{count} {count, plural, one {modèle} other {modèles}} dans la liste.",
+    "goneFromList": "Le modèle choisi n'est plus dans la liste filtrée. ",
+    "search": "Rechercher un modèle",
+    "searchHint": "Nom, objet ou catégorie.",
+    "label": "Modèle",
+    "start": "Partir d'un modèle",
+    "choose": "Choisir un modèle…",
+    "use": "Utiliser ce modèle",
+    "restored": "Objet et message précédents rétablis.",
+    "restore": "Rétablir le texte précédent",
+    "applied": "Modèle « {name} » appliqué : objet et message remplacés, modifiables avant l'envoi.",
+    "appliedToComplete": "Modèle « {name} » appliqué : objet et message remplacés, modifiables avant l'envoi. Des mentions [à compléter] sont à remplacer avant l'envoi.",
+    "replaces": "Remplace l'objet et le message actuels ; vous pouvez les modifier ensuite.",
+    "replacesSearch": "La recherche filtre la liste. Remplace l'objet et le message actuels ; vous pouvez les modifier ensuite."
+  },
+  "errors": {
+    "preview": "Erreur lors de l'aperçu.",
+    "schedule": "La programmation n'a pas pu être enregistrée.",
+    "send": "Erreur lors de l'envoi.",
+    "previewNoAnswer": "Le serveur n'a pas répondu. Vérifiez votre connexion et réessayez.",
+    "sendNoAnswer": "Le serveur n'a pas répondu : l'envoi n'est pas confirmé. Regardez « Messages envoyés » avant de réessayer, pour ne pas l'envoyer deux fois."
+  },
+  "scheduled": {
+    "title": "Message programmé pour le {date}",
+    "detail": "Destinataires : {audience}, {count} {count, plural, one {personne} other {personnes}} aujourd'hui. Ils sont recalculés au moment de l'envoi, qui part dans les {minutes} minutes suivant l'heure choisie. Vous pouvez l'annuler jusque-là dans <link>Messages programmés</link>, plus bas sur cette page."
+  },
+  "again": "Écrire un autre message",
+  "sent": {
+    "title": "Message envoyé à {count} {count, plural, one {personne} other {personnes}}",
+    "detail": "Destinataires : {audience}. L'envoi se fait dans la minute ; un email qui échoue est renvoyé automatiquement.",
+    "declined": "{count, plural, one {{count} personne pas disponible n'a} other {{count} personnes pas disponibles n'ont}} rien reçu.",
+    "push": "Notification envoyée sur {count} {count, plural, one {appareil} other {appareils}}. Le résultat s'affiche dans les messages envoyés.",
+    "noPush": "Aucune notification envoyée : aucun de ces destinataires n'a activé les notifications."
+  },
+  "draft": {
+    "assistant": "Brouillon préparé par {name}\u00a0: relisez l'objet, le message et les destinataires avant d'envoyer. Rien n'est parti.",
+    "noteGone": "Ce mot n'existe plus : il n'y a rien à reprendre. Rien n'est parti.",
+    "note": "Votre mot au poste «\u00a0{poste}\u00a0» est repris ci-dessous\u00a0: relisez l'objet, le message et les destinataires avant d'envoyer. Rien n'est parti.",
+    "close": "Fermer le brouillon",
+    "restart": "Repartir d'un message vide"
+  },
+  "required": "Les champs marqués d'un astérisque (*) sont obligatoires.",
+  "subject": {
+    "label": "Objet",
+    "hint": "Le titre de l'événement est ajouté après l'objet. {count}/{max} caractères."
+  },
+  "body": {
+    "label": "Message",
+    "hint": "Texte simple, les retours à la ligne sont conservés. {count}/{max} caractères. Variables possibles : {variables}. Une mention [à compléter] doit être remplacée avant l'envoi."
+  },
+  "push": {
+    "label": "Envoyer aussi une notification (téléphone ou ordinateur)",
+    "part": " ; une notification part aussi sur {count} {count, plural, one {appareil} other {appareils}}",
+    "partNone": " ; aucune notification (aucun destinataire ne les a activées)",
+    "hint": "Pour une information urgente. Seuls les bénévoles qui ont activé les notifications la reçoivent ; l'email part à tous. La notification montre l'objet et la première ligne du message.{devices}",
+    "devices": " Ces destinataires ont {count} {count, plural, one {appareil abonné} other {appareils abonnés}} aux notifications.",
+    "noDevice": " Aucun de ces destinataires n'a activé les notifications."
+  },
+  "when": {
+    "question": "Quand l'envoyer ?",
+    "now": "Maintenant",
+    "date": "Date d'envoi",
+    "time": "Heure d'envoi ({zone})",
+    "hint": "Le message part dans les {minutes} minutes qui suivent. Les destinataires sont calculés au moment de l'envoi : une personne inscrite d'ici là le reçoit aussi, une personne désinscrite ne le reçoit pas. Vous pouvez l'annuler jusque-là.",
+    "later": "Programmer l'envoi"
+  },
+  "fix": {
+    "missing": "Champs obligatoires manquants : {fields}.",
+    "toCorrect": "À corriger : {fields}.",
+    "audience": "destinataires",
+    "subject": "objet",
+    "message": "message",
+    "date": "date d'envoi",
+    "time": "heure d'envoi"
+  },
+  "preview": {
+    "openSchedule": "Voir l'aperçu et programmer",
+    "openSend": "Voir l'aperçu et envoyer",
+    "title": "Aperçu de l'email",
+    "first": "Tel que le recevra la première personne de la liste ; chacun voit ses propres créneaux.",
+    "subject": "Objet :",
+    "content": "Contenu de l'email",
+    "schedule": "Programmer l'email pour le <strong>{date}</strong>, à <strong>{count} {count, plural, one {personne} other {personnes}}</strong> ({audience}, nombre actuel, recalculé au moment de l'envoi){declined}{push} ?",
+    "send": "Envoyer l'email à <strong>{count} {count, plural, one {personne} other {personnes}}</strong> ({audience}){declined}{push} ?",
+    "back": "Retour au message",
+    "scheduleButton": "Programmer pour {count} {count, plural, one {personne} other {personnes}}",
+    "sendButton": "Envoyer à {count} {count, plural, one {personne} other {personnes}}"
+  },
+  "stillPossible": "{warning} L'envoi reste possible.",
+  "confirm": {
+    "title": "Confirmer la programmation",
+    "schedule": "« {subject} » partira le <strong>{date}</strong> à <strong>{count} {count, plural, one {personne} other {personnes}}</strong> ({audience}, nombre actuel, recalculé au moment de l'envoi){declined}{push}. Vous pourrez l'annuler jusque-là dans « Messages programmés », plus bas sur cette page.",
+    "send": "« {subject} » va partir à <strong>{count} {count, plural, one {personne} other {personnes}}</strong> ({audience}){declined}{push}. Cet envoi ne peut pas être annulé.",
+    "scheduling": "Programmation…",
+    "sendTitle": "Confirmer l'envoi"
+  },
+  "cancel": "Annuler",
+  "sending": "Envoi…",
+  "page": {
+    "title": "Messages",
+    "write": "Écrire aux bénévoles",
+    "templates": "Les messages que vous envoyez souvent peuvent devenir des modèles, à choisir dans « Partir d'un modèle » : <link>gérer les modèles de messages</link>.",
+    "invited": "Pour renvoyer leur lien d'invitation aux membres invités sans créneau confirmé, utilisez « Relancer les … sans créneau » dans <link>les invitations</link>.",
+    "reminders": "Rappels",
+    "intro": "Un email, à qui c'est utile : tous les inscrits, un poste, un créneau, la liste d'attente, ou les membres invités qui n'ont pas encore de créneau confirmé (ils reçoivent leur lien d'invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions.",
+    "introSectors": "Un email, à qui c'est utile : tous les inscrits, un secteur, un poste, un créneau, la liste d'attente, ou les membres invités qui n'ont pas encore de créneau confirmé (ils reçoivent leur lien d'invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions."
+  },
+  "addressesToVerify": "{count} {count, plural, one {destinataire a une adresse à vérifier (un précédent message lui a été définitivement refusé)} other {destinataires ont une adresse à vérifier (un précédent message leur a été définitivement refusé)}}."
+}

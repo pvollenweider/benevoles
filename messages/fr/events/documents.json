@@ -1,0 +1,77 @@
+{
+  "downloads": "(télécharge un fichier)",
+  "newTab": "(ouvre dans un nouvel onglet)",
+  "title": "Documents à imprimer",
+  "intro": "Des documents lisibles en noir et blanc, à imprimer ou enregistrer en PDF depuis le navigateur. Les documents s'ouvrent dans un nouvel onglet ; l'archive se télécharge. Les heures planifiées des membres ne figurent dans aucun de ces documents.",
+  "sectorHint": "Le secteur choisi s'applique aussi aux documents, aux badges et au résumé ci-dessous, mais pas à l'archive de l'événement, toujours complète.",
+  "toShow": "À afficher ou à remettre aux bénévoles",
+  "week": {
+    "title": "Planning de la semaine (CSV)",
+    "hint": "Le même tableau pour un tableur : une ligne par horaire, une colonne par jour, avec les prénoms et le nombre d'inscrits."
+  },
+  "organisersOnly": "Pour les organisateurs seulement",
+  "phones": "Ces documents, sauf la synthèse des réponses, contiennent des numéros de téléphone : à ne pas afficher ni distribuer.",
+  "full": {
+    "title": "Export complet",
+    "hint": "Le planning en frise par jour, le récapitulatif par poste et la liste des bénévoles avec leurs coordonnées, en couleur."
+  },
+  "badges": {
+    "title": "Badges",
+    "hint": "Un badge par bénévole inscrit (prénom, nom, poste, créneaux), dix par feuille A4 à découper. Sans photo ni code QR. La couleur du bandeau est celle du poste, à défaut celle de l'événement.",
+    "poste": "Poste",
+    "allPostes": "Tous les postes",
+    "volunteer": "Bénévole (réimpression)",
+    "allVolunteers": "Tous les bénévoles du poste choisi",
+    "colour": "Couleur du bandeau",
+    "colourPoste": "Couleur du poste (à défaut celle de l'événement)",
+    "colourEvent": "Couleur de l'événement",
+    "blackWhite": "Noir et blanc",
+    "content": "Contenu du badge",
+    "surname": "Nom de famille",
+    "shifts": "Créneaux",
+    "open": "Ouvrir les badges<span> (ouvre dans un nouvel onglet)</span>",
+    "volunteerHint": "Pour réimprimer le badge d'une seule personne. Si un poste est choisi, seuls ses créneaux sur ce poste figurent sur le badge ; laissez « Tous les postes » pour son badge complet.",
+    "volunteerHintSector": "Pour réimprimer le badge d'une seule personne. Si un poste est choisi, seuls ses créneaux sur ce poste figurent sur le badge ; laissez « Tous les postes » pour son badge complet dans ce secteur."
+  },
+  "summary": {
+    "title": "Résumé de l'événement",
+    "sector": "{sector}. Les chiffres ne portent que sur ces postes.",
+    "provisional": "Résumé provisoire : l'événement n'est pas encore terminé ({date}). Les chiffres peuvent encore changer.",
+    "volunteers": "Bénévoles",
+    "people": "<strong>{count}</strong> {count, plural, one {bénévole distinct} other {bénévoles distincts}} avec un créneau confirmé, dont <strong>{first}</strong> pour la première fois et <strong>{returning}</strong> de retour.",
+    "attendance": "Présences",
+    "recorded": "Présences saisies pour <strong>{recorded}</strong> sur <strong>{count}</strong> {count, plural, one {créneau confirmé} other {créneaux confirmés}}.",
+    "noneRecorded": " Aucune présence n'a été saisie pour cet événement : les présences ci-dessous ne sont pas des absences, l'enregistrement n'a simplement pas été fait.",
+    "partlyRecorded": " {count, plural, one {{count} créneau confirmé reste} other {{count} créneaux confirmés restent}} sans présence enregistrée : l'usage du pointage a été partiel.",
+    "allRecorded": " La présence a été saisie pour chaque créneau confirmé.",
+    "hours": "Heures",
+    "plannedHours": "<strong>{planned}</strong> prévues, dont <strong>{attested}</strong> attestées (présence enregistrée).",
+    "filling": "Taux de remplissage",
+    "filled": "<strong>{count}</strong> {count, plural, one {place occupée} other {places occupées}} sur <strong>{capacity}</strong>, {scope}.",
+    "byPoste": "Remplissage par poste",
+    "poste": "Poste",
+    "taken": "Places occupées",
+    "ofPlaces": "{count} sur {capacity}",
+    "incomplete": "Créneaux restés incomplets ({count})",
+    "belowMinimum": "Dont <strong>{count}</strong> sous {count, plural, one {son} other {leur}} minimum, le nombre de personnes sous lequel un créneau ne peut pas tourner.",
+    "endedEarly": "{count} {count, plural, one {participation terminée avant la fin n'est pas comptée} other {participations terminées avant la fin ne sont pas comptées}} dans les heures attestées.",
+    "value": "Valeur estimée (contribution volontaire en nature) : <strong>{planned}</strong> pour les heures prévues, dont <strong>{attested}</strong> pour les heures attestées. Au taux de {rate} dans les Paramètres. C'est une estimation de votre association, pas une valeur officielle.",
+    "valueSetOn": "Valeur estimée (contribution volontaire en nature) : <strong>{planned}</strong> pour les heures prévues, dont <strong>{attested}</strong> pour les heures attestées. Au taux de {rate}, fixé le {date} dans les Paramètres. C'est une estimation de votre association, pas une valeur officielle.",
+    "thesePostes": "sur ces postes",
+    "allPostes": "tous postes confondus",
+    "shift": "{shift}, {date} : <span>{active} sur {capacity}</span><state></state>, manque {missing}"
+  },
+  "archive": {
+    "title": "Archive",
+    "name": "Archive de l'événement (JSON)",
+    "hint": "Toutes les données de l'événement dans un fichier téléchargé : paramètres, créneaux, inscriptions, pages, responsables, jalons et journal. Pour vos archives ou pour changer d'outil."
+  },
+  "qr": {
+    "title": "QR code",
+    "png": "Télécharger PNG",
+    "svg": "Télécharger SVG",
+    "print": "Imprimer",
+    "alt": "QR code vers {url}",
+    "scan": "Scanner pour s'inscrire"
+  }
+}

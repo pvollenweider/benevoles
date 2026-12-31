@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useId, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
@@ -45,15 +46,14 @@ type Props = {
 type DryRun = { recipients: number; pushDevices?: number; waitlistOnly?: number; declinedExcluded?: number; audience: string; preview: { subject: string; html: string } | null; addressesToVerify?: number }
 
 /** No answer from the server (network down, request cut): shown instead of a button that does nothing. */
-const PREVIEW_NO_ANSWER = "Le serveur n'a pas répondu. Vérifiez votre connexion et réessayez."
-const SEND_NO_ANSWER = "Le serveur n'a pas répondu : l'envoi n'est pas confirmé. Regardez « Messages envoyés » avant de réessayer, pour ne pas l'envoyer deux fois."
 
 /**
  * Subject, message, audience; a live recipient count; a preview; then a confirmation naming the
  * number of people written to (#396). Sending goes through the outbox on the server.
  */
 export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft, note }: Props) {
-  const audienceGone = draft?.audienceGone ?? (note?.gone ? "Choisissez les destinataires." : note?.posteGone ? `Le poste « ${note.roleName} » n'a plus de créneau : choisissez les destinataires.` : null)
+  const t = useTranslations("writeMessage")
+  const audienceGone = draft?.audienceGone ?? (note?.gone ? t("audience.choose") : note?.posteGone ? t("audience.noteGone", { poste: note.roleName }) : null)
   const prefill = draft ?? (note && !note.gone ? note : undefined)
   const router = useRouter()
   // « Écrire un autre message » starts from nothing: the note's notice goes.
@@ -116,12 +116,12 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   // Fields whose text itself must be corrected (variable or `[à compléter]`), for the summary.
   const subjectMissing = subject.trim().length === 0
   const messageMissing = message.trim().length === 0
-  const problemFields = [subjectProblems.length > 0 && "objet", messageProblems.length > 0 && "message"].filter(Boolean).join(", ")
+  const hasProblems = subjectProblems.length > 0 || messageProblems.length > 0
   // Every field to fix (missing or with a problem), in the order the focus goes: one list for the
   // alert and the focus, so they never disagree.
   const subjectToFix = subjectMissing || subjectProblems.length > 0
   const messageToFix = messageMissing || messageProblems.length > 0
-  const fieldsToFix = [audienceMissing && "destinataires", subjectToFix && "objet", messageToFix && "message"].filter(Boolean).join(", ")
+  const fieldsToFix = [audienceMissing && t("fix.audience"), subjectToFix && t("fix.subject"), messageToFix && t("fix.message")].filter(Boolean).join(", ")
   const later = when === "later"
   // Checked with the same rule as the server, only once « Programmer l'envoi » is chosen (the
   // clock is read on the client then, never during the first render).
@@ -171,16 +171,17 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   }, [])
   // After « Écrire un autre message » the clicked button is gone: land on the subject field.
   useEffect(() => { if (restartCount > 0) document.getElementById(`${id}-subject`)?.focus() }, [restartCount, id])
+  const sayTemplates = useEffectEvent(() => {
+    const count = filteredCount === 0
+      ? t("templates.none")
+      : t("templates.count", { count: filteredCount })
+    setSearchStatus(`${selectionCleared.current ? t("templates.goneFromList") : ""}${count}`)
+    selectionCleared.current = false
+  })
   // The count of matching templates, debounced: one announcement while typing, never the query.
   useEffect(() => {
     if (!searchTyped.current) return
-    const timer = setTimeout(() => {
-      const count = filteredCount === 0
-        ? "Aucun modèle ne correspond."
-        : `${filteredCount} modèle${filteredCount > 1 ? "s" : ""} dans la liste.`
-      setSearchStatus(`${selectionCleared.current ? "Le modèle choisi n'est plus dans la liste filtrée. " : ""}${count}`)
-      selectionCleared.current = false
-    }, 500)
+    const timer = setTimeout(() => sayTemplates(), 500)
     return () => clearTimeout(timer)
   }, [templateQuery, filteredCount])
 
@@ -204,7 +205,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     }).catch(() => null)
     // No answer, or an answer that is not JSON (a proxy error page): said, never a silent button.
     const d = res ? await res.json().catch(() => ({})) : {}
-    if (!res || !res.ok) { setError(typeof d?.error === "string" ? d.error : res ? "Erreur lors de l'aperçu." : PREVIEW_NO_ANSWER); return }
+    if (!res || !res.ok) { setError(typeof d?.error === "string" ? d.error : res ? t("errors.preview") : t("errors.previewNoAnswer")); return }
     setDryFor({ key: countKey, outcome: { ok: true, data: d } })
     setShowPreview(true)
   }
@@ -221,7 +222,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     const d = res ? await res.json().catch(() => ({})) : {}
     setSending(false)
     if (!res || !res.ok) {
-      const text = typeof d?.error === "string" ? d.error : "La programmation n'a pas pu être enregistrée."
+      const text = typeof d?.error === "string" ? d.error : t("errors.schedule")
       // The time passed meanwhile, or the date is refused: back on the field, with the reason.
       if (d?.field === "date" || d?.field === "time") {
         flushSync(() => { setConfirming(false); setServerWhen({ field: d.field, message: text }) })
@@ -253,7 +254,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     setSending(false)
     if (!res || !res.ok) {
       // No answer: the message may have left anyway, so the text points to the list before a retry.
-      const text = typeof d?.error === "string" ? d.error : res ? "Erreur lors de l'envoi." : SEND_NO_ANSWER
+      const text = typeof d?.error === "string" ? d.error : res ? t("errors.send") : t("errors.sendNoAnswer")
       // As in schedule(): the dialog closes and the error takes the focus, so it is read instead of
       // being cut off by the focus going back to the opener.
       flushSync(() => { setConfirming(false); setError(text) })
@@ -269,18 +270,18 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
 
   const recipients = dry?.recipients ?? 0
   const pushDevices = dry?.pushDevices ?? 0
-  const plural = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
-  const devices = (n: number) => `${n} appareil${n > 1 ? "s" : ""}`
   // What goes out, in one phrase for the preview and the confirmation.
-  const pushPart = push ? (pushDevices > 0 ? ` ; une notification part aussi sur ${devices(pushDevices)}` : " ; aucune notification (aucun destinataire ne les a activées)") : ""
+  const pushPart = push ? (pushDevices > 0 ? t("push.part", { count: pushDevices }) : t("push.partNone")) : ""
   // Invités sans créneau (#558) : les personnes pas disponibles ne sont pas dans le compte ci-dessus.
   const declinedExcluded = kind === "invited_without_shift" ? (dry?.declinedExcluded ?? 0) : 0
-  const declinedPart = declinedExcluded > 0 ? ` (${declinedExcluded} ${declinedExcluded > 1 ? "personnes pas disponibles non incluses" : "personne pas disponible non incluse"})` : ""
+  const waitlistOnly = kind === "invited_without_shift" ? (dry?.waitlistOnly ?? 0) : 0
+  const waitingPart = waitlistOnly > 0 ? t("audience.waitingPart", { count: waitlistOnly }) : ""
+  const declinedPart = declinedExcluded > 0 ? t("audience.declinedPart", { count: declinedExcluded }) : ""
   // Adresses à vérifier (#599) : avertit seulement, n'empêche jamais l'envoi — l'adresse peut avoir
   // été corrigée côté destinataire depuis le dernier refus.
   const addressesToVerify = dry?.addressesToVerify ?? 0
   const addressesToVerifyWarning = addressesToVerify > 0
-    ? `${addressesToVerify} ${addressesToVerify > 1 ? "destinataires ont une adresse à vérifier (un précédent message leur a été définitivement refusé)" : "destinataire a une adresse à vérifier (un précédent message lui a été définitivement refusé)"}.`
+    ? t("addressesToVerify", { count: addressesToVerify })
     : null
   const restart = () => { setNoteDone(true); setSent(null); setScheduled(null); setSubject(""); setMessage(""); setPush(false); setTemplateId(""); setTemplateQuery(""); setTemplateNotice(""); setBeforeTemplate(null); setSearchStatus(""); searchTyped.current = false; setAttempted(false); setWhen("now"); setDate(""); setTime(""); setServerWhen(null); setRestartCount((n) => n + 1) }
   const inputClass = (missing: boolean, hasProblems = false) => `input ${(attempted && missing) || hasProblems ? "!border-red-600" : ""}`
@@ -290,7 +291,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     <>
       {searchableTemplates && (
         <div className="mb-2">
-          <label htmlFor={`${id}-template-search`} className="block text-xs font-medium text-gray-600 mb-1">Rechercher un modèle</label>
+          <label htmlFor={`${id}-template-search`} className="block text-xs font-medium text-gray-600 mb-1">{t("templates.search")}</label>
           <input
             id={`${id}-template-search`}
             type="search"
@@ -308,47 +309,47 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
             }}
             className="input"
           />
-          <p id={`${id}-template-search-hint`} className="text-xs text-gray-600 mt-1">Nom, objet ou catégorie.</p>
+          <p id={`${id}-template-search-hint`} className="text-xs text-gray-600 mt-1">{t("templates.searchHint")}</p>
           <p id={`${id}-template-search-status`} role="status" className="text-xs text-gray-700 mt-1">{searchStatus}</p>
         </div>
       )}
-      <label htmlFor={`${id}-template`} className="block text-sm font-medium text-gray-800 mb-1">{searchableTemplates ? "Modèle" : "Partir d'un modèle"}</label>
+      <label htmlFor={`${id}-template`} className="block text-sm font-medium text-gray-800 mb-1">{searchableTemplates ? t("templates.label") : t("templates.start")}</label>
       <div className="flex flex-wrap items-center gap-2">
         <select id={`${id}-template`} value={templateId} onChange={(e) => setTemplateId(e.target.value)} aria-describedby={`${id}-template-hint`} className="input flex-1 min-w-48">
-          <option value="">Choisir un modèle…</option>
+          <option value="">{t("templates.choose")}</option>
           {templateGroups.map((group) => (
             <optgroup key={group.category} label={group.category}>
-              {group.items.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              {group.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </optgroup>
           ))}
         </select>
         <button
           type="button"
           onClick={() => {
-            const t = templates.find((x) => x.id === templateId)
-            if (!t) return
+            const template = templates.find((x) => x.id === templateId)
+            if (!template) return
             setBeforeTemplate(subject.trim() || message.trim() ? { subject, message } : null)
-            setSubject(t.subject)
-            setMessage(t.body)
-            const placeholder = hasUnfilledPlaceholder(t.subject) || hasUnfilledPlaceholder(t.body)
-            announce(setTemplateNotice, `Modèle « ${t.name} » appliqué : objet et message remplacés, modifiables avant l'envoi.${placeholder ? " Des mentions [à compléter] sont à remplacer avant l'envoi." : ""}`)
+            setSubject(template.subject)
+            setMessage(template.body)
+            const placeholder = hasUnfilledPlaceholder(template.subject) || hasUnfilledPlaceholder(template.body)
+            announce(setTemplateNotice, t(placeholder ? "templates.appliedToComplete" : "templates.applied", { name: template.name }))
           }}
           aria-disabled={!templateId || undefined}
           className={`text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${templateId ? "" : "opacity-60 cursor-not-allowed"}`}
         >
-          Utiliser ce modèle
+          {t("templates.use")}
         </button>
         {beforeTemplate && (
           <button
             type="button"
-            onClick={() => { setSubject(beforeTemplate.subject); setMessage(beforeTemplate.message); setBeforeTemplate(null); announce(setTemplateNotice, "Objet et message précédents rétablis.") }}
+            onClick={() => { setSubject(beforeTemplate.subject); setMessage(beforeTemplate.message); setBeforeTemplate(null); announce(setTemplateNotice, t("templates.restored")) }}
             className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900 rounded px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Rétablir le texte précédent
+            {t("templates.restore")}
           </button>
         )}
       </div>
-      <p id={`${id}-template-hint`} className="text-xs text-gray-600 mt-1">{searchableTemplates ? "La recherche filtre la liste. " : ""}Remplace l&apos;objet et le message actuels ; vous pouvez les modifier ensuite.</p>
+      <p id={`${id}-template-hint`} className="text-xs text-gray-600 mt-1">{t(searchableTemplates ? "templates.replacesSearch" : "templates.replaces")}</p>
       <p role="status" className="text-xs text-gray-700 mt-1">{templateNotice}</p>
     </>
   )
@@ -357,18 +358,17 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     return (
       <section aria-labelledby={`${id}-done`} className="bg-white rounded-2xl border border-green-200 p-5 space-y-3">
         <h3 id={`${id}-done`} ref={resultRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">
-          Message programmé pour le {scheduled.when}
+          {t("scheduled.title", { date: scheduled.when })}
         </h3>
         <p className="text-sm text-gray-700">
-          Destinataires : {scheduled.audience}, {plural(scheduled.recipients)} aujourd&apos;hui. Ils sont recalculés au moment de l&apos;envoi, qui part dans les {SCHEDULE_DELAY_MINUTES} minutes suivant l&apos;heure choisie.
-          Vous pouvez l&apos;annuler jusque-là dans <a href="#scheduled-messages-heading" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">Messages programmés</a>, plus bas sur cette page.
+          {t.rich("scheduled.detail", { audience: scheduled.audience, count: scheduled.recipients, minutes: String(SCHEDULE_DELAY_MINUTES), link: (chunks) => <a href="#scheduled-messages-heading" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">{chunks}</a> })}
         </p>
         <button
           type="button"
           onClick={restart}
           className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Écrire un autre message
+          {t("again")}
         </button>
       </section>
     )
@@ -378,21 +378,21 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
     return (
       <section aria-labelledby={`${id}-done`} className="bg-white rounded-2xl border border-green-200 p-5 space-y-3">
         <h3 id={`${id}-done`} ref={resultRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">
-          Message envoyé à {plural(sent.sent)}
+          {t("sent.title", { count: sent.sent })}
         </h3>
-        <p className="text-sm text-gray-700">Destinataires : {sent.audience}. L&apos;envoi se fait dans la minute ; un email qui échoue est renvoyé automatiquement.</p>
+        <p className="text-sm text-gray-700">{t("sent.detail", { audience: sent.audience })}</p>
         {(sent.declinedExcluded ?? 0) > 0 && (
-          <p className="text-sm text-gray-700">{sent.declinedExcluded} {sent.declinedExcluded! > 1 ? "personnes pas disponibles n'ont" : "personne pas disponible n'a"} rien reçu.</p>
+          <p className="text-sm text-gray-700">{t("sent.declined", { count: sent.declinedExcluded ?? 0 })}</p>
         )}
         {sent.pushRequested && ((sent.pushDevices ?? 0) > 0
-          ? <p className="text-sm text-gray-700">Notification envoyée sur {devices(sent.pushDevices!)}. Le résultat s&apos;affiche dans les messages envoyés.</p>
-          : <p className="text-sm text-gray-700">Aucune notification envoyée : aucun de ces destinataires n&apos;a activé les notifications.</p>)}
+          ? <p className="text-sm text-gray-700">{t("sent.push", { count: sent.pushDevices ?? 0 })}</p>
+          : <p className="text-sm text-gray-700">{t("sent.noPush")}</p>)}
         <button
           type="button"
           onClick={restart}
           className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Écrire un autre message
+          {t("again")}
         </button>
       </section>
     )
@@ -404,40 +404,40 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
         <div ref={draftNoticeRef} tabIndex={-1} className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-gray-900 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <p>
             {draft
-              ? <>Brouillon préparé par {draft.clientName}&nbsp;: relisez l&apos;objet, le message et les destinataires avant d&apos;envoyer. Rien n&apos;est parti.</>
+              ? <>{t("draft.assistant", { name: draft.clientName })}</>
               : note?.gone
-                ? "Ce mot n'existe plus : il n'y a rien à reprendre. Rien n'est parti."
-                : <>Votre mot au poste «&nbsp;{note?.roleName}&nbsp;» est repris ci-dessous&nbsp;: relisez l&apos;objet, le message et les destinataires avant d&apos;envoyer. Rien n&apos;est parti.</>}
+                ? t("draft.noteGone")
+                : <>{t("draft.note", { poste: note?.roleName ?? "" })}</>}
           </p>
           <a href={`/admin/events/${eventId}/message#message-write`} className="mt-1 inline-block font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            {draft ? "Fermer le brouillon" : "Repartir d'un message vide"}
+            {draft ? t("draft.close") : t("draft.restart")}
           </a>
         </div>
       )}
-      <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
+      <p aria-hidden="true" className="text-xs text-gray-600">{t("required")}</p>
       <fieldset className="space-y-2" aria-describedby={audienceGone && !noteDone ? `${id}-audience-gone` : undefined}>
-        <legend className="text-sm font-medium text-gray-800">Destinataires</legend>
+        <legend className="text-sm font-medium text-gray-800">{t("audience.title")}</legend>
         {audienceGone && !noteDone && <p id={`${id}-audience-gone`} className="text-sm text-amber-900">{audienceGone}</p>}
         {([
-          ["event", "Tous les bénévoles inscrits"],
-          ["sector", "Les bénévoles d'un secteur"],
-          ["role", "Les bénévoles d'un poste"],
-          ["shift", "Les bénévoles d'un créneau"],
-          ["waitlist", "Les personnes en liste d'attente"],
-          ["invited_without_shift", "Les invités sans créneau confirmé"],
+          ["event", t("audience.all")],
+          ["sector", t("audience.sector")],
+          ["role", t("audience.poste")],
+          ["shift", t("audience.shift")],
+          ["waitlist", t("audience.waitlist")],
+          ["invited_without_shift", t("audience.invited")],
         ] as const).filter(([k]) => k !== "sector" || sectors.length > 0).map(([k, label]) => (
           <div key={k}>
             <div className="flex items-center gap-2 min-h-8">
               <input id={`${id}-kind-${k}`} type="radio" name={`${id}-kind`} value={k} checked={kind === k} onChange={() => setKind(k)} disabled={(k === "role" && roles.length === 0) || (k === "shift" && shifts.length === 0)} className="h-4 w-4 text-blue-600 focus:ring-2 focus:ring-blue-500" />
               <label htmlFor={`${id}-kind-${k}`} className="text-sm text-gray-800">
                 {label}
-                {((k === "role" && roles.length === 0) || (k === "shift" && shifts.length === 0)) && <span className="text-gray-600"> (aucun créneau)</span>}
+                {((k === "role" && roles.length === 0) || (k === "shift" && shifts.length === 0)) && <span className="text-gray-600"> {t("audience.noShift")}</span>}
               </label>
             </div>
             {/* Each choice's field right under its radio (#1170 review): read in that order. */}
             {k === "sector" && kind === "sector" && (
               <div className="pl-6 pb-1">
-                <label htmlFor={`${id}-sector`} className="block text-xs font-medium text-gray-600 mb-1">Secteur</label>
+                <label htmlFor={`${id}-sector`} className="block text-xs font-medium text-gray-600 mb-1">{t("audience.sectorField")}</label>
                 <select id={`${id}-sector`} value={sectorId} onChange={(e) => setSectorId(e.target.value)} className="input">
                   {sectors.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </select>
@@ -445,7 +445,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
             )}
             {k === "role" && kind === "role" && (
               <div className="pl-6 pb-1">
-                <label htmlFor={`${id}-role`} className="block text-xs font-medium text-gray-600 mb-1">Poste</label>
+                <label htmlFor={`${id}-role`} className="block text-xs font-medium text-gray-600 mb-1">{t("audience.posteField")}</label>
                 <select id={`${id}-role`} value={roleName} onChange={(e) => setRoleName(e.target.value)} className="input">
                   {roles.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
@@ -453,7 +453,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
             )}
             {k === "shift" && kind === "shift" && (
               <div className="pl-6 pb-1">
-                <label htmlFor={`${id}-shift`} className="block text-xs font-medium text-gray-600 mb-1">Créneau</label>
+                <label htmlFor={`${id}-shift`} className="block text-xs font-medium text-gray-600 mb-1">{t("audience.shiftField")}</label>
                 <select id={`${id}-shift`} value={shiftId} onChange={(e) => setShiftId(e.target.value)} className="input">
                   {shifts.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
@@ -463,13 +463,13 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
         ))}
         <p ref={countRef} tabIndex={-1} id={`${id}-count`} aria-live="polite" aria-atomic="true" className={`text-sm pt-1 rounded focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${countFailure ? "text-red-700" : "text-gray-700"}`}>
           {countFailure}
-          {audienceMissing ? "Choisissez d'abord les destinataires." : null}
-          {!counting && dry ? (recipients === 0 ? "Personne à qui écrire dans cette sélection." : later
-            ? `${plural(recipients)} aujourd'hui${kind === "invited_without_shift" && (dry.waitlistOnly ?? 0) > 0 ? `, dont ${dry.waitlistOnly} en liste d'attente` : ""} ; le nombre est recalculé au moment de l'envoi.`
-            : `${plural(recipients)} recevr${recipients > 1 ? "ont" : "a"} ce message${kind === "invited_without_shift" && (dry.waitlistOnly ?? 0) > 0 ? `, dont ${dry.waitlistOnly} en liste d'attente` : ""}.`) : ""}
-          {!counting && dry && kind === "invited_without_shift" && (dry.declinedExcluded ?? 0) > 0 ? ` ${dry.declinedExcluded} personne${dry.declinedExcluded! > 1 ? "s ont" : " a"} indiqué ne pas être disponible${dry.declinedExcluded! > 1 ? "s" : ""} et ne reçoi${dry.declinedExcluded! > 1 ? "vent" : "t"} rien.` : ""}
+          {audienceMissing ? t("audience.chooseFirst") : null}
+          {!counting && dry ? (recipients === 0 ? t("audience.nobody") : later
+            ? t("audience.today", { count: recipients, waiting: waitingPart })
+            : t("audience.willReceive", { count: recipients, waiting: waitingPart })) : ""}
+          {!counting && dry && declinedExcluded > 0 ? t("audience.declined", { count: declinedExcluded }) : ""}
         </p>
-        {counting && <p aria-hidden="true" className="text-sm text-gray-600">Comptage…</p>}
+        {counting && <p aria-hidden="true" className="text-sm text-gray-600">{t("audience.counting")}</p>}
         {countFailure && (
           <button
             type="button"
@@ -478,14 +478,14 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
             onClick={() => { flushSync(() => setCountAttempt((n) => n + 1)); countRef.current?.focus() }}
             className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 px-1 py-1 -mx-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Recompter les destinataires
+            {t("audience.recount")}
           </button>
         )}
       </fieldset>
 
       {templates.length > 0 && (searchableTemplates ? (
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-gray-800">Partir d&apos;un modèle</legend>
+          <legend className="text-sm font-medium text-gray-800">{t("templates.start")}</legend>
           {templatePicker}
         </fieldset>
       ) : (
@@ -493,9 +493,9 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       ))}
 
       <div>
-        <label htmlFor={`${id}-subject`} className={`block text-sm font-medium mb-1 ${attempted && subjectMissing ? "text-red-700" : "text-gray-800"}`}>Objet<RequiredMark /></label>
+        <label htmlFor={`${id}-subject`} className={`block text-sm font-medium mb-1 ${attempted && subjectMissing ? "text-red-700" : "text-gray-800"}`}>{t("subject.label")}<RequiredMark /></label>
         <input id={`${id}-subject`} type="text" value={subject} maxLength={MESSAGE_SUBJECT_MAX} required aria-invalid={subjectProblems.length > 0 || (attempted && subjectMissing) ? true : undefined} aria-describedby={`${id}-subject-hint${subjectProblems.length > 0 ? ` ${id}-subject-problems` : ""}`} onChange={(e) => setSubject(e.target.value)} className={inputClass(subjectMissing, subjectProblems.length > 0)} />
-        <p id={`${id}-subject-hint`} className="text-xs text-gray-600 mt-1">Le titre de l&apos;événement est ajouté après l&apos;objet. {subject.length}/{MESSAGE_SUBJECT_MAX} caractères.</p>
+        <p id={`${id}-subject-hint`} className="text-xs text-gray-600 mt-1">{t("subject.hint", { count: subject.length, max: MESSAGE_SUBJECT_MAX })}</p>
         {subjectProblems.length > 0 && (
           <ul id={`${id}-subject-problems`} role="list" className="text-xs text-red-700 mt-1 space-y-0.5">
             {subjectProblems.map((p) => <li key={p}>{p}</li>)}
@@ -504,10 +504,10 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       </div>
 
       <div>
-        <label htmlFor={`${id}-message`} className={`block text-sm font-medium mb-1 ${attempted && messageMissing ? "text-red-700" : "text-gray-800"}`}>Message<RequiredMark /></label>
+        <label htmlFor={`${id}-message`} className={`block text-sm font-medium mb-1 ${attempted && messageMissing ? "text-red-700" : "text-gray-800"}`}>{t("body.label")}<RequiredMark /></label>
         <textarea id={`${id}-message`} rows={6} value={message} maxLength={MESSAGE_BODY_MAX} required aria-invalid={messageProblems.length > 0 || (attempted && messageMissing) ? true : undefined} aria-describedby={`${id}-message-hint${messageProblems.length > 0 ? ` ${id}-message-problems` : ""}`} onChange={(e) => setMessage(e.target.value)} className={inputClass(messageMissing, messageProblems.length > 0)} />
         <p id={`${id}-message-hint`} className="text-xs text-gray-600 mt-1">
-          Texte simple, les retours à la ligne sont conservés. {message.length}/{MESSAGE_BODY_MAX} caractères. Variables possibles : {Object.keys(VARIABLES).map((k) => `{${k}}`).join(", ")}. Une mention [à compléter] doit être remplacée avant l'envoi.
+          {t("body.hint", { count: message.length, max: String(MESSAGE_BODY_MAX), variables: Object.keys(VARIABLES).map((k) => `{${k}}`).join(", ") })}
         </p>
         {messageProblems.length > 0 && (
           <ul id={`${id}-message-problems`} role="list" className="text-xs text-red-700 mt-1 space-y-0.5">
@@ -519,18 +519,19 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
       <div className="flex items-start gap-2">
         <input id={`${id}-push`} type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} aria-describedby={`${id}-push-hint`} className="mt-0.5 h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
         <div>
-          <label htmlFor={`${id}-push`} className="text-sm font-medium text-gray-800">Envoyer aussi une notification (téléphone ou ordinateur)</label>
+          <label htmlFor={`${id}-push`} className="text-sm font-medium text-gray-800">{t("push.label")}</label>
           <p id={`${id}-push-hint`} className="text-xs text-gray-600 mt-0.5">
-            Pour une information urgente. Seuls les bénévoles qui ont activé les notifications la reçoivent ; l&apos;email part à tous. La notification montre l&apos;objet et la première ligne du message.
-            {!counting && dry ? (pushDevices > 0 ? ` Ces destinataires ont ${devices(pushDevices)} abonné${pushDevices > 1 ? "s" : ""} aux notifications.` : " Aucun de ces destinataires n'a activé les notifications.") : ""}
+            {t("push.hint", {
+              devices: counting || !dry ? "" : pushDevices > 0 ? t("push.devices", { count: pushDevices }) : t("push.noDevice"),
+            })}
           </p>
         </div>
       </div>
 
       {canSchedule && (
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-gray-800">Quand l&apos;envoyer ?</legend>
-          {([["now", "Maintenant"], ["later", "Programmer l'envoi"]] as const).map(([k, label]) => (
+          <legend className="text-sm font-medium text-gray-800">{t("when.question")}</legend>
+          {([["now", t("when.now")], ["later", t("when.later")]] as const).map(([k, label]) => (
             <div key={k} className="flex items-center gap-2 min-h-8">
               <input id={`${id}-when-${k}`} type="radio" name={`${id}-when`} value={k} checked={when === k} onChange={() => setWhen(k)} className="h-4 w-4 text-blue-600 focus:ring-2 focus:ring-blue-500" />
               <label htmlFor={`${id}-when-${k}`} className="text-sm text-gray-800">{label}</label>
@@ -540,7 +541,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
             <div className="pl-6 space-y-3">
               <div className="flex flex-wrap gap-4">
                 <div>
-                  <label htmlFor={`${id}-date`} className={`block text-xs font-medium mb-1 ${dateProblem ? "text-red-700" : "text-gray-600"}`}>Date d&apos;envoi<RequiredMark /></label>
+                  <label htmlFor={`${id}-date`} className={`block text-xs font-medium mb-1 ${dateProblem ? "text-red-700" : "text-gray-600"}`}>{t("when.date")}<RequiredMark /></label>
                   <input
                     id={`${id}-date`} type="date" lang="fr-FR" value={date} required min={localNow(new Date(), timeZone).date}
                     onChange={(e) => { setDate(e.target.value); setServerWhen(null) }}
@@ -551,7 +552,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
                   {dateProblem && <p id={`${id}-date-error`} className="text-xs text-red-700 mt-1">{dateProblem}</p>}
                 </div>
                 <div>
-                  <label htmlFor={`${id}-time`} className={`block text-xs font-medium mb-1 ${timeProblem ? "text-red-700" : "text-gray-600"}`}>Heure d&apos;envoi ({timeZone})<RequiredMark /></label>
+                  <label htmlFor={`${id}-time`} className={`block text-xs font-medium mb-1 ${timeProblem ? "text-red-700" : "text-gray-600"}`}>{t("when.time", { zone: timeZone })}<RequiredMark /></label>
                   <input
                     id={`${id}-time`} type="time" lang="fr-FR" value={time} required
                     onChange={(e) => { setTime(e.target.value); setServerWhen(null) }}
@@ -563,22 +564,22 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
                 </div>
               </div>
               <p id={`${id}-when-hint`} className="text-xs text-gray-600">
-                Le message part dans les {SCHEDULE_DELAY_MINUTES} minutes qui suivent. Les destinataires sont calculés au moment de l&apos;envoi : une personne inscrite d&apos;ici là le reçoit aussi, une personne désinscrite ne le reçoit pas. Vous pouvez l&apos;annuler jusque-là.
+                {t("when.hint", { minutes: String(SCHEDULE_DELAY_MINUTES) })}
               </p>
             </div>
           )}
         </fieldset>
       )}
 
-      {attempted && fieldsToFix && !problemFields ? (
-        <p key={`missing-${attempt}`} role="alert" className="text-sm text-red-700">Champs obligatoires manquants : {fieldsToFix}.</p>
+      {attempted && fieldsToFix && !hasProblems ? (
+        <p key={`missing-${attempt}`} role="alert" className="text-sm text-red-700">{t("fix.missing", { fields: fieldsToFix })}</p>
       ) : attempted && fieldsToFix ? (
         // A variable or `[à compléter]` left in a field (with any missing one): every field to fix,
         // in focus order, announced on every attempt.
-        <p key={`problems-${attempt}`} role="alert" className="text-sm text-red-700">À corriger : {fieldsToFix}.</p>
+        <p key={`problems-${attempt}`} role="alert" className="text-sm text-red-700">{t("fix.toCorrect", { fields: fieldsToFix })}</p>
       ) : attempted && whenProblem ? (
         // The reason is under the field; the summary names the field, like the missing ones.
-        <p key={`when-${attempt}`} role="alert" className="text-sm text-red-700">À corriger : {whenProblem.field === "date" ? "date d'envoi" : "heure d'envoi"}.</p>
+        <p key={`when-${attempt}`} role="alert" className="text-sm text-red-700">{t("fix.toCorrect", { fields: t(whenProblem.field === "date" ? "fix.date" : "fix.time") })}</p>
       ) : null}
       {error && <p ref={errorRef} tabIndex={-1} role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 focus:outline-none">{error}</p>}
 
@@ -589,32 +590,32 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
           aria-describedby={`${id}-count`}
           className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${counting || recipients === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {later ? "Voir l'aperçu et programmer" : "Voir l'aperçu et envoyer"}
+          {later ? t("preview.openSchedule") : t("preview.openSend")}
         </button>
       </div>
 
       {showPreview && dry?.preview && (
-        <ModalShell title="Aperçu de l'email" onClose={() => setShowPreview(false)} panelClassName="max-w-2xl" closeOnBackdrop={false} initialFocusRef={cancelRef} describedBy={addressesToVerifyWarning ? `${id}-preview-warning` : undefined}>
+        <ModalShell title={t("preview.title")} onClose={() => setShowPreview(false)} panelClassName="max-w-2xl" closeOnBackdrop={false} initialFocusRef={cancelRef} describedBy={addressesToVerifyWarning ? `${id}-preview-warning` : undefined}>
           <div className="space-y-3">
-            <p className="text-sm text-gray-700">Tel que le recevra la première personne de la liste ; chacun voit ses propres créneaux.</p>
-            <p className="text-sm"><span className="font-medium">Objet :</span> {dry.preview.subject}</p>
-            <iframe title="Contenu de l'email" sandbox="" srcDoc={dry.preview.html} className="w-full h-[50vh] max-h-[28rem] border border-gray-200 rounded-lg bg-white" />
+            <p className="text-sm text-gray-700">{t("preview.first")}</p>
+            <p className="text-sm"><span className="font-medium">{t("preview.subject")}</span> {dry.preview.subject}</p>
+            <iframe title={t("preview.content")} sandbox="" srcDoc={dry.preview.html} className="w-full h-[50vh] max-h-[28rem] border border-gray-200 rounded-lg bg-white" />
             {later
-              ? <p className="text-sm text-gray-800">Programmer l&apos;email pour le <strong>{whenLabel}</strong>, à <strong>{plural(recipients)}</strong> ({dry.audience}, nombre actuel, recalculé au moment de l&apos;envoi){declinedPart}{pushPart} ?</p>
-              : <p className="text-sm text-gray-800">Envoyer l&apos;email à <strong>{plural(recipients)}</strong> ({dry.audience}){declinedPart}{pushPart} ?</p>}
+              ? <p className="text-sm text-gray-800">{t.rich("preview.schedule", { date: whenLabel, count: recipients, audience: dry.audience, declined: declinedPart, push: pushPart, strong: (chunks) => <strong>{chunks}</strong> })}</p>
+              : <p className="text-sm text-gray-800">{t.rich("preview.send", { count: recipients, audience: dry.audience, declined: declinedPart, push: pushPart, strong: (chunks) => <strong>{chunks}</strong> })}</p>}
             {addressesToVerifyWarning && (
               <p id={`${id}-preview-warning`} className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 forced-colors:border-[CanvasText]">
-                <span aria-hidden="true">⚠ </span>{addressesToVerifyWarning} L&apos;envoi reste possible.
+                <span aria-hidden="true">⚠ </span>{t("stillPossible", { warning: addressesToVerifyWarning })}
               </p>
             )}
             <div className="flex gap-3 justify-end">
-              <button ref={cancelRef} type="button" onClick={() => setShowPreview(false)} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Retour au message</button>
+              <button ref={cancelRef} type="button" onClick={() => setShowPreview(false)} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("preview.back")}</button>
               <button
                 type="button"
                 onClick={() => { setShowPreview(false); setConfirming(true) }}
                 className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                {later ? `Programmer pour ${plural(recipients)}` : `Envoyer à ${plural(recipients)}`}
+                {later ? t("preview.scheduleButton", { count: recipients }) : t("preview.sendButton", { count: recipients })}
               </button>
             </div>
           </div>
@@ -623,7 +624,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
 
       {confirming && (
         <ModalShell
-          title={later ? "Confirmer la programmation" : "Confirmer l'envoi"}
+          title={later ? t("confirm.title") : t("confirm.sendTitle")}
           onClose={() => { if (!sending) setConfirming(false) }}
           busy={sending}
           initialFocusRef={cancelRef}
@@ -633,22 +634,22 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
           <div className="space-y-4" aria-busy={sending}>
             {later ? (
               <p id={`${id}-confirm-text`} className="text-sm text-gray-800">
-                « {subject} » partira le <strong>{whenLabel}</strong> à <strong>{plural(recipients)}</strong> ({dry?.audience}, nombre actuel, recalculé au moment de l&apos;envoi){declinedPart}{pushPart}. Vous pourrez l&apos;annuler jusque-là dans « Messages programmés », plus bas sur cette page.
+                {t.rich("confirm.schedule", { subject, date: whenLabel, count: recipients, audience: dry?.audience ?? "", declined: declinedPart, push: pushPart, strong: (chunks) => <strong>{chunks}</strong> })}
               </p>
             ) : (
               <p id={`${id}-confirm-text`} className="text-sm text-gray-800">
-                « {subject} » va partir à <strong>{plural(recipients)}</strong> ({dry?.audience}){declinedPart}{pushPart}. Cet envoi ne peut pas être annulé.
+                {t.rich("confirm.send", { subject, count: recipients, audience: dry?.audience ?? "", declined: declinedPart, push: pushPart, strong: (chunks) => <strong>{chunks}</strong> })}
               </p>
             )}
             {addressesToVerifyWarning && (
               <p id={`${id}-confirm-warning`} className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 forced-colors:border-[CanvasText]">
-                <span aria-hidden="true">⚠ </span>{addressesToVerifyWarning} L&apos;envoi reste possible.
+                <span aria-hidden="true">⚠ </span>{t("stillPossible", { warning: addressesToVerifyWarning })}
               </p>
             )}
             <div className="flex gap-3 justify-end">
-              <button ref={cancelRef} type="button" aria-disabled={sending} onClick={() => { if (!sending) setConfirming(false) }} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Annuler</button>
+              <button ref={cancelRef} type="button" aria-disabled={sending} onClick={() => { if (!sending) setConfirming(false) }} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("cancel")}</button>
               <button type="button" aria-disabled={sending} onClick={send} className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${sending ? "opacity-50" : ""}`}>
-                {later ? (sending ? "Programmation…" : "Confirmer la programmation") : (sending ? "Envoi…" : "Confirmer l'envoi")}
+                {later ? (sending ? t("confirm.scheduling") : t("confirm.title")) : (sending ? t("sending") : t("confirm.sendTitle"))}
               </button>
             </div>
           </div>

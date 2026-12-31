@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@/i18n/testing-render"
 import EventReminderRulesForm from "../admin/EventReminderRulesForm"
 import type { EventReminderRulesState } from "@/lib/reminder-rules"
 

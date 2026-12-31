@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { conditionLine, scopeLine, confirmedLine, MULTIPLE_NOTE, numberNote, rowLabel, waitingLine, type AnswerSummary as Summary } from "@/lib/question-answer-summary"
 
 const linkClass =
@@ -11,18 +12,19 @@ const linkClass =
  * chart. Server-rendered: the « État au » line says when it was computed.
  */
 export default function AnswerSummary({ eventId, summary, stamp }: { eventId: string; summary: Summary; stamp: string }) {
+  const t = useTranslations("questions")
   const base = `/api/admin/events/${eventId}/export`
   const waiting = summary.waitingCount > 0
   const empty = summary.questions.length === 0
-    ? "Aucune question pour l'instant : la synthèse apparaîtra ici avec la première question."
+    ? t("summary.noQuestion")
     : summary.confirmedCount === 0
-      ? `Aucun bénévole confirmé pour l'instant : la synthèse compte les réponses des bénévoles qui ont au moins un créneau confirmé.${waiting ? ` ${waitingLine(summary.waitingCount)}.` : ""}`
+      ? t("summary.noneConfirmed", { waiting: waiting ? ` ${waitingLine(summary.waitingCount)}.` : "" })
       : null
 
   return (
     <section aria-labelledby="answers-summary" className="space-y-3">
       <div>
-        <h2 id="answers-summary" className="text-sm font-semibold text-gray-900">Synthèse des réponses</h2>
+        <h2 id="answers-summary" className="text-sm font-semibold text-gray-900">{t("summary.title")}</h2>
         <p className="text-xs text-gray-600 mt-0.5">{stamp}</p>
       </div>
       {empty ? (
@@ -30,20 +32,20 @@ export default function AnswerSummary({ eventId, summary, stamp }: { eventId: st
       ) : (
         <>
           <p className="text-sm text-gray-700">
-            Chaque bénévole compte une fois, quel que soit son nombre de créneaux : <strong>{confirmedLine(summary.confirmedCount)}</strong>
-            {waiting ? `, et ${waitingLine(summary.waitingCount)}` : ""}. Les inscriptions annulées ne comptent pas, ni les questions retirées.
+            {t.rich("summary.intro", {
+              confirmed: confirmedLine(summary.confirmedCount), waiting: waiting ? t("summary.andWaiting", { waiting: waitingLine(summary.waitingCount) }) : "",
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
           <ul role="list" className="flex flex-wrap gap-x-6 gap-y-1">
             <li>
               <a href={`${base}/answers`} download className={linkClass}>
-                Télécharger la synthèse (CSV)
-                <span className="sr-only"> (télécharge un fichier)</span>
+                {t.rich("summary.csv", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
               </a>
             </li>
             <li>
               <a href={`${base}/sheets/answers`} target="_blank" rel="noopener" className={linkClass}>
-                Imprimer la synthèse
-                <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                {t.rich("summary.print", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 <span aria-hidden="true" className="ml-1 font-normal text-gray-500">↗</span>
               </a>
             </li>
@@ -62,9 +64,9 @@ export default function AnswerSummary({ eventId, summary, stamp }: { eventId: st
                   </caption>
                   <thead>
                     <tr className="border-b-2 border-gray-400">
-                      <th scope="col" className="text-left text-xs font-medium text-gray-700 py-1 pr-2">Réponse</th>
-                      <th scope="col" className="text-right text-xs font-medium text-gray-700 py-1 pl-2 w-24">Confirmés</th>
-                      {waiting && <th scope="col" className="text-right text-xs font-medium text-gray-700 py-1 pl-2 w-24">En attente</th>}
+                      <th scope="col" className="text-left text-xs font-medium text-gray-700 py-1 pr-2">{t("summary.answer")}</th>
+                      <th scope="col" className="text-right text-xs font-medium text-gray-700 py-1 pl-2 w-24">{t("summary.confirmed")}</th>
+                      {waiting && <th scope="col" className="text-right text-xs font-medium text-gray-700 py-1 pl-2 w-24">{t("summary.waiting")}</th>}
                     </tr>
                   </thead>
                   <tbody>

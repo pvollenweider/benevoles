@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, type Ref } from "react"
 import { REPLAY_CANDIDATES_LOAD_ERROR, STORY_CANDIDATES_LOAD_ERROR } from "@/lib/event-log-explorer"
 
@@ -74,9 +75,10 @@ function useCandidates<T>(url: string) {
  * way to try again comes with the failure and stays during the new load.
  */
 function ListStatus({ failed, loading, text, onRetry }: { failed: boolean; loading: boolean; text: string; onRetry: () => void }) {
+  const t = useTranslations("eventLog")
   return (
     <div className="space-y-2">
-      <p role="status" className={`text-sm ${failed && !loading ? "text-red-700" : "text-gray-500"}`}>{loading ? "Chargement…" : text}</p>
+      <p role="status" className={`text-sm ${failed && !loading ? "text-red-700" : "text-gray-500"}`}>{loading ? t("loading") : text}</p>
       {failed && (
         <button
           type="button"
@@ -84,7 +86,7 @@ function ListStatus({ failed, loading, text, onRetry }: { failed: boolean; loadi
           aria-disabled={loading || undefined}
           className="py-1 text-sm font-medium text-blue-700 underline underline-offset-2 rounded hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:opacity-60 aria-disabled:cursor-default aria-disabled:no-underline"
         >
-          Réessayer
+          {t("retry")}
         </button>
       )}
     </div>
@@ -99,16 +101,17 @@ export interface ReplayCandidate { entityType: string; entityId: string; label: 
  * "Rejouer" button in Explorer.
  */
 export function ReplayPicker({ eventId, onPick }: { eventId: string; onPick: (c: ReplayCandidate) => void }) {
+  const t = useTranslations("eventLog")
   const { candidates, failed, loading, retry, region } = useCandidates<ReplayCandidate>(`/api/admin/events/${eventId}/log/candidates?kind=replay`)
 
   if (failed || candidates === null) return <ListStatus failed={failed} loading={loading} text={REPLAY_CANDIDATES_LOAD_ERROR} onRetry={retry} />
   if (candidates.length === 0) {
-    return <EmptyTabPrompt focusRef={region} text="Rien à rejouer pour l'instant : aucun créneau ni inscription n'a plusieurs entrées dans le journal." />
+    return <EmptyTabPrompt focusRef={region} text={t("replays.none")} />
   }
 
   return (
     <div className="space-y-2">
-      <p ref={region} tabIndex={-1} className={`text-xs text-gray-500 rounded ${FOCUS_TARGET}`}>Choisissez un élément à rejouer pas à pas :</p>
+      <p ref={region} tabIndex={-1} className={`text-xs text-gray-500 rounded ${FOCUS_TARGET}`}>{t("replays.choose")}</p>
       {candidates.map((c) => (
         <button
           key={`${c.entityType}-${c.entityId}`}
@@ -116,7 +119,7 @@ export function ReplayPicker({ eventId, onPick }: { eventId: string; onPick: (c:
           className="w-full text-left bg-white border border-gray-200 rounded-xl p-3 hover:border-blue-200 hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-3"
         >
           <span className="text-sm text-gray-800">{c.label}</span>
-          <span className="text-xs text-gray-600 flex-shrink-0">{c.count} entrées</span>
+          <span className="text-xs text-gray-600 flex-shrink-0">{t("replays.entries", { count: c.count })}</span>
         </button>
       ))}
     </div>
@@ -128,16 +131,17 @@ interface StoryCandidate { logId: string; label: string; entryCount: number }
 /** Same idea as ReplayPicker, for "Récit": lists actual causal chains (roots that caused at
  *  least one other entry) — a single isolated entry narrates, but isn't a story worth picking. */
 export function StoryPicker({ eventId, onPick }: { eventId: string; onPick: (logId: string) => void }) {
+  const t = useTranslations("eventLog")
   const { candidates, failed, loading, retry, region } = useCandidates<StoryCandidate>(`/api/admin/events/${eventId}/log/candidates?kind=story`)
 
   if (failed || candidates === null) return <ListStatus failed={failed} loading={loading} text={STORY_CANDIDATES_LOAD_ERROR} onRetry={retry} />
   if (candidates.length === 0) {
-    return <EmptyTabPrompt focusRef={region} text="Aucun enchaînement à raconter pour l'instant : le récit relie des actions qui en ont provoqué une autre (ex : une annulation qui libère une place)." />
+    return <EmptyTabPrompt focusRef={region} text={t("stories.none")} />
   }
 
   return (
     <div className="space-y-2">
-      <p ref={region} tabIndex={-1} className={`text-xs text-gray-500 rounded ${FOCUS_TARGET}`}>Choisissez un enchaînement à lire :</p>
+      <p ref={region} tabIndex={-1} className={`text-xs text-gray-500 rounded ${FOCUS_TARGET}`}>{t("stories.choose")}</p>
       {candidates.map((c) => (
         <button
           key={c.logId}

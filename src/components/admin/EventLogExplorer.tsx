@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useEffect, useCallback, useRef } from "react"
 import type { ShiftLabel } from "@/lib/event-log-read"
 import {
@@ -21,13 +22,15 @@ import StoryView from "./event-log/StoryView"
 import TabButton from "./event-log/TabButton"
 
 export default function EventLogExplorer({ eventId, initialSince = "" }: { eventId: string; initialSince?: string }) {
+  const t = useTranslations("eventLog")
   const [tab, setTab] = useState<Tab>("explore")
   const [entries, setEntries] = useState<EventLogEntry[]>([])
   const [shiftLabels, setShiftLabels] = useState<Record<string, ShiftLabel>>({})
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [announcement, setAnnouncement] = useState("")
+  const [failed, setFailed] = useState(false)
+  // A sentence, or the key of a failure: the read does not depend on the texts, and is not done again with them.
+  const [announcement, setAnnouncement] = useState<string | { key: "failed" | "baselineFailed" }>("")
 
   const [entityType, setEntityType] = useState("")
   const [actorType, setActorType] = useState("")
@@ -70,12 +73,12 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       setEntries([])
     }
     setLoading(true)
-    setError(null)
+    setFailed(false)
     const params = logQueryParams({ entityType, actorType, action, since, until }, cursor)
 
     try {
       const res = await fetch(`/api/admin/events/${eventId}/log?${params}`)
-      if (!res.ok) throw new Error("Erreur de chargement")
+      if (!res.ok) throw new Error("log")
       const data = await res.json()
       if (stale()) return
       setEntries((prev) => (cursor ? [...prev, ...data.entries] : data.entries))
@@ -90,9 +93,9 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       })
     } catch {
       if (stale()) return
-      setError("Impossible de charger le journal. Réessayez.")
+      setFailed(true)
       setAnnouncement("")
-      requestAnimationFrame(() => { setAnnouncement("Impossible de charger le journal. Réessayez.") })
+      requestAnimationFrame(() => { setAnnouncement({ key: "failed" }) })
     } finally {
       if (!stale()) setLoading(false)
     }
@@ -126,7 +129,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
     setGeneratingBaseline(true)
     try {
       const res = await fetch(`/api/admin/events/${eventId}/log/baseline`, { method: "POST" })
-      if (!res.ok) throw new Error("Erreur")
+      if (!res.ok) throw new Error("baseline")
       const data = await res.json()
       setAnnouncement(baselineAnnouncement(data.created))
       if (data.created > 0) void fetchEntries()
@@ -137,7 +140,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
         // Same as the read above: no persistence, no harm — worst case the button reappears next visit.
       }
     } catch {
-      setAnnouncement("Échec de la génération de l'état initial. Réessayez.")
+      setAnnouncement({ key: "baselineFailed" })
     } finally {
       setGeneratingBaseline(false)
     }
@@ -156,23 +159,23 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
       {!baselineDone && (
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <p className="text-xs text-gray-500 max-w-[60ch]">
-            Le journal ne trace que les actions faites depuis sa mise en place. Pour les créneaux et inscriptions déjà existants, générez un état initial pour ne pas laisser le journal vide.
+            {t("baselineHint")}
           </p>
           <button
             onClick={generateBaseline}
             disabled={generatingBaseline}
             className="text-xs border border-gray-200 px-3 py-1.5 rounded-full hover:bg-gray-50 disabled:opacity-50 transition-colors flex-shrink-0"
           >
-            {generatingBaseline ? "Génération…" : "Générer l'état initial"}
+            {generatingBaseline ? t("baselineBusy") : t("baseline")}
           </button>
         </div>
       )}
 
-      <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
+      <div role="status" aria-live="polite" className="sr-only">{typeof announcement === "string" ? announcement : t(announcement.key)}</div>
 
       <div
         role="tablist"
-        aria-label="Mode d'affichage du journal"
+        aria-label={t("modes.label")}
         className="flex gap-1 border-b border-gray-200"
         onKeyDown={(e) => {
           const next = tabForKey(tab, e.key)
@@ -182,9 +185,9 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
           document.getElementById(`tab-${next}`)?.focus()
         }}
       >
-        <TabButton id="explore" active={tab === "explore"} onClick={() => setTab("explore")}>Explorer</TabButton>
-        <TabButton id="replay" active={tab === "replay"} onClick={() => setTab("replay")}>Rejouer</TabButton>
-        <TabButton id="story" active={tab === "story"} onClick={() => setTab("story")}>Récit</TabButton>
+        <TabButton id="explore" active={tab === "explore"} onClick={() => setTab("explore")}>{t("modes.explore")}</TabButton>
+        <TabButton id="replay" active={tab === "replay"} onClick={() => setTab("replay")}>{t("modes.replay")}</TabButton>
+        <TabButton id="story" active={tab === "story"} onClick={() => setTab("story")}>{t("modes.story")}</TabButton>
       </div>
 
       <div ref={explorePanelRef} role="tabpanel" id="panel-explore" aria-labelledby="tab-explore" tabIndex={0} hidden={tab !== "explore"}>
@@ -193,7 +196,7 @@ export default function EventLogExplorer({ eventId, initialSince = "" }: { event
             entries={entries}
             shiftLabels={shiftLabels}
             loading={loading}
-            error={error}
+            error={failed ? t("failed") : null}
             nextCursor={nextCursor}
             onLoadMore={() => nextCursor && fetchEntries(nextCursor)}
             onReplay={openReplay}

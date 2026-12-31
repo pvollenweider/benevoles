@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
@@ -49,6 +50,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
   postes: EventPagePoste[]
   sectorsAdopted: boolean
 }) {
+  const t = useTranslations("infoPages")
   const [pages, setPages] = useState(initialPages)
   // A stored name no live poste carries any more is never counted in the page list (#1324); the
   // form still shows it, ticked, so the organiser can untick it.
@@ -142,7 +144,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
   async function runDelete(page: EventPageRow) {
     setDeleting(true)
     setDeleteError(null)
-    const result = await requestJson(() => fetch(`/api/admin/events/${eventId}/pages/${page.id}`, { method: "DELETE" }), `Impossible de supprimer la page « ${page.title} ».`, CONNECTION_ERROR)
+    const result = await requestJson(() => fetch(`/api/admin/events/${eventId}/pages/${page.id}`, { method: "DELETE" }), t("deleteFailed", { title: page.title }), CONNECTION_ERROR)
     setDeleting(false)
     if (!result.ok) { setDeleteError(result.error); return }
     // The row's button that opened the dialog disappears with it: park the focus on the outcome.
@@ -150,7 +152,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
     flushSync(() => {
       setPendingDelete(null)
       setPages((prev) => prev.filter((p) => p.id !== page.id))
-      setOutcome({ kind: "ok", text: `Page « ${page.title} » supprimée.` })
+      setOutcome({ kind: "ok", text: t("deleted", { title: page.title }) })
     })
     outcomeRef.current?.focus()
   }
@@ -158,7 +160,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
   function handleSaved(page: EventPageRow, isNew: boolean) {
     if (isNew) confirmedOrderRef.current = [...confirmedOrderRef.current, page.id]
     setPages((prev) => (isNew ? [...prev, page] : prev.map((p) => (p.id === page.id ? page : p))))
-    announce(setAnnouncement, isNew ? `Page « ${page.title} » créée.` : `Page « ${page.title} » enregistrée.`)
+    announce(setAnnouncement, isNew ? t("created", { title: page.title }) : t("saved", { title: page.title }))
     setEditing(null)
   }
 
@@ -179,24 +181,24 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
 
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500">
-          {pages.length === 0 ? "Aucune page pour l'instant." : `${pages.length} page${pages.length > 1 ? "s" : ""}`}
+          {pages.length === 0 ? t("none") : t("count", { count: pages.length })}
         </p>
         <button
           type="button"
           onClick={() => setEditing("new")}
           className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-700 transition-colors"
         >
-          + Ajouter une page
+          {t("add")}
         </button>
       </div>
 
       {pages.length > 0 && (
-        <ul ref={listRef} role="list" aria-label="Ordre des pages" className="space-y-2">
+        <ul ref={listRef} role="list" aria-label={t("order")} className="space-y-2">
           {pages.map((page, i) => (
             <li key={page.id} className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-900">{page.title}</p>
-                <p className="text-xs text-gray-600"><span className="sr-only">Adresse : </span>/{page.slug}</p>
+                <p className="text-xs text-gray-600"><span className="sr-only">{t("address")} </span>/{page.slug}</p>
                 {attachedPostes(page) && <p className="text-xs text-gray-600 break-words">{attachedPostes(page)}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-1 sm:flex-shrink-0">
@@ -209,7 +211,7 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
                       ref={(el) => setButtonRef(moveBtnRefs.current, `${dir}:${page.id}`, el)}
                       type="button"
                       onClick={() => move(page.id, dir)}
-                      aria-label={`${dir === "up" ? "Monter" : "Descendre"} la page « ${page.title} »`}
+                      aria-label={t(dir === "up" ? "up" : "down", { title: page.title })}
                       aria-disabled={atEnd || undefined}
                       className="border border-gray-200 rounded-full w-8 h-8 inline-flex items-center justify-center text-gray-700 hover:bg-gray-50 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent forced-colors:aria-disabled:text-[GrayText] transition-colors"
                     >
@@ -225,15 +227,15 @@ export default function EventPagesManager({ eventId, initialPages, postes, secto
                   onClick={() => setEditing(page)}
                   className="text-xs border border-gray-200 px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ml-2"
                 >
-                  Modifier{" "}<span className="sr-only">la page « {page.title} »</span>
+                  {t.rich("edit", { title: page.title, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(page)}
-                  aria-label={`Supprimer la page « ${page.title} »`}
+                  aria-label={t("deleteNamed", { title: page.title })}
                   className="text-xs text-red-700 px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors"
                 >
-                  Supprimer
+                  {t("delete")}
                 </button>
               </div>
             </li>
@@ -265,6 +267,7 @@ function PageFormModal({
   onClose: () => void
   onSaved: (page: EventPageRow) => void
 }) {
+  const t = useTranslations("infoPages")
   const [title, setTitle] = useState(page?.title ?? "")
   const [content, setContent] = useState(page?.content ?? "")
   const [roleNames, setRoleNames] = useState<string[]>(page?.roleNames ?? [])
@@ -313,7 +316,7 @@ function PageFormModal({
   const groupedCheckboxes = sectorsAdopted
     ? groups.map((group) => (
         <fieldset key={group.sector ?? "none"} className="mt-2">
-          <legend className="text-sm text-gray-700">{group.sector ?? "Autres postes"}</legend>
+          <legend className="text-sm text-gray-700">{group.sector ?? t("form.otherPostes")}</legend>
           {checkboxList(group.names)}
         </fieldset>
       ))
@@ -321,7 +324,7 @@ function PageFormModal({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!title.trim()) { fail("Indiquez le titre de la page.", "title", document.getElementById(titleId)); return }
+    if (!title.trim()) { fail(t("form.titleNeeded"), "title", document.getElementById(titleId)); return }
     const url = page ? `/api/admin/events/${eventId}/pages/${page.id}` : `/api/admin/events/${eventId}/pages`
     const outcome = await run<EventPageRow>(() => fetch(url, {
       method: page ? "PATCH" : "POST",
@@ -336,13 +339,13 @@ function PageFormModal({
   }
 
   return (
-    <ModalShell title={page ? "Modifier la page" : "Nouvelle page"} busy={saving} onClose={() => { if (!saving) onClose() }} panelClassName="max-w-2xl">
+    <ModalShell title={page ? t("form.edit") : t("form.new")} busy={saving} onClose={() => { if (!saving) onClose() }} panelClassName="max-w-2xl">
       <form onSubmit={submit} noValidate className="space-y-4">
         <p id={publicHintId} className="text-sm text-gray-700 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
-          Cette page est publique : tout le monde peut lire son titre et son contenu{postes.length > 0 ? ", pas seulement les bénévoles des postes cochés" : ""}.
+          {t(postes.length > 0 ? "form.publicPostes" : "form.public")}
         </p>
         <div>
-          <label htmlFor={titleId} className="block text-sm text-gray-700 mb-1">Titre<RequiredMark /></label>
+          <label htmlFor={titleId} className="block text-sm text-gray-700 mb-1">{t("form.title")}<RequiredMark /></label>
           <input
             id={titleId}
             type="text"
@@ -357,7 +360,7 @@ function PageFormModal({
         </div>
         <div>
           <label htmlFor={contentId} className="block text-sm text-gray-700 mb-1">
-            Contenu (Markdown : **gras**, listes avec « - », titres avec #, liens [texte](url))
+            {t("form.content")}
           </label>
           <textarea
             id={contentId}
@@ -370,11 +373,11 @@ function PageFormModal({
         </div>
         {postes.length === 0 ? (
           <>
-            <p className="text-sm text-gray-700">Cet événement n&apos;a pas encore de poste. Créez des créneaux, puis revenez ici.</p>
+            <p className="text-sm text-gray-700">{t("form.noPoste")}</p>
             {/* A name from a poste since deleted still has to be unticked: its own small group. */}
             {missing.length > 0 && (
               <fieldset className="space-y-1">
-                <legend className="text-xs text-gray-600">Postes qui n&apos;existent plus : décochez-les pour retirer le lien.</legend>
+                <legend className="text-xs text-gray-600">{t("form.gonePostes")}</legend>
                 <ul role="list" className="grid gap-x-4 sm:grid-cols-2">
                   {missing.map((name) => checkbox(name, posteChoiceLabel(name, liveNames)))}
                 </ul>
@@ -387,14 +390,14 @@ function PageFormModal({
             aria-describedby={`${rolesHintId} ${publicHintId}`}
             className="space-y-2"
           >
-            <legend className="text-sm font-medium text-gray-900">Pour les bénévoles de ces postes</legend>
+            <legend className="text-sm font-medium text-gray-900">{t("form.forPostes")}</legend>
             <p id={rolesHintId} className="max-w-[75ch] text-xs text-gray-600">
-              Les bénévoles qui ont une place confirmée à un poste coché reçoivent le lien vers cette page : email de confirmation, rappels et page Mes inscriptions. Aucun poste coché : aucun lien envoyé.
+              {t("form.forPostesHint")}
             </p>
             {groupedCheckboxes}
             {missing.length > 0 && (
               <fieldset className="mt-2 space-y-1">
-                <legend className="text-xs text-gray-600">Postes qui n&apos;existent plus : décochez-les pour retirer le lien.</legend>
+                <legend className="text-xs text-gray-600">{t("form.gonePostes")}</legend>
                 <ul role="list" className="grid gap-x-4 sm:grid-cols-2">
                   {missing.map((name) => checkbox(name, posteChoiceLabel(name, liveNames)))}
                 </ul>
@@ -405,14 +408,14 @@ function PageFormModal({
         <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
         <div className="flex justify-end gap-2">
           <button type="button" onClick={() => { if (!saving) onClose() }} aria-disabled={saving || undefined} className="text-sm text-gray-600 px-4 py-2 rounded-full hover:bg-gray-50 transition-colors">
-            Annuler
+            {t("form.cancel")}
           </button>
           <button
             type="submit"
             aria-disabled={saving || undefined}
             className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-700 aria-disabled:cursor-wait transition-colors"
           >
-            {saving ? "Enregistrement…" : "Enregistrer"}
+            {saving ? t("form.saving") : t("form.save")}
           </button>
         </div>
       </form>

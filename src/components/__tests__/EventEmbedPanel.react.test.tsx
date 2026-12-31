@@ -3,9 +3,9 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 
-import EventEmbedPanel, { EMBED_COPIED, EMBED_COPY_FAILED } from "../admin/EventEmbedPanel"
+import EventEmbedPanel from "../admin/EventEmbedPanel"
 
 // « Intégrer à votre site » (#948): the snippet, its options, copy and preview.
 
@@ -66,7 +66,7 @@ describe("EventEmbedPanel", () => {
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
     const { code } = setup()
     fireEvent.click(screen.getByRole("button", { name: "Copier le code" }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(EMBED_COPIED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Code copié."))
     expect(writeText).toHaveBeenCalledWith(code())
   })
 
@@ -74,7 +74,7 @@ describe("EventEmbedPanel", () => {
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } })
     setup()
     fireEvent.click(screen.getByRole("button", { name: "Copier le code" }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(EMBED_COPY_FAILED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Copie impossible : le code est sélectionné, copiez-le."))
     expect(screen.getByLabelText("Code à coller dans votre site")).toHaveFocus()
   })
 

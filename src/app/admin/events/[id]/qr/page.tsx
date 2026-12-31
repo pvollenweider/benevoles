@@ -4,6 +4,7 @@ import { getOrgContext } from "@/lib/auth-guard"
 import { eventPublicUrl } from "@/lib/urls"
 import QrPrintView from "@/components/admin/QrPrintView"
 import HelpLink from "@/components/admin/HelpLink"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "QR code" }
@@ -28,6 +29,7 @@ export default async function EventQrPage({
   const publicUrl = eventPublicUrl(event.organization.slug, event.slug)
 
   return (
+    <ViewTexts views={["documents"]}>
     <QrPrintView
       eventId={event.id}
       title={event.title}
@@ -37,5 +39,6 @@ export default async function EventQrPage({
       publicUrl={publicUrl}
       helpLink={<HelpLink route="/admin/events/[id]/qr" />}
     />
+    </ViewTexts>
   )
 }

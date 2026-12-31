@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import FocusTargetHeading from "@/components/admin/event-nav/FocusTargetHeading"
 import { SEND_BATCH_LIST_LIMIT, type SendBatchView } from "@/lib/send-batches-data"
 import { recipientsText, SEND_BATCHES_ANCHOR } from "@/lib/send-batches"
@@ -14,8 +15,9 @@ const when = (d: Date, timeZone: string) =>
     ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
   })
 // « 22 octobre à 21:04 »: tells two batches of the same kind apart, in headings and link names.
-const short = (d: Date, timeZone: string) =>
-  `${d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" })} à ${d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })}`
+const short = (d: Date, timeZone: string) => ({
+  date: d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" }), time: d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }),
+})
 
 /**
  * « Envois groupés » (#1101): each batch of emails sent at once from the event, newest first — what
@@ -24,29 +26,30 @@ const short = (d: Date, timeZone: string) =>
  * « Voir le message » link may point to.
  */
 export default function SendBatchList({ items, timeZone, messageIds }: { items: SendBatchView[]; timeZone: string; messageIds: Set<string> }) {
+  const t = useTranslations("sentMessages")
   return (
     <section aria-labelledby={SEND_BATCHES_ANCHOR} className="space-y-3">
-      <FocusTargetHeading id={SEND_BATCHES_ANCHOR} className="text-lg font-semibold text-gray-900">Envois groupés</FocusTargetHeading>
-      <p className="text-sm text-gray-700">Chaque envoi à plusieurs personnes depuis cet événement, avec ce qu&apos;il est devenu. Les destinataires ne sont pas listés, seulement leur nombre.</p>
+      <FocusTargetHeading id={SEND_BATCHES_ANCHOR} className="text-lg font-semibold text-gray-900">{t("batches.title")}</FocusTargetHeading>
+      <p className="text-sm text-gray-700">{t("batches.intro")}</p>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucun envoi groupé pour cet événement.</p>
+        <p className="text-sm text-gray-700">{t("batches.none")}</p>
       ) : (
         <ol role="list" className="space-y-3">
           {items.map((b) => {
-            const name = `${b.kindLabel} du ${short(b.createdAt, timeZone)}`
+            const name = t("batches.name", { kind: b.kindLabel, ...short(b.createdAt, timeZone) })
             const showMessage = b.targetedMessageId !== null && messageIds.has(b.targetedMessageId)
             return (
               <li key={b.id} className="rounded-xl border border-gray-200 bg-white p-4">
                 <article aria-labelledby={`batch-${b.id}`}>
                   <h3 id={`batch-${b.id}`} className="font-medium text-gray-900">
-                    {b.kindLabel}<span className="sr-only">, {short(b.createdAt, timeZone)}</span>
+                    {b.kindLabel}<span className="sr-only">, {t("batches.when", short(b.createdAt, timeZone))}</span>
                   </h3>
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                    <dt className="text-gray-600">Envoyé</dt>
-                    <dd className="text-gray-900">le <time dateTime={b.createdAt.toISOString()}>{when(b.createdAt, timeZone)}</time>, par {b.actorLabel}</dd>
-                    <dt className="text-gray-600">À</dt>
+                    <dt className="text-gray-600">{t("sentLabel")}</dt>
+                    <dd className="text-gray-900">{t.rich("byline", { date: when(b.createdAt, timeZone), author: b.actorLabel, time: (chunks) => <time dateTime={b.createdAt.toISOString()}>{chunks}</time> })}</dd>
+                    <dt className="text-gray-600">{t("to")}</dt>
                     <dd className="text-gray-900">{recipientsText(b.delivery.recipients)}</dd>
-                    <dt className="text-gray-600">Remise</dt>
+                    <dt className="text-gray-600">{t("delivery")}</dt>
                     <dd className={b.delivery.failed > 0 ? "font-medium text-red-800" : "text-gray-900"}>{b.deliveryLabel}</dd>
                   </dl>
                   {b.heldSentence && <p className="mt-2 text-sm text-gray-700">{b.heldSentence}</p>}
@@ -54,12 +57,12 @@ export default function SendBatchList({ items, timeZone, messageIds }: { items: 
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {b.inOutbox > 0 && (
                         <a href={`/admin/settings/notifications?envoi=${encodeURIComponent(b.id)}#emails-envoyes`} className={LINK}>
-                          Voir les emails de cet envoi{b.failedInOutbox > 0 ? ` (dont ${b.failedInOutbox} en échec)` : ""}<span className="sr-only"> : {name}</span>
+                          {t.rich(b.failedInOutbox > 0 ? "batches.emailsFailed" : "batches.emails", { count: b.failedInOutbox, name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                         </a>
                       )}
                       {showMessage && (
                         <a href={`#msg-${b.targetedMessageId}`} className={LINK}>
-                          Voir le message<span className="sr-only"> : {name}</span>
+                          {t.rich("batches.message", { name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                         </a>
                       )}
                     </p>
@@ -70,7 +73,7 @@ export default function SendBatchList({ items, timeZone, messageIds }: { items: 
           })}
         </ol>
       )}
-      <p className="text-xs text-gray-600">{items.length >= SEND_BATCH_LIST_LIMIT && `Seuls les ${SEND_BATCH_LIST_LIMIT} plus récents sont affichés. `}Les envois groupés sont gardés trois ans, sans les adresses ni le texte des emails. Dans « Emails envoyés », un email parti reste visible jusqu&apos;au nettoyage de la nuit, un email en échec 30 jours.</p>
+      <p className="text-xs text-gray-600">{items.length >= SEND_BATCH_LIST_LIMIT && t("batches.limit", { count: SEND_BATCH_LIST_LIMIT })}{t("batches.kept")}</p>
     </section>
   )
 }

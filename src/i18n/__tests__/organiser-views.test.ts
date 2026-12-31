@@ -5,6 +5,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { SHARED_ORGANISER_VIEWS } from "../ViewTexts"
+import { communicationViews } from "../domains/communication"
 import { eventsViews } from "../domains/events"
 import { planningViews } from "../domains/planning"
 import { registrationsViews } from "../domains/registrations"
@@ -15,7 +16,7 @@ import { organiserViews } from "../messages"
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
-const domains: Record<string, Record<string, object>> = { events: eventsViews, planning: planningViews, registrations: registrationsViews, workspace: workspaceViews }
+const domains: Record<string, Record<string, object>> = { communication: communicationViews, events: eventsViews, planning: planningViews, registrations: registrationsViews, workspace: workspaceViews }
 const views = Object.keys(organiserViews)
 const source = new Map<string, string>()
 const read = (file: string) => { if (!source.has(file)) source.set(file, readFileSync(file, "utf8")); return source.get(file)! }

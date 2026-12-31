@@ -1,13 +1,18 @@
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import EventLogExplorer from "@/components/admin/EventLogExplorer"
 import HelpLink from "@/components/admin/HelpLink"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Journal" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("eventLog"))("title") }
+}
 
 export default async function EventLogPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ since?: string }> }) {
+  const t = await getTranslations("eventLog")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -20,14 +25,16 @@ export default async function EventLogPage({ params, searchParams }: { params: P
   if (!event) notFound()
 
   return (
+    <ViewTexts views={["eventLog"]}>
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Journal</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/events/[id]/log" />
-        <p className="text-sm text-gray-500">Qui a fait quoi, et pourquoi — explorez, rejouez une plage horaire ou lisez le récit d&apos;un enchaînement.</p>
+        <p className="text-sm text-gray-500">{t("intro")}</p>
       </div>
 
       <EventLogExplorer eventId={id} initialSince={initialSince} />
     </div>
+    </ViewTexts>
   )
 }
