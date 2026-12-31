@@ -11,6 +11,7 @@ import eventHeader from "../../../messages/fr/events/event-header.json"
 import eventHome from "../../../messages/fr/events/event-home.json"
 import eventList from "../../../messages/fr/events/event-list.json"
 import eventLog from "../../../messages/fr/events/event-log.json"
+import eventPreview from "../../../messages/fr/events/event-preview.json"
 import eventReview from "../../../messages/fr/events/event-review.json"
 import eventSettings from "../../../messages/fr/events/event-settings.json"
 import eventWizard from "../../../messages/fr/events/event-wizard.json"
@@ -32,6 +33,7 @@ export const eventsViews = {
   eventHome,
   eventList,
   eventLog,
+  eventPreview,
   eventReview,
   eventSettings,
   eventWizard,

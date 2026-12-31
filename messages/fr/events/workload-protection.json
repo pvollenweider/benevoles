@@ -93,7 +93,11 @@
     "saving": "Enregistrement…",
     "save": "Enregistrer les limites de la personne",
     "cancel": "Annuler",
-    "add": "Ajouter des limites pour une personne"
+    "add": "Ajouter des limites pour une personne",
+    "hours": "heures",
+    "minutes": "minutes",
+    "eventAtLeast": "Événement : {duration} au moins",
+    "eventAtMost": "Événement : {duration} au plus"
   },
   "previewCount": "Aperçu : {count} {count, plural, one {personne dépasserait} other {personnes dépasseraient}} ces limites. Rien n'est encore activé.",
   "minors": {

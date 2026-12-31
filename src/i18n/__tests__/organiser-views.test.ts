@@ -49,7 +49,9 @@ function viewsInBrowser(page: string): string[] {
 }
 /** The page's own function: a provider in a small component of the same file gives the page nothing. */
 const pageFunction = (page: string) => /^export default [\s\S]*?^}$/m.exec(read(page))?.[0] ?? ""
-const ownViews = (page: string) => [...pageFunction(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))
+/** The preview of the public page has a volunteer page's provider, which names the zones of its texts. */
+const byProvider = (page: string) => (/<NextIntlClientProvider [^\n]*messages=\{\{([^}]*)\}\}/.exec(read(page))?.[1].match(/\w+/g) ?? []).filter((v) => views.includes(v))
+const ownViews = (page: string) => [...byProvider(page), ...[...pageFunction(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))]
 /** A page that is a client component (the sign-in pages) gets its views from the layout beside it. */
 const layoutOf = (page: string) => page.replace(/page\.tsx$/, "layout.tsx")
 const byLayout = (page: string) => page.endsWith("/page.tsx") && !read(page).includes("<ViewTexts") && existsSync(layoutOf(page))

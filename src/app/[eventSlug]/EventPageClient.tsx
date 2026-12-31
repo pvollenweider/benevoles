@@ -55,7 +55,7 @@ import { announce } from "@/lib/announce"
 import { forgetRememberedContact, loadRememberedContact, saveRememberedContact } from "@/lib/remembered-contact"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { withdrawDoneText, withdrawFailureText, type WithdrawFailure } from "@/lib/withdraw-texts"
-import ModalShell from "@/components/admin/ModalShell"
+import DialogShell from "@/components/DialogShell"
 import WithdrawDialog from "@/components/public/WithdrawDialog"
 import DeclineInvite from "@/components/public/DeclineInvite"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
@@ -104,6 +104,7 @@ import { groupNoticeText, noShiftText, rollingWindowText, windowClosedText as cl
 import { signupSeriesChoices, type PublicSeriesOffer } from "@/lib/public-series-offer"
 import type { SignupSeriesOutcome } from "@/lib/registration-series-copy"
 import SignupSeriesOption from "@/components/public/SignupSeriesOption"
+import { EventPreviewBanner, EventPreviewResult, type EventPreview } from "@/components/admin/EventPreviewParts"
 
 
 type Shift = {
@@ -194,7 +195,6 @@ export type EventData = {
   publicStatus?: string
 }
 
-type PreviewResult = { subject: string; html: string; confirmationMessage: string | null; waitlistedShiftIds: string[] }
 
 /**
  * `preview` (#370): the admin's « Prévisualiser comme un bénévole ». Reads the event through the
@@ -228,7 +228,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   orgSlug: string
   eventSlug: string
   /** `helpLink` (#1096): the preview page's « Aide : … », shown in the preview banner. */
-  preview?: { eventId: string; adminEventUrl: string; helpLink?: React.ReactNode }
+  preview?: { eventId: string; adminEventUrl: string; helpLink?: React.ReactNode; /** The organiser's own words, where the form says them. */ texts: { unavailable: string; offline: string; submit: string } }
   initialEvent?: EventData
   groupFilter?: GroupFilter
   shiftShare?: ShiftShareView
@@ -237,6 +237,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   footerSite?: FooterSite
 }) {
   const t = useTranslations("eventPage")
+  const tCommon = useTranslations("common")
   const locale = useLocale()
   const tSchedule = useTranslations("eventSchedule")
   const tForm = useTranslations("signupForm")
@@ -249,7 +250,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   const notStarted = { lead: t("notStarted.lead"), text: t("notStarted.text"), guide: t("notStarted.guide") }
   const hidden = (text: React.ReactNode) => <span className="sr-only">{text}</span>
   const previewEventId = preview?.eventId ?? null
-  const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null)
+  const [previewResult, setPreviewResult] = useState<EventPreview | null>(null)
   const router = useRouter()
   const searchParams = useSearchParams()
   // Only a value shaped like a token counts as an invitation: anything else is as if there were none.
@@ -847,19 +848,19 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     setSubmitting(true)
     setError(null)
 
-    if (previewEventId) {
+    if (preview) {
       // Preview: render what the volunteer would receive, register nothing.
       try {
-        const res = await fetch(`/api/admin/events/${previewEventId}/preview`, {
+        const res = await fetch(`/api/admin/events/${preview.eventId}/preview`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ firstName: form.firstName, lastName: form.lastName, shiftIds: Array.from(selectedShifts) }),
         })
         const data = await res.json().catch(() => ({}))
-        if (!res.ok) setError(typeof data?.error === "string" ? data.error : "Aperçu indisponible.")
-        else setPreviewResult(data as PreviewResult)
+        if (!res.ok) setError(typeof data?.error === "string" ? data.error : preview.texts.unavailable)
+        else setPreviewResult(data as EventPreview)
       } catch {
-        setError("Aperçu indisponible. Vérifiez votre connexion et réessayez.")
+        setError(preview.texts.offline)
       } finally {
         setSubmitting(false)
       }
@@ -1131,21 +1132,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           number is interpolated, never anything typed by an organiser. */}
       {fromWidth !== null && fromWidth > 0 && <style>{shiftViewBreakpointCss(fromWidth)}</style>}
       {/* The preview sits inside the admin layout, which already has its own skip link and main. */}
-      {!preview && <SkipLink />}
-      {preview && (
-        <div className="bg-amber-50 border-b border-amber-300 px-4 py-3 text-sm text-amber-950">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
-            <p>
-              <strong>Aperçu</strong> : la page telle que la verront les bénévoles
-              {event.publicStatus === "published" ? "" : ", alors que l'événement n'est pas encore publié"}. Rien n'est enregistré ni envoyé.
-            </p>
-            <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
-              <Link href={preview.adminEventUrl} className="font-medium underline underline-offset-2">Retour à l&apos;événement</Link>
-              {preview.helpLink}
-            </div>
-          </div>
-        </div>
-      )}
+      {!preview && <SkipLink>{tCommon("skip")}</SkipLink>}
+      {preview && <EventPreviewBanner published={event.publicStatus === "published"} adminEventUrl={preview.adminEventUrl} helpLink={preview.helpLink} />}
       <header className={`px-4 py-4 ${accent ? accent.band : "bg-white border-b border-gray-200"}`}>
         <div className="max-w-6xl mx-auto">
           <div className={`flex items-center ${embed ? "justify-end" : "justify-between"}`}>
@@ -1238,41 +1226,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           </nav>
         )}
 
-        {previewResult && (
-          <section aria-labelledby="preview-result-heading" className="bg-white border border-amber-300 rounded-2xl p-5 space-y-4">
-            <h2 id="preview-result-heading" tabIndex={-1} ref={resultHeadingRef} className="text-lg font-semibold text-gray-900 focus:outline-none">
-              Aperçu de la confirmation (rien n&apos;a été enregistré)
-            </h2>
-            {previewResult.waitlistedShiftIds.length > 0 && (
-              <p className="text-sm text-amber-950">
-                {previewResult.waitlistedShiftIds.length} créneau{previewResult.waitlistedShiftIds.length > 1 ? "x" : ""} déjà complet{previewResult.waitlistedShiftIds.length > 1 ? "s" : ""} : le bénévole y serait placé en liste d&apos;attente et recevrait un autre email.
-              </p>
-            )}
-            <div>
-              <h3 className="text-sm font-semibold text-gray-900">Message affiché après l&apos;inscription</h3>
-              <p className="text-sm text-gray-700 mt-1 whitespace-pre-line">
-                {previewResult.confirmationMessage || "Aucun message de confirmation personnalisé (réglable dans les paramètres de l'événement)."}
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-gray-900">Email de confirmation : {previewResult.subject}</h3>
-              <iframe
-                title={`Aperçu de l'email : ${previewResult.subject}`}
-                srcDoc={previewResult.html}
-                sandbox=""
-                className="mt-2 w-full h-[70vh] max-h-[32rem] border border-gray-200 rounded-xl bg-white"
-              />
-              <p className="text-xs text-gray-600 mt-1">Le lien personnel de l&apos;email est factice dans cet aperçu.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setPreviewResult(null)}
-              className="text-sm font-medium text-blue-700 underline underline-offset-2"
-            >
-              Revenir au formulaire
-            </button>
-          </section>
-        )}
+        {previewResult && <EventPreviewResult result={previewResult} headingRef={resultHeadingRef} onBack={() => setPreviewResult(null)} />}
 
         {!previewResult && step === "select" && (
           <>
@@ -1914,7 +1868,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   aria-describedby={workloadBlocked ? "signup-workload-blocked" : allowedOverlapShown ? "signup-recap-allowed-overlaps" : undefined}
                   className={`w-full bg-blue-600 text-white rounded-2xl py-4 text-base font-semibold hover:bg-blue-700 motion-safe:active:scale-[0.98] transition-all ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
-                  {submitting ? tForm("sending") : preview ? "Voir la confirmation (aperçu)" : tForm("confirm")}
+                  {submitting ? tForm("sending") : preview ? preview.texts.submit : tForm("confirm")}
                 </button>
               </form>
             </div>
@@ -1924,7 +1878,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
       </ContentLandmark>
 
       {conventionAsked && showCharter && (
-        <ModalShell
+        <DialogShell
           title={tForm("convention.title")}
           closeLabel={tForm("convention.close")}
           onClose={closeCharter}
@@ -1943,7 +1897,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
               {tForm("convention.confirm")}
             </button>
           </div>
-        </ModalShell>
+        </DialogShell>
       )}
 
       {pendingCancel && (

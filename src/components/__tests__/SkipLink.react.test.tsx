@@ -14,7 +14,7 @@ describe("SkipLink", () => {
   it("is a link to the main content, hidden until focused", () => {
     render(
       <>
-        <SkipLink />
+        <SkipLink>Aller au contenu</SkipLink>
         <main id={MAIN_CONTENT_ID} tabIndex={-1}>Contenu</main>
       </>,
     )

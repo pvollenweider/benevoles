@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { startTransition, useEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Link from "next/link"
@@ -17,7 +18,6 @@ import {
   type AssistSort, type CandidateRow, type FitState,
 } from "@/lib/availability-assist"
 import { fmtDuration } from "@/lib/signup-recap"
-import { plural } from "@/lib/plural"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`
@@ -62,6 +62,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
   shift: { id: string; name: string }
   rows: CandidateRow[]
 }) {
+  const t = useTranslations("shiftAssist")
   const router = useRouter()
   const [sort, setSort] = useState<AssistSort>("spread")
   const [fullOnly, setFullOnly] = useState(false)
@@ -117,12 +118,12 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
 
   function chooseSort(next: AssistSort) {
     setSort(next)
-    announce(setStatus, next === "name" ? "Tri par nom dans chaque groupe." : "Tri pour répartir la charge dans chaque groupe.")
+    announce(setStatus, next === "name" ? t("sort.byNameDone") : t("sort.spreadDone"))
   }
   function toggleFullOnly(next: boolean) {
     setFullOnly(next)
     const count = filterCandidates(rows, next).length
-    announce(setStatus, count === 0 ? "Aucune personne affichée." : `${plural(count, "personne affichée", "personnes affichées")}${next ? ", disponibles sur tout le créneau" : ""}.`)
+    announce(setStatus, t(next ? "shown.free" : "shown.all", { count }))
   }
 
   /** The box is ticked for the answer shown; else it is marked and focused, nothing is sent. */
@@ -162,7 +163,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
   }
 
   async function add(row: CandidateRow, shiftOverride?: string[]) {
-    if (busy) { announce(setStatus, "Un ajout est en cours : attendez sa réponse."); return }
+    if (busy) { announce(setStatus, t("running")); return }
     const name = spokenName(row)
     if (!ackReady(row)) return
     setBusy({ id: row.volunteerId, action: "add" })
@@ -178,7 +179,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         const data = await res.json().catch(() => null)
         const toConfirm = res.status === 409 ? shiftOverrideOf(data) : null
         if (toConfirm) { setOverrideAsk({ row, shifts: toConfirm }); return }
-        refused(row, data, "L'inscription n'a pas abouti.")
+        refused(row, data, t("registerFailed"))
         return
       }
     } catch {
@@ -186,7 +187,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
       setErrors((e) => ({ ...e, [row.volunteerId]: NETWORK_ERROR }))
       return
     }
-    sayAfterFocus.current = `${name} est maintenant inscrit·e sur ${shiftSpoken}.`
+    sayAfterFocus.current = t("registered", { name, shift: shiftSpoken })
     const group = groups.find((g) => g.rows.some((r) => r.volunteerId === row.volunteerId))!
     const index = shown.findIndex((r) => r.volunteerId === row.volunteerId)
     const inGroup = group.rows.findIndex((r) => r.volunteerId === row.volunteerId)
@@ -196,7 +197,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
 
   /** « Ajouter en brouillon » (#1146, lot C): prepared, not published, no place held, nobody told. */
   async function addDraft(row: CandidateRow) {
-    if (busy) { announce(setStatus, "Un ajout est en cours : attendez sa réponse."); return }
+    if (busy) { announce(setStatus, t("running")); return }
     if (!ackReady(row)) return
     setBusy({ id: row.volunteerId, action: "draft" })
     setErrors((e) => ({ ...e, [row.volunteerId]: "" }))
@@ -207,7 +208,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         body: JSON.stringify({ shiftId: shift.id, volunteerId: row.volunteerId, ackKey: row.ackKey ?? null }),
       })
       setBusy(null)
-      if (!res.ok) { refused(row, await res.json().catch(() => null), "Le brouillon n'a pas été ajouté."); return }
+      if (!res.ok) { refused(row, await res.json().catch(() => null), t("draftFailed")); return }
     } catch {
       setBusy(null)
       setErrors((e) => ({ ...e, [row.volunteerId]: NETWORK_ERROR }))
@@ -223,9 +224,9 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
     <section aria-labelledby="assist-list-heading" className="space-y-4">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div>
-          <p id="assist-sort-label" className="text-xs font-medium text-gray-700 mb-1">Trier dans chaque groupe</p>
+          <p id="assist-sort-label" className="text-xs font-medium text-gray-700 mb-1">{t("sort.title")}</p>
           <div role="group" aria-labelledby="assist-sort-label" className="flex">
-            {([["spread", "Pour répartir la charge"], ["name", "Par nom"]] as const).map(([value, label]) => (
+            {([["spread", t("sort.spread")], ["name", t("sort.byName")]] as const).map(([value, label]) => (
               <button
                 key={value}
                 type="button"
@@ -241,21 +242,21 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         </div>
         <label className="flex min-h-11 items-center gap-2 text-sm text-gray-800 cursor-pointer">
           <input type="checkbox" checked={fullOnly} onChange={(e) => toggleFullOnly(e.target.checked)} className="h-5 w-5 accent-blue-600" />
-          Disponibles sur tout le créneau seulement
+          {t("fullOnly")}
         </label>
       </div>
       {sort === "spread" && <p id={explanationId} className="max-w-[75ch] text-sm text-gray-700">{SPREAD_SORT_EXPLANATION}</p>}
       <p role="status" className={status ? "text-sm text-gray-800" : "sr-only"}>{status}</p>
 
       <h2 id="assist-list-heading" ref={listHeading} tabIndex={-1} className="text-sm font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-        Personnes à affecter ({shown.length})
+        {t("peopleTitle", { count: shown.length })}
       </h2>
       <p id={NOW_NOTE_ID} className="max-w-[75ch] text-sm text-gray-700">
-        « Ajouter en brouillon » prépare l&apos;affectation sans prendre de place ni rien envoyer, jusqu&apos;à la publication. « Inscrire maintenant » inscrit la personne tout de suite : elle reçoit un email si elle a une adresse.
+        {t("hint")}
       </p>
       {shown.length === 0 ? (
         <p className="text-sm text-gray-700 bg-white border border-gray-200 rounded-xl p-6 text-center">
-          {rows.length === 0 ? "Personne à proposer pour ce créneau." : "Personne n'est disponible sur tout le créneau : décochez « Disponibles sur tout le créneau seulement » pour voir tout le monde."}
+          {rows.length === 0 ? t("nobody") : t("nobodyFree")}
         </p>
       ) : (
         groups.map((group) => (
@@ -295,7 +296,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         const words = shiftOverrideWords("manual_add", spokenName(overrideAsk.row), overrideAsk.shifts, "Inscrire")
         return (
           <ConfirmActionModal
-            recap={{ title: words.title, lead: words.lead, lines: [...words.lines, "L'ajout est journalisé, avec la confirmation."], confirmLabel: words.confirmLabel, danger: false }}
+            recap={{ title: words.title, lead: words.lead, lines: [...words.lines, t("logged")], confirmLabel: words.confirmLabel, danger: false }}
             busy={false}
             onConfirm={() => closeOverride(true)}
             onCancel={() => closeOverride(false)}
@@ -318,6 +319,7 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
   onAck: (v: boolean) => void
   onAdd: () => void
 }) {
+  const t = useTranslations("shiftAssist")
   const id = row.volunteerId
   const name = spokenName(row)
   const detail = fitDetail(row.fit)
@@ -340,22 +342,22 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
       {detail && <p id={`assist-detail-${id}`} className="text-sm text-gray-700">{detail}</p>}
       {row.reviewTexts.map((t) => <p key={t} className="text-sm text-[#92400e]">{t}</p>)}
       <ul role="list" className="text-sm text-gray-700 space-y-0.5">
-        <li>{committedHoursText(row.minutes)}{row.minutes.sameDay > 0 ? `, dont ${fmtDuration(row.minutes.sameDay)} ${row.sameDayLabel}` : ""}.</li>
-        {row.backToBack.length > 0 && <li>Enchaîne sans pause avec {row.backToBack.join(", ")}.</li>}
-        {row.overlaps.length > 0 && <li>Chevauche {row.overlaps.join(", ")}.</li>}
+        <li>{row.minutes.sameDay > 0 ? t("hoursSameDay", { hours: committedHoursText(row.minutes), duration: fmtDuration(row.minutes.sameDay), day: row.sameDayLabel }) : `${committedHoursText(row.minutes)}.`}</li>
+        {row.backToBack.length > 0 && <li>{t("backToBack", { shifts: row.backToBack.join(", ") })}</li>}
+        {row.overlaps.length > 0 && <li>{t("overlaps", { shifts: row.overlaps.join(", ") })}</li>}
       </ul>
       {!row.eligible ? (
         <div className="text-sm text-red-800">
-          <p><strong className="font-semibold">Ajout impossible :</strong> {firstWorkload}</p>
+          <p><strong className="font-semibold">{t("impossible")}</strong> {firstWorkload}</p>
           {otherWorkload.length > 0 && <ul role="list" className="mt-1 space-y-0.5">{otherWorkload.map((m) => <li key={m}>{m}</li>)}</ul>}
         </div>
       ) : (
         <>
           {row.workload.length > 0 && (
             <div className="text-sm text-amber-950 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2">
-              <p className="font-medium">Si vous l&apos;ajoutez, cette personne aura :</p>
+              <p className="font-medium">{t("limits.title")}</p>
               <ul role="list" className="mt-1 space-y-0.5">{row.workload.map((m) => <li key={m}>{m}</li>)}</ul>
-              <p className="mt-1">L&apos;ajout reste possible.</p>
+              <p className="mt-1">{t("limits.stillPossible")}</p>
             </div>
           )}
           {row.ackKey && !row.draftOnShift && (
@@ -374,15 +376,14 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
               </label>
               {ackError && (
                 <p id={`assist-ack-error-${id}`} className="text-sm text-red-700">
-                  {row.fit.state === "absent" ? <>{ackError === "changed" ? "Son absence a changé entre-temps : relisez-la, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter {name} malgré l&apos;absence déclarée : rien n&apos;a encore été fait.</> : <>{ackError === "changed" ? "Ses disponibilités ou les horaires ont changé entre-temps : relisez-les, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter {name} malgré ses disponibilités : rien n&apos;a encore été fait.</>}
+                  {t(`ack.${row.fit.state === "absent" ? "absence" : "outside"}${ackError === "changed" ? "Changed" : ""}`, { name })}
                 </p>
               )}
             </div>
           )}
           {row.draftOnShift ? (
             <p id={`assist-draft-done-${id}`} tabIndex={-1} className={`text-sm text-gray-800 rounded ${focusRing}`}>
-              Un brouillon existe déjà pour ce créneau : publiez-le ou retirez-le dans{" "}
-              <Link href={draftsHref} className={linkClass}>Affectations en brouillon</Link>.
+              {t.rich("alreadyDrafted", { link: (chunks) => <Link href={draftsHref} className={linkClass}>{chunks}</Link> })}
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -395,7 +396,7 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
                 aria-describedby={describedBy()}
                 className={`min-h-11 rounded-xl border border-blue-600 bg-white px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 ${anyBusy ? "opacity-60" : ""} ${busy === "draft" ? "cursor-wait" : ""} ${focusRing}`}
               >
-                {busy === "draft" ? "Ajout en cours…" : "Ajouter en brouillon"}{" "}<span className="sr-only">: {name}</span>
+                {t.rich(busy === "draft" ? "addingDraft" : "addDraft", { name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
               </button>
               <button
                 id={`assist-add-${id}`}
@@ -406,7 +407,7 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
                 aria-describedby={describedBy(NOW_NOTE_ID)}
                 className={`min-h-11 rounded-xl border border-gray-500 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 ${anyBusy ? "opacity-60" : ""} ${busy === "add" ? "cursor-wait" : ""} ${focusRing}`}
               >
-                {busy === "add" ? "Inscription en cours…" : "Inscrire maintenant"}{" "}<span className="sr-only">: {name}</span>
+                {t.rich(busy === "add" ? "registering" : "registerNow", { name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
               </button>
             </div>
           )}

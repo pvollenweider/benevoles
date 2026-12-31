@@ -8,7 +8,7 @@ import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
-import ModalShell from "@/components/admin/ModalShell"
+import DialogShell from "@/components/DialogShell"
 import { OrgUnavailableText } from "@/components/public/OrgUnavailableNotice"
 import { announce } from "@/lib/announce"
 import { titleWithSiteName } from "@/lib/document-title"
@@ -200,12 +200,12 @@ export default function ReplacementCallPage({ token, state, details, contact, or
       )}
 
       {showConvention && details?.convention && (
-        <ModalShell title={t("convention.title")} closeLabel={tCommon("close")} onClose={closeConvention} closeOnBackdrop={false} panelClassName="max-w-lg">
+        <DialogShell title={t("convention.title")} closeLabel={tCommon("close")} onClose={closeConvention} closeOnBackdrop={false} panelClassName="max-w-lg">
           <div lang={lang} className="whitespace-pre-wrap text-sm leading-relaxed text-gray-700">{details.convention.text}</div>
           <div className="mt-4 border-t border-gray-100 pt-4">
             <button type="button" onClick={() => { tick(true); closeConvention() }} className={`w-full min-h-11 rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 ${FOCUS}`}>{t("convention.agree")}</button>
           </div>
-        </ModalShell>
+        </DialogShell>
       )}
     </>
   )

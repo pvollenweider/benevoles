@@ -3,5 +3,7 @@
   "pending": {
     "title": "Espace en attente de validation",
     "text": "Votre espace est en attente de validation. Vous pouvez tout préparer dès maintenant ; la publication de vos événements et les emails à vos bénévoles seront possibles dès qu'il sera activé. Vous recevrez un email."
-  }
+  },
+  "skip": "Aller au contenu",
+  "help": "Aide\u00a0: {section} <span>(ouvre dans un nouvel onglet)</span>"
 }

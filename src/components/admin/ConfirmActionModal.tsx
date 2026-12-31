@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useTranslations } from "next-intl"
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import ModalShell from "@/components/admin/ModalShell"
 import type { ActionRecap } from "@/lib/action-recap"
@@ -41,9 +42,11 @@ type Props = {
  * emails, consequences, logging), Cancel focused first, Confirm styled by the stakes.
  */
 export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, error, challenge, children, secondaryAction, lateWarning, fallbackFocusOnClose }: Props) {
+  const t = useTranslations("organiserCommon.confirm")
   const id = useId()
   const cancelRef = useRef<HTMLButtonElement>(null)
   const [lateSaid, setLateSaid] = useState("")
+  const lateText = useEffectEvent((warning: string) => t.markup("warning", { warning, strong: (chunks) => chunks }))
   // A new object for each refusal: the same text twice is said and focused again.
   useEffect(() => {
     let inner = 0
@@ -51,7 +54,7 @@ export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, e
     // Cleared first, then set after the focus move, so a screen reader neither drops it nor skips a repeat.
     const outer = requestAnimationFrame(() => {
       setLateSaid("")
-      if (lateWarning) inner = requestAnimationFrame(() => setLateSaid(`Attention\u00a0: ${lateWarning.text}`))
+      if (lateWarning) inner = requestAnimationFrame(() => setLateSaid(lateText(lateWarning.text)))
     })
     return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
   }, [lateWarning])
@@ -65,7 +68,7 @@ export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, e
     if (challenge && typed.trim() !== challenge.expected) {
       // Cleared then set so the same sentence is voiced again; committed before the focus moves.
       flushSync(() => setChallengeError(null))
-      flushSync(() => setChallengeError(`Le texte saisi ne correspond pas à « ${challenge.expected} ». Rien n'a été fait.`))
+      flushSync(() => setChallengeError(t("mismatch", { expected: challenge.expected })))
       challengeRef.current?.focus()
       return
     }
@@ -98,7 +101,7 @@ export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, e
       {recap.lead && <p id={`${id}-lead`} className="text-sm font-medium text-gray-900">{recap.lead}</p>}
       {recap.warning && (
         <p id={`${id}-warning`} className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 forced-colors:border-[CanvasText]">
-          <strong className="font-semibold">Attention :</strong> {recap.warning}
+          {t.rich("warning", { warning: recap.warning, strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
         </p>
       )}
       {recap.groups?.map((g) => (
@@ -146,7 +149,7 @@ export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, e
           aria-disabled={busy || undefined}
           className="min-h-11 text-sm font-medium border border-gray-300 text-gray-800 rounded-xl px-4 py-2 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {recap.cancelLabel ?? "Annuler"}
+          {recap.cancelLabel ?? t("cancel")}
         </button>
         {secondaryAction && (
           <button
@@ -156,7 +159,7 @@ export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, e
             aria-busy={secondaryAction.busy || undefined}
             className="min-h-11 text-sm font-medium border border-blue-600 text-blue-700 rounded-xl px-4 py-2 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            {secondaryAction.busy ? "En cours…" : secondaryAction.failed ? `${secondaryAction.label} : réessayer` : secondaryAction.label}
+            {secondaryAction.busy ? t("busy") : secondaryAction.failed ? t("retryNamed", { action: secondaryAction.label }) : secondaryAction.label}
           </button>
         )}
         <button
@@ -168,10 +171,10 @@ export default function ConfirmActionModal({ recap, busy, onConfirm, onCancel, e
           } ${busy ? "cursor-wait" : ""}`}
         >
           {/* Busy or failed only when it was the action run: a second action keeps its own state. */}
-          {busy && !secondaryAction?.busy ? "En cours…" : error && !secondaryAction?.failed ? "Réessayer" : recap.confirmLabel}
+          {busy && !secondaryAction?.busy ? t("busy") : error && !secondaryAction?.failed ? t("retry") : recap.confirmLabel}
         </button>
         {/* The label change of the focused button isn't reliably voiced: say it once, politely. */}
-        <span role="status" className="sr-only">{busy ? "Action en cours…" : ""}</span>
+        <span role="status" className="sr-only">{busy ? t("running") : ""}</span>
       </div>
       </form>
     </ModalShell>

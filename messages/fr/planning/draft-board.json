@@ -1,0 +1,142 @@
+{
+  "title": "Affectations en brouillon",
+  "intro": "Préparez les affectations personne par personne et jour par jour. Un brouillon ne prend aucune place et n'envoie rien\u00a0: rien n'est visible des bénévoles avant que vous publiiez. La publication se fait tout d'un coup, ou pas du tout si un point bloque.",
+  "forOneShift": "Pour un créneau précis\u00a0: <link>Affecter selon les disponibilités</link>",
+  "forScope": "Pour tout un périmètre\u00a0: <link>Générer une proposition</link>",
+  "collectionStopped": "La collecte est arrêtée\u00a0: les réponses déjà données restent utilisées ici.",
+  "protectionIncomplete": "La protection des pauses et de la charge est incomplète\u00a0: aucune affectation ne peut être publiée.",
+  "hours": {
+    "committed": "{duration} confirmées ou en attente",
+    "none": "Aucune mission",
+    "draft": "{duration} en brouillon"
+  },
+  "publish": {
+    "nothing": "Aucune affectation en brouillon à publier.",
+    "blocked": "Réglez d'abord {count, plural, one {le point listé} other {les {count} points listés}} ci-dessus.",
+    "failed": "La publication n'a pas abouti. Rien n'a été publié.",
+    "nothingPublished": "Rien n'a été publié.",
+    "title": "Publier les affectations",
+    "done": "Publication faite",
+    "doneText": "{count, plural, one {{count} affectation publiée} other {{count} affectations publiées}} pour {people, plural, one {{people} personne} other {{people} personnes}}. Chaque personne avec une adresse email reçoit un seul email avec ses missions.",
+    "seeRegistrations": "Voir les inscriptions",
+    "hint": "Chaque personne avec une adresse email reçoit un seul email avec toutes ses missions. Les places ne sont prises qu'à la publication.",
+    "confirmTitle": "Publier les affectations\u00a0?",
+    "confirmLead": "{count, plural, one {{count} affectation} other {{count} affectations}} pour {people, plural, one {{people} personne} other {{people} personnes}}\u00a0: chaque personne avec une adresse email reçoit un seul email avec ses missions.",
+    "confirmPlaces": "Les places sont prises maintenant\u00a0; tout est publié d'un coup, ou rien si un point bloque.",
+    "confirmWithoutEmail": "{count, plural, one {1 personne n'a pas d'adresse email} other {{count} personnes n'ont pas d'adresse email}}\u00a0: elles ne reçoivent rien, prévenez-les vous-même.",
+    "confirm": "Publier",
+    "doneWithoutEmail": "{count, plural, one {1 personne n'a pas d'adresse email} other {{count} personnes n'ont pas d'adresse email}}\u00a0: prévenez-les vous-même."
+  },
+  "actionRunning": "Une action est en cours\u00a0: attendez sa réponse.",
+  "seen": {
+    "done": "Disponibilités {ofName} marquées comme vues.",
+    "button": "Marquer comme vu<span>\u00a0: disponibilités {ofName}</span>",
+    "busy": "Enregistrement…<span>\u00a0: disponibilités {ofName}</span>"
+  },
+  "review": {
+    "title": "{count, plural, one {1 mission à revoir} other {{count} missions à revoir}} après une correction des disponibilités",
+    "text": "Ces missions sont actuellement en dehors des disponibilités corrigées. Personne n'a été déplacé ni désinscrit."
+  },
+  "refusal": {
+    "title": "La publication n'a pas eu lieu",
+    "text": "Rien n'a été publié\u00a0: la situation a changé pendant la confirmation.",
+    "listed": "Les points à régler sont listés ci-dessus.",
+    "also": "Et aussi\u00a0:",
+    "toFix": "Points à régler\u00a0:"
+  },
+  "grid": {
+    "title": "Planning par personne et par jour",
+    "empty": "Personne à afficher\u00a0: demandez d'abord leurs disponibilités, ou voyez tous les membres actifs.",
+    "skip": "Passer le planning",
+    "region": "Planning des affectations",
+    "caption": "Affectations par personne et par jour, avec les brouillons et les places à pourvoir",
+    "person": "Personne",
+    "summary": "Résumé"
+  },
+  "scope": {
+    "all": "Tous les membres actifs de l'organisation.",
+    "event": "Les personnes sollicitées pour leurs disponibilités, déjà prévues sur l'événement ou avec un brouillon.",
+    "seeEvent": "Voir seulement les personnes concernées",
+    "seeAll": "Voir tous les membres actifs"
+  },
+  "view": {
+    "title": "Affichage",
+    "grid": "Tout l'événement",
+    "day": "Par jour",
+    "dayField": "Jour",
+    "show": "Afficher"
+  },
+  "coverage": {
+    "title": "À pourvoir",
+    "after": "après les brouillons",
+    "dayTitle": "À pourvoir ce jour",
+    "dayNone": "Tous les créneaux de ce jour sont pourvus, brouillons compris.",
+    "missing": "{missing}<span>, voir les créneaux du {day}</span>"
+  },
+  "item": {
+    "locked": "Verrouillé",
+    "seeRegistration": "Voir l'inscription<span>, {who}, {shift}, {date}</span>",
+    "add": "Ajouter <span>une affectation pour {who} le {date}</span>",
+    "ackMissing": "<span>, </span>Confirmation à donner avant publication."
+  },
+  "draft": {
+    "isLocked": "Ce brouillon est verrouillé.",
+    "noLongerLocked": "Ce brouillon n'est plus verrouillé.",
+    "title": "Brouillon {ofName}\u00a0: {shift}, {day}, {time}",
+    "removed": "Brouillon retiré\u00a0: {draft}.",
+    "reviewedAndLocked": "Relecture enregistrée, brouillon verrouillé\u00a0: {draft}.",
+    "reviewed": "Relecture enregistrée\u00a0: {draft}.",
+    "locked": "Brouillon verrouillé.",
+    "unlocked": "Brouillon déverrouillé.",
+    "toReview": "{reason} Relisez-le, puis enregistrez la relecture.",
+    "problems": "Empêche la publication\u00a0:",
+    "acked": "Affectation confirmée malgré les disponibilités indiquées.",
+    "notLocked": "Ce brouillon n'est pas verrouillé.",
+    "lockHint": "Une nouvelle proposition ne remplace jamais un brouillon verrouillé.",
+    "reviewLocks": "Enregistrer la relecture verrouille ce brouillon\u00a0: une nouvelle proposition ne le remplacera pas.",
+    "ackMissing": "Cochez cette case pour garder ce brouillon malgré ses disponibilités.",
+    "review": "Enregistrer la relecture",
+    "unlock": "Déverrouiller",
+    "lock": "Verrouiller",
+    "remove": "Retirer ce brouillon",
+    "removeLead": "{who}, {shift}, {day}\u00a0: le brouillon disparaît du planning. Rien n'a été publié ni envoyé.",
+    "removeConfirm": "Retirer le brouillon",
+    "removeTitle": "Retirer ce brouillon\u00a0?",
+    "fromProposal": "{who}. Brouillon venu d'une proposition. Il ne prend aucune place et n'envoie rien avant la publication.",
+    "fromOrganisation": "{who}. Brouillon préparé par l'organisation. Il ne prend aucune place et n'envoie rien avant la publication."
+  },
+  "actionFailed": "L'action n'a pas abouti.",
+  "saving": "Enregistrement…",
+  "options": {
+    "running": "Un ajout est en cours\u00a0: attendez sa réponse.",
+    "failed": "Le brouillon n'a pas été ajouté.",
+    "title": "Ajouter une affectation pour {who}, {day}",
+    "absence": "Absence déclarée",
+    "absenceText": "{absence}. Une affectation ce jour-là ne pourra pas être publiée. Si vous savez que {who} sera là, ajoutez cette personne à la main depuis l'onglet Inscriptions\u00a0: la confirmation vous sera demandée.",
+    "placesHint": "Un brouillon ne prend une place qu'à la publication\u00a0: les places prises et les brouillons déjà prévus sont comptés à part.",
+    "noAnswer": "Pas de disponibilités indiquées.",
+    "overLimits": "Une fois publié avec ses autres brouillons, ce programme ne respecterait plus les limites\u00a0:",
+    "stillPossible": "Le brouillon reste possible\u00a0; la publication sera refusée tant que ce point demeure.",
+    "registered": "Déjà inscrit·e sur ce créneau.",
+    "drafted": "Brouillon déjà prévu sur ce créneau.",
+    "added": "Brouillon ajouté<span> : {shift}, {time}</span>.",
+    "ackMissing": "Cochez cette case pour préparer ce brouillon malgré ses disponibilités.",
+    "add": "Ajouter en brouillon <span>: {shift}, {time}</span>",
+    "adding": "Ajout en cours… <span>: {shift}, {time}</span>",
+    "loading": "Chargement…",
+    "loadFailed": "Les créneaux n'ont pas pu être lus.",
+    "count": "{count, plural, =0 {Aucun créneau} one {{count} créneau} other {{count} créneaux}} le {day}.",
+    "places": "{occupied, plural, =0 {Aucune place prise} one {{occupied} place prise} other {{occupied} places prises}} sur {capacity}{drafted, plural, =0 {} one {\u00a0; {drafted} brouillon déjà prévu} other {\u00a0; {drafted} brouillons déjà prévus}}"
+  },
+  "kinds": {
+    "confirmed": "Confirmée",
+    "pending": "En attente",
+    "draft": "Brouillon",
+    "proposal": "Proposé"
+  },
+  "counts": {
+    "none": "Aucune affectation en brouillon pour l'instant.",
+    "some": "{count, plural, one {{count} affectation en brouillon} other {{count} affectations en brouillon}} pour {people, plural, one {{people} personne} other {{people} personnes}}{stale, plural, =0 {} other {\u00a0; {stale} à revoir}}{missing, plural, =0 {} one {\u00a0; {missing} confirmation à donner} other {\u00a0; {missing} confirmations à donner}}."
+  },
+  "problems": "{count, plural, one {1 point empêche la publication} other {{count} points empêchent la publication}}"
+}

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import DocIcon from "@/components/DocIcon"
 import { loadDocUnits } from "@/lib/doc-units"
 import { adminHelpLink, type AdminHelpRoute } from "@/lib/help-links"
@@ -12,6 +13,7 @@ import { adminHelpLink, type AdminHelpRoute } from "@/lib/help-links"
  * it is; said visibly (↗) and to screen readers; the book before it (DocIcon, decorative) marks a page of the documentation, as on the public pages. 24 px tall at least (WCAG 2.5.8).
  */
 export default function HelpLink({ route }: { route: AdminHelpRoute }) {
+  const t = useTranslations("adminShell")
   const { section, href } = adminHelpLink(route, loadDocUnits())
   return (
     <p className="mt-1 text-sm">
@@ -22,8 +24,7 @@ export default function HelpLink({ route }: { route: AdminHelpRoute }) {
         className="inline-block py-0.5 font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
         <DocIcon />
-        Aide&nbsp;: {section}{" "}
-        <span className="sr-only">(ouvre dans un nouvel onglet)</span>
+        {t.rich("help", { section, span: (chunks) => <span className="sr-only">{chunks}</span> })}
         <span aria-hidden="true" className="font-normal">↗</span>
       </a>
     </p>

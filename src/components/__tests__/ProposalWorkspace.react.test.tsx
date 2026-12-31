@@ -7,7 +7,7 @@ import { CONNECTION_ERROR } from "@/lib/use-submit"
 
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor, within, act } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, within, act } from "@/i18n/testing-render"
 
 const refresh = vi.fn()
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))

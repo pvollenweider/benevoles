@@ -5,7 +5,7 @@
 
 import { useId, useRef } from "react"
 import { useTranslations } from "next-intl"
-import ModalShell from "@/components/admin/ModalShell"
+import DialogShell from "@/components/DialogShell"
 import WithdrawMessageField from "./WithdrawMessageField"
 import { withdrawKind, withdrawWhen } from "@/lib/withdraw-texts"
 
@@ -55,7 +55,7 @@ export default function WithdrawDialog({ status, label, shift, busy, error, mess
   const keepRef = keepRefProp ?? ownKeepRef
 
   return (
-    <ModalShell
+    <DialogShell
       role="alertdialog"
       title={t(`${kind}.title`)}
       closeLabel={tCommon("close")}
@@ -98,6 +98,6 @@ export default function WithdrawDialog({ status, label, shift, busy, error, mess
       {/* Visible only: opacity alone must not carry the busy state (DESIGN.md), and the result is
           announced once by the page, so this is not a live region. */}
       {busy && <p className="mt-2 text-xs text-gray-700">{t("sending")}</p>}
-    </ModalShell>
+    </DialogShell>
   )
 }

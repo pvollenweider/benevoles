@@ -5,7 +5,7 @@
 
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import ModalShell from "@/components/admin/ModalShell"
+import DialogShell from "@/components/DialogShell"
 import { useHydrated } from "@/lib/use-hydrated"
 import { requireTokenPath } from "@/lib/token-path"
 
@@ -111,7 +111,7 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
       </button>
 
       {confirming && (
-        <ModalShell
+        <DialogShell
           role="alertdialog"
           title={t("title")}
           closeLabel={tCommon("close")}
@@ -150,7 +150,7 @@ export default function DeclineInvite({ token, eventSlug, initialDeclined, autoO
             </button>
           </div>
           {busy && <p className="mt-2 text-xs text-gray-700">{t("sending")}</p>}
-        </ModalShell>
+        </DialogShell>
       )}
     </div>
   )

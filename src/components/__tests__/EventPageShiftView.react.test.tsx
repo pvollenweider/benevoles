@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(""),
 }))
 
+import eventPreview from "../../../messages/fr/events/event-preview.json"
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
 import { SHIFT_VIEW_HINT_KEY, SHIFT_VIEW_KEY } from "@/lib/shift-view"
 
@@ -255,7 +256,7 @@ describe("EventPageClient — Frise / Liste (#808)", () => {
   })
 
   it("never plays the hint in the admin preview", async () => {
-    render(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={listeEvent} preview={{ eventId: "evt-1", adminEventUrl: "/admin/events/evt-1" }} />)
+    render(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={listeEvent} preview={{ eventId: "evt-1", adminEventUrl: "/admin/events/evt-1", texts: eventPreview }} />)
     await flushFrame()
     expect(screen.getByRole("button", { name: "Frise" })).not.toHaveClass("shift-view-hint")
     expect(localStorage.getItem(SHIFT_VIEW_HINT_KEY)).toBeNull()

@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import places from "../../../messages/fr/planning/places.json"
 import posteSettings from "../../../messages/fr/planning/poste-settings.json"
+import proposalRun from "../../../messages/fr/planning/proposal-run.json"
 import sectorLeaders from "../../../messages/fr/planning/sector-leaders.json"
 import sectors from "../../../messages/fr/planning/sectors.json"
 import shareLink from "../../../messages/fr/planning/share-link.json"
+import shiftAssist from "../../../messages/fr/planning/shift-assist.json"
 import shiftEditor from "../../../messages/fr/planning/shift-editor.json"
 import shiftList from "../../../messages/fr/planning/shift-list.json"
 import shiftRepeat from "../../../messages/fr/planning/shift-repeat.json"
@@ -15,11 +18,14 @@ import staffing from "../../../messages/fr/planning/staffing.json"
 
 /** The views of messages/fr/planning/, one file each. */
 export const planningViews = {
+  draftBoard,
   places,
   posteSettings,
+  proposalRun,
   sectorLeaders,
   sectors,
   shareLink,
+  shiftAssist,
   shiftEditor,
   shiftList,
   shiftRepeat,
