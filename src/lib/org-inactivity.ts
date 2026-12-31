@@ -175,6 +175,9 @@ export function inactivityStatusText(
  * The procedure under way in words, for the operator (#1114): each message queued, sent or
  * blocked, the real planned date, and what blocks it. `day` formats in the organisation's zone.
  */
+/** How the sentence of a blocked procedure starts; the list puts it in bold. */
+export const BLOCKED_PREFIX = "Procédure bloquée"
+
 export function procedureText(p: ProcedureInput, now: Date, day: (d: Date) => string): string {
   const v = procedureView(p, now)
   const steps = v.steps.map((s) => {
@@ -187,10 +190,10 @@ export function procedureText(p: ProcedureInput, now: Date, day: (d: Date) => st
     const todo = "à traiter manuellement (vérifier les adresses des organisateurs, les contacter autrement, reporter la vérification ou l'exclure)"
     if (v.blocked.reason === "legacy") {
       const floor = v.plannedAt ? ` Elle ne pourrait de toute façon pas être désactivée avant le ${day(v.plannedAt)}.` : ""
-      return `Procédure bloquée : ${v.blocked.text}. Jamais de désactivation automatique pour elle : ${todo}.${done ? ` ${done}` : ""}${floor}`
+      return `${BLOCKED_PREFIX} : ${v.blocked.text}. Jamais de désactivation automatique pour elle : ${todo}.${done ? ` ${done}` : ""}${floor}`
     }
     const floor = v.plannedAt ? ` Désactivation au plus tôt le ${day(v.plannedAt)}, une fois débloquée.` : ""
-    return `Procédure bloquée : ${v.blocked.text}. Pas de désactivation tant que c'est le cas (une acceptation tardive fait reprendre la procédure) : ${todo}.${done ? ` ${done}` : ""}${floor}`
+    return `${BLOCKED_PREFIX} : ${v.blocked.text}. Pas de désactivation tant que c'est le cas (une acceptation tardive fait reprendre la procédure) : ${todo}.${done ? ` ${done}` : ""}${floor}`
   }
   const next = v.next ? ` Prochain message (${v.next.label.toLowerCase()}) au plus tôt le ${day(v.next.at)}.` : ""
   const planned = v.deadline && v.plannedAt ? ` Sans réponse d'ici le ${day(v.deadline)} inclus, désactivation au plus tôt le ${day(v.plannedAt)}.` : ""

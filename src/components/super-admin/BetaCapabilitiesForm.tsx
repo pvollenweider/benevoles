@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
 import { NETWORK_ERROR } from "@/lib/use-submit"
@@ -16,6 +17,7 @@ type Capability = { id: string; label: string; description: string; shipped: boo
  * named, outside the group, never offered. The result is said once by the status line.
  */
 export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { capabilities: Capability[]; initialOpen: string[] }) {
+  const t = useTranslations("operatorBeta")
   const [open, setOpen] = useState<string[]>(initialOpen)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -37,9 +39,9 @@ export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { ca
       const data = await res.json().catch(() => ({}))
       if (res.ok && Array.isArray(data.open)) {
         setOpen(data.open)
-        announce(setStatus, "Fonctions ouvertes enregistrées.")
+        announce(setStatus, t("form.saved"))
       } else {
-        announce(setError, typeof data.error === "string" ? data.error : "Le changement n'a pas pu être enregistré.")
+        announce(setError, typeof data.error === "string" ? data.error : t("form.failed"))
       }
     } catch {
       announce(setError, NETWORK_ERROR)
@@ -49,13 +51,13 @@ export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { ca
 
   return (
     <section aria-labelledby="beta-open-title" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
-      <h2 id="beta-open-title" className="text-base font-semibold text-gray-900">Fonctions ouvertes à l&apos;essai</h2>
+      <h2 id="beta-open-title" className="text-base font-semibold text-gray-900">{t("form.title")}</h2>
       <p id="beta-close-note" className="text-sm text-gray-800">
-        Une fonction ouverte peut être adoptée par les organisations qui participent à la bêta. Fermer une fonction bloque seulement les nouvelles adoptions : les événements qui l&apos;utilisent déjà la gardent.
+        {t("form.text")}
       </p>
       {shipped.length > 0 && (
         <fieldset aria-describedby="beta-close-note" className="space-y-2">
-          <legend className="text-sm font-medium text-gray-900">Ouvertes aux organisations participantes</legend>
+          <legend className="text-sm font-medium text-gray-900">{t("form.legend")}</legend>
           {shipped.map((c) => (
             <div key={c.id} className="flex items-start gap-3 min-h-6">
               <input
@@ -77,7 +79,7 @@ export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { ca
         </fieldset>
       )}
       {notShipped.length > 0 && (
-        <p className="text-sm text-gray-700">Pas encore disponible dans cette version : {notShipped.map((c) => c.label).join(", ")}.</p>
+        <p className="text-sm text-gray-700">{t("form.notShipped", { names: notShipped.map((c) => c.label).join(", ") })}</p>
       )}
       {shipped.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
@@ -88,9 +90,9 @@ export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { ca
             aria-describedby={error ? "beta-open-error" : undefined}
             className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Enregistrer
+            {t("form.save")}
           </button>
-          {saving && <span className="text-sm text-gray-700">Enregistrement…</span>}
+          {saving && <span className="text-sm text-gray-700">{t("form.saving")}</span>}
         </div>
       )}
       <FormStatus status={status} error={error} errorId="beta-open-error" />

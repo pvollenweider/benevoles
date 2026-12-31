@@ -8,6 +8,7 @@ import { apexBaseUrl } from "@/lib/urls"
 import { siteName } from "@/lib/site"
 import { REPOSITORY_URL } from "@/lib/structured-data"
 import { PRODUCT_UPDATE_RECIPIENT_WHERE } from "@/lib/product-update-recipients"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
@@ -26,10 +27,12 @@ export default async function ProductUpdatesPage() {
   const drafts = productUpdateDrafts(changelogReleases(), { siteName: siteName(), baseUrl: apexBaseUrl(), repositoryUrl: REPOSITORY_URL })
 
   return (
-    <ProductUpdatesManager
-      recipientCount={recipientCount}
-      drafts={drafts}
-      initialSends={sends.map((s) => ({ ...s, createdAt: s.createdAt.toISOString() }))}
-    />
+    <ViewTexts views={["operatorUpdates"]}>
+      <ProductUpdatesManager
+        recipientCount={recipientCount}
+        drafts={drafts}
+        initialSends={sends.map((s) => ({ ...s, createdAt: s.createdAt.toISOString() }))}
+      />
+    </ViewTexts>
   )
 }

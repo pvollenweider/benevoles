@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, it } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@/i18n/testing-render"
 
 import OperatorLoadChart from "@/components/super-admin/OperatorLoadChart"
 import type { LoadDay, LoadEvent, OperatorLoadData } from "@/lib/operator-load"

@@ -1,0 +1,20 @@
+{
+  "title": "Fonctions bêta",
+  "intro": "Ouvrir une fonction avancée à l'essai. Seules les organisations dont un propriétaire a choisi d'essayer les fonctions bêta, dans leurs paramètres, peuvent l'adopter, événement par événement. Chaque changement est inscrit au journal de l'opérateur.",
+  "orgs": {
+    "title": "Organisations participantes",
+    "none": "Aucune organisation ne participe à la bêta.",
+    "one": "{name} ({slug})",
+    "since": "{name} ({slug}), depuis le {date}"
+  },
+  "form": {
+    "saved": "Fonctions ouvertes enregistrées.",
+    "failed": "Le changement n'a pas pu être enregistré.",
+    "title": "Fonctions ouvertes à l'essai",
+    "text": "Une fonction ouverte peut être adoptée par les organisations qui participent à la bêta. Fermer une fonction bloque seulement les nouvelles adoptions : les événements qui l'utilisent déjà la gardent.",
+    "legend": "Ouvertes aux organisations participantes",
+    "notShipped": "Pas encore disponible dans cette version : {names}.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…"
+  }
+}

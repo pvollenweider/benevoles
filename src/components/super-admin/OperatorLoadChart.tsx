@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import type {
   FocusEvent as ReactFocusEvent,
@@ -18,7 +19,6 @@ import {
   LOAD_RANGES,
   LOAD_RANGE_KEYS,
   buildLoadRange,
-  countLabel,
   detailHeadingFor,
   eventBand,
   eventDetail,
@@ -31,7 +31,6 @@ import {
   periodAriaLabel,
   periodEventRows,
   periodTitle,
-  periodWord,
   rangeAnnouncement,
   type LoadBucket,
   type LoadRange,
@@ -70,7 +69,6 @@ const HEIGHT = TOP + PLOT_HEIGHT + 30
 const BAR_GAP = 3
 const TOOLTIP_WIDTH = 320
 
-const PERIOD_GROUP_LABEL = "Périodes : flèches gauche et droite pour se déplacer, Entrée pour afficher le détail"
 
 type TooltipState = { index: number; x: number; y: number }
 
@@ -96,6 +94,7 @@ const REGION_CLASS =
   "overflow-x-auto rounded-xl border border-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) {
+  const t = useTranslations("operatorLoad")
   const [rangeKey, setRangeKey] = useState(DEFAULT_LOAD_RANGE)
   const initialRange = useMemo(() => buildLoadRange(data, DEFAULT_LOAD_RANGE), [data])
   const range = useMemo(() => buildLoadRange(data, rangeKey), [data, rangeKey])
@@ -240,7 +239,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Période affichée" className="inline-flex w-fit">
+      <div role="group" aria-label={t("range")} className="inline-flex w-fit">
         {LOAD_RANGE_KEYS.map((key) => {
           const pressed = key === rangeKey
           return (
@@ -268,14 +267,14 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
         ))}
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: OTHER_COLOR }} />
-          Autres créneaux
+          {t("otherShifts")}
         </li>
         <li className="flex items-center gap-1.5">
           <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true" className="shrink-0">
             <line x1="0" y1="5" x2="26" y2="5" stroke="#111827" strokeWidth="2" strokeDasharray="5 3" />
             <circle cx="13" cy="5" r="3" fill="#ffffff" stroke="#111827" strokeWidth="2" />
           </svg>
-          Événements (axe de droite)
+          {t("eventsAxis")}
         </li>
       </ul>
 
@@ -303,10 +302,10 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
               </g>
             ))}
             <text x={4} y={TOP - 14} className="fill-gray-900 text-[13px] font-semibold">
-              {range.definition.unit === "day" ? "Créneaux par jour" : "Créneaux par semaine"}
+              {range.definition.unit === "day" ? t("perDay") : t("perWeek")}
             </text>
             <text x={WIDTH - 4} y={TOP - 14} textAnchor="end" className="fill-gray-900 text-[13px] font-semibold">
-              Événements
+              {t("events")}
             </text>
 
             {band && (
@@ -388,10 +387,10 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
             <rect x={LEFT} y={TOP} width={Math.max(0, todayX - LEFT)} height={PLOT_HEIGHT} fill="#111827" opacity={0.04} pointerEvents="none" />
             <line x1={todayX} x2={todayX} y1={TOP - 4} y2={TOP + PLOT_HEIGHT} className="stroke-gray-900" strokeWidth={1.5} pointerEvents="none" />
             <text x={todayX + 4} y={TOP - 2} className="fill-gray-900 text-[13px] font-semibold" pointerEvents="none">
-              aujourd&apos;hui →
+              {t("today")}
             </text>
             <text x={todayX - 4} y={TOP - 2} textAnchor="end" className="fill-gray-600 text-[13px]" pointerEvents="none">
-              ← passé
+              {t("past")}
             </text>
 
             <line x1={LEFT} x2={WIDTH - RIGHT} y1={yShifts(0)} y2={yShifts(0)} className="stroke-gray-300" strokeWidth={1} />
@@ -441,7 +440,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
             )}
           </svg>
 
-          <div role="group" aria-label={PERIOD_GROUP_LABEL} aria-describedby={descriptionId} className="pointer-events-none absolute inset-0">
+          <div role="group" aria-label={t("periods")} aria-describedby={descriptionId} className="pointer-events-none absolute inset-0">
             {range.buckets.map((bucket, index) => (
               <button
                 key={bucket.from}
@@ -474,7 +473,7 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
         </div>
       </div>
 
-      <p className="text-xs text-gray-600">Au clavier : flèches pour changer de période, Entrée pour le détail.</p>
+      <p className="text-xs text-gray-600">{t("keyboard")}</p>
 
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -488,10 +487,9 @@ export default function OperatorLoadChart({ data }: { data: OperatorLoadData }) 
         >
           <p className="font-semibold">{periodTitle(range.buckets[tooltip.index], range.definition.unit)}</p>
           <p>
-            {countLabel(range.buckets[tooltip.index].shifts, "créneau", "créneaux")} · {countLabel(range.buckets[tooltip.index].events, "événement", "événements")} ·{" "}
-            {countLabel(range.buckets[tooltip.index].registrations, "inscrit", "inscrits")}
+            {t("tooltip", { shifts: range.buckets[tooltip.index].shifts, events: range.buckets[tooltip.index].events, registrations: range.buckets[tooltip.index].registrations })}
           </p>
-          <p className="opacity-80">Cliquer pour le détail</p>
+          <p className="opacity-80">{t("click")}</p>
         </div>
       )}
 
@@ -544,6 +542,7 @@ function DetailHeading({
   canNext: boolean
   children: ReactNode
 }) {
+  const t = useTranslations("operatorLoad")
   return (
     <div className="flex min-w-0 items-start justify-between gap-2">
       <h4
@@ -554,12 +553,12 @@ function DetailHeading({
       >
         {children}
       </h4>
-      <div role="group" aria-label="Changer de période" className="flex shrink-0 items-center gap-1">
+      <div role="group" aria-label={t("nav.label")} className="flex shrink-0 items-center gap-1">
         <button
           type="button"
           onClick={onPrevious}
           disabled={!canPrevious}
-          aria-label="Période précédente"
+          aria-label={t("nav.previous")}
           className={STEP_BUTTON_CLASS}
         >
           <span aria-hidden="true">←</span>
@@ -568,7 +567,7 @@ function DetailHeading({
           type="button"
           onClick={onNext}
           disabled={!canNext}
-          aria-label="Période suivante"
+          aria-label={t("nav.next")}
           className={STEP_BUTTON_CLASS}
         >
           <span aria-hidden="true">→</span>
@@ -599,8 +598,8 @@ function PeriodDetail({
   canPrevious: boolean
   canNext: boolean
 }) {
+  const t = useTranslations("operatorLoad")
   const unit = range.definition.unit
-  const per = periodWord(unit)
   return (
     <>
       <DetailHeading titleId={titleId} onPrevious={onPrevious} onNext={onNext} canPrevious={canPrevious} canNext={canNext}>
@@ -609,21 +608,21 @@ function PeriodDetail({
       <div role="region" aria-labelledby={titleId} tabIndex={0} className={REGION_CLASS}>
         <table className="w-full text-sm">
           <caption className="px-4 pb-1 pt-3 text-left text-sm text-gray-600">
-            {`Événements avec au moins un créneau ${unit === "day" ? "ce jour-là" : "cette semaine"}, du plus chargé au moins chargé. Choisissez un événement pour voir toute sa durée sur le graphique.`}
+            {t("period.caption", { unit })}
           </caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">Événement</th>
-              <th scope="col" className="px-4 py-2 font-medium">Organisation</th>
-              <th scope="col" className="px-4 py-2 font-medium">Dates</th>
-              <th scope="col" className="px-4 py-2 text-right font-medium">{`Créneaux ${per}`}</th>
-              <th scope="col" className="px-4 py-2 text-right font-medium">{`Inscrits ${per}`}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("period.event")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("period.organisation")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("period.dates")}</th>
+              <th scope="col" className="px-4 py-2 text-right font-medium">{t("period.shifts", { unit })}</th>
+              <th scope="col" className="px-4 py-2 text-right font-medium">{t("period.registered", { unit })}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-2 text-gray-700">Aucun créneau sur cette période.</td>
+                <td colSpan={5} className="px-4 py-2 text-gray-700">{t("period.none")}</td>
               </tr>
             ) : (
               rows.map((row) => (
@@ -639,12 +638,12 @@ function PeriodDetail({
                   <td className="px-4 py-2 align-top text-gray-700">
                     <Link href={`/super-admin/organizations/${row.event.organizationSlug}`} className={LINK_CLASS}>
                       {row.event.organizationName}
-                      <span className="sr-only"> (fiche de l&apos;organisation)</span>
+                      <span className="sr-only"> {t("period.orgPage")}</span>
                     </Link>
                   </td>
                   <td className="px-4 py-2 align-top text-gray-700">
                     {eventDatesLabel(row.event.startDate, row.event.endDate)}
-                    {row.event.archived && <span className="text-gray-600"> (archivé)</span>}
+                    {row.event.archived && <span className="text-gray-600"> {t("period.archived")}</span>}
                   </td>
                   <td className="px-4 py-2 text-right align-top tabular-nums text-gray-900">{formatLoadNumber(row.shifts)}</td>
                   <td className="px-4 py-2 text-right align-top tabular-nums text-gray-900">{formatLoadNumber(row.registrations)}</td>
@@ -681,9 +680,8 @@ function EventDetail({
   canPrevious: boolean
   canNext: boolean
 }) {
+  const t = useTranslations("operatorLoad")
   const event = detail.event
-  const places = `${countLabel(event.registrations, "inscrit", "inscrits")} sur ${countLabel(event.capacity, "place", "places")}`
-  const fill = detail.fillPercent === null ? "" : ` (${detail.fillPercent} %)`
   return (
     <>
       <DetailHeading
@@ -697,27 +695,33 @@ function EventDetail({
         {event.title}
       </DetailHeading>
       <p className="text-sm text-gray-700">
-        {event.organizationName} · {eventDatesLabel(event.startDate, event.endDate)}
-        {event.archived && " (archivé)"} · sur tout l&apos;événement : {countLabel(event.shifts, "créneau", "créneaux")}, {places}
-        {fill}
+        {t(detail.fillPercent === null ? "event.summary" : "event.summaryFill", {
+          organisation: event.organizationName,
+          dates: eventDatesLabel(event.startDate, event.endDate),
+          archived: String(event.archived),
+          shifts: event.shifts,
+          registrations: event.registrations,
+          capacity: event.capacity,
+          fill: detail.fillPercent ?? 0,
+        })}
       </p>
       <div role="region" aria-labelledby={titleId} tabIndex={0} className={REGION_CLASS}>
         <table className="w-full text-sm">
           <caption className="px-4 pb-1 pt-3 text-left text-sm text-gray-600">
-            {`Ses jours sur la période affichée (${range.definition.label.toLowerCase()}) : ${countLabel(detail.shifts, "créneau", "créneaux")}, ${countLabel(detail.registrations, "inscrit", "inscrits")}`}
+            {t("event.caption", { range: range.definition.label.toLowerCase(), shifts: detail.shifts, registrations: detail.registrations })}
           </caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">Jour</th>
-              <th scope="col" className="px-4 py-2 text-right font-medium">Créneaux</th>
-              <th scope="col" className="px-4 py-2 text-right font-medium">Places</th>
-              <th scope="col" className="px-4 py-2 text-right font-medium">Inscrits</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("event.day")}</th>
+              <th scope="col" className="px-4 py-2 text-right font-medium">{t("event.shifts")}</th>
+              <th scope="col" className="px-4 py-2 text-right font-medium">{t("event.places")}</th>
+              <th scope="col" className="px-4 py-2 text-right font-medium">{t("event.registered")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {detail.days.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-2 text-gray-700">Aucun créneau sur la période affichée.</td>
+                <td colSpan={4} className="px-4 py-2 text-gray-700">{t("event.none")}</td>
               </tr>
             ) : (
               detail.days.map((day) => (
@@ -734,10 +738,9 @@ function EventDetail({
       </div>
       <p>
         <button type="button" onClick={onBack} className={BUTTON_CLASS}>
-          Revenir{" "}
           {range.definition.unit === "day"
-            ? `au ${formatLongDay(bucket?.from ?? range.today)}`
-            : `à la semaine du ${formatShortDay(bucket?.from ?? range.today)}`}
+            ? t("event.backToDay", { date: formatLongDay(bucket?.from ?? range.today) })
+            : t("event.backToWeek", { date: formatShortDay(bucket?.from ?? range.today) })}
         </button>
       </p>
     </>

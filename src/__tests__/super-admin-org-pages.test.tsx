@@ -3,12 +3,14 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 import type { ReactElement, ReactNode } from "react"
 
 // Super-admin organisation pages (#1142): front-desk accounts are not administrators, so the
 // counts and the account list use the shared role predicate, and the detail page shows them apart.
 const auth = vi.hoisted(() => vi.fn())
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("@/auth", () => ({ auth }))
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => { throw new Error(`NEXT_REDIRECT:${url}`) }),

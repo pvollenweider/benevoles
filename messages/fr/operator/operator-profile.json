@@ -1,0 +1,36 @@
+{
+  "title": "Mon profil",
+  "errors": {
+    "current": "Le mot de passe actuel est obligatoire.",
+    "mismatch": "Les mots de passe ne correspondent pas.",
+    "unchanged": "Aucune modification détectée.",
+    "failed": "Une erreur est survenue.",
+    "offline": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez."
+  },
+  "required": "* Champ obligatoire",
+  "email": "Email",
+  "newPassword": "Nouveau mot de passe",
+  "keepBlank": "Laisser vide pour ne pas changer",
+  "confirmPassword": "Confirmer le nouveau mot de passe",
+  "currentPassword": "Mot de passe actuel",
+  "saved": "Profil mis à jour avec succès.",
+  "saving": "Enregistrement…",
+  "save": "Enregistrer les modifications",
+  "secondFactor": {
+    "empty": "Saisissez le code à 6 chiffres.",
+    "digits": "Le code compte 6 chiffres.",
+    "done": "Nouveaux codes de secours créés. Les anciens ne fonctionnent plus.",
+    "title": "Double authentification",
+    "close": "Terminé",
+    "low": "{left, plural, =0 {Il ne vous reste aucun code de secours} =1 {Il ne vous reste qu'un code de secours} other {Il ne vous reste que {left} codes de secours}} : créez-en de nouveaux.",
+    "replace": "De nouveaux codes remplacent les anciens, qui ne fonctionneront plus.",
+    "code": "Code à 6 chiffres affiché par l'application",
+    "codeHint": "Le code change toutes les 30 secondes.",
+    "creating": "Création…",
+    "create": "Créer de nouveaux codes de secours",
+    "lost": "Téléphone perdu et plus aucun code de secours : l'exploitant du serveur peut réinitialiser la double authentification.",
+    "offline": "Impossible de vérifier le code. Vérifiez votre connexion et réessayez.",
+    "enabledOn": "Activée le {date}. Codes de secours restants : {left} sur {total}.",
+    "enabled": "Activée. Codes de secours restants : {left} sur {total}."
+  }
+}

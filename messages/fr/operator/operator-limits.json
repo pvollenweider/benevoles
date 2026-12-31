@@ -1,0 +1,6 @@
+{
+  "kind": "(email «\u00a0{kind}\u00a0»)",
+  "named": ": plafonds d'envoi",
+  "title": "Plafonds d'envoi atteints",
+  "intro": "Les {days} derniers jours. Un email retenu part à la fin de la période du plafond (minute ou jour) ; un email refusé n'est pas parti. {zone}"
+}

@@ -3,11 +3,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import FormStatus from "@/components/FormStatus"
 import RecoveryCodesPanel, { secondaryButtonClass } from "@/components/second-factor/RecoveryCodesPanel"
-import { useSubmit, NETWORK_ERROR } from "@/lib/use-submit"
+import { useSubmit } from "@/lib/use-submit"
 import { useHydrated } from "@/lib/use-hydrated"
 import { codeDigits, RECOVERY_CODE_COUNT_SHOWN } from "@/lib/second-factor-display"
 import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
@@ -22,6 +23,7 @@ type Props = { enabledLabel: string | null; recoveryCodesLeft: number; email: st
  * offered: it is mandatory; the server operator resets it (docs/double-authentification.md).
  */
 export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, email }: Props) {
+  const t = useTranslations("operatorProfile")
   const id = useId()
   const hydrated = useHydrated()
   const { error, fail, reset, isInvalid, quiet, alertShown } = useSubmit()
@@ -46,8 +48,8 @@ export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, emai
     e.preventDefault()
     if (busyRef.current) return
     const digits = codeDigits(codeRef.current?.value ?? "")
-    if (!digits) return fail("Saisissez le code à 6 chiffres.", "code", codeRef.current)
-    if (!/^\d{6}$/.test(digits)) return fail("Le code compte 6 chiffres.", "code", codeRef.current)
+    if (!digits) return fail(t("secondFactor.empty"), "code", codeRef.current)
+    if (!/^\d{6}$/.test(digits)) return fail(t("secondFactor.digits"), "code", codeRef.current)
     busyRef.current = true
     setBusy(true)
     reset()
@@ -63,10 +65,10 @@ export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, emai
       flushSync(() => {
         setCodes(data.recoveryCodes!)
         setLeft(data.recoveryCodes!.length)
-        setOutcome("Nouveaux codes de secours créés. Les anciens ne fonctionnent plus.")
+        setOutcome(t("secondFactor.done"))
       })
     } catch {
-      fail(NETWORK_ERROR.replace("d'enregistrer", "de vérifier le code"), "code", codeRef.current)
+      fail(t("secondFactor.offline"), "code", codeRef.current)
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -84,26 +86,26 @@ export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, emai
 
   return (
     <section aria-labelledby={`${id}-title`} className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 mt-6">
-      <h2 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="text-base font-semibold text-gray-900 outline-none">Double authentification</h2>
+      <h2 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="text-base font-semibold text-gray-900 outline-none">{t("secondFactor.title")}</h2>
       <p role="status" className={outcome ? "text-sm font-medium text-green-800" : "sr-only"}>{outcome}</p>
       {codes ? (
         <RecoveryCodesPanel ref={panelHeadingRef} codes={codes} email={email} headingLevel={3}>
-          <button type="button" onClick={done} className={secondaryButtonClass}>Terminé</button>
+          <button type="button" onClick={done} className={secondaryButtonClass}>{t("secondFactor.close")}</button>
         </RecoveryCodesPanel>
       ) : (
         <>
           <p className="text-sm text-gray-700">
-            {enabledLabel ? `Activée le ${enabledLabel}.` : "Activée."} Codes de secours restants : {left} sur {RECOVERY_CODE_COUNT_SHOWN}.
+            {enabledLabel ? t("secondFactor.enabledOn", { date: enabledLabel, left, total: RECOVERY_CODE_COUNT_SHOWN }) : t("secondFactor.enabled", { left, total: RECOVERY_CODE_COUNT_SHOWN })}
           </p>
           {left <= 2 && (
             <p className="text-sm text-gray-900 font-medium">
-              {left === 0 ? "Il ne vous reste aucun code de secours" : left === 1 ? "Il ne vous reste qu'un code de secours" : `Il ne vous reste que ${left} codes de secours`} : créez-en de nouveaux.
+              {t("secondFactor.low", { left })}
             </p>
           )}
           <form onSubmit={handleSubmit} noValidate className="space-y-3">
-            <p className="text-sm text-gray-700">De nouveaux codes remplacent les anciens, qui ne fonctionneront plus.</p>
+            <p className="text-sm text-gray-700">{t("secondFactor.replace")}</p>
             <div>
-              <label htmlFor={`${id}-code`} className="block text-sm font-medium text-gray-700 mb-1">Code à 6 chiffres affiché par l&apos;application</label>
+              <label htmlFor={`${id}-code`} className="block text-sm font-medium text-gray-700 mb-1">{t("secondFactor.code")}</label>
               <input
                 id={`${id}-code`}
                 ref={codeRef}
@@ -117,7 +119,7 @@ export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, emai
                 aria-describedby={error ? `${errorId} ${hintId}` : hintId}
                 className={inputClass}
               />
-              <p id={hintId} className="text-xs text-gray-600 mt-1">Le code change toutes les 30 secondes.</p>
+              <p id={hintId} className="text-xs text-gray-600 mt-1">{t("secondFactor.codeHint")}</p>
             </div>
             <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
             <button
@@ -126,10 +128,10 @@ export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, emai
               aria-disabled={busy || undefined}
               className="w-full bg-blue-600 text-white text-sm font-medium py-2 rounded-xl hover:bg-blue-700 aria-disabled:opacity-50 disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
             >
-              {busy ? "Création…" : "Créer de nouveaux codes de secours"}
+              {busy ? t("secondFactor.creating") : t("secondFactor.create")}
             </button>
           </form>
-          <p className="text-sm text-gray-700">Téléphone perdu et plus aucun code de secours : l&apos;exploitant du serveur peut réinitialiser la double authentification.</p>
+          <p className="text-sm text-gray-700">{t("secondFactor.lost")}</p>
         </>
       )}
     </section>

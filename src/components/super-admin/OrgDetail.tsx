@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react"
 import { flushSync } from "react-dom"
 import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
@@ -69,6 +70,8 @@ const EMPTY_ADMIN_EMAILS = {
 }
 
 export default function OrgDetail({ org, cumulative, inactivity, limitHits, recentBatches = [], frontDeskCount = 0, zone = "", adminEmails = EMPTY_ADMIN_EMAILS }: { org: Org; cumulative: UsageRow[]; inactivity?: ComponentProps<typeof InactivityPanel>; limitHits?: { group: OrgLimitHits; zone: string; truncated: boolean }; recentBatches?: { id: string; line: string; createdAt: string; heldSentence: string | null; failed: boolean }[]; frontDeskCount?: number; zone?: string; adminEmails?: { unavailable?: boolean; rows?: AdminEmailDisplayRow[]; days: number; zone: string; truncated?: boolean } }) {
+  const t = useTranslations("operatorOrg")
+  const tLimits = useTranslations("operatorLimits")
   const router = useRouter()
   const sourceLabel = signupSourceLabel(org.signupSource, org.signupSourceDetail)
   const [, startTransition] = useTransition()
@@ -107,15 +110,15 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ adminId }),
-    }), "L'invitation n'a pas pu être renvoyée.")
+    }), t("resend.failed"))
     if (!result.ok) {
       setResend({ busyFor: null, link: null, email: null, error: result.error })
       return
     }
     const { sent, emailError, inviteUrl, email } = result.data
     // Even when the email failed, the token is rotated: the new link is the only valid one.
-    setResend({ busyFor: null, link: inviteUrl, email, error: sent ? null : `${emailError ?? "L'email n'a pas pu être envoyé."} Transmettez le nouveau lien affiché sous le tableau.` })
-    if (sent) announce(setOutcome, `Invitation renvoyée à ${email}. Un nouveau lien d'activation est affiché sous le tableau ; l'ancien ne fonctionne plus.`)
+    setResend({ busyFor: null, link: inviteUrl, email, error: sent ? null : t("resend.renewed", { error: emailError ?? t("resend.notSent") }) })
+    if (sent) announce(setOutcome, t("resend.sent", { email }))
   }
   const [name, setName] = useState(org.name)
   const [slug, setSlug] = useState(org.slug)
@@ -146,11 +149,11 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
   async function runToggle() {
     setToggling(true)
     setToggleError(null)
-    const result = await requestJson(() => patch({ active: !org.active }), "La modification n'a pas été enregistrée.")
+    const result = await requestJson(() => patch({ active: !org.active }), t("changeFailed"))
     setToggling(false)
     if (!result.ok) { setToggleError(result.error); return }
     setConfirming(null)
-    announce(setOutcome, org.active ? "Organisation désactivée." : "Organisation réactivée.")
+    announce(setOutcome, org.active ? t("deactivated") : t("reactivated"))
     refresh()
   }
 
@@ -165,7 +168,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
     if (kind === "suspend" && suspensionReason.trim().length < SUSPENSION_REASON_MIN) {
       // Cleared then set, so the alert speaks again on a second failed try; focus to the field.
       flushSync(() => setReasonError(null))
-      flushSync(() => setReasonError(`Indiquez la raison de la suspension, entre ${SUSPENSION_REASON_MIN} et ${SUSPENSION_REASON_MAX} caractères.`))
+      flushSync(() => setReasonError(t("suspension.missing", { min: SUSPENSION_REASON_MIN, max: SUSPENSION_REASON_MAX })))
       reasonRef.current?.focus()
       return
     }
@@ -173,11 +176,11 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
     setToggling(true)
     setToggleError(null)
     const body = kind === "suspend" ? { suspended: true, suspensionReason: suspensionReason.trim() } : { suspended: false }
-    const result = await requestJson(() => patch(body), "La modification n'a pas été enregistrée.")
+    const result = await requestJson(() => patch(body), t("changeFailed"))
     setToggling(false)
     if (!result.ok) { setToggleError(result.error); return }
     setConfirming(null)
-    announce(setOutcome, kind === "suspend" ? "Organisation suspendue." : "Suspension levée : l'organisation reste désactivée.")
+    announce(setOutcome, kind === "suspend" ? t("suspension.done") : t("suspension.lifted"))
     refresh()
   }
 
@@ -194,7 +197,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ decision: kind }),
-    }), "La décision n'a pas été enregistrée.")
+    }), t("review.failed"))
     setToggling(false)
     if (!result.ok) { setToggleError(result.error); return }
     setConfirming(null)
@@ -202,7 +205,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       router.push("/super-admin/organizations")
       return
     }
-    announce(setOutcome, "Espace validé : ses organisateurs sont prévenus par email.")
+    announce(setOutcome, t("review.approved"))
     refresh()
   }
 
@@ -210,10 +213,10 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
     if (markingReviewed) return
     setMarkingReviewed(true)
     setMarkError(null)
-    const result = await requestJson(() => fetch(`/api/super-admin/organizations/${org.id}/reviewed`, { method: "POST" }), "Le marquage n'a pas été enregistré.")
+    const result = await requestJson(() => fetch(`/api/super-admin/organizations/${org.id}/reviewed`, { method: "POST" }), t("reread.failed"))
     setMarkingReviewed(false)
     if (!result.ok) { setMarkError(result.error); return }
-    announce(setOutcome, "Espace marqué comme relu.")
+    announce(setOutcome, t("reread.done"))
     headingRef.current?.focus()
     refresh()
   }
@@ -231,7 +234,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ confirmSlug: org.slug }),
-    }), "Erreur lors de la suppression.")
+    }), t("delete.failed"))
     setDeleting(false)
     if (!result.ok) { setDeleteError(result.error); return }
     router.push("/super-admin/organizations")
@@ -248,7 +251,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
     setSavingName(false)
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      setNameError(typeof d.error === "string" ? d.error : "Erreur.")
+      setNameError(typeof d.error === "string" ? d.error : t("failed"))
       return
     }
     setNameSaved(true)
@@ -266,7 +269,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
     setSavingSlug(false)
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      setSlugError(typeof d.error === "string" ? d.error : "Erreur.")
+      setSlugError(typeof d.error === "string" ? d.error : t("failed"))
       return
     }
     const d = await res.json()
@@ -285,7 +288,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
         <div>
           <div className="flex items-center gap-2">
             <Link href="/super-admin/organizations" className="text-sm text-gray-500 hover:text-gray-700">
-              Organisations
+              {t("back")}
             </Link>
             <span className="text-gray-300">/</span>
             <span className="text-sm text-gray-600">{org.name}</span>
@@ -299,15 +302,15 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
                 {/* The pill alone does not say it is a second status in a screen reader. */}
                 <span className="sr-only">. </span>
                 <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-amber-100 text-amber-900">
-                  {org.autoApprovalReviewedAt ? "Validation automatique, relue" : "Validation automatique, à relire"}
+                  {org.autoApprovalReviewedAt ? t("reread.marked") : t("reread.pending")}
                 </span>
               </>
             )}
           </div>
           {status === "suspended" && org.suspensionReason && (
-            <p className="text-sm text-gray-800 mt-1 break-words">Raison de la suspension : {org.suspensionReason}</p>
+            <p className="text-sm text-gray-800 mt-1 break-words">{t("suspension.reason", { reason: org.suspensionReason })}</p>
           )}
-          <p className="text-xs text-gray-500 mt-1">Créée le {createdAt}</p>
+          <p className="text-xs text-gray-500 mt-1">{t("created", { date: createdAt })}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -315,10 +318,10 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
           <form method="post" action={orgSwitchAction(org.id)}>
             <button
               type="submit"
-              aria-label={`Gérer l'organisation ${org.name}`}
+              aria-label={t("manageNamed", { name: org.name })}
               className="text-sm bg-blue-600 text-white px-4 py-2 rounded-xl font-medium border border-transparent hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Gérer →
+              {t("manage")}
             </button>
           </form>
           {status === "pending" && (
@@ -328,14 +331,14 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
                 onClick={() => openReview("approve")}
                 className="text-sm px-4 py-2 rounded-xl font-medium bg-green-700 text-white hover:bg-green-800"
               >
-                Valider l&apos;espace
+                {t("review.approve")}
               </button>
               <button
                 type="button"
                 onClick={() => openReview("refuse")}
                 className="text-sm px-4 py-2 rounded-xl font-medium border border-red-300 text-red-700 hover:bg-red-50"
               >
-                Refuser et supprimer
+                {t("review.refuse")}
               </button>
             </>
           )}
@@ -346,7 +349,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
               aria-disabled={markingReviewed || undefined}
               className={`text-sm px-4 py-2 rounded-xl font-medium border border-amber-300 text-amber-900 hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${markingReviewed ? "cursor-wait" : ""}`}
             >
-              Marquer comme relu
+              {t("reread.mark")}
             </button>
           )}
           {status === "suspended" ? (
@@ -355,7 +358,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
               onClick={() => openSuspension("lift")}
               className="text-sm px-4 py-2 rounded-xl font-medium border border-gray-300 text-gray-800 hover:bg-gray-50"
             >
-              Lever la suspension
+              {t("suspension.lift")}
             </button>
           ) : (
             <>
@@ -366,14 +369,14 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
                   org.active ? "bg-red-700 text-white hover:bg-red-800" : "bg-green-700 text-white hover:bg-green-800"
                 }`}
               >
-                {org.active ? "Désactiver" : "Réactiver"}
+                {org.active ? t("deactivate") : t("reactivate")}
               </button>
               <button
                 type="button"
                 onClick={() => openSuspension("suspend")}
                 className="text-sm px-4 py-2 rounded-xl font-medium border border-red-300 text-red-700 hover:bg-red-50"
               >
-                Suspendre pour abus
+                {t("suspension.suspend")}
               </button>
             </>
           )}
@@ -383,7 +386,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
               onClick={deleteOrg}
               className="text-sm px-4 py-2 rounded-xl font-medium border border-red-300 text-red-700 hover:bg-red-50"
             >
-              Supprimer définitivement
+              {t("delete.button")}
             </button>
           )}
         </div>
@@ -399,7 +402,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       {confirming === "refuse" && (
         <ConfirmActionModal
           recap={refuseOrgRecap(org.name)}
-          challenge={{ label: `Pour confirmer, tapez l'identifiant « ${org.slug} »`, expected: org.slug }}
+          challenge={{ label: t("typeSlug", { slug: org.slug }), expected: org.slug }}
           busy={toggling}
           error={toggleError}
           onConfirm={() => void runReview("refuse")}
@@ -408,8 +411,8 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       )}
       {confirming === "suspend" && (
         <ConfirmActionModal recap={suspendOrgRecap(org.name)} busy={toggling} error={toggleError} onConfirm={() => void runSuspension("suspend")} onCancel={() => setConfirming(null)}>
-          <label htmlFor="suspension-reason" className="block text-sm font-medium text-gray-900">Raison de la suspension</label>
-          <p id="suspension-reason-hint" className="text-xs text-gray-600">Entre {SUSPENSION_REASON_MIN} et {SUSPENSION_REASON_MAX} caractères. Visible du super admin seulement. Pas de donnée personnelle inutile.</p>
+          <label htmlFor="suspension-reason" className="block text-sm font-medium text-gray-900">{t("suspension.reasonLabel")}</label>
+          <p id="suspension-reason-hint" className="text-xs text-gray-600">{t("suspension.hint", { min: SUSPENSION_REASON_MIN, max: SUSPENSION_REASON_MAX })}</p>
           <textarea
             ref={reasonRef}
             id="suspension-reason"
@@ -432,7 +435,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       {confirming === "delete" && (
         <ConfirmActionModal
           recap={deleteOrgRecap({ name: org.name, events: org._count.events, volunteers: org._count.volunteers, admins: org._count.admins })}
-          challenge={{ label: `Pour confirmer, tapez l'identifiant « ${org.slug} »`, expected: org.slug }}
+          challenge={{ label: t("typeSlug", { slug: org.slug }), expected: org.slug }}
           busy={deleting}
           error={deleteError}
           onConfirm={() => void runDelete()}
@@ -444,30 +447,30 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
           typed text, shown as plain text only, to the operator only. */}
       {(org.signupDescription || sourceLabel) && (
         <section aria-labelledby="org-signup-description" className="bg-white border border-gray-200 rounded-xl p-4">
-          <h2 id="org-signup-description" className="text-sm font-semibold text-gray-900">Demande d&apos;inscription</h2>
+          <h2 id="org-signup-description" className="text-sm font-semibold text-gray-900">{t("signup.title")}</h2>
           {org.signupDescription && (
             <>
-              <p className="text-xs text-gray-600 mt-0.5">Ce que l&apos;association a écrit sur elle et son besoin en créant son espace.</p>
+              <p className="text-xs text-gray-600 mt-0.5">{t("signup.text")}</p>
               <p className="text-sm text-gray-800 mt-2 whitespace-pre-line break-words">{org.signupDescription}</p>
             </>
           )}
           {sourceLabel && (
-            <p className="text-sm text-gray-800 mt-2 break-words">Comment l&apos;association nous a connus : <strong className="font-medium">{sourceLabel}</strong></p>
+            <p className="text-sm text-gray-800 mt-2 break-words">{t.rich("signup.source", { sourceLabel, strong: (chunks) => <strong className="font-medium">{chunks}</strong> })}</p>
           )}
         </section>
       )}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <StatCard label="Événements" value={org._count.events} />
-        <StatCard label="Organisateurs" value={org._count.admins} />
-        <StatCard label="Membres" value={org._count.volunteers} />
+        <StatCard label={t("counts.events")} value={org._count.events} />
+        <StatCard label={t("counts.admins")} value={org._count.admins} />
+        <StatCard label={t("counts.members")} value={org._count.volunteers} />
       </div>
 
       {/* Cumulative counters (#805): what this organisation ever created, never lowered by a deletion. */}
       <section aria-labelledby="org-cumulative" className="bg-white border border-gray-200 rounded-xl p-4">
-        <h2 id="org-cumulative" className="text-sm font-semibold text-gray-900">Depuis le début</h2>
-        <p className="text-xs text-gray-600 mt-0.5">Tout ce que cette organisation a créé, y compris ce qui a été supprimé depuis. Ce qui avait été supprimé avant la mise en place de ces compteurs n&apos;y figure pas.</p>
+        <h2 id="org-cumulative" className="text-sm font-semibold text-gray-900">{t("ever.title")}</h2>
+        <p className="text-xs text-gray-600 mt-0.5">{t("ever.text")}</p>
         <dl className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
           {cumulative.map((r) => (
             <div key={r.key}>
@@ -481,9 +484,9 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       {/* Sending limits reached in the last days (#1100), target of the list's marker. */}
       {limitHits && (
         <section aria-labelledby={LIMIT_HITS_ANCHOR} className="bg-white border border-gray-200 rounded-xl p-4">
-          <FocusTargetHeading id={LIMIT_HITS_ANCHOR} className="text-sm font-semibold text-gray-900">Plafonds d&apos;envoi atteints</FocusTargetHeading>
+          <FocusTargetHeading id={LIMIT_HITS_ANCHOR} className="text-sm font-semibold text-gray-900">{tLimits("title")}</FocusTargetHeading>
           <p className="text-xs text-gray-600 mt-0.5">
-            Les {LIMIT_HITS_DAYS} derniers jours. Un email retenu part à la fin de la période du plafond (minute ou jour) ; un email refusé n&apos;est pas parti. {limitHits.zone}{limitHits.truncated && ` ${TRUNCATED_SENTENCE}`}
+            {tLimits("intro", { days: LIMIT_HITS_DAYS, zone: limitHits.zone })}{limitHits.truncated && ` ${TRUNCATED_SENTENCE}`}
           </p>
           {limitHits.group.queueStatus && <p className={`text-sm mt-2 ${limitHits.group.stillHeld > 0 ? "text-amber-800" : "text-gray-700"}`}>{limitHits.group.queueStatus}</p>}
           <LimitHitLines hits={limitHits.group.hits} />
@@ -493,8 +496,8 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       {/* Its batches of emails of the same days (#1101), as the organisers see them, without recipients. */}
       {recentBatches.length > 0 && (
         <section aria-labelledby="org-send-batches" className="bg-white border border-gray-200 rounded-xl p-4">
-          <h2 id="org-send-batches" className="text-sm font-semibold text-gray-900">Envois groupés</h2>
-          <p className="text-xs text-gray-600 mt-0.5">Les {LIMIT_HITS_DAYS} derniers jours, les plus récents d&apos;abord : invitations, relances, rappels et messages envoyés à plusieurs personnes. {zone}</p>
+          <h2 id="org-send-batches" className="text-sm font-semibold text-gray-900">{t("batches.title")}</h2>
+          <p className="text-xs text-gray-600 mt-0.5">{t("batches.text", { zone, days: LIMIT_HITS_DAYS })}</p>
           <ul role="list" className="mt-2 space-y-1">
             {recentBatches.map((b) => (
               <li key={b.id} className="text-sm text-gray-700">
@@ -515,7 +518,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
       {/* Edit name + slug */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <form onSubmit={saveName} className="bg-white border border-gray-200 rounded-xl p-4 space-y-2">
-          <label htmlFor="sa-org-name" className="text-xs font-semibold text-gray-600">Nom</label>
+          <label htmlFor="sa-org-name" className="text-xs font-semibold text-gray-600">{t("name.label")}</label>
           <div className="flex gap-2">
             <input
               id="sa-org-name"
@@ -531,15 +534,15 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
               disabled={savingName || name.trim() === org.name || name.trim().length < 2}
               className="bg-gray-900 text-white rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-gray-800 disabled:opacity-40"
             >
-              {savingName ? "…" : "OK"}
+              {savingName ? "…" : t("ok")}
             </button>
           </div>
-          {nameSaved && <p role="status" className="text-xs text-green-600">Enregistré.</p>}
+          {nameSaved && <p role="status" className="text-xs text-green-600">{t("name.saved")}</p>}
           {nameError && <p role="alert" className="text-xs text-red-600">{nameError}</p>}
         </form>
 
         <form onSubmit={saveSlug} className="bg-white border border-gray-200 rounded-xl p-4 space-y-2">
-          <label htmlFor="sa-org-slug" className="text-xs font-semibold text-gray-600">Slug</label>
+          <label htmlFor="sa-org-slug" className="text-xs font-semibold text-gray-600">{t("slug.label")}</label>
           <div className="flex gap-2">
             <input
               id="sa-org-slug"
@@ -556,28 +559,28 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
               disabled={savingSlug || slug.trim().toLowerCase() === org.slug || slug.trim().length < 2}
               className="bg-gray-900 text-white rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-gray-800 disabled:opacity-40"
             >
-              {savingSlug ? "…" : "OK"}
+              {savingSlug ? "…" : t("ok")}
             </button>
           </div>
-          {slugSaved && <p role="status" className="text-xs text-green-600">Enregistré. L&apos;ancien slug redirige vers le nouveau.</p>}
+          {slugSaved && <p role="status" className="text-xs text-green-600">{t("slug.saved")}</p>}
           {slugError && <p role="alert" className="text-xs text-red-600">{slugError}</p>}
         </form>
       </div>
 
       {/* Admins */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">Organisateurs</h2>
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">{t("admins.title")}</h2>
         {org.admins.length === 0 ? (
-          <p className="text-sm text-gray-500">Aucun organisateur.</p>
+          <p className="text-sm text-gray-500">{t("admins.none")}</p>
         ) : (
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-xs text-gray-500">
                 <tr>
-                  <th scope="col" className="text-left px-4 py-2 font-medium">Nom</th>
-                  <th scope="col" className="text-left px-4 py-2 font-medium">Email</th>
-                  <th scope="col" className="text-left px-4 py-2 font-medium">Rôle</th>
-                  <th scope="col" className="text-left px-4 py-2 font-medium">Statut</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium">{t("admins.name")}</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium">{t("admins.email")}</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium">{t("admins.role")}</th>
+                  <th scope="col" className="text-left px-4 py-2 font-medium">{t("admins.status")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -588,17 +591,17 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
                     <td className="px-4 py-3 text-gray-500">{admin.role}</td>
                     <td className="px-4 py-3">
                       {admin.isActive ? (
-                        <span className="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full">Actif</span>
+                        <span className="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full">{t("admins.active")}</span>
                       ) : (
                         <span className="inline-flex items-center gap-2">
-                          <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">En attente d&apos;activation</span>
+                          <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">{t("admins.pending")}</span>
                           <button
                             type="button"
                             onClick={() => void resendInvite(admin.id)}
                             aria-disabled={resend.busyFor ? true : undefined}
                             className="inline-flex items-center min-h-6 px-1 -mx-1 text-xs text-blue-700 underline underline-offset-2 rounded aria-disabled:cursor-wait focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                           >
-                            Renvoyer l&apos;invitation<span className="sr-only"> à {admin.email}</span>
+                            {t.rich("resend.button", { email: admin.email, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                           </button>
                         </span>
                       )}
@@ -607,12 +610,12 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
                 ))}
               </tbody>
             </table>
-            <span role="status" className="sr-only">{resend.busyFor ? "Envoi en cours…" : ""}</span>
+            <span role="status" className="sr-only">{resend.busyFor ? t("resend.sending") : ""}</span>
             <p role="alert" className={resend.error ? "m-4 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl px-3 py-2" : "sr-only"}>{resend.error ?? ""}</p>
             {resend.link && (
               <div className="m-4 bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2">
-                <p id="resend-link-title" className="text-sm font-semibold text-blue-900">Nouveau lien d&apos;activation{resend.email ? ` pour ${resend.email}` : ""}</p>
-                <p className="text-xs text-blue-900">{RESENT_LINK_NOTICE} Valable 7 jours.</p>
+                <p id="resend-link-title" className="text-sm font-semibold text-blue-900">{resend.email ? t("resend.linkFor", { email: resend.email }) : t("resend.link")}</p>
+                <p className="text-xs text-blue-900">{t("resend.linkText", { notice: RESENT_LINK_NOTICE })}</p>
                 <input
                   readOnly
                   aria-labelledby="resend-link-title"
@@ -625,7 +628,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
           </div>
         )}
         {/* Front-desk accounts (#1142) are not administrators: one count, no list. */}
-        <p className="text-sm text-gray-600 mt-2">Comptes accueil : {frontDeskCount}</p>
+        <p className="text-sm text-gray-600 mt-2">{t("frontDesk", { count: frontDeskCount })}</p>
       </div>
     </div>
   )

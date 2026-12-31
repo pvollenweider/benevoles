@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
@@ -17,21 +19,24 @@ import { loadOperatorLoad } from "@/lib/operator-load-data"
 import { busiestHourSentence, eventDatesLabel, UPCOMING_SITUATION_LABELS } from "@/lib/operator-activity"
 import OperatorLoadChart from "@/components/super-admin/OperatorLoadChart"
 import PastEventRetentionTable from "@/components/super-admin/PastEventRetentionTable"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Statistiques" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("operatorStats"))("title") }
+}
 
 /** Anchor links of the in-page summary, in reading order. Each target is the section's heading id. */
 const SECTIONS = [
-  { id: "stats-events", label: "Événements" },
-  { id: "stats-activity", label: "Activité des inscriptions" },
-  { id: "stats-event-load", label: "Charge par jour" },
-  { id: "stats-next-events", label: "Les 10 prochains événements" },
-  { id: "stats-cumulative", label: "Depuis le début" },
-  { id: "stats-current", label: "En ce moment" },
-  { id: "stats-signup", label: "Inscription en libre-service" },
-  { id: "stats-signup-source", label: "Comment les espaces nous ont connus" },
-  { id: "stats-past-events", label: `Événements terminés depuis plus de ${PAST_EVENT_RETENTION_YEARS} ans` },
+  { id: "stats-events", title: "events.title" },
+  { id: "stats-activity", title: "activity.title" },
+  { id: "stats-event-load", title: "load.title" },
+  { id: "stats-next-events", title: "next.title" },
+  { id: "stats-cumulative", title: "ever.title" },
+  { id: "stats-current", title: "now.title" },
+  { id: "stats-signup", title: "signup.title" },
+  { id: "stats-signup-source", title: "source.title" },
+  { id: "stats-past-events", title: "past.title" },
 ] as const
 
 /**
@@ -46,6 +51,7 @@ const SECTIONS = [
  * The chart carries its own period/event detail, then a single merged list of the 10 next events.
  */
 export default async function StatsPage() {
+  const t = await getTranslations("operatorStats")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -63,14 +69,14 @@ export default async function StatsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Statistiques</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <p className="text-sm text-gray-700 mt-1">
-          L&apos;utilisation de la plateforme, toutes organisations confondues.
+          {t("intro")}
         </p>
       </div>
 
-      <nav aria-label="Sections de la page" className="rounded-2xl border border-gray-200 bg-white px-4 py-3">
-        <p className="text-xs font-medium text-gray-700">Sur cette page</p>
+      <nav aria-label={t("nav.label")} className="rounded-2xl border border-gray-200 bg-white px-4 py-3">
+        <p className="text-xs font-medium text-gray-700">{t("nav.title")}</p>
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           {SECTIONS.map((section) => (
             <li key={section.id}>
@@ -78,7 +84,7 @@ export default async function StatsPage() {
                 href={`#${section.id}`}
                 className="inline-flex min-h-6 items-center rounded text-sm text-blue-700 underline underline-offset-2 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
-                {section.label}
+                {t(section.title, { years: PAST_EVENT_RETENTION_YEARS })}
               </a>
             </li>
           ))}
@@ -86,21 +92,23 @@ export default async function StatsPage() {
       </nav>
 
       <section aria-labelledby="stats-load">
-        <h2 id="stats-load" className="text-lg font-semibold text-gray-900">Charge actuelle</h2>
+        <h2 id="stats-load" className="text-lg font-semibold text-gray-900">{t("groups.load")}</h2>
         <div className="mt-3 space-y-8">
           <EventCounts counts={operator.counts} />
 
           <ActivityPanel activity={operator.activity} />
 
           <section className="space-y-2" aria-labelledby="stats-event-load">
-            <h3 id="stats-event-load" className="text-sm font-semibold text-gray-900">Charge par jour</h3>
+            <h3 id="stats-event-load" className="text-sm font-semibold text-gray-900">{t("load.title")}</h3>
             <p id="stats-event-load-intro" className="text-sm text-gray-700">
-              Les barres donnent les créneaux (axe de gauche, les cinq plus gros événements de la période en couleur), la courbe le nombre d&apos;événements avec au moins un créneau (axe de droite), et le passé grisé compte aussi les événements archivés.
+              {t("load.intro")}
             </p>
-            <CalculationDetails topic="Charge par jour">
-              Événements publiés et archivés (les brouillons sont exclus, les événements non listés publiés comptent), créneaux non annulés, inscriptions actives sur ces créneaux, jours lus à l&apos;heure de Zurich. Un événement compte sur une période dès qu&apos;il y a au moins un créneau ; les cinq plus gros de la période affichée sont en couleur, les autres en gris. Une semaine et un mois sont découpés par jour, 6 mois et un an par semaine, avec une semaine qui commence aujourd&apos;hui.
+            <CalculationDetails topic={t("load.title")}>
+              {t("load.details")}
             </CalculationDetails>
-            <OperatorLoadChart data={operatorLoad} />
+            <ViewTexts views={["operatorLoad"]}>
+              <OperatorLoadChart data={operatorLoad} />
+            </ViewTexts>
           </section>
 
           <NextEventsTable rows={operator.nextEvents} />
@@ -108,33 +116,33 @@ export default async function StatsPage() {
       </section>
 
       <section aria-labelledby="stats-growth">
-        <h2 id="stats-growth" className="text-lg font-semibold text-gray-900">Croissance et inscription</h2>
+        <h2 id="stats-growth" className="text-lg font-semibold text-gray-900">{t("groups.growth")}</h2>
         <div className="mt-3 space-y-8">
           <UsageTable
             id="stats-cumulative"
-            title="Depuis le début"
-            intro="Ce qui a été créé depuis le début, y compris ce qui a été supprimé depuis."
-            details="Ces chiffres ne baissent jamais : une suppression, même d'une organisation entière, ne les diminue pas. Ils ont été initialisés le jour de leur mise en place à partir de ce que contenait la base ; ce qui avait été supprimé avant n'y figure pas."
+            title={t("ever.title")}
+            intro={t("ever.intro")}
+            details={t("ever.details")}
             rows={cumulative}
           />
           <UsageTable
             id="stats-current"
-            title="En ce moment"
-            intro="Ce que la base contient maintenant."
+            title={t("now.title")}
+            intro={t("now.intro")}
             rows={current}
           />
           <UsageTable
             id="stats-signup"
-            title="Inscription en libre-service"
-            intro="Ce qui dit si la validation à la main reste nécessaire."
-            details="Les décisions comptent sur 12 mois (le journal de l'opérateur les garde un an) ; un envoi reporté plusieurs fois compte à chaque fois."
+            title={t("signup.title")}
+            intro={t("signup.intro")}
+            details={t("signup.details")}
             rows={signup}
           />
           <UsageTable
             id="stats-signup-source"
-            title="Comment les espaces nous ont connus"
-            intro="La réponse facultative à « Comment avez-vous connu le site ? » du formulaire de demande d'espace."
-            details="Pour les espaces créés par l'inscription en libre-service et encore présents. « Sans réponse » compte aussi les espaces créés avant que la question existe."
+            title={t("source.title")}
+            intro={t("source.intro")}
+            details={t("source.details")}
             rows={signupSourceRows(signupSources)}
           />
           <PastEventRetentionTable rows={pastEvents} mode={pastEventRetentionMode()} />
@@ -146,10 +154,11 @@ export default async function StatsPage() {
 
 /** Native disclosure for the calculation detail: closed by default, all text still in the DOM. */
 function CalculationDetails({ topic, children }: { topic: string; children: ReactNode }) {
+  const t = useTranslations("operatorStats")
   return (
     <details className="text-sm text-gray-700">
       <summary className="w-fit cursor-pointer rounded font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-        Comment ces chiffres sont calculés<span className="sr-only"> : {topic}</span>
+        {t.rich("details", { topic, span: (chunks) => <span className="sr-only">{chunks}</span> })}
       </summary>
       <p className="mt-1 max-w-prose">{children}</p>
     </details>
@@ -158,21 +167,22 @@ function CalculationDetails({ topic, children }: { topic: string; children: Reac
 
 /** The five event counts, as a compact label/figure grid rather than a two-column table. */
 function EventCounts({ counts }: { counts: OperatorActivity["counts"] }) {
+  const t = useTranslations("operatorStats")
   const rows = [
-    { key: "events_now", label: "En cours aujourd'hui", value: counts.now },
-    { key: "events_within7", label: "Qui commencent dans les 7 jours", value: counts.startingWithin7 },
-    { key: "events_within30", label: "Qui commencent dans les 30 jours (7 jours compris)", value: counts.startingWithin30 },
-    { key: "registrations_open", label: "Inscriptions ouvertes maintenant", value: counts.registrationsOpenNow },
-    { key: "openings_within7", label: "Ouvertures d'inscriptions prévues dans les 7 jours", value: counts.registrationOpeningsNext7Days },
+    { key: "events_now", label: t("events.now"), value: counts.now },
+    { key: "events_within7", label: t("events.within7"), value: counts.startingWithin7 },
+    { key: "events_within30", label: t("events.within30"), value: counts.startingWithin30 },
+    { key: "registrations_open", label: t("events.open"), value: counts.registrationsOpenNow },
+    { key: "openings_within7", label: t("events.openings"), value: counts.registrationOpeningsNext7Days },
   ]
   return (
     <section className="space-y-2" aria-labelledby="stats-events">
-      <h3 id="stats-events" className="text-sm font-semibold text-gray-900">Événements</h3>
+      <h3 id="stats-events" className="text-sm font-semibold text-gray-900">{t("events.title")}</h3>
       <p id="stats-events-intro" className="text-sm text-gray-700">
-        Événements publiés seulement, jours lus à l&apos;heure de Zurich.
+        {t("events.intro")}
       </p>
-      <CalculationDetails topic="Événements">
-        Les brouillons et les archivés ne comptent pas ; les événements non listés (publiés) comptent. Les jours suivent Europe/Zurich, le fuseau des événements.
+      <CalculationDetails topic={t("events.title")}>
+        {t("events.details")}
       </CalculationDetails>
       <dl
         aria-describedby="stats-events-intro"
@@ -190,23 +200,24 @@ function EventCounts({ counts }: { counts: OperatorActivity["counts"] }) {
 }
 
 function ActivityPanel({ activity }: { activity: OperatorActivity["activity"] }) {
+  const t = useTranslations("operatorStats")
   return (
     <section className="space-y-2" aria-labelledby="stats-activity">
-      <h3 id="stats-activity" className="text-sm font-semibold text-gray-900">Activité des inscriptions</h3>
+      <h3 id="stats-activity" className="text-sm font-semibold text-gray-900">{t("activity.title")}</h3>
       <p id="stats-activity-intro" className="text-sm text-gray-700">
-        Chaque période est comparée à la précédente, de même durée.
+        {t("activity.intro")}
       </p>
-      <CalculationDetails topic="Activité des inscriptions">
-        Toutes les inscriptions enregistrées comptent, quel que soit leur statut actuel. L&apos;heure la plus chargée est lue à l&apos;heure de Zurich.
+      <CalculationDetails topic={t("activity.title")}>
+        {t("activity.details")}
       </CalculationDetails>
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <table className="w-full text-sm" aria-describedby="stats-activity-intro">
-          <caption className="sr-only">Activité des inscriptions et comparaison avec la période précédente</caption>
+          <caption className="sr-only">{t("activity.caption")}</caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">Période</th>
-              <th scope="col" className="px-4 py-2 font-medium text-right">Inscriptions</th>
-              <th scope="col" className="px-4 py-2 font-medium">Comparaison</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("activity.period")}</th>
+              <th scope="col" className="px-4 py-2 font-medium text-right">{t("activity.registrations")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("activity.comparison")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -221,9 +232,9 @@ function ActivityPanel({ activity }: { activity: OperatorActivity["activity"] })
         </table>
       </div>
       <dl className="grid gap-x-6 gap-y-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <dt className="font-normal text-gray-900">Heure la plus chargée des 7 derniers jours</dt>
+        <dt className="font-normal text-gray-900">{t("activity.busiest")}</dt>
         <dd className="tabular-nums text-gray-700">{busiestHourSentence(activity.busiestHour)}</dd>
-        <dt className="font-normal text-gray-900">Emails en attente dans la file d&apos;envoi</dt>
+        <dt className="font-normal text-gray-900">{t("activity.outbox")}</dt>
         <dd className="tabular-nums text-gray-700">{formatCount(activity.outboxWaiting)}</dd>
       </dl>
     </section>
@@ -231,14 +242,15 @@ function ActivityPanel({ activity }: { activity: OperatorActivity["activity"] })
 }
 
 function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
+  const t = useTranslations("operatorStats")
   return (
     <section className="space-y-2">
-      <h3 id="stats-next-events" className="text-sm font-semibold text-gray-900">Les 10 prochains événements</h3>
+      <h3 id="stats-next-events" className="text-sm font-semibold text-gray-900">{t("next.title")}</h3>
       <p id="stats-next-events-intro" className="text-sm text-gray-700">
-        Événements publiés dont le dernier jour est aujourd&apos;hui ou plus tard, par date de début.
+        {t("next.intro")}
       </p>
-      <CalculationDetails topic="Les 10 prochains événements">
-        Le remplissage est le rapport entre les inscriptions confirmées et les places des créneaux non annulés. La situation suit les jours de Zurich. Aucune donnée sur les bénévoles.
+      <CalculationDetails topic={t("next.title")}>
+        {t("next.details")}
       </CalculationDetails>
       <div
         role="region"
@@ -247,21 +259,21 @@ function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
         className="bg-white border border-gray-200 rounded-2xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
         <table className="w-full text-sm" aria-describedby="stats-next-events-intro">
-          <caption className="sr-only">Les 10 prochains événements, avec leur organisation, leurs dates, leur situation, leurs créneaux, leurs inscriptions et leur taux de remplissage</caption>
+          <caption className="sr-only">{t("next.caption")}</caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">Événement</th>
-              <th scope="col" className="px-4 py-2 font-medium">Dates</th>
-              <th scope="col" className="px-4 py-2 font-medium">Situation</th>
-              <th scope="col" className="px-4 py-2 font-medium text-right">Créneaux</th>
-              <th scope="col" className="px-4 py-2 font-medium text-right">Inscriptions</th>
-              <th scope="col" className="px-4 py-2 font-medium text-right">Remplissage</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("next.event")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("next.dates")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("next.situation")}</th>
+              <th scope="col" className="px-4 py-2 font-medium text-right">{t("next.shifts")}</th>
+              <th scope="col" className="px-4 py-2 font-medium text-right">{t("next.registrations")}</th>
+              <th scope="col" className="px-4 py-2 font-medium text-right">{t("next.fill")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-2 text-gray-700">Aucun événement publié à venir.</td>
+                <td colSpan={6} className="px-4 py-2 text-gray-700">{t("next.none")}</td>
               </tr>
             ) : (
               rows.map((row) => (
@@ -273,7 +285,7 @@ function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
                       className="mt-0.5 block w-fit text-xs break-words text-gray-600 underline underline-offset-2 rounded hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
                       {row.organizationName}
-                      <span className="sr-only"> (fiche de l&apos;organisation)</span>
+                      <span className="sr-only"> {t("next.orgPage")}</span>
                     </Link>
                   </th>
                   <td className="px-4 py-2 text-gray-700">{eventDatesLabel(row.startDate, row.endDate)}</td>
@@ -284,7 +296,7 @@ function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
                     {row.fillPercent === null ? (
                       <>
                         <span aria-hidden="true">—</span>
-                        <span className="sr-only">non calculable, aucune place</span>
+                        <span className="sr-only">{t("next.noFill")}</span>
                       </>
                     ) : `${row.fillPercent} %`}
                   </td>
@@ -299,6 +311,7 @@ function NextEventsTable({ rows }: { rows: NextEventRow[] }) {
 }
 
 function UsageTable({ id, title, intro, details, rows }: { id: string; title: string; intro?: string; details?: ReactNode; rows: (UsageRow | { key: string; label: string; value: string | number })[] }) {
+  const t = useTranslations("operatorStats")
   return (
     <section className="space-y-2" aria-labelledby={id}>
       <h3 id={id} className="text-sm font-semibold text-gray-900">{title}</h3>
@@ -309,8 +322,8 @@ function UsageTable({ id, title, intro, details, rows }: { id: string; title: st
           <caption className="sr-only">{title}</caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">Indicateur</th>
-              <th scope="col" className="px-4 py-2 font-medium text-right">Valeur</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("usage.indicator")}</th>
+              <th scope="col" className="px-4 py-2 font-medium text-right">{t("usage.value")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">

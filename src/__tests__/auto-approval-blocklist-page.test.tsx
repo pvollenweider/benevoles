@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 import type { ReactElement, ReactNode } from "react"
 
 // The super admin sign-up page shows « Validation automatique des nouveaux espaces » on the hosted
@@ -11,6 +11,8 @@ import type { ReactElement, ReactNode } from "react"
 const auth = vi.hoisted(() => vi.fn())
 const hosted = vi.hoisted(() => vi.fn())
 const readAuto = vi.hoisted(() => vi.fn())
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("@/auth", () => ({ auth }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn((url: string) => { throw new Error(`NEXT_REDIRECT:${url}`) }) }))
 vi.mock("@/lib/prisma", () => ({ prisma: { signupBlock: { findMany: vi.fn(async () => []) } } }))

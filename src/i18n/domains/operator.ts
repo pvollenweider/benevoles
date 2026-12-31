@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import operatorBeta from "../../../messages/fr/operator/operator-beta.json"
+import operatorHealth from "../../../messages/fr/operator/operator-health.json"
+import operatorInactivity from "../../../messages/fr/operator/operator-inactivity.json"
+import operatorJournal from "../../../messages/fr/operator/operator-journal.json"
+import operatorLimits from "../../../messages/fr/operator/operator-limits.json"
+import operatorLoad from "../../../messages/fr/operator/operator-load.json"
+import operatorNewOrg from "../../../messages/fr/operator/operator-new-org.json"
+import operatorOrg from "../../../messages/fr/operator/operator-org.json"
+import operatorOrgs from "../../../messages/fr/operator/operator-orgs.json"
+import operatorProfile from "../../../messages/fr/operator/operator-profile.json"
+import operatorShell from "../../../messages/fr/operator/operator-shell.json"
+import operatorSignup from "../../../messages/fr/operator/operator-signup.json"
+import operatorStats from "../../../messages/fr/operator/operator-stats.json"
+import operatorUpdates from "../../../messages/fr/operator/operator-updates.json"
+import operatorVideos from "../../../messages/fr/operator/operator-videos.json"
+
+/** The views of messages/fr/operator/, one file each. */
+export const operatorViews = {
+  operatorBeta,
+  operatorHealth,
+  operatorInactivity,
+  operatorJournal,
+  operatorLimits,
+  operatorLoad,
+  operatorNewOrg,
+  operatorOrg,
+  operatorOrgs,
+  operatorProfile,
+  operatorShell,
+  operatorSignup,
+  operatorStats,
+  operatorUpdates,
+  operatorVideos,
+}

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import Link from "next/link"
 import RequiredMark from "@/components/RequiredMark"
@@ -31,6 +32,7 @@ const URL = "/api/super-admin/auto-approval"
  * The section's single status region takes a short outcome after each action.
  */
 export default function AutoApprovalSettings({ initial }: { initial: AutoApprovalView }) {
+  const t = useTranslations("operatorSignup")
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
@@ -48,9 +50,9 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
   const counters = autoApprovalCounterSentences(view)
 
   function untilProblem(): string | null {
-    if (!date) return "Indiquez une date de fin."
+    if (!date) return t("auto.missing")
     if (date < view.today || date > view.maxUntil) {
-      return `Choisissez une date entre aujourd'hui et le ${view.maxUntilLabel}.`
+      return t("auto.range", { max: view.maxUntilLabel })
     }
     return null
   }
@@ -76,7 +78,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ until }),
-    }), "Le changement n'a pas pu être enregistré.")
+    }), t("auto.failed"))
     setBusy(false)
     if (!result.ok) {
       if (result.status === 400) {
@@ -100,8 +102,8 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
     headingRef.current?.focus()
     const endLabel = result.data.untilLabel ?? autoApprovalDayLabel(until)
     announce(setOutcome, activating
-      ? `Validation automatique activée jusqu'au ${endLabel} inclus.`
-      : `Date de fin modifiée : jusqu'au ${endLabel} inclus.`)
+      ? t("auto.done", { end: endLabel })
+      : t("auto.changed", { end: endLabel }))
   }
 
   async function deactivate() {
@@ -109,7 +111,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
     setBusy(true)
     reset()
     setOutcome("")
-    const result = await requestJson<AutoApprovalView>(() => fetch(URL, { method: "DELETE" }), "La désactivation n'a pas pu être enregistrée.")
+    const result = await requestJson<AutoApprovalView>(() => fetch(URL, { method: "DELETE" }), t("auto.offFailed"))
     setBusy(false)
     if (!result.ok) {
       fail(result.error)
@@ -119,7 +121,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
     setShowForm(false)
     setDate("")
     headingRef.current?.focus()
-    announce(setOutcome, "Validation automatique désactivée.")
+    announce(setOutcome, t("auto.off"))
   }
 
   async function dismissNotice() {
@@ -127,7 +129,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
     setBusy(true)
     reset()
     setOutcome("")
-    const result = await requestJson<AutoApprovalView>(() => fetch(`${URL}/dismiss`, { method: "POST" }), "L'avis n'a pas pu être masqué.")
+    const result = await requestJson<AutoApprovalView>(() => fetch(`${URL}/dismiss`, { method: "POST" }), t("auto.dismissFailed"))
     setBusy(false)
     if (!result.ok) {
       fail(result.error)
@@ -135,21 +137,21 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
     }
     setView(result.data)
     headingRef.current?.focus()
-    announce(setOutcome, "Avis masqué.")
+    announce(setOutcome, t("auto.dismissed"))
   }
 
   const chosenLabel = date ? autoApprovalDayLabel(date) : ""
   const recap = {
     title: confirming === "change"
-      ? `Fixer la fin au ${chosenLabel} inclus ?`
-      : `Activer la validation automatique jusqu'au ${chosenLabel} inclus ?`,
+      ? t("auto.confirmChange", { end: chosenLabel })
+      : t("auto.confirm", { end: chosenLabel }),
     lines: [
-      "Un espace créé par l'inscription est validé tout seul 5 à 10 minutes après l'activation du compte de son responsable, sans aucune vérification.",
-      `Au plus ${view.budgetCeiling} validations par jour : atteint, le plafond coupe l'option et vous alerte.`,
-      "Les espaces déjà en attente restent à valider à la main.",
+      t("auto.lines.alone"),
+      t("auto.lines.ceiling", { count: view.budgetCeiling }),
+      t("auto.lines.waiting"),
     ],
-    warning: "Personne ne regarde les nouveaux espaces pendant ce temps.",
-    confirmLabel: confirming === "change" ? "Enregistrer" : "Activer",
+    warning: t("auto.warning"),
+    confirmLabel: confirming === "change" ? t("auto.save") : t("auto.activate"),
     danger: false,
   }
 
@@ -160,7 +162,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
   return (
     <section id="validation-automatique" aria-labelledby={`${id}-title`} className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
       <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">
-        Validation automatique des nouveaux espaces
+        {t("auto.title")}
       </h2>
       <p className="text-sm text-gray-800">{stateSentence}</p>
       {counters.length > 0 && (
@@ -185,7 +187,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
             aria-disabled={busy || undefined}
             className="mt-2 inline-flex min-h-6 items-center px-1 text-sm font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Masquer cet avis
+            {t("auto.dismiss")}
           </button>
         </div>
       )}
@@ -208,7 +210,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
             aria-disabled={busy || undefined}
             className={secondary}
           >
-            Modifier la date de fin
+            {t("auto.modify")}
           </button>
           <button
             type="button"
@@ -216,17 +218,17 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
             aria-disabled={busy || undefined}
             className={`text-sm px-4 py-2 rounded-xl font-medium border border-red-300 text-red-700 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${busy ? "cursor-wait" : ""}`}
           >
-            Désactiver maintenant
+            {t("auto.turnOff")}
           </button>
         </div>
       ) : (
         <form noValidate onSubmit={openConfirmation} className="space-y-3">
           <div>
             <label htmlFor={`${id}-until`} className="block text-sm font-medium text-gray-900 mb-1">
-              Jusqu&apos;au <RequiredMark />
+              {t("auto.until")} <RequiredMark />
             </label>
             <p id={`${id}-hint`} className="text-xs text-gray-700 mb-1">
-              Dernier jour inclus. Au plus tard le {view.maxUntilLabel} ({AUTO_APPROVAL_MAX_DAYS} jours au plus).
+              {t("auto.hint", { max: view.maxUntilLabel, days: AUTO_APPROVAL_MAX_DAYS })}
             </p>
             <input
               id={`${id}-until`}
@@ -245,7 +247,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="submit" aria-disabled={busy || undefined} className={`${primary} ${busy ? "cursor-wait" : ""}`}>
-              {view.state === "on" ? "Enregistrer la date de fin" : "Activer"}
+              {view.state === "on" ? t("auto.saveDate") : t("auto.activate")}
             </button>
             {view.state === "on" && (
               <button
@@ -259,7 +261,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
                 }}
                 className={secondary}
               >
-                Annuler
+                {t("auto.cancel")}
               </button>
             )}
           </div>
@@ -270,7 +272,7 @@ export default function AutoApprovalSettings({ initial }: { initial: AutoApprova
 
       <p>
         <Link href={AUTO_APPROVAL_REVIEW_HREF} className="inline-flex min-h-6 items-center px-1 text-sm text-blue-700 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          Voir les espaces validés automatiquement, à relire
+          {t("auto.review")}
         </Link>
       </p>
 

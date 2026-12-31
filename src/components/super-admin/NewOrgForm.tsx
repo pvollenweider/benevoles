@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
 import { announce } from "@/lib/announce"
@@ -12,6 +13,7 @@ import { useRouter } from "next/navigation"
 import { looksLikeEmail } from "@/lib/email-format"
 
 export default function NewOrgForm() {
+  const t = useTranslations("operatorNewOrg")
   const router = useRouter()
   const [name, setName] = useState("")
   const [adminEmail, setAdminEmail] = useState("")
@@ -30,22 +32,22 @@ export default function NewOrgForm() {
   async function copyLink(url: string) {
     try {
       await navigator.clipboard.writeText(url)
-      announce(setCopied, "Lien copié.")
+      announce(setCopied, t("copied"))
     } catch {
-      announce(setCopied, "Copie impossible : sélectionnez le lien et copiez-le.")
+      announce(setCopied, t("copyFailed"))
     }
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (name.trim().length < 2) { fail("Indiquez le nom de l'organisation (2 caractères au moins).", "name", document.getElementById(`${id}-name`)); return }
-    if (!adminName.trim()) { fail("Indiquez le nom de l'organisateur.", "adminName", document.getElementById(`${id}-adminName`)); return }
-    if (!looksLikeEmail(adminEmail.trim())) { fail("Indiquez une adresse email complète.", "adminEmail", document.getElementById(`${id}-adminEmail`)); return }
+    if (name.trim().length < 2) { fail(t("errors.name"), "name", document.getElementById(`${id}-name`)); return }
+    if (!adminName.trim()) { fail(t("errors.adminName"), "adminName", document.getElementById(`${id}-adminName`)); return }
+    if (!looksLikeEmail(adminEmail.trim())) { fail(t("errors.adminEmail"), "adminEmail", document.getElementById(`${id}-adminEmail`)); return }
     const outcome = await run<{ org: { id: string; name: string }; inviteUrl: string }>(() => fetch("/api/super-admin/organizations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: name.trim(), adminEmail: adminEmail.trim(), adminName: adminName.trim() }),
-    }), { silent: true, fallback: "Erreur lors de la création de l'organisation." })
+    }), { silent: true, fallback: t("errors.create") })
     if (!outcome.ok) {
       const onEmail = outcome.status === 409
       fail(outcome.error, onEmail ? "adminEmail" : undefined, onEmail ? document.getElementById(`${id}-adminEmail`) : null)
@@ -58,14 +60,14 @@ export default function NewOrgForm() {
     if (inviteSent === "sending" || inviteSent === "sent") return
     setInviteSent("sending")
     setInviteError(null)
-    const outcome = await requestJson<{ sent: boolean; emailError: string | null; inviteUrl: string }>(() => fetch(`/api/super-admin/organizations/${orgId}/send-invite`, { method: "POST" }), "L'invitation n'a pas pu être envoyée.")
+    const outcome = await requestJson<{ sent: boolean; emailError: string | null; inviteUrl: string }>(() => fetch(`/api/super-admin/organizations/${orgId}/send-invite`, { method: "POST" }), t("invite.failed"))
     if (!outcome.ok) { setInviteError(outcome.error); setInviteSent("error"); return }
     // Sending rotates the token (#269): the link on screen must be the new one, or it is dead —
     // whether or not the email itself went out.
     const { sent, emailError, inviteUrl } = outcome.data
     setResult((r) => (r ? { ...r, inviteUrl } : r))
     setLinkRenewed(true)
-    if (!sent) setInviteError(`${emailError ?? "L'email n'a pas pu être envoyé."} Le lien ci-dessus a été renouvelé : copiez celui-ci.`)
+    if (!sent) setInviteError(t("invite.renewed", { error: emailError ?? t("invite.notSent") }))
     setInviteSent(sent ? "sent" : "error")
   }
 
@@ -73,23 +75,23 @@ export default function NewOrgForm() {
     return (
       <div className="space-y-5">
         <div>
-          <h1 ref={doneHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Organisation créée</h1>
+          <h1 ref={doneHeadingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("done.title")}</h1>
           <p className="text-sm text-gray-500 mt-1">
-            L'organisation <strong>{result.orgName}</strong> et son premier organisateur ont été créés.
+            {t.rich("done.text", { name: result.orgName, strong: (chunks) => <strong>{chunks}</strong> })}
           </p>
         </div>
 
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
           <p className="text-sm font-semibold text-blue-900">
-            Lien d'invitation — à envoyer à l'organisateur
+            {t("done.link")}
           </p>
           <p className="text-xs text-blue-700">
-            Ce lien est valable 7 jours. Il sera révoqué dès que le mot de passe sera créé.
+            {t("done.validity")}
           </p>
           <div className="flex items-center gap-2">
             <input
               readOnly
-              aria-label="Lien d'invitation (lecture seule)"
+              aria-label={t("done.linkLabel")}
               value={result.inviteUrl}
               className="flex-1 font-mono text-xs bg-white border border-gray-500 rounded-lg px-3 py-2 text-blue-900 select-all"
               onClick={(e) => (e.target as HTMLInputElement).select()}
@@ -99,14 +101,14 @@ export default function NewOrgForm() {
               onClick={() => void copyLink(result.inviteUrl)}
               className="text-xs bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 shrink-0"
             >
-              Copier
+              {t("done.copy")}
             </button>
           </div>
           <p role="status" className={copied ? "text-xs text-blue-900" : "sr-only"}>{copied}</p>
           {linkRenewed && <p aria-hidden="true" className="text-xs text-blue-900">{RESENT_LINK_NOTICE}</p>}
           <div className="pt-1 space-y-2">
-            <p role="status" className={inviteSent === "sent" ? "text-sm text-green-800 font-medium" : "sr-only"}>{inviteSent === "sent" ? `Invitation envoyée par email. ${RESENT_LINK_NOTICE}` : ""}</p>
-            <p role="alert" className={inviteSent === "error" ? "text-sm text-red-800" : "sr-only"}>{inviteSent === "error" ? `${inviteError ?? "Échec de l'envoi."} Vous pouvez réessayer ou copier le lien.` : ""}</p>
+            <p role="status" className={inviteSent === "sent" ? "text-sm text-green-800 font-medium" : "sr-only"}>{inviteSent === "sent" ? t("invite.sentNotice", { notice: RESENT_LINK_NOTICE }) : ""}</p>
+            <p role="alert" className={inviteSent === "error" ? "text-sm text-red-800" : "sr-only"}>{inviteSent === "error" ? t("invite.retryOrCopy", { error: inviteError ?? t("invite.sendFailed") }) : ""}</p>
             {/* Stays mounted once sent so the focus does not fall off the page. */}
             <button
               type="button"
@@ -114,7 +116,7 @@ export default function NewOrgForm() {
               onClick={() => void sendInvite(result.orgId)}
               className={`text-sm ${inviteSent === "sent" ? "text-gray-600" : "text-blue-700 underline hover:text-blue-900"} aria-disabled:cursor-default`}
             >
-              {inviteSent === "sending" ? "Envoi en cours…" : inviteSent === "sent" ? "Invitation envoyée" : inviteSent === "error" ? "Réessayer l'envoi" : "Envoyer l'invitation par email"}
+              {inviteSent === "sending" ? t("invite.sending") : inviteSent === "sent" ? t("invite.sent") : inviteSent === "error" ? t("invite.retry") : t("invite.send")}
             </button>
           </div>
         </div>
@@ -125,7 +127,7 @@ export default function NewOrgForm() {
             onClick={() => router.push("/super-admin/organizations")}
             className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700"
           >
-            Retour à la liste
+            {t("done.back")}
           </button>
           <button
             type="button"
@@ -141,7 +143,7 @@ export default function NewOrgForm() {
             }}
             className="text-sm px-4 py-2 text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl"
           >
-            Créer une autre organisation
+            {t("done.another")}
           </button>
         </div>
       </div>
@@ -151,49 +153,49 @@ export default function NewOrgForm() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Nouvelle organisation</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Créez une organisation et son premier organisateur. Un lien d’invitation lui permettra de choisir son mot de passe.
+          {t("intro")}
         </p>
       </div>
 
       <form onSubmit={submit} noValidate className="bg-white border border-gray-200 rounded-xl p-5 space-y-4 max-w-lg">
-        <p aria-hidden="true" className="text-xs text-gray-600">* champ obligatoire</p>
+        <p aria-hidden="true" className="text-xs text-gray-600">{t("required")}</p>
         <div>
-          <p className="text-xs font-semibold text-gray-600 mb-3">Organisation</p>
+          <p className="text-xs font-semibold text-gray-600 mb-3">{t("organisation.title")}</p>
           <Field
             id={`${id}-name`}
-            label="Nom de l'organisation"
+            label={t("organisation.name")}
             required
             value={name}
             onChange={setName}
-            placeholder="Association des Bénévoles de Lyon"
+            placeholder={t("organisation.example")}
             invalid={isInvalid("name")}
             errorId={`${id}-error`}
           />
         </div>
 
         <div>
-          <p className="text-xs font-semibold text-gray-600 mb-3">Premier organisateur</p>
+          <p className="text-xs font-semibold text-gray-600 mb-3">{t("admin.title")}</p>
           <div className="space-y-3">
             <Field
               id={`${id}-adminName`}
-              label="Nom complet"
+              label={t("admin.name")}
               required
               value={adminName}
               onChange={setAdminName}
-              placeholder="Marie Dupont"
+              placeholder={t("admin.nameExample")}
               invalid={isInvalid("adminName")}
               errorId={`${id}-error`}
             />
             <Field
               id={`${id}-adminEmail`}
-              label="Adresse email"
+              label={t("admin.email")}
               type="email"
               required
               value={adminEmail}
               onChange={setAdminEmail}
-              placeholder="marie@asso.org"
+              placeholder={t("admin.emailExample")}
               invalid={isInvalid("adminEmail")}
               errorId={`${id}-error`}
             />
@@ -208,14 +210,14 @@ export default function NewOrgForm() {
             onClick={() => router.push("/super-admin/organizations")}
             className="text-sm px-4 py-2 text-gray-600 hover:text-gray-900"
           >
-            Annuler
+            {t("cancel")}
           </button>
           <button
             type="submit"
             aria-disabled={submitting || undefined}
             className="bg-blue-600 text-white text-sm px-4 py-2 rounded-xl font-medium hover:bg-blue-700 aria-disabled:cursor-wait"
           >
-            {submitting ? "Création…" : "Créer l'organisation"}
+            {submitting ? t("creating") : t("create")}
           </button>
         </div>
       </form>

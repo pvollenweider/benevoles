@@ -51,6 +51,7 @@ import { accountViews } from "./domains/account"
 import { communicationViews } from "./domains/communication"
 import { eventsViews } from "./domains/events"
 import { membersViews } from "./domains/members"
+import { operatorViews } from "./domains/operator"
 import { planningViews } from "./domains/planning"
 import { registrationsViews } from "./domains/registrations"
 import { settingsViews } from "./domains/settings"
@@ -58,8 +59,8 @@ import { workspaceViews } from "./domains/workspace"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
-/** The organisers' screens: one file per view, in a folder per domain, with one index per domain. */
-export const organiserViews = { ...accountViews, ...communicationViews, ...eventsViews, ...membersViews, ...planningViews, ...registrationsViews, ...settingsViews, ...workspaceViews }
+/** The organisers' and the operator's screens: one file per view, in a folder per domain, with one index per domain. */
+export const organiserViews = { ...accountViews, ...communicationViews, ...eventsViews, ...membersViews, ...operatorViews, ...planningViews, ...registrationsViews, ...settingsViews, ...workspaceViews }
 
 /**
  * The catalogue (#648): one folder per language, one file per area. French is the reference: its

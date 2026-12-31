@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useId } from "react"
 import { announce } from "@/lib/announce"
 import { requestJson } from "@/lib/use-submit"
@@ -33,6 +34,7 @@ export default function ProductUpdatesManager({
   /** One per released version, newest first (#762): what « Préremplir » puts in the fields. */
   drafts?: ProductUpdateDraft[]
 }) {
+  const t = useTranslations("operatorUpdates")
   const [sends, setSends] = useState(initialSends)
   const [subject, setSubject] = useState("")
   const [content, setContent] = useState("")
@@ -66,7 +68,7 @@ export default function ProductUpdatesManager({
     setSubject(draft.subject)
     setContent(draft.content)
     setError(null)
-    announce(setAnnouncement, `Objet et contenu préremplis depuis la version ${draft.version}. Relisez-les avant l'envoi.`)
+    announce(setAnnouncement, t("prefilled", { version: draft.version }))
   }
 
   function prefill() {
@@ -86,7 +88,7 @@ export default function ProductUpdatesManager({
 
   async function sendTest() {
     if (sendingTest || sending) return
-    if (!canSend) { missingFields("Indiquez un objet et un contenu avant d'envoyer un test."); return }
+    if (!canSend) { missingFields(t("test.missing")); return }
     setSendingTest(true)
     setError(null)
     const email = testEmail.trim()
@@ -94,15 +96,15 @@ export default function ProductUpdatesManager({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(email ? { subject, content, email } : { subject, content }),
-    }), "L'email de test n'a pas pu être envoyé.")
+    }), t("test.failed"))
     setSendingTest(false)
     if (!result.ok) { setError(result.error); return }
-    announce(setAnnouncement, email ? `Email de test envoyé à ${email}.` : "Email de test envoyé à votre propre adresse.")
+    announce(setAnnouncement, email ? t("test.sentTo", { email }) : t("test.sentToYou"))
   }
 
   function sendBroadcast() {
     if (sendingTest || sending) return
-    if (!canSend) { missingFields("Indiquez un objet et un contenu avant d'envoyer."); return }
+    if (!canSend) { missingFields(t("send.missing")); return }
     setError(null)
     setSendError(null)
     setConfirming(true)
@@ -115,14 +117,14 @@ export default function ProductUpdatesManager({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject, content }),
-    }), "La communication n'a pas pu être envoyée.")
+    }), t("send.failed"))
     setSending(false)
     // A failure stays in the dialog with « Réessayer »; the message is kept.
     if (!result.ok) { setSendError(result.error); return }
     const send = result.data
     setConfirming(false)
     setSends((prev) => [send, ...prev])
-    announce(setAnnouncement, `Communication envoyée à ${send.successCount}/${send.recipientCount} destinataire${send.recipientCount > 1 ? "s" : ""}.`)
+    announce(setAnnouncement, t("send.done", { sent: send.successCount, count: send.recipientCount }))
     setSubject("")
     setContent("")
   }
@@ -138,18 +140,18 @@ export default function ProductUpdatesManager({
       )}
 
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Communications admin</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
         <p className="text-sm text-gray-500">
-          {recipientCount} organisateur{recipientCount > 1 ? "s" : ""} abonné{recipientCount > 1 ? "s" : ""} à ces communications.
+          {t("subscribers", { count: recipientCount })}
         </p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-gray-900">Nouveau message</h2>
+          <h2 className="text-sm font-semibold text-gray-900">{t("new")}</h2>
           {drafts.length > 0 && (
             <div>
-              <label htmlFor={draftId} className="block text-xs font-medium text-gray-600 mb-1">Partir des nouveautés de la version</label>
+              <label htmlFor={draftId} className="block text-xs font-medium text-gray-600 mb-1">{t("from")}</label>
               <div className="flex flex-wrap items-stretch gap-2">
                 <select
                   id={draftId}
@@ -167,16 +169,16 @@ export default function ProductUpdatesManager({
                   onClick={prefill}
                   className="text-sm text-gray-700 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  Préremplir
+                  {t("prefill")}
                 </button>
               </div>
               <p id={draftHintId} className="mt-1 text-xs text-gray-600">
-                Reprend l&apos;essentiel de la version et un lien vers la page Nouveautés ; vous pouvez tout modifier avant l&apos;envoi.
+                {t("prefillHint")}
               </p>
             </div>
           )}
           <div>
-            <label htmlFor={subjectId} className="block text-xs font-medium text-gray-600 mb-1">Objet<RequiredMark /></label>
+            <label htmlFor={subjectId} className="block text-xs font-medium text-gray-600 mb-1">{t("subject")}<RequiredMark /></label>
             <input
               id={subjectId}
               type="text"
@@ -184,13 +186,13 @@ export default function ProductUpdatesManager({
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               maxLength={150}
-              placeholder="Nouveautés de septembre, ou toute autre communication"
+              placeholder={t("subjectExample")}
               className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
             />
           </div>
           <div>
             <label htmlFor={contentId} className="block text-xs font-medium text-gray-600 mb-1">
-              Contenu (Markdown : titres avec #, **gras**, *italique*, ~~barré~~, listes avec « - » ou « 1. », citations avec «{" > "}», `code`, tableaux, liens [texte](url))
+              {t("content")}
             </label>
             <textarea
               id={contentId}
@@ -205,14 +207,14 @@ export default function ProductUpdatesManager({
           <p role="alert" className={error ? "text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2" : "sr-only"}>{error ?? ""}</p>
           <div>
             <label htmlFor={testEmailId} className="block text-xs font-medium text-gray-600 mb-1">
-              Adresse du test (optionnel — sinon envoyé à vous-même)
+              {t("test.address")}
             </label>
             <input
               id={testEmailId}
               type="email"
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
-              placeholder="prenom@example.com"
+              placeholder={t("test.example")}
               maxLength={255}
               className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
             />
@@ -224,7 +226,7 @@ export default function ProductUpdatesManager({
               aria-disabled={!canSend || sendingTest || sending || undefined}
               className="text-sm text-gray-700 border border-gray-300 px-4 py-2 rounded-full hover:bg-gray-50 aria-disabled:opacity-60 transition-colors"
             >
-              {sendingTest ? "Envoi…" : "Envoyer un test"}
+              {sendingTest ? t("sending") : t("test.send")}
             </button>
             <button
               type="button"
@@ -232,28 +234,28 @@ export default function ProductUpdatesManager({
               aria-disabled={!canSend || sending || sendingTest || undefined}
               className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-700 aria-disabled:cursor-not-allowed transition-colors"
             >
-              {sending ? "Envoi…" : `Envoyer (${recipientCount})`}
+              {sending ? t("sending") : t("send.button", { count: recipientCount })}
             </button>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <h2 className="text-sm font-semibold text-gray-900 mb-3">Aperçu</h2>
+          <h2 className="text-sm font-semibold text-gray-900 mb-3">{t("preview")}</h2>
           {content.trim() ? (
             <div
               className="prose prose-sm max-w-none text-gray-800"
               dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }}
             />
           ) : (
-            <p className="text-sm text-gray-500">L&apos;aperçu du contenu s&apos;affiche ici.</p>
+            <p className="text-sm text-gray-500">{t("previewEmpty")}</p>
           )}
         </div>
       </div>
 
       <div>
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">Historique des envois</h2>
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">{t("history.title")}</h2>
         {sends.length === 0 ? (
-          <p className="text-sm text-gray-500">Aucun envoi pour l&apos;instant.</p>
+          <p className="text-sm text-gray-500">{t("history.none")}</p>
         ) : (
           <ul className="space-y-1.5" role="list">
             {sends.map((s) => (
@@ -263,7 +265,7 @@ export default function ProductUpdatesManager({
                   <p className="text-xs text-gray-500">{fmtDateTime(s.createdAt)}</p>
                 </div>
                 <span className="text-xs text-gray-500 flex-shrink-0 whitespace-nowrap">
-                  {s.successCount}/{s.recipientCount} envoyé{s.recipientCount > 1 ? "s" : ""}
+                  {t("history.sent", { sent: s.successCount, count: s.recipientCount })}
                 </span>
               </li>
             ))}

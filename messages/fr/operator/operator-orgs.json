@@ -1,0 +1,39 @@
+{
+  "failed": "La modification n'a pas été enregistrée.",
+  "deactivated": "Organisation « {name} » désactivée.",
+  "reactivated": "Organisation « {name} » réactivée.",
+  "title": "Organisations",
+  "count": "{count, plural, one {{count} organisation} other {{count} organisations}}",
+  "new": "+ Nouvelle organisation",
+  "review": {
+    "only": "Seuls les espaces validés automatiquement et pas encore relus sont affichés.",
+    "none": "Aucun espace à relire.",
+    "pending": "Validation automatique, à relire"
+  },
+  "seeAll": "Voir tous les espaces",
+  "activity": {
+    "only": "Seuls les espaces avec un événement en cours ou dans les 30 jours sont affichés.",
+    "filter": "Afficher seulement les espaces avec un événement en cours ou dans les 30 jours",
+    "none": "Aucun espace avec un événement en cours ou dans les 30 jours.",
+    "caption": "Organisations avec un événement en cours ou dans les 30 jours, triables par colonne"
+  },
+  "listTitle": "Liste des organisations",
+  "none": "Aucune organisation. Créez-en une pour commencer.",
+  "caption": "Organisations, triables par colonne",
+  "columns": {
+    "name": "Nom",
+    "state": "État",
+    "activity": "Activité",
+    "slug": "Slug",
+    "created": "Création",
+    "events": "Événements",
+    "admins": "Admins",
+    "members": "Membres",
+    "actions": "Actions"
+  },
+  "limit": "Plafond d'envoi atteint<span> par {name}</span>",
+  "detail": "Détail",
+  "toggleNamed": "{active, select, true {Désactiver} other {Réactiver}} l'organisation {name}",
+  "deactivate": "Désactiver",
+  "reactivate": "Réactiver"
+}

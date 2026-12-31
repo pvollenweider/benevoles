@@ -1,0 +1,35 @@
+{
+  "prefilled": "Objet et contenu préremplis depuis la version {version}. Relisez-les avant l'envoi.",
+  "test": {
+    "missing": "Indiquez un objet et un contenu avant d'envoyer un test.",
+    "failed": "L'email de test n'a pas pu être envoyé.",
+    "sentTo": "Email de test envoyé à {email}.",
+    "sentToYou": "Email de test envoyé à votre propre adresse.",
+    "address": "Adresse du test (optionnel — sinon envoyé à vous-même)",
+    "example": "prenom@example.com",
+    "send": "Envoyer un test"
+  },
+  "send": {
+    "missing": "Indiquez un objet et un contenu avant d'envoyer.",
+    "failed": "La communication n'a pas pu être envoyée.",
+    "done": "Communication envoyée à {sent}/{count} {count, plural, one {destinataire} other {destinataires}}.",
+    "button": "Envoyer ({count})"
+  },
+  "title": "Communications admin",
+  "subscribers": "{count, plural, one {{count} organisateur abonné} other {{count} organisateurs abonnés}} à ces communications.",
+  "new": "Nouveau message",
+  "from": "Partir des nouveautés de la version",
+  "prefill": "Préremplir",
+  "prefillHint": "Reprend l'essentiel de la version et un lien vers la page Nouveautés ; vous pouvez tout modifier avant l'envoi.",
+  "subject": "Objet",
+  "subjectExample": "Nouveautés de septembre, ou toute autre communication",
+  "content": "Contenu (Markdown : titres avec #, **gras**, *italique*, ~~barré~~, listes avec « - » ou « 1. », citations avec « > », `code`, tableaux, liens [texte](url))",
+  "sending": "Envoi…",
+  "preview": "Aperçu",
+  "previewEmpty": "L'aperçu du contenu s'affiche ici.",
+  "history": {
+    "title": "Historique des envois",
+    "none": "Aucun envoi pour l'instant.",
+    "sent": "{sent}/{count} {count, plural, one {envoyé} other {envoyés}}"
+  }
+}

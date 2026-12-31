@@ -1,0 +1,50 @@
+{
+  "title": "Organisations bientôt inactives",
+  "none": "Aucune organisation concernée.",
+  "region": "Organisations concernées",
+  "caption": "Organisations concernées, la plus proche de la première étape en premier",
+  "columns": {
+    "organisation": "Organisation",
+    "activity": "Dernière activité",
+    "event": "Dernier événement",
+    "used": "Utilisée",
+    "admins": "Organisateurs actifs",
+    "step": "Où elle en est",
+    "stepObserved": "Où elle en serait"
+  },
+  "yes": "Oui",
+  "neverUsed": "Jamais utilisée",
+  "deactivated": {
+    "title": "Désactivées faute d'activité",
+    "text": "Désactivées faute de réponse à la vérification d'inactivité. Leurs organisateurs peuvent les réactiver depuis la page de connexion ; leurs données sont gardées. L'effacement automatique, 90 jours après la désactivation, n'est pas activé : la date indiquée est celle qu'il suivrait.",
+    "since": "désactivée le {date}, effacement prévu le {erasure}",
+    "overdue": "désactivée le {date}, effacement prévu le {erasure} (échéance passée, effacement non activé)"
+  },
+  "exempt": {
+    "title": "Jamais désactivées automatiquement",
+    "text": "Exclues de la vérification par l'opérateur. Pour les y remettre, ouvrez la page de l'organisation."
+  },
+  "never": "Jamais",
+  "intro": "Après {months} mois sans activité et sans événement à venir, une organisation reçoit « Souhaitez-vous conserver votre espace ? », puis deux rappels ; un rappel ne part qu'une fois le message précédent accepté par le serveur d'envoi pour au moins un organisateur, au plus tôt {reminder} jours de calendrier après lui. Sans réponse, elle est désactivée au plus tôt {last} jours après l'envoi du dernier rappel, et jamais moins de {total} jours après l'envoi du premier ; ses organisateurs peuvent la réactiver eux-mêmes. Un message accepté pour aucun organisateur bloque la procédure : pas de désactivation tant qu'il n'est pas accepté.",
+  "mode": {
+    "off": "La vérification est désactivée (ORG_INACTIVITY=off).",
+    "on": "Mode actif : les emails partent et les désactivations ont lieu ; aucun espace n'est supprimé. La liste montre les organisations concernées dans les {days} prochains jours ou déjà concernées. La page de chaque organisation permet de reporter la vérification ou de l'en exclure.",
+    "report": "Mode observation : rien n'est envoyé, désactivé ni supprimé. La liste montre les organisations concernées dans les {days} prochains jours ou déjà concernées. La page de chaque organisation permet de reporter la vérification ou de l'en exclure."
+  },
+  "blocked": {
+    "few": "{count, plural, one {1 organisation dont la vérification est bloquée} other {{count} organisations dont la vérification est bloquée}} (<organisations></organisations>) : un message n'a été accepté pour aucun organisateur, ou la procédure a commencé avant le suivi des envois. Pas de désactivation tant que c'est le cas ; traitez-les depuis leur page.",
+    "many": "{count, plural, one {1 organisation dont la vérification est bloquée} other {{count} organisations dont la vérification est bloquée}} : un message n'a été accepté pour aucun organisateur, ou la procédure a commencé avant le suivi des envois. Pas de désactivation tant que c'est le cas ; traitez-les depuis leur page. Repérez-les par « Procédure bloquée » dans le tableau."
+  },
+  "unreachable": {
+    "on": "{count, plural, one {1 organisation n'a aucun organisateur joignable} other {{count} organisations n'ont aucun organisateur joignable}}{listed, select, yes { ({names})} other {}} : aucun organisateur actif, ou adresses refusées. Les messages de la vérification ne leur parviennent pas. Contactez-les autrement, ou reportez la vérification depuis leur page. Sans réponse, elles seront désactivées comme les autres.",
+    "report": "{count, plural, one {1 organisation n'a aucun organisateur joignable} other {{count} organisations n'ont aucun organisateur joignable}}{listed, select, yes { ({names})} other {}} : aucun organisateur actif, ou adresses refusées. Les messages de la vérification ne leur parviendraient pas. Contactez-les autrement, ou reportez la vérification depuis leur page. Sans réponse, elles seraient désactivées comme les autres."
+  },
+  "step": {
+    "postponed": "Reporté jusqu'au {date}.",
+    "zone": "(dates en heure de {zone})",
+    "paused": "Mode observation : la procédure est en pause.",
+    "first": "1er email le {date}",
+    "current": "{step} (depuis le {date})",
+    "currentAndNext": "{step} (depuis le {date}) ; ensuite : {next} le {nextDate}"
+  }
+}

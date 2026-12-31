@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@/i18n/testing-render"
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   loadHealth: vi.fn(),
 }))
 
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("@/auth", () => ({ auth: mocks.auth }))
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
@@ -11,7 +12,9 @@ import { getExactClientIp } from "@/lib/rate-limit"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Santé du service" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("operatorHealth"))("title") }
+}
 
 const LEVEL_STYLE: Record<HealthLevel, string> = {
   ok: "bg-green-100 text-green-900 border border-transparent",
@@ -22,6 +25,7 @@ const LEVEL_STYLE: Record<HealthLevel, string> = {
 
 /** Super-admin health page (#383): database, outbox, scheduled jobs, backups, migrations, configuration. */
 export default async function HealthPage() {
+  const t = await getTranslations("operatorHealth")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -29,23 +33,27 @@ export default async function HealthPage() {
   const { items, version, gitSha, checkedAt } = await loadHealth(getExactClientIp({ headers: await headers() }))
   const worst = worstLevel(items)
   const groups: { key: string; title: string; ids: (id: string) => boolean }[] = [
-    { key: "service", title: "Service", ids: (id) => id === "database" || id === "outbox" || id === "deferred-bounces" || id === "migrations" || id === "release" },
-    { key: "server", title: "Serveur", ids: (id) => id.startsWith("server:") },
-    { key: "jobs", title: "Tâches planifiées et sauvegardes", ids: (id) => id.startsWith("job:") },
-    { key: "config", title: "Configuration", ids: (id) => id.startsWith("config:") },
+    { key: "service", title: t("groups.service"), ids: (id) => id === "database" || id === "outbox" || id === "deferred-bounces" || id === "migrations" || id === "release" },
+    { key: "server", title: t("groups.server"), ids: (id) => id.startsWith("server:") },
+    { key: "jobs", title: t("groups.jobs"), ids: (id) => id.startsWith("job:") },
+    { key: "config", title: t("groups.config"), ids: (id) => id.startsWith("config:") },
   ]
 
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Santé du service</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <p className="text-sm text-gray-700 mt-1">
-          <span className="sr-only">État général : </span>
+          <span className="sr-only">{t("overall")} </span>
           <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium mr-2 ${LEVEL_STYLE[worst]}`}>{LEVEL_LABELS[worst]}</span>
           {healthHeadline(items)}
         </p>
         <p className="text-sm text-gray-600 mt-1">
-          Version {version}{gitSha ? ` (${gitSha.slice(0, 7)})` : ""}, vérifiée le <time dateTime={checkedAt.toISOString()}>{checkedAt.toLocaleString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>. Recharger la page relance les contrôles.
+          {t.rich(gitSha ? "checkedBuild" : "checked", {
+            version,
+            build: gitSha?.slice(0, 7) ?? "",
+            time: () => <time dateTime={checkedAt.toISOString()}>{checkedAt.toLocaleString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>,
+          })}
         </p>
       </div>
 
@@ -62,7 +70,7 @@ export default async function HealthPage() {
       })}
 
       <p className="text-sm text-gray-600">
-        Les sauvegardes et le test de restauration se signalent par <code className="text-[0.9em]">POST /api/cron/heartbeat</code> avec le secret des tâches planifiées ; la procédure est dans <code className="text-[0.9em]">docs/deploiement.md</code>.
+        {t.rich("heartbeat", { code: (chunks) => <code className="text-[0.9em]">{chunks}</code> })}
       </p>
     </div>
   )

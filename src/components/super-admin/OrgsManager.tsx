@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useState, useTransition } from "react"
 import { requestJson } from "@/lib/use-submit"
 import { announce } from "@/lib/announce"
@@ -82,6 +83,8 @@ const ACTIVITY_TONE: Record<EventActivityTone, string | null> = {
 }
 
 export default function OrgsManager({ initialOrgs, initialSort = { col: null, dir: "asc" }, filter = false, activityFilter = false, limitHits = [], limitHitsZone = "", limitHitsTruncated = false }: Props) {
+  const t = useTranslations("operatorOrgs")
+  const tLimits = useTranslations("operatorLimits")
   const hitOrgIds = new Set(limitHits.map((g) => g.key))
   const router = useRouter()
   const [sort, setSort] = useState(initialSort)
@@ -124,11 +127,11 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ active: !org.active }),
-    }), "La modification n'a pas été enregistrée.")
+    }), t("failed"))
     setBusy(false)
     if (!result.ok) { setPendingError(result.error); return }
     setPending(null)
-    announce(setOutcome, org.active ? `Organisation « ${org.name} » désactivée.` : `Organisation « ${org.name} » réactivée.`)
+    announce(setOutcome, org.active ? t("deactivated", { name: org.name }) : t("reactivated", { name: org.name }))
     refresh()
   }
 
@@ -141,78 +144,78 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
       <p role="status" className="sr-only">{sortStatus}</p>
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Organisations</h1>
+          <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
           <p className="text-sm text-gray-500">
-            {orgs.length} organisation{orgs.length > 1 ? "s" : ""}
+            {t("count", { count: orgs.length })}
           </p>
         </div>
         <Link
           href="/super-admin/organizations/new"
           className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700"
         >
-          + Nouvelle organisation
+          {t("new")}
         </Link>
       </div>
 
       {filter && (
         <p className="text-sm text-gray-700">
-          Seuls les espaces validés automatiquement et pas encore relus sont affichés.{" "}
+          {t("review.only")}{" "}
           <Link href="/super-admin/organizations" className="inline-flex min-h-6 items-center px-1 text-blue-700 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Voir tous les espaces
+            {t("seeAll")}
           </Link>
         </p>
       )}
 
       {activityFilter ? (
         <p className="text-sm text-gray-700">
-          Seuls les espaces avec un événement en cours ou dans les 30 jours sont affichés.{" "}
+          {t("activity.only")}{" "}
           <Link href={allOrgsHref} className="inline-flex min-h-6 items-center px-1 text-blue-700 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Voir tous les espaces
+            {t("seeAll")}
           </Link>
         </p>
       ) : (
         <p className="text-sm text-gray-700">
           <Link href={activityFilterHref} className="inline-flex min-h-6 items-center px-1 text-blue-700 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Afficher seulement les espaces avec un événement en cours ou dans les 30 jours
+            {t("activity.filter")}
           </Link>
         </p>
       )}
 
       {limitHits.length > 0 && (
         <section aria-labelledby="send-limit-hits-heading" className="bg-white border border-gray-200 rounded-xl p-4">
-          <h2 id="send-limit-hits-heading" className="text-base font-semibold text-gray-900">Plafonds d&apos;envoi atteints</h2>
+          <h2 id="send-limit-hits-heading" className="text-base font-semibold text-gray-900">{tLimits("title")}</h2>
           <p className="text-sm text-gray-700 mt-0.5 mb-3">
-            Les {LIMIT_HITS_DAYS} derniers jours. Un email retenu part à la fin de la période du plafond (minute ou jour) ; un email refusé n&apos;est pas parti. {limitHitsZone}{limitHitsTruncated && ` ${TRUNCATED_SENTENCE}`}
+            {tLimits("intro", { days: LIMIT_HITS_DAYS, zone: limitHitsZone })}{limitHitsTruncated && ` ${TRUNCATED_SENTENCE}`}
           </p>
           <LimitHitsList groups={limitHits} />
         </section>
       )}
 
-      {limitHits.length > 0 && <h2 className="sr-only">Liste des organisations</h2>}
+      {limitHits.length > 0 && <h2 className="sr-only">{t("listTitle")}</h2>}
       {orgs.length === 0 ? (
         <div className="text-center py-16 text-gray-500">
           {filter
-            ? "Aucun espace à relire."
+            ? t("review.none")
             : activityFilter
-              ? "Aucun espace avec un événement en cours ou dans les 30 jours."
-              : "Aucune organisation. Créez-en une pour commencer."}
+              ? t("activity.none")
+              : t("none")}
         </div>
       ) : (
         // Focusable region so a keyboard user can scroll the table sideways on a narrow screen.
         <div tabIndex={0} role="region" aria-labelledby={captionId} className="bg-white border border-gray-200 rounded-xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <table className="w-full text-sm">
-            <caption id={captionId} className="sr-only">{activityFilter ? "Organisations avec un événement en cours ou dans les 30 jours, triables par colonne" : "Organisations, triables par colonne"}</caption>
+            <caption id={captionId} className="sr-only">{activityFilter ? t("activity.caption") : t("caption")}</caption>
             <thead className="bg-gray-50 text-xs text-gray-500">
               <tr>
-                <SortTh col="nom" label="Nom" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="etat" label="État" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="activite" label="Activité" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="slug" label="Slug" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="creation" label="Création" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="evenements" label="Événements" align="right" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="admins" label="Admins" align="right" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <SortTh col="membres" label="Membres" align="right" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
-                <th scope="col" className="text-right px-4 py-2 font-medium"><span className="sr-only">Actions</span></th>
+                <SortTh col="nom" label={t("columns.name")} sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="etat" label={t("columns.state")} sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="activite" label={t("columns.activity")} sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="slug" label={t("columns.slug")} sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="creation" label={t("columns.created")} sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="evenements" label={t("columns.events")} align="right" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="admins" label={t("columns.admins")} align="right" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <SortTh col="membres" label={t("columns.members")} align="right" sortCol={sort.col} sortDir={sort.dir} onSort={toggleSort} />
+                <th scope="col" className="text-right px-4 py-2 font-medium"><span className="sr-only">{t("columns.actions")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -232,7 +235,7 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
                           href={`/super-admin/organizations/${org.slug}#${LIMIT_HITS_ANCHOR}`}
                           className="block w-fit mt-1 py-0.5 text-xs text-blue-700 underline underline-offset-2 hover:text-blue-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         >
-                          Plafond d&apos;envoi atteint<span className="sr-only"> par {org.name}</span>
+                          {t.rich("limit", { name: org.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                         </Link>
                       </>
                     )}
@@ -249,7 +252,7 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
                     {org.autoApprovedAt && !org.autoApprovalReviewedAt && (
                       <>
                         <span className="sr-only">. </span>
-                        <span className="block mt-0.5 text-amber-800">Validation automatique, à relire</span>
+                        <span className="block mt-0.5 text-amber-800">{t("review.pending")}</span>
                       </>
                     )}
                   </td>
@@ -273,17 +276,17 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
                         href={`/super-admin/organizations/${org.slug}`}
                         className="text-xs text-gray-500 hover:text-blue-600"
                       >
-                        Détail
+                        {t("detail")}
                       </Link>
                       {/* A suspended organisation (#810) is only handled from its detail page. */}
                       {!org.suspendedAt && (
                         <button
                           type="button"
                           onClick={() => toggleActive(org)}
-                          aria-label={`${org.active ? "Désactiver" : "Réactiver"} l'organisation ${org.name}`}
+                          aria-label={t("toggleNamed", { active: String(org.active), name: org.name })}
                           className={`text-xs ${org.active ? "text-gray-600 hover:text-red-700" : "text-gray-600 hover:text-green-700"}`}
                         >
-                          {org.active ? "Désactiver" : "Réactiver"}
+                          {org.active ? t("deactivate") : t("reactivate")}
                         </button>
                       )}
                     </div>

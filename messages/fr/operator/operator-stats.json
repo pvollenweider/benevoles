@@ -1,0 +1,94 @@
+{
+  "title": "Statistiques",
+  "intro": "L'utilisation de la plateforme, toutes organisations confondues.",
+  "nav": {
+    "label": "Sections de la page",
+    "title": "Sur cette page"
+  },
+  "groups": {
+    "load": "Charge actuelle",
+    "growth": "Croissance et inscription"
+  },
+  "load": {
+    "title": "Charge par jour",
+    "intro": "Les barres donnent les créneaux (axe de gauche, les cinq plus gros événements de la période en couleur), la courbe le nombre d'événements avec au moins un créneau (axe de droite), et le passé grisé compte aussi les événements archivés.",
+    "details": "Événements publiés et archivés (les brouillons sont exclus, les événements non listés publiés comptent), créneaux non annulés, inscriptions actives sur ces créneaux, jours lus à l'heure de Zurich. Un événement compte sur une période dès qu'il y a au moins un créneau ; les cinq plus gros de la période affichée sont en couleur, les autres en gris. Une semaine et un mois sont découpés par jour, 6 mois et un an par semaine, avec une semaine qui commence aujourd'hui."
+  },
+  "ever": {
+    "title": "Depuis le début",
+    "intro": "Ce qui a été créé depuis le début, y compris ce qui a été supprimé depuis.",
+    "details": "Ces chiffres ne baissent jamais : une suppression, même d'une organisation entière, ne les diminue pas. Ils ont été initialisés le jour de leur mise en place à partir de ce que contenait la base ; ce qui avait été supprimé avant n'y figure pas."
+  },
+  "now": {
+    "title": "En ce moment",
+    "intro": "Ce que la base contient maintenant."
+  },
+  "signup": {
+    "title": "Inscription en libre-service",
+    "intro": "Ce qui dit si la validation à la main reste nécessaire.",
+    "details": "Les décisions comptent sur 12 mois (le journal de l'opérateur les garde un an) ; un envoi reporté plusieurs fois compte à chaque fois."
+  },
+  "source": {
+    "title": "Comment les espaces nous ont connus",
+    "intro": "La réponse facultative à « Comment avez-vous connu le site ? » du formulaire de demande d'espace.",
+    "details": "Pour les espaces créés par l'inscription en libre-service et encore présents. « Sans réponse » compte aussi les espaces créés avant que la question existe."
+  },
+  "details": "Comment ces chiffres sont calculés<span> : {topic}</span>",
+  "events": {
+    "now": "En cours aujourd'hui",
+    "within7": "Qui commencent dans les 7 jours",
+    "within30": "Qui commencent dans les 30 jours (7 jours compris)",
+    "open": "Inscriptions ouvertes maintenant",
+    "openings": "Ouvertures d'inscriptions prévues dans les 7 jours",
+    "title": "Événements",
+    "intro": "Événements publiés seulement, jours lus à l'heure de Zurich.",
+    "details": "Les brouillons et les archivés ne comptent pas ; les événements non listés (publiés) comptent. Les jours suivent Europe/Zurich, le fuseau des événements."
+  },
+  "activity": {
+    "title": "Activité des inscriptions",
+    "intro": "Chaque période est comparée à la précédente, de même durée.",
+    "details": "Toutes les inscriptions enregistrées comptent, quel que soit leur statut actuel. L'heure la plus chargée est lue à l'heure de Zurich.",
+    "caption": "Activité des inscriptions et comparaison avec la période précédente",
+    "period": "Période",
+    "registrations": "Inscriptions",
+    "comparison": "Comparaison",
+    "busiest": "Heure la plus chargée des 7 derniers jours",
+    "outbox": "Emails en attente dans la file d'envoi"
+  },
+  "next": {
+    "title": "Les 10 prochains événements",
+    "intro": "Événements publiés dont le dernier jour est aujourd'hui ou plus tard, par date de début.",
+    "details": "Le remplissage est le rapport entre les inscriptions confirmées et les places des créneaux non annulés. La situation suit les jours de Zurich. Aucune donnée sur les bénévoles.",
+    "caption": "Les 10 prochains événements, avec leur organisation, leurs dates, leur situation, leurs créneaux, leurs inscriptions et leur taux de remplissage",
+    "event": "Événement",
+    "dates": "Dates",
+    "situation": "Situation",
+    "shifts": "Créneaux",
+    "registrations": "Inscriptions",
+    "fill": "Remplissage",
+    "none": "Aucun événement publié à venir.",
+    "orgPage": "(fiche de l'organisation)",
+    "noFill": "non calculable, aucune place"
+  },
+  "usage": {
+    "indicator": "Indicateur",
+    "value": "Valeur"
+  },
+  "past": {
+    "title": "Événements terminés depuis plus de {years} ans",
+    "on": "La règle de conservation est active : ce qui reste à anonymiser, par organisation.",
+    "observed": "Observation : ce que la règle de conservation anonymiserait aujourd'hui, par organisation.",
+    "captionOn": "Ce qui reste à anonymiser, par organisation",
+    "captionObserved": "Ce que la règle anonymiserait aujourd'hui, par organisation",
+    "organisation": "Organisation",
+    "columns": {
+      "events": "Événements",
+      "registrations": "Inscriptions",
+      "members": "Membres",
+      "membersOnlyOld": "Membres sans événement depuis {years} ans",
+      "answers": "Réponses aux questions",
+      "invites": "Invitations",
+      "sectorLeaders": "Responsables de secteur"
+    }
+  }
+}

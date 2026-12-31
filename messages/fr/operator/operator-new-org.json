@@ -1,0 +1,50 @@
+{
+  "copied": "Lien copié.",
+  "copyFailed": "Copie impossible : sélectionnez le lien et copiez-le.",
+  "errors": {
+    "name": "Indiquez le nom de l'organisation (2 caractères au moins).",
+    "adminName": "Indiquez le nom de l'organisateur.",
+    "adminEmail": "Indiquez une adresse email complète.",
+    "create": "Erreur lors de la création de l'organisation."
+  },
+  "invite": {
+    "failed": "L'invitation n'a pas pu être envoyée.",
+    "renewed": "{error} Le lien ci-dessus a été renouvelé : copiez celui-ci.",
+    "sentNotice": "Invitation envoyée par email. {notice}",
+    "retryOrCopy": "{error} Vous pouvez réessayer ou copier le lien.",
+    "sending": "Envoi en cours…",
+    "sent": "Invitation envoyée",
+    "retry": "Réessayer l'envoi",
+    "send": "Envoyer l'invitation par email",
+    "notSent": "L'email n'a pas pu être envoyé.",
+    "sendFailed": "Échec de l'envoi."
+  },
+  "done": {
+    "title": "Organisation créée",
+    "text": "L'organisation <strong>{name}</strong> et son premier organisateur ont été créés.",
+    "link": "Lien d'invitation — à envoyer à l'organisateur",
+    "validity": "Ce lien est valable 7 jours. Il sera révoqué dès que le mot de passe sera créé.",
+    "linkLabel": "Lien d'invitation (lecture seule)",
+    "copy": "Copier",
+    "back": "Retour à la liste",
+    "another": "Créer une autre organisation"
+  },
+  "title": "Nouvelle organisation",
+  "intro": "Créez une organisation et son premier organisateur. Un lien d’invitation lui permettra de choisir son mot de passe.",
+  "required": "* champ obligatoire",
+  "organisation": {
+    "title": "Organisation",
+    "name": "Nom de l'organisation",
+    "example": "Association des Bénévoles de Lyon"
+  },
+  "admin": {
+    "title": "Premier organisateur",
+    "name": "Nom complet",
+    "nameExample": "Marie Dupont",
+    "email": "Adresse email",
+    "emailExample": "marie@asso.org"
+  },
+  "cancel": "Annuler",
+  "creating": "Création…",
+  "create": "Créer l'organisation"
+}
