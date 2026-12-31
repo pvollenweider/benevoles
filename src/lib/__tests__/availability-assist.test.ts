@@ -11,6 +11,7 @@ import { activePolicy, buildPolicy, type WorkloadPolicyValues } from "../workloa
 import { workloadModeOf } from "../workload-view"
 
 const fit = textsOf("availabilityFit")
+const assess = (ctx: AssistContext, c: CandidateInput) => assessCandidate(ctx, c, textsOf("workload"))
 
 const TZ = "Europe/Zurich"
 const DATES = ["2030-07-10", "2030-07-11", "2030-07-12"]
@@ -117,7 +118,7 @@ const person = (lastName: string, extra: Partial<CandidateInput> = {}): Candidat
 
 describe("assessCandidate", () => {
   it("adds up confirmed and pending hours apart from drafts, and the hours of the same day", () => {
-    const row = assessCandidate(warningsCtx(), person("Favre", {
+    const row = assess(warningsCtx(), person("Favre", {
       held: [held("a", "2030-07-11", "08:00", "12:00"), held("b", "2030-07-10", "08:00", "10:00", "pending"), held("c", "2030-07-12", "08:00", "11:00", "draft")],
     }))
     expect(row.minutes).toEqual({ confirmed: 240, pending: 120, draft: 180, committed: 360, sameDay: 240 })
@@ -127,28 +128,28 @@ describe("assessCandidate", () => {
   })
 
   it("names missions back to back without a break and missions that overlap", () => {
-    const row = assessCandidate(warningsCtx(), person("Rochat", { held: [held("a", "2030-07-11", "10:00", "14:00"), held("b", "2030-07-11", "19:00", "23:00")] }))
+    const row = assess(warningsCtx(), person("Rochat", { held: [held("a", "2030-07-11", "10:00", "14:00"), held("b", "2030-07-11", "19:00", "23:00")] }))
     expect(row.backToBack).toEqual(["Poste a"])
     expect(row.overlaps).toEqual(["Poste b"])
   })
 
   it("asks for an acknowledgement only when some minutes are declared unavailable", () => {
-    const refused = assessCandidate(warningsCtx(), person("Bonvin", { answer: answer([{ date: "2030-07-10", ranges: [] }, { date: "2030-07-11", ranges: [] }], 4) }))
+    const refused = assess(warningsCtx(), person("Bonvin", { answer: answer([{ date: "2030-07-10", ranges: [] }, { date: "2030-07-11", ranges: [] }], 4) }))
     expect(refused.fit.state).toBe("outside")
     expect(refused.ackKey).toContain("|req-1|4|")
-    expect(assessCandidate(warningsCtx(), person("Bonvin")).ackKey).toBeNull()
+    expect(assess(warningsCtx(), person("Bonvin")).ackKey).toBeNull()
   })
 
   it("uses the workload protection's own verdict: a new finding makes the person not eligible", () => {
     // Already 10:00-14:00 the same service day: 14:00-20:00 would make 10 h in a row (limit 6 h).
-    const row = assessCandidate(protectedCtx(), person("Morel", { held: [held("a", "2030-07-11", "10:00", "14:00")] }))
+    const row = assess(protectedCtx(), person("Morel", { held: [held("a", "2030-07-11", "10:00", "14:00")] }))
     expect(row.eligible).toBe(false)
     expect(row.workload[0]).toMatch(/missions d'affilée/)
     expect([row.shiftDay, row.serviceDay]).toEqual(["2030-07-11", true])
   })
 
   it("is eligible without findings under protection, and drafts are never judged as duty", () => {
-    const row = assessCandidate(protectedCtx(), person("Morel", { held: [held("a", "2030-07-11", "10:00", "14:00", "draft")] }))
+    const row = assess(protectedCtx(), person("Morel", { held: [held("a", "2030-07-11", "10:00", "14:00", "draft")] }))
     expect(row.eligible).toBe(true)
     expect(row.workload).toEqual([])
   })
@@ -156,19 +157,19 @@ describe("assessCandidate", () => {
   it("refuses without a birth date when the event protects minors", () => {
     const minors = activePolicy(buildPolicy({ ...values, minors: { apply: true, maxContinuousMinutes: 240, minBreakMinutes: 30, maxDailyMinutes: 480, minRestMinutes: 720 } } as WorkloadPolicyValues, TZ), EVENT)
     const ctx = { ...protectedCtx(), gate: { kind: "on" as const, policy: minors }, mode: { kind: "policy" as const, policy: minors } }
-    const row = assessCandidate(ctx, person("Gerber", { person: { birthDate: null } }))
+    const row = assess(ctx, person("Gerber", { person: { birthDate: null } }))
     expect(row.eligible).toBe(false)
     expect(row.workload[0]).toMatch(/date de naissance/)
   })
 
   it("refuses everyone while the policy is incomplete", () => {
-    const row = assessCandidate({ ...protectedCtx(), gate: { kind: "incomplete" }, mode: { kind: "incomplete" } }, person("Perrin"))
+    const row = assess({ ...protectedCtx(), gate: { kind: "incomplete" }, mode: { kind: "incomplete" } }, person("Perrin"))
     expect(row.eligible).toBe(false)
     expect(row.workload[0]).toMatch(/incomplète/)
   })
 
   it("gives non-blocking #465 warnings on an unprotected event", () => {
-    const row = assessCandidate(warningsCtx({ ...shift("2030-07-11", "12:00", "20:00"), name: "Bar" }), person("Meyer", { held: [held("a", "2030-07-11", "06:00", "12:00")] }))
+    const row = assess(warningsCtx({ ...shift("2030-07-11", "12:00", "20:00"), name: "Bar" }), person("Meyer", { held: [held("a", "2030-07-11", "06:00", "12:00")] }))
     expect(row.eligible).toBe(true)
     expect(row.workload.length).toBeGreaterThan(0)
   })
@@ -177,9 +178,9 @@ describe("assessCandidate", () => {
 describe("review flags on the cards", () => {
   it("says why an answer needs another look, a change after a publication included (#1146, lot C)", () => {
     const ctx = warningsCtx()
-    expect(assessCandidate(ctx, person("Morel", { reviewReason: "published" })).reviewReasons).toEqual(["published"])
-    expect(assessCandidate(ctx, person("Morel", { reviewReason: "merge" })).reviewReasons).toEqual(["merge"])
-    expect(assessCandidate(ctx, person("Morel")).reviewReasons).toEqual([])
+    expect(assess(ctx, person("Morel", { reviewReason: "published" })).reviewReasons).toEqual(["published"])
+    expect(assess(ctx, person("Morel", { reviewReason: "merge" })).reviewReasons).toEqual(["merge"])
+    expect(assess(ctx, person("Morel")).reviewReasons).toEqual([])
   })
 })
 
@@ -188,10 +189,10 @@ describe("sortCandidates and filterCandidates", () => {
   const free = answer([{ date: "2030-07-10", ranges: [] }, { date: "2030-07-11", ranges: [range("2030-07-11", "08:00", "22:00")] }])
   const none = answer([{ date: "2030-07-10", ranges: [] }, { date: "2030-07-11", ranges: [] }])
   const rows = [
-    assessCandidate(ctx, person("Zbinden", { answer: free, held: [held("a", "2030-07-12", "08:00", "16:00")] })),
-    assessCandidate(ctx, person("Aebi", { answer: none })),
-    assessCandidate(ctx, person("Muller", { answer: free })),
-    assessCandidate(ctx, person("Blanc")),
+    assess(ctx, person("Zbinden", { answer: free, held: [held("a", "2030-07-12", "08:00", "16:00")] })),
+    assess(ctx, person("Aebi", { answer: none })),
+    assess(ctx, person("Muller", { answer: free })),
+    assess(ctx, person("Blanc")),
   ]
 
   it("orders by name by default, deterministically", () => {

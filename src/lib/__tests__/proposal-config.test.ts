@@ -3,6 +3,7 @@
 
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
+import proposalAnswers from "../../../messages/fr/planning/proposal-answers.json"
 import { anotherSeed, canonicalConfig, changedParts, choicesKey, DEFAULT_PROPOSAL_SEED, configProblem, configShiftIds, inputParts, proposalConfigSchema, scrubPersonFromRun, staleSentence, stableStringify, type ProposalConfig } from "../proposal-config"
 import { tInput, tPerson, tShift, DATES } from "./fixtures/proposal-tiny"
 
@@ -30,13 +31,17 @@ describe("configuration", () => {
   })
 
   it("refuses duplicates, a reserve outside the scope, a shift in two categories and contradictory wishes", () => {
+    const said = (extra: Partial<ProposalConfig>) => {
+      const problem = configProblem(base(extra))
+      return problem && proposalAnswers.config[problem]
+    }
     expect(configProblem(base())).toBeNull()
-    expect(configProblem(base({ scope: { shiftIds: ["s1", "s1"], volunteerIds: ["a"] } }))).toMatch(/deux fois/)
-    expect(configProblem(base({ reserve: [{ shiftId: "s9", count: 1 }] }))).toMatch(/pas dans la sélection/)
-    expect(configProblem(base({ categories: [{ key: "a", name: "Scènes", shiftIds: ["s1"] }, { key: "b", name: "Parking", shiftIds: ["s1"] }] }))).toMatch(/deux catégories/)
-    expect(configProblem(base({ categories: [{ key: "a", name: "Scènes", shiftIds: ["s1"] }, { key: "b", name: "scènes", shiftIds: ["s2"] }] }))).toMatch(/même nom/)
-    expect(configProblem(base({ preferences: [{ volunteerId: "z", prefer: ["Bar"], avoid: [] }] }))).toMatch(/pas dans la sélection/)
-    expect(configProblem(base({ preferences: [{ volunteerId: "a", prefer: ["Bar"], avoid: ["Bar"] }] }))).toMatch(/à la fois/)
+    expect(said({ scope: { shiftIds: ["s1", "s1"], volunteerIds: ["a"] } })).toMatch(/deux fois/)
+    expect(said({ reserve: [{ shiftId: "s9", count: 1 }] })).toMatch(/pas dans la sélection/)
+    expect(said({ categories: [{ key: "a", name: "Scènes", shiftIds: ["s1"] }, { key: "b", name: "Parking", shiftIds: ["s1"] }] })).toMatch(/deux catégories/)
+    expect(said({ categories: [{ key: "a", name: "Scènes", shiftIds: ["s1"] }, { key: "b", name: "scènes", shiftIds: ["s2"] }] })).toMatch(/même nom/)
+    expect(said({ preferences: [{ volunteerId: "z", prefer: ["Bar"], avoid: [] }] })).toMatch(/pas dans la sélection/)
+    expect(said({ preferences: [{ volunteerId: "a", prefer: ["Bar"], avoid: ["Bar"] }] })).toMatch(/à la fois/)
   })
 
   it("names every shift it uses, and has one canonical form whatever the order", () => {

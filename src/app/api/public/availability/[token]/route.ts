@@ -11,10 +11,10 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { hashToken } from "@/lib/token-hash"
 import { isTokenShaped } from "@/lib/token-path"
 import { logEvent } from "@/lib/event-log"
-import { availabilitySubmissionSchema, submissionIssue } from "@/lib/event-availability"
+import { availabilitySubmissionSchema } from "@/lib/event-availability"
 import { saveAvailabilityAnswers } from "@/lib/event-availability-data"
 import { availabilityLinkView, resolveAvailabilityLink } from "@/lib/event-availability-server"
-import { frenchCollection } from "@/lib/availability-answer"
+import { frenchCollection, submissionAnswer } from "@/lib/availability-answer"
 import { queueAvailabilityChangeNotifications } from "@/lib/availability-change-notifications"
 import { randomUUID } from "node:crypto"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
@@ -72,7 +72,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ token: s
   if (response) return response
   const body = await req.json().catch(() => null)
   const parsed = availabilitySubmissionSchema.safeParse(body)
-  if (!parsed.success) return json(submissionIssue(parsed.error, body), 400)
+  if (!parsed.success) return json(submissionAnswer(parsed.error, body), 400)
   const result = await prisma.$transaction((tx) => saveAvailabilityAnswers(tx, { eventId: request.eventId, volunteerId: request.volunteerId, days: parsed.data.days, by: "volunteer", tokenHash: hashToken(token) }))
   if (!result.ok) return result.status === 404 ? notFound(null) : json({ error: result.error, ...result.refusal, ...(result.at ? { at: result.at } : {}) }, result.status)
   // Which dates changed, never the ranges (personal data stays out of the log).

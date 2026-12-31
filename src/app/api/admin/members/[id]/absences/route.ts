@@ -6,7 +6,8 @@ import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { orgTimeZone } from "@/lib/time-zone"
-import { ADMIN_ABSENCE_RANGE_ERRORS, todayInZone } from "@/lib/volunteer-absence"
+import { todayInZone } from "@/lib/volunteer-absence"
+import { frenchAbsences } from "@/lib/member-absence-answer"
 import { currentAbsences, previewAbsence, saveAbsence } from "@/lib/volunteer-absence-server"
 
 /**
@@ -63,7 +64,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (parsed.data.preview) {
     const out = await previewAbsence({ owner, raw, absenceId: parsed.data.absenceId, timeZone: timeZone, now })
     if (out.kind === "not_found") return notFoundResponse("Absence introuvable.")
-    if (out.kind === "invalid") return NextResponse.json({ error: ADMIN_ABSENCE_RANGE_ERRORS[out.error], code: out.error }, { status: 422 })
+    if (out.kind === "invalid") return NextResponse.json({ error: frenchAbsences(`refused.${out.error}`), code: out.error }, { status: 422 })
     return NextResponse.json({ range: out.range, cancel: out.cancel, keep: out.keep })
   }
 
@@ -73,6 +74,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     timeZone: timeZone, now,
   })
   if (out.kind === "not_found") return notFoundResponse("Absence introuvable.")
-  if (out.kind === "invalid") return NextResponse.json({ error: ADMIN_ABSENCE_RANGE_ERRORS[out.error], code: out.error }, { status: 422 })
+  if (out.kind === "invalid") return NextResponse.json({ error: frenchAbsences(`refused.${out.error}`), code: out.error }, { status: 422 })
   return NextResponse.json({ absence: out.absence, cancelled: out.cancelledLines, kept: out.keptLines, emailQueued: out.emailQueued })
 }

@@ -12,7 +12,8 @@ import { LIVE_STATUSES, OCCUPYING_STATUSES, isUniqueViolation, lockShifts } from
 import { cancelledFrom, planRestore, type RestoredStatus } from "./registration-restore"
 import { localDateTimeToUtc, orgTimeZone } from "./time-zone"
 import { generateToken } from "./utils"
-import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "./workload-guard"
+import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, WorkloadRefusalError } from "./workload-guard"
+import { frenchWorkloadAnswers, workloadRefusalBody } from "./workload-answer"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftOverrideError } from "./shift-override-server"
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
@@ -177,7 +178,7 @@ export async function restoreRegistration(db: OrgScopedPrisma, actor: LogActor, 
     if (e instanceof ShiftOverrideError) return { ok: false, httpStatus: 409, ...e.body() }
     if (e instanceof AvailabilityAckError) return { ok: false, httpStatus: 409, ...availabilityAckBody(e, name, "restore") }
     if (e instanceof WorkloadRefusalError) {
-      return { ok: false, httpStatus: 409, ...workloadRefusalBody(e.verdict, `Impossible de rétablir : le programme de ${name} ne respecterait plus les pauses et limites de charge de cet événement.`) }
+      return { ok: false, httpStatus: 409, ...workloadRefusalBody(e.verdict, frenchWorkloadAnswers("lead.restore", { name })) }
     }
     // A newer live registration of the same person on this shift (Registration_shift_volunteer_live_key, #264).
     if (isUniqueViolation(e)) return { ok: false, httpStatus: 409, error: ALREADY_LIVE }

@@ -8,10 +8,11 @@ import { committedDuty, lockWorkloadExclusive, readWorkloadPerson, workloadGateO
 import { parsePersonalLimits } from "./workload-personal"
 import {
   activePolicy, buildPolicy, checkPolicyValues, eventHorizon, evaluateWorkload, EXISTING_WARNING_SUGGESTIONS, newFindings, offDayApplies, parseWorkloadPolicy,
-  policyChangeNeedsScan, policyValues, WRITE_SECTIONS, workloadFindingMessage, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
+  policyChangeNeedsScan, policyValues, WRITE_SECTIONS, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
   type ActivePolicy, type DutyShift, type EventHorizon, type WorkloadPerson, type PolicyProblem, type WorkloadFinding, type WorkloadPolicy, type WorkloadPolicyValues,
 } from "./workload-policy"
 import { answeredProblems } from "./workload-policy-answer"
+import { findingSentence, frenchWorkloadAnswers } from "./workload-answer"
 
 /**
  * Settings of the workload protection (#1171), server only: the event's policy, its preview, the
@@ -56,7 +57,7 @@ export async function scanEventWorkload(db: Db, eventId: string, policy: ActiveP
   const out: PersonFindings[] = []
   for (const [volunteerId, { name, shifts, person }] of await commitmentsByPerson(db, eventId)) {
     const findings = evaluateWorkload(shifts, policy, person)
-    if (findings.length > 0) out.push({ volunteerId, name, findings, messages: findings.map((f) => workloadFindingMessage(f, policy)) })
+    if (findings.length > 0) out.push({ volunteerId, name, findings, messages: findings.map((f) => findingSentence(f, policy)) })
   }
   return out.sort(byName)
 }
@@ -161,9 +162,9 @@ export async function workloadProtectionOffered(organizationId: string, event: {
   return event.workloadProtectionEnabled || (await canAdoptBeta(organizationId, "workloadProtection"))
 }
 
-export const WORKLOAD_NOT_OFFERED = "La protection des pauses et de la charge n'est pas proposée pour cette organisation."
+export const WORKLOAD_NOT_OFFERED = frenchWorkloadAnswers("notOffered")
 
-export const WORKLOAD_NOT_ADOPTABLE = "La protection des pauses et de la charge ne peut pas être activée pour cette organisation."
+export const WORKLOAD_NOT_ADOPTABLE = frenchWorkloadAnswers("notAdoptable")
 
 export type WorkloadSetResult =
   | { ok: true; enabled: boolean; policy: WorkloadPolicy | null; changes: Record<string, { from: unknown; to: unknown }> }
@@ -216,11 +217,10 @@ export async function setWorkloadPolicy(db: Db, organizationId: string, eventId:
     if (policyChangeNeedsScan(prev, next)) {
       const findings = await scanEventWorkload(tx, eventId, activePolicy(next, event))
       if (findings.length > 0) {
-        const who = findings.length === 1 ? findings[0].name : `${findings.length} personnes`
         return {
           ok: false,
           status: 409,
-          error: `Ces limites ne sont pas respectées aujourd'hui par le programme de ${who}. Modifiez ces programmes ou les limites, puis enregistrez à nouveau : rien n'a été activé ni modifié.`,
+          error: frenchWorkloadAnswers("policy", { count: findings.length, name: findings[0].name }),
           findings: forPage(findings),
         }
       }
@@ -276,7 +276,7 @@ export async function personWorkloadReport(db: Db, volunteerId: string, eventIds
     if (gate.kind !== "on") continue
     const shifts = await committedDuty(db, event.id, volunteerId)
     const findings = evaluateWorkload(shifts, gate.policy, await readWorkloadPerson(db, event.id, volunteerId))
-    if (findings.length > 0) out.push({ eventId: event.id, eventTitle: event.title, messages: findings.map((f) => workloadFindingMessage(f, gate.policy)) })
+    if (findings.length > 0) out.push({ eventId: event.id, eventTitle: event.title, messages: findings.map((f) => findingSentence(f, gate.policy)) })
   }
   return out
 }
@@ -301,17 +301,16 @@ export async function eventDatesWorkloadCheck(tx: Db, eventId: string, next: { s
   const out: PersonFindings[] = []
   for (const [volunteerId, { name, shifts, person }] of await commitmentsByPerson(tx, eventId)) {
     const findings = newFindings(evaluateWorkload(shifts, gate.policy, person), evaluateWorkload(shifts, after, person))
-    if (findings.length > 0) out.push({ volunteerId, name, findings, messages: findings.map((f) => workloadFindingMessage(f, after)) })
+    if (findings.length > 0) out.push({ volunteerId, name, findings, messages: findings.map((f) => findingSentence(f, after)) })
   }
   return out.sort(byName)
 }
 
 /** The refusal of new dates, for the organiser: who, and the first new finding of each. */
 export function eventDatesRefusalBody(people: PersonFindings[]): { error: string; code: "workload"; workload: string[] } {
-  const who = people.length === 1 ? people[0].name : `${people.length} personnes`
   return {
-    error: `Dates non enregistrées : avec ces dates, le programme de ${who} ne respecterait plus la règle des jours sans mission de cet événement. Les dates précédentes sont gardées. Modifiez ces programmes ou la règle (Protection des pauses et de la charge), puis enregistrez à nouveau.`,
+    error: frenchWorkloadAnswers("dates", { count: people.length, name: people[0].name }),
     code: "workload",
-    workload: people.map((p) => `${p.name} : ${p.messages[0]}`),
+    workload: people.map((p) => frenchWorkloadAnswers("line", { name: p.name, problem: p.messages[0] })),
   }
 }

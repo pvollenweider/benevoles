@@ -13,7 +13,8 @@ import { notifySectorLeadersOfSignup } from "./sector-leaders"
 import { promoteNextInWaitlist } from "./waitlist"
 import { reportError } from "./report-error"
 import { lockShifts } from "./registration-capacity"
-import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "./workload-guard"
+import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, WorkloadRefusalError } from "./workload-guard"
+import { frenchWorkloadAnswers, workloadRefusalBody } from "./workload-answer"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "./shift-override-server"
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
@@ -181,7 +182,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
     if (e instanceof ShiftOverrideError) return { ok: false, httpStatus: 409, ...e.body() }
     if (e instanceof AvailabilityAckError) return { ok: false, httpStatus: 409, ...availabilityAckBody(e, name, "accept") }
     if (e instanceof WorkloadRefusalError) {
-      const body = workloadRefusalBody(e.verdict, `Acceptation impossible : le programme de ${name} ne respecterait plus les pauses et limites de charge de cet événement.`)
+      const body = workloadRefusalBody(e.verdict, frenchWorkloadAnswers("lead.accept", { name }))
       return { ok: false, httpStatus: 409, ...body }
     }
     throw e

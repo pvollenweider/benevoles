@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest"
 import { buildModel } from "../proposal-eligibility"
 import { buildReport, gapSentence, stateLabel } from "../proposal-explanations"
 import { compareScores, decidingLevel, personStats, type Score } from "../proposal-objectives"
-import { preflight, PREFLIGHT_MESSAGES } from "../proposal-preflight"
+import { preflight } from "../proposal-preflight"
 import { certificates, validateAssignments } from "../proposal-proofs"
 import { runProposalSearch, solveProposal, type ProposalAssignment } from "../proposal-solver"
 import { exhaustiveBest, tInput, tPerson, tShift, DATES } from "./fixtures/proposal-tiny"
@@ -109,7 +109,7 @@ describe("framing scenarios", () => {
   it("D01: nobody available refuses the computation with an action", () => {
     const r = preflight(tInput([tShift("s", D1, "09:00", "12:00")], [tPerson("a", { answer: null })]))
     expect(r).toMatchObject({ ok: false, code: "no_availability" })
-    expect(PREFLIGHT_MESSAGES.no_availability).toContain("Recueillez")
+    if (!r.ok) expect(r.message).toContain("Recueillez")
   })
 
   it("D02: with part of the team answered, a partial proposal is possible and said so", () => {

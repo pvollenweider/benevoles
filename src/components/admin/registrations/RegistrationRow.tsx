@@ -8,6 +8,7 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import StatusBadge from "../StatusBadge"
 import { contactPhoneLines } from "@/lib/contact-phone"
+import { workloadFactText } from "@/lib/workload-texts"
 import type { WorkloadNotice } from "@/lib/workload-view"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { spokenShortWhen } from "@/lib/spoken-time"
@@ -30,7 +31,7 @@ type Props = {
   answers: VolunteerAnswer[]
   /** Workload warnings (#465) of this volunteer. */
   /** The person's workload notices (#465 warnings, or #1171 protection findings when `workloadBlocks`). */
-  workload: Omit<WorkloadNotice, "fact">[]
+  workload: WorkloadNotice[]
   /** The event's protection is on (#1171): the notices are limits the event enforces, not warnings. */
   workloadBlocks?: boolean
   /** The other shift of an overlap the rule lets through (#986, #1467), same wording for both causes. */
@@ -42,6 +43,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
   const tShared = useTranslations("organiserCommon")
   const t = useTranslations("registrationList")
   const tCommon = useTranslations("common")
+  const tWorkload = useTranslations("workload")
   // Presence, absence and an early departure are shown for confirmed people only (#399, #1141).
   const attendance = reg.status === "active" ? attendanceStateOf(reg) : "expected"
   return (
@@ -133,8 +135,8 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
         )}
         {(reg.status === "active" || (workloadBlocks && reg.status === "requested")) && workload.filter((w) => w.shiftIds.includes(reg.shift.id)).map((w) => (
           workloadBlocks
-            ? <p key={w.key} className="text-xs text-red-700 mt-0.5"><span className="font-semibold">{t("row.overLimit")}</span> {w.text}</p>
-            : <p key={w.key} className="text-xs text-amber-900 mt-0.5"><span className="font-semibold">{t("row.heavy")}</span> {w.text}</p>
+            ? <p key={w.key} className="text-xs text-red-700 mt-0.5"><span className="font-semibold">{t("row.overLimit")}</span> {workloadFactText(w.fact, tWorkload, "organiser")}</p>
+            : <p key={w.key} className="text-xs text-amber-900 mt-0.5"><span className="font-semibold">{t("row.heavy")}</span> {workloadFactText(w.fact, tWorkload, "organiser")}</p>
         ))}
         {contactPhoneLines(reg).map((l) => (
           <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${l.note} : ` : ""}{l.phone}</p>

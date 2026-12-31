@@ -84,13 +84,14 @@ import { myAnswersQuery, storedAnswers } from "@/lib/my-answers"
 import { answerChanges, answersEditState, type AnswerChange } from "@/lib/answer-changes"
 import { recordAnswerChanges, writeAnswerChanges } from "@/lib/answer-change-save"
 import { contactChanges, type ContactChange, type SignupUpdates } from "@/lib/signup-updates"
-import { reproducibleFrom, workloadRefusalBody } from "@/lib/workload-guard"
+import { reproducibleFrom } from "@/lib/workload-guard"
+import { frenchWorkload, workloadRefusalBody } from "@/lib/workload-answer"
 import {
   AssignedOnlyError, DuplicateError, OverlapError, SignupRefusalError, SignupWorkloadError, StaleProofError,
   judgeSignupWorkload, lockSignupShifts, planSignupPlacements,
 } from "@/lib/signup-transaction"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
-import { WORKLOAD_PRIVATE_REFUSAL, type WorkloadFinding } from "@/lib/workload-policy"
+import type { WorkloadFinding } from "@/lib/workload-policy"
 import { workloadRefusalOf, type WorkloadRefusal } from "@/lib/workload-refusal"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
@@ -1197,7 +1198,6 @@ function unprovenAnswer() {
 const INVALID_SHIFTS = "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page."
 const invalidShiftsRefusal = (): SignupRefusal => ({ status: 409, body: { error: INVALID_SHIFTS, refusal: { code: "invalidShifts" } } })
 
-const SIGNUP_WORKLOAD_LEAD = "Avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses."
 
 function signupWorkloadBody(e: SignupWorkloadError) {
   const v = e.verdict
@@ -1205,9 +1205,9 @@ function signupWorkloadBody(e: SignupWorkloadError) {
   // and only from public inputs): never a person's own limits, nor an age read from their record.
   const publicFinding = (f: WorkloadFinding) => f.scope !== "personal" && (f.scope !== "minor" || e.typedBirthDate)
   if (v.reason === "findings" && !e.proven && !v.findings.every((f) => publicFinding(f) && reproducibleFrom(f, e.submitted, v.policy, { birthDate: e.person?.birthDate }))) {
-    return { error: WORKLOAD_PRIVATE_REFUSAL, code: "workload" as const, workload: [] as string[], refusal: { code: "workload", reason: "private" } satisfies WorkloadRefusal }
+    return { error: frenchWorkload("refusal.private"), code: "workload" as const, workload: [] as string[], refusal: { code: "workload", reason: "private" } satisfies WorkloadRefusal }
   }
-  return { ...workloadRefusalBody(v, SIGNUP_WORKLOAD_LEAD), refusal: workloadRefusalOf(v) }
+  return { ...workloadRefusalBody(v, frenchWorkload("refusal.signup")), refusal: workloadRefusalOf(v) }
 }
 
 /**

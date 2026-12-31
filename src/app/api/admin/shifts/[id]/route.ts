@@ -8,7 +8,8 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { cancelShift } from "@/lib/shift-cancel"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { notFoundResponse, validationError } from "@/lib/api-error"
-import { scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { SHIFT_BEFORE_UPDATE_INCLUDE, shiftUpdateProblem, shiftUpdateSchema as schema, updateShiftInTx, type ShiftBeforeUpdate } from "@/lib/shift-update"
 
 /** A field sent unchanged (the timeline sends the label with every edit). */

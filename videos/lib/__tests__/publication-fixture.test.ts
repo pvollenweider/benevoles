@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs"
 import { createTranslator } from "next-intl"
 import path from "node:path"
+import draftAnswers from "../../../messages/fr/planning/draft-answers.json"
 import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import { describe, expect, test } from "vitest"
 import { messagesFor } from "../../../src/i18n/messages"
@@ -44,7 +45,7 @@ const seed = readFileSync(path.join(root, "scripts/seed-video-publication.ts"), 
 const boardTexts = createTranslator({ locale: "fr", messages: { draftBoard }, namespace: "draftBoard" })
 /** A text of « Affectations en brouillon », as the screen shows it. */
 const board = (...args: Parameters<typeof boardTexts>) => plain(boardTexts(...args))
-const boardText = plain(readFileSync(path.join(root, "src/lib/draft-board.ts"), "utf8"))
+const boardText = plain(JSON.stringify(draftAnswers))
 const myPage = plain(readFileSync(path.join(root, "src/app/my/[token]/page.tsx"), "utf8"))
 /** Delays read from their modules' source (they load the database client, never imported by a unit test). */
 const source = (file: string) => readFileSync(path.join(root, file), "utf8")

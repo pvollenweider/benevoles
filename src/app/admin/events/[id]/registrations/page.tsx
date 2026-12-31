@@ -131,7 +131,7 @@ export default async function RegistrationsPage({
     .digest("hex").slice(0, 12)
 
   return (
-    <ViewTexts views={["availabilityFit", "common", "manualAdd", "organiserSeries", "registrationConfirmations", "registrationDecisions", "registrationList", "rhythm", "sectors", "shiftOverride", "swapApprovals"]}>
+    <ViewTexts views={["availabilityFit", "common", "manualAdd", "organiserSeries", "registrationConfirmations", "registrationDecisions", "registrationList", "rhythm", "sectors", "shiftOverride", "swapApprovals", "workload"]}>
     <div className="space-y-6">
       <div>
         <div className="flex items-start justify-between gap-3 flex-wrap">

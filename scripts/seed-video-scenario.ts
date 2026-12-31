@@ -302,7 +302,7 @@ async function main() {
       where: { eventId: event.id, date: saturday, request: { volunteerId: photographer.id, answeredBy: "volunteer" } },
     })
     const availability = resolveDay({ date: saturday.toISOString().slice(0, 10), ranges: [{ start: "10:00", end: "12:00" }] }, "Europe/Zurich")
-    if (!availability.ok) throw new Error(availability.error)
+    if (!availability.ok) throw new Error(availability.refusal.code)
     await prisma.availabilityDay.update({
       where: { id: response.id },
       data: {

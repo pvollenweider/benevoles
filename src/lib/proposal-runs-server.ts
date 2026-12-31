@@ -21,6 +21,8 @@ import { getOrgClient, type OrgScopedPrisma } from "./prisma-org"
 import { lockShifts, type Tx } from "./registration-capacity"
 import { lockVolunteerRows, lockWorkloadShared } from "./workload-guard"
 import { compareCodeUnits } from "./sort-order"
+import { frenchDrafts } from "./draft-answer"
+import { frenchProposals } from "./proposal-answer"
 
 /**
  * Generated assignment proposals (#1172), server only: launching a run, computing it after the
@@ -119,14 +121,14 @@ export type LaunchRequest = { config: ProposalConfig; anotherOf?: undefined } | 
 
 const requestHashOf = (r: LaunchRequest) => sha(r.anotherOf !== undefined ? stableStringify({ anotherOf: r.anotherOf }) : canonicalConfig(r.config))
 
-const ANOTHER_UNAVAILABLE = "Les choix de cette proposition ne peuvent plus être repris : préparez une nouvelle proposition."
+const ANOTHER_UNAVAILABLE = frenchProposals("choicesGone")
 
 /** The configuration a launch computes, its seed resolved, or why it cannot. */
 async function resolveConfig(db: Db, eventId: string, r: LaunchRequest): Promise<{ ok: true; config: ResolvedProposalConfig } | RunFailure> {
   if (r.anotherOf === undefined) return { ok: true, config: { ...r.config, seed: r.config.seed ?? DEFAULT_PROPOSAL_SEED } }
   const source = await db.proposalRun.findFirst({ where: { id: r.anotherOf, eventId }, select: { status: true, configuration: true, inputHash: true } })
-  if (!source) return { ok: false, status: 404, error: "Proposition introuvable.", code: "not_found" }
-  if (source.status !== "finished") return { ok: false, status: 409, error: "Cette proposition n'est pas terminée : attendez sa fin ou préparez une nouvelle proposition.", code: "source_unfinished" }
+  if (!source) return { ok: false, status: 404, error: frenchProposals("notFound"), code: "not_found" }
+  if (source.status !== "finished") return { ok: false, status: 409, error: frenchProposals("unfinished"), code: "source_unfinished" }
   const parsed = proposalConfigSchema.safeParse(source.configuration)
   if (source.inputHash === SCRUBBED_HASH || !parsed.success) return { ok: false, status: 409, error: ANOTHER_UNAVAILABLE, code: "source_unavailable" }
   // Every seed already tried with these choices, whatever became of its run (failed, stopped, written).
@@ -167,14 +169,14 @@ export async function launchProposal(db: Db, input: { eventId: string; actorId: 
   const requestHash = requestHashOf(request)
   const existing = await db.proposalRun.findFirst({ where: { eventId: input.eventId, idempotencyKey: input.idempotencyKey }, select: { id: true, requestHash: true } })
   if (existing) {
-    if (existing.requestHash !== requestHash) return { ok: false, status: 409, error: "Cette proposition a déjà été lancée avec d'autres choix : rechargez la page.", code: "key_reused" }
+    if (existing.requestHash !== requestHash) return { ok: false, status: 409, error: frenchProposals("keyReused"), code: "key_reused" }
     return { ok: true, runId: existing.id, replay: true, notice: null }
   }
   const resolved = await resolveConfig(db, input.eventId, request)
   if (!resolved.ok) return resolved
   const config = resolved.config
   const problem = configProblem(config)
-  if (problem) return { ok: false, status: 400, error: problem, code: "invalid" }
+  if (problem) return { ok: false, status: 400, error: frenchProposals(`config.${problem}`), code: "invalid" }
   await expireRuns(db, input.eventId)
 
   const snap = await buildProposalSnapshot(snapshotDb(db), input.eventId, config, "compute", now)
@@ -184,9 +186,9 @@ export async function launchProposal(db: Db, input: { eventId: string; actorId: 
 
   // The organisation's own share first (the scoped client counts its runs only), then the service's.
   const queuedHere = await db.proposalRun.count({ where: { status: "queued" } })
-  if (queuedHere >= MAX_QUEUED_PER_ORG) return { ok: false, status: 429, error: "Plusieurs propositions de votre organisation attendent déjà leur calcul : réessayez dans une minute.", code: "busy" }
+  if (queuedHere >= MAX_QUEUED_PER_ORG) return { ok: false, status: 429, error: frenchProposals("busyHere"), code: "busy" }
   const queued = await prisma.proposalRun.count({ where: { status: "queued" } })
-  if (queued >= MAX_QUEUED) return { ok: false, status: 429, error: "Trop de propositions sont en attente sur le service : réessayez dans une minute.", code: "busy" }
+  if (queued >= MAX_QUEUED) return { ok: false, status: 429, error: frenchProposals("busy"), code: "busy" }
 
   try {
     const run = await db.proposalRun.create({
@@ -202,8 +204,8 @@ export async function launchProposal(db: Db, input: { eventId: string; actorId: 
     if ((e as { code?: string }).code !== "P2002") throw e
     // Two launches at once: the same key (a double click) returns the first; another run already active is refused.
     const again = await db.proposalRun.findFirst({ where: { eventId: input.eventId, idempotencyKey: input.idempotencyKey }, select: { id: true, requestHash: true } })
-    if (again) return again.requestHash === requestHash ? { ok: true, runId: again.id, replay: true, notice: null } : { ok: false, status: 409, error: "Cette proposition a déjà été lancée avec d'autres choix : rechargez la page.", code: "key_reused" }
-    return { ok: false, status: 409, error: "Une proposition est déjà en cours pour cet événement : attendez qu'elle finisse ou arrêtez-la.", code: "active" }
+    if (again) return again.requestHash === requestHash ? { ok: true, runId: again.id, replay: true, notice: null } : { ok: false, status: 409, error: frenchProposals("keyReused"), code: "key_reused" }
+    return { ok: false, status: 409, error: frenchProposals("active"), code: "active" }
   }
 }
 
@@ -481,7 +483,7 @@ async function materialise(tx: Tx, run: RunRow, assignments: readonly ProposalAs
   const snap = await buildProposalSnapshot(tx, run.eventId, config, frozen, now)
   const refuse = (error: string): Receipt => ({ writtenAt: null, writtenById: null, writtenCount: 0, droppedCount: 0, written: { error } })
   if (!snap.ok) return refuse(snap.error)
-  if (!snap.input.policy) return refuse("La protection des pauses et de la charge n'est plus complète et active : rien n'a été écrit dans les brouillons.")
+  if (!snap.input.policy) return refuse(frenchProposals("protectionOff"))
   const current = snap.input
 
   // Pairs that cannot be written at all: the shift is no longer open, the person no longer selected,
@@ -522,7 +524,7 @@ async function materialise(tx: Tx, run: RunRow, assignments: readonly ProposalAs
   const replaceable = await tx.draftAssignment.findMany({ where: { eventId: run.eventId, id: { in: frozen.map((r) => r.id) }, status: "draft", locked: false, source: "proposal" }, select: { id: true, revision: true } })
   const revisionOf = new Map(frozen.map((r) => [r.id, r.revision]))
   const discard = replaceable.filter((d) => revisionOf.get(d.id) === d.revision).map((d) => d.id)
-  if (pending - discard.length + kept.length > MAX_EVENT_DRAFTS) return refuse(`Au plus ${MAX_EVENT_DRAFTS} affectations en brouillon par événement : publiez ou retirez-en d'abord.`)
+  if (pending - discard.length + kept.length > MAX_EVENT_DRAFTS) return refuse(frenchDrafts("tooMany", { max: String(MAX_EVENT_DRAFTS) }))
   if (discard.length > 0) await tx.draftAssignment.updateMany({ where: { id: { in: discard }, eventId: run.eventId }, data: { status: "discarded", discardedAt: now, revision: { increment: 1 } } })
 
   const shiftRows = kept.length > 0 ? await tx.shift.findMany({
@@ -577,19 +579,19 @@ export async function writeRunResult(db: Db, input: { eventId: string; runId: st
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const peek = await tx.proposalRun.findFirst({ where: { id: input.runId, eventId: input.eventId }, select: { result: true, replacement: true, writtenAt: true, writtenCount: true, droppedCount: true, alternative: true, status: true } })
-    if (!peek) return { ok: false as const, status: 404 as const, error: "Proposition introuvable.", code: "not_found" }
+    if (!peek) return { ok: false as const, status: 404 as const, error: frenchProposals("notFound"), code: "not_found" }
     if (peek.writtenAt) return { ok: true as const, replay: true, writtenCount: peek.writtenCount, droppedCount: peek.droppedCount }
     // An alternative writes only a complete result that differs from the earlier ones, never a partial one.
-    if (peek.alternative && peek.status !== "finished") return { ok: false as const, status: 409 as const, error: "Cette proposition n'a pas de résultat à écrire.", code: "no_result" }
+    if (peek.alternative && peek.status !== "finished") return { ok: false as const, status: 409 as const, error: frenchProposals("noResult"), code: "no_result" }
     const assignments = ((peek.result as { assignments?: ProposalAssignment[] } | null)?.assignments ?? [])
     await lockForWrite(tx, input.eventId, assignments, peek.replacement as Replacement)
     const run = await lockRun(tx, input.runId)
-    if (!run || run.eventId !== input.eventId) return { ok: false as const, status: 404 as const, error: "Proposition introuvable.", code: "not_found" }
+    if (!run || run.eventId !== input.eventId) return { ok: false as const, status: 404 as const, error: frenchProposals("notFound"), code: "not_found" }
     if (run.writtenAt) {
       const again = await tx.proposalRun.findFirst({ where: { id: run.id }, select: { writtenCount: true, droppedCount: true } })
       return { ok: true as const, replay: true, writtenCount: again?.writtenCount ?? 0, droppedCount: again?.droppedCount ?? 0 }
     }
-    if ((run.status !== "interrupted" && run.status !== "finished") || !run.result) return { ok: false as const, status: 409 as const, error: "Cette proposition n'a pas de résultat à écrire.", code: "no_result" }
+    if ((run.status !== "interrupted" && run.status !== "finished") || !run.result) return { ok: false as const, status: 409 as const, error: frenchProposals("noResult"), code: "no_result" }
     const receipt = await materialise(tx, run, assignments, input.actorId)
     await tx.proposalRun.updateMany({ where: { id: run.id }, data: receipt })
     if (!receipt.writtenAt) return { ok: false as const, status: 409 as const, error: (receipt.written as { error: string }).error, code: "refused" }
@@ -605,10 +607,10 @@ export async function cancelRun(db: Db, input: { eventId: string; runId: string 
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const scoped = await tx.proposalRun.findFirst({ where: { id: input.runId, eventId: input.eventId }, select: { id: true } })
-    if (!scoped) return { ok: false as const, status: 404 as const, error: "Proposition introuvable.", code: "not_found" }
+    if (!scoped) return { ok: false as const, status: 404 as const, error: frenchProposals("notFound"), code: "not_found" }
     const run = await lockRun(tx, input.runId)
-    if (!run) return { ok: false as const, status: 404 as const, error: "Proposition introuvable.", code: "not_found" }
-    if (run.writtenAt) return { ok: false as const, status: 409 as const, error: "Cette proposition est déjà écrite dans les brouillons.", code: "written" }
+    if (!run) return { ok: false as const, status: 404 as const, error: frenchProposals("notFound"), code: "not_found" }
+    if (run.writtenAt) return { ok: false as const, status: 409 as const, error: frenchProposals("written"), code: "written" }
     if (run.status === "queued") {
       await tx.proposalRun.updateMany({ where: { id: run.id }, data: { status: "interrupted", stopReason: "cancelled", cancelRequestedAt: new Date(), finishedAt: new Date() } })
       return { ok: true as const, status: "interrupted" }

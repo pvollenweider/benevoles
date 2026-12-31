@@ -8,8 +8,8 @@
  * Pure and Prisma-free (the sign-up page, the organiser lists and the personal page read it).
  */
 import { isVolunteering } from "./event-kind"
-import { workloadMessage, workloadWarnings, type WorkloadWarning } from "./workload"
-import { evaluateWorkload, findingKey, workloadFindingMessage, WORKLOAD_POLICY_INCOMPLETE, type ActivePolicy, type DutyShift, type FindingPolicy, type WorkloadFinding, type WorkloadPerson } from "./workload-policy"
+import { workloadWarnings, type WorkloadWarning } from "./workload"
+import { evaluateWorkload, findingKey, type ActivePolicy, type DutyShift, type FindingPolicy, type WorkloadFinding, type WorkloadPerson } from "./workload-policy"
 import { workloadGateOf } from "./workload-guard"
 
 /** How an event judges workload: #465 warnings, its protection policy, or a protection that does not parse. */
@@ -32,30 +32,40 @@ export function workloadModeOf(event: { kind: string; workloadProtectionEnabled?
 /** Whether the mode blocks (a protected event) rather than warns. */
 export const blocksWorkload = (mode: WorkloadMode) => mode.kind === "policy" || mode.kind === "incomplete"
 
-/** What a notice says, as data: the volunteers' pages write it in their language (workload-texts.ts, #648). */
+/** What a notice says, as data: the pages write it in their language (workload-texts.ts, #648). */
 export type WorkloadFact =
   | { kind: "incomplete" }
   | { kind: "warning"; warning: WorkloadWarning }
   | { kind: "finding"; finding: WorkloadFinding; policy: FindingPolicy }
 
-/** One thing to show, with a stable key and the shifts it is about. `text`: the organiser's sentence. */
-export type WorkloadNotice = { key: string; text: string; fact: WorkloadFact; shiftIds: string[] }
+/** One thing to show, with a stable key and the shifts it is about. */
+export type WorkloadNotice = { key: string; fact: WorkloadFact; shiftIds: string[] }
 
 export const findingPolicy = ({ timeZone, offDay, meal, maxIdleGapMinutes }: ActivePolicy): FindingPolicy => ({ timeZone, offDay, meal, maxIdleGapMinutes })
 
 /** The notices of a schedule. */
 export function workloadNotices(shifts: DutyShift[], mode: WorkloadMode, person?: WorkloadPerson | null): WorkloadNotice[] {
   if (mode.kind === "off") return []
-  if (mode.kind === "incomplete") return shifts.length > 0 ? [{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, fact: { kind: "incomplete" }, shiftIds: shifts.map((x) => x.id) }] : []
-  if (mode.kind === "policy") return evaluateWorkload(shifts, mode.policy, person).map((f) => ({ key: findingKey(f), text: workloadFindingMessage(f, mode.policy), fact: { kind: "finding" as const, finding: f, policy: findingPolicy(mode.policy) }, shiftIds: f.shiftIds }))
-  return workloadWarnings(shifts, mode.timeZone).map((w) => ({ key: `${w.kind}|${w.day}|${w.shiftIds.join()}|${w.minutes}`, text: workloadMessage(w), fact: { kind: "warning" as const, warning: w }, shiftIds: w.shiftIds }))
+  if (mode.kind === "incomplete") return shifts.length > 0 ? [{ key: "incomplete", fact: { kind: "incomplete" }, shiftIds: shifts.map((x) => x.id) }] : []
+  if (mode.kind === "policy") return evaluateWorkload(shifts, mode.policy, person).map((f) => ({ key: findingKey(f), fact: { kind: "finding" as const, finding: f, policy: findingPolicy(mode.policy) }, shiftIds: f.shiftIds }))
+  return workloadWarnings(shifts, mode.timeZone).map((w) => ({ key: `${w.kind}|${w.day}|${w.shiftIds.join()}|${w.minutes}`, fact: { kind: "warning" as const, warning: w }, shiftIds: w.shiftIds }))
 }
+
+/** A finding with only what its sentence says: never which shifts, nor hours it does not name (AUTHZ-01). */
+export function spokenFinding(f: WorkloadFinding): WorkloadFinding {
+  const hours = f.rule === "daily" || f.rule === "event" ? { start: null, end: null } : f.rule === "offday" ? { start: null } : {}
+  return { ...f, ...hours, ...(f.rule === "event" ? { serviceDay: null } : {}), shiftIds: [] }
+}
+
+/** What tells two notices apart for the reader: everything their sentence says, never the shifts behind it. */
+const saidBy = ({ fact }: WorkloadNotice): string =>
+  JSON.stringify(fact.kind === "finding" ? spokenFinding(fact.finding) : fact.kind === "warning" ? { ...fact.warning, shiftIds: [] } : fact.kind)
 
 /** The notices a change adds: those of the schedule after it that the schedule before did not have. */
 export function newWorkloadNotices(before: DutyShift[], after: DutyShift[], mode: WorkloadMode, person?: WorkloadPerson | null): WorkloadNotice[] {
   if (mode.kind === "incomplete") return after.length > before.length ? workloadNotices(after, mode) : []
-  const known = new Set(workloadNotices(before, mode, person).map((n) => n.text))
-  return workloadNotices(after, mode, person).filter((n) => !known.has(n.text))
+  const known = new Set(workloadNotices(before, mode, person).map(saidBy))
+  return workloadNotices(after, mode, person).filter((n) => !known.has(saidBy(n)))
 }
 
 /**

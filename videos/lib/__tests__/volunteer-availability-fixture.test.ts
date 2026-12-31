@@ -145,8 +145,8 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
       const built = editorSubmission(state)
       expect(built.ok, today).toBe(true)
       if (!built.ok) continue
-      const applied = applySubmission(built.days, [], dates, VA_TIME_ZONE, "tu")
-      expect(applied.ok, `${today}: ${applied.ok ? "" : applied.error}`).toBe(true)
+      const applied = applySubmission(built.days, [], dates, VA_TIME_ZONE)
+      expect(applied.ok, `${today}: ${applied.ok ? "" : applied.refusal.code}`).toBe(true)
       expect(answerState(dates, built.days.map((d) => ({ date: d.date, rangeCount: d.ranges.length }))), today).toBe("complete")
       expect(built.days.map((d) => d.ranges.map((r) => `${r.start}-${r.end}`).join(" "))).toEqual(["09:00-12:00 20:00-03:00", "09:00-12:00 20:00-03:00", ""])
     }

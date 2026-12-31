@@ -12,7 +12,6 @@
  * count their common time once. Pure.
  */
 import { toMin, toMinEnd } from "./gantt-utils"
-import { fmtDay, fmtDuration } from "./signup-recap"
 import { localDateTimeToUtc } from "./time-zone"
 import { unionLength } from "./interval-union"
 import { isoDay as dayKey } from "./iso-day"
@@ -92,15 +91,6 @@ export const clockOf = (t: string) => {
   const [h, m] = t.split(":")
   const hour = ((Number.parseInt(h, 10) % 24) + 24) % 24
   return m === "00" ? `${hour} h` : `${hour} h ${m}`
-}
-
-/** One sentence per warning, the same for volunteers and organisers. */
-export function workloadMessage(w: WorkloadWarning): string {
-  const day = fmtDay(w.day)
-  if (w.kind === "continuous") {
-    return `${day} : ${fmtDuration(w.minutes)} d'affilée, de ${clockOf(w.startTime)} à ${clockOf(w.endTime)}, sans pause d'au moins ${WORKLOAD_LIMITS.shortBreakMinutes} minutes.`
-  }
-  return `${day} : ${fmtDuration(w.minutes)} de créneaux dans la journée.`
 }
 
 /** Registrations grouped per volunteer, for the organiser's views: volunteer id → warnings. */

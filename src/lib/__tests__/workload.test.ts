@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { workloadByVolunteer, workloadMessage, workloadWarnings } from "../workload"
+import { workloadByVolunteer, workloadWarnings } from "../workload"
+import { textsOf } from "@/i18n/testing"
+import { workloadFactText } from "../workload-texts"
 
 const TZ = "Europe/Zurich"
 let n = 0
@@ -43,11 +45,11 @@ describe("workloadWarnings", () => {
   })
 })
 
-describe("workloadMessage", () => {
+describe("workloadFactText for a warning", () => {
   it("says the day, the duration and the hours", () => {
     const [c] = workloadWarnings([s("2026-07-04", "10:00", "13:00"), s("2026-07-04", "13:20", "16:30")], TZ)
-    expect(workloadMessage(c)).toBe("Samedi 4 juillet : 6 h 30 d'affilée, de 10 h à 16 h 30, sans pause d'au moins 30 minutes.")
-    expect(workloadMessage({ kind: "daily", day: "2026-07-04", minutes: 540, shiftIds: [] })).toBe("Samedi 4 juillet : 9 h de créneaux dans la journée.")
+    expect(workloadFactText({ kind: "warning", warning: c }, textsOf("workload"))).toBe("Samedi 4 juillet : 6 h 30 d'affilée, de 10 h à 16 h 30, sans pause d'au moins 30 minutes.")
+    expect(workloadFactText({ kind: "warning", warning: { kind: "daily", day: "2026-07-04", minutes: 540, shiftIds: [] } }, textsOf("workload"))).toBe("Samedi 4 juillet : 9 h de créneaux dans la journée.")
   })
 })
 

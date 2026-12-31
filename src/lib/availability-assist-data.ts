@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { availabilityDates } from "./event-availability"
-import { frenchFit, outsideAnswer } from "./availability-answer"
+import { frenchAvailability, frenchFit, outsideAnswer } from "./availability-answer"
 import {
   assessCandidate, fitDetail, judgeAvailabilityAcks, sameNameHints, shiftFit, shiftInterval, usesAvailability, availabilityAckChanges, availabilityAckKey,
   type AckGiven, type AckMissing, type AckVia, type AnswerForFit, type CandidateRow, type FitState, type HeldMission,
@@ -15,6 +15,7 @@ import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
 import { workloadModeOf } from "./workload-view"
+import { frenchWorkload } from "./workload-answer"
 
 /**
  * Reads of the assisted manual assignment (#1146, lot B), server only; the rules are in
@@ -151,24 +152,10 @@ export async function logAvailabilityAcks(tx: Db, p: { eventId: string; actor: L
   }
 }
 
-/** What the refusal asks for, by action: « pour l'ajouter quand même », and what was not done. */
-const ACK_WORDS: Record<AckVia, { confirm: string; nothing: string }> = {
-  manual_add: { confirm: "l'ajouter quand même", nothing: "Rien n'a été ajouté." },
-  accept: { confirm: "accepter sa demande quand même", nothing: "La demande n'a pas été acceptée." },
-  restore: { confirm: "rétablir son inscription quand même", nothing: "Rien n'a été rétabli." },
-  swap: { confirm: "valider l'échange quand même", nothing: "L'échange n'a pas été effectué." },
-  publish: { confirm: "publier l'affectation quand même", nothing: "Rien n'a été publié." },
-}
-
 /** The refusal's body: the first shift said, every one listed for the form. */
 export function availabilityAckBody(e: AvailabilityAckError, name: string, via: AckVia = "manual_add") {
-  const n = e.missing.length
-  const words = ACK_WORDS[via]
   const absentOnly = e.missing.every((m) => m.state === "absent")
-  const lead = absentOnly
-    ? `${name} a déclaré une absence ${n > 1 ? `pendant ${n} de ces créneaux` : "le jour de ce créneau"}`
-    : `${name} a indiqué ne pas être disponible pendant ${n > 1 ? `${n} de ces créneaux` : "une partie de ce créneau"}`
-  const error = `${lead} : cochez la confirmation pour ${words.confirm}. ${words.nothing}`
+  const error = frenchAvailability(absentOnly ? "ack.absent" : "ack.outside", { name, count: e.missing.length, via })
   return { error, code: "availability" as const, outside: outsideAnswer(e.missing) }
 }
 
@@ -322,7 +309,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
       sameNameHint: hints.get(p.id) ?? null,
       draftOnShift: draftOnShift.has(p.id),
       absences: absencesOf.get(p.id) ?? [],
-    })
+    }, frenchWorkload)
   })
   const shift = shifts.find((s) => s.id === chosenRow.id)!
   return { ...base, shift, rows, alreadyOnShift: onShift.size }

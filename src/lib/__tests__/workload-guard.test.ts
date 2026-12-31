@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { applyDutyChange, judgeDutyChange, reproducibleFrom, scheduleEditRefusalBody, workloadGateOf, workloadRefusalBody } from "../workload-guard"
-import { activePolicy, buildPolicy, WORKLOAD_POLICY_INCOMPLETE, type DutyShift } from "../workload-policy"
+import { applyDutyChange, judgeDutyChange, reproducibleFrom, workloadGateOf } from "../workload-guard"
+import { frenchWorkload, scheduleEditRefusalBody, workloadRefusalBody } from "../workload-answer"
+import { activePolicy, buildPolicy, type DutyShift } from "../workload-policy"
 import { duplicatedWorkload } from "../event-duplicate"
 
 // #1171 lot 1: the pure part of the enforcement (the locks and reads run on Postgres, workload-policy.int.test.ts).
@@ -60,14 +61,16 @@ describe("refusal bodies", () => {
     expect(body.error).toMatch(/^Ajout impossible. Journée de service du vendredi 4 juillet : ces deux missions laissent 5 h/)
     expect(body.error).toMatch(/\(et \d autres limites\)$/)
     expect(body.workload.length).toBeGreaterThan(1)
-    expect(workloadRefusalBody({ ok: false, reason: "incomplete" }, "x").error).toBe(WORKLOAD_POLICY_INCOMPLETE)
+    expect(workloadRefusalBody({ ok: false, reason: "incomplete" }, "x").error).toBe(frenchWorkload("incomplete"))
   })
 
   it("names who an edit would put over the limits", () => {
     const verdict = judgeDutyChange({ kind: "on", policy: POLICY }, [day], { add: [night] })
     if (verdict.ok) throw new Error("expected a refusal")
     const one = scheduleEditRefusalBody([{ volunteerId: "v1", name: "Sam Martin", verdict }])
-    expect(one.error).toContain("le programme de Sam Martin")
+    expect(one.error).toMatch(/^Modification impossible : avec ces horaires, le programme de Sam Martin ne respecterait plus/)
+    expect(one.workload).toEqual([expect.stringMatching(/^Sam Martin : Journée de service du /)])
+    expect(scheduleEditRefusalBody([{ volunteerId: "v1", name: "Sam Martin", verdict }], "place").error).toMatch(/^Modification impossible : avec ce lieu, /)
     expect(one.error).toContain("Rien n'a été modifié.")
     expect(scheduleEditRefusalBody([{ volunteerId: "v1", name: "A", verdict }, { volunteerId: "v2", name: "B", verdict }]).error).toContain("de 2 personnes")
   })

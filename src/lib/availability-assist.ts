@@ -4,8 +4,9 @@
 import type { useTranslations } from "next-intl"
 import { nextDate } from "./event-availability"
 import { judgeDutyChange, type WorkloadGate } from "./workload-guard"
-import { dutyInterval, localParts, serviceDayOf, workloadFindingMessage, WORKLOAD_BIRTHDATE_REQUIRED, WORKLOAD_POLICY_INCOMPLETE, type DutyShift, type WorkloadPerson } from "./workload-policy"
+import { dutyInterval, localParts, serviceDayOf, type DutyShift, type WorkloadPerson } from "./workload-policy"
 import { newWorkloadNotices, type WorkloadMode } from "./workload-view"
+import { workloadFactText, type WorkloadTexts } from "./workload-texts"
 import { mergeIntervals, unionLength, type Interval } from "./interval-union"
 import { localDateTimeToUtc } from "./time-zone"
 import { fmtDuration } from "./signup-recap"
@@ -235,8 +236,8 @@ export type CandidateRow = {
 }
 
 
-/** Everything shown about one person for the shift. */
-export function assessCandidate(ctx: AssistContext, c: CandidateInput): CandidateRow {
+/** Everything shown about one person for the shift; `t`: the words of its workload. */
+export function assessCandidate(ctx: AssistContext, c: CandidateInput, t: WorkloadTexts): CandidateRow {
   const interval = shiftInterval(ctx.shift, ctx.timeZone)
   const answered = shiftFit(interval, c.answer, ctx.eventDates, ctx.timeZone)
   // A declared absence (#1923) is said instead, with its own acknowledgement: one box per shift.
@@ -268,11 +269,11 @@ export function assessCandidate(ctx: AssistContext, c: CandidateInput): Candidat
   const verdict = judgeDutyChange(ctx.gate, duty, { add: [ctx.shift] }, c.person)
   let workload: string[]
   if (!verdict.ok) {
-    workload = verdict.reason === "incomplete" ? [WORKLOAD_POLICY_INCOMPLETE] : verdict.reason === "birthdate" ? [WORKLOAD_BIRTHDATE_REQUIRED] : verdict.findings.map((f) => workloadFindingMessage(f, verdict.policy))
+    workload = verdict.reason === "incomplete" ? [t("incomplete")] : verdict.reason === "birthdate" ? [t("refusal.birthdate")] : verdict.findings.map((finding) => workloadFactText({ kind: "finding", finding, policy: verdict.policy }, t, "organiser"))
   } else if (ctx.mode.kind === "warnings") {
     // The #465 warnings read confirmed places only, as the manual add form does.
     const confirmed = duty.filter((_, i) => committed[i].kind === "confirmed")
-    workload = newWorkloadNotices(confirmed, [...confirmed, ctx.shift], ctx.mode).map((n) => n.text)
+    workload = newWorkloadNotices(confirmed, [...confirmed, ctx.shift], ctx.mode).map((n) => workloadFactText(n.fact, t, "organiser"))
   } else workload = []
 
   return {

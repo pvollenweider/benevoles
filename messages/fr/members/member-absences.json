@@ -79,5 +79,12 @@
   },
   "saving": "{count, plural, =0 {Enregistrement de l'absence…} one {Enregistrement de l'absence : {count} inscription à annuler…} other {Enregistrement de l'absence : {count} inscriptions à annuler…}}",
   "length": "{count, plural, one {{count} jour} other {{count} jours}}, {range}.",
-  "longWarning": "Plus de deux mois : vérifiez l'année."
+  "longWarning": "Plus de deux mois : vérifiez l'année.",
+  "refused": {
+    "invalid": "Indiquez une date de début et une date de fin.",
+    "past": "La date de début ne peut pas être passée.",
+    "order": "La date de fin doit être le même jour que la date de début ou après.",
+    "too_long": "Une absence dure au plus un an.",
+    "overlap": "Une absence de ce membre couvre déjà une partie de ces dates : modifiez-la plutôt."
+  }
 }

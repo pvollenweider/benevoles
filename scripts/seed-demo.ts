@@ -336,7 +336,7 @@ async function main() {
   for (const answer of availabilityAnswers) {
     const days = answer.days.map((day) => {
       const resolved = resolveDay(day, "Europe/Zurich")
-      if (!resolved.ok) throw new Error(resolved.error)
+      if (!resolved.ok) throw new Error(resolved.refusal.code)
       return resolved.value
     })
     await prisma.availabilityRequest.create({

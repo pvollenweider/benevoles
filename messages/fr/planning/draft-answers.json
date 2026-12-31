@@ -1,0 +1,126 @@
+{
+  "markers": {
+    "event_archived": "événement archivé",
+    "not_in_use": "disponibilités non recueillies",
+    "drafts_changed": "brouillons modifiés",
+    "shift_cancelled": "créneau annulé",
+    "shift_ended": "créneau terminé",
+    "shift_changed": "créneau modifié",
+    "availability_changed": "disponibilités modifiées",
+    "person_gone": "plus membre actif",
+    "already_on_shift": "déjà inscrit·e",
+    "overlap": "chevauchement",
+    "capacity": "places",
+    "reserved": "poste réservé",
+    "min_age": "âge minimum",
+    "birthdate_missing": "date de naissance inconnue",
+    "role_limit": "limite du poste",
+    "ack_missing": "confirmation à donner",
+    "absent": "absence déclarée",
+    "workload": "pauses et charge"
+  },
+  "blocks": "Bloque la publication\u00a0: {problem}",
+  "problems": {
+    "person_gone": {
+      "named": "{name} n'est plus membre actif de l'organisation\u00a0: retirez ses affectations en brouillon.",
+      "short": "N'est plus membre actif de l'organisation\u00a0: retirez ses affectations en brouillon.",
+      "unnamed": "Une personne n'est plus membre actif de l'organisation\u00a0: retirez ses affectations en brouillon."
+    },
+    "shift_cancelled": {
+      "named": "{name}\u00a0: le créneau {shift} est annulé.",
+      "short": "Le créneau {shift} est annulé."
+    },
+    "shift_unknown": {
+      "named": "{name}\u00a0: le créneau est annulé.",
+      "short": "Le créneau est annulé."
+    },
+    "shift_ended": {
+      "named": "{name}\u00a0: {shift} est déjà terminé. Ajoutez la personne à la main si c'est une correction après coup.",
+      "short": "{shift} est déjà terminé. Ajoutez la personne à la main si c'est une correction après coup."
+    },
+    "shift_changed": {
+      "named": "{name}\u00a0: {shift} a changé depuis le brouillon. Revoyez cette affectation.",
+      "short": "{shift} a changé depuis le brouillon. Revoyez cette affectation."
+    },
+    "availability_changed": {
+      "named": "{name}\u00a0: ses disponibilités ont changé depuis le brouillon. Revoyez cette affectation.",
+      "short": "Ses disponibilités ont changé depuis le brouillon. Revoyez cette affectation."
+    },
+    "absent_day": {
+      "named": "{name} a déclaré une absence le {from}\u00a0: retirez l'affectation {shift}, ou ajoutez la personne à la main en le confirmant.",
+      "short": "A déclaré une absence le {from}\u00a0: retirez l'affectation {shift}, ou ajoutez la personne à la main en le confirmant."
+    },
+    "absent_span": {
+      "named": "{name} a déclaré une absence du {from} au {until}\u00a0: retirez l'affectation {shift}, ou ajoutez la personne à la main en le confirmant.",
+      "short": "A déclaré une absence du {from} au {until}\u00a0: retirez l'affectation {shift}, ou ajoutez la personne à la main en le confirmant."
+    },
+    "already_on_shift": {
+      "named": "{name} est déjà inscrit·e sur {shift}.",
+      "short": "Déjà inscrit·e sur {shift}."
+    },
+    "birthdate_missing": {
+      "named": "{name}\u00a0: {shift} demande {age} ans au moins, et sa date de naissance n'est pas connue.",
+      "short": "{shift} demande {age} ans au moins, et sa date de naissance n'est pas connue."
+    },
+    "min_age": {
+      "named": "{name} n'a pas l'âge minimum de {age} ans pour {shift}.",
+      "short": "Âge minimum de {age} ans non atteint pour {shift}."
+    },
+    "reserved_tags": {
+      "named": "{name}\u00a0: le poste «\u00a0{role}\u00a0» est réservé aux membres {tags}.",
+      "short": "Le poste «\u00a0{role}\u00a0» est réservé aux membres {tags}."
+    },
+    "reserved_answer": {
+      "named": "{name}\u00a0: le poste «\u00a0{role}\u00a0» est réservé à une réponse à une question de l'inscription.",
+      "short": "Le poste «\u00a0{role}\u00a0» est réservé à une réponse à une question de l'inscription."
+    },
+    "overlap_held": {
+      "named": "{name}\u00a0: {shift} chevauche {other}, déjà prévu.",
+      "short": "{shift} chevauche {other}, déjà prévu."
+    },
+    "overlap_draft": {
+      "named": "{name}\u00a0: {shift} chevauche {other}, deux affectations à publier.",
+      "short": "{shift} chevauche {other}, deux affectations à publier."
+    },
+    "role_limit": {
+      "named": "{name}\u00a0: au plus {max, plural, one {{max} créneau} other {{max} créneaux}} «\u00a0{role}\u00a0» par personne, {held, plural, one {{held} déjà prévu} other {{held} déjà prévus}} et {asked} à publier.",
+      "short": "Au plus {max, plural, one {{max} créneau} other {{max} créneaux}} «\u00a0{role}\u00a0» par personne, {held, plural, one {{held} déjà prévu} other {{held} déjà prévus}} et {asked} à publier."
+    },
+    "ack_missing": {
+      "named": "{name} a indiqué ne pas être disponible pendant {shift}\u00a0: confirmez cette affectation dans le brouillon pour la publier.",
+      "short": "A indiqué ne pas être disponible pendant {shift}\u00a0: confirmez cette affectation dans le brouillon pour la publier."
+    },
+    "capacity": "{shift}\u00a0: {capacity, plural, one {{capacity} place} other {{capacity} places}}, {occupied, plural, one {{occupied} déjà prise} other {{occupied} déjà prises}} et {added, plural, one {{added} affectation} other {{added} affectations}} à publier. Retirez-en {over} ou augmentez la capacité.",
+    "capacityNamed": "{shift}\u00a0: {capacity, plural, one {{capacity} place} other {{capacity} places}}, {occupied, plural, one {{occupied} déjà prise} other {{occupied} déjà prises}} et {added, plural, one {{added} affectation} other {{added} affectations}} à publier ({names}). Retirez-en {over} ou augmentez la capacité."
+  },
+  "tag": "«\u00a0{tag}\u00a0»",
+  "tagOr": "{first} ou {second}",
+  "refusal": "Rien n'a été publié\u00a0: {count, plural, one {{count} point} other {{count} points}} à régler.",
+  "changed": "Les brouillons ont changé depuis l'ouverture de la page\u00a0: rechargez-la avant de publier. Rien n'a été publié.",
+  "keyReused": "Cette publication a déjà été faite avec d'autres affectations\u00a0: rechargez la page. Rien n'a été publié.",
+  "notFound": "Événement, créneau ou personne introuvable.",
+  "draftGone": "Ce brouillon a changé ou n'existe plus\u00a0: rechargez la page.",
+  "staleAck": "Les disponibilités de cette personne ou les horaires du créneau ont changé\u00a0: relisez-les avant de confirmer.",
+  "eventArchived": "Cet événement est archivé.",
+  "shiftCancelled": "Ce créneau est annulé.",
+  "shiftCancelledDiscard": "Ce créneau est annulé\u00a0: retirez ce brouillon.",
+  "memberGone": "Cette personne n'est plus membre actif de l'organisation.",
+  "alreadyOnShift": "Cette personne est déjà inscrite sur ce créneau.",
+  "draftExists": "Cette personne a déjà une affectation en brouillon sur ce créneau.",
+  "nothingChosen": "Choisissez au moins une affectation à publier.",
+  "chosenTwice": "Une affectation figure deux fois dans la sélection.",
+  "noAvailability": "Cet événement ne recueille pas les disponibilités.",
+  "tooMany": "Au plus {max} affectations en brouillon par événement\u00a0: publiez ou retirez-en d'abord.",
+  "tooManyAtOnce": "Au plus {max} affectations par publication.",
+  "workload": "{name}\u00a0: avec ces affectations, son programme ne respecterait plus les pauses et limites de charge de cet événement.",
+  "board": {
+    "noAnswer": "Sans réponse",
+    "unavailable": "Pas disponible",
+    "reviewOutside": "À revoir\u00a0: actuellement en dehors de ses disponibilités corrigées.",
+    "reviewShift": "À revoir\u00a0: le créneau a changé depuis le brouillon.",
+    "reviewAvailability": "À revoir\u00a0: ses disponibilités de ces heures ont changé depuis le brouillon.",
+    "workload": "Avec tous ses brouillons, ce programme ne respecterait plus les pauses et limites de charge\u00a0:",
+    "free": "Libre {ranges}",
+    "problem": "{name}\u00a0: {problem}"
+  }
+}

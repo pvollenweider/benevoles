@@ -4,9 +4,9 @@
 import { committedDuty, lockVolunteerRows, lockWorkloadShared, readWorkloadGate } from "./workload-guard"
 import { answeredProblems } from "./workload-policy-answer"
 import { checkPersonalLimits, parsePersonalLayers, storedPersonalLayers, stricterLimits, type PersonalLayers } from "./workload-personal"
-import { evaluateWorkload, newFindings, workloadFindingMessage, type PolicyProblem } from "./workload-policy"
-import { spokenFinding } from "./workload-refusal"
-import { findingPolicy, type WorkloadFact } from "./workload-view"
+import { evaluateWorkload, newFindings, type PolicyProblem } from "./workload-policy"
+import { findingPolicy, spokenFinding, type WorkloadFact } from "./workload-view"
+import { findingSentence, frenchWorkloadAnswers } from "./workload-answer"
 
 /**
  * A person's own workload limits on one event (#1171, lot 2), server only: read, set and remove,
@@ -47,7 +47,7 @@ export type PersonalSetResult =
   | { ok: true; layers: PersonalLayers; changed: boolean }
   | { ok: false; status: 400 | 403 | 404 | 409; error: string; problems?: PolicyProblem[]; workload?: string[]; /** The same as `workload`, for the volunteer's page (#648). */ facts?: WorkloadFact[] }
 
-export const PERSONAL_NEEDS_PROTECTION = "Les limites personnelles demandent que la protection des pauses et de la charge soit activée sur cet événement."
+export const PERSONAL_NEEDS_PROTECTION = frenchWorkloadAnswers("personal.needsProtection")
 
 /**
  * Sets (`input`) or removes (`null`) one layer of a person's limits: `by` says whose. The person
@@ -60,7 +60,7 @@ export async function setPersonalLimits(db: Db, eventId: string, volunteerId: st
     await lockVolunteerRows(tx, [volunteerId])
     const volunteer = await tx.volunteer.findFirst({ where: { id: volunteerId, erasedAt: null, mergedIntoId: null }, select: { birthDate: true } })
     const held = volunteer ? await committedDuty(tx, eventId, volunteerId) : []
-    if (!volunteer || held.length === 0) return { ok: false, status: 404, error: "Personne introuvable sur cet événement." }
+    if (!volunteer || held.length === 0) return { ok: false, status: 404, error: frenchWorkloadAnswers("personal.notFound") }
     const stored = await tx.eventVolunteerLimit.findFirst({ where: { eventId, volunteerId }, select: { values: true } })
     const layers = parsePersonalLayers(stored?.values)
     const prev = stricterLimits(layers.admin, layers.volunteer)
@@ -92,8 +92,8 @@ export async function setPersonalLimits(db: Db, eventId: string, volunteerId: st
     if (added.length > 0) {
       return {
         ok: false, status: 409,
-        error: "Ces limites ne sont pas respectées par le programme actuel : rien n'a été enregistré. Il faut d'abord retirer ou déplacer des missions.",
-        workload: added.map((f) => workloadFindingMessage(f, gate.policy)),
+        error: frenchWorkloadAnswers("personal.broken"),
+        workload: added.map((f) => findingSentence(f, gate.policy)),
         facts: added.map((f) => ({ kind: "finding", finding: spokenFinding(f), policy: findingPolicy(gate.policy) })),
       }
     }

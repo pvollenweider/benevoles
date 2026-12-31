@@ -4,7 +4,7 @@
 import { volunteeringOnly } from "./event-kind"
 import { COMMITTED_STATUSES, lockShifts } from "./registration-capacity"
 import {
-  activePolicy, evaluateWorkload, findingKey, minorsApply, parseWorkloadPolicy, workloadChange, workloadFindingMessage, WORKLOAD_BIRTHDATE_REQUIRED, WORKLOAD_POLICY_INCOMPLETE,
+  activePolicy, evaluateWorkload, findingKey, minorsApply, parseWorkloadPolicy, workloadChange,
   type ActivePolicy, type DutyShift, type WorkloadFinding, type WorkloadPerson,
 } from "./workload-policy"
 import { parsePersonalLimits } from "./workload-personal"
@@ -109,6 +109,9 @@ export type WorkloadVerdict =
   | { ok: false; reason: "birthdate" }
   | { ok: false; reason: "findings"; findings: WorkloadFinding[]; policy: ActivePolicy; before: DutyShift[]; after: DutyShift[]; person?: WorkloadPerson | null }
 
+/** A verdict that refuses. */
+export type RefusedVerdict = Exclude<WorkloadVerdict, { ok: true }>
+
 /** The schedule after a change. */
 export function applyDutyChange(before: DutyShift[], change: DutyChange): DutyShift[] {
   const removed = new Set(change.removeShiftIds ?? [])
@@ -176,24 +179,15 @@ export function reproducibleFrom(finding: WorkloadFinding, submitted: DutyShift[
   return own.has(findingKey(finding))
 }
 
-/** The verdict as a refusal error: one specific sentence (the first finding), and every finding for the page. */
-export function workloadRefusalBody(verdict: Exclude<WorkloadVerdict, { ok: true }>, lead: string): { error: string; code: "workload"; workload: string[] } {
-  if (verdict.reason === "incomplete") return { error: WORKLOAD_POLICY_INCOMPLETE, code: "workload", workload: [WORKLOAD_POLICY_INCOMPLETE] }
-  if (verdict.reason === "birthdate") return { error: WORKLOAD_BIRTHDATE_REQUIRED, code: "workload", workload: [WORKLOAD_BIRTHDATE_REQUIRED] }
-  const messages = verdict.findings.map((f) => workloadFindingMessage(f, verdict.policy))
-  const more = messages.length > 1 ? ` (et ${messages.length - 1} autre${messages.length > 2 ? "s" : ""} limite${messages.length > 2 ? "s" : ""})` : ""
-  return { error: `${lead} ${messages[0]}${more}`, code: "workload", workload: messages }
-}
-
 /** A refusal raised inside a transaction (rolls it back), caught by the route. */
 export class WorkloadRefusalError extends Error {
-  constructor(readonly verdict: Exclude<WorkloadVerdict, { ok: true }>, readonly volunteerId: string, readonly volunteerName?: string) {
+  constructor(readonly verdict: RefusedVerdict, readonly volunteerId: string, readonly volunteerName?: string) {
     super("Workload protection refuses the change")
   }
 }
 
 /** One person a shift or series edit would put over the limits. */
-export type ScheduleEditRefusal = { volunteerId: string; name: string; verdict: Exclude<WorkloadVerdict, { ok: true }> }
+export type ScheduleEditRefusal = { volunteerId: string; name: string; verdict: RefusedVerdict }
 
 /**
  * A shift or series edit that moves the hours of shifts people hold (#1171): every committed person
@@ -221,20 +215,12 @@ export async function checkScheduleEdit(tx: Tx, eventId: string, moved: DutyShif
   return refusals
 }
 
-/** The organiser's refusal of an edit: who, and the first limit broken for each. */
-export function scheduleEditRefusalBody(refusals: ScheduleEditRefusal[], cause = "avec ces horaires"): { error: string; code: "workload"; workload: string[] } {
-  const lines = refusals.map((r) => (r.verdict.reason === "incomplete" ? WORKLOAD_POLICY_INCOMPLETE : r.verdict.reason === "birthdate" ? `${r.name} : ${WORKLOAD_BIRTHDATE_REQUIRED}` : `${r.name} : ${workloadFindingMessage(r.verdict.findings[0], r.verdict.policy)}`))
-  const who = refusals.length === 1 ? refusals[0].name : `${refusals.length} personnes`
-  return {
-    error: `Modification impossible : ${cause}, le programme de ${who} ne respecterait plus les pauses et limites de charge de cet événement. Rien n'a été modifié. ${lines[0]}`,
-    code: "workload",
-    workload: lines,
-  }
-}
+/** What an edit changes for the people of the shift, said in its refusal. */
+export type ScheduleEditCause = "hours" | "change" | "place" | "shiftMeal" | "roleMeal"
 
 /** Raised inside an edit's transaction to roll it back. */
 export class ScheduleEditRefusalError extends Error {
-  constructor(readonly refusals: ScheduleEditRefusal[], readonly cause?: string) {
+  constructor(readonly refusals: ScheduleEditRefusal[], readonly cause: ScheduleEditCause = "hours") {
     super("Workload protection refuses the schedule edit")
   }
 }

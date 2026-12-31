@@ -24,7 +24,8 @@ import { removeRoleFromScope, renameRoleInScope } from "@/lib/question-scope"
 import { removeRoleFromPage, renameRoleInPage } from "@/lib/event-page-postes"
 import { assignPosteSector } from "@/lib/sector-adoption"
 import { endSwapsAfter, endSwapsIn } from "@/lib/shift-swap-server"
-import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
@@ -212,7 +213,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         await db.$transaction(async (tx) => {
           const live = changing.filter((sh) => sh.status !== "cancelled")
           const refusals = await checkScheduleEdit(tx, id, live.map((sh) => ({ id: sh.id, date: sh.date, startTime: sh.startTime, endTime: sh.endTime, mealOnTheGo })))
-          if (refusals.length > 0) throw new ScheduleEditRefusalError(refusals, mealOnTheGo ? "avec ce changement" : "sans repas sur le pouce sur les créneaux de ce poste")
+          if (refusals.length > 0) throw new ScheduleEditRefusalError(refusals, mealOnTheGo ? "change" : "roleMeal")
           await tx.shift.updateMany({ where: { id: { in: changing.map((sh) => sh.id) }, eventId: id }, data: { mealOnTheGo } })
         })
       } catch (e) {

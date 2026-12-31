@@ -17,7 +17,8 @@ import { toMin, toMinEnd } from "@/lib/gantt-utils"
 import { loadRuleShifts } from "@/lib/shift-recurrence-data"
 import { moveSeriesWithRule } from "@/lib/registration-series-rule"
 import { endSwapsIn } from "@/lib/shift-swap-server"
-import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 const schema = z.object({
