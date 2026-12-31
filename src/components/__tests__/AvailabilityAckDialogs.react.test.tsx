@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 
 const refresh = vi.fn()
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
@@ -178,8 +178,8 @@ describe("validating a swap", () => {
 describe("the acknowledgement after a dialog closes (independent review, P3)", () => {
   const people: AckPerson[] = [{ volunteerId: "v1", shiftId: "s1", firstName: "Emma", fullName: "Emma Johansson" }]
   function Harness({ open }: { open: boolean }) {
-    const state = useAvailabilityAck("evt-1", people, open, "Rétablir")
-    return open ? <AvailabilityAckFields prefix="t" people={people} verb="Rétablir" state={state} /> : <p>Fermé</p>
+    const state = useAvailabilityAck("evt-1", people, open, "restore")
+    return open ? <AvailabilityAckFields prefix="t" people={people} verb="restore" state={state} /> : <p>Fermé</p>
   }
 
   it("never carries a tick or an error over to the next opening", async () => {

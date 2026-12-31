@@ -1,0 +1,55 @@
+{
+  "errors": {
+    "name": "Indiquez le nom de la personne (2 caractères au moins).",
+    "email": "Indiquez une adresse email complète."
+  },
+  "invite": {
+    "sentUnread": "L'invitation est prise en compte. La liste n'a pas pu être relue : rechargez la page.",
+    "added": "Accès ajouté pour {name}, qui a déjà un compte accueil.",
+    "sent": "Si cette adresse peut recevoir un accès accueil, l'invitation est partie. L'accès apparaît dans la liste ci-dessous.",
+    "sentAgain": "Invitation renvoyée à {name}. Le lien précédent ne fonctionne plus.",
+    "title": "Inviter une personne",
+    "name": "Prénom et nom",
+    "email": "Email",
+    "sending": "Envoi…",
+    "button": "Inviter",
+    "againOf": "Renvoyer l'invitation, {name}",
+    "again": "Renvoyer l'invitation"
+  },
+  "revoke": {
+    "done": "{name} : accès révoqué.",
+    "title": "Révoquer l'accès de {name} ?",
+    "titleShort": "Révoquer cet accès ?",
+    "effect": "{name} ne pourra plus ouvrir le pointage de cet événement, même avec une page déjà ouverte.",
+    "account": "Son compte est conservé ; sa session reste ouverte, mais l'accès à cet événement est fermé.",
+    "again": "Vous pourrez lui redonner un accès en l'invitant de nouveau.",
+    "button": "Révoquer",
+    "of": "Révoquer, {name}"
+  },
+  "title": "Accès accueil ({count})",
+  "manage": "Gérer les accès accueil de cet événement",
+  "intro": "Ces personnes peuvent seulement marquer les présences sur cette page, le jour de l'événement. Elles voient le nom et le téléphone des bénévoles attendus, rien d'autre de votre espace.",
+  "none": "Personne n'a encore d'accès accueil pour cet événement.",
+  "status": {
+    "revokedLong": "Accès révoqué",
+    "ended": "Accès terminé le {date}",
+    "until": "Jusqu'au {date} inclus",
+    "active": "Actif",
+    "invitation_sent": "Invitation envoyée",
+    "revoked": "Révoqué",
+    "expired": "Expiré"
+  },
+  "page": {
+    "title": "Accès accueil",
+    "none": "Vous n'avez plus d'accès en cours. Adressez-vous à la personne qui vous a invité.",
+    "open": "Ouvrir le pointage : {event}, {dates}",
+    "dayOf": "Jour J",
+    "dayOfEvent": "Jour J : {event}",
+    "mine": "Mes accès"
+  },
+  "signOut": "Se déconnecter",
+  "dates": {
+    "one": "le {date}",
+    "several": "du {start} au {end}"
+  }
+}

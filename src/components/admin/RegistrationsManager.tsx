@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
 import { UNDO_MS, useDelayedAction } from "@/lib/use-delayed-action"
@@ -78,6 +79,7 @@ type Props = {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function RegistrationsManager({ eventId, initialRegistrations, shifts, initialShiftFilter, initialSearch, initialRequestsOnly = false, timeZone, workloadMode, personalLimits, answersByVolunteer = {}, organizerEmail = null, groupLinks = [], initialGroupFilter = "", sectorFilter = null, availability = false, eventOverlapsAllowed = false, volunteering = true }: Props) {
+  const t = useTranslations("registrationList")
   const [registrations, setRegistrations] = useState<Registration[]>(initialRegistrations)
   // Workload per volunteer, from the registrations shown here: the non-blocking #465 warnings, or,
   // on a protected event (#1171), the limits it enforces that a programme no longer respects.
@@ -185,9 +187,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     // A refused request leaves the list (it no longer holds a spot); an accepted one stays, confirmed.
     setRegistrations((prev) => kind === "accept" ? prev.map((r) => (r.id === reg.id ? { ...r, status: "active" } : r)) : prev.filter((r) => r.id !== reg.id))
     setLastLogLink(logLinkFor(eventId, startedAt))
-    announce(setActionStatus, kind === "accept"
-      ? `Demande de ${personName(reg)} acceptée${reg.volunteer.email ? " : email de confirmation envoyé" : ""}.`
-      : `Demande de ${personName(reg)} refusée${reg.volunteer.email ? " : email envoyé" : ""}.`)
+    announce(setActionStatus, t(reg.volunteer.email ? `decided.${kind}Emailed` : `decided.${kind}`, { name: personName(reg) }))
     // The row's buttons are gone with the decision: on to the next request, else back to the filters.
     requestAnimationFrame(() => {
       const next = document.querySelector<HTMLButtonElement>("[data-decision-accept]")
@@ -235,14 +235,14 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
 
   // One request for the whole selection (#292): ownership checked for every row up front on the
   // server, all or nothing. Returns null on a request-level failure.
-  const BULK_LABELS = { cancel: "Retrait", make_leader: "Désignation des responsables", resend_link: "Renvoi des liens", check_in: "Présence", undo_check_in: "Présence", mark_absent: "Absence", undo_absent: "Absence", mark_left_early: "Départ", undo_left_early: "Départ", mark_outside_volunteering: "Hors bénévolat", unmark_outside_volunteering: "Hors bénévolat" } as const
+  type BulkAction = "cancel" | "make_leader" | "resend_link" | "check_in" | "undo_check_in" | "mark_absent" | "undo_absent" | "mark_left_early" | "undo_left_early" | "mark_outside_volunteering" | "unmark_outside_volunteering"
 
   /**
    * Runs a bulk action. On a whole-request failure (network, refused, server) it explains what
    * happened and whether anything may have been applied, keeps the selection and returns null;
    * the caller then leaves the rows as they are and « Réessayer » repeats the action (#375).
    */
-  async function runBulk(action: keyof typeof BULK_LABELS, ids: string[], again: () => void, extra: { observedShifts?: Record<string, string> } = {}) {
+  async function runBulk(action: BulkAction, ids: string[], again: () => void, extra: { observedShifts?: Record<string, string> } = {}) {
     setRetry(() => again)
     // The alert stays mounted while the retry runs, so a focused « Réessayer » isn't unmounted under the user.
     let res: Response
@@ -255,13 +255,13 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
         keepalive: true,
       })
     } catch {
-      const f = describeBulkFailure({ network: true }, BULK_LABELS[action])
+      const f = describeBulkFailure({ network: true }, t(`actions.${action}`))
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }
     if (!res.ok) {
       const body = await res.json().catch(() => null)
-      const f = describeBulkFailure({ status: res.status, body }, BULK_LABELS[action])
+      const f = describeBulkFailure({ status: res.status, body }, t(`actions.${action}`))
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }
@@ -269,7 +269,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     // applied, as after a cut connection. Read before anything changes, so the list never stays busy.
     const result = await res.json().catch(() => null) as { done: number; failed?: number; skipped?: number; alreadyLeader?: number; cancelledIds?: string[]; changedIds?: string[]; results?: { id: string; changed: boolean; state: AttendanceState | null; checkedInAt: string | null; moved?: boolean; gone?: boolean }[] } | null
     if (!result || typeof result !== "object") {
-      const f = describeBulkFailure({ network: true }, BULK_LABELS[action])
+      const f = describeBulkFailure({ network: true }, t(`actions.${action}`))
       setBulkError(`${f.title}. ${f.message} ${f.hint}`)
       return null
     }
@@ -424,7 +424,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     afterBulkRef.current?.focus()
     setHeld((prev) => prev.filter((r) => !ids.has(r.id)))
     setBulkBusy(true)
-    announce(setActionStatus, "Retrait en cours…")
+    announce(setActionStatus, t("undo.removing"))
     const result = await runBulk("cancel", rows.map((r) => r.id), () => { setRegistrations((prev) => prev.filter((r) => !ids.has(r.id))); void commitBulkCancel(rows) })
     setBulkBusy(false)
     if (!result) { setActionStatus(""); restore(rows); return }
@@ -528,7 +528,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
       <p role="status" aria-live="polite" className={status.text && !status.count ? `${statusBoxClass("success")} flex flex-wrap items-center gap-x-3 gap-y-1` : "sr-only"}>
         {status.text && <span>{status.text}</span>}
         {status.text && !status.count && lastLogLink && (
-          <Link href={lastLogLink} className="font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Voir cette action dans le journal</Link>
+          <Link href={lastLogLink} className="font-medium text-blue-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("seeLog")}</Link>
         )}
       </p>
       {held.length > 0 && undo.secondsLeft !== null && (
@@ -547,7 +547,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           <span>{bulkError}</span>
           {retry && (
             <button type="button" onClick={() => { if (!bulkBusy) retry() }} aria-disabled={bulkBusy || undefined} className={`font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${bulkBusy ? "opacity-60" : ""}`}>
-              {bulkBusy ? "Nouvel essai…" : "Réessayer"}
+              {bulkBusy ? t("retrying") : t("retry")}
             </button>
           )}
         </div>
@@ -557,25 +557,25 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           count is named instead (#1141 a11y pre-review). */}
       <p ref={afterBulkRef} tabIndex={-1} className={`text-sm text-gray-700 focus:outline-none ${presentCount > 0 || absentCount > 0 || leftEarlyCount > 0 ? "" : "sr-only"}`}>
         {presentCount > 0
-          ? <><span className="font-medium text-green-800">{presentCount} présent{presentCount > 1 ? "s" : ""}</span> sur {activeCount} inscrit{activeCount > 1 ? "s" : ""}</>
+          ? <>{t.rich("counts.present", { present: presentCount, count: activeCount, span: (chunks) => <span className="font-medium text-green-800">{chunks}</span> })}</>
           : leftEarlyCount > 0
-            ? `${activeCount} inscrit${activeCount > 1 ? "s" : ""}, aucun présent`
-            : `${activeCount} inscrit${activeCount > 1 ? "s" : ""}, personne encore marqué présent`}
-        {absentCount > 0 ? `, ${absentCount} absent${absentCount > 1 ? "s" : ""}` : ""}
-        {leftEarlyCount > 0 ? `, ${leftEarlyCount} parti${leftEarlyCount > 1 ? "s" : ""} avant la fin` : ""}.
+            ? t("counts.nonePresent", { count: activeCount })
+            : t("counts.noneYet", { count: activeCount })}
+        {absentCount > 0 ? t("counts.absent", { count: absentCount }) : ""}
+        {leftEarlyCount > 0 ? t("counts.leftEarly", { count: leftEarlyCount }) : ""}.
       </p>
 
       <div className="flex gap-3 flex-wrap">
-        <label htmlFor="reg-search" className="sr-only">Rechercher un bénévole</label>
+        <label htmlFor="reg-search" className="sr-only">{t("filters.search")}</label>
         <input
           id="reg-search"
           type="text"
-          placeholder="Rechercher (nom, email…)"
+          placeholder={t("filters.searchExample")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1 min-w-48 border border-gray-500 rounded-xl px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
         />
-        <label htmlFor="role-filter" className="sr-only">Filtrer par poste</label>
+        <label htmlFor="role-filter" className="sr-only">{t("filters.byPoste")}</label>
         <select
           id="role-filter"
           value={roleFilter}
@@ -588,41 +588,41 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           }}
           className="border border-gray-500 rounded-xl px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">Tous les postes</option>
+          <option value="">{t("filters.allPostes")}</option>
           {uniqueRoles.map(r => <option key={r} value={r}>{r}</option>)}
         </select>
         {groupLinks.length > 0 && (
           <>
-            <label htmlFor="group-link-filter" className="sr-only">Filtrer par lien de groupe</label>
+            <label htmlFor="group-link-filter" className="sr-only">{t("filters.byLink")}</label>
             <select
               id="group-link-filter"
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
               className="border border-gray-500 rounded-xl px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Tous les liens de groupe</option>
-              {groupLinks.map((l) => <option key={l.id} value={l.id}>Lien : {l.name}</option>)}
-              <option value="none">Sans lien de groupe</option>
+              <option value="">{t("filters.allLinks")}</option>
+              {groupLinks.map((l) => <option key={l.id} value={l.id}>{t("filters.link", { name: l.name })}</option>)}
+              <option value="none">{t("filters.noLink")}</option>
             </select>
           </>
         )}
         {(requestCount > 0 || requestsOnly) && (
           <label className="flex items-center gap-2 border border-amber-300 bg-amber-50 text-amber-950 rounded-xl px-3 py-2 text-sm font-medium cursor-pointer">
             <input ref={requestsFilterRef} type="checkbox" checked={requestsOnly} onChange={(e) => setRequestsOnly(e.target.checked)} className="h-4 w-4 rounded border-gray-500" />
-            Demandes à traiter ({requestCount})
+            {t("filters.requests", { count: requestCount })}
           </label>
         )}
         {/* How many rows are on the list, always up to date for reading; not a live region: a
             filter change says it through the outcome region above, an addition does not. */}
         <p className="sr-only">{listCountAnnouncement(filtered.length)}</p>
-        <span id={shiftFilterLabelId} className="sr-only">Filtrer par créneau</span>
+        <span id={shiftFilterLabelId} className="sr-only">{t("filters.byShift")}</span>
         <div className="min-w-64">
           <ShiftSelect
             labelledBy={shiftFilterLabelId}
             shifts={visibleShifts}
             value={shiftFilter}
             onChange={setShiftFilter}
-            placeholder="Tous les créneaux"
+            placeholder={t("filters.allShifts")}
             nullable
           />
         </div>
@@ -630,21 +630,21 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           href={messagePageHref(eventId, { shiftId: shiftFilter, roleName: roleFilter, sector: sectorFilter?.value })}
           className="border border-gray-300 text-gray-800 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {shiftFilter ? "Écrire à ce créneau" : roleFilter ? "Écrire à ce poste" : sectorFilter ? writeToSectorLabel(sectorFilter) : "Écrire aux bénévoles"}
+          {shiftFilter ? t("write.shift") : roleFilter ? t("write.poste") : sectorFilter ? writeToSectorLabel(sectorFilter) : t("write.all")}
         </Link>
         <button
           ref={addButtonRef}
           onClick={() => { setShowAddForm(true); if (!showAddForm) setAddFormOpenings((n) => n + 1); setAddForm((f) => ({ ...f, shiftId: shiftFilter || f.shiftId })) }}
           className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors"
         >
-          + Ajouter manuellement
+          {t("addByHand")}
         </button>
         {availability && shiftFilter && (
           <Link
             href={`/admin/events/${eventId}/availability/assign?shift=${encodeURIComponent(shiftFilter)}`}
             className="min-h-11 inline-flex items-center text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Voir qui est disponible pour ce créneau
+            {t("whoIsFree")}
           </Link>
         )}
       </div>
@@ -696,16 +696,16 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
 
       {filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-500">
-          <p>{registrations.length === 0 ? "Aucune inscription." : requestsOnly && requestCount === 0 ? "Aucune demande à traiter." : "Aucun résultat."}</p>
+          <p>{registrations.length === 0 ? t("none.all") : requestsOnly && requestCount === 0 ? t("none.requests") : t("none.results")}</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full text-sm">
-            <caption className="sr-only">Inscriptions</caption>
+            <caption className="sr-only">{t("table.title")}</caption>
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th scope="col" className="px-4 py-2.5 w-8">
-                  <label className="sr-only" htmlFor="reg-select-all">Sélectionner toutes les inscriptions visibles</label>
+                  <label className="sr-only" htmlFor="reg-select-all">{t("table.selectAll")}</label>
                   <input
                     id="reg-select-all"
                     type="checkbox"
@@ -717,10 +717,10 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
                     className="rounded border-gray-500"
                   />
                 </th>
-                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500">Bénévole</th>
-                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden sm:table-cell">Créneau</th>
-                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden md:table-cell">Source</th>
-                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden md:table-cell">Statut</th>
+                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500">{t("table.volunteer")}</th>
+                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden sm:table-cell">{t("table.shift")}</th>
+                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden md:table-cell">{t("table.source")}</th>
+                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden md:table-cell">{t("table.status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

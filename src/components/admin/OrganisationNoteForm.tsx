@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useState } from "react"
 import RequiredMark from "@/components/RequiredMark"
 import { announce } from "@/lib/announce"
@@ -23,13 +24,13 @@ const TOGGLE = "poste-note-open"
 const FORM = "poste-note-form"
 const ROLE = "poste-note-role"
 const TEXT = "poste-note-text"
-const SENDING = "Enregistrement en cours…"
 const byId = (id: string) => () => document.getElementById(id)
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const SECONDARY = `min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 ${FOCUS}`
 const FIELD = `block w-full min-w-0 rounded-lg border border-gray-500 bg-white px-3 py-2 text-base text-gray-900 ${FOCUS}`
 
 export default function OrganisationNoteForm({ eventId, orgName, postes, onShown }: { eventId: string; orgName: string; postes: string[]; onShown: (note: AdminTeamNote) => void }) {
+  const t = useTranslations("dayOf")
   const [open, setOpen] = useState(false)
   const [chosen, setChosen] = useState("")
   const [text, setText] = useState("")
@@ -60,7 +61,7 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
   function fail(field: "role" | "text", message: string) {
     setStatus("")
     setErrors({})
-    setFocusRequest({ candidates: [byId(field === "role" ? ROLE : TEXT)], after: () => announce((t) => setErrors({ [field]: t }), message) })
+    setFocusRequest({ candidates: [byId(field === "role" ? ROLE : TEXT)], after: () => announce((said) => setErrors({ [field]: said }), message) })
   }
 
   async function submit() {
@@ -70,7 +71,7 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
     if (problem) return fail("text", POSTE_NOTE_ERRORS[problem])
     setBusy(true)
     setErrors({})
-    announce(setStatus, SENDING)
+    announce(setStatus, t("note.saving"))
     let answer: { note?: AdminTeamNote; error?: unknown; code?: unknown } | null = null
     let ok = false
     let status = 0
@@ -103,11 +104,11 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
       <button id={TOGGLE} type="button" aria-expanded={open} aria-controls={open ? FORM : undefined} aria-disabled={busy || undefined} onClick={toggle} className={SECONDARY}>
         {!open && text.trim() ? POSTE_NOTE_RESUME : POSTE_NOTE_OPEN}
       </button>
-      <p role="status" className={status && status !== SENDING ? "text-sm text-green-800" : "sr-only"}>{status}</p>
+      <p role="status" className={status && status !== t("note.saving") ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       {open && (
         <form id={FORM} aria-labelledby={TOGGLE} noValidate onSubmit={(e) => { e.preventDefault(); void submit() }} className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
           <div className="space-y-1">
-            <label htmlFor={ROLE} className="block text-sm font-medium text-gray-900">Poste<RequiredMark /></label>
+            <label htmlFor={ROLE} className="block text-sm font-medium text-gray-900">{t("note.poste")}<RequiredMark /></label>
             <select
               id={ROLE}
               required
@@ -117,7 +118,7 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
               aria-describedby={errors.role ? `${ROLE}-error` : undefined}
               className={`${FIELD} min-h-11`}
             >
-              {(postes.length !== 1 || !roleName) && <option value="">Choisir un poste</option>}
+              {(postes.length !== 1 || !roleName) && <option value="">{t("note.choose")}</option>}
               {postes.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
             <p id={`${ROLE}-error`} role="alert" className={errors.role ? "text-sm text-red-800" : "sr-only"}>{errors.role ?? ""}</p>
@@ -136,11 +137,11 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
               className={FIELD}
             />
             <p id={`${TEXT}-error`} role="alert" className={errors.text ? "text-sm text-red-800" : "sr-only"}>{errors.text ?? ""}</p>
-            <p id={`${TEXT}-hint`} className="text-xs text-gray-700">{posteNoteHint(orgName)} {text.length}/{TEAM_NOTE_MAX} caractères.</p>
+            <p id={`${TEXT}-hint`} className="text-xs text-gray-700">{t("note.characters", { hint: posteNoteHint(orgName), count: text.length, max: TEAM_NOTE_MAX })}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button type="submit" aria-disabled={busy || undefined} className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-50 ${FOCUS}`}>{busy ? SENDING : POSTE_NOTE_SUBMIT}</button>
-            <button type="button" onClick={toggle} aria-disabled={busy || undefined} className={SECONDARY}>Fermer</button>
+            <button type="submit" aria-disabled={busy || undefined} className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-50 ${FOCUS}`}>{busy ? t("note.saving") : POSTE_NOTE_SUBMIT}</button>
+            <button type="button" onClick={toggle} aria-disabled={busy || undefined} className={SECONDARY}>{t("note.close")}</button>
           </div>
         </form>
       )}

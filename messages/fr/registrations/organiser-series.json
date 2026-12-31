@@ -1,0 +1,29 @@
+{
+  "title": "Séries",
+  "intro": "Les personnes inscrites à toutes les dates d'un créneau qui revient. Leurs nouvelles dates s'ajoutent toutes seules.",
+  "none": "Aucune série pour l'instant.",
+  "stop": {
+    "button": "Arrêter la série<span>{name}</span>",
+    "failed": "La série n'a pas pu être arrêtée. Réessayez.",
+    "title": "Arrêter la série de {name} ?",
+    "cancel": "Annuler"
+  },
+  "closed": "Les inscriptions de l'événement sont fermées : aucune nouvelle série pour l'instant.",
+  "add": {
+    "title": "Inscrire quelqu'un à toutes les dates ({count} {count, plural, =1 {possible} other {possibles}})",
+    "hint": "Les personnes déjà inscrites à une date d'un créneau qui revient. Pour quelqu'un d'autre, ajoutez-le d'abord à une date.",
+    "firstOnly": "Seules les premières personnes sont listées.",
+    "counting": "Calcul des dates…",
+    "toEnd": "Jusqu'à la fin, le {date}.",
+    "otherEnd": "Choisir une autre date de fin",
+    "lastDate": "Dernière date",
+    "range": "Entre le {from} et le {until}.",
+    "backToEnd": "Revenir à la fin des créneaux",
+    "notNow": "Pas maintenant",
+    "later": "Les dates suivantes s'ajouteront quand elles ouvrent ; un email dit à la personne lesquelles.",
+    "failed": "La série n'a pas pu être enregistrée. Réessayez.",
+    "countFailed": "Les dates n'ont pas pu être calculées. Réessayez en rouvrant ce panneau.",
+    "outside": "Choisissez une date entre le {from} et le {until}."
+  },
+  "sending": "Envoi en cours…"
+}

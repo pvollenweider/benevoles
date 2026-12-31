@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react"
 import { flushSync } from "react-dom"
 import ShiftSelect from "./ShiftSelect"
@@ -52,6 +53,7 @@ type Props = {
 
 // ── Manual registration by the organizer ─────────────────────────────────────
 export default function ManualAddForm({ eventId, shifts, registrations, timeZone, workloadMode, organizerEmail = null, availability = false, form: addForm, onFormChange: setAddForm, onAdded, onCancel, eventOverlapsAllowed = false, volunteering = true }: Props) {
+  const t = useTranslations("manualAdd")
   // The request the role-limit warning is about: the override only applies to that exact form.
   const [overLimitFor, setOverLimitFor] = useState<string | null>(null)
   // Manual addition: what this shift would add to the workload of a volunteer already registered.
@@ -92,7 +94,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         if (!current) return
         setFetched({ query: fitQuery, fits: Object.fromEntries((data?.fits ?? []).map((f) => [f.shiftId, f])) })
         const outside = (data?.fits ?? []).filter((f) => f.ackKey)
-        if (outside.length > 0) say(addFormAckAnnouncement(outside.map((f) => ({ shiftName: spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: "créneau" }), label: f.label, absent: f.state === "absent" }))))
+        if (outside.length > 0) say(addFormAckAnnouncement(outside.map((f) => ({ shiftName: spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: t("aShift") }), label: f.label, absent: f.state === "absent" }))))
       })
     return () => { current = false }
     // The request depends on the person and the shifts only (`say` and `shifts` are read when it answers).
@@ -107,14 +109,14 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
   function fitLine(shiftId: string, n: number) {
     if (!shiftId) return null
     const fit = fits[shiftId]
-    if (!fit) return fitsLoading && availability && addForm.volunteerId ? <p id={fitIdOf(n)} className="text-xs text-gray-700 mt-1">Vérification des disponibilités…</p> : null
+    if (!fit) return fitsLoading && availability && addForm.volunteerId ? <p id={fitIdOf(n)} className="text-xs text-gray-700 mt-1">{t("fit.checking")}</p> : null
     const key = fit.ackKey
     return (
       <div className="mt-1">
         {fit.state === "absent"
           // A declared absence (#1923): its days, said once.
           ? <p id={fitIdOf(n)} className="text-xs text-gray-700"><span className="font-medium text-gray-900">{fit.detail}</span></p>
-          : <p id={fitIdOf(n)} className="text-xs text-gray-700">Disponibilités indiquées : {fit.label}.{fit.detail ? ` ${fit.detail}` : ""}</p>}
+          : <p id={fitIdOf(n)} className="text-xs text-gray-700">{t("fit.said", { availability: fit.label, detail: fit.detail ? ` ${fit.detail}` : "" })}</p>}
         {key && (
           <>
             <label className="flex min-h-11 items-start gap-2 py-1 text-sm text-gray-900 cursor-pointer">
@@ -128,9 +130,9 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
                 aria-describedby={[ackErrors.has(key) && `add-ack-error-${n}`, fitIdOf(n)].filter(Boolean).join(" ")}
                 className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
               />
-              <span>{ackLabel(addForm.firstName || "cette personne", "Ajouter", fit.state)}<span className="sr-only">{` (créneau ${n})`}</span></span>
+              <span>{ackLabel(addForm.firstName || "cette personne", "Ajouter", fit.state)}<span className="sr-only">{t("fit.shift", { number: String(n) })}</span></span>
             </label>
-            {ackErrors.has(key) && <p id={`add-ack-error-${n}`} className="text-xs text-red-700">{fit.state === "absent" ? <>{changedKeys.has(key) ? "L'absence a changé entre-temps : relisez-la, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter cette personne sur ce créneau malgré l&apos;absence déclarée : rien n&apos;a encore été ajouté.</> : <>{changedKeys.has(key) ? "Les disponibilités ont changé entre-temps : relisez-les, puis cochez de nouveau. " : ""}Cochez cette case pour ajouter cette personne sur ce créneau malgré ses disponibilités : rien n&apos;a encore été ajouté.</>}</p>}
+            {ackErrors.has(key) && <p id={`add-ack-error-${n}`} className="text-xs text-red-700">{t(fit.state === "absent" ? "fit.tickAbsent" : "fit.tickUnavailable", { changed: changedKeys.has(key) ? t(fit.state === "absent" ? "fit.absenceChanged" : "fit.availabilityChanged") : "" })}</p>}
           </>
         )}
       </div>
@@ -189,13 +191,13 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     setAnnouncement("")
     try {
       const res = await fetch(`/api/admin/members?q=${encodeURIComponent(q)}`)
-      if (!res.ok) { setChoices(null); setSearchError("La recherche a échoué. Réessayez."); return }
+      if (!res.ok) { setChoices(null); setSearchError(t("search.failed")); return }
       const rows = (await res.json()) as MemberChoice[]
       setChoices(rows)
       requestAnimationFrame(() => setAnnouncement(memberResultsSentence(rows.length)))
     } catch {
       setChoices(null)
-      setSearchError("Connexion interrompue : la recherche n'a pas abouti. Réessayez.")
+      setSearchError(t("search.offline"))
     } finally {
       setSearching(false)
     }
@@ -205,14 +207,14 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     setAddForm((f) => ({ ...f, volunteerId: m.id, firstName: m.firstName, lastName: m.lastName, email: m.email ?? "", phone: m.phone ?? "" }))
     setChoices(null)
     setQuery("")
-    setAnnouncement(`${m.firstName} ${m.lastName} choisi pour cette inscription. Choisissez le créneau.`)
+    setAnnouncement(t("search.chosen", { firstName: m.firstName, lastName: m.lastName }))
     // Next step: the shift. The chosen person is summed up above it.
     requestAnimationFrame(() => document.getElementById("add-shift")?.focus())
   }
 
   function changeMember() {
     setAddForm((f) => ({ ...f, volunteerId: "", firstName: "", lastName: "", email: "", phone: "" }))
-    setAnnouncement("Personne retirée. Cherchez un membre ou remplissez les champs.")
+    setAnnouncement(t("search.removed"))
     requestAnimationFrame(() => searchRef.current?.focus())
   }
   // A submit was tried without a shift: the field is invalid until one is chosen (derived, so
@@ -273,7 +275,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     const removed = shifts.find((s) => s.id === addForm.extraShiftIds[index])
     const renumbered = index < addForm.extraShiftIds.length - 1
     setAddForm((f) => ({ ...f, extraShiftIds: f.extraShiftIds.filter((_, i) => i !== index) }))
-    say(`Créneau ${index + 2}${removed ? ` (${spokenShiftName(removed)})` : ""} retiré.${renumbered ? " Les créneaux suivants sont renumérotés." : ""}`)
+    say(t("fields.shiftRemoved", { number: String(index + 2), shift: removed ? ` (${spokenShiftName(removed)})` : "", renumbered: renumbered ? t("fields.renumbered") : "" }))
     requestAnimationFrame(() => addAnotherRef.current?.focus())
   }
 
@@ -362,7 +364,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       if (first) document.querySelector<HTMLInputElement>(`input[data-ack-key="${CSS.escape(first.key)}"]`)?.focus()
       return
     }
-    if (!res.ok) { setAddError(data.error ?? "Erreur."); setErrorFor(JSON.stringify(addForm)); return }
+    if (!res.ok) { setAddError(data.error ?? t("failed")); setErrorFor(JSON.stringify(addForm)); return }
     setAddError(null)
     setErrorFor(null)
 
@@ -409,7 +411,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     flushSync(() => { setOverrideAsk(null); if (sameForm) setOverrideKeys({ form: overrideAsk.form, keys }) })
     submitRef.current?.focus()
     if (sameForm) void handleAdd(null, overLimit, keys)
-    else say("Le formulaire a changé\u00a0: validez à nouveau.")
+    else say(t("changed"))
   }
   function cancelOverride() {
     flushSync(() => setOverrideAsk(null))
@@ -420,29 +422,29 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
   return (
     <>
     <form onSubmit={handleAdd} className="bg-white rounded-2xl border border-blue-200 p-5 space-y-4">
-      <h3 className="font-semibold text-gray-800">Inscription manuelle</h3>
+      <h3 className="font-semibold text-gray-800">{t("title")}</h3>
       {/* Always mounted, so the search results and the choice are announced. */}
       <p role="status" className="sr-only">{announcement}</p>
       {addForm.volunteerId ? (
         <div role="group" aria-labelledby="add-member-chosen-label" className="rounded-xl border border-gray-300 bg-gray-50 px-4 py-3">
-          <p id="add-member-chosen-label" className="text-xs font-medium text-gray-600">Membre choisi</p>
+          <p id="add-member-chosen-label" className="text-xs font-medium text-gray-600">{t("member.chosen")}</p>
           <p className="text-sm text-gray-900 mt-0.5">
             <span className="font-medium">{addForm.firstName} {addForm.lastName}</span>
             {addForm.email && <span>, {addForm.email}</span>}
             {addForm.phone && <span>, {addForm.phone}</span>}
           </p>
           {knownVolunteer && hasAvailability(knownVolunteer) && (
-            <p className="text-xs text-gray-700 mt-1">Disponible en général : {availabilityLabel(knownVolunteer)}</p>
+            <p className="text-xs text-gray-700 mt-1">{t("member.general", { availability: availabilityLabel(knownVolunteer) })}</p>
           )}
           <button type="button" onClick={changeMember} className="mt-2 min-h-11 sm:min-h-6 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Changer de personne
+            {t("member.change")}
           </button>
         </div>
       ) : (
       <>
       <div>
-        <label htmlFor="add-member-search" className="block text-xs font-medium text-gray-600 mb-1">Membre existant</label>
-        <p id="add-member-hint" className="text-xs text-gray-700 mb-1">Cherchez par nom ou email une personne de la liste des membres, ou remplissez les champs ci-dessous pour une nouvelle personne.</p>
+        <label htmlFor="add-member-search" className="block text-xs font-medium text-gray-600 mb-1">{t("search.title")}</label>
+        <p id="add-member-hint" className="text-xs text-gray-700 mb-1">{t("search.hint")}</p>
         <div className="flex gap-2">
           <input
             ref={searchRef}
@@ -454,58 +456,58 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
             onChange={(e) => setQuery(e.target.value)}
             // Inside the add form: Enter searches instead of submitting the registration.
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void searchMembers() } }}
-            placeholder="Nom ou email"
+            placeholder={t("search.label")}
             className="input flex-1"
           />
           <button type="button" onClick={searchMembers} aria-disabled={searching || undefined} className={`min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${searching ? "opacity-60 cursor-wait" : ""}`}>
-            {searching ? "Recherche…" : "Chercher"}
+            {searching ? t("search.searching") : t("search.button")}
           </button>
         </div>
         {/* Always mounted, filled on error: an alert that appears with its text is not always read. */}
         <p role="alert" className={searchError ? "text-xs text-red-700 mt-1" : "sr-only"}>{searchError}</p>
         {choices && choices.length > 0 && (
-          <ul role="list" aria-label="Membres trouvés" className="mt-2 space-y-1">
+          <ul role="list" aria-label={t("search.found")} className="mt-2 space-y-1">
             {choices.slice(0, MEMBER_CHOICES_SHOWN).map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-1.5">
                 <span className="text-sm text-gray-900 min-w-0 break-words">{memberChoiceLabel(m)}</span>
                 <button type="button" onClick={() => chooseMember(m)} className="shrink-0 min-h-11 sm:min-h-6 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                  Choisir<span className="sr-only"> {m.firstName} {m.lastName}</span>
+                  {t.rich("search.choose", { firstName: m.firstName, lastName: m.lastName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 </button>
               </li>
             ))}
           </ul>
         )}
         {choices && choices.length > MEMBER_CHOICES_SHOWN && (
-          <p className="text-xs text-gray-700 mt-1">{choices.length} membres trouvés, les {MEMBER_CHOICES_SHOWN} premiers affichés : précisez la recherche.</p>
+          <p className="text-xs text-gray-700 mt-1">{t("search.tooMany", { count: choices.length, max: MEMBER_CHOICES_SHOWN })}</p>
         )}
-        {choices && choices.length === 0 && <p className="text-xs text-gray-700 mt-1">Aucun membre trouvé.</p>}
+        {choices && choices.length === 0 && <p className="text-xs text-gray-700 mt-1">{t("search.none")}</p>}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="add-firstname" className="block text-xs font-medium text-gray-600 mb-1">Prénom <span aria-hidden="true">*</span></label>
+          <label htmlFor="add-firstname" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.firstName")} <span aria-hidden="true">*</span></label>
           <input id="add-firstname" type="text" required value={addForm.firstName} onChange={(e) => setAddForm((f) => ({ ...f, firstName: e.target.value }))} className="input" />
         </div>
         <div>
-          <label htmlFor="add-lastname" className="block text-xs font-medium text-gray-600 mb-1">Nom <span aria-hidden="true">*</span></label>
+          <label htmlFor="add-lastname" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.lastName")} <span aria-hidden="true">*</span></label>
           <input id="add-lastname" type="text" required value={addForm.lastName} onChange={(e) => setAddForm((f) => ({ ...f, lastName: e.target.value }))} className="input" />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="add-email" className="block text-xs font-medium text-gray-600 mb-1">Email</label>
+          <label htmlFor="add-email" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.email")}</label>
           <input id="add-email" type="email" value={addForm.email} aria-describedby={knownVolunteer && hasAvailability(knownVolunteer) ? "add-email-availability" : undefined} onChange={(e) => setAddForm((f) => ({ ...f, email: e.target.value }))} className="input" />
           {/* Always mounted, so the polite region announces the text when it appears. */}
           <p id="add-email-availability" aria-live="polite" className={knownVolunteer && hasAvailability(knownVolunteer) ? "text-xs text-gray-700 mt-1" : "sr-only"}>
-            {knownVolunteer && hasAvailability(knownVolunteer) ? `Disponible en général : ${availabilityLabel(knownVolunteer)}` : ""}
+            {knownVolunteer && hasAvailability(knownVolunteer) ? t("member.general", { availability: availabilityLabel(knownVolunteer) }) : ""}
           </p>
         </div>
         <div>
-          <label htmlFor="add-phone" className="block text-xs font-medium text-gray-600 mb-1">Téléphone</label>
+          <label htmlFor="add-phone" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.phone")}</label>
           <input id="add-phone" type="tel" value={addForm.phone} onChange={(e) => setAddForm((f) => ({ ...f, phone: e.target.value }))} className="input" />
         </div>
         {minorsProtected && (
           <div>
-            <label htmlFor="add-birthdate" className="block text-xs font-medium text-gray-600 mb-1">Date de naissance</label>
+            <label htmlFor="add-birthdate" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.birthDate")}</label>
             <input
               id="add-birthdate"
               type="date"
@@ -516,7 +518,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
               onChange={(e) => { setAddForm((f) => ({ ...f, birthDate: e.target.value })); setBirthError(null) }}
               className="input"
             />
-            <p id="add-birthdate-hint" className="text-xs text-gray-600 mt-1">Nécessaire si la personne n&apos;en a pas encore : cet événement protège les moins de 18 ans. Une date déjà enregistrée n&apos;est pas remplacée.</p>
+            <p id="add-birthdate-hint" className="text-xs text-gray-600 mt-1">{t("fields.birthDateHint")}</p>
             {birthError && <p id="add-birthdate-error" className="text-sm text-red-700 mt-1">{birthError}</p>}
           </div>
         )}
@@ -524,7 +526,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       </>
       )}
       <div>
-        <p id="add-shift-label" className="block text-xs font-medium text-gray-600 mb-1">Créneau <span aria-hidden="true">*</span></p>
+        <p id="add-shift-label" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.shift")} <span aria-hidden="true">*</span></p>
         <ShiftSelect
           id="add-shift"
           labelledBy="add-shift-label"
@@ -535,10 +537,10 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           shifts={offeredFor(addForm.shiftId)}
           value={addForm.shiftId}
           onChange={(id) => chooseShift((f) => ({ ...f, shiftId: id }), id)}
-          placeholder="Sélectionner un créneau…"
+          placeholder={t("fields.chooseShift")}
           existingShifts={volunteerShifts}
         />
-        {shiftInvalid && <p id="add-shift-error" className="text-xs text-red-700 mt-1">Sélectionnez un créneau.</p>}
+        {shiftInvalid && <p id="add-shift-error" className="text-xs text-red-700 mt-1">{t("fields.shiftNeeded")}</p>}
         {conflictMessage && (
           <p id="add-shift-conflict" className="text-xs text-orange-800 mt-1 ml-0.5">{conflictMessage}</p>
         )}
@@ -551,9 +553,9 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         return (
           <div key={index}>
             <div className="flex items-center justify-between gap-3 mb-1">
-              <p id={`add-shift-${n}-label`} className="block text-xs font-medium text-gray-600">Créneau {n} (facultatif)</p>
+              <p id={`add-shift-${n}-label`} className="block text-xs font-medium text-gray-600">{t("fields.shiftNumber", { number: String(n) })}</p>
               <button type="button" onClick={() => removeShiftLine(index)} className="min-h-11 sm:min-h-6 text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                Retirer<span className="sr-only"> le créneau {n}</span>
+                {t.rich("fields.removeShift", { number: String(n), span: (chunks) => <span className="sr-only">{chunks}</span> })}
               </button>
             </div>
             <ShiftSelect
@@ -563,7 +565,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
               shifts={offeredFor(id)}
               value={id}
               onChange={(value) => setShiftLine(index, value)}
-              placeholder="Sélectionner un créneau…"
+              placeholder={t("fields.chooseShift")}
               existingShifts={volunteerShifts}
             />
             {lineConflict && <p id={`add-shift-${n}-conflict`} className="text-xs text-orange-800 mt-1 ml-0.5">{lineConflict}</p>}
@@ -573,7 +575,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       })}
       {addForm.extraShiftIds.length < 29 && (
         <button ref={addAnotherRef} type="button" onClick={addShiftLine} className="min-h-11 sm:min-h-6 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          + Ajouter un autre créneau
+          {t("fields.anotherShift")}
         </button>
       )}
       {/* Outside volunteering (#1929): the hint is a sibling, so the name stays the two words. */}
@@ -589,26 +591,26 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           />
           <label htmlFor="add-outside" className="text-sm text-gray-900">{OUTSIDE_VOLUNTEERING_LABEL}</label>
         </div>
-        <p id="add-outside-hint" className="text-xs text-gray-700">Pour un emploi, un stage ou un service civique&nbsp;: la place compte dans le créneau, mais ces heures ne comptent pas comme du bénévolat et ne figurent pas sur l&apos;attestation. La case vaut pour tous les créneaux ajoutés avec ce formulaire.</p>
+        <p id="add-outside-hint" className="text-xs text-gray-700">{t("fields.outsideHint")}</p>
       </div>}
       <div>
-        <label htmlFor="add-comment" className="block text-xs font-medium text-gray-600 mb-1">Note</label>
-        <input id="add-comment" type="text" value={addForm.comment} onChange={(e) => setAddForm((f) => ({ ...f, comment: e.target.value }))} className="input" placeholder="ex. Inscrit par téléphone" />
+        <label htmlFor="add-comment" className="block text-xs font-medium text-gray-600 mb-1">{t("fields.note")}</label>
+        <input id="add-comment" type="text" value={addForm.comment} onChange={(e) => setAddForm((f) => ({ ...f, comment: e.target.value }))} className="input" placeholder={t("fields.noteExample")} />
       </div>
 
       {/* Always mounted, so the warning is announced when the email and shift make it appear. */}
       <div id="add-workload" role="status" className={addWarnings.length > 0 ? "" : "sr-only"}>
         {addWarnings.length > 0 && (blocks ? (
           <div className="bg-red-50 border border-red-300 rounded-xl p-3 text-sm text-red-800">
-            <p className="font-semibold">L&apos;ajout sera refusé : {chosenShifts.length > 1 ? "avec ces créneaux" : "avec ce créneau"}, le programme de cette personne ne respecterait plus les limites de pauses et de charge de l&apos;événement.</p>
+            <p className="font-semibold">{t("limits.refused", { count: chosenShifts.length })}</p>
             <ul role="list" className="mt-1 space-y-0.5">{addWarnings.map((m) => <li key={m}>{m}</li>)}</ul>
-            <p className="mt-1">Choisissez un autre créneau ou une autre personne.</p>
+            <p className="mt-1">{t("limits.choose")}</p>
           </div>
         ) : (
           <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 text-sm text-amber-950">
-            <p className="font-medium">{chosenShifts.length > 1 ? "Si vous ajoutez ces créneaux" : "Si vous ajoutez ce créneau"}, cette personne aura :</p>
+            <p className="font-medium">{t("limits.will", { count: chosenShifts.length })}</p>
             <ul role="list" className="mt-1 space-y-0.5">{addWarnings.map((m) => <li key={m}>{m}</li>)}</ul>
-            <p className="mt-1">L&apos;ajout reste possible.</p>
+            <p className="mt-1">{t("limits.possible")}</p>
           </div>
         ))}
       </div>
@@ -616,10 +618,10 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       <div role="alert" className={showError ? "bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700" : "sr-only"}>
         {showError && <>
           <p id="add-error">{addError}</p>
-          {overLimitFor !== null && !overLimit && <p className="mt-1">Le formulaire a changé : validez à nouveau.</p>}
+          {overLimitFor !== null && !overLimit && <p className="mt-1">{t("changed")}</p>}
           {overLimit && (
             <button type="button" onClick={() => { if (!adding) void handleAdd(null, true) }} aria-disabled={adding || undefined} aria-describedby="add-error" className={`mt-2 min-h-11 sm:min-h-6 text-sm font-medium text-red-800 underline underline-offset-2 hover:text-red-950 ${adding ? "opacity-60 cursor-wait" : ""}`}>
-              {adding ? "Ajout en cours…" : "Ajouter malgré la limite"}
+              {adding ? t("adding") : t("addAnyway")}
             </button>
           )}
         </>}
@@ -628,9 +630,9 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       {notice && <p id="add-notice" className="text-sm text-gray-700">{manualAddNoticeSentence(notice)}</p>}
       <div className="flex gap-3">
         <button ref={submitRef} type="submit" aria-disabled={adding || undefined} aria-describedby={[addWarnings.length > 0 && "add-workload", notice && "add-notice"].filter(Boolean).join(" ") || undefined} className={`min-h-11 sm:min-h-6 bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 ${adding ? "opacity-60 cursor-wait" : ""}`}>
-          {adding ? "Ajout en cours…" : "Ajouter"}
+          {adding ? t("adding") : t("add")}
         </button>
-        <button type="button" onClick={onCancel} className="min-h-11 sm:min-h-6 text-gray-500 px-3 py-2 text-sm hover:text-gray-800">Annuler</button>
+        <button type="button" onClick={onCancel} className="min-h-11 sm:min-h-6 text-gray-500 px-3 py-2 text-sm hover:text-gray-800">{t("cancel")}</button>
       </div>
     </form>
     {/* Outside the form: the dialog has its own. */}
@@ -639,7 +641,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         recap={{
           title: overrideWords.title,
           lead: overrideWords.lead,
-          lines: [...overrideWords.lines, "L'ajout est journalisé, avec la confirmation."],
+          lines: [...overrideWords.lines, t("limits.logged")],
           confirmLabel: overrideWords.confirmLabel,
           danger: false,
         }}

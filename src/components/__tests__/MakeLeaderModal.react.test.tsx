@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent } from "@/i18n/testing-render"
 import MakeLeaderModal from "../admin/registrations/MakeLeaderModal"
 
 // #582: the « Rendre responsable » window reads in words: no « inscrit·e » (« inscrit point e »),

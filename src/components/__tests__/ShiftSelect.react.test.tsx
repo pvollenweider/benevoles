@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { visibleTextInName } from "@/__tests__/helpers/label-in-name"
 import { useState, type KeyboardEventHandler } from "react"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup } from "@/i18n/testing-render"
 import ShiftSelect from "../admin/registrations/ShiftSelect"
 import { fmtShortDate, type ShiftRef } from "@/lib/registrations-list"
 

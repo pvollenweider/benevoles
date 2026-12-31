@@ -1,0 +1,65 @@
+{
+  "aShift": "créneau",
+  "fit": {
+    "checking": "Vérification des disponibilités…",
+    "shift": " (créneau {number})",
+    "said": "Disponibilités indiquées\u00a0: {availability}.{detail}",
+    "tickAbsent": "{changed}Cochez cette case pour ajouter cette personne sur ce créneau malgré l'absence déclarée\u00a0: rien n'a encore été ajouté.",
+    "tickUnavailable": "{changed}Cochez cette case pour ajouter cette personne sur ce créneau malgré ses disponibilités\u00a0: rien n'a encore été ajouté.",
+    "absenceChanged": "L'absence a changé entre-temps : relisez-la, puis cochez de nouveau. ",
+    "availabilityChanged": "Les disponibilités ont changé entre-temps : relisez-les, puis cochez de nouveau. "
+  },
+  "search": {
+    "failed": "La recherche a échoué. Réessayez.",
+    "offline": "Connexion interrompue\u00a0: la recherche n'a pas abouti. Réessayez.",
+    "chosen": "{firstName} {lastName} choisi pour cette inscription. Choisissez le créneau.",
+    "removed": "Personne retirée. Cherchez un membre ou remplissez les champs.",
+    "title": "Membre existant",
+    "hint": "Cherchez par nom ou email une personne de la liste des membres, ou remplissez les champs ci-dessous pour une nouvelle personne.",
+    "label": "Nom ou email",
+    "searching": "Recherche…",
+    "button": "Chercher",
+    "found": "Membres trouvés",
+    "choose": "Choisir<span> {firstName} {lastName}</span>",
+    "tooMany": "{count} membres trouvés, les {max} premiers affichés\u00a0: précisez la recherche.",
+    "none": "Aucun membre trouvé."
+  },
+  "failed": "Erreur.",
+  "changed": "Le formulaire a changé\u00a0: validez à nouveau.",
+  "title": "Inscription manuelle",
+  "member": {
+    "chosen": "Membre choisi",
+    "general": "Disponible en général\u00a0: {availability}",
+    "change": "Changer de personne"
+  },
+  "fields": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "birthDate": "Date de naissance",
+    "birthDateHint": "Nécessaire si la personne n'en a pas encore\u00a0: cet événement protège les moins de 18 ans. Une date déjà enregistrée n'est pas remplacée.",
+    "shift": "Créneau",
+    "chooseShift": "Sélectionner un créneau…",
+    "shiftNeeded": "Sélectionnez un créneau.",
+    "shiftNumber": "Créneau {number} (facultatif)",
+    "removeShift": "Retirer<span> le créneau {number}</span>",
+    "anotherShift": "+ Ajouter un autre créneau",
+    "outsideHint": "Pour un emploi, un stage ou un service civique\u00a0: la place compte dans le créneau, mais ces heures ne comptent pas comme du bénévolat et ne figurent pas sur l'attestation. La case vaut pour tous les créneaux ajoutés avec ce formulaire.",
+    "note": "Note",
+    "noteExample": "ex. Inscrit par téléphone",
+    "shiftRemoved": "Créneau {number}{shift} retiré.{renumbered}",
+    "renumbered": " Les créneaux suivants sont renumérotés."
+  },
+  "limits": {
+    "refused": "L'ajout sera refusé\u00a0: {count, plural, one {avec ce créneau} other {avec ces créneaux}}, le programme de cette personne ne respecterait plus les limites de pauses et de charge de l'événement.",
+    "choose": "Choisissez un autre créneau ou une autre personne.",
+    "will": "{count, plural, one {Si vous ajoutez ce créneau} other {Si vous ajoutez ces créneaux}}, cette personne aura\u00a0:",
+    "possible": "L'ajout reste possible.",
+    "logged": "L'ajout est journalisé, avec la confirmation."
+  },
+  "adding": "Ajout en cours…",
+  "addAnyway": "Ajouter malgré la limite",
+  "add": "Ajouter",
+  "cancel": "Annuler"
+}

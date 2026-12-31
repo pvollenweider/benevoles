@@ -9,6 +9,7 @@
  * the shift exists before anything is sent, so a failed or retried send never creates another one.
  */
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { toMin } from "@/lib/gantt-utils"
@@ -79,7 +80,6 @@ const linkClass =
 
 const fieldClass = "input w-full min-h-11"
 
-const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
 
 type NeedVerification = { need: NeedDetails; previousBoard: DayOfBoard }
 
@@ -98,6 +98,7 @@ function hasCreatedShift(data: unknown): boolean {
 }
 
 export default function AddNeedPanel({ eventId, today, timeZone, event, eventOverlapsAllowed = false, eventDays, roles, board, sectorFiltered = false, reloadBoard, onCreated, announce }: Props) {
+  const t = useTranslations("addNeed")
   const id = useId()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<"need" | "notify">("need")
@@ -154,7 +155,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
 
   function openForm() {
     setOpen(true)
-    announce("Ajouter un besoin. Étape 1 sur 2 : le besoin.")
+    announce(t("opened"))
     requestAnimationFrame(() => roleRef.current?.focus())
     if (verification) return
     const next = defaultNeedWindow(new Date(), timeZone)
@@ -178,7 +179,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
     setCreatedNotice("")
   }
 
-  function close(message = "Ajout d'un besoin fermé.") {
+  function close(message = t("closed")) {
     setOpen(false)
     announce(message)
     requestAnimationFrame(() => triggerRef.current?.focus())
@@ -194,12 +195,12 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setContextError(typeof data?.error === "string" ? data.error : "La liste des bénévoles n'a pas pu être chargée.")
+        setContextError(typeof data?.error === "string" ? data.error : t("volunteers.failed"))
         return
       }
       setContext(data as Context)
     } catch {
-      setContextError("La liste des bénévoles n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.")
+      setContextError(t("volunteers.offline"))
     } finally {
       setLoadingContext(false)
     }
@@ -208,16 +209,16 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   async function verifyNeed(attempt: NeedVerification) {
     setSaving(true)
     setVerification(attempt)
-    setError("Le créneau a peut-être été créé. Nous vérifions le tableau.")
+    setError(t("shift.unsure"))
     try {
       const checkedAt = new Date()
       const freshBoard = await reloadBoard().catch(() => undefined)
       if (!freshBoard) {
-        setError("Le créneau a peut-être été créé. Le tableau n’a pas pu être vérifié. Vérifiez votre connexion, puis vérifiez le tableau.")
+        setError(t("shift.uncheckable"))
         return
       }
       if (hasNewMatchingNeed(attempt.need, attempt.previousBoard, freshBoard)) {
-        const message = "Le créneau est affiché sur le tableau."
+        const message = t("shift.onBoard")
         setVerification(null)
         setError(null)
         setCreatedNotice(message)
@@ -230,7 +231,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
         return
       }
       setVerification(null)
-      setError("Aucun nouveau créneau correspondant ne figure sur le tableau. Vous pouvez réessayer.")
+      setError(t("shift.notOnBoard"))
     } finally {
       setSaving(false)
     }
@@ -287,7 +288,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       }
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(typeof data?.error === "string" ? data.error : "Le créneau n'a pas pu être ajouté.")
+        setError(typeof data?.error === "string" ? data.error : t("shift.failed"))
         return
       }
       if (!hasCreatedShift(data)) {
@@ -318,7 +319,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       }
       setCreated(shift)
       setStep("notify")
-      announce("Étape 1 terminée : le créneau est ajouté. Étape 2 sur 2 : prévenir les bénévoles.")
+      announce(t("step1Done"))
       setCreatedNotice(onCreated(dayShift, shift.sectorId))
       requestAnimationFrame(() => stepHeadingRef.current?.focus())
       if (!shift.assignedOnly && registrationState(event, new Date()).open) await loadContext(shift.id)
@@ -328,18 +329,22 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   }
 
   const shiftLine = created
-    ? `${shiftName(created)}, ${day !== choices[0]?.date ? `demain ${needDayName(day)}, ` : ""}de ${fmtHour(created.startTime)} à ${fmtHour(created.endTime)}${toMin(created.endTime) <= toMin(created.startTime) ? " le lendemain" : ""}`
+    ? t("shiftLine", {
+        shift: shiftName(created), start: fmtHour(created.startTime), end: fmtHour(created.endTime),
+        tomorrow: day !== choices[0]?.date ? t("tomorrow", { day: needDayName(day) }) : "",
+        nextDay: toMin(created.endTime) <= toMin(created.startTime) ? t("nextDay") : "",
+      })
     : ""
   const submitLabel = verification
-    ? (saving ? "Vérification…" : "Vérifier le tableau")
-    : (saving ? "Ajout…" : "Ajouter le créneau")
+    ? (saving ? t("check.checking") : t("check.button"))
+    : (saving ? t("shift.adding") : t("shift.add"))
 
   return (
     <section aria-labelledby={`${id}-title`} className="bg-white rounded-2xl border border-blue-200 p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id={`${id}-title`} className="text-base font-semibold text-gray-900">Ajouter un besoin</h2>
-          <p className="text-sm text-gray-700">Un créneau de plus, tout de suite, puis les bénévoles à prévenir.</p>
+          <h2 id={`${id}-title`} className="text-base font-semibold text-gray-900">{t("open")}</h2>
+          <p className="text-sm text-gray-700">{t("openHint")}</p>
         </div>
         {!open && (
           <button
@@ -348,7 +353,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
             onClick={openForm}
             className="min-h-11 px-4 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Ajouter un besoin
+            {t("title")}
           </button>
         )}
       </div>
@@ -356,9 +361,9 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       {!open && createdNotice && !created && <p className="text-sm text-gray-800">{createdNotice}</p>}
       {open && step === "need" && (
         <div role="group" aria-labelledby={`${id}-need`} className="space-y-4 border-t border-gray-200 pt-4">
-          <h3 id={`${id}-need`} className="text-sm font-semibold text-gray-900">Étape 1 sur 2 : le besoin</h3>
+          <h3 id={`${id}-need`} className="text-sm font-semibold text-gray-900">{t("step1")}</h3>
           <div>
-            <label htmlFor={`${id}-role`} className="block text-sm font-medium text-gray-700 mb-1">Poste <span aria-hidden="true">*</span></label>
+            <label htmlFor={`${id}-role`} className="block text-sm font-medium text-gray-700 mb-1">{t("fields.poste")} <span aria-hidden="true">*</span></label>
             <input
               ref={roleRef}
               id={`${id}-role`}
@@ -371,17 +376,17 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               aria-invalid={invalid.roleName || undefined}
               aria-describedby={invalid.roleName ? `${id}-role-error` : undefined}
               className={`${fieldClass} ${invalid.roleName ? "!border-red-600" : ""}`}
-              placeholder="ex. Buvette"
+              placeholder={t("fields.posteExample")}
             />
             <datalist id={`${id}-roles`}>
               {roles.map((r) => <option key={r} value={r} />)}
             </datalist>
-            {invalid.roleName && <p id={`${id}-role-error`} className="text-xs text-red-700 mt-1">Indiquez le poste du besoin.</p>}
-            <p className="text-xs text-gray-600 mt-1">Un poste existant garde ses réglages, son secteur et son ordre. Un nom nouveau crée un poste.</p>
+            {invalid.roleName && <p id={`${id}-role-error`} className="text-xs text-red-700 mt-1">{t("fields.posteNeeded")}</p>}
+            <p className="text-xs text-gray-600 mt-1">{t("fields.posteHint")}</p>
           </div>
           {choices.length > 1 ? (
             <fieldset aria-describedby={over ? `${id}-over-error` : undefined}>
-              <legend className="block text-sm font-medium text-gray-700 mb-1">Jour</legend>
+              <legend className="block text-sm font-medium text-gray-700 mb-1">{t("fields.day")}</legend>
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-4">
                 {choices.map((c) => (
                   <label key={c.date} className="flex min-h-11 items-center gap-2 text-sm text-gray-900">
@@ -400,17 +405,17 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               </div>
             </fieldset>
           ) : choices.length === 1 ? (
-            <p className="text-sm text-gray-700">Jour : {choices[0].label}</p>
+            <p className="text-sm text-gray-700">{t("fields.dayOnly", { day: choices[0].label })}</p>
           ) : null}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor={`${id}-start`} className="block text-sm font-medium text-gray-700 mb-1">Début <span aria-hidden="true">*</span></label>
+              <label htmlFor={`${id}-start`} className="block text-sm font-medium text-gray-700 mb-1">{t("fields.start")} <span aria-hidden="true">*</span></label>
               <input
                 ref={startRef}
                 id={`${id}-start`}
                 type="text"
                 inputMode="numeric"
-                placeholder="HH:MM"
+                placeholder={t("fields.time")}
                 value={startTime}
                 readOnly={!!verification}
                 onChange={(e) => { setStartTime(e.target.value); setOver(false) }}
@@ -420,16 +425,16 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 aria-describedby={[invalid.startTime && `${id}-start-error`, over && `${id}-over-error`].filter(Boolean).join(" ") || undefined}
                 className={`${fieldClass} ${invalid.startTime || over ? "!border-red-600" : ""}`}
               />
-              {invalid.startTime && <p id={`${id}-start-error`} className="text-xs text-red-700 mt-1">Indiquez l&apos;heure de début (HH:MM).</p>}
+              {invalid.startTime && <p id={`${id}-start-error`} className="text-xs text-red-700 mt-1">{t("fields.startNeeded")}</p>}
             </div>
             <div>
-              <label htmlFor={`${id}-end`} className="block text-sm font-medium text-gray-700 mb-1">Fin <span aria-hidden="true">*</span></label>
+              <label htmlFor={`${id}-end`} className="block text-sm font-medium text-gray-700 mb-1">{t("fields.end")} <span aria-hidden="true">*</span></label>
               <input
                 ref={endRef}
                 id={`${id}-end`}
                 type="text"
                 inputMode="numeric"
-                placeholder="HH:MM"
+                placeholder={t("fields.time")}
                 value={endTime}
                 readOnly={!!verification}
                 onChange={(e) => { setEndTime(e.target.value); setOver(false) }}
@@ -441,7 +446,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               />
               {(invalid.endTime || invalid.sameTime) && (
                 <p id={`${id}-end-error`} className="text-xs text-red-700 mt-1">
-                  {invalid.sameTime ? "La fin doit être différente du début." : "Indiquez l'heure de fin (HH:MM)."}
+                  {invalid.sameTime ? t("fields.endSame") : t("fields.endNeeded")}
                 </p>
               )}
             </div>
@@ -449,7 +454,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
           {over && <p id={`${id}-over-error`} className="text-sm text-red-700 -mt-2">{NEED_OVER_ERROR}</p>}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor={`${id}-capacity`} className="block text-sm font-medium text-gray-700 mb-1">Places <span aria-hidden="true">*</span></label>
+              <label htmlFor={`${id}-capacity`} className="block text-sm font-medium text-gray-700 mb-1">{t("fields.places")} <span aria-hidden="true">*</span></label>
               <input
                 ref={capacityRef}
                 id={`${id}-capacity`}
@@ -464,10 +469,10 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 aria-describedby={invalid.capacity ? `${id}-capacity-error` : undefined}
                 className={`${fieldClass} ${invalid.capacity ? "!border-red-600" : ""}`}
               />
-              {invalid.capacity && <p id={`${id}-capacity-error`} className="text-xs text-red-700 mt-1">Indiquez au moins une place.</p>}
+              {invalid.capacity && <p id={`${id}-capacity-error`} className="text-xs text-red-700 mt-1">{t("fields.placesNeeded")}</p>}
             </div>
             <div>
-              <label htmlFor={`${id}-place`} className="block text-sm font-medium text-gray-700 mb-1">Lieu de rendez-vous (facultatif)</label>
+              <label htmlFor={`${id}-place`} className="block text-sm font-medium text-gray-700 mb-1">{t("fields.meeting")}</label>
               <input
                 id={`${id}-place`}
                 type="text"
@@ -475,7 +480,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
                 readOnly={!!verification}
                 onChange={(e) => setLocationDetails(e.target.value)}
                 className={fieldClass}
-                placeholder="ex. Buvette, entrée sud"
+                placeholder={t("fields.meetingExample")}
               />
             </div>
           </div>
@@ -483,8 +488,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
             <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
               {verification === "shifts" ? (
                 <>
-                  Le créneau a peut-être été créé. Pour le vérifier, ouvrez la page «&nbsp;
-                  <Link href={`/admin/events/${eventId}/shifts`} ref={shiftsLinkRef} className={linkClass}>Créneaux</Link>&nbsp;».
+                  {t.rich("shift.checkLink", { link: (chunks) => <Link href={`/admin/events/${eventId}/shifts`} ref={shiftsLinkRef} className={linkClass}>{chunks}</Link> })}
                 </>
               ) : error}
             </p>
@@ -501,9 +505,9 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               </button>
             )}
             <button type="button" onClick={() => { if (!saving) close() }} aria-disabled={saving || undefined} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:opacity-50">
-              Annuler
+              {t("cancel")}
             </button>
-            <p className="text-sm text-gray-700">Le début est proposé à l&apos;heure actuelle, arrondie au quart d&apos;heure précédent.</p>
+            <p className="text-sm text-gray-700">{t("fields.startHint")}</p>
           </div>
         </div>
       )}
@@ -511,15 +515,15 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
       {open && step === "notify" && created && (
         <div role="group" aria-labelledby={`${id}-notify`} className="space-y-4 border-t border-gray-200 pt-4">
           <div>
-            <h3 id={`${id}-notify`} ref={stepHeadingRef} tabIndex={-1} className="text-sm font-semibold text-gray-900 focus:outline-none">Étape 2 sur 2 : prévenir</h3>
+            <h3 id={`${id}-notify`} ref={stepHeadingRef} tabIndex={-1} className="text-sm font-semibold text-gray-900 focus:outline-none">{t("step2")}</h3>
             <p className="text-sm text-gray-800 mt-1">
-              <strong className="font-semibold">{shiftLine}</strong> ajouté, {created.capacity} place{created.capacity > 1 ? "s" : ""}.
+              {t.rich("added", { shift: shiftLine, count: created.capacity, strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
             </p>
             {createdNotice && <p className="text-sm text-gray-800 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 mt-1">{createdNotice}</p>}
             {sent && (
               <p className="text-sm text-gray-800 mt-1">
-                {people(sent.sent)} prévenue{sent.sent > 1 ? "s" : ""} par email.
-                {sent.pushRequested && ((sent.pushDevices ?? 0) > 0 ? ` Notification aussi sur ${sent.pushDevices} appareil${(sent.pushDevices ?? 0) > 1 ? "s" : ""}.` : " Aucun appareil abonné : pas de notification.")}
+                {t("sent", { count: sent.sent })}
+                {sent.pushRequested && ((sent.pushDevices ?? 0) > 0 ? t("push", { count: sent.pushDevices ?? 0 }) : t("noPush"))}
               </p>
             )}
           </div>
@@ -527,11 +531,11 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
           {created.assignedOnly ? (
             <div role="note" className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2">
               <p className="text-sm text-gray-800">
-                Ce poste est attribué par l&apos;organisation uniquement : il n&apos;est jamais proposé aux bénévoles par email.
+                {t("assignedOnly")}
               </p>
               <p className="text-sm">
                 <Link href={`/admin/events/${eventId}/registrations?shift=${encodeURIComponent(created.id)}`} className={linkClass}>
-                  Ajouter une personne à la main depuis les inscriptions
+                  {t("byHand")}
                 </Link>
               </p>
             </div>
@@ -539,21 +543,21 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
             <div role="note" className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2 forced-colors:border-[CanvasText]">
               <p className="text-sm text-amber-950">{blocked}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                <Link href={`/admin/events/${eventId}/edit`} className={linkClass}>Ouvrir les inscriptions</Link>
+                <Link href={`/admin/events/${eventId}/edit`} className={linkClass}>{t("registrations")}</Link>
                 <Link href={`/admin/events/${eventId}/registrations?shift=${encodeURIComponent(created.id)}`} className={linkClass}>
-                  Ajouter une personne à la main depuis les inscriptions
+                  {t("byHand")}
                 </Link>
               </div>
             </div>
           ) : loadingContext ? (
-            <p aria-busy="true" className="text-sm text-gray-700">Préparation de la liste des bénévoles…</p>
+            <p aria-busy="true" className="text-sm text-gray-700">{t("volunteers.loading")}</p>
           ) : contextError ? (
             <div className="space-y-2">
               <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{contextError}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                <button type="button" onClick={() => { if (created) void loadContext(created.id) }} className={linkClass}>Réessayer</button>
+                <button type="button" onClick={() => { if (created) void loadContext(created.id) }} className={linkClass}>{t("retry")}</button>
                 <Link href={`/admin/events/${eventId}/registrations?shift=${encodeURIComponent(created.id)}`} className={linkClass}>
-                  Ajouter une personne à la main depuis les inscriptions
+                  {t("byHand")}
                 </Link>
               </div>
             </div>
@@ -577,16 +581,16 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               eventOverlapsAllowed={eventOverlapsAllowed}
               onSent={(result) => {
                 setSent(result)
-                announce(`Étape 2 terminée : email envoyé à ${people(result.sent)}.${result.pushRequested && (result.pushDevices ?? 0) > 0 ? ` Notification sur ${result.pushDevices} appareil${(result.pushDevices ?? 0) > 1 ? "s" : ""}.` : ""}`)
+                announce(t("step2Done", { count: result.sent, push: result.pushRequested && (result.pushDevices ?? 0) > 0 ? t("step2Push", { count: result.pushDevices ?? 0 }) : "" }))
               }}
             />
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => close()} className="min-h-11 px-4 rounded-xl border border-gray-500 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Terminer
+              {t("finish")}
             </button>
-            <p className="text-sm text-gray-700">Le créneau reste sur le tableau, même sans envoi.</p>
+            <p className="text-sm text-gray-700">{t("stays")}</p>
           </div>
         </div>
       )}

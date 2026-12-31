@@ -24,17 +24,17 @@ export type TaskTexts = {
   saved: string
   /** A box not saved, back to what it was; `reason` is the server's sentence, when it gave one. */
   failed: (task: string, wanted: boolean, reason: string | null) => string
+  /** What only « Jour J » shows (`voice` "team"). */
+  team?: {
+    refresh: string
+    refreshed: string
+    refreshFailed: string
+    allTicked: string
+    unticked: (left: number, count: number) => string
+    earlier: (count: number) => string
+  }
   /** The page's own sentence for a refusal of the server (src/i18n/reply.ts); « Jour J » shows the server's. */
   refused?: (answer: { reply?: unknown; error?: unknown }) => { text: string; french: boolean } | null
-}
-
-/** The organisers' words; the volunteer's come from the catalogue (MyShiftTaskLists). */
-const TEAM: TaskTexts = {
-  title: "Tâches des équipes",
-  intro: "Une liste par créneau, commune à toute l'équipe et sans nom. Une case vide ne veut pas dire que la tâche n'a pas été faite : elle n'a peut-être pas été cochée.",
-  opens: (time) => <>Tu pourras cocher à partir du {time}.</>,
-  saved: "Enregistré.",
-  failed: (task, wanted, reason) => `Impossible d'enregistrer « ${task} ». La case reste ${wanted ? "décochée" : "cochée"}. ${reason ?? "Réessayez."}`,
 }
 
 const LINK = "min-h-11 rounded text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -45,11 +45,11 @@ const byId = (id: string) => () => document.getElementById(id)
 
 const isLists = (v: unknown): v is { shifts: ShiftTasksView[] } => Array.isArray((v as { shifts?: unknown } | null)?.shifts)
 
-export default function ShiftTaskLists({ url, voice, texts = TEAM, ownLang, timeZone, refreshKey = 0, onForbidden }: {
+export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, refreshKey = 0, onForbidden }: {
   /** The API of the lists: GET reads them, POST saves one box. */
   url: string
   voice: "mine" | "team"
-  texts?: TaskTexts
+  texts: TaskTexts
   /** The language of what the association wrote and of the server's sentences, when the page has another one. */
   ownLang?: string
   timeZone: string
@@ -164,8 +164,8 @@ export default function ShiftTaskLists({ url, voice, texts = TEAM, ownLang, time
     setError("")
     const ok = await load()
     setRefreshing(false)
-    if (ok) setFocusRequest({ candidates: [byId(titleId), byId(regionId)], after: () => announce(setStatus, "Tâches actualisées.") })
-    else { setStatus(""); announce(setError, "Les tâches n'ont pas pu être actualisées. Réessayez.") }
+    if (ok) setFocusRequest({ candidates: [byId(titleId), byId(regionId)], after: () => announce(setStatus, texts.team?.refreshed ?? "") })
+    else { setStatus(""); announce(setError, texts.team?.refreshFailed ?? "") }
   }
 
   const headings = shiftTaskHeadings(shifts)
@@ -180,7 +180,7 @@ export default function ShiftTaskLists({ url, voice, texts = TEAM, ownLang, time
       <div key={s.shiftId} className="space-y-1 border-t border-gray-100 pt-3">
         <h3 id={headingId(s.shiftId)} lang={ownLang} tabIndex={-1} className="break-words text-sm font-semibold text-gray-900 focus:outline-none">{heading}</h3>
         {s.state === "before" && <p className="text-sm text-gray-700">{texts.opens(<time dateTime={s.opensAt} lang={ownLang}>{teamNoteWhen(s.opensAt, timeZone)}</time>)}</p>}
-        {s.state === "open" && voice === "team" && <p className="text-sm text-gray-700">{left === 0 ? "Toutes les tâches sont cochées." : `Non cochées : ${left} sur ${s.tasks.length}.`}</p>}
+        {s.state === "open" && texts.team && <p className="text-sm text-gray-700">{left === 0 ? texts.team.allTicked : texts.team.unticked(left, s.tasks.length)}</p>}
         <ul role="list" aria-labelledby={headingId(s.shiftId)} className={s.state === "before" ? "list-disc space-y-1 pl-5" : undefined}>
           {s.tasks.map((t) => {
             if (s.state !== "open") return <li key={t.id} lang={ownLang} className="break-words text-sm text-gray-900">{t.label}</li>
@@ -221,11 +221,11 @@ export default function ShiftTaskLists({ url, voice, texts = TEAM, ownLang, time
             <h2 id={titleId} tabIndex={-1} className={`${voice === "team" ? "text-base" : "text-sm"} font-semibold text-gray-900 focus:outline-none`}>{texts.title}</h2>
             <p className="mt-1 text-sm text-gray-700">{texts.intro}</p>
           </div>
-          {voice === "team" && <button type="button" onClick={() => void refresh()} aria-disabled={refreshing || busy.size > 0 || undefined} className={LINK}>Actualiser les tâches</button>}
+          {texts.team && <button type="button" onClick={() => void refresh()} aria-disabled={refreshing || busy.size > 0 || undefined} className={LINK}>{texts.team.refresh}</button>}
           {recent.map(renderShift)}
           {earlier.length > 0 && (
             <details className="border-t border-gray-100 pt-1">
-              <summary className="min-h-11 cursor-pointer rounded py-3 text-sm font-medium text-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Créneaux terminés des 7 derniers jours ({earlier.length})</summary>
+              <summary className="min-h-11 cursor-pointer rounded py-3 text-sm font-medium text-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{texts.team?.earlier(earlier.length)}</summary>
               <div className="space-y-3">{earlier.map(renderShift)}</div>
             </details>
           )}

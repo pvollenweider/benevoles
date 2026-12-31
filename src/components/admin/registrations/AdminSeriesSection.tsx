@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
@@ -29,6 +30,7 @@ const offerTriggerId = (id: string) => `series-offer-trigger-${id}`
 type Open = { kind: "stop"; id: string } | { kind: "offer"; id: string } | null
 
 export default function AdminSeriesSection({ eventId, initial }: { eventId: string; initial: AdminSeriesView }) {
+  const t = useTranslations("organiserSeries")
   const router = useRouter()
   const [view, setView] = useState(initial)
   const [open, setOpen] = useState<Open>(null)
@@ -86,13 +88,13 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
   return (
     <section aria-labelledby={HEADING_ID} className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
       <div>
-        <h2 id={HEADING_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Séries</h2>
-        <p className="text-sm text-gray-700">Les personnes inscrites à toutes les dates d&apos;un créneau qui revient. Leurs nouvelles dates s&apos;ajoutent toutes seules.</p>
+        <h2 id={HEADING_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("title")}</h2>
+        <p className="text-sm text-gray-700">{t("intro")}</p>
       </div>
       <p role="status" className={statusText ? "rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900" : "sr-only"}>{statusText}</p>
 
       {view.series.length === 0
-        ? <p className="text-sm text-gray-700">Aucune série pour l&apos;instant.</p>
+        ? <p className="text-sm text-gray-700">{t("none")}</p>
         : (
           <ul className="divide-y divide-gray-100">
             {view.series.map((s) => (
@@ -107,7 +109,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                     onClick={() => setOpen(open?.kind === "stop" && open.id === s.id ? null : { kind: "stop", id: s.id })}
                     className={`shrink-0 min-h-11 sm:min-h-8 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 ${focusRing}`}
                   >
-                    Arrêter la série<span className="sr-only">{adminSlotHint(s)}</span>
+                    {t.rich("stop.button", { name: adminSlotHint(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </button>
                 </div>
                 {open?.kind === "stop" && open.id === s.id && (
@@ -119,7 +121,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
         )}
 
       {view.closed
-        ? <p className="text-sm text-gray-700">Les inscriptions de l&apos;événement sont fermées : aucune nouvelle série pour l&apos;instant.</p>
+        ? <p className="text-sm text-gray-700">{t("closed")}</p>
         : offers.length > 0 && (
           <div>
             <button
@@ -129,12 +131,12 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
               onClick={() => setOffersShown((v) => !v)}
               className={`text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded py-1 ${focusRing}`}
             >
-              Inscrire quelqu&apos;un à toutes les dates ({offers.length} {offers.length === 1 ? "possible" : "possibles"})
+              {t("add.title", { count: offers.length })}
             </button>
             {offersShown && (
               <div id="series-offers" className="mt-2 space-y-2">
-                <p className="text-xs text-gray-700">Les personnes déjà inscrites à une date d&apos;un créneau qui revient. Pour quelqu&apos;un d&apos;autre, ajoutez-le d&apos;abord à une date.</p>
-                {view.offersCapped && <p className="text-xs text-gray-700">Seules les premières personnes sont listées.</p>}
+                <p className="text-xs text-gray-700">{t("add.hint")}</p>
+                {view.offersCapped && <p className="text-xs text-gray-700">{t("add.firstOnly")}</p>}
                 <ul className="divide-y divide-gray-100">
                   {offers.map((o) => {
                     const isOpen = open?.kind === "offer" && open.id === o.registrationId
@@ -162,19 +164,19 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                               commit: (until) => adminCommitText(o, until),
                               preview: adminPreviewText,
                               confirm: adminSeriesActionLabel(o.pattern),
-                              calculating: "Calcul des dates…",
-                              toTheEnd: (day) => `Jusqu'à la fin, le ${day}.`,
-                              chooseEnd: "Choisir une autre date de fin",
-                              lastDate: "Dernière date",
-                              range: (a, b) => `Entre le ${a} et le ${b}.`,
-                              backToEnd: "Revenir à la fin des créneaux",
-                              notNow: "Pas maintenant",
-                              sending: "Envoi en cours…",
-                              later: "Les dates suivantes s'ajouteront quand elles ouvrent ; un email dit à la personne lesquelles.",
-                              saveFailed: "La série n'a pas pu être enregistrée. Réessayez.",
+                              calculating: t("add.counting"),
+                              toTheEnd: (day) => t("add.toEnd", { date: day }),
+                              chooseEnd: t("add.otherEnd"),
+                              lastDate: t("add.lastDate"),
+                              range: (a, b) => t("add.range", { from: a, until: b }),
+                              backToEnd: t("add.backToEnd"),
+                              notNow: t("add.notNow"),
+                              sending: t("sending"),
+                              later: t("add.later"),
+                              saveFailed: t("add.failed"),
                               offline: NETWORK_ERROR,
-                              previewFailed: "Les dates n'ont pas pu être calculées. Réessayez en rouvrant ce panneau.",
-                              outOfRange: (a, b) => `Choisissez une date entre le ${a} et le ${b}.`,
+                              previewFailed: t("add.countFailed"),
+                              outOfRange: (a, b) => t("add.outside", { from: a, until: b }),
                             }}
                             onClose={() => closeTo(offerTriggerId(o.registrationId))}
                             onCreated={(made) => created(o, made)}
@@ -199,6 +201,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
   onCancel: () => void
   onStopped: (result: { removed: number; kept: number }) => void
 }) {
+  const t = useTranslations("organiserSeries")
   const id = `series-stop-${item.id}`
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [removeAhead, setRemoveAhead] = useState(false)
@@ -209,7 +212,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
   async function confirm() {
     if (sending) return
     setSending(true)
-    let message = "La série n'a pas pu être arrêtée. Réessayez."
+    let message = t("stop.failed")
     try {
       const res = await fetch(`/api/admin/events/${encodeURIComponent(eventId)}/series/${encodeURIComponent(item.id)}/stop`, {
         method: "POST",
@@ -238,7 +241,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
       onKeyDown={(e) => { if (e.key === "Escape" && !sending) { e.preventDefault(); onCancel() } }}
       className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 space-y-3 text-sm text-gray-900"
     >
-      <h3 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="font-semibold rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Arrêter la série de {item.person} ?</h3>
+      <h3 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="font-semibold rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("stop.title", { name: item.person })}</h3>
       <p id={`${id}-text`}>{adminStopText(item, removeAhead)}</p>
       {item.removable > 0 && (
         <label className="flex items-start gap-2">
@@ -262,10 +265,10 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
           aria-disabled={sending || undefined}
           className={`min-h-11 sm:min-h-8 rounded-lg border border-gray-300 bg-white px-4 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 ${focusRing}`}
         >
-          Annuler
+          {t("stop.cancel")}
         </button>
       </div>
-      {sending && <p className="text-xs text-gray-800">Envoi en cours…</p>}
+      {sending && <p className="text-xs text-gray-800">{t("sending")}</p>}
       <p role="alert" className={alertText ? "text-xs text-red-800" : "sr-only"}>{alertText}</p>
     </div>
   )

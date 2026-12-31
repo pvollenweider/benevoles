@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
@@ -23,6 +24,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
   /** The event uses dated availability (#1146, lot B): « Rétablir » asks for the acknowledgement when needed. */
   availability?: boolean
 }) {
+  const t = useTranslations("registrationDecisions")
   const router = useRouter()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const checkboxId = useId()
@@ -39,7 +41,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
   const announceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (announceTimer.current) clearTimeout(announceTimer.current) }, [])
   const people = target ? [{ volunteerId: target.volunteerId, shiftId: target.shiftId, firstName: target.volunteerName, fullName: target.volunteerName }] : []
-  const ack = useAvailabilityAck(eventId, people, !!target, "Rétablir")
+  const ack = useAvailabilityAck(eventId, people, !!target, "restore")
 
   function open(row: RecentCancellation) {
     setStatus("")
@@ -65,7 +67,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
       })
     } catch {
       setBusy(false)
-      setError("La connexion a échoué : rien n'a été fait. Réessayez.")
+      setError(t("offline"))
       return
     }
     const data = await res.json().catch(() => null)
@@ -76,11 +78,11 @@ export default function RecentCancellations({ rows, eventId = "", availability =
     if (toConfirm) {
       setError(null)
       setOverride(toConfirm)
-      setLateWarning({ text: `${shiftOverrideWarning(toConfirm)} Choisissez « ${OVERRIDE_CONFIRM_LABEL.restore} » pour confirmer.` })
+      setLateWarning({ text: t("confirmAgain", { reason: shiftOverrideWarning(toConfirm), action: OVERRIDE_CONFIRM_LABEL.restore }) })
       return
     }
-    if (!res.ok) { setError(data?.error ?? "L'inscription n'a pas pu être rétablie."); return }
-    const done = `Inscription de ${target.volunteerName} rétablie${newLink ? ", avec un nouveau lien personnel" : ""}.`
+    if (!res.ok) { setError(data?.error ?? t("restore.failed")); return }
+    const done = t(newLink ? "restore.doneNewLink" : "restore.done", { name: target.volunteerName })
     // The row leaves the list: the focus goes to the section's heading, not back to a removed button.
     // The message comes just after, so a screen reader doesn't drop it for the focus change.
     flushSync(() => setTarget(null))
@@ -92,19 +94,19 @@ export default function RecentCancellations({ rows, eventId = "", availability =
 
   return (
     <section id="annulations" aria-labelledby="annulations-heading" className="space-y-3 scroll-mt-4">
-      <h2 id="annulations-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-none">Annulations récentes</h2>
+      <h2 id="annulations-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-none">{t("restore.title")}</h2>
       <p className="text-sm text-gray-700">
-        Une place ou une demande annulée par erreur, ou depuis un lien personnel utilisé par quelqu&apos;un d&apos;autre, peut être rétablie jusqu&apos;au début du créneau. Sur un créneau complet ou fermé, une confirmation est demandée.
+        {t("restore.hint")}
       </p>
       <p role="status" className="text-sm font-medium text-green-800">{status}</p>
       {rows.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucune annulation à rétablir sur un créneau à venir.</p>
+        <p className="text-sm text-gray-700">{t("restore.none")}</p>
       ) : (
         <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
               <div className="min-w-0 text-sm">
-                <p className="font-medium text-gray-900 break-words">{r.volunteerName}{r.previousStatus === "requested" ? " (demande)" : ""}</p>
+                <p className="font-medium text-gray-900 break-words">{r.previousStatus === "requested" ? t("restore.wasRequest", { name: r.volunteerName }) : r.volunteerName}</p>
                 <p className="text-gray-800 break-words">{r.shift}</p>
                 <p className="text-gray-700">{r.cancelled}</p>
               </div>
@@ -116,7 +118,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
                   onClick={() => open(r)}
                   className="min-h-11 rounded-lg border border-blue-700 px-3 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 >
-                  Rétablir{" "}<span className="sr-only">{`l'inscription de ${r.volunteerName}, ${r.shift}`}</span>
+                  {t.rich("restore.button", { name: r.volunteerName, shift: r.shift, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 </button>
               )}
             </li>
@@ -136,7 +138,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
           onConfirm={() => void restore()}
           onCancel={() => setTarget(null)}
         >
-          <AvailabilityAckFields onlyNeeded={!availability} prefix={`restore-${target.id}`} people={people} verb="Rétablir" state={ack} />
+          <AvailabilityAckFields onlyNeeded={!availability} prefix={`restore-${target.id}`} people={people} verb="restore" state={ack} />
           <div className="mt-4 flex items-start gap-2">
             <input
               id={checkboxId}
@@ -146,11 +148,10 @@ export default function RecentCancellations({ rows, eventId = "", availability =
               aria-describedby={`${checkboxId}-hint`}
               className="mt-0.5 h-5 w-5 flex-shrink-0 accent-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             />
-            <label htmlFor={checkboxId} className="text-sm text-gray-900">Le lien a été utilisé par quelqu&apos;un d&apos;autre : envoyer un nouveau lien</label>
+            <label htmlFor={checkboxId} className="text-sm text-gray-900">{t("restore.newLink")}</label>
           </div>
           <p id={`${checkboxId}-hint`} className="mt-1 ml-7 text-xs text-gray-700">
-            Tous les liens personnels de cette personne pour l&apos;événement sont remplacés : l&apos;ancien n&apos;ouvre plus rien.
-            {target.hasEmail ? " Le nouveau part avec l'email." : " Cette personne n'a pas d'adresse : elle ne recevra pas le nouveau lien."}
+            {t(target.hasEmail ? "restore.linksReplacedEmail" : "restore.linksReplacedNoEmail")}
           </p>
         </ConfirmActionModal>
       )}

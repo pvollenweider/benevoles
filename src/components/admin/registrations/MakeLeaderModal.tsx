@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useId } from "react"
 import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
@@ -21,6 +22,7 @@ export default function MakeLeaderModal({
   onClose: () => void
   onDone: (roleName: string) => void
 }) {
+  const t = useTranslations("registrationList")
   const roleId = useId()
   const emailId = useId()
   const roleHintId = `${roleId}-hint`
@@ -32,7 +34,7 @@ export default function MakeLeaderModal({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!looksLikeEmail(email.trim())) { fail("Indiquez une adresse email complète.", "email", document.getElementById(emailId)); return }
+    if (!looksLikeEmail(email.trim())) { fail(t("leader.emailNeeded"), "email", document.getElementById(emailId)); return }
     const outcome = await run(() => fetch(`/api/admin/events/${eventId}/sector-leaders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -43,10 +45,10 @@ export default function MakeLeaderModal({
   }
 
   return (
-    <ModalShell title={`Rendre ${volunteerName} responsable`} busy={saving} onClose={() => { if (!saving) onClose() }}>
+    <ModalShell title={t("leader.title", { name: volunteerName })} busy={saving} onClose={() => { if (!saving) onClose() }}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <div>
-          <label htmlFor={roleId} className="block text-sm text-gray-700 mb-1">Poste</label>
+          <label htmlFor={roleId} className="block text-sm text-gray-700 mb-1">{t("leader.poste")}</label>
           {roleOptions.length > 1 ? (
             <select
               id={roleId}
@@ -61,11 +63,11 @@ export default function MakeLeaderModal({
             <input id={roleId} type="text" value={roleName} readOnly className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm bg-gray-50 text-gray-700" />
           )}
           {roleOptions.length > 1 && (
-            <p id={roleHintId} className="text-xs text-gray-600 mt-1">{volunteerName} a des inscriptions sur plusieurs postes : choisissez celui dont cette personne sera responsable.</p>
+            <p id={roleHintId} className="text-xs text-gray-600 mt-1">{t("leader.severalPostes", { name: volunteerName })}</p>
           )}
         </div>
         <div>
-          <label htmlFor={emailId} className="block text-sm text-gray-700 mb-1">Email <span aria-hidden="true">*</span></label>
+          <label htmlFor={emailId} className="block text-sm text-gray-700 mb-1">{t("leader.email")} <span aria-hidden="true">*</span></label>
           <input
             id={emailId}
             type="email"
@@ -79,20 +81,20 @@ export default function MakeLeaderModal({
             className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           />
           {!volunteerEmail && (
-            <p id={emailHintId} className="text-xs text-amber-800 mt-1">Aucun email enregistré pour cette personne : il en faut un pour lui envoyer son lien de responsable.</p>
+            <p id={emailHintId} className="text-xs text-amber-800 mt-1">{t("leader.emailHint")}</p>
           )}
         </div>
         <FormStatus error={error} errorId={emailErrorId} quiet={quiet} alertShown={alertShown} />
         <div className="flex justify-end gap-2">
           <button type="button" onClick={() => { if (!saving) onClose() }} aria-disabled={saving || undefined} className="text-sm text-gray-600 px-4 py-2 rounded-full hover:bg-gray-50 transition-colors">
-            Annuler
+            {t("leader.cancel")}
           </button>
           <button
             type="submit"
             aria-disabled={saving || undefined}
             className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-80 aria-disabled:cursor-wait transition-colors"
           >
-            {saving ? "Envoi…" : "Rendre responsable"}
+            {saving ? t("leader.sending") : t("leader.confirm")}
           </button>
         </div>
       </form>

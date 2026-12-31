@@ -3,10 +3,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
+import { useTranslations } from "next-intl"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
-import { ackLabel, type FitState } from "@/lib/availability-assist"
+import { ackLabel, ACK_BUTTONS, type AckVerb, type FitState } from "@/lib/availability-assist"
 import { de } from "@/lib/french-elision"
 import type { PersonFit } from "@/lib/availability-assist-data"
 
@@ -24,8 +25,6 @@ import type { PersonFit } from "@/lib/availability-assist-data"
  * described by error then fit), never an alert, and focus moves to the first missing box.
  */
 
-export type AckVerb = "Accepter" | "Rétablir" | "Valider"
-
 /** One person in the dialog, and the shift they would hold after the action. */
 export type AckPerson = { volunteerId: string; shiftId: string; firstName: string; fullName: string }
 
@@ -36,14 +35,12 @@ const lowerFirst = (t: string) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`
 
 const rowOf = (p: { volunteerId?: string; shiftId: string }) => `${p.volunteerId ?? ""}|${p.shiftId}`
 
-const ACTION: Record<AckVerb, string> = { Accepter: "accepter la demande", Rétablir: "rétablir l'inscription", Valider: "valider l'échange" }
-const BEFORE: Record<AckVerb, string> = { Accepter: "avant d'accepter la demande", Rétablir: "avant de rétablir l'inscription", Valider: "avant de valider l'échange" }
-
 /**
  * The fits of the people in the dialog, read once it opens; `served` overrides them with what the
  * server sent in a refusal. An answer for other people or shifts (the dialog changed) is dropped.
  */
 export function useAvailabilityAck(eventId: string, people: AckPerson[], enabled: boolean, verb: AckVerb) {
+  const t = useTranslations("registrationDecisions")
   const query = enabled ? people.map(rowOf).join(",") : ""
   const [fetched, setFetched] = useState<{ query: string; fits: Record<string, PersonFit> } | null>(null)
   const [served, setServed] = useState<{ query: string; fits: Record<string, PersonFit> } | null>(null)
@@ -60,6 +57,8 @@ export function useAvailabilityAck(eventId: string, people: AckPerson[], enabled
     setServed(null)
   }
 
+  const sayNeeded = useEffectEvent((people: string) => announce(setStatus, t(`ack.needed.${verb}`, { people })))
+
   useEffect(() => {
     if (!query) return
     let current = true
@@ -74,7 +73,7 @@ export function useAvailabilityAck(eventId: string, people: AckPerson[], enabled
       setFetched({ query, fits })
       const needed = people.filter((p) => fits[rowOf(p)]?.ackKey)
       if (needed.length > 0) {
-        announce(setStatus, `${needed.map((p) => `${p.fullName} : ${fits[rowOf(p)].label.toLowerCase()}`).join(" ; ")}. Une confirmation est demandée ${BEFORE[verb]}.`)
+        sayNeeded(needed.map((p) => `${p.fullName} : ${fits[rowOf(p)].label.toLowerCase()}`).join(" ; "))
       }
     })
     return () => { current = false }
@@ -149,6 +148,7 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
   verb: AckVerb
   state: ReturnType<typeof useAvailabilityAck>
 }) {
+  const t = useTranslations("registrationDecisions")
   const many = people.length > 1
   return (
     <div className="mt-4 space-y-3">
@@ -160,11 +160,10 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
         const fitId = `${prefix}-fit-${n}`
         const errorId = `${prefix}-ack-error-${n}`
         const error = state.errors[row]
-        const who = many ? ` par ${p.fullName} pour le créneau reçu` : ""
         if (onlyNeeded && !fit?.ackKey) return null
         if (!fit) {
           // A failed read shows that it was not checked; the server checks again anyway.
-          return <p key={row} id={fitId} className="text-sm text-gray-700">{state.loading ? `Vérification des disponibilités et absences${many ? ` ${de(p.fullName)}` : ""}…` : `Disponibilités et absences${many ? ` ${de(p.fullName)}` : ""} non vérifiées : elles le sont à la confirmation.`}</p>
+          return <p key={row} id={fitId} className="text-sm text-gray-700">{t(state.loading ? "ack.checking" : "ack.unchecked", { of: many ? ` ${de(p.fullName)}` : "" })}</p>
         }
         const key = fit.ackKey
         const absent = fit.state === "absent"
@@ -174,7 +173,10 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
               // A declared absence (#1923): its days, once; the name first when two people are listed.
               <p id={fitId} className="text-sm text-gray-700">{many ? `${p.fullName} : ` : ""}<span className="font-medium text-gray-900">{many ? lowerFirst(fit.detail) : fit.detail}</span></p>
             ) : (
-              <p id={fitId} className="text-sm text-gray-700">Disponibilités indiquées{who} : <span className="font-medium text-gray-900">{fit.label}.</span>{fit.detail ? ` ${fit.detail}` : ""}</p>
+              <p id={fitId} className="text-sm text-gray-700">{t.rich(many ? "ack.saidBy" : "ack.said", {
+                name: p.fullName, availability: fit.label, detail: fit.detail ? ` ${fit.detail}` : "",
+                span: (chunks) => <span className="font-medium text-gray-900">{chunks}</span>,
+              })}</p>
             )}
             {key && (
               <>
@@ -189,13 +191,13 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
                     aria-describedby={[error && errorId, fitId].filter(Boolean).join(" ")}
                     className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   />
-                  <span>{ackLabel(many ? p.fullName : p.firstName, verb, fit.state)}</span>
+                  <span>{ackLabel(many ? p.fullName : p.firstName, ACK_BUTTONS[verb], fit.state)}</span>
                 </label>
                 {error && (
                   <p id={errorId} className="text-sm text-red-700">
-                    {absent
-                      ? <>{error === "changed" ? `L'absence ${de(p.fullName)} a changé entre-temps. ` : ""}Cochez cette case pour {ACTION[verb]} malgré l&apos;absence déclarée : rien n&apos;a encore été fait.</>
-                      : <>{error === "changed" ? `Les disponibilités ${de(p.fullName)} ont changé entre-temps. ` : ""}Cochez cette case pour {ACTION[verb]} malgré ses disponibilités : rien n&apos;a encore été fait.</>}
+                    {t(`ack.${absent ? "tickAbsent" : "tickUnavailable"}.${verb}`, {
+                      changed: error === "changed" ? t(absent ? "ack.absenceChanged" : "ack.availabilityChanged", { of: de(p.fullName) }) : "",
+                    })}
                   </p>
                 )}
               </>

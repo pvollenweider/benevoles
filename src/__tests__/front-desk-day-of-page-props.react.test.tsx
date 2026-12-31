@@ -9,6 +9,8 @@ import type { ReactElement, ReactNode } from "react"
 const auth = vi.hoisted(() => vi.fn())
 vi.mock("@/auth", () => ({ auth }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn((url: string) => { throw new Error(`NEXT_REDIRECT:${url}`) }) }))
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: ReactNode }) => children }))
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }))
 
 type Row = Record<string, unknown>

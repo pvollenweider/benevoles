@@ -1,0 +1,96 @@
+{
+  "updated": "Liste mise à jour à {time}",
+  "updatedSaid": "Liste mise à jour à {time}.",
+  "refusedNoReason": "La demande a été refusée.",
+  "refused": "{action} : refusé. {reason}",
+  "expected": "Personnes attendues, {shift}",
+  "present": "Présent",
+  "absent": "Absent",
+  "leftEarly": "Parti avant la fin",
+  "unmarked": "Pas encore marqué",
+  "call": "Appeler {name} au {phone}",
+  "markAbsentOf": "Marquer absent, {name}",
+  "markAbsent": "Marquer absent",
+  "markLeftEarlyOf": "Marquer parti avant la fin, {name}",
+  "markLeftEarly": "Marquer parti avant la fin",
+  "refreshing": "Mise à jour…",
+  "refresh": "Actualiser",
+  "search": "Rechercher un bénévole ou un poste",
+  "boardUpdating": "Mise à jour du tableau",
+  "noMatch": "Aucun bénévole ni poste ne correspond à « {search} ».",
+  "now": {
+    "title": "En cours",
+    "noMatch": "Aucun résultat en cours.",
+    "none": "Aucun créneau en cours."
+  },
+  "next": {
+    "title": "Dans les {count} prochaines heures",
+    "noMatch": "Aucun résultat à venir.",
+    "none": "Aucun créneau ne commence dans les prochaines heures."
+  },
+  "later": "Encore {count} {count, plural, one {créneau} other {créneaux}} plus tard aujourd'hui.",
+  "earlier": {
+    "title": "Plus tôt aujourd'hui",
+    "count": "{count} {count, plural, one {créneau terminé} other {créneaux terminés}}",
+    "noMatch": "Aucun résultat parmi les créneaux terminés."
+  },
+  "notes": {
+    "failed": "Ce mot n'a pas pu être supprimé. Réessayez.",
+    "deleted": "Mot supprimé.",
+    "email": "Envoyer par email <span>votre mot, {when}, poste {poste}</span>",
+    "sure": "Supprimer ce mot ? Les bénévoles ne le verront plus.",
+    "yes": "Oui, supprimer",
+    "no": "Non, garder ce mot",
+    "deleting": "Suppression en cours…",
+    "delete": "Supprimer <span>le mot de {author}, {when}, poste {poste}</span>",
+    "deleteOwn": "Supprimer <span>votre mot, {when}, poste {poste}</span>"
+  },
+  "note": {
+    "poste": "Poste",
+    "choose": "Choisir un poste",
+    "characters": "{hint} {count}/{max} caractères.",
+    "close": "Fermer",
+    "saving": "Enregistrement en cours…"
+  },
+  "title": "Jour J",
+  "otherPages": "Autres pages de l'événement",
+  "registrations": "Inscriptions",
+  "staffing": "Où manque-t-il du monde ?",
+  "write": "Écrire aux bénévoles",
+  "actionOf": {
+    "check_in": "Présence de {name}",
+    "undo_check_in": "Présence de {name}",
+    "mark_absent": "Absence de {name}",
+    "undo_absent": "Absence de {name}",
+    "mark_left_early": "Départ de {name}",
+    "undo_left_early": "Départ de {name}"
+  },
+  "retrySoon": "{title}. {message} Réessayez dans un instant.",
+  "contact": {
+    "named": "Contact du créneau : {name}",
+    "unnamed": "Contact du créneau",
+    "callNamed": "Appeler {name}, contact du créneau, au {phone}",
+    "call": "Appeler le contact du créneau au {phone}"
+  },
+  "notToday": {
+    "oneDay": "L'événement a lieu le {date}. Cette page sert pendant l'événement : les créneaux en cours, ceux des prochaines heures et les présences.",
+    "severalDays": "L'événement a lieu du {start} au {end}. Cette page sert pendant l'événement : les créneaux en cours, ceux des prochaines heures et les présences."
+  },
+  "tasks": {
+    "title": "Tâches des équipes",
+    "intro": "Une liste par créneau, commune à toute l'équipe et sans nom. Une case vide ne veut pas dire que la tâche n'a pas été faite : elle n'a peut-être pas été cochée.",
+    "opens": "Tu pourras cocher à partir du <time></time>.",
+    "saved": "Enregistré.",
+    "failed": {
+      "tick": "Impossible d'enregistrer « {task} ». La case reste décochée. {reason}",
+      "untick": "Impossible d'enregistrer « {task} ». La case reste cochée. {reason}"
+    },
+    "retry": "Réessayez.",
+    "refresh": "Actualiser les tâches",
+    "refreshed": "Tâches actualisées.",
+    "refreshFailed": "Les tâches n'ont pas pu être actualisées. Réessayez.",
+    "allTicked": "Toutes les tâches sont cochées.",
+    "unticked": "Non cochées : {left} sur {count}.",
+    "earlier": "Créneaux terminés des 7 derniers jours ({count})"
+  }
+}
