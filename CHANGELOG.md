@@ -68,6 +68,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Sécurité
 
+- **Dépendances** : `js-yaml` 4.3.3 corrige une consommation excessive de ressources à la lecture de certains fichiers (GHSA-2xrw-5p2q-h55j). Il ne sert qu'aux outils de développement. <!-- interne -->
 - **Dépendances** : `web-push` 4.0.0, qui envoie les notifications sur téléphone et ordinateur. La protection contre les adresses internes est vérifiée avec la vraie bibliothèque. <!-- interne -->
 - **Dépendances** : `postcss-selector-parser` 7.2.1 corrige une lecture trop lente de certains sélecteurs CSS (GHSA-67xj-gfww-g738), utilisée seulement à la compilation. `body-parser` et `semver`, outils de développement, sont aussi mis à jour. <!-- interne -->
 - **Dépendances** : `mailparser` 3.15.12, qui lit les retours d'emails non distribués, embarque `domutils` 4.1.2 et corrige ses six alertes (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr et quatre de gravité moyenne). Les deux exceptions temporaires de l'audit de production sont retirées. <!-- interne -->
