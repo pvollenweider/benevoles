@@ -65,7 +65,7 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   const mealOnTheGoShown = volunteering && (event.workloadProtectionEnabled || await canAdoptBeta(event.organizationId, "workloadProtection"))
 
   return (
-    <ViewTexts views={["mapPosition", "places", "planningConfirmations", "posteSettings", "sectors", "shareLink", "shiftEditor", "shiftFields", "shiftList", "shiftRepeat", "shiftSeries", "shiftTimeline", "staffingState"]}>
+    <ViewTexts views={["mapPosition", "places", "planningConfirmations", "posteSettings", "rhythm", "sectors", "shareLink", "shiftEditor", "shiftFields", "shiftList", "shiftRepeat", "shiftSeries", "shiftTimeline", "staffingState"]}>
     <div className="space-y-6">
       {wizard && <WizardSteps current={2} eventId={id} />}
       <div className="flex items-start justify-between gap-3 flex-wrap">
