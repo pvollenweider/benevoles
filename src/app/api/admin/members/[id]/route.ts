@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, diffFields, logOrgEvent } from "@/lib/org-log"
 import { z } from "zod"
@@ -19,7 +20,9 @@ import { EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from "@/lib/member-email-r
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import type { Tx } from "@/lib/registration-capacity"
 
-const EMAIL_TAKEN = "Un autre membre de l'organisation utilise déjà cette adresse email."
+const say = frenchAnswers("memberAnswers")
+
+const EMAIL_TAKEN = say("emailTakenByOther")
 
 const patchSchema = z.object({
   firstName: z.string().min(1).max(MEMBER_NAME_MAX).optional(),

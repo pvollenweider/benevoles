@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { templateSchema } from "@/lib/message-template"
+
+const say = frenchAnswers("settingsAnswers")
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireOrgSession()
@@ -19,7 +22,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   // The scoped client makes a template of another organisation look like a missing one.
   const existing = await db.messageTemplate.findFirst({ where: { id }, select: { id: true } })
-  if (!existing) return notFoundResponse("Modèle introuvable")
+  if (!existing) return notFoundResponse(say("templateNotFound"))
 
   // A client from before the category column (#1414) does not send one: keep the stored category
   // instead of resetting it to « Autres ».
@@ -40,7 +43,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
 
   const existing = await db.messageTemplate.findFirst({ where: { id }, select: { id: true } })
-  if (!existing) return notFoundResponse("Modèle introuvable")
+  if (!existing) return notFoundResponse(say("templateNotFound"))
   await db.messageTemplate.delete({ where: { id } })
   await logOrgEvent({ organizationId, actor: adminActor(guard.session), action: "template.deleted", entityType: "MessageTemplate", entityId: id })
   return NextResponse.json({ ok: true })

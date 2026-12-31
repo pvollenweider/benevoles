@@ -3,8 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { setTeamCalendar } from "@/lib/team-calendar-server"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("accountAnswers")
 
 const Body = z.object({ action: z.enum(["create", "stop"]) })
 
@@ -19,11 +23,11 @@ export async function POST(req: Request) {
   if (guard instanceof NextResponse) return guard
   const adminUserId = guard.session.user.id
   if (!adminUserId || guard.session.user.role === "super_admin") {
-    return NextResponse.json({ error: "L'agenda de l'organisation se crée depuis un compte de l'organisation." }, { status: 403 })
+    return NextResponse.json({ error: say("calendar.orgOnly") }, { status: 403 })
   }
   const parsed = Body.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Requête invalide." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
   const result = await setTeamCalendar(adminUserId, guard.organizationId, parsed.data.action)
-  if (result === "not_found") return NextResponse.json({ error: "Compte introuvable." }, { status: 404 })
+  if (result === "not_found") return NextResponse.json({ error: common("accountNotFound") }, { status: 404 })
   return NextResponse.json({ address: result })
 }

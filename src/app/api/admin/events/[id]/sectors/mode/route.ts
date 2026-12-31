@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { setSectorsEnabled } from "@/lib/sector-adoption"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * « Organiser les postes par secteurs » (#1147), the event's option, under the event's row lock
@@ -23,7 +26,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut activer ou non les secteurs." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("sector.mode") }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
   if (!event) return notFoundResponse()

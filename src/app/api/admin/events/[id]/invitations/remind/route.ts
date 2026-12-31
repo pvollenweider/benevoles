@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { memberInvitePayload } from "@/lib/notification-helpers"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -12,6 +13,8 @@ import { validationError, notFoundResponse } from "@/lib/api-error"
 import { REMIND_COOLDOWN_MS, SEND_TRANSACTION_OPTIONS, emailedWithin, inviteEmailDedupeKey, sendCutoff } from "@/lib/invitation-sending"
 import { lockSameEmails, outstandingInviteEmails } from "@/lib/invitation-outbox"
 import { formatCalendarDay } from "@/lib/utils"
+
+const common = frenchAnswers("commonAnswers")
 
 const schema = z.object({
   message: z.string().max(500).optional(),
@@ -39,7 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: eventId },
     include: { organization: { select: { name: true, slug: true, registrantWord: true } } },
   })
-  if (!event) return notFoundResponse("Événement non trouvé")
+  if (!event) return notFoundResponse(common("eventNotFound"))
 
   const invites = await db.memberInvite.findMany({
     where: { eventId },

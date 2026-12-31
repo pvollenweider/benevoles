@@ -3,12 +3,15 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { BULK_DEACTIVATE_MAX } from "@/lib/member-bulk-deactivation"
 import { runBulkMemberDeactivation } from "@/lib/member-deactivation-transaction"
 import { rateLimit } from "@/lib/rate-limit"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * Bulk deactivation of members (#1307), same level as the single-member deactivation
@@ -22,7 +25,7 @@ import { rateLimit } from "@/lib/rate-limit"
  * record actually deactivated, exactly like the single action.
  */
 
-const MAX_MESSAGE = `${BULK_DEACTIVATE_MAX} membres au maximum par requête. Envoyez la sélection par lots de ${BULK_DEACTIVATE_MAX}.`
+const MAX_MESSAGE = say("bulk.max", { max: BULK_DEACTIVATE_MAX })
 
 const schema = z.object({
   ids: z.array(z.string().trim().min(1)).min(1),
@@ -37,7 +40,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     const empty = parsed.error.issues.some((issue) => issue.code === "too_small" && issue.path[0] === "ids")
     return NextResponse.json(
-      { error: empty ? "Sélectionnez au moins un membre." : "Sélection invalide : envoyez une liste d'identifiants de membres." },
+      { error: empty ? say("bulk.none") : say("bulk.invalid") },
       { status: 400 },
     )
   }
@@ -50,7 +53,7 @@ export async function POST(req: Request) {
   // bigger selection into several requests.
   const rl = await rateLimit(`org:${organizationId}`, "member-bulk-deactivate", 60, 60 * 60 * 1000)
   if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de désactivations groupées cette heure. Réessayez plus tard.", {
+    return tooManyRequestsResponse(say("bulk.deactivations"), {
       headers: { "Retry-After": String(rl.retryAfter) },
     })
   }

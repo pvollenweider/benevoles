@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { adminEventTimeZone, adminStopSeries } from "@/lib/registration-series-admin"
+
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * An organiser stops a series of the event (#1921): no date is added any more; with `removeAhead`,
@@ -19,12 +22,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id, seriesId } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut aussi retirer les dates à venir." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("series.stopBody") }, { status: 400 })
   const timeZone = await adminEventTimeZone(guard.db, id)
   if (!timeZone) return notFoundResponse()
   const result = await adminStopSeries(guard.db, adminActor(guard.session), {
     eventId: id, seriesId, removeAhead: parsed.data.removeAhead, timeZone, now: new Date(),
   })
-  if (result.kind === "not_found") return notFoundResponse("Cette série est déjà arrêtée ou n'existe plus.")
+  if (result.kind === "not_found") return notFoundResponse(say("series.stopped"))
   return NextResponse.json(result)
 }

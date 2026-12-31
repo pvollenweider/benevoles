@@ -1,0 +1,35 @@
+{
+  "invite": {
+    "used": "Lien invalide ou déjà utilisé.",
+    "expired": "Ce lien a expiré. Contactez le propriétaire de votre espace."
+  },
+  "calendar": {
+    "orgOnly": "L'agenda de l'organisation se crée depuis un compte de l'organisation."
+  },
+  "password": {
+    "rules": "Le nouveau mot de passe ne respecte pas les règles : {errors}.",
+    "signedOut": "Non authentifié.",
+    "wrong": "Le mot de passe actuel est incorrect.",
+    "link": "Lien invalide ou expiré."
+  },
+  "assistant": {
+    "organisersOnly": "Réservé aux organisateurs d'une organisation.",
+    "tooMany": "Trop de demandes. Réessayez dans une minute.",
+    "off": "Les assistants IA ne sont pas activés pour votre organisation.",
+    "account": "Compte non autorisé.",
+    "grantNotFound": "Accès introuvable.",
+    "ownerOnly": "Seul un propriétaire peut retirer l'accès donné par un autre organisateur."
+  },
+  "space": {
+    "tooMany": "Trop de tentatives. Réessayez dans une heure."
+  },
+  "signup": {
+    "incomplete": "Formulaire incomplet.",
+    "failed": "La demande n'a pas pu être enregistrée. Réessayez dans un instant.",
+    "unknown": "Ce lien de confirmation n'est pas valable. Refaites une demande depuis la page d'inscription.",
+    "expired": "Ce lien de confirmation a expiré (24 heures). Refaites une demande depuis la page d'inscription.",
+    "used": "Cette demande est déjà confirmée. Si vous n'avez pas encore choisi votre mot de passe, utilisez le lien de l'email de bienvenue, valable 7 jours. Une fois votre mot de passe choisi, « Mot de passe oublié » sur la page de connexion vous en envoie un nouveau si besoin.",
+    "taken": "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».",
+    "tooMany": "Trop d'essais. Réessayez dans une heure."
+  }
+}

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
@@ -14,6 +15,9 @@ import { sendProblems } from "@/lib/message-template"
 import { formatScheduledFor, scheduledInstant, scheduleProblem, scheduleSchema } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
 import { frenchMessageVariables } from "@/lib/message-variables-answer"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/scheduled-messages (#1019): schedules a targeted message for a date
@@ -36,8 +40,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     select: { id: true, title: true, slug: true, organizationId: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true } } },
   })
-  if (!event) return notFoundResponse("Événement non trouvé")
-  if (event.publicStatus === "archived") return NextResponse.json({ error: "Cet événement est archivé : aucun message ne peut y être programmé." }, { status: 400 })
+  if (!event) return notFoundResponse(common("eventNotFound"))
+  if (event.publicStatus === "archived") return NextResponse.json({ error: say("scheduled.archived") }, { status: 400 })
 
   const timeZone = orgTimeZone(event.organization)
   const now = new Date()
@@ -46,7 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   if (audience.kind === "shift") {
     const shift = await db.shift.findFirst({ where: { id: audience.shiftId, eventId: id, status: { not: "cancelled" } }, select: { id: true } })
-    if (!shift) return NextResponse.json({ error: "Créneau introuvable dans cet événement." }, { status: 400 })
+    if (!shift) return NextResponse.json({ error: say("shiftUnknown") }, { status: 400 })
   }
   if (audience.kind === "sector" && !(await sectorAudienceAvailable(db, id, audience.sectorId))) {
     return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
@@ -56,7 +60,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Shared with the immediate sends: a stuck button can't flood the queue for later either.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés ou programmés cette heure. Réessayez plus tard.")
+  if (!rl.ok) return tooManyRequestsResponse(say("scheduled.tooMany"))
 
   // The label of the audience and today's count, for the list and the log; the recipients
   // themselves are computed again when it goes.

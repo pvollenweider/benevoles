@@ -1,0 +1,28 @@
+{
+  "assistantsBeta": "Les assistants IA sont en bêta : rejoignez la bêta dans Paramètres pour les activer.",
+  "templateLimit": "{max} modèles au plus : supprimez-en un avant d'en créer un autre.",
+  "templateNotFound": "Modèle introuvable",
+  "emailRetry": "Cet email ne peut pas être renvoyé : introuvable, pas en échec, ou remplacé par un envoi plus récent du même email.",
+  "testEmail": {
+    "noAddress": "Votre compte n'a pas d'adresse email.",
+    "tooMany": "Cinq emails de test par heure au plus. Réessayez plus tard.",
+    "event": "Email de test — {organisation}",
+    "subject": "Email de test",
+    "message": "Cet email vérifie l'envoi depuis {organisation}.\n\nSi vous y répondez, la réponse part vers : {replyTo}.\n\nRien d'autre à faire.",
+    "yourOrganisation": "votre organisation",
+    "defaultReply": "l'adresse par défaut de la plateforme"
+  },
+  "name": "Nom invalide (2–100 caractères).",
+  "slug": {
+    "invalid": "Slug invalide (2–40 caractères, lettres minuscules/chiffres/tirets, sans tiret en début ou fin).",
+    "taken": "Ce slug est déjà utilisé par une autre organisation.",
+    "reserved": "Ce slug est réservé.",
+    "missing": "Slug manquant."
+  },
+  "charter": "Valeur invalide pour la convention des bénévoles.",
+  "word": "Choisissez « bénévole » ou « membre ».",
+  "eventKind": "Choisissez « Bénévolat » ou « Activité ».",
+  "protected": "Indiquez si les nouveaux événements commencent protégés.",
+  "title": "Titre invalide (2–100 caractères, ou vide pour « Bénévoles »).",
+  "timeZone": "Fuseau horaire inconnu."
+}

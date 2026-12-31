@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { civilDateSchema } from "@/lib/civil-date"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -18,6 +19,8 @@ import { newShiftsSector } from "@/lib/sector-adoption"
 import { compareCodeUnits, compareNumbers } from "@/lib/sort-order"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 import { frenchRhythm } from "@/lib/rhythm-answer"
+
+const common = frenchAnswers("commonAnswers")
 
 const schema = z.object({
   eventId: z.string(),
@@ -71,7 +74,7 @@ export async function POST(req: Request) {
   const everyWeeks = monthWeeks.length > 0 ? 1 : everyWeeksAsked
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return notFoundResponse("Événement introuvable")
+  if (!owned) return notFoundResponse(common("eventUnknown"))
 
   const input: RecurrenceInput = {
     from, until, weekdays: [...new Set(weekdays)].sort(compareNumbers) as RecurrenceInput["weekdays"], everyWeeks, monthWeeks,

@@ -3,12 +3,15 @@
 
 import { after, NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, tooManyRequestsResponse } from "@/lib/api-error"
 import { proposalAccess } from "@/lib/proposal-access"
 import { proposalConfigSchema } from "@/lib/proposal-config"
 import { drainProposalRuns, latestConfiguration, launchProposal, listRuns } from "@/lib/proposal-runs-server"
 import { rateLimit } from "@/lib/rate-limit"
+
+const say = frenchAnswers("eventAnswers")
 
 /** One per click (« Générer une proposition » or « Proposer une autre répartition »): a retry returns the same run. */
 const idempotencyKey = z.string().min(8).max(100)
@@ -46,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const parsed = launchSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
   const rl = await rateLimit(`org:${guard.organizationId}`, "proposal-launch", 30, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de propositions lancées : réessayez dans un moment.", { headers: { "Retry-After": String(rl.retryAfter) } })
+  if (!rl.ok) return tooManyRequestsResponse(say("proposals.tooMany"), { headers: { "Retry-After": String(rl.retryAfter) } })
   const body = parsed.data
   const base = { eventId: id, actorId: guard.session.user?.id ?? null, idempotencyKey: body.idempotencyKey }
   const result = await launchProposal(guard.db, "anotherOf" in body ? { ...base, anotherOf: body.anotherOf } : { ...base, config: body.configuration })

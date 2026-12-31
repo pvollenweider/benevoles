@@ -1,0 +1,31 @@
+{
+  "entryNotFound": "Entrée introuvable.",
+  "organiserEmailTaken": "Cet email d'organisateur est déjà utilisé.",
+  "deactivateFirst": "Désactivez l'organisation avant de la supprimer.",
+  "wrongSlug": "Confirmation invalide : le slug saisi ne correspond pas.",
+  "slug": {
+    "invalid": "Slug invalide (lettres minuscules, chiffres, tirets, sans tiret en début/fin).",
+    "taken": "Ce slug est déjà utilisé.",
+    "reserved": "Ce slug est réservé."
+  },
+  "inactivity": {
+    "none": "Indiquez un report ou une exclusion.",
+    "both": "Indiquez un report ou une exclusion, pas les deux.",
+    "months": "Choisissez un report de 3, 6 ou 12 mois.",
+    "exclude": "Indiquez s'il faut exclure l'organisation ou non."
+  },
+  "notPending": "Cet espace n'est pas en attente de validation.",
+  "nobodyToActivate": "Aucun compte en attente d'activation.",
+  "updateJustSent": "Une communication identique a été envoyée il y a moins de 10 minutes : vérifiez l'historique avant de la renvoyer.",
+  "session": "Session invalide",
+  "accountUnknown": "Compte introuvable",
+  "testFailed": "Échec de l'envoi du test.",
+  "profile": {
+    "nothing": "Au moins un champ à modifier (email ou nouveau mot de passe).",
+    "notFound": "Utilisateur introuvable.",
+    "wrongPassword": "Mot de passe actuel incorrect.",
+    "emailTaken": "Cet email est déjà utilisé."
+  },
+  "signupSwitch": "Indiquez s'il faut fermer ou rouvrir les inscriptions.",
+  "twoFactorOff": "La double authentification n'est pas activée sur ce compte."
+}

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { inviteLink } from "@/lib/invite-link"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
@@ -12,6 +13,9 @@ import { hashToken } from "@/lib/token-hash"
 import { configuredAppUrl } from "@/lib/urls"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
 import { NEVER_ACTIVATED_WHERE } from "@/lib/admin-invitation"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("operatorAnswers")
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireSuperAdmin()
@@ -35,10 +39,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     },
   })
 
-  if (!org) return notFoundResponse("Organisation introuvable.")
+  if (!org) return notFoundResponse(common("orgUnknown"))
 
   const admin = org.admins[0]
-  if (!admin) return notFoundResponse("Aucun compte en attente d'activation.")
+  if (!admin) return notFoundResponse(say("nobodyToActivate"))
 
   // Only the hash is stored (#269), so a resend issues a fresh link (and a fresh 7-day window);
   // the previous link stops working.
@@ -50,7 +54,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: admin.id, ...NEVER_ACTIVATED_WHERE },
     data: { setupTokenHash: hashToken(setupToken), setupTokenExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
   })
-  if (count === 0) return notFoundResponse("Aucun compte en attente d'activation.")
+  if (count === 0) return notFoundResponse(say("nobodyToActivate"))
 
   // Read at request time: Next inlines direct NEXT_PUBLIC_* accesses at build time.
   const inviteUrl = inviteLink(configuredAppUrl(), setupToken)

@@ -1,0 +1,40 @@
+{
+  "place": {
+    "name": "Indiquez le nom du lieu ({max} caractères au plus)."
+  },
+  "poste": {
+    "listChanged": "La liste des postes a changé : rechargez la page.",
+    "questionAnswers": "La question et ses réponses vont ensemble.",
+    "dayOnly": "Un jour ne vaut que pour les places, le minimum et le libellé.",
+    "oneAtATime": "Le secteur et le repas sur le pouce s'enregistrent seuls, une modification à la fois.",
+    "notFound": "Poste introuvable",
+    "noShiftThatDay": "Aucun créneau du poste ce jour.",
+    "nameTaken": "Le poste « {name} » existe déjà — fusionner deux postes par renommage n'est pas pris en charge."
+  },
+  "tasks": {
+    "anonymised": "Cet événement est anonymisé : ses tâches ne se modifient plus.",
+    "ticked": "Une tâche vient d'être cochée, son texte ne peut plus changer. Vérifiez la liste, puis enregistrez.",
+    "changed": "La liste a changé entre-temps. La voici à jour, avec vos ajouts : vérifiez-la, puis enregistrez."
+  },
+  "leader": {
+    "choose": "Indiquez un poste ou un secteur.",
+    "posteAlready": "Cette personne est déjà responsable de ce poste",
+    "sectorAlready": "Cette personne est déjà responsable de ce secteur"
+  },
+  "sector": {
+    "name": "Indiquez le nom du secteur ({max} caractères au plus).",
+    "mode": "Indiquez s'il faut activer ou non les secteurs.",
+    "public": "Indiquez s'il faut regrouper ou non les créneaux par secteur."
+  },
+  "shift": {
+    "notFoundDot": "Créneau introuvable.",
+    "cancelAlone": "Annulez le créneau sans autre modification en même temps.",
+    "notFound": "Créneau introuvable"
+  },
+  "rota": {
+    "notFound": "Permanence introuvable",
+    "noDate": "Aucune date de cette permanence à partir de ce jour.",
+    "withPeople": "{count, plural, one {1 date a} other {{count} dates ont}} déjà des inscrits.",
+    "newSignups": "Des inscriptions sont arrivées sur cette permanence entre-temps : rechargez la page et recommencez."
+  }
+}

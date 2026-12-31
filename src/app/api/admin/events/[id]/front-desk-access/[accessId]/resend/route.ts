@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // The account and its grant are written together; both were checked against the caller's event
@@ -17,6 +18,9 @@ import { NEVER_ACTIVATED_WHERE } from "@/lib/admin-invitation"
 import { FRONT_DESK_INVITES_PER_DAY, formatFrontDeskDay, frontDeskInviteDedupeKey, isGrantLive } from "@/lib/front-desk-access"
 import { rateLimit } from "@/lib/rate-limit"
 import { orgTimeZone } from "@/lib/time-zone"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("registrationAnswers")
 
 export const dynamic = "force-dynamic"
 
@@ -53,7 +57,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   // The same daily budget as an invitation (#1142): every request counts, so repeatedly rotating
   // a pending account's link cannot bypass the advertised 20 per day.
   const rl = await rateLimit(`org:${guard.organizationId}`, "front-desk-invite", FRONT_DESK_INVITES_PER_DAY, INVITE_WINDOW_MS)
-  if (!rl.ok) return tooManyRequestsResponse("Trop d'invitations aujourd'hui. Réessayez demain.", { headers: { "Retry-After": String(rl.retryAfter) } })
+  if (!rl.ok) return tooManyRequestsResponse(common("tooManyInvitations"), { headers: { "Retry-After": String(rl.retryAfter) } })
 
   const access = await (db as unknown as ResendDb).adminEventAccess.findFirst({
     where: { id: accessId, eventId },
@@ -71,10 +75,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (!access?.adminUser || !access.event) return notFoundResponse()
   const now = new Date()
   if (!isGrantLive(access, { publicStatus: access.event.publicStatus, endDate: access.event.endDate, timeZone: orgTimeZone(access.event.organization) }, now)) {
-    return NextResponse.json({ error: "Cet accès n'est plus actif." }, { status: 409 })
+    return NextResponse.json({ error: say("frontDesk.inactive") }, { status: 409 })
   }
   if (access.adminUser.isActive) {
-    return NextResponse.json({ error: "Ce compte est déjà activé." }, { status: 409 })
+    return NextResponse.json({ error: say("frontDesk.activated") }, { status: 409 })
   }
 
   const setupToken = randomBytes(32).toString("hex")
@@ -83,8 +87,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const inviteUrl = `${apexBaseUrl()}/admin/accept-invite?token=${setupToken}`
   const organizationName = access.event.organization?.name ?? ""
   const eventDates = formatFrontDeskDay(access.event.startDate) === formatFrontDeskDay(access.event.endDate)
-    ? `le ${formatFrontDeskDay(access.event.startDate)}`
-    : `du ${formatFrontDeskDay(access.event.startDate)} au ${formatFrontDeskDay(access.event.endDate)}`
+    ? say("frontDesk.day", { day: formatFrontDeskDay(access.event.startDate) })
+    : say("frontDesk.days", { start: formatFrontDeskDay(access.event.startDate), end: formatFrontDeskDay(access.event.endDate) })
 
   const outboxIds = await prisma.$transaction(async (tx) => {
     // Conditional on the never-activated state in the write itself (#1142): if the person
@@ -108,7 +112,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         eventTitle: access.event!.title,
         eventDates,
         untilLabel: formatFrontDeskDay(access.event!.endDate),
-        inviterName: guard.session.user?.name?.trim() || "Un propriétaire de l'organisation",
+        inviterName: guard.session.user?.name?.trim() || say("frontDesk.inviter"),
         inviteUrl,
       },
     }], tx)

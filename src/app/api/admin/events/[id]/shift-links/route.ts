@@ -3,12 +3,16 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { roleAssignedOnly } from "@/lib/role-assignment"
 import { SHIFT_SHARE_ASSIGNED_ONLY_ERROR } from "@/lib/shift-share-links"
 import { ensureShiftShareLink, loadAdminShiftLink, shiftShareLinkLogValues } from "@/lib/shift-share-links-data"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
 
 // « Partager ce créneau » (#1386): the shift's public link, created on first use. Idempotent: the
 // same shift always gives the same link (its URL and printed QR code never change), so a second
@@ -26,7 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { id } = await params
   const parsed = input.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides.", field: "shiftId" }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidData"), field: "shiftId" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: eventSelect })
   if (!event) return notFoundResponse()
@@ -36,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id: parsed.data.shiftId, eventId: id },
     select: { id: true, roleName: true, status: true },
   })
-  if (!shift || shift.status === "cancelled") return notFoundResponse("Créneau introuvable.")
+  if (!shift || shift.status === "cancelled") return notFoundResponse(say("shift.notFoundDot"))
 
   // A role assigned by the organisation only (#1145) is never offered publicly, so it has no link.
   // The check reads every live shift of the role, like the public page does.

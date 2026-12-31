@@ -3,11 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import { loadAvailabilityOverview, sendAvailabilityRequests } from "@/lib/event-availability-server"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * The dated availability of an event (#1146), for its organisers: GET who was asked and where each
@@ -30,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const parsed = sendSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Choisissez au moins une personne." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("availability.nobody") }, { status: 400 })
   const actor = adminActor(guard.session)
   const sent = await sendAvailabilityRequests(guard.db, id, { volunteerIds: parsed.data.volunteerIds, actorId: guard.session.user?.id ?? null })
   if (!sent.ok) return NextResponse.json({ error: sent.error }, { status: sent.status })

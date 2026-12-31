@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { createSector } from "@/lib/sector-adoption"
 import { sectorName, SECTOR_NAME_MAX, SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * The sectors of an event (#1147). GET lists them, archived ones included, with the event's
@@ -37,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const body = await req.json().catch(() => null)
   const name = sectorName((body as { name?: unknown } | null)?.name)
-  if (!name) return NextResponse.json({ error: `Indiquez le nom du secteur (${SECTOR_NAME_MAX} caractères au plus).`, field: "name" }, { status: 400 })
+  if (!name) return NextResponse.json({ error: say("sector.name", { max: SECTOR_NAME_MAX }), field: "name" }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
   if (!event) return notFoundResponse()

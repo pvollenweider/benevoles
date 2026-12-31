@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -10,6 +11,8 @@ import { canonicalRedirect, orgSwitchUrl, safeAdminNext } from "@/lib/admin-next
 import { configuredAppUrl } from "@/lib/urls"
 import { superAdminOrgCookie } from "@/lib/super-admin-org-cookie"
 import { logOperator, organizationTarget } from "@/lib/operator-log"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * Picks the organization a super admin works in (superAdminOrgCookie), then opens `next` when it is a
@@ -26,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const { id } = await params
   const org = await prisma.organization.findUnique({ where: { id }, select: { id: true, name: true, slug: true } })
-  if (!org) return notFoundResponse("Organisation non trouvée")
+  if (!org) return notFoundResponse(common("orgNotFound"))
 
   // Working in an organisation gives the operator its members' data: each entry leaves a trace in
   // the operator's journal, which outlives the organisation. Written before the cookie is set, so

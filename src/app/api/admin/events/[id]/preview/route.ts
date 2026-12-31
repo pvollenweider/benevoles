@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
 import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
@@ -14,6 +15,9 @@ import { pickShiftInfo } from "@/lib/shift-info"
 import { pagesToReadBeforeShift } from "@/lib/event-page-postes"
 import { orgBaseUrl } from "@/lib/urls"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("eventAnswers")
+
 /**
  * Preview of an event as a volunteer (#370), whatever its status (draft included): the same data
  * as GET /api/public/[eventSlug], read with the organization-scoped client. Nothing here creates
@@ -25,7 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
 
   const event = await guard.db.event.findFirst({ where: { id }, include: publicEventInclude })
-  if (!event) return notFoundResponse("Événement non trouvé")
+  if (!event) return notFoundResponse(common("eventNotFound"))
 
   return NextResponse.json({ ...toPublicEvent(event), publicStatus: event.publicStatus })
 }
@@ -50,10 +54,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { firstName, lastName, shiftIds } = parsed.data
 
   const event = await guard.db.event.findFirst({ where: { id }, include: publicEventInclude })
-  if (!event) return notFoundResponse("Événement non trouvé")
+  if (!event) return notFoundResponse(common("eventNotFound"))
 
   const selected = event.shifts.filter((s) => shiftIds.includes(s.id))
-  if (selected.length === 0) return NextResponse.json({ error: "Aucun créneau de cet événement sélectionné." }, { status: 400 })
+  if (selected.length === 0) return NextResponse.json({ error: say("previewNoShift") }, { status: 400 })
   // Shifts already full would put the volunteer on the waitlist rather than confirm them.
   const waitlisted = selected.filter((s) => s.registrations.length >= s.capacity).map((s) => s.id)
 

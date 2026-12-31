@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -11,6 +12,8 @@ import { notFoundResponse, validationError } from "@/lib/api-error"
 import { ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { SHIFT_BEFORE_UPDATE_INCLUDE, shiftUpdateProblem, shiftUpdateSchema as schema, updateShiftInTx, type ShiftBeforeUpdate } from "@/lib/shift-update"
+
+const say = frenchAnswers("planningAnswers")
 
 /** A field sent unchanged (the timeline sends the label with every edit). */
 function sameValue(next: unknown, stored: unknown): boolean {
@@ -44,7 +47,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // never mixed with other changes. Reopening later gives no place back (« Rétablir » does).
   if (rest.status === "cancelled" && before.status !== "cancelled") {
     const others = (Object.keys(rest) as (keyof typeof rest)[]).filter((k) => k !== "status" && rest[k] !== undefined && !sameValue(rest[k], before[k as keyof typeof before]))
-    if (others.length > 0) return NextResponse.json({ error: "Annulez le créneau sans autre modification en même temps." }, { status: 400 })
+    if (others.length > 0) return NextResponse.json({ error: say("shift.cancelAlone") }, { status: 400 })
     const shift = await db.shift.findFirst({
       where: { id },
       include: {

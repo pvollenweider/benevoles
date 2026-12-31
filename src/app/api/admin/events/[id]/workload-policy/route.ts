@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { loadWorkloadPolicyState, setWorkloadPolicy } from "@/lib/workload-policy-data"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * « Protection des pauses et de la charge » (#1171), the event's policy: GET reads it with the
@@ -31,7 +34,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { db, organizationId } = guard
   const { id } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut activer la protection, et ses valeurs." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("workload.body") }, { status: 400 })
 
   const result = await setWorkloadPolicy(db, organizationId, id, parsed.data)
   if (!result.ok) {

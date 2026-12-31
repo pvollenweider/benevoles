@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
@@ -9,11 +10,13 @@ import { signupClosedMessage } from "@/lib/signup"
 import { contactEmail } from "@/lib/site"
 import { confirmSignupRequest } from "@/lib/signup-server"
 
+const say = frenchAnswers("accountAnswers")
+
 const MESSAGES = {
-  unknown: "Ce lien de confirmation n'est pas valable. Refaites une demande depuis la page d'inscription.",
-  expired: "Ce lien de confirmation a expiré (24 heures). Refaites une demande depuis la page d'inscription.",
-  used: "Cette demande est déjà confirmée. Si vous n'avez pas encore choisi votre mot de passe, utilisez le lien de l'email de bienvenue, valable 7 jours. Une fois votre mot de passe choisi, « Mot de passe oublié » sur la page de connexion vous en envoie un nouveau si besoin.",
-  taken: "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».",
+  unknown: say("signup.unknown"),
+  expired: say("signup.expired"),
+  used: say("signup.used"),
+  taken: say("signup.taken"),
 } as const
 
 /**
@@ -25,7 +28,7 @@ export async function POST(req: Request) {
   if (!(await isSignupOpen())) return NextResponse.json({ error: signupClosedMessage(contactEmail()), code: "signup_closed" }, { status: 403 })
   const ip = getClientIp(req)
   const rl = await rateLimit(ip, "signup-confirm", 20, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop d'essais. Réessayez dans une heure.")
+  if (!rl.ok) return tooManyRequestsResponse(say("signup.tooMany"))
 
   const body = await req.json().catch(() => null) as { token?: unknown } | null
   const token = typeof body?.token === "string" ? body.token : ""

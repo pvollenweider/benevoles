@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // The account row lock reads AdminUser, which the org-scoped client does not scope by a plain
@@ -10,6 +11,8 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { prisma } from "@/lib/prisma"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { reportError } from "@/lib/report-error"
+
+const say = frenchAnswers("registrationAnswers")
 
 export const dynamic = "force-dynamic"
 
@@ -68,7 +71,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     // The transaction rolled back. Never answer success: the owner can retry, and a retry repairs
     // the whole revocation.
     reportError("frontdesk.access_revoke")(e)
-    return NextResponse.json({ error: "La révocation n'a pas pu être faite. Rien n'a été modifié. Réessayez.", notApplied: true }, { status: 500 })
+    return NextResponse.json({ error: say("frontDesk.notRevoked"), notApplied: true }, { status: 500 })
   }
   if (!outcome) return notFoundResponse()
 

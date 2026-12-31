@@ -7,6 +7,7 @@ import availabilityCollection from "../../../messages/fr/events/availability-col
 import documents from "../../../messages/fr/events/documents.json"
 import duplicateEvent from "../../../messages/fr/events/duplicate-event.json"
 import eventActions from "../../../messages/fr/events/event-actions.json"
+import eventAnswers from "../../../messages/fr/events/event-answers.json"
 import eventAvailability from "../../../messages/fr/events/event-availability.json"
 import eventConfirmations from "../../../messages/fr/events/event-confirmations.json"
 import eventExport from "../../../messages/fr/events/event-export.json"
@@ -38,6 +39,7 @@ export const eventsViews = {
   documents,
   duplicateEvent,
   eventActions,
+  eventAnswers,
   eventAvailability,
   eventConfirmations,
   eventExport,

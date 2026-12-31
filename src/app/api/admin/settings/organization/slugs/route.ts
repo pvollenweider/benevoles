@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
+
+const say = frenchAnswers("settingsAnswers")
 
 export async function GET() {
   const guard = await requireOrgSession()
@@ -29,7 +32,7 @@ export async function DELETE(req: Request) {
 
   const body = await req.json().catch(() => ({}))
   if (typeof body.slug !== "string" || !body.slug.trim()) {
-    return NextResponse.json({ error: "Slug manquant." }, { status: 400 })
+    return NextResponse.json({ error: say("slug.missing") }, { status: 400 })
   }
 
   const slug = body.slug.trim()

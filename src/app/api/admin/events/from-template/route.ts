@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { eventKindOf } from "@/lib/event-kind"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
@@ -17,6 +18,8 @@ import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
 import { newEventWorkload } from "@/lib/workload-policy-data"
 import { newEventSectorsEnabled } from "@/lib/sector-adoption"
 import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
+
+const say = frenchAnswers("eventAnswers")
 
 const schema = z.object({
   templateId: z.string().min(1),
@@ -36,7 +39,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
 
   const template = findTemplate(parsed.data.templateId)
-  if (!template) return NextResponse.json({ error: "Modèle inconnu." }, { status: 400 })
+  if (!template) return NextResponse.json({ error: say("templateUnknown") }, { status: 400 })
 
   const draft = templateToEvent(template, parsed.data)
   // A title whose slug is one of the site's own addresses (/tarifs, /admin…) is refused (src/lib/event-slug.ts).

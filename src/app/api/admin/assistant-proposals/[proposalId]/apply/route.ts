@@ -3,11 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { applyProposal, ProposalApplyError } from "@/lib/mcp-change-apply"
 import { ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * Applies a new event an MCP assistant proposed (#1742, lot 5b): the organiser confirms the revision
@@ -27,7 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ proposa
   if (guard instanceof NextResponse) return guard
   const { proposalId } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidData") }, { status: 400 })
 
   try {
     // The organisation's client: inside its transaction the ownership checks see the event created

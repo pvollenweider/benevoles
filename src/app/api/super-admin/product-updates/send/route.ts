@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { sendNotification } from "@/lib/notifications"
 import { unsubscribeToken } from "@/lib/product-updates"
 import { z } from "zod"
 import { validationError } from "@/lib/api-error"
 import { PRODUCT_UPDATE_RECIPIENT_WHERE } from "@/lib/product-update-recipients"
+
+const say = frenchAnswers("operatorAnswers")
 
 const schema = z.object({
   subject: z.string().min(1).max(150),
@@ -18,7 +21,7 @@ const BASE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").re
 
 /** An identical communication sent this recently is taken for a double click or a retry (#1894). */
 const DUPLICATE_WINDOW_MS = 10 * 60_000
-const DUPLICATE_ERROR = "Une communication identique a été envoyée il y a moins de 10 minutes : vérifiez l'historique avant de la renvoyer."
+const DUPLICATE_ERROR = say("updateJustSent")
 /** Sends at a time: a relay throttles a burst of parallel connections (#1894). */
 const BATCH_SIZE = 5
 

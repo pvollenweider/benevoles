@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
@@ -11,13 +12,15 @@ import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { SECTOR_LEADERS_CLOSED_ERROR } from "@/lib/leader-scope"
 
+const say = frenchAnswers("planningAnswers")
+
 // One poste (`roleName`, as before #1169) or one sector (`sectorId`, once the event adopted sectors): exactly one.
 const postSchema = z.object({
   roleName: z.string().min(1).max(100).optional(),
   sectorId: z.string().min(1).max(100).optional(),
   name: z.string().min(1).max(100),
   email: z.string().trim().toLowerCase().email(),
-}).refine((d) => (d.roleName === undefined) !== (d.sectorId === undefined), { message: "Indiquez un poste ou un secteur.", path: ["roleName"] })
+}).refine((d) => (d.roleName === undefined) !== (d.sectorId === undefined), { message: say("leader.choose"), path: ["roleName"] })
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireOrgSession()
@@ -65,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     { organizationId: guard.organizationId, actor: adminActor(guard.session), event: { id: eventId, ...event } },
     parsed.data,
   )
-  if (result.status === "exists") return NextResponse.json({ error: parsed.data.sectorId ? "Cette personne est déjà responsable de ce secteur" : "Cette personne est déjà responsable de ce poste" }, { status: 409 })
+  if (result.status === "exists") return NextResponse.json({ error: parsed.data.sectorId ? say("leader.sectorAlready") : say("leader.posteAlready") }, { status: 409 })
   if (result.status === "refused") return NextResponse.json({ error: result.error, field: "scope" }, { status: result.httpStatus })
 
   return NextResponse.json(result.leader, { status: 201 })

@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { reorderSectors } from "@/lib/sector-adoption"
+
+const common = frenchAnswers("commonAnswers")
 
 /** The order of an event's active sectors (#1147): every active sector once, in the new order. */
 const schema = z.object({ sectorIds: z.array(z.string().min(1)).max(200) })
@@ -18,7 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidData") }, { status: 400 })
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
   if (!event) return notFoundResponse()

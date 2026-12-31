@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
@@ -12,6 +13,8 @@ import { PASSWORD_CHECK_BLOCKED, beginPasswordCheck } from "@/lib/admin-session"
 import { getClientIp } from "@/lib/rate-limit"
 import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 
+const say = frenchAnswers("operatorAnswers")
+
 const schema = z
   .object({
     email: z.string().trim().toLowerCase().email().optional(),
@@ -19,7 +22,7 @@ const schema = z
     newPassword: passwordSchema.optional(),
   })
   .refine((d) => d.email || d.newPassword, {
-    message: "Au moins un champ à modifier (email ou nouveau mot de passe).",
+    message: say("profile.nothing"),
   })
 
 export async function PATCH(req: Request) {
@@ -33,7 +36,7 @@ export async function PATCH(req: Request) {
   const { email, currentPassword, newPassword } = parsed.data
 
   const user = await prisma.adminUser.findUnique({ where: { id: session.user.id } })
-  if (!user) return notFoundResponse("Utilisateur introuvable.")
+  if (!user) return notFoundResponse(say("profile.notFound"))
 
   // Failed checks are limited per account and IP (#358), counted before bcrypt runs.
   const ip = getClientIp(req)
@@ -44,13 +47,13 @@ export async function PATCH(req: Request) {
   const valid = await bcrypt.compare(currentPassword, user.passwordHash)
   if (!valid) {
     // The failure stays counted.
-    return NextResponse.json({ error: "Mot de passe actuel incorrect." }, { status: 400 })
+    return NextResponse.json({ error: say("profile.wrongPassword") }, { status: 400 })
   }
   await check.succeeded()
 
   if (email && email !== user.email) {
     const conflict = await prisma.adminUser.findUnique({ where: { email } })
-    if (conflict) return NextResponse.json({ error: "Cet email est déjà utilisé." }, { status: 409 })
+    if (conflict) return NextResponse.json({ error: say("profile.emailTaken") }, { status: 409 })
   }
 
   const emailChanged = !!email && email !== user.email

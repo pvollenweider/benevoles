@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { dismissDuplicateSchema } from "@/lib/member-duplicates-schema"
 import { signalsFingerprint } from "@/lib/member-duplicates"
 import { adminActor } from "@/lib/event-log"
 import { logOrgEvent } from "@/lib/org-log"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * Dismisses a possible-duplicate pair (#601): organizer level (same as the view itself — only the
@@ -24,7 +27,7 @@ export async function POST(req: Request) {
   const parsed = dismissDuplicateSchema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)
   const { volunteerIdA, volunteerIdB, signals } = parsed.data
-  if (volunteerIdA === volunteerIdB) return NextResponse.json({ error: "Paire invalide." }, { status: 400 })
+  if (volunteerIdA === volunteerIdB) return NextResponse.json({ error: say("pair") }, { status: 400 })
 
   const [idA, idB] = volunteerIdA < volunteerIdB ? [volunteerIdA, volunteerIdB] : [volunteerIdB, volunteerIdA]
   const a = await db.volunteer.findFirst({ where: { id: idA }, select: { id: true } })

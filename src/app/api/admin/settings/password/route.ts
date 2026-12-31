@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { PASSWORD_CHECK_BLOCKED, beginPasswordCheck } from "@/lib/admin-session"
@@ -13,6 +14,9 @@ import { passwordErrors } from "@/lib/password-answer"
 import { RESET_LINK_REVOKED } from "@/lib/password-reset-revocation"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("accountAnswers")
 
 const schema = z.object({
   currentPassword: z.string().min(1),
@@ -26,24 +30,24 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: "Requête invalide." }, { status: 400 })
+    return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
   }
 
   const { currentPassword, newPassword } = parsed.data
 
   const errors = passwordErrors(newPassword)
   if (errors.length > 0) {
-    return NextResponse.json({ error: `Le nouveau mot de passe ne respecte pas les règles : ${errors.join(", ").toLowerCase()}.`, details: { errors } }, { status: 400 })
+    return NextResponse.json({ error: say("password.rules", { errors: errors.join(", ").toLowerCase() }), details: { errors } }, { status: 400 })
   }
 
   const adminId = guard.session.user.id
-  if (!adminId) return NextResponse.json({ error: "Non authentifié." }, { status: 401 })
+  if (!adminId) return NextResponse.json({ error: say("password.signedOut") }, { status: 401 })
 
   const admin = await prisma.adminUser.findUnique({
     where: { id: adminId },
     select: { passwordHash: true },
   })
-  if (!admin) return notFoundResponse("Compte introuvable.")
+  if (!admin) return notFoundResponse(common("accountNotFound"))
 
   // Failed checks are limited per account and IP (#358), counted before bcrypt runs.
   const ip = getClientIp(req)
@@ -54,7 +58,7 @@ export async function POST(req: Request) {
   const valid = await bcrypt.compare(currentPassword, admin.passwordHash)
   if (!valid) {
     // The failure stays counted.
-    return NextResponse.json({ error: "Le mot de passe actuel est incorrect." }, { status: 400 })
+    return NextResponse.json({ error: say("password.wrong") }, { status: 400 })
   }
   await check.succeeded()
 

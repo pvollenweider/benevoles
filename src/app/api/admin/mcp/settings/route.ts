@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { revokeMcpAccess, withdrawPersonalScopes } from "@/lib/mcp-oauth-store"
@@ -10,6 +11,9 @@ import { adminActor, logOrgEvent } from "@/lib/org-log"
 // The switch is a column of the Organization row (not a tenant-scoped model); grants are deleted by organizationId.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("settingsAnswers")
 
 /**
  * The organisation's switches for AI assistants (#1742). Owner only.
@@ -30,7 +34,7 @@ export async function PATCH(req: Request) {
   const { organizationId, session } = guard
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Demande invalide." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidDemand") }, { status: 400 })
   let revoked = 0
   let betaRefused = false
   // Read and written under the organisation's row lock (audit A4): a consent in progress locks the
@@ -51,11 +55,11 @@ export async function PATCH(req: Request) {
     else if (current.mcpPersonalDataAllowed && !personalData) await withdrawPersonalScopes(organizationId, tx)
     return current
   })
-  if (!before) return NextResponse.json({ error: "Organisation introuvable." }, { status: 404 })
+  if (!before) return NextResponse.json({ error: common("orgUnknown") }, { status: 404 })
   const enabled = parsed.data.enabled ?? before.mcpEnabled
   const personalData = parsed.data.personalData ?? before.mcpPersonalDataAllowed
   if (betaRefused) {
-    return NextResponse.json({ error: "Les assistants IA sont en bêta : rejoignez la bêta dans Paramètres pour les activer." }, { status: 403 })
+    return NextResponse.json({ error: say("assistantsBeta") }, { status: 403 })
   }
   if (before.mcpPersonalDataAllowed !== personalData) {
     await logOrgEvent({

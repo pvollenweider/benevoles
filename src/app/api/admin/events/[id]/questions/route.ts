@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -15,6 +16,9 @@ import { followUpProblem, normalisedShowIf } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
 import { SCOPE_EVENT, scopeLogText, scopeProblem } from "@/lib/question-scope"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("eventAnswers")
+
 const select = { id: true, label: true, type: true, options: true, required: true, minValue: true, maxValue: true, roleName: true, parentId: true, showIfValues: true, displayScope: true, displayRoleNames: true, position: true, _count: { select: { answers: true } } } as const
 
 
@@ -24,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const event = await guard.db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return notFoundResponse("Événement introuvable")
+  if (!event) return notFoundResponse(common("eventUnknown"))
   const questions = await guard.db.eventQuestion.findMany({ where: { eventId: id, archivedAt: null }, orderBy: { position: "asc" }, select })
   return NextResponse.json(questions)
 }
@@ -35,7 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { db } = guard
   const { id } = await params
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return notFoundResponse("Événement introuvable")
+  if (!event) return notFoundResponse(common("eventUnknown"))
 
   const parsed = questionSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
@@ -52,7 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const active = await db.eventQuestion.count({ where: { eventId: id, archivedAt: null } })
-  if (active >= QUESTION_LIMIT) return NextResponse.json({ error: `${QUESTION_LIMIT} questions au plus par événement.` }, { status: 409 })
+  if (active >= QUESTION_LIMIT) return NextResponse.json({ error: say("questions.max", { max: QUESTION_LIMIT }) }, { status: 409 })
 
   // A follow-up (#1016) of an active yes/no or choice question of this very event, one level only.
   const data = { ...parsed.data }

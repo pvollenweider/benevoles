@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { birthDateSchema } from "@/lib/civil-date"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -29,6 +30,8 @@ import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
 import { memberWriteRefusal } from "@/lib/member-erasure"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX } from "@/lib/signup-limits"
+
+const say = frenchAnswers("registrationAnswers")
 
 /** The organiser's refusal (#1171): who, and the first limit the addition would break. */
 function manualAddWorkloadBody(e: WorkloadRefusalError, name: string, shiftCount: number) {
@@ -77,10 +80,10 @@ const schema = z.object({
   /** Places held outside volunteering (#1929), for every shift of this submit. */
   outsideVolunteering: z.boolean().optional(),
 }).refine((d) => d.volunteerId || (d.firstName?.trim() && d.lastName?.trim()), {
-  message: "Prénom et nom requis pour une nouvelle personne.",
+  message: say("add.names"),
   path: ["firstName"],
 }).refine((d) => d.shiftId || (d.shiftIds?.length ?? 0) > 0, {
-  message: "Choisissez au moins un créneau.",
+  message: say("add.shift"),
   path: ["shiftIds"],
 })
 
@@ -104,7 +107,7 @@ export async function POST(req: Request) {
     },
   })))
   const shifts = found.filter((s): s is NonNullable<typeof s> => s !== null)
-  if (shifts.length !== ids.length) return notFoundResponse("Créneau introuvable")
+  if (shifts.length !== ids.length) return notFoundResponse(say("add.shiftNotFound"))
 
   const usedEmail = email || null
   // The confirmation's subject (AUTHZ-15): stable between the refusal and the retry, even for a new
@@ -117,7 +120,7 @@ export async function POST(req: Request) {
       : null
   // Another organization's member, or one deleted since the search: never created in its place.
   if (volunteerId && !volunteer) {
-    return notFoundResponse("Ce membre n'existe plus. Cherchez-le à nouveau.")
+    return notFoundResponse(say("add.memberGone"))
   }
   // An erased record or a merge tombstone is never registered (checked again under the lock below).
   const tombstone = volunteer ? memberWriteRefusal(volunteer) : null
@@ -274,7 +277,7 @@ export async function POST(req: Request) {
     })
   } catch (e) {
     if (e instanceof TombstoneRefusal) return NextResponse.json({ error: e.message }, { status: 409 })
-    if (e instanceof MemberEmailTaken) return NextResponse.json({ error: "Un membre avec cet email vient d'être créé : cherchez-le dans la liste et ajoutez-le." }, { status: 409 })
+    if (e instanceof MemberEmailTaken) return NextResponse.json({ error: say("add.memberJustCreated") }, { status: 409 })
     if (e instanceof ShiftCancelledError) return NextResponse.json({ error: cancelledShiftMessage(e.label), code: "shift_cancelled" }, { status: 409 })
     if (e instanceof ShiftOverrideError) return NextResponse.json(e.body(), { status: 409 })
     if (e instanceof AvailabilityAckError) {
@@ -285,8 +288,8 @@ export async function POST(req: Request) {
     }
     if (isUniqueViolation(e)) {
       const message = shifts.length > 1
-        ? "Cette personne est déjà inscrite sur l'un de ces créneaux : rien n'a été ajouté."
-        : "Cette personne est déjà inscrite sur ce créneau."
+        ? say("add.alreadyOne")
+        : say("add.already")
       return NextResponse.json({ error: message }, { status: 409 })
     }
     throw e

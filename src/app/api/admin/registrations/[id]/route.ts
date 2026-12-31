@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { cancelRegistrations } from "@/lib/admin-registration-actions"
 import { notFoundResponse } from "@/lib/api-error"
+
+const say = frenchAnswers("registrationAnswers")
 
 // The organiser cancels a place here, with its email and the waitlist offer. Putting one back goes
 // through « Rétablir » (restore), a request through its decision (decision). A PATCH that changed
@@ -23,7 +26,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   // Same path as the bulk "Retirer de leur créneau" (#292), the same statuses (#1800): nothing else
   // is a place to remove.
   const removed = await cancelRegistrations(db, adminActor(guard.session), [owned])
-  if (removed.length === 0) return NextResponse.json({ error: "Cette inscription n'occupe pas de place : rien à retirer." }, { status: 409 })
+  if (removed.length === 0) return NextResponse.json({ error: say("noPlace") }, { status: 409 })
 
   return NextResponse.json({ success: true })
 }

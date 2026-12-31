@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
@@ -20,6 +21,9 @@ import { addressHash } from "@/lib/notifications/smtp-outcome"
 import { env } from "@/lib/env"
 import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
 import { frenchMessageVariables } from "@/lib/message-variables-answer"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/message (#396): a subject and a message to the volunteers of the
@@ -41,11 +45,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     select: { id: true, title: true, slug: true, organizationId: true, organization: { select: { name: true, slug: true } } },
   })
-  if (!event) return notFoundResponse("Événement non trouvé")
+  if (!event) return notFoundResponse(common("eventNotFound"))
 
   if (audience.kind === "shift") {
     const shift = await db.shift.findFirst({ where: { id: audience.shiftId, eventId: id }, select: { id: true } })
-    if (!shift) return NextResponse.json({ error: "Créneau introuvable dans cet événement." }, { status: 400 })
+    if (!shift) return NextResponse.json({ error: say("shiftUnknown") }, { status: 400 })
   }
   if (audience.kind === "sector" && !(await sectorAudienceAvailable(db, id, audience.sectorId))) {
     return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
@@ -86,11 +90,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     })
   }
 
-  if (recipients.length === 0) return NextResponse.json({ error: "Personne à qui écrire dans cette sélection." }, { status: 400 })
+  if (recipients.length === 0) return NextResponse.json({ error: say("nobodySelected") }, { status: 400 })
 
   // Per organization, all events together: a typo'd audience or a stuck button can't flood.
   const rl = await rateLimit(`org:${organizationId}`, "targeted-message", MESSAGE_RATE_LIMIT, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés cette heure. Réessayez plus tard.")
+  if (!rl.ok) return tooManyRequestsResponse(say("tooManySent"))
 
   const batchId = crypto.randomUUID()
   const pushDevices = push ? await pushDeviceCount(recipients.map((r) => r.volunteerId)) : 0

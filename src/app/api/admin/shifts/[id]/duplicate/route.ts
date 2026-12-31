@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { slotAfter } from "@/lib/shift-quick-edit"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role-settings"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * POST /api/admin/shifts/[id]/duplicate (#398): a copy of the shift right after it, same length,
@@ -21,7 +24,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params
 
   const source = await db.shift.findFirst({ where: { id } })
-  if (!source) return notFoundResponse("Créneau introuvable")
+  if (!source) return notFoundResponse(say("shift.notFound"))
 
   const poste = roleSettingsOf(await db.shift.findMany({ where: liveRoleShifts(source.eventId, source.roleName), select: ROLE_SETTINGS_SELECT }), source.roleName)
   const slot = slotAfter({ date: source.date.toISOString().slice(0, 10), startTime: source.startTime, endTime: source.endTime })

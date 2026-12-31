@@ -3,9 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { setShiftSwapsOption } from "@/lib/shift-swap-data"
+
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * « Autoriser les demandes d'échange de créneaux » and « Valider chaque échange » (#1174), the
@@ -21,7 +24,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const { db, organizationId } = guard
   const { id } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut activer ou non les échanges de créneaux." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("swap.mode") }, { status: 400 })
 
   const actor = adminActor(guard.session)
   const result = await setShiftSwapsOption(db, organizationId, id, parsed.data, actor)

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -16,6 +17,8 @@ import { newEventWorkload } from "@/lib/workload-policy-data"
 import { orgTimeZone } from "@/lib/time-zone"
 import { shiftViewSetting } from "@/lib/shift-view"
 import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * Duplicates an event as a draft (#378): title, new start date (every date moves by the same
@@ -33,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const raw = await req.text()
   let body: unknown = {}
   if (raw) {
-    try { body = JSON.parse(raw) } catch { return NextResponse.json({ error: "Corps de requête invalide." }, { status: 400 }) }
+    try { body = JSON.parse(raw) } catch { return NextResponse.json({ error: say("duplicateBody") }, { status: 400 }) }
   }
   const parsed = duplicateOptionsSchema.safeParse(body)
   if (!parsed.success) return validationError(parsed.error)

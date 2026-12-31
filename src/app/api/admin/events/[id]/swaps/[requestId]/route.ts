@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { replySentence } from "@/lib/route-replies"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { decideSwap } from "@/lib/shift-swap-server"
+
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * An organiser approves or refuses a shift swap waiting for validation (#1174), bound to the
@@ -26,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { db, organizationId, session } = guard
   const { id, requestId } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Indiquez s'il faut valider ou refuser l'échange." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("swap.decision") }, { status: 400 })
   const request = await db.shiftSwapRequest.findFirst({ where: { id: requestId, eventId: id }, select: { id: true } })
   if (!request) return notFoundResponse(replySentence("swapNotFound"))
   const result = await decideSwap(db, { organizationId, requestId, adminId: session.user?.id ?? "", approve: parsed.data.approve, revision: parsed.data.revision, availabilityAck: parsed.data.availabilityAck })

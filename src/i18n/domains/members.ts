@@ -4,6 +4,7 @@
 import certificate from "../../../messages/fr/members/certificate.json"
 import memberAbsences from "../../../messages/fr/members/member-absences.json"
 import memberActivity from "../../../messages/fr/members/member-activity.json"
+import memberAnswers from "../../../messages/fr/members/member-answers.json"
 import memberConfirmations from "../../../messages/fr/members/member-confirmations.json"
 import memberDuplicates from "../../../messages/fr/members/member-duplicates.json"
 import memberFacts from "../../../messages/fr/members/member-facts.json"
@@ -20,6 +21,7 @@ export const membersViews = {
   certificate,
   memberAbsences,
   memberActivity,
+  memberAnswers,
   memberConfirmations,
   memberDuplicates,
   memberFacts,

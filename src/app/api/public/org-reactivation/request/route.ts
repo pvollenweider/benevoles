@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
+import { frenchAnswers } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
@@ -15,6 +16,8 @@ import { takeRecipientBudget } from "@/lib/password-recovery"
 import { alertRefusedAtRequest, recipientSourceWindowKey, recipientWindowKey, sendLimits } from "@/lib/notifications/send-limits"
 import { recordLimitHit } from "@/lib/notifications/limit-hits"
 import { bumpPlatformCounter } from "@/lib/usage-stats"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * « Réactiver mon espace » (#811), step 1: an address. When it belongs to an active administrator
@@ -33,7 +36,7 @@ async function handle(req: Request): Promise<Response> {
 
   const { email } = await req.json().catch(() => ({}))
   if (typeof email !== "string" || !email.includes("@")) {
-    return NextResponse.json({ error: "Email invalide." }, { status: 400 })
+    return NextResponse.json({ error: common("invalidEmail") }, { status: 400 })
   }
 
   const admin = await prisma.adminUser.findUnique({

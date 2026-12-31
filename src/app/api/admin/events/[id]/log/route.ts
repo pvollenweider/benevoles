@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { listEventLogs, getCausalChain } from "@/lib/event-log-read"
 import { orgTimeZone } from "@/lib/time-zone"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * Query/explore an event's log. Filters, not a flat feed — see issue #187:
@@ -41,11 +44,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const until = url.searchParams.get("until")
   const limitParam = url.searchParams.get("limit")
   // Malformed paging or dates are the caller's mistake: a 400, never a failed query.
-  if (limitParam !== null && !/^\d{1,6}$/.test(limitParam)) return NextResponse.json({ error: "Paramètre limit invalide." }, { status: 400 })
+  if (limitParam !== null && !/^\d{1,6}$/.test(limitParam)) return NextResponse.json({ error: say("log.limit") }, { status: 400 })
   const sinceDate = since ? new Date(since) : undefined
   const untilDate = until ? new Date(until) : undefined
   if ((sinceDate && Number.isNaN(sinceDate.getTime())) || (untilDate && Number.isNaN(untilDate.getTime()))) {
-    return NextResponse.json({ error: "Date invalide." }, { status: 400 })
+    return NextResponse.json({ error: say("log.date") }, { status: 400 })
   }
 
   const { entries, nextCursor, shiftLabels } = await listEventLogs(eventId, {

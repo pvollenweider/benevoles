@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { z } from "zod"
@@ -12,7 +13,9 @@ import { availabilitySchema } from "@/lib/availability"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 
-const EMAIL_EXISTS = "Un membre avec cet email existe déjà."
+const say = frenchAnswers("memberAnswers")
+
+const EMAIL_EXISTS = say("emailTaken")
 
 const volunteerSchema = z.object({
   firstName: z.string().min(1).max(MEMBER_NAME_MAX),

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
@@ -9,18 +10,21 @@ import { passwordErrors } from "@/lib/password-answer"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
 
-const INVALID_ERROR = "Lien invalide ou expiré."
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("accountAnswers")
+
+const INVALID_ERROR = say("password.link")
 
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "reset-password", 10, 60 * 60 * 1000)
   if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de tentatives. Réessayez plus tard.")
+    return tooManyRequestsResponse(common("tooManyLater"))
   }
 
   const { token, password } = await req.json().catch(() => ({}))
 
   if (typeof token !== "string" || typeof password !== "string") {
-    return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+    return NextResponse.json({ error: common("invalidData") }, { status: 400 })
   }
 
   const errors = passwordErrors(password)

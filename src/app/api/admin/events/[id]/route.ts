@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { canPublish, PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
@@ -28,6 +29,9 @@ import { isPublishing, publishBlocker } from "@/lib/event-publish"
 import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { eventDatesRefusalBody, eventDatesWorkloadCheck, type PersonFindings } from "@/lib/workload-policy-data"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("eventAnswers")
 
 /** Raised inside the date change's transaction to roll it back (#1171, days-off rule). */
 /** New dates that leave live shifts outside the period (#1786); the message names the days. */
@@ -228,7 +232,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     // Not in the response: details can name tables or constraints. The log line keeps a code and the
     // scrubbed message only, never the raw error with the event's fields (src/lib/report-error.ts).
     reportError("event.update")(err)
-    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
+    return NextResponse.json({ error: common("serverError") }, { status: 500 })
   }
 }
 
@@ -251,12 +255,12 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!owned) return notFoundResponse()
 
   if (owned.publicStatus !== "archived") {
-    return NextResponse.json({ error: "Archivez l'événement avant de le supprimer." }, { status: 409 })
+    return NextResponse.json({ error: say("archiveFirst") }, { status: 409 })
   }
 
   const body = deleteSchema.safeParse(await req.json().catch(() => null))
   if (!body.success || !titlesMatch(body.data.confirmTitle, owned.title)) {
-    return NextResponse.json({ error: "Le titre saisi ne correspond pas à celui de l'événement." }, { status: 400 })
+    return NextResponse.json({ error: say("wrongTitle") }, { status: 400 })
   }
 
   try {
@@ -264,6 +268,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     return NextResponse.json({ success: true })
   } catch (err) {
     reportError("event.delete")(err)
-    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
+    return NextResponse.json({ error: common("serverError") }, { status: 500 })
   }
 }

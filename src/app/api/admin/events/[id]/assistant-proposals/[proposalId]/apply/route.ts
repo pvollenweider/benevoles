@@ -3,11 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { applyProposal, ProposalApplyError } from "@/lib/mcp-change-apply"
 import { ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * Applies event changes an MCP assistant proposed (#1742, lot 5a): the organiser confirms the
@@ -27,7 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id, proposalId } = await params
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Données invalides." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: common("invalidData") }, { status: 400 })
 
   try {
     const result = await applyProposal(guard.db, { organizationId: guard.organizationId, eventId: id, proposalId, ...parsed.data, actor: adminActor(guard.session) })

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { isVolunteering } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { z } from "zod"
@@ -10,6 +11,8 @@ import { readDayTasks, setTaskDone } from "@/lib/poste-tasks-server"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import { orgTimeZone } from "@/lib/time-zone"
+
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * « Tâches des équipes » of « Jour J » (#1928), for the organisers and the front desk: GET the lists
@@ -45,7 +48,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const parsed = postSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
   const result = e.open ? await setTaskDone(id, parsed.data, new Date(), e.timeZone) : "closed"
-  if (result === "closed") return NextResponse.json({ error: "Les tâches de ce créneau ne peuvent plus être cochées.", code: result }, { status: 409 })
-  if (result === "no_task") return NextResponse.json({ error: "Cette tâche a été retirée.", code: result }, { status: 409 })
+  if (result === "closed") return NextResponse.json({ error: say("tasks.closed"), code: result }, { status: 409 })
+  if (result === "no_task") return NextResponse.json({ error: say("tasks.retired"), code: result }, { status: 409 })
   return NextResponse.json({ done: parsed.data.done })
 }

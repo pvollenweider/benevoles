@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { normalizeEmail } from "@/lib/email-address"
@@ -11,6 +12,8 @@ import { alertRefusedAtRequest } from "@/lib/notifications/send-limits"
 import { recordLimitHit } from "@/lib/notifications/limit-hits"
 import { bumpPlatformCounter } from "@/lib/usage-stats"
 import { withResponseFloor } from "@/lib/response-floor"
+
+const common = frenchAnswers("commonAnswers")
 
 // The known and the unknown address answer in the same time (src/lib/response-floor.ts, SEC-008).
 export async function POST(req: Request) {
@@ -26,7 +29,7 @@ async function handle(req: Request): Promise<Response> {
 
   const { email } = await req.json().catch(() => ({}))
   if (typeof email !== "string" || !email.includes("@")) {
-    return NextResponse.json({ error: "Email invalide." }, { status: 400 })
+    return NextResponse.json({ error: common("invalidEmail") }, { status: 400 })
   }
 
   const admin = await prisma.adminUser.findUnique({

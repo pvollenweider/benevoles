@@ -3,10 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { proposalAccess } from "@/lib/proposal-access"
 import { listTargets, MAX_TARGET_MINUTES, MAX_TARGETS_PER_SAVE, saveTargets } from "@/lib/proposal-targets-server"
+
+const common = frenchAnswers("commonAnswers")
 
 const putSchema = z.object({
   targets: z.array(z.object({
@@ -30,7 +33,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const access = await proposalAccess(guard.db, guard.organizationId, id)
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
   const targets = await listTargets(guard.db, id)
-  if (!targets) return notFoundResponse("Événement introuvable.")
+  if (!targets) return notFoundResponse(common("eventUnknownDot"))
   return NextResponse.json({ targets })
 }
 

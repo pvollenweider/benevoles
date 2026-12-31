@@ -1,0 +1,20 @@
+{
+  "tooManyLater": "Trop de tentatives. Réessayez plus tard.",
+  "invalidRequest": "Requête invalide.",
+  "accountNotFound": "Compte introuvable.",
+  "invalidDemand": "Demande invalide.",
+  "invalidEmail": "Email invalide.",
+  "invalidData": "Données invalides.",
+  "orgUnknown": "Organisation introuvable.",
+  "tooManyInvitations": "Trop d'invitations aujourd'hui. Réessayez demain.",
+  "noChange": "Aucune modification.",
+  "notFound": "Non trouvé",
+  "serverError": "Erreur serveur",
+  "eventNotFound": "Événement non trouvé",
+  "eventUnknownDot": "Événement introuvable.",
+  "eventUnknown": "Événement introuvable",
+  "nothingToChange": "Rien à modifier.",
+  "forbidden": "Accès refusé",
+  "orgNotFound": "Organisation non trouvée",
+  "unauthorized": "Non autorisé"
+}

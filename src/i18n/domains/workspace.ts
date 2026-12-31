@@ -5,6 +5,7 @@ import adminNavigation from "../../../messages/fr/workspace/admin-navigation.jso
 import adminSearch from "../../../messages/fr/workspace/admin-search.json"
 import adminShell from "../../../messages/fr/workspace/admin-shell.json"
 import attention from "../../../messages/fr/workspace/attention.json"
+import commonAnswers from "../../../messages/fr/workspace/common-answers.json"
 import dashboard from "../../../messages/fr/workspace/dashboard.json"
 import organiserCommon from "../../../messages/fr/workspace/organiser-common.json"
 import requestErrors from "../../../messages/fr/workspace/request-errors.json"
@@ -17,6 +18,7 @@ export const workspaceViews = {
   adminSearch,
   adminShell,
   attention,
+  commonAnswers,
   dashboard,
   organiserCommon,
   requestErrors,

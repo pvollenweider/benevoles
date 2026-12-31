@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
 import { formatScheduledFor } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
+
+const say = frenchAnswers("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel (#1019): cancels a scheduled
@@ -21,7 +24,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id, scheduledId } = await params
 
   const scheduled = await db.scheduledMessage.findFirst({ where: { id: scheduledId, eventId: id }, select: { id: true, subject: true, scheduledFor: true, event: { select: { organization: { select: { timeZone: true } } } } } })
-  if (!scheduled) return notFoundResponse("Message programmé introuvable")
+  if (!scheduled) return notFoundResponse(say("scheduled.notFound"))
 
   const { count } = await db.scheduledMessage.updateMany({
     where: { id: scheduled.id, eventId: id, status: "scheduled" },
@@ -31,7 +34,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       cancelledByName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
     },
   })
-  if (count === 0) return NextResponse.json({ error: "Trop tard : ce message est déjà parti ou a déjà été annulé." }, { status: 409 })
+  if (count === 0) return NextResponse.json({ error: say("scheduled.tooLate") }, { status: 409 })
 
   const timeZone = orgTimeZone(scheduled.event.organization)
 
