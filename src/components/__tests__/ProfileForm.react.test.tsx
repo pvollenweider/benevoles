@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 
 const push = vi.hoisted(() => vi.fn())
 const refresh = vi.hoisted(() => vi.fn())

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 
 vi.mock("next-auth/react", () => ({ signIn: vi.fn() }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }))

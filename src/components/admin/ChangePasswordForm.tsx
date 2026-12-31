@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { useRouter } from "next/navigation"
 import { signIn } from "next-auth/react"
@@ -10,6 +11,7 @@ import PasswordRules from "@/components/PasswordRules"
 import { PASSWORD_RULES } from "@/lib/password"
 
 export default function ChangePasswordForm({ email }: { email: string }) {
+  const t = useTranslations("account")
   const router = useRouter()
   const [current, setCurrent] = useState("")
   const [next, setNext] = useState("")
@@ -47,7 +49,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(typeof data?.error === "string" ? data.error : "Une erreur est survenue.")
+        setError(typeof data?.error === "string" ? data.error : t("password.error"))
         return
       }
       // The change signed out every session, this one included (#360): sign it in again with the
@@ -63,7 +65,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       setConfirm("")
       setConfirmTouched(false)
     } catch {
-      setError("Impossible d'enregistrer. Vérifiez votre connexion et réessayez.")
+      setError(t("password.offline"))
     } finally {
       setLoading(false)
     }
@@ -74,7 +76,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-sm">
       <div>
-        <label htmlFor={currentId} className="block text-xs font-medium text-gray-700 mb-1">Mot de passe actuel</label>
+        <label htmlFor={currentId} className="block text-xs font-medium text-gray-700 mb-1">{t("password.current")}</label>
         <input
           id={currentId}
           type="password"
@@ -87,7 +89,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       </div>
 
       <div>
-        <label htmlFor={nextId} className="block text-xs font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+        <label htmlFor={nextId} className="block text-xs font-medium text-gray-700 mb-1">{t("password.new")}</label>
         <input
           id={nextId}
           type="password"
@@ -102,7 +104,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       </div>
 
       <div>
-        <label htmlFor={confirmId} className="block text-xs font-medium text-gray-700 mb-1">Confirmer le nouveau mot de passe</label>
+        <label htmlFor={confirmId} className="block text-xs font-medium text-gray-700 mb-1">{t("password.confirm")}</label>
         <input
           id={confirmId}
           type="password"
@@ -116,7 +118,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
           required
         />
         {mismatch && (
-          <p id={mismatchId} className="text-xs text-red-700 mt-1">Les deux mots de passe ne correspondent pas.</p>
+          <p id={mismatchId} className="text-xs text-red-700 mt-1">{t("password.mismatch")}</p>
         )}
       </div>
 
@@ -127,11 +129,11 @@ export default function ChangePasswordForm({ email }: { email: string }) {
         disabled={!canSubmit || loading}
         className="bg-blue-600 text-white text-sm px-4 py-2 rounded-xl hover:bg-blue-700 disabled:opacity-40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
       >
-        {loading ? "Enregistrement…" : "Changer le mot de passe"}
+        {loading ? t("password.saving") : t("password.change")}
       </button>
 
       <p role="status" className="text-sm font-medium text-green-800 min-h-5">
-        {success ? "Mot de passe modifié." : ""}
+        {success ? t("password.changed") : ""}
       </p>
     </form>
   )

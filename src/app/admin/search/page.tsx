@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -19,8 +21,9 @@ const queryOf = (q: string | string[] | undefined) => (Array.isArray(q) ? q[0] :
 
 // The query in the title: each results page is told apart in history and when announced.
 export async function generateMetadata({ searchParams }: Search): Promise<Metadata> {
+  const t = await getTranslations("adminSearch")
   const q = queryOf((await searchParams).q)
-  return { title: q ? `Recherche « ${q.slice(0, 60)} »` : "Recherche" }
+  return { title: q ? t("pageTitle", { query: q.slice(0, 60) }) : t("title") }
 }
 
 const linkClass =
@@ -30,10 +33,11 @@ const linkClass =
 const shiftDay = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 function Group({ id, title, count, more, children }: { id: string; title: string; count: number; more: boolean; children: React.ReactNode }) {
+  const t = useTranslations("adminSearch")
   return (
     <section aria-labelledby={id} className="space-y-2">
       <h2 id={id} className="text-base font-semibold text-gray-900">
-        {title} <span className="text-sm font-normal text-gray-600">({more ? `${count} premiers` : count})</span>
+        {title} <span className="text-sm font-normal text-gray-600">({more ? t("first", { count }) : count})</span>
       </h2>
       {/* role="list": Safari/VoiceOver drops list semantics once Tailwind removes the bullets. */}
       <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
@@ -41,7 +45,7 @@ function Group({ id, title, count, more, children }: { id: string; title: string
       </ul>
       {more && (
         <p className="text-sm text-gray-600">
-          Seuls les {SEARCH_GROUP_LIMIT} premiers résultats sont affichés : précisez la recherche pour les autres.
+          {t("limit", { limit: SEARCH_GROUP_LIMIT })}
         </p>
       )}
     </section>
@@ -50,6 +54,7 @@ function Group({ id, title, count, more, children }: { id: string; title: string
 
 /** Admin global search (#377): volunteers, registrations, events and shifts of the organization. */
 export default async function SearchPage({ searchParams }: Search) {
+  const t = await getTranslations("adminSearch")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const q = queryOf((await searchParams).q)
@@ -63,15 +68,15 @@ export default async function SearchPage({ searchParams }: Search) {
     <div className="space-y-6">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">
-          Recherche
+          {t("title")}
         </h1>
         <HelpLink route="/admin/search" />
       </div>
 
-      <form role="search" aria-label="Recherche dans l'organisation" action="/admin/search" className="flex flex-wrap items-end gap-2">
+      <form role="search" aria-label={t("form.label")} action="/admin/search" className="flex flex-wrap items-end gap-2">
         <div className="flex-1 min-w-48">
           <label htmlFor="search-page-q" className="block text-sm font-medium text-gray-700 mb-1">
-            Nom, email, téléphone, événement ou poste
+            {t("form.field")}
           </label>
           <input
             id="search-page-q"
@@ -86,26 +91,26 @@ export default async function SearchPage({ searchParams }: Search) {
           type="submit"
           className="min-h-10 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Rechercher
+          {t("form.submit")}
         </button>
       </form>
 
       {!results ? (
         <p className="text-sm text-gray-600">
-          Retrouvez un bénévole, ses inscriptions, un événement ou un poste. Astuce : depuis n&apos;importe quelle page de l&apos;admin, <kbd className="px-1 border border-gray-500 rounded text-xs">Ctrl</kbd> + <kbd className="px-1 border border-gray-500 rounded text-xs">K</kbd> (<kbd className="px-1 border border-gray-500 rounded text-xs">⌘</kbd> + <kbd className="px-1 border border-gray-500 rounded text-xs">K</kbd> sur Mac) place le curseur dans le champ de recherche.
+          {t.rich("intro", { kbd: (chunks) => <kbd className="px-1 border border-gray-500 rounded text-xs">{chunks}</kbd> })}
         </p>
       ) : total === 0 ? (
         <p className="text-sm text-gray-700">
-          Aucun résultat pour « {q} ». Vérifiez l&apos;orthographe, les accents compris (« Zoe » ne trouve pas « Zoé »), ou essayez un seul mot.
+          {t("none", { query: q })}
         </p>
       ) : (
         <>
           <p className="text-sm text-gray-700">
-            {total} résultat{total > 1 ? "s" : ""} pour « {q} »
+            {t("total", { count: total, query: q })}
           </p>
 
           {results.volunteers.items.length > 0 && (
-            <Group id="search-volunteers" title="Bénévoles" count={results.volunteers.items.length} more={results.volunteers.more}>
+            <Group id="search-volunteers" title={t("volunteers")} count={results.volunteers.items.length} more={results.volunteers.more}>
               {results.volunteers.items.map((v) => (
                 <li key={v.id} className="px-4 py-3 text-sm flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <Link href={membersHref(v)} className={linkClass}>
@@ -113,14 +118,14 @@ export default async function SearchPage({ searchParams }: Search) {
                   </Link>
                   {v.email && <span className="text-gray-600 break-all">{v.email}</span>}
                   {v.phone && <span className="text-gray-600">{v.phone}</span>}
-                  {!v.active && <span className="text-xs text-gray-600">(inactif)</span>}
+                  {!v.active && <span className="text-xs text-gray-600">{t("inactive")}</span>}
                 </li>
               ))}
             </Group>
           )}
 
           {results.registrations.items.length > 0 && (
-            <Group id="search-registrations" title="Inscriptions" count={results.registrations.items.length} more={results.registrations.more}>
+            <Group id="search-registrations" title={t("registrations")} count={results.registrations.items.length} more={results.registrations.more}>
               {results.registrations.items.map((r) => (
                 <li key={r.id} className="px-4 py-3 text-sm space-y-1">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -139,7 +144,7 @@ export default async function SearchPage({ searchParams }: Search) {
           )}
 
           {results.events.items.length > 0 && (
-            <Group id="search-events" title="Événements" count={results.events.items.length} more={results.events.more}>
+            <Group id="search-events" title={t("events")} count={results.events.items.length} more={results.events.more}>
               {results.events.items.map((e) => (
                 <li key={e.id} className="px-4 py-3 text-sm flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <Link href={`/admin/events/${e.id}`} className={linkClass}>
@@ -153,7 +158,7 @@ export default async function SearchPage({ searchParams }: Search) {
           )}
 
           {results.shifts.items.length > 0 && (
-            <Group id="search-shifts" title="Créneaux" count={results.shifts.items.length} more={results.shifts.more}>
+            <Group id="search-shifts" title={t("shifts")} count={results.shifts.items.length} more={results.shifts.more}>
               {results.shifts.items.map((s) => (
                 <li key={s.id} className="px-4 py-3 text-sm space-y-1">
                   <Link href={shiftHref(s.event.id, s.id)} className={linkClass}>

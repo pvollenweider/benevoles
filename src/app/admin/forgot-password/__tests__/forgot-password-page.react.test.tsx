@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 import ForgotPasswordPage from "../page"
 import { FORGOT_PASSWORD_DONE } from "@/lib/forgot-password-copy"
 

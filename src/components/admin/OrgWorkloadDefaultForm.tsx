@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
@@ -19,6 +20,7 @@ const ID = "org-wl"
  * Existing events never change. Saved with its button, so a checkbox, not a switch.
  */
 export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled: boolean; values: WorkloadPolicyValues } | null }) {
+  const t = useTranslations("orgSettings")
   const [enabled, setEnabled] = useState(initial?.enabled ?? false)
   const [form, setForm] = useState<PolicyFormState>(() => policyFormFrom(initial?.values))
   const [stored, setStored] = useState(initial !== null)
@@ -50,10 +52,10 @@ export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled
       if (ok) {
         setErrors(new Map())
         setStored(true)
-        announce(setStatus, enabled ? "Enregistré : les nouveaux événements commenceront protégés, avec ces limites." : "Enregistré : les nouveaux événements recevront ces limites, protection désactivée.")
-      } else announce(setError, typeof data.error === "string" ? data.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setStatus, enabled ? t("workload.savedOn") : t("workload.savedOff"))
+      } else announce(setError, typeof data.error === "string" ? data.error : t("saveFailed"))
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("saveOffline"))
     }
     setSaving(false)
   }
@@ -73,10 +75,10 @@ export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled
           setErrors(new Map())
         })
         submitRef.current?.focus()
-        announce(setStatus, "Valeurs retirées : les nouveaux événements commenceront sans protection.")
-      } else announce(setError, typeof data.error === "string" ? data.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setStatus, t("workload.removed"))
+      } else announce(setError, typeof data.error === "string" ? data.error : t("saveFailed"))
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("saveOffline"))
     }
     setSaving(false)
   }
@@ -84,29 +86,29 @@ export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled
   return (
     <section aria-labelledby="org-wl-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3" data-org-workload-default="1">
       <h2 id="org-wl-title" className="text-sm font-semibold text-gray-800">
-        Protection des pauses et de la charge <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-700">bêta</span>
+        {t.rich("workload.title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-700">{chunks}</span> })}
       </h2>
-      <p className="text-xs text-gray-600">Les limites que reçoit chaque nouvel événement, recopiées à sa création : les événements existants ne changent pas. Chaque événement garde ensuite les siennes.</p>
+      <p className="text-xs text-gray-600">{t("workload.intro")}</p>
       <form noValidate onSubmit={(e) => { e.preventDefault(); void save() }} className="space-y-3">
         <label htmlFor="org-wl-enabled" className="flex min-h-11 cursor-pointer items-start gap-3">
           <input id="org-wl-enabled" type="checkbox" checked={enabled} onChange={(e) => { setEnabled(e.target.checked); setStatus(""); setError("") }} className="mt-0.5 h-5 w-5 shrink-0" />
-          <span className="text-sm font-medium text-gray-700">Activer la protection sur les nouveaux événements</span>
+          <span className="text-sm font-medium text-gray-700">{t("workload.enable")}</span>
         </label>
         <div>
-          <button type="button" onClick={() => { setForm(withWarningSuggestions(form)); announce(setStatus, `Rempli avec les réglages d'avertissement existants : ${SUGGESTED_LABELS.join(", ")}.`) }} aria-describedby="org-wl-suggest-note" className="min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50">
-            Reprendre les réglages d&apos;avertissement existants
+          <button type="button" onClick={() => { setForm(withWarningSuggestions(form)); announce(setStatus, t("workload.suggested", { labels: SUGGESTED_LABELS.join(", ") })) }} aria-describedby="org-wl-suggest-note" className="min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50">
+            {t("workload.suggest")}
           </button>
-          <p id="org-wl-suggest-note" className="mt-1 text-xs text-gray-600">Ce sont les seuils des alertes « Charge élevée », ni des seuils légaux ni des recommandations.</p>
+          <p id="org-wl-suggest-note" className="mt-1 text-xs text-gray-600">{t("workload.suggestHint")}</p>
         </div>
         <WorkloadBenchmarks onUse={(b) => { setForm(withBenchmark(form, b)); setErrors((prev) => { const next = new Map(prev); for (const key of benchmarkFields(b)) next.delete(key); return next }); announce(setStatus, benchmarkAnnouncement(b)) }} />
         <WorkloadPolicyFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} />
         <div className="flex flex-wrap gap-2">
           <button ref={submitRef} type="submit" aria-disabled={saving || undefined} className={`min-h-11 sm:min-h-6 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 ${saving ? "opacity-50" : ""}`}>
-            {saving ? "Enregistrement…" : "Enregistrer"}
+            {saving ? t("saving") : t("save")}
           </button>
           {stored && (
             <button type="button" onClick={() => void remove()} aria-disabled={saving || undefined} className={`min-h-11 sm:min-h-6 px-3 py-2 text-sm font-medium text-red-700 hover:text-red-900 ${saving ? "opacity-50" : ""}`}>
-              Retirer ces valeurs
+              {t("workload.remove")}
             </button>
           )}
         </div>

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
@@ -20,6 +21,7 @@ const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-3 text-sm f
  * environment.
  */
 export default function LoginForm({ showSignupLink = false }: { showSignupLink?: boolean }) {
+  const t = useTranslations("signIn")
   const id = useId()
   const router = useRouter()
   const emailRef = useRef<HTMLInputElement>(null)
@@ -39,15 +41,15 @@ export default function LoginForm({ showSignupLink = false }: { showSignupLink?:
     if (busyRef.current) return
     const email = emailRef.current?.value ?? ""
     const password = passwordRef.current?.value ?? ""
-    if (!email.trim()) { fail("Indiquez votre email.", "email", emailRef.current); return }
-    if (!password) { fail("Indiquez votre mot de passe.", "password", passwordRef.current); return }
+    if (!email.trim()) { fail(t("login.emailMissing"), "email", emailRef.current); return }
+    if (!password) { fail(t("login.passwordMissing"), "password", passwordRef.current); return }
     busyRef.current = true
     setLoading(true)
     reset()
     try {
       const result = await signIn("credentials", { email: email.trim(), password, redirect: false })
       if (result?.error) {
-        fail("Email ou mot de passe incorrect.", "password", passwordRef.current)
+        fail(t("login.wrong"), "password", passwordRef.current)
         return
       }
       // Back to the admin page that sent here (the proxy's callbackUrl), the dashboard otherwise (#1098).
@@ -55,25 +57,25 @@ export default function LoginForm({ showSignupLink = false }: { showSignupLink?:
       router.push(loginDestination(callbackUrl))
       router.refresh()
     } catch {
-      fail("Connexion impossible. Vérifiez votre réseau et réessayez.")
+      fail(t("login.offline"))
     } finally {
       busyRef.current = false
       setLoading(false)
     }
   }
 
-  const wrongCredentials = error === "Email ou mot de passe incorrect."
+  const wrongCredentials = error === t("login.wrong")
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Espace organisateur</h1>
-          <p className="text-gray-600 text-sm mt-1">Connectez-vous pour gérer vos événements.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t("login.title")}</h1>
+          <p className="text-gray-600 text-sm mt-1">{t("login.intro")}</p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
           <div>
-            <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700 mb-1">{t("email")}</label>
             <input
               id={`${id}-email`}
               ref={emailRef}
@@ -85,7 +87,7 @@ export default function LoginForm({ showSignupLink = false }: { showSignupLink?:
             />
           </div>
           <div>
-            <label htmlFor={`${id}-password`} className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+            <label htmlFor={`${id}-password`} className="block text-sm font-medium text-gray-700 mb-1">{t("login.password")}</label>
             <input
               id={`${id}-password`}
               ref={passwordRef}
@@ -105,25 +107,25 @@ export default function LoginForm({ showSignupLink = false }: { showSignupLink?:
             aria-disabled={loading || undefined}
             className={`w-full bg-gray-900 text-white rounded-xl py-3 text-sm font-medium hover:bg-gray-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 disabled:opacity-80 disabled:cursor-wait ${loading ? "opacity-80 cursor-wait" : ""}`}
           >
-            {loading ? "Connexion…" : "Se connecter"}
+            {loading ? t("login.busy") : t("login.submit")}
           </button>
           <noscript>
-            <p className="text-sm text-gray-700">JavaScript est nécessaire pour se connecter.</p>
+            <p className="text-sm text-gray-700">{t("login.noScript")}</p>
           </noscript>
           <div className="text-center">
             <Link href="/admin/forgot-password" className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900">
-              Mot de passe oublié ?
+              {t("login.forgotten")}
             </Link>
           </div>
           <div className="text-center">
             <Link href="/admin/reactivate" className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900">
-              Espace désactivé faute d&apos;activité ? Le réactiver
+              {t("login.reactivate")}
             </Link>
           </div>
           {showSignupLink && (
             <div className="text-center">
               <Link href="/inscription" className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900">
-                Pas encore d&apos;espace ? Demander un espace
+                {t("login.askSpace")}
               </Link>
             </div>
           )}

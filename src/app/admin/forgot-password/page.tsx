@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useSubmit } from "@/lib/use-submit"
@@ -13,6 +14,7 @@ import { looksLikeEmail } from "@/lib/email-format"
 const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("signIn")
   const id = useId()
   const emailRef = useRef<HTMLInputElement>(null)
   const doneRef = useRef<HTMLHeadingElement>(null)
@@ -26,7 +28,7 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!looksLikeEmail(email.trim())) {
-      fail("Indiquez votre adresse email complète.", "email", emailRef.current)
+      fail(t("emailIncomplete"), "email", emailRef.current)
       return
     }
     // The answer is the same whether the address is known or not: only a network failure is an error.
@@ -42,9 +44,9 @@ export default function ForgotPasswordPage() {
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Mot de passe oublié</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t("forgotten.title")}</h1>
           <p className="text-gray-600 text-sm mt-1">
-            Entrez votre email pour recevoir un lien de réinitialisation.
+            {t("forgotten.intro")}
           </p>
         </div>
 
@@ -54,13 +56,13 @@ export default function ForgotPasswordPage() {
             <p className="text-sm text-gray-600">{FORGOT_PASSWORD_DONE.body}</p>
             <p className="text-sm text-gray-600">{FORGOT_PASSWORD_DONE.hint}</p>
             <Link href="/admin/login" className="block text-sm text-blue-700 underline underline-offset-2 mt-2">
-              Retour à la connexion
+              {t("back")}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
             <div>
-              <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700 mb-1">{t("email")}</label>
               <input
                 id={`${id}-email`}
                 ref={emailRef}
@@ -79,11 +81,11 @@ export default function ForgotPasswordPage() {
               aria-disabled={busy || undefined}
               className={`w-full bg-gray-900 text-white rounded-xl py-3 text-sm font-medium hover:bg-gray-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800 ${busy ? "opacity-80 cursor-wait" : ""}`}
             >
-              {busy ? "Envoi…" : "Envoyer le lien"}
+              {busy ? t("sending") : t("forgotten.submit")}
             </button>
             <div className="text-center">
               <Link href="/admin/login" className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900">
-                Retour à la connexion
+                {t("back")}
               </Link>
             </div>
           </form>

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { PASSWORD_RULES } from "@/lib/password"
 
 /**
@@ -11,6 +12,7 @@ import { PASSWORD_RULES } from "@/lib/password"
  * each rule's state is spelled out for screen readers.
  */
 export default function PasswordRules({ password, id }: { password: string; id?: string }) {
+  const t = useTranslations("passwordRules")
   return (
     <ul id={id} className="space-y-1 mt-2">
       {PASSWORD_RULES.map((rule) => {
@@ -20,7 +22,7 @@ export default function PasswordRules({ password, id }: { password: string; id?:
           <li key={rule.id} className={`flex items-center gap-1.5 text-xs ${color}`}>
             <span aria-hidden="true">{state === "ok" ? "✓" : state === "ko" ? "✗" : "•"}</span>
             <span>{rule.label}</span>
-            {state !== "pending" && <span className="sr-only">{state === "ok" ? " : respectée" : " : non respectée"}</span>}
+            {state !== "pending" && <span className="sr-only">{state === "ok" ? t("met") : t("notMet")}</span>}
           </li>
         )
       })}

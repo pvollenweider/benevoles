@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 import Link from "next/link"
@@ -42,6 +43,7 @@ import ViewTexts from "@/i18n/ViewTexts"
 export const dynamic = "force-dynamic"
 
 export default async function AdminsSettingsPage() {
+  const t = await getTranslations("orgSettings")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId, session } = ctx
@@ -103,28 +105,28 @@ export default async function AdminsSettingsPage() {
   const showWorkloadDefault = !!org && (await canAdoptBeta(organizationId, "workloadProtection") || workloadDefault !== null)
 
   return (
-    <ViewTexts views={["workloadProtection"]}>
+    <ViewTexts views={["charter", "orgSettings", "team", "workloadProtection"]}>
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <Link href="/admin/events" className="text-sm text-blue-600">← Événements</Link>
-          <h1 className="text-xl font-bold text-gray-900 mt-1">Paramètres</h1>
+          <Link href="/admin/events" className="text-sm text-blue-600">{t("backToEvents")}</Link>
+          <h1 className="text-xl font-bold text-gray-900 mt-1">{t("title")}</h1>
           {org && <p className="text-sm text-gray-500">{org.name}</p>}
           <HelpLink route="/admin/settings/admins" />
         </div>
         <div className="flex items-center gap-4">
           <Link href="/admin/settings/notifications" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Emails
+            {t("links.emails")}
           </Link>
           <Link href="/admin/settings/message-templates" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Modèles de messages
+            {t("links.templates")}
           </Link>
           <Link href="/admin/settings/activity" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Journal d&apos;activité
+            {t("links.activity")}
           </Link>
           {showAssistants && (
             <Link href="/admin/settings/assistants" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Assistants IA
+              {t("links.assistants")}
             </Link>
           )}
         </div>
@@ -132,23 +134,23 @@ export default async function AdminsSettingsPage() {
 
       {org && !isOwner && (
         <section aria-labelledby="org-readonly-heading" className="bg-white rounded-2xl border border-gray-200 p-4 space-y-2">
-          <h2 id="org-readonly-heading" className="text-sm font-semibold text-gray-800">Organisation</h2>
-          <p className="text-sm text-gray-700">Votre rôle : organisateur. Ces paramètres sont réservés aux propriétaires de l&apos;organisation.</p>
+          <h2 id="org-readonly-heading" className="text-sm font-semibold text-gray-800">{t("readOnly.title")}</h2>
+          <p className="text-sm text-gray-700">{t("readOnly.text")}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="text-gray-600">Nom</dt><dd className="text-gray-900">{org.name}</dd>
-            <dt className="text-gray-600">Logo</dt><dd className="text-gray-900">{logo ? "défini" : "aucun"}</dd>
-            <dt className="text-gray-600">Titre public</dt><dd className="text-gray-900">{org.publicTitle || "aucun"}</dd>
-            <dt className="text-gray-600">Adresse</dt><dd className="text-gray-900 break-all">{org.slug}.{baseDomain}</dd>
-            <dt className="text-gray-600">Fuseau horaire</dt><dd className="text-gray-900">{org.timeZone || APP_TIME_ZONE}</dd>
-            <dt className="text-gray-600">Convention des bénévoles</dt><dd className="text-gray-900">{charterStatusLabel(org.volunteerCharter, org.volunteerConventionEnabled)}</dd>
-            <dt className="text-gray-600">Mot pour les personnes inscrites</dt><dd className="text-gray-900">{registrantForms(registrantWordOf(org.registrantWord)).one}</dd>
-            <dt className="text-gray-600">Type des nouveaux événements</dt><dd className="text-gray-900">{eventKindLabel(eventKindOf(org.eventKindDefault))}</dd>
-            <dt className="text-gray-600">Qui est inscrit, nouveaux événements</dt><dd className="text-gray-900">{org.shiftRosterDefault ? "activé" : "désactivé"}</dd>
-            <dt className="text-gray-600">Taux horaire de valorisation</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(hourRate) : "aucun"}</dd>
-            {showSwapsDefault && <><dt className="text-gray-600">Échanges de créneaux, nouveaux événements</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? "activé" : "désactivé"}</dd></>}
-            {showWorkloadDefault && <><dt className="text-gray-600">Protection des pauses et de la charge, nouveaux événements</dt><dd className="text-gray-900">{workloadDefault ? (workloadDefault.enabled ? "activée" : "limites recopiées, désactivée") : "aucune"}</dd></>}
-            {showSectorsDefault && <><dt className="text-gray-600">Secteurs, nouveaux événements</dt><dd className="text-gray-900">{org.sectorsDefault ? "activé" : "désactivé"}</dd></>}
-            {showBeta && <><dt className="text-gray-600">Participation à la bêta</dt><dd className="text-gray-900">{betaReadOnlyValue(beta, zone)}</dd></>}
+            <dt className="text-gray-600">{t("name.label")}</dt><dd className="text-gray-900">{org.name}</dd>
+            <dt className="text-gray-600">{t("readOnly.logo")}</dt><dd className="text-gray-900">{logo ? t("readOnly.logoSet") : t("readOnly.none")}</dd>
+            <dt className="text-gray-600">{t("readOnly.publicTitle")}</dt><dd className="text-gray-900">{org.publicTitle || t("readOnly.none")}</dd>
+            <dt className="text-gray-600">{t("readOnly.address")}</dt><dd className="text-gray-900 break-all">{org.slug}.{baseDomain}</dd>
+            <dt className="text-gray-600">{t("timeZone.title")}</dt><dd className="text-gray-900">{org.timeZone || APP_TIME_ZONE}</dd>
+            <dt className="text-gray-600">{t("readOnly.charter")}</dt><dd className="text-gray-900">{charterStatusLabel(org.volunteerCharter, org.volunteerConventionEnabled)}</dd>
+            <dt className="text-gray-600">{t("readOnly.word")}</dt><dd className="text-gray-900">{registrantForms(registrantWordOf(org.registrantWord)).one}</dd>
+            <dt className="text-gray-600">{t("kind.title")}</dt><dd className="text-gray-900">{eventKindLabel(eventKindOf(org.eventKindDefault))}</dd>
+            <dt className="text-gray-600">{t("readOnly.roster")}</dt><dd className="text-gray-900">{org.shiftRosterDefault ? t("readOnly.on") : t("readOnly.off")}</dd>
+            <dt className="text-gray-600">{t("readOnly.rate")}</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(hourRate) : t("readOnly.none")}</dd>
+            {showSwapsDefault && <><dt className="text-gray-600">{t("readOnly.swaps")}</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
+            {showWorkloadDefault && <><dt className="text-gray-600">{t("readOnly.workload")}</dt><dd className="text-gray-900">{workloadDefault ? (workloadDefault.enabled ? t("readOnly.workloadOn") : t("readOnly.workloadOff")) : t("readOnly.noWorkload")}</dd></>}
+            {showSectorsDefault && <><dt className="text-gray-600">{t("readOnly.sectors")}</dt><dd className="text-gray-900">{org.sectorsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
+            {showBeta && <><dt className="text-gray-600">{t("readOnly.beta")}</dt><dd className="text-gray-900">{betaReadOnlyValue(beta, zone)}</dd></>}
           </dl>
         </section>
       )}

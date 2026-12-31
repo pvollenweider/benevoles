@@ -1,0 +1,61 @@
+{
+  "settings": "Paramètres",
+  "title": "Modèles de messages",
+  "intro": "Les messages que vous envoyez souvent (infos pratiques, convocation, remerciements), classés par catégorie. Ajoutez-en un depuis la bibliothèque ou écrivez le vôtre. Dans « Écrire aux bénévoles », « Partir d'un modèle » remplit l'objet et le message, que vous pouvez encore modifier avant l'envoi.",
+  "yourOrganisation": "Votre organisation",
+  "form": {
+    "nameMissing": "Le nom du modèle est obligatoire.",
+    "subjectMissing": "L'objet est obligatoire.",
+    "bodyMissing": "Le message est obligatoire.",
+    "required": "Les champs marqués d'un astérisque (*) sont obligatoires.",
+    "name": "Nom du modèle",
+    "nameHint": "Pour vous seulement, les bénévoles ne le voient pas.",
+    "category": "Catégorie",
+    "categoryHint": "Pour regrouper vos modèles dans « Partir d'un modèle ».",
+    "subject": "Objet",
+    "body": "Message"
+  },
+  "saveFailed": "Impossible d'enregistrer le modèle.",
+  "created": "Modèle « {name} » créé.",
+  "savedNamed": "Modèle « {name} » enregistré.",
+  "deletion": {
+    "failed": "Impossible de supprimer le modèle.",
+    "done": "Modèle « {name} » supprimé.",
+    "title": "Supprimer le modèle « {name} » ?",
+    "text": "Le modèle disparaît de « Partir d'un modèle ». Les messages déjà envoyés ne changent pas.",
+    "final": "Cette suppression ne peut pas être annulée.",
+    "confirm": "Supprimer"
+  },
+  "library": {
+    "addFailed": "Impossible d'ajouter le modèle.",
+    "title": "Ajouter des modèles",
+    "intro": "Des messages prêts à l'emploi, classés par thème. Choisissez-en un, prévisualisez-le, puis ajoutez-le à vos modèles : vous pourrez le modifier comme les autres. Rien n'est ajouté tant que vous ne cliquez pas.",
+    "added": "Déjà dans mes modèles<span> : « {name} »</span>",
+    "preview": "Aperçu<span> de « {name} »</span>",
+    "previewFrame": "Aperçu de l'email « {name} »",
+    "toFill": "Les mentions <mark>[à compléter : …]</mark> sont à remplacer par vos informations avant l'envoi. L'aperçu utilise des valeurs d'exemple : le prénom, l'événement, le poste et le créneau.",
+    "add": "Ajouter à mes modèles<span> « {name} »</span>",
+    "adding": "Ajout…<span> « {name} »</span>"
+  },
+  "count": "Modèles ({count}/{limit})",
+  "new": "Nouveau modèle",
+  "full": {
+    "create": "{limit} modèles au plus : supprimez-en un pour en créer un autre.",
+    "add": "{limit} modèles au plus : supprimez-en un pour en ajouter un autre."
+  },
+  "empty": "Aucun modèle pour l'instant. « Ajouter des modèles » ouvre la bibliothèque de textes prêts à l'emploi.",
+  "categoryPrefix": "Catégorie :",
+  "subjectLine": "Objet : {subject}",
+  "edit": "Modifier <span>le modèle « {name} »</span>",
+  "delete": "Supprimer <span>le modèle « {name} »</span>",
+  "editTitle": "Modifier le modèle « {name} »",
+  "variables": {
+    "intro": "Variables : écrivez le nom entre accolades, par exemple <code>{example}</code>. Elles sont remplacées pour chaque destinataire.",
+    "braces": "Pour écrire une accolade telle quelle, tapez-la deux fois : <code>{open}</code> donne une accolade ouvrante, <code>{close}</code> une accolade fermante.",
+    "toFill": "Une mention <code>[à compléter : …]</code> doit être remplacée dans « Écrire aux bénévoles » : tant qu'elle est là, l'envoi est refusé."
+  },
+  "saving": "Enregistrement…",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "subjectLabel": "Objet :"
+}

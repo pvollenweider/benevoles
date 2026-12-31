@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Metadata } from "next"
+import { useTranslations } from "next-intl"
+import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { requestSession } from "@/lib/request-session"
@@ -16,30 +19,35 @@ import { hasLevel, isFrontDeskRole, isOwnerRole } from "@/lib/permissions"
 // Reads the Organization row of the session (not a tenant-scoped model).
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Autoriser un assistant IA", robots: { index: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("assistantConsent"))("title"), robots: { index: false } }
+}
 
 const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 const KEYS = ["response_type", "client_id", "redirect_uri", "code_challenge", "code_challenge_method", "scope", "state", "resource"] as const
 
 function Frame({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("assistantConsent")
   return (
     <div className="max-w-xl space-y-5">
-      <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Autoriser un assistant IA</h1>
+      <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
       {children}
     </div>
   )
 }
 
 function Problem({ message, settingsLink = false }: { message: string; settingsLink?: boolean }) {
+  const t = useTranslations("assistantConsent")
   return (
     <Frame>
       <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
         <p className="text-sm text-gray-800">{message}</p>
-        {settingsLink && <p className="text-sm"><Link href="/admin/settings/assistants" className={linkClass}>Paramètres des assistants IA</Link></p>}
-        <p className="text-sm text-gray-600">Vous pouvez fermer cette page.</p>
+        {settingsLink && <p className="text-sm"><Link href="/admin/settings/assistants" className={linkClass}>{t("settings")}</Link></p>}
+        <p className="text-sm text-gray-600">{t("canClose")}</p>
       </div>
     </Frame>
   )
@@ -51,20 +59,21 @@ function Problem({ message, settingsLink = false }: { message: string; settingsL
  * which organisation, and what it would be allowed to do, then allows or refuses.
  */
 export default async function AuthorizeAssistantPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t = await getTranslations("assistantConsent")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (isFrontDeskRole(session.user.role)) redirect(FRONT_DESK_HOME)
   if (session.user.role === "super_admin" || !hasLevel(session.user.role, "organizer") || !session.user.organizationId) {
-    return <Problem message="Seul un organisateur d'une organisation peut autoriser un assistant." />
+    return <Problem message={t("organisersOnly")} />
   }
-  if (!(await mcpGloballyEnabled())) return <Problem message="Les assistants IA ne sont pas disponibles sur ce service." />
+  if (!(await mcpGloballyEnabled())) return <Problem message={t("unavailable")} />
 
   const org = await prisma.organization.findUnique({ where: { id: session.user.organizationId }, select: { name: true, active: true, mcpEnabled: true, mcpPersonalDataAllowed: true } })
-  if (!org?.active) return <Problem message="Votre organisation n'est pas active." />
+  if (!org?.active) return <Problem message={t("inactive")} />
   if (!org.mcpEnabled) {
     return isOwnerRole(session.user.role)
-      ? <Problem message="Les assistants IA sont désactivés pour votre organisation. Vous pouvez les activer dans les paramètres, puis recommencer depuis votre assistant." settingsLink />
-      : <Problem message="Les assistants IA sont désactivés pour votre organisation. Un propriétaire peut les activer dans les paramètres." />
+      ? <Problem message={t("offOwner")} settingsLink />
+      : <Problem message={t("off")} />
   }
 
   const raw = await searchParams
@@ -83,9 +92,9 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
     return (
       <Frame>
         <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
-          <p className="text-sm text-gray-800">La demande de cet assistant est incomplète ou n&apos;est pas prise en charge. Il n&apos;a pas été autorisé.</p>
-          <p className="text-sm"><a href={back.toString()} className={linkClass}>Retourner vers {back.host}</a></p>
-          <p className="text-sm text-gray-600">Vous pouvez aussi fermer cette page.</p>
+          <p className="text-sm text-gray-800">{t("refused")}</p>
+          <p className="text-sm"><a href={back.toString()} className={linkClass}>{t("goBack", { host: back.host })}</a></p>
+          <p className="text-sm text-gray-600">{t("canAlsoClose")}</p>
         </div>
       </Frame>
     )
@@ -98,49 +107,50 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
   const kept = scopesAllowedByOrganisation(keptScopes(check.scopes, earlier?.scopes ?? []), org.mcpPersonalDataAllowed)
   const scopes = consentScopes(requested, kept, kept)
   if (scopes.length === 0) {
-    return <Problem message="Cet assistant ne demande que l'accès aux coordonnées ou aux réponses des bénévoles, que votre organisation n'autorise pas. Il n'a pas été autorisé." />
+    return <Problem message={t("onlyPersonal")} />
   }
   const clientHost = clientPublisher(check.client.clientId)
   const returnHost = new URL(check.redirectUri).host
 
   return (
+    <ViewTexts views={["assistantConsent"]}>
     <Frame>
       <section aria-labelledby="consent-heading" className="rounded-2xl border border-gray-200 bg-white p-6 space-y-5">
         <div className="space-y-1">
-          <h2 id="consent-heading" className="text-base font-semibold text-gray-900">{check.client.clientName} demande à accéder à {org.name}</h2>
+          <h2 id="consent-heading" className="text-base font-semibold text-gray-900">{t("asks", { client: check.client.clientName, organisation: org.name })}</h2>
           <p className="text-sm text-gray-600">
             {clientHost
-              ? <>Nom déclaré par l&apos;assistant, publié par <strong className="font-semibold text-gray-900">{clientHost}</strong>.</>
-              : <>Assistant enregistré par l&apos;administrateur de {siteName()}.</>}{" "}
-            Il agira en votre nom, {session.user.name}.
+              ? <>{t.rich("publishedBy", { host: clientHost, strong: (chunks) => <strong className="font-semibold text-gray-900">{chunks}</strong> })}</>
+              : <>{t("registeredBy", { site: siteName() })}</>}{" "}
+            {t("actsAs", { name: session.user.name ?? "" })}
           </p>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">Ce qu&apos;il pourra faire</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{t("canDo")}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-800">
-            {scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}{kept.includes(s) && <span className="text-gray-600"> (déjà autorisé)</span>}</li>)}
+            {scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}{kept.includes(s) && <span className="text-gray-600"> {t("already")}</span>}</li>)}
           </ul>
           {kept.length > 0 && (
-            <p className="mt-2 text-sm text-gray-600">Ce qui est marqué «&nbsp;déjà autorisé&nbsp;» lui a été donné avant : il le garde. Pour le lui enlever, cliquez d&apos;abord «&nbsp;Retirer l&apos;accès&nbsp;» dans les paramètres des assistants IA (lien plus bas), puis autorisez-le de nouveau.</p>
+            <p className="mt-2 text-sm text-gray-600">{t("alreadyText")}</p>
           )}
           {withheld > 0 && (
-            <p className="mt-2 text-sm text-gray-600">Il demandait aussi les coordonnées ou les réponses des bénévoles : votre organisation ne les autorise pas, elles ne lui seront pas données.</p>
+            <p className="mt-2 text-sm text-gray-600">{t("withheld")}</p>
           )}
-          <p className="mt-2 text-sm text-gray-600">Il ne pourra rien envoyer, rien supprimer, ni changer vos paramètres.</p>
+          <p className="mt-2 text-sm text-gray-600">{t("cannot")}</p>
         </div>
 
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Ce que l&apos;assistant lit part chez le fournisseur de cet assistant. N&apos;autorisez qu&apos;un assistant que votre organisation a choisi d&apos;utiliser.
+          {t("provider")}
         </div>
 
         <p className="text-sm text-gray-600">
-          Après votre réponse, vous serez renvoyé vers <strong className="font-semibold text-gray-900">{returnHost}</strong>. Vous pourrez retirer cet accès à tout moment dans{" "}
-          <Link href="/admin/settings/assistants" className={linkClass}>les paramètres des assistants IA</Link>.
+          {t.rich("after", { host: returnHost, strong: (chunks) => <strong className="font-semibold text-gray-900">{chunks}</strong>, link: (chunks) => <Link href="/admin/settings/assistants" className={linkClass}>{chunks}</Link> })}
         </p>
 
         <McpConsentForm params={params} kept={kept} clientName={check.client.clientName} returnHost={returnHost} />
       </section>
     </Frame>
+    </ViewTexts>
   )
 }

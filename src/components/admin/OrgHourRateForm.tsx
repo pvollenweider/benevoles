@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import {
   HOUR_RATE_CURRENCIES,
@@ -27,6 +28,7 @@ const setAtLabel = (iso: string, timeZone: string) => new Date(iso).toLocaleDate
  * focus there; the result is said by the status line, mounted from the first render.
  */
 export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved; timeZone: string }) {
+  const t = useTranslations("orgSettings")
   const [saved, setSaved] = useState<Saved>(initial)
   const [rate, setRate] = useState(hourRateFieldValue(initial.cents))
   const [currency, setCurrency] = useState<HourRateCurrency | "">(initial.currency)
@@ -66,7 +68,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
     const unchanged =
       parsed.kind === "clear" ? saved.cents == null : saved.cents === parsed.cents && saved.currency === parsed.currency
     if (unchanged) {
-      say("Aucune modification.")
+      say(t("unchanged"))
       return
     }
     setLoading(true)
@@ -79,7 +81,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const message = typeof data?.error === "string" ? data.error : "Le taux n'a pas pu être enregistré. Réessayez."
+        const message = typeof data?.error === "string" ? data.error : t("rate.saveFailed")
         fail(data?.field === "currency" || data?.field === "rate" ? data.field : "form", message)
         return
       }
@@ -90,11 +92,11 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
       setCurrency(storedCurrency)
       setStatus(
         cents != null && storedCurrency
-          ? `Taux horaire enregistré : ${hourRateLabel({ cents, currency: storedCurrency })}.`
-          : "Taux horaire retiré : les heures ne sont plus valorisées.",
+          ? t("rate.saved", { rate: hourRateLabel({ cents, currency: storedCurrency }) })
+          : t("rate.removed"),
       )
     } catch {
-      fail("form", "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.")
+      fail("form", t("offline"))
     } finally {
       setLoading(false)
     }
@@ -107,16 +109,13 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-gray-900">Valorisation du bénévolat</h2>
+      <h2 className="text-sm font-semibold text-gray-900">{t("rate.title")}</h2>
       <p className="text-sm text-gray-700 max-w-prose">
-        Pour estimer la valeur du travail bénévole (contribution volontaire en nature), par exemple pour un
-        dossier de subvention : le résumé d&apos;un événement et l&apos;export des heures par bénévole multiplient
-        alors les heures par ce taux. Indiquez le taux retenu par votre association ; ce n&apos;est pas une valeur
-        officielle.
+        {t("rate.intro")}
       </p>
       <div className="flex flex-wrap items-start gap-3">
         <div>
-          <label htmlFor={rateId} className="block text-sm font-medium text-gray-700 mb-1">Taux horaire (facultatif)</label>
+          <label htmlFor={rateId} className="block text-sm font-medium text-gray-700 mb-1">{t("rate.label")}</label>
           <input
             ref={rateRef}
             id={rateId}
@@ -129,10 +128,10 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
             aria-invalid={rateInvalid || undefined}
             className={`w-32 ${fieldClass(rateInvalid)}`}
           />
-          <p id={rateHintId} className="mt-1 text-xs text-gray-600 max-w-48">Par exemple 28,50. Laissez vide pour ne rien valoriser.</p>
+          <p id={rateHintId} className="mt-1 text-xs text-gray-600 max-w-48">{t("rate.hint")}</p>
         </div>
         <div>
-          <label htmlFor={currencyId} className="block text-sm font-medium text-gray-700 mb-1">Devise</label>
+          <label htmlFor={currencyId} className="block text-sm font-medium text-gray-700 mb-1">{t("rate.currency")}</label>
           <select
             ref={currencyRef}
             id={currencyId}
@@ -143,10 +142,10 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
             aria-required={rate.trim() !== "" || undefined}
             className={fieldClass(currencyInvalid)}
           >
-            <option value="">Choisir</option>
+            <option value="">{t("rate.choose")}</option>
             {HOUR_RATE_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <p id={currencyHintId} className="mt-1 text-xs text-gray-600 max-w-48">Obligatoire si vous indiquez un taux.</p>
+          <p id={currencyHintId} className="mt-1 text-xs text-gray-600 max-w-48">{t("rate.currencyHint")}</p>
         </div>
       </div>
       {rateInvalid && <p id={rateErrorId} role="alert" className="text-sm font-medium text-red-700">{error.message}</p>}
@@ -154,7 +153,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
       {error?.field === "form" && <p role="alert" className="text-sm font-medium text-red-700">{error.message}</p>}
       {saved.cents != null && saved.currency && saved.setAt && (
         <p className="text-sm text-gray-800">
-          Taux enregistré le {setAtLabel(saved.setAt, timeZone)} : {hourRateLabel({ cents: saved.cents, currency: saved.currency })}.
+          {t("rate.savedOn", { date: setAtLabel(saved.setAt, timeZone), rate: hourRateLabel({ cents: saved.cents, currency: saved.currency }) })}
         </p>
       )}
       <button
@@ -162,7 +161,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
         aria-disabled={loading || undefined}
         className="bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
       >
-        {loading ? "Enregistrement…" : "Enregistrer"}
+        {loading ? t("saving") : t("save")}
       </button>
       <p role="status" className="text-sm font-medium text-green-800 min-h-5">{status}</p>
     </form>

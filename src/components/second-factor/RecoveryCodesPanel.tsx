@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { forwardRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useHydrated } from "@/lib/use-hydrated"
@@ -41,12 +42,13 @@ type Props = { codes: string[]; email: string; headingLevel: 2 | 3; children?: R
  * passes the ref and announces the outcome in its own always-mounted region).
  */
 const RecoveryCodesPanel = forwardRef<HTMLHeadingElement, Props>(function RecoveryCodesPanel({ codes, email, headingLevel, children }, ref) {
+  const t = useTranslations("twoFactor")
   const hydrated = useHydrated()
   const { message, announce } = useAnnouncement()
   const Heading = headingLevel === 2 ? "h2" : "h3"
 
   async function copyAll() {
-    announce((await copyText(codes.join("\n"))) ? "Codes copiés." : "Copie impossible. Sélectionnez les codes et copiez-les.")
+    announce((await copyText(codes.join("\n"))) ? t("codes.copied") : t("codes.notCopied"))
   }
 
   function download() {
@@ -63,16 +65,16 @@ const RecoveryCodesPanel = forwardRef<HTMLHeadingElement, Props>(function Recove
 
   return (
     <section className="space-y-4">
-      <Heading ref={ref} tabIndex={-1} className="text-base font-semibold text-gray-900 outline-none">Vos codes de secours</Heading>
+      <Heading ref={ref} tabIndex={-1} className="text-base font-semibold text-gray-900 outline-none">{t("codes.title")}</Heading>
       <p className="text-sm text-gray-700">
-        Chaque code permet de se connecter une seule fois si vous perdez votre téléphone. Notez-les maintenant dans un endroit sûr : ils ne seront plus affichés.
+        {t("codes.intro")}
       </p>
       <ol className="list-decimal pl-10 pr-3 py-3 space-y-1 font-mono slashed-zero text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded-xl marker:text-gray-600">
         {codes.map((code) => <li key={code}>{code}</li>)}
       </ol>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={copyAll} disabled={!hydrated} className={secondaryButtonClass}>Copier les codes</button>
-        <button type="button" onClick={download} disabled={!hydrated} className={secondaryButtonClass}>Télécharger les codes (fichier texte)</button>
+        <button type="button" onClick={copyAll} disabled={!hydrated} className={secondaryButtonClass}>{t("codes.copy")}</button>
+        <button type="button" onClick={download} disabled={!hydrated} className={secondaryButtonClass}>{t("codes.download")}</button>
       </div>
       <p role="status" className={message ? "text-sm font-medium text-gray-800" : "sr-only"}>{message}</p>
       {children}

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
 import { SWAPS_OPTION_LABEL } from "@/lib/shift-swap-text"
@@ -14,6 +15,7 @@ import { SWAPS_OPTION_LABEL } from "@/lib/shift-swap-text"
  * label row is the checkbox's target.
  */
 export default function OrgShiftSwapsDefaultForm({ initialValue }: { initialValue: boolean }) {
+  const t = useTranslations("orgSettings")
   const [value, setValue] = useState(initialValue)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -30,13 +32,13 @@ export default function OrgShiftSwapsDefaultForm({ initialValue }: { initialValu
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ shiftSwapsDefault: value }),
       })
-      if (res.ok) announce(setStatus, "Paramètre enregistré.")
+      if (res.ok) announce(setStatus, t("saved"))
       else {
         const d = await res.json().catch(() => ({}))
-        announce(setError, typeof d.error === "string" ? d.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setError, typeof d.error === "string" ? d.error : t("saveFailed"))
       }
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("saveOffline"))
     }
     setSaving(false)
   }
@@ -44,7 +46,7 @@ export default function OrgShiftSwapsDefaultForm({ initialValue }: { initialValu
   return (
     <section aria-labelledby="org-swaps-default-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3" data-org-swaps-default="1">
       <h2 id="org-swaps-default-title" className="text-sm font-semibold text-gray-800">
-        Échanges de créneaux <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-700">bêta</span>
+        {t.rich("swaps.title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-700">{chunks}</span> })}
       </h2>
       <label htmlFor="org-swaps-default" className="flex min-h-11 cursor-pointer items-start gap-3">
         <input
@@ -57,9 +59,9 @@ export default function OrgShiftSwapsDefaultForm({ initialValue }: { initialValu
           className="mt-0.5 h-5 w-5 shrink-0"
         />
         <span>
-          <span id="org-swaps-default-label" className="block text-sm font-medium text-gray-700">{SWAPS_OPTION_LABEL} pour les nouveaux événements</span>
+          <span id="org-swaps-default-label" className="block text-sm font-medium text-gray-700">{t("swaps.label", { option: SWAPS_OPTION_LABEL })}</span>
           <span id="org-swaps-default-hint" className="block text-xs text-gray-600">
-            Valeur de départ de l&apos;option dans chaque nouvel événement ; vos événements existants ne changent pas. Fonction en bêta.
+            {t("swaps.hint")}
           </span>
         </span>
       </label>
@@ -70,9 +72,9 @@ export default function OrgShiftSwapsDefaultForm({ initialValue }: { initialValu
           aria-disabled={saving || undefined}
           className="bg-blue-600 text-white text-sm font-medium px-4 py-2 min-h-11 rounded-xl hover:bg-blue-700 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Enregistrer
+          {t("save")}
         </button>
-        {saving && <span className="text-sm text-gray-700">Enregistrement…</span>}
+        {saving && <span className="text-sm text-gray-700">{t("saving")}</span>}
         <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       </div>
       <p role="alert" className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>

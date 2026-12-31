@@ -1,0 +1,69 @@
+{
+  "settings": "Paramètres",
+  "title": "Emails",
+  "form": {
+    "title": "Paramètres des emails"
+  },
+  "readOnly": "Votre rôle : organisateur. Ces paramètres sont réservés aux propriétaires de l'organisation.",
+  "replyTo": {
+    "label": "Adresse de réponse",
+    "platform": "celle de la plateforme",
+    "invalid": "Indiquez une adresse email complète, ou laissez le champ vide.",
+    "help": "Quand un bénévole répond à un email de l'application, sa réponse arrive ici, par exemple contact@votre-association.ch. Laissez vide pour utiliser l'adresse par défaut de la plateforme. Cette adresse figure aussi sur la page « Mes inscriptions » des bénévoles."
+  },
+  "sent": {
+    "title": "Emails envoyés",
+    "unknownBatch": "Cet envoi groupé est introuvable : tous les emails de l'organisation sont affichés.",
+    "kept": "Les emails envoyés sont effacés chaque nuit (ils contiennent des données personnelles) ; ceux en échec ou annulés restent 30 jours.",
+    "truncated": " Seuls les {count} plus récents sont affichés.",
+    "noneInBatch": "Aucun email de cet envoi n'est encore dans la liste : les emails partis sont effacés chaque nuit.",
+    "none": "Aucun email récent.",
+    "caption": "Emails récents de l'organisation, du plus récent au plus ancien",
+    "date": "Date",
+    "email": "Email",
+    "recipient": "Destinataire",
+    "state": "État",
+    "detail": "Détail",
+    "sentAt": "Parti à {time}",
+    "nextAttempt": "Prochain essai {time}",
+    "error": "Erreur : {error}",
+    "ofBatch": "Emails de l'envoi «\u00a0{kind}\u00a0» du {date} à {time} ({event}), encore dans la liste. <link>Voir tous les emails de l'organisation</link>",
+    "captionOfBatch": "Emails de l'envoi «\u00a0{kind}\u00a0» du {date} à {time} ({event}), du plus récent au plus ancien"
+  },
+  "error": "Une erreur est survenue.",
+  "saved": "Paramètres enregistrés.",
+  "offline": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.",
+  "test": {
+    "failed": "L'email de test n'a pas pu être envoyé.",
+    "sent": "Email de test envoyé à {to}. Il part dans la minute.",
+    "send": "M'envoyer un email de test",
+    "hint": "À {email}, avec les paramètres enregistrés.",
+    "noAddress": "Votre compte n'a pas d'adresse email (Paramètres → Organisateurs)."
+  },
+  "connectionFailed": "Connexion impossible. Réessayez.",
+  "reminders": {
+    "title": "Rappels automatiques aux bénévoles inscrits",
+    "hint": "Pour toute l'organisation ; un événement peut en plus couper tous ses rappels dans ses propres paramètres."
+  },
+  "signup": {
+    "label": "Prévenir les organisateurs à chaque inscription",
+    "help": "Un email à chaque organisateur actif quand un bénévole s'inscrit depuis la page d'inscription, et quand il modifie ses réponses aux questions depuis sa page « Mes inscriptions » (plusieurs modifications rapprochées en un seul email). Une question rattachée à un poste prévient ses responsables à la place ; ce paramètre coupe aussi leur email."
+  },
+  "withdrawal": {
+    "label": "Prévenir en cas de désistement",
+    "help": "Un email aux organisateurs actifs et aux responsables du poste concerné quand un bénévole annule une place confirmée ou une demande, avec le message qu'il a laissé le cas échéant. Paramètre séparé de l'inscription, coupe aussi l'email aux responsables."
+  },
+  "addresses": {
+    "label": "Résumé quotidien des adresses à vérifier",
+    "help": "Un email par jour aux organisateurs actifs, seulement quand une confirmation, une proposition de liste d'attente ou un rappel a échoué définitivement depuis la veille. Quand la personne concernée a un créneau dans les trois jours, une alerte part tout de suite, avec son prochain créneau et son téléphone. Décocher coupe aussi cette alerte."
+  },
+  "saving": "Enregistrement…",
+  "save": "Enregistrer",
+  "sending": "Envoi…",
+  "retry": {
+    "failed": "Le renvoi n'a pas pu être programmé.",
+    "done": "Renvoi programmé : l'email repart dans la minute.",
+    "button": "Renvoyer<span> à {recipient}</span>",
+    "busy": "Envoi…<span> à {recipient}</span>"
+  }
+}

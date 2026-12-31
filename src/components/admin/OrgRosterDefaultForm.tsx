@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
 import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_ORG_DEFAULT_HINT, ROSTER_ORG_DEFAULT_LABEL } from "@/lib/shift-roster-text"
@@ -14,6 +15,7 @@ import DocMoreLink from "@/components/DocMoreLink"
  * status line, a failure by the alert, both mounted from the first render.
  */
 export default function OrgRosterDefaultForm({ initialValue }: { initialValue: boolean }) {
+  const t = useTranslations("orgSettings")
   const [value, setValue] = useState(initialValue)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
@@ -30,20 +32,20 @@ export default function OrgRosterDefaultForm({ initialValue }: { initialValue: b
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ shiftRosterDefault: value }),
       })
-      if (res.ok) announce(setStatus, "Paramètre enregistré.")
+      if (res.ok) announce(setStatus, t("saved"))
       else {
         const d = await res.json().catch(() => ({}))
-        announce(setError, typeof d.error === "string" ? d.error : "Le paramètre n'a pas pu être enregistré. Réessayez.")
+        announce(setError, typeof d.error === "string" ? d.error : t("saveFailed"))
       }
     } catch {
-      announce(setError, "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.")
+      announce(setError, t("saveOffline"))
     }
     setSaving(false)
   }
 
   return (
     <section aria-labelledby="org-roster-default-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-      <h2 id="org-roster-default-title" className="text-sm font-semibold text-gray-800">Qui est inscrit</h2>
+      <h2 id="org-roster-default-title" className="text-sm font-semibold text-gray-800">{t("roster.title")}</h2>
       <div className="flex items-start gap-3">
         <input
           id="org-roster-default"
@@ -67,10 +69,10 @@ export default function OrgRosterDefaultForm({ initialValue }: { initialValue: b
           aria-disabled={saving || undefined}
           className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Enregistrer
+          {t("save")}
         </button>
         {/* Visible only: the result is said once by the status line (DESIGN.md). */}
-        {saving && <span className="text-sm text-gray-700">Enregistrement…</span>}
+        {saving && <span className="text-sm text-gray-700">{t("saving")}</span>}
         <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       </div>
       <p role="alert" className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>

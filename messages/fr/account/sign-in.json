@@ -1,0 +1,62 @@
+{
+  "login": {
+    "emailMissing": "Indiquez votre email.",
+    "passwordMissing": "Indiquez votre mot de passe.",
+    "wrong": "Email ou mot de passe incorrect.",
+    "offline": "Connexion impossible. Vérifiez votre réseau et réessayez.",
+    "title": "Espace organisateur",
+    "intro": "Connectez-vous pour gérer vos événements.",
+    "password": "Mot de passe",
+    "busy": "Connexion…",
+    "submit": "Se connecter",
+    "noScript": "JavaScript est nécessaire pour se connecter.",
+    "forgotten": "Mot de passe oublié ?",
+    "reactivate": "Espace désactivé faute d'activité ? Le réactiver",
+    "askSpace": "Pas encore d'espace ? Demander un espace"
+  },
+  "email": "Email",
+  "emailIncomplete": "Indiquez votre adresse email complète.",
+  "forgotten": {
+    "title": "Mot de passe oublié",
+    "intro": "Entrez votre email pour recevoir un lien de réinitialisation.",
+    "submit": "Envoyer le lien"
+  },
+  "back": "Retour à la connexion",
+  "sending": "Envoi…",
+  "reset": {
+    "missingLink": "Lien invalide ou manquant.",
+    "done": "Mot de passe mis à jour",
+    "doneText": "Vous pouvez maintenant vous connecter.",
+    "submit": "Mettre à jour le mot de passe",
+    "intro": "Choisissez un mot de passe sécurisé."
+  },
+  "newLink": "Demander un nouveau lien",
+  "password": {
+    "missing": "Choisissez un mot de passe.",
+    "mismatch": "Les mots de passe ne correspondent pas.",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le mot de passe"
+  },
+  "saving": "Enregistrement…",
+  "loading": "Chargement…",
+  "invite": {
+    "expired": "Ce lien n'est plus valide.",
+    "invalidSentence": "Lien invalide.",
+    "checking": "Vérification du lien…",
+    "invalid": "Lien invalide",
+    "done": "Mot de passe créé",
+    "doneText": "Votre compte est actif. Vous pouvez vous connecter.",
+    "submit": "Créer mon mot de passe",
+    "title": "Bienvenue",
+    "intro": "Créez votre mot de passe pour activer votre compte.",
+    "pageTitle": "Activer votre compte"
+  },
+  "reactivate": {
+    "title": "Réactiver mon espace",
+    "intro": "Votre espace a été désactivé faute d'activité ? Entrez l'adresse de votre compte organisateur pour recevoir un lien qui le réactive.",
+    "sent": "Demande envoyée",
+    "sentText": "Si cette adresse est celle d'un organisateur d'un espace désactivé faute d'activité, vous recevrez un lien valable {hours} heures.",
+    "byTeam": "Un espace désactivé par l'équipe du service ne se réactive pas ainsi : écrivez-lui.",
+    "submit": "Recevoir le lien"
+  }
+}

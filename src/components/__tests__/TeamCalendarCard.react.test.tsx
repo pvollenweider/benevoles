@@ -5,9 +5,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 
-import TeamCalendarCard, { TEAM_CALENDAR_DONE } from "../admin/TeamCalendarCard"
+import TeamCalendarCard from "../admin/TeamCalendarCard"
+import teamCalendar from "../../../messages/fr/account/team-calendar.json"
 
 // « Agenda de l'organisation » on « Mon compte » (#1938).
 const A1 = { https: "https://montvert.benevol.app/api/public/mes-inscriptions/equipe/cmadm-1aaa/calendar.ics", webcal: "webcal://montvert.benevol.app/api/public/mes-inscriptions/equipe/cmadm-1aaa/calendar.ics" }
@@ -37,7 +38,7 @@ describe("TeamCalendarCard", () => {
     await waitFor(() => expect(link).toHaveFocus())
     expect(screen.getByText(A1.https)).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith("/api/admin/account/calendar-feed", expect.objectContaining({ method: "POST", body: JSON.stringify({ action: "create" }) }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(TEAM_CALENDAR_DONE.create))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(teamCalendar.done.create))
   })
 
   it("asks a second time before a new address, cancels back to the button, then renews", async () => {
@@ -53,7 +54,7 @@ describe("TeamCalendarCard", () => {
     answer(200, { address: A2 })
     fireEvent.click(screen.getByRole("button", { name: "Confirmer : nouvelle adresse" }))
     await screen.findByText(A2.https)
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(TEAM_CALENDAR_DONE.renew))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(teamCalendar.done.renew))
   })
 
   it("stops the calendar after confirmation, Escape cancels, and focus lands on the create button", async () => {

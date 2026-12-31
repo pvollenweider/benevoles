@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor, within, act } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor, within, act } from "@/i18n/testing-render"
 
 import OrgCharterForm from "../admin/OrgCharterForm"
 import {

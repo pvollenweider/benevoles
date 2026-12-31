@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -15,21 +16,25 @@ import { hasLevel } from "@/lib/permissions"
 import { prisma } from "@/lib/prisma"
 import { contactEmail } from "@/lib/site"
 import { orgTimeZone } from "@/lib/time-zone"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Assistants IA" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("assistants"))("title") }
+}
 
 const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 /** The organisation's AI assistants (#1742, lot 2): the owner's switch and the assistants connected. */
 export default async function AssistantsSettingsPage() {
+  const t = await getTranslations("assistants")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
 
   const header = (
     <div>
-      <Link href="/admin/settings/admins" className={`text-sm ${linkClass}`}><span aria-hidden="true">← </span>Paramètres</Link>
-      <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 mt-1 focus:outline-none">Assistants IA</h1>
+      <Link href="/admin/settings/admins" className={`text-sm ${linkClass}`}><span aria-hidden="true">← </span>{t("settings")}</Link>
+      <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 mt-1 focus:outline-none">{t("title")}</h1>
     </div>
   )
   // A super admin acting in an organisation cannot authorise an assistant (the consent refuses it):
@@ -39,13 +44,13 @@ export default async function AssistantsSettingsPage() {
       <div className="space-y-6 max-w-2xl">
         {header}
         <p className="text-sm text-gray-700">
-          Les assistants IA se règlent avec un compte de l&apos;organisation : un propriétaire les active, un organisateur les autorise. Un compte super admin ne peut ni les régler ni autoriser un assistant.
+          {t("superAdmin")}
         </p>
       </div>
     )
   }
   if (!(await mcpGloballyEnabled())) {
-    return <div className="space-y-6 max-w-2xl">{header}<p className="text-sm text-gray-700">Les assistants IA ne sont pas disponibles sur ce service pour le moment.</p></div>
+    return <div className="space-y-6 max-w-2xl">{header}<p className="text-sm text-gray-700">{t("unavailable")}</p></div>
   }
 
   const [org, grants, openBeta, canAdopt] = await Promise.all([
@@ -72,12 +77,14 @@ export default async function AssistantsSettingsPage() {
   for (const v of views) v.mine = own.has(v.id)
 
   return (
+    <ViewTexts views={["assistants"]}>
     <div className="space-y-6 max-w-2xl">
       {header}
       <p className="text-sm text-gray-700">
-        Un assistant IA autorisé lit les données de l&apos;organisation au nom de l&apos;organisateur qui l&apos;a autorisé, avec ses droits. Il ne peut rien envoyer, rien supprimer, ni changer les paramètres. Ce qu&apos;il lit part chez le fournisseur de l&apos;assistant.
+        {t("intro")}
       </p>
       <McpAssistantsPanel enabled={Boolean(org?.mcpEnabled)} personalData={Boolean(org?.mcpPersonalDataAllowed)} isOwner={hasLevel(ctx.session.user?.role, "owner")} grants={views} offer={offer} contact={contactEmail()} />
     </div>
+    </ViewTexts>
   )
 }

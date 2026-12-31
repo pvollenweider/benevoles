@@ -1,0 +1,50 @@
+{
+  "recovery": {
+    "missing": "Saisissez un de vos codes de secours.",
+    "label": "Code de secours",
+    "hint": "16 caractères, avec ou sans tirets.",
+    "intro": "Saisissez l'un de vos codes de secours. Chaque code ne sert qu'une fois.",
+    "use": "Utiliser un code de secours"
+  },
+  "code": {
+    "missing": "Saisissez le code à 6 chiffres.",
+    "wrongLength": "Le code compte 6 chiffres.",
+    "label": "Code à 6 chiffres affiché par l'application",
+    "hint": "Le code change toutes les 30 secondes.",
+    "intro": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+    "use": "Utiliser plutôt le code de l'application"
+  },
+  "enrol": {
+    "done": "Double authentification activée.",
+    "title": "Activez la double authentification",
+    "submit": "Activer",
+    "intro": "Votre compte super admin donne accès à toutes les organisations. En plus du mot de passe, un code à 6 chiffres de votre téléphone sera demandé à chaque connexion.",
+    "install": "Installez une application d'authentification sur votre téléphone, par exemple Aegis, Google Authenticator ou Microsoft Authenticator. Un gestionnaire de mots de passe qui produit ces codes convient aussi.",
+    "scan": "Scannez ce code QR avec l'application.",
+    "qr": "Code QR à scanner avec votre application d'authentification",
+    "key": "Pas de caméra, ou vous êtes sur ce téléphone ? Saisissez cette clé dans l'application :",
+    "keyHint": "Lettres A à Z et chiffres 2 à 7. Les espaces ne comptent pas.",
+    "keyCopied": "Clé copiée.",
+    "keyNotCopied": "Copie impossible. Sélectionnez la clé et copiez-la.",
+    "copyKey": "Copier la clé",
+    "openApp": "Ouvrir dans l'application de cet appareil",
+    "typeCode": "Saisissez le code que l'application affiche pour ce compte."
+  },
+  "title": "Double authentification",
+  "checking": "Vérification…",
+  "submit": "Valider",
+  "noScript": "JavaScript est nécessaire pour continuer.",
+  "signInAgain": "Se reconnecter",
+  "codes": {
+    "noted": "J'ai noté mes codes, continuer",
+    "copied": "Codes copiés.",
+    "notCopied": "Copie impossible. Sélectionnez les codes et copiez-les.",
+    "title": "Vos codes de secours",
+    "intro": "Chaque code permet de se connecter une seule fois si vous perdez votre téléphone. Notez-les maintenant dans un endroit sûr : ils ne seront plus affichés.",
+    "copy": "Copier les codes",
+    "download": "Télécharger les codes (fichier texte)"
+  },
+  "signOut": "Se déconnecter",
+  "signInAgainText": "Pour des raisons de sécurité, reconnectez-vous avec votre mot de passe avant de continuer.",
+  "offline": "Impossible de vérifier le code. Vérifiez votre connexion et réessayez."
+}

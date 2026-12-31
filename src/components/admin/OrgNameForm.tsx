@@ -3,9 +3,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 
 export default function OrgNameForm({ initialName }: { initialName: string }) {
+  const t = useTranslations("orgSettings")
   const [saved, setSaved] = useState(initialName)
   const [name, setName] = useState(initialName)
   const [loading, setLoading] = useState(false)
@@ -21,11 +23,11 @@ export default function OrgNameForm({ initialName }: { initialName: string }) {
     const trimmed = name.trim()
     if (trimmed === saved) {
       setError(null)
-      setStatus("Aucune modification.")
+      setStatus(t("unchanged"))
       return
     }
     if (trimmed.length < 2) {
-      setError("Le nom doit contenir au moins 2 caractères.")
+      setError(t("name.tooShort"))
       return
     }
 
@@ -40,14 +42,14 @@ export default function OrgNameForm({ initialName }: { initialName: string }) {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(typeof data?.error === "string" ? data.error : "Une erreur est survenue.")
+        setError(typeof data?.error === "string" ? data.error : t("error"))
         return
       }
       setSaved(trimmed)
       setName(trimmed)
-      setStatus("Nom mis à jour.")
+      setStatus(t("name.saved"))
     } catch {
-      setError("Impossible d'enregistrer. Vérifiez votre connexion et réessayez.")
+      setError(t("offline"))
     } finally {
       setLoading(false)
     }
@@ -55,10 +57,10 @@ export default function OrgNameForm({ initialName }: { initialName: string }) {
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-gray-900">Nom de l&apos;organisation</h2>
+      <h2 className="text-sm font-semibold text-gray-900">{t("name.title")}</h2>
       <div>
         <label htmlFor={inputId} className="block text-sm text-gray-800 mb-1">
-          Nom
+          {t("name.label")}
         </label>
         <input
           id={inputId}
@@ -75,7 +77,7 @@ export default function OrgNameForm({ initialName }: { initialName: string }) {
           className="w-full border border-gray-500 rounded-xl px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
         />
         <p id={helpId} className="mt-1 text-xs text-gray-600">
-          2 à 100 caractères. Affiché dans l&apos;administration, dans les emails et au-dessus du titre de la page publique.
+          {t("name.hint")}
         </p>
       </div>
       <button
@@ -83,7 +85,7 @@ export default function OrgNameForm({ initialName }: { initialName: string }) {
         disabled={loading}
         className="bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
       >
-        {loading ? "Enregistrement…" : "Enregistrer"}
+        {loading ? t("saving") : t("save")}
       </button>
       <p role="status" className="text-sm font-medium text-green-800 min-h-5">{status}</p>
       {error && <p id={errorId} role="alert" className="text-sm font-medium text-red-700">{error}</p>}

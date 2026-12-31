@@ -10,8 +10,11 @@
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { ACTION_LABEL } from "@/components/admin/ActivityLog"
+import activityLog from "../../../messages/fr/settings/activity-log.json"
 import { ACTION_VERB, describeEntry } from "../event-log-narrative"
+
+/** « member.merged » → its label: a code is written as two levels in the text file. */
+const ACTION_LABEL = Object.fromEntries(Object.entries(activityLog.actions).flatMap(([entity, labels]) => Object.entries(labels).map(([action, label]) => [`${entity}.${action}`, label])))
 
 const ROOT = path.resolve(import.meta.dirname, "../../..")
 const SCAN_DIRS = ["src", "scripts"]

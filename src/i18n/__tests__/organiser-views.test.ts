@@ -5,11 +5,13 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { SHARED_ORGANISER_VIEWS } from "../ViewTexts"
+import { accountViews } from "../domains/account"
 import { communicationViews } from "../domains/communication"
 import { eventsViews } from "../domains/events"
 import { membersViews } from "../domains/members"
 import { planningViews } from "../domains/planning"
 import { registrationsViews } from "../domains/registrations"
+import { settingsViews } from "../domains/settings"
 import { workspaceViews } from "../domains/workspace"
 import { organiserViews } from "../messages"
 
@@ -17,7 +19,7 @@ import { organiserViews } from "../messages"
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
-const domains: Record<string, Record<string, object>> = { communication: communicationViews, events: eventsViews, members: membersViews, planning: planningViews, registrations: registrationsViews, workspace: workspaceViews }
+const domains: Record<string, Record<string, object>> = { account: accountViews, communication: communicationViews, events: eventsViews, members: membersViews, planning: planningViews, registrations: registrationsViews, settings: settingsViews, workspace: workspaceViews }
 const views = Object.keys(organiserViews)
 const source = new Map<string, string>()
 const read = (file: string) => { if (!source.has(file)) source.set(file, readFileSync(file, "utf8")); return source.get(file)! }
@@ -47,7 +49,11 @@ function viewsInBrowser(page: string): string[] {
 }
 /** The page's own function: a provider in a small component of the same file gives the page nothing. */
 const pageFunction = (page: string) => /^export default [\s\S]*?^}$/m.exec(read(page))?.[0] ?? ""
-const given = (page: string) => [...SHARED_ORGANISER_VIEWS, ...[...pageFunction(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))]
+const ownViews = (page: string) => [...pageFunction(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))
+/** A page that is a client component (the sign-in pages) gets its views from the layout beside it. */
+const layoutOf = (page: string) => page.replace(/page\.tsx$/, "layout.tsx")
+const byLayout = (page: string) => page.endsWith("/page.tsx") && !read(page).includes("<ViewTexts") && existsSync(layoutOf(page))
+const given = (page: string) => [...SHARED_ORGANISER_VIEWS, ...ownViews(byLayout(page) ? layoutOf(page) : page)]
 
 const pages = globSync("src/app/{admin,super-admin}/**/{page,layout}.tsx")
 
@@ -57,7 +63,8 @@ describe("the views an organiser page gives the browser", () => {
     expect(viewsInBrowser("src/app/admin/events/new/page.tsx")).toContain("eventForm")
   })
   it.each(pages)("%s gives all it shows, and nothing it does not", (page) => {
-    const shown = viewsInBrowser(page)
+    const beside = page.replace(/layout\.tsx$/, "page.tsx")
+    const shown = [...viewsInBrowser(page), ...(beside !== page && existsSync(beside) && byLayout(beside) ? viewsInBrowser(beside) : [])]
     expect(shown.filter((v) => !given(page).includes(v)), "forgotten").toEqual([])
     expect(given(page).slice(SHARED_ORGANISER_VIEWS.length).filter((v) => !shown.includes(v)), "not needed").toEqual([])
   })
