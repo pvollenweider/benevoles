@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"
 import { promoteNextInWaitlist } from "./waitlist"
@@ -19,6 +20,9 @@ import { endSwapsIn } from "./shift-swap-server"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "./attendance-state"
 import { compareCodeUnits } from "./sort-order"
 import { retryOnConflict } from "./db-conflict"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
 
 /**
  * Admin actions on registrations, shared by the single-row routes and the bulk route (#292), so
@@ -308,8 +312,8 @@ function attendanceData(transition: AttendanceTransition, now: Date, adminId: st
 /** One poste (`roleName`) or, since #1169, one sector (`sectorId`) of the event: exactly one. */
 export type LeaderInput = { roleName?: string | null; sectorId?: string | null; name: string; email: string }
 
-export const SECTOR_LEADER_UNAVAILABLE_ERROR = "Cet événement n'utilise pas de secteurs : choisissez un poste."
-export const SECTOR_LEADER_ARCHIVED_ERROR = "Ce secteur est archivé : rétablissez-le avant d'y désigner un responsable."
+export const SECTOR_LEADER_UNAVAILABLE_ERROR = say("leader.noSectors")
+export const SECTOR_LEADER_ARCHIVED_ERROR = say("leader.archived")
 
 type AddLeaderResult =
   | { status: "created"; leader: { id: string; eventId: string; roleName: string | null; sectorId: string | null; name: string; email: string; createdAt: Date } }
@@ -330,7 +334,7 @@ export async function addSectorLeader(
 ): Promise<AddLeaderResult> {
   const sectorId = input.sectorId ?? null
   const roleName = sectorId ? null : (input.roleName ?? null)
-  if (!sectorId && !roleName) return { status: "refused", httpStatus: 409, error: "Indiquez le poste ou le secteur." }
+  if (!sectorId && !roleName) return { status: "refused", httpStatus: 409, error: say("leader.missing") }
   const scopeWhere = sectorId ? { sectorId } : { roleName }
   const existing = await db.sectorLeader.findFirst({ where: { eventId: ctx.event.id, ...scopeWhere, email: input.email }, select: SECTOR_LEADER_ADMIN_SELECT })
   if (existing) return { status: "exists" as const, leader: existing }
@@ -344,11 +348,11 @@ export async function addSectorLeader(
     // silently get the volunteer list of a poste created later under that name.
     if (roleName) {
       const poste = await tx.shift.findFirst({ where: { eventId: ctx.event.id, roleName, status: { not: "cancelled" } }, select: { id: true } })
-      if (!poste) return { refused: { httpStatus: 404 as const, error: "Ce poste n'existe pas dans cet événement." } }
+      if (!poste) return { refused: { httpStatus: 404 as const, error: say("leader.posteUnknown") } }
     }
     if (sectorId) {
       const event = await lockEventSectors(tx, ctx.event.id, ctx.organizationId)
-      if (!event) return { refused: { httpStatus: 404 as const, error: "Non trouvé" } }
+      if (!event) return { refused: { httpStatus: 404 as const, error: common("notFound") } }
       if (!event.sectorsAdoptedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_UNAVAILABLE_ERROR } }
       const sector = await lockSector(tx, ctx.event.id, sectorId)
       if (!sector) return { refused: { httpStatus: 404 as const, error: SECTOR_NOT_FOUND_ERROR } }

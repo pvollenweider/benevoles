@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { memberWriteRefusal } from "./member-erasure"
 import { clearShiftDeclines } from "./shift-decline-clear"
 import type { OrgScopedPrisma } from "./prisma-org"
@@ -19,6 +20,9 @@ import { checkShiftOverrides, ShiftOverrideError } from "./shift-override-server
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
 import { overrideLogValue } from "./shift-override-answer"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("registrationAnswers")
+
 /**
  * « Rétablir » (#809): puts a cancelled place or request back, as it was. Server only. The
  * rules are `planRestore`'s; this reads what they need under the shift lock, so a restore and a
@@ -31,7 +35,7 @@ export type RestoreResult =
   | { ok: false; httpStatus: 409; error: string; code: "availability"; outside: ReturnType<typeof availabilityAckBody>["outside"] }
   | ({ ok: false; httpStatus: 409 } & ShiftOverrideBody)
 
-export const ALREADY_LIVE = "Cette personne a déjà une inscription en cours sur ce créneau."
+export const ALREADY_LIVE = say("restore.alreadyLive")
 
 export type RestoreOptions = {
   /**
@@ -61,7 +65,7 @@ export async function restoreRegistration(db: OrgScopedPrisma, actor: LogActor, 
       event: { select: { id: true, title: true, organizationId: true, organization: { select: { slug: true, timeZone: true } } } },
     },
   })
-  if (!reg) return { ok: false, httpStatus: 404, error: "Non trouvé" }
+  if (!reg) return { ok: false, httpStatus: 404, error: common("notFound") }
   // An erased record or a merge tombstone is never put back on a shift (checked again under the lock below).
   const tombstone = memberWriteRefusal(reg.volunteer)
   if (tombstone) return { ok: false, httpStatus: 409, error: tombstone }
@@ -120,7 +124,7 @@ export async function restoreRegistration(db: OrgScopedPrisma, actor: LogActor, 
       const acknowledged = await checkAvailabilityAcks(tx, availability, reg.eventId, reg.volunteerId, [reg.shiftId], options.availabilityAck ?? [])
 
       const { count } = await tx.registration.updateMany({ where: { id, status: "cancelled" }, data: { status: plan.status } })
-      if (count === 0) return { ok: false as const, error: "Cette inscription n'est pas annulée." }
+      if (count === 0) return { ok: false as const, error: say("restore.notCancelled") }
       // A restored place takes the shift again: a « Je ne peux pas » answer for it goes (#1303).
       await clearShiftDeclines(tx, reg.volunteerId, [reg.shiftId])
       // The acknowledgement's evidence commits with the restore (#1146, lot B).

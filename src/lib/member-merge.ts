@@ -22,9 +22,13 @@
  * mapping (Volunteer.mergedIntoId) is how old ids resolve afterwards.
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import { shiftsClash } from "./shift-overlap"
 import { attendanceStateOf } from "./attendance-state"
 import { LIVE_STATUSES } from "./registration-capacity"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("memberAnswers")
 
 export type FieldChoice = "keep" | "absorb"
 
@@ -567,10 +571,10 @@ function shiftDeclinePlan(input: MemberMergeInput): { reassign: string[]; drop: 
 
 /** Guard refusals, checked before building any preview or plan. */
 export function refuseMerge(input: { keep: VolunteerLite; absorb: VolunteerLite }): string | null {
-  if (input.keep.id === input.absorb.id) return "Impossible de fusionner une fiche avec elle-même."
-  if (input.keep.organizationId !== input.absorb.organizationId) return "Non trouvé"
-  if (input.absorb.mergedIntoId) return "Cette fiche a déjà été fusionnée dans une autre."
-  if (input.keep.mergedIntoId) return "Cette fiche a déjà été fusionnée dans une autre."
-  if (input.keep.erasedAt || input.absorb.erasedAt) return "Les données personnelles de cette fiche ont été effacées : elle ne peut pas être fusionnée."
+  if (input.keep.id === input.absorb.id) return say("merge.itself")
+  if (input.keep.organizationId !== input.absorb.organizationId) return common("notFound")
+  if (input.absorb.mergedIntoId) return say("merge.already")
+  if (input.keep.mergedIntoId) return say("merge.already")
+  if (input.keep.erasedAt || input.absorb.erasedAt) return say("merge.erased")
   return null
 }

@@ -42,15 +42,15 @@ class EventDatesRefusal extends Error {
 }
 
 const schema = z.object({
-  title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1).optional(),
+  title: cappedText(EVENT_TITLE_MAX, "title").min(1).optional(),
   /** « Bénévolat » or « Activité » (#2049): what only volunteering has is hidden, never erased. Logged. */
   kind: z.enum(EVENT_KINDS).optional(),
-  description: cappedText(MARKDOWN_TEXT_MAX, "La description").optional().nullable(),
-  location: cappedText(EVENT_LOCATION_MAX, "Le lieu").optional().nullable(),
+  description: cappedText(MARKDOWN_TEXT_MAX, "description").optional().nullable(),
+  location: cappedText(EVENT_LOCATION_MAX, "location").optional().nullable(),
   startDate: civilDateSchema.optional(),
   endDate: civilDateSchema.optional(),
-  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "Les informations pratiques").optional().nullable(),
-  confirmationMessage: cappedText(MARKDOWN_TEXT_MAX, "Le message de confirmation").optional().nullable(),
+  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "instructions").optional().nullable(),
+  confirmationMessage: cappedText(MARKDOWN_TEXT_MAX, "confirmation").optional().nullable(),
   publicStatus: z.enum(EVENT_PUBLIC_STATUSES).optional(),
   /** Unlisted events (#414): a strict boolean, logged as « visibilité ». */
   isListed: z.boolean().optional(),

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
 import type { OrgScopedPrisma } from "./prisma-org"
@@ -17,6 +18,9 @@ import { endSwapsIn } from "./shift-swap-server"
 import { needsSwapApproval, swapDeadline, SWAP_LIVE_STATUSES, type SwapEndReason, type SwapStatus } from "./shift-swaps"
 import { buildVolunteerSwapView, shiftView, type SwapShiftView, type ViewRegistration, type ViewRequest, type ViewShift, type VolunteerSwapView } from "./shift-swap-view"
 import { swapRefusalMessage } from "./shift-swap-refusal"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * Reads and settings of shift swaps (#1174), server only: the event option and its organisation
@@ -40,10 +44,10 @@ export type SwapOptionResult =
 
 /** Asked before switching swaps off while requests are under way. */
 export function swapsOffConfirmText(openCount: number): string {
-  return `${openCount} demande${openCount > 1 ? "s" : ""} d'échange en cours ${openCount > 1 ? "seront annulées" : "sera annulée"} et les bénévoles concernés prévenus par email.`
+  return say("swap.offConfirm", { count: openCount })
 }
 
-export const SWAPS_NOT_ADOPTABLE = "Les échanges de créneaux ne peuvent pas être activés pour cette organisation."
+export const SWAPS_NOT_ADOPTABLE = say("swap.notAdoptable")
 
 /**
  * « Autoriser les demandes d'échange de créneaux » and « Valider chaque échange », under a row lock
@@ -58,7 +62,7 @@ export async function setShiftSwapsOption(db: OrgScopedPrisma, organizationId: s
     const tx = raw as unknown as Tx
     const rows = await tx.$queryRaw<{ id: string; shiftSwapsEnabled: boolean; shiftSwapsApproval: boolean }[]>`SELECT "id", "shiftSwapsEnabled", "shiftSwapsApproval" FROM "Event" WHERE "id" = ${eventId} AND "organizationId" = ${organizationId} FOR UPDATE`
     const event = rows[0]
-    if (!event) return { ok: false as const, status: 404 as const, error: "Non trouvé" }
+    if (!event) return { ok: false as const, status: 404 as const, error: common("notFound") }
     const enabled = wanted.enabled ?? event.shiftSwapsEnabled
     const approval = wanted.approval ?? event.shiftSwapsApproval
     if (enabled && !event.shiftSwapsEnabled && !(await canAdoptBeta(organizationId, "shiftSwaps", tx))) {
@@ -186,7 +190,7 @@ export async function loadOrganiserSwaps(db: OrgScopedPrisma, eventId: string): 
   const shiftById = new Map(shifts.map((s) => [s.id, s as ViewShift]))
   const nameOf = (id: string) => {
     const v = volunteers.find((x) => x.id === id)
-    return v ? `${v.firstName} ${v.lastName}`.trim() || "Bénévole effacé" : "Bénévole effacé"
+    return v ? `${v.firstName} ${v.lastName}`.trim() || say("swap.erased") : say("swap.erased")
   }
   const timeZone = orgTimeZone(event.organization)
   const requests: OrganiserSwap[] = []

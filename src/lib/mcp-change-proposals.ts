@@ -57,7 +57,7 @@ const minimum = z.number().int().min(1).max(1000).nullable()
 const instructions = z.string().max(SHIFT_INSTRUCTIONS_MAX).nullable()
 
 const shiftChanges = z.object({
-  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }).optional(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),
   endTime: clockSchema.optional(),
@@ -72,12 +72,12 @@ const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Date 
 
 /** The fields of a new event an assistant may fill (lot 5b): those of the event form, nothing about publication. */
 export const newEventFields = z.object({
-  title: cappedText(EVENT_TITLE_MAX, "Le titre").refine(notBlank, { message: "Le titre est obligatoire." }),
+  title: cappedText(EVENT_TITLE_MAX, "title").refine(notBlank, { message: "Le titre est obligatoire." }),
   startDate: civilDateSchema,
   endDate: civilDateSchema,
-  location: cappedText(EVENT_LOCATION_MAX, "Le lieu").optional(),
-  description: cappedText(MARKDOWN_TEXT_MAX, "La description").optional(),
-  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "Les informations pratiques").optional(),
+  location: cappedText(EVENT_LOCATION_MAX, "location").optional(),
+  description: cappedText(MARKDOWN_TEXT_MAX, "description").optional(),
+  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "instructions").optional(),
   requirePhone: z.boolean().optional(),
   /** Sign-ups open and close at these local times, in the organisation's zone; absent = from publication, until the end. */
   registrationOpensAt: localDateTime.optional(),
@@ -93,8 +93,8 @@ export const proposalOperationSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("rename_sector"), sectorId: id, name: z.string() }).strict(),
   z.object({
     op: z.literal("create_shift"),
-    roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }),
-    label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }),
+    roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: "Le nom du poste est obligatoire." }),
+    label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }),
     date: civilDateSchema,
     startTime: clockSchema,
     endTime: clockSchema,

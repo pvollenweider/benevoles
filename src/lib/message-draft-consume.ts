@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
+
+const say = frenchAnswers("messageAnswers")
+
 /**
  * Sending or scheduling a message opened from an assistant's draft (#1742, lot 4) consumes the
  * draft in the same transaction as the history row and the outbox (or the scheduled row): the
@@ -9,7 +13,7 @@
  * the audience the organiser confirmed in the form.
  */
 
-export const DRAFT_GONE = "Ce brouillon a déjà été envoyé, programmé ou supprimé. Rechargez la page."
+export const DRAFT_GONE = say("draftGone")
 
 export class DraftGoneError extends Error {
   constructor() {

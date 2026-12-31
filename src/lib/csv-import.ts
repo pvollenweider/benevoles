@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { parse } from "csv-parse/sync"
 import ExcelJS from "exceljs"
 import { isValidEmailAddress, normalizeEmail } from "./email-address"
-import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX, tooLongMessage } from "./text-limits"
+import { tooLong } from "./text-limit-answer"
+import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX } from "./text-limits"
+
+const say = frenchAnswers("memberAnswers")
 
 export type ParsedMemberRow = {
   /** Line in the file (the header is line 1), for the preview and error messages. */
@@ -83,13 +87,13 @@ function rowToMember(
   const lastName = get("lastName")
 
   if (!firstName && !lastName) {
-    return { ok: false, error: { line: lineNumber, reason: "Prénom et nom manquants" } }
+    return { ok: false, error: { line: lineNumber, reason: say("import.noNames") } }
   }
   if (!firstName) {
-    return { ok: false, error: { line: lineNumber, reason: "Prénom manquant" } }
+    return { ok: false, error: { line: lineNumber, reason: say("import.noFirstName") } }
   }
   if (!lastName) {
-    return { ok: false, error: { line: lineNumber, reason: "Nom manquant" } }
+    return { ok: false, error: { line: lineNumber, reason: say("import.noLastName") } }
   }
 
   const email = get("email") ? normalizeEmail(get("email")!) : undefined
@@ -100,18 +104,18 @@ function rowToMember(
 
   // The same limits as the other ways of adding a member (text-limits.ts). A cell over its limit is
   // reported, never cut: the organiser fixes the file and sees what was typed.
-  const tooLong =
-    firstName.length > MEMBER_NAME_MAX ? tooLongMessage("Le prénom", MEMBER_NAME_MAX)
-    : lastName.length > MEMBER_NAME_MAX ? tooLongMessage("Le nom", MEMBER_NAME_MAX)
-    : phone && phone.length > MEMBER_PHONE_MAX ? tooLongMessage("Le téléphone", MEMBER_PHONE_MAX)
-    : tags.length > MEMBER_TAGS_MAX ? `Trop d'étiquettes : ${MEMBER_TAGS_MAX} au maximum.`
-    : tags.some((t) => t.length > MEMBER_TAG_MAX) ? tooLongMessage("Une étiquette", MEMBER_TAG_MAX)
+  const refused =
+    firstName.length > MEMBER_NAME_MAX ? tooLong("firstName", MEMBER_NAME_MAX)
+    : lastName.length > MEMBER_NAME_MAX ? tooLong("lastName", MEMBER_NAME_MAX)
+    : phone && phone.length > MEMBER_PHONE_MAX ? tooLong("phone", MEMBER_PHONE_MAX)
+    : tags.length > MEMBER_TAGS_MAX ? say("import.tags", { max: MEMBER_TAGS_MAX })
+    : tags.some((t) => t.length > MEMBER_TAG_MAX) ? tooLong("tag", MEMBER_TAG_MAX)
     : null
-  if (tooLong) return { ok: false, error: { line: lineNumber, reason: tooLong } }
+  if (refused) return { ok: false, error: { line: lineNumber, reason: refused } }
 
   // The same rule as the other ways of adding a member: one address, nothing else in the cell.
   if (email && !isValidEmailAddress(email)) {
-    return { ok: false, error: { line: lineNumber, reason: `Email invalide : ${email}` } }
+    return { ok: false, error: { line: lineNumber, reason: say("import.email", { email }) } }
   }
 
   return {

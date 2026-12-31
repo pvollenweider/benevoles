@@ -30,7 +30,7 @@ const patchSchema = z.object({
   email: z.string().trim().toLowerCase().email().optional().nullable().or(z.literal("")),
   phone: z.string().max(MEMBER_PHONE_MAX).optional().nullable(),
   tags: memberTagsSchema.optional(),
-  notes: cappedText(MEMBER_NOTES_MAX, "Les notes").optional().nullable(),
+  notes: cappedText(MEMBER_NOTES_MAX, "memberNotes").optional().nullable(),
   active: z.boolean().optional(),
   availabilityPeriods: availabilitySchema.shape.availabilityPeriods.optional(),
   availabilityNote: availabilitySchema.shape.availabilityNote.optional(),

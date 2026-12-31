@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { frenchAvailability, frenchCollection } from "./availability-answer"
 import { prisma } from "./prisma"
 import { canAdoptBeta } from "./beta-access"
@@ -27,6 +28,8 @@ import { OUTSTANDING_OUTBOX_STATUSES, REMIND_COOLDOWN_MS, RESEND_GUARD_MS, SEND_
 import { AVAILABILITY_LINK_REVOKED_REASON } from "./outbox-address-changed-reason"
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { Tx } from "./registration-capacity"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * The dated availability around the answers (#1146, lot A, owner decisions of 2026-10-29): the
@@ -98,7 +101,7 @@ export async function setAvailabilityOption(db: OrgScopedPrisma, organizationId:
       FROM "Event" e JOIN "Organization" o ON o."id" = e."organizationId"
       WHERE e."id" = ${eventId} AND e."organizationId" = ${organizationId} FOR UPDATE OF e`
     const event = rows[0]
-    if (!event) return { ok: false as const, status: 404 as const, error: "Non trouvé" }
+    if (!event) return { ok: false as const, status: 404 as const, error: common("notFound") }
     const timeZone = event.availabilityTimeZone ?? orgTimeZone({ timeZone: event.timeZone })
     const enabled = wanted.enabled ?? event.availabilityEnabled
     if (enabled && !event.availabilityEnabled && !event.availabilityAdoptedAt && !(await canAdoptBeta(organizationId, "availability", tx))) {
@@ -188,7 +191,7 @@ export async function sendAvailabilityRequests(db: OrgScopedPrisma, eventId: str
       where: { id: eventId },
       select: { id: true, title: true, startDate: true, endDate: true, organizationId: true, availabilityEnabled: true, availabilityDeadline: true, availabilityTimeZone: true, organization: { select: { name: true, slug: true, timeZone: true } } },
     })
-    if (!event) return { ok: false as const, status: 404 as const, error: "Non trouvé" }
+    if (!event) return { ok: false as const, status: 404 as const, error: common("notFound") }
     await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR SHARE`
     if (!event.availabilityEnabled) return { ok: false as const, status: 409 as const, error: frenchAvailability("turnOnFirst") }
     if (!answersOpen(event.availabilityDeadline, now)) return { ok: false as const, status: 409 as const, error: frenchAvailability("reopenFirst") }

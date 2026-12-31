@@ -9,7 +9,11 @@
   "eraseFailed": "L'effacement n'a pas pu être fait. Rien n'a été modifié.",
   "merge": {
     "conflicts": "Des conflits doivent être résolus avant de confirmer la fusion.",
-    "failed": "La fusion n'a pas pu être faite. Rien n'a été modifié."
+    "failed": "La fusion n'a pas pu être faite. Rien n'a été modifié.",
+    "itself": "Impossible de fusionner une fiche avec elle-même.",
+    "already": "Cette fiche a déjà été fusionnée dans une autre.",
+    "erased": "Les données personnelles de cette fiche ont été effacées : elle ne peut pas être fusionnée.",
+    "field": "Champ de fusion inconnu"
   },
   "bulk": {
     "max": "{max} membres au maximum par requête. Envoyez la sélection par lots de {max}.",
@@ -27,6 +31,22 @@
     "changed": "Les membres ont changé depuis l'analyse. Voici l'analyse à jour : vérifiez-la puis confirmez.",
     "notUpdated": "Mise à jour impossible",
     "notCreated": "Création impossible (membre créé entre-temps ?)",
-    "tooManyPreviews": "Trop d'analyses de fichiers cette heure-ci. Réessayez plus tard."
-  }
+    "tooManyPreviews": "Trop d'analyses de fichiers cette heure-ci. Réessayez plus tard.",
+    "noNames": "Prénom et nom manquants",
+    "noFirstName": "Prénom manquant",
+    "noLastName": "Nom manquant",
+    "tags": "Trop d'étiquettes : {max} au maximum.",
+    "email": "Email invalide : {email}",
+    "form": "Envoyez le fichier par le formulaire d'import.",
+    "formUnreadable": "Formulaire d'import illisible.",
+    "fileMissing": "Fichier manquant",
+    "fileTooBig": "Fichier trop volumineux : 2 Mo au plus.",
+    "sheetTooBig": "Fichier trop volumineux une fois décompressé : gardez uniquement la feuille des membres, ou importez un CSV.",
+    "unreadable": "Impossible de lire le fichier : vérifiez qu'il s'agit d'un CSV ou d'un .xlsx.",
+    "empty": "Le fichier est vide",
+    "lines": "Trop de lignes : {max} au plus par import.",
+    "sameEmail": "Même email que la ligne {line}"
+  },
+  "notDeletable": "La fiche ne peut plus être supprimée.",
+  "reportPeriod": "La période est invalide : choisissez une date de début et une date de fin qui la suit."
 }

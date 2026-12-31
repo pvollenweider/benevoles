@@ -24,6 +24,7 @@
  * imported from src/lib modules reachable by client components (see CLAUDE.md).
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { memberDeletionEligibility, type MemberDeletionEligibility } from "./member-deletion"
 import {
@@ -34,6 +35,9 @@ import {
 import { deactivateMemberRecord } from "./member-deactivation-transaction"
 import { cancelOutboxForDeletedMember, openPendingOutbox, type OpenedPendingOutbox } from "./outbox-deletion-cancel"
 import type { LogActor } from "./event-log"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("memberAnswers")
 
 /** The org-scoped client's transaction, and the delegates the shared write needs. */
 type OrgTx = Parameters<Parameters<OrgScopedPrisma["$transaction"]>[0]>[0]
@@ -52,7 +56,7 @@ export interface MemberDeletionResult {
 
 /** Message shown in the 409: the pure rule's reason when it's known, a generic fallback otherwise. */
 function conflictMessage(eligibility: MemberDeletionEligibility): string {
-  return eligibility.eligible ? "La fiche ne peut plus être supprimée." : eligibility.reason
+  return eligibility.eligible ? say("notDeletable") : eligibility.reason
 }
 
 /**
@@ -112,10 +116,10 @@ export async function runMemberDeletion(
   return db.$transaction(async (tx) => {
     // Lock the row first: see the module comment for why this alone closes the sign-up race.
     const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Volunteer" WHERE id = ${id} FOR UPDATE`
-    if (locked.length === 0) throw new MemberDeletionConflictError("Non trouvé", 404)
+    if (locked.length === 0) throw new MemberDeletionConflictError(common("notFound"), 404)
 
     const member = await tx.volunteer.findFirst({ where: { id }, select: { id: true, email: true, active: true, mergedIntoId: true } })
-    if (!member) throw new MemberDeletionConflictError("Non trouvé", 404)
+    if (!member) throw new MemberDeletionConflictError(common("notFound"), 404)
 
     const registrationCount = await tx.registration.count({ where: { volunteerId: id } })
     const eligibility = memberDeletionEligibility(member, registrationCount)

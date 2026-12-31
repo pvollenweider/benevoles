@@ -4,6 +4,9 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
+import { AvailabilityAckError } from "@/lib/availability-assist-data"
+import { swapsOffConfirmText } from "@/lib/shift-swap-data"
+import { swapAckRefusal } from "@/lib/shift-swap-server"
 import { frenchAnswers } from "../answers"
 import { messagesFor, type Messages } from "../messages"
 
@@ -33,7 +36,9 @@ describe.each(VIEWS)("%s", (view) => {
 
   it("holds no sentence that nothing answers", () => {
     const readers = sources.filter((s) => s.includes(`frenchAnswers("${view}")`))
-    expect(texts.map(([key]) => key).filter((key) => !readers.some((s) => s.includes(`("${key}"`)))).toEqual([])
+    // A key with a value in it: say(`restore.cancelledBy.${who}`).
+    const read = (s: string, key: string) => s.includes(`("${key}"`) || s.includes(`(\`${key.slice(0, key.lastIndexOf(".") + 1)}\${`)
+    expect(texts.map(([key]) => key).filter((key) => !readers.some((s) => read(s, key)))).toEqual([])
   })
 })
 
@@ -41,4 +46,23 @@ it("agrees with the number of dates that have sign-ups", () => {
   const say = frenchAnswers("planningAnswers")
   expect(say("rota.withPeople", { count: 1 })).toBe("1 date a déjà des inscrits.")
   expect(say("rota.withPeople", { count: 3 })).toBe("3 dates ont déjà des inscrits.")
+})
+
+describe("counts and choices in the shared modules' answers", () => {
+  it("agrees with the number", () => {
+    expect(swapsOffConfirmText(1)).toBe("1 demande d'échange en cours sera annulée et les bénévoles concernés prévenus par email.")
+    expect(swapsOffConfirmText(2)).toBe("2 demandes d'échange en cours seront annulées et les bénévoles concernés prévenus par email.")
+    const planning = frenchAnswers("planningAnswers")
+    expect(planning("sector.stillUsed", { count: 1 })).toBe("Ce secteur regroupe encore 1 poste : confirmez qu'ils passent dans « Autres postes ».")
+    expect(planning("sector.stillUsed", { count: 4 })).toMatch(/encore 4 postes : /)
+  })
+
+  it("tells an exchange that needs a confirmation for one person or both", () => {
+    const said = (...ids: string[]) => {
+      const result = swapAckRefusal(new AvailabilityAckError(ids.map((volunteerId, i) => ({ volunteerId, shiftId: `s${i}`, key: `k${i}`, state: "outside", said: { state: "outside", ranges: [], totalMinutes: 60, coveredMinutes: 0, outsideMinutes: 60, unknownMinutes: 0, needsAck: true } })) as unknown as AvailabilityAckError["missing"]))
+      return result.ok ? null : result.error
+    }
+    expect(said("a", "a")).toBe("Une des personnes a indiqué ne pas être disponible pendant une partie du créneau qu'elle recevrait : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué.")
+    expect(said("a", "b")).toBe("Les deux personnes ont indiqué ne pas être disponibles pendant une partie du créneau qu'elles recevraient : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué.")
+  })
 })

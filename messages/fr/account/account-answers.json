@@ -10,7 +10,8 @@
     "rules": "Le nouveau mot de passe ne respecte pas les règles : {errors}.",
     "signedOut": "Non authentifié.",
     "wrong": "Le mot de passe actuel est incorrect.",
-    "link": "Lien invalide ou expiré."
+    "link": "Lien invalide ou expiré.",
+    "blocked": "Trop de tentatives avec un mot de passe incorrect. Réessayez dans un quart d'heure."
   },
   "assistant": {
     "organisersOnly": "Réservé aux organisateurs d'une organisation.",
@@ -31,5 +32,11 @@
     "used": "Cette demande est déjà confirmée. Si vous n'avez pas encore choisi votre mot de passe, utilisez le lien de l'email de bienvenue, valable 7 jours. Une fois votre mot de passe choisi, « Mot de passe oublié » sur la page de connexion vous en envoie un nouveau si besoin.",
     "taken": "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».",
     "tooMany": "Trop d'essais. Réessayez dans une heure."
-  }
+  },
+  "secondFactor": {
+    "required": "Double authentification requise : saisissez d'abord le code de votre application.",
+    "signInAgain": "Votre session a expiré. Reconnectez-vous avec votre mot de passe.",
+    "done": "La vérification est déjà faite pour cette session."
+  },
+  "noOrganisation": "Aucune organisation sélectionnée"
 }

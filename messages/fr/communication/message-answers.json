@@ -2,7 +2,12 @@
   "nobodyToInvite": "Aucun membre valide à inviter",
   "testInvitation": {
     "name": "Prénom Nom",
-    "note": "[Ceci est un email de test — les liens sont fictifs]"
+    "note": "[Ceci est un email de test — les liens sont fictifs]",
+    "tooMany": "Cinq emails de test par heure au plus. Réessayez plus tard.",
+    "pending": "Votre espace est en attente de validation : l'email de test ne peut partir qu'à l'adresse d'un organisateur de l'espace qui a confirmé son adresse.",
+    "inactive": "Votre espace est désactivé : aucun email ne part.",
+    "held": "La limite d'envoi de votre espace est atteinte. Réessayez plus tard.",
+    "failed": "Échec de l'envoi de l'email."
   },
   "shiftUnknown": "Créneau introuvable dans cet événement.",
   "nobodySelected": "Personne à qui écrire dans cette sélection.",
@@ -42,5 +47,7 @@
     "tooMany": "Trop de messages envoyés ou programmés cette heure. Réessayez plus tard.",
     "notFound": "Message programmé introuvable",
     "tooLate": "Trop tard : ce message est déjà parti ou a déjà été annulé."
-  }
+  },
+  "sectorUnknown": "Secteur introuvable dans cet événement.",
+  "draftGone": "Ce brouillon a déjà été envoyé, programmé ou supprimé. Rechargez la page."
 }

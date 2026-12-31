@@ -17,6 +17,7 @@
  * an occurrence already `sending` is left to record its own outcome and keeps its rule archived.
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import {
   eventUsesCustomReminderRules,
   isReminderRuleUnit,
@@ -43,6 +44,8 @@ import {
 } from "./reminder-rules-server"
 import { organizationSendingVerdict } from "./notifications/org-send-guard"
 import { seriesRuleFilter } from "./series-reminders"
+
+const common = frenchAnswers("commonAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -166,7 +169,7 @@ export async function saveEventReminderRules(
   now: Date = new Date(),
 ): Promise<SaveEventReminderRulesResult> {
   const exists = await db.event.findFirst({ where: { id: eventId, organizationId }, select: { id: true } })
-  if (!exists) return { ok: false, status: 404, error: "Non trouvé" }
+  if (!exists) return { ok: false, status: 404, error: common("notFound") }
 
   return db.$transaction(async (tx: Db): Promise<SaveEventReminderRulesResult> => {
     // First statement of the transaction: every writer of this event's rules takes the same
@@ -176,7 +179,7 @@ export async function saveEventReminderRules(
       where: { id: eventId, organizationId },
       select: customReminderEventWithRulesSelect,
     })
-    if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+    if (!event) return { ok: false, status: 404, error: common("notFound") }
 
     const before = toRules(event)
     const validation = validateReminderRulesInput(input)
@@ -315,7 +318,7 @@ export async function saveEventReminderRules(
     }
 
     const state = await loadEventReminderRulesState(tx, organizationId, eventId, now)
-    if (!state) return { ok: false, status: 404, error: "Non trouvé" }
+    if (!state) return { ok: false, status: 404, error: common("notFound") }
     const changes = reminderRulesChange(
       { mode: eventUsesCustomReminderRules(before) ? "custom" : "default", rules: before },
       { mode: validation.mode, rules: after },

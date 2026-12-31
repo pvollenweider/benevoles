@@ -22,15 +22,16 @@ import { newShiftsSector } from "@/lib/sector-adoption"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = any
 
 const schema = z.object({
   eventId: z.string(),
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }),
-  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").optional(),
-  description: cappedText(SHIFT_DESCRIPTION_MAX, "La description du créneau").optional(),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: say("shift.roleRequired") }),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").optional(),
+  description: cappedText(SHIFT_DESCRIPTION_MAX, "shiftDescription").optional(),
   date: civilDateSchema,
   startTime: clockSchema,
   endTime: clockSchema,
@@ -39,7 +40,7 @@ const schema = z.object({
   capacity: shiftCapacitySchema,
   // Minimum per shift (#949), the same on every shift of the series.
   minVolunteers: minVolunteersSchema,
-  locationDetails: cappedText(SHIFT_LOCATION_DETAILS_MAX, "Le lieu de rendez-vous").optional(),
+  locationDetails: cappedText(SHIFT_LOCATION_DETAILS_MAX, "meetingPoint").optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   contactName: z.string().max(SHIFT_CONTACT_NAME_MAX).optional().nullable(),

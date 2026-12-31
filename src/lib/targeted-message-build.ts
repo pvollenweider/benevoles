@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { NotificationPayload } from "./notifications/types"
 import { fmtRange } from "./gantt-utils"
@@ -12,6 +13,8 @@ import { eventPublicUrl } from "./urls"
 import { LIVE_STATUSES } from "./registration-capacity"
 import { loadSectorFilter } from "./sector-filter-data"
 import { formatCalendarDay } from "./utils"
+
+const say = frenchAnswers("messageAnswers")
 
 const fmtDate = formatCalendarDay
 
@@ -42,7 +45,7 @@ export type TargetedBuild = {
   payloadFor: (r: Target, dedupeKey: string) => NotificationPayload
 }
 
-export const SECTOR_AUDIENCE_NOT_FOUND = "Secteur introuvable dans cet événement."
+export const SECTOR_AUDIENCE_NOT_FOUND = say("sectorUnknown")
 
 /**
  * Whether `sectorId` (an id or « autres ») is a sector audience the event offers now (#1170): the

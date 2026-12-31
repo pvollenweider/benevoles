@@ -9,10 +9,13 @@
  * Runs inside the caller's transaction. Server only (takes a Prisma transaction client).
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { decideReview } from "@/lib/org-review"
 import { logOperator, organizationTarget } from "@/lib/operator-log"
 import type { OperatorLogInput } from "@/lib/operator-log"
+
+const common = frenchAnswers("commonAnswers")
 
 export type RefuseOrganizationInput = {
   organizationId: string
@@ -48,7 +51,7 @@ export async function refuseOrganization(
       outboundEmailApprovedAt: true,
     },
   })
-  if (!current) return { refused: false, status: 404, error: "Organisation non trouvée" }
+  if (!current) return { refused: false, status: 404, error: common("orgNotFound") }
   const again = decideReview(current, "refuse")
   if (!again.ok) return { refused: false, status: again.status, error: again.error }
 

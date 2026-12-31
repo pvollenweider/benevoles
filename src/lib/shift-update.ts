@@ -8,6 +8,7 @@
  * its transaction and delivers after the commit. Logging stays with the caller.
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import { z } from "zod"
 import { placeChoiceProblem } from "@/lib/places"
 import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
@@ -32,13 +33,15 @@ import { formatCalendarDay } from "./utils"
 import { frenchShiftProblem } from "./shift-problem-answer"
 import { frenchPlaces } from "./places-answer"
 
+const say = frenchAnswers("planningAnswers")
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
 
 export const shiftUpdateSchema = z.object({
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }).optional(),
-  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }).optional(),
-  description: cappedText(SHIFT_DESCRIPTION_MAX, "La description du créneau").optional().nullable(),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: say("shift.roleRequired") }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: say("shift.labelRequired") }).optional(),
+  description: cappedText(SHIFT_DESCRIPTION_MAX, "shiftDescription").optional().nullable(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),
   endTime: clockSchema.optional(),
@@ -46,14 +49,14 @@ export const shiftUpdateSchema = z.object({
   // Minimum per shift (#949): null removes it; checked against the places it will have.
   minVolunteers: minVolunteersSchema,
   status: z.enum(["open", "full", "closed", "cancelled"]).optional(),
-  locationDetails: cappedText(SHIFT_LOCATION_DETAILS_MAX, "Le lieu de rendez-vous").optional().nullable(),
+  locationDetails: cappedText(SHIFT_LOCATION_DETAILS_MAX, "meetingPoint").optional().nullable(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   contactName: z.string().max(SHIFT_CONTACT_NAME_MAX).optional().nullable(),
   contactPhone: z.string().max(SHIFT_CONTACT_PHONE_MAX).optional().nullable(),
   instructions: z.string().max(SHIFT_INSTRUCTIONS_MAX).optional().nullable(),
   displayOrder: z.number().int().optional(),
-  internalNotes: cappedText(SHIFT_INTERNAL_NOTES_MAX, "Les notes internes").optional().nullable(),
+  internalNotes: cappedText(SHIFT_INTERNAL_NOTES_MAX, "internalNotes").optional().nullable(),
   waitlistEnabled: z.boolean().optional(),
   requiresApproval: z.boolean().optional(),
   minAge: z.number().int().min(0).max(120).nullable().optional(),

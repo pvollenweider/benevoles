@@ -16,5 +16,26 @@
   "nothingToChange": "Rien à modifier.",
   "forbidden": "Accès refusé",
   "orgNotFound": "Organisation non trouvée",
-  "unauthorized": "Non autorisé"
+  "unauthorized": "Non autorisé",
+  "tooLong": {
+    "title": "Le titre : {max} caractères au maximum.",
+    "description": "La description : {max} caractères au maximum.",
+    "location": "Le lieu : {max} caractères au maximum.",
+    "instructions": "Les informations pratiques : {max} caractères au maximum.",
+    "confirmation": "Le message de confirmation : {max} caractères au maximum.",
+    "roleName": "Le nom du poste : {max} caractères au maximum.",
+    "shiftLabel": "Le libellé du créneau : {max} caractères au maximum.",
+    "shiftDescription": "La description du créneau : {max} caractères au maximum.",
+    "meetingPoint": "Le lieu de rendez-vous : {max} caractères au maximum.",
+    "internalNotes": "Les notes internes : {max} caractères au maximum.",
+    "memberNotes": "Les notes : {max} caractères au maximum.",
+    "charter": "La convention : {max} caractères au maximum.",
+    "firstName": "Le prénom : {max} caractères au maximum.",
+    "lastName": "Le nom : {max} caractères au maximum.",
+    "phone": "Le téléphone : {max} caractères au maximum.",
+    "tag": "Une étiquette : {max} caractères au maximum.",
+    "showName": "Le nom du spectacle : {max} caractères au maximum."
+  },
+  "invalidFields": "Données invalides ({fields}).",
+  "tooMany": "Trop de tentatives."
 }

@@ -6,7 +6,9 @@
     "inviter": "Un propriétaire de l'organisation",
     "notRevoked": "La révocation n'a pas pu être faite. Rien n'a été modifié. Réessayez.",
     "inactive": "Cet accès n'est plus actif.",
-    "activated": "Ce compte est déjà activé."
+    "activated": "Ce compte est déjà activé.",
+    "alreadyAdmin": "Cette personne fait déjà partie de l'équipe d'administration de votre organisation : elle n'a pas besoin d'un accès accueil.",
+    "deactivated": "Ce compte accueil a été désactivé."
   },
   "handover": "Indiquez s'il faut valider ou refuser la passation.",
   "notFound": "Inscription introuvable",
@@ -20,7 +22,11 @@
   },
   "swap": {
     "decision": "Indiquez s'il faut valider ou refuser l'échange.",
-    "mode": "Indiquez s'il faut activer ou non les échanges de créneaux."
+    "mode": "Indiquez s'il faut activer ou non les échanges de créneaux.",
+    "offConfirm": "{count, plural, one {1 demande d''échange en cours sera annulée} other {{count} demandes d''échange en cours seront annulées}} et les bénévoles concernés prévenus par email.",
+    "notAdoptable": "Les échanges de créneaux ne peuvent pas être activés pour cette organisation.",
+    "erased": "Bénévole effacé",
+    "outside": "{count, plural, one {Une des personnes a indiqué ne pas être disponible pendant une partie du créneau qu''elle recevrait} other {Les deux personnes ont indiqué ne pas être disponibles pendant une partie du créneau qu''elles recevraient}} : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué."
   },
   "tasks": {
     "closed": "Les tâches de ce créneau ne peuvent plus être cochées.",
@@ -38,5 +44,19 @@
   },
   "noPlace": "Cette inscription n'occupe pas de place : rien à retirer.",
   "inactive": "Cette inscription n'est plus active.",
-  "noEmail": "Aucun email enregistré pour ce bénévole."
+  "noEmail": "Aucun email enregistré pour ce bénévole.",
+  "restore": {
+    "notCancelled": "Cette inscription n'est pas annulée.",
+    "notRestorable": "Seule une place confirmée ou une demande annulée peut être rétablie.",
+    "shiftCancelled": "Ce créneau est annulé\u00a0: rien n'a été fait. Rouvrez d'abord le créneau.",
+    "started": "Ce créneau a déjà commencé.",
+    "otherSignup": "Cette personne a une autre inscription en cours sur ce créneau.",
+    "alreadyLive": "Cette personne a déjà une inscription en cours sur ce créneau.",
+    "cancelledBy": {
+      "volunteer": "Annulée par la personne le {day} à {time}",
+      "admin": "Annulée par l'organisation le {day} à {time}",
+      "other": "Annulée le {day} à {time}"
+    }
+  },
+  "alreadySettled": "Cette demande a déjà été traitée ou annulée. Rechargez la page."
 }

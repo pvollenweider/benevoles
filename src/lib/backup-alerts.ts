@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { frenchHealth } from "./health-answer"
 import { JOBS, type JobName } from "./job-runs"
 import { assessJob, assessRestoreTest, type JobRunFacts } from "./health-view"
 import { siteName } from "./site"
+
+const say = frenchAnswers("operatorAnswers")
 
 /**
  * F-04: automatic alerts for the backups. The nightly cleanup runs after both backup CronJobs
@@ -52,8 +55,8 @@ export function backupAlerts(
 
     alerts.push({
       key: `backup-alert:${job}:${day}`,
-      title: `${siteName()} : ${frenchHealth(`jobs.${job}`)} à vérifier`,
-      message: `${item.detail} Page de santé : ${healthUrl}`,
+      title: say("backup.title", { site: siteName(), job: frenchHealth(`jobs.${job}`) }),
+      message: say("backup.message", { detail: item.detail, url: healthUrl }),
       priority: 4,
       url: healthUrl,
     })

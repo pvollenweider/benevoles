@@ -27,5 +27,39 @@
     "emailTaken": "Cet email est déjà utilisé."
   },
   "signupSwitch": "Indiquez s'il faut fermer ou rouvrir les inscriptions.",
-  "twoFactorOff": "La double authentification n'est pas activée sur ce compte."
+  "twoFactorOff": "La double authentification n'est pas activée sur ce compte.",
+  "security": {
+    "on": {
+      "title": "Double authentification activée",
+      "message": "Un compte super admin vient d'activer la double authentification. Si ce n'est pas vous, réinitialisez-la et changez le mot de passe."
+    },
+    "codeUsed": {
+      "title": "Code de secours utilisé",
+      "message": "Un code de secours vient de servir à se connecter à un compte super admin. Si ce n'est pas vous, réinitialisez la double authentification et changez le mot de passe."
+    },
+    "newCodes": {
+      "title": "Nouveaux codes de secours",
+      "message": "De nouveaux codes de secours viennent d'être créés pour un compte super admin ; les anciens ne fonctionnent plus."
+    },
+    "reset": {
+      "title": "Double authentification réinitialisée",
+      "message": "La double authentification d'un compte super admin vient d'être réinitialisée depuis le serveur. La prochaine connexion demandera de l'activer à nouveau."
+    }
+  },
+  "block": {
+    "kind": "Choisissez ce qui est bloqué : une adresse, un domaine ou une adresse IP.",
+    "reason": "Indiquez la raison du blocage ({min} à {max} caractères).",
+    "email": "Indiquez une adresse email complète, par exemple nom@exemple.org.",
+    "domain": "Indiquez un nom de domaine, par exemple exemple.org.",
+    "common": "{domain} est utilisé par beaucoup de personnes : le bloquer empêche toutes de s'inscrire. Cochez la confirmation pour le bloquer quand même.",
+    "ip": "Indiquez une adresse IP, par exemple 203.0.113.7.",
+    "days": "Une adresse IP se bloque de 1 à {max} jours."
+  },
+  "reviewDecision": "Décision inconnue : valider ou refuser.",
+  "pending": "{count, plural, one {1 espace attend} other {{count} espaces attendent}} une validation.",
+  "pendingLate": "{count, plural, one {1 espace attend} other {{count} espaces attendent}} une validation, dont {late} depuis plus de 24 heures.",
+  "backup": {
+    "title": "{site} : {job} à vérifier",
+    "message": "{detail} Page de santé : {url}"
+  }
 }

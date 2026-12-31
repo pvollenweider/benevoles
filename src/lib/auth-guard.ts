@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { hasLevel, isFrontDeskRole, OWNER_ONLY_MESSAGE, type Level } from "./permissions"
 import { NextResponse } from "next/server"
 import type { Session } from "next-auth"
@@ -17,14 +18,17 @@ import { loadFrontDeskGrant, type FrontDeskGrant } from "./front-desk-access"
 import { FRONT_DESK_HOME } from "./front-desk-pages"
 import { superAdminOrgCookie } from "./super-admin-org-cookie"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("accountAnswers")
+
 type GuardError = NextResponse
 
 function unauthorized(): GuardError {
-  return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  return NextResponse.json({ error: common("unauthorized") }, { status: 401 })
 }
 
 function forbidden(): GuardError {
-  return NextResponse.json({ error: "Accès refusé" }, { status: 403 })
+  return NextResponse.json({ error: common("forbidden") }, { status: 403 })
 }
 
 /**
@@ -82,7 +86,7 @@ async function orgSessionOf(session: Session, level: Level) {
   if (!organizationId && session.user?.role === "super_admin") {
     organizationId = await resolveSuperAdminOrg()
     if (!organizationId) {
-      return NextResponse.json({ error: "Aucune organisation sélectionnée" }, { status: 409 })
+      return NextResponse.json({ error: say("noOrganisation") }, { status: 409 })
     }
   }
   if (!organizationId) return forbidden()
