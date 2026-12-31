@@ -44,7 +44,7 @@ Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`french
 
 Une phrase qu'une route de la partie bénévole renvoie sans valeur à y mettre (refus, « Demande enregistrée… ») est dans `replies.json`, écrite une seule fois. La route répond avec `refused("notFound")`, `refusedResponse("notFound", 404)` ou `accepted("linkSent")` (`src/lib/route-replies.ts`) : la phrase française dans `error` ou `message`, et son code dans `reply`. La page affiche la sienne avec `replyText(data, t)` (`src/i18n/reply.ts`) ; pour un code qu'elle ne connaît pas, elle montre la phrase du serveur, marquée `lang="fr"`.
 
-Un refus qui dépend de valeurs, ou que la page explique avec ses propres mots, garde son code et ses données (`refusal`, `code`, `reason`). Reste à passer par là : `/passation/[token]`, les raisons d'un échange, les confirmations par email et l'inscription elle-même, qui a déjà `refusal`.
+Un refus qui dépend de valeurs, ou que la page explique avec ses propres mots, garde son code et ses données (`refusal`, `code`, `reason`). Les routes des confirmations par email et de l'inscription gardent leur phrase française pour une page ouverte avant un déploiement : leurs pages disent la leur d'après `code` ou `refusal`. Les fichiers de calendrier (`calendar.ics`) répondent en français, à l'application de calendrier.
 
 ## La fausse langue
 
@@ -89,10 +89,11 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : « Avant ta mission » (`mission-brief.json`) et les infos pratiques d'un créneau, communes à la page d'événement (`shift-info.json`, déjà lu par les emails) : lieu, carte, contact, consigne, repas, numéros d'urgence.
 - Fait : « Les mots de l'équipe » (`team-notes.json`). La route nomme ses refus par un code (`empty`, `too_long`, `closed`, `gone`) ; pour un autre, la carte montre la phrase du serveur, marquée `lang="fr"`. Les textes de l'organisateur restent dans `team-notes-copy.ts`.
 - Fait : « Qui est inscrit » (`shift-roster.json`). La route nomme ses refus par un code (`closed`, `minor`). Les textes de l'organisateur et la mémoire des anciens consentements restent dans `shift-roster-text.ts`.
-- Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé restent des phrases du serveur, marquées en français : les emails et l'écran des organisateurs les partagent.
+- Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé y sont aussi (`reason`, choisies dans `src/lib/shift-swap-reasons.ts`) : les emails et l'écran des organisateurs lisent les mêmes, en français (`src/lib/shift-swap-refusal.ts`).
 - Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes viennent de `replies.json`.
 - Fait : les tâches des créneaux et « Mes limites » (`my-page.json`). Leurs composants sont partagés avec les organisateurs, dont les textes restent dans le code.
 - Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
+- Fait : la page « Proposition de reprise » d'une passation, `/passation/[token]` (`handover.json`, choisie dans `src/lib/series-handover-page.ts`). Le serveur nomme chaque champ à corriger par un code. Reste : son chemin dans `TRANSLATED_PATHS`, avec les dates.
 - Fait : le rythme d'une activité régulière (« chaque mardi », « le 1er samedi du mois »), dans `rhythm.json` (`src/lib/rhythm-texts.ts`, `useRhythm`), pour les pages et les emails, et « Hors bénévolat » sur ses dates. Les écrans des organisateurs lisent encore `describeWeekdays` : un test vérifie que les mots sont les mêmes. Reste : les dates, encore en français partout.
 
 ## Emails aux bénévoles
@@ -111,7 +112,7 @@ Tous leurs modèles sont dans le catalogue. Le message ciblé (`targeted-message
 - Infos pratiques d'un créneau : marquer `lang` sur le titre des pages « À lire avant ton créneau » et prendre leur « : » dans le catalogue (`ReadBeforeLinks.tsx`), et marquer le lieu dans le nom du lien vers la carte (`MapLink.tsx`).
 - « Les mots de l'équipe » : marquer le nom du poste dans le nom des boutons et du champ. Une traduction garde les mots visibles ensemble et hors de `<sr>`.
 - « Qui est inscrit » : traduire `spokenName` comme dans `signup-fields.json`, et garder `error.choice` différent des autres erreurs (la carte le reconnaît à son texte).
-- « Échanger un créneau » : donner à la carte ses propres textes pour les raisons du serveur (`swapRefusalMessage`), et marquer en français le créneau dans l'annonce « ton créneau est maintenant … », les dates limites (`{until}`) et le nom de l'association.
+- « Échanger un créneau » : marquer en français le créneau dans l'annonce « ton créneau est maintenant … », les dates limites (`{until}`) et le nom de l'association.
 - Tâches des créneaux : marquer en français le nom de la tâche dans l'erreur d'une case.
 - Récapitulatif mensuel d'une activité régulière : le mois suit « de » sans élision (« de août »).
 - Rythme d'une activité régulière (`rhythm.json`) : pour une langue où les mots autour du jour s'accordent avec lui (italien « il lunedì », « la domenica »), passer aussi le numéro du jour à la phrase.

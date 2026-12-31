@@ -37,5 +37,19 @@
   "handoverOwnAddress": "C'est ta propre adresse : indique celle de la personne qui reprend le créneau.",
   "handoverExists": "Une proposition est déjà en cours pour cette série. Retire-la d'abord pour en faire une autre.",
   "handoverNothingAhead": "Il ne reste aucune date confirmée à passer dans cette série.",
-  "handoverTooMany": "Tu as déjà fait plusieurs propositions aujourd'hui. Réessaie demain."
+  "handoverTooMany": "Tu as déjà fait plusieurs propositions aujourd'hui. Réessaie demain.",
+  "swapNotFound": "Demande d'échange introuvable.",
+  "swapUnavailable": "Les échanges de créneaux ne sont pas disponibles pour cet événement.",
+  "swapBusy": "Ce créneau fait déjà partie d'une autre demande d'échange : retire-la d'abord.",
+  "swapOfferGone": "Ta proposition d'échange n'est plus en cours.",
+  "swapDeclined": "Ta proposition a déjà été refusée pour cette demande.",
+  "swapOfferNotPossible": "Cet échange n'est pas possible avec ce créneau. Propose un autre de tes créneaux.",
+  "swapApplied": "Cet échange a déjà été effectué.",
+  "swapApproval": "Cet échange doit encore être validé.",
+  "swapOffered": "Une proposition attend déjà une réponse pour cette demande.",
+  "swapOpen": "Cette demande attend encore une proposition.",
+  "swapExpired": "Cette demande d'échange a expiré.",
+  "swapNotDone": "Cet échange n'a pas eu lieu.",
+  "swapImpossible": "Cet échange ne peut plus être effectué.",
+  "tooManyWait": "Trop de tentatives. Attends quelques minutes, puis réessaie."
 }

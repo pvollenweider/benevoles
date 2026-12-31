@@ -91,6 +91,24 @@ describe("« Échanger un créneau » in another language", () => {
     expect(french(await show(v, "de"))).toEqual(["Bar, Soir, jeudi 4 juillet, de 10h à 12h", "cet échange crée un conflit d'horaire"])
   })
 
+  it("says its own sentence for a reason it knows, after an end or a refusal", async () => {
+    const v = view([swap("impossible", { endMessage: "Autre.", endReason: "overlap" })], others)
+    for (const [body, said] of [
+      [{ code: "deadline", error: "Autre." }, "Le délai pour cet échange est passé."],
+      [{ code: "not_possible", reply: "swapOfferNotPossible", error: "Autre." }, "Cet échange n'est pas possible avec ce créneau. Propose un autre de tes créneaux."],
+      [{ reply: "swapExpired", error: "Autre." }, "Cette demande d'échange a expiré."],
+    ] as const) {
+      serve(v, 409, body)
+      const c = await show(v, "de")
+      expect(c).toHaveTextContent("L'échange ne peut plus être effectué : cet échange crée un conflit d'horaire. Tu conserves ton créneau.")
+      expect(french(c)).not.toContain("cet échange crée un conflit d'horaire")
+      press(c, "Je cherche")
+      await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(said))
+      expect(screen.getByRole("alert")).not.toHaveAttribute("lang")
+      cleanup()
+    }
+  })
+
   it("marks the server's sentence only when the card has none of its own", async () => {
     const v = view([], others)
     serve(v, 409, { code: "busy", error: "Ce créneau est déjà pris." })

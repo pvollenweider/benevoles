@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import type { EventKind } from "@/lib/event-kind"
+import { useLocale, useMessages, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import ModalShell from "@/components/admin/ModalShell"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
@@ -16,17 +17,16 @@ import { titleWithSiteName } from "@/lib/document-title"
 import type { HandoverRefusal } from "@/lib/series-handover"
 import type { HandoverNeeds, HandoverProfileError } from "@/lib/series-handover-profile"
 import {
-  DATE_MARK_TEXT, HANDOVER_PAGE_TEXT as T, HANDOVER_PAGE_TITLES, datesHeading, datesWithChanges, dayLine, deadlineSentence,
-  documentTitleFor, droppedSentence, keptSentence, offerTitle, previewSentences, refusalText, refuseQuestion, slotLine,
+  datesWithChanges, dayLine, documentTitleFor, droppedSentence, keptSentence, previewSentences, profileErrorText, refusalText, refuseQuestion, slotLine,
   type HandoverPageState,
 } from "@/lib/series-handover-page"
+import { absenceDay } from "@/lib/volunteer-absence-copy"
 
 type Days = { transfer: string[]; kept: string[]; dropped: string[] }
 type Offer = {
   kind: "offer"
   holderName: string
   eventTitle: string
-  eventKind: EventKind
   organizationName: string
   roleName: string
   startTime: string
@@ -79,6 +79,11 @@ function focusField(id: string) {
  * summary; a refusal by the rules is said in an alert, focus staying on the button.
  */
 export default function HandoverPage() {
+  const t = useTranslations("handover")
+  const tErrors = useTranslations("signupErrors")
+  const tCommon = useTranslations("common")
+  const { footer } = useMessages()
+  const ownLang = frenchLang(useLocale())
   const params = useParams()
   const token = params.token as string
   const url = tokenPath("/api/public/passation", token)
@@ -133,8 +138,8 @@ export default function HandoverPage() {
   }, [url, load, enter])
 
   useEffect(() => {
-    document.title = titleWithSiteName(documentTitleFor(state, offer?.holderName))
-  }, [state, offer])
+    document.title = titleWithSiteName(documentTitleFor(state, t, offer?.holderName))
+  }, [state, offer, t])
 
   async function retry() {
     if (busy) return
@@ -143,7 +148,7 @@ export default function HandoverPage() {
     const l = await load()
     setBusy(null)
     // Still failing: focus stays on the button, the status says so.
-    if (l.state === state) { setRetryStatus(T.retryFailed); return }
+    if (l.state === state) { setRetryStatus(t("retry.failed")); return }
     enter(l.state, l.offer)
   }
 
@@ -183,10 +188,10 @@ export default function HandoverPage() {
   /** What every POST answer can mean apart from its own outcome. */
   function common(res: Awaited<ReturnType<typeof post>>, at: "answer" | "refuse" = "answer"): boolean {
     // Focus stays on the button pressed (still in the page); the alert says what happened.
-    if (!res) { setFailure({ text: T.requestFailed, at }); return true }
-    if (res.status === 429) { setFailure({ text: T.requestTooMany, at }); return true }
+    if (!res) { setFailure({ text: t("failed"), at }); return true }
+    if (res.status === 429) { setFailure({ text: t("tooMany"), at }); return true }
     if (res.status === 404 || res.data?.kind === "gone") { enter("gone"); return true }
-    if (!res.data || res.status >= 400) { setFailure({ text: T.requestFailed, at }); return true }
+    if (!res.data || res.status >= 400) { setFailure({ text: t("failed"), at }); return true }
     return false
   }
 
@@ -210,7 +215,7 @@ export default function HandoverPage() {
         const errors = (data.errors as HandoverProfileError[]) ?? []
         setNeeds(data.needs as HandoverNeeds)
         // Nothing to point at (the questions changed meanwhile): say so rather than nothing.
-        if (errors.length === 0) { setResult(null); setFailure({ text: T.requestFailed, at: "answer" }); return }
+        if (errors.length === 0) { setResult(null); setFailure({ text: t("failed"), at: "answer" }); return }
         show({ kind: "errors", errors })
         return
       }
@@ -270,54 +275,60 @@ export default function HandoverPage() {
       <main className="flex-1 bg-gray-50 px-4 py-8">
         <div className="max-w-lg mx-auto space-y-4">{children}</div>
       </main>
-      <div className="px-4"><OrgPageFooter /></div>
+      <div className="px-4"><OrgPageFooter texts={footer} /></div>
     </>
   )
 
-  if (state === "loading") return shell(<p role="status" className="text-sm text-gray-700">{T.loading}</p>)
+  if (state === "loading") return shell(<p role="status" className="text-sm text-gray-700">{t("state.loading")}</p>)
 
   if (state !== "offer" || !offer || !needs) {
-    const words: Record<Exclude<HandoverPageState, "offer" | "loading">, string> = {
-      waiting: T.waiting, applied: T.applied, refused_by_you: T.refusedByYou, gone: T.gone, too_many: T.tooMany, offline: T.offline,
-    }
     const s = state === "offer" ? "gone" : state
     return shell(
       <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3" data-handover-state={s}>
-        <h1 ref={titleRef} tabIndex={-1} className={h1}>{HANDOVER_PAGE_TITLES[s]}</h1>
-        <p className="text-sm text-gray-700">{words[s]}</p>
+        <h1 ref={titleRef} tabIndex={-1} className={h1}>{t(`titles.${s}`)}</h1>
+        <p className="text-sm text-gray-700">{t(`state.${s}`)}</p>
         {(s === "offline" || s === "too_many") && (
           <>
             <button type="button" onClick={() => void retry()} aria-disabled={busy === "retry" || undefined} className={PRIMARY}>
-              {busy === "retry" ? T.retrying : T.retry}
+              {busy === "retry" ? t("retry.sending") : t("retry.action")}
             </button>
             <p role="status" className={retryStatus ? "text-sm text-gray-800" : "sr-only"}>{retryStatus}</p>
           </>
         )}
         {(s === "gone" || s === "refused_by_you") && (
-          <p className="text-sm"><Link href="/" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">{T.home}</Link></p>
+          <p className="text-sm"><Link href="/" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">{t("home")}</Link></p>
         )}
       </div>,
     )
   }
 
   const now = today()
-  const errors = result?.kind === "errors" ? result.errors : []
-  const errorOf = (id: string) => errors.find((e) => errorKey(e) === id)?.message
-  const questionErrors = new Map(errors.flatMap((e) => ("questionId" in e ? [[e.questionId, e.message] as const] : [])))
-  const kept = keptSentence(offer.days.kept, offer.holderName, now)
-  const dropped = droppedSentence(offer.days.dropped, now)
+  const errors = (result?.kind === "errors" ? result.errors : []).map((e) => ({ key: errorKey(e), questionId: "questionId" in e ? e.questionId : null, ...profileErrorText(e, t, tErrors) }))
+  const errorOf = (id: string) => errors.find((e) => e.key === id)
+  const questionErrors = new Map(errors.flatMap((e) => (e.questionId === null ? [] : [[e.questionId, e.text] as const])))
+  const kept = keptSentence(offer.days.kept, offer.holderName, now, t)
+  const dropped = droppedSentence(offer.days.dropped, now, t)
   const asks = needs.name || needs.phone || !!needs.birthDate || needs.questions.length > 0 || needs.convention
+
+  const errorLine = (id: string) => {
+    const e = errorOf(id)
+    return e && (
+      <p id={`${id}-error`} className="text-xs text-red-700 mt-1">
+        {t.rich("form.error", { label: (chunks) => <span className="font-medium">{chunks}</span>, message: () => <span lang={e.french ? ownLang : undefined}>{e.text}</span> })}
+      </p>
+    )
+  }
 
   /** A text field with its own error line, tied by aria-describedby (with its hint when it has one). */
   const field = (id: string, label: string, input: React.InputHTMLAttributes<HTMLInputElement>, hint?: string) => {
-    const message = errorOf(id)
-    const describedBy = [hint ? `${id}-hint` : null, message ? `${id}-error` : null].filter(Boolean).join(" ") || undefined
+    const refused = !!errorOf(id)
+    const describedBy = [hint ? `${id}-hint` : null, refused ? `${id}-error` : null].filter(Boolean).join(" ") || undefined
     return (
       <div className={SCROLL}>
         <label htmlFor={id} className={LABEL}>{label}</label>
         {hint && <p id={`${id}-hint`} className="text-xs text-gray-700 mt-0.5">{hint}</p>}
-        <input id={id} {...input} required aria-invalid={!!message} aria-describedby={describedBy} className={INPUT} />
-        {message && <p id={`${id}-error`} className="text-xs text-red-700 mt-1"><span className="font-medium">Erreur :</span> {message}</p>}
+        <input id={id} {...input} required aria-invalid={refused} aria-describedby={describedBy} className={INPUT} />
+        {errorLine(id)}
       </div>
     )
   }
@@ -331,26 +342,26 @@ export default function HandoverPage() {
       {shell(
         <>
           <div className="space-y-1">
-            <h1 ref={titleRef} tabIndex={-1} className={h1}>{offerTitle(offer.holderName)}</h1>
+            <h1 ref={titleRef} tabIndex={-1} className={h1}>{t("offer.title", { name: offer.holderName })}</h1>
             <p className="text-sm text-gray-700 break-words">
-              <span>{slotLine(offer)}</span><span aria-hidden="true"> · </span><span className="sr-only">, </span>
+              <span>{slotLine(offer, t)}</span><span aria-hidden="true"> · </span><span className="sr-only">, </span>
               <span>{offer.eventTitle}</span><span aria-hidden="true"> · </span><span className="sr-only">, </span>
               <span>{offer.organizationName}</span>
             </p>
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2 text-sm text-gray-800">
-            <p className="font-medium text-gray-900">{deadlineSentence(offer.expiresDay, now)}</p>
-            {offer.approval && <p>{T.approval}</p>}
+            <p className="font-medium text-gray-900">{t("offer.deadline", { day: absenceDay(offer.expiresDay, now) })}</p>
+            {offer.approval && <p>{t("offer.approval")}</p>}
           </div>
 
           <section aria-labelledby="ho-dates" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2">
-            <h2 id="ho-dates" className="text-base font-semibold text-gray-900">{datesHeading(offer.days.transfer.length)}</h2>
+            <h2 id="ho-dates" className="text-base font-semibold text-gray-900">{t("offer.dates", { count: offer.days.transfer.length })}</h2>
             <ul role="list" className="space-y-1 text-sm text-gray-900" data-handover-days="1">
               {shownDays.map(({ day, mark }) => (
                 <li key={day} className={mark === "removed" ? "text-gray-600 line-through" : undefined}>
                   {dayLine(day, now)}
-                  {mark && <span className="no-underline ml-1 font-medium text-gray-900">({DATE_MARK_TEXT[mark]})</span>}
+                  {mark && <span className="no-underline ml-1 font-medium text-gray-900">({t(`offer.mark.${mark}`)})</span>}
                 </li>
               ))}
             </ul>
@@ -359,22 +370,22 @@ export default function HandoverPage() {
           </section>
 
           <section aria-labelledby="ho-answer" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-4">
-            <h2 id="ho-answer" className="text-base font-semibold text-gray-900">{asks ? T.formHeading : "Ta réponse"}</h2>
+            <h2 id="ho-answer" className="text-base font-semibold text-gray-900">{asks ? t("form.title") : t("form.answer")}</h2>
             {asks && (
               <form noValidate onSubmit={(e) => { e.preventDefault(); void preview() }} className="space-y-4">
-                <p className="text-sm text-gray-700">{T.formIntro} Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».</p>
+                <p className="text-sm text-gray-700">{t("form.intro")}</p>
                 <div ref={firstFieldRef} className="space-y-4">
                   {needs.name && (
                     <>
-                      {field(FIELD_ID.firstName, "Prénom", { type: "text", autoComplete: "given-name", value: profile.firstName, onChange: (e) => edit({ firstName: e.target.value }) })}
-                      {field(FIELD_ID.lastName, "Nom", { type: "text", autoComplete: "family-name", value: profile.lastName, onChange: (e) => edit({ lastName: e.target.value }) })}
+                      {field(FIELD_ID.firstName, t("form.firstName"), { type: "text", autoComplete: "given-name", value: profile.firstName, onChange: (e) => edit({ firstName: e.target.value }) })}
+                      {field(FIELD_ID.lastName, t("form.lastName"), { type: "text", autoComplete: "family-name", value: profile.lastName, onChange: (e) => edit({ lastName: e.target.value }) })}
                     </>
                   )}
-                  {needs.phone && field(FIELD_ID.phone, "Téléphone", { type: "tel", autoComplete: "tel", inputMode: "tel", value: profile.phone, onChange: (e) => edit({ phone: e.target.value }) })}
+                  {needs.phone && field(FIELD_ID.phone, t("form.phone"), { type: "tel", autoComplete: "tel", inputMode: "tel", value: profile.phone, onChange: (e) => edit({ phone: e.target.value }) })}
                   {needs.birthDate && field(
-                    FIELD_ID.birthDate, "Date de naissance",
+                    FIELD_ID.birthDate, t("form.birthDate"),
                     { type: "date", autoComplete: "bday", value: profile.birthDate, onChange: (e) => edit({ birthDate: e.target.value }) },
-                    needs.birthDate.map((b) => `Âge minimum\u00a0: ${b.minAge} ans pour ${b.roleName}.`).join(" "),
+                    needs.birthDate.map((b) => t("form.minAge", { age: String(b.minAge), role: b.roleName })).join(" "),
                   )}
                   {needs.questions.length > 0 && (
                     <div className="space-y-4">
@@ -400,46 +411,44 @@ export default function HandoverPage() {
                           className="mt-0.5 h-5 w-5 rounded border-gray-500 text-blue-600 cursor-pointer"
                         />
                         <span id="ho-convention-text" className="text-sm text-gray-700">
-                          <label htmlFor={FIELD_ID.convention} className="cursor-pointer py-1">J&apos;ai lu et j&apos;accepte la</label>{" "}
-                          <button ref={charterTriggerRef} type="button" onClick={() => setShowCharter(true)} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">
-                            convention des bénévoles
-                          </button>
+                          {t.rich("convention.accept", {
+                            label: (chunks) => <label htmlFor={FIELD_ID.convention} className="cursor-pointer py-1">{chunks}</label>,
+                            button: (chunks) => <button ref={charterTriggerRef} type="button" onClick={() => setShowCharter(true)} className="text-blue-700 underline underline-offset-2 hover:text-blue-900">{chunks}</button>,
+                          })}
                           <span aria-hidden="true">.</span>
                         </span>
                       </div>
-                      {errorOf(FIELD_ID.convention) && (
-                        <p id={`${FIELD_ID.convention}-error`} className="text-xs text-red-700 mt-1"><span className="font-medium">Erreur :</span> {errorOf(FIELD_ID.convention)}</p>
-                      )}
+                      {errorLine(FIELD_ID.convention)}
                     </div>
                   )}
                 </div>
                 <button ref={previewButtonRef} type="submit" aria-disabled={busy === "preview" || undefined} className={PRIMARY}>
-                  {busy === "preview" ? T.previewing : T.preview}
+                  {busy === "preview" ? t("form.checking") : t("form.preview")}
                 </button>
               </form>
             )}
             {!asks && (
               <button ref={previewButtonRef} type="button" onClick={() => void preview()} aria-disabled={busy === "preview" || undefined} className={PRIMARY}>
-                {busy === "preview" ? T.previewing : T.preview}
+                {busy === "preview" ? t("form.checking") : t("form.preview")}
               </button>
             )}
 
             {/* The outcome, always in the page so an alert placed in it is read. */}
             <div data-handover-result={result?.kind ?? "none"}>
               <div role="alert">
-                {result?.kind === "refused" && <p className="text-sm text-red-800 font-medium">{refusalText(result.reason, offer?.eventKind)}</p>}
+                {result?.kind === "refused" && <p className="text-sm text-red-800 font-medium">{refusalText(result.reason, t)}</p>}
                 {failure?.at === "answer" && <p className="text-sm text-red-800 font-medium">{failure.text}</p>}
               </div>
               {result?.kind === "errors" && result.errors.length > 0 && (
                 <div ref={resultRef} tabIndex={-1} role="group" aria-labelledby="ho-errors" className={`rounded-xl border border-red-300 bg-red-50 p-4 outline-hidden ${SCROLL}`}>
-                  <h3 id="ho-errors" className="text-sm font-semibold text-red-900">{T.errorsHeading}</h3>
+                  <h3 id="ho-errors" className="text-sm font-semibold text-red-900">{t("form.errors")}</h3>
                   <ul role="list" className="mt-2 space-y-1 text-sm">
-                    {result.errors.map((e) => {
-                      const id = errorKey(e)
+                    {errors.map((e) => {
+                      const id = e.key
                       return (
                         <li key={id}>
-                          <a href={`#${id}`} onClick={(ev) => { ev.preventDefault(); focusField(id) }} className="inline-block py-0.5 text-red-900 underline underline-offset-2">
-                            {e.message}
+                          <a href={`#${id}`} onClick={(ev) => { ev.preventDefault(); focusField(id) }} lang={e.french ? ownLang : undefined} className="inline-block py-0.5 text-red-900 underline underline-offset-2">
+                            {e.text}
                           </a>
                         </li>
                       )
@@ -457,16 +466,16 @@ export default function HandoverPage() {
                   className={`rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3 outline-hidden ${SCROLL}`}
                   data-handover-preview="1"
                 >
-                  <h3 id="ho-preview" className="text-sm font-semibold text-gray-900">{T.previewHeading}</h3>
-                  {result.changedFrom && <p id="ho-preview-changed" className="text-sm font-medium text-gray-900">{T.newTerms}</p>}
-                  {previewSentences({ count: result.days.transfer.length, holderName: offer.holderName, needsApproval: result.needsApproval }).map((s) => (
+                  <h3 id="ho-preview" className="text-sm font-semibold text-gray-900">{t("outcome.title")}</h3>
+                  {result.changedFrom && <p id="ho-preview-changed" className="text-sm font-medium text-gray-900">{t("outcome.changed")}</p>}
+                  {previewSentences({ count: result.days.transfer.length, holderName: offer.holderName, needsApproval: result.needsApproval }, t).map((s) => (
                     <p key={s} className="text-sm text-gray-800">{s}</p>
                   ))}
                   <div className="flex flex-wrap gap-3">
                     <button type="button" onClick={() => void accept()} aria-disabled={busy === "accept" || undefined} className={PRIMARY}>
-                      {busy === "accept" ? T.accepting : T.accept}
+                      {busy === "accept" ? t("outcome.accepting") : t("outcome.accept")}
                     </button>
-                    <button type="button" onClick={backToForm} className={SECONDARY}>{T.edit}</button>
+                    <button type="button" onClick={backToForm} className={SECONDARY}>{t("outcome.edit")}</button>
                   </div>
                 </div>
               )}
@@ -475,14 +484,14 @@ export default function HandoverPage() {
 
           <div className="pt-2" onKeyDown={(e) => { if (e.key === "Escape" && refuseOpen) cancelRefuse() }}>
             {!refuseOpen ? (
-              <button ref={refuseButtonRef} type="button" onClick={openRefuse} className={SECONDARY}>{T.refuse}</button>
+              <button ref={refuseButtonRef} type="button" onClick={openRefuse} className={SECONDARY}>{t("refuse.action")}</button>
             ) : (
               <div role="group" aria-labelledby="ho-refuse-q" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
-                <p id="ho-refuse-q" ref={refuseQuestionRef} tabIndex={-1} className="text-sm font-medium text-gray-900 outline-hidden">{refuseQuestion(offer.holderName)}</p>
+                <p id="ho-refuse-q" ref={refuseQuestionRef} tabIndex={-1} className="text-sm font-medium text-gray-900 outline-hidden">{refuseQuestion(offer.holderName, t)}</p>
                 <div className="flex flex-wrap gap-3">
-                  <button type="button" onClick={cancelRefuse} className={SECONDARY}>{T.refuseCancel}</button>
+                  <button type="button" onClick={cancelRefuse} className={SECONDARY}>{t("refuse.cancel")}</button>
                   <button type="button" onClick={() => void refuse()} aria-disabled={busy === "refuse" || undefined} className={`${BTN} bg-red-700 text-white hover:bg-red-800`}>
-                    {busy === "refuse" ? T.refusing : T.refuseConfirm}
+                    {busy === "refuse" ? t("refuse.sending") : t("refuse.confirm")}
                   </button>
                 </div>
                 <div role="alert">{failure?.at === "refuse" && <p className="text-sm text-red-800 font-medium">{failure.text}</p>}</div>
@@ -492,7 +501,7 @@ export default function HandoverPage() {
         </>,
       )}
       {showCharter && offer.convention && (
-        <ModalShell title="Convention des bénévoles" onClose={() => { setShowCharter(false); charterTriggerRef.current?.focus() }} closeOnBackdrop={false} panelClassName="max-w-lg">
+        <ModalShell title={t("convention.title")} closeLabel={tCommon("close")} onClose={() => { setShowCharter(false); charterTriggerRef.current?.focus() }} closeOnBackdrop={false} panelClassName="max-w-lg">
           <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{offer.convention}</div>
           <div className="pt-4 mt-4 border-t border-gray-100">
             <button
@@ -500,7 +509,7 @@ export default function HandoverPage() {
               onClick={() => { edit({ conventionAccepted: true }); setShowCharter(false); charterTriggerRef.current?.focus() }}
               className="w-full bg-blue-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              J&apos;ai lu et j&apos;accepte
+              {t("convention.confirm")}
             </button>
           </div>
         </ModalShell>

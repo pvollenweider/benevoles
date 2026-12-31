@@ -12,7 +12,7 @@ import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { loadVolunteerSwapView } from "@/lib/shift-swap-data"
 import {
-  confirmSwap, declineSwapOffer, offerSwap, publishSwapRequest, withdrawSwapOffer, withdrawSwapRequest, SWAP_NOT_FOUND, type SwapResult,
+  confirmSwap, declineSwapOffer, offerSwap, publishSwapRequest, withdrawSwapOffer, withdrawSwapRequest, type SwapResult,
 } from "@/lib/shift-swap-server"
 import { refused } from "@/lib/route-replies"
 
@@ -69,7 +69,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   return json(await loadVolunteerSwapView(h.eventId, h.volunteerId))
 }
 
-const answer = (r: SwapResult) => (r.ok ? json(r) : json({ error: r.error, status: r.status, code: r.code }, r.httpStatus))
+const answer = (r: SwapResult) => (r.ok ? json(r) : json({ error: r.error, status: r.status, code: r.code, reply: r.reply }, r.httpStatus))
 
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
@@ -89,7 +89,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   // A request of another event answers as unknown, whoever holds it.
   if ("requestId" in body) {
     const req = await prisma.shiftSwapRequest.findFirst({ where: { id: body.requestId, eventId: h.eventId }, select: { id: true } })
-    if (!req) return json({ error: SWAP_NOT_FOUND }, 404)
+    if (!req) return json(refused("swapNotFound"), 404)
   }
   if ("registrationId" in body) {
     const own = await prisma.registration.findFirst({ where: { id: body.registrationId, volunteerId, eventId: h.eventId }, select: { id: true } })

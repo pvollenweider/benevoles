@@ -16,12 +16,14 @@ const NOT_FOR_AN_ACTIVITY = /bénévol|volontaire|mission|(?<!\p{L})postes?(?!\p
 /** The texts an activity never shows. Each entry must still match a text: a stale one fails. */
 const NEVER_SHOWN: Record<string, string> = {
   "workload.": "workload limits, hidden for an activity",
+  "shiftSwaps.reason.workload_": "workload limits, hidden for an activity",
   "myPage.limits.": "workload limits, hidden for an activity",
   "replacementCall.": "replacement calls, hidden for an activity",
   "replacementPool.": "« Je peux dépanner », hidden for an activity",
   "volunteerEmails.replacement.": "replacement calls, hidden for an activity",
   "teamNotes.": "notes between teams, hidden for an activity",
   "signupForm.convention.": "« convention des bénévoles », hidden for an activity",
+  "handover.convention.": "« convention des bénévoles », hidden for an activity",
   "signupErrors.form.charter": "« convention des bénévoles », hidden for an activity",
   "signupErrors.refusal.charter": "« convention des bénévoles », hidden for an activity",
   "registrationState.outsideVolunteering": "volunteer hours, hidden for an activity",

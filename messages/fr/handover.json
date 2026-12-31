@@ -1,0 +1,104 @@
+{
+  "titles": {
+    "loading": "Proposition de reprise",
+    "waiting": "Passation en attente de validation",
+    "applied": "C'est fait\u00a0: le créneau est à toi",
+    "refused_by_you": "Proposition refusée",
+    "gone": "Cette proposition est terminée",
+    "too_many": "Trop de tentatives",
+    "offline": "Page indisponible pour le moment",
+    "offer": "Proposition de {name}"
+  },
+  "state": {
+    "loading": "Chargement de la proposition…",
+    "waiting": "Tu as accepté la proposition. La passation doit encore être validée ; d'ici là, rien ne change. Tu recevras la réponse par email.",
+    "applied": "Toutes les dates du créneau sont à toi. Ton lien personnel, pour voir et gérer tes inscriptions, est dans l'email envoyé à ton adresse. Pas d'email\u00a0? Regarde dans les indésirables.",
+    "gone": "Elle a peut-être été retirée, refusée, déjà acceptée, ou le délai pour répondre est passé. Si tu attendais ce créneau, réponds à l'email que tu as reçu ou écris à la personne qui te l'a proposé.",
+    "offline": "La page n'a pas pu être chargée\u00a0: vérifie ta connexion à internet, puis réessaie. Ton lien reste valable.",
+    "refused_by_you": "Personne n'est inscrit à ta place, et la personne qui t'a fait la proposition en est informée par email.",
+    "too_many": "Ce lien a été ouvert trop de fois en peu de temps. Attends quelques minutes, puis réessaie."
+  },
+  "retry": {
+    "action": "Réessayer",
+    "sending": "Nouvelle tentative…",
+    "failed": "Toujours impossible de charger la proposition. Réessaie dans quelques minutes."
+  },
+  "home": "Aller à l'accueil",
+  "offer": {
+    "title": "{name} te propose de reprendre son créneau",
+    "slot": "{role}, de {start} à {end}",
+    "deadline": "Tu peux répondre jusqu''au {day}.",
+    "approval": "Chaque passation doit être validée avant de se faire.",
+    "dates": "{count, plural, =1 {La date qui passerait à toi} other {Les # dates qui passeraient à toi}}",
+    "kept": "{count, plural, =1 {Le {days} reste à {name}\u00a0: trop proche pour être annulé.} other {Ces dates restent à {name}, trop proches pour être annulées\u00a0: {days}.}}",
+    "dropped": "{count, plural, =1 {Le {days} ne passe pas\u00a0: ce n''est pas une place confirmée (liste d''attente ou demande en cours).} other {Ces dates ne passent pas, ce ne sont pas des places confirmées (liste d''attente ou demande en cours)\u00a0: {days}.}}",
+    "mark": {
+      "new": "nouvelle date",
+      "removed": "ne passe plus"
+    }
+  },
+  "form": {
+    "title": "Avant de répondre",
+    "answer": "Ta réponse",
+    "intro": "Ces informations sont demandées pour toute inscription à ce créneau. Tous les champs sont obligatoires, sauf ceux marqués «\u00a0facultatif\u00a0».",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "birthDate": "Date de naissance",
+    "minAge": "Âge minimum\u00a0: {age} ans pour {role}.",
+    "error": "<label>Erreur\u00a0:</label> <message></message>",
+    "errors": "À corriger",
+    "preview": "Voir ce qui se passera",
+    "checking": "Vérification en cours…"
+  },
+  "convention": {
+    "accept": "<label>J'ai lu et j'accepte la</label> <button>convention des bénévoles</button>",
+    "title": "Convention des bénévoles",
+    "confirm": "J'ai lu et j'accepte"
+  },
+  "outcome": {
+    "title": "Ce qui se passera",
+    "changed": "Les dates ont changé\u00a0: relis-les avant d'accepter.",
+    "dates": "{count, plural, =1 {La date passe} other {Les # dates passent}} à toi, et l''inscription de {name} à toutes les dates s''arrête. Les dates suivantes du créneau s''ajouteront à ton inscription.",
+    "approval": "La passation devra être validée avant de se faire ; d'ici là, rien ne change.",
+    "now": "La passation se fait dès que tu acceptes.",
+    "accept": "Accepter",
+    "accepting": "Acceptation en cours…",
+    "edit": "Modifier mes réponses"
+  },
+  "refuse": {
+    "action": "Refuser la proposition",
+    "question": "Refuser la proposition\u00a0? {name} recevra un email pour le savoir.",
+    "questionUnnamed": "Refuser la proposition\u00a0? La personne recevra un email pour le savoir.",
+    "cancel": "Annuler",
+    "confirm": "Oui, refuser",
+    "sending": "Refus en cours…"
+  },
+  "failed": "La demande n'a pas abouti\u00a0: vérifie ta connexion à internet, puis réessaie. Tes réponses sont gardées.",
+  "tooMany": "Trop de tentatives en peu de temps. Attends quelques minutes, puis réessaie. Tes réponses sont gardées.",
+  "profile": {
+    "firstName": "Indique ton prénom.",
+    "lastName": "Indique ton nom.",
+    "nameTooLong": "{max} caractères au plus.",
+    "phone": "Indique ton numéro de téléphone\u00a0: il est demandé pour cette activité.",
+    "phoneTooLong": "{max} caractères au plus.",
+    "birthDate": "Indique ta date de naissance\u00a0: un âge minimum s'applique à ce créneau.",
+    "birthDateInvalid": "Cette date de naissance n'est pas valable.",
+    "convention": "Coche la case pour accepter la convention."
+  },
+  "refused": {
+    "nothing_ahead": "Il ne reste aucune date confirmée à reprendre dans cette série.",
+    "full": "Un des créneaux est complet : la place ne peut pas passer à toi.",
+    "overlap": "Une des dates chevauche un créneau où tu es déjà inscrit·e.",
+    "role_limit": "Tu as déjà atteint le nombre de créneaux permis pour ce poste.",
+    "workload": "Avec ces dates, ton programme serait trop chargé ou manquerait de pauses.",
+    "minimum_age": "Ce poste a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
+    "reserved": "Ce poste est réservé à d'autres personnes.",
+    "closed": "Un des créneaux est fermé ou annulé.",
+    "assigned_only": "Ce poste est attribué directement, sans inscription en ligne.",
+    "already_on_shift": "Tu es déjà inscrit·e à une de ces dates.",
+    "already_series": "Tu es déjà inscrit·e à toutes les dates de ce créneau.",
+    "member_gone": "Cette proposition n'est plus possible.",
+    "absent": "Tu as déclaré une absence à l'une de ces dates. Raccourcis-la depuis ta page personnelle si tu peux finalement venir."
+  }
+}
