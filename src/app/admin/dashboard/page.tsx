@@ -29,6 +29,7 @@ export default async function DashboardPage() {
   } = await loadDashboardStats(db, now)
 
   return (
+    <ViewTexts views={["dashboard", "eventList"]}>
     <div className="space-y-8">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
@@ -122,17 +123,16 @@ export default async function DashboardPage() {
         </div>
       </section>
     </div>
+    </ViewTexts>
   )
 }
 
 function BigStatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <ViewTexts views={["dashboard", "eventList"]}>
     <div className="bg-white border border-gray-200 rounded-xl p-5 text-center">
       <p className="text-3xl font-bold text-gray-900">{value}</p>
       <p className="text-sm font-medium text-gray-700 mt-1">{label}</p>
       {sub && <p className="text-xs text-gray-500 mt-1">{sub}</p>}
     </div>
-    </ViewTexts>
   )
 }

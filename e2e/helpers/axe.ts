@@ -1,3 +1,5 @@
+import { globSync } from "node:fs"
+import { basename } from "node:path"
 import { AxeBuilder } from "@axe-core/playwright"
 import { test, type Page } from "@playwright/test"
 
@@ -50,6 +52,19 @@ function axe(page: Page, enterIframes: boolean): AxeBuilder {
   return disabled.length > 0 ? builder.disableRules(disabled) : builder
 }
 
+/** The views of the text catalogue, `eventForm` for messages/fr/events/event-form.json. */
+const VIEWS = globSync("messages/fr/**/*.json").map((f) => basename(f, ".json").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()))
+
+/** Text keys shown as they are (`dashboard.onboarding.hide`): the page did not give its component that view (#1981). */
+async function shownTextKeys(page: Page): Promise<string[]> {
+  const html = await page.locator("body").evaluate((body) => {
+    const texts = [(body as HTMLElement).innerText]
+    for (const e of body.querySelectorAll("[aria-label],[title],[alt],[placeholder]")) for (const name of ["aria-label", "title", "alt", "placeholder"]) texts.push(e.getAttribute(name) ?? "")
+    return texts.join("\n")
+  })
+  return [...new Set(html.match(new RegExp(`(?<![\\w./@-])(?:${VIEWS.join("|")})(?:\\.[a-z][A-Za-z0-9]*)+(?![\\w/@-])`, "g")))]
+}
+
 /** Serious and critical violations (the gate); moderate / minor ones and « incomplete » are attached to the report. */
 export async function seriousViolations(page: Page, scope: AxeScope = {}): Promise<string[]> {
   const main = axe(page, true).exclude(SCRIPTLESS_FRAMES)
@@ -74,7 +89,8 @@ export async function seriousViolations(page: Page, scope: AxeScope = {}): Promi
   if (others.length > 0) {
     test.info().annotations.push({ type: "axe-other", description: `${page.url()}: ${others.map((v) => `${v.id} (${v.impact})`).join(", ")}` })
   }
-  return violations
+  const keys = (await shownTextKeys(page)).map((key) => `text key shown instead of its sentence: ${key}`)
+  return [...keys, ...violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.slice(0, 3).map((n) => n.target.map(String).join(" ")).join(", ")}`)
+    .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.slice(0, 3).map((n) => n.target.map(String).join(" ")).join(", ")}`)]
 }

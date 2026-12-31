@@ -41,7 +41,9 @@ function viewsInBrowser(page: string): string[] {
   visit(page, isClient(page))
   return [...found]
 }
-const given = (page: string) => [...SHARED_ORGANISER_VIEWS, ...[...read(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))]
+/** The page's own function: a provider in a small component of the same file gives the page nothing. */
+const pageFunction = (page: string) => /^export default [\s\S]*?^}/m.exec(read(page))?.[0] ?? ""
+const given = (page: string) => [...SHARED_ORGANISER_VIEWS, ...[...pageFunction(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))]
 
 const pages = globSync("src/app/{admin,super-admin}/**/{page,layout}.tsx")
 
