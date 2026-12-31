@@ -171,13 +171,13 @@ export function inactivityStatusText(
   return `${last}${hold} Premier email dû le ${day(a.firstEmailAt)} ; étape atteinte : ${a.stepLabel.charAt(0).toLowerCase()}${a.stepLabel.slice(1)}.${observe}`
 }
 
+/** How the sentence of a blocked procedure starts; the list puts it in bold. */
+export const BLOCKED_PREFIX = "Procédure bloquée"
+
 /**
  * The procedure under way in words, for the operator (#1114): each message queued, sent or
  * blocked, the real planned date, and what blocks it. `day` formats in the organisation's zone.
  */
-/** How the sentence of a blocked procedure starts; the list puts it in bold. */
-export const BLOCKED_PREFIX = "Procédure bloquée"
-
 export function procedureText(p: ProcedureInput, now: Date, day: (d: Date) => string): string {
   const v = procedureView(p, now)
   const steps = v.steps.map((s) => {
