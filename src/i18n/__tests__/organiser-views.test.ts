@@ -14,14 +14,15 @@ import { planningViews } from "../domains/planning"
 import { registrationsViews } from "../domains/registrations"
 import { settingsViews } from "../domains/settings"
 import { workspaceViews } from "../domains/workspace"
-import { organiserViews } from "../messages"
+import { messagesFor, organiserViews } from "../messages"
 
 /**
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
 const domains: Record<string, Record<string, object>> = { account: accountViews, communication: communicationViews, events: eventsViews, members: membersViews, operator: operatorViews, planning: planningViews, registrations: registrationsViews, settings: settingsViews, workspace: workspaceViews }
-const views = Object.keys(organiserViews)
+/** The volunteers' views too: an organiser page may show a component both sides share. */
+const views = Object.keys(messagesFor("fr"))
 const source = new Map<string, string>()
 const read = (file: string) => { if (!source.has(file)) source.set(file, readFileSync(file, "utf8")); return source.get(file)! }
 const isClient = (file: string) => /^(\s|\/\/[^\n]*\n)*"use client"/.test(read(file))
@@ -42,6 +43,8 @@ function viewsInBrowser(page: string): string[] {
     const key = `${file}|${client}`
     if (seen.has(key)) return
     seen.add(key)
+    // A component with its own provider gives what is inside it its own texts.
+    if (client && read(file).includes("<NextIntlClientProvider")) return
     if (client) for (const m of read(file).matchAll(/useTranslations\("([^".]+)/g)) if (views.includes(m[1])) found.add(m[1])
     for (const next of imports(file)) visit(next, client || isClient(next))
   }
