@@ -98,9 +98,9 @@ describe("the text files", () => {
       for (const [view, texts] of Object.entries(given)) expect((organiserViews as Record<string, object>)[view], view).toBe(texts)
     }
   })
-  it("of the organisers say « vous »: only the default message to a volunteer and one sentence of the team tasks say « tu »", () => {
+  it("of the organisers say « vous »: only the default message to a volunteer says « tu »", () => {
     const flat = (o: object, path: string): [string, string][] => Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[`${path}${k}`, v] as [string, string]] : flat(v, `${path}${k}.`)))
     const familiar = flat(organiserViews, "").filter(([, text]) => /(?<!\p{L})(tu|toi|ton|ta|tes|t')(?!\p{L})/iu.test(text))
-    expect(familiar.map(([key]) => key)).toEqual(["eventForm.defaultConfirmation", "dayOf.tasks.opens"])
+    expect(familiar.map(([key]) => key)).toEqual(["eventForm.defaultConfirmation"])
   })
 })
