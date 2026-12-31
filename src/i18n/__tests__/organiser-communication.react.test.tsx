@@ -79,7 +79,8 @@ const prepared = [
   "1 personne inscrite, 2 créneaux",
   "2 entrées trouvées.",
   "3 destinataires",
-  "4 juil., 10:00",
+  // The list writes the reader's own time: another one on a machine in UTC.
+  day.toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
   ": 0 ou plus",
   "Alix a modifié ce créneau",
   "Tri (choix retiré)",
