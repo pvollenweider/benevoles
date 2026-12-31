@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { replyText } from "@/i18n/reply"
 import { useLayoutEffect, useRef, useState } from "react"
 import { isFocusDropped } from "@/lib/focus-return"
 import { requireTokenPath } from "@/lib/token-path"
@@ -28,6 +29,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
   onOpen: () => void
 }) {
   const t = useTranslations("series")
+  const tReplies = useTranslations("replies")
   const id = series.id
   const ids = {
     opener: `series-handover-${id}`, panel: `series-handover-panel-${id}`, title: `series-handover-title-${id}`,
@@ -141,7 +143,7 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         focusAfterAnswer(ids.pending)
         return
       }
-      const message = typeof body?.error === "string" && res.status !== 500 ? body.error : t("handover.failed")
+      const message = (res.status !== 500 ? replyText(body, tReplies)?.text : null) ?? t("handover.failed")
       if (body?.code === "nothing_ahead" || body?.code === "exists" || res.status === 404 || res.status === 429) {
         setAlert(message)
       } else {
@@ -167,12 +169,12 @@ export default function SeriesHandoverBlock({ token, series, slotHint, otherOpen
         // Gone either way: withdrawn now, or answered or expired meanwhile.
         setPending(null)
         setJustSent(null)
-        setStatus(res.ok ? t("handover.withdrawn") : (typeof body?.error === "string" ? body.error : t("handover.withdrawn")))
+        setStatus(res.ok ? t("handover.withdrawn") : (replyText(body, tReplies)?.text ?? t("handover.withdrawn")))
         focusAfterAnswer(ids.opener)
         return
       }
       setStatus("")
-      setAlert(typeof body?.error === "string" && res.status !== 500 ? body.error : t("handover.failed"))
+      setAlert((res.status !== 500 ? replyText(body, tReplies)?.text : null) ?? t("handover.failed"))
     } catch {
       setStatus("")
       setAlert(t("offline"))

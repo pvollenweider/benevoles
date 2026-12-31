@@ -6,6 +6,7 @@
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
+import { replyText } from "@/i18n/reply"
 import AbsenceLineItem from "@/components/AbsenceLineItem"
 import DocMoreLink from "@/components/DocMoreLink"
 import { announce } from "@/lib/announce"
@@ -69,6 +70,9 @@ const field = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-70
 
 const hidden = (text: ReactNode) => <span className="sr-only">{text}</span>
 
+/** Why POST refuses the dates (messages/fr/absence.json, `refused`). */
+const RANGE_REFUSALS = ["invalid", "past", "order", "too_long", "overlap"] as const
+
 /**
  * « Tes absences » on the organisation-wide personal page (#1923): declare dates away, see exactly
  * what goes before confirming, change or end an absence. Inline, never a modal; the dates are
@@ -81,6 +85,7 @@ export default function AbsenceSection<R extends Registration>({
   token, today, initialAbsences, registrations, line, hasSeries = false, renewed, locked = false, onBusy, contactEmail, onCancelled,
 }: Props<R>) {
   const t = useTranslations("absence")
+  const tReplies = useTranslations("replies")
   const team = useTeamName()
   const [absences, setAbsences] = useState(initialAbsences)
   const [step, setStep] = useState<Step>({ kind: "closed" })
@@ -196,11 +201,17 @@ export default function AbsenceSection<R extends Registration>({
     focusOn([byId(startedEdit ? UNTIL_ID : FROM_ID)])
   }
 
+  /** The dates were refused for a reason the card has its own text for, else what the route says. */
+  function refusedText(answer: { error?: string; code?: string; reply?: string } | null): string | undefined {
+    const reason = RANGE_REFUSALS.find((r) => r === answer?.code)
+    return reason ? t(`refused.${reason}`) : replyText(answer, tReplies)?.text
+  }
+
   async function confirm() {
     if (step.kind !== "preview" || waiting || disabled) return
     setBusy(true)
     setErrors({})
-    let answer: { absence?: AbsenceView; cancelledIds?: string[]; kept?: { registrationId: string }[]; error?: string } | null = null
+    let answer: { absence?: AbsenceView; cancelledIds?: string[]; kept?: { registrationId: string }[]; error?: string; code?: string; reply?: string } | null = null
     let failed: string | null = null
     try {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}/absences`, {
@@ -209,7 +220,7 @@ export default function AbsenceSection<R extends Registration>({
         body: JSON.stringify({ fromDay: step.range.fromDay, untilDay: step.range.untilDay, ...(step.absenceId ? { absenceId: step.absenceId } : {}) }),
       })
       answer = await res.json().catch(() => null)
-      if (!res.ok || !answer?.absence) failed = typeof answer?.error === "string" ? answer.error : t("refused.failed")
+      if (!res.ok || !answer?.absence) failed = refusedText(answer) ?? t("refused.failed")
     } catch {
       failed = t("offline")
     }
@@ -260,7 +271,7 @@ export default function AbsenceSection<R extends Registration>({
       })
       if (!res.ok) {
         const body = await res.json().catch(() => null)
-        failed = typeof body?.error === "string" ? body.error : t("end.failed")
+        failed = replyText(body, tReplies)?.text ?? t("end.failed")
       }
     } catch {
       failed = t("offline")

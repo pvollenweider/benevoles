@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest"
-import { lastLinkEmailMoment, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, LINK_RESENT_RESPONSE, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "../personal-link"
+import { lastLinkEmailMoment, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "../personal-link"
 import frMyPage from "../../../messages/fr/my-page.json"
 import frLinkRequest from "../../../messages/fr/link-request.json"
+import { replySentence } from "../route-replies"
 import { readDocUnits } from "../doc-units"
 import { renderDocUnit } from "../public-content"
 
@@ -23,13 +24,13 @@ describe("personal link copy", () => {
 // The throttle and the per-address cap can drop the email silently: no answer claims it left.
 describe("link request answers", () => {
   it("never claim an email left, and say what to do when nothing arrives", () => {
-    for (const text of [LINK_REQUEST_RESPONSE, LINK_RESENT_RESPONSE]) {
+    for (const text of [LINK_REQUEST_RESPONSE, replySentence("linkSent")]) {
       expect(text).toMatch(/^Demande enregistrée/)
       expect(text).not.toMatch(/vient de partir|a été envoyé|est parti/)
       expect(text).toContain("Rien reçu ? Regarde dans tes indésirables.")
     }
     expect(LINK_REQUEST_RESPONSE).toContain("Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander.")
-    expect(LINK_RESENT_RESPONSE).toContain("Le lien de cette page reste valable.")
+    expect(replySentence("linkSent")).toContain("Le lien de cette page reste valable.")
   })
 })
 

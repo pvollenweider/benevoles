@@ -9,6 +9,7 @@ import Link from "next/link"
 import { createTranslator, useLocale, useMessages, useTranslations } from "next-intl"
 import type { Messages } from "@/i18n/messages"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import CalendarSubscribeCard from "@/components/public/CalendarSubscribeCard"
 import AbsenceSection from "@/components/public/AbsenceSection"
@@ -75,6 +76,7 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
   const locale = useLocale()
   const ownLang = frenchLang(locale)
   const t = useTranslations("orgPage")
+  const tReplies = useTranslations("replies")
   const tWithdraw = useTranslations("withdrawal")
   const tWithdrawActivity: WithdrawTexts = createTranslator({ locale, messages: { withdrawal: activityWithdrawal ?? messages.withdrawal }, namespace: "withdrawal" })
   const tCalendar = useTranslations("calendar")
@@ -229,9 +231,9 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
         setPendingId(null)
       } else {
         setRenewFailed(true)
-        const french = typeof body.error === "string"
-        setFrenchRefusal(french)
-        setRenewMessage(french ? body.error : t("link.failed"))
+        const said = replyText(body, tReplies)
+        setFrenchRefusal(!!said?.french)
+        setRenewMessage(said?.text ?? t("link.failed"))
       }
     } catch {
       setRenewFailed(true)

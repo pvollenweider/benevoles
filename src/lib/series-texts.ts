@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { replyText, type ReplyTexts } from "@/i18n/reply"
 import type { useTranslations } from "next-intl"
 import { shiftHours } from "@/i18n/format"
 import type { SeriesPanelTexts } from "@/components/public/SeriesPanel"
@@ -69,7 +70,7 @@ export function seriesPreviewSentence(c: PreviewCounts, t: SeriesTexts): string 
 }
 
 /** Every text of the volunteer's sign-up panel. */
-export function seriesPanelTexts(offer: Pick<SeriesOffer, "pattern" | "firstDay"> & Slot, arrival: boolean, t: SeriesTexts, rhythmOf: Rhythm): SeriesPanelTexts {
+export function seriesPanelTexts(offer: Pick<SeriesOffer, "pattern" | "firstDay"> & Slot, arrival: boolean, t: SeriesTexts, rhythmOf: Rhythm, tReplies: ReplyTexts): SeriesPanelTexts {
   const rhythm = rhythmOf(offer.pattern)
   return {
     title: t("action", { rhythm }),
@@ -89,6 +90,7 @@ export function seriesPanelTexts(offer: Pick<SeriesOffer, "pattern" | "firstDay"
     notNow: t("offer.notNow"),
     sending: t("sending"),
     saveFailed: t("offer.failed"),
+    refused: (body) => replyText(body, tReplies)?.text,
     offline: t("offline"),
   }
 }

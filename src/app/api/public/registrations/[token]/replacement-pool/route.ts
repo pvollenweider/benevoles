@@ -10,6 +10,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { inReplacementPool, joinReplacementPool, leaveReplacementPool } from "@/lib/replacement-pool-server"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed, type TokenUse } from "@/lib/token-rate-limit"
 import { registrationToken } from "@/lib/token-vault"
+import { refused } from "@/lib/route-replies"
 
 /**
  * « Je peux dépanner » (#1927), from a personal link: GET says whether the person agreed to be
@@ -19,7 +20,7 @@ import { registrationToken } from "@/lib/token-vault"
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooManyAttempts = () => json({ error: "Trop de tentatives. Réessaie dans une heure." }, 429)
+const tooManyAttempts = () => json(refused("tooManyHour"), 429)
 
 type Ctx = { params: Promise<{ token: string }> }
 
@@ -31,7 +32,7 @@ async function resolve(req: Request, token: string, use: TokenUse) {
   })
   if (!row) {
     await recordTokenMiss(req)
-    return { response: json({ error: "Inscription introuvable ou déjà annulée." }, 404) }
+    return { response: json(refused("notFound"), 404) }
   }
   if (!orgLinksOpen(row.event.organization)) return { response: orgUnavailableResponse() }
   if (!(await tokenUseAllowed(token, use))) return { response: tooManyAttempts() }
@@ -51,7 +52,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const r = await resolve(req, token, "replacementPoolJoin")
   if (r.response) return r.response
   const result = r.open ? await joinReplacementPool({ ...r.who, token }) : "closed"
-  if (result === "closed") return json({ error: "Ce choix n'est plus proposé pour cet événement." }, 409)
+  if (result === "closed") return json(refused("poolClosed"), 409)
   return json({ available: true, joined: true })
 }
 

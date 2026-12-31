@@ -113,15 +113,18 @@ describe("the request of a personal link, outside the catalogue", () => {
 describe("« Ce lien ne fonctionne pas », outside the catalogue", () => {
   it("nothing with its own reason", () => {
     document.title = "Mes inscriptions"
-    render(<LinkNotWorking token="tok" message={null} stoppable={[]} />, pseudo)
+    render(<LinkNotWorking token="tok" refusal={null} stoppable={[]} />, pseudo)
     expect(document.title).toMatch(/^\[Ce lien ne fonctionne pas\]/)
     expect(textsOutsideCatalogue([])).toEqual([])
   })
 
   it("marks the server's reason as French, never its own", () => {
-    const { rerender, container } = render(<LinkNotWorking token="tok" message={null} stoppable={[]} />, german)
+    const { rerender, container } = render(<LinkNotWorking token="tok" refusal={null} stoppable={[]} />, german)
     expect(container.querySelector("[lang]")).toBeNull()
-    rerender(<LinkNotWorking token="tok" message="Lien annulé." stoppable={[]} />)
+    rerender(<LinkNotWorking token="tok" refusal={{ error: "Lien annulé." }} stoppable={[]} />)
     expect(screen.getByText("Lien annulé.")).toHaveAttribute("lang", "fr")
+    // A reason the page knows is its own sentence.
+    rerender(<LinkNotWorking token="tok" refusal={{ error: "Autre", reply: "notFound" }} stoppable={[]} />)
+    expect(screen.getByText("Inscription introuvable ou déjà annulée.")).not.toHaveAttribute("lang")
   })
 })

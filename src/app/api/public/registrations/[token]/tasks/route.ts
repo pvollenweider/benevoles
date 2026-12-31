@@ -12,6 +12,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { orgTimeZone } from "@/lib/time-zone"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed, type TokenUse } from "@/lib/token-rate-limit"
 import { registrationToken } from "@/lib/token-vault"
+import { refused } from "@/lib/route-replies"
 
 /**
  * The tasks (#1928) of a personal link: GET the lists of the holder's confirmed shifts, POST one
@@ -19,7 +20,7 @@ import { registrationToken } from "@/lib/token-vault"
  */
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } })
-const tooManyAttempts = () => json({ error: "Trop de tentatives. Réessaie dans une heure." }, 429)
+const tooManyAttempts = () => json(refused("tooManyHour"), 429)
 
 type Ctx = { params: Promise<{ token: string }> }
 
@@ -36,7 +37,7 @@ async function resolve(req: Request, token: string, use: TokenUse): Promise<{ re
   })
   if (!row) {
     await recordTokenMiss(req)
-    return { response: json({ error: "Inscription introuvable ou déjà annulée." }, 404) }
+    return { response: json(refused("notFound"), 404) }
   }
   if (!orgLinksOpen(row.event.organization)) return { response: orgUnavailableResponse() }
   if (!(await tokenUseAllowed(token, use))) return { response: tooManyAttempts() }
@@ -56,11 +57,11 @@ const postSchema = z.object({ shiftId: z.string().min(1).max(100), taskId: z.str
 
 export async function POST(req: Request, { params }: Ctx) {
   const parsed = postSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Demande invalide." }, 400)
+  if (!parsed.success) return json(refused("invalid"), 400)
   const r = await resolve(req, (await params).token, "task")
   if ("response" in r) return r.response
   const result = r.open ? await setTaskDone(r.holder.eventId, parsed.data, new Date(), r.holder.timeZone, r.holder) : "closed"
-  if (result === "closed") return json({ error: "Tu ne peux plus cocher les tâches de ce créneau.", code: result }, 409)
-  if (result === "no_task") return json({ error: "Cette tâche a été retirée de la liste.", code: result }, 409)
+  if (result === "closed") return json(refused("tasksClosed", { code: result }), 409)
+  if (result === "no_task") return json(refused("taskRetired", { code: result }), 409)
   return json({ done: parsed.data.done })
 }

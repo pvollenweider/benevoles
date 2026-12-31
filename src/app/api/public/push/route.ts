@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { env } from "@/lib/env"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -14,6 +13,7 @@ import { registrationToken } from "@/lib/token-vault"
 import { recordTokenMiss, tokenLookupsBlocked } from "@/lib/token-rate-limit"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { isAllowedPushEndpoint } from "@/lib/push-endpoint"
+import { refused, refusedResponse } from "@/lib/route-replies"
 
 const schema = z.object({
   editToken: z.string().min(1),
@@ -28,15 +28,15 @@ const schema = z.object({
 // — an email alone would let anyone receive another volunteer's management link.
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "push-subscribe", 10, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse()
+  if (!rl.ok) return refusedResponse("tooMany", 429)
   // The personal links' shared failed-lookup budget (src/lib/token-rate-limit.ts): a client that
   // used it up is refused before the lookup, even with a valid link, so the answer is no oracle.
-  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
+  if (await tokenLookupsBlocked(req)) return refusedResponse("tooManyHour", 429)
 
   const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
+    return NextResponse.json(refused("failed"), { status: 400 })
   }
 
   const { editToken, endpoint, auth, p256dh } = parsed.data
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   })
   if (!registration) {
     await recordTokenMiss(req)
-    return notFoundResponse("Inscription introuvable")
+    return refusedResponse("signupNotFound", 404)
   }
   // No new device while the organisation is closed. Unsubscribing below stays possible: it only
   // removes the volunteer's own subscription and gives nothing back.
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     })
     return true
   })
-  if (!attached) return notFoundResponse("Inscription introuvable")
+  if (!attached) return refusedResponse("signupNotFound", 404)
 
   return NextResponse.json({ ok: true })
 }
@@ -88,11 +88,11 @@ const unsubscribeSchema = z.object({
 // counts: someone who left may want the reminders to stop.
 export async function DELETE(req: Request) {
   const rl = await rateLimit(getClientIp(req), "push-unsubscribe", 10, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse()
-  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
+  if (!rl.ok) return refusedResponse("tooMany", 429)
+  if (await tokenLookupsBlocked(req)) return refusedResponse("tooManyHour", 429)
 
   const parsed = unsubscribeSchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json(refused("failed"), { status: 400 })
   const { editToken, endpoint } = parsed.data
 
   const registration = await prisma.registration.findFirst({
@@ -101,7 +101,7 @@ export async function DELETE(req: Request) {
   })
   if (!registration) {
     await recordTokenMiss(req)
-    return notFoundResponse("Inscription introuvable")
+    return refusedResponse("signupNotFound", 404)
   }
 
   await prisma.pushSubscription

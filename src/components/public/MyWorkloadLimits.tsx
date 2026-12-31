@@ -7,6 +7,7 @@ import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
 import { fmtDuration } from "@/lib/signup-recap"
@@ -30,6 +31,7 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
  */
 export default function MyWorkloadLimits({ token }: { token: string }) {
   const t = useTranslations("myPage.limits")
+  const tReplies = useTranslations("replies")
   const tWorkload = useTranslations("workload")
   const ownLang = frenchLang(useLocale())
   const team = useTeamName()
@@ -102,11 +104,11 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
       flushSync(() => setErrors(new Map(problems.map((p) => [p.field, p.message]))))
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
-      const french = facts.length === 0 && said === undefined && typeof data.error === "string"
-      setFrenchFailure(french)
+      const reply = facts.length === 0 && said === undefined ? replyText(data, tReplies) : null
+      setFrenchFailure(!!reply?.french)
       setFrenchProblems(!known)
       // The reasons arrive with the sentence they explain: one announcement, in the same alert.
-      announce((text) => { setError(text); setFindings(text ? reasons : []) }, french ? data.error : said ?? t(facts.length > 0 ? "notRespected" : res ? "failed" : "offline"))
+      announce((text) => { setError(text); setFindings(text ? reasons : []) }, reply?.text ?? said ?? t(facts.length > 0 ? "notRespected" : res ? "failed" : "offline"))
       return
     }
     if (!(data as State).available) {

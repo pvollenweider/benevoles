@@ -9,6 +9,7 @@
  */
 import { answerText } from "./event-questions"
 import { selfCancelState, type CancelDeadlineSetting, type SelfCancelReason, type ShiftWhen } from "./cancel-deadline"
+import frMyAnswers from "../../messages/fr/my-answers.json"
 
 // ── When ────────────────────────────────────────────────────────────────────
 
@@ -36,11 +37,9 @@ export function answersEditState(input: {
   return { allowed: false, reason: "deadline" }
 }
 
-/** Why the answers can't change online any more: the API's refusal. The page says the same from messages/fr/my-answers.json. */
+/** Why the answers can't change online any more: the API's refusal. The page says the same sentence itself. */
 export function answersClosedText(reason: SelfCancelReason): string {
-  if (reason === "deadline") return "Tu ne peux plus modifier tes réponses en ligne : le délai pour changer ton inscription est passé."
-  if (reason === "started") return "Tu ne peux plus modifier tes réponses en ligne : ta mission a commencé."
-  return "Tu ne peux plus modifier tes réponses en ligne : l'événement est terminé."
+  return frMyAnswers.closed[reason]
 }
 
 // ── What changed ────────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ exports[`shift roster routes characterization (#1068) > GET of every personal li
   "nope": {
     "body": {
       "error": "Inscription introuvable ou déjà annulée.",
+      "reply": "notFound",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -585,6 +586,7 @@ exports[`shift roster routes characterization (#1068) > GET of member invitation
   "inv-guest/autre": {
     "body": {
       "error": "Ce lien ne fonctionne plus.",
+      "reply": "linkGone",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -696,6 +698,7 @@ exports[`shift roster routes characterization (#1068) > GET of member invitation
   "unknown": {
     "body": {
       "error": "Ce lien ne fonctionne plus.",
+      "reply": "linkGone",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -715,6 +718,7 @@ exports[`shift roster routes characterization (#1068) > GET when the roster is c
   {
     "body": {
       "error": "Ce lien ne fonctionne plus.",
+      "reply": "linkGone",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -729,6 +733,7 @@ exports[`shift roster routes characterization (#1068) > GET when the roster is c
   {
     "body": {
       "error": "Ce lien ne fonctionne plus.",
+      "reply": "linkGone",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -743,6 +748,7 @@ exports[`shift roster routes characterization (#1068) > GET when the roster is c
   {
     "body": {
       "error": "Ce lien ne fonctionne plus.",
+      "reply": "linkGone",
     },
     "cache": "private, no-store",
     "status": 404,
@@ -1253,6 +1259,7 @@ exports[`shift roster routes characterization (#1068) > PATCH: show, widen, hide
     {
       "body": {
         "error": "Quelque chose n'a pas marché. Recharge la page, puis réessaie.",
+        "reply": "failed",
       },
       "cache": "private, no-store",
       "status": 400,
@@ -1260,6 +1267,7 @@ exports[`shift roster routes characterization (#1068) > PATCH: show, widen, hide
     {
       "body": {
         "error": "Inscription introuvable ou déjà annulée.",
+        "reply": "notFound",
       },
       "cache": "private, no-store",
       "status": 404,

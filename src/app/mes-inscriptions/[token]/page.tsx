@@ -44,13 +44,13 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
   if (loaded.state === "unavailable") return <OrgUnavailableNotice audience="volunteer" contact={loaded.contact} copy={orgUnavailableCopy("volunteer", await getTranslations("orgUnavailable"))} />
   if (loaded.state === "invalid") {
     const t = await getTranslations("orgPage.invalid")
-    const { linkRequest } = await getMessages()
+    const { linkRequest, replies } = await getMessages()
     return (
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-8">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
           <h1 className="text-lg font-semibold text-gray-900 mb-2">{t("title")}</h1>
           <p className="text-sm text-gray-700 mb-4">{t("text")}</p>
-          <NextIntlClientProvider locale={await getLocale()} messages={{ linkRequest }}>
+          <NextIntlClientProvider locale={await getLocale()} messages={{ linkRequest, replies }}>
             <LinkRequestForm variant="lost" />
           </NextIntlClientProvider>
           <Link href="/" className="inline-block mt-6 text-blue-700 text-sm underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -62,11 +62,11 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
   }
   // Only what the page reads. The page itself follows the organisation's default kind, and each
   // registration the kind of its own event (#2049).
-  const { absence, calendar, footer, orgPage, registrationState } = await eventMessages(loaded.data.organization.kind)
+  const { absence, calendar, footer, orgPage, registrationState, replies } = await eventMessages(loaded.data.organization.kind)
   const { withdrawal } = await eventMessages("benevolat")
   const activityWithdrawal = loaded.data.registrations.some((r) => r.event.kind === "activite") ? (await eventMessages("activite")).withdrawal : undefined
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, footer, orgPage, registrationState, withdrawal }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, footer, orgPage, registrationState, replies, withdrawal }}>
       <OrgPersonalPage token={token} data={loaded.data} activityWithdrawal={activityWithdrawal} />
     </NextIntlClientProvider>
   )

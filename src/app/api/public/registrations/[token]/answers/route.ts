@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -16,9 +15,10 @@ import { myAnswerRows, myAnswersQuery, storedAnswers } from "@/lib/my-answers"
 import { askedQuestions } from "@/lib/question-scope"
 import { answerChanges, answersClosedText, answersEditState } from "@/lib/answer-changes"
 import { recordAnswerChanges, writeAnswerChanges } from "@/lib/answer-change-save"
+import { refused, refusedResponse } from "@/lib/route-replies"
 
-const tooManyAttempts = () => tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.")
-const notFound = () => notFoundResponse("Ce lien ne fonctionne plus, ou ton inscription a été annulée.")
+const tooManyAttempts = () => refusedResponse("tooManyMinutes", 429)
+const notFound = () => refusedResponse("linkOrSignupGone", 404)
 
 /** Only the answers, by question id: anything else in the body (an event, a volunteer) is ignored. */
 const bodySchema = z.object({ answers: z.record(z.string(), z.unknown()) })
@@ -36,7 +36,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json(refused("failed"), { status: 400 })
 
   const { token } = await params
   const registration = await prisma.registration.findFirst({

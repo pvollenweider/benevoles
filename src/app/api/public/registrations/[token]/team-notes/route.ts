@@ -11,8 +11,10 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed, type TokenUse } from "@/lib/token-rate-limit"
 import { registrationToken } from "@/lib/token-vault"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
-import { TEAM_NOTE_ERRORS, teamNoteProblem } from "@/lib/team-notes"
+import { TEAM_NOTE_MAX, teamNoteProblem } from "@/lib/team-notes"
 import { addTeamNote, deleteOwnTeamNote, readTeamNotes, type TeamNoteHolder } from "@/lib/team-notes-server"
+import { refused } from "@/lib/route-replies"
+import frTeamNotes from "../../../../../../../messages/fr/team-notes.json"
 
 /**
  * The notes between teams (#1928) of a personal link: GET the notes of the holder's postes, POST
@@ -22,8 +24,8 @@ import { addTeamNote, deleteOwnTeamNote, readTeamNotes, type TeamNoteHolder } fr
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooManyAttempts = () => json({ error: "Trop de tentatives. Réessaie dans une heure." }, 429)
-const invalid = () => json({ error: "Demande invalide." }, 400)
+const tooManyAttempts = () => json(refused("tooManyHour"), 429)
+const invalid = () => json(refused("invalid"), 400)
 
 async function resolve(req: Request, token: string, use: TokenUse): Promise<{ response: NextResponse } | { holder: TeamNoteHolder; open: boolean }> {
   if (await tokenLookupsBlocked(req)) return { response: tooManyAttempts() }
@@ -38,7 +40,7 @@ async function resolve(req: Request, token: string, use: TokenUse): Promise<{ re
   })
   if (!row) {
     await recordTokenMiss(req)
-    return { response: json({ error: "Inscription introuvable ou déjà annulée." }, 404) }
+    return { response: json(refused("notFound"), 404) }
   }
   if (!orgLinksOpen(row.event.organization)) return { response: orgUnavailableResponse() }
   if (!(await tokenUseAllowed(token, use))) return { response: tooManyAttempts() }
@@ -62,12 +64,12 @@ export async function POST(req: Request, { params }: Ctx) {
   const parsed = postSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return invalid()
   const problem = teamNoteProblem(parsed.data.text)
-  if (problem) return json({ error: TEAM_NOTE_ERRORS[problem], code: problem }, 422)
+  if (problem) return json({ error: frTeamNotes.error[problem].replace("{max}", String(TEAM_NOTE_MAX)), code: problem }, 422)
   const resolved = await resolve(req, (await params).token, "teamNote")
   if ("response" in resolved) return resolved.response
   const now = new Date()
   const result = resolved.open ? await addTeamNote(resolved.holder, parsed.data, now) : "closed"
-  if (result === "closed") return json({ error: "Tu ne peux plus laisser de mot pour ce poste.", code: "closed" }, 409)
+  if (result === "closed") return json({ error: frTeamNotes.error.closed, code: "closed" }, 409)
   return json(await readTeamNotes(resolved.holder, now), 201)
 }
 
@@ -79,6 +81,6 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (!parsed.success) return invalid()
   const resolved = await resolve(req, (await params).token, "teamNote")
   if ("response" in resolved) return resolved.response
-  if (!(await deleteOwnTeamNote(resolved.holder, parsed.data.noteId))) return json({ error: "Ce mot n'existe plus.", code: "gone" }, 404)
+  if (!(await deleteOwnTeamNote(resolved.holder, parsed.data.noteId))) return json({ error: frTeamNotes.error.gone, code: "gone" }, 404)
   return json(resolved.open ? await readTeamNotes(resolved.holder, new Date()) : { available: false })
 }

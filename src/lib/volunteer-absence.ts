@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { addDays } from "@/lib/registration-window"
-
 /**
  * A long absence (#1923): « Je serai absent du … au … », calendar days of the organisation's time
  * zone, both included. Pure rules shared by the personal page, the organisation's side and the
@@ -81,15 +80,7 @@ export function isAbsenceRangeInOrder(range: AbsenceRange): boolean {
   return isDayKey(range.fromDay) && isDayKey(range.untilDay) && range.fromDay <= range.untilDay
 }
 
-export const ABSENCE_RANGE_ERRORS: Record<AbsenceRangeError | "overlap", string> = {
-  invalid: "Indique une date de début et une date de fin.",
-  past: "La date de début ne peut pas être passée.",
-  order: "La date de fin doit être le même jour que la date de début ou après.",
-  too_long: "Une absence dure au plus un an.",
-  overlap: "Une absence couvre déjà une partie de ces dates : modifie-la plutôt.",
-}
-
-/** The same refusals for an organiser, who is addressed formally (the admin pages). */
+/** Why the dates are refused, for an organiser (the admin pages). A volunteer reads them in messages/fr/absence.json. */
 export const ADMIN_ABSENCE_RANGE_ERRORS: Record<AbsenceRangeError | "overlap", string> = {
   invalid: "Indiquez une date de début et une date de fin.",
   past: "La date de début ne peut pas être passée.",

@@ -9,6 +9,7 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 import { registrationState } from "@/lib/registration-window"
 import { createSeries, previewSeries, seriesOrigin, seriesUntilDay } from "@/lib/registration-series-page"
 import { json, notFound, seriesHolder, tooManyAttempts } from "./holder"
+import { refused } from "@/lib/route-replies"
 
 /**
  * Sign-up to a series of dates from the personal page (#1921): `preview: true` says what the dates
@@ -28,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (await tokenLookupsBlocked(req)) return tooManyAttempts()
   const { token } = await params
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
+  if (!parsed.success) return json(refused("failed"), 400)
 
   const h = await seriesHolder(token)
   if (!h) {
@@ -40,18 +41,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (h.volunteer.erasedAt || h.volunteer.mergedIntoId) return notFound()
 
   const now = new Date()
-  if (!registrationState(h.event, now).open) return json({ error: "Les inscriptions sont fermées pour cet événement." }, 409)
+  if (!registrationState(h.event, now).open) return json(refused("signupsClosed"), 409)
   const who = { volunteerId: h.volunteerId, eventId: h.eventId }
   const origin = await seriesOrigin(who, parsed.data.registrationId)
-  if (!origin) return json({ error: "Ce créneau ne se répète pas, ou n'est plus dans tes créneaux." }, 404)
+  if (!origin) return json(refused("seriesNotRepeated"), 404)
   const untilDay = seriesUntilDay(parsed.data.untilDay, origin)
-  if (untilDay === "invalid") return json({ error: "Choisis une date de fin entre la première date et la fin des créneaux répétés.", field: "untilDay" }, 400)
+  if (untilDay === "invalid") return json(refused("seriesEnd", { field: "untilDay" }), 400)
   const timeZone = orgTimeZone(h.event.organization)
 
   if (parsed.data.preview) return json({ preview: await previewSeries(who, origin, untilDay, timeZone, now) })
 
   const created = await createSeries(who, origin, untilDay, now)
-  if (created.kind === "exists") return json({ error: "Tu suis déjà ce créneau." }, 409)
+  if (created.kind === "exists") return json(refused("seriesExists"), 409)
   const count = (o: string) => created.result.dates.filter((d) => d.outcome === o).length
   return json({
     seriesId: created.seriesId,

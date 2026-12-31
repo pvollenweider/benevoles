@@ -40,6 +40,12 @@ Un composant partagé avec des pages pas encore converties n'appelle pas `useTra
 
 Tests : `src/i18n/testing.tsx` fournit le catalogue à une page serveur (`frenchServer`) et à un composant (`textsIn`).
 
+## Ce qu'une route répond
+
+Une phrase qu'une route de la partie bénévole renvoie sans valeur à y mettre (refus, « Demande enregistrée… ») est dans `replies.json`, écrite une seule fois. La route répond avec `refused("notFound")`, `refusedResponse("notFound", 404)` ou `accepted("linkSent")` (`src/lib/route-replies.ts`) : la phrase française dans `error` ou `message`, et son code dans `reply`. La page affiche la sienne avec `replyText(data, t)` (`src/i18n/reply.ts`) ; pour un code qu'elle ne connaît pas, elle montre la phrase du serveur, marquée `lang="fr"`.
+
+Un refus qui dépend de valeurs, ou que la page explique avec ses propres mots, garde son code et ses données (`refusal`, `code`, `reason`). Reste à passer par là : `/passation/[token]`, les raisons d'un échange, les confirmations par email et l'inscription elle-même, qui a déjà `refusal`.
+
 ## La fausse langue
 
 `fr-x-pseudo` affiche chaque texte du catalogue entre crochets. Un texte sans crochets n'est pas dans le catalogue. En local : lancer l'application avec `I18N_PSEUDO=true` et mettre le cookie `locale` à `fr-x-pseudo`.
@@ -74,17 +80,17 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 
 - Fait : l'annulation d'un créneau (`withdrawal.json`, choisie dans `src/lib/withdraw-texts.ts`), commune aux deux pages et à la page d'événement. Une phrase par situation de l'inscription et par page, jamais assemblée. Trop tard pour annuler : la page dit son texte pour la raison (`reason`) que le serveur renvoie ; un test vérifie que c'est la même phrase.
 - Fait : les activités régulières (`series.json`, choisies dans `src/lib/series-texts.ts`) : la carte, l'inscription à toutes les dates, l'arrêt, les rappels, la proposition à une autre personne ; la case « Venir chaque mardi » du formulaire est dans `signup-form.json`. Le panneau (`SeriesPanel`) reçoit tous ses textes, car l'écran de l'organisateur l'utilise avec les siens. Leurs emails sont dans `series-emails.json`, y compris celui qui demande à l'organisateur de valider une passation ; ils prennent les raisons d'un refus et l'action d'arrêt dans `series.json`.
-- Fait : la page `/mes-inscriptions/[token]` elle-même et son lien qui ne fonctionne plus (`org-page.json`). L'état d'une inscription, la portée du lien et la réponse au renouvellement y sont aussi : le serveur n'envoie plus que les données. Les refus restent ses phrases, marquées en français.
+- Fait : la page `/mes-inscriptions/[token]` elle-même et son lien qui ne fonctionne plus (`org-page.json`). L'état d'une inscription, la portée du lien et la réponse au renouvellement y sont aussi : le serveur n'envoie plus que les données. Les refus viennent de `replies.json`.
 - Fait : « Tes absences » (`absence.json`, choisie dans `src/lib/absence-texts.ts`). L'écran de l'organisateur et le serveur gardent leurs phrases ; un test vérifie qu'elles disent la même chose. Le rappel d'une absence, sur la page de confirmation et dans les emails d'inscription, est dans `signup-absence.json` (`src/lib/signup-absence-texts.ts`) : le serveur n'envoie que les jours, et l'email écrit la phrase au moment de l'envoi.
 - Fait : la carte « Mon calendrier » (`calendar.json`), commune aux deux pages. Les libellés de Google Agenda cités dans ses consignes (« Autres agendas », « À partir de l'URL ») sont à reprendre tels que Google les traduit.
-- Fait : la demande de lien perdu, commune à la page d'événement, et la page « Ce lien ne fonctionne pas » (`link-request.json`). La page dit elle-même qu'une demande est acceptée ; un test vérifie que c'est la phrase du serveur. Ses refus et la raison d'un lien refusé restent ses phrases, marquées `lang="fr"`.
+- Fait : la demande de lien perdu, commune à la page d'événement, et la page « Ce lien ne fonctionne pas » (`link-request.json`). La page dit elle-même qu'une demande est acceptée ; un test vérifie que c'est la phrase du serveur. Ses refus et la raison d'un lien refusé viennent de `replies.json`.
 - Fait : « Mes réponses » (`my-answers.json`). Les réponses refusées portent `refusal`, comme à l'inscription ; `/my/[token]` ne reçoit que la partie `answer` de `signup-errors.json`.
 - Fait : « Pauses et charge » (`my-workload.json`) et « Dépanner l'équipe » (`replacement-pool.json`). Les constats de « Pauses et charge » et du récapitulatif d'inscription sont dans `workload.json` (`src/lib/workload-texts.ts`) : le serveur n'envoie que les données. Les écrans des organisateurs gardent leurs phrases dans le code : un test vérifie que ce sont les mêmes.
 - Fait : « Avant ta mission » (`mission-brief.json`) et les infos pratiques d'un créneau, communes à la page d'événement (`shift-info.json`, déjà lu par les emails) : lieu, carte, contact, consigne, repas, numéros d'urgence.
 - Fait : « Les mots de l'équipe » (`team-notes.json`). La route nomme ses refus par un code (`empty`, `too_long`, `closed`, `gone`) ; pour un autre, la carte montre la phrase du serveur, marquée `lang="fr"`. Les textes de l'organisateur restent dans `team-notes-copy.ts`.
 - Fait : « Qui est inscrit » (`shift-roster.json`). La route nomme ses refus par un code (`closed`, `minor`). Les textes de l'organisateur et la mémoire des anciens consentements restent dans `shift-roster-text.ts`.
 - Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé restent des phrases du serveur, marquées en français : les emails et l'écran des organisateurs les partagent.
-- Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes restent des phrases du serveur, marquées en français.
+- Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes viennent de `replies.json`.
 - Fait : les tâches des créneaux et « Mes limites » (`my-page.json`). Leurs composants sont partagés avec les organisateurs, dont les textes restent dans le code.
 - Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
 - Fait : le rythme d'une activité régulière (« chaque mardi », « le 1er samedi du mois »), dans `rhythm.json` (`src/lib/rhythm-texts.ts`, `useRhythm`), pour les pages et les emails, et « Hors bénévolat » sur ses dates. Les écrans des organisateurs lisent encore `describeWeekdays` : un test vérifie que les mots sont les mêmes. Reste : les dates, encore en français partout.
@@ -106,7 +112,7 @@ Tous leurs modèles sont dans le catalogue. Le message ciblé (`targeted-message
 - « Les mots de l'équipe » : marquer le nom du poste dans le nom des boutons et du champ. Une traduction garde les mots visibles ensemble et hors de `<sr>`.
 - « Qui est inscrit » : traduire `spokenName` comme dans `signup-fields.json`, et garder `error.choice` différent des autres erreurs (la carte le reconnaît à son texte).
 - « Échanger un créneau » : donner à la carte ses propres textes pour les raisons du serveur (`swapRefusalMessage`), et marquer en français le créneau dans l'annonce « ton créneau est maintenant … », les dates limites (`{until}`) et le nom de l'association.
-- Tâches des créneaux : marquer en français le nom de la tâche et la raison du serveur dans l'erreur d'une case.
+- Tâches des créneaux : marquer en français le nom de la tâche dans l'erreur d'une case.
 - Récapitulatif mensuel d'une activité régulière : le mois suit « de » sans élision (« de août »).
 - Rythme d'une activité régulière (`rhythm.json`) : pour une langue où les mots autour du jour s'accordent avec lui (italien « il lunedì », « la domenica »), passer aussi le numéro du jour à la phrase.
 - Fixer la langue du navigateur dans `playwright.config.ts`.

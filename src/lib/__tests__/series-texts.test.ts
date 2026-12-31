@@ -50,12 +50,12 @@ describe("the same words on the page, in the form, in the emails and for the org
 describe("the sign-up panel", () => {
   it("says what the confirmation does, and why it opened only from the email", () => {
     const offer = { pattern: tuesdays, firstDay: "2031-03-04", ...slot }
-    const texts = seriesPanelTexts(offer, true, t, rhythmOf)
+    const texts = seriesPanelTexts(offer, true, t, rhythmOf, textsOf("replies"))
     expect(texts.title).toBe("Venir chaque mardi")
     expect(texts.confirm).toBe("M'inscrire chaque mardi")
     expect(texts.commit("2031-06-30")).toBe(`On t'inscrit chaque mardi de 17:00 à 20:00 (Caisse), jusqu'au ${seriesUntil("2031-06-30")}.`)
     expect(texts.intro).toBe("Tu l'as demandé en t'inscrivant pour le mardi 4 mars. Rien n'est réservé après cette date tant que tu ne confirmes pas.")
-    expect(seriesPanelTexts(offer, false, t, rhythmOf).intro).toBeUndefined()
+    expect(seriesPanelTexts(offer, false, t, rhythmOf, textsOf("replies")).intro).toBeUndefined()
   })
 
   it("previews only the parts that have dates", () => {

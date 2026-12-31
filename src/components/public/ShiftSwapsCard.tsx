@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
 import { refusalOf } from "@/i18n/refusal"
+import { replyText } from "@/i18n/reply"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { deadlineMoment } from "@/lib/cancel-deadline"
@@ -153,6 +154,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
 }) {
   const t = useTranslations("shiftSwaps")
   /** On what is in French whatever the page's language. */
+  const tReplies = useTranslations("replies")
   const ownLang = frenchLang(useLocale())
   const word = useRegistrantWord()
   const team = useTeamName()
@@ -240,8 +242,9 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
       // The state moved on since the page loaded (another answer, a change of the organisation):
       // the refreshed item takes focus first, then says why nothing was done, under its heading.
       const refusal = refusalOf(data, REFUSALS, "failed")
-      const message = "french" in refusal ? refusal.french : t(`error.${refusal.code}`)
-      setFrenchFailure("french" in refusal)
+      const said = "french" in refusal ? replyText(data, tReplies) ?? { text: refusal.french, french: true } : { text: t(`error.${refusal.code}`), french: false }
+      const message = said.text
+      setFrenchFailure(said.french)
       setStatus("")
       setFocusRequest({ candidates, after: () => (liveItem ? announce((text) => setItemErrors({ [requestId!]: text }), message) : announce(setError, message)) })
       return

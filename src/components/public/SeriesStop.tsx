@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl"
+import { replyText } from "@/i18n/reply"
 import { useState } from "react"
 import type { CancelContact } from "@/lib/cancel-deadline"
 import type { StoppableSeries } from "@/lib/registration-series-copy"
@@ -42,6 +43,7 @@ export default function SeriesStop({ token, series, open, onOpen, onKeep, onStop
   cancelledLink?: boolean
 }) {
   const t = useTranslations("series")
+  const tReplies = useTranslations("replies")
   const tWithdraw = useTranslations("withdrawal")
   const [stopping, setStopping] = useState(false)
   const [stopError, setStopError] = useState("")
@@ -59,7 +61,7 @@ export default function SeriesStop({ token, series, open, onOpen, onKeep, onStop
         onStopped({ cancelled: body?.cancelled ?? 0, kept: Array.isArray(body?.kept) ? body.kept : [] })
         return
       }
-      setStopError(typeof body?.error === "string" && !(cancelledLink && res.status === 404) ? body.error : t("stopping.failed"))
+      setStopError((cancelledLink && res.status === 404 ? null : replyText(body, tReplies)?.text) ?? t("stopping.failed"))
     } catch {
       setStopError(t("offline"))
     } finally {

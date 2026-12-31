@@ -5,11 +5,13 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import ShiftTaskLists from "@/components/ShiftTaskLists"
 
 /** « Tâches de mes créneaux » (#1928) on the personal page: the lists shared with « Jour J », in the volunteer's words. */
 export default function MyShiftTaskLists(props: { url: string; timeZone: string; refreshKey?: number }) {
   const t = useTranslations("myPage.tasks")
+  const tReplies = useTranslations("replies")
   return (
     <ShiftTaskLists
       {...props}
@@ -21,6 +23,7 @@ export default function MyShiftTaskLists(props: { url: string; timeZone: string;
         opens: (time) => t.rich("opens", { time: () => time }),
         saved: t("saved"),
         failed: (task, wanted, reason) => t(wanted ? "failed.tick" : "failed.untick", { task, reason: reason ?? t("retry") }),
+        refused: (answer) => replyText(answer, tReplies),
       }}
     />
   )

@@ -173,7 +173,7 @@ export default function MyRegistrationPage() {
   // Not shaped like a token: no request, the page says the link is invalid straight away.
   const [loading, setLoading] = useState(() => isTokenShaped(token))
   // The server's reason, or no answer at all.
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ reply?: unknown; error?: unknown } | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   // What a cancelled registration's link may still stop (cancelled-link-series.ts).
   const [stoppable, setStoppable] = useState<StoppableSeries[]>([])
@@ -269,7 +269,7 @@ export default function MyRegistrationPage() {
           setOrgUnavailable({ contact: orgUnavailableContact(d) })
         } else if (d.error) {
           setStoppable(Array.isArray(d.stoppable) ? d.stoppable : [])
-          setError(d.error)
+          setError(d)
         } else {
           setData(d)
           applyArrival(d)
@@ -620,7 +620,7 @@ export default function MyRegistrationPage() {
 
   if (orgUnavailable) return <OrgUnavailableNotice audience="volunteer" contact={orgUnavailable.contact} copy={orgUnavailableCopy("volunteer", tUnavailable)} focusHeading={orgUnavailable.afterLoad} />
 
-  if (error || !data) return <LinkNotWorking token={token} message={error} loadFailed={loadFailed} stoppable={stoppable} />
+  if (error || !data) return <LinkNotWorking token={token} refusal={error} loadFailed={loadFailed} stoppable={stoppable} />
 
   // « Avant ta mission » (#560): the next confirmed shift not over yet, read on the visitor's clock.
   const next = nextConfirmedRegistration(data.registrations, new Date(), data.timeZone ?? APP_TIME_ZONE)

@@ -164,12 +164,3 @@ export const HANDOVER_REFUSAL_ACTIVITY_TEXT: Partial<Record<HandoverRefusal, str
   reserved: "Cette activité est réservée à d'autres personnes.",
   assigned_only: "Cette activité est attribuée directement, sans inscription en ligne.",
 }
-
-/** Refusals of a proposal, for the holder (tu). Never about whether the address is a member's. */
-export const HANDOVER_PROPOSE_ERRORS = {
-  invalid_email: "Cette adresse email n'est pas valide.",
-  own_address: "C'est ta propre adresse : indique celle de la personne qui reprend le créneau.",
-  exists: "Une proposition est déjà en cours pour cette série. Retire-la d'abord pour en faire une autre.",
-  nothing_ahead: "Il ne reste aucune date confirmée à passer dans cette série.",
-  too_many: "Tu as déjà fait plusieurs propositions aujourd'hui. Réessaie demain.",
-} as const

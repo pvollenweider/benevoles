@@ -11,15 +11,14 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { ensureOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { sendOrgLinkNow } from "@/lib/org-link-send"
 import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
-import { tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { reportError } from "@/lib/report-error"
 import { withResponseFloor } from "@/lib/response-floor"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
+import { refusedResponse } from "@/lib/route-replies"
 
 // Stricter than the form's own check, which says itself that an address is incomplete: what is
 // refused here is mostly an accent before the @.
-const REFUSED = "Cette adresse email n'est pas acceptée. Vérifie qu'elle est écrite sans accent ni espace."
-const schema = z.object({ email: z.string(REFUSED).trim().toLowerCase().max(200, REFUSED).email(REFUSED) }, REFUSED)
+const schema = z.object({ email: z.string().trim().toLowerCase().max(200).email() })
 
 /**
  * « Je n'ai plus mon lien » (#376, organisation-wide since #1429): given an email, send ONE email
@@ -34,10 +33,10 @@ export async function POST(req: Request) {
 
 async function handle(req: Request): Promise<Response> {
   const rl = await rateLimit(getClientIp(req), "reg-link-request", 5, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse("Trop de tentatives. Réessaie dans une heure.")
+  if (!rl.ok) return refusedResponse("tooManyHour", 429)
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
+  if (!parsed.success) return refusedResponse("emailRefused", 400)
 
   // The organization the proxy resolved from the host (x-org-slug; from `?org=` in development
   // only through the proxy itself): a link is only re-sent within it, never across organizations.

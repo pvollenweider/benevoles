@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { lookupOrgLink, rotateOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { orgLinksOpen } from "@/lib/org-lifecycle"
@@ -16,8 +15,7 @@ import { ORG_LINK_RENEWED_RESPONSE } from "@/lib/personal-link"
 import { registrationToken } from "@/lib/token-vault"
 import { generateToken } from "@/lib/utils"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
-
-const RATE_LIMITED = "Trop de tentatives. Réessaie dans une heure."
+import { refused, refusedResponse } from "@/lib/route-replies"
 
 /**
  * « Renouveler mon lien » (#1429, lot A): the old token stops working in the same transaction that
@@ -33,19 +31,19 @@ const RATE_LIMITED = "Trop de tentatives. Réessaie dans une heure."
  */
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "reg-link-resend-ip", 10, 60 * 60 * 1000)
-  if (!rl.ok) return tooManyRequestsResponse(RATE_LIMITED)
-  if (await tokenLookupsBlocked(req)) return tooManyRequestsResponse(RATE_LIMITED)
+  if (!rl.ok) return refusedResponse("tooManyHour", 429)
+  if (await tokenLookupsBlocked(req)) return refusedResponse("tooManyHour", 429)
 
   const { token } = await params
   const target = await lookupOrgLink(prisma as unknown as OrgLinkDb, token)
   if (!target) {
     await recordTokenMiss(req)
-    return notFoundResponse("Ce lien ne fonctionne plus.")
+    return refusedResponse("linkGone", 404)
   }
   if (!orgLinksOpen(target.organization)) return orgUnavailableResponse()
-  if (!(await tokenUseAllowed(token, "renew"))) return tooManyRequestsResponse(RATE_LIMITED)
+  if (!(await tokenUseAllowed(token, "renew"))) return refusedResponse("tooManyHour", 429)
   if (!target.email) {
-    return NextResponse.json({ error: "Aucune adresse email n'est enregistrée pour tes inscriptions. Demande un nouveau lien à l'équipe." }, { status: 400 })
+    return NextResponse.json(refused("noEmailAsk"), { status: 400 })
   }
 
   const result = await prisma.$transaction(async (tx) => {
@@ -85,7 +83,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     })
   })
   if (!result) {
-    return notFoundResponse("Ce lien ne fonctionne plus.")
+    return refusedResponse("linkGone", 404)
   }
   deliverAfterResponse(result)
   return NextResponse.json({ ok: true, message: ORG_LINK_RENEWED_RESPONSE })

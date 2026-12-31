@@ -11,6 +11,7 @@ import { eventPublicUrl, orgBaseUrl } from "@/lib/urls"
 import { buildIcs } from "@/lib/ics"
 import { icsShiftsFor } from "@/lib/calendar-feed"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
+import { replySentence } from "@/lib/route-replies"
 
 /**
  * GET /api/public/registrations/[token]/calendar (#480): the volunteer's confirmed shifts of the
@@ -26,7 +27,7 @@ function errorPage(message: string, status: number) {
 
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(req), "reg-calendar", 30, 60 * 60 * 1000)
-  if (!rl.ok) return errorPage("Trop de tentatives. Réessaie dans une heure.", 429)
+  if (!rl.ok) return errorPage(replySentence("tooManyHour"), 429)
 
   const { token } = await params
   const only = new URL(req.url).searchParams.get("registration")
@@ -35,7 +36,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     where: { ...registrationToken.where(token), status: { in: [...LIVE_STATUSES] } },
     include: { event: { select: { id: true, slug: true, publicStatus: true, title: true, location: true, latitude: true, longitude: true, updatedAt: true, organization: { select: { slug: true, timeZone: true, updatedAt: true, ...ORG_LIFECYCLE_SELECT } } } } },
   })
-  if (!registration) return errorPage("Inscription introuvable ou déjà annulée.", 404)
+  if (!registration) return errorPage(replySentence("notFound"), 404)
   if (!orgLinksOpen(registration.event.organization)) return errorPage(ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS)
 
   const regs = await prisma.registration.findMany({
@@ -43,7 +44,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     include: { shift: true },
     orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
   })
-  if (regs.length === 0) return errorPage("Aucun créneau confirmé à ajouter.", 404)
+  if (regs.length === 0) return errorPage(replySentence("noShiftToAdd"), 404)
 
   const event = registration.event
   const base = orgBaseUrl(event.organization.slug)

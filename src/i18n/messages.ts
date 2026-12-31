@@ -23,6 +23,7 @@ import frMissionBrief from "../../messages/fr/mission-brief.json"
 import frMyAnswers from "../../messages/fr/my-answers.json"
 import frMyPage from "../../messages/fr/my-page.json"
 import frMyWorkload from "../../messages/fr/my-workload.json"
+import frReplies from "../../messages/fr/replies.json"
 import frReplacementPool from "../../messages/fr/replacement-pool.json"
 import frTeamNotes from "../../messages/fr/team-notes.json"
 import frShiftSwaps from "../../messages/fr/shift-swaps.json"
@@ -74,6 +75,7 @@ const fr = {
   myAnswers: frMyAnswers,
   myPage: frMyPage,
   myWorkload: frMyWorkload,
+  replies: frReplies,
   replacementPool: frReplacementPool,
   teamNotes: frTeamNotes,
   shiftSwaps: frShiftSwaps,

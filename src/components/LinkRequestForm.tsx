@@ -7,6 +7,7 @@ import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
+import { replyText } from "@/i18n/reply"
 import { announce } from "@/lib/announce"
 import { looksLikeEmail } from "@/lib/email-format"
 
@@ -24,6 +25,7 @@ const EMAIL_MAX = 200
 
 export default function LinkRequestForm({ variant = "invalid", scrollClass = "" }: { variant?: LinkRequestVariant; scrollClass?: string } = {}) {
   const t = useTranslations("linkRequest")
+  const tReplies = useTranslations("replies")
   const locale = useLocale()
   const id = useId()
   const [email, setEmail] = useState("")
@@ -68,9 +70,8 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
       const data = await res.json().catch(() => null)
       setFailed(!res.ok)
       // The answer to an accepted request never varies (LINK_REQUEST_RESPONSE): the page says it itself.
-      // A refusal is still the server's sentence, in French.
       if (res.ok) setMessage({ text: t("sent") })
-      else setMessage(typeof data?.error === "string" && data.error ? { text: data.error, french: true } : { text: t("failed") })
+      else setMessage(replyText(data, tReplies) ?? { text: t("failed") })
     } catch {
       setFailed(true)
       setMessage({ text: t("offline") })

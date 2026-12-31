@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import MyRegistrationsLayout from "@/app/my/[token]/layout"
 import TeamNotesCard from "@/components/public/TeamNotesCard"
-import { TEAM_NOTE_ERRORS, TEAM_NOTE_MAX, type TeamNotesData } from "@/lib/team-notes"
+import { TEAM_NOTE_MAX, type TeamNotesData } from "@/lib/team-notes"
 import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn, textsOf } from "../testing"
@@ -75,9 +75,8 @@ describe("« Les mots de l'équipe » in another language", () => {
   })
 })
 
-it("the card and the server refuse a note with the same words", () => {
-  const t = textsOf("teamNotes")
-  for (const code of ["empty", "too_long"] as const) expect(t(`error.${code}`, { max: String(TEAM_NOTE_MAX) })).toBe(TEAM_NOTE_ERRORS[code])
+it("the card says the limit of a note", () => {
+  expect(textsOf("teamNotes")("error.too_long", { max: String(TEAM_NOTE_MAX) })).toBe(`Ton mot est trop long : ${TEAM_NOTE_MAX} caractères au plus.`)
 })
 
 it("the personal page's layout gives the card its texts", async () => {

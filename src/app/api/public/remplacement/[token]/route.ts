@@ -12,6 +12,7 @@ import { resolveOrgSlug } from "@/lib/resolve-org"
 import { hashToken } from "@/lib/token-hash"
 import { isTokenShaped } from "@/lib/token-path"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
+import { refused } from "@/lib/route-replies"
 
 /**
  * The answer to a replacement call (#1927), from the link emailed to one person for one shift. POST
@@ -21,7 +22,7 @@ import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/tok
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooMany = () => json({ error: "Trop de tentatives. Réessaie dans une heure." }, 429)
+const tooMany = () => json(refused("tooManyHour"), 429)
 
 const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("accept"), conventionHash: z.string().max(128).nullish() }),
@@ -43,7 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   }
   if (!orgLinksOpen(link.event.organization)) return orgUnavailableResponse()
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
+  if (!parsed.success) return json(refused("failed"), 400)
   // Its own limit: ending the calls never waits on the attempts to take a place.
   if (!(await tokenUseAllowed(token, parsed.data.action === "stop" ? "replacementCallStop" : "replacementCallAccept"))) return tooMany()
   if (parsed.data.action === "stop") {
