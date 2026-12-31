@@ -20,7 +20,7 @@ Un événement terminé mais toujours publié apparaît aussi dans **Ce qui dema
 
 Quand plusieurs événements sont terminés depuis plus de 30 jours et toujours publiés, ils se regroupent en une seule ligne, **Les archiver…** (aussi en haut de la liste des événements). La confirmation les liste, tous cochés : décochez ceux que vous gardez en ligne, puis **Archiver**. Avant 30 jours, chaque événement garde sa ligne **L'archiver** : le temps des remerciements, des rapports et des sauvegardes.
 
-Dans la liste des événements, les événements archivés sont repliés : **Afficher les événements archivés** les montre. **Désarchiver** remet un événement en brouillon, il n'est pas republié tant que vous ne cliquez pas sur **Publier**.
+Dans la liste des événements, les événements archivés sont repliés : **Événements archivés**, suivi de leur nombre, les montre. **Désarchiver** remet un événement en brouillon, il n'est pas republié tant que vous ne cliquez pas sur **Publier**.
 
 ## Supprimer définitivement
 

@@ -11,6 +11,16 @@ Les pages publiques parlent presque toujours de « bénévoles ». Selon le publ
 - **Volontaires** : synonyme courant en France. Il ne doit jamais laisser croire à un contrat de volontariat, ni à un service civique.
 - **Collaborateurs** : uniquement pour une équipe qui mêle salariés et bénévoles, par exemple « staff, bénévoles et collaborateurs ». Jamais pour désigner des bénévoles seuls : un bénévole n'est pas un salarié.
 
+## Une activité
+
+Un événement de type **Activité** (un cours, un atelier, une sortie, #2049) ne cherche pas de bénévoles. Sur ses pages et dans ses emails, on dit :
+
+- **« activité »** à la place de « poste » et de « mission » ;
+- **« personne »** ou **« personne inscrite »** à la place de « bénévole » ou de « membre » ;
+- **« créneau »**, qui ne change pas.
+
+Les phrases sont dans `messages/fr/activity.json`. Les écrans d'organisation gardent « poste » et « bénévole ». « Un grand M E R C I » reste réservé au bénévolat.
+
 ## La convention des bénévoles
 
 - Le texte que les bénévoles acceptent à l'inscription s'appelle **« convention des bénévoles »**, jamais « charte », dans l'interface, les emails, les guides et la documentation. Un organisateur peut choisir de n'en demander aucune : on dit alors qu'il n'y a pas de convention, et non que la charte est désactivée.

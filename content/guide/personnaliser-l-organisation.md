@@ -38,7 +38,7 @@ Les changements de logo apparaissent dans le [journal d'activité](journal-d-act
 
 ## Titre de la page publique
 
-Section **Titre de la page publique**. Le titre affiché en haut de la page publique de vos événements (l'adresse de votre organisation, sans nom d'événement). Par défaut : « Bénévoles ». Saisissez le texte de votre choix (2 à 100 caractères) puis **Enregistrer** ; le même texte devient le titre de l'onglet du navigateur. Le nom de l'organisation reste affiché juste au-dessus. **Rétablir « Bénévoles »** revient au titre par défaut. Ce titre ne s'applique pas aux pages d'événement, qui gardent le titre de l'événement.
+Section **Titre de la page publique**. Le titre affiché en haut de la page publique de vos événements (l'adresse de votre organisation, sans nom d'événement). Par défaut : « Bénévoles », « Nos événements » si vous appelez vos inscrits « membres », ou « Nos activités » si vos nouveaux événements sont de type **Activité**. Saisissez le texte de votre choix (2 à 100 caractères) puis **Enregistrer** ; le même texte devient le titre de l'onglet du navigateur. Le nom de l'organisation reste affiché juste au-dessus. **Rétablir**, suivi du titre par défaut (**Rétablir « Bénévoles »**, par exemple), y revient. Ce titre ne s'applique pas aux pages d'événement, qui gardent le titre de l'événement.
 
 ## Bénévoles ou membres
 

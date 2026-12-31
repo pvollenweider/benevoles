@@ -36,7 +36,7 @@ De la veille du premier jour au dernier jour de l'événement, ses pages affiche
 
 Un besoin apparaît que le planning n'avait pas prévu : le bar est plus chargé que prévu, une livraison demande deux personnes de plus à 20 h. **Ajouter un besoin**, en haut de la page Jour J, crée le créneau et prévient les bénévoles en deux étapes, sans quitter la page.
 
-1. **Le besoin.** Indiquez le poste — un poste existant, ou un nouveau nom —, le jour, le début (proposé à l'heure actuelle, arrondie au quart d'heure précédent), la fin, le nombre de places et, si besoin, le lieu de rendez-vous. Le jour est **Aujourd'hui**, ou **Demain** tant que le lendemain fait partie de l'événement : à 23 h 50, un besoin de 0 h 30 à 2 h se crée sur **Demain**. Un créneau déjà terminé est refusé (« Ce créneau est déjà terminé. Vérifiez la date et les heures. ») ; un créneau commencé qui n'est pas fini reste possible. Le créneau est créé comme un créneau ordinaire : les réglages du poste s'appliquent, les contrôles habituels aussi, et il est noté dans le journal. Un créneau qui commence maintenant ou quelques minutes plus tôt peut encore être pris ; une fois terminé, il ne l'est plus.
+1. **Le besoin.** Indiquez le poste — un poste existant, ou un nouveau nom —, le jour, le début (proposé à l'heure actuelle, arrondie au quart d'heure précédent), la fin, le nombre de places et, si besoin, le lieu de rendez-vous. Le jour est **Aujourd'hui**, ou **Demain** tant que le lendemain fait partie de l'événement : à 23 h 50, un besoin de 0 h 30 à 2 h se crée sur **Demain**. Un créneau déjà terminé est refusé (« Ce créneau est déjà terminé. Vérifiez la date et les heures. ») ; un créneau commencé qui n'est pas fini reste possible. Le créneau est créé comme un créneau ordinaire : les paramètres du poste s'appliquent, les contrôles habituels aussi, et il est noté dans le journal. Un créneau qui commence maintenant ou quelques minutes plus tôt peut encore être pris ; une fois terminé, il ne l'est plus.
 2. **Prévenir.** La liste **Chercher des bénévoles** s'ouvre pour ce créneau, avec le filtre **Inscrits aujourd'hui** activé : les personnes qui ont déjà un créneau aujourd'hui, sur place, sont proposées en premier choix. Cochez les personnes, ou **Tout cocher** pour prendre toutes celles que le filtre affiche et qui peuvent vraiment recevoir l'email, puis envoyez. Chacune reçoit l'email habituel avec **Je prends ce créneau** et **Je ne peux pas**, et une notification sur son téléphone si elle a activé les notifications : la case est cochée d'avance dans ce parcours, et le nombre d'appareils est indiqué avant l'envoi. Le filtre est vérifié de nouveau au moment de l'envoi : quelqu'un qui n'est plus inscrit aujourd'hui ne reçoit rien.
 
 Le créneau apparaît aussitôt sur le tableau, avec ses places manquantes, et l'écran dit où il se trouve. Un créneau daté de demain n'y figure que s'il commence dans les trois prochaines heures ; sinon l'écran dit qu'il s'affichera demain et qu'il figure déjà dans la page **Créneaux**. S'il commence dans plus de trois heures, il est seulement compté dans « Encore N créneaux plus tard aujourd'hui » ; si une recherche ou le filtre **Secteur** le masque, l'écran le dit aussi. La mise à jour automatique ne ferme pas le formulaire et ne déplace pas le focus pendant que vous l'utilisez. En vidéo : [ajouter un besoin le jour J](/videos/LAST_MINUTE_CHANGES).
@@ -57,7 +57,7 @@ Une case vide ne veut pas dire que la tâche n'a pas été faite : l'équipe a p
 
 Dans une permanence, les équipes se suivent sans toujours se croiser. Avec les mots entre équipes, un bénévole laisse une info pratique à l'équipe suivante du même poste, depuis sa page **Mes inscriptions**.
 
-Pour les activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Mots entre équipes**. C'est décoché au départ.
+Pour les activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Mots entre équipes**. C'est décoché au départ, et masqué pour une activité (voir [Organiser des cours ou des ateliers](organiser-des-cours-ou-des-ateliers.md#ce-qui-n-existe-pas-pour-une-activite)).
 
 - **Qui lit** : les bénévoles confirmés sur le poste, avant leur créneau et jusqu'à 7 jours après, et les organisateurs. Si vos inscriptions sont ouvertes à tous, toute personne qui obtient une place confirmée sur le poste lit donc ses mots.
 - **Qui écrit** : un bénévole confirmé, dès le début de son créneau et jusqu'à 7 jours après.
@@ -69,9 +69,9 @@ Chaque mot est effacé après 90 jours. Aucun email ne part tout seul : les mots
 
 Votre mot ne peut pas attendre ? **Envoyer par email**, sous le mot, ouvre [Écrire aux bénévoles](ecrire-aux-benevoles.md) avec le poste et le texte déjà remplis. Relisez, puis envoyez. L'email va à toutes les personnes confirmées sur le poste, y compris sur des créneaux passés, et son texte reste dans les messages envoyés même si vous supprimez le mot. Ce lien n'existe pas sous les mots des bénévoles.
 
-Si vous décochez le réglage, les bénévoles ne voient plus les mots ; ceux qui restent sont encore dans **Jour J**, où vous pouvez les supprimer.
+Si vous décochez **Mots entre équipes**, les bénévoles ne voient plus les mots ; ceux qui restent sont encore dans **Jour J**, où vous pouvez les supprimer.
 
-Une copie de l'événement garde ce réglage si vous reprenez ses paramètres, jamais les mots.
+Une copie de l'événement garde ce choix si vous reprenez ses paramètres, jamais les mots.
 
 En vidéo : [Laisser un mot à l'équipe suivante](/videos/TEAM_NOTES).
 

@@ -63,7 +63,7 @@ En savoir plus : [s'inscrire](../guide/s-inscrire.md), [la liste d'attente](../g
 <!-- image: MESSAGE_TEMPLATES | L'aperçu de l'alerte météo pour la pluie, avec les mentions à compléter surlignées. -->
 
 - **Une confirmation par email**, avec un lien personnel pour retrouver ses créneaux, en prendre d'autres, corriger ses réponses ou annuler. L'annulation reste possible jusqu'au début du créneau, ou jusqu'au délai que vous fixez ; ensuite, le bénévole voit qui prévenir.
-- **Un seul lien pour toutes ses inscriptions** auprès de votre organisation, tous événements confondus. Un lien perdu se redemande avec « J'ai perdu mon lien ».
+- **Un seul lien pour toutes ses inscriptions** auprès de votre organisation, tous événements confondus. Un lien perdu se redemande avec « J'ai perdu mon lien personnel ».
 - **Ses créneaux dans son agenda** : un abonnement se met à jour tout seul quand un horaire change ou qu'un créneau est annulé. Un fichier à importer existe aussi.
 - **Des rappels automatiques** deux jours avant, la veille et le jour même, ou aux délais que vous fixez pour un événement. Plusieurs créneaux le même jour tiennent dans un seul rappel. Une personne inscrite à toutes les dates d'une permanence n'en reçoit pas à chaque date, sauf si elle le demande. Les rappels peuvent aussi arriver en notification sur le téléphone.
 - **Des messages ciblés** à tous les inscrits, à un poste, à un créneau ou à la liste d'attente, avec un aperçu, des modèles réutilisables et l'historique des envois. Une bibliothèque de 50 textes prêts à l'emploi, classés par thème, montre l'email tel que le bénévole le recevra ; les mentions à compléter sont signalées et bloquent l'envoi tant qu'elles restent.

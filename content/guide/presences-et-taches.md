@@ -44,7 +44,7 @@ Avec **Voir qui est inscrit**, chaque bénévole qui a une place confirmée voit
 
 ![Encadré « Qui est inscrit » de la page « Mes inscriptions » d'une bénévole : pour chacun de ses créneaux confirmés, les prénoms et initiales des bénévoles qui affichent leur nom et le nombre des autres, puis le choix « Visibilité » entre son nom et « Bénévole anonyme »](/doc-img/public-roster-card.png)
 
-Un point à dire à votre équipe : une case cochée sur le formulaire d'inscription ne suffit pas à afficher un nom. Le choix reste « À confirmer » tant que la personne ne l'a pas validé depuis sa page **Mes inscriptions**, dont le lien est dans ses emails. Demandez à vos bénévoles de s'inscrire depuis cette page : leur nom s'affiche alors tout de suite. Sans cela, les autres lisent seulement « 1 autre bénévole ». C'est voulu : personne ne peut faire afficher le nom de quelqu'un d'autre en tapant son adresse (voir [Qui est inscrit](ma-page-personnelle.md#qui-est-inscrit)).
+Un point à dire à votre équipe : choisir son nom sous **Visibilité**, dans le formulaire d'inscription, ne suffit pas toujours à l'afficher. Il n'apparaît qu'une fois ce choix enregistré depuis la page **Mes inscriptions** de la personne, dont le lien est dans ses emails. Demandez à vos bénévoles de s'inscrire depuis cette page : leur nom s'affiche alors tout de suite. Sans cela, les autres lisent seulement « 1 autre bénévole, sans nom affiché ». C'est voulu : personne ne peut faire afficher le nom de quelqu'un d'autre en tapant son adresse (voir [Qui est inscrit](ma-page-personnelle.md#qui-est-inscrit)).
 
 ## Ce que vous voyez
 
@@ -62,7 +62,7 @@ On y lit d'un coup d'œil qui est là et qui fait quoi : Bastien est à la caiss
 
 ## Ce que cette organisation ne fait pas
 
-benevol.app sait qui a pris quelle tâche. Il ne suit pas son avancement : ni étapes, ni notes de travail, ni tâche marquée comme terminée. Gardez pour cela l'outil que votre équipe utilise déjà.
+benevol.app sait qui a pris quelle tâche. Il ne suit pas son avancement : ni étapes, ni notes de travail, ni tâche marquée comme terminée. La [liste de tâches d'un poste](gerer-les-postes.md#donner-des-taches-a-un-poste) est autre chose : un pense-bête à cocher pendant un créneau, le même chaque fois. Pour suivre un travail, gardez l'outil que votre équipe utilise déjà.
 
 ## Essayer sans déranger votre équipe
 

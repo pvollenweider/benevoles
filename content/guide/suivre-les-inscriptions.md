@@ -64,6 +64,8 @@ Une demande prend fin d'elle-même, et les personnes sont prévenues, quand l'un
 
 ## Protection des pauses et de la charge (bêta)
 
+Cette protection et les alertes **Charge élevée** ne concernent pas une activité (voir [Organiser des cours ou des ateliers](organiser-des-cours-ou-des-ateliers.md#ce-qui-n-existe-pas-pour-une-activite)).
+
 Pour une organisation qui participe à la bêta, la carte **Protection des pauses et de la charge** des informations de l'événement fixe des limites que personne ne peut dépasser, ni un bénévole en s'inscrivant, ni un organisateur en ajoutant quelqu'un :
 
 - **Durée maximale sans vraie pause**, et **Durée minimale d'une vraie pause** : un écart plus court ne compte pas comme une pause ;
@@ -112,7 +114,7 @@ La protection ne couvre que les missions de cet événement : celles d'autres é
 - Sur un créneau complet ou dont les inscriptions sont fermées, une fenêtre demande de confirmer avant l'ajout, par exemple « Ce créneau est complet : 5 places sur 5 sont prises. Ajouter Emma quand même ? », puis « Il y aura 6 personnes pour 5 places. ». **Ajouter quand même** fait l'ajout ; **Annuler** n'ajoute rien. L'ajout confirmé est noté dans le journal de l'événement, avec l'état du créneau. Si un autre ajout passe entre-temps, la fenêtre revient avec le nouveau compte. Un créneau annulé refuse l'ajout : rouvrez d'abord le créneau. La même confirmation s'applique à **Inscrire maintenant** dans les disponibilités recueillies.
 - Pour une personne déjà inscrite à l'événement (membre choisi, ou même email), le formulaire signale qu'elle a déjà un créneau sur la même plage horaire, et si ce créneau lui donnerait une charge élevée ; l'ajout reste possible. Une seconde inscription de la même personne sur le même créneau est refusée, y compris quand la première est en liste d'attente, avec une place proposée ou une demande à traiter.
 - Deux créneaux choisis qui se chevauchent sont signalés sous la ligne concernée ; l'ajout reste possible. Un créneau d'un poste cumulable avec un autre créneau n'est jamais signalé ainsi, ni aucun créneau quand l'événement autorise les chevauchements.
-- Dans la liste, une personne inscrite à deux créneaux aux mêmes heures porte la mention **Chevauche un autre créneau** sur ses deux lignes, que le chevauchement vienne d'un poste cumulable, d'un événement qui les autorise ou d'un réglage désactivé depuis.
+- Dans la liste, une personne inscrite à deux créneaux aux mêmes heures porte la mention **Chevauche un autre créneau** sur ses deux lignes, que le chevauchement vienne d'un poste cumulable, d'un événement qui les autorise ou d'un paramètre désactivé depuis.
 - Si la personne a déjà atteint la limite de créneaux par personne du poste (en comptant les créneaux ajoutés ensemble), l'ajout est refusé avec la raison et le bouton **Ajouter quand même** ; l'ajout au-delà de la limite est noté dans le journal.
 - La personne reçoit un email de confirmation : qui l'a inscrite, ses créneaux, et son lien personnel pour les voir, les modifier ou se désister. L'email part une dizaine de minutes après le dernier ajout pour cette personne : plusieurs créneaux ajoutés à la suite font un seul email, et un créneau retiré entre-temps n'y figure pas. Le formulaire l'annonce sous le bouton avant l'ajout. Aucun email ne part si la personne n'a pas d'adresse, si vous vous inscrivez vous-même, ou si le créneau a déjà commencé (saisie après coup) ; le journal de l'événement note l'envoi ou sa raison. Pour lui renvoyer son lien plus tard, sélectionnez sa ligne puis **Renvoyer le lien**.
 
@@ -126,7 +128,7 @@ Retirer quelqu'un ne propose une place à la liste d'attente que si le créneau 
 
 ## Places hors bénévolat
 
-Un salarié, un stagiaire ou une personne en service civique tient un créneau à côté des bénévoles ? Marquez sa place **Hors bénévolat** : elle reste prise, mais ses heures ne sont pas comptées comme du bénévolat.
+Un salarié, un stagiaire ou une personne en service civique tient un créneau à côté des bénévoles ? Marquez sa place **Hors bénévolat** : elle reste prise, mais ses heures ne sont pas comptées comme du bénévolat. Une activité n'a pas cette mention : ses heures ne comptent jamais comme du bénévolat.
 
 - **À l'ajout** : dans le formulaire **Inscription manuelle**, cochez **Hors bénévolat**.
 - **Sur une inscription confirmée**, même après l'événement : sélectionnez la ou les lignes, puis **Marquer hors bénévolat**. **Compter comme bénévolat** revient en arrière.

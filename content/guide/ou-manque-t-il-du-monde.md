@@ -66,7 +66,7 @@ Depuis la page [Jour J](presences-le-jour-j.md#ajouter-un-besoin), **Ajouter un 
 
 Des bénévoles déjà inscrits acceptent d'être sollicités quand une place se libère. Vous leur écrivez en une fois, pour un créneau.
 
-Pour l'activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Appels aux remplaçants**. C'est décoché au départ. Les bénévoles inscrits à l'événement trouvent alors la case **Je peux dépanner** sur leur page [Mes inscriptions](ma-page-personnelle.md#depanner-l-equipe). Elle n'est jamais cochée d'avance.
+Pour l'activer, ouvrez l'onglet **Paramètres** de l'événement, page **Informations**, et cochez **Appels aux remplaçants**. C'est décoché au départ, et masqué pour une activité (voir [Organiser des cours ou des ateliers](organiser-des-cours-ou-des-ateliers.md#ce-qui-n-existe-pas-pour-une-activite)). Les bénévoles inscrits à l'événement trouvent alors la case **Je peux dépanner** sur leur page [Mes inscriptions](ma-page-personnelle.md#depanner-l-equipe). Elle n'est jamais cochée d'avance.
 
 Quand un créneau d'un événement publié manque de monde, **Chercher des bénévoles** commence par **Appeler les remplaçants** :
 
