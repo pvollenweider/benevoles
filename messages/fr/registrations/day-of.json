@@ -43,14 +43,31 @@
     "no": "Non, garder ce mot",
     "deleting": "Suppression en cours…",
     "delete": "Supprimer <span>le mot de {author}, {when}, poste {poste}</span>",
-    "deleteOwn": "Supprimer <span>votre mot, {when}, poste {poste}</span>"
+    "deleteOwn": "Supprimer <span>votre mot, {when}, poste {poste}</span>",
+    "title": "Mots entre équipes",
+    "intro": "Ce que les bénévoles d'un poste se laissent d'un créneau à l'autre, et ce que vous leur écrivez. Un mot est effacé après {days} jours.",
+    "none": "Aucun mot pour l'instant."
   },
   "note": {
     "poste": "Poste",
     "choose": "Choisir un poste",
     "characters": "{hint} {count}/{max} caractères.",
     "close": "Fermer",
-    "saving": "Enregistrement en cours…"
+    "saving": "Enregistrement en cours…",
+    "open": "Écrire un mot à un poste",
+    "label": "Votre mot",
+    "hint": "Signé « {organisation} ». L'équipe du poste le lit sur sa page « Mes inscriptions » ; aucun email ne part.",
+    "submit": "Afficher ce mot",
+    "resume": "Reprendre votre mot",
+    "failed": "Ce mot n'a pas pu être enregistré. Il est toujours dans le champ : réessayez.",
+    "shown": "Mot affiché pour l'équipe du poste « {role} ».",
+    "errors": {
+      "empty": "Écrivez d'abord votre mot.",
+      "too_long": "Votre mot est trop long : {max} caractères au plus.",
+      "no_choice": "Choisissez le poste.",
+      "off": "Les mots entre équipes sont désactivés pour cet événement.",
+      "no_poste": "Ce poste n'a plus de créneau à venir ni récent. Choisissez-en un autre."
+    }
   },
   "title": "Jour J",
   "otherPages": "Autres pages de l'événement",
@@ -92,5 +109,88 @@
     "allTicked": "Toutes les tâches sont cochées.",
     "unticked": "Non cochées : {left} sur {count}.",
     "earlier": "Créneaux terminés des 7 derniers jours ({count})"
+  },
+  "presence": {
+    "none": "Personne d'inscrit",
+    "here": "{count, plural, one {{count} présent} other {{count} présents}} sur {expected, plural, one {{expected} attendu} other {{expected} attendus}}",
+    "absent": "{count, plural, one {{count} absent} other {{count} absents}}",
+    "left": "{count, plural, one {{count} parti avant la fin} other {{count} partis avant la fin}}"
+  },
+  "missing": "{count, plural, one {Il manque {count} personne.} other {Il manque {count} personnes.}}",
+  "hours": {
+    "sameDay": "de {start} à {end}",
+    "nextDay": "de {start} à {end} le lendemain"
+  },
+  "group": {
+    "since": {
+      "today": "Depuis {hour}",
+      "yesterday": "Depuis hier {hour}",
+      "tomorrow": "Depuis demain {hour}"
+    },
+    "at": "À {hour}",
+    "tomorrow": "Demain à {hour}",
+    "started": {
+      "today": "Commencé à {hour}",
+      "yesterday": "Commencé hier à {hour}",
+      "tomorrow": "Commencé demain à {hour}"
+    }
+  },
+  "said": {
+    "check_in": "Présence enregistrée pour {name}. {shift} : {presence}.",
+    "undo_check_in": "Présence annulée pour {name}. {shift} : {presence}.",
+    "mark_absent": "Absence enregistrée pour {name}. {shift} : {presence}.",
+    "undo_absent": "Absence annulée pour {name}. {shift} : {presence}.",
+    "mark_left_early": "Départ enregistré pour {name}. {shift} : {presence}.",
+    "undo_left_early": "Départ annulé pour {name} : présence rétablie. {shift} : {presence}."
+  },
+  "already": {
+    "present": "Une présence est déjà enregistrée pour {name}, depuis un autre appareil. {shift} : {presence}.",
+    "absent": "Une absence est déjà enregistrée pour {name}, depuis un autre appareil. {shift} : {presence}.",
+    "left_early": "Un départ est déjà enregistré pour {name}, depuis un autre appareil. {shift} : {presence}."
+  },
+  "leftList": "{name} ne figure plus parmi les personnes attendues, {shift}.",
+  "nothingChanged": "Rien n'a changé pour {name} : la liste est mise à jour.",
+  "primary": {
+    "expected": "Marquer présent",
+    "present": "Annuler la présence",
+    "absent": "Annuler l'absence",
+    "left_early": "Annuler le départ"
+  },
+  "found": {
+    "none": "Aucun résultat.",
+    "some": "{shifts, plural, one {{shifts} créneau} other {{shifts} créneaux}}, {count, plural, one {{count} personne affichée.} other {{count} personnes affichées.}}"
+  },
+  "changes": {
+    "line": "Liste mise à jour : {parts}.",
+    "arrived": "{count, plural, one {{count} personne marquée présente} other {{count} personnes marquées présentes}}",
+    "undone": "{count, plural, one {{count} présence annulée} other {{count} présences annulées}}",
+    "absent": "{count, plural, one {{count} personne marquée absente} other {{count} personnes marquées absentes}}",
+    "absenceUndone": "{count, plural, one {{count} absence annulée} other {{count} absences annulées}}",
+    "leftEarly": "{count, plural, one {{count} personne partie avant la fin} other {{count} personnes parties avant la fin}}",
+    "departureUndone": "{count, plural, one {{count} départ annulé} other {{count} départs annulés}}",
+    "roster": "la liste des personnes attendues a changé"
+  },
+  "sync": {
+    "shown": {
+      "ok": "Mis à jour à {time}.",
+      "offline": "Pas de connexion : liste de {time}. Elle se mettra à jour au retour du réseau.",
+      "error": "La mise à jour n'a pas abouti : liste de {time}. Nouvel essai automatique.",
+      "expired": "Votre session a expiré : rechargez la page pour vous reconnecter.",
+      "access_ended": "Votre accès à cet événement a pris fin. Adressez-vous à la personne qui vous a invité."
+    },
+    "voiced": {
+      "ok": "Connexion rétablie. Liste mise à jour à {time}.",
+      "offline": "Connexion perdue. La liste affichée date de {time}.",
+      "error": "La liste n'a pas pu être mise à jour. Elle date de {time}."
+    }
+  },
+  "needCreated": {
+    "head": "Nouveau créneau : {name}, {hours}. {count, plural, one {Il manque {count} personne.} other {Il manque {count} personnes.}}",
+    "tomorrow": "Il est daté de demain, {day} : il s'affichera sur cette page demain. D'ici là, il figure dans la page « Créneaux ».",
+    "outside": "Il n'est pas dans la fenêtre affichée du jour J.",
+    "later": "{count, plural, one {Il commence dans plus de 3 heures : il est compté dans « Encore {count} créneau plus tard aujourd'hui », pas listé.} other {Il commence dans plus de 3 heures : il est compté dans « Encore {count} créneaux plus tard aujourd'hui », pas listé.}}",
+    "hiddenBySearch": "Il est masqué par la recherche en cours : effacez-la pour le voir.",
+    "hiddenBySector": "Il est masqué par le filtre de secteur : choisissez « Tous les secteurs » pour le voir.",
+    "listed": "Il est affiché sur le tableau."
   }
 }

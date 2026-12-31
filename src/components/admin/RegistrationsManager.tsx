@@ -339,7 +339,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
       const t = truth.get(r.id)
       return { changed: changed.has(r.id), moved: t?.moved, gone: t?.gone }
     })
-    const text = bulkAttendanceMessage(transition, targets.length, rows)
+    const text = bulkAttendanceMessage(t, transition, targets.length, rows)
     // Cleared first so the same sentence twice in a row is announced again.
     setActionStatus("")
     requestAnimationFrame(() => {

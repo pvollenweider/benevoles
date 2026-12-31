@@ -68,7 +68,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
       answer = null
     }
     setBusy(false)
-    const message = decisionMessage(target.h, answer)
+    const message = decisionMessage(t, target.h, answer)
     // The request did not go through: the dialog stays open with its error, nothing changed.
     if (!httpOk) { setError(message.text); return }
     flushSync(() => setTarget(null))
@@ -95,15 +95,15 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
       ) : (
         <ul role="list" className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {toDecide.map((h) => {
-            const kept = handoverKeptText(h, today)
-            const named = { names: handoverButtonSuffix(h), span: (chunks: ReactNode) => <span className="sr-only">{chunks}</span> }
+            const kept = handoverKeptText(t, h, today)
+            const named = { names: handoverButtonSuffix(t, h), span: (chunks: ReactNode) => <span className="sr-only">{chunks}</span> }
             return (
               <li key={h.id} className="space-y-2 px-4 py-3" data-handover-id={h.id}>
-                <p className="break-words text-sm font-medium text-gray-900">{handoverLead(h)}</p>
-                <p className="text-sm text-gray-800">{handoverSlot(h)}</p>
-                <p className="text-sm text-gray-800">{handoverDatesText(h, today)}</p>
+                <p className="break-words text-sm font-medium text-gray-900">{handoverLead(t, h)}</p>
+                <p className="text-sm text-gray-800">{handoverSlot(t, h)}</p>
+                <p className="text-sm text-gray-800">{handoverDatesText(t, h, today)}</p>
                 {kept && <p className="text-sm text-gray-900">{kept}</p>}
-                <p className="text-sm text-gray-700">{handoverDeadlineText(h, today)}</p>
+                <p className="text-sm text-gray-700">{handoverDeadlineText(t, h, today)}</p>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button type="button" onClick={() => open(h, true)}
                     className="min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -127,7 +127,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
         <ul role="list" className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {waiting.map((h) => (
             <li key={h.id} className="space-y-1 px-4 py-3">
-              <p className="break-words text-sm text-gray-800">{handoverOpenText(h, today)}</p>
+              <p className="break-words text-sm text-gray-800">{handoverOpenText(t, h, today)}</p>
             </li>
           ))}
         </ul>
@@ -141,7 +141,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
           <ul role="list" className="divide-y divide-gray-100 border-t border-gray-100">
             {ended.map((h) => (
               <li key={h.id} className="space-y-1 px-4 py-3">
-                <p className="text-xs font-medium text-gray-700">{endedState(h.status, h.endReason)}</p>
+                <p className="text-xs font-medium text-gray-700">{endedState(t, h.status, h.endReason)}</p>
                 <p className="break-words text-sm text-gray-800">{t("series.line", { holder: h.holderName, recipient: h.recipientName ?? h.recipientEmail, poste: h.roleName })}</p>
               </li>
             ))}
@@ -153,14 +153,14 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
         <ConfirmActionModal
           recap={{
             title: t(target.approve ? "series.confirmApprove" : "series.confirmRefuse"),
-            lead: decisionLead(target.h, target.approve),
+            lead: decisionLead(t, target.h, target.approve),
             lines: [
-              handoverSlot(target.h) + ".",
-              ...(target.approve ? [handoverDatesText(target.h, today)] : []),
+              handoverSlot(t, target.h) + ".",
+              ...(target.approve ? [handoverDatesText(t, target.h, today)] : []),
               t("told"),
             ],
             // The one line that changes the outcome: a warning, read when the dialog opens.
-            ...(target.approve && handoverKeptText(target.h, today) ? { warning: handoverKeptText(target.h, today)! } : {}),
+            ...(target.approve && handoverKeptText(t, target.h, today) ? { warning: handoverKeptText(t, target.h, today)! } : {}),
             confirmLabel: target.approve ? t("series.approve") : t("series.refuse"),
             danger: !target.approve,
           }}

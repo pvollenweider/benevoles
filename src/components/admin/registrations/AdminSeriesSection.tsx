@@ -74,14 +74,14 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
     // The next item's button, else the one before, else the heading.
     const neighbour = list[index] ?? list[index - 1]
     setFocusRequest({ target: neighbour ? stopTriggerId(neighbour.id) : HEADING_ID })
-    announce(setStatusText, adminStoppedMessage(item.person, result))
+    announce(setStatusText, adminStoppedMessage(t, item.person, result))
   }
 
   async function created(offer: AdminSeriesOffer, made: SeriesCreated & { closed?: boolean }) {
     await reload()
     setOpen(null)
     setFocusRequest({ target: stopTriggerId(made.seriesId) })
-    announce(setStatusText, adminCreatedMessage(offer.person, made.produced, made.closed === true))
+    announce(setStatusText, adminCreatedMessage(t, offer.person, made.produced, made.closed === true))
   }
 
   const offers = view.offers
@@ -100,7 +100,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
             {view.series.map((s) => (
               <li key={s.id} className="py-2">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm text-gray-900">{adminSeriesLine(s)}</p>
+                  <p className="text-sm text-gray-900">{adminSeriesLine(t, s)}</p>
                   <button
                     id={stopTriggerId(s.id)}
                     type="button"
@@ -109,7 +109,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                     onClick={() => setOpen(open?.kind === "stop" && open.id === s.id ? null : { kind: "stop", id: s.id })}
                     className={`shrink-0 min-h-11 sm:min-h-8 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 ${focusRing}`}
                   >
-                    {t.rich("stop.button", { name: adminSlotHint(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                    {t.rich("stop.button", { name: adminSlotHint(t, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </button>
                 </div>
                 {open?.kind === "stop" && open.id === s.id && (
@@ -143,7 +143,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                     return (
                       <li key={o.registrationId} className="py-2">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="text-sm text-gray-900">{adminOfferLine(o)}</p>
+                          <p className="text-sm text-gray-900">{adminOfferLine(t, o)}</p>
                           <button
                             id={offerTriggerId(o.registrationId)}
                             type="button"
@@ -152,7 +152,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                             onClick={() => setOpen(isOpen ? null : { kind: "offer", id: o.registrationId })}
                             className={`shrink-0 min-h-11 sm:min-h-8 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 ${focusRing}`}
                           >
-                            {adminSeriesActionLabel(o.pattern)}<span className="sr-only">{adminSlotHint(o)}</span>
+                            {adminSeriesActionLabel(t, o.pattern)}<span className="sr-only">{adminSlotHint(t, o)}</span>
                           </button>
                         </div>
                         {isOpen && (
@@ -160,10 +160,10 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                             offer={o}
                             endpoint={`/api/admin/events/${encodeURIComponent(eventId)}/series`}
                             texts={{
-                              title: adminOfferTitle(o),
-                              commit: (until) => adminCommitText(o, until),
-                              preview: adminPreviewText,
-                              confirm: adminSeriesActionLabel(o.pattern),
+                              title: adminOfferTitle(t, o),
+                              commit: (until) => adminCommitText(t, o, until),
+                              preview: (counts) => adminPreviewText(t, counts),
+                              confirm: adminSeriesActionLabel(t, o.pattern),
                               calculating: t("add.counting"),
                               toTheEnd: (day) => t("add.toEnd", { date: day }),
                               chooseEnd: t("add.otherEnd"),
@@ -242,11 +242,11 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
       className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 space-y-3 text-sm text-gray-900"
     >
       <h3 id={`${id}-title`} ref={titleRef} tabIndex={-1} className="font-semibold rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("stop.title", { name: item.person })}</h3>
-      <p id={`${id}-text`}>{adminStopText(item, removeAhead)}</p>
+      <p id={`${id}-text`}>{adminStopText(t, item, removeAhead)}</p>
       {item.removable > 0 && (
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={removeAhead} onChange={(e) => setRemoveAhead(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-gray-500" />
-          <span>{adminRemoveAheadLabel(item.removable)}</span>
+          <span>{adminRemoveAheadLabel(t, item.removable)}</span>
         </label>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -257,7 +257,7 @@ function StopPanel({ eventId, item, onCancel, onStopped }: {
           aria-busy={sending || undefined}
           className={`min-h-11 sm:min-h-8 rounded-lg bg-red-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-red-800 aria-disabled:opacity-50 ${focusRing}`}
         >
-          {adminStopConfirmLabel(removeAhead, item.removable)}
+          {adminStopConfirmLabel(t, removeAhead, item.removable)}
         </button>
         <button
           type="button"

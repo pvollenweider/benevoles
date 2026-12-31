@@ -9,9 +9,6 @@ import RequiredMark from "@/components/RequiredMark"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { TEAM_NOTE_MAX, teamNoteProblem, type AdminTeamNote } from "@/lib/team-notes"
-import {
-  POSTE_NOTE_ERRORS, POSTE_NOTE_FAILED, POSTE_NOTE_LABEL, POSTE_NOTE_OPEN, POSTE_NOTE_RESUME, POSTE_NOTE_SUBMIT, posteNoteHint, posteNoteShown,
-} from "@/lib/team-notes-copy"
 
 /**
  * « Écrire un mot à un poste » (#1928) on « Jour J »: the organisers' note, read by the team on its
@@ -66,9 +63,9 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
 
   async function submit() {
     if (busy) return
-    if (!roleName) return fail("role", POSTE_NOTE_ERRORS.no_choice)
+    if (!roleName) return fail("role", t("note.errors.no_choice"))
     const problem = teamNoteProblem(text)
-    if (problem) return fail("text", POSTE_NOTE_ERRORS[problem])
+    if (problem) return fail("text", t(`note.errors.${problem}`, { max: TEAM_NOTE_MAX }))
     setBusy(true)
     setErrors({})
     announce(setStatus, t("note.saving"))
@@ -87,14 +84,15 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
     }
     setBusy(false)
     if (!ok || !answer?.note) {
-      const reason = status < 500 && typeof answer?.error === "string" ? answer.error : POSTE_NOTE_FAILED
+      const code = `note.errors.${answer?.code as "empty"}` as const
+      const reason = status >= 500 ? t("note.failed") : t.has(code) ? t(code, { max: TEAM_NOTE_MAX }) : typeof answer?.error === "string" ? answer.error : t("note.failed")
       return fail(answer?.code === "no_poste" ? "role" : "text", reason)
     }
     onShown(answer.note)
     setText("")
     setChosen("")
     setOpen(false)
-    setFocusRequest({ candidates: [byId(TOGGLE)], after: () => announce(setStatus, posteNoteShown(roleName)) })
+    setFocusRequest({ candidates: [byId(TOGGLE)], after: () => announce(setStatus, t("note.shown", { role: roleName })) })
   }
 
   // No poste to write to in this « Secteur »: nothing shown, and the text waits here.
@@ -102,7 +100,7 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
   return (
     <div id={BOX} className="space-y-2">
       <button id={TOGGLE} type="button" aria-expanded={open} aria-controls={open ? FORM : undefined} aria-disabled={busy || undefined} onClick={toggle} className={SECONDARY}>
-        {!open && text.trim() ? POSTE_NOTE_RESUME : POSTE_NOTE_OPEN}
+        {!open && text.trim() ? t("note.resume") : t("note.open")}
       </button>
       <p role="status" className={status && status !== t("note.saving") ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       {open && (
@@ -124,7 +122,7 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
             <p id={`${ROLE}-error`} role="alert" className={errors.role ? "text-sm text-red-800" : "sr-only"}>{errors.role ?? ""}</p>
           </div>
           <div className="space-y-1">
-            <label htmlFor={TEXT} className="block text-sm font-medium text-gray-900">{POSTE_NOTE_LABEL}<RequiredMark /></label>
+            <label htmlFor={TEXT} className="block text-sm font-medium text-gray-900">{t("note.label")}<RequiredMark /></label>
             <textarea
               id={TEXT}
               rows={3}
@@ -137,10 +135,10 @@ export default function OrganisationNoteForm({ eventId, orgName, postes, onShown
               className={FIELD}
             />
             <p id={`${TEXT}-error`} role="alert" className={errors.text ? "text-sm text-red-800" : "sr-only"}>{errors.text ?? ""}</p>
-            <p id={`${TEXT}-hint`} className="text-xs text-gray-700">{t("note.characters", { hint: posteNoteHint(orgName), count: text.length, max: TEAM_NOTE_MAX })}</p>
+            <p id={`${TEXT}-hint`} className="text-xs text-gray-700">{t("note.characters", { hint: t("note.hint", { organisation: orgName }), count: text.length, max: TEAM_NOTE_MAX })}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button type="submit" aria-disabled={busy || undefined} className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-50 ${FOCUS}`}>{busy ? t("note.saving") : POSTE_NOTE_SUBMIT}</button>
+            <button type="submit" aria-disabled={busy || undefined} className={`min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 aria-disabled:opacity-50 ${FOCUS}`}>{busy ? t("note.saving") : t("note.submit")}</button>
             <button type="button" onClick={toggle} aria-disabled={busy || undefined} className={SECONDARY}>{t("note.close")}</button>
           </div>
         </form>

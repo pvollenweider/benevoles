@@ -145,5 +145,9 @@
     "draft": "{error} Le statut a été remis sur « Brouillon ».",
     "published": "{error} Le statut a été remis sur « Publié ».",
     "archived": "{error} Le statut a été remis sur « Archivé »."
+  },
+  "teamNotes": {
+    "label": "Mots entre équipes",
+    "hint": "Les bénévoles d'un même poste se laissent un mot court d'un créneau à l'autre, depuis « Mes inscriptions ». Toute personne confirmée sur le poste les lit, jusqu'à {access} jours après son créneau. Vous les voyez dans Jour J, où vous pouvez en écrire un ou en supprimer ; ils sont effacés après {kept} jours. Personne n'est prévenu par email."
   }
 }

@@ -110,6 +110,7 @@ Une page donne au navigateur les seules vues que ses composants lisent : `<ViewT
 - Fait aussi : les phrases des journaux (`event-log-entries.json`, `operator-journal.json`). Un code lu dans la base (« shift.created ») trouve son texte avec `textForCode(t, groupe, code)` (`src/lib/text-for-code.ts`), qui ne rend rien pour un code inconnu : l'écran montre alors le code. Un test échoue si une action enregistrée n'a pas sa phrase.
 - Fait aussi : les phrases des membres et des invitations (`member-absences.json`, `member-facts.json`, `member-record.json`). `member-facts` n'est lu que par le serveur : il n'est pas envoyé au navigateur.
 - Fait aussi : les réglages de la protection des pauses et de la charge. Le contrôle des valeurs (`workload-policy.ts`) rend la clé et les valeurs de chaque problème ; la page écrit la phrase (`workload-policy-texts.ts`), et la route y joint la phrase française pour une page chargée avant un déploiement (`workload-policy-answer.ts`).
+- Fait aussi : « Jour J » (`day-of*.ts`), les séries et leurs passations côté organisateur, l'annonce d'un pointage groupé, celles des réglages d'un poste, les mots entre équipes. Le refus d'un mot est dit par son code ; la phrase française l'accompagne (`team-notes-answer.ts`).
 - Reste : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`src/lib/*.ts` : limites de charge, rôles, graphique du super admin…), et la langue à donner aux dates. Un événement de type « Activité » garde pour l'instant les mots du bénévolat sur ces écrans.
 
 ## Emails aux bénévoles

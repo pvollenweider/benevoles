@@ -7,7 +7,7 @@ import { notFoundResponse, validationError } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { teamNoteProblem } from "@/lib/team-notes"
-import { POSTE_NOTE_ERRORS } from "@/lib/team-notes-copy"
+import { refusedPosteNote } from "@/lib/team-notes-answer"
 import { addPosteNote } from "@/lib/team-notes-server"
 
 /**
@@ -26,9 +26,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const parsed = postSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
   const problem = teamNoteProblem(parsed.data.text)
-  if (problem) return NextResponse.json({ error: POSTE_NOTE_ERRORS[problem], code: problem }, { status: 422 })
+  if (problem) return NextResponse.json(refusedPosteNote(problem), { status: 422 })
   const result = await addPosteNote(event.id, parsed.data, new Date())
-  if (!("note" in result)) return NextResponse.json({ error: POSTE_NOTE_ERRORS[result.status], code: result.status }, { status: 409 })
+  if (!("note" in result)) return NextResponse.json(refusedPosteNote(result.status), { status: 409 })
   if (result.status === "created") {
     await logEvent({
       eventId: event.id, actor: adminActor(guard.session), action: "teamnote.created", entityType: "Event", entityId: event.id,

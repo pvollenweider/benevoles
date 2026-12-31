@@ -129,5 +129,23 @@
     "admin_manual": "Manuel",
     "admin_draft": "Affectation publiée",
     "replacement_call": "Appel de remplacement"
+  },
+  "bulkSaid": {
+    "done": {
+      "check_in": "{count, plural, one {{count} personne marquée présente.} other {{count} personnes marquées présentes.}}",
+      "undo_check_in": "{count, plural, one {Présence annulée pour {count} personne.} other {Présence annulée pour {count} personnes.}}",
+      "mark_absent": "{count, plural, one {{count} personne marquée absente.} other {{count} personnes marquées absentes.}}",
+      "undo_absent": "{count, plural, one {Absence annulée pour {count} personne.} other {Absence annulée pour {count} personnes.}}",
+      "mark_left_early": "{count, plural, one {{count} personne marquée partie avant la fin.} other {{count} personnes marquées parties avant la fin.}}",
+      "undo_left_early": "{count, plural, one {Départ annulé pour {count} personne.} other {Départ annulé pour {count} personnes.}}"
+    },
+    "none": {
+      "marked": "{count, plural, one {Rien n'a changé : cette personne a déjà été marquée sur un autre appareil.} other {Rien n'a changé : ces personnes ont déjà été marquées sur un autre appareil.}}",
+      "modified": "{count, plural, one {Rien n'a changé : cette inscription a été modifiée entre-temps. Rechargez la page pour voir son état actuel.} other {Rien n'a changé : ces inscriptions ont été modifiées entre-temps. Rechargez la page pour voir leur état actuel.}}"
+    },
+    "others": {
+      "marked": "{count, plural, one {{count} autre personne non modifiée : déjà marquée sur un autre appareil.} other {{count} autres personnes non modifiées : déjà marquées sur un autre appareil.}}",
+      "modified": "{count, plural, one {{count} autre personne non modifiée : inscription modifiée entre-temps. Rechargez la page pour voir son état actuel.} other {{count} autres personnes non modifiées : inscriptions modifiées entre-temps. Rechargez la page pour voir leur état actuel.}}"
+    }
   }
 }

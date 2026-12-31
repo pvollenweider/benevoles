@@ -35,13 +35,6 @@ export type PreviewCounts = {
   laterFrom?: string | null
 }
 
-/** Dates not open yet (#1922): when they start, never how they will turn out. */
-export function seriesLaterText(laterFrom: string | null | undefined): string | null {
-  return laterFrom ? `Les dates à partir du ${formatDayKey(laterFrom)} ne sont pas encore ouvertes : elles seront traitées à leur ouverture.` : null
-}
-
-const formatDayKey = (day: string) =>
-  dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 
 /** « 30 juin » (with the year when it is not this one's, « 30 juin 2032 »). */
 export function seriesUntil(day: Date | string, now: Date = new Date()): string {

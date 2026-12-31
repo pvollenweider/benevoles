@@ -9,11 +9,14 @@
  * and the confirmation of the created shift. Times are the organisation's wall-clock times (#344).
  */
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { addMinutes, clockTime } from "./gantt-utils"
 import { formatMoment, registrationState, type RegistrationState, type RegistrationWindow } from "./registration-window"
-import { localDay, shiftPhase, type DayOfBoard, type DayOfShift } from "./day-of"
+import { localDay, shiftPhase, type DayOfBoard, type DayOfShift, type DayOfTexts } from "./day-of"
 import { shiftInstants } from "./ics"
+
+type Texts = ReturnType<typeof useTranslations<"addNeed">>
 
 export const NEED_CAPACITY_DEFAULT = 2
 export const NEED_DURATION_MINUTES = 120
@@ -85,16 +88,15 @@ export type NeedDayChoice = { date: string; label: string }
  * one of the event's days. A time alone cannot tell « needed since ten minutes » from « tonight
  * after midnight »; the explicit day does. Without the event's dates, only today.
  */
-export function needDayChoices(today: string, eventDays: { start: string; end: string } | null): NeedDayChoice[] {
-  const choices = [{ date: today, label: `Aujourd'hui, ${needDayName(today)}` }]
+export function needDayChoices(t: Texts, today: string, eventDays: { start: string; end: string } | null): NeedDayChoice[] {
+  const choices = [{ date: today, label: t("days.today", { day: needDayName(today) }) }]
   const tomorrow = nextDay(today)
   if (eventDays && tomorrow >= eventDays.start.slice(0, 10) && tomorrow <= eventDays.end.slice(0, 10)) {
-    choices.push({ date: tomorrow, label: `Demain, ${needDayName(tomorrow)}` })
+    choices.push({ date: tomorrow, label: t("days.tomorrow", { day: needDayName(tomorrow) }) })
   }
   return choices
 }
 
-export const NEED_OVER_ERROR = "Ce créneau est déjà terminé. Vérifiez la date et les heures."
 
 /**
  * A need that would already be over is refused (#1599). One that has started and still runs is
@@ -109,27 +111,23 @@ export function needAlreadyOver(need: NeedWindow, now: Date, timeZone: string): 
  * names what blocks — the switch, an opening date not reached, a closing date passed — so the
  * organiser can open them. Null while registrations are open.
  */
-export function notificationBlockedText(state: RegistrationState, timeZone: string): string | null {
+export function notificationBlockedText(t: Texts, state: RegistrationState, timeZone: string): string | null {
   if (state.open) return null
   switch (state.reason) {
-    case "not_yet":
-      return `Les inscriptions ne sont pas encore ouvertes : leur date d'ouverture, le ${formatMoment(state.opensAt!, timeZone)}, n'est pas atteinte. Personne ne peut être prévenu par email tant qu'elles ne le sont pas.`
-    case "ended":
-      return `Les inscriptions sont fermées : leur date de fermeture, le ${formatMoment(state.closesAt!, timeZone)}, est passée. Personne ne peut être prévenu par email tant qu'elles ne sont pas rouvertes.`
-    case "closed":
-      return "Les inscriptions sont fermées : la case « Inscriptions ouvertes » de l'événement est décochée. Personne ne peut être prévenu par email tant que vous ne la cochez pas."
-    default:
-      return "L'événement n'est pas publié : les inscriptions ne sont pas ouvertes, donc personne ne peut être prévenu par email."
+    case "not_yet": return t("blocked.not_yet", { date: formatMoment(state.opensAt!, timeZone) })
+    case "ended": return t("blocked.ended", { date: formatMoment(state.closesAt!, timeZone) })
+    case "closed": return t("blocked.closed")
+    default: return t("blocked.unpublished")
   }
 }
 
 /** Convenience for the page: the refusal sentence from the event's window, or null. */
-export function needSendBlockedText(event: RegistrationWindow, now: Date, timeZone: string): string | null {
-  return notificationBlockedText(registrationState(event, now), timeZone)
+export function needSendBlockedText(t: Texts, event: RegistrationWindow, now: Date, timeZone: string): string | null {
+  return notificationBlockedText(t, registrationState(event, now), timeZone)
 }
 
 /** What the board says once the shift exists: shown, counted later, or hidden by a filter. */
-export function needCreatedAnnouncement(input: {
+export function needCreatedAnnouncement(t: DayOfTexts, input: {
   name: string
   hours: string
   missing: number
@@ -140,16 +138,9 @@ export function needCreatedAnnouncement(input: {
   /** « dimanche 13 décembre » for a need dated after today (#1599): the board does not list it yet. */
   laterDay?: string
 }): string {
-  const places = `Il manque ${input.missing} personne${input.missing > 1 ? "s" : ""}.`
-  const head = `Nouveau créneau : ${input.name}, ${input.hours}. ${places}`
-  if (input.phase === null && input.laterDay) {
-    return `${head} Il est daté de demain, ${input.laterDay} : il s'affichera sur cette page demain. D'ici là, il figure dans la page « Créneaux ».`
-  }
-  if (input.phase === null) return `${head} Il n'est pas dans la fenêtre affichée du jour J.`
-  if (input.phase === "later") {
-    return `${head} Il commence dans plus de 3 heures : il est compté dans « Encore ${input.laterCount} créneau${input.laterCount > 1 ? "x" : ""} plus tard aujourd'hui », pas listé.`
-  }
-  if (input.hiddenBySearch) return `${head} Il est masqué par la recherche en cours : effacez-la pour le voir.`
-  if (input.hiddenBySector) return `${head} Il est masqué par le filtre de secteur : choisissez « Tous les secteurs » pour le voir.`
-  return `${head} Il est affiché sur le tableau.`
+  const where = input.phase === null && input.laterDay ? t("needCreated.tomorrow", { day: input.laterDay })
+    : input.phase === null ? t("needCreated.outside")
+    : input.phase === "later" ? t("needCreated.later", { count: input.laterCount })
+    : t(input.hiddenBySearch ? "needCreated.hiddenBySearch" : input.hiddenBySector ? "needCreated.hiddenBySector" : "needCreated.listed")
+  return `${t("needCreated.head", { name: input.name, hours: input.hours, count: input.missing })} ${where}`
 }

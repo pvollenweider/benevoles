@@ -100,7 +100,7 @@ export function RoleReserveForm({
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, assignedOnly: nextAssignedOnly, ...(nextAssignedOnly ? {} : { reservedTags: tags, reservedQuestionId: nextQuestionId, reservedAnswers: nextQuestionId ? nextAnswers : [] }) } : s))
     onClose(role)
     const typed = value.split(/[,;]/).map((t) => t.trim()).filter(Boolean).length
-    onAnnounce(accessAnnouncement(role, nextAssignedOnly, tags, nextAssignedOnly || tags.length === 0 ? 0 : Math.max(0, typed - tags.length), nextAssignedOnly || !nextQuestionId ? null : { label: questions.find((q) => q.id === nextQuestionId)?.label ?? t("access.aQuestion"), answers: nextAnswers }))
+    onAnnounce(accessAnnouncement(t, role, nextAssignedOnly, tags, nextAssignedOnly || tags.length === 0 ? 0 : Math.max(0, typed - tags.length), nextAssignedOnly || !nextQuestionId ? null : { label: questions.find((q) => q.id === nextQuestionId)?.label ?? t("access.aQuestion"), answers: nextAnswers }))
   }
 
   return (
@@ -352,7 +352,7 @@ export function RoleOverlapForm({
     }
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, overlapAllowed: next } : s))
     onClose(role)
-    onAnnounce(overlapAnnouncement(role, next))
+    onAnnounce(overlapAnnouncement(t, role, next))
   }
 
   return (
@@ -620,7 +620,7 @@ export function RoleSectorForm({
     const place = placeAfter?.(next)
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, sectorId: next } : s))
     onClose(role)
-    onAnnounce(sectorAnnouncement(role, sectors.find((s) => s.id === next)?.name ?? null, place))
+    onAnnounce(sectorAnnouncement(t, role, sectors.find((s) => s.id === next)?.name ?? null, place))
   }
 
   return (

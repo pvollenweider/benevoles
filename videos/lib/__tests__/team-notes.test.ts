@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
 import card from "../../../messages/fr/team-notes.json"
-import { TEAM_NOTES_SETTING_LABEL } from "../../../src/lib/team-notes-copy"
+import eventForm from "../../../messages/fr/events/event-form.json"
 import { teamNoteProblem, teamNoteRoles } from "../../../src/lib/team-notes"
 import { surnameOf } from "../fixture-names"
 import { estimateSentences, sentenceFor } from "../sentence-timing"
@@ -39,7 +39,7 @@ describe("TEAM_NOTES", () => {
   })
 
   test("the recorder looks for the product's own labels", () => {
-    for (const label of [TEAM_NOTES_SETTING_LABEL, card.title, card.submit, card.posted]) expect(recorder).toContain(label)
+    for (const label of [eventForm.teamNotes.label, card.title, card.submit, card.posted]) expect(recorder).toContain(label)
   })
 })
 

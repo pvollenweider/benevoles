@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   DAY_OF_POLL_MAX_MS,
@@ -31,6 +32,8 @@ import {
 } from "../day-of-sync"
 import type { DayOfBoard, DayOfPerson, DayOfShift } from "../day-of"
 import type { AttendanceState } from "../attendance-state"
+
+const t = textsOf("dayOf")
 
 // « Jour J » refreshes itself while open (#1141).
 const person = (id: string, checkedInAt: string | null = null): DayOfPerson => ({ registrationId: id, firstName: "Zoé", lastName: id, phone: null, checkedInAt })
@@ -101,9 +104,9 @@ describe("syncStatusOf", () => {
 
 describe("end of a front-desk access (#1142)", () => {
   it("has its own sentence, distinct from the expired session", () => {
-    expect(syncStatusText("access_ended", "14h05")).toBe("Votre accès à cet événement a pris fin. Adressez-vous à la personne qui vous a invité.")
-    expect(statusAnnouncement("ok", "access_ended", "14h05")).toBe("Votre accès à cet événement a pris fin. Adressez-vous à la personne qui vous a invité.")
-    expect(syncStatusText("expired", "14h05")).toBe("Votre session a expiré : rechargez la page pour vous reconnecter.")
+    expect(syncStatusText(t, "access_ended", "14h05")).toBe("Votre accès à cet événement a pris fin. Adressez-vous à la personne qui vous a invité.")
+    expect(statusAnnouncement(t, "ok", "access_ended", "14h05")).toBe("Votre accès à cet événement a pris fin. Adressez-vous à la personne qui vous a invité.")
+    expect(syncStatusText(t, "expired", "14h05")).toBe("Votre session a expiré : rechargez la page pour vous reconnecter.")
   })
 })
 
@@ -152,7 +155,7 @@ describe("boardChanges and changesAnnouncement", () => {
     const after = boardOf([person("a", "y"), person("b"), person("c", "z")])
     const c = boardChanges(before, {}, after, {})
     expect(c).toEqual({ arrived: 2, undone: 1, absent: 0, absenceUndone: 0, leftEarly: 0, departureUndone: 0, roster: false })
-    expect(changesAnnouncement(c)).toBe("Liste mise à jour : 2 personnes marquées présentes, 1 présence annulée.")
+    expect(changesAnnouncement(t, c)).toBe("Liste mise à jour : 2 personnes marquées présentes, 1 présence annulée.")
   })
 
   it("does not count this phone's own marks once the board catches up", () => {
@@ -173,11 +176,11 @@ describe("boardChanges and changesAnnouncement", () => {
     expect(boardChanges(before, {}, boardOf([person("a"), person("b")], "inProgress"), {})).toEqual(NO_CHANGES)
     expect(boardChanges(before, {}, boardOf([person("a")]), {}).roster).toBe(true)
     expect(boardChanges(before, {}, boardOf([person("a"), person("c")]), {}).roster).toBe(true)
-    expect(changesAnnouncement({ ...NO_CHANGES, arrived: 1, roster: true })).toBe("Liste mise à jour : 1 personne marquée présente, la liste des personnes attendues a changé.")
+    expect(changesAnnouncement(t, { ...NO_CHANGES, arrived: 1, roster: true })).toBe("Liste mise à jour : 1 personne marquée présente, la liste des personnes attendues a changé.")
   })
 
   it("nothing changed: nothing to say", () => {
-    expect(changesAnnouncement(NO_CHANGES)).toBeNull()
+    expect(changesAnnouncement(t, NO_CHANGES)).toBeNull()
   })
 
   it("adds up changes waiting to be said", () => {
@@ -191,14 +194,14 @@ describe("boardChanges and changesAnnouncement", () => {
     const c = boardChanges(before, {}, after, {})
     // Expected to absent was silent when presence was a boolean.
     expect(c).toEqual({ arrived: 0, undone: 0, absent: 2, absenceUndone: 1, leftEarly: 0, departureUndone: 0, roster: false })
-    expect(changesAnnouncement(c)).toBe("Liste mise à jour : 2 personnes marquées absentes, 1 absence annulée.")
-    expect(changesAnnouncement({ ...NO_CHANGES, absent: 1, absenceUndone: 2 })).toBe("Liste mise à jour : 1 personne marquée absente, 2 absences annulées.")
+    expect(changesAnnouncement(t, c)).toBe("Liste mise à jour : 2 personnes marquées absentes, 1 absence annulée.")
+    expect(changesAnnouncement(t, { ...NO_CHANGES, absent: 1, absenceUndone: 2 })).toBe("Liste mise à jour : 1 personne marquée absente, 2 absences annulées.")
   })
 
   it("four states: present here and absent there is one presence undone and one absence, never only « présence annulée » (#1141)", () => {
     const c = boardChanges(boardOf([person("a", "x"), absentPerson("b")]), {}, boardOf([absentPerson("a"), person("b", "y")]), {})
     expect(c).toEqual({ arrived: 1, undone: 1, absent: 1, absenceUndone: 1, leftEarly: 0, departureUndone: 0, roster: false })
-    expect(changesAnnouncement(c)).toBe("Liste mise à jour : 1 personne marquée présente, 1 présence annulée, 1 personne marquée absente, 1 absence annulée.")
+    expect(changesAnnouncement(t, c)).toBe("Liste mise à jour : 1 personne marquée présente, 1 présence annulée, 1 personne marquée absente, 1 absence annulée.")
   })
 
   it("does not count an absence made on this phone once the board catches up (#1141)", () => {
@@ -211,18 +214,18 @@ describe("four states: departures marked or undone elsewhere (#1141)", () => {
   it("present → left_early is one departure, never a presence undone", () => {
     const c = boardChanges(boardOf([person("a", "x")]), {}, boardOf([leftEarlyPerson("a")]), {})
     expect(c).toEqual({ arrived: 0, undone: 0, absent: 0, absenceUndone: 0, leftEarly: 1, departureUndone: 0, roster: false })
-    expect(changesAnnouncement(c)).toBe("Liste mise à jour : 1 personne partie avant la fin.")
+    expect(changesAnnouncement(t, c)).toBe("Liste mise à jour : 1 personne partie avant la fin.")
   })
 
   it("left_early → present is one departure undone, never an arrival", () => {
     const c = boardChanges(boardOf([leftEarlyPerson("a")]), {}, boardOf([person("a", "x")]), {})
     expect(c).toEqual({ arrived: 0, undone: 0, absent: 0, absenceUndone: 0, leftEarly: 0, departureUndone: 1, roster: false })
-    expect(changesAnnouncement(c)).toBe("Liste mise à jour : 1 départ annulé.")
+    expect(changesAnnouncement(t, c)).toBe("Liste mise à jour : 1 départ annulé.")
   })
 
   it("says the plural forms", () => {
-    expect(changesAnnouncement({ ...NO_CHANGES, leftEarly: 2 })).toBe("Liste mise à jour : 2 personnes parties avant la fin.")
-    expect(changesAnnouncement({ ...NO_CHANGES, departureUndone: 2 })).toBe("Liste mise à jour : 2 départs annulés.")
+    expect(changesAnnouncement(t, { ...NO_CHANGES, leftEarly: 2 })).toBe("Liste mise à jour : 2 personnes parties avant la fin.")
+    expect(changesAnnouncement(t, { ...NO_CHANGES, departureUndone: 2 })).toBe("Liste mise à jour : 2 départs annulés.")
   })
 
   it("adds up the two new counters", () => {
@@ -316,13 +319,13 @@ describe("conflict: the row takes the server's state, said once", () => {
     expect(marksAfter).toEqual({})
     const c = boardChanges(before, marks, after, marksAfter)
     expect(c).toEqual(NO_CHANGES)
-    expect(changesAnnouncement(addChanges(NO_CHANGES, c))).toBeNull()
+    expect(changesAnnouncement(t, addChanges(NO_CHANGES, c))).toBeNull()
   })
 
   it("what the fix prevents: releasing the pin instead would count the conflict as a change made elsewhere", () => {
     const released = releasePin(pinMark({}, "ines", { state: "expected", checkedInAt: null }), "ines")
     const c = boardChanges(before, released, boardOf([absentPerson("ines"), person("hugo")]), marksAfterPoll(released, 6))
-    expect(changesAnnouncement(c)).toBe("Liste mise à jour : 1 personne marquée absente.")
+    expect(changesAnnouncement(t, c)).toBe("Liste mise à jour : 1 personne marquée absente.")
   })
 
   it("a read sent before the answer leaves the server's state on the row", () => {
@@ -400,18 +403,18 @@ describe("freshness texts", () => {
     expect(shownStatus("expired", 0)).toBe("expired")
   })
   it("always says how old the list is when it could not be read", () => {
-    expect(syncStatusText("ok", "14h05")).toBe("Mis à jour à 14h05.")
-    expect(syncStatusText("offline", "14h05")).toBe("Pas de connexion : liste de 14h05. Elle se mettra à jour au retour du réseau.")
-    expect(syncStatusText("error", "14h05")).toBe("La mise à jour n'a pas abouti : liste de 14h05. Nouvel essai automatique.")
-    expect(syncStatusText("expired", "14h05")).toBe("Votre session a expiré : rechargez la page pour vous reconnecter.")
+    expect(syncStatusText(t, "ok", "14h05")).toBe("Mis à jour à 14h05.")
+    expect(syncStatusText(t, "offline", "14h05")).toBe("Pas de connexion : liste de 14h05. Elle se mettra à jour au retour du réseau.")
+    expect(syncStatusText(t, "error", "14h05")).toBe("La mise à jour n'a pas abouti : liste de 14h05. Nouvel essai automatique.")
+    expect(syncStatusText(t, "expired", "14h05")).toBe("Votre session a expiré : rechargez la page pour vous reconnecter.")
   })
   it("speaks only when the kind of freshness changes", () => {
-    expect(statusAnnouncement("ok", "ok", "14h05")).toBeNull()
-    expect(statusAnnouncement("offline", "offline", "14h05")).toBeNull()
-    expect(statusAnnouncement("ok", "offline", "14h05")).toBe("Connexion perdue. La liste affichée date de 14h05.")
-    expect(statusAnnouncement("ok", "error", "14h05")).toBe("La liste n'a pas pu être mise à jour. Elle date de 14h05.")
-    expect(statusAnnouncement("error", "ok", "14h07")).toBe("Connexion rétablie. Liste mise à jour à 14h07.")
-    expect(statusAnnouncement("ok", "expired", "14h05")).toBe("Votre session a expiré : rechargez la page pour vous reconnecter.")
+    expect(statusAnnouncement(t, "ok", "ok", "14h05")).toBeNull()
+    expect(statusAnnouncement(t, "offline", "offline", "14h05")).toBeNull()
+    expect(statusAnnouncement(t, "ok", "offline", "14h05")).toBe("Connexion perdue. La liste affichée date de 14h05.")
+    expect(statusAnnouncement(t, "ok", "error", "14h05")).toBe("La liste n'a pas pu être mise à jour. Elle date de 14h05.")
+    expect(statusAnnouncement(t, "error", "ok", "14h07")).toBe("Connexion rétablie. Liste mise à jour à 14h07.")
+    expect(statusAnnouncement(t, "ok", "expired", "14h05")).toBe("Votre session a expiré : rechargez la page pour vous reconnecter.")
   })
 })
 
@@ -422,9 +425,9 @@ describe("focused person leaving the board", () => {
   })
   it("says who left and from which shift; nothing when still listed elsewhere", () => {
     const before = boardOf([person("a")])
-    expect(leftBoardAnnouncement(before, boardOf([]), "a")).toBe("Zoé a ne figure plus parmi les personnes attendues, Bar, Soir.")
-    expect(leftBoardAnnouncement(before, boardOf([person("a")], "earlier"), "a")).toBeNull()
-    expect(leftBoardAnnouncement(boardOf([]), boardOf([]), "a")).toBeNull()
+    expect(leftBoardAnnouncement(t, before, boardOf([]), "a")).toBe("Zoé a ne figure plus parmi les personnes attendues, Bar, Soir.")
+    expect(leftBoardAnnouncement(t, before, boardOf([person("a")], "earlier"), "a")).toBeNull()
+    expect(leftBoardAnnouncement(t, boardOf([]), boardOf([]), "a")).toBeNull()
   })
 })
 

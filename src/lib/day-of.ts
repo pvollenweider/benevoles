@@ -11,12 +11,16 @@
  * instants (shiftInstants), never on the shift's date alone, so DST days are handled too.
  */
 
+import type { useTranslations } from "next-intl"
 import { shiftInstants } from "./ics"
 import { crossesMidnight } from "./gantt-utils"
 import { fmtHour } from "./registrations-list"
 import { fold } from "./text-fold"
 import { SECTOR_FILTER_PARAM } from "./sector-filter"
 import { attendanceStateOf, type AttendanceState, type AttendanceTransition } from "./attendance-state"
+
+/** The texts of « Jour J » (messages/fr/registrations/day-of.json). */
+export type DayOfTexts = ReturnType<typeof useTranslations<"dayOf">>
 
 /** « Dans les prochaines heures »: fixed by the owner (#561), not a setting. */
 export const DAY_OF_WINDOW_HOURS = 3
@@ -233,24 +237,24 @@ export function shiftCounts(shift: Pick<DayOfShift, "capacity" | "people">, stat
   return { expected, present, absent, leftEarly, missing: Math.max(0, shift.capacity - expected) }
 }
 
-const s = (n: number) => (n > 1 ? "s" : "")
-
 /** « 2 présents sur 4 attendus, 1 absent, 1 parti avant la fin » for a shift card. */
-export function presenceLine(c: ShiftCounts): string {
-  if (c.expected === 0) return "Personne d'inscrit"
-  const line = `${c.present} présent${s(c.present)} sur ${c.expected} attendu${s(c.expected)}`
-  const withAbsent = c.absent > 0 ? `${line}, ${c.absent} absent${s(c.absent)}` : line
-  return c.leftEarly > 0 ? `${withAbsent}, ${c.leftEarly} parti${s(c.leftEarly)} avant la fin` : withAbsent
+export function presenceLine(t: DayOfTexts, c: ShiftCounts): string {
+  if (c.expected === 0) return t("presence.none")
+  return [
+    t("presence.here", { count: c.present, expected: c.expected }),
+    ...(c.absent > 0 ? [t("presence.absent", { count: c.absent })] : []),
+    ...(c.leftEarly > 0 ? [t("presence.left", { count: c.leftEarly })] : []),
+  ].join(", ")
 }
 
 /** « Il manque 1 personne. », or null when every place is taken. */
-export function missingLine(c: ShiftCounts): string | null {
-  return c.missing > 0 ? `Il manque ${c.missing} personne${s(c.missing)}.` : null
+export function missingLine(t: DayOfTexts, c: ShiftCounts): string | null {
+  return c.missing > 0 ? t("missing", { count: c.missing }) : null
 }
 
 /** « de 22h à 2h le lendemain » for a shift card. */
-export function shiftHours(sh: Pick<DayOfShift, "startTime" | "endTime">): string {
-  return `de ${fmtHour(sh.startTime)} à ${fmtHour(sh.endTime)}${crossesMidnight(sh.startTime, sh.endTime) ? " le lendemain" : ""}`
+export function shiftHours(t: DayOfTexts, sh: Pick<DayOfShift, "startTime" | "endTime">): string {
+  return t(crossesMidnight(sh.startTime, sh.endTime) ? "hours.nextDay" : "hours.sameDay", { start: fmtHour(sh.startTime), end: fmtHour(sh.endTime) })
 }
 
 /**
@@ -258,54 +262,33 @@ export function shiftHours(sh: Pick<DayOfShift, "startTime" | "endTime">): strin
  * the coming ones, « 8h » for the ones over. A start on another day than today is named (« hier »,
  * « demain »), so a night shift that started yesterday reads « Depuis hier 22h ».
  */
-export function groupHeading(g: Pick<DayOfGroup, "date" | "startTime">, phase: Exclude<DayOfPhase, "later">, today: string): string {
+export function groupHeading(t: DayOfTexts, g: Pick<DayOfGroup, "date" | "startTime">, phase: Exclude<DayOfPhase, "later">, today: string): string {
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
-  const day = g.date === today ? "" : g.date === yesterday ? "hier " : g.date === tomorrow ? "demain " : ""
+  const day = g.date === yesterday ? "yesterday" : g.date === tomorrow ? "tomorrow" : "today"
   const hour = fmtHour(g.startTime)
-  if (phase === "in_progress") return `Depuis ${day}${hour}`
-  if (phase === "upcoming") return day ? `Demain à ${hour}` : `À ${hour}`
-  return `Commencé ${day}à ${hour}`
+  if (phase === "upcoming") return t(day === "today" ? "group.at" : "group.tomorrow", { hour })
+  return t(`group.${phase === "in_progress" ? "since" : "started"}.${day}`, { hour })
 }
 
 /** What the live region says after a toggle: the person, the new state, and where the shift stands. */
-export function presenceAnnouncement(name: string, present: boolean, shift: string, c: ShiftCounts): string {
-  return attendanceAnnouncement(name, present ? "check_in" : "undo_check_in", shift, c)
+export function presenceAnnouncement(t: DayOfTexts, name: string, present: boolean, shift: string, c: ShiftCounts): string {
+  return attendanceAnnouncement(t, name, present ? "check_in" : "undo_check_in", shift, c)
 }
 
-const ANNOUNCED: Record<AttendanceTransition, string> = {
-  check_in: "Présence enregistrée",
-  undo_check_in: "Présence annulée",
-  mark_absent: "Absence enregistrée",
-  undo_absent: "Absence annulée",
-  mark_left_early: "Départ enregistré",
-  undo_left_early: "Départ annulé",
-}
 
 /**
  * « Absence enregistrée pour Léa Morel. Bar : 2 présents sur 4 attendus, 1 absent. » (#1141).
  * The departure undone says that the person is present again, not merely expected.
  */
-export function attendanceAnnouncement(name: string, transition: AttendanceTransition, shift: string, c: ShiftCounts): string {
-  if (transition === "undo_left_early") return `Départ annulé pour ${name} : présence rétablie. ${shift} : ${presenceLine(c)}.`
-  return `${ANNOUNCED[transition]} pour ${name}. ${shift} : ${presenceLine(c)}.`
+export function attendanceAnnouncement(t: DayOfTexts, name: string, transition: AttendanceTransition, shift: string, c: ShiftCounts): string {
+  return t(`said.${transition}`, { name, shift, presence: presenceLine(t, c) })
 }
 
-/**
- * Said once, and shown in the row, when an action changed nothing because another device recorded
- * a state meanwhile (#1141): the row takes the server's state, nothing is retried. Null when the
- * server says « attendu » (nothing recorded elsewhere to name): the caller keeps its plain message.
- */
-const CONFLICT: Record<Exclude<AttendanceState, "expected">, string> = {
-  present: "Une présence est déjà enregistrée",
-  absent: "Une absence est déjà enregistrée",
-  left_early: "Un départ est déjà enregistré",
-}
 
 /** The sentence of the state another device recorded first, per state (#1141). */
-export function conflictAnnouncement(name: string, state: AttendanceState, shift: string, c: ShiftCounts): string | null {
-  if (state === "expected") return null
-  return `${CONFLICT[state]} pour ${name}, depuis un autre appareil. ${shift} : ${presenceLine(c)}.`
+export function conflictAnnouncement(t: DayOfTexts, name: string, state: AttendanceState, shift: string, c: ShiftCounts): string | null {
+  return state === "expected" ? null : t(`already.${state}`, { name, shift, presence: presenceLine(t, c) })
 }
 
 /** What the bulk route says about one requested registration after an attendance action (#1141). */
@@ -331,8 +314,8 @@ export function answerFor(results: unknown, registrationId: string): AttendanceA
 export const leftShift = (a: AttendanceAnswer | null): boolean => !!a && (a.moved === true || a.gone === true)
 
 /** « Zoé Müller ne figure plus parmi les personnes attendues, Bar, Soir. » */
-export function leftShiftSentence(name: string, shift: string): string {
-  return `${name} ne figure plus parmi les personnes attendues, ${shift}.`
+export function leftShiftSentence(t: DayOfTexts, name: string, shift: string): string {
+  return t("leftList", { name, shift })
 }
 
 /**
@@ -341,28 +324,27 @@ export function leftShiftSentence(name: string, shift: string): string {
  * recorded a presence or an absence first: that sentence. Otherwise (back to « attendu »
  * elsewhere, no longer confirmed, or an answer without details): « Rien n'a changé ».
  */
-export function unchangedAnnouncement(name: string, answer: AttendanceAnswer | null, shift: string, c: ShiftCounts): string {
-  if (leftShift(answer)) return leftShiftSentence(name, shift)
-  return (answer?.state ? conflictAnnouncement(name, answer.state, shift, c) : null) ?? `Rien n'a changé pour ${name} : la liste est mise à jour.`
+export function unchangedAnnouncement(t: DayOfTexts, name: string, answer: AttendanceAnswer | null, shift: string, c: ShiftCounts): string {
+  if (leftShift(answer)) return leftShiftSentence(t, name, shift)
+  return (answer?.state ? conflictAnnouncement(t, name, answer.state, shift, c) : null) ?? t("nothingChanged", { name })
 }
 
 /** The state the board's own data gives a person, before the marks made on this phone. */
 export const personState = (p: Pick<DayOfPerson, "checkedInAt" | "attendanceStatus">): AttendanceState => attendanceStateOf(p)
 
 /** What a press on the row's first button does from `state`, and its label. */
-export const PRIMARY_ACTION: Record<AttendanceState, { transition: AttendanceTransition; label: string }> = {
-  expected: { transition: "check_in", label: "Marquer présent" },
-  present: { transition: "undo_check_in", label: "Annuler la présence" },
-  absent: { transition: "undo_absent", label: "Annuler l'absence" },
-  left_early: { transition: "undo_left_early", label: "Annuler le départ" },
+export const PRIMARY_ACTION: Record<AttendanceState, AttendanceTransition> = {
+  expected: "check_in",
+  present: "undo_check_in",
+  absent: "undo_absent",
+  left_early: "undo_left_early",
 }
 
 /** Said once typing has paused: how many shifts and people the search leaves. */
-export function searchAnnouncement(groups: DayOfGroup[]): string {
+export function searchAnnouncement(t: DayOfTexts, groups: DayOfGroup[]): string {
   const shifts = groups.reduce((n, g) => n + g.shifts.length, 0)
   const people = groups.reduce((n, g) => n + g.shifts.reduce((m, sh) => m + sh.people.length, 0), 0)
-  if (shifts === 0) return "Aucun résultat."
-  return `${shifts} créneau${shifts > 1 ? "x" : ""}, ${people} personne${s(people)} affichée${s(people)}.`
+  return shifts === 0 ? t("found.none") : t("found.some", { shifts, count: people })
 }
 
 /** A `tel:` link from a phone as typed: digits and a leading « + » only. */

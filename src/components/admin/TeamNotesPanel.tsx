@@ -9,7 +9,7 @@ import OrganisationNoteForm from "@/components/admin/OrganisationNoteForm"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { groupTeamNotes, noteMessageHref, teamNoteWhen, type AdminTeamNote } from "@/lib/team-notes"
-import { TEAM_NOTES_ADMIN_INTRO, TEAM_NOTES_ADMIN_TITLE, TEAM_NOTES_EMPTY } from "@/lib/team-notes-copy"
+import { RETENTION_DAYS } from "@/lib/retention"
 
 /** The notes between teams (#1928) on « Jour J », by poste: the organisers read them, can delete one, show their own to a poste and reuse it in an email. */
 
@@ -95,12 +95,12 @@ export default function TeamNotesPanel({ eventId, orgName, initialNotes, timeZon
 
   return (
     <section id={REGION_ID} aria-labelledby={TITLE_ID} className="space-y-3 border-t border-gray-200 pt-4">
-      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{TEAM_NOTES_ADMIN_TITLE}</h2>
-      <p className="text-sm text-gray-700">{TEAM_NOTES_ADMIN_INTRO}</p>
+      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{t("notes.title")}</h2>
+      <p className="text-sm text-gray-700">{t("notes.intro", { days: RETENTION_DAYS.teamNote })}</p>
       <p role="status" className={status && status !== t("notes.deleting") ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={error ? "text-sm text-red-800" : "sr-only"}>{error}</p>
       {postes && <OrganisationNoteForm eventId={eventId} orgName={orgName} postes={postes} onShown={shown} />}
-      {groups.length === 0 && <p className="text-sm text-gray-700">{TEAM_NOTES_EMPTY}</p>}
+      {groups.length === 0 && <p className="text-sm text-gray-700">{t("notes.none")}</p>}
       {groups.map((g) => (
         <div key={g.roleName} className="space-y-2">
           <h3 className="break-words text-sm font-semibold text-gray-900">{g.roleName}</h3>

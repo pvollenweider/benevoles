@@ -25,5 +25,43 @@
     "countFailed": "Les dates n'ont pas pu être calculées. Réessayez en rouvrant ce panneau.",
     "outside": "Choisissez une date entre le {from} et le {until}."
   },
-  "sending": "Envoi en cours…"
+  "sending": "Envoi en cours…",
+  "said": {
+    "series": "{person}, {rhythm}, {role} {start}–{end}, jusqu'au {day}, {count, plural, =1 {{count} date à venir} other {{count} dates à venir}}",
+    "offer": "{person}, {rhythm}, {role} {start}–{end}, à partir du {day}",
+    "slot": " : {person}, {rhythm}, {role} {start}–{end}",
+    "action": "Inscrire {rhythm}",
+    "offerTitle": "Inscrire {rhythm} : {person}",
+    "commit": "On inscrit {person} {rhythm} de {start} à {end} ({role}), jusqu'au {day}. Chaque date passe par les règles habituelles, sans validation à faire. Un email lui liste les dates.",
+    "preview": {
+      "none": "Aucune date ouverte pour l'instant.",
+      "line": "{count, plural, one {{count} date} other {{count} dates}} : {parts}.",
+      "free": "{count} avec une place libre",
+      "waiting": "{count} en liste d'attente",
+      "full": "{count, plural, one {{count} complète} other {{count} complètes}}",
+      "mine": "{count} où la personne est déjà inscrite",
+      "later": "Les dates à partir du {day} ne sont pas encore ouvertes : elles seront traitées à leur ouverture."
+    },
+    "created": {
+      "closed": "Série en place pour {person}. Les inscriptions de l'événement sont fermées : ses dates seront ajoutées à leur réouverture.",
+      "line": "Série en place pour {person} : {parts}.",
+      "added": "{count, plural, =1 {{count} date ajoutée} other {{count} dates ajoutées}}",
+      "waiting": "{count} en liste d'attente",
+      "refused": "{count} sans place"
+    },
+    "stopping": {
+      "noMore": "Plus aucune date ne sera ajoutée pour {person}.",
+      "stay": "{count, plural, one {{count} date à venir reste dans ses créneaux.} other {{count} dates à venir restent dans ses créneaux.}}",
+      "removed": "{count, plural, =1 {{count} date à venir sera retirée.} other {{count} dates à venir seront retirées.}}",
+      "removedKept": "{count, plural, =1 {{count} date à venir sera retirée} other {{count} dates à venir seront retirées}}, {kept, plural, one {{kept} inscription en liste d'attente ou en demande restera} other {{kept} inscriptions en liste d'attente ou en demande resteront}}.",
+      "removeAhead": "{count, plural, =1 {Retirer aussi sa date à venir (la personne est prévenue par email)} other {Retirer aussi ses {count} dates à venir (la personne est prévenue par email)}}",
+      "confirmRemove": "{count, plural, one {Arrêter et retirer {count} date} other {Arrêter et retirer {count} dates}}",
+      "confirm": "Arrêter la série"
+    },
+    "stopped": {
+      "removed": "{count, plural, one {Série arrêtée pour {person} : {count} date retirée.} other {Série arrêtée pour {person} : {count} dates retirées.}}",
+      "kept": "{count, plural, one {Série arrêtée pour {person}. {count} date à venir reste.} other {Série arrêtée pour {person}. {count} dates à venir restent.}}",
+      "plain": "Série arrêtée pour {person}."
+    }
+  }
 }
