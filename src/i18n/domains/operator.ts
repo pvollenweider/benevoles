@@ -3,6 +3,7 @@
 
 import operatorBeta from "../../../messages/fr/operator/operator-beta.json"
 import operatorConfirmations from "../../../messages/fr/operator/operator-confirmations.json"
+import operatorEmails from "../../../messages/fr/operator/operator-emails.json"
 import operatorHealth from "../../../messages/fr/operator/operator-health.json"
 import operatorInactivityStatus from "../../../messages/fr/operator/operator-inactivity-status.json"
 import operatorInactivity from "../../../messages/fr/operator/operator-inactivity.json"
@@ -24,6 +25,7 @@ import operatorVideos from "../../../messages/fr/operator/operator-videos.json"
 export const operatorViews = {
   operatorBeta,
   operatorConfirmations,
+  operatorEmails,
   operatorHealth,
   operatorInactivity,
   operatorInactivityStatus,

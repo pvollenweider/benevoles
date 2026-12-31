@@ -1,0 +1,121 @@
+{
+  "hello": "Bonjour,",
+  "helloName": "Bonjour {name},",
+  "shiftName": "{role} · {label}",
+  "when": "{day} · {start}–{end}",
+  "newSignup": {
+    "subject": "Nouvelle inscription — {event}",
+    "text": "<strong>{name}</strong> ({email}) vient de s'inscrire à <strong>{event}</strong>.",
+    "line": "<strong>{shift}</strong> · {when}",
+    "preview": "{name} · {count, plural, one {{count} créneau} other {{count} créneaux}}"
+  },
+  "withdrawal": {
+    "subject": "Désistement — {event}",
+    "subjectLate": "Désistement de dernière minute — {event}",
+    "late": "Désistement de dernière minute : le créneau commence dans moins de 24 heures.",
+    "lateAt": "Désistement de dernière minute : le créneau commence le {startsAt}.",
+    "text": "<strong>{name}</strong> se désiste de <strong>{shift}</strong> ({when}) pour <strong>{event}</strong>.",
+    "preview": "{name} se désiste de {shift}.",
+    "previewLate": "Dernière minute : {name} se désiste de {shift}.",
+    "taken": "La place a été reprise automatiquement par la personne suivante sur la liste d'attente.",
+    "missing": "Il manque maintenant {count, plural, one {{count} place} other {{count} places}} sur ce créneau.",
+    "full": "Ce créneau n'a pas de place manquante.",
+    "message": "Message laissé :",
+    "quote": "« {message} »",
+    "replace": "Pour trouver quelqu'un : les membres libres à cet horaire, et un message à ceux que vous choisissez.",
+    "replaceButton": "Trouver un remplaçant",
+    "restore": "Une erreur, ou un désistement que la personne n'a pas fait ? Tant que la place est libre et que le créneau n'a pas commencé, vous pouvez rétablir l'inscription :",
+    "restoreLink": "Rétablir l'inscription",
+    "see": "Voir l'inscription",
+    "seeText": "Voir l'inscription :",
+    "staffing": "Suivi des effectifs",
+    "staffingText": "Suivi des effectifs :"
+  },
+  "withdrawals": {
+    "subject": "{count} désistements — {event}",
+    "intro": "<strong>{count} désistements</strong> pour <strong>{event}</strong> :",
+    "preview": "{count} désistements pour {event}.",
+    "line": "<strong>{name}</strong>, {shift} ({when}) : {spot}",
+    "message": "Message : « {message} »",
+    "taken": "place reprise par la liste d'attente",
+    "missing": "il manque {count, plural, one {{count} place} other {{count} places}}",
+    "full": "pas de place manquante",
+    "toFillText": "Trouver un remplaçant :",
+    "toFill": "Trouver un remplaçant, avec les membres libres à cet horaire :",
+    "shift": "{shift} ({when})",
+    "shiftUrl": "{shift} ({when}) : {url}",
+    "restoreText": "Une erreur ? Tant que la place est libre et que le créneau n'a pas commencé, vous pouvez rétablir une inscription :",
+    "restore": "Une erreur ? Tant que la place est libre et que le créneau n'a pas commencé, vous pouvez <link>rétablir une inscription</link>."
+  },
+  "answers": {
+    "subject": "{count, plural, one {Réponse modifiée} other {Réponses modifiées}} — {event}",
+    "subjectMany": "{count} bénévoles ont modifié leurs réponses — {event}",
+    "one": "<strong>{name}</strong> a modifié {count, plural, one {sa réponse} other {ses réponses}} aux questions de <strong>{event}</strong> :",
+    "many": "<strong>{count} bénévoles</strong> ont modifié leurs réponses aux questions de <strong>{event}</strong> :",
+    "person": "{name} :",
+    "change": "« {question} » : {from} → {to}",
+    "value": "« {answer} »",
+    "none": "pas de réponse",
+    "footer": "Les réponses à jour figurent dans la liste des inscriptions, la feuille de présence et la synthèse des réponses.",
+    "summary": "Synthèse des réponses",
+    "summaryText": "Synthèse des réponses :"
+  },
+  "availability": {
+    "subjectOutside": "{count, plural, one {Mission hors disponibilités} other {Missions hors disponibilités}} — {event}",
+    "subject": "{count, plural, one {Disponibilités corrigées} other {{count} bénévoles ont corrigé leurs disponibilités}} — {event}",
+    "intro": "Après la publication des affectations de {event}\u00a0:",
+    "outside": "{name} a corrigé ses disponibilités. {count, plural, one {Mission désormais} other {Missions désormais}} hors de ses disponibilités\u00a0: {missions}.",
+    "inside": "{name} a corrigé ses disponibilités\u00a0; ses missions restent dans ses disponibilités.",
+    "footer": "Personne n'a été déplacé ni désinscrit. Vérifiez les affectations concernées et contactez les personnes si besoin.",
+    "seeText": "Affectations de l'événement\u00a0:",
+    "see": "Voir les affectations"
+  },
+  "swap": {
+    "subject": "Échange de créneaux à valider : {event}",
+    "intro": "Deux bénévoles de {event} se sont mis d'accord pour échanger leurs créneaux. L'échange attend votre validation avant le {deadline} ; rien ne change d'ici là.",
+    "line": "{name} cède {gives} et reçoit {receives}.",
+    "decideText": "Valider ou refuser l'échange :",
+    "decide": "Valider ou refuser l'échange"
+  },
+  "minimum": {
+    "subject": "Il manque du monde {day} : {shift} — {event}",
+    "subjectMany": "{count} créneaux sous leur minimum — {event}",
+    "intro": "{count, plural, one {Un créneau est encore sous son minimum} other {{count} créneaux sont encore sous leur minimum}} de personnes pour <strong>{event}</strong> :",
+    "preview": "{count, plural, one {Un créneau est encore sous son minimum} other {{count} créneaux sont encore sous leur minimum}} de personnes pour {event}.",
+    "when": "{day}, {start}–{end}",
+    "line": "<strong>{shift}</strong>, {when} : {people}",
+    "people": "{active, plural, =0 {aucune inscription confirmée} one {{active} inscription confirmée} other {{active} inscriptions confirmées}} pour un minimum de {minimum}",
+    "peopleAsked": "{active, plural, =0 {aucune inscription confirmée} one {{active} inscription confirmée} other {{active} inscriptions confirmées}} pour un minimum de {minimum}, {requested, plural, one {{requested} demande} other {{requested} demandes}} à traiter",
+    "more": "Et {count, plural, one {{count} autre créneau} other {{count} autres créneaux}}, à voir sur la page.",
+    "see": "Où manque-t-il du monde ?",
+    "next": "Sur cette page, vous pouvez chercher des bénévoles, proposer les créneaux à vos membres ou traiter les demandes.",
+    "once": "Chaque créneau n'est signalé qu'une fois, sauf s'il atteint son minimum puis repasse dessous. Pour changer ou arrêter cette alerte : onglet « Paramètres » de l'événement, page « Informations »."
+  },
+  "addresses": {
+    "subject": "{count, plural, one {{count} adresse} other {{count} adresses}} à vérifier",
+    "preview": "{count, plural, one {{count} adresse} other {{count} adresses}} à vérifier.",
+    "intro": "{count, plural, one {{count} membre a} other {{count} membres ont}} un message important (confirmation, proposition de liste d'attente ou rappel) qui n'est pas arrivé dans les dernières 24 heures : le serveur destinataire a refusé l'adresse de façon définitive.",
+    "see": "Voir les adresses à vérifier",
+    "seeText": "Voir les adresses à vérifier :"
+  },
+  "unreachable": {
+    "subject": "À joindre avant son créneau : {name}",
+    "subjectMany": "{count} bénévoles à joindre avant leur créneau",
+    "intro": "Un email important n'a pas pu être remis à {name} : son adresse est refusée par le serveur destinataire. Cette personne a un créneau bientôt et ne reçoit pas nos rappels.",
+    "introMany": "Un email important n'a pas pu être remis à {count} bénévoles : leur adresse est refusée par le serveur destinataire. Ces personnes ont un créneau bientôt et ne reçoivent pas nos rappels.",
+    "next": "Prochain créneau : {shift}, {when} ({event})",
+    "phone": "Téléphone : {phone}",
+    "noPhone": "Pas de téléphone sur sa fiche.",
+    "closing": "Le plus sûr est de joindre cette personne autrement avant son créneau, puis de corriger son adresse dans Membres.",
+    "closingMany": "Le plus sûr est de joindre ces personnes autrement avant leur créneau, puis de corriger leur adresse dans Membres."
+  },
+  "milestone": {
+    "when": "{days, plural, =0 {aujourd'hui} =1 {demain} other {dans {days} jours}}",
+    "subject": "Jalon à faire {when} : {title}",
+    "intro": "Vous vous occupez du jalon <strong>« {title} »</strong> de <strong>{event}</strong>. Son échéance est le {day}, {when}.",
+    "preview": "Jalon « {title} » : échéance {when}.",
+    "next": "Une fois fait, cochez-le dans la section Jalons de la page de l'événement : l'équipe voit qu'il est fait, et il n'apparaîtra pas en retard sur le tableau de bord.",
+    "open": "Ouvrir l'événement",
+    "openText": "Ouvrir l'événement :"
+  }
+}

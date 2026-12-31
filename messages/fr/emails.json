@@ -11,5 +11,6 @@
   "seeShifts": "Voir les créneaux",
   "yourPage": "Ta page « Mes inscriptions » :",
   "yourLink": "Ton lien personnel pour gérer tes inscriptions :",
+  "named": "« {name} »",
   "orgScope": "Ce lien personnel ouvre toutes tes inscriptions chez {organizationName}."
 }

@@ -5,53 +5,57 @@ import type { NotificationPayload } from "../types"
 import { digestItems } from "../digest-items"
 import type { AnswerChangeItem } from "../../answer-changes"
 import { escapeHtml, btn, wrap, adminQuestionsUrl, leaderPageUrl, type RenderedEmail } from "./shared"
+import { organiserSay, type OrganiserSay } from "./organiser-words"
+import { emailTexts } from "./texts"
+
+const changeLine = (say: OrganiserSay, c: AnswerChangeItem["changes"][number]) => {
+  const value = (answer: string | null) => (answer ? say("answers.value", { answer }) : say("answers.none"))
+  return say("answers.change", { question: c.label, from: value(c.from), to: value(c.to) })
+}
+
+/** One person: their changes alone. Several: each person's name above theirs. */
+function changesText(say: OrganiserSay, items: AnswerChangeItem[]): string[] {
+  const lines = (i: AnswerChangeItem) => i.changes.map((c) => `- ${changeLine(say, c).text}`)
+  return items.length === 1 ? [...lines(items[0]), ``] : items.flatMap((i) => [say("answers.person", { name: i.volunteerName }).text, ...lines(i), ``])
+}
+
+function changesHtml(say: OrganiserSay, items: AnswerChangeItem[]): string {
+  const list = (i: AnswerChangeItem) => `<ul style="color:#333;padding-left:1.25em;margin:0.25em 0 0.75em">${i.changes.map((c) => `<li style="margin:0.3em 0">${changeLine(say, c).html}</li>`).join("")}</ul>`
+  return items.length === 1 ? list(items[0]) : items.map((i) => `<p style="margin:0.75em 0 0"><strong>${escapeHtml(i.volunteerName)}</strong></p>${list(i)}`).join("")
+}
+
+/** « Réponse modifiée — Festival »: `about` is the event, or the poste for its leader. */
+const subjectOf = (say: OrganiserSay, items: AnswerChangeItem[], about: string) =>
+  items.length === 1 ? say("answers.subject", { count: items[0].changes.length, event: about }).text : say("answers.subjectMany", { count: items.length, event: about }).text
 
 /**
  * A volunteer changed their answers from the personal page (#984): one email per event and
  * organiser, grouped like withdrawals (#869). Each volunteer is one line per question, from the
  * answer before their first change to the one after their last.
  */
-const value = (v: string | null) => (v ? `« ${v} »` : "pas de réponse")
-const changeLine = (c: AnswerChangeItem["changes"][number]) => `« ${c.label} » : ${value(c.from)} → ${value(c.to)}`
-const intro = (item: AnswerChangeItem) => `${item.volunteerName} a modifié ${item.changes.length > 1 ? "ses réponses" : "sa réponse"}`
-
 export function renderAnswersChanged(p: NotificationPayload): RenderedEmail {
   const data = p.data as Record<string, unknown>
   const items = digestItems<AnswerChangeItem>(data).filter((i) => i?.changes?.length)
   const eventId = String(data.eventId)
   const eventTitle = String(data.eventTitle)
   const url = adminQuestionsUrl(eventId)
+  const texts = emailTexts(p)
+  const say = organiserSay(texts)
   const one = items.length === 1
-  const subject = one ? `${items[0].changes.length > 1 ? "Réponses modifiées" : "Réponse modifiée"} — ${eventTitle}` : `${items.length} bénévoles ont modifié leurs réponses — ${eventTitle}`
   const heading = one
-    ? `${intro(items[0])} aux questions de ${eventTitle} :`
-    : `${items.length} bénévoles ont modifié leurs réponses aux questions de ${eventTitle} :`
-  const footer = "Les réponses à jour figurent dans la liste des inscriptions, la feuille de présence et la synthèse des réponses."
+    ? say("answers.one", { name: items[0].volunteerName, count: items[0].changes.length, event: eventTitle })
+    : say("answers.many", { count: items.length, event: eventTitle })
+  const footer = say("answers.footer")
 
-  const text = [
-    heading,
-    ``,
-    ...(one
-      ? items[0].changes.map((c) => `- ${changeLine(c)}`)
-      : items.flatMap((i) => [`${i.volunteerName} :`, ...i.changes.map((c) => `- ${changeLine(c)}`), ``])),
-    ...(one ? [``] : []),
-    footer,
-    ``,
-    `Synthèse des réponses :`,
-    url,
-  ].join("\n")
-
-  const list = (item: AnswerChangeItem) => `<ul style="color:#333;padding-left:1.25em;margin:0.25em 0 0.75em">${item.changes.map((c) => `<li style="margin:0.3em 0">${escapeHtml(changeLine(c))}</li>`).join("")}</ul>`
+  const text = [heading.text, ``, ...changesText(say, items), footer.text, ``, say("answers.summaryText").text, url].join("\n")
   const html = wrap(`
-    <p>${one
-      ? `<strong>${escapeHtml(items[0].volunteerName)}</strong> a modifié ${items[0].changes.length > 1 ? "ses réponses" : "sa réponse"} aux questions de <strong>${escapeHtml(eventTitle)}</strong> :`
-      : `<strong>${items.length} bénévoles</strong> ont modifié leurs réponses aux questions de <strong>${escapeHtml(eventTitle)}</strong> :`}</p>
-    ${one ? list(items[0]) : items.map((i) => `<p style="margin:0.75em 0 0"><strong>${escapeHtml(i.volunteerName)}</strong></p>${list(i)}`).join("")}
-    <p style="color:#555">${escapeHtml(footer)}</p>
-    <p style="margin-top:1.25em">${btn(url, "Synthèse des réponses")}</p>
-  `, heading)
+    <p>${heading.html}</p>
+    ${changesHtml(say, items)}
+    <p style="color:#555">${footer.html}</p>
+    <p style="margin-top:1.25em">${btn(url, say("answers.summary").html)}</p>
+  `, heading.text, texts.locale)
 
-  return { subject, html, text }
+  return { subject: subjectOf(say, items, eventTitle), html, text }
 }
 
 /**
@@ -63,42 +67,28 @@ export function renderAnswersChanged(p: NotificationPayload): RenderedEmail {
 export function renderSectorLeaderAnswersChanged(p: NotificationPayload): RenderedEmail {
   const data = p.data as Record<string, unknown>
   const items = digestItems<AnswerChangeItem>(data).filter((i) => i?.changes?.length)
-  const firstName = String(data.leaderName ?? "").split(" ")[0]
   const roleName = String(data.roleName)
   const eventTitle = String(data.eventTitle)
   const url = leaderPageUrl(data.orgSlug ? String(data.orgSlug) : undefined, String(data.token))
+  const texts = emailTexts(p)
+  const say = organiserSay(texts)
+  const sayLeader = texts.of("leaderEmails")
   const one = items.length === 1
-  const subject = one ? `${items[0].changes.length > 1 ? "Réponses modifiées" : "Réponse modifiée"} — ${roleName}` : `${items.length} bénévoles ont modifié leurs réponses — ${roleName}`
-  const what = `aux questions du poste « ${roleName} », dont vous êtes responsable pour ${eventTitle}`
-  const heading = one ? `${intro(items[0])} ${what} :` : `${items.length} bénévoles ont modifié leurs réponses ${what} :`
-  const footer = "L'organisation vous transmet ces modifications parce que ces questions concernent votre poste."
+  const hello = texts.say("emails.bonjour", { firstName: String(data.leaderName ?? "").split(" ")[0] })
+  const values = { role: roleName, event: eventTitle }
+  const heading = one
+    ? sayLeader("answers.one", { ...values, name: items[0].volunteerName, count: items[0].changes.length })
+    : sayLeader("answers.many", { ...values, count: items.length })
+  const footer = sayLeader("answers.footer")
 
-  const text = [
-    `Bonjour ${firstName},`,
-    ``,
-    heading,
-    ``,
-    ...(one
-      ? items[0].changes.map((c) => `- ${changeLine(c)}`)
-      : items.flatMap((i) => [`${i.volunteerName} :`, ...i.changes.map((c) => `- ${changeLine(c)}`), ``])),
-    ...(one ? [``] : []),
-    footer,
-    ``,
-    `Les inscrits de votre poste :`,
-    url,
-  ].join("\n")
-
-  const list = (item: AnswerChangeItem) => `<ul style="color:#333;padding-left:1.25em;margin:0.25em 0 0.75em">${item.changes.map((c) => `<li style="margin:0.3em 0">${escapeHtml(changeLine(c))}</li>`).join("")}</ul>`
-  const whatHtml = `aux questions du poste <strong>${escapeHtml(roleName)}</strong>, dont vous êtes responsable pour <strong>${escapeHtml(eventTitle)}</strong>`
+  const text = [hello.text, ``, heading.text, ``, ...changesText(say, items), footer.text, ``, sayLeader("answers.seeText").text, url].join("\n")
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bonjour ${escapeHtml(firstName)},</h2>
-    <p>${one
-      ? `<strong>${escapeHtml(items[0].volunteerName)}</strong> a modifié ${items[0].changes.length > 1 ? "ses réponses" : "sa réponse"} ${whatHtml} :`
-      : `<strong>${items.length} bénévoles</strong> ont modifié leurs réponses ${whatHtml} :`}</p>
-    ${one ? list(items[0]) : items.map((i) => `<p style="margin:0.75em 0 0"><strong>${escapeHtml(i.volunteerName)}</strong></p>${list(i)}`).join("")}
-    <p style="color:#555">${escapeHtml(footer)}</p>
-    <p style="margin-top:1.25em">${btn(url, "Voir les inscrits du poste")}</p>
-  `, heading)
+    <h2 style="margin:0 0 0.5em">${hello.html}</h2>
+    <p>${heading.html}</p>
+    ${changesHtml(say, items)}
+    <p style="color:#555">${footer.html}</p>
+    <p style="margin-top:1.25em">${btn(url, sayLeader("answers.see").html)}</p>
+  `, heading.text, texts.locale)
 
-  return { subject, html, text }
+  return { subject: subjectOf(say, items, roleName), html, text }
 }

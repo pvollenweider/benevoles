@@ -6,13 +6,14 @@
  */
 
 import type { NotificationPayload } from "../types"
-import { addressAlertSubject, type AddressAlertMember } from "@/lib/address-alert"
+import type { AddressAlertMember } from "@/lib/address-alert"
 import { renderMarkdown } from "@/lib/markdown"
-import { clockTime } from "../../gantt-utils"
 import { escapeHtml, btn, wrap, adminShiftUrl, adminStaffingUrl, adminFindReplacementUrl, adminRecentCancellationsUrl, BASE_URL, type RenderedEmail } from "./shared"
 import { docUnitHref } from "@/lib/doc-href"
 import { WELCOME_HELP_SLUG, welcomeDocLinks } from "@/lib/signup-welcome"
 import { siteName } from "@/lib/site"
+import { lateLineIn, shiftNameIn, spotLineIn, whenIn } from "./organiser-words"
+import { emailTexts, type Said } from "./texts"
 
 // ── Notif admin (interne) ────────────────────────────────────────────────────
 
@@ -23,32 +24,22 @@ export function renderAdminNotification(p: NotificationPayload): RenderedEmail {
     volunteerEmail: string
     shifts: { label: string; roleName: string; date: string; startTime: string; endTime: string }[]
   }
-  const subject = `Nouvelle inscription — ${d.eventTitle}`
+  const { locale, of } = emailTexts(p)
+  const say = of("organiserEmails")
+  const values = { name: d.volunteerName, email: d.volunteerEmail, event: d.eventTitle, count: d.shifts.length }
+  const lead = say("newSignup.text", values)
+  const lines = d.shifts.map((s) => say("newSignup.line", { shift: shiftNameIn(say, s.roleName, s.label), when: whenIn(say, s.date, s) }))
 
-  const shiftLines = d.shifts.map((s) => {
-    const name = s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName
-    return `  • ${name} · ${s.date} · ${clockTime(s.startTime)}–${clockTime(s.endTime)}`
-  })
-
-  const text = [
-    `${d.volunteerName} (${d.volunteerEmail}) vient de s'inscrire à ${d.eventTitle}.`,
-    ``,
-    ...shiftLines,
-  ].join("\n")
+  const text = [lead.text, ``, ...lines.map((l) => `  • ${l.text}`)].join("\n")
 
   const html = wrap(`
-    <p><strong>${escapeHtml(d.volunteerName)}</strong> (${escapeHtml(d.volunteerEmail)}) vient de s'inscrire à <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
+    <p>${lead.html}</p>
     <ul style="padding-left:1.2em;line-height:1.8">
-      ${d.shifts.map((s) => {
-        const name = s.label && s.label !== s.roleName
-          ? `${escapeHtml(s.roleName)} · ${escapeHtml(s.label)}`
-          : escapeHtml(s.roleName)
-        return `<li><strong>${name}</strong> · ${escapeHtml(s.date)} · ${escapeHtml(clockTime(s.startTime))}–${escapeHtml(clockTime(s.endTime))}</li>`
-      }).join("")}
+      ${lines.map((l) => `<li>${l.html}</li>`).join("")}
     </ul>
-  `, `${d.volunteerName} · ${d.shifts.length} créneau${d.shifts.length > 1 ? "x" : ""}`)
+  `, say("newSignup.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("newSignup.subject", values).text, html, text }
 }
 
 // ── Désistement (#559) : admins de l'organisation, place confirmée ou demande ─
@@ -75,79 +66,72 @@ export function renderWithdrawalAdminNotice(p: NotificationPayload): RenderedEma
     late?: boolean
     startsAt?: string
   }
-  const shiftName = d.shiftLabel && d.shiftLabel !== d.roleName ? `${d.roleName} · ${d.shiftLabel}` : d.roleName
-  const subject = d.late ? `Désistement de dernière minute — ${d.eventTitle}` : `Désistement — ${d.eventTitle}`
-  const lateLine = d.late ? `Désistement de dernière minute : le créneau commence ${d.startsAt ? `le ${d.startsAt}` : "dans moins de 24 heures"}.` : null
+  const { locale, of } = emailTexts(p)
+  const say = of("organiserEmails")
+  const values = { event: d.eventTitle, name: d.volunteerName, shift: shiftNameIn(say, d.roleName, d.shiftLabel), when: whenIn(say, d.shiftDate, d) }
+  const lateLine = d.late ? lateLineIn(say, d.startsAt) : null
   const shiftUrl = adminShiftUrl(d.eventId, d.shiftId)
   const staffingUrl = adminStaffingUrl(d.eventId)
   // A place left empty with nobody waiting (#869): straight to the members free for this shift.
   const replaceUrl = !d.waitlistTookSpot && d.placesMissing > 0 ? adminFindReplacementUrl(d.eventId, d.shiftId) : null
-  const replaceLine = "Pour trouver quelqu'un : les membres libres à cet horaire, et un message à ceux que vous choisissez."
+  const replace = say("withdrawal.replace")
   // A mistake, or a link used by someone else (#809): the place can be put back while it's free.
   const restoreUrl = d.waitlistTookSpot ? null : adminRecentCancellationsUrl(d.eventId)
-  const restoreLine = "Une erreur, ou un désistement que la personne n'a pas fait ? Tant que la place est libre et que le créneau n'a pas commencé, vous pouvez rétablir l'inscription :"
-
-  const spotLine = d.waitlistTookSpot
-    ? "La place a été reprise automatiquement par la personne suivante sur la liste d'attente."
-    : d.placesMissing > 0
-      ? `Il manque maintenant ${d.placesMissing} place${d.placesMissing > 1 ? "s" : ""} sur ce créneau.`
-      : "Ce créneau n'a pas de place manquante."
+  const restore = say("withdrawal.restore")
+  const lead = say("withdrawal.text", values)
+  const spot = spotLineIn(say, d)
 
   const text = [
-    ...(lateLine ? [lateLine, ``] : []),
-    `${d.volunteerName} se désiste de ${shiftName} (${d.shiftDate} · ${clockTime(d.startTime)}–${clockTime(d.endTime)}) pour ${d.eventTitle}.`,
+    ...(lateLine ? [lateLine.text, ``] : []),
+    lead.text,
     ``,
-    spotLine,
-    ...(d.message ? [``, `Message laissé :`, `« ${d.message} »`] : []),
-    ...(replaceUrl ? [``, replaceLine, replaceUrl] : []),
+    spot.text,
+    ...(d.message ? [``, say("withdrawal.message").text, say("withdrawal.quote", { message: d.message }).text] : []),
+    ...(replaceUrl ? [``, replace.text, replaceUrl] : []),
     ``,
-    `Voir l'inscription :`,
+    say("withdrawal.seeText").text,
     shiftUrl,
     ``,
-    `Suivi des effectifs :`,
+    say("withdrawal.staffingText").text,
     staffingUrl,
-    ...(restoreUrl ? [``, restoreLine, restoreUrl] : []),
+    ...(restoreUrl ? [``, restore.text, restoreUrl] : []),
   ].join("\n")
 
+  const see = say("withdrawal.see").html
   const html = wrap(`${lateLine ? `
-    <p style="color:#991b1b;font-weight:600">${escapeHtml(lateLine)}</p>` : ""}
-    <p><strong>${escapeHtml(d.volunteerName)}</strong> se désiste de <strong>${escapeHtml(shiftName)}</strong> (${escapeHtml(d.shiftDate)} · ${escapeHtml(clockTime(d.startTime))}–${escapeHtml(clockTime(d.endTime))}) pour <strong>${escapeHtml(d.eventTitle)}</strong>.</p>
-    <p style="color:#555">${escapeHtml(spotLine)}</p>
+    <p style="color:#991b1b;font-weight:600">${lateLine.html}</p>` : ""}
+    <p>${lead.html}</p>
+    <p style="color:#555">${spot.html}</p>
     ${d.message ? `<p style="color:#444;background:#f3f4f6;border-radius:8px;padding:10px 14px;white-space:pre-wrap">${escapeHtml(d.message)}</p>` : ""}
     ${replaceUrl
-      ? `<p style="color:#555;margin-top:1.25em">${escapeHtml(replaceLine)}</p><p>${btn(replaceUrl, "Trouver un remplaçant")}</p><p style="margin-top:0.75em"><a href="${shiftUrl}" style="color:#2563eb">Voir l'inscription</a></p>`
-      : `<p style="margin-top:1.25em">${btn(shiftUrl, "Voir l'inscription")}</p>`}
-    <p style="margin-top:0.75em"><a href="${staffingUrl}" style="color:#2563eb">Suivi des effectifs</a></p>
-    ${restoreUrl ? `<p style="color:#555;margin-top:1.5em">${escapeHtml(restoreLine)} <a href="${restoreUrl}" style="color:#1d4ed8;text-decoration:underline">Rétablir l'inscription</a></p>` : ""}
-  `, d.late ? `Dernière minute : ${d.volunteerName} se désiste de ${shiftName}.` : `${d.volunteerName} se désiste de ${shiftName}.`)
+      ? `<p style="color:#555;margin-top:1.25em">${replace.html}</p><p>${btn(replaceUrl, say("withdrawal.replaceButton").html)}</p><p style="margin-top:0.75em"><a href="${shiftUrl}" style="color:#2563eb">${see}</a></p>`
+      : `<p style="margin-top:1.25em">${btn(shiftUrl, see)}</p>`}
+    <p style="margin-top:0.75em"><a href="${staffingUrl}" style="color:#2563eb">${say("withdrawal.staffing").html}</a></p>
+    ${restoreUrl ? `<p style="color:#555;margin-top:1.5em">${restore.html} <a href="${restoreUrl}" style="color:#1d4ed8;text-decoration:underline">${say("withdrawal.restoreLink").html}</a></p>` : ""}
+  `, say(d.late ? "withdrawal.previewLate" : "withdrawal.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say(d.late ? "withdrawal.subjectLate" : "withdrawal.subject", values).text, html, text }
 }
 
 // ── Réinitialisation mot de passe ────────────────────────────────────────────
 
 export function renderPasswordReset(p: NotificationPayload): RenderedEmail {
   const d = p.data as { adminName: string; resetUrl: string }
-  const subject = `Réinitialisation de votre mot de passe`
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const hello = say("helloName", { name: d.adminName })
 
-  const text = [
-    `Bonjour ${d.adminName},`,
-    ``,
-    `Vous avez demandé à réinitialiser votre mot de passe. Cliquez sur le lien ci-dessous (valable 1 heure) :`,
-    d.resetUrl,
-    ``,
-    `Si vous n'avez pas fait cette demande, ignorez cet email — votre mot de passe reste inchangé.`,
-  ].join("\n")
+  const text = [hello.text, ``, say("reset.linkText").text, d.resetUrl, ``, say("reset.notYouText").text].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Réinitialisation de mot de passe</h2>
-    <p>Bonjour ${escapeHtml(d.adminName)},</p>
-    <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
-    <p style="margin-top:1.5em">${btn(d.resetUrl, "Réinitialiser mon mot de passe")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Ce lien est valable 1 heure. Si vous n'avez pas fait cette demande, ignorez cet email.</p>
-  `, `Cliquez dans l'heure qui suit — si ce n'est pas vous, ignorez cet email.`)
+    <h2 style="margin:0 0 0.5em">${say("reset.title").html}</h2>
+    <p>${hello.html}</p>
+    <p>${say("reset.asked").html}</p>
+    <p style="margin-top:1.5em">${btn(d.resetUrl, say("reset.button").html)}</p>
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${say("reset.valid").html}</p>
+  `, say("reset.preview").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("reset.subject").text, html, text }
 }
 
 // ── Bienvenue après activation du compte admin ───────────────────────────────
@@ -158,28 +142,31 @@ export function renderAdminWelcome(p: NotificationPayload): RenderedEmail {
     organizationName: string
     adminUrl: string
   }
-  const subject = `Bienvenue sur ${siteName()} — ${d.organizationName}`
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { organisation: d.organizationName, site: siteName() }
+  const active = say("welcome.text", values)
 
   const text = [
-    `Bonjour ${d.adminName},`,
+    say("helloName", { name: d.adminName }).text,
     ``,
-    `Votre compte organisateur pour ${d.organizationName} est maintenant actif.`,
+    active.text,
     ``,
-    `Gérez vos événements et bénévoles ici :`,
+    say("welcome.linkText").text,
     d.adminUrl,
     ``,
-    `Bonne organisation !`,
-    `L'équipe ${siteName()}`,
+    say("welcome.wish").text,
+    say("welcome.team", values).text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bienvenue, ${escapeHtml(d.adminName)} !</h2>
-    <p>Votre compte organisateur pour <strong>${escapeHtml(d.organizationName)}</strong> est maintenant actif.</p>
-    <p style="margin-top:1.5em">${btn(d.adminUrl, "Ouvrir mon espace organisateur")}</p>
-    <p style="color:#666;font-size:0.85em;margin-top:2em">Vous pouvez utiliser ce lien à tout moment pour gérer vos événements et vos bénévoles.</p>
-  `, `Votre espace organisateur est prêt — gérez vos événements et bénévoles dès maintenant.`)
+    <h2 style="margin:0 0 0.5em">${say("welcome.title", { name: d.adminName }).html}</h2>
+    <p>${active.html}</p>
+    <p style="margin-top:1.5em">${btn(d.adminUrl, say("welcome.open").html)}</p>
+    <p style="color:#666;font-size:0.85em;margin-top:2em">${say("welcome.anytime").html}</p>
+  `, say("welcome.preview").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("welcome.subject", values).text, html, text }
 }
 
 // ── Nouveautés produit (#200) ─────────────────────────────────────────────────
@@ -190,21 +177,19 @@ export function renderProductUpdate(p: NotificationPayload): RenderedEmail {
     content: string
     unsubscribeUrl: string
   }
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const why = say("news.why", { site: siteName() })
 
-  const text = [
-    content,
-    ``,
-    `Vous recevez cet email en tant qu'organisateur sur ${siteName()}.`,
-    `Se désabonner de ces communications : ${unsubscribeUrl}`,
-  ].join("\n")
+  const text = [content, ``, why.text, say("news.stopText", { url: unsubscribeUrl }).text].join("\n")
 
   const html = wrap(`
     <div style="line-height:1.6">${renderMarkdown(content)}</div>
     <p style="color:#666;font-size:0.8em;margin-top:2em;padding-top:1em;border-top:1px solid #f0f0f0">
-      Vous recevez cet email en tant qu'organisateur sur ${escapeHtml(siteName())}.
-      <a href="${unsubscribeUrl}" style="color:#666">Se désabonner</a> de ces communications.
+      ${why.html}
+      ${say("news.stop", {}, { link: (label) => `<a href="${unsubscribeUrl}" style="color:#666">${label}</a>` }).html}
     </p>
-  `, subject)
+  `, subject, locale)
 
   return { subject, html, text }
 }
@@ -213,67 +198,68 @@ export function renderProductUpdate(p: NotificationPayload): RenderedEmail {
 
 export function renderAddressesToVerifySummary(p: NotificationPayload): RenderedEmail {
   const d = p.data as { count: number; members: { name: string }[]; membersUrl: string }
-  const plural = d.count > 1
-  const subject = `${d.count} adresse${plural ? "s" : ""} à vérifier`
-  const intro = `${d.count} membre${plural ? "s ont" : " a"} un message important (confirmation, proposition de liste d'attente ou rappel) qui n'est pas arrivé dans les dernières 24 heures : le serveur destinataire a refusé l'adresse de façon définitive.`
+  const { locale, of } = emailTexts(p)
+  const say = of("organiserEmails")
+  const count = { count: d.count }
+  const intro = say("addresses.intro", count)
 
   const text = [
-    intro,
+    intro.text,
     ``,
     ...d.members.map((m) => `  • ${m.name}`),
     ``,
-    `Voir les adresses à vérifier :`,
+    say("addresses.seeText").text,
     d.membersUrl,
   ].join("\n")
 
   const html = wrap(`
-    <p>${escapeHtml(intro)}</p>
+    <p>${intro.html}</p>
     <ul style="padding-left:1.2em;line-height:1.8">
       ${d.members.map((m) => `<li>${escapeHtml(m.name)}</li>`).join("")}
     </ul>
-    <p style="margin-top:1.25em">${btn(d.membersUrl, "Voir les adresses à vérifier")}</p>
-  `, `${d.count} adresse${plural ? "s" : ""} à vérifier.`)
+    <p style="margin-top:1.25em">${btn(d.membersUrl, say("addresses.see").html)}</p>
+  `, say("addresses.preview", count).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("addresses.subject", count).text, html, text }
 }
 
 // ── Alerte immédiate : adresse refusée d'une personne attendue bientôt (#1476) ────────────────
 
 export function renderAddressToVerifyAlert(p: NotificationPayload): RenderedEmail {
   const d = p.data as { members: AddressAlertMember[]; membersUrl: string }
+  const { locale, of } = emailTexts(p)
+  const say = of("organiserEmails")
   const one = d.members.length === 1
-  const subject = addressAlertSubject(d.members)
-  const intro = one
-    ? `Un email important n'a pas pu être remis à ${d.members[0].name} : son adresse est refusée par le serveur destinataire. Cette personne a un créneau bientôt et ne reçoit pas nos rappels.`
-    : `Un email important n'a pas pu être remis à ${d.members.length} bénévoles : leur adresse est refusée par le serveur destinataire. Ces personnes ont un créneau bientôt et ne reçoivent pas nos rappels.`
-  const lines = (m: AddressAlertMember) => [
-    `Prochain créneau : ${m.shiftName}, ${m.when} (${m.eventTitle})`,
-    ...(m.refusals ? [m.refusals] : []),
-    m.phone ? `Téléphone : ${m.phone}` : "Pas de téléphone sur sa fiche.",
+  const values = { name: d.members[0]?.name ?? "", count: d.members.length }
+  const subject = say(one ? "unreachable.subject" : "unreachable.subjectMany", values).text
+  const intro = say(one ? "unreachable.intro" : "unreachable.introMany", values)
+  const lines = (m: AddressAlertMember): Said[] => [
+    say("unreachable.next", { shift: m.shiftName, when: m.when, event: m.eventTitle }),
+    ...(m.refusals ? [{ text: m.refusals, html: escapeHtml(m.refusals) }] : []),
+    m.phone ? say("unreachable.phone", { phone: m.phone }) : say("unreachable.noPhone"),
   ]
-  const closing = "Le plus sûr est de joindre cette personne autrement avant son créneau, puis de corriger son adresse dans Membres."
-  const closingMany = "Le plus sûr est de joindre ces personnes autrement avant leur créneau, puis de corriger leur adresse dans Membres."
+  const closing = say(one ? "unreachable.closing" : "unreachable.closingMany")
 
   const text = [
-    intro,
+    intro.text,
     ``,
-    ...d.members.flatMap((m) => [m.name, ...lines(m).map((l) => `  - ${l}`), ``]),
-    one ? closing : closingMany,
+    ...d.members.flatMap((m) => [m.name, ...lines(m).map((l) => `  - ${l.text}`), ``]),
+    closing.text,
     ``,
-    `Voir les adresses à vérifier :`,
+    say("addresses.seeText").text,
     d.membersUrl,
   ].join("\n")
 
   const html = wrap(`
-    <p>${escapeHtml(intro)}</p>
+    <p>${intro.html}</p>
     ${d.members.map((m) => `
     <h2 style="margin:1.1em 0 0.2em;font-size:1em;font-weight:600">${escapeHtml(m.name)}</h2>
     <ul style="margin:0;padding-left:1.2em;line-height:1.6">
-      ${lines(m).map((l) => `<li>${escapeHtml(l)}</li>`).join("")}
+      ${lines(m).map((l) => `<li>${l.html}</li>`).join("")}
     </ul>`).join("")}
-    <p style="margin-top:1.25em">${escapeHtml(one ? closing : closingMany)}</p>
-    <p style="margin-top:1.25em">${btn(d.membersUrl, "Voir les adresses à vérifier")}</p>
-  `, subject)
+    <p style="margin-top:1.25em">${closing.html}</p>
+    <p style="margin-top:1.25em">${btn(d.membersUrl, say("addresses.see").html)}</p>
+  `, subject, locale)
 
   return { subject, html, text }
 }
@@ -287,39 +273,43 @@ export function renderReleaseAvailable(p: NotificationPayload): RenderedEmail {
     releaseUrl: string
     upgradeDocsUrl: string
   }
-  const subject = `Nouvelle version disponible : ${d.version}`
+  const { locale, of } = emailTexts(p)
+  const say = of("operatorEmails")
+  const values = { version: d.version, current: d.currentVersion, site: siteName() }
+  const lead = say("release.text", values)
 
   const text = [
-    `Une nouvelle version de ${siteName()} est disponible : ${d.version} (vous utilisez ${d.currentVersion}).`,
+    lead.text,
     ``,
-    `Notes de version :`,
+    say("release.notesText").text,
     d.releaseUrl,
     ``,
-    `Documentation de mise à jour :`,
+    say("release.docsText").text,
     d.upgradeDocsUrl,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Nouvelle version disponible</h2>
-    <p>Une nouvelle version de ${escapeHtml(siteName())} est disponible : <strong>${escapeHtml(d.version)}</strong> (vous utilisez ${escapeHtml(d.currentVersion)}).</p>
-    <p style="margin-top:1.5em">${btn(d.releaseUrl, "Voir les notes de version")}</p>
-    <p style="margin-top:0.75em"><a href="${d.upgradeDocsUrl}" style="color:#2563eb">Documentation de mise à jour</a></p>
-  `, `${d.version} est disponible, vous utilisez ${d.currentVersion}.`)
+    <h2 style="margin:0 0 0.5em">${say("release.title").html}</h2>
+    <p>${lead.html}</p>
+    <p style="margin-top:1.5em">${btn(d.releaseUrl, say("release.notes").html)}</p>
+    <p style="margin-top:0.75em"><a href="${d.upgradeDocsUrl}" style="color:#2563eb">${say("release.docs").html}</a></p>
+  `, say("release.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("release.subject", values).text, html, text }
 }
 
 
 /** Alert to the operator (#810): a title, a sentence, a link to the super admin space. No personal data. */
 export function renderOperatorAlert(p: NotificationPayload): RenderedEmail {
   const d = p.data as { title: string; message: string; url: string | null }
+  const { locale, of } = emailTexts(p)
   const subject = d.title
   const text = [d.message, ...(d.url ? ["", d.url] : [])].join("\n")
   const html = wrap(`
     <h2 style="margin:0 0 0.5em">${escapeHtml(d.title)}</h2>
     <p>${escapeHtml(d.message)}</p>
-    ${d.url ? `<p style="margin-top:1.5em">${btn(d.url, "Ouvrir l'espace super admin")}</p>` : ""}
-  `, d.message)
+    ${d.url ? `<p style="margin-top:1.5em">${btn(d.url, of("operatorEmails")("alertOpen").html)}</p>` : ""}
+  `, d.message, locale)
   return { subject, html, text }
 }
 
@@ -332,23 +322,19 @@ export function renderOperatorAlert(p: NotificationPayload): RenderedEmail {
  */
 export function renderSignupConfirmation(p: NotificationPayload): RenderedEmail {
   const d = p.data as { confirmUrl: string; hours: number }
-  const subject = `Confirmez votre adresse pour créer votre espace ${siteName()}`
-  const text = [
-    `Bonjour,`,
-    ``,
-    `Une demande d'espace ${siteName()} a été faite avec cette adresse. Pour la confirmer, ouvrez ce lien (valable ${d.hours} heures) :`,
-    d.confirmUrl,
-    ``,
-    `Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne sera créé.`,
-  ].join("\n")
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { site: siteName(), hours: d.hours }
+  const [hello, notYou] = [say("hello"), say("confirm.notYou")]
+  const text = [hello.text, ``, say("confirm.linkText", values).text, d.confirmUrl, ``, notYou.text].join("\n")
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Confirmez votre adresse</h2>
-    <p>Bonjour,</p>
-    <p>Une demande d'espace ${siteName()} a été faite avec cette adresse. Pour la confirmer, ouvrez ce lien, valable ${d.hours} heures :</p>
-    <p style="margin-top:1.5em">${btn(d.confirmUrl, "Confirmer mon adresse")}</p>
-    <p style="color:#4b5563;font-size:0.9em;margin-top:1.5em">Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne sera créé.</p>
-  `, `Confirmez votre adresse pour créer votre espace ${siteName()}.`)
-  return { subject, html, text }
+    <h2 style="margin:0 0 0.5em">${say("confirm.title").html}</h2>
+    <p>${hello.html}</p>
+    <p>${say("confirm.link", values).html}</p>
+    <p style="margin-top:1.5em">${btn(d.confirmUrl, say("confirm.button").html)}</p>
+    <p style="color:#4b5563;font-size:0.9em;margin-top:1.5em">${notYou.html}</p>
+  `, say("confirm.preview", values).text, locale)
+  return { subject: say("confirm.subject", values).text, html, text }
 }
 
 /**
@@ -359,60 +345,59 @@ export function renderSignupConfirmation(p: NotificationPayload): RenderedEmail 
  */
 export function renderSignupAccountLink(p: NotificationPayload): RenderedEmail {
   const d = p.data as { inviteUrl: string; days: number }
-  const name = siteName()
+  const { locale, of, own } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { site: siteName(), days: d.days }
   const docs = welcomeDocLinks(BASE_URL)
   const help = `${BASE_URL}${docUnitHref(WELCOME_HELP_SLUG)}`
-  const subject = `Bienvenue sur ${name} : choisissez votre mot de passe`
-  const waiting = "Nous vérifions rapidement chaque nouvel espace. En attendant, vous pouvez tout préparer : événements, postes, créneaux, membres et pages. La publication et les emails à vos bénévoles s'ouvrent dès la validation, annoncée par email."
+  const [title, hello, created, waiting] = [say("start.title", values), say("hello"), say("start.created", values), say("start.waiting")]
   const text = [
-    `Bienvenue sur ${name}`,
+    title.text,
     ``,
-    `Bonjour,`,
+    hello.text,
     ``,
-    `Votre adresse est confirmée et votre espace ${name} est créé.`,
+    created.text,
     ``,
-    `Première étape : choisissez votre mot de passe avec ce lien, valable ${d.days} jours. Si c'est déjà fait, passez à la suite.`,
+    say("start.linkText", values).text,
     d.inviteUrl,
     ``,
-    waiting,
+    waiting.text,
     ``,
-    `Pour bien démarrer :`,
-    ...docs.map((l) => `- ${l.label} : ${l.url}`),
+    say("start.docsText").text,
+    ...docs.map((l) => `- ${say("start.doc", { title: l.label, url: l.url }).text}`),
     ``,
-    `Une question ? Voyez « Aide et retours » : ${help}`,
+    say("start.helpText", { url: help }).text,
   ].join("\n")
+  const link = (label: string) => `<a href="${escapeHtml(help)}" style="color:#1d4ed8;text-decoration:underline">${label}</a>`
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Bienvenue sur ${escapeHtml(name)}</h2>
-    <p>Bonjour,</p>
-    <p>Votre adresse est confirmée et votre espace ${escapeHtml(name)} est créé.</p>
-    <p>Première étape : choisissez votre mot de passe avec le bouton ci-dessous, valable ${d.days} jours. Si c'est déjà fait, passez à la suite.</p>
-    <p style="margin-top:1.5em">${btn(d.inviteUrl, "Choisir mon mot de passe")}</p>
-    <p style="margin-top:1.5em">${escapeHtml(waiting)}</p>
-    <h3 style="margin:1.5em 0 0.5em;font-size:1em">Pour bien démarrer</h3>
-    <ul style="margin:0 0 1em 1.25em;padding-left:0">${docs.map((l) => `<li style="margin:0.25em 0"><a href="${escapeHtml(l.url)}" style="color:#1d4ed8;text-decoration:underline">${escapeHtml(l.label)}</a></li>`).join("")}</ul>
-    <p style="color:#4b5563;font-size:0.9em;margin-top:1.5em">Une question ? Voyez <a href="${escapeHtml(help)}" style="color:#1d4ed8;text-decoration:underline">Aide et retours</a>.</p>
-  `, `Votre espace ${name} est créé : choisissez votre mot de passe, puis suivez le guide.`)
-  return { subject, html, text }
+    <h2 style="margin:0 0 0.5em">${title.html}</h2>
+    <p>${hello.html}</p>
+    <p>${created.html}</p>
+    <p>${say("start.link", values).html}</p>
+    <p style="margin-top:1.5em">${btn(d.inviteUrl, say("choosePassword").html)}</p>
+    <p style="margin-top:1.5em">${waiting.html}</p>
+    <h3 style="margin:1.5em 0 0.5em;font-size:1em">${say("start.docs").html}</h3>
+    <ul style="margin:0 0 1em 1.25em;padding-left:0">${docs.map((l) => `<li style="margin:0.25em 0"><a href="${escapeHtml(l.url)}" style="color:#1d4ed8;text-decoration:underline">${own(l.label).html}</a></li>`).join("")}</ul>
+    <p style="color:#4b5563;font-size:0.9em;margin-top:1.5em">${say("start.help", {}, { link }).html}</p>
+  `, say("start.preview", values).text, locale)
+  return { subject: say("start.subject", values).text, html, text }
 }
 
 /** The operator validated a space created by self-service sign-up (#810): it can publish and email. */
 export function renderSpaceApproved(p: NotificationPayload): RenderedEmail {
   const d = p.data as { adminName: string; organizationName: string; adminUrl: string }
-  const subject = `Votre espace ${siteName()} est activé`
-  const text = [
-    `Bonjour ${d.adminName},`,
-    ``,
-    `L'espace de ${d.organizationName} est activé : vous pouvez maintenant publier vos événements et écrire à vos bénévoles.`,
-    ``,
-    d.adminUrl,
-  ].join("\n")
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { site: siteName(), organisation: d.organizationName }
+  const [hello, active] = [say("helloName", { name: d.adminName }), say("approved.text", values)]
+  const text = [hello.text, ``, active.text, ``, d.adminUrl].join("\n")
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">Votre espace est activé</h2>
-    <p>Bonjour ${escapeHtml(d.adminName)},</p>
-    <p>L'espace de <strong>${escapeHtml(d.organizationName)}</strong> est activé : vous pouvez maintenant publier vos événements et écrire à vos bénévoles.</p>
-    <p style="margin-top:1.5em">${btn(d.adminUrl, "Ouvrir mon espace")}</p>
-  `, `L'espace de ${d.organizationName} est activé.`)
-  return { subject, html, text }
+    <h2 style="margin:0 0 0.5em">${say("approved.title").html}</h2>
+    <p>${hello.html}</p>
+    <p>${active.html}</p>
+    <p style="margin-top:1.5em">${btn(d.adminUrl, say("approved.open").html)}</p>
+  `, say("approved.preview", values).text, locale)
+  return { subject: say("approved.subject", values).text, html, text }
 }
 
 
@@ -428,109 +413,98 @@ export function renderPastEventNotice(p: NotificationPayload): RenderedEmail {
     registrations: number
     membersOnlyOld: number
   }
-  const n = d.events.length
-  const subject = `Le ${d.firstBatchOn}, les noms des bénévoles de vos anciens événements seront effacés`
-  const title = "Effacement des noms dans vos événements de plus de 3 ans"
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const day = { day: d.firstBatchOn }
   const guideUrl = `${BASE_URL}${docUnitHref("exporter-et-conserver-ses-donnees")}`
   const membersUrl = `${BASE_URL}/admin/members`
-  const intro = `Pour ne pas garder sans fin les données personnelles des bénévoles, ${siteName()} anonymise les événements terminés depuis plus de 3 ans. Pour ${d.organizationName}, le premier effacement aura lieu le ${d.firstBatchOn}. Il concerne ${n > 1 ? `${n} événements` : "1 événement"} et ${d.registrations} inscription${d.registrations > 1 ? "s" : ""} :`
-  const before = `Si vous avez besoin de ces données (attestations, rapports pour un financeur), téléchargez-les avant le ${d.firstBatchOn} : ouvrez chaque événement, puis « Rapports », puis « Archive de l'événement ».`
-  const gone = [
-    "le nom, l'email et le téléphone des bénévoles inscrits",
-    "leurs commentaires et leurs réponses aux questions",
-    "les invitations et les responsables de secteur de ces événements",
-  ]
-  const kept = [
-    "les événements, leurs créneaux, les effectifs et les heures, sans nom",
-    "les fiches des membres ; ces événements disparaîtront de leur historique et de leur attestation de bénévolat",
-  ]
-  const plural = d.membersOnlyOld > 1
-  const onlyOld = d.membersOnlyOld > 0
-    ? `${d.membersOnlyOld} membre${plural ? "s n'ont" : " n'a"} participé à aucun événement depuis 3 ans. ${plural ? "Leurs fiches restent" : "Sa fiche reste"} : vous pouvez ${plural ? "les" : "la"} désactiver ou effacer ${plural ? "leurs" : "ses"} données. Dans la liste des membres, triez par « Dernière participation » pour ${plural ? "les" : "la"} retrouver.`
-    : null
-  const after = "Ensuite, chaque mois, les événements qui atteignent 3 ans sont anonymisés de la même façon, sans nouveau message."
-  const eventLine = (e: { title: string; ended: string }) => `${e.title}, terminé le ${e.ended}`
-  const h3 = (t: string) => `<h3 style="margin:1.5em 0 0.5em;font-size:1em">${escapeHtml(t)}</h3>`
-  const ul = (items: string[]) => `<ul style="margin:0 0 1em 1.25em;padding-left:0">${items.map((t) => `<li style="margin:0.25em 0">${escapeHtml(t)}</li>`).join("")}</ul>`
+  const [title, hello, before, after] = [say("pastEvents.title"), say("hello"), say("pastEvents.before", day), say("pastEvents.after")]
+  const intro = say("pastEvents.intro", { ...day, site: siteName(), organisation: d.organizationName, events: d.events.length, registrations: d.registrations })
+  const events = d.events.map((e) => say("pastEvents.event", e))
+  const gone = (["contact", "answers", "access"] as const).map((k) => say(`pastEvents.goneItems.${k}`))
+  const kept = (["events", "members"] as const).map((k) => say(`pastEvents.keptItems.${k}`))
+  const inactive = d.membersOnlyOld > 0 ? say("pastEvents.inactive", { count: d.membersOnlyOld }) : null
+  const items = (list: Said[]) => list.map((l) => `- ${l.text}`)
+  const h3 = (heading: Said) => `<h3 style="margin:1.5em 0 0.5em;font-size:1em">${heading.html}</h3>`
+  const ul = (list: Said[]) => `<ul style="margin:0 0 1em 1.25em;padding-left:0">${list.map((l) => `<li style="margin:0.25em 0">${l.html}</li>`).join("")}</ul>`
 
   const text = [
-    title,
+    title.text,
     ``,
-    `Bonjour,`,
+    hello.text,
     ``,
-    intro,
-    ...d.events.map((e) => `- ${eventLine(e)}`),
+    intro.text,
+    ...items(events),
     ``,
-    before,
+    before.text,
     ``,
-    `Ce qui sera effacé :`,
-    ...gone.map((t) => `- ${t}`),
+    say("pastEvents.goneText").text,
+    ...items(gone),
     ``,
-    `Ce qui reste :`,
-    ...kept.map((t) => `- ${t}`),
-    ...(onlyOld ? [``, onlyOld, `Liste des membres : ${membersUrl}`] : []),
+    say("pastEvents.keptText").text,
+    ...items(kept),
+    ...(inactive ? [``, inactive.text, say("pastEvents.membersText", { url: membersUrl }).text] : []),
     ``,
-    after,
+    after.text,
     ``,
-    `Voir comment exporter mes données : ${guideUrl}`,
+    say("pastEvents.guideText", { url: guideUrl }).text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">${escapeHtml(title)}</h2>
-    <p>Bonjour,</p>
-    <p>${escapeHtml(intro)}</p>
-    ${ul(d.events.map(eventLine))}
-    <p><strong>${escapeHtml(before)}</strong></p>
-    ${h3("Ce qui sera effacé")}
+    <h2 style="margin:0 0 0.5em">${title.html}</h2>
+    <p>${hello.html}</p>
+    <p>${intro.html}</p>
+    ${ul(events)}
+    <p><strong>${before.html}</strong></p>
+    ${h3(say("pastEvents.gone"))}
     ${ul(gone)}
-    ${h3("Ce qui reste")}
+    ${h3(say("pastEvents.kept"))}
     ${ul(kept)}
-    ${onlyOld ? `<p>${escapeHtml(onlyOld)}</p><p><a href="${escapeHtml(membersUrl)}" style="color:#1d4ed8;text-decoration:underline">Ouvrir la liste des membres</a></p>` : ""}
-    <p>${escapeHtml(after)}</p>
-    <p style="margin-top:1.25em">${btn(guideUrl, "Voir comment exporter mes données")}</p>
-  `, `Si vous avez besoin des noms ou des heures de ces bénévoles, téléchargez-les avant le ${d.firstBatchOn}.`)
+    ${inactive ? `<p>${inactive.html}</p><p><a href="${escapeHtml(membersUrl)}" style="color:#1d4ed8;text-decoration:underline">${say("pastEvents.members").html}</a></p>` : ""}
+    <p>${after.html}</p>
+    <p style="margin-top:1.25em">${btn(guideUrl, say("pastEvents.guide").html)}</p>
+  `, say("pastEvents.preview", day).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("pastEvents.subject", day).text, html, text }
 }
 
 // ── Lien « Réactiver mon espace » (#811) ─────────────────────────────────────
 
 export function renderOrgReactivation(p: NotificationPayload): RenderedEmail {
   const d = p.data as { adminName: string; organizationName: string; reactivateUrl: string; hours: number }
-  const subject = `Réactiver l'espace ${d.organizationName}`
-  const title = "Réactiver votre espace"
-  const intro = `Vous avez demandé à réactiver l'espace de ${d.organizationName} sur ${siteName()}, désactivé faute d'activité. Ses événements, ses membres et ses paramètres sont toujours là.`
-  const how = `Ouvrez le lien ci-dessous, puis appuyez sur « Réactiver l'espace ». Le lien fonctionne une seule fois, pendant ${d.hours} heures.`
-  const after = "Une fois l'espace réactivé, connectez-vous comme d'habitude."
-  const notYou = "Si vous n'avez pas fait cette demande, ignorez cet email : l'espace reste désactivé."
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { organisation: d.organizationName, site: siteName(), hours: d.hours }
+  const [title, hello, intro, how] = [say("reactivate.title"), say("helloName", { name: d.adminName }), say("reactivate.intro", values), say("reactivate.how", values)]
+  const [after, notYou] = [say("reactivate.after"), say("reactivate.notYou")]
 
   const text = [
-    title,
+    title.text,
     ``,
-    `Bonjour ${d.adminName},`,
+    hello.text,
     ``,
-    intro,
+    intro.text,
     ``,
-    how,
+    how.text,
     d.reactivateUrl,
     ``,
-    after,
+    after.text,
     ``,
-    notYou,
+    notYou.text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">${escapeHtml(title)}</h2>
-    <p>Bonjour ${escapeHtml(d.adminName)},</p>
-    <p>${escapeHtml(intro)}</p>
-    <p>${escapeHtml(how)}</p>
-    <p style="margin-top:1.5em">${btn(d.reactivateUrl, "Réactiver mon espace")}</p>
-    <p style="font-size:0.9em;word-break:break-all">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : ${escapeHtml(d.reactivateUrl)}</p>
-    <p>${escapeHtml(after)}</p>
-    <p style="color:#555;font-size:0.9em;margin-top:2em">${escapeHtml(notYou)}</p>
-  `, `Lien valable ${d.hours} heures, une seule fois.`)
+    <h2 style="margin:0 0 0.5em">${title.html}</h2>
+    <p>${hello.html}</p>
+    <p>${intro.html}</p>
+    <p>${how.html}</p>
+    <p style="margin-top:1.5em">${btn(d.reactivateUrl, say("reactivate.button").html)}</p>
+    <p style="font-size:0.9em;word-break:break-all">${say("copyLink", { url: d.reactivateUrl }).html}</p>
+    <p>${after.html}</p>
+    <p style="color:#555;font-size:0.9em;margin-top:2em">${notYou.html}</p>
+  `, say("reactivate.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("reactivate.subject", values).text, html, text }
 }
 
 // ── Vérification périodique des espaces inactifs (#811) ──────────────────────
@@ -549,82 +523,75 @@ export function renderOrgInactivityNotice(p: NotificationPayload): RenderedEmail
     /** The last day an earlier message announced, when this one moves it later (#1114). */
     previousDeactivationOn?: string | null
   }
-  const subject = d.step === "last"
-    ? `Dernier rappel : sans réponse d'ici le ${d.deactivationOn} inclus, l'espace ${d.organizationName} pourra être désactivé`
-    : d.step === "second"
-      ? `Rappel : souhaitez-vous conserver l'espace ${d.organizationName} ?`
-      : `Souhaitez-vous conserver l'espace ${d.organizationName} ?`
-  const title = "Souhaitez-vous conserver votre espace ?"
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { organisation: d.organizationName, site: siteName(), day: d.deactivationOn }
   const loginUrl = `${BASE_URL}/admin/login`
-  const since = d.lastActivity ? `depuis le ${d.lastActivity}` : "depuis longtemps"
-  const intro = `L'espace de ${d.organizationName} sur ${siteName()} n'a pas été utilisé ${since}, et aucun événement n'y est prévu. Souhaitez-vous le conserver ?`
-  const deadline = `Sans réponse d'ici le ${d.deactivationOn} inclus, l'espace pourra être désactivé à partir du lendemain.`
-  const changed = d.previousDeactivationOn
-    ? `Cette date remplace celle du ${d.previousDeactivationOn}, indiquée dans notre message précédent : ce rappel part plus tard que prévu, vous avez donc plus de temps pour répondre.`
-    : null
-  const keep = "Pour le conserver, ouvrez le lien ci-dessous, puis appuyez sur « Conserver mon organisation » sur la page qui s'affiche : il n'y a rien d'autre à faire. Créer ou modifier un événement compte aussi comme une réponse."
-  const consequence = "Une fois l'espace désactivé, plus personne ne peut s'y connecter ni s'inscrire à ses événements. Ses données sont gardées, et vous pouvez le réactiver vous-même depuis la page de connexion, avec « Espace désactivé faute d'activité ? Le réactiver »."
-  const why = `Nous posons régulièrement cette question pour ne pas garder sans fin des données dont personne n'a plus besoin.`
-  const wrote = d.previousSentOn ? `Nous avons écrit aux organisateurs de l'espace le ${d.previousSentOn}, sans réponse.` : "Nous avons déjà écrit aux organisateurs de l'espace, sans réponse."
-  const reminder = d.step === "first" ? null : d.step === "second" ? wrote : `${wrote} C'est notre dernier message avant la désactivation.`
+  const [title, hello] = [say("inactive.title"), say("hello")]
+  const intro = d.lastActivity ? say("inactive.introSince", { ...values, since: d.lastActivity }) : say("inactive.intro", values)
+  const deadline = say("inactive.deadline", values)
+  const changed = d.previousDeactivationOn ? say("inactive.changed", { day: d.previousDeactivationOn }) : null
+  const [keep, consequence, why] = [say("inactive.keep"), say("inactive.consequence"), say("inactive.why")]
+  const wrote = d.previousSentOn ? say("inactive.wroteOn", { day: d.previousSentOn }) : say("inactive.wrote")
+  const reminder = d.step === "first" ? null : d.step === "second" ? wrote : say("inactive.lastMessage", { wrote })
 
   const text = [
-    title,
+    title.text,
     ``,
-    `Bonjour,`,
+    hello.text,
     ``,
-    ...(reminder ? [reminder, ``] : []),
-    intro,
+    ...(reminder ? [reminder.text, ``] : []),
+    intro.text,
     ``,
-    deadline,
-    ...(changed ? [changed] : []),
+    deadline.text,
+    ...(changed ? [changed.text] : []),
     ``,
-    keep,
-    `Conserver mon organisation : ${d.keepUrl}`,
+    keep.text,
+    say("inactive.linkText", { url: d.keepUrl }).text,
     ``,
-    consequence,
+    consequence.text,
     ``,
-    why,
+    why.text,
     ``,
-    `Se connecter : ${loginUrl}`,
+    say("inactive.signInText", { url: loginUrl }).text,
   ].join("\n")
 
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">${escapeHtml(title)}</h2>
-    <p>Bonjour,</p>
-    ${reminder ? `<p>${escapeHtml(reminder)}</p>` : ""}
-    <p>${escapeHtml(intro)}</p>
-    <p><strong>${escapeHtml(deadline)}</strong></p>
-    ${changed ? `<p>${escapeHtml(changed)}</p>` : ""}
-    <p>${escapeHtml(keep)}</p>
-    <p style="margin-top:1.5em">${btn(d.keepUrl, "Conserver mon organisation")}</p>
-    <p style="font-size:0.9em;word-break:break-all">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : ${escapeHtml(d.keepUrl)}</p>
-    <p>${escapeHtml(consequence)}</p>
-    <p>${escapeHtml(why)}</p>
-    <p><a href="${escapeHtml(loginUrl)}" style="color:#1d4ed8;text-decoration:underline">Se connecter à l'espace</a></p>
-  `, `Sans réponse d'ici le ${d.deactivationOn} inclus, l'espace pourra être désactivé. Pour le conserver, ouvrez le lien de ce message et confirmez.`)
+    <h2 style="margin:0 0 0.5em">${title.html}</h2>
+    <p>${hello.html}</p>
+    ${reminder ? `<p>${reminder.html}</p>` : ""}
+    <p>${intro.html}</p>
+    <p><strong>${deadline.html}</strong></p>
+    ${changed ? `<p>${changed.html}</p>` : ""}
+    <p>${keep.html}</p>
+    <p style="margin-top:1.5em">${btn(d.keepUrl, say("inactive.button").html)}</p>
+    <p style="font-size:0.9em;word-break:break-all">${say("copyLink", { url: d.keepUrl }).html}</p>
+    <p>${consequence.html}</p>
+    <p>${why.html}</p>
+    <p><a href="${escapeHtml(loginUrl)}" style="color:#1d4ed8;text-decoration:underline">${say("inactive.signIn").html}</a></p>
+  `, say("inactive.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say(`inactive.subject.${d.step}`, values).text, html, text }
 }
 
 export function renderOrgInactivityDeactivated(p: NotificationPayload): RenderedEmail {
   const d = p.data as { organizationName: string; deactivatedOn: string }
-  const subject = `L'espace ${d.organizationName} a été désactivé`
-  const title = "Votre espace a été désactivé"
+  const { locale, of } = emailTexts(p)
+  const say = of("accountEmails")
+  const values = { organisation: d.organizationName, site: siteName(), day: d.deactivatedOn }
   const reactivateUrl = `${BASE_URL}/admin/reactivate`
-  const what = `Sans réponse à nos trois messages, l'espace de ${d.organizationName} sur ${siteName()} a été désactivé le ${d.deactivatedOn} : plus personne ne peut s'y connecter ni s'inscrire à ses événements.`
-  const kept = "Ses événements, ses membres et ses paramètres sont gardés. Pour le réactiver, entrez l'adresse email de votre compte sur la page de réactivation. Vous recevrez un lien : ouvrez-le, puis appuyez sur « Réactiver l'espace »."
+  const [title, hello, what, kept] = [say("deactivated.title"), say("hello"), say("deactivated.text", values), say("deactivated.kept")]
 
-  const text = [title, ``, `Bonjour,`, ``, what, ``, kept, `Réactiver mon espace : ${reactivateUrl}`].join("\n")
+  const text = [title.text, ``, hello.text, ``, what.text, ``, kept.text, say("deactivated.linkText", { url: reactivateUrl }).text].join("\n")
   const html = wrap(`
-    <h2 style="margin:0 0 0.5em">${escapeHtml(title)}</h2>
-    <p>Bonjour,</p>
-    <p>${escapeHtml(what)}</p>
-    <p>${escapeHtml(kept)}</p>
-    <p style="margin-top:1.5em">${btn(reactivateUrl, "Réactiver mon espace")}</p>
-  `, "Ses données sont gardées : vous pouvez le réactiver vous-même.")
+    <h2 style="margin:0 0 0.5em">${title.html}</h2>
+    <p>${hello.html}</p>
+    <p>${what.html}</p>
+    <p>${kept.html}</p>
+    <p style="margin-top:1.5em">${btn(reactivateUrl, say("reactivate.button").html)}</p>
+  `, say("deactivated.preview").text, locale)
 
-  return { subject, html, text }
+  return { subject: say("deactivated.subject", values).text, html, text }
 }
 
 // ── Rappel à qui s'occupe d'un jalon (#985) ──────────────────────────────────────────────────
@@ -640,29 +607,29 @@ export function renderMilestoneOwnerReminder(p: NotificationPayload): RenderedEm
     /** 0 on the due day, up to MILESTONE_REMINDER_DAYS before. */
     daysLeft: number
   }
-  const when = d.daysLeft <= 0 ? "aujourd'hui" : d.daysLeft === 1 ? "demain" : `dans ${d.daysLeft} jours`
-  const subject = `Jalon à faire ${when} : ${d.milestoneTitle}`
+  const { locale, of } = emailTexts(p)
+  const say = of("organiserEmails")
+  const values = { title: d.milestoneTitle, event: d.eventTitle, day: d.dueDateLabel, when: say("milestone.when", { days: Math.max(0, d.daysLeft) }) }
   const eventUrl = `${BASE_URL}/admin/events/${d.eventId}`
-  const intro = `Vous vous occupez du jalon « ${d.milestoneTitle} » de ${d.eventTitle}. Son échéance est le ${d.dueDateLabel}, ${when}.`
-  const next = "Une fois fait, cochez-le dans la section Jalons de la page de l'événement : l'équipe voit qu'il est fait, et il n'apparaîtra pas en retard sur le tableau de bord."
+  const [hello, intro, next] = [say("helloName", { name: d.ownerName }), say("milestone.intro", values), say("milestone.next")]
 
   const text = [
-    `Bonjour ${d.ownerName},`,
+    hello.text,
     ``,
-    intro,
+    intro.text,
     ``,
-    next,
+    next.text,
     ``,
-    `Ouvrir l'événement :`,
+    say("milestone.openText").text,
     eventUrl,
   ].join("\n")
 
   const html = wrap(`
-    <p>Bonjour ${escapeHtml(d.ownerName)},</p>
-    <p>Vous vous occupez du jalon <strong>« ${escapeHtml(d.milestoneTitle)} »</strong> de <strong>${escapeHtml(d.eventTitle)}</strong>. Son échéance est le ${escapeHtml(d.dueDateLabel)}, ${escapeHtml(when)}.</p>
-    <p>${escapeHtml(next)}</p>
-    <p style="margin-top:1.25em">${btn(eventUrl, "Ouvrir l'événement")}</p>
-  `, `Jalon « ${d.milestoneTitle} » : échéance ${when}.`)
+    <p>${hello.html}</p>
+    <p>${intro.html}</p>
+    <p>${next.html}</p>
+    <p style="margin-top:1.25em">${btn(eventUrl, say("milestone.open").html)}</p>
+  `, say("milestone.preview", values).text, locale)
 
-  return { subject, html, text }
+  return { subject: say("milestone.subject", values).text, html, text }
 }

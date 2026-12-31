@@ -6,8 +6,10 @@ import callReplacements from "../../../messages/fr/registrations/call-replacemen
 import dayOf from "../../../messages/fr/registrations/day-of.json"
 import findVolunteers from "../../../messages/fr/registrations/find-volunteers.json"
 import frontDesk from "../../../messages/fr/registrations/front-desk.json"
+import leaderEmails from "../../../messages/fr/registrations/leader-emails.json"
 import leaderPage from "../../../messages/fr/registrations/leader-page.json"
 import manualAdd from "../../../messages/fr/registrations/manual-add.json"
+import organiserEmails from "../../../messages/fr/registrations/organiser-emails.json"
 import organiserSeries from "../../../messages/fr/registrations/organiser-series.json"
 import registrationConfirmations from "../../../messages/fr/registrations/registration-confirmations.json"
 import registrationDecisions from "../../../messages/fr/registrations/registration-decisions.json"
@@ -22,8 +24,10 @@ export const registrationsViews = {
   dayOf,
   findVolunteers,
   frontDesk,
+  leaderEmails,
   leaderPage,
   manualAdd,
+  organiserEmails,
   organiserSeries,
   registrationConfirmations,
   registrationDecisions,

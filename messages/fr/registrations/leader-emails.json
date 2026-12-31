@@ -1,0 +1,38 @@
+{
+  "seeList": "Voir la liste complète",
+  "seeListText": "Voir la liste complète :",
+  "invite": {
+    "subject": "Vous êtes responsable de « {role} » — {event}",
+    "poste": "Vous avez été désigné·e responsable du poste <named>{role}</named> pour <strong>{event}</strong>.",
+    "sector": "Vous avez été désigné·e responsable du secteur <named>{role}</named> pour <strong>{event}</strong>.",
+    "linkPoste": "Ce lien personnel vous permet de consulter qui est inscrit sur ce poste (nom, email, téléphone) :",
+    "linkSector": "Ce lien personnel vous permet de consulter qui est inscrit sur les postes de ce secteur (nom, email, téléphone) :",
+    "keep": "Conservez ce lien, il reste valable pour toute la durée de l'événement.",
+    "valid": "Ce lien reste valable pour toute la durée de l'événement.",
+    "see": "Voir qui est inscrit",
+    "previewPoste": "Consultez la liste des bénévoles inscrits sur « {role} ».",
+    "previewSector": "Consultez la liste des bénévoles inscrits sur les postes du secteur « {role} »."
+  },
+  "signup": {
+    "subject": "Nouvelle inscription — {role}",
+    "preview": "{name} vient de s'inscrire sur {role}.",
+    "poste": "<strong>{name}</strong> vient de s'inscrire sur <named>{shift}</named> ({when}), dont vous êtes responsable pour <strong>{event}</strong>.",
+    "sector": "<strong>{name}</strong> vient de s'inscrire sur <named>{shift}</named> ({when}), un poste du secteur <named>{sector}</named>, dont vous êtes responsable pour <strong>{event}</strong>."
+  },
+  "withdrawal": {
+    "poste": "<strong>{name}</strong> se désiste de <named>{shift}</named> ({when}), dont vous êtes responsable pour <strong>{event}</strong>.",
+    "sector": "<strong>{name}</strong> se désiste de <named>{shift}</named> ({when}), un poste du secteur <named>{sector}</named>, dont vous êtes responsable pour <strong>{event}</strong>.",
+    "replace": "Pour remplacer cette personne : l'organisation est prévenue en même temps. Si vous connaissez quelqu'un de disponible, voyez avec elle."
+  },
+  "withdrawals": {
+    "intro": "<strong>{count} désistements</strong> sur les créneaux dont vous êtes responsable pour <strong>{event}</strong> :",
+    "line": "<strong>{name}</strong>, « {shift} » ({when}) : {spot}"
+  },
+  "answers": {
+    "one": "<strong>{name}</strong> a modifié {count, plural, one {sa réponse} other {ses réponses}} aux questions du poste <named>{role}</named>, dont vous êtes responsable pour <strong>{event}</strong> :",
+    "many": "<strong>{count} bénévoles</strong> ont modifié leurs réponses aux questions du poste <named>{role}</named>, dont vous êtes responsable pour <strong>{event}</strong> :",
+    "footer": "L'organisation vous transmet ces modifications parce que ces questions concernent votre poste.",
+    "seeText": "Les inscrits de votre poste :",
+    "see": "Voir les inscrits du poste"
+  }
+}

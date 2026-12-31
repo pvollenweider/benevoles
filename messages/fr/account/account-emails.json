@@ -1,0 +1,147 @@
+{
+  "hello": "Bonjour,",
+  "helloName": "Bonjour {name},",
+  "copyLink": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : {url}",
+  "invite": {
+    "subject": "Invitation à rejoindre {organisation} sur {site}",
+    "text": "Nous vous invitons à rejoindre <strong>{organisation}</strong> en tant qu'organisatrice ou organisateur sur {site}.",
+    "linkText": "Créez votre compte en cliquant sur ce lien (valable 7 jours) :",
+    "create": "Créer mon compte",
+    "valid": "Ce lien est valable 7 jours. Si vous n'attendiez pas cette invitation, ignorez cet email.",
+    "preview": "Créez votre compte en un clic — lien valable 7 jours."
+  },
+  "frontDesk": {
+    "subject": "{organisation} : votre accès accueil pour {event}",
+    "text": "<strong>{inviter}</strong> vous invite à un accès accueil pour <strong>{event}</strong>, {dates}, sur {site}.",
+    "allows": "Il vous permet de marquer les présences le jour de l'événement et de voir le nom et le téléphone des bénévoles attendus.",
+    "until": "Il est valable jusqu'à la fin de l'événement, le {day} inclus.",
+    "linkText": "Pour l'activer, choisissez votre mot de passe avec ce lien (valable 7 jours) :",
+    "only": "Aucune autre partie de l'espace de l'organisation ne vous est ouverte : vous ne verrez ni ses autres événements, ni ses membres, ni ses réglages.",
+    "preview": "Votre accès accueil pour {event}, {dates} — lien valable 7 jours."
+  },
+  "choosePassword": "Choisir mon mot de passe",
+  "reset": {
+    "subject": "Réinitialisation de votre mot de passe",
+    "title": "Réinitialisation de mot de passe",
+    "linkText": "Vous avez demandé à réinitialiser votre mot de passe. Cliquez sur le lien ci-dessous (valable 1 heure) :",
+    "notYouText": "Si vous n'avez pas fait cette demande, ignorez cet email — votre mot de passe reste inchangé.",
+    "asked": "Vous avez demandé à réinitialiser votre mot de passe.",
+    "button": "Réinitialiser mon mot de passe",
+    "valid": "Ce lien est valable 1 heure. Si vous n'avez pas fait cette demande, ignorez cet email.",
+    "preview": "Cliquez dans l'heure qui suit — si ce n'est pas vous, ignorez cet email."
+  },
+  "welcome": {
+    "subject": "Bienvenue sur {site} — {organisation}",
+    "title": "Bienvenue, {name} !",
+    "text": "Votre compte organisateur pour <strong>{organisation}</strong> est maintenant actif.",
+    "linkText": "Gérez vos événements et bénévoles ici :",
+    "wish": "Bonne organisation !",
+    "team": "L'équipe {site}",
+    "open": "Ouvrir mon espace organisateur",
+    "anytime": "Vous pouvez utiliser ce lien à tout moment pour gérer vos événements et vos bénévoles.",
+    "preview": "Votre espace organisateur est prêt — gérez vos événements et bénévoles dès maintenant."
+  },
+  "news": {
+    "why": "Vous recevez cet email en tant qu'organisateur sur {site}.",
+    "stopText": "Se désabonner de ces communications : {url}",
+    "stop": "<link>Se désabonner</link> de ces communications."
+  },
+  "confirm": {
+    "subject": "Confirmez votre adresse pour créer votre espace {site}",
+    "title": "Confirmez votre adresse",
+    "linkText": "Une demande d'espace {site} a été faite avec cette adresse. Pour la confirmer, ouvrez ce lien (valable {hours} heures) :",
+    "link": "Une demande d'espace {site} a été faite avec cette adresse. Pour la confirmer, ouvrez ce lien, valable {hours} heures :",
+    "button": "Confirmer mon adresse",
+    "notYou": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne sera créé.",
+    "preview": "Confirmez votre adresse pour créer votre espace {site}."
+  },
+  "start": {
+    "subject": "Bienvenue sur {site} : choisissez votre mot de passe",
+    "title": "Bienvenue sur {site}",
+    "created": "Votre adresse est confirmée et votre espace {site} est créé.",
+    "linkText": "Première étape : choisissez votre mot de passe avec ce lien, valable {days} jours. Si c'est déjà fait, passez à la suite.",
+    "link": "Première étape : choisissez votre mot de passe avec le bouton ci-dessous, valable {days} jours. Si c'est déjà fait, passez à la suite.",
+    "waiting": "Nous vérifions rapidement chaque nouvel espace. En attendant, vous pouvez tout préparer : événements, postes, créneaux, membres et pages. La publication et les emails à vos bénévoles s'ouvrent dès la validation, annoncée par email.",
+    "docsText": "Pour bien démarrer :",
+    "docs": "Pour bien démarrer",
+    "doc": "{title} : {url}",
+    "helpText": "Une question ? Voyez « Aide et retours » : {url}",
+    "help": "Une question ? Voyez <link>Aide et retours</link>.",
+    "preview": "Votre espace {site} est créé : choisissez votre mot de passe, puis suivez le guide."
+  },
+  "approved": {
+    "subject": "Votre espace {site} est activé",
+    "title": "Votre espace est activé",
+    "text": "L'espace de <strong>{organisation}</strong> est activé : vous pouvez maintenant publier vos événements et écrire à vos bénévoles.",
+    "open": "Ouvrir mon espace",
+    "preview": "L'espace de {organisation} est activé."
+  },
+  "pastEvents": {
+    "subject": "Le {day}, les noms des bénévoles de vos anciens événements seront effacés",
+    "title": "Effacement des noms dans vos événements de plus de 3 ans",
+    "intro": "Pour ne pas garder sans fin les données personnelles des bénévoles, {site} anonymise les événements terminés depuis plus de 3 ans. Pour {organisation}, le premier effacement aura lieu le {day}. Il concerne {events, plural, one {{events} événement} other {{events} événements}} et {registrations, plural, one {{registrations} inscription} other {{registrations} inscriptions}} :",
+    "event": "{title}, terminé le {ended}",
+    "before": "Si vous avez besoin de ces données (attestations, rapports pour un financeur), téléchargez-les avant le {day} : ouvrez chaque événement, puis « Rapports », puis « Archive de l'événement ».",
+    "goneText": "Ce qui sera effacé :",
+    "gone": "Ce qui sera effacé",
+    "goneItems": {
+      "contact": "le nom, l'email et le téléphone des bénévoles inscrits",
+      "answers": "leurs commentaires et leurs réponses aux questions",
+      "access": "les invitations et les responsables de secteur de ces événements"
+    },
+    "keptText": "Ce qui reste :",
+    "kept": "Ce qui reste",
+    "keptItems": {
+      "events": "les événements, leurs créneaux, les effectifs et les heures, sans nom",
+      "members": "les fiches des membres ; ces événements disparaîtront de leur historique et de leur attestation de bénévolat"
+    },
+    "inactive": "{count, plural, one {{count} membre n'a participé à aucun événement depuis 3 ans. Sa fiche reste : vous pouvez la désactiver ou effacer ses données. Dans la liste des membres, triez par « Dernière participation » pour la retrouver.} other {{count} membres n'ont participé à aucun événement depuis 3 ans. Leurs fiches restent : vous pouvez les désactiver ou effacer leurs données. Dans la liste des membres, triez par « Dernière participation » pour les retrouver.}}",
+    "membersText": "Liste des membres : {url}",
+    "members": "Ouvrir la liste des membres",
+    "after": "Ensuite, chaque mois, les événements qui atteignent 3 ans sont anonymisés de la même façon, sans nouveau message.",
+    "guideText": "Voir comment exporter mes données : {url}",
+    "guide": "Voir comment exporter mes données",
+    "preview": "Si vous avez besoin des noms ou des heures de ces bénévoles, téléchargez-les avant le {day}."
+  },
+  "reactivate": {
+    "subject": "Réactiver l'espace {organisation}",
+    "title": "Réactiver votre espace",
+    "intro": "Vous avez demandé à réactiver l'espace de {organisation} sur {site}, désactivé faute d'activité. Ses événements, ses membres et ses paramètres sont toujours là.",
+    "how": "Ouvrez le lien ci-dessous, puis appuyez sur « Réactiver l'espace ». Le lien fonctionne une seule fois, pendant {hours} heures.",
+    "after": "Une fois l'espace réactivé, connectez-vous comme d'habitude.",
+    "notYou": "Si vous n'avez pas fait cette demande, ignorez cet email : l'espace reste désactivé.",
+    "button": "Réactiver mon espace",
+    "preview": "Lien valable {hours} heures, une seule fois."
+  },
+  "inactive": {
+    "subject": {
+      "first": "Souhaitez-vous conserver l'espace {organisation} ?",
+      "second": "Rappel : souhaitez-vous conserver l'espace {organisation} ?",
+      "last": "Dernier rappel : sans réponse d'ici le {day} inclus, l'espace {organisation} pourra être désactivé"
+    },
+    "title": "Souhaitez-vous conserver votre espace ?",
+    "intro": "L'espace de {organisation} sur {site} n'a pas été utilisé depuis longtemps, et aucun événement n'y est prévu. Souhaitez-vous le conserver ?",
+    "introSince": "L'espace de {organisation} sur {site} n'a pas été utilisé depuis le {since}, et aucun événement n'y est prévu. Souhaitez-vous le conserver ?",
+    "deadline": "Sans réponse d'ici le {day} inclus, l'espace pourra être désactivé à partir du lendemain.",
+    "changed": "Cette date remplace celle du {day}, indiquée dans notre message précédent : ce rappel part plus tard que prévu, vous avez donc plus de temps pour répondre.",
+    "keep": "Pour le conserver, ouvrez le lien ci-dessous, puis appuyez sur « Conserver mon organisation » sur la page qui s'affiche : il n'y a rien d'autre à faire. Créer ou modifier un événement compte aussi comme une réponse.",
+    "button": "Conserver mon organisation",
+    "linkText": "Conserver mon organisation : {url}",
+    "consequence": "Une fois l'espace désactivé, plus personne ne peut s'y connecter ni s'inscrire à ses événements. Ses données sont gardées, et vous pouvez le réactiver vous-même depuis la page de connexion, avec « Espace désactivé faute d'activité ? Le réactiver ».",
+    "why": "Nous posons régulièrement cette question pour ne pas garder sans fin des données dont personne n'a plus besoin.",
+    "wrote": "Nous avons déjà écrit aux organisateurs de l'espace, sans réponse.",
+    "wroteOn": "Nous avons écrit aux organisateurs de l'espace le {day}, sans réponse.",
+    "lastMessage": "{wrote} C'est notre dernier message avant la désactivation.",
+    "signInText": "Se connecter : {url}",
+    "signIn": "Se connecter à l'espace",
+    "preview": "Sans réponse d'ici le {day} inclus, l'espace pourra être désactivé. Pour le conserver, ouvrez le lien de ce message et confirmez."
+  },
+  "deactivated": {
+    "subject": "L'espace {organisation} a été désactivé",
+    "title": "Votre espace a été désactivé",
+    "text": "Sans réponse à nos trois messages, l'espace de {organisation} sur {site} a été désactivé le {day} : plus personne ne peut s'y connecter ni s'inscrire à ses événements.",
+    "kept": "Ses événements, ses membres et ses paramètres sont gardés. Pour le réactiver, entrez l'adresse email de votre compte sur la page de réactivation. Vous recevrez un lien : ouvrez-le, puis appuyez sur « Réactiver l'espace ».",
+    "linkText": "Réactiver mon espace : {url}",
+    "preview": "Ses données sont gardées : vous pouvez le réactiver vous-même."
+  }
+}

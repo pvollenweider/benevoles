@@ -4,18 +4,12 @@
 import type { NotificationPayload } from "../types"
 import type { MinimumAlertItem } from "../../minimum-alert-job"
 import { clockTime } from "../../gantt-utils"
-import { escapeHtml, btn, wrap, adminStaffingUrl, type RenderedEmail } from "./shared"
+import { btn, wrap, adminStaffingUrl, type RenderedEmail } from "./shared"
+import { organiserSay, shiftNameIn } from "./organiser-words"
+import { emailTexts } from "./texts"
 
 /** The most shifts listed; the rest is a count, the page has them all. */
 const LISTED_MAX = 30
-
-const shiftName = (s: MinimumAlertItem) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
-const when = (s: MinimumAlertItem) => `${s.day}, ${clockTime(s.startTime)}–${clockTime(s.endTime)}`
-const people = (s: MinimumAlertItem) => {
-  const confirmed = s.active === 0 ? "aucune inscription confirmée" : `${s.active} inscription${s.active > 1 ? "s" : ""} confirmée${s.active > 1 ? "s" : ""}`
-  const pending = s.requested > 0 ? `, ${s.requested} demande${s.requested > 1 ? "s" : ""} à traiter` : ""
-  return `${confirmed} pour un minimum de ${s.minimum}${pending}`
-}
 
 /** To the organisers (#1924): the shifts still under their minimum a few days before, one email per pass. */
 export function renderMinimumAlert(p: NotificationPayload): RenderedEmail {
@@ -24,39 +18,46 @@ export function renderMinimumAlert(p: NotificationPayload): RenderedEmail {
   const listed = items.slice(0, LISTED_MAX)
   const more = items.length - listed.length
   const one = items.length === 1
-  const subject = one
-    ? `Il manque du monde ${items[0].day} : ${shiftName(items[0])} — ${d.eventTitle}`
-    : `${items.length} créneaux sous leur minimum — ${d.eventTitle}`
-  const intro = one ? "Un créneau est encore sous son minimum de personnes" : `${items.length} créneaux sont encore sous leur minimum de personnes`
-  const moreText = more > 0 ? `Et ${more} autre${more > 1 ? "s" : ""} créneau${more > 1 ? "x" : ""}, à voir sur la page.` : null
-  const next = "Sur cette page, vous pouvez chercher des bénévoles, proposer les créneaux à vos membres ou traiter les demandes."
-  const once = "Chaque créneau n'est signalé qu'une fois, sauf s'il atteint son minimum puis repasse dessous. Pour changer ou arrêter cette alerte : onglet « Paramètres » de l'événement, page « Informations »."
+  const texts = emailTexts(p)
+  const say = organiserSay(texts)
+  const values = { count: items.length, event: d.eventTitle }
+  const intro = say("minimum.intro", values)
+  const lines = listed.map((s) => say("minimum.line", {
+    shift: shiftNameIn(say, s.roleName, s.label),
+    when: say("minimum.when", { day: s.day, start: clockTime(s.startTime), end: clockTime(s.endTime) }),
+    people: say(s.requested > 0 ? "minimum.peopleAsked" : "minimum.people", { active: s.active, minimum: s.minimum, requested: s.requested }),
+  }))
+  const moreLine = more > 0 ? say("minimum.more", { count: more }) : null
+  const [see, next, once] = [say("minimum.see"), say("minimum.next"), say("minimum.once")]
   const url = adminStaffingUrl(d.eventId)
 
   const text = [
-    `${intro} pour ${d.eventTitle} :`,
+    intro.text,
     ``,
-    ...listed.map((s) => `- ${shiftName(s)}, ${when(s)} : ${people(s)}`),
-    ...(moreText ? [moreText] : []),
+    ...lines.map((l) => `- ${l.text}`),
+    ...(moreLine ? [moreLine.text] : []),
     ``,
-    `Où manque-t-il du monde ?`,
+    see.text,
     url,
     ``,
-    next,
+    next.text,
     ``,
-    once,
+    once.text,
   ].join("\n")
 
   const html = wrap(`
-    <p>${escapeHtml(intro)} pour <strong>${escapeHtml(d.eventTitle)}</strong> :</p>
+    <p>${intro.html}</p>
     <ul style="color:#333;padding-left:1.25em">
-      ${listed.map((s) => `<li style="margin:0.4em 0"><strong>${escapeHtml(shiftName(s))}</strong>, ${escapeHtml(when(s))} : ${escapeHtml(people(s))}</li>`).join("")}
+      ${lines.map((l) => `<li style="margin:0.4em 0">${l.html}</li>`).join("")}
     </ul>
-    ${moreText ? `<p>${escapeHtml(moreText)}</p>` : ""}
-    <p style="margin-top:1.25em">${btn(url, "Où manque-t-il du monde ?")}</p>
-    <p style="color:#555">${escapeHtml(next)}</p>
-    <p style="color:#555;margin-top:1.5em">${escapeHtml(once)}</p>
-  `, `${intro} pour ${d.eventTitle}.`)
+    ${moreLine ? `<p>${moreLine.html}</p>` : ""}
+    <p style="margin-top:1.25em">${btn(url, see.html)}</p>
+    <p style="color:#555">${next.html}</p>
+    <p style="color:#555;margin-top:1.5em">${once.html}</p>
+  `, say("minimum.preview", values).text, texts.locale)
 
-  return { subject, html, text }
+  const subject = one
+    ? say("minimum.subject", { ...values, day: items[0].day, shift: shiftNameIn(say, items[0].roleName, items[0].label) })
+    : say("minimum.subjectMany", values)
+  return { subject: subject.text, html, text }
 }

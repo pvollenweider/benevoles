@@ -1,0 +1,13 @@
+{
+  "release": {
+    "subject": "Nouvelle version disponible : {version}",
+    "title": "Nouvelle version disponible",
+    "text": "Une nouvelle version de {site} est disponible : <strong>{version}</strong> (vous utilisez {current}).",
+    "notesText": "Notes de version :",
+    "notes": "Voir les notes de version",
+    "docs": "Documentation de mise à jour",
+    "docsText": "Documentation de mise à jour :",
+    "preview": "{version} est disponible, vous utilisez {current}."
+  },
+  "alertOpen": "Ouvrir l'espace super admin"
+}
