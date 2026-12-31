@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { dayOffset, DEFAULT_COPY, duplicateSummary, leadersChoiceHint, SAME_DATES, summaryAnnouncement, type CopyChoices, type DuplicateCounts } from "@/lib/event-duplicate"
+import { dayOffset, DEFAULT_COPY, duplicateSummary, leadersChoiceHint, summaryAnnouncement, type CopyChoices, type DuplicateCounts } from "@/lib/event-duplicate"
 
 type Props = {
   eventId: string
@@ -23,7 +23,7 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
   const t = useTranslations("duplicateEvent")
   const id = useId()
   const hint = (choice: keyof CopyChoices) => {
-    if (choice === "leaders") return leadersChoiceHint(counts)
+    if (choice === "leaders") return leadersChoiceHint(t, counts)
     return choice === "settings" ? t("choice.settings.hint") : t(`choice.${choice}.hint`, { count: counts[choice] })
   }
   const router = useRouter()
@@ -40,9 +40,9 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
 
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(startDate)
   const offsetDays = validDate ? dayOffset(new Date(`${sourceStart}T00:00:00Z`), startDate) : 0
-  const summary = duplicateSummary(counts, copy, offsetDays).filter((l) => validDate || l !== SAME_DATES)
+  const summary = duplicateSummary(t, counts, copy, offsetDays).filter((l) => validDate || l.about !== "dates")
   const titleBad = title.trim().length === 0
-  const announceSummary = (c: CopyChoices, days: number) => setAnnounce(summaryAnnouncement(duplicateSummary(counts, c, days)))
+  const announceSummary = (c: CopyChoices, days: number) => setAnnounce(summaryAnnouncement(t, duplicateSummary(t, counts, c, days)))
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -140,7 +140,7 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
       <section aria-labelledby={`${id}-summary-title`} className="bg-gray-50 border border-gray-200 rounded-xl p-5">
         <h2 id={`${id}-summary-title`} className="text-sm font-semibold text-gray-900">{t("form.summary")}</h2>
         <ul className="mt-2 text-sm text-gray-800 space-y-1 list-disc pl-5">
-          {summary.map((line) => <li key={line}>{line}</li>)}
+          {summary.map((line) => <li key={line.about}>{line.text}</li>)}
         </ul>
       </section>
       <p role="status" aria-live="polite" className="sr-only">{announce}</p>

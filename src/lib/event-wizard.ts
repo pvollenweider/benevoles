@@ -7,6 +7,7 @@
  * assistant at any point just means using the full interface. Pure helpers, used by the pages.
  */
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { coordinatesOf } from "./map-link"
 import { EMAIL_SETTINGS_HREF, remindersState, type RemindersFacts } from "./automatic-reminders"
@@ -16,10 +17,11 @@ import { formatMoment, registrationState } from "./registration-window"
 import type { StaffingSummary } from "./staffing"
 import { localDateTimeToUtc } from "./time-zone"
 
+/** Their names are in the catalogue (eventWizard, « names »). */
 export const WIZARD_STEPS = [
-  { n: 1, label: "Informations" },
-  { n: 2, label: "Postes et créneaux" },
-  { n: 3, label: "Vérification et publication" },
+  { n: 1, name: "info" },
+  { n: 2, name: "shifts" },
+  { n: 3, name: "review" },
 ] as const
 
 export type WizardStep = (typeof WIZARD_STEPS)[number]["n"]
@@ -106,141 +108,117 @@ export function hasUpcomingShift(shifts: { date: string; startTime: string }[], 
   return shifts.some((s) => localDateTimeToUtc(new Date(`${s.date}T00:00:00Z`), s.startTime, timeZone).getTime() > now.getTime())
 }
 
-const shiftsWord = (n: number) => `${n} créneau${n > 1 ? "x" : ""}`
+type Texts = ReturnType<typeof useTranslations<"eventReview">>
 
-function practicalInfoCheck(g: PracticalInfoGaps, base: string): ReviewCheck {
+function practicalInfoCheck(t: Texts, g: PracticalInfoGaps, base: string): ReviewCheck {
   const href = `${base}/shifts`
-  if (g.incomplete === 0) return { id: "practical-info", label: "Lieu et contact indiqués pour chaque créneau", ok: true, required: false, href }
-  const missing =
-    g.noPlaceNorContact === g.incomplete ? "sans lieu ni contact"
-    : g.noPlace === 0 ? "sans contact"
-    : g.noContact === 0 ? "sans lieu de rendez-vous"
-    : "sans lieu ou sans contact"
+  if (g.incomplete === 0) return { id: "practical-info", label: t("point.practical.ok"), ok: true, required: false, href }
+  const missing = g.noPlaceNorContact === g.incomplete ? "neither" : g.noPlace === 0 ? "noContact" : g.noContact === 0 ? "noPlace" : "either"
   return {
-    id: "practical-info", label: `${shiftsWord(g.incomplete)} ${missing}`, ok: false, required: false, warn: true, href,
-    hint: g.noContact > 0
-      ? "Le lieu et la personne à contacter figurent dans l'email de confirmation, les rappels et la page « Mes inscriptions » des bénévoles. Un contact le jour J, dans les paramètres de l'événement, vaut pour tous les créneaux sans contact."
-      : "Le lieu et la personne à contacter figurent dans l'email de confirmation, les rappels et la page « Mes inscriptions » des bénévoles.",
+    id: "practical-info", label: t(`point.practical.${missing}`, { count: g.incomplete }), ok: false, required: false, warn: true, href,
+    hint: g.noContact > 0 ? t("point.practical.contactHint") : t("point.practical.hint"),
   }
 }
 
-function registrationCheck(r: NonNullable<ReviewFacts["registration"]>, published: boolean, base: string): ReviewCheck {
+function registrationCheck(t: Texts, r: NonNullable<ReviewFacts["registration"]>, published: boolean, base: string): ReviewCheck {
   // A draft is read as if it were published: what volunteers will meet once it is.
   const state = registrationState({ publicStatus: "published", registrationsOpen: r.registrationsOpen, registrationOpensAt: r.opensAt, registrationClosesAt: r.closesAt }, r.now)
-  const common = { id: "registration", required: false, href: `${base}/edit#event-registrations-open`, action: "Modifier" }
+  const common = { id: "registration", required: false, href: `${base}/edit#event-registrations-open`, action: t("check.edit") }
+  const moment = (d: Date) => ({ moment: formatMoment(d, r.timeZone) })
   if (state.open) {
-    const until = state.closesAt ? ` jusqu'au ${formatMoment(state.closesAt, r.timeZone)}` : ""
-    return { ...common, label: `${published ? "Inscriptions ouvertes" : "Inscriptions ouvertes dès la publication"}${until}`, ok: true }
+    const label = state.closesAt
+      ? t(published ? "point.registration.openUntil" : "point.registration.willOpenUntil", moment(state.closesAt))
+      : t(published ? "point.registration.open" : "point.registration.willOpen")
+    return { ...common, label, ok: true }
   }
   switch (state.reason) {
     case "not_yet":
-      return { ...common, label: `Ouverture des inscriptions le ${formatMoment(state.opensAt!, r.timeZone)}`, ok: true }
+      return { ...common, label: t("point.registration.opensOn", moment(state.opensAt!)), ok: true }
     case "ended":
-      return {
-        ...common, label: `Inscriptions fermées depuis le ${formatMoment(state.closesAt!, r.timeZone)}`, ok: false, warn: true,
-        hint: "La fermeture programmée est passée : plus personne ne peut s'inscrire.",
-      }
+      return { ...common, label: t("point.registration.ended", moment(state.closesAt!)), ok: false, warn: true, hint: t("point.registration.endedHint") }
     default:
       return {
-        ...common, label: "Inscriptions fermées, sans date d'ouverture", ok: false, warn: true,
+        ...common, label: t("point.registration.closed"), ok: false, warn: true,
         hint: state.opensAt && state.opensAt.getTime() > r.now.getTime()
-          ? `L'ouverture programmée du ${formatMoment(state.opensAt, r.timeZone)} ne prend effet que si la case « Inscriptions ouvertes » est cochée.`
-          : published
-            ? "Les bénévoles voient le planning mais ne peuvent pas s'inscrire."
-            : "Une fois l'événement publié, les bénévoles verront le planning sans pouvoir s'inscrire.",
+          ? t("point.registration.uncheckedHint", moment(state.opensAt))
+          : t(published ? "point.registration.closedHint" : "point.registration.closedDraftHint"),
       }
   }
 }
 
-function remindersCheck(r: NonNullable<ReviewFacts["reminders"]>, base: string): ReviewCheck {
-  const settings = { href: EMAIL_SETTINGS_HREF, action: "Paramètres des emails" }
+function remindersCheck(t: Texts, r: NonNullable<ReviewFacts["reminders"]>, base: string): ReviewCheck {
+  const settings = { href: EMAIL_SETTINGS_HREF, action: t("point.reminders.settings") }
+  const own = { href: `${base}/message#event-reminder-rules`, action: t("check.edit") }
   const state = remindersState(r)
   switch (state.kind) {
     case "no-upcoming-shift": // never reached: the item is only listed while a shift is to come
     case "event-off":
       return {
-        id: "reminders", label: "Rappels automatiques coupés pour cet événement", ok: false, required: false, warn: true,
-        href: `${base}/edit#event-reminders`, action: "Modifier",
-        hint: eventUsesCustomReminderRules(r.customRules ?? [])
-          ? "Aucun rappel automatique ne part pour cet événement, quels que soient les paramètres de l'organisation et les délais choisis."
-          : "Aucun rappel J-2, J-1 ni du jour ne part pour cet événement, quels que soient les paramètres de l'organisation.",
+        id: "reminders", label: t("point.reminders.eventOff"), ok: false, required: false, warn: true,
+        href: `${base}/edit#event-reminders`, action: t("check.edit"),
+        hint: t(eventUsesCustomReminderRules(r.customRules ?? []) ? "point.reminders.eventOffCustomHint" : "point.reminders.eventOffHint"),
       }
     case "on":
-      return { id: "reminders", label: "Rappels automatiques J-2, J-1 et du jour activés", ok: true, required: false, ...settings }
+      return { id: "reminders", label: t("point.reminders.on"), ok: true, required: false, ...settings }
     case "org-off":
-      return {
-        id: "reminders", label: "Aucun rappel automatique : désactivés pour l'organisation", ok: false, required: false, warn: true, ...settings,
-        hint: "Les bénévoles ne reçoivent aucun rappel avant leurs créneaux.",
-      }
+      return { id: "reminders", label: t("point.reminders.orgOff"), ok: false, required: false, warn: true, ...settings, hint: t("point.reminders.orgOffHint") }
     case "partly-off":
       return {
-        id: "reminders", label: "Rappels automatiques en partie désactivés pour l'organisation", ok: false, required: false, warn: true, ...settings,
-        hint: `Seuls partent : ${state.on.map((k) => REMINDER_LABELS[k].label).join(", ")}.`,
+        id: "reminders", label: t("point.reminders.partlyOff"), ok: false, required: false, warn: true, ...settings,
+        hint: t("point.reminders.partlyOffHint", { list: state.on.map((k) => REMINDER_LABELS[k].label).join(", ") }),
       }
-    case "custom": {
-      const delays = reminderRulesDelayList(r.customRules ?? [])
-      return {
-        id: "reminders", label: `Rappels automatiques : ${delays}`, ok: true, required: false,
-        href: `${base}/message#event-reminder-rules`, action: "Modifier",
-      }
-    }
+    case "custom":
+      return { id: "reminders", label: t("point.reminders.custom", { delays: reminderRulesDelayList(r.customRules ?? []) }), ok: true, required: false, ...own }
     case "custom-off":
-      return {
-        id: "reminders", label: "Rappels automatiques désactivés pour cet événement", ok: false, required: false, warn: true,
-        href: `${base}/message#event-reminder-rules`, action: "Modifier",
-        hint: "Aucun email automatique ne partira pour cet événement. Activez au moins un rappel dans l'onglet Messages, section Rappels.",
-      }
+      return { id: "reminders", label: t("point.reminders.customOff"), ok: false, required: false, warn: true, ...own, hint: t("point.reminders.customOffHint") }
   }
 }
 
-function coverageCheck(c: NonNullable<ReviewFacts["coverage"]>, base: string): ReviewCheck {
+function coverageCheck(t: Texts, c: NonNullable<ReviewFacts["coverage"]>, base: string): ReviewCheck {
   const { active, capacity } = c.totals
   const incomplete = c.underfilled.length
-  const places = `${active} place${active > 1 ? "s" : ""} occupée${active > 1 ? "s" : ""} sur ${capacity}`
   return {
-    id: "coverage", ok: incomplete === 0, required: false, warn: incomplete > 0, href: `${base}/staffing`, action: "Voir les créneaux incomplets",
-    label: incomplete === 0 ? `${places}, aucun créneau incomplet` : `${places}, ${shiftsWord(incomplete)} incomplet${incomplete > 1 ? "s" : ""}`,
+    id: "coverage", ok: incomplete === 0, required: false, warn: incomplete > 0, href: `${base}/staffing`, action: t("point.coverage.action"),
+    label: incomplete === 0 ? t("point.coverage.full", { active, capacity }) : t("point.coverage.incomplete", { active, capacity, incomplete }),
   }
 }
 
 /** What to look at before publishing, required first. */
-export function reviewChecks(f: ReviewFacts): ReviewCheck[] {
+export function reviewChecks(t: Texts, f: ReviewFacts): ReviewCheck[] {
   const base = `/admin/events/${f.id}`
   const days = Math.round((Date.parse(f.endDate) - Date.parse(f.startDate)) / 86_400_000) + 1
   const published = f.publicStatus === "published"
   const archived = f.publicStatus === "archived"
+  const place = f.location?.trim()
+  const start = dateText(new Date(`${f.startDate}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  const confirmation = !!f.confirmationMessage?.trim()
+  const instructions = !!f.publicInstructions?.trim()
   return [
-    {
-      id: "dates", label: `Dates : ${days > 1 ? `${days} jours` : "1 jour"} à partir du ${dateText(new Date(`${f.startDate}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })}`,
-      ok: Date.parse(f.endDate) >= Date.parse(f.startDate), required: true, href: `${base}/edit`,
-    },
+    { id: "dates", label: t("point.dates", { days: Math.max(1, days), start }), ok: Date.parse(f.endDate) >= Date.parse(f.startDate), required: true, href: `${base}/edit` },
     {
       id: "shifts",
-      label: f.shiftCount > 0 ? `${f.shiftCount} créneau${f.shiftCount > 1 ? "x" : ""}, ${f.roleCount} poste${f.roleCount > 1 ? "s" : ""}, ${f.capacity} place${f.capacity > 1 ? "s" : ""}` : "Aucun créneau",
+      label: f.shiftCount > 0 ? t("point.shifts", { shifts: f.shiftCount, roles: f.roleCount, capacity: f.capacity }) : t("point.noShift"),
       ok: f.shiftCount > 0, required: true, href: `${base}/shifts?wizard=1`,
-      hint: f.shiftCount > 0 ? undefined : "Les bénévoles n'auraient rien à choisir.",
+      hint: f.shiftCount > 0 ? undefined : t("point.noShiftHint"),
+    },
+    { id: "location", label: place ? t("point.location", { place }) : t("point.noLocation"), ok: !!place, required: false, href: `${base}/edit`, hint: t("point.locationHint") },
+    {
+      id: "confirmation", label: t(confirmation ? "point.confirmation" : "point.noConfirmation"),
+      ok: confirmation, required: false, href: `${base}/edit`, hint: t("point.confirmationHint"),
     },
     {
-      id: "location", label: f.location?.trim() ? `Lieu : ${f.location.trim()}` : "Pas de lieu indiqué",
-      ok: !!f.location?.trim(), required: false, href: `${base}/edit`, hint: "Affiché sur la page d'inscription et dans les invitations.",
+      id: "instructions", label: t(instructions ? "point.instructions" : "point.noInstructions"),
+      ok: instructions, required: false, href: `${base}/edit`, hint: t("point.instructionsHint"),
     },
     {
-      id: "confirmation", label: f.confirmationMessage?.trim() ? "Message de confirmation renseigné" : "Pas de message de confirmation",
-      ok: !!f.confirmationMessage?.trim(), required: false, href: `${base}/edit`, hint: "Affiché après l'inscription et dans l'email de confirmation.",
-    },
-    {
-      id: "instructions", label: f.publicInstructions?.trim() ? "Instructions publiques renseignées" : "Pas d'instructions publiques",
-      ok: !!f.publicInstructions?.trim(), required: false, href: `${base}/edit`, hint: "Texte en haut de la page d'inscription.",
-    },
-    {
-      id: "leaders", label: f.leaderCount > 0 ? `${f.leaderCount} responsable${f.leaderCount > 1 ? "s" : ""} de secteur` : "Pas de responsable de secteur",
-      ok: f.leaderCount > 0, required: false, href: `${base}/sector-leaders`, hint: "Une personne par poste qui reçoit les inscriptions de son équipe.",
+      id: "leaders", label: f.leaderCount > 0 ? t("point.leaders", { count: f.leaderCount }) : t("point.noLeader"),
+      ok: f.leaderCount > 0, required: false, href: `${base}/sector-leaders`, hint: t("point.leadersHint"),
     },
     // Non-blocking items (#565), each only when what it checks applies to the event.
-    ...(f.practicalInfo && f.practicalInfo.shifts > 0 ? [practicalInfoCheck(f.practicalInfo, base)] : []),
-    ...(f.registration && !archived ? [registrationCheck(f.registration, published, base)] : []),
-    ...(f.reminders && f.reminders.upcomingShifts && !archived ? [remindersCheck(f.reminders, base)] : []),
-    ...(f.coverage && published && f.coverage.totals.shifts > 0 ? [coverageCheck(f.coverage, base)] : []),
+    ...(f.practicalInfo && f.practicalInfo.shifts > 0 ? [practicalInfoCheck(t, f.practicalInfo, base)] : []),
+    ...(f.registration && !archived ? [registrationCheck(t, f.registration, published, base)] : []),
+    ...(f.reminders && f.reminders.upcomingShifts && !archived ? [remindersCheck(t, f.reminders, base)] : []),
+    ...(f.coverage && published && f.coverage.totals.shifts > 0 ? [coverageCheck(t, f.coverage, base)] : []),
   ]
 }
 

@@ -63,7 +63,7 @@ describe("what the volunteer reads", () => {
 describe("what the organizer sees", () => {
   it("attention list: pending requests, first, linking to the filtered list", () => {
     const now = new Date("2026-06-01T10:00:00Z")
-    const items = attentionItems({
+    const items = attentionItems(textsOf("attention"), {
       now,
       offers: [],
       events: [{ id: "e1", title: "Fête", startDate: new Date("2026-07-04"), endDate: new Date("2026-07-05"), shifts: [], leaderRoles: [], overdueMilestones: [], unansweredInvites: 0, pendingRequests: 2 }],

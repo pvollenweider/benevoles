@@ -1,0 +1,65 @@
+{
+  "names": "{first} et {last}",
+  "milestones": {
+    "late": "{count} {count, plural, one {jalon est en retard} other {jalons sont en retard}} : {list}.",
+    "one": "« {title} »",
+    "owned": "« {title} » (qui s'en occupe : {owner})",
+    "more": "{list} et {rest} {rest, plural, one {autre} other {autres}}",
+    "action": "Voir les jalons"
+  },
+  "drafts": {
+    "message": "{by} {several, select, yes {ont} other {a}} préparé {count} {count, plural, one {brouillon de message} other {brouillons de message}}. Rien n'est envoyé avant que vous {count, plural, one {le relisiez et l'envoyiez} other {les relisiez et les envoyiez}}.",
+    "action": "{count, plural, one {Relire le brouillon} other {Relire les brouillons}}"
+  },
+  "changes": {
+    "message": "{by} {several, select, yes {proposent} other {propose}} des changements à cet événement. Rien ne change avant que vous {count, plural, one {la relisiez et l'appliquiez} other {les relisiez et les appliquiez}}.",
+    "action": "{count, plural, one {Relire la proposition} other {Relire les propositions}}"
+  },
+  "newEvent": {
+    "title": "{title} (proposé)",
+    "message": "{by} propose de créer cet événement. Il n'existe pas encore : relisez la proposition, puis créez-le en brouillon ou rejetez-la.",
+    "action": "Relire l'événement"
+  },
+  "addresses": {
+    "title": "Membres",
+    "message": "{count} {count, plural, one {membre a} other {membres ont}} une adresse à vérifier : un message important (confirmation, proposition de liste d'attente ou rappel) a été refusé définitivement par le serveur destinataire.",
+    "action": "Voir les membres concernés"
+  },
+  "underfilled": {
+    "message": "{count, plural, one {{count} créneau des {days} prochains jours n'est pas complet} other {{count} créneaux des {days} prochains jours ne sont pas complets}}{below, plural, =0 {} one {, dont {below} sous son minimum} other {, dont {below} sous leur minimum}} ({free} {free, plural, one {place libre} other {places libres}}).",
+    "action": "Voir les créneaux"
+  },
+  "offers": "{count, plural, one {{count} place proposée en liste d'attente expire dans les {hours} prochaines heures sans réponse.} other {{count} places proposées en liste d'attente expirent dans les {hours} prochaines heures sans réponse.}}",
+  "requests": {
+    "message": "{count} {count, plural, one {demande d'inscription attend} other {demandes d'inscription attendent}} votre décision sur des créneaux sur validation.",
+    "action": "Les traiter"
+  },
+  "workload": {
+    "incomplete": "La protection des pauses et de la charge est incomplète : plus aucune inscription n'est acceptée tant qu'elle n'est pas complétée.",
+    "complete": "La compléter",
+    "policy": "Le programme de {count} {count, plural, one {bénévole} other {bénévoles}} dépasse les limites de pauses et de charge de l'événement, par exemple après une annulation.",
+    "high": "{count} {count, plural, one {bénévole a} other {bénévoles ont}} une charge élevée : plus de {daily} h dans la journée, ou plus de {continuous} h d'affilée sans vraie pause."
+  },
+  "invites": {
+    "message": "{count, plural, one {{count} personne invitée il y a plus de {days} jours n'a encore aucun créneau confirmé.} other {{count} personnes invitées il y a plus de {days} jours n'ont encore aucun créneau confirmé.}}",
+    "action": "Leur écrire"
+  },
+  "leaders": {
+    "message": "{count} {count, plural, one {poste n'a} other {postes n'ont}} pas de responsable : {list}.",
+    "action": "Désigner"
+  },
+  "starting": {
+    "message": "{days, plural, =0 {L'événement commence aujourd'hui.} one {L'événement commence dans {days} jour.} other {L'événement commence dans {days} jours.}}",
+    "action": "Ouvrir l'événement"
+  },
+  "registrations": "Voir les inscriptions",
+  "endedGroup": {
+    "title": "{count} événements",
+    "message": "Terminés depuis plus de {days} jours et toujours publiés.",
+    "action": "Les archiver"
+  },
+  "ended": {
+    "message": "L'événement est terminé mais toujours publié.",
+    "action": "L'archiver"
+  }
+}

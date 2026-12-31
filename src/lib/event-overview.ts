@@ -6,6 +6,7 @@
  * stat cards, the last message sent and the next automatic reminder. Pure: no Prisma, no clock.
  */
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { shiftInstants } from "./ics"
 import { localDay } from "./day-of"
@@ -16,16 +17,11 @@ import {
   type CustomReminderPreviewView,
   type EventReminderRuleView,
 } from "./reminder-rules"
-import { plural } from "./plural"
 
 /** « 30 personnes confirmées, 2 demandes à traiter, 16 places encore libres. » Null without a place. */
-export function placesSentence(p: { capacity: number; confirmed: number; requested: number; left: number; unconfirmed?: number }): string | null {
+export function placesSentence(t: ReturnType<typeof useTranslations<"eventHome">>, p: { capacity: number; confirmed: number; requested: number; left: number; unconfirmed?: number }): string | null {
   if (p.capacity === 0) return null
-  const parts = [plural(p.confirmed, "personne confirmée", "personnes confirmées")]
-  if ((p.unconfirmed ?? 0) > 0) parts.push(plural(p.unconfirmed!, "place en attente de confirmation par email", "places en attente de confirmation par email"))
-  if (p.requested > 0) parts.push(plural(p.requested, "demande à traiter", "demandes à traiter"))
-  parts.push(p.left === 0 ? "plus aucune place libre" : plural(p.left, "place encore libre", "places encore libres"))
-  return `${parts.join(", ")}.`
+  return t("places", { confirmed: p.confirmed, unconfirmed: p.unconfirmed ?? 0, requested: p.requested, left: p.left })
 }
 
 /** `key` is a `ReminderKey` for the legacy path, the rule's index for a custom one. */
@@ -95,7 +91,7 @@ export function nextCustomReminderFromPreview(
 }
 
 /** « « Infos parking », le 3 octobre, à 25 personnes. » */
-export function lastMessageSentence(m: { subject: string; createdAt: Date; recipientCount: number }, timeZone: string): string {
+export function lastMessageSentence(t: ReturnType<typeof useTranslations<"eventHome">>, m: { subject: string; createdAt: Date; recipientCount: number }, timeZone: string): string {
   const day = dateText(m.createdAt, "fr", { timeZone, day: "numeric", month: "long" })
-  return `« ${m.subject} », le ${day}, à ${plural(m.recipientCount, "personne", "personnes")}.`
+  return t("messages.sent", { subject: m.subject, day, count: m.recipientCount })
 }

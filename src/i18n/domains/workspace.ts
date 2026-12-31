@@ -3,6 +3,7 @@
 
 import adminSearch from "../../../messages/fr/workspace/admin-search.json"
 import adminShell from "../../../messages/fr/workspace/admin-shell.json"
+import attention from "../../../messages/fr/workspace/attention.json"
 import dashboard from "../../../messages/fr/workspace/dashboard.json"
 import organiserCommon from "../../../messages/fr/workspace/organiser-common.json"
 import statusBadge from "../../../messages/fr/workspace/status-badge.json"
@@ -11,6 +12,7 @@ import statusBadge from "../../../messages/fr/workspace/status-badge.json"
 export const workspaceViews = {
   adminSearch,
   adminShell,
+  attention,
   dashboard,
   organiserCommon,
   statusBadge,

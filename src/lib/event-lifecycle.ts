@@ -8,15 +8,10 @@
  * current stage, what is still needed and what it concretely means for volunteers. Pure.
  */
 
-export const LIFECYCLE_STAGES = [
-  { id: "draft", label: "Brouillon" },
-  { id: "ready", label: "Prêt à publier" },
-  { id: "published", label: "Publié" },
-  { id: "finished", label: "Terminé" },
-  { id: "archived", label: "Archivé" },
-] as const
+/** In order; their names are in the catalogue (eventSteps, « stage »). */
+export const LIFECYCLE_STAGES = ["draft", "ready", "published", "finished", "archived"] as const
 
-export type StageId = (typeof LIFECYCLE_STAGES)[number]["id"]
+export type StageId = (typeof LIFECYCLE_STAGES)[number]
 
 export type LifecycleFacts = {
   publicStatus: string
@@ -38,63 +33,44 @@ export function currentStage(f: LifecycleFacts): StageId {
   return f.shiftCount > 0 ? "ready" : "draft"
 }
 
-export type LifecycleStep = { id: StageId; label: string; state: "done" | "current" | "todo" }
+export type LifecycleStep = { id: StageId; state: "done" | "current" | "todo" }
 
 export function lifecycleSteps(f: LifecycleFacts): LifecycleStep[] {
-  const current = LIFECYCLE_STAGES.findIndex((s) => s.id === currentStage(f))
-  return LIFECYCLE_STAGES.map((s, i) => ({ id: s.id, label: s.label, state: i < current ? "done" : i === current ? "current" : "todo" }))
+  const current = LIFECYCLE_STAGES.indexOf(currentStage(f))
+  return LIFECYCLE_STAGES.map((id, i) => ({ id, state: i < current ? "done" : i === current ? "current" : "todo" }))
 }
 
-/** A sentence, with an optional linked action inside it so the link text names a destination. */
-export type LifecycleNote = { before?: string; action?: { label: string; href: string }; after?: string }
-export type LifecycleNotes = { needs: LifecycleNote[]; consequences: string[] }
-
-/** The whole sentence of a note, for tests and plain-text uses. */
-export const noteText = (n: LifecycleNote) => `${n.before ?? ""}${n.action?.label ?? ""}${n.after ?? ""}`
+/** A sentence of the catalogue (eventSteps, « needs »), and where its link goes when it has one. */
+export type LifecycleNeed = { id: "shifts" | "confirmation" | "invite" | "archive"; href?: string } | { id: "inviteMore"; href: string; count: number }
+/** A sentence of the catalogue (eventSteps, « means »). */
+export type LifecycleMeaning =
+  | "draft" | "noReminder" | "ready" | "listed" | "unlisted" | "remindersOn" | "remindersOff"
+  | "finished" | "deleteLater" | "archived" | "delete"
+export type LifecycleNotes = { needs: LifecycleNeed[]; consequences: LifecycleMeaning[] }
 
 /** What the current stage still needs (with where to do it) and what it means for volunteers. */
 export function lifecycleNotes(f: LifecycleFacts, eventId: string): LifecycleNotes {
   const base = `/admin/events/${eventId}`
-  const noConfirmation = !f.confirmationMessage?.trim()
-  const reminders = f.remindersEnabled ? "Les rappels partent avant chaque créneau." : "Les rappels sont désactivés."
+  // Optional: the sign-up page has no confirmation message.
+  const confirmation: LifecycleNeed[] = f.confirmationMessage?.trim() ? [] : [{ id: "confirmation", href: `${base}/edit` }]
   switch (currentStage(f)) {
     case "draft":
-      return {
-        needs: [{ before: "Aucun créneau : ", action: { label: "ajoutez au moins un créneau", href: `${base}/shifts` }, after: " pour pouvoir publier." }],
-        consequences: ["Invisible pour les bénévoles, aucune inscription possible.", "Aucun rappel n'est envoyé."],
-      }
+      return { needs: [{ id: "shifts", href: `${base}/shifts` }], consequences: ["draft", "noReminder"] }
     case "ready":
-      return {
-        needs: noConfirmation ? [{ before: "Facultatif : la page d'inscription n'a pas de message de confirmation. ", action: { label: "Ajouter un message de confirmation", href: `${base}/edit` } }] : [],
-        consequences: ["Toujours invisible pour les bénévoles : publiez pour ouvrir les inscriptions.", "Aucun rappel n'est envoyé."],
-      }
+      return { needs: confirmation, consequences: ["ready", "noReminder"] }
     case "published": {
       // Inviting the members' list is the next step once published (#1098): one link, not the
       // Inscriptions tab then its Invitations page.
       const invited = f.invitedCount ?? 0
-      const invite: LifecycleNote = invited === 0
-        ? { before: "Aucun membre invité pour l'instant : ", action: { label: "inviter des membres", href: `${base}/invitations` }, after: ", chacun reçoit son lien par email." }
-        : { before: `${invited} ${invited > 1 ? "membres invités" : "membre invité"}. `, action: { label: "Inviter d'autres membres", href: `${base}/invitations` } }
+      const href = `${base}/invitations`
       return {
-        needs: [
-          invite,
-          ...(noConfirmation ? [{ before: "Facultatif : la page d'inscription n'a pas de message de confirmation. ", action: { label: "Ajouter un message de confirmation", href: `${base}/edit` } }] : []),
-        ],
-        consequences: [
-          f.isListed ? "Visible sur la page publique de l'organisation, inscriptions ouvertes." : "Accessible par son lien seulement (non répertorié), inscriptions ouvertes.",
-          reminders,
-        ],
+        needs: [invited === 0 ? { id: "invite", href } : { id: "inviteMore", href, count: invited }, ...confirmation],
+        consequences: [f.isListed ? "listed" : "unlisted", f.remindersEnabled ? "remindersOn" : "remindersOff"],
       }
     }
     case "finished":
-      return {
-        needs: [{ before: "L'événement est passé : archivez-le pour le clore (« L'archiver » dans « À traiter », ou « Autres actions » en haut, puis Archiver)." }],
-        consequences: ["Toujours visible pour les bénévoles tant qu'il n'est pas archivé.", "La suppression définitive n'est possible qu'une fois archivé."],
-      }
+      return { needs: [{ id: "archive" }], consequences: ["finished", "deleteLater"] }
     case "archived":
-      return {
-        needs: [],
-        consequences: ["Invisible pour les bénévoles, inscriptions fermées, aucun rappel.", "La suppression définitive est possible, en bas de ses paramètres."],
-      }
+      return { needs: [], consequences: ["archived", "delete"] }
   }
 }

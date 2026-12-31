@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   copiedShift, dayOffset, DEFAULT_COPY, duplicateOptionsSchema, duplicatePlan, duplicateSummary, leadersChoiceHint, resolveChoices, shiftIsoDate, summaryAnnouncement,
@@ -133,10 +134,12 @@ describe("duplicatePlan", () => {
   })
 })
 
+const texts = (lines: { text: string }[]) => lines.map((l) => l.text)
+
 describe("duplicateSummary", () => {
   const counts = { shifts: 12, pages: 2, leaders: 1, hasSettings: true }
   it("says what follows, what doesn't, and how far dates move", () => {
-    const lines = duplicateSummary(counts, DEFAULT_COPY, 364)
+    const lines = texts(duplicateSummary(textsOf("duplicateEvent"), counts, DEFAULT_COPY, 364))
     expect(lines[0]).toBe("12 créneaux copiés, rouverts et sans inscriptions.")
     expect(lines[1]).toBe("Toutes les dates décalées de +364 jours.")
     expect(lines).toContain("2 pages personnalisées copiées.")
@@ -146,7 +149,7 @@ describe("duplicateSummary", () => {
   })
 
   it("empty copy and leaders opt-in", () => {
-    const lines = duplicateSummary(counts, { shifts: false, pages: false, leaders: true, settings: false }, -1)
+    const lines = texts(duplicateSummary(textsOf("duplicateEvent"), counts, { shifts: false, pages: false, leaders: true, settings: false }, -1))
     expect(lines[0]).toBe("Aucun créneau : la copie démarre vide.")
     expect(lines[1]).toBe("Toutes les dates décalées de -1 jour.")
     expect(lines).toContain("1 responsable de secteur repris : chacun reçoit un email avec son lien pour la copie.")
@@ -248,23 +251,23 @@ describe("duplicatePlan with recurring permanences", () => {
 describe("leaders of a deleted poste", () => {
   const base = { shifts: 3, pages: 0, hasSettings: false }
   it("hints who follows and who doesn't", () => {
-    expect(leadersChoiceHint({ ...base, leaders: 0 })).toBe("Aucun responsable sur l'événement d'origine.")
-    expect(leadersChoiceHint({ ...base, leaders: 2 })).toBe("2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie.")
-    expect(leadersChoiceHint({ ...base, leaders: 2, leadersLeftOut: 1 })).toBe("2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie. 1 autre, d'un poste aux créneaux tous annulés, n'est pas repris.")
-    expect(leadersChoiceHint({ ...base, leaders: 1, leadersLeftOut: 2 })).toBe("1 responsable : chacun reçoit tout de suite un email avec son lien pour la copie. 2 autres, de postes aux créneaux tous annulés, ne sont pas repris.")
-    expect(leadersChoiceHint({ ...base, leaders: 0, leadersLeftOut: 1 })).toBe("Aucun responsable repris : 1 responsable, d'un poste aux créneaux tous annulés, n'est pas repris.")
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { ...base, leaders: 0 })).toBe("Aucun responsable sur l'événement d'origine.")
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { ...base, leaders: 2 })).toBe("2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie.")
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { ...base, leaders: 2, leadersLeftOut: 1 })).toBe("2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie. 1 autre, d'un poste aux créneaux tous annulés, n'est pas repris.")
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { ...base, leaders: 1, leadersLeftOut: 2 })).toBe("1 responsable : chacun reçoit tout de suite un email avec son lien pour la copie. 2 autres, de postes aux créneaux tous annulés, ne sont pas repris.")
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { ...base, leaders: 0, leadersLeftOut: 1 })).toBe("Aucun responsable repris : 1 responsable, d'un poste aux créneaux tous annulés, n'est pas repris.")
   })
 
   it("says in the summary that none follows when all are left out", () => {
-    const lines = duplicateSummary({ ...base, leaders: 0, leadersLeftOut: 1 }, { ...DEFAULT_COPY, leaders: true }, 0)
+    const lines = texts(duplicateSummary(textsOf("duplicateEvent"), { ...base, leaders: 0, leadersLeftOut: 1 }, { ...DEFAULT_COPY, leaders: true }, 0))
     expect(lines).toContain("Aucun responsable de secteur repris : tous les créneaux de leur poste sont annulés.")
-    expect(duplicateSummary({ ...base, leaders: 0, leadersLeftOut: 1 }, DEFAULT_COPY, 0).some((l) => l.includes("responsable"))).toBe(false)
+    expect(duplicateSummary(textsOf("duplicateEvent"), { ...base, leaders: 0, leadersLeftOut: 1 }, DEFAULT_COPY, 0).some((l) => l.text.includes("responsable"))).toBe(false)
   })
 
   it("announces the leaders' line with the shifts and dates lines", () => {
-    const lines = duplicateSummary({ ...base, leaders: 1 }, { shifts: false, pages: false, leaders: true, settings: false }, 0)
-    expect(summaryAnnouncement(lines)).toBe("Résumé mis à jour : Aucun créneau : la copie démarre vide. Mêmes dates que l'original. 1 responsable de secteur repris : chacun reçoit un email avec son lien pour la copie.")
-    expect(summaryAnnouncement(duplicateSummary({ ...base, leaders: 1 }, DEFAULT_COPY, 0))).toBe("Résumé mis à jour : 3 créneaux copiés, rouverts et sans inscriptions. Mêmes dates que l'original.")
+    const lines = duplicateSummary(textsOf("duplicateEvent"), { ...base, leaders: 1 }, { shifts: false, pages: false, leaders: true, settings: false }, 0)
+    expect(summaryAnnouncement(textsOf("duplicateEvent"), lines)).toBe("Résumé mis à jour : Aucun créneau : la copie démarre vide. Mêmes dates que l'original. 1 responsable de secteur repris : chacun reçoit un email avec son lien pour la copie.")
+    expect(summaryAnnouncement(textsOf("duplicateEvent"), duplicateSummary(textsOf("duplicateEvent"), { ...base, leaders: 1 }, DEFAULT_COPY, 0))).toBe("Résumé mis à jour : 3 créneaux copiés, rouverts et sans inscriptions. Mêmes dates que l'original.")
   })
 })
 
@@ -295,10 +298,10 @@ describe("duplicatePlan — sector leaders (#1169)", () => {
   })
 
   it("says why leaders are left out when one leads an archived sector", () => {
-    expect(leadersChoiceHint({ shifts: 2, pages: 0, leaders: 2, leadersLeftOut: 1, leftOutSectors: 1, hasSettings: true }))
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { shifts: 2, pages: 0, leaders: 2, leadersLeftOut: 1, leftOutSectors: 1, hasSettings: true }))
       .toBe("2 responsables : chacun reçoit tout de suite un email avec son lien pour la copie. 1 autre, d'un poste ou d'un secteur qui n'est plus actif, n'est pas repris.")
     // Without sector leaders, the wording of #1010 is unchanged.
-    expect(leadersChoiceHint({ shifts: 2, pages: 0, leaders: 0, leadersLeftOut: 1, hasSettings: true }))
+    expect(leadersChoiceHint(textsOf("duplicateEvent"), { shifts: 2, pages: 0, leaders: 0, leadersLeftOut: 1, hasSettings: true }))
       .toBe("Aucun responsable repris : 1 responsable, d'un poste aux créneaux tous annulés, n'est pas repris.")
   })
 })

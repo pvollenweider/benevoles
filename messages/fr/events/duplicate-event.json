@@ -30,7 +30,27 @@
       "hint": "{count, plural, =0 {Aucune page sur l'événement d'origine.} one {{count} page.} other {{count} pages.}}"
     },
     "leaders": {
-      "label": "Les responsables de secteur"
+      "label": "Les responsables de secteur",
+      "follow": "{count} {count, plural, one {responsable} other {responsables}} : chacun reçoit tout de suite un email avec son lien pour la copie.",
+      "othersInactive": "{count, plural, one {1 autre, d'un poste ou d'un secteur qui n'est plus actif, n'est pas repris.} other {{count} autres, de postes ou de secteurs qui ne sont plus actifs, ne sont pas repris.}}",
+      "othersCancelled": "{count, plural, one {1 autre, d'un poste aux créneaux tous annulés, n'est pas repris.} other {{count} autres, de postes aux créneaux tous annulés, ne sont pas repris.}}",
+      "noneInactive": "{count, plural, one {Aucun responsable repris : 1 responsable, d'un poste ou d'un secteur qui n'est plus actif, n'est pas repris.} other {Aucun responsable repris : {count} responsables, de postes ou de secteurs qui ne sont plus actifs, ne sont pas repris.}}",
+      "noneCancelled": "{count, plural, one {Aucun responsable repris : 1 responsable, d'un poste aux créneaux tous annulés, n'est pas repris.} other {Aucun responsable repris : {count} responsables, de postes aux créneaux tous annulés, ne sont pas repris.}}",
+      "none": "Aucun responsable sur l'événement d'origine."
     }
+  },
+  "summary": {
+    "shifts": "{count} {count, plural, one {créneau copié} other {créneaux copiés}}, rouverts et sans inscriptions.",
+    "noShift": "Aucun créneau : la copie démarre vide.",
+    "moved": "Toutes les dates décalées de {offset} {count, plural, one {jour} other {jours}}.",
+    "sameDates": "Mêmes dates que l'original.",
+    "pages": "{count} {count, plural, one {page personnalisée copiée} other {pages personnalisées copiées}}.",
+    "leaders": "{count} {count, plural, one {responsable de secteur repris} other {responsables de secteur repris}} : chacun reçoit un email avec son lien pour la copie.",
+    "noLeaderActive": "Aucun responsable repris : leur poste ou leur secteur n'est plus actif.",
+    "noLeaderCancelled": "Aucun responsable de secteur repris : tous les créneaux de leur poste sont annulés.",
+    "settings": "Messages et paramètres d'inscription copiés.",
+    "settingsReset": "Messages et paramètres d'inscription remis à zéro.",
+    "never": "Les inscriptions et les jalons ne sont jamais copiés. La copie est un brouillon.",
+    "updated": "Résumé mis à jour : {lines}"
   }
 }

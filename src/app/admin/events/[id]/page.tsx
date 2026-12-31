@@ -43,6 +43,8 @@ const h2Class = "text-base font-semibold text-gray-900"
  */
 export default async function AdminEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ proposition?: string }> }) {
   const t = await getTranslations("eventHome")
+  const tAttention = await getTranslations("attention")
+  const tReview = await getTranslations("eventReview")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -83,8 +85,8 @@ export default async function AdminEventPage({ params, searchParams }: { params:
   // Invited members (#1098): the published stage's « Inviter » step says how many.
   const [team, attention, review, lastMessage, invitedCount, pendingProposals] = await Promise.all([
     db.adminUser.findMany({ where: eligibleOwnerWhere(organizationId), select: { id: true, name: true }, orderBy: { name: "asc" } }),
-    published ? loadAttention(db, organizationId, now, { eventId: id }).then((items) => eventAttentionItems(items, id)) : Promise.resolve([]),
-    isDraft ? loadReviewChecks(db, id, now) : Promise.resolve(null),
+    published ? loadAttention(tAttention, db, organizationId, now, { eventId: id }).then((items) => eventAttentionItems(tAttention, items, id)) : Promise.resolve([]),
+    isDraft ? loadReviewChecks(tReview, db, id, now) : Promise.resolve(null),
     db.targetedMessage.findFirst({ where: { eventId: id }, orderBy: { createdAt: "desc" }, select: { subject: true, createdAt: true, recipientCount: true } }),
     published ? db.memberInvite.count({ where: { eventId: id } }) : Promise.resolve(0),
     // Event changes an assistant proposed (#1742, lot 5a), waiting for the organiser's review.
@@ -103,7 +105,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
     (s, sh) => s + sh.registrations.filter((r) => (OCCUPYING_STATUSES as readonly string[]).includes(r.status)).length,
     0
   )
-  const places = placesSentence({ capacity: totalCapacity, confirmed: count("active"), requested: count("requested"), unconfirmed: count("unconfirmed"), left: Math.max(0, totalCapacity - totalHeld) })
+  const places = placesSentence(t, { capacity: totalCapacity, confirmed: count("active"), requested: count("requested"), unconfirmed: count("unconfirmed"), left: Math.max(0, totalCapacity - totalHeld) })
   const staffing = staffingSummary(
     event.shifts.map((sh) => ({
       id: sh.id, roleName: sh.roleName, label: sh.label, date: sh.date.toISOString().slice(0, 10),
@@ -263,7 +265,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
         <ul role="list" className="text-sm text-gray-800 space-y-1">
           <li>
             <span className="font-medium text-gray-900">{t("messages.last")} </span>
-            {lastMessage ? lastMessageSentence(lastMessage, timeZone) : t("messages.none")}
+            {lastMessage ? lastMessageSentence(t, lastMessage, timeZone) : t("messages.none")}
           </li>
           <li>
             {nextReminder

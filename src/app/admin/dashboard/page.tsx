@@ -19,7 +19,7 @@ export default async function DashboardPage() {
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
-  const [onboarding, attention] = await Promise.all([loadOnboarding(db, organizationId), loadAttention(db, organizationId)])
+  const [onboarding, attention] = await Promise.all([loadOnboarding(db, organizationId), loadAttention(await getTranslations("attention"), db, organizationId)])
 
   const now = new Date()
 

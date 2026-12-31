@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { hasLevel } from "@/lib/permissions"
 import { canPublish as orgCanPublish } from "@/lib/org-approval"
 import { isUnlistedPublic } from "@/lib/event-visibility"
-import { currentStage, LIFECYCLE_STAGES, type StageId } from "@/lib/event-lifecycle"
+import { currentStage, type StageId } from "@/lib/event-lifecycle"
 import { eventDatesLabel } from "@/lib/event-nav"
 import { localDay } from "@/lib/day-of"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -58,6 +59,7 @@ export default async function EventLayout({ children, params }: { children: Reac
     eventId: event.id, publicStatus: event.publicStatus, startDate, endDate, today,
     shiftCount: event._count.shifts, isListed: event.isListed,
   }
+  const t = await getTranslations("eventSteps")
   const stage = currentStage({ ...facts, confirmationMessage: null, remindersEnabled: false })
 
   return (
@@ -70,7 +72,7 @@ export default async function EventLayout({ children, params }: { children: Reac
         title={event.title}
         dates={eventDatesLabel(startDate, endDate)}
         location={event.location}
-        stage={{ label: LIFECYCLE_STAGES.find((s) => s.id === stage)!.label, className: STAGE_CLASS[stage] }}
+        stage={{ label: t(`stage.${stage}`), className: STAGE_CLASS[stage] }}
         unlisted={isUnlistedPublic(event)}
         awaitingValidation={!orgCanPublish(event.organization)}
         // Permanent deletion is for owners (#469), once archived; the route refuses it otherwise too.
