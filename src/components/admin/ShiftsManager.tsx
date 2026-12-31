@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
@@ -45,7 +46,6 @@ import { activeSectors, groupedRoleOrder, groupRolesBySector, managePostesLabel,
 export type AdminSector = SectorLike & { archivedAt: string | null }
 export type AdminSectorsState = { enabled: boolean; adoptedAt: string | null; sectors: AdminSector[] }
 
-const UNPUBLISHED_NOTICE = "C'était le dernier créneau : l'événement est repassé en brouillon, sa page d'inscription n'est plus accessible."
 
 type Show = { name: string; date: string; startTime: string; endTime: string }
 
@@ -77,6 +77,7 @@ export default function ShiftsManager({
   /** The event allows overlapping shifts (#1467): no per-poste « cumulable » mention nor control. */
   overlapsAllowed?: boolean
 }) {
+  const t = useTranslations("shiftList")
   const formRef   = useRef<HTMLDivElement>(null)
   const dates     = eventDates(eventStartDate, eventEndDate)
   const singleDay = dates.length === 1
@@ -210,7 +211,7 @@ export default function ShiftsManager({
   function handleRecurrenceCreated(created: AdminShift[], rule: AdminRecurrence) {
     setShifts(prev => [...prev, ...created.map(s => ({ ...s, description: s.description ?? null, internalNotes: s.internalNotes ?? null }))])
     setRecurrences(prev => [...prev, rule])
-    announce(setRoleAnnouncement, `${created.length} créneau${created.length > 1 ? "x" : ""} créé${created.length > 1 ? "s" : ""} pour la permanence récurrente.`)
+    announce(setRoleAnnouncement, t("created.repeat", { count: created.length }))
     closeRecurrence()
   }
 
@@ -221,7 +222,7 @@ export default function ShiftsManager({
 
   function handleSeriesCreated(created: AdminShift[]) {
     setShifts(prev => [...prev, ...created.map(s => ({ ...s, description: s.description ?? null, internalNotes: s.internalNotes ?? null }))])
-    announce(setRoleAnnouncement, `${created.length} créneau${created.length > 1 ? "x" : ""} créé${created.length > 1 ? "s" : ""}.`)
+    announce(setRoleAnnouncement, t("created.series", { count: created.length }))
     closeSeries()
   }
 
@@ -274,11 +275,11 @@ export default function ShiftsManager({
   async function runDeleteShift(id: string) {
     setDeleting(true)
     setDeleteError(null)
-    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${id}`, { method: "DELETE" }), "Erreur lors de la suppression.", CONNECTION_ERROR)
+    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/shifts/${id}`, { method: "DELETE" }), t("removeFailed"), CONNECTION_ERROR)
     setDeleting(false)
     if (!outcome.ok) { setDeleteError(outcome.error); return }
     flushSync(() => { setPendingDelete(null); handleDeleted(id) })
-    announce(setRoleAnnouncement, outcome.data?.unpublished ? UNPUBLISHED_NOTICE : "Créneau supprimé.")
+    announce(setRoleAnnouncement, outcome.data?.unpublished ? t("unpublished") : t("removed"))
     outcomeRef.current?.focus()
   }
 
@@ -332,7 +333,7 @@ export default function ShiftsManager({
       setShifts(prev => prev.filter(s => s.roleName !== role))
       setReorderRoles(prev => prev.filter(r => r !== role))
     })
-    announce(setRoleAnnouncement, unpublished ? `Poste « ${role} » supprimé. ${UNPUBLISHED_NOTICE}` : `Poste « ${role} » supprimé.`)
+    announce(setRoleAnnouncement, unpublished ? `${t("posteRemoved", { role })} ${t("unpublished")}` : t("posteRemoved", { role }))
     outcomeRef.current?.focus()
   }
 
@@ -369,14 +370,14 @@ export default function ShiftsManager({
               Forced colours: the pressed button is filled with Highlight. Its text keeps the forced
               CanvasText, because Chromium paints a Canvas plate behind text there, and HighlightText
               (often the same as, or close to, Canvas) would make the label invisible. */}
-          <div role="group" aria-label="Affichage des créneaux" className="flex rounded-xl border border-gray-200 text-sm">
+          <div role="group" aria-label={t("display.title")} className="flex rounded-xl border border-gray-200 text-sm">
             <button
               type="button"
               aria-pressed={view === "timeline"}
               onClick={() => setView("timeline")}
               className={`px-3 py-1.5 font-medium transition-colors first:rounded-l-[11px] last:rounded-r-[11px] forced-colors:aria-pressed:bg-[Highlight] ${view === "timeline" ? "bg-gray-900 text-white" : "text-gray-500 hover:bg-gray-50"}`}
             >
-              Frise
+              {t("display.timeline")}
             </button>
             <button
               type="button"
@@ -384,7 +385,7 @@ export default function ShiftsManager({
               onClick={() => setView("list")}
               className={`px-3 py-1.5 font-medium transition-colors first:rounded-l-[11px] last:rounded-r-[11px] forced-colors:aria-pressed:bg-[Highlight] ${view === "list" ? "bg-gray-900 text-white" : "text-gray-500 hover:bg-gray-50"}`}
             >
-              Liste
+              {t("display.list")}
             </button>
           </div>
           {(uniqueRoles.length > 0 || sectorsShown) && (
@@ -412,7 +413,7 @@ export default function ShiftsManager({
             aria-controls={showSeries ? seriesPanelId : undefined}
             className="border border-blue-600 text-blue-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Créer une série
+            {t("add.series")}
           </button>
           <button
             ref={recurrenceButtonRef}
@@ -422,7 +423,7 @@ export default function ShiftsManager({
             aria-controls={showRecurrence ? recurrencePanelId : undefined}
             className="border border-blue-600 text-blue-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Répéter un créneau
+            {t("add.repeat")}
           </button>
           <button
             ref={addBtnRef}
@@ -430,7 +431,7 @@ export default function ShiftsManager({
             onClick={() => openForm(singleDay ? { date: dates[0] } : {}, null)}
             className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            + Ajouter un créneau
+            {t("add.one")}
           </button>
         </div>
       </div>
@@ -438,7 +439,7 @@ export default function ShiftsManager({
         <ConfirmActionModal recap={pendingDelete.recap} busy={deleting} error={deleteError} onConfirm={() => void pendingDelete.run()} onCancel={() => setPendingDelete(null)} />
       )}
       {/* Announces shift saves, role actions and series creation, whether or not the roles panel is open. */}
-      <div ref={outcomeRef} tabIndex={-1} role="status" className={roleAnnouncement.includes(UNPUBLISHED_NOTICE) ? "text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 focus:outline-none" : "sr-only"}>{roleAnnouncement}</div>
+      <div ref={outcomeRef} tabIndex={-1} role="status" className={roleAnnouncement.includes(t("unpublished")) ? "text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 focus:outline-none" : "sr-only"}>{roleAnnouncement}</div>
 
       {showRecurrence && (
         <ShiftRecurrenceForm
@@ -527,7 +528,7 @@ export default function ShiftsManager({
 
       {shifts.filter(s => s.status !== "cancelled").length === 0 && !showForm && !showSeries && (
         <div className="text-center py-12 text-gray-500">
-          <p>Aucun créneau. Cliquez sur « + Ajouter un créneau », ou « Créer une série » pour plusieurs créneaux d&apos;un coup.</p>
+          <p>{t("none")}</p>
         </div>
       )}
 
@@ -535,8 +536,8 @@ export default function ShiftsManager({
       {/* What the figures on a bar mean (#925), once above the days; each bar's name says it in words. */}
       {view === "timeline" && daysWithShifts.length > 0 && (
         <p className="text-xs text-gray-600 pl-1">
-          Sur chaque créneau, « 2/4 inscrits » compte les inscriptions confirmées sur les places du créneau, suivies des places encore libres ou de « Complet » ; l&apos;âge minimum, s&apos;il y en a un, vient en premier. La limite de créneaux par personne et l&apos;accès réservé se règlent sur le poste, dans « {managePostes} ».{overlapsAllowed ? " Les chevauchements sont autorisés pour tout l'événement (paramètres de l'événement)." : " Le cumul avec un autre créneau se règle aussi sur le poste."}
-          {usesMinimum && " Un créneau avec un minimum de personnes affiche « sous le minimum (2) » tant qu'il ne l'a pas, encadré de pointillés, puis « minimum atteint » jusqu'à ce qu'il soit complet."}
+          {t("legend.places", { panel: managePostes })} {t(overlapsAllowed ? "legend.overlapsAllowed" : "legend.overlapsPerPoste")}
+          {usesMinimum && ` ${t("legend.minimum")}`}
         </p>
       )}
       {view === "timeline" && daysWithShifts.map(day => (
@@ -557,7 +558,7 @@ export default function ShiftsManager({
             onDeleted={handleDeleted}
           />
           <p className="text-xs text-gray-600 pl-1">
-            À la souris, faites glisser sur la ligne d&apos;un poste pour ajouter un créneau, ou les bords d&apos;un créneau pour changer ses horaires. Au clavier, utilisez « + Ajouter un créneau » ou ouvrez un créneau pour le modifier.
+            {t("mouseHint")}
           </p>
         </div>
       ))}
@@ -568,14 +569,14 @@ export default function ShiftsManager({
         // edge of a phone. The table fits 320 px; larger text or zoom scrolls it here, never the page.
         <div role="region" aria-labelledby="shifts-list-caption" tabIndex={0} className="bg-white rounded-xl border border-gray-200 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <table className="w-full text-sm">
-            <caption id="shifts-list-caption" className="sr-only">Liste des créneaux</caption>
+            <caption id="shifts-list-caption" className="sr-only">{t("table.title")}</caption>
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th scope="col" className="text-left px-2 sm:px-4 py-2.5 text-xs font-medium text-gray-500">Date et horaire</th>
-                <th scope="col" className="text-left px-2 sm:px-4 py-2.5 text-xs font-medium text-gray-500">Poste</th>
-                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden sm:table-cell">Places</th>
-                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden md:table-cell">Statut</th>
-                <th scope="col" className="px-2 sm:px-4 py-2.5"><span className="sr-only">Actions</span></th>
+                <th scope="col" className="text-left px-2 sm:px-4 py-2.5 text-xs font-medium text-gray-500">{t("table.when")}</th>
+                <th scope="col" className="text-left px-2 sm:px-4 py-2.5 text-xs font-medium text-gray-500">{t("table.poste")}</th>
+                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden sm:table-cell">{t("table.places")}</th>
+                <th scope="col" className="text-left px-4 py-2.5 text-xs font-medium text-gray-500 hidden md:table-cell">{t("table.status")}</th>
+                <th scope="col" className="px-2 sm:px-4 py-2.5"><span className="sr-only">{t("table.actions")}</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -592,12 +593,12 @@ export default function ShiftsManager({
                   <td className="px-2 sm:px-4 py-3 [overflow-wrap:anywhere]">
                     <p className="font-medium text-gray-800">{s.roleName}</p>
                     {s.label !== s.roleName && <p className="text-xs text-gray-500">{s.label}</p>}
-                    {s.minAge != null && <p className="text-[11px] text-gray-500">{s.minAge} ans minimum</p>}
+                    {s.minAge != null && <p className="text-[11px] text-gray-500">{t("minimumAge", { minAge: s.minAge })}</p>}
                     {/* A cumulable role (#986): why someone may hold it and an overlapping shift. The
                         event's setting (#1467) supersedes it, so the mention is hidden while on. */}
-                    {s.overlapAllowed && !overlapsAllowed && <p className="text-[11px] text-gray-600">Cumulable avec un autre créneau</p>}
+                    {s.overlapAllowed && !overlapsAllowed && <p className="text-[11px] text-gray-600">{t("stackable")}</p>}
                     {/* A role assigned by the organisation only (#1145): why it is not on the public page. */}
-                    {s.assignedOnly && <p className="text-[11px] text-gray-600">Attribué par l&apos;organisation</p>}
+                    {s.assignedOnly && <p className="text-[11px] text-gray-600">{t("assignedOnly")}</p>}
                   </td>
                   <td className="px-4 py-3 hidden sm:table-cell tabular-nums">
                     <p className="text-gray-700 font-medium">
@@ -606,12 +607,12 @@ export default function ShiftsManager({
                     </p>
                     {(s.pendingConfirmationCount ?? 0) > 0 && (
                       <p className="text-[11px] text-amber-800">
-                        {s.pendingConfirmationCount} en attente de confirmation par email
+                        {t("pendingEmail", { count: s.pendingConfirmationCount ?? 0 })}
                       </p>
                     )}
                     {/* A full row says « Complet » once, in its status badge: the count alone here. */}
                     {s.registrationCount < s.capacity && (
-                      <p className="text-[11px] text-green-800">{s.capacity - s.registrationCount} libre{s.capacity - s.registrationCount > 1 ? "s" : ""}</p>
+                      <p className="text-[11px] text-green-800">{t("free", { count: s.capacity - s.registrationCount })}</p>
                     )}
                     {/* Against the minimum (#949), only for a shift that has one and isn't full. */}
                     {s.registrationCount < s.capacity && s.minVolunteers != null && (
@@ -659,14 +660,14 @@ export default function ShiftsManager({
                       className="text-xs font-medium text-blue-700 hover:text-blue-900 rounded-xl px-2 py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
                       {/* Named with the shift (#587): every row has a « Modifier » and a « Supprimer ». */}
-                      Modifier{" "}<span className="sr-only">le créneau {spokenShift(s)}</span>
+                      {t.rich("edit", { name: spokenShift(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteShift(s.id)}
                       className="text-xs font-medium text-red-700 hover:text-red-900 rounded-xl px-2 py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      Supprimer{" "}<span className="sr-only">le créneau {spokenShift(s)}</span>
+                      {t.rich("remove", { name: spokenShift(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     </div>
                   </td>

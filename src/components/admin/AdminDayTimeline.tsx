@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useRef, useCallback, useEffect, useId } from "react"
 import { announce } from "@/lib/announce"
 import { flushSync } from "react-dom"
@@ -82,6 +83,7 @@ interface Props {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = shifts, shows = [], roleOrder, sectorGrouping, onCreated, onUpdated, onDeleted }: Props) {
+  const t = useTranslations("shiftTimeline")
   const containerRef = useRef<HTMLDivElement>(null)
   const groupIdBase = useId()
 
@@ -193,7 +195,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ startTime: overlay.startTime, endTime: overlay.endTime }),
             },
-            { fallback: "Horaires non enregistrés." },
+            { fallback: t("times.notSaved") },
           )
           ok = true
         } catch (err) {
@@ -201,7 +203,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
         }
         if (ok) {
           onUpdated({ ...orig, ...overlay })
-          showToast("Horaires mis à jour")
+          showToast(t("times.updated"))
         }
       }
       setResizeOverlay({})
@@ -226,7 +228,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
               capacity:  2,
             }),
           },
-          { fallback: "Créneau non créé." },
+          { fallback: t("notCreated") },
         )
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
@@ -242,7 +244,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       }
     }
     setDraft(null)
-  }, [draft, resize, resizeOverlay, shifts, eventId, date, onCreated, onUpdated, showToast])
+  }, [draft, resize, resizeOverlay, shifts, eventId, date, onCreated, onUpdated, showToast, t])
 
   useEffect(() => {
     if (!draft && !resize) return
@@ -277,14 +279,14 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(patch),
         },
-        { fallback: "Modification non enregistrée." },
+        { fallback: t("changeFailed") },
       )
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
       return false
     }
     onUpdated({ ...orig, ...patch })
-    showToast("Enregistré")
+    showToast(t("saved"))
     return true
   }
 
@@ -323,7 +325,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status: "cancelled", notifyVolunteers: !cancelSilently }),
         },
-        { fallback: "Annulation impossible." },
+        { fallback: t("cancelFailed") },
       )
     } catch (err) {
       setCancelling(false)
@@ -335,8 +337,8 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     const siblings = shifts.filter(s => s.roleName === shift.roleName && s.id !== shift.id && s.status !== "cancelled")
     const next = siblings.find(s => toMin(s.startTime) >= toMin(shift.startTime)) ?? siblings[siblings.length - 1]
     flushSync(() => { setPendingCancel(null); onUpdated({ ...shift, status: "cancelled", registrationCount: 0 }) })
-    const unpublished = data?.unpublished ? " L'événement est repassé en brouillon." : ""
-    showToast(`Créneau annulé${cancelSilently ? ", sans prévenir les inscrits" : ", les inscrits sont prévenus par email"}.${unpublished}`)
+    const unpublished = data?.unpublished ? t("backToDraft") : ""
+    showToast(`${t(cancelSilently ? "cancelledQuietly" : "cancelledNotified")}${unpublished}`)
     const target = next ? document.getElementById(`shift-bar-${next.id}`) : null
     ;(target ?? containerRef.current)?.focus()
   }
@@ -345,7 +347,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     setDeleting(true)
     setDeleteError(null)
     try {
-      await apiFetch(`/api/admin/shifts/${shift.id}`, { method: "DELETE" }, { fallback: "Suppression impossible." })
+      await apiFetch(`/api/admin/shifts/${shift.id}`, { method: "DELETE" }, { fallback: t("removeFailed") })
     } catch (err) {
       setDeleting(false)
       setDeleteError(err instanceof ApiError ? err.message : NETWORK_ERROR)
@@ -356,7 +358,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     const siblings = shifts.filter(s => s.roleName === shift.roleName && s.id !== shift.id)
     const next = siblings.find(s => toMin(s.startTime) >= toMin(shift.startTime)) ?? siblings[siblings.length - 1]
     flushSync(() => { setPendingDelete(null); onDeleted(shift.id) })
-    showToast("Créneau supprimé")
+    showToast(t("removed"))
     const target = next ? document.getElementById(`shift-bar-${next.id}`) : null
     ;(target ?? containerRef.current)?.focus()
   }
@@ -368,7 +370,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
       created = await apiFetch<AdminShift & { date: string }>(
         `/api/admin/shifts/${id}/duplicate`,
         { method: "POST" },
-        { fallback: "Duplication impossible." },
+        { fallback: t("duplicateFailed") },
       )
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
@@ -376,7 +378,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     }
     if (!created) return
     onCreated({ ...created, date: created.date.split("T")[0], registrationCount: 0 })
-    showToast("Créneau dupliqué")
+    showToast(t("duplicatedShort"))
   }
 
   // Places and minimum together (#949): the minimum is checked against the places asked.
@@ -395,7 +397,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...values, ...(scope === "day" ? { date } : {}) }),
         },
-        { fallback: "Rien n'a été appliqué." },
+        { fallback: t("nothingApplied") },
       )
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : NETWORK_ERROR, "error")
@@ -581,7 +583,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     <>
       <div
         ref={containerRef} tabIndex={-1}
-        role="region" aria-label={`Planning du ${dayLabel(date)}`}
+        role="region" aria-label={t("of", { date: dayLabel(date) })}
         className="overflow-x-auto select-none rounded-xl border border-gray-100 bg-white"
         // The sticky role column covers the left of the region: a bar brought into view by focus
         // stops to its right, not under it (#924).
@@ -665,7 +667,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                     <div style={{ height: AXIS_H }} />
                     {hasShows && (
                       <div className="flex items-center justify-end pr-2" style={{ height: SHOW_H }}>
-                        <span className="text-[11px] text-indigo-800">Spectacles</span>
+                        <span className="text-[11px] text-indigo-800">{t("shows")}</span>
                       </div>
                     )}
                   </div>
@@ -683,7 +685,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                 <div style={{ height: AXIS_H }} />
                 {hasShows && (
                   <div className="flex items-center justify-end pr-2" style={{ height: SHOW_H }}>
-                    <span className="text-[11px] text-indigo-800">Spectacles</span>
+                    <span className="text-[11px] text-indigo-800">{t("shows")}</span>
                   </div>
                 )}
               </div>
@@ -780,10 +782,10 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
               aria-describedby={`${silentId}-hint`}
               className="mt-0.5 h-5 w-5 flex-shrink-0 accent-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             />
-            <label htmlFor={silentId} className="text-sm text-gray-900">Ne pas prévenir les inscrits</label>
+            <label htmlFor={silentId} className="text-sm text-gray-900">{t("quiet.label")}</label>
           </div>
           <p id={`${silentId}-hint`} className="mt-1 ml-7 text-xs text-gray-700">
-            Pour un créneau de test, ou si les personnes ont déjà été prévenues, par exemple par téléphone. Le bouton devient alors « Annuler sans prévenir ». Le choix est journalisé.
+            {t("quiet.hint")}
           </p>
         </ConfirmActionModal>
       )}

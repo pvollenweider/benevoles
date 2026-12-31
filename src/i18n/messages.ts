@@ -48,12 +48,13 @@ import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
 import frWithdrawal from "../../messages/fr/withdrawal.json"
 import type { EventKind } from "@/lib/event-kind"
 import { eventsViews } from "./domains/events"
+import { planningViews } from "./domains/planning"
 import { workspaceViews } from "./domains/workspace"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
 /** The organisers' screens: one file per view, in a folder per domain, with one index per domain. */
-export const organiserViews = { ...eventsViews, ...workspaceViews }
+export const organiserViews = { ...eventsViews, ...planningViews, ...workspaceViews }
 
 /**
  * The catalogue (#648): one folder per language, one file per area. French is the reference: its

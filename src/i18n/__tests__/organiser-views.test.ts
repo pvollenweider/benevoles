@@ -6,6 +6,7 @@ import { dirname, join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { SHARED_ORGANISER_VIEWS } from "../ViewTexts"
 import { eventsViews } from "../domains/events"
+import { planningViews } from "../domains/planning"
 import { workspaceViews } from "../domains/workspace"
 import { organiserViews } from "../messages"
 
@@ -13,7 +14,7 @@ import { organiserViews } from "../messages"
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
-const domains: Record<string, Record<string, object>> = { events: eventsViews, workspace: workspaceViews }
+const domains: Record<string, Record<string, object>> = { events: eventsViews, planning: planningViews, workspace: workspaceViews }
 const views = Object.keys(organiserViews)
 const source = new Map<string, string>()
 const read = (file: string) => { if (!source.has(file)) source.set(file, readFileSync(file, "utf8")); return source.get(file)! }
@@ -42,7 +43,7 @@ function viewsInBrowser(page: string): string[] {
   return [...found]
 }
 /** The page's own function: a provider in a small component of the same file gives the page nothing. */
-const pageFunction = (page: string) => /^export default [\s\S]*?^}/m.exec(read(page))?.[0] ?? ""
+const pageFunction = (page: string) => /^export default [\s\S]*?^}$/m.exec(read(page))?.[0] ?? ""
 const given = (page: string) => [...SHARED_ORGANISER_VIEWS, ...[...pageFunction(page).matchAll(/<ViewTexts views=\{\[([^\]]*)\]\}/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((v) => v[1]))]
 
 const pages = globSync("src/app/{admin,super-admin}/**/{page,layout}.tsx")

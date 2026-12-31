@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, act } from "@/i18n/testing-render"
 import { useState } from "react"
 
 import { RoleColorPicker, RoleLimitForm, RoleMealForm, RoleOverlapForm, RoleReserveForm } from "../admin/shifts/RoleSettings"

@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
 import { useState } from "react"
 import RoleManagerPanel from "../admin/shifts/RoleManagerPanel"
 import type { RawShift } from "../admin/shifts/types"

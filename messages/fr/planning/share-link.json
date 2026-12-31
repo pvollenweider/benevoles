@@ -1,0 +1,27 @@
+{
+  "shift": {
+    "open": "Partager ce créneau<span> pour {name}</span>",
+    "preparing": "Préparation du lien…",
+    "failed": "Le lien n'a pas pu être créé.",
+    "ready": "Lien prêt.",
+    "offline": "Le lien n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
+    "saveFailed": "Enregistrement impossible. Réessayez.",
+    "accepting": "Ce lien accepte une inscription même si les inscriptions de l'événement sont fermées.",
+    "following": "Ce lien suit de nouveau les dates d'inscription de l'événement.",
+    "saveOffline": "Enregistrement impossible. Vérifiez votre connexion et réessayez.",
+    "title": "Partager ce créneau",
+    "hint": "À coller dans le groupe de discussion ou sur la page de votre association : la personne qui l'ouvre voit ce créneau et s'inscrit directement.",
+    "link": "Lien :",
+    "qr": "QR code PNG<span> pour ce créneau, fichier à télécharger</span>",
+    "accept": "Accepter une inscription même si les inscriptions de l'événement sont fermées",
+    "acceptHint": "Valable pour ce créneau seulement, tant qu'il reste une place et qu'il n'a pas commencé."
+  },
+  "copy": "Copier le lien",
+  "share": "Partager",
+  "link": "Lien à partager : <span>{url}</span>",
+  "copied": "Lien copié.",
+  "copyFailed": "Copie impossible : le lien est sélectionné, copiez-le.",
+  "shared": "Lien partagé.",
+  "shareFailed": "Partage impossible : utilisez « Copier le lien ».",
+  "copiedNamed": "Lien copié : « {name} »."
+}

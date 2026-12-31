@@ -1,0 +1,46 @@
+{
+  "created": {
+    "repeat": "{count, plural, one {{count} créneau créé} other {{count} créneaux créés}} pour la permanence récurrente.",
+    "series": "{count, plural, one {{count} créneau créé} other {{count} créneaux créés}}."
+  },
+  "removeFailed": "Erreur lors de la suppression.",
+  "removed": "Créneau supprimé.",
+  "posteRemoved": "Poste « {role} » supprimé.",
+  "display": {
+    "title": "Affichage des créneaux",
+    "timeline": "Frise",
+    "list": "Liste"
+  },
+  "add": {
+    "series": "Créer une série",
+    "repeat": "Répéter un créneau",
+    "one": "+ Ajouter un créneau"
+  },
+  "none": "Aucun créneau. Cliquez sur « + Ajouter un créneau », ou « Créer une série » pour plusieurs créneaux d'un coup.",
+  "mouseHint": "À la souris, faites glisser sur la ligne d'un poste pour ajouter un créneau, ou les bords d'un créneau pour changer ses horaires. Au clavier, utilisez « + Ajouter un créneau » ou ouvrez un créneau pour le modifier.",
+  "table": {
+    "title": "Liste des créneaux",
+    "when": "Date et horaire",
+    "poste": "Poste",
+    "places": "Places",
+    "status": "Statut",
+    "actions": "Actions"
+  },
+  "minimumAge": "{minAge} ans minimum",
+  "stackable": "Cumulable avec un autre créneau",
+  "assignedOnly": "Attribué par l'organisation",
+  "pendingEmail": "{count} en attente de confirmation par email",
+  "free": "{count} {count, plural, one {libre} other {libres}}",
+  "edit": "Modifier <span>le créneau {name}</span>",
+  "remove": "Supprimer <span>le créneau {name}</span>",
+  "title": "Créneaux",
+  "toReview": "Continuer : vérification et publication",
+  "noneYet": "Aucun créneau pour l'instant : la publication attendra.",
+  "unpublished": "C'était le dernier créneau : l'événement est repassé en brouillon, sa page d'inscription n'est plus accessible.",
+  "legend": {
+    "places": "Sur chaque créneau, « 2/4 inscrits » compte les inscriptions confirmées sur les places du créneau, suivies des places encore libres ou de « Complet » ; l'âge minimum, s'il y en a un, vient en premier. La limite de créneaux par personne et l'accès réservé se règlent sur le poste, dans «{panel} ».",
+    "overlapsAllowed": "Les chevauchements sont autorisés pour tout l'événement (paramètres de l'événement).",
+    "overlapsPerPoste": "Le cumul avec un autre créneau se règle aussi sur le poste.",
+    "minimum": "Un créneau avec un minimum de personnes affiche « sous le minimum (2) » tant qu'il ne l'a pas, encadré de pointillés, puis « minimum atteint » jusqu'à ce qu'il soit complet."
+  }
+}

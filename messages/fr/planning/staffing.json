@@ -1,0 +1,43 @@
+{
+  "title": "Où manque-t-il du monde ?",
+  "noneInSector": "Aucun créneau dans ce secteur.",
+  "addShifts": "<link>Ajoutez des créneaux</link> pour voir où il manque du monde.",
+  "overview": "Vue d'ensemble",
+  "waiting": " {count} {count, plural, one {personne} other {personnes}} en liste d'attente.",
+  "nothingToDo": "Rien à faire pour l'instant : personne ne manque et personne n'attend.",
+  "empty": {
+    "title": "Postes sans personne",
+    "hint": "Personne n'est inscrit sur aucun créneau de ces postes.",
+    "see": ": voir ses créneaux",
+    "count": "{shifts} {shifts, plural, one {créneau} other {créneaux}} · <strong>{count} {count, plural, one {place} other {places}}</strong> à pourvoir"
+  },
+  "toFill": {
+    "title": "Créneaux à compléter",
+    "hintMinimum": "Ceux qui n'ont pas leur minimum d'abord (sans minimum, un créneau a besoin de toutes ses places), du plus dégarni au plus proche du complet, puis ceux qui ont atteint leur minimum. Les créneaux fermés aux inscriptions ne sont pas comptés.",
+    "hint": "Du plus dégarni au plus proche du complet. Les créneaux fermés aux inscriptions ne sont pas comptés.",
+    "add": "Ajouter à la main depuis les inscriptions<span> pour {name}, {date}, {time}</span>",
+    "find": "Chercher des bénévoles<span> pour {name}, {date}, {time}</span>",
+    "availability": "Voir les disponibilités<span> pour {name}, {date}, {time}</span>",
+    "findSeveral": "Chercher des bénévoles pour plusieurs créneaux",
+    "missing": " · manque {count}"
+  },
+  "waitlist": {
+    "title": "Personnes en liste d'attente",
+    "hint": "Créneaux complets où des bénévoles attendent une place : une place de plus, ou un autre créneau à leur proposer.",
+    "count": "· {count} {count, plural, one {personne} other {personnes}} en attente"
+  },
+  "leaders": {
+    "title": "Postes sans responsable de secteur",
+    "hint": "Facultatif : un responsable reçoit les inscriptions de son poste et voit sa liste d'équipe.",
+    "add": ": désigner un responsable"
+  },
+  "full": {
+    "title": "Créneaux complets",
+    "hint": "Sans compter ceux qui ont une liste d'attente, ci-dessus."
+  },
+  "requested": " · {count} {count, plural, one {demande} other {demandes}} à traiter",
+  "filled": "<strong>{active}</strong> {active, plural, one {place pourvue} other {places pourvues}} sur <span>{capacity}</span>",
+  "requests": "<link>{count} {count, plural, one {demande} other {demandes}} à traiter</link> {count, plural, one {garde sa place} other {gardent leur place}} en attendant votre décision.",
+  "outOf": "sur",
+  "shifts": " · {count} {count, plural, one {créneau} other {créneaux}}"
+}

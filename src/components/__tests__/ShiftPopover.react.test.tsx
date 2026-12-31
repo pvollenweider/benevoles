@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, act } from "@/i18n/testing-render"
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }))
 // The hrefs the mocked Link went on to on its own (its navigation not prevented).

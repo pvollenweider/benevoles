@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState, useTransition } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
@@ -31,6 +32,7 @@ type Props = {
  * empty at first, says the server's count once. Nothing on first load or on back/forward.
  */
 export default function SectorFilter({ options, value, announcement, hint, clear }: Props) {
+  const t = useTranslations("sectors")
   const router = useRouter()
   const pathname = usePathname()
   const id = useId()
@@ -79,7 +81,7 @@ export default function SectorFilter({ options, value, announcement, hint, clear
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         {/* Visible only, not live: the count is said once the view is shown. */}
-        {isPending && <span className="text-sm text-gray-600">Mise à jour…</span>}
+        {isPending && <span className="text-sm text-gray-600">{t("filtering")}</span>}
       </div>
       {hint && <p id={hintId} className="text-sm text-gray-600">{hint}</p>}
       <p role="status" className="sr-only">{status}</p>

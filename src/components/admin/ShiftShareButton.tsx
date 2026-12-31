@@ -3,11 +3,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useId, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { shiftShareRegistrationsText, type AdminShiftLink } from "@/lib/shift-share-links"
 import ModalShell from "@/components/admin/ModalShell"
-import { COPIED, COPY_FAILED, SHARE_FAILED, SHARED, useNativeShare } from "@/components/admin/EventShareLink"
+import { useNativeShare } from "@/components/admin/EventShareLink"
 
 const textButton =
   "inline-block py-3 sm:py-0.5 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -25,12 +26,12 @@ type PanelProps = { eventId: string; shiftId: string; shiftName: string; onClose
  * change. The counter reads the registrations the link brought.
  */
 export default function ShiftShareButton({ eventId, shiftId, shiftName }: { eventId: string; shiftId: string; shiftName: string }) {
+  const t = useTranslations("shareLink")
   const [open, setOpen] = useState(false)
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={textButton}>
-        Partager ce créneau
-        <span className="sr-only"> pour {shiftName}</span>
+        {t.rich("shift.open", { name: shiftName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
       </button>
       {open && <ShiftSharePanel eventId={eventId} shiftId={shiftId} shiftName={shiftName} onClose={() => setOpen(false)} />}
     </>
@@ -38,6 +39,7 @@ export default function ShiftShareButton({ eventId, shiftId, shiftName }: { even
 }
 
 function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
+  const t = useTranslations("shareLink")
   const [link, setLink] = useState<AdminShiftLink | null>(null)
   const [error, setError] = useState<string | null>(null)
   // A failed save of the checkbox, said under it (not at the top of the panel).
@@ -49,10 +51,12 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
   const urlRef = useRef<HTMLSpanElement>(null)
   const id = useId()
 
+  // The page's texts may be given again (a refresh): that must not ask for the link a second time.
+  const said = useEffectEvent((key: "preparing" | "failed" | "ready" | "offline") => t(`shift.${key}`))
   useEffect(() => {
     let current = true
     // Said in the status region that is always there, then « Lien prêt. » (WCAG 4.1.3).
-    announce(setMessage, "Préparation du lien…")
+    announce(setMessage, said("preparing"))
     fetch(`/api/admin/events/${eventId}/shift-links`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -60,14 +64,14 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
     })
       .then(async (res) => {
         const body = await res.json().catch(() => null)
-        if (!res.ok) throw new Error(typeof body?.error === "string" ? body.error : "Le lien n'a pas pu être créé.")
+        if (!res.ok) throw new Error(typeof body?.error === "string" ? body.error : said("failed"))
         return body as AdminShiftLink
       })
-      .then((data) => { if (current) { setLink(data); setFailed(false); announce(setMessage, "Lien prêt.") } })
+      .then((data) => { if (current) { setLink(data); setFailed(false); announce(setMessage, said("ready")) } })
       .catch((e: unknown) => {
         if (!current) return
         setMessage("")
-        setError(e instanceof Error ? e.message : "Le lien n'a pas pu être créé. Vérifiez votre connexion et réessayez.")
+        setError(e instanceof Error ? e.message : said("offline"))
       })
     return () => { current = false }
   }, [eventId, shiftId])
@@ -81,10 +85,10 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
     if (!link) return
     try {
       await navigator.clipboard.writeText(link.url)
-      show(COPIED)
+      show(t("copied"))
     } catch {
       if (urlRef.current) window.getSelection()?.selectAllChildren(urlRef.current)
-      show(COPY_FAILED, true)
+      show(t("copyFailed"), true)
     }
   }
 
@@ -92,10 +96,10 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
     if (!link) return
     try {
       await navigator.share({ url: link.url })
-      show(SHARED)
+      show(t("shared"))
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") { setFailed(false); setMessage(""); return }
-      show(SHARE_FAILED, true)
+      show(t("shareFailed"), true)
     }
   }
 
@@ -117,28 +121,28 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
       if (!res.ok) {
         setLink(previous)
         setMessage("")
-        setSaveError(typeof body?.error === "string" ? body.error : "Enregistrement impossible. Réessayez.")
+        setSaveError(typeof body?.error === "string" ? body.error : t("shift.saveFailed"))
         return
       }
       setLink(body as AdminShiftLink)
       show(checked
-        ? "Ce lien accepte une inscription même si les inscriptions de l'événement sont fermées."
-        : "Ce lien suit de nouveau les dates d'inscription de l'événement.")
+        ? t("shift.accepting")
+        : t("shift.following"))
     } catch {
       setLink(previous)
       setMessage("")
-      setSaveError("Enregistrement impossible. Vérifiez votre connexion et réessayez.")
+      setSaveError(t("shift.saveOffline"))
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <ModalShell title="Partager ce créneau" onClose={onClose} panelClassName="max-w-lg" busy={saving}>
+    <ModalShell title={t("shift.title")} onClose={onClose} panelClassName="max-w-lg" busy={saving}>
       <div className="space-y-4 text-sm text-gray-800">
         <p className="font-medium text-gray-900">{shiftName}</p>
         <p className="text-gray-700">
-          À coller dans le groupe de discussion ou sur la page de votre association : la personne qui l&apos;ouvre voit ce créneau et s&apos;inscrit directement.
+          {t("shift.hint")}
         </p>
 
         {error && (
@@ -148,19 +152,19 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
         {link && (
           <>
             <div className="space-y-1">
-              <p className="font-medium text-gray-900">Lien :</p>
+              <p className="font-medium text-gray-900">{t("shift.link")}</p>
               <span ref={urlRef} className="block break-all font-medium text-gray-900 select-all">{link.url}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void copy()} className={outlineButton}>Copier le lien</button>
-              {canShare && <button type="button" onClick={() => void share()} className={outlineButton}>Partager</button>}
+              <button type="button" onClick={() => void copy()} className={outlineButton}>{t("copy")}</button>
+              {canShare && <button type="button" onClick={() => void share()} className={outlineButton}>{t("share")}</button>}
               <a
                 href={`/api/admin/events/${eventId}/shift-links/${link.id}/qr?format=png&download=1`}
                 download
                 className={outlineButton}
               >
-                QR code PNG<span className="sr-only"> pour ce créneau, fichier à télécharger</span>
+                {t.rich("shift.qr", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
               </a>
             </div>
 
@@ -174,10 +178,10 @@ function ShiftSharePanel({ eventId, shiftId, shiftName, onClose }: PanelProps) {
                   aria-describedby={saveError ? `${id}-hint ${id}-error` : `${id}-hint`}
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-500 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                 />
-                Accepter une inscription même si les inscriptions de l&apos;événement sont fermées
+                {t("shift.accept")}
               </label>
               <p id={`${id}-hint`} className="text-xs text-gray-600 mt-1">
-                Valable pour ce créneau seulement, tant qu&apos;il reste une place et qu&apos;il n&apos;a pas commencé.
+                {t("shift.acceptHint")}
               </p>
               {saveError && <p id={`${id}-error`} role="alert" className="text-sm text-red-800 mt-1">{saveError}</p>}
             </div>

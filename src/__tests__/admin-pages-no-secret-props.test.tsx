@@ -7,6 +7,7 @@ import { applySelect, expectNoSecretFields } from "./helpers/no-secret-fields"
 
 const m = vi.hoisted(() => ({ db: {} as Record<string, unknown> }))
 vi.mock("@/lib/auth-guard", () => ({ getOrgContext: async () => ({ organizationId: "org-a", db: m.db, session: {} }) }))
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
 vi.mock("@/components/admin/SectorLeadersManager", () => ({ default: function SectorLeadersManager() { return null } }))
 vi.mock("@/components/admin/ShiftsManager", () => ({ default: function ShiftsManager() { return null } }))
 vi.mock("@/components/admin/RegistrationsManager", () => ({ default: function RegistrationsManager() { return null } }))

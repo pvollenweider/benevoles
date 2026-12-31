@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -20,7 +21,6 @@ import {
 import { requestJson, useSubmit } from "@/lib/use-submit"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import FormStatus from "@/components/FormStatus"
-import { COPIED, COPY_FAILED } from "@/components/admin/EventShareLink"
 import type { RegistrantWord } from "@/lib/registrant-word"
 import EventEmbedPanel from "@/components/admin/EventEmbedPanel"
 
@@ -49,6 +49,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   published: boolean
   embed?: { publicUrl: string; eventTitle: string; eventSlug: string; eventKind?: string; registrantWord?: RegistrantWord }
 }) {
+  const tLink = useTranslations("shareLink")
   const [links, setLinks] = useState(initialLinks)
   // "new" for the creation form, a link id for its edit form, null when no form is open.
   const [editing, setEditing] = useState<string | null>(null)
@@ -76,12 +77,12 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
     try {
       await navigator.clipboard.writeText(link.url)
       setFailed(false)
-      announce(setMessage, `${COPIED.replace(/\.$/, "")} : « ${link.name} ».`)
+      announce(setMessage, tLink("copiedNamed", { name: link.name }))
     } catch {
       const el = urlRefs.current.get(link.id)
       if (el) window.getSelection()?.selectAllChildren(el)
       setFailed(true)
-      announce(setMessage, COPY_FAILED)
+      announce(setMessage, tLink("copyFailed"))
     }
   }
 

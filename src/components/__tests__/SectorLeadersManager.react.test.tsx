@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, within } from "@/i18n/testing-render"
 import SectorLeadersManager from "../admin/SectorLeadersManager"
 import { NO_SECTOR_LABEL } from "@/lib/sectors"
 

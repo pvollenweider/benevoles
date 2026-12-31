@@ -4,7 +4,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { globSync, readFileSync } from "node:fs"
 import { afterEach, expect, it, vi } from "vitest"
 import type { ReactNode } from "react"
 import { cleanup, render, screen, waitFor } from "@testing-library/react"
@@ -22,22 +21,16 @@ import PersonalLimitsEditor from "@/components/admin/PersonalLimitsEditor"
 import PublishToggle from "@/components/admin/PublishToggle"
 import { TEAM_NOTES_SETTING_HINT } from "@/lib/team-notes-copy"
 import { serviceDayExamples } from "@/lib/workload-policy"
-import type { AppLocale } from "../locales"
-import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn } from "../testing"
+import { outside, PSEUDO } from "./organiser-texts"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }), usePathname: () => "/admin/events/e1/edit" }))
 
 // The organisers' screens of an event (#1981), in the pseudo-language: a text without brackets is not in the catalogue.
-const PSEUDO = "fr-x-pseudo" as AppLocale
 const VALUES = { serviceDayStart: "08:00", maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, maxEventMinutes: 2400, minRestMinutes: 600, maxIdleGapMinutes: 120, offDay: { apply: false as const }, meal: { apply: false as const }, travel: { apply: false as const } }
 const card = { eventId: "e1", initialIncomplete: false, initialFindings: [], timeZone: "Europe/Zurich", horizon: { firstDay: "2031-07-01", lastDay: "2031-07-06" } }
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
-
-/** A text the shared modules (src/lib) still prepare in French, word for word: those are for a later lot. */
-const modules = globSync("src/lib/*.{ts,tsx}").map((f) => readFileSync(f, "utf8")).join("\n")
-const outside = (known: string[]) => textsOutsideCatalogue(known).filter((text) => !modules.includes(text.replace(/^(aria-label|title|placeholder): /, "")))
 
 /** Each screen, with what people wrote and the modules' assembled sentences. */
 const screens: [string, ReactNode, string[]][] = [

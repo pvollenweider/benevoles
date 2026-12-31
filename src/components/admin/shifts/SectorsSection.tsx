@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { requestJson } from "@/lib/use-submit"
@@ -70,6 +71,7 @@ export default function SectorsSection({
   /** A sector left the active list (archived): the panel closes a poste editor that offered it. */
   onSectorGone: (id: string) => void
 }) {
+  const t = useTranslations("sectors")
   const adopted = sectorsAdopted({ sectorsEnabled: state.enabled, sectorsAdoptedAt: state.adoptedAt })
   const active = activeSectors(state.sectors)
   const archived = archivedSectors(state.sectors)
@@ -108,12 +110,12 @@ export default function SectorsSection({
   async function addSector() {
     if (adding) return
     const name = newName.trim()
-    if (!name) { addInputRef.current?.focus(); setAddError("Indiquez le nom du secteur."); return }
+    if (!name) { addInputRef.current?.focus(); setAddError(t("nameNeeded")); return }
     setAdding(true)
     setAddError(null)
     const outcome = await requestJson<{ sector: SectorRow; adopted: boolean }>(() => fetch(`/api/admin/events/${eventId}/sectors`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
-    }), "Le secteur n'a pas pu être enregistré.")
+    }), t("saveFailed"))
     setAdding(false)
     if (!outcome.ok) { setAddError(outcome.error); return }
     const { sector, adopted: first } = outcome.data
@@ -122,7 +124,7 @@ export default function SectorsSection({
     // Focus stays in the cleared field, ready for the next sector. The first sector turns the part
     // into the tree, which remounts the form: the field gets the focus back.
     if (first) setFocusRequest({ candidates: [() => addInputRef.current, ...lastResort] })
-    onAnnounce(`Secteur « ${sector.name} » ajouté.${first ? " Cet événement utilise maintenant des secteurs." : ""}`)
+    onAnnounce(t(first ? "addedFirst" : "added", { name: sector.name }))
   }
 
   async function move(id: string, dir: "up" | "down") {
@@ -130,18 +132,18 @@ export default function SectorsSection({
     const sector = active.find((s) => s.id === id)
     const order = moveSector(active.map((s) => s.id), id, dir)
     if (!sector) return
-    if (!order) { onAnnounce(`${sector.name} est déjà en ${dir === "up" ? "première" : "dernière"} position.`); return }
+    if (!order) { onAnnounce(t(dir === "up" ? "order.alreadyFirst" : "order.alreadyLast", { name: sector.name })); return }
     setBusyId(id)
     setError(null)
     const outcome = await requestJson<{ sectors: SectorRow[] }>(() => fetch(`/api/admin/events/${eventId}/sectors/reorder`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sectorIds: order }),
-    }), "L'ordre des secteurs n'a pas pu être enregistré.")
+    }), t("order.failed"))
     setBusyId(null)
     if (!outcome.ok) { setError(outcome.error); return }
     setState((prev) => prev && { ...prev, sectors: outcome.data.sectors.map(toAdmin) })
     setFocusRequest({ candidates: [() => buttons.current.get(`${dir}:${id}`), () => buttons.current.get(`${dir === "up" ? "down" : "up"}:${id}`), ...lastResort] })
     // « enregistré »: unlike a poste's arrows, a sector's are saved at once.
-    onAnnounce(`${sector.name} : position ${order.indexOf(id) + 1} sur ${order.length}, enregistré.`)
+    onAnnounce(t("order.saved", { name: sector.name, position: String(order.indexOf(id) + 1), count: String(order.length) }))
   }
 
   function startRename(sector: AdminSector) {
@@ -164,13 +166,13 @@ export default function SectorsSection({
     setBusyId(sector.id)
     const outcome = await requestJson<{ sector: SectorRow }>(() => fetch(`/api/admin/events/${eventId}/sectors/${sector.id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
-    }), "Le secteur n'a pas pu être renommé.")
+    }), t("rename.failed"))
     setBusyId(null)
     if (!outcome.ok) { setRenameError(outcome.error); return }
     setState((prev) => prev && { ...prev, sectors: prev.sectors.map((s) => (s.id === sector.id ? toAdmin(outcome.data.sector) : s)) })
     setRenamingId(null)
     setFocusRequest({ candidates: [() => buttons.current.get(`rename:${sector.id}`), ...lastResort] })
-    onAnnounce(`Secteur « ${sector.name} » renommé en « ${outcome.data.sector.name} ».`)
+    onAnnounce(t("rename.saved", { name: sector.name, newName: outcome.data.sector.name }))
   }
 
   /** Where focus goes once a sector left the active list: the next sector's Renommer, the previous one's, the archived toggle, the add field, the headings. */
@@ -194,7 +196,7 @@ export default function SectorsSection({
     setError(null)
     const outcome = await requestJson<{ sector: SectorRow }>(() => fetch(`/api/admin/events/${eventId}/sectors/${sector.id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived: true, detachPostes: postes > 0 }),
-    }), "Le secteur n'a pas pu être archivé.")
+    }), t("archive.failed"))
     setBusyId(null)
     if (viaModal) onConfirmBusy(false)
     if (!outcome.ok) {
@@ -211,7 +213,7 @@ export default function SectorsSection({
       if (postes > 0) setShifts((prev) => prev.map((s) => (s.sectorId === sector.id ? { ...s, sectorId: null } : s)))
     })
     focusAfterRemoval(index, ids)
-    onAnnounce(postes > 0 ? `Secteur « ${sector.name} » archivé ; ${postesCount(postes)} ${postes > 1 ? "passent" : "passe"} dans « ${NO_SECTOR_LABEL} ».` : `Secteur « ${sector.name} » archivé.`)
+    onAnnounce(postes > 0 ? t("archive.doneWithPostes", { name: sector.name, postes: postesCount(postes), count: postes, group: NO_SECTOR_LABEL }) : t("archive.done", { name: sector.name }))
   }
 
   function archive(sector: AdminSector) {
@@ -227,7 +229,7 @@ export default function SectorsSection({
     setError(null)
     const outcome = await requestJson<{ sector: SectorRow }>(() => fetch(`/api/admin/events/${eventId}/sectors/${sector.id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived: false }),
-    }), "Le secteur n'a pas pu être rétabli.")
+    }), t("restore.failed"))
     setBusyId(null)
     if (!outcome.ok) { setError(outcome.error); return }
     const remaining = archived.filter((s) => s.id !== sector.id)
@@ -240,7 +242,7 @@ export default function SectorsSection({
       () => (remaining[0] ? buttons.current.get(`restore:${remaining[0].id}`) : null),
       ...lastResort,
     ] })
-    onAnnounce(`Secteur « ${sector.name} » rétabli, sans poste.`)
+    onAnnounce(t("restore.done", { name: sector.name }))
   }
 
   const noticeId = `sectors-notice-${eventId}`
@@ -252,7 +254,7 @@ export default function SectorsSection({
   const addForm = (
     <form noValidate onSubmit={(e) => { e.preventDefault(); void addSector() }} className="flex flex-wrap items-end gap-2">
       <div className="flex-1 min-w-48">
-        <label htmlFor={`sector-new-${eventId}`} className="block text-xs font-medium text-gray-700">Nouveau secteur</label>
+        <label htmlFor={`sector-new-${eventId}`} className="block text-xs font-medium text-gray-700">{t("new")}</label>
         <input
           ref={addInputRef}
           id={`sector-new-${eventId}`}
@@ -266,7 +268,7 @@ export default function SectorsSection({
         />
       </div>
       <button type="submit" aria-disabled={adding || undefined} className={`bg-blue-600 text-white px-3 py-1.5 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-50 ${focusRing}`}>
-        {adding ? "Enregistrement…" : "Ajouter le secteur"}
+        {adding ? t("saving") : t("add")}
       </button>
       <p id={noticeId} className="basis-full text-xs text-gray-800">{adopted ? SECTORS_ADOPTED_NOTICE : SECTORS_FIRST_SAVE_NOTICE}</p>
       {addError && <p id={addErrorId} role="alert" className="basis-full text-xs text-red-700">{addError}</p>}
@@ -278,8 +280,8 @@ export default function SectorsSection({
     return (
       <section aria-labelledby={headingId} className="space-y-3 rounded-xl border border-gray-200 p-4" data-sectors-section="1">
         <div>
-          <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-800 focus:outline-none">Secteurs</h3>
-          <p className="text-xs text-gray-600 mt-0.5">Un secteur regroupe plusieurs postes, par exemple « Parking » pour « Parking Nord » et « Parking Mairie ». Créez vos secteurs, puis ajoutez les postes dans chacun d&apos;eux. La frise et le PDF les rangent par secteur. Les bénévoles ne voient pas les secteurs.</p>
+          <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-800 focus:outline-none">{t("title")}</h3>
+          <p className="text-xs text-gray-600 mt-0.5">{t("intro")}</p>
         </div>
         {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
         {addForm}
@@ -296,13 +298,13 @@ export default function SectorsSection({
     // The tree: one heading, no landmark per sector (a list of sectors, each with its h4).
     <div className="space-y-4" data-sectors-section="1">
       <div>
-        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-800 focus:outline-none">Postes par secteur</h3>
-        <p className="text-xs text-gray-600 mt-0.5">Les flèches d&apos;un secteur enregistrent l&apos;ordre des secteurs tout de suite. Celles d&apos;un poste le déplacent dans son secteur ; enregistrez ensuite l&apos;ordre des postes. « Déplacer… » change le secteur d&apos;un poste. Les bénévoles ne voient pas les secteurs.</p>
+        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-800 focus:outline-none">{t("list")}</h3>
+        <p className="text-xs text-gray-600 mt-0.5">{t("orderHint")}</p>
       </div>
       {error && <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
       {active.length > 0 && (
-        <ol role="list" aria-label="Ordre des secteurs" className="space-y-0">
+        <ol role="list" aria-label={t("order.title")} className="space-y-0">
           {active.map((sector, i) => {
             const busy = busyId === sector.id
             const isRenaming = renamingId === sector.id
@@ -320,7 +322,7 @@ export default function SectorsSection({
                             ref={setButton(`${dir}:${sector.id}`)}
                             type="button"
                             onClick={() => move(sector.id, dir)}
-                            aria-label={`${dir === "up" ? "Monter" : "Descendre"} le secteur ${sector.name}`}
+                            aria-label={t(dir === "up" ? "order.up" : "order.down", { name: sector.name })}
                             aria-disabled={atEnd || !!busyId || isRenaming || undefined}
                             className={`w-6 h-6 inline-flex items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed forced-colors:aria-disabled:text-[GrayText] ${focusRing}`}
                           >
@@ -337,14 +339,14 @@ export default function SectorsSection({
                   <span className="text-xs text-gray-600 flex-1 min-w-[5rem]">{postesCount(group.roles.length)}</span>
                   {!isRenaming && (
                     <>
-                      <button ref={setButton(`rename:${sector.id}`)} type="button" onClick={() => startRename(sector)} aria-disabled={busy || undefined} aria-label={`Renommer le secteur ${sector.name}`} className={small}>Renommer</button>
-                      <button ref={setButton(`archive:${sector.id}`)} type="button" onClick={() => archive(sector)} aria-disabled={busy || undefined} aria-label={`Archiver le secteur ${sector.name}`} className={small}>Archiver</button>
+                      <button ref={setButton(`rename:${sector.id}`)} type="button" onClick={() => startRename(sector)} aria-disabled={busy || undefined} aria-label={t("rename.sector", { name: sector.name })} className={small}>{t("rename.button")}</button>
+                      <button ref={setButton(`archive:${sector.id}`)} type="button" onClick={() => archive(sector)} aria-disabled={busy || undefined} aria-label={t("archive.sector", { name: sector.name })} className={small}>{t("archive.button")}</button>
                     </>
                   )}
                 </div>
                 {isRenaming && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="sr-only" htmlFor={`sector-rename-${sector.id}`}>Nouveau nom du secteur « {sector.name} »</label>
+                    <label className="sr-only" htmlFor={`sector-rename-${sector.id}`}>{t("rename.label", { name: sector.name })}</label>
                     <input
                       id={`sector-rename-${sector.id}`}
                       type="text"
@@ -360,19 +362,19 @@ export default function SectorsSection({
                       aria-describedby={renameError ? `sector-rename-error-${sector.id}` : undefined}
                       className="input flex-1 py-1"
                     />
-                    <button type="button" onClick={() => void submitRename(sector)} aria-disabled={busy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 min-h-6 rounded-md aria-disabled:opacity-50 ${focusRing}`}>Valider</button>
-                    <button type="button" onClick={() => cancelRename(sector.id)} className={`text-xs text-gray-600 hover:text-gray-900 min-h-6 rounded-md ${focusRing}`}>Annuler</button>
+                    <button type="button" onClick={() => void submitRename(sector)} aria-disabled={busy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 min-h-6 rounded-md aria-disabled:opacity-50 ${focusRing}`}>{t("rename.confirm")}</button>
+                    <button type="button" onClick={() => cancelRename(sector.id)} className={`text-xs text-gray-600 hover:text-gray-900 min-h-6 rounded-md ${focusRing}`}>{t("cancel")}</button>
                     {renameError && <p id={`sector-rename-error-${sector.id}`} role="alert" className="basis-full text-xs text-red-700">{renameError}</p>}
                   </div>
                 )}
-                {group.roles.length > 0 ? <PosteList render={renderPostes} group={group} /> : <p className="text-xs text-gray-600">Aucun poste pour l&apos;instant.</p>}
+                {group.roles.length > 0 ? <PosteList render={renderPostes} group={group} /> : <p className="text-xs text-gray-600">{t("noPoste")}</p>}
                 <button
                   ref={setButton(`add:${sector.id}`)}
                   type="button"
                   onClick={() => onAddPoste({ id: sector.id, name: sector.name }, () => buttons.current.get(`add:${sector.id}`))}
                   className={`border border-blue-600 text-blue-700 px-3 py-1.5 rounded-xl text-xs font-medium hover:bg-blue-50 transition-colors ${focusRing}`}
                 >
-                  Ajouter un poste dans « {sector.name} »
+                  {t("addPoste", { name: sector.name })}
                 </button>
               </li>
             )
@@ -396,14 +398,14 @@ export default function SectorsSection({
         {archived.length > 0 && (
           <div>
             <button ref={archivedToggleRef} type="button" onClick={() => setShowArchived((v) => !v)} aria-expanded={showArchived} aria-controls={showArchived ? archivedId : undefined} className={small}>
-              Secteurs archivés ({archived.length})
+              {t("archive.list", { count: archived.length })}
             </button>
             {showArchived && (
               <ul id={archivedId} role="list" className="mt-1 space-y-1">
                 {archived.map((sector) => (
                   <li key={sector.id} className="flex flex-wrap items-center gap-3 px-3 py-1.5 text-sm text-gray-700">
                     <span className="flex-1 [overflow-wrap:anywhere]">{sector.name}</span>
-                    <button ref={setButton(`restore:${sector.id}`)} type="button" onClick={() => void restore(sector)} aria-disabled={busyId === sector.id || undefined} aria-label={`Rétablir le secteur ${sector.name}`} className={small}>Rétablir</button>
+                    <button ref={setButton(`restore:${sector.id}`)} type="button" onClick={() => void restore(sector)} aria-disabled={busyId === sector.id || undefined} aria-label={t("restore.sector", { name: sector.name })} className={small}>{t("restore.button")}</button>
                   </li>
                 ))}
               </ul>

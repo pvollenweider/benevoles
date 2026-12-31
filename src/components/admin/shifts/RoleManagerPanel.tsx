@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { flushSync } from "react-dom"
@@ -103,6 +104,7 @@ export default function RoleManagerPanel({
   /** The tasks of the postes that have some (#1928); null for an activity (#2049), which has none. */
   initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[] | null
 }) {
+  const t = useTranslations("posteSettings")
   const [dragRoleIdx, setDragRoleIdx]     = useState<number | null>(null)
   const [savingOrder, setSavingOrder]     = useState(false)
   const [renamingRole, setRenamingRole]   = useState<string | null>(null)
@@ -218,12 +220,12 @@ export default function RoleManagerPanel({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ roleOrder: displayRoles }),
-    }), "L'ordre n'a pas pu être enregistré.")
+    }), t("order.failed"))
     setSavingOrder(false)
     if (!outcome.ok) { setRoleActionError(outcome.error); return }
     setShifts(prev => applyRoleOrder(prev, displayRoles))
     onClose()
-    onAnnounce("Ordre des postes enregistré.")
+    onAnnounce(t("order.saved"))
   }
 
   function startRenameRole(role: string) {
@@ -259,7 +261,7 @@ export default function RoleManagerPanel({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: newName }),
-    }), "Erreur lors du renommage.")
+    }), t("rename.failed"))
     if (!outcome.ok) {
       // One hearing of the error: an alert when the input has focus, else its description on focus.
       flushSync(() => {
@@ -277,7 +279,7 @@ export default function RoleManagerPanel({
     setRenamingRole(null)
     // The row remounts under its new key: the getter finds its « Renommer » after the render.
     focusRoleButton(renameBtnRefs, newName)
-    onAnnounce(`Poste « ${oldName} » renommé en « ${newName} ».`)
+    onAnnounce(t("rename.saved", { oldName, newName }))
   }
 
   function handleDeleteRole(role: string) {
@@ -292,7 +294,7 @@ export default function RoleManagerPanel({
     onDeletingChange(true)
     setRoleActionError(null)
     setRoleActionBusy(role)
-    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/events/${eventId}/roles/${encodeURIComponent(role)}`, { method: "DELETE" }), "Erreur lors de la suppression.")
+    const outcome = await requestJson<{ unpublished?: boolean }>(() => fetch(`/api/admin/events/${eventId}/roles/${encodeURIComponent(role)}`, { method: "DELETE" }), t("remove.failed"))
     setRoleActionBusy(null)
     onDeletingChange(false)
     if (!outcome.ok) {
@@ -499,7 +501,7 @@ export default function RoleManagerPanel({
   function renderRoleList(group: SectorGroup) {
     // role="list": Safari drops the list role of an <ol> without bullets.
     return (
-      <ol role="list" aria-label={grouped ? `Ordre des postes, ${group.name}` : "Ordre des postes"} className="space-y-1.5">
+      <ol role="list" aria-label={grouped ? t("order.titleIn", { name: group.name }) : t("order.title")} className="space-y-1.5">
         {group.roles.map((role) => {
           const i = displayRoles.indexOf(role)
           const siblings = group.roles
@@ -543,7 +545,7 @@ export default function RoleManagerPanel({
                         ref={(el) => setRoleButton(moveBtnRefs.current, `${dir}:${role}`, el)}
                         type="button"
                         onClick={() => moveRoleBy(role, dir)}
-                        aria-label={`${dir === "up" ? "Monter" : "Descendre"} le poste ${role}`}
+                        aria-label={t(dir === "up" ? "order.up" : "order.down", { role })}
                         aria-disabled={atEnd || isRenaming || savingOrder || undefined}
                         className="w-6 h-6 inline-flex items-center justify-center rounded-lg text-gray-600 hover:bg-white hover:text-gray-900 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:hover:text-gray-600 forced-colors:aria-disabled:text-[GrayText]"
                       >
@@ -562,7 +564,7 @@ export default function RoleManagerPanel({
                 type="button"
                 onClick={() => { setTasksRole(null); setLimitRole(null); setReserveRole(null); setOverlapRole(null); setMealRole(null); setColorPickerRole(isPickingColor ? null : role) }}
                 disabled={isBusy || isRenaming}
-                aria-label={`Changer la couleur du poste ${role}`}
+                aria-label={t("color.change", { role })}
                 aria-expanded={isPickingColor}
                 aria-controls={isPickingColor ? `color-picker-${i}` : undefined}
                 className="w-6 h-6 inline-flex items-center justify-center rounded-full flex-shrink-0 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -571,7 +573,7 @@ export default function RoleManagerPanel({
               </button>
               {isRenaming ? (
                 <>
-                  <label className="sr-only" htmlFor={`rename-${i}`}>Nouveau nom du poste « {role} »</label>
+                  <label className="sr-only" htmlFor={`rename-${i}`}>{t("rename.label", { role })}</label>
                   <input
                     ref={renameInputRef}
                     id={`rename-${i}`}
@@ -594,10 +596,10 @@ export default function RoleManagerPanel({
                     aria-disabled={isBusy || undefined}
                     className="text-xs text-blue-600 font-medium hover:text-blue-800 aria-disabled:opacity-50 flex-shrink-0"
                   >
-                    Valider
+                    {t("rename.confirm")}
                   </button>
                   <button type="button" onClick={() => cancelRename(role)} className="text-xs text-gray-600 hover:text-gray-800 flex-shrink-0">
-                    Annuler
+                    {t("cancel")}
                   </button>
                 </>
               ) : (
@@ -612,10 +614,10 @@ export default function RoleManagerPanel({
                     aria-expanded={limitRole === role}
                     aria-controls={limitRole === role ? `limit-form-${i}` : undefined}
                     // Starts with the visible text (2.5.3), then says what it is about.
-                    aria-label={limit === null ? `Limite : aucune, poste « ${role} »` : `Limite : ${limit} créneau${limit > 1 ? "x" : ""} par personne, poste « ${role} »`}
+                    aria-label={limit === null ? t("limit.none", { role }) : t("limit.of", { count: limit, role })}
                     className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                   >
-                    {limit === null ? "Limite" : `Limite : ${limit}`}
+                    {limit === null ? t("limit.button") : t("limit.buttonOf", { count: limit })}
                   </button>
                   <button
                     ref={(el) => setRoleButton(reserveBtnRefs.current, role, el)}
@@ -625,11 +627,11 @@ export default function RoleManagerPanel({
                     aria-expanded={reserveRole === role}
                     aria-controls={reserveRole === role ? `reserve-form-${i}` : undefined}
                     // Assigned by the organisation only (#1145) wins over tags still stored.
-                    aria-label={assignedOnly ? `Accès : par l'organisation uniquement, poste « ${role} »` : answerCondition ? `Accès : réservé aux réponses ${answerCondition.answers.join(" ou ")} à « ${answerQuestion?.label ?? "une question"} », poste « ${role} »` : reservedTags.length === 0 ? `Accès : tous, poste « ${role} »` : `Accès : ${reservedTags.join(", ")}, poste « ${role} » réservé`}
+                    aria-label={assignedOnly ? t("access.ofOrganisation", { role }) : answerCondition ? t("access.ofAnswers", { answers: answerCondition.answers.join(" ou "), question: answerQuestion?.label ?? t("access.aQuestion"), role }) : reservedTags.length === 0 ? t("access.ofAll", { role }) : t("access.ofTags", { tags: reservedTags.join(", "), role })}
                     className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 text-left min-w-0 [overflow-wrap:anywhere]"
                   >
                     {/* A long list of tags wraps, whole (#606). */}
-                    {assignedOnly ? "Accès : par l'organisation" : answerCondition ? "Accès : réponse" : reservedTags.length === 0 ? "Accès : tous" : `Accès : ${reservedTags.join(", ")}`}
+                    {assignedOnly ? t("access.organisation") : answerCondition ? t("access.answer") : reservedTags.length === 0 ? t("access.all") : t("access.tagged", { tags: reservedTags.join(", ") })}
                   </button>
                   {initialTasks && <button
                     ref={(el) => setRoleButton(tasksBtnRefs.current, role, el)}
@@ -638,10 +640,10 @@ export default function RoleManagerPanel({
                     disabled={isBusy}
                     aria-expanded={tasksRole === role}
                     aria-controls={tasksRole === role ? `tasks-form-${i}` : undefined}
-                    aria-label={`Tâches : ${taskCount || "aucune"}, poste « ${role} »`}
+                    aria-label={t("tasks.of", { count: taskCount, role })}
                     className="min-h-6 text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                   >
-                    {taskCount === 0 ? "Tâches" : `Tâches : ${taskCount}`}
+                    {taskCount === 0 ? t("tasks.button") : t("tasks.buttonOf", { count: taskCount })}
                   </button>}
                   {!overlapsAllowed && (
                     <button
@@ -651,10 +653,10 @@ export default function RoleManagerPanel({
                       disabled={isBusy}
                       aria-expanded={overlapRole === role}
                       aria-controls={overlapRole === role ? `overlap-form-${i}` : undefined}
-                      aria-label={cumulable ? `Cumul : oui, poste « ${role} » cumulable avec un autre créneau` : `Cumul : non, poste « ${role} » non cumulable avec un autre créneau`}
+                      aria-label={cumulable ? t("overlap.yes", { role }) : t("overlap.no", { role })}
                       className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                     >
-                      {cumulable ? "Cumul : oui" : "Cumul : non"}
+                      {t(cumulable ? "overlap.buttonYes" : "overlap.buttonNo")}
                     </button>
                   )}
                   {mealOnTheGoShown && (
@@ -679,10 +681,10 @@ export default function RoleManagerPanel({
                       disabled={isBusy}
                       aria-expanded={sectorRole === role}
                       aria-controls={sectorRole === role ? `sector-form-${i}` : undefined}
-                      aria-label={`Déplacer le poste « ${role} »`}
+                      aria-label={t("move.poste", { role })}
                       className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 min-h-6 flex-shrink-0"
                     >
-                      Déplacer…
+                      {t("move.button")}
                     </button>
                   )}
                   <button
@@ -690,19 +692,19 @@ export default function RoleManagerPanel({
                     type="button"
                     onClick={() => startRenameRole(role)}
                     disabled={isBusy}
-                    aria-label={`Renommer le poste ${role}`}
+                    aria-label={t("rename.poste", { role })}
                     className="text-xs text-gray-600 hover:text-blue-600 disabled:opacity-50 flex-shrink-0"
                   >
-                    Renommer
+                    {t("rename.button")}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteRole(role)}
                     disabled={isBusy}
-                    aria-label={`Supprimer le poste ${role}`}
+                    aria-label={t("remove.poste", { role })}
                     className="text-xs text-red-700 hover:text-red-900 disabled:opacity-50 flex-shrink-0"
                   >
-                    Supprimer
+                    {t("remove.button")}
                   </button>
                 </>
               )}
@@ -849,13 +851,13 @@ export default function RoleManagerPanel({
       <div>
         {/* Focused by code only, when the row whose button should get focus back is gone. */}
         <h2 ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">{managePostesLabel(sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)}</h2>
-        <p className="text-xs text-gray-500 mt-0.5">Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l&apos;ordre. Vous pouvez aussi renommer un poste, {initialTasks ? "lui donner une liste de tâches, " : ""}limiter le nombre de créneaux par personne, réserver un poste à certains membres ou à l&apos;organisation{overlapsAllowed ? "" : ", le rendre cumulable avec un autre créneau"} ou le supprimer (avec tous ses créneaux).</p>
+        <p className="text-xs text-gray-500 mt-0.5">{t("intro", { tasks: initialTasks ? t("introTasks") : "", overlaps: overlapsAllowed ? "" : t("introOverlaps") })}</p>
       </div>
       {/* The « Cumul » control is replaced, once for the whole panel (#1467): every shift of the
           event may overlap. The per-poste values stay stored and come back once it is off. */}
       {overlapsAllowed && (
         <p className="text-xs text-gray-700">
-          Tous les créneaux de cet événement peuvent se chevaucher (<Link href={`/admin/events/${eventId}/edit#event-overlaps`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Paramètres de l&apos;événement : créneaux qui se chevauchent</Link>).
+          {t.rich("overlap.allowed", { link: (chunks) => <Link href={`/admin/events/${eventId}/edit#event-overlaps`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}
         </p>
       )}
       {roleActionError && (
@@ -885,7 +887,7 @@ export default function RoleManagerPanel({
           {/* Before the first sector, the postes follow under their own heading (outline). */}
           {!grouped && roles.length > 0 && (
             <div>
-              <h3 className="sr-only">Postes</h3>
+              <h3 className="sr-only">{t("title")}</h3>
               <PosteRows render={renderRoleList} group={roleGroups[0]} />
             </div>
           )}
@@ -895,12 +897,12 @@ export default function RoleManagerPanel({
         {roles.length > 0 && (
           <button type="button" onClick={saveRoleOrder} aria-disabled={savingOrder || undefined}
             className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-50">
-            Enregistrer l'ordre
+            {t("order.save")}
           </button>
         )}
         <button type="button" onClick={onRequestClose ?? onClose}
           className="text-gray-500 px-3 py-2 text-sm hover:text-gray-800">
-          Fermer
+          {t("close")}
         </button>
       </div>
     </div>

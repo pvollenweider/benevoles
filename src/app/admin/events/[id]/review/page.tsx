@@ -18,6 +18,7 @@ import HelpLink from "@/components/admin/HelpLink"
 import ReviewChecklist from "@/components/admin/ReviewChecklist"
 import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_PUBLISH_NOTE, ROSTER_PUBLISH_NOTE_ON, ROSTER_SETTING_LINK } from "@/lib/shift-roster-text"
 import DocMoreLink from "@/components/DocMoreLink"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("eventReview"))("title") })
@@ -41,6 +42,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const publicUrl = eventPublicUrl(event.organization.slug, event.slug)
 
   return (
+    <ViewTexts views={["shareLink"]}>
     <div className="space-y-6 max-w-2xl">
       <WizardSteps current={3} eventId={event.id} />
       <div>
@@ -101,5 +103,6 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         )}
       </section>
     </div>
+    </ViewTexts>
   )
 }

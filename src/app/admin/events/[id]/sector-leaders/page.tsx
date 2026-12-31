@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
@@ -9,6 +10,7 @@ import { deletedPosteNames, livePosteNames } from "@/lib/leader-postes"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { LEGACY_LEADERS_TITLE, posteSectorsOf, scopeRoleNames } from "@/lib/leader-scope"
 import { activeSectors, sectorsAdopted } from "@/lib/sectors"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 // The title follows the h1 (#1169): « Responsables de poste et de secteur » once the event adopted sectors.
@@ -16,10 +18,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const ctx = await getOrgContext()
   const { id } = await params
   const event = ctx ? await ctx.db.event.findFirst({ where: { id }, select: { sectorsEnabled: true, sectorsAdoptedAt: true } }) : null
-  return { title: event && sectorsAdopted(event) ? "Responsables de poste et de secteur" : LEGACY_LEADERS_TITLE }
+  return { title: event && sectorsAdopted(event) ? (await getTranslations("sectorLeaders"))("title") : LEGACY_LEADERS_TITLE }
 }
 
 export default async function SectorLeadersPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations("sectorLeaders")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -79,14 +82,15 @@ export default async function SectorLeadersPage({ params }: { params: Promise<{ 
   const registeredVolunteers = [...byVolunteer.values()].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
+    <ViewTexts views={["sectorLeaders"]}>
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{adopted ? "Responsables de poste et de secteur" : LEGACY_LEADERS_TITLE}</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{adopted ? t("title") : LEGACY_LEADERS_TITLE}</h1>
         <HelpLink route="/admin/events/[id]/sector-leaders" />
         <p className="text-sm text-gray-500">
           {adopted
-            ? <>Un ou plusieurs bénévoles responsables d&apos;un poste, ou de tous les postes d&apos;un secteur : ils reçoivent un lien personnel pour voir qui est inscrit (nom, email, téléphone), sans accès admin au reste de l&apos;événement.</>
-            : <>Un ou plusieurs bénévoles responsables d&apos;un poste : ils reçoivent un lien personnel pour voir qui est inscrit (nom, email, téléphone), sans accès admin au reste de l&apos;événement.</>}
+            ? <>{t("introSectors")}</>
+            : <>{t("intro")}</>}
         </p>
       </div>
 
@@ -95,5 +99,6 @@ export default async function SectorLeadersPage({ params }: { params: Promise<{ 
         sectors={adopted ? { list: sectors, canAdd: canAddSectorLeader } : undefined}
       />
     </div>
+    </ViewTexts>
   )
 }

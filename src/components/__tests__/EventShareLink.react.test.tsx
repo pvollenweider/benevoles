@@ -3,10 +3,11 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 import { renderToString } from "react-dom/server"
 
-import EventShareLink, { COPIED, COPY_FAILED, SHARED, SHARE_FAILED } from "../admin/EventShareLink"
+import { inFrench } from "@/i18n/testing"
+import EventShareLink from "../admin/EventShareLink"
 
 // Copy and share the public link of an event (#564).
 const URL = "https://fete.benevol.app/fete-2031"
@@ -36,7 +37,7 @@ describe("EventShareLink", () => {
     const status = screen.getByRole("status")
     expect(status).toHaveTextContent("")
     fireEvent.click(screen.getByRole("button", { name: "Copier le lien" }))
-    await waitFor(() => expect(status).toHaveTextContent(COPIED))
+    await waitFor(() => expect(status).toHaveTextContent("Lien copié."))
     expect(writeText).toHaveBeenCalledWith(URL)
     expect(status).not.toHaveClass("sr-only")
   })
@@ -45,7 +46,7 @@ describe("EventShareLink", () => {
     setNavigator({ clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } })
     render(<EventShareLink url={URL} />)
     fireEvent.click(screen.getByRole("button", { name: "Copier le lien" }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(COPY_FAILED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Copie impossible : le lien est sélectionné, copiez-le."))
     expect(window.getSelection()?.toString()).toBe(URL)
   })
 
@@ -56,7 +57,7 @@ describe("EventShareLink", () => {
 
   it("never renders « Partager » on the server, so hydration agrees", () => {
     setNavigator({ share: vi.fn() })
-    expect(renderToString(<EventShareLink url={URL} />)).not.toContain("Partager")
+    expect(renderToString(inFrench(<EventShareLink url={URL} />))).not.toContain("Partager")
   })
 
   it("shares the public URL only, and announces it", async () => {
@@ -64,7 +65,7 @@ describe("EventShareLink", () => {
     setNavigator({ share })
     render(<EventShareLink url={URL} />)
     fireEvent.click(screen.getByRole("button", { name: "Partager" }))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(SHARED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Lien partagé."))
     expect(share).toHaveBeenCalledWith({ url: URL })
   })
 
@@ -77,7 +78,7 @@ describe("EventShareLink", () => {
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
     expect(screen.getByRole("status")).toHaveTextContent("")
     fireEvent.click(button)
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(SHARE_FAILED))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Partage impossible : utilisez « Copier le lien »."))
     expect(screen.getByRole("status")).toHaveClass("text-red-800")
     // Closing the sheet after a failure clears the failure too.
     share.mockRejectedValueOnce(new DOMException("closed", "AbortError"))
