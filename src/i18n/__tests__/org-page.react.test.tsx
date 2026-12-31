@@ -9,10 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import OrgPersonalPage from "@/components/public/OrgPersonalPage"
 import { buildOrgPageData } from "@/lib/org-personal-page"
-import { ORG_LINK_RENEWED_RESPONSE } from "@/lib/personal-link"
 import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
-import { textsIn, textsOf } from "../testing"
+import { textsIn } from "../testing"
 
 // The page of all the registrations of an organisation (#1429, #648): the states, the scope of the
 // link and the answer to its renewal were sentences of the server.
@@ -44,10 +43,6 @@ describe("the page of all the registrations, outside the catalogue", () => {
     await waitFor(() => expect(result(c)).toHaveTextContent(status === 200 ? /^\[Ton lien a été renouvelé/ : /^\[Le renouvellement/))
     expect(textsOutsideCatalogue(known)).toEqual([])
   })
-})
-
-it("says the server's sentence on a renewal: a page opened before an update shows the server's own", () => {
-  expect(textsOf("orgPage")("link.renewed")).toBe(ORG_LINK_RENEWED_RESPONSE)
 })
 
 it("in another language, marks what the association wrote and the server's refusal", async () => {

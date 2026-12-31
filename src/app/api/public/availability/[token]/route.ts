@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
@@ -20,6 +21,8 @@ import { randomUUID } from "node:crypto"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import { reportError } from "@/lib/report-error"
 
+const replies = frenchAnswers("replies")
+
 /**
  * The link « Indiquer mes disponibilités » (#1146): GET reads the person's own answer, PUT saves the
  * dates sent. Only through the link's secret (looked up by its hash), never another person's
@@ -30,7 +33,7 @@ import { reportError } from "@/lib/report-error"
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooMany = () => json({ error: "Trop de tentatives." }, 429)
+const tooMany = () => json({ error: replies("tooMany") }, 429)
 /**
  * The same answer for an unknown, revoked or foreign link. The organisation's name comes from the
  * site the page is on (its subdomain), never from the link: the person learns whom to ask for a new

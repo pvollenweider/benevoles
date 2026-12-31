@@ -6,7 +6,7 @@ vi.mock("@/lib/workload-guard", async (importOriginal) => ({
   committedDuty: vi.fn(async () => []), checkScheduleEdit: vi.fn(async () => []),
 }))
 import { hashToken } from "@/lib/token-hash"
-import { DUPLICATE_SIGNUP_MESSAGE } from "@/lib/signup-eligibility"
+import { duplicateSignupRefusal } from "@/lib/signup-eligibility"
 import { SIGNUP_COMMENT_MAX, SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
 
 // Public sign-up with someone else's email (#285): nothing proves the submitter owns the
@@ -301,7 +301,7 @@ describe("POST /api/public/registrations — ownership of the email (#285)", () 
     const { status, body } = await duplicateAnswer("vol-dup-active", "active")
     expect(status).toBe(409)
     expect(JSON.stringify(body)).not.toContain("victims-tok")
-    expect(body).toEqual({ error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } })
+    expect(body).toEqual({ error: duplicateSignupRefusal().body.error, duplicate: true, refusal: { code: "duplicate" } })
     expect(m.sendNotification).toHaveBeenCalledWith(expect.objectContaining({
       kind: "registration_link_resend",
       volunteerId: "vol-dup-active",
@@ -319,7 +319,7 @@ describe("POST /api/public/registrations — ownership of the email (#285)", () 
       answers.push(await duplicateAnswer(`vol-dup-${st}`, st))
       expect(m.sendNotification).toHaveBeenCalledTimes(1)
     }
-    for (const a of answers) expect(a).toEqual({ status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } } })
+    for (const a of answers) expect(a).toEqual({ status: 409, body: { error: duplicateSignupRefusal().body.error, duplicate: true, refusal: { code: "duplicate" } } })
   })
 
   it("the same answer when the link email is throttled, fails or throws", async () => {

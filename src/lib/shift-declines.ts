@@ -104,19 +104,6 @@ export function answerDay(declinedAt: DateLike, timeZone: string): string {
   return dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
 }
 
-/** The sentence of a page or POST answer that cannot record anything, or null for an open shift. */
-export function shiftDeclineUnavailableMessage(state: ShiftDeclineState | { kind: "deleted" }, timeZone = "UTC"): string | null {
-  switch (state.kind) {
-    case "open": return null
-    case "deleted": return "Ce créneau n'existe plus."
-    case "cancelled": return "Ce créneau a été annulé."
-    case "full": return "Ce créneau est complet."
-    case "past": return "Ce créneau est passé."
-    case "registered": return "Tu as déjà une inscription sur ce créneau."
-    case "declined": return `Tu as déjà indiqué le ${answerDay(state.declinedAt, timeZone)} ne pas pouvoir prendre ce créneau.`
-  }
-}
-
 /** « Bar (Soir) », as the email and the admin list name a shift. */
 export function shiftDeclineShiftName(s: { roleName: string; label: string }): string {
   return s.label && s.label !== s.roleName ? `${s.roleName} (${s.label})` : s.roleName

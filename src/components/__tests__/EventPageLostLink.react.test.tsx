@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 }))
 
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
-import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
+import linkRequest from "../../../messages/fr/link-request.json"
 import frLinkRequest from "../../../messages/fr/link-request.json"
 
 // « J'ai perdu mon lien personnel » on the event page (#1097): the request of the « Ce lien ne
@@ -44,14 +44,14 @@ describe("EventPageClient — lost link (#1097)", () => {
   })
 
   it("sends the address to the existing request and shows its neutral answer", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, message: LINK_REQUEST_RESPONSE }) })
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, message: linkRequest.sent }) })
     vi.stubGlobal("fetch", fetchMock)
     render(<EventPageClient orgSlug="org" eventSlug="fete" initialEvent={event} />)
     const details = summary()!.closest("details")!
     details.open = true
     fireEvent.change(screen.getByLabelText(/Adresse email utilisée pour t.inscrire/), { target: { value: "lea@example.org" } })
     fireEvent.click(screen.getByRole("button", { name: "Recevoir mon lien par email" }))
-    await waitFor(() => expect(details).toHaveTextContent(LINK_REQUEST_RESPONSE))
+    await waitFor(() => expect(details).toHaveTextContent(linkRequest.sent))
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe("/api/public/registrations/link")
     expect(JSON.parse(String(init.body))).toEqual({ email: "lea@example.org" })

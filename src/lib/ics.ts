@@ -42,8 +42,6 @@ export type IcsShift = {
  */
 export type IcsFeed = { calendarName: string; refreshHours: number }
 
-export const FEED_UPDATE_NOTE = "Ce calendrier se met à jour tout seul : un horaire modifié, un créneau annulé ou ajouté y apparaît après la prochaine actualisation de ton agenda."
-const DOWNLOAD_UPDATE_NOTE = "Si un horaire change, vous recevrez un email : téléchargez à nouveau le fichier."
 
 const DESCRIPTION_MAX = 800
 
@@ -87,7 +85,7 @@ export function shiftInstants(s: Pick<IcsShift, "date" | "startTime" | "endTime"
 
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s)
 
-export function buildIcs(shifts: IcsShift[], opts: { timeZone: string; now?: Date; host?: string; feed?: IcsFeed }): string {
+export function buildIcs(shifts: IcsShift[], opts: { timeZone: string; now?: Date; host?: string; feed?: IcsFeed; note: string }): string {
   const now = opts.now ?? new Date()
   const host = opts.host ?? siteDomain()
   const { feed } = opts
@@ -112,7 +110,7 @@ export function buildIcs(shifts: IcsShift[], opts: { timeZone: string; now?: Dat
     const name = s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName
     // Only the practical details are clipped (#1801): the fixed lines after them stay whole. No
     // personal link in a file that gets forwarded and synced (B3).
-    const tail = feed ? [FEED_UPDATE_NOTE] : [DOWNLOAD_UPDATE_NOTE]
+    const tail = [opts.note]
     const fixedLength = [name, ...tail].join("\n").length + 1
     const details = (s.details ?? []).join("\n")
     const description = [name, ...(details ? [clip(details, Math.max(1, DESCRIPTION_MAX - fixedLength))] : []), ...tail].join("\n")

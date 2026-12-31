@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { shiftsClash, type OverlapShift } from "./shift-overlap"
+
+const say = frenchAnswers("volunteerAnswers")
 
 /**
  * A public sign-up without proof of the address (AUTHZ-01) that its owner's own registrations stop:
@@ -30,20 +33,16 @@ export function overlapConflict(
   return null
 }
 
-const shiftsWord = (n: number) => `${n} créneau${n > 1 ? "x" : ""}`
-
 /** Why the request was not recorded, as the email says it to the owner. */
 export function signupConflictReason(c: SignupConflict): string {
   switch (c.kind) {
     case "duplicate":
-      return c.shift === null
-        ? "tu as déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux"
-        : `tu as déjà une inscription ou une place en liste d'attente pour « ${c.shift} »`
+      return c.shift === null ? say("notRecorded.duplicateUnnamed") : say("notRecorded.duplicate", { shift: c.shift })
     case "overlap":
-      return `le créneau « ${c.shift} » chevauche ton créneau « ${c.held} »`
+      return say("notRecorded.overlap", { shift: c.shift, held: c.held })
     case "role_limit":
-      return `cette demande dépasserait la limite de ${shiftsWord(c.max)} pour le poste « ${c.roleName} »`
+      return say("notRecorded.roleLimit", { max: c.max, role: c.roleName })
     case "workload":
-      return "avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses"
+      return say("notRecorded.workload")
   }
 }

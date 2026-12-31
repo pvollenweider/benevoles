@@ -43,6 +43,7 @@ import frShiftDecline from "../../messages/fr/shift-decline.json"
 import frShiftInfo from "../../messages/fr/shift-info.json"
 import frSignupConfirmation from "../../messages/fr/signup-confirmation.json"
 import frSignupSuccess from "../../messages/fr/signup-success.json"
+import frVolunteerAnswers from "../../messages/fr/volunteer-answers.json"
 import frVolunteerEmails from "../../messages/fr/volunteer-emails.json"
 import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
@@ -109,6 +110,7 @@ const fr = {
   shiftInfo: frShiftInfo,
   signupConfirmation: frSignupConfirmation,
   signupSuccess: frSignupSuccess,
+  volunteerAnswers: frVolunteerAnswers,
   volunteerEmails: frVolunteerEmails,
   waitlistOffer: frWaitlistOffer,
   waitlistSteps: frWaitlistSteps,

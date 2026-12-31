@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { lastLinkEmailMoment, LINK_REQUEST_LIMIT, LINK_REQUEST_RESPONSE, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "../personal-link"
+import { lastLinkEmailMoment, LINK_REQUEST_LIMIT, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "../personal-link"
 import frMyPage from "../../../messages/fr/my-page.json"
 import frLinkRequest from "../../../messages/fr/link-request.json"
 import { replySentence } from "../route-replies"
@@ -15,7 +15,7 @@ describe("personal link copy", () => {
   })
 
   it("never confirms whether an address is registered, and says the link is private", () => {
-    expect(LINK_REQUEST_RESPONSE).toMatch(/^Demande enregistrée\. Si une inscription existe/)
+    expect(frLinkRequest.sent).toMatch(/^Demande enregistrée\. Si une inscription existe/)
     expect(frMyPage.link.text).toBe("Ce lien personnel permet de voir, modifier et annuler tes inscriptions.")
     expect(LINK_REQUEST_LIMIT).toBe(3)
   })
@@ -24,12 +24,12 @@ describe("personal link copy", () => {
 // The throttle and the per-address cap can drop the email silently: no answer claims it left.
 describe("link request answers", () => {
   it("never claim an email left, and say what to do when nothing arrives", () => {
-    for (const text of [LINK_REQUEST_RESPONSE, replySentence("linkSent")]) {
+    for (const text of [replySentence("linkSent")]) {
       expect(text).toMatch(/^Demande enregistrée/)
       expect(text).not.toMatch(/vient de partir|a été envoyé|est parti/)
       expect(text).toContain("Rien reçu ? Regarde dans tes indésirables.")
     }
-    expect(LINK_REQUEST_RESPONSE).toContain("Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander.")
+    expect(frLinkRequest.sent).toContain("Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander.")
     expect(replySentence("linkSent")).toContain("Le lien de cette page reste valable.")
   })
 })

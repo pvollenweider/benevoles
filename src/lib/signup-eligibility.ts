@@ -8,14 +8,15 @@
  * in the route (#264, #285); these give the friendly early answer.
  */
 
-import { refusedAnswerMessages, type AnswerCheck } from "./event-questions"
+import type { AnswerCheck } from "./event-questions"
 import { normalizeEmail } from "./email-address"
-import { acceptsRegistrations, notOpenYetMessage, refusalMessage, registrationState, type RegistrationWindow } from "./registration-window"
-import { memberMayTake, reservationRefusal } from "./role-reservation"
+import { registrationState, type RegistrationWindow } from "./registration-window"
+import { memberMayTake } from "./role-reservation"
 import type { SignupRefusalReason } from "./signup-refusal"
+import { refused, refusedAnswerMessages } from "./signup-refusal-answer"
 import { orgTimeZone } from "./time-zone"
 import { endedShift } from "./shift-ended"
-import { minimumAgeText, shiftsTooYoungFor } from "./utils"
+import { shiftsTooYoungFor } from "./utils"
 import { shiftsClash, type OverlapShift } from "./shift-overlap"
 
 /** The HTTP answer to a refused sign-up: its status and JSON body. */
@@ -29,22 +30,15 @@ export function registrationWindowRefusal(
   event: Omit<RegistrationWindow, "publicStatus"> & { organization: { timeZone?: string | null } },
 ): SignupRefusal | null {
   const signupWindow = { ...event, publicStatus: "published" }
-  if (acceptsRegistrations(signupWindow)) return null
   const state = registrationState(signupWindow)
-  const timeZone = orgTimeZone(event.organization)
-  return {
-    status: 409,
-    body: {
-      error: refusalMessage(state, timeZone),
-      ...(state.open ? {} : { refusal: { code: "window", reason: state.reason, opensAt: state.reason === "not_yet" ? state.opensAt!.toISOString() : null, timeZone } }),
-    },
-  }
+  if (state.open) return null
+  return refused(409, { code: "window", reason: state.reason, opensAt: state.reason === "not_yet" ? state.opensAt!.toISOString() : null, timeZone: orgTimeZone(event.organization) })
 }
 
 /** Authoritative check: the form marks the field required too, but only as a courtesy. */
 export function requiredPhoneRefusal(requirePhone: boolean, phone: string | undefined): SignupRefusal | null {
   if (requirePhone && !phone?.trim()) {
-    return { status: 400, body: { error: "Le téléphone est obligatoire pour cet événement.", refusal: { code: "phone" } } }
+    return refused(400, { code: "phone" })
   }
   return null
 }
@@ -62,12 +56,12 @@ export function fullShiftRefusal(
 }
 
 export function fullShift(shiftId: string, label: string): SignupRefusal {
-  return { status: 409, body: { error: `Le créneau "${label}" est complet. Recharge la page.`, fullShiftId: shiftId, refusal: { code: "shiftFull", shift: label } } }
+  return refused(409, { code: "shiftFull", shift: label }, { fullShiftId: shiftId })
 }
 
 /** The rolling window (#1922) holds this shift back until `opensOn`. */
 export function notOpenYetRefusal(label: string, opensOn: string): SignupRefusal {
-  return { status: 409, body: { error: notOpenYetMessage(label, opensOn), refusal: { code: "shiftNotOpenYet", shift: label, opensOn } } }
+  return refused(409, { code: "shiftNotOpenYet", shift: label, opensOn })
 }
 
 /** Two of the asked shifts overlap each other, neither of a cumulable role (#986). */
@@ -75,7 +69,7 @@ export function selectionOverlapRefusal(shifts: (OverlapShift & { label: string 
   for (let i = 0; i < shifts.length; i++) {
     for (let j = i + 1; j < shifts.length; j++) {
       if (shiftsClash(shifts[i], shifts[j], eventOverlapsAllowed)) {
-        return { status: 400, body: { error: `Les créneaux "${shifts[i].label}" et "${shifts[j].label}" se chevauchent.`, refusal: { code: "overlap", first: shifts[i].label, second: shifts[j].label } } }
+        return refused(400, { code: "overlap", first: shifts[i].label, second: shifts[j].label })
       }
     }
   }
@@ -109,7 +103,7 @@ export function findOverlap(
 }
 
 export function overlapWithExisting(label: string | null): SignupRefusal {
-  return { status: 409, body: { error: label === null ? "Ce créneau chevauche une inscription existante." : `Ce créneau chevauche une inscription existante (${label}).`, refusal: { code: "overlapHeld", shift: label } } }
+  return refused(409, { code: "overlapHeld", shift: label })
 }
 
 /** Overlap with one of the volunteer's live registrations of the event. */
@@ -145,7 +139,7 @@ export async function reservedRoleRefusal(params: {
   const proven = !!invite && invite.volunteer.active && normalizeEmail(invite.volunteer.email ?? "") === params.email
   for (const role of reservedAsked) {
     if (!proven || !memberMayTake(invite!.volunteer.tags, params.reserved.get(role)!)) {
-      return { status: 403, body: { error: reservationRefusal(role, proven), reservedRole: role, refusal: { code: "reservedRole", role, invited: proven } } }
+      return refused(403, { code: "reservedRole", role, invited: proven }, { reservedRole: role })
     }
   }
   return null
@@ -154,10 +148,7 @@ export async function reservedRoleRefusal(params: {
 /** Custom questions (#483), checked here whatever the page did. */
 export function answersRefusal(check: AnswerCheck): SignupRefusal | null {
   if (check.ok) return null
-  return {
-    status: 400,
-    body: { error: check.errors.map((e) => e.message).join(" "), questionIds: check.errors.map((e) => e.questionId), questionErrors: refusedAnswerMessages(check.errors), refusal: { code: "answers", answers: check.errors.map((e) => ({ question: e.question, problem: e.problem })) } },
-  }
+  return refused(400, { code: "answers", answers: check.errors.map((e) => ({ question: e.question, problem: e.problem })) }, { questionIds: check.errors.map((e) => e.questionId), questionErrors: refusedAnswerMessages(check.errors) })
 }
 
 const ages = (shifts: { label: string; minAge: number | null }[]) => shifts.map(({ label, minAge }) => ({ label, minAge }))
@@ -173,11 +164,11 @@ export function minimumAgeRefusal(
   const ageGated = shifts.filter((s) => s.minAge != null)
   if (ageGated.length === 0) return null
   if (!birthDate) {
-    return { status: 400, body: { error: `Date de naissance requise pour : ${ageGated.map((s) => `${s.label} (${s.minAge} ans min.)`).join(", ")}.`, refusal: { code: "birthDate", shifts: ages(ageGated) } } }
+    return refused(400, { code: "birthDate", shifts: ages(ageGated) })
   }
   const tooYoungFor = shiftsTooYoungFor(birthDate, ageGated)
   if (tooYoungFor.length > 0) {
-    return { status: 403, body: { error: minimumAgeText(tooYoungFor), refusal: { code: "tooYoung", shifts: ages(tooYoungFor) } } }
+    return refused(403, { code: "tooYoung", shifts: ages(tooYoungFor) })
   }
   return null
 }
@@ -193,7 +184,7 @@ export function pastShiftRefusal(
   timeZone: string,
 ): SignupRefusal | null {
   const ended = endedShift(shifts, now, timeZone)
-  return ended ? { status: 409, body: { error: `Le créneau "${ended.label}" est terminé. Recharge la page.`, refusal: { code: "shiftEnded", shift: ended.label } } } : null
+  return ended ? refused(409, { code: "shiftEnded", shift: ended.label }) : null
 }
 
 /**
@@ -203,13 +194,8 @@ export function pastShiftRefusal(
  * may be throttled or fail, and saying so would tell those cases apart again. `duplicate` lets the form explain it apart
  * from a full or overlapping shift.
  */
-export const DUPLICATE_SIGNUP_MESSAGE =
-  "Cette adresse a déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux. " +
-  "Si c'est la tienne, le lien pour gérer tes inscriptions est dans ton email de confirmation, et on essaie de te le renvoyer (trois fois par heure au plus). " +
-  "Vérifie ta boîte de réception et les courriers indésirables."
-
 export function duplicateSignupRefusal(): SignupRefusal {
-  return { status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } } }
+  return refused(409, { code: "duplicate" }, { duplicate: true })
 }
 
 /**
@@ -218,31 +204,25 @@ export function duplicateSignupRefusal(): SignupRefusal {
  * corrected the address, which renews every link of the member). Nothing is saved; the volunteer
  * starts again from the newest link they received. Same answer for both kinds of link.
  */
-export const STALE_LINK_MESSAGE =
-  "Le lien avec lequel tu t'inscris ne fonctionne plus : il a été remplacé. Rien n'a été enregistré."
-
 export function staleLinkRefusal(): SignupRefusal {
-  return { status: 409, body: { error: STALE_LINK_MESSAGE, staleLink: true, refusal: { code: "staleLink" } } }
+  return refused(409, { code: "staleLink" }, { staleLink: true })
 }
 
 /**
  * Too many sign-ups at the same moment on the same shifts (AUTHZ-04): the locks could not be had in
  * time, the transaction rolled back, nothing was recorded. A clean answer to retry, never a 500.
  */
-export const BUSY_SIGNUP_MESSAGE = "Plusieurs inscriptions sont en cours en même temps. Cette tentative n'a pas été enregistrée."
-
 export function busySignupRefusal(): SignupRefusal {
-  return { status: 409, body: { error: BUSY_SIGNUP_MESSAGE, busy: true, refusal: { code: "busy" } } }
-}
-
-const UNREADABLE_FIELD = {
-  email: "L'adresse email n'est pas valide (exemple : nom@domaine.ch).",
-  birthDate: "La date de naissance n'est pas valide. Vérifie l'année.",
-  other: "Certaines informations sont invalides.",
+  return refused(409, { code: "busy" }, { busy: true })
 }
 
 /** The first field the server cannot read, named in the person's words, never the schema's. */
 export function unreadableFieldRefusal(paths: readonly PropertyKey[][]): SignupRefusal {
   const field = (["email", "birthDate"] as const).find((f) => paths.some((p) => p[0] === f)) ?? "other"
-  return { status: 400, body: { error: UNREADABLE_FIELD[field], refusal: { code: "invalid", field } } }
+  return refused(400, { code: "invalid", field })
+}
+
+/** A sign-up from a shared shift's link, once that shift has started. */
+export function shiftShareStartedRefusal(label: string): SignupRefusal {
+  return refused(409, { code: "shiftStarted", shift: label })
 }

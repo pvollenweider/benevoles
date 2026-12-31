@@ -38,5 +38,10 @@
     "signInAgain": "Votre session a expiré. Reconnectez-vous avec votre mot de passe.",
     "done": "La vérification est déjà faite pour cette session."
   },
-  "noOrganisation": "Aucune organisation sélectionnée"
+  "noOrganisation": "Aucune organisation sélectionnée",
+  "calendarFeed": {
+    "unavailable": "Calendrier indisponible.",
+    "notFound": "Calendrier introuvable.",
+    "gone": "Ce calendrier n'est plus disponible : l'adresse a été remplacée ou arrêtée."
+  }
 }

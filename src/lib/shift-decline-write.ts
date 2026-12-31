@@ -12,6 +12,8 @@
  * carried the link.
  */
 
+import { frenchAnswers } from "@/i18n/answers"
+import { shiftDeclineUnavailableMessage } from "./shift-decline-answer"
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { notFoundResponse, tooManyRequestsResponse } from "./api-error"
@@ -24,9 +26,10 @@ import { loadShiftDeclineTarget } from "./shift-decline-read"
 import { recordTokenMiss, tokenLookupsBlocked } from "./token-rate-limit"
 import {
   SHIFT_DECLINE_RATE_LIMIT,
-  shiftDeclineUnavailableMessage,
   type ShiftDeclineSecret,
 } from "./shift-declines"
+
+const page = frenchAnswers("shiftDecline")
 
 /** A handful of confirmations per hour is plenty for one real person; above that, token guessing. */
 const SHIFT_DECLINE_PER_HOUR = 10
@@ -92,7 +95,7 @@ export async function postShiftDecline(
   // One answer for every refusal: unknown, revoked or foreign link (#541).
   if (lookup.kind === "invalid") {
     if (personal) await recordTokenMiss(req)
-    return notFoundResponse("Ce lien ne fonctionne plus.", "link_gone")
+    return notFoundResponse(page("errors.link_gone"), "link_gone")
   }
   if (lookup.kind === "org_unavailable") return orgUnavailableResponse()
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -16,6 +17,9 @@ import {
 } from "@/lib/calendar-feed"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { TOKEN_MISS_RETRY_AFTER, recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
+
+const replies = frenchAnswers("replies")
+const say = frenchAnswers("volunteerAnswers")
 
 /**
  * GET /api/public/mes-inscriptions/<calendar token>/calendar.ics (#1429, lot C): the read-only
@@ -45,19 +49,19 @@ const HEADERS = {
 
 const text = (body: string, status: number, extra: Record<string, string> = {}) =>
   new NextResponse(body, { status, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8", ...extra } })
-const tooManyAttempts = () => text("Trop de tentatives.", 429, { "Retry-After": String(TOKEN_MISS_RETRY_AFTER) })
+const tooManyAttempts = () => text(replies("tooMany"), 429, { "Retry-After": String(TOKEN_MISS_RETRY_AFTER) })
 
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   if (await tokenLookupsBlocked(req, undefined, "calendar")) return tooManyAttempts()
 
   const { token } = await params
   const key = calendarFeedKeyFromEnv()
-  if (!key) return text("Calendrier indisponible.", 503)
+  if (!key) return text(say("calendar.unavailable"), 503)
   const parsed = parseOrgCalendarFeedToken(token, key)
   if (!parsed) {
     // Never made by the app: a failed lookup.
     await recordTokenMiss(req, undefined, "calendar")
-    return text("Calendrier introuvable.", 404)
+    return text(say("calendar.notFound"), 404)
   }
   // Limited per volunteer before any database read: a holder of an old address can't vary the
   // rest of it to get around the limit.
@@ -85,7 +89,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     anchor.erasedAt ||
     anchor.mergedIntoId
   ) {
-    return text("Ce calendrier n'est plus disponible : le lien personnel qui le donnait a été remplacé ou supprimé.", 410)
+    return text(say("calendar.gone"), 410)
   }
 
   const { organization } = anchor
@@ -121,7 +125,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   const ics = buildIcs(icsShiftsForOrg(regs, { urlFor, orgUpdatedAt: organization.updatedAt }), {
     timeZone,
     host: new URL(base).hostname,
-    ...(download ? {} : { feed: { calendarName: `Mes créneaux — ${organization.name}`, refreshHours: FEED_REFRESH_HOURS } }),
+    note: say(download ? "calendar.downloadNote" : "calendar.feedNote"),
+    ...(download ? {} : { feed: { calendarName: say("calendar.name", { organization: organization.name }), refreshHours: FEED_REFRESH_HOURS } }),
   })
   return new NextResponse(ics, {
     headers: {

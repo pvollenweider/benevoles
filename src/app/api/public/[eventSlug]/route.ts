@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { publicEventInclude, toPublicEvent } from "@/lib/public-event"
+
+const say = frenchAnswers("volunteerAnswers")
 
 export async function GET(
   _req: Request,
@@ -17,7 +20,7 @@ export async function GET(
   // `?org=` only where that is allowed. Never read from the query here.
   const orgSlug = (await headers()).get("x-org-slug")
 
-  if (!orgSlug) return notFoundResponse("Organisation introuvable")
+  if (!orgSlug) return notFoundResponse(say("orgNotFound"))
 
   const event = await prisma.event.findFirst({
     where: {
@@ -28,7 +31,7 @@ export async function GET(
     include: publicEventInclude,
   })
 
-  if (!event) return notFoundResponse("Événement non trouvé")
+  if (!event) return notFoundResponse(say("eventNotFound"))
 
   return NextResponse.json(toPublicEvent(event))
 }

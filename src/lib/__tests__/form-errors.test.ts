@@ -1,7 +1,7 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { describeBulkFailure, describeSignupFailure as describe_, mergeFailureMessage, type FailureInput } from "../form-errors"
-import { BUSY_SIGNUP_MESSAGE, busySignupRefusal, STALE_LINK_MESSAGE, staleLinkRefusal } from "../signup-eligibility"
+import { busySignupRefusal, staleLinkRefusal } from "../signup-eligibility"
 
 const t = textsOf("signupErrors")
 const SIGNUP_RETRY_HINT = t("failure.retry")
@@ -71,7 +71,7 @@ describe("describeSignupFailure", () => {
   it("explains a replaced link by the server's flag and points to the newest link, not the planning", () => {
     const refusal = staleLinkRefusal()
     const stale = describeSignupFailure({ status: refusal.status, body: refusal.body })
-    expect(stale).toMatchObject({ kind: "stale_link", title: "Ce lien ne fonctionne plus", message: STALE_LINK_MESSAGE, retryable: false, maybeRecorded: false })
+    expect(stale).toMatchObject({ kind: "stale_link", title: "Ce lien ne fonctionne plus", message: staleLinkRefusal().body.error, retryable: false, maybeRecorded: false })
     expect(stale.hint).toContain("dernier lien reçu par email")
     expect(stale.hint).not.toContain("planning")
     expect(describeSignupFailure({ status: 409, body: { staleLink: true } }).message).toContain("remplacé")
@@ -94,7 +94,7 @@ describe("describeSignupFailure", () => {
   it("contention: nothing recorded, try again in a few seconds (AUTHZ-04)", () => {
     const busy = describeSignupFailure({ status: 409, body: busySignupRefusal().body })
     expect(busy).toMatchObject({ kind: "busy", title: "Beaucoup d'inscriptions en même temps", retryable: true, maybeRecorded: false })
-    expect(busy.message).toBe(BUSY_SIGNUP_MESSAGE)
+    expect(busy.message).toBe(busySignupRefusal().body.error)
     expect(busy.hint).toBe("Confirme à nouveau dans quelques secondes\u00a0; tes informations restent remplies.")
     // Never mistaken for the rate limit.
     expect(describeSignupFailure({ status: 429 }).kind).toBe("rate_limit")

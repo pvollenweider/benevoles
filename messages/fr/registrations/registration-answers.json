@@ -58,5 +58,6 @@
       "other": "Annulée le {day} à {time}"
     }
   },
-  "alreadySettled": "Cette demande a déjà été traitée ou annulée. Rechargez la page."
+  "alreadySettled": "Cette demande a déjà été traitée ou annulée. Rechargez la page.",
+  "roleLimit": "{name} a déjà {held, plural, one {{held} créneau} other {{held} créneaux}} « {role} », pour un maximum de {max} par personne."
 }

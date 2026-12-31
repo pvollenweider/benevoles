@@ -140,11 +140,6 @@ export function rawAnswerValues(value: unknown): string[] {
   return typeof value === "string" && value !== "" ? [value] : []
 }
 
-/** « Ce poste est réservé aux personnes qui répondent Oui à « Permis de conduire ». » */
-export function answerConditionRefusal(questionLabel: string, answers: string[]): string {
-  return `Ce poste est réservé aux personnes qui répondent ${answers.join(" ou ")} à « ${questionLabel} ».`
-}
-
 /** What the admin API refuses when a poste's condition is not a choice question asked to everyone. */
 export function answerConditionSettingProblem(
   input: { questionId: string | null; answers: string[] },

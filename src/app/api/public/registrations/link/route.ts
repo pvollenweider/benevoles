@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { z } from "zod"
@@ -10,11 +11,18 @@ import { getClientIp, rateLimit } from "@/lib/rate-limit"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { ensureOrgLink, type OrgLinkDb } from "@/lib/org-link"
 import { sendOrgLinkNow } from "@/lib/org-link-send"
-import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
 import { reportError } from "@/lib/report-error"
 import { withResponseFloor } from "@/lib/response-floor"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 import { refusedResponse } from "@/lib/route-replies"
+
+/**
+ * Same answer whether the address is known or not: the page never confirms who is registered.
+ * Nor does it claim an email left: a request over the per-volunteer throttle (LINK_REQUEST_LIMIT)
+ * or the per-address cap (src/lib/notifications/send-limits.ts) sends nothing, silently. The
+ * personal link is not replaced by a request, so the last one received keeps working.
+ */
+const SENT = frenchAnswers("linkRequest")("sent")
 
 // Stricter than the form's own check, which says itself that an address is incomplete: what is
 // refused here is mostly an accent before the @.
@@ -41,7 +49,7 @@ async function handle(req: Request): Promise<Response> {
   // The organization the proxy resolved from the host (x-org-slug; from `?org=` in development
   // only through the proxy itself): a link is only re-sent within it, never across organizations.
   const orgSlug = (await headers()).get("x-org-slug")
-  const done = NextResponse.json({ ok: true, message: LINK_REQUEST_RESPONSE })
+  const done = NextResponse.json({ ok: true, message: SENT })
   if (!orgSlug) return done
 
   const reg = await prisma.registration.findFirst({

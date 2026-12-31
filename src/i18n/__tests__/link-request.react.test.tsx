@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import LinkNotWorking from "@/components/public/LinkNotWorking"
-import { LINK_REQUEST_RESPONSE } from "@/lib/personal-link"
+import linkRequest from "../../../messages/fr/link-request.json"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import type { AppLocale } from "../locales"
 import { textsIn } from "../testing"
@@ -55,7 +55,7 @@ describe("the request of a personal link, outside the catalogue", () => {
   })
 
   it("removes the last answer once a new address is refused", async () => {
-    answer(200, { ok: true, message: LINK_REQUEST_RESPONSE })
+    answer(200, { ok: true, message: linkRequest.sent })
     render(<LinkRequestForm />, french)
     send()
     await waitFor(() => expect(answerRegion()).toHaveTextContent(/^Demande enregistrée/))
@@ -82,7 +82,7 @@ describe("the request of a personal link, outside the catalogue", () => {
     render(<LinkRequestForm />, pseudo)
     send()
     expect(textsOutsideCatalogue([])).toEqual([])
-    give(new Response(JSON.stringify({ ok: true, message: LINK_REQUEST_RESPONSE })))
+    give(new Response(JSON.stringify({ ok: true, message: linkRequest.sent })))
     await waitFor(() => expect(answerRegion()).toHaveTextContent(/^\[.+\]$/))
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline") }))
     send()
@@ -103,10 +103,10 @@ describe("the request of a personal link, outside the catalogue", () => {
   })
 
   it("says in French the very answer of the server", async () => {
-    answer(200, { ok: true, message: LINK_REQUEST_RESPONSE })
+    answer(200, { ok: true, message: linkRequest.sent })
     render(<LinkRequestForm />, french)
     send()
-    await waitFor(() => expect(answerRegion().textContent).toBe(LINK_REQUEST_RESPONSE))
+    await waitFor(() => expect(answerRegion().textContent).toBe(linkRequest.sent))
   })
 })
 

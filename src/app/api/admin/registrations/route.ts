@@ -14,7 +14,7 @@ import { logOrgEvent } from "@/lib/org-log"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { registrationToken } from "@/lib/token-vault"
 import { notFoundResponse, validationError } from "@/lib/api-error"
-import { roleLimitAdminMessage, roleLimitBreaches, roleLimits } from "@/lib/role-limit"
+import { roleLimitBreaches, roleLimits } from "@/lib/role-limit"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { queueAddedByOrganizer } from "@/lib/notifications/added-by-organizer"
 import { MANUAL_ADD_MAX_SHIFTS, manualAddNotice, manualAddNoticeLog } from "@/lib/manual-add-notice"
@@ -141,7 +141,7 @@ export async function POST(req: Request) {
       })
       const [breach] = roleLimitBreaches(shifts, held.map((h) => ({ roleName: h.shift.roleName })), limits)
       if (breach) {
-        return NextResponse.json({ error: roleLimitAdminMessage(breach, `${volunteer.firstName} ${volunteer.lastName}`), code: "role_limit" }, { status: 409 })
+        return NextResponse.json({ error: say("roleLimit", { name: `${volunteer.firstName} ${volunteer.lastName}`, role: breach.roleName, held: breach.held, max: String(breach.max) }), code: "role_limit" }, { status: 409 })
       }
     }
   }

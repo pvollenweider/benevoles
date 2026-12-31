@@ -48,26 +48,6 @@ export function formatMoment(d: Date, timeZone: string): string {
   return `${day} à ${fmtHour(`${get("hour")}:${get("minute")}`)}`
 }
 
-/** Why registrations are closed, for the API's refusal; the page says the same from the catalogue (src/lib/event-page-texts.ts). */
-export function closedMessage(state: RegistrationState, timeZone: string): string | null {
-  if (state.open) return null
-  switch (state.reason) {
-    case "not_yet":
-      return `Les inscriptions ouvrent le ${formatMoment(state.opensAt!, timeZone)}. Le planning est déjà consultable.`
-    case "ended":
-      return "Les inscriptions sont terminées. Si tu as déjà des créneaux, ton lien personnel reste valable."
-    case "closed":
-      return "Les inscriptions sont fermées pour le moment. Si tu as déjà des créneaux, ton lien personnel reste valable."
-    default:
-      return "Cet événement n'accepte pas d'inscription."
-  }
-}
-
-/** The refusal the API sends when a sign-up arrives while registrations are not open. */
-export function refusalMessage(state: RegistrationState, timeZone: string): string {
-  return closedMessage(state, timeZone) ?? "Les inscriptions sont fermées."
-}
-
 /** A schedule is in order when it closes after it opens (either may be absent). */
 export function isValidWindow(opensAt?: Date | string | null, closesAt?: Date | string | null): boolean {
   const o = toDate(opensAt), c = toDate(closesAt)
@@ -138,9 +118,4 @@ export function shiftOpensOn(shiftDay: Date | string, openWeeksAhead: number): s
 /** « samedi 6 juin » from a day key, as the public page writes days. */
 export function formatDay(day: string): string {
   return dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
-}
-
-/** The refusal of a sign-up to a shift not open yet: when it opens, never that it exists for nobody. */
-export function notOpenYetMessage(label: string, opensOn: string): string {
-  return `Le créneau "${label}" n'est pas encore ouvert aux inscriptions : il ouvre le ${formatDay(opensOn)}. Recharge la page.`
 }

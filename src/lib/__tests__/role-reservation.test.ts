@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { allowedReservedRoles, memberMayTake, parseTagList, reservationRefusal, reservedRoles } from "../role-reservation"
+import { allowedReservedRoles, memberMayTake, parseTagList, reservedRoles } from "../role-reservation"
 import { textsOf } from "@/i18n/testing"
 import { reservedForText } from "../open-shifts"
 
@@ -33,11 +33,6 @@ describe("parseTagList and messages", () => {
     expect(parseTagList(" sécurité, Sécurité ;secouriste,, ")).toEqual(["sécurité", "secouriste"])
     expect(parseTagList("")).toEqual([])
     expect(parseTagList(Array.from({ length: 15 }, (_, i) => `t${i}`).join(","))).toHaveLength(10)
-  })
-
-  it("explains the refusal without naming tags", () => {
-    expect(reservationRefusal("Sécurité", false)).toBe("Le poste « Sécurité » est réservé aux membres invités : utilise le lien personnel reçu par email.")
-    expect(reservationRefusal("Sécurité", true)).toMatch(/ton invitation n'y donne pas accès/)
   })
 })
 

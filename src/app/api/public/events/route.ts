@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
@@ -11,6 +12,8 @@ import { publicShifts } from "@/lib/role-assignment"
 import { openHorizonDay } from "@/lib/registration-window"
 import { orgTimeZone } from "@/lib/time-zone"
 
+const say = frenchAnswers("volunteerAnswers")
+
 /**
  * Public list of an organization's events: published and listed ones only (#414), scoped to the
  * organization of the host (x-org-slug) or of `?org=`. Never a list across organizations.
@@ -19,7 +22,7 @@ export async function GET() {
   // The organization the proxy resolved (src/lib/org-subdomain.ts): from the host, or from
   // `?org=` only where that is allowed. Never read from the query here.
   const orgSlug = (await headers()).get("x-org-slug")
-  if (!orgSlug) return notFoundResponse("Organisation introuvable")
+  if (!orgSlug) return notFoundResponse(say("orgNotFound"))
 
   const events = await prisma.event.findMany({
     where: { ...PUBLIC_LIST_WHERE, organization: { slug: orgSlug, ...PUBLIC_ORG_WHERE } },

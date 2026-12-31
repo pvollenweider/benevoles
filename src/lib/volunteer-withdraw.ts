@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { dateText } from "@/lib/dates"
 import { LIVE_STATUSES, OCCUPYING_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
 
 /**
@@ -47,23 +46,3 @@ export function planVolunteerWithdraw(status: string): WithdrawPlan | null {
  * src/lib/retention.ts, "Emails en file d'envoi".
  */
 export const WITHDRAWAL_MESSAGE_MAX = 300
-
-/**
- * What the volunteer just did from their personal link, said back to them by email (#809): a link
- * passed on or seen by someone else can change a registration, so the volunteer learns of it.
- */
-export function withdrawalConfirmation(previousStatus: string): string {
-  switch (previousStatus) {
-    case "requested": return "Ta demande d'inscription a été retirée"
-    case "waiting": return "Tu as quitté la liste d'attente"
-    case "offered": return "Tu as refusé la place qui t'était proposée"
-    default: return "Ton inscription a été annulée"
-  }
-}
-
-/** When the change was made, in the organisation's time zone: « le 9 octobre à 14:05 ». */
-export function withdrawalMoment(at: Date, timeZone: string): string {
-  const day = dateText(at, "fr", { timeZone, day: "numeric", month: "long" })
-  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `le ${day} à ${time}`
-}

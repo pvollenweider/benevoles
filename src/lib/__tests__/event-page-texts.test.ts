@@ -3,7 +3,7 @@ import { textsOf } from "@/i18n/testing"
 import messages from "../../../messages/fr/event-page.json"
 import schedule from "../../../messages/fr/event-schedule.json"
 import { groupNoticeText, noShiftText, rollingWindowText, windowClosedText, windowUntilText } from "../event-page-texts"
-import { closedMessage, registrationState } from "../registration-window"
+import { registrationState } from "../registration-window"
 
 // The sentences around the event page's schedule (messages/fr/event-page.json, #648).
 
@@ -19,10 +19,14 @@ describe("registration window", () => {
     registrationState({ ...published, registrationsOpen: false }),
     registrationState({ ...published, publicStatus: "draft" }),
   ]
-  it("says why registrations are closed, as the API's refusal does", () => {
+  it("says why registrations are closed", () => {
     expect(closed.map((s) => s.open ? "" : s.reason)).toEqual(["not_yet", "ended", "closed", "not_published"])
-    for (const state of closed) expect(windowClosedText(state, TZ, t)).toBe(closedMessage(state, TZ))
-    expect(windowClosedText(closed[0], TZ, t)).toBe("Les inscriptions ouvrent le lundi 1er juin à 18h. Le planning est déjà consultable.")
+    expect(closed.map((state) => windowClosedText(state, TZ, t))).toEqual([
+      "Les inscriptions ouvrent le lundi 1er juin à 18h. Le planning est déjà consultable.",
+      "Les inscriptions sont terminées. Si tu as déjà des créneaux, ton lien personnel reste valable.",
+      "Les inscriptions sont fermées pour le moment. Si tu as déjà des créneaux, ton lien personnel reste valable.",
+      "Cet événement n'accepte pas d'inscription.",
+    ])
     expect(windowClosedText(registrationState(published), TZ, t)).toBeNull()
   })
   it("says until when while open with a closing time", () => {

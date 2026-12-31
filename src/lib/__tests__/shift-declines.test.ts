@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { shiftDeclineUnavailableMessage } from "../shift-decline-answer"
 import { describe, it, expect, vi } from "vitest"
 import {
   declinedAtFor,
@@ -13,7 +14,6 @@ import {
   shiftDeclineSecretFromSegment,
   shiftDeclineShiftName,
   shiftDeclineState,
-  shiftDeclineUnavailableMessage,
   type ShiftDeclineShift,
 } from "../shift-declines"
 import { clearShiftDeclines } from "../shift-decline-clear"
@@ -64,8 +64,7 @@ describe("« Je ne peux pas » — the answer for one shift (#1303)", () => {
       [shiftDeclineState({ shift: shift(), registrations: [{ shiftId: "s1", status: "active" }], declinedAt: null, startsAt: future, now }), "Tu as déjà une inscription sur ce créneau."],
       [{ kind: "deleted" as const }, "Ce créneau n'existe plus."],
     ] as const
-    for (const [state, message] of cases) expect(shiftDeclineUnavailableMessage(state)).toBe(message)
-    expect(shiftDeclineUnavailableMessage({ kind: "open" })).toBeNull()
+    for (const [state, message] of cases) expect(state.kind === "open" ? null : shiftDeclineUnavailableMessage(state)).toBe(message)
   })
 
   it("formats the shift as the email and the page name it", () => {

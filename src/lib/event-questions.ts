@@ -84,25 +84,7 @@ export type AnswerProblem =
   | { code: "atLeast"; min: number }
   | { code: "between"; min: number; max: number }
 
-/** `message` is the French sentence, for the API and the pages not converted yet. */
-export type RefusedAnswer = { questionId: string; question: string; message: string; problem: AnswerProblem }
-
-/** What the routes answer with: the sentence of each refused answer, without its code. */
-export const refusedAnswerMessages = (errors: RefusedAnswer[]) => errors.map(({ questionId, message }) => ({ questionId, message }))
-
-function answerProblemMessage(label: string, p: AnswerProblem): string {
-  switch (p.code) {
-    case "tooLong": return `« ${label} » : ${p.max} caractères au plus.`
-    case "yesno": return `« ${label} » : réponds oui ou non.`
-    case "unknown": return `« ${label} » : choix inconnu.`
-    case "whole": return `« ${label} » : indique un nombre entier, sans virgule.`
-    case "between": return `« ${label} » : entre ${p.min} et ${p.max}.`
-    case "atLeast": return `« ${label} » : au moins ${p.min}.`
-    case "atMost": return `« ${label} » : au plus ${p.max}.`
-    case "required": return `« ${label} » est obligatoire.`
-  }
-}
-
+export type RefusedAnswer = { questionId: string; question: string; problem: AnswerProblem }
 
 // ── Follow-up questions (#1016) ─────────────────────────────────────────────
 
@@ -196,7 +178,7 @@ export type AnswerCheck = { ok: true; values: Map<string, string[]>; hidden: str
 export function checkAnswers(questions: Question[], raw: RawAnswers | undefined, opts: { keep?: Map<string, string[]> } = {}): AnswerCheck {
   const values = new Map<string, string[]>()
   const errors: RefusedAnswer[] = []
-  const refuse = (q: Question, problem: AnswerProblem) => errors.push({ questionId: q.id, question: q.label, message: answerProblemMessage(q.label, problem), problem })
+  const refuse = (q: Question, problem: AnswerProblem) => errors.push({ questionId: q.id, question: q.label, problem })
   const hidden: string[] = []
   const ids = new Set(questions.map((q) => q.id))
   const order = new Map(questions.map((q, i) => [q.id, i]))

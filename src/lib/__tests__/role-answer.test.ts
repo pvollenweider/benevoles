@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest"
 import {
   answerConditionProblems,
   answerConditionQuestions,
-  answerConditionRefusal,
   answerConditionSettingProblem,
   answerValuesMatch,
   questionAnswerConditionDeletionProblem,
@@ -76,12 +75,6 @@ describe("answerConditionProblems", () => {
     expect(answerConditionProblems([shifts[0]], conditions, new Map([[permit.id, ["Oui"]]]))).toEqual([])
     expect(answerConditionProblems([shifts[0]], conditions, new Map([[permit.id, ["Non"]]]))).toHaveLength(1)
     expect(answerConditionProblems([shifts[0]], conditions, new Map())).toHaveLength(1)
-  })
-})
-
-describe("texts", () => {
-  it("says the refusal with the question and stored answers", () => {
-    expect(answerConditionRefusal("Permis de conduire", ["Oui"])).toBe("Ce poste est réservé aux personnes qui répondent Oui à « Permis de conduire ».")
   })
 })
 

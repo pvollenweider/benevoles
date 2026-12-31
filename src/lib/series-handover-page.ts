@@ -59,7 +59,7 @@ export function refusalText(reason: HandoverRefusal, t: HandoverTexts): string {
 
 /** What to correct in a field or an answer; `french` when only the server's sentence can say it. */
 export function profileErrorText(e: HandoverProfileError, t: HandoverTexts, tErrors: SignupErrorTexts): { text: string; french: boolean } {
-  if ("questionId" in e) return e.question !== undefined && e.problem ? { text: answerProblemText(e.question, e.problem, tErrors), french: false } : { text: e.message, french: true }
+  if ("questionId" in e) return { text: answerProblemText(e.question, e.problem, tErrors), french: false }
   return e.code && t.has(`profile.${e.code}`) ? { text: t(`profile.${e.code}`, { max: String(e.max) }), french: false } : { text: e.message, french: true }
 }
 

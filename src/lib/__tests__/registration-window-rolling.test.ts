@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { addDays, notOpenYetMessage, openHorizonDay, shiftOpenForSignup, shiftOpensOn } from "@/lib/registration-window"
+import { addDays, openHorizonDay, shiftOpenForSignup, shiftOpensOn } from "@/lib/registration-window"
+import { notOpenYetRefusal } from "@/lib/signup-eligibility"
 
 describe("rolling opening window (#1922)", () => {
   it("opens everything without a setting", () => {
@@ -36,7 +37,7 @@ describe("rolling opening window (#1922)", () => {
 
   it("says when a shift beyond the window opens", () => {
     expect(shiftOpensOn("2027-05-10", 6)).toBe("2027-03-29")
-    expect(notOpenYetMessage("Caisse", "2027-03-29")).toBe("Le créneau \"Caisse\" n'est pas encore ouvert aux inscriptions : il ouvre le lundi 29 mars. Recharge la page.")
+    expect(notOpenYetRefusal("Caisse", "2027-03-29").body.error).toBe("Le créneau \"Caisse\" n'est pas encore ouvert aux inscriptions : il ouvre le lundi 29 mars. Recharge la page.")
   })
 })
 

@@ -29,12 +29,6 @@ export function formatNumericCalendarDay(date: Date | string): string {
   return dateText(d, "fr", { timeZone: "UTC" })
 }
 
-/** « Le créneau « Bar » est ouvert à partir de 18 ans. »: shown when the person is too young for these shifts. */
-export function minimumAgeText(shifts: { label: string; minAge: number | null }[]): string {
-  if (shifts.length === 1) return `Le créneau « ${shifts[0].label} » est ouvert à partir de ${shifts[0].minAge} ans.`
-  return `Ces créneaux ont un âge minimum : ${shifts.map((s) => `${s.label} (${s.minAge} ans)`).join(", ")}.`
-}
-
 /** The same calendar day as « 1er juin 2026 », read in UTC too (#1581): an event's start and end days. */
 export function formatShortDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date

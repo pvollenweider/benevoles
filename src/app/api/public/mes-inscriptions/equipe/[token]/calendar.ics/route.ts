@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -11,6 +12,9 @@ import { FEED_REFRESH_HOURS, calendarFeedKeyFromEnv, parseTeamCalendarFeedToken,
 import { buildTeamCalendar, teamCalendarEntries, TEAM_CALENDAR_PAST_DAYS } from "@/lib/team-calendar"
 import { localToday } from "@/lib/volunteer-hours"
 import { TOKEN_MISS_RETRY_AFTER, recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("accountAnswers")
 
 /**
  * GET /api/public/mes-inscriptions/equipe/<token>/calendar.ics (#1938): the organisers' calendar
@@ -31,18 +35,18 @@ const HEADERS = {
 
 const text = (body: string, status: number, extra: Record<string, string> = {}) =>
   new NextResponse(body, { status, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8", ...extra } })
-const tooManyAttempts = () => text("Trop de tentatives.", 429, { "Retry-After": String(TOKEN_MISS_RETRY_AFTER) })
+const tooManyAttempts = () => text(common("tooMany"), 429, { "Retry-After": String(TOKEN_MISS_RETRY_AFTER) })
 
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
   if (await tokenLookupsBlocked(req, undefined, "calendar")) return tooManyAttempts()
 
   const { token } = await params
   const key = calendarFeedKeyFromEnv()
-  if (!key) return text("Calendrier indisponible.", 503)
+  if (!key) return text(say("calendarFeed.unavailable"), 503)
   const parsed = parseTeamCalendarFeedToken(token, key)
   if (!parsed) {
     await recordTokenMiss(req, undefined, "calendar")
-    return text("Calendrier introuvable.", 404)
+    return text(say("calendarFeed.notFound"), 404)
   }
   if (!(await tokenUseAllowed(`team-calendar-feed:${parsed.adminUserId}`, "calendar"))) return tooManyAttempts()
 
@@ -61,7 +65,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     admin.role === "super_admin" ||
     !hasLevel(admin.role, "organizer")
   ) {
-    return text("Ce calendrier n'est plus disponible : l'adresse a été remplacée ou arrêtée.", 410)
+    return text(say("calendarFeed.gone"), 410)
   }
   const { organization } = admin
   const organizationId = admin.organizationId!

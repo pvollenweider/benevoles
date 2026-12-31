@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
+import { frenchRefusal } from "@/lib/signup-refusal-answer"
 import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
 import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
 import { NextResponse } from "next/server"
@@ -18,8 +20,10 @@ import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGat
 import { frenchWorkload, workloadRefusalBody } from "@/lib/workload-answer"
 import { workloadRefusalOf } from "@/lib/workload-refusal"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
-import { answerConditionRefusal, answerValuesMatch, reservedAnswerConditions } from "@/lib/role-answer"
+import { answerValuesMatch, reservedAnswerConditions } from "@/lib/role-answer"
 import { formatNumericCalendarDay } from "@/lib/utils"
+
+const page = frenchAnswers("waitlistOffer")
 
 /**
  * Accepts a spot offered from the waitlist. POST only (#1044): the offer email's link opens a
@@ -28,7 +32,7 @@ import { formatNumericCalendarDay } from "@/lib/utils"
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const rl = await rateLimit(getClientIp(_req), "waitlist-confirm", 10, 60 * 60 * 1000)
-  if (!rl.ok) return NextResponse.json({ error: "Trop d'essais en peu de temps. Réessaie dans un moment.", code: "rate_limited" }, { status: 429 })
+  if (!rl.ok) return NextResponse.json({ error: page("errors.rate_limited"), code: "rate_limited" }, { status: 429 })
 
   const { token } = await params
 
@@ -47,7 +51,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   if (!orgLinksOpen(reg.event.organization)) return orgUnavailableResponse()
 
   if (reg.waitingExpiresAt && reg.waitingExpiresAt < new Date()) {
-    return NextResponse.json({ error: "Ce lien a expiré. La place a été proposée à quelqu'un d'autre.", code: "offer_expired" }, { status: 410 })
+    return NextResponse.json({ error: page("errors.offer_expired"), code: "offer_expired" }, { status: 410 })
   }
 
   // Answer condition (#962), on the volunteer's stored answer: an offer made before their answer
@@ -63,7 +67,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     })
     if (!answerValuesMatch(condition, answer?.values)) {
       const question = await prisma.eventQuestion.findFirst({ where: { id: condition.questionId, eventId: reg.eventId }, select: { label: true } })
-      return NextResponse.json({ error: answerConditionRefusal(question?.label ?? condition.questionId, condition.answers) }, { status: 403 })
+      return NextResponse.json({ error: frenchRefusal({ code: "conditions", conditions: [{ question: question?.label ?? condition.questionId, answers: condition.answers }] }) }, { status: 403 })
     }
   }
 
@@ -184,7 +188,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
   return NextResponse.json({ success: true, editToken: token, requested: next === "requested" })
 }
 
-const offerGone = () => NextResponse.json({ error: "Ce lien ne fonctionne plus : la réponse est déjà donnée, ou le délai est passé.", code: "offer_gone" }, { status: 404 })
+const offerGone = () => NextResponse.json({ error: page("errors.offer_gone"), code: "offer_gone" }, { status: 404 })
 
 /** The offered place clashes with a mission the person holds (#1783); the offer stays. */
 class WaitlistOverlapError extends Error {

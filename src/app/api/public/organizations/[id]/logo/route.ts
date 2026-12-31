@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { auth } from "@/auth"
 import { canPublish } from "@/lib/org-approval"
 import { prisma } from "@/lib/prisma"
 import { etagMatches, logoCacheControl, logoEtag } from "@/lib/org-logo"
 import { isOrgAccountRole } from "@/lib/permissions"
+
+const say = frenchAnswers("volunteerAnswers")
 
 /**
  * GET /api/public/organizations/[id]/logo?v=<version> (#300): the organization's logo, from the
@@ -24,7 +27,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: { organizationId: id, organization: { active: true } },
     select: { data: true, mimeType: true, hash: true, organization: { select: { publicationApprovedAt: true } } },
   })
-  const notFound = () => new Response("Logo introuvable", {
+  const notFound = () => new Response(say("logoNotFound"), {
     status: 404,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
   })
