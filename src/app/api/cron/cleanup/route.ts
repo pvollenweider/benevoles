@@ -34,6 +34,7 @@ import { FRONT_DESK_ROLE } from "@/lib/permissions"
 import { pruneMcpAuthorisations } from "@/lib/mcp-oauth-store"
 import { trimEndChars } from "@/lib/trim-chars"
 import { createStepRunner } from "@/lib/cleanup-steps"
+import { frenchOperatorStats } from "@/lib/operator-stats-answer"
 
 export const dynamic = "force-dynamic"
 
@@ -410,7 +411,7 @@ async function run(req: Request) {
   return {
     runAt: now.toISOString(),
     failedSteps,
-    observed: { inactivity, pastEvents, pastEventsSummary: pastEvents ? pastEventSummary(pastEvents, pastEventRetentionMode()) : null },
+    observed: { inactivity, pastEvents, pastEventsSummary: pastEvents ? pastEventSummary(frenchOperatorStats, pastEvents, pastEventRetentionMode()) : null },
     pastEventRetention: { mode: pastEventRetentionMode(), ...pastEventsDone },
     inactivityCheck: { mode: inactivityRun, ...(inactivityDone ?? {}) },
     tokenEncryption,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { FeedbackSummaryRow } from "./video-feedback"
-import type { SortLabel, SortValue } from "./table-sort"
+import type { SortValue } from "./table-sort"
 
 /**
  * The sortable columns of the super admin tables (#820) and each row's sort key. The sort
@@ -14,16 +14,6 @@ import type { SortLabel, SortValue } from "./table-sort"
 export const ORG_SORT_COLS = ["nom", "slug", "etat", "activite", "creation", "evenements", "admins", "membres"] as const
 export type OrgSortCol = (typeof ORG_SORT_COLS)[number]
 
-export const ORG_SORT_LABELS: Record<OrgSortCol, SortLabel> = {
-  nom: "nom",
-  slug: "slug",
-  etat: { name: "état", asc: "des actives aux suspendues", desc: "des suspendues aux actives" },
-  activite: { name: "activité", asc: "des plus actives aux sans événement", desc: "des sans événement aux plus actives" },
-  creation: { name: "date de création", asc: "de la plus ancienne à la plus récente", desc: "de la plus récente à la plus ancienne" },
-  evenements: "événements",
-  admins: "admins",
-  membres: "membres",
-}
 
 export type OrgRow = {
   name: string
@@ -40,13 +30,7 @@ export type OrgRow = {
 
 export type OrgState = "active" | "pending" | "deactivated" | "suspended"
 
-/** What the « État » column says, in the order a sort by state follows. */
-export const ORG_STATE_LABELS: Record<OrgState, string> = {
-  active: "Active",
-  pending: "En attente de validation",
-  deactivated: "Désactivée",
-  suspended: "Suspendue",
-}
+/** The order a sort by state follows; the words are `states` of messages/fr/operator/operator-orgs.json. */
 const ORG_STATE_RANK: Record<OrgState, number> = { active: 0, pending: 1, deactivated: 2, suspended: 3 }
 
 /** An organisation's state: suspended (#810) or deactivated, or active and waiting for validation, or active. */
@@ -74,14 +58,6 @@ export function orgSortKey(org: OrgRow, col: OrgSortCol): SortValue {
 export const VIDEO_SORT_COLS = ["video", "revision", "oui", "non", "total", "utile"] as const
 export type VideoSortCol = (typeof VIDEO_SORT_COLS)[number]
 
-export const VIDEO_SORT_LABELS: Record<VideoSortCol, SortLabel> = {
-  video: "vidéo",
-  revision: "révision",
-  oui: "oui",
-  non: "non",
-  total: "total",
-  utile: "pourcentage utile",
-}
 
 /** Share of « Oui », rounded to the unit; null without any answer (not 0 %: nobody said no). */
 export function usefulPercent(row: Pick<FeedbackSummaryRow, "yes" | "total">): number | null {

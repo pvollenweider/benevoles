@@ -8,8 +8,8 @@ import { useId, useState } from "react"
 import Link from "next/link"
 import SortTh from "@/components/admin/members/SortTh"
 import { announce } from "@/lib/announce"
-import { VIDEO_SORT_LABELS, usefulPercent, videoSortKey, type VideoSortCol } from "@/lib/super-admin-tables"
-import { nextSort, sortAnnouncement, sortRows, urlWithSort, type SortState } from "@/lib/table-sort"
+import { usefulPercent, videoSortKey, type VideoSortCol } from "@/lib/super-admin-tables"
+import { nextSort, sortAnnouncementKey, sortRows, urlWithSort, type SortState } from "@/lib/table-sort"
 import type { FeedbackSummaryRow } from "@/lib/video-feedback"
 
 /**
@@ -27,7 +27,7 @@ export default function VideoFeedbackTable({ rows, initialSort }: { rows: Feedba
     const next = nextSort(sort, col)
     setSort(next)
     window.history.replaceState(null, "", urlWithSort(window.location.href, next))
-    announce(setSortStatus, sortAnnouncement(next, VIDEO_SORT_LABELS))
+    announce(setSortStatus, t(sortAnnouncementKey(next)))
   }
 
   const th = { sortCol: sort.col, sortDir: sort.dir, onSort: toggleSort }

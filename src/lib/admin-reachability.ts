@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { addressStatus, type AddressOutcomeInput } from "./address-status"
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"operatorInactivityStatus">>
 
 /**
  * Whether anyone can still read an organisation's emails (#811): its active administrators, and
@@ -30,16 +33,14 @@ export function noReachableAdmin(r: AdminReachability): boolean {
 }
 
 /** Sentence added to the operator's last-reminder alert when nobody can read it; empty otherwise. */
-export function unreachableNote(r: AdminReachability): string {
-  if (r.active === 0) return " Aucun organisateur actif : à contacter autrement."
-  if (noReachableAdmin(r)) return " Aucun organisateur joignable (adresses refusées) : à contacter autrement."
-  return ""
+export function unreachableNote(t: Texts, r: AdminReachability): string {
+  if (r.active === 0) return ` ${t("alerts.noAdmin")}`
+  return noReachableAdmin(r) ? ` ${t("alerts.refused")}` : ""
 }
 
 /** Short wording for the report, next to the number of active administrators; null when all is fine. */
-export function reachabilityNote(r: AdminReachability): string | null {
-  if (r.active === 0) return "aucun organisateur actif"
-  if (noReachableAdmin(r)) return r.active === 1 ? "adresse refusée : organisateur injoignable" : "toutes les adresses refusées : aucun organisateur joignable"
-  if (r.toVerify > 0) return `dont ${r.toVerify} adresse${r.toVerify > 1 ? "s" : ""} à vérifier`
-  return null
+export function reachabilityNote(t: Texts, r: AdminReachability): string | null {
+  if (r.active === 0) return t("reach.noAdmin")
+  if (noReachableAdmin(r)) return t(r.active === 1 ? "reach.refusedOne" : "reach.refusedAll")
+  return r.toVerify > 0 ? t("reach.toVerify", { count: r.toVerify }) : null
 }

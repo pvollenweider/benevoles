@@ -4,7 +4,6 @@
 import { describe, it, expect } from "vitest"
 import {
   AUTO_APPROVAL_DAILY_CEILING,
-  AUTO_APPROVAL_EXPLANATION,
   EMPTY_AUTO_APPROVAL,
   addCalendarDays,
   autoApprovalActivationCutoff,
@@ -20,12 +19,15 @@ import {
   autoApprovalStateSentence,
   awaitsAutoApprovalReview,
   autoApprovalStoredBudgetUsed,
-  autoApprovalUntilError,
   autoApprovalView,
   parseAutoApprovalValue,
   readAutoApprovalStored,
   type AutoApprovalCandidate,
 } from "@/lib/auto-approval"
+import { autoApprovalUntilError } from "@/lib/auto-approval-answer"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorSignup")
 
 const ZURICH = "Europe/Zurich"
 const on = (until: string, extra: Record<string, unknown> = {}) => ({
@@ -87,23 +89,23 @@ describe("the chosen end day", () => {
   it("accepts today and today + 30, refuses + 31 and the past", () => {
     expect(autoApprovalDayInZone(now, ZURICH)).toBe("2026-11-16")
     expect(autoApprovalMaxDay(now, ZURICH)).toBe("2026-12-16")
-    expect(autoApprovalUntilError("2026-11-16", now, ZURICH)).toBeNull()
-    expect(autoApprovalUntilError("2026-12-16", now, ZURICH)).toBeNull()
-    expect(autoApprovalUntilError("2026-12-17", now, ZURICH)).toBe("Choisissez une date entre aujourd'hui et le 16 décembre 2026.")
-    expect(autoApprovalUntilError("2026-11-15", now, ZURICH)).toBe("Choisissez une date entre aujourd'hui et le 16 décembre 2026.")
+    expect(autoApprovalUntilError("2026-11-16", now)).toBeNull()
+    expect(autoApprovalUntilError("2026-12-16", now)).toBeNull()
+    expect(autoApprovalUntilError("2026-12-17", now)).toBe("Choisissez une date entre aujourd'hui et le 16 décembre 2026.")
+    expect(autoApprovalUntilError("2026-11-15", now)).toBe("Choisissez une date entre aujourd'hui et le 16 décembre 2026.")
   })
 
   it("names the missing or malformed day", () => {
-    expect(autoApprovalUntilError("", now, ZURICH)).toBe("Indiquez une date de fin.")
-    expect(autoApprovalUntilError("16/11/2026", now, ZURICH)).toBe("Indiquez une date de fin.")
-    expect(autoApprovalUntilError(null, now, ZURICH)).toBe("Indiquez une date de fin.")
+    expect(autoApprovalUntilError("", now)).toBe("Indiquez une date de fin.")
+    expect(autoApprovalUntilError("16/11/2026", now)).toBe("Indiquez une date de fin.")
+    expect(autoApprovalUntilError(null, now)).toBe("Indiquez une date de fin.")
   })
 
   it("counts the operator's day, not the UTC day", () => {
     // 23:30 UTC on the 16th is already the 17th in Zurich.
     expect(autoApprovalDayInZone(new Date("2026-11-16T23:30:00Z"), ZURICH)).toBe("2026-11-17")
     expect(autoApprovalMaxDay(new Date("2026-11-16T23:30:00Z"), ZURICH)).toBe("2026-12-17")
-    expect(autoApprovalUntilError("2026-11-16", new Date("2026-11-16T23:30:00Z"), ZURICH)).not.toBeNull()
+    expect(autoApprovalUntilError("2026-11-16", new Date("2026-11-16T23:30:00Z"))).not.toBeNull()
   })
 
   it("adds days across month and year boundaries", () => {
@@ -143,34 +145,34 @@ describe("the view of the section", () => {
     expect(view.today).toBe("2026-11-16")
     expect(view.maxUntil).toBe("2026-12-16")
     expect(view.maxUntilLabel).toBe("16 décembre 2026")
-    expect(autoApprovalStateSentence(view)).toBe("Activée jusqu'au 20 novembre 2026 inclus, par Opérateur le 1er novembre 2026 à 10:00.")
-    expect(autoApprovalCounterSentences(view)).toEqual(["Aujourd'hui : 3 sur 20", "Depuis l'activation : 12"])
-    expect(view.cutOffNotice).toBeNull()
+    expect(autoApprovalStateSentence(t, view)).toBe("Activée jusqu'au 20 novembre 2026 inclus, par Opérateur le 1er novembre 2026 à 10:00.")
+    expect(autoApprovalCounterSentences(t, view)).toEqual(["Aujourd'hui : 3 sur 20", "Depuis l'activation : 12"])
+    expect(view.cutOffUnseen).toBe(false)
   })
 
   it("shows the cut-off notice until it is dismissed, even after a deactivation", () => {
     const cut = { ...on("2026-11-20"), cutOffAt: "2026-11-16T09:30:00.000Z" }
     const cutView = autoApprovalView(cut, now, ZURICH)
-    expect(cutView.cutOffNotice).toMatch(/^Attention : coupée automatiquement le .* : plafond de 20 validations atteint\.$/)
+    expect(cutView).toMatchObject({ cutOffUnseen: true, cutOffLabel: "16 novembre 2026 à 10:30" })
     // The notice carries the cut-off explanation: the state line does not say it again.
-    expect(autoApprovalStateSentence(cutView)).toBe("Désactivée.")
+    expect(autoApprovalStateSentence(t, cutView)).toBe("Désactivée.")
     const dismissed = autoApprovalView({ ...cut, cutOffSeenAt: "2026-11-16T09:40:00.000Z" }, now, ZURICH)
-    expect(dismissed.cutOffNotice).toBeNull()
-    expect(autoApprovalStateSentence(dismissed)).toBe("Coupée automatiquement le 16 novembre 2026 à 10:30 : plafond de 20 validations atteint. Les nouveaux espaces restent en attente jusqu'à votre validation.")
+    expect(dismissed.cutOffUnseen).toBe(false)
+    expect(autoApprovalStateSentence(t, dismissed)).toBe("Coupée automatiquement le 16 novembre 2026 à 10:30 : plafond de 20 validations atteint. Les nouveaux espaces restent en attente jusqu'à votre validation.")
     expect(autoApprovalView({ ...cut, until: null }, now, ZURICH).state).toBe("off")
-    expect(autoApprovalView({ ...cut, until: null }, now, ZURICH).cutOffNotice).not.toBeNull()
+    expect(autoApprovalView({ ...cut, until: null }, now, ZURICH).cutOffUnseen).toBe(true)
   })
 
   it("says expired and off in plain words, without counters before the first activation", () => {
     const expired = autoApprovalView({ ...on("2026-11-10") }, now, ZURICH)
-    expect(autoApprovalStateSentence(expired)).toBe("Expirée le 10 novembre 2026 : les nouveaux espaces restent en attente jusqu'à votre validation.")
+    expect(autoApprovalStateSentence(t, expired)).toBe("Expirée le 10 novembre 2026 : les nouveaux espaces restent en attente jusqu'à votre validation.")
     const off = autoApprovalView(null, now, ZURICH)
-    expect(autoApprovalStateSentence(off)).toBe("Désactivée : les nouveaux espaces restent en attente jusqu'à votre validation.")
-    expect(autoApprovalCounterSentences(off)).toEqual([])
+    expect(autoApprovalStateSentence(t, off)).toBe("Désactivée : les nouveaux espaces restent en attente jusqu'à votre validation.")
+    expect(autoApprovalCounterSentences(t, off)).toEqual([])
   })
 
   it("keeps the operator's explanatory sentence", () => {
-    expect(AUTO_APPROVAL_EXPLANATION).toBe(
+    expect(t("auto.explanation")).toBe(
       "Tant qu'elle est activée, un espace créé par l'inscription est validé tout seul, 5 à 10 minutes après que son responsable a activé son compte, sans aucune vérification. Les espaces déjà en attente vous restent.",
     )
   })

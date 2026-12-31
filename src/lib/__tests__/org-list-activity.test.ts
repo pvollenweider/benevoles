@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest"
 import { eventActivity, eventActivityLabel, eventActivityRank, eventActivityTone, hasEventWithinDays, ownerActivation, ownerActivationLabel, ORG_ACTIVITY_FILTER_DAYS, type EventSpan } from "../org-list-activity"
 import { localToday } from "../volunteer-hours"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorOrgs")
 
 // Organisations list of the super admin (#1078): event activity and owner activation.
 
@@ -44,19 +47,19 @@ describe("eventActivity", () => {
 describe("eventActivityLabel", () => {
   const today = "2026-10-22"
   it("reads as a short sentence, with the year only when it is not this year's", () => {
-    expect(eventActivityLabel({ kind: "ongoing" }, today)).toBe("En cours")
-    expect(eventActivityLabel({ kind: "upcoming", startDate: "2026-11-12" }, today)).toBe("À venir le 12 nov.")
-    expect(eventActivityLabel({ kind: "upcoming", startDate: "2027-01-10" }, today)).toBe("À venir le 10 janv. 2027")
-    expect(eventActivityLabel({ kind: "past", endDate: "2026-03-04" }, today)).toBe("Dernier le 4 mars")
-    expect(eventActivityLabel({ kind: "past", endDate: "2025-05-03" }, today)).toBe("Dernier le 3 mai 2025")
-    expect(eventActivityLabel({ kind: "none" }, today)).toBe("Aucun événement")
+    expect(eventActivityLabel(t, { kind: "ongoing" }, today)).toBe("En cours")
+    expect(eventActivityLabel(t, { kind: "upcoming", startDate: "2026-11-12" }, today)).toBe("À venir le 12 nov.")
+    expect(eventActivityLabel(t, { kind: "upcoming", startDate: "2027-01-10" }, today)).toBe("À venir le 10 janv. 2027")
+    expect(eventActivityLabel(t, { kind: "past", endDate: "2026-03-04" }, today)).toBe("Dernier le 4 mars")
+    expect(eventActivityLabel(t, { kind: "past", endDate: "2025-05-03" }, today)).toBe("Dernier le 3 mai 2025")
+    expect(eventActivityLabel(t, { kind: "none" }, today)).toBe("Aucun événement")
   })
 
   it("says the delay in words within 7 days, so the amber pill never carries it by colour alone", () => {
-    expect(eventActivityLabel({ kind: "upcoming", startDate: "2026-10-23" }, today)).toBe("Demain, le 23 oct.")
-    expect(eventActivityLabel({ kind: "upcoming", startDate: "2026-10-25" }, today)).toBe("Dans 3 jours, le 25 oct.")
-    expect(eventActivityLabel({ kind: "upcoming", startDate: "2026-10-29" }, today)).toBe("Dans 7 jours, le 29 oct.")
-    expect(eventActivityLabel({ kind: "upcoming", startDate: "2026-10-30" }, today)).toBe("À venir le 30 oct.")
+    expect(eventActivityLabel(t, { kind: "upcoming", startDate: "2026-10-23" }, today)).toBe("Demain, le 23 oct.")
+    expect(eventActivityLabel(t, { kind: "upcoming", startDate: "2026-10-25" }, today)).toBe("Dans 3 jours, le 25 oct.")
+    expect(eventActivityLabel(t, { kind: "upcoming", startDate: "2026-10-29" }, today)).toBe("Dans 7 jours, le 29 oct.")
+    expect(eventActivityLabel(t, { kind: "upcoming", startDate: "2026-10-30" }, today)).toBe("À venir le 30 oct.")
   })
 })
 
@@ -129,12 +132,12 @@ describe("ownerActivation", () => {
 describe("ownerActivationLabel", () => {
   const now = new Date("2026-10-22T10:00:00Z")
   it("says nothing when an owner is active, the expiry date in the organisation's zone otherwise", () => {
-    expect(ownerActivationLabel({ kind: "active" }, now, "Europe/Zurich")).toBeNull()
-    expect(ownerActivationLabel({ kind: "pending", expiresAt: new Date("2026-10-29T09:00:00Z") }, now, "Europe/Zurich")).toBe("Lien d'activation valable jusqu'au 29 oct.")
+    expect(ownerActivationLabel(t, { kind: "active" }, now, "Europe/Zurich")).toBeNull()
+    expect(ownerActivationLabel(t, { kind: "pending", expiresAt: new Date("2026-10-29T09:00:00Z") }, now, "Europe/Zurich")).toBe("Lien d'activation valable jusqu'au 29 oct.")
     // 23:30 UTC on 2 November is already 3 November in Zurich.
-    expect(ownerActivationLabel({ kind: "expired", expiresAt: new Date("2026-11-02T23:30:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 3 nov.)")
-    expect(ownerActivationLabel({ kind: "expired", expiresAt: new Date("2025-12-01T12:00:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 1er déc. 2025)")
-    expect(ownerActivationLabel({ kind: "expired", expiresAt: null }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé")
-    expect(ownerActivationLabel({ kind: "none" }, now, "Europe/Zurich")).toBe("Aucun compte propriétaire")
+    expect(ownerActivationLabel(t, { kind: "expired", expiresAt: new Date("2026-11-02T23:30:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 3 nov.)")
+    expect(ownerActivationLabel(t, { kind: "expired", expiresAt: new Date("2025-12-01T12:00:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 1er déc. 2025)")
+    expect(ownerActivationLabel(t, { kind: "expired", expiresAt: null }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé")
+    expect(ownerActivationLabel(t, { kind: "none" }, now, "Europe/Zurich")).toBe("Aucun compte propriétaire")
   })
 })

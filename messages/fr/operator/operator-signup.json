@@ -29,7 +29,22 @@
     "hint": "Dernier jour inclus. Au plus tard le {max} ({days} jours au plus).",
     "saveDate": "Enregistrer la date de fin",
     "cancel": "Annuler",
-    "review": "Voir les espaces validés automatiquement, à relire"
+    "review": "Voir les espaces validés automatiquement, à relire",
+    "explanation": "Tant qu'elle est activée, un espace créé par l'inscription est validé tout seul, 5 à 10 minutes après que son responsable a activé son compte, sans aucune vérification. Les espaces déjà en attente vous restent.",
+    "invalid": "Réglage illisible : l'option est désactivée. Réactivez-la pour repartir d'un état propre.",
+    "untilRefused": "Cette date de fin ne serait pas lue comme une option active. Choisissez une autre date.",
+    "ceilingReached": "Le plafond de {count} validations automatiques est atteint pour aujourd'hui. Vous pourrez réactiver l'option demain.",
+    "hostedOnly": "La validation automatique n'existe que sur le service hébergé.",
+    "cutOff": "Attention : coupée automatiquement le {date} : plafond de {count} validations atteint.",
+    "state": {
+      "on": "Activée jusqu'au {end} inclus{named, select, yes {, par {by}} other {}}{dated, select, yes { le {at}} other {}}.",
+      "expired": "Expirée le {end} : les nouveaux espaces restent en attente jusqu'à votre validation.",
+      "cutOffSeen": "Coupée automatiquement le {date} : plafond de {count} validations atteint. Les nouveaux espaces restent en attente jusqu'à votre validation.",
+      "cutOff": "Désactivée.",
+      "off": "Désactivée : les nouveaux espaces restent en attente jusqu'à votre validation."
+    },
+    "today": "Aujourd'hui : {count} sur {ceiling}",
+    "total": "Depuis l'activation : {count}"
   },
   "block": {
     "failed": "L'entrée n'a pas été ajoutée.",

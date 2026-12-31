@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -15,24 +16,27 @@ import { usePathname } from "next/navigation"
 // interactive-menu conventions. Closes like UserMenu (#589, #590): on a pointerdown outside (a tap
 // on a tablet fires no mousedown on non-clickable content) and when focus moves out of the menu.
 export const SUPER_ADMIN_ITEMS = [
-  { href: "/super-admin/organizations", label: "Organisations" },
-  { href: "/super-admin/stats", label: "Statistiques" },
-  { href: "/super-admin/blocklist", label: "Inscriptions et blocage" },
-  { href: "/super-admin/beta", label: "Fonctions bêta" },
-  { href: "/super-admin/journal", label: "Journal de l'opérateur" },
-  { href: "/super-admin/inactivity", label: "Organisations bientôt inactives" },
-  { href: "/super-admin/health", label: "Santé du service" },
-  { href: "/super-admin/product-updates", label: "Communications admin" },
-  { href: "/super-admin/video-feedback", label: "Avis sur les vidéos" },
-]
+  { href: "/super-admin/organizations", key: "organizations" },
+  { href: "/super-admin/stats", key: "stats" },
+  { href: "/super-admin/blocklist", key: "blocklist" },
+  { href: "/super-admin/beta", key: "beta" },
+  { href: "/super-admin/journal", key: "journal" },
+  { href: "/super-admin/inactivity", key: "inactivity" },
+  { href: "/super-admin/health", key: "health" },
+  { href: "/super-admin/product-updates", key: "productUpdates" },
+  { href: "/super-admin/video-feedback", key: "videoFeedback" },
+] as const
+
+type Texts = ReturnType<typeof useTranslations<"adminNavigation">>
 
 /** An item's label: « Organisations » says how many spaces wait for a validation (#810). */
-export function superAdminItemLabel(item: { href: string; label: string }, pendingSpaces: number): string {
-  if (item.href !== "/super-admin/organizations" || pendingSpaces <= 0) return item.label
-  return `${item.label} (${pendingSpaces} en attente)`
+export function superAdminItemLabel(t: Texts, key: (typeof SUPER_ADMIN_ITEMS)[number]["key"], pendingSpaces: number): string {
+  if (key === "organizations" && pendingSpaces > 0) return t("operator.organizationsWaiting", { count: pendingSpaces })
+  return t(`operator.links.${key}`)
 }
 
 export default function SuperAdminMenu({ pendingSpaces = 0 }: { pendingSpaces?: number }) {
+  const t = useTranslations("adminNavigation")
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -103,13 +107,13 @@ export default function SuperAdminMenu({ pendingSpaces = 0 }: { pendingSpaces?: 
           isActive ? "bg-purple-600 text-white" : "bg-purple-100 text-purple-700 hover:bg-purple-200"
         }`}
       >
-        Super Admin
+        {t("operator.button")}
         {/* A space keeps the badge apart from « Super Admin » in the button's name. */}
         {pendingSpaces > 0 && " "}
         {pendingSpaces > 0 && (
           <span className="rounded-full bg-amber-200 text-amber-950 px-1.5 tabular-nums">
             <span aria-hidden="true">{pendingSpaces}</span>
-            <span className="sr-only">{`${pendingSpaces} espace${pendingSpaces > 1 ? "s" : ""} en attente`}</span>
+            <span className="sr-only">{t("operator.waiting", { count: pendingSpaces })}</span>
           </span>
         )}
         <span aria-hidden="true" className={`motion-safe:transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
@@ -120,7 +124,7 @@ export default function SuperAdminMenu({ pendingSpaces = 0 }: { pendingSpaces?: 
           id={menuId}
           ref={menuRef}
           role="menu"
-          aria-label="Menu super admin"
+          aria-label={t("operator.label")}
           className="absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-50"
         >
           {SUPER_ADMIN_ITEMS.map((item) => {
@@ -136,7 +140,7 @@ export default function SuperAdminMenu({ pendingSpaces = 0 }: { pendingSpaces?: 
                   current ? "text-purple-700 font-medium bg-purple-50" : "text-gray-700 hover:bg-gray-50"
                 }`}
               >
-                {superAdminItemLabel(item, pendingSpaces)}
+                {superAdminItemLabel(t, item.key, pendingSpaces)}
               </Link>
             )
           })}

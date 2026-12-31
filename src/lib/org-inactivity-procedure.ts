@@ -21,10 +21,11 @@ import { assessInactivity } from "@/lib/org-inactivity"
 import { clearProcedure } from "@/lib/org-inactivity-clear"
 import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
 import {
-  BLOCK_REASONS, decideProcedure, deadlineDay, STEP_LABELS, STEP_ORDER,
+  BLOCK_AFTER_DAYS, decideProcedure, deadlineDay, STEP_ORDER,
   type ProcedureDecision, type ProcedureInput, type StepKey, type StepRow,
 } from "@/lib/org-inactivity-steps"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
+import { frenchInactivity } from "@/lib/org-inactivity-answer"
 
 /**
  * The periodic check of inactive organisations with `ORG_INACTIVITY=on` (#811, #1114), run by the
@@ -210,7 +211,7 @@ const adminsOf = (db: Tx, organizationId: string): Promise<Admin[]> =>
 
 const hashOf = (email: string) => addressHash(email, env.AUTH_SECRET)
 
-async function queueStep(facts: Facts, key: StepKey, plannedAt: Date, now: Date, reachability: Parameters<typeof unreachableNote>[0]): Promise<void> {
+async function queueStep(facts: Facts, key: StepKey, plannedAt: Date, now: Date, reachability: Parameters<typeof unreachableNote>[1]): Promise<void> {
   const o = facts.org
   const timeZone = facts.timeZone
   const previous = facts.current
@@ -250,8 +251,8 @@ async function queueStep(facts: Facts, key: StepKey, plannedAt: Date, now: Date,
   if (key === "last") {
     await notifyOperator({
       key: `inactivity-last:${o.id}:${now.toISOString().slice(0, 10)}`,
-      title: `${siteName()} : espace bientôt désactivé`,
-      message: `${plainLabel(o.name)} : dernier rappel mis en file d'attente pour ${admins.length} organisateur${admins.length > 1 ? "s" : ""}. Sans réponse, désactivation au plus tôt après le ${day(deadlineDay(plannedAt), timeZone, true)}, et seulement 15 jours après l'envoi effectif de ce rappel.${unreachableNote(reachability)}`,
+      title: frenchInactivity("alerts.last.title", { site: siteName() }),
+      message: frenchInactivity("alerts.last.message", { name: plainLabel(o.name), count: admins.length, date: day(deadlineDay(plannedAt), timeZone, true) }) + unreachableNote(frenchInactivity, reachability),
       priority: 3,
       url: `${APP_URL()}/super-admin/organizations/${o.slug}`,
     }).catch(reportError("cleanup.inactivity_operator_alert"))
@@ -308,11 +309,16 @@ async function markBlocked(facts: Facts, decision: Extract<ProcedureDecision, { 
       changes: { reason: { from: null, to: decision.reason }, step: { from: null, to: decision.step } },
     },
   })
-  const step = decision.step ? `${STEP_LABELS[decision.step]} : ` : ""
+  const said = {
+    name: plainLabel(facts.org.name),
+    reason: frenchInactivity(`reasons.${decision.reason}`, { days: BLOCK_AFTER_DAYS }),
+  }
   await notifyOperator({
     key: `inactivity-blocked:${facts.org.id}:${now.toISOString()}`,
-    title: `${siteName()} : vérification d'inactivité bloquée`,
-    message: `${plainLabel(facts.org.name)} : ${step}${BLOCK_REASONS[decision.reason]}. Pas de désactivation tant que c'est le cas : à traiter depuis la page de l'organisation.`,
+    title: frenchInactivity("alerts.blocked.title", { site: siteName() }),
+    message: decision.step
+      ? frenchInactivity("alerts.blocked.messageStep", { ...said, step: frenchInactivity(`messages.${decision.step}`) })
+      : frenchInactivity("alerts.blocked.message", said),
     priority: 3,
     url: `${APP_URL()}/super-admin/organizations/${facts.org.slug}`,
   }).catch(reportError("cleanup.inactivity_operator_alert"))

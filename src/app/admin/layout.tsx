@@ -57,7 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Printed admin pages (the certificate, #965) hold only their content: no navigation, banner or
   // grey page background on paper.
   return (
-    <ViewTexts>
+    <ViewTexts views={["adminNavigation"]}>
     <div className="min-h-screen bg-gray-50 print:min-h-0 print:bg-white">
       <SkipLink>{t("skip")}</SkipLink>
       <AdminNav userName={session.user?.name ?? t("account")} role={session.user?.role} orgName={orgName} pendingSpaces={pendingSpaces} />

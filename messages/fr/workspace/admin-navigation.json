@@ -1,0 +1,43 @@
+{
+  "label": "Navigation de l'administration",
+  "menu": "Menu",
+  "home": "Admin",
+  "links": {
+    "dashboard": "Tableau de bord",
+    "events": "Événements",
+    "members": "Membres",
+    "settings": "Paramètres"
+  },
+  "help": "Aide<span> (ouvre dans un nouvel onglet)</span>",
+  "search": {
+    "label": "Recherche globale",
+    "open": "Rechercher",
+    "keys": "Ctrl+K ou ⌘K",
+    "field": "Rechercher un bénévole, un événement ou un poste",
+    "placeholder": "Rechercher",
+    "submit": "Rechercher"
+  },
+  "account": {
+    "label": "Menu du compte",
+    "mine": "Mon compte",
+    "signOut": "Se déconnecter"
+  },
+  "operator": {
+    "button": "Super Admin",
+    "label": "Menu super admin",
+    "badge": "Super admin",
+    "waiting": "{count, plural, one {{count} espace en attente} other {{count} espaces en attente}}",
+    "organizationsWaiting": "Organisations ({count} en attente)",
+    "links": {
+      "organizations": "Organisations",
+      "stats": "Statistiques",
+      "blocklist": "Inscriptions et blocage",
+      "beta": "Fonctions bêta",
+      "journal": "Journal de l'opérateur",
+      "inactivity": "Organisations bientôt inactives",
+      "health": "Santé du service",
+      "productUpdates": "Communications admin",
+      "videoFeedback": "Avis sur les vidéos"
+    }
+  }
+}

@@ -13,7 +13,7 @@
  * - it is never erased by the nightly cleanup (data kept for the investigation): only the super
  *   admin's explicit deletion removes it.
  *
- * Pure: the route applies the result. Prisma-free, OrgDetail and OrgsManager read the labels.
+ * Pure: the route applies the result. Prisma-free, OrgDetail and OrgsManager read the state.
  */
 
 export const SUSPENSION_REASON_MIN = 3
@@ -35,12 +35,6 @@ export function orgStatus(org: OrgState): OrgStatus {
   return org.publicationApprovedAt === null || org.outboundEmailApprovedAt === null ? "pending" : "active"
 }
 
-export const ORG_STATUS_LABELS: Record<OrgStatus, string> = {
-  active: "Active",
-  pending: "En attente de validation",
-  inactive: "Désactivée",
-  suspended: "Suspendue",
-}
 
 export type SuspensionRequest = { active?: boolean; suspended?: boolean; suspensionReason?: string }
 

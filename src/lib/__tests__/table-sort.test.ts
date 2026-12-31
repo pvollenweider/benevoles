@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { nextSort, parseSortParam, sortAnnouncement, sortParam, sortRows, urlWithSort, type SortValue } from "../table-sort"
+import { nextSort, parseSortParam, sortAnnouncementKey, sortParam, sortRows, urlWithSort, type SortValue } from "../table-sort"
 
 // Sortable super admin tables (#820): the shared sort rules.
 
@@ -93,11 +93,10 @@ describe("sort in the URL", () => {
   })
 })
 
-describe("sortAnnouncement", () => {
-  const labels = { nom: "nom", membres: "membres" }
-  it("says the column and the direction in words", () => {
-    expect(sortAnnouncement({ col: "membres", dir: "desc" }, labels)).toBe("Trié par membres, décroissant")
-    expect(sortAnnouncement({ col: "nom", dir: "asc" }, labels)).toBe("Trié par nom, croissant")
-    expect(sortAnnouncement({ col: null, dir: "asc" }, labels)).toBe("Tri réinitialisé : ordre d'origine")
+describe("sortAnnouncementKey", () => {
+  it("names the sentence of the column and the direction", () => {
+    expect(sortAnnouncementKey({ col: "membres", dir: "desc" })).toBe("sort.membres.desc")
+    expect(sortAnnouncementKey({ col: "nom", dir: "asc" })).toBe("sort.nom.asc")
+    expect(sortAnnouncementKey({ col: null, dir: "asc" })).toBe("sort.reset")
   })
 })

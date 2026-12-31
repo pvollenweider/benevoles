@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { PAST_EVENT_NOTICE_DAYS, batchMonthStart, pastEventCutoff, pastEventRetentionMode, pastEventStep, pastEventSummary, pastEventTotals, type PastEventObservation } from "../past-event-retention"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorStats")
 
 const row = (over: Partial<PastEventObservation>): PastEventObservation => ({ organizationId: "o", organizationName: "O", events: 0, registrations: 0, members: 0, membersOnlyOld: 0, answers: 0, invites: 0, sectorLeaders: 0, ...over })
 
@@ -12,8 +15,8 @@ describe("past events, observation mode (#813)", () => {
   it("adds up the organisations, and says nothing is changed", () => {
     const totals = pastEventTotals([row({ organizationId: "a", events: 2, registrations: 40, members: 30, membersOnlyOld: 12 }), row({ organizationId: "b", events: 1, registrations: 1, members: 1 })])
     expect(totals).toMatchObject({ organizations: 2, events: 3, registrations: 41, members: 31, membersOnlyOld: 12 })
-    expect(pastEventSummary(totals)).toBe("3 événements terminés depuis plus de 3 ans dans 2 organisations : 41 inscriptions de 31 membres seraient anonymisées (aucune modification pour l'instant).")
-    expect(pastEventSummary(pastEventTotals([]))).toBe("Aucun événement terminé depuis plus de 3 ans.")
+    expect(pastEventSummary(t, totals)).toBe("3 événements terminés depuis plus de 3 ans dans 2 organisations : 41 inscriptions de 31 membres seraient anonymisées (aucune modification pour l'instant).")
+    expect(pastEventSummary(t, pastEventTotals([]))).toBe("Aucun événement terminé depuis plus de 3 ans.")
   })
 })
 
@@ -27,7 +30,7 @@ describe("past events, enforcement (#813, phase 2)", () => {
 
   it("says what is left to do once enforced", () => {
     const totals = pastEventTotals([row({ events: 1, registrations: 2, members: 2 })])
-    expect(pastEventSummary(totals, "enforce")).toBe("1 événement terminé depuis plus de 3 ans dans 1 organisation : 2 inscriptions de 2 membres restent à anonymiser (préavis de 30 jours, puis un lot par mois).")
+    expect(pastEventSummary(t, totals, "enforce")).toBe("1 événement terminé depuis plus de 3 ans dans 1 organisation : 2 inscriptions de 2 membres restent à anonymiser (préavis de 30 jours, puis un lot par mois).")
   })
 
   const day = (iso: string) => new Date(iso)

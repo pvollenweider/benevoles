@@ -187,10 +187,10 @@ describe("inactivity procedure, three confirmed messages (#1114)", () => {
     })
     expect(procedureView({ ...p, waiting: 0 }, night(31))).toMatchObject({
       steps: [{ state: "sent" }, { state: "blocked" }],
-      blocked: { reason: "undelivered" },
+      blocked: "undelivered",
     })
     const waitingNext = procedureView(input({ steps: [step("first", notice, night(0, 9), planned)], plannedAt: planned }), night(5))
-    expect(waitingNext.next).toEqual({ label: "2e rappel", at: new Date("2027-07-01T00:00:00Z") })
+    expect(waitingNext.next).toEqual({ step: "second", at: new Date("2027-07-01T00:00:00Z") })
   })
 })
 

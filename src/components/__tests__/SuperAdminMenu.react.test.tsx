@@ -3,11 +3,12 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup } from "@/i18n/testing-render"
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/super-admin/health" }))
 
 import SuperAdminMenu, { superAdminItemLabel } from "../admin/SuperAdminMenu"
+import { textsOf } from "@/i18n/testing"
 
 // The « Super Admin » menu in the admin top bar, aligned with UserMenu (#589, #590): it closes on
 // a tap outside (pointerdown, not mousedown, which a tablet does not fire on non-clickable
@@ -144,7 +145,7 @@ describe("SuperAdminMenu", () => {
     render(<SuperAdminMenu pendingSpaces={0} />)
     fireEvent.click(screen.getByRole("button", { name: "Super Admin" }))
     expect(screen.getByRole("menuitem", { name: "Organisations" })).toBeInTheDocument()
-    expect(superAdminItemLabel({ href: "/super-admin/stats", label: "Statistiques" }, 2)).toBe("Statistiques")
-    expect(superAdminItemLabel({ href: "/super-admin/organizations", label: "Organisations" }, 0)).toBe("Organisations")
+    expect(superAdminItemLabel(textsOf("adminNavigation"), "stats", 2)).toBe("Statistiques")
+    expect(superAdminItemLabel(textsOf("adminNavigation"), "organizations", 0)).toBe("Organisations")
   })
 })

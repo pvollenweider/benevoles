@@ -19,11 +19,6 @@ import { localDateTimeToUtc } from "./time-zone"
 export type StepKey = "first" | "second" | "last"
 export const STEP_ORDER: readonly StepKey[] = ["first", "second", "last"]
 
-export const STEP_LABELS: Record<StepKey, string> = {
-  first: "1er message « Souhaitez-vous conserver votre espace ? »",
-  second: "2e rappel",
-  last: "Dernier rappel",
-}
 
 /** Calendar days (UTC) between a message's confirmation and the next one: from the 30th day after it. */
 export const REMINDER_GAP_DAYS = 30
@@ -49,12 +44,6 @@ export type StepRow = {
 
 export type BlockReason = "legacy" | "no-recipient" | "undelivered" | "held"
 
-export const BLOCK_REASONS: Record<BlockReason, string> = {
-  legacy: "commencée avant le suivi des envois, aucun de ses messages n'est prouvé",
-  "no-recipient": "aucun organisateur avec une adresse email",
-  undelivered: "aucune copie acceptée par le serveur d'envoi (envois échoués ou annulés)",
-  held: `toujours en attente d'envoi après ${BLOCK_AFTER_DAYS} jours`,
-}
 
 export type ProcedureInput = {
   /** The organisation is due in the schedule (assessInactivity → « due »). */
@@ -210,32 +199,30 @@ export function inactivityCopyVerdict(
   return null
 }
 
-export type StepView = { step: StepKey; label: string; state: "queued" | "sent" | "blocked"; at: Date }
+export type StepView = { step: StepKey; state: "queued" | "sent" | "blocked"; at: Date }
 
-/** The procedure in words for the operator: each step queued, sent or blocked, and the real planned date. */
+/** The procedure as the operator reads it: each step queued, sent or blocked, and the real planned date. */
 export function procedureView(p: ProcedureInput, now: Date): {
   steps: StepView[]
-  blocked: { reason: BlockReason; text: string } | null
+  blocked: BlockReason | null
   /** Last day to answer (inside it), and the planned date itself, when known. */
   deadline: Date | null
   plannedAt: Date | null
   /** The next step and when it may be queued, if waiting for it. */
-  next: { label: string; at: Date } | null
+  next: { step: StepKey; at: Date } | null
 } {
   const decision = decideProcedure(p, now)
   const { ordered } = orderedSteps(p.steps)
-  const blocked = decision.action === "blocked" ? { reason: decision.reason, text: BLOCK_REASONS[decision.reason] } : null
+  const blocked = decision.action === "blocked" ? decision.reason : null
   const steps: StepView[] = ordered.map((s) => ({
     step: s.step,
-    label: STEP_LABELS[s.step],
     state: s.confirmedAt ? "sent" : blocked && decision.action === "blocked" && decision.step === s.step ? "blocked" : "queued",
     at: s.confirmedAt ?? s.queuedAt,
   }))
   const plannedAt = "plannedAt" in decision ? decision.plannedAt : p.plannedAt
-  let next: { label: string; at: Date } | null = null
+  let next: { step: StepKey; at: Date } | null = null
   if (decision.action === "wait" && decision.confirmed && decision.nextAt && decision.step !== "last") {
-    const key = STEP_ORDER[STEP_ORDER.indexOf(decision.step) + 1]
-    next = { label: STEP_LABELS[key], at: decision.nextAt }
+    next = { step: STEP_ORDER[STEP_ORDER.indexOf(decision.step) + 1], at: decision.nextAt }
   }
   return { steps, blocked, deadline: plannedAt ? deadlineDay(plannedAt) : null, plannedAt, next }
 }

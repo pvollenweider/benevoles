@@ -114,5 +114,11 @@
     "active": "Actif",
     "pending": "En attente d'activation"
   },
-  "frontDesk": "Comptes accueil : {count}"
+  "frontDesk": "Comptes accueil : {count}",
+  "status": {
+    "active": "Active",
+    "pending": "En attente de validation",
+    "inactive": "Désactivée",
+    "suspended": "Suspendue"
+  }
 }

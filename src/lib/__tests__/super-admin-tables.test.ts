@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { ORG_SORT_COLS, ORG_SORT_LABELS, VIDEO_SORT_COLS, VIDEO_SORT_LABELS, orgSortKey, orgState, usefulPercent, videoSortKey, type OrgRow } from "../super-admin-tables"
-import { sortAnnouncement, sortRows } from "../table-sort"
+import { ORG_SORT_COLS, VIDEO_SORT_COLS, orgSortKey, orgState, usefulPercent, videoSortKey, type OrgRow } from "../super-admin-tables"
+import { sortAnnouncementKey, sortRows } from "../table-sort"
 import { eventActivityRank } from "../org-list-activity"
 import type { FeedbackSummaryRow } from "../video-feedback"
+import { textsOf } from "@/i18n/testing"
 
 // Sortable super admin tables (#820): columns and sort keys.
 
@@ -60,21 +61,21 @@ describe("organisations sort", () => {
     ]
     expect(names(sortRows(byActivity, { col: "activite", dir: "asc" }, orgSortKey))).toEqual(["En cours", "À venir", "Passé", "Sans"])
     expect(names(sortRows(byActivity, { col: "activite", dir: "desc" }, orgSortKey))).toEqual(["Sans", "Passé", "À venir", "En cours"])
-    expect(sortAnnouncement({ col: "activite", dir: "asc" }, ORG_SORT_LABELS)).toBe("Trié par activité, des plus actives aux sans événement")
+    expect(textsOf("operatorOrgs")(sortAnnouncementKey({ col: "activite", dir: "asc" }))).toBe("Trié par activité, des plus actives aux sans événement")
   })
 
   it("sorts by creation date", () => {
     expect(names(sortRows(orgs, { col: "creation", dir: "asc" }, orgSortKey))[0]).toBe("Abeille")
   })
 
-  it("has a label for every column", () => {
-    for (const col of ORG_SORT_COLS) expect(ORG_SORT_LABELS[col]).toBeTruthy()
+  it("has a sentence for every column and direction", () => {
+    for (const col of ORG_SORT_COLS) for (const dir of ["asc", "desc"] as const) expect(textsOf("operatorOrgs")(sortAnnouncementKey({ col, dir }))).toMatch(/^Trié par /)
   })
 
   it("says which end comes first for a date or a state", () => {
-    expect(sortAnnouncement({ col: "creation", dir: "desc" }, ORG_SORT_LABELS)).toBe("Trié par date de création, de la plus récente à la plus ancienne")
-    expect(sortAnnouncement({ col: "etat", dir: "asc" }, ORG_SORT_LABELS)).toBe("Trié par état, des actives aux suspendues")
-    expect(sortAnnouncement({ col: "membres", dir: "desc" }, ORG_SORT_LABELS)).toBe("Trié par membres, décroissant")
+    expect(textsOf("operatorOrgs")(sortAnnouncementKey({ col: "creation", dir: "desc" }))).toBe("Trié par date de création, de la plus récente à la plus ancienne")
+    expect(textsOf("operatorOrgs")(sortAnnouncementKey({ col: "etat", dir: "asc" }))).toBe("Trié par état, des actives aux suspendues")
+    expect(textsOf("operatorOrgs")(sortAnnouncementKey({ col: "membres", dir: "desc" }))).toBe("Trié par membres, décroissant")
   })
 })
 
@@ -106,7 +107,7 @@ describe("video feedback sort", () => {
     expect(videoSortKey(rows[1], "revision")).toBe(1)
   })
 
-  it("has a label for every column", () => {
-    for (const col of VIDEO_SORT_COLS) expect(VIDEO_SORT_LABELS[col]).toBeTruthy()
+  it("has a sentence for every column and direction", () => {
+    for (const col of VIDEO_SORT_COLS) for (const dir of ["asc", "desc"] as const) expect(textsOf("operatorVideos")(sortAnnouncementKey({ col, dir }))).toMatch(/^Trié par /)
   })
 })

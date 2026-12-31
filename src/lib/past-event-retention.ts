@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { plural } from "./plural"
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"operatorStats">>
 
 /**
  * Retention of past events' personal data inside active organisations (#813). Owner decisions
@@ -120,7 +122,8 @@ export function pastEventTotals(rows: readonly PastEventObservation[]): PastEven
 }
 
 /** One line for the cleanup's answer and the operator: what the rule would do today, or still has to do. */
-export function pastEventSummary(t: PastEventTotals, mode: PastEventRetentionMode = "observe"): string {
-  if (t.events === 0) return "Aucun événement terminé depuis plus de 3 ans."
-  return `${plural(t.events, "événement terminé", "événements terminés")} depuis plus de 3 ans dans ${plural(t.organizations, "organisation", "organisations")} : ${plural(t.registrations, "inscription", "inscriptions")} de ${plural(t.members, "membre", "membres")} ${mode === "enforce" ? "restent à anonymiser (préavis de 30 jours, puis un lot par mois)." : "seraient anonymisées (aucune modification pour l'instant)."}`
+export function pastEventSummary(t: Texts, totals: PastEventTotals, mode: PastEventRetentionMode = "observe"): string {
+  if (totals.events === 0) return t("past.summary.none")
+  const { events, organizations, registrations, members } = totals
+  return t(mode === "enforce" ? "past.summary.on" : "past.summary.observed", { events, organizations, registrations, members })
 }

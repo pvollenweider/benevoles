@@ -73,7 +73,7 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
 
   if (!org) notFound()
   const now = new Date()
-  const [tLimits, tLog, tBatch] = await Promise.all([getTranslations("operatorLimits"), getTranslations("emailLog"), getTranslations("sendBatches")])
+  const [tStatus, tLimits, tLog, tBatch] = await Promise.all([getTranslations("operatorInactivityStatus"), getTranslations("operatorLimits"), getTranslations("emailLog"), getTranslations("sendBatches")])
   const [cumulative, inactivity, limitHits, frontDeskCount, adminEmails] = await Promise.all([
     loadOrganizationCumulative(org.id),
     loadOrganizationInactivity(org.id, now),
@@ -96,7 +96,7 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
   const longDay = (day: string) => dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
   return (
-    <ViewTexts views={["operatorConfirmations", "operatorLimits", "operatorOrg"]}>
+    <ViewTexts views={["operatorConfirmations", "operatorLimits", "operatorOrg", "operatorUsage"]}>
       <OrgDetail
         org={{
           ...org,
@@ -117,7 +117,7 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
         inactivity={inactivity ? {
           orgId: org.id,
           // The procedure's dates in the organisation's own zone (#1114), said when it is not the default.
-          status: inactivityStatusText(inactivity, inactivityMode(), now, (d) => dateText(d, "fr", { timeZone: inactivity.timeZone, day: "numeric", month: "long", year: "numeric" }))
+          status: inactivityStatusText(tStatus, inactivity, inactivityMode(), now, (d) => dateText(d, "fr", { timeZone: inactivity.timeZone, day: "numeric", month: "long", year: "numeric" }))
             + (inactivity.procedure && inactivity.timeZone !== APP_TIME_ZONE ? ` ${t("inactivity.zone", { zone: inactivity.timeZone })}` : ""),
           postponed: inactivity.postponedUntil !== null && inactivity.postponedUntil.getTime() > now.getTime(),
           exempt: inactivity.exempt,

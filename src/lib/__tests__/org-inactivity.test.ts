@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { assessInactivity, erasureDate, erasureDue, ERASURE_AFTER_DEACTIVATION_DAYS, INACTIVITY_STEPS, inactivityMode, inactivitySince, inactivityStatusText, isMeaningfulWrite, isPostponeMonths, postponedUntil, type InactivityFacts } from "../org-inactivity"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("operatorInactivityStatus")
 
 const facts = (over: Partial<InactivityFacts> = {}): InactivityFacts => ({
   lastActivityAt: new Date("2025-01-15T10:00:00Z"), lastRetentionConfirmedAt: null, hasUpcomingEvent: false, everUsed: true, suspended: false, active: true, postponedUntil: null, exempt: false, ...over,
@@ -64,7 +67,7 @@ describe("periodic check of inactive organisations (#811)", () => {
     const day = (d: Date) => d.toISOString().slice(0, 10)
     const text = (over: Partial<InactivityFacts>, mode: "off" | "report" = "report") => {
       const f = facts(over)
-      return inactivityStatusText({ lastActivityAt: f.lastActivityAt, postponedUntil: f.postponedUntil, assessment: assessInactivity(f, now) }, mode, now, day)
+      return inactivityStatusText(t, { lastActivityAt: f.lastActivityAt, postponedUntil: f.postponedUntil, assessment: assessInactivity(f, now) }, mode, now, day)
     }
     expect(text({})).toBe("Dernière activité : le 2025-01-15. Premier email dû le 2026-07-15 ; étape atteinte : 2e rappel. Mode observation : rien n'est envoyé.")
     expect(text({ postponedUntil: new Date("2027-02-20T00:00:00Z") })).toBe("Dernière activité : le 2025-01-15. Reporté jusqu'au 2027-02-20. Premier email « Souhaitez-vous conserver votre espace ? » prévu le 2027-02-20.")
@@ -90,17 +93,17 @@ describe("periodic check of inactive organisations (#811)", () => {
     const at = new Date("2027-07-01T03:00:00Z")
     // Dates in the organisation's zone: the planned date is midnight in Zurich.
     const zurich = (d: Date) => d.toLocaleDateString("fr-CA", { timeZone: "Europe/Zurich" })
-    expect(inactivityStatusText({ lastActivityAt: facts().lastActivityAt, postponedUntil: null, assessment: assessInactivity(facts(), at), procedure }, "on", at, zurich))
+    expect(inactivityStatusText(t, { lastActivityAt: facts().lastActivityAt, postponedUntil: null, assessment: assessInactivity(facts(), at), procedure }, "on", at, zurich))
       .toBe("Dernière activité : le 2025-01-15. 1er message « Souhaitez-vous conserver votre espace ? » : envoyé le 2027-06-01 ; 2e rappel : en file d'attente depuis le 2027-07-01. Sans réponse d'ici le 2027-08-14 inclus, désactivation au plus tôt le 2027-08-15.")
     // Blocked: said as such, with what to do; in report mode the procedure is paused.
     const blocked = { ...procedure, waiting: 0 }
-    expect(inactivityStatusText({ lastActivityAt: facts().lastActivityAt, postponedUntil: null, assessment: assessInactivity(facts(), at), procedure: blocked }, "report", at, zurich))
+    expect(inactivityStatusText(t, { lastActivityAt: facts().lastActivityAt, postponedUntil: null, assessment: assessInactivity(facts(), at), procedure: blocked }, "report", at, zurich))
       .toBe("Dernière activité : le 2025-01-15. Procédure bloquée : aucune copie acceptée par le serveur d'envoi (envois échoués ou annulés). Pas de désactivation tant que c'est le cas (une acceptation tardive fait reprendre la procédure) : à traiter manuellement (vérifier les adresses des organisateurs, les contacter autrement, reporter la vérification ou l'exclure). 1er message « Souhaitez-vous conserver votre espace ? » : envoyé le 2027-06-01 ; 2e rappel : bloqué (en file d'attente depuis le 2027-07-01). Désactivation au plus tôt le 2027-08-15, une fois débloquée. Mode observation : la procédure est en pause, rien de plus n'est envoyé ni désactivé.")
     // An older procedure (no steps): never resumes on its own, so no promise of a resumption.
     const legacy = { ...procedure, steps: [], waiting: 0, plannedAt: null }
-    const legacyText = inactivityStatusText({ lastActivityAt: facts().lastActivityAt, postponedUntil: null, assessment: assessInactivity(facts(), at), procedure: legacy }, "on", at, zurich)
+    const legacyText = inactivityStatusText(t, { lastActivityAt: facts().lastActivityAt, postponedUntil: null, assessment: assessInactivity(facts(), at), procedure: legacy }, "on", at, zurich)
     expect(legacyText).toBe("Dernière activité : le 2025-01-15. Procédure bloquée : commencée avant le suivi des envois, aucun de ses messages n'est prouvé. Jamais de désactivation automatique pour elle : à traiter manuellement (vérifier les adresses des organisateurs, les contacter autrement, reporter la vérification ou l'exclure). Elle ne pourrait de toute façon pas être désactivée avant le 2027-08-16.")
-    expect(inactivityStatusText({ lastActivityAt: null, postponedUntil: null, assessment: { state: "excluded", reason: "deactivated" }, deactivatedAt: new Date("2027-08-15T03:00:00Z") }, "on", now, day))
+    expect(inactivityStatusText(t, { lastActivityAt: null, postponedUntil: null, assessment: { state: "excluded", reason: "deactivated" }, deactivatedAt: new Date("2027-08-15T03:00:00Z") }, "on", now, day))
       .toBe("Dernière activité : jamais mesurée. Désactivée faute de réponse le 2027-08-15 ; ses organisateurs peuvent la réactiver depuis la page de connexion.")
   })
 })
