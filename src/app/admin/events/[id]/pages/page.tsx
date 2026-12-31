@@ -52,7 +52,7 @@ export default async function EventPagesPage({ params }: { params: Promise<{ id:
   })
 
   return (
-    <ViewTexts views={["infoPages"]}>
+    <ViewTexts views={["eventConfirmations", "infoPages"]}>
     <div className="space-y-6">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>

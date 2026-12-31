@@ -82,7 +82,7 @@ export default async function SectorLeadersPage({ params }: { params: Promise<{ 
   const registeredVolunteers = [...byVolunteer.values()].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
-    <ViewTexts views={["sectorLeaders"]}>
+    <ViewTexts views={["planningConfirmations", "sectorLeaders"]}>
     <div className="space-y-6">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{adopted ? t("title") : LEGACY_LEADERS_TITLE}</h1>

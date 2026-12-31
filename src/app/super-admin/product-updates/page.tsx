@@ -27,7 +27,7 @@ export default async function ProductUpdatesPage() {
   const drafts = productUpdateDrafts(changelogReleases(), { siteName: siteName(), baseUrl: apexBaseUrl(), repositoryUrl: REPOSITORY_URL })
 
   return (
-    <ViewTexts views={["operatorUpdates"]}>
+    <ViewTexts views={["operatorConfirmations", "operatorUpdates"]}>
       <ProductUpdatesManager
         recipientCount={recipientCount}
         drafts={drafts}

@@ -96,7 +96,7 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
   const visibleOrgs = (activityFilter ? rows.filter((row) => row.keep) : rows).map((row) => row.org)
 
   return (
-    <ViewTexts views={["operatorLimits", "operatorOrgs"]}>
+    <ViewTexts views={["operatorConfirmations", "operatorLimits", "operatorOrgs"]}>
       <OrgsManager
         initialSort={parseSortParam(tri, ORG_SORT_COLS)}
         filter={reviewFilter}

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { INPUT_PART_WORDS, staleSentence, type InputPart } from "../proposal-config"
 import { assignmentSentence, gapSentence, personSentence, stateLabel, stateSentence, type GapReport } from "../proposal-explanations"
@@ -44,7 +45,7 @@ describe("no-break spaces in the proposal's words", () => {
     texts.push(runStateLabel({ status: "finished", outcome: null, stopReason: "no_other" }), NO_OTHER_SENTENCE)
     texts.push(runStateLabel({ status: "interrupted", outcome: null, stopReason: "queue_expired" }), LEASE_EXPIRED_SENTENCE, QUEUE_EXPIRED_SENTENCE)
     texts.push(runLine(3, "30 octobre à 23:22"), ANOTHER_HINT, ONLY_ONE_SENTENCE, sameAsSentence(2))
-    for (const n of [1, 2]) { const r = anotherReplaceRecap(n, 3); texts.push(r.title, r.lead, ...r.lines, r.confirmLabel) }
+    for (const n of [1, 2]) { const r = anotherReplaceRecap(textsOf("planningConfirmations"), n, 3); texts.push(r.title, r.lead, ...r.lines, r.confirmLabel) }
     texts.push(rotationSummary([{ roleName: "Bar", category: "Bars", night: true, reserve: 1 }], "2", "2"))
     texts.push(droppedSentence([{ reason: "availability" }, { reason: "zzz" }])!)
     texts.push(staleSentence(Object.keys(INPUT_PART_WORDS) as InputPart[])!)

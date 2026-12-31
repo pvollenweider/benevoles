@@ -72,6 +72,7 @@ export default function SectorsSection({
   onSectorGone: (id: string) => void
 }) {
   const t = useTranslations("sectors")
+  const tConfirm = useTranslations("planningConfirmations")
   const adopted = sectorsAdopted({ sectorsEnabled: state.enabled, sectorsAdoptedAt: state.adoptedAt })
   const active = activeSectors(state.sectors)
   const archived = archivedSectors(state.sectors)
@@ -220,7 +221,7 @@ export default function SectorsSection({
     if (busyId) return
     const postes = postesOf.get(sector.id) ?? 0
     if (postes === 0) { void runArchive(sector, 0, false); return }
-    onRequestConfirm({ recap: archiveSectorRecap(sector.name, postes), run: () => runArchive(sector, postes, true) })
+    onRequestConfirm({ recap: archiveSectorRecap(tConfirm, sector.name, postes), run: () => runArchive(sector, postes, true) })
   }
 
   async function restore(sector: AdminSector) {

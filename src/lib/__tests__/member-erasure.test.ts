@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   buildErasurePlan,
@@ -163,7 +164,7 @@ describe("eraseMemberRecap (#516)", () => {
   const counts = { registrations: 4, upcomingLive: 2, invites: 2, shiftDeclines: 1, answers: 1, pushSubscriptions: 1, sectorLeaders: 1, tombstones: 0 }
 
   it("leads with irreversible, then the warning, then « Effacé : » and « Conservé : » groups, one item each", () => {
-    const r = eraseMemberRecap("Julie Martin", counts)
+    const r = eraseMemberRecap(textsOf("memberConfirmations"), "Julie Martin", counts)
     expect(r.title).toBe("Effacer les données personnelles de Julie Martin ?")
     expect(r.danger).toBe(true)
     expect(r.confirmLabel).toBe("Effacer les données")
@@ -182,17 +183,17 @@ describe("eraseMemberRecap (#516)", () => {
   })
 
   it("singular forms, no warning when nothing is upcoming, no empty item", () => {
-    const r = eraseMemberRecap("Julie Martin", { ...counts, registrations: 1, upcomingLive: 0, invites: 1, shiftDeclines: 0, answers: 0, pushSubscriptions: 0, sectorLeaders: 0 })
+    const r = eraseMemberRecap(textsOf("memberConfirmations"), "Julie Martin", { ...counts, registrations: 1, upcomingLive: 0, invites: 1, shiftDeclines: 0, answers: 0, pushSubscriptions: 0, sectorLeaders: 0 })
     expect(r.warning).toBeUndefined()
     expect(r.groups![0].items).toContain("1 invitation (et sa réponse « pas disponible » éventuelle)")
     expect(r.groups![0].items.some((i) => i.includes("abonnement"))).toBe(false)
     expect(r.groups![1].items[0]).toMatch(/^1 inscription \(/)
-    const single = eraseMemberRecap("J M", { ...counts, upcomingLive: 1 })
+    const single = eraseMemberRecap(textsOf("memberConfirmations"), "J M", { ...counts, upcomingLive: 1 })
     expect(single.warning).toMatch(/^1 inscription à venir reste comptée .* Retirez-la/)
   })
 
   it("new copy uses no middle dot and no em dash", () => {
-    const text = [eraseMemberRecap("Julie Martin", counts), eraseMemberRecap("J M", { ...counts, registrations: 0, invites: 0, shiftDeclines: 0, answers: 0, pushSubscriptions: 0, sectorLeaders: 0, upcomingLive: 0 })]
+    const text = [eraseMemberRecap(textsOf("memberConfirmations"), "Julie Martin", counts), eraseMemberRecap(textsOf("memberConfirmations"), "J M", { ...counts, registrations: 0, invites: 0, shiftDeclines: 0, answers: 0, pushSubscriptions: 0, sectorLeaders: 0, upcomingLive: 0 })]
       .map(recapText)
       .join("\n")
     expect(text).not.toMatch(/[·—]/)

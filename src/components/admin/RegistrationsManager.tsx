@@ -80,6 +80,7 @@ type Props = {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function RegistrationsManager({ eventId, initialRegistrations, shifts, initialShiftFilter, initialSearch, initialRequestsOnly = false, timeZone, workloadMode, personalLimits, answersByVolunteer = {}, organizerEmail = null, groupLinks = [], initialGroupFilter = "", sectorFilter = null, availability = false, eventOverlapsAllowed = false, volunteering = true }: Props) {
   const t = useTranslations("registrationList")
+  const tConfirm = useTranslations("registrationConfirmations")
   const [registrations, setRegistrations] = useState<Registration[]>(initialRegistrations)
   // Workload per volunteer, from the registrations shown here: the non-blocking #465 warnings, or,
   // on a protected event (#1171), the limits it enforces that a programme no longer respects.
@@ -377,7 +378,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     const shiftIds = new Set(selectedCancellableRegs.map((r) => r.shift.id))
     const waitlisted = registrations.filter((r) => (r.status === "waiting" || r.status === "offered") && shiftIds.has(r.shift.id)).length
     setPending({
-      recap: bulkCancelRecap({ ...bulkCancelCounts(selectedRegs), waitlisted: Math.min(waitlisted, selectedCancellableRegs.length) }),
+      recap: bulkCancelRecap(tConfirm, { ...bulkCancelCounts(selectedRegs), waitlisted: Math.min(waitlisted, selectedCancellableRegs.length) }),
       run: holdBulkCancel,
     })
   }
@@ -439,7 +440,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     if (selectedRegs.length === 0) return
     const withEmail = selectedRegs.filter((r) => r.volunteer.email)
     if (withEmail.length === 0) return
-    setPending({ recap: bulkLeaderRecap({ people: withEmail.length, withoutEmail: selectedRegs.length - withEmail.length }), run: runBulkMakeLeader })
+    setPending({ recap: bulkLeaderRecap(tConfirm, { people: withEmail.length, withoutEmail: selectedRegs.length - withEmail.length }), run: runBulkMakeLeader })
   }
 
   async function runBulkMakeLeader() {
@@ -472,7 +473,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     const resendable = selectedRegs.filter((r) => r.status === "active" && r.volunteer.email)
     if (resendable.length === 0) return
     const people = new Set(resendable.map((r) => r.volunteer.email)).size
-    setPending({ recap: bulkResendRecap({ people }), run: runBulkResendLink })
+    setPending({ recap: bulkResendRecap(tConfirm, { people }), run: runBulkResendLink })
   }
 
   async function runBulkResendLink() {

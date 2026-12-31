@@ -82,7 +82,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   const hasSeries = !erased && !merged && (await ctx.db.registrationSeries.count({ where: { volunteerId: member.id, status: { in: ["active", "pending"] } } })) > 0
 
   return (
-    <ViewTexts views={["memberActivity"]}>
+    <ViewTexts views={["memberActivity", "memberConfirmations"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <Link href="/admin/members" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">

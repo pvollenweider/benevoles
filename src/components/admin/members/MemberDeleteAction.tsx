@@ -24,6 +24,7 @@ type Props = {
  */
 export default function MemberDeleteAction({ memberId, memberName, deletion }: Props) {
   const t = useTranslations("memberActivity")
+  const tConfirm = useTranslations("memberConfirmations")
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -63,7 +64,7 @@ export default function MemberDeleteAction({ memberId, memberName, deletion }: P
       </button>
       {confirming && (
         <ConfirmActionModal
-          recap={deleteMemberRecap(memberName)}
+          recap={deleteMemberRecap(tConfirm, memberName)}
           busy={busy}
           error={error}
           onConfirm={() => void runDelete()}

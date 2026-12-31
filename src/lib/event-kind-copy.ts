@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import type { ActionRecap } from "./action-recap"
 import type { EventKind } from "./event-kind"
 
@@ -15,48 +16,28 @@ export const EVENT_KIND_CHOICES: { value: EventKind; label: string; hint: string
 
 export const eventKindLabel = (kind: EventKind): string => EVENT_KIND_CHOICES.find((c) => c.value === kind)!.label
 
-const NOBODY_WRITTEN = "Les inscriptions restent, et personne ne reçoit d'email."
-const LOGGED = "L'action est journalisée : vous la retrouverez dans le journal de l'événement."
-
 /** What the change to `next` does, said before it is made. */
-export function eventKindRecap(next: EventKind): ActionRecap {
+export function eventKindRecap(t: ReturnType<typeof useTranslations<"eventConfirmations">>, next: EventKind): ActionRecap {
   if (next === "activite") {
     return {
-      title: "Passer cet événement en « Activité » ?",
-      lead: "La page d'inscription, « Mes inscriptions » et les emails ne parleront plus de bénévoles ni de missions, et les heures ne compteront plus comme du bénévolat.",
+      title: t("eventKind.toActivity.title"),
+      lead: t("eventKind.toActivity.lead"),
       groups: [{
-        heading: "Masqué, avec vos réglages conservés",
-        items: [
-          "la convention des bénévoles",
-          "« Je peux dépanner » et les appels aux remplaçants",
-          "les tâches et les mots entre équipes",
-          "les limites de pauses et de charge",
-          "« Hors bénévolat »",
-        ],
+        heading: t("eventKind.toActivity.hidden"),
+        items: [t("eventKind.toActivity.charter"), t("eventKind.toActivity.pool"), t("eventKind.toActivity.tasks"), t("eventKind.toActivity.limits"), t("eventKind.toActivity.outside")],
       }],
-      lines: [
-        "Les heures sortent des attestations et du rapport d'activité, y compris celles déjà passées.",
-        NOBODY_WRITTEN,
-        "Les textes que vous avez écrits ne changent pas : relisez-les.",
-        "Vous pourrez revenir à « Bénévolat » : ce qui est masqué reviendra.",
-        LOGGED,
-      ],
-      confirmLabel: "Passer en « Activité »",
-      cancelLabel: "Garder « Bénévolat »",
+      lines: [t("eventKind.toActivity.hours"), t("eventKind.registrationsStay"), t("eventKind.toActivity.ownTexts"), t("eventKind.toActivity.back"), t("logged")],
+      confirmLabel: t("eventKind.toActivity.confirm"),
+      cancelLabel: t("eventKind.toActivity.cancel"),
       danger: false,
     }
   }
   return {
-    title: "Passer cet événement en « Bénévolat » ?",
-    lead: "La page d'inscription, « Mes inscriptions » et les emails parleront de bénévoles et de missions, et les heures compteront comme du bénévolat, y compris celles déjà passées.",
-    lines: [
-      "Les fonctions réservées au bénévolat reviennent, avec vos réglages d'avant.",
-      "Si vous demandez une convention, seules les prochaines inscriptions l'accepteront.",
-      NOBODY_WRITTEN,
-      LOGGED,
-    ],
-    confirmLabel: "Passer en « Bénévolat »",
-    cancelLabel: "Garder « Activité »",
+    title: t("eventKind.toVolunteering.title"),
+    lead: t("eventKind.toVolunteering.lead"),
+    lines: [t("eventKind.toVolunteering.back"), t("eventKind.toVolunteering.charter"), t("eventKind.registrationsStay"), t("logged")],
+    confirmLabel: t("eventKind.toVolunteering.confirm"),
+    cancelLabel: t("eventKind.toVolunteering.cancel"),
     danger: false,
   }
 }

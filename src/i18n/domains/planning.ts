@@ -3,6 +3,7 @@
 
 import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import places from "../../../messages/fr/planning/places.json"
+import planningConfirmations from "../../../messages/fr/planning/planning-confirmations.json"
 import posteSettings from "../../../messages/fr/planning/poste-settings.json"
 import proposalRun from "../../../messages/fr/planning/proposal-run.json"
 import sectorLeaders from "../../../messages/fr/planning/sector-leaders.json"
@@ -20,6 +21,7 @@ import staffing from "../../../messages/fr/planning/staffing.json"
 export const planningViews = {
   draftBoard,
   places,
+  planningConfirmations,
   posteSettings,
   proposalRun,
   sectorLeaders,

@@ -72,7 +72,7 @@ export default async function EventInvitationsPage({
   for (const v of volunteers) for (const t of v.tags) allTags.add(t)
 
   return (
-    <ViewTexts views={["invitations"]}>
+    <ViewTexts views={["invitations", "registrationConfirmations"]}>
     <div className="space-y-5">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>

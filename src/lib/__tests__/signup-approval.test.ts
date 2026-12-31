@@ -81,8 +81,8 @@ describe("what the organizer sees", () => {
     expect(filterRegistrations(rows, { search: "", role: "", shiftId: "" })).toHaveLength(2)
   })
   it("decision recaps name the person and the shift, refusal as a danger", () => {
-    expect(acceptRequestRecap({ name: "Marc D", shift: "Navette", hasEmail: true })).toMatchObject({ title: "Accepter la demande de Marc D ?", danger: false })
-    const r = refuseRequestRecap({ name: "Marc D", shift: "Navette", hasEmail: true, waitlist: true })
+    expect(acceptRequestRecap(textsOf("registrationConfirmations"), { name: "Marc D", shift: "Navette", hasEmail: true })).toMatchObject({ title: "Accepter la demande de Marc D ?", danger: false })
+    const r = refuseRequestRecap(textsOf("registrationConfirmations"), { name: "Marc D", shift: "Navette", hasEmail: true, waitlist: true })
     expect(r.danger).toBe(true)
     expect(r.lines.join(" ")).toContain("liste d'attente")
   })

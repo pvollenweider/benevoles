@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { abandonedSignupSpaceWhere, decideReview, pendingSummary, PENDING_ORG_WHERE } from "../org-review"
 import { orgStatus, ORG_STATUS_LABELS } from "../org-suspension"
@@ -37,8 +38,8 @@ describe("review of a space awaiting validation (#810, part 4c)", () => {
   })
 
   it("says what each decision does", () => {
-    expect(approveOrgRecap("Fête").lines[2]).toBe("Ses organisateurs reçoivent un email « Votre espace est activé ».")
-    expect(refuseOrgRecap("Fête").lines).toContain("Aucun email n'est envoyé.")
+    expect(approveOrgRecap(textsOf("operatorConfirmations"), "Fête").lines[2]).toBe("Ses organisateurs reçoivent un email « Votre espace est activé ».")
+    expect(refuseOrgRecap(textsOf("operatorConfirmations"), "Fête").lines).toContain("Aucun email n'est envoyé.")
   })
 })
 

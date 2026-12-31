@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { visibleTextInName } from "@/__tests__/helpers/label-in-name"
 import { describe, it, expect } from "vitest"
 import {
@@ -111,7 +112,7 @@ describe("spoken shift wording", () => {
   const shift = { roleName: "Bar", label: "Soir", date: "2026-07-04", startTime: "10:30", endTime: "12:15", registrationCount: 3, capacity: 5 }
 
   it("deleteShiftRecapFor keeps the minutes (regression: the timeline's recap said 10:00) and says « Bar, Soir »", () => {
-    const recap = deleteShiftRecapFor(shift)
+    const recap = deleteShiftRecapFor(textsOf("planningConfirmations"), shift)
     expect(recap.title).toBe("Supprimer le créneau « Bar, Soir » ?")
     expect(recap.lines[0]).toBe("Samedi 4 juillet, de 10h30 à 12h15.")
     expect(recap.lines[1]).toBe("3 bénévoles inscrits : leurs inscriptions sont annulées et ils sont prévenus par email.")
@@ -119,7 +120,7 @@ describe("spoken shift wording", () => {
   })
 
   it("deleteShiftRecapFor names the role alone when the label is the role", () => {
-    expect(deleteShiftRecapFor({ ...shift, label: "Bar", registrationCount: 0 }).title).toBe("Supprimer le créneau « Bar » ?")
+    expect(deleteShiftRecapFor(textsOf("planningConfirmations"), { ...shift, label: "Bar", registrationCount: 0 }).title).toBe("Supprimer le créneau « Bar » ?")
   })
 
   it("spokenPlaces says the registered and the places, singular or plural", () => {

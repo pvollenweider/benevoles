@@ -210,6 +210,7 @@ export default function MilestonesSection({
   timeZone: string
 }) {
   const t = useTranslations("eventHome")
+  const tConfirm = useTranslations("eventConfirmations")
   const [milestones, setMilestones] = useState(initialMilestones)
   const [announcement, setAnnouncement] = useState("")
   // "new" for the creation form, a milestone id for its edit form, null when no form is open.
@@ -294,7 +295,7 @@ export default function MilestonesSection({
     <div className="space-y-3">
       <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
       {pendingRemove && (
-        <ConfirmActionModal recap={deleteMilestoneRecap(pendingRemove.title)} busy={removing} error={removeError} onConfirm={() => void runRemove(pendingRemove)} onCancel={() => setPendingRemove(null)} />
+        <ConfirmActionModal recap={deleteMilestoneRecap(tConfirm, pendingRemove.title)} busy={removing} error={removeError} onConfirm={() => void runRemove(pendingRemove)} onCancel={() => setPendingRemove(null)} />
       )}
       <p
         ref={outcomeRef}

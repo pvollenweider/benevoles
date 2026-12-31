@@ -1,0 +1,55 @@
+{
+  "logged": "L'action est journalisée : vous la retrouverez dans le journal de l'événement.",
+  "loggedOrg": "L'action est journalisée : vous la retrouverez dans le journal d'activité de l'organisation.",
+  "noEmail": "Aucun email n'est envoyé.",
+  "deleteMilestone": {
+    "title": "Supprimer le jalon « {title} » ?",
+    "gone": "Le jalon disparaît de la préparation de l'événement. Aucun email n'est envoyé.",
+    "confirm": "Supprimer"
+  },
+  "deleteGroupLink": {
+    "title": "Supprimer le lien « {name} » ?",
+    "opens": "Le lien et son QR code ouvriront la page d'inscription avec tous ses postes, sans filtre.",
+    "registrations": "{count, plural, one {L'inscription venue de ce lien est conservée, mais ne sera plus comptée pour ce groupe.} other {Les {count} inscriptions venues de ce lien sont conservées, mais ne seront plus comptées pour ce groupe.}}",
+    "noRegistration": "Aucune inscription n'est venue de ce lien.",
+    "confirm": "Supprimer le lien"
+  },
+  "deletePage": {
+    "title": "Supprimer la page « {title} » ?",
+    "gone": "La page n'est plus visible sur la page d'inscription de l'événement ; les liens vers elle ne fonctionnent plus.",
+    "confirm": "Supprimer"
+  },
+  "removeLogo": {
+    "title": "Retirer le logo de l'organisation ?",
+    "gone": "Le logo disparaît des pages publiques, des documents imprimés, des badges, des attestations et des prochains emails. Le nom de l'organisation reste affiché partout.",
+    "sent": "Les emails déjà envoyés afficheront le nom de l'organisation à la place du logo.",
+    "again": "Vous pourrez envoyer un nouveau logo à tout moment.",
+    "confirm": "Retirer le logo"
+  },
+  "eventKind": {
+    "registrationsStay": "Les inscriptions restent, et personne ne reçoit d'email.",
+    "toActivity": {
+      "title": "Passer cet événement en « Activité » ?",
+      "lead": "La page d'inscription, « Mes inscriptions » et les emails ne parleront plus de bénévoles ni de missions, et les heures ne compteront plus comme du bénévolat.",
+      "hidden": "Masqué, avec vos réglages conservés",
+      "charter": "la convention des bénévoles",
+      "pool": "« Je peux dépanner » et les appels aux remplaçants",
+      "tasks": "les tâches et les mots entre équipes",
+      "limits": "les limites de pauses et de charge",
+      "outside": "« Hors bénévolat »",
+      "hours": "Les heures sortent des attestations et du rapport d'activité, y compris celles déjà passées.",
+      "ownTexts": "Les textes que vous avez écrits ne changent pas : relisez-les.",
+      "back": "Vous pourrez revenir à « Bénévolat » : ce qui est masqué reviendra.",
+      "confirm": "Passer en « Activité »",
+      "cancel": "Garder « Bénévolat »"
+    },
+    "toVolunteering": {
+      "title": "Passer cet événement en « Bénévolat » ?",
+      "lead": "La page d'inscription, « Mes inscriptions » et les emails parleront de bénévoles et de missions, et les heures compteront comme du bénévolat, y compris celles déjà passées.",
+      "back": "Les fonctions réservées au bénévolat reviennent, avec vos réglages d'avant.",
+      "charter": "Si vous demandez une convention, seules les prochaines inscriptions l'accepteront.",
+      "confirm": "Passer en « Bénévolat »",
+      "cancel": "Garder « Activité »"
+    }
+  }
+}

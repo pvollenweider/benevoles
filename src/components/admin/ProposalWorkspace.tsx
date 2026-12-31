@@ -106,6 +106,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   basePath: string
 }) {
   const t = useTranslations("proposalRun")
+  const tConfirm = useTranslations("planningConfirmations")
   const router = useRouter()
   const last = (data.lastConfiguration ?? null) as Partial<ProposalConfig> | null
   const shiftById = useMemo(() => new Map(data.shifts.map((s) => [s.id, s])), [data.shifts])
@@ -890,7 +891,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
 
       {confirmAnother && (
         <ConfirmActionModal
-          recap={anotherReplaceRecap(confirmAnother.count, confirmAnother.ordinal)}
+          recap={anotherReplaceRecap(tConfirm, confirmAnother.count, confirmAnother.ordinal)}
           busy={false}
           onConfirm={() => { const id = confirmAnother.runId; flushSync(() => setConfirmAnother(null)); void launchAnother(id) }}
           onCancel={() => setConfirmAnother(null)}

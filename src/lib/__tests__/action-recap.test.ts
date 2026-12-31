@@ -1,10 +1,11 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { acceptRequestRecap, bulkCancelCounts, bulkCancelRecap, bulkDeactivateMembersRecap, bulkDeleteMembersRecap, dayLabel, bulkLeaderRecap, bulkResendRecap, deactivateMemberRecap, broadcastRecap, prefillRecap, prefillNeedsConfirmation, deleteMilestoneRecap, deleteOrgRecap, deletePageRecap, toggleOrgRecap, deleteRoleRecap, deleteShiftRecap, shiftWhen, logLinkFor, remindInvitedRecap, removeLeaderRecap, unsavedRoleOrderRecap } from "../action-recap"
 
 // Confirmation before sensitive actions (#379).
 describe("action recaps", () => {
   it("cancel: people, emails, waitlist consequence, logged", () => {
-    const r = bulkCancelRecap({ registrations: 3, people: 3, withEmail: 2, waitlisted: 1 })
+    const r = bulkCancelRecap(textsOf("registrationConfirmations"), { registrations: 3, people: 3, withEmail: 2, waitlisted: 1 })
     expect(r.title).toBe("Retirer 3 bénévoles de leur créneau ?")
     expect(r.lines).toEqual([
       "3 inscriptions annulées. Les places sont libérées immédiatement.",
@@ -15,7 +16,7 @@ describe("action recaps", () => {
       "Vous aurez 10 secondes pour annuler : rien n'est envoyé ni enregistré avant. Quitter la page valide le retrait.",
     ])
     expect(r.danger).toBe(true)
-    expect(bulkCancelRecap({ registrations: 1, people: 1, withEmail: 0, waitlisted: 0 }).lines[1]).toBe("Aucun email : personne n'a d'adresse.")
+    expect(bulkCancelRecap(textsOf("registrationConfirmations"), { registrations: 1, people: 1, withEmail: 0, waitlisted: 0 }).lines[1]).toBe("Aucun email : personne n'a d'adresse.")
   })
 
   // #703: the recap announces exactly the emails cancelRegistrations queues.
@@ -27,7 +28,7 @@ describe("action recaps", () => {
       row("v3", "waiting"), row("v4", "requested"), row("v5", "offered"), // not removed
     ])
     expect(counts).toEqual({ registrations: 3, people: 2, withEmail: 1, notConfirmed: 3, pendingConfirmation: 0 })
-    const r = bulkCancelRecap({ ...counts, waitlisted: 0 })
+    const r = bulkCancelRecap(textsOf("registrationConfirmations"), { ...counts, waitlisted: 0 })
     expect(r.title).toBe("Retirer 2 bénévoles de leur créneau ?")
     expect(r.lines.slice(0, 4)).toEqual([
       "3 inscriptions annulées. Les places sont libérées immédiatement.",
@@ -35,48 +36,48 @@ describe("action recaps", () => {
       "1 personne sans adresse ne reçoit rien.",
       "3 inscriptions sélectionnées sont en liste d'attente, avec une place proposée ou en demande : elles restent telles quelles, sans email.",
     ])
-    expect(bulkCancelRecap({ ...bulkCancelCounts([row("v1", "active"), row("v3", "waiting")]), waitlisted: 0 }).lines[2])
+    expect(bulkCancelRecap(textsOf("registrationConfirmations"), { ...bulkCancelCounts([row("v1", "active"), row("v3", "waiting")]), waitlisted: 0 }).lines[2])
       .toBe("1 inscription sélectionnée est en liste d'attente, avec une place proposée ou en demande : elle reste telle quelle, sans email.")
     for (const line of r.lines) expect(line).not.toMatch(/[·—]/)
   })
 
   it("leaders, resend, remind", () => {
-    expect(bulkLeaderRecap({ people: 2, withoutEmail: 1 }).lines).toContain("1 personne ignorée : pas d'adresse email.")
-    expect(bulkLeaderRecap({ people: 1, withoutEmail: 0 }).lines).toHaveLength(3)
-    expect(bulkResendRecap({ people: 4 }).title).toBe("Renvoyer leur lien personnel à 4 bénévoles ?")
-    expect(remindInvitedRecap({ people: 1 }).lines[0]).toBe("1 email de relance part dans les minutes qui suivent.")
-    expect(remindInvitedRecap({ people: 150 }).lines[0]).toBe("150 emails de relance partent dans les minutes qui suivent.")
+    expect(bulkLeaderRecap(textsOf("registrationConfirmations"), { people: 2, withoutEmail: 1 }).lines).toContain("1 personne ignorée : pas d'adresse email.")
+    expect(bulkLeaderRecap(textsOf("registrationConfirmations"), { people: 1, withoutEmail: 0 }).lines).toHaveLength(3)
+    expect(bulkResendRecap(textsOf("registrationConfirmations"), { people: 4 }).title).toBe("Renvoyer leur lien personnel à 4 bénévoles ?")
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 1 }).lines[0]).toBe("1 email de relance part dans les minutes qui suivent.")
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 150 }).lines[0]).toBe("150 emails de relance partent dans les minutes qui suivent.")
     // #1105: who was emailed less than 48 hours ago gets nothing, said before the log line.
-    expect(remindInvitedRecap({ people: 2, recent: 1 }).lines.at(-2)).toBe("1 membre invité ou relancé il y a moins de 48 heures ne reçoit rien cette fois.")
-    expect(remindInvitedRecap({ people: 2, recent: 3 }).lines).toContain("3 membres invités ou relancés il y a moins de 48 heures ne reçoivent rien cette fois.")
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 2, recent: 1 }).lines.at(-2)).toBe("1 membre invité ou relancé il y a moins de 48 heures ne reçoit rien cette fois.")
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 2, recent: 3 }).lines).toContain("3 membres invités ou relancés il y a moins de 48 heures ne reçoivent rien cette fois.")
   })
 
   it("remind: mentions declined members left out when there are any (#558)", () => {
-    expect(remindInvitedRecap({ people: 2 }).lines).toHaveLength(3)
-    expect(remindInvitedRecap({ people: 2, declined: 1 }).lines).toContain("1 membre ayant indiqué ne pas être disponible ne reçoit rien non plus.")
-    expect(remindInvitedRecap({ people: 2, declined: 2 }).lines).toContain("2 membres ayant indiqué ne pas être disponibles ne reçoivent rien non plus.")
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 2 }).lines).toHaveLength(3)
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 2, declined: 1 }).lines).toContain("1 membre ayant indiqué ne pas être disponible ne reçoit rien non plus.")
+    expect(remindInvitedRecap(textsOf("registrationConfirmations"), { people: 2, declined: 2 }).lines).toContain("2 membres ayant indiqué ne pas être disponibles ne reçoivent rien non plus.")
   })
 
   it("member deactivation and leader removal", () => {
-    expect(deactivateMemberRecap("Zoé Roy")).toMatchObject({ title: "Désactiver Zoé Roy ?", danger: true, confirmLabel: "Désactiver" })
-    expect(removeLeaderRecap("Léa", "Bar").title).toBe("Retirer Léa des responsables de « Bar » ?")
+    expect(deactivateMemberRecap(textsOf("memberConfirmations"), "Zoé Roy")).toMatchObject({ title: "Désactiver Zoé Roy ?", danger: true, confirmLabel: "Désactiver" })
+    expect(removeLeaderRecap(textsOf("planningConfirmations"), "Léa", "Bar").title).toBe("Retirer Léa des responsables de « Bar » ?")
   })
 
   it("milestone and page deletion", () => {
-    expect(deleteMilestoneRecap("Fermer les inscriptions")).toMatchObject({ title: "Supprimer le jalon « Fermer les inscriptions » ?", danger: true })
-    expect(deletePageRecap("Accès").title).toBe("Supprimer la page « Accès » ?")
+    expect(deleteMilestoneRecap(textsOf("eventConfirmations"), "Fermer les inscriptions")).toMatchObject({ title: "Supprimer le jalon « Fermer les inscriptions » ?", danger: true })
+    expect(deletePageRecap(textsOf("eventConfirmations"), "Accès").title).toBe("Supprimer la page « Accès » ?")
   })
 
   it("organisation toggle, deletion and broadcast", () => {
-    expect(toggleOrgRecap("Asso", true)).toMatchObject({ confirmLabel: "Désactiver", danger: true })
-    expect(toggleOrgRecap("Asso", false)).toMatchObject({ confirmLabel: "Réactiver", danger: false })
-    expect(deleteOrgRecap({ name: "Asso", events: 2, volunteers: 1, admins: 3 }).lines[0]).toBe("Toutes ses données sont effacées : 2 événements, 1 membre, 3 organisateurs, inscriptions et journaux.")
-    expect(broadcastRecap(1).title).toBe("Envoyer cette communication à 1 organisateur ?")
+    expect(toggleOrgRecap(textsOf("operatorConfirmations"), "Asso", true)).toMatchObject({ confirmLabel: "Désactiver", danger: true })
+    expect(toggleOrgRecap(textsOf("operatorConfirmations"), "Asso", false)).toMatchObject({ confirmLabel: "Réactiver", danger: false })
+    expect(deleteOrgRecap(textsOf("operatorConfirmations"), { name: "Asso", events: 2, volunteers: 1, admins: 3 }).lines[0]).toBe("Toutes ses données sont effacées : 2 événements, 1 membre, 3 organisateurs, inscriptions et journaux.")
+    expect(broadcastRecap(textsOf("operatorConfirmations"), 1).title).toBe("Envoyer cette communication à 1 organisateur ?")
   })
 
   // #762: prefilling a product update from a version only asks when it would overwrite something.
   it("prefill: replaces the draft, asks only when a field has text", () => {
-    expect(prefillRecap("2.5.0")).toEqual({
+    expect(prefillRecap(textsOf("operatorConfirmations"), "2.5.0")).toEqual({
       title: "Remplacer le brouillon par les nouveautés de la version 2.5.0 ?",
       lines: ["L'objet et le contenu actuels sont remplacés. Rien n'est envoyé."],
       confirmLabel: "Remplacer le brouillon",
@@ -97,16 +98,16 @@ describe("action recaps", () => {
   })
 
   it("shift and role deletion", () => {
-    const s = deleteShiftRecap({ name: "Bar, Bar soir", when: "Samedi 4 juillet, de 18h à 23h", registered: 2 })
+    const s = deleteShiftRecap(textsOf("planningConfirmations"), { name: "Bar, Bar soir", when: "Samedi 4 juillet, de 18h à 23h", registered: 2 })
     expect(s.title).toBe("Supprimer le créneau « Bar, Bar soir » ?")
     expect(s.lines[0]).toBe("Samedi 4 juillet, de 18h à 23h.")
     expect(s.lines[1]).toBe("2 bénévoles inscrits : leurs inscriptions sont annulées et ils sont prévenus par email.")
-    expect(deleteShiftRecap({ name: "Bar", when: "x", registered: 0 }).lines[1]).toBe("Personne n'est inscrit : aucun email.")
-    expect(deleteRoleRecap({ role: "Bar", shifts: 3, registered: 1 }).lines[1]).toBe("1 bénévole inscrit : son inscription est annulée et il est prévenu par email.")
+    expect(deleteShiftRecap(textsOf("planningConfirmations"), { name: "Bar", when: "x", registered: 0 }).lines[1]).toBe("Personne n'est inscrit : aucun email.")
+    expect(deleteRoleRecap(textsOf("planningConfirmations"), { role: "Bar", shifts: 3, registered: 1 }).lines[1]).toBe("1 bénévole inscrit : son inscription est annulée et il est prévenu par email.")
   })
 
   it("announces the undo window on a bulk removal", () => {
-    expect(bulkCancelRecap({ registrations: 2, people: 2, withEmail: 2, waitlisted: 0 }).lines.at(-1)).toMatch(/10 secondes pour annuler/)
+    expect(bulkCancelRecap(textsOf("registrationConfirmations"), { registrations: 2, people: 2, withEmail: 2, waitlisted: 0 }).lines.at(-1)).toMatch(/10 secondes pour annuler/)
   })
 
   it("links the log filtered from the action's day", () => {
@@ -120,7 +121,7 @@ describe("action recaps", () => {
 
   // #582: no « inscrit·e », read « inscrit point e » by screen readers.
   it("accepting a request, without « ·e »", () => {
-    const r = acceptRequestRecap({ name: "Chloé Roy", shift: "Bar, Soir", hasEmail: true })
+    const r = acceptRequestRecap(textsOf("registrationConfirmations"), { name: "Chloé Roy", shift: "Bar, Soir", hasEmail: true })
     expect(r.lines[0]).toBe("La demande de Chloé Roy sur « Bar, Soir » devient une inscription confirmée.")
     expect(r.lines.join(" ")).not.toMatch(/·/)
   })
@@ -128,20 +129,20 @@ describe("action recaps", () => {
 
 describe("bulkDeactivateMembersRecap (#1307)", () => {
   it("is a simple, reversible confirmation that says how to reactivate", () => {
-    expect(bulkDeactivateMembersRecap(12)).toMatchObject({
+    expect(bulkDeactivateMembersRecap(textsOf("memberConfirmations"), 12)).toMatchObject({
       title: "Désactiver 12 membres ?",
       confirmLabel: "Désactiver",
       danger: false,
     })
-    expect(bulkDeactivateMembersRecap(12).lines.join(" ")).toContain("Vous pourrez les réactiver en affichant les inactifs")
-    expect(bulkDeactivateMembersRecap(1).title).toBe("Désactiver 1 membre ?")
-    expect(bulkDeactivateMembersRecap(1).lines.join(" ")).toContain("Vous pourrez le réactiver en affichant les inactifs")
+    expect(bulkDeactivateMembersRecap(textsOf("memberConfirmations"), 12).lines.join(" ")).toContain("Vous pourrez les réactiver en affichant les inactifs")
+    expect(bulkDeactivateMembersRecap(textsOf("memberConfirmations"), 1).title).toBe("Désactiver 1 membre ?")
+    expect(bulkDeactivateMembersRecap(textsOf("memberConfirmations"), 1).lines.join(" ")).toContain("Vous pourrez le réactiver en affichant les inactifs")
   })
 })
 
 describe("unsavedRoleOrderRecap", () => {
   it("asks before dropping an unsaved poste order: a safe way back, then closing without saving", () => {
-    const r = unsavedRoleOrderRecap()
+    const r = unsavedRoleOrderRecap(textsOf("planningConfirmations"))
     expect(r.title).toBe("L'ordre des postes n'est pas enregistré")
     expect(r.lead).toContain("« Enregistrer l'ordre »")
     expect(r.cancelLabel).toBe("Revenir aux postes")
@@ -153,17 +154,17 @@ describe("unsavedRoleOrderRecap", () => {
 
 describe("bulkDeleteMembersRecap lead (#1307)", () => {
   it("announces the whole selection when nothing is known about registrations", () => {
-    expect(bulkDeleteMembersRecap(3).lead).toBe("3 fiches seront supprimées définitivement.")
-    expect(bulkDeleteMembersRecap(1, 0).lead).toBe("Cette fiche sera supprimée définitivement.")
+    expect(bulkDeleteMembersRecap(textsOf("memberConfirmations"), 3).lead).toBe("3 fiches seront supprimées définitivement.")
+    expect(bulkDeleteMembersRecap(textsOf("memberConfirmations"), 1, 0).lead).toBe("Cette fiche sera supprimée définitivement.")
   })
 
   it("says how many go and how many stay when some members have registrations", () => {
-    expect(bulkDeleteMembersRecap(2, 1).lead).toBe("1 fiche sera supprimée définitivement. 1 membre a des inscriptions et sera conservé.")
-    expect(bulkDeleteMembersRecap(10, 3).lead).toBe("7 fiches seront supprimées définitivement. 3 membres ont des inscriptions et seront conservés.")
+    expect(bulkDeleteMembersRecap(textsOf("memberConfirmations"), 2, 1).lead).toBe("1 fiche sera supprimée définitivement. 1 membre a des inscriptions et sera conservé.")
+    expect(bulkDeleteMembersRecap(textsOf("memberConfirmations"), 10, 3).lead).toBe("7 fiches seront supprimées définitivement. 3 membres ont des inscriptions et seront conservés.")
   })
 
   it("never announces a deletion when every selected member will be kept", () => {
-    expect(bulkDeleteMembersRecap(2, 2).lead).toBe("Aucune fiche ne sera supprimée : les 2 membres sélectionnés ont des inscriptions.")
-    expect(bulkDeleteMembersRecap(1, 1).lead).toBe("Cette fiche ne sera pas supprimée : ce membre a des inscriptions.")
+    expect(bulkDeleteMembersRecap(textsOf("memberConfirmations"), 2, 2).lead).toBe("Aucune fiche ne sera supprimée : les 2 membres sélectionnés ont des inscriptions.")
+    expect(bulkDeleteMembersRecap(textsOf("memberConfirmations"), 1, 1).lead).toBe("Cette fiche ne sera pas supprimée : ce membre a des inscriptions.")
   })
 })

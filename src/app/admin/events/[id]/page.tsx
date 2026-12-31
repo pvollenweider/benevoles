@@ -142,7 +142,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
   const base = `/admin/events/${event.id}`
 
   return (
-    <ViewTexts views={["eventHome"]}>
+    <ViewTexts views={["eventConfirmations", "eventHome"]}>
     <div className="space-y-8">
       {/* The event's title (h1) is in the layout's header; the help of this tab comes first here. */}
       <HelpLink route="/admin/events/[id]" />

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import type { ProposalConfig } from "./proposal-config"
 import { compareCodeUnits } from "./sort-order"
 
@@ -267,12 +268,12 @@ export function anotherOffer(run: { status: string; stopReason?: string | null; 
 }
 
 /** The confirmation before « another » replaces the drafts the shown run wrote (accessibility review 2026-10-31). */
-export function anotherReplaceRecap(count: number, ordinal: number) {
+export function anotherReplaceRecap(t: ReturnType<typeof useTranslations<"planningConfirmations">>, count: number, ordinal: number) {
   return {
-    title: `Remplacer ${count} ${count > 1 ? "brouillons proposés" : "brouillon proposé"} ?`,
-    lead: `Si une autre répartition est trouvée, elle remplace ${count > 1 ? `les ${count} brouillons proposés non verrouillés` : "le brouillon proposé non verrouillé"} de ce périmètre. Sinon, rien ne change.`,
-    lines: [`La proposition ${ordinal} reste consultable dans Propositions précédentes.`, "Les brouillons verrouillés et manuels ne changent pas.", "Rien n'est publié et personne n'est prévenu."],
-    confirmLabel: "Remplacer et proposer",
+    title: t("anotherProposal.title", { count }),
+    lead: t("anotherProposal.lead", { count }),
+    lines: [t("anotherProposal.previous", { ordinal }), t("anotherProposal.kept"), t("anotherProposal.private")],
+    confirmLabel: t("anotherProposal.confirm"),
     danger: true,
   }
 }

@@ -52,6 +52,7 @@ type Filter = "all" | InviteState
 
 export default function InvitationsManager({ eventId, members, allTags, invites }: Props) {
   const t = useTranslations("invitations")
+  const tConfirm = useTranslations("registrationConfirmations")
   const router = useRouter()
   const [showInvite, setShowInvite] = useState(false)
   const [, startTransition] = useTransition()
@@ -142,7 +143,7 @@ export default function InvitationsManager({ eventId, members, allTags, invites 
   return (
     <div className="space-y-5">
       {confirmingRemind && (
-        <ConfirmActionModal recap={remindInvitedRecap({ people: remindable, declined: notAvailable, recent: remindWait })} busy={reminding} error={remindError} onConfirm={() => void runRemind()} onCancel={() => setConfirmingRemind(false)} />
+        <ConfirmActionModal recap={remindInvitedRecap(tConfirm, { people: remindable, declined: notAvailable, recent: remindWait })} busy={reminding} error={remindError} onConfirm={() => void runRemind()} onCancel={() => setConfirmingRemind(false)} />
       )}
       <div role="group" aria-label={t("filter.label")} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard label={t("filter.all")} value={total} active={filter === "all"} onClick={() => setFilter("all")} />

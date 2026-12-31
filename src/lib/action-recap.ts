@@ -1,13 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { dayLabel, spokenTimeRange } from "./spoken-time"
 
 /**
  * What a sensitive action is about to do, in plain words, before the admin confirms (#379): how
  * many people, which emails will go out, what happens next, and that the action is logged. Pure;
  * the confirmation modal renders the lines and the log link is built from the action's start.
+ * Each function takes the texts of its area's confirmations (messages/fr/<area>/…-confirmations.json).
  */
+
+type Texts<View extends "eventConfirmations" | "memberConfirmations" | "operatorConfirmations" | "planningConfirmations" | "registrationConfirmations"> = ReturnType<typeof useTranslations<View>>
 
 export type ActionRecap = {
   title: string
@@ -27,12 +31,6 @@ export type ActionRecap = {
   warning?: string
   groups?: { heading: string; items: string[] }[]
 }
-
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
-const LOGGED = "L'action est journalisée : vous la retrouverez dans le journal de l'événement."
-const LOGGED_ORG = "L'action est journalisée : vous la retrouverez dans le journal d'activité de l'organisation."
-
-const UNDO_LINE = "Vous aurez 10 secondes pour annuler : rien n'est envoyé ni enregistré avant. Quitter la page valide le retrait."
 
 /**
  * What « Retirer de leur créneau » does with a selection (#703): only confirmed registrations are
@@ -56,88 +54,80 @@ export function bulkCancelCounts(selected: { status: string; volunteer: { id: st
   }
 }
 
-export function bulkCancelRecap(i: { registrations: number; people: number; withEmail: number; notConfirmed?: number; pendingConfirmation?: number; waitlisted: number }): ActionRecap {
+export function bulkCancelRecap(t: Texts<"registrationConfirmations">, i: { registrations: number; people: number; withEmail: number; notConfirmed?: number; pendingConfirmation?: number; waitlisted: number }): ActionRecap {
   const withoutEmail = i.people - i.withEmail - (i.pendingConfirmation ?? 0)
   return {
-    title: `Retirer ${n(i.people, "bénévole", "bénévoles")} de leur créneau ?`,
+    title: t("bulkCancel.title", { count: i.people }),
     lines: [
-      `${n(i.registrations, "inscription annulée", "inscriptions annulées")}. Les places sont libérées immédiatement.`,
-      i.withEmail > 0
-        ? `${n(i.withEmail, "email d'annulation envoyé", "emails d'annulation envoyés")}, un par personne, avec le lien vers ses autres créneaux s'il lui en reste.`
-        : "Aucun email : personne n'a d'adresse.",
-      ...(i.withEmail > 0 && withoutEmail > 0 ? [`${n(withoutEmail, "personne sans adresse ne reçoit", "personnes sans adresse ne reçoivent")} rien.`] : []),
-      ...((i.pendingConfirmation ?? 0) > 0 ? [`${n(i.pendingConfirmation!, "inscription en attente de confirmation par email sera retirée", "inscriptions en attente de confirmation par email seront retirées")}, sans email : la personne n'a rien confirmé.`] : []),
-      ...(i.notConfirmed ? [`${n(i.notConfirmed, "inscription sélectionnée est", "inscriptions sélectionnées sont")} en liste d'attente, avec une place proposée ou en demande : ${i.notConfirmed > 1 ? "elles restent telles quelles" : "elle reste telle quelle"}, sans email.`] : []),
-      i.waitlisted > 0 ? `${n(i.waitlisted, "place libérée sera proposée", "places libérées seront proposées")} à la liste d'attente.` : "Pas de liste d'attente sur ces créneaux.",
-      LOGGED,
-      UNDO_LINE,
+      t("bulkCancel.cancelled", { count: i.registrations }),
+      i.withEmail > 0 ? t("bulkCancel.emails", { count: i.withEmail }) : t("bulkCancel.noEmails"),
+      ...(i.withEmail > 0 && withoutEmail > 0 ? [t("bulkCancel.withoutAddress", { count: withoutEmail })] : []),
+      ...((i.pendingConfirmation ?? 0) > 0 ? [t("bulkCancel.unconfirmed", { count: i.pendingConfirmation! })] : []),
+      ...(i.notConfirmed ? [t("bulkCancel.kept", { count: i.notConfirmed })] : []),
+      i.waitlisted > 0 ? t("bulkCancel.waitlist", { count: i.waitlisted }) : t("bulkCancel.noWaitlist"),
+      t("logged"),
+      t("bulkCancel.undo"),
     ],
-    confirmLabel: "Retirer",
+    confirmLabel: t("bulkCancel.confirm"),
     danger: true,
   }
 }
 
-export function bulkLeaderRecap(i: { people: number; withoutEmail: number }): ActionRecap {
+export function bulkLeaderRecap(t: Texts<"registrationConfirmations">, i: { people: number; withoutEmail: number }): ActionRecap {
   return {
-    title: `Rendre ${n(i.people, "bénévole", "bénévoles")} responsable de leur poste ?`,
+    title: t("bulkLeader.title", { count: i.people }),
     lines: [
-      `${n(i.people, "responsable de secteur désigné", "responsables de secteur désignés")}, chacun pour le poste de son inscription.`,
-      `${n(i.people, "email envoyé", "emails envoyés")} avec le lien de responsable.`,
-      ...(i.withoutEmail > 0 ? [`${n(i.withoutEmail, "personne ignorée", "personnes ignorées")} : pas d'adresse email.`] : []),
-      LOGGED,
+      t("bulkLeader.named", { count: i.people }),
+      t("bulkLeader.emails", { count: i.people }),
+      ...(i.withoutEmail > 0 ? [t("bulkLeader.skipped", { count: i.withoutEmail })] : []),
+      t("logged"),
     ],
-    confirmLabel: "Désigner",
+    confirmLabel: t("bulkLeader.confirm"),
     danger: false,
   }
 }
 
-export function bulkResendRecap(i: { people: number }): ActionRecap {
+export function bulkResendRecap(t: Texts<"registrationConfirmations">, i: { people: number }): ActionRecap {
   return {
-    title: `Renvoyer leur lien personnel à ${n(i.people, "bénévole", "bénévoles")} ?`,
-    lines: [`${n(i.people, "email envoyé", "emails envoyés")} : un seul email par personne, même si plusieurs de ses inscriptions sont sélectionnées.`, "Rien d'autre ne change.", LOGGED],
-    confirmLabel: "Renvoyer",
+    title: t("bulkResend.title", { count: i.people }),
+    lines: [t("bulkResend.emails", { count: i.people }), t("bulkResend.nothingElse"), t("logged")],
+    confirmLabel: t("bulkResend.confirm"),
     danger: false,
   }
 }
 
-export function remindInvitedRecap(i: { people: number; declined?: number; recent?: number }): ActionRecap {
+export function remindInvitedRecap(t: Texts<"registrationConfirmations">, i: { people: number; declined?: number; recent?: number }): ActionRecap {
   return {
-    title: `Relancer ${n(i.people, "membre invité", "membres invités")} sans créneau confirmé ?`,
+    title: t("remind.title", { count: i.people }),
     lines: [
       // Through the outbox (#1105): a long list leaves in waves, never claimed as already sent.
-      i.people > 1 ? `${i.people} emails de relance partent dans les minutes qui suivent.` : "1 email de relance part dans les minutes qui suivent.",
-      "Les membres déjà inscrits ne reçoivent rien.",
-      ...(i.declined ? [`${n(i.declined, "membre ayant indiqué ne pas être disponible ne reçoit", "membres ayant indiqué ne pas être disponibles ne reçoivent")} rien non plus.`] : []),
-      ...(i.recent ? [`${n(i.recent, "membre invité ou relancé il y a moins de 48 heures ne reçoit", "membres invités ou relancés il y a moins de 48 heures ne reçoivent")} rien cette fois.`] : []),
-      LOGGED,
+      t("remind.emails", { count: i.people }),
+      t("remind.registered"),
+      ...(i.declined ? [t("remind.declined", { count: i.declined })] : []),
+      ...(i.recent ? [t("remind.recent", { count: i.recent })] : []),
+      t("logged"),
     ],
-    confirmLabel: "Relancer",
+    confirmLabel: t("remind.confirm"),
     danger: false,
   }
 }
 
-export function deactivateMemberRecap(name: string): ActionRecap {
+export function deactivateMemberRecap(t: Texts<"memberConfirmations">, name: string): ActionRecap {
   return {
-    title: `Désactiver ${name} ?`,
-    lines: ["La personne disparaît de la liste des membres actifs et des filtres ; ses inscriptions passées restent.", "Aucun email n'est envoyé. Un membre désactivé peut être réactivé depuis sa fiche (cochez « Inclure inactifs » pour la retrouver).", LOGGED_ORG],
-    confirmLabel: "Désactiver",
-
+    title: t("deactivateMember.title", { name }),
+    lines: [t("deactivateMember.kept"), t("deactivateMember.undo"), t("loggedOrg")],
+    confirmLabel: t("deactivateMember.confirm"),
     danger: true,
   }
 }
 
 /** Permanent deletion (#667, owner decision): only ever offered for an inactive member with no
  * registration at all, so there is nothing to cancel or notify, only what cascades with it. */
-export function deleteMemberRecap(name: string): ActionRecap {
+export function deleteMemberRecap(t: Texts<"memberConfirmations">, name: string): ActionRecap {
   return {
-    title: `Supprimer ${name} ?`,
-    lines: [
-      "Cette action est irréversible : la fiche ne peut pas être récupérée ensuite.",
-      "Disparaissent avec elle : ses invitations, ses réponses aux questions des événements, ses abonnements aux notifications, les suivis d'envoi d'email et les doublons possibles écartés la concernant.",
-      "Aucun email n'est envoyé.",
-      LOGGED_ORG,
-    ],
-    confirmLabel: "Supprimer",
+    title: t("deleteMember.title", { name }),
+    lines: [t("deleteMember.final"), t("deleteMember.gone"), t("noEmail"), t("loggedOrg")],
+    confirmLabel: t("deleteMember.confirm"),
     danger: true,
   }
 }
@@ -146,20 +136,12 @@ export function deleteMemberRecap(name: string): ActionRecap {
  * Bulk deactivation of a selection (#1307): reversible, so not a danger dialog — the refund is
  * said in words (« vous pourrez les réactiver en affichant les inactifs »).
  */
-export function bulkDeactivateMembersRecap(count: number): ActionRecap {
+export function bulkDeactivateMembersRecap(t: Texts<"memberConfirmations">, count: number): ActionRecap {
   return {
-    title: `Désactiver ${n(count, "membre", "membres")} ?`,
-    lead: count > 1 ? `${count} fiches seront désactivées.` : "Cette fiche sera désactivée.",
-    lines: [
-      count > 1
-        ? "Elles disparaissent de la liste des membres actifs et des filtres ; leurs inscriptions passées restent."
-        : "La personne disparaît de la liste des membres actifs et des filtres ; ses inscriptions passées restent.",
-      count > 1
-        ? "Aucun email n'est envoyé. Vous pourrez les réactiver en affichant les inactifs."
-        : "Aucun email n'est envoyé. Vous pourrez le réactiver en affichant les inactifs.",
-      LOGGED_ORG,
-    ],
-    confirmLabel: "Désactiver",
+    title: t("deactivateMembers.title", { count }),
+    lead: t("deactivateMembers.lead", { count }),
+    lines: [t("deactivateMembers.kept", { count }), t("deactivateMembers.undo", { count }), t("loggedOrg")],
+    confirmLabel: t("deactivateMembers.confirm"),
     danger: false,
   }
 }
@@ -174,33 +156,18 @@ export function bulkDeactivateMembersRecap(count: number): ActionRecap {
  * (#1307). The lead then says how many records will really go, instead of announcing the whole
  * selection as deleted when some (or all) of it will be kept.
  */
-function bulkDeleteLead(count: number, withRegistrations: number | null): string {
-  const all = count > 1 ? `${count} fiches seront supprimées définitivement.` : "Cette fiche sera supprimée définitivement."
-  if (withRegistrations === null || withRegistrations <= 0) return all
+function bulkDeleteLead(t: Texts<"memberConfirmations">, count: number, withRegistrations: number | null): string {
+  if (withRegistrations === null || withRegistrations <= 0) return t("deleteMembers.all", { count })
   const kept = Math.min(withRegistrations, count)
-  const deletable = count - kept
-  if (deletable === 0) {
-    return count > 1
-      ? `Aucune fiche ne sera supprimée : les ${count} membres sélectionnés ont des inscriptions.`
-      : "Cette fiche ne sera pas supprimée : ce membre a des inscriptions."
-  }
-  const goes = deletable > 1 ? `${deletable} fiches seront supprimées définitivement.` : "1 fiche sera supprimée définitivement."
-  const stays = kept > 1 ? `${kept} membres ont des inscriptions et seront conservés.` : "1 membre a des inscriptions et sera conservé."
-  return `${goes} ${stays}`
+  return count === kept ? t("deleteMembers.none", { count }) : t("deleteMembers.some", { goes: count - kept, stays: kept })
 }
 
-export function bulkDeleteMembersRecap(count: number, withRegistrations: number | null = null): ActionRecap {
+export function bulkDeleteMembersRecap(t: Texts<"memberConfirmations">, count: number, withRegistrations: number | null = null): ActionRecap {
   return {
-    title: `Supprimer ${n(count, "membre", "membres")} ?`,
-    lead: bulkDeleteLead(count, withRegistrations),
-    lines: [
-      "Cette action est irréversible : les fiches ne peuvent pas être récupérées ensuite.",
-      "Les membres qui ont des inscriptions ne seront pas supprimés : leurs inscriptions doivent rester dans l'historique des événements.",
-      "Disparaissent avec chaque fiche : ses invitations, ses réponses aux questions des événements, ses abonnements aux notifications, les suivis d'envoi d'email et les doublons possibles écartés la concernant.",
-      "Aucun email n'est envoyé.",
-      LOGGED_ORG,
-    ],
-    confirmLabel: "Supprimer",
+    title: t("deleteMembers.title", { count }),
+    lead: bulkDeleteLead(t, count, withRegistrations),
+    lines: [t("deleteMembers.final"), t("deleteMembers.withRegistrations"), t("deleteMembers.gone"), t("noEmail"), t("loggedOrg")],
+    confirmLabel: t("deleteMembers.confirm"),
     danger: true,
   }
 }
@@ -216,16 +183,11 @@ export function shiftWhen(date: string, startTime: string, endTime: string): str
 // Kept exported from here for existing callers; it lives in spoken-time.ts.
 export { dayLabel }
 
-export function deleteShiftRecap(i: { name: string; when: string; registered: number }): ActionRecap {
+export function deleteShiftRecap(t: Texts<"planningConfirmations">, i: { name: string; when: string; registered: number }): ActionRecap {
   return {
-    title: `Supprimer le créneau « ${i.name} » ?`,
-    lines: [
-      `${i.when}.`,
-      i.registered > 0 ? `${n(i.registered, "bénévole inscrit", "bénévoles inscrits")} : ${i.registered > 1 ? "leurs inscriptions sont annulées et ils sont" : "son inscription est annulée et il est"} prévenu${i.registered > 1 ? "s" : ""} par email.` : "Personne n'est inscrit : aucun email.",
-      "Si c'était le dernier créneau d'un événement publié, l'événement repasse en brouillon.",
-      LOGGED,
-    ],
-    confirmLabel: "Supprimer",
+    title: t("deleteShift.title", { name: i.name }),
+    lines: [t("when", { when: i.when }), i.registered > 0 ? t("registeredTold", { count: i.registered }) : t("nobody"), t("lastShift"), t("logged")],
+    confirmLabel: t("deleteShift.confirm"),
     danger: true,
   }
 }
@@ -235,48 +197,32 @@ export function deleteShiftRecap(i: { name: string; when: string; registered: nu
  * emailed; « Ne pas prévenir les inscrits » (a test shift, people already told by phone) changes
  * the lead sentence. The registrations and pending requests are cancelled, as with « Supprimer ».
  */
-export function cancelShiftRecap(i: { name: string; when: string; registered: number; notify: boolean }): ActionRecap {
-  const NBSP = "\u00a0"
-  const many = i.registered > 1
-  const who = `${n(i.registered, "personne est inscrite", "personnes sont inscrites")}.`
-  const told = i.notify
-    ? `${many ? "Elles recevront" : "Elle recevra"} un email d'annulation.`
-    : `${many ? "Elles ne recevront" : "Elle ne recevra"} pas d'email${NBSP}: pensez à ${many ? "les" : "la"} prévenir autrement.`
+export function cancelShiftRecap(t: Texts<"planningConfirmations">, i: { name: string; when: string; registered: number; notify: boolean }): ActionRecap {
+  const count = i.registered
   return {
-    title: `Annuler le créneau « ${i.name} »${NBSP}?`,
-    lead: `${who} ${told}`,
-    lines: [
-      `${i.when}.`,
-      `${many ? "Leurs inscriptions sont annulées" : "Son inscription est annulée"}, comme les demandes en attente. Le créneau disparaît du planning.`,
-      "Si c'était le dernier créneau d'un événement publié, l'événement repasse en brouillon.",
-      LOGGED,
-    ],
-    confirmLabel: i.notify ? "Annuler le créneau" : "Annuler sans prévenir",
-    cancelLabel: "Garder le créneau",
+    title: t("cancelShift.title", { name: i.name }),
+    lead: i.notify ? t("cancelShift.leadTold", { count }) : t("cancelShift.leadSilent", { count }),
+    lines: [t("when", { when: i.when }), t("cancelShift.cancelled", { count }), t("lastShift"), t("logged")],
+    confirmLabel: i.notify ? t("cancelShift.confirm") : t("cancelShift.confirmSilent"),
+    cancelLabel: t("cancelShift.keep"),
     danger: true,
   }
 }
 
-export function removeLeaderRecap(name: string, roleName: string, kind?: "sector"): ActionRecap {
+export function removeLeaderRecap(t: Texts<"planningConfirmations">, name: string, role: string, kind?: "sector"): ActionRecap {
   return {
-    title: `Retirer ${name} des responsables ${kind === "sector" ? "du secteur " : "de "}« ${roleName} » ?`,
-    lines: ["Son lien de responsable cesse de fonctionner tout de suite.", `Aucun email n'est envoyé. Si la personne n'est plus responsable d'aucun ${kind === "sector" ? "poste ni secteur" : "poste"}, son tag « responsable » lui est retiré.`, LOGGED],
-    confirmLabel: "Retirer",
-
+    title: kind === "sector" ? t("removeLeader.titleSector", { name, role }) : t("removeLeader.title", { name, role }),
+    lines: [t("removeLeader.link"), kind === "sector" ? t("removeLeader.tagSector") : t("removeLeader.tag"), t("logged")],
+    confirmLabel: t("removeLeader.confirm"),
     danger: true,
   }
 }
 
-export function deleteRoleRecap(i: { role: string; shifts: number; registered: number }): ActionRecap {
+export function deleteRoleRecap(t: Texts<"planningConfirmations">, i: { role: string; shifts: number; registered: number }): ActionRecap {
   return {
-    title: `Supprimer le poste « ${i.role} » ?`,
-    lines: [
-      `${n(i.shifts, "créneau supprimé", "créneaux supprimés")}.`,
-      i.registered > 0 ? `${n(i.registered, "bénévole inscrit", "bénévoles inscrits")} : ${i.registered > 1 ? "leurs inscriptions sont annulées et ils sont prévenus" : "son inscription est annulée et il est prévenu"} par email.` : "Personne n'est inscrit : aucun email.",
-      "Si c'étaient les derniers créneaux d'un événement publié, l'événement repasse en brouillon.",
-      LOGGED,
-    ],
-    confirmLabel: "Supprimer",
+    title: t("deletePoste.title", { role: i.role }),
+    lines: [t("deletePoste.shifts", { count: i.shifts }), i.registered > 0 ? t("registeredTold", { count: i.registered }) : t("nobody"), t("deletePoste.lastShifts"), t("logged")],
+    confirmLabel: t("deletePoste.confirm"),
     danger: true,
   }
 }
@@ -285,152 +231,130 @@ export function deleteRoleRecap(i: { role: string; shifts: number; registered: n
  * « Fermer » in « Gérer les postes » with a poste order not saved: closing loses it. The safe
  * button goes back to the panel, where « Enregistrer l'ordre » is.
  */
-export function unsavedRoleOrderRecap(): ActionRecap {
+export function unsavedRoleOrderRecap(t: Texts<"planningConfirmations">): ActionRecap {
   return {
-    title: "L'ordre des postes n'est pas enregistré",
-    lead: "Si vous fermez maintenant, le nouvel ordre est perdu. Pour le garder, revenez aux postes et choisissez « Enregistrer l'ordre ».",
+    title: t("posteOrder.title"),
+    lead: t("posteOrder.lead"),
     lines: [],
-    confirmLabel: "Fermer sans enregistrer",
-    cancelLabel: "Revenir aux postes",
+    confirmLabel: t("posteOrder.confirm"),
+    cancelLabel: t("posteOrder.cancel"),
     danger: false,
   }
 }
 
-export function deleteMilestoneRecap(title: string): ActionRecap {
+export function deleteMilestoneRecap(t: Texts<"eventConfirmations">, title: string): ActionRecap {
   return {
-    title: `Supprimer le jalon « ${title} » ?`,
-    lines: ["Le jalon disparaît de la préparation de l'événement. Aucun email n'est envoyé.", LOGGED],
-    confirmLabel: "Supprimer",
+    title: t("deleteMilestone.title", { title }),
+    lines: [t("deleteMilestone.gone"), t("logged")],
+    confirmLabel: t("deleteMilestone.confirm"),
     danger: true,
   }
 }
 
 /** Deleting a share link per group (#947): the registrations it brought stay. */
-export function deleteGroupLinkRecap(name: string, registrations: number): ActionRecap {
+export function deleteGroupLinkRecap(t: Texts<"eventConfirmations">, name: string, registrations: number): ActionRecap {
   return {
-    title: `Supprimer le lien « ${name} » ?`,
+    title: t("deleteGroupLink.title", { name }),
     lines: [
-      "Le lien et son QR code ouvriront la page d'inscription avec tous ses postes, sans filtre.",
-      registrations > 0
-        ? `${registrations === 1 ? "L'inscription venue" : `Les ${registrations} inscriptions venues`} de ce lien ${registrations === 1 ? "est conservée" : "sont conservées"}, mais ne ${registrations === 1 ? "sera" : "seront"} plus comptée${registrations === 1 ? "" : "s"} pour ce groupe.`
-        : "Aucune inscription n'est venue de ce lien.",
-      "Aucun email n'est envoyé.",
-      LOGGED,
+      t("deleteGroupLink.opens"),
+      registrations > 0 ? t("deleteGroupLink.registrations", { count: registrations }) : t("deleteGroupLink.noRegistration"),
+      t("noEmail"),
+      t("logged"),
     ],
-    confirmLabel: "Supprimer le lien",
+    confirmLabel: t("deleteGroupLink.confirm"),
     danger: true,
   }
 }
 
-export function deletePageRecap(title: string): ActionRecap {
+export function deletePageRecap(t: Texts<"eventConfirmations">, title: string): ActionRecap {
   return {
-    title: `Supprimer la page « ${title} » ?`,
-    lines: ["La page n'est plus visible sur la page d'inscription de l'événement ; les liens vers elle ne fonctionnent plus.", "Aucun email n'est envoyé.", LOGGED],
-    confirmLabel: "Supprimer",
+    title: t("deletePage.title", { title }),
+    lines: [t("deletePage.gone"), t("noEmail"), t("logged")],
+    confirmLabel: t("deletePage.confirm"),
     danger: true,
   }
 }
 
-export function toggleOrgRecap(name: string, active: boolean): ActionRecap {
+export function toggleOrgRecap(t: Texts<"operatorConfirmations">, name: string, active: boolean): ActionRecap {
   return active
     ? {
-        title: `Désactiver l'organisation « ${name} » ?`,
-        lines: ["Ses organisateurs ne peuvent plus se connecter et ses pages publiques ne répondent plus.", "Ses emails en attente sont annulés et ne partiront jamais.", "Aucune donnée n'est supprimée : l'organisation peut être réactivée à tout moment, mais elle est effacée 30 jours après sa désactivation.", "Aucun email n'est envoyé."],
-        confirmLabel: "Désactiver",
+        title: t("deactivate.title", { name }),
+        lines: [t("closed"), t("deactivate.emails"), t("deactivate.kept"), t("noEmail")],
+        confirmLabel: t("deactivate.confirm"),
         danger: true,
       }
     : {
-        title: `Réactiver l'organisation « ${name} » ?`,
-        lines: ["Ses organisateurs peuvent de nouveau se connecter et ses pages publiques répondent.", "Aucun email n'est envoyé."],
-        confirmLabel: "Réactiver",
+        title: t("reactivate.title", { name }),
+        lines: [t("reactivate.open"), t("noEmail")],
+        confirmLabel: t("reactivate.confirm"),
         danger: false,
       }
 }
 
 /** Suspension for abuse (#810): distinct from a deactivation, see src/lib/org-suspension.ts. */
-export function suspendOrgRecap(name: string): ActionRecap {
+export function suspendOrgRecap(t: Texts<"operatorConfirmations">, name: string): ActionRecap {
   return {
-    title: `Suspendre l'organisation « ${name} » pour abus ?`,
-    lines: [
-      "Ses organisateurs ne peuvent plus se connecter et ses pages publiques ne répondent plus.",
-      "Ses emails en attente sont annulés et ne partiront jamais ; aucune inscription n'est plus possible.",
-      "Ses données sont conservées pour l'enquête : jamais effacées automatiquement.",
-      "Seul le super admin peut lever la suspension ; « Réactiver » reste impossible tant qu'elle dure.",
-      "Aucun email n'est envoyé.",
-    ],
-    confirmLabel: "Suspendre",
+    title: t("suspend.title", { name }),
+    lines: [t("closed"), t("suspend.emails"), t("suspend.kept"), t("suspend.lift"), t("noEmail")],
+    confirmLabel: t("suspend.confirm"),
     danger: true,
   }
 }
 
-export function liftSuspensionRecap(name: string): ActionRecap {
+export function liftSuspensionRecap(t: Texts<"operatorConfirmations">, name: string): ActionRecap {
   return {
-    title: `Lever la suspension de « ${name} » ?`,
-    lines: [
-      "L'organisation reste désactivée : il faudra ensuite la réactiver, à part.",
-      "Elle redevient soumise au nettoyage : effacée 30 jours après sa désactivation si elle n'est pas réactivée.",
-      "Aucun email n'est envoyé.",
-    ],
-    confirmLabel: "Lever la suspension",
+    title: t("liftSuspension.title", { name }),
+    lines: [t("liftSuspension.inactive"), t("liftSuspension.erased"), t("noEmail")],
+    confirmLabel: t("liftSuspension.confirm"),
     danger: false,
   }
 }
 
 /** Validation of a space awaiting it (#810): both grants at once. */
-export function approveOrgRecap(name: string): ActionRecap {
+export function approveOrgRecap(t: Texts<"operatorConfirmations">, name: string): ActionRecap {
   return {
-    title: `Valider l'espace « ${name} » ?`,
-    lines: [
-      "Il peut publier ses événements : ses pages publiques répondent.",
-      "Il peut écrire à ses bénévoles et à ses membres.",
-      "Ses organisateurs reçoivent un email « Votre espace est activé ».",
-    ],
-    confirmLabel: "Valider l'espace",
+    title: t("approve.title", { name }),
+    lines: [t("approve.publish"), t("approve.write"), t("approve.email")],
+    confirmLabel: t("approve.confirm"),
     danger: false,
   }
 }
 
 /** Refusal of a space awaiting validation (#810): deleted with its accounts, nothing sent. */
-export function refuseOrgRecap(name: string): ActionRecap {
+export function refuseOrgRecap(t: Texts<"operatorConfirmations">, name: string): ActionRecap {
   return {
-    title: `Refuser et supprimer l'espace « ${name} » ?`,
-    lines: [
-      "L'espace est supprimé définitivement, avec ses événements, ses membres et ses comptes organisateurs.",
-      "Aucun email n'est envoyé.",
-    ],
-    confirmLabel: "Refuser et supprimer",
+    title: t("refuse.title", { name }),
+    lines: [t("refuse.gone"), t("noEmail")],
+    confirmLabel: t("refuse.confirm"),
     danger: true,
   }
 }
 
-export function deleteOrgRecap(i: { name: string; events: number; volunteers: number; admins: number }): ActionRecap {
+export function deleteOrgRecap(t: Texts<"operatorConfirmations">, i: { name: string; events: number; volunteers: number; admins: number }): ActionRecap {
+  const { name, ...counts } = i
   return {
-    title: `Supprimer définitivement « ${i.name} » ?`,
-    lines: [
-      `Toutes ses données sont effacées : ${n(i.events, "événement", "événements")}, ${n(i.volunteers, "membre", "membres")}, ${n(i.admins, "organisateur", "organisateurs")}, inscriptions et journaux.`,
-      "Cette action est irréversible : aucune sauvegarde applicative ne permet de la défaire.",
-      "Aucun email n'est envoyé.",
-    ],
-    confirmLabel: "Supprimer définitivement",
+    title: t("delete.title", { name }),
+    lines: [t("delete.gone", counts), t("delete.final"), t("noEmail")],
+    confirmLabel: t("delete.confirm"),
     danger: true,
   }
 }
 
-export function broadcastRecap(recipients: number): ActionRecap {
+export function broadcastRecap(t: Texts<"operatorConfirmations">, recipients: number): ActionRecap {
   return {
-    title: `Envoyer cette communication à ${n(recipients, "organisateur", "organisateurs")} ?`,
-    lines: ["Chaque destinataire reçoit un email tout de suite ; l'envoi ne peut pas être annulé.", "Le message est conservé dans l'historique des communications."],
-    confirmLabel: "Envoyer",
+    title: t("broadcast.title", { count: recipients }),
+    lines: [t("broadcast.now"), t("broadcast.history")],
+    confirmLabel: t("broadcast.confirm"),
     danger: false,
   }
 }
 
 /** Replacing a product update draft by a version's changelog (#762): nothing is sent, the draft is overwritten. */
-export function prefillRecap(version: string): ActionRecap {
+export function prefillRecap(t: Texts<"operatorConfirmations">, version: string): ActionRecap {
   return {
-    title: `Remplacer le brouillon par les nouveautés de la version ${version} ?`,
-    lines: ["L'objet et le contenu actuels sont remplacés. Rien n'est envoyé."],
-    confirmLabel: "Remplacer le brouillon",
+    title: t("prefill.title", { version }),
+    lines: [t("prefill.replaced")],
+    confirmLabel: t("prefill.confirm"),
     danger: false,
   }
 }
@@ -447,76 +371,57 @@ export function logLinkFor(eventId: string, startedAt: Date, timeZone?: string):
 }
 
 /** Accepting a request on a « Sur validation » shift (#484). */
-export function acceptRequestRecap(i: { name: string; shift: string; hasEmail: boolean }): ActionRecap {
+export function acceptRequestRecap(t: Texts<"registrationConfirmations">, i: { name: string; shift: string; hasEmail: boolean }): ActionRecap {
   return {
-    title: `Accepter la demande de ${i.name} ?`,
-    lines: [
-      `La demande de ${i.name} sur « ${i.shift} » devient une inscription confirmée.`,
-      i.hasEmail ? "Un email de confirmation lui est envoyé, avec son lien personnel." : "Aucun email : cette personne n'a pas d'adresse.",
-      LOGGED,
-    ],
-    confirmLabel: "Accepter",
+    title: t("acceptRequest.title", { name: i.name }),
+    lines: [t("acceptRequest.becomes", { name: i.name, shift: i.shift }), i.hasEmail ? t("acceptRequest.email") : t("noAddress"), t("logged")],
+    confirmLabel: t("acceptRequest.confirm"),
     danger: false,
   }
 }
 
 /** Refusing a request (#484): the spot is freed; the email gives no reason unless one is written. */
-export function refuseRequestRecap(i: { name: string; shift: string; hasEmail: boolean; waitlist: boolean }): ActionRecap {
+export function refuseRequestRecap(t: Texts<"registrationConfirmations">, i: { name: string; shift: string; hasEmail: boolean; waitlist: boolean }): ActionRecap {
   return {
-    title: `Refuser la demande de ${i.name} ?`,
+    title: t("refuseRequest.title", { name: i.name }),
     lines: [
-      `La demande sur « ${i.shift} » est refusée et la place est libérée.`,
-      i.hasEmail ? "Un email poli le lui dit, sans raison sauf si vous écrivez un message ci-dessous." : "Aucun email : cette personne n'a pas d'adresse.",
-      ...(i.waitlist ? ["La place libérée sera proposée à la liste d'attente."] : []),
-      LOGGED,
+      t("refuseRequest.refused", { shift: i.shift }),
+      i.hasEmail ? t("refuseRequest.email") : t("noAddress"),
+      ...(i.waitlist ? [t("refuseRequest.waitlist")] : []),
+      t("logged"),
     ],
-    confirmLabel: "Refuser",
+    confirmLabel: t("refuseRequest.confirm"),
     danger: true,
   }
 }
 
 /** Removing the organization's logo (#300): where it disappears, and that a new one can be sent. */
-export function removeLogoRecap(): ActionRecap {
+export function removeLogoRecap(t: Texts<"eventConfirmations">): ActionRecap {
   return {
-    title: "Retirer le logo de l'organisation ?",
-    lines: [
-      "Le logo disparaît des pages publiques, des documents imprimés, des badges, des attestations et des prochains emails. Le nom de l'organisation reste affiché partout.",
-      "Les emails déjà envoyés afficheront le nom de l'organisation à la place du logo.",
-      "Vous pourrez envoyer un nouveau logo à tout moment.",
-      LOGGED_ORG,
-    ],
-    confirmLabel: "Retirer le logo",
+    title: t("removeLogo.title"),
+    lines: [t("removeLogo.gone"), t("removeLogo.sent"), t("removeLogo.again"), t("loggedOrg")],
+    confirmLabel: t("removeLogo.confirm"),
     danger: true,
   }
 }
 
 /** « Rétablir » a cancelled place or request (#809). */
-export function restoreRecap(i: { name: string; shift: string; hasEmail: boolean; previousStatus: "active" | "requested" }): ActionRecap {
+export function restoreRecap(t: Texts<"registrationConfirmations">, i: { name: string; shift: string; hasEmail: boolean; previousStatus: "active" | "requested" }): ActionRecap {
+  const who = { name: i.name, shift: i.shift }
   return {
-    title: `Rétablir l'inscription de ${i.name} ?`,
-    lines: [
-      i.previousStatus === "requested"
-        ? `La demande de ${i.name} sur « ${i.shift} » revient, en attente de votre réponse.`
-        : `${i.name} retrouve sa place sur « ${i.shift} ».`,
-      i.hasEmail ? "Un email le lui dit, avec son lien personnel." : "Aucun email : cette personne n'a pas d'adresse.",
-      LOGGED,
-    ],
-    confirmLabel: "Rétablir",
+    title: t("restore.title", { name: i.name }),
+    lines: [i.previousStatus === "requested" ? t("restore.request", who) : t("restore.place", who), i.hasEmail ? t("restore.email") : t("noAddress"), t("logged")],
+    confirmLabel: t("restore.confirm"),
     danger: false,
   }
 }
 
 /** Archiving a sector that still groups postes (#1147): they move to « Autres postes ». */
-export function archiveSectorRecap(name: string, postes: number): ActionRecap {
+export function archiveSectorRecap(t: Texts<"planningConfirmations">, name: string, postes: number): ActionRecap {
   return {
-    title: `Archiver le secteur « ${name} » ?`,
-    lines: [
-      `${n(postes, "poste passe", "postes passent")} dans « Autres postes » : ${postes > 1 ? "ils gardent" : "il garde"} ${postes > 1 ? "leurs" : "ses"} créneaux et ${postes > 1 ? "leurs" : "ses"} inscriptions.`,
-      "Vous pourrez rétablir le secteur, mais ses postes n'y reviennent pas tout seuls.",
-      "Les bénévoles ne voient aucun changement.",
-      LOGGED,
-    ],
-    confirmLabel: "Archiver le secteur",
+    title: t("archiveSector.title", { name }),
+    lines: [t("archiveSector.postes", { count: postes }), t("archiveSector.undo"), t("archiveSector.unseen"), t("logged")],
+    confirmLabel: t("archiveSector.confirm"),
     danger: false,
   }
 }

@@ -78,6 +78,7 @@ export default function ShiftsManager({
   overlapsAllowed?: boolean
 }) {
   const t = useTranslations("shiftList")
+  const tConfirm = useTranslations("planningConfirmations")
   const formRef   = useRef<HTMLDivElement>(null)
   const dates     = eventDates(eventStartDate, eventEndDate)
   const singleDay = dates.length === 1
@@ -267,7 +268,7 @@ export default function ShiftsManager({
     if (!shift) return
     setDeleteError(null)
     setPendingDelete({
-      recap: deleteShiftRecapFor(shift),
+      recap: deleteShiftRecapFor(tConfirm, shift),
       run: () => runDeleteShift(id),
     })
   }
@@ -311,7 +312,7 @@ export default function ShiftsManager({
     if (!roleOrderUnsaved(drawnRoleOrder(reorderRoles), drawnRoleOrder(uniqueRoles))) { closeReorder(); return }
     setDeleteError(null)
     setPendingDelete({
-      recap: unsavedRoleOrderRecap(),
+      recap: unsavedRoleOrderRecap(tConfirm),
       run: async () => {
         flushSync(() => {
           setPendingDelete(null)

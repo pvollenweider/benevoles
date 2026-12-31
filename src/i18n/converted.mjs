@@ -133,6 +133,7 @@ export const CONVERTED_FILES = [
   "src/components/public/WithdrawDialog.tsx",
   "src/components/public/WithdrawMessageField.tsx",
   "src/lib/event-page-texts.ts",
+  "src/lib/action-recap.ts",
   "src/lib/frise-keyboard.ts",
   "src/lib/absence-texts.ts",
   "src/lib/signup-absence-texts.ts",

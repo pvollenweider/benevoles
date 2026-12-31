@@ -18,6 +18,7 @@ import type { EventKind } from "@/lib/event-kind"
  */
 export default function EventKindOption({ eventId, initialKind }: { eventId: string; initialKind: EventKind }) {
   const t = useTranslations("eventSettings")
+  const tConfirm = useTranslations("eventConfirmations")
   const router = useRouter()
   const [saved, setSaved] = useState(initialKind)
   const [kind, setKind] = useState(initialKind)
@@ -71,7 +72,7 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
       </div>
       {asking && (
         <ConfirmActionModal
-          recap={eventKindRecap(kind)}
+          recap={eventKindRecap(tConfirm, kind)}
           busy={saving}
           error={error}
           onConfirm={() => void confirm()}
