@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, expect, it } from "vitest"
 import { createTranslator } from "next-intl"
 import { messagesFor } from "@/i18n/messages"
 import { limitProblemText } from "../personal-limit-texts"
 import { checkPersonalLimits } from "../workload-personal"
 import { PERSONAL_FIELDS } from "../workload-policy"
+import { problemText } from "../workload-policy-texts"
+
+const tOrganiser = textsOf("workloadProtection")
 
 const t = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "myPage.limits" }) as unknown as Parameters<typeof limitProblemText>[1]
 const EVENT = { maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, minRestMinutes: 600, maxEventMinutes: 2400 }
@@ -22,7 +26,7 @@ describe("limitProblemText", () => {
       if (checked.ok) throw new Error(`accepted: ${JSON.stringify(value)}`)
       for (const p of checked.problems) {
         codes.add(p.reason!.code)
-        expect(limitProblemText(p.reason, t)).toBe(p.reason!.code === "none" ? p.message.replace("Indiquez", "Indique") : p.message)
+        expect(limitProblemText(p.reason, t)).toBe(p.reason!.code === "none" ? problemText(tOrganiser, p.say).replace("Indiquez", "Indique") : problemText(tOrganiser, p.say))
       }
     }
     expect([...codes].sort()).toEqual(["continuousOverDaily", "looser", "none", "range", "unknown"])

@@ -7,15 +7,14 @@ import { useTranslations } from "next-intl"
 import { flushSync } from "react-dom"
 import RequiredMark from "@/components/RequiredMark"
 import {
-  MEAL_DAYS_LABEL, MEAL_LABEL, MEAL_MINUTES_LABEL, MEAL_WINDOWS_LABEL, MEAL_WINDOWS_MAX, OFF_DAY_LABEL, OFF_DAY_MIN_LABEL, OFF_DAY_WINDOW_LABEL,
-  isMinimumField, MINORS_LABEL, SERVICE_DAY_START_LABEL, serviceDayExamples, STRICTER_FIELDS, STRICTER_LABELS, TRAVEL_LABEL, TRAVEL_MINUTES_LABEL, WORKLOAD_LIMIT_FIELDS,
+  MEAL_WINDOWS_MAX,   isMinimumField, STRICTER_FIELDS, WORKLOAD_LIMIT_FIELDS,
   type EventHorizon, type StricterField, type WorkloadLimitsV1,
 } from "@/lib/workload-policy"
 import { fmtDuration } from "@/lib/signup-recap"
 import {
-  durationMinutes, MEAL_HELP, mealDayOptions, MINORS_HELP, OFF_DAY_HELP, offDayExample, SERVICE_DAY_START_HELP, TRAVEL_HELP, withMealWindow, WORKLOAD_FIELD_HELP,
-  type DurationInput, type MealInput, type MinorsInput, type OffDayInput, type PolicyFormState, type TravelInput,
+  durationMinutes, mealDayOptions, offDayExample, withMealWindow,   type DurationInput, type MealInput, type MinorsInput, type OffDayInput, type PolicyFormState, type TravelInput,
 } from "@/lib/workload-policy-form"
+import { serviceDayExamples } from "@/lib/workload-policy-texts"
 
 type LimitField = keyof WorkloadLimitsV1
 
@@ -49,14 +48,14 @@ export default function WorkloadPolicyFields({ idPrefix, form, onChange, errors,
 }) {
   const t = useTranslations("workloadProtection")
   const startError = errors.get("serviceDayStart")
-  const examples = serviceDayExamples(form.serviceDayStart)
+  const examples = serviceDayExamples(t, form.serviceDayStart)
   const setDuration = (key: LimitField, part: keyof DurationInput, value: string) => onChange({ ...form, [key]: { ...form[key], [part]: value } })
 
   return (
     <div className="space-y-4">
       <div>
         <label htmlFor={`${idPrefix}-serviceDayStart`} className="block text-sm font-medium text-gray-700 mb-1">
-          {SERVICE_DAY_START_LABEL} <RequiredMark />
+          {t("labels.serviceDayStart")} <RequiredMark />
         </label>
         <div className="w-40">
         <input
@@ -72,7 +71,7 @@ export default function WorkloadPolicyFields({ idPrefix, form, onChange, errors,
           onChange={(e) => onChange({ ...form, serviceDayStart: e.target.value })}
         />
         </div>
-        <p id={`${idPrefix}-serviceDayStart-help`} className="mt-1 text-xs text-gray-600">{SERVICE_DAY_START_HELP}</p>
+        <p id={`${idPrefix}-serviceDayStart-help`} className="mt-1 text-xs text-gray-600">{t("help.serviceDayStart")}</p>
         {startError && <p id={`${idPrefix}-serviceDayStart-error`} className="mt-1 text-sm text-red-700">{startError}</p>}
         {examples.length > 0 && (
           <div className="mt-2 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-xs text-gray-700">
@@ -91,7 +90,7 @@ export default function WorkloadPolicyFields({ idPrefix, form, onChange, errors,
         const describedBy = [helpId, error && errorId].filter(Boolean).join(" ")
         return (
           <fieldset key={f.key} className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2">
-            <legend className="px-1 text-sm font-medium text-gray-800">{f.label} <RequiredMark /></legend>
+            <legend className="px-1 text-sm font-medium text-gray-800">{t(`labels.${f.key}`)} <RequiredMark /></legend>
             <div className="flex flex-wrap items-end gap-3">
               {(["hours", "minutes"] as const).map((part) => (
                 <div key={part} className="w-24">
@@ -112,13 +111,13 @@ export default function WorkloadPolicyFields({ idPrefix, form, onChange, errors,
                 </div>
               ))}
             </div>
-            <p id={helpId} className="mt-1 text-xs text-gray-600">{WORKLOAD_FIELD_HELP[f.key]}</p>
+            <p id={helpId} className="mt-1 text-xs text-gray-600">{t(`help.${f.key}`)}</p>
             {error && <p id={errorId} className="mt-1 text-sm text-red-700">{error}</p>}
           </fieldset>
         )
       })}
 
-      <OffDayFieldset idPrefix={idPrefix} value={form.offDay} onChange={(offDay) => onChange({ ...form, offDay })} errors={errors} disabled={disabled} example={horizon ? offDayExample(form, horizon) : null} />
+      <OffDayFieldset idPrefix={idPrefix} value={form.offDay} onChange={(offDay) => onChange({ ...form, offDay })} errors={errors} disabled={disabled} example={horizon ? offDayExample(t, form, horizon) : null} />
 
       <MealFieldset idPrefix={idPrefix} value={form.meal} onChange={(meal) => onChange({ ...form, meal })} errors={errors} disabled={disabled} horizon={horizon} />
 
@@ -157,8 +156,8 @@ function MinorsFieldset({ idPrefix, value, onChange, errors, disabled, eventValu
   }
   return (
     <fieldset className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2" data-workload-minors="1">
-      <legend className="px-1 text-sm font-medium text-gray-800">{MINORS_LABEL} <RequiredMark /></legend>
-      <p id={`${id}-intro`} className="text-xs text-gray-600">{MINORS_HELP}</p>
+      <legend className="px-1 text-sm font-medium text-gray-800">{t("labels.minors")} <RequiredMark /></legend>
+      <p id={`${id}-intro`} className="text-xs text-gray-600">{t("help.minors")}</p>
       <div className="flex flex-wrap gap-x-6">
         {([["yes", t("rule.apply")], ["no", t("rule.skip")]] as const).map(([v, label]) => (
           <label key={v} htmlFor={`${id}-${v}`} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-800">
@@ -187,7 +186,7 @@ function MinorsFieldset({ idPrefix, value, onChange, errors, disabled, eventValu
             const errorId = `${idPrefix}-${key}-error`
             return (
               <fieldset key={f} className="border-0 p-0 m-0">
-                <legend className="text-xs font-medium text-gray-700 mb-1">{STRICTER_LABELS[f]}</legend>
+                <legend className="text-xs font-medium text-gray-700 mb-1">{t(`stricter.${f}`)}</legend>
                 <div className="flex flex-wrap items-end gap-3">
                   {(["hours", "minutes"] as const).map((part) => (
                     <div key={part} className="w-24">
@@ -235,7 +234,7 @@ function TravelFieldset({ idPrefix, value, onChange, errors, disabled, places }:
   const minutesError = errors.get("travelMinutes")
   return (
     <fieldset className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2" data-workload-travel="1">
-      <legend className="px-1 text-sm font-medium text-gray-800">{TRAVEL_LABEL} <RequiredMark /></legend>
+      <legend className="px-1 text-sm font-medium text-gray-800">{t("labels.travel")} <RequiredMark /></legend>
       <p id={`${id}-intro`} className="text-xs text-gray-600">{t("travel.hint")}</p>
       <div className="flex flex-wrap gap-x-6">
         {([["yes", t("rule.apply")], ["no", t("rule.skip")]] as const).map(([v, label]) => (
@@ -259,7 +258,7 @@ function TravelFieldset({ idPrefix, value, onChange, errors, disabled, places }:
       {value.apply === "yes" && (
         <div className="mt-1">
           <div className="w-40">
-            <label htmlFor={`${id}-minutes`} className="block text-xs font-medium text-gray-600 mb-1">{TRAVEL_MINUTES_LABEL}</label>
+            <label htmlFor={`${id}-minutes`} className="block text-xs font-medium text-gray-600 mb-1">{t("labels.travelMinutes")}</label>
             <input
               id={`${id}-minutes`}
               type="text"
@@ -275,7 +274,7 @@ function TravelFieldset({ idPrefix, value, onChange, errors, disabled, places }:
             />
           </div>
           {minutesError && <p id={`${id}-minutes-error`} className={errorText}>{minutesError}</p>}
-          <p id={`${id}-help`} className="mt-1 text-xs text-gray-600">{TRAVEL_HELP}</p>
+          <p id={`${id}-help`} className="mt-1 text-xs text-gray-600">{t("help.travel")}</p>
           {places?.text && (
             <p className="mt-2 text-xs text-gray-700">
               <span id={`${id}-places`}>{places.text}</span>{" "}
@@ -327,7 +326,7 @@ function MealFieldset({ idPrefix, value, onChange, errors, disabled, horizon }: 
 
   return (
     <fieldset className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2" data-workload-meal="1">
-      <legend className="px-1 text-sm font-medium text-gray-800">{MEAL_LABEL} <RequiredMark /></legend>
+      <legend className="px-1 text-sm font-medium text-gray-800">{t("labels.meal")} <RequiredMark /></legend>
       <p id={`${id}-intro`} className="text-xs text-gray-600">{t("meal.hint")}</p>
       <div className="flex flex-wrap gap-x-6">
         {([["yes", t("rule.apply")], ["no", t("rule.skip")]] as const).map(([v, label]) => (
@@ -352,7 +351,7 @@ function MealFieldset({ idPrefix, value, onChange, errors, disabled, horizon }: 
       {value.apply === "yes" && (
         <div className="mt-1 flex flex-col gap-4">
           <div className="w-24">
-            <label htmlFor={`${id}-minutes`} className="block text-xs font-medium text-gray-600 mb-1">{MEAL_MINUTES_LABEL}</label>
+            <label htmlFor={`${id}-minutes`} className="block text-xs font-medium text-gray-600 mb-1">{t("labels.mealMinutes")}</label>
             <input
               id={`${id}-minutes`}
               type="text"
@@ -370,7 +369,7 @@ function MealFieldset({ idPrefix, value, onChange, errors, disabled, horizon }: 
           {minutesError && <p id={`${id}-minutes-error`} className={errorText}>{minutesError}</p>}
 
           <fieldset className="border-0 p-0 m-0">
-            <legend className="text-xs font-medium text-gray-600 mb-1">{MEAL_WINDOWS_LABEL}</legend>
+            <legend className="text-xs font-medium text-gray-600 mb-1">{t("labels.mealWindows")}</legend>
             <ul role="list" className="space-y-2">
               {value.windows.map((w, i) => {
                 const rowError = errors.get(`mealWindow${i}`)
@@ -421,7 +420,7 @@ function MealFieldset({ idPrefix, value, onChange, errors, disabled, horizon }: 
 
           {horizon ? (
             <fieldset className="border-0 p-0 m-0">
-              <legend className="text-xs font-medium text-gray-600 mb-1">{MEAL_DAYS_LABEL}</legend>
+              <legend className="text-xs font-medium text-gray-600 mb-1">{t("labels.mealDays")}</legend>
               {([["all", t("meal.everyDay")], ["some", t("meal.someDays")]] as const).map(([v, label]) => (
                 <label key={v} htmlFor={`${id}-days-${v}`} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-800">
                   <input
@@ -462,7 +461,7 @@ function MealFieldset({ idPrefix, value, onChange, errors, disabled, horizon }: 
             <p className="text-xs text-gray-700">{t("meal.newEvents")}</p>
           )}
 
-          <p id={`${id}-help`} className="text-xs text-gray-600">{MEAL_HELP}</p>
+          <p id={`${id}-help`} className="text-xs text-gray-600">{t("help.meal")}</p>
         </div>
       )}
     </fieldset>
@@ -485,12 +484,12 @@ function OffDayFieldset({ idPrefix, value, onChange, errors, disabled, example }
   const windowError = errors.get("offDayWindowDays")
   const choiceDescribedBy = choiceError ? `${id}-error` : undefined
   const numbers: { key: "minOffDays" | "windowDays"; label: string; error?: string; field: string }[] = [
-    { key: "minOffDays", label: OFF_DAY_MIN_LABEL, error: minError, field: "offDayMinOffDays" },
-    { key: "windowDays", label: OFF_DAY_WINDOW_LABEL, error: windowError, field: "offDayWindowDays" },
+    { key: "minOffDays", label: t("labels.offDayMin"), error: minError, field: "offDayMinOffDays" },
+    { key: "windowDays", label: t("labels.offDayWindow"), error: windowError, field: "offDayWindowDays" },
   ]
   return (
     <fieldset className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2" data-workload-offday="1">
-      <legend className="px-1 text-sm font-medium text-gray-800">{OFF_DAY_LABEL} <RequiredMark /></legend>
+      <legend className="px-1 text-sm font-medium text-gray-800">{t("labels.offDay")} <RequiredMark /></legend>
       <div className="flex flex-wrap gap-x-6">
         {([["yes", t("rule.apply")], ["no", t("rule.skip")]] as const).map(([v, label]) => (
           <label key={v} htmlFor={`${id}-${v}`} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-800">
@@ -535,7 +534,7 @@ function OffDayFieldset({ idPrefix, value, onChange, errors, disabled, example }
               )
             })}
           </div>
-          <p id={`${id}-help`} className="mt-1 text-xs text-gray-600">{OFF_DAY_HELP}</p>
+          <p id={`${id}-help`} className="mt-1 text-xs text-gray-600">{t("help.offDay")}</p>
           {numbers.map((n) => n.error && <p key={n.key} id={`${id}-${n.key}-error`} className="mt-1 text-sm text-red-700">{n.error}</p>)}
           {example && <p id={`${id}-example`} className="mt-2 text-xs text-gray-700">{example}</p>}
         </div>

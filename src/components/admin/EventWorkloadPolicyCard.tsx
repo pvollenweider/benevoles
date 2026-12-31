@@ -11,12 +11,13 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import WorkloadBenchmarks from "@/components/admin/WorkloadBenchmarks"
 import PersonalLimitsEditor from "@/components/admin/PersonalLimitsEditor"
 import WorkloadPolicyFields, { fieldInputId } from "@/components/admin/WorkloadPolicyFields"
-import { PERSONAL_FIELDS, type EventHorizon, type PersonalField, type WorkloadBenchmark, type WorkloadPolicyValues } from "@/lib/workload-policy"
+import { PERSONAL_FIELDS, type EventHorizon, type PersonalField, type WorkloadBenchmark, type WorkloadPolicyValues, type PolicyProblem } from "@/lib/workload-policy"
 
 const pickLimits = (v: WorkloadPolicyValues) => Object.fromEntries(PERSONAL_FIELDS.map((f) => [f, v[f]])) as Record<PersonalField, number>
+import { problemText } from "@/lib/workload-policy-texts"
 import {
-  benchmarkAnnouncement, benchmarkFields, checkPolicyForm, peopleWithoutBirthDateText, shiftsWithoutPlaceText, policyFormFrom, policySummaryLines, policyValuesFromForm, problemsByField, SUGGESTED_LABELS,
-  withBenchmark, withWarningSuggestions, WORKLOAD_NOT_COVERED, type PolicyFormState,
+  benchmarkAnnouncement, benchmarkFields, checkPolicyForm, peopleWithoutBirthDateText, shiftsWithoutPlaceText, policyFormFrom, policySummaryLines, policyValuesFromForm, problemsByField, SUGGESTED_FIELDS,
+  withBenchmark, withWarningSuggestions, type PolicyFormState,
 } from "@/lib/workload-policy-form"
 
 type PersonFindings = { volunteerId: string; name: string; messages: string[] }
@@ -65,7 +66,7 @@ export default function EventWorkloadPolicyCard({ eventId, initialEnabled, initi
   const checked = checkPolicyForm(form)
   // The event's saved limits, for the personal limits' help (what the server compares with).
   const [savedLimits, setSavedLimits] = useState<Record<PersonalField, number> | null>(() => (initialValues ? pickLimits(initialValues) : null))
-  const summary = checked.ok ? policySummaryLines(checked.values) : []
+  const summary = checked.ok ? policySummaryLines(t, checked.values) : []
 
   function change(next: PolicyFormState) {
     setForm(next)
@@ -87,20 +88,20 @@ export default function EventWorkloadPolicyCard({ eventId, initialEnabled, initi
   }
 
   /** Shows the problems under their fields and focuses the first one; true when there were none. */
-  function showProblems(problems: { field: string; message: string }[]): boolean {
+  function showProblems(problems: PolicyProblem[]): boolean {
     if (problems.length === 0) return true
-    const byField = problemsByField(problems as Parameters<typeof problemsByField>[0])
+    const byField = problemsByField(t, problems)
     // Committed before the focus moves, so the field is read with its error.
     flushSync(() => setErrors(new Map(byField)))
     const first = problems.find((p) => p.field !== "version" && p.field !== "timeZone")
     if (first) document.getElementById(fieldInputId(ID, first.field))?.focus()
-    else announce(setError, problems[0].message)
+    else announce(setError, problemText(t, problems[0].say))
     return false
   }
 
   function fillSuggestions() {
     setForm(withWarningSuggestions(form))
-    announce(setStatus, t("filledIn", { fields: SUGGESTED_LABELS.join(", ") }))
+    announce(setStatus, t("filledIn", { fields: SUGGESTED_FIELDS.map((f) => t(`labels.${f}`)).join(", ") }))
   }
 
   function applyBenchmark(b: WorkloadBenchmark) {
@@ -112,7 +113,7 @@ export default function EventWorkloadPolicyCard({ eventId, initialEnabled, initi
       if (b.meal) for (const key of [...again.keys()]) if (key.startsWith("meal")) again.delete(key)
       setErrors(again)
     }
-    announce(setStatus, benchmarkAnnouncement(b))
+    announce(setStatus, benchmarkAnnouncement(t, b))
   }
 
   async function send(path: string, method: string, body: unknown) {
@@ -235,7 +236,7 @@ export default function EventWorkloadPolicyCard({ eventId, initialEnabled, initi
       <WorkloadBenchmarks onUse={applyBenchmark} />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); void save() }} className="space-y-4">
-        <WorkloadPolicyFields idPrefix={ID} form={form} onChange={change} errors={errors} horizon={horizon} places={placesInfo ? { text: shiftsWithoutPlaceText(placesInfo.shiftsWithoutPlace, placesInfo.activePlaces), href: `/admin/events/${eventId}/shifts#lieux` } : undefined} minorsNote={peopleWithoutBirthDateText(peopleWithoutBirthDate)} />
+        <WorkloadPolicyFields idPrefix={ID} form={form} onChange={change} errors={errors} horizon={horizon} places={placesInfo ? { text: shiftsWithoutPlaceText(t, placesInfo.shiftsWithoutPlace, placesInfo.activePlaces), href: `/admin/events/${eventId}/shifts#lieux` } : undefined} minorsNote={peopleWithoutBirthDateText(t, peopleWithoutBirthDate)} />
 
         {summary.length > 0 && (
           <div className="rounded-xl bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-800">
@@ -243,7 +244,7 @@ export default function EventWorkloadPolicyCard({ eventId, initialEnabled, initi
             <ul role="list" className="mt-1 list-disc pl-5 space-y-0.5">
               {summary.map((line) => <li key={line}>{line}</li>)}
             </ul>
-            <p className="mt-1 text-xs text-gray-600">{WORKLOAD_NOT_COVERED}</p>
+            <p className="mt-1 text-xs text-gray-600">{t("help.notCovered")}</p>
           </div>
         )}
 

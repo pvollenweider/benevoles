@@ -93,7 +93,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
     const data = res ? await res.json().catch(() => ({})) : {}
     setBusy(false)
     if (!res || !res.ok) {
-      const sent: PolicyProblem[] = Array.isArray(data.problems) ? data.problems : []
+      const sent: (PolicyProblem & { message: string })[] = Array.isArray(data.problems) ? data.problems : []
       // Said by the page when it knows every reason, else all by the server: one language at a time.
       const own = sent.map((p) => limitProblemText(p.reason, t))
       const known = own.every((text) => text !== null)

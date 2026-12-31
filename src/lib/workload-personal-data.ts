@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { committedDuty, lockVolunteerRows, lockWorkloadShared, readWorkloadGate } from "./workload-guard"
+import { answeredProblems } from "./workload-policy-answer"
 import { checkPersonalLimits, parsePersonalLayers, storedPersonalLayers, stricterLimits, type PersonalLayers } from "./workload-personal"
 import { evaluateWorkload, newFindings, workloadFindingMessage, type PolicyProblem } from "./workload-policy"
 import { spokenFinding } from "./workload-refusal"
@@ -79,7 +80,7 @@ export async function setPersonalLimits(db: Db, eventId: string, volunteerId: st
 
     if (gate.kind !== "on") return { ok: false, status: 409, error: PERSONAL_NEEDS_PROTECTION }
     const checked = checkPersonalLimits(input, gate.policy)
-    if (!checked.ok) return { ok: false, status: 400, error: checked.problems[0].message, problems: checked.problems }
+    if (!checked.ok) return { ok: false, status: 400, ...answeredProblems(checked.problems) }
     const nextLayers = { ...layers, [by]: checked.limits }
     const next = stricterLimits(nextLayers.admin, nextLayers.volunteer)
     // Refused while the current programme would break them (new or worse findings), like a tightening.

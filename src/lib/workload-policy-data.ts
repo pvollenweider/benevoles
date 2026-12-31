@@ -8,9 +8,10 @@ import { committedDuty, lockWorkloadExclusive, readWorkloadPerson, workloadGateO
 import { parsePersonalLimits } from "./workload-personal"
 import {
   activePolicy, buildPolicy, checkPolicyValues, eventHorizon, evaluateWorkload, EXISTING_WARNING_SUGGESTIONS, newFindings, offDayApplies, parseWorkloadPolicy,
-  policyChangeNeedsScan, policyValues, serviceDayExamples, WRITE_SECTIONS, workloadFindingMessage, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
+  policyChangeNeedsScan, policyValues, WRITE_SECTIONS, workloadFindingMessage, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
   type ActivePolicy, type DutyShift, type EventHorizon, type WorkloadPerson, type PolicyProblem, type WorkloadFinding, type WorkloadPolicy, type WorkloadPolicyValues,
 } from "./workload-policy"
+import { answeredProblems } from "./workload-policy-answer"
 
 /**
  * Settings of the workload protection (#1171), server only: the event's policy, its preview, the
@@ -84,7 +85,6 @@ export type WorkloadPolicyState = {
   activePlaces: number
   /** Committed people without a birth date (#1171, minors): not checked as minors until it is given. */
   peopleWithoutBirthDate: number
-  serviceDayExamples: string[]
   /** People whose schedule breaks the enabled policy now (left by cancellations, say). */
   findings: Omit<PersonFindings, "findings">[]
 }
@@ -112,13 +112,12 @@ export async function loadWorkloadPolicyState(db: Db, organizationId: string, ev
     shiftsWithoutPlace: await db.shift.count({ where: { eventId, status: { not: "cancelled" }, placeId: null } }),
     activePlaces: await db.eventPlace.count({ where: { eventId, archivedAt: null } }),
     peopleWithoutBirthDate: await db.volunteer.count({ where: { birthDate: null, registrations: { some: { eventId, status: { in: [...COMMITTED_STATUSES] } } } } }),
-    serviceDayExamples: parsed.ok ? serviceDayExamples(parsed.policy.serviceDayStart) : [],
     findings: forPage(findings),
   }
 }
 
 export type WorkloadPreview =
-  | { ok: true; timeZone: string; serviceDayExamples: string[]; findings: Omit<PersonFindings, "findings">[] }
+  | { ok: true; timeZone: string; findings: Omit<PersonFindings, "findings">[] }
   | { ok: false; status: 400 | 404; error: string; problems?: PolicyProblem[] }
 
 /**
@@ -130,12 +129,12 @@ export async function previewWorkloadPolicy(db: Db, eventId: string, values: unk
   const event: EventRow | null = await db.event.findFirst({ where: { id: eventId }, select: EVENT_SELECT })
   if (!event) return { ok: false, status: 404, error: "Non trouvé" }
   const checked = checkPolicyValues(values, WRITE_SECTIONS)
-  if (!checked.ok) return { ok: false, status: 400, error: checked.problems[0].message, problems: checked.problems }
+  if (!checked.ok) return { ok: false, status: 400, ...answeredProblems(checked.problems) }
   const outside = mealDaysOutside(checked.values, event)
-  if (outside) return { ok: false, status: 400, error: outside.message, problems: [outside] }
+  if (outside) return { ok: false, status: 400, ...answeredProblems([outside]) }
   const policy = activePolicy(buildPolicy(checked.values, snapshotZone(event)), event)
   const findings = await scanEventWorkload(db, eventId, policy)
-  return { ok: true, timeZone: policy.timeZone, serviceDayExamples: serviceDayExamples(policy.serviceDayStart), findings: forPage(findings) }
+  return { ok: true, timeZone: policy.timeZone, findings: forPage(findings) }
 }
 
 /** A meal day outside the event's dates: refused rather than silently never checked. */
@@ -143,7 +142,7 @@ function mealDaysOutside(values: WorkloadPolicyValues, event: { startDate: Date 
   if (!values.meal?.apply || values.meal.days === "all") return null
   const h = eventHorizon(event)
   return values.meal.days.some((d) => d < h.firstDay || d > h.lastDay)
-    ? { field: "mealDays", message: "Pause repas : un jour coché n'est pas dans les dates de l'événement." }
+    ? { field: "mealDays", say: { key: "mealDayOutside" } }
     : null
 }
 
@@ -205,9 +204,9 @@ export async function setWorkloadPolicy(db: Db, organizationId: string, eventId:
     }
 
     const checked = checkPolicyValues(input.values, WRITE_SECTIONS)
-    if (!checked.ok) return { ok: false, status: 400, error: checked.problems[0].message, problems: checked.problems }
+    if (!checked.ok) return { ok: false, status: 400, ...answeredProblems(checked.problems) }
     const outside = mealDaysOutside(checked.values, event)
-    if (outside) return { ok: false, status: 400, error: outside.message, problems: [outside] }
+    if (outside) return { ok: false, status: 400, ...answeredProblems([outside]) }
     // A new adoption (BE06): only while the capability is shipped and the beta gate allows it; an
     // event that has protection keeps it, and its values can still change, after an opt-out.
     if (!event.workloadProtectionEnabled && !(await canAdoptBeta(organizationId, "workloadProtection", tx))) {

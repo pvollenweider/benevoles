@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
+import workloadProtection from "../../../messages/fr/events/workload-protection.json"
 import { addDays } from "../../../src/lib/shift-series"
 import {
   activePolicy, buildPolicy, checkPolicyValues, evaluateWorkload, EXISTING_WARNING_SUGGESTIONS, WORKLOAD_BENCHMARKS, WRITE_SECTIONS,
@@ -25,7 +26,7 @@ const seed = readFileSync(path.join(root, "scripts/seed-video-workload.ts"), "ut
 const FRIDAY = fridayAfter("2026-10-29", 14)
 const event = { startDate: FRIDAY, endDate: addDays(FRIDAY, 2) }
 const benchmark = (action: string) => {
-  const found = WORKLOAD_BENCHMARKS.find((b) => b.action === action)
+  const found = WORKLOAD_BENCHMARKS.find((b) => workloadProtection.benchmark[b.id].action === action)
   if (!found) throw new Error(`No benchmark « ${action} »`)
   return found
 }

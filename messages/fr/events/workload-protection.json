@@ -104,5 +104,173 @@
     "eventMissing": "Événement : renseignez d'abord la limite de l'événement",
     "eventAtLeast": "Événement : {duration} au moins",
     "eventAtMost": "Événement : {duration} au plus"
+  },
+  "labels": {
+    "maxContinuousMinutes": "Durée maximale sans vraie pause",
+    "minBreakMinutes": "Durée minimale d'une vraie pause",
+    "maxDailyMinutes": "Durée maximale de missions par journée de service",
+    "maxEventMinutes": "Durée maximale de missions sur tout l'événement",
+    "minRestMinutes": "Repos minimum entre deux journées de service",
+    "maxIdleGapMinutes": "Attente maximale entre deux missions d'une même journée",
+    "serviceDayStart": "Début de la journée de service",
+    "offDay": "Jours sans mission",
+    "offDayMin": "Jours sans mission au minimum",
+    "offDayWindow": "Période, en journées de service d'affilée",
+    "meal": "Pause repas",
+    "mealMinutes": "Durée du repas, en minutes",
+    "mealWindows": "Plages du repas",
+    "mealDays": "Jours concernés",
+    "travel": "Trajet entre deux lieux",
+    "travelMinutes": "Marge entre deux lieux, en minutes",
+    "minors": "Moins de 18 ans"
+  },
+  "stricter": {
+    "maxContinuousMinutes": "Durée maximale sans vraie pause",
+    "minBreakMinutes": "Durée minimale d'une vraie pause",
+    "maxDailyMinutes": "Durée maximale par journée de service",
+    "minRestMinutes": "Repos minimum entre deux journées de service",
+    "maxEventMinutes": "Durée maximale sur tout l'événement",
+    "minors": "Moins de 18 ans",
+    "personal": "Limite personnelle"
+  },
+  "help": {
+    "maxContinuousMinutes": "Missions qui s'enchaînent sans vraie pause, une mission de « standby » comprise.",
+    "minBreakMinutes": "Un écart plus court ne compte pas comme une pause : le travail continue.",
+    "maxDailyMinutes": "Toutes les missions d'une journée de service, tous postes confondus.",
+    "maxEventMinutes": "Toutes les missions de la personne sur l'événement.",
+    "minRestMinutes": "Entre la dernière mission d'une journée de service et la première de la suivante.",
+    "maxIdleGapMinutes": "Temps sans mission entre deux missions d'une même journée de service.",
+    "serviceDayStart": "L'heure à laquelle une journée de service commence. Une mission de nuit avant cette heure compte dans la journée de la veille.",
+    "offDay": "Une journée de service avec la moindre mission compte comme travaillée, une mission de standby ou de nuit comprise. Chaque période complète de journées d'affilée dans les dates de l'événement est vérifiée.",
+    "meal": "Quand une mission touche une plage, la personne doit y avoir au moins la durée du repas sans mission. Une mission où le repas sur le pouce est possible ne retire pas ce temps, mais compte comme du travail. Une attente entre deux missions qui contient ce repas peut dépasser l'attente maximale de la durée du repas, une fois par plage.",
+    "travel": "Au moins cette marge entre deux missions à des lieux différents de l'événement. Deux missions en même temps à deux lieux différents (sur un poste cumulable, par exemple) sont toujours refusées ; avec 0, c'est la seule vérification. Le lieu se choisit sur chaque créneau ; le trajet d'une mission sans lieu n'est pas vérifié.",
+    "minors": "L'âge est celui du jour de chaque mission, d'après la date de naissance. Cet événement demandera la date de naissance à l'inscription et à l'ajout à la main. Chaque valeur est au moins aussi stricte que celle de l'événement.",
+    "notCovered": "Ne couvre que les missions de cet événement : celles d'autres événements ne sont pas connues ici."
+  },
+  "notes": {
+    "noPlaces": "Cet événement n'a encore aucun lieu : créez-les dans « Lieux des missions », sur la page Créneaux.",
+    "withoutPlace": "{count, plural, one {{count} créneau n'a pas de lieu : son trajet n'est pas vérifié.} other {{count} créneaux n'ont pas de lieu : leur trajet n'est pas vérifié.}}",
+    "withoutBirthDate": "{count, plural, one {{count} personne inscrite n'a pas de date de naissance : elle est vérifiée comme majeure tant qu'elle n'est pas connue.} other {{count} personnes inscrites n'ont pas de date de naissance : elles sont vérifiées comme majeures tant qu'elle n'est pas connue.}}"
+  },
+  "benchmark": {
+    "daily": {
+      "text": "10 h au plus par journée de service.",
+      "source": "Code du travail français, durée maximale quotidienne.",
+      "action": "Utiliser 10 h par journée de service"
+    },
+    "rest": {
+      "text": "11 h de repos au moins entre deux journées de service.",
+      "source": "Directive européenne 2003/88/CE, Code du travail français, loi suisse sur le travail.",
+      "action": "Utiliser 11 h de repos entre deux journées"
+    },
+    "break": {
+      "text": "Une pause d'au moins 20 min avant 6 h de missions d'affilée.",
+      "source": "Approximation du Code du travail français (20 min dès 6 h de travail dans la journée). La loi suisse sur le travail prévoit 15 min au-delà de 5 h 30, 30 min au-delà de 7 h et 1 h au-delà de 9 h.",
+      "action": "Utiliser une pause de 20 min avant 6 h d'affilée"
+    },
+    "offDay": {
+      "text": "1 jour sans mission sur 7 journées de service d'affilée.",
+      "source": "Approximation du repos hebdomadaire de la directive européenne 2003/88/CE (24 h, plus les 11 h de repos quotidien, par période de 7 jours).",
+      "action": "Utiliser 1 jour sans mission sur 7"
+    },
+    "meal": {
+      "text": "30 min de repas entre 11 h 30 et 14 h et entre 18 h et 21 h, tous les jours.",
+      "source": "Suggestion pour l'événementiel, pas une règle du droit du travail.",
+      "action": "Utiliser 30 min de repas entre 11 h 30 et 14 h et entre 18 h et 21 h"
+    },
+    "travel": {
+      "text": "15 min entre deux missions à des lieux différents.",
+      "source": "Suggestion pour l'événementiel, pas une règle du droit du travail : le temps d'aller d'une scène à l'autre.",
+      "action": "Utiliser 15 min entre deux lieux"
+    },
+    "minors": {
+      "text": "Moins de 18 ans (France) : 8 h au plus par journée de service, une pause d'au moins 30 min avant 4 h 30 d'affilée, 12 h de repos entre deux journées.",
+      "source": "Code du travail français pour les travailleurs de moins de 18 ans : 8 h par jour, une pause de 30 min dès 4 h 30 de travail continu, 12 h de repos (14 h avant 16 ans).",
+      "action": "Utiliser les repères pour les moins de 18 ans"
+    }
+  },
+  "filled": {
+    "all": "Rempli : {fields}. Les autres champs n'ont pas changé.",
+    "limit": "{field} {duration}",
+    "offDay": "jours sans mission : règle appliquée, {days} jour sur {window} journées de service",
+    "minors": "moins de 18 ans : règle appliquée, {daily} par journée, une pause de {breakTime} avant {continuous} d'affilée, {rest} de repos",
+    "travel": "trajet entre deux lieux : règle appliquée, {duration} de marge",
+    "meal": "pause repas : règle appliquée, {duration} entre {windows}, {days, select, all {tous les jours} other {certains jours}}",
+    "window": "{from} et {to}",
+    "thenWindow": ", puis entre "
+  },
+  "summaryLines": {
+    "serviceDay": "Une journée de service commence à {hour}.",
+    "continuous": "Personne n'enchaîne plus de {duration} de missions sans une pause d'au moins {breakTime}.",
+    "totals": "Au plus {daily} de missions par journée de service, et {event} sur tout l'événement.",
+    "noRest": "Aucun repos minimum entre deux journées de service.",
+    "rest": "Au moins {duration} de repos entre la dernière mission d'une journée de service et la première de la suivante.",
+    "noIdle": "Aucune attente entre deux missions d'une même journée de service : elles doivent se suivre.",
+    "idle": "Au plus {duration} d'attente entre deux missions d'une même journée de service.",
+    "noOffDay": "Aucun jour sans mission demandé.",
+    "offDay": "Au moins {count} {count, plural, one {jour} other {jours}} sans mission sur toute période de {window} journées de service d'affilée.",
+    "noMeal": "Aucune pause repas demandée.",
+    "window": "de {from} à {to}",
+    "mealEveryDay": "Au moins {duration} de repas sans mission dans chaque plage qu'une mission touche ({windows}), tous les jours ; une mission où le repas sur le pouce est possible ne retire pas ce temps.",
+    "mealSomeDays": "Au moins {duration} de repas sans mission dans chaque plage qu'une mission touche ({windows}), {count} {count, plural, one {jour choisi} other {jours choisis}} ; une mission où le repas sur le pouce est possible ne retire pas ce temps.",
+    "noTravel": "Aucune marge de trajet demandée entre deux lieux.",
+    "travelZero": "Jamais deux missions en même temps à deux lieux différents, sans marge demandée entre elles ; le trajet d'une mission sans lieu n'est pas vérifié.",
+    "travel": "Au moins {duration} entre deux missions à des lieux différents, et jamais deux lieux à la fois ; le trajet d'une mission sans lieu n'est pas vérifié.",
+    "noMinors": "Aucune limite particulière pour les moins de 18 ans.",
+    "minors": "Moins de 18 ans : au plus {daily} par journée de service, une pause d'au moins {breakTime} avant {continuous} de missions d'affilée, et {rest} de repos entre deux journées.",
+    "standby": "Une mission de « standby » compte comme du travail, jamais comme une pause.",
+    "refused": "Toute inscription, tout ajout, tout échange ou changement d'horaire qui dépasserait ces limites est refusé, pour les bénévoles comme pour les organisateurs."
+  },
+  "example": {
+    "tooLong": "Selon les dates de l'événement au chargement de la page, il compte {days} {days, plural, one {journée} other {journées}} de service ({days, plural, =1 {le {from}} other {du {from} au {until}}}) : une période de {period} journées n'y tient jamais, la règle ne vérifierait rien. Choisissez {days} journées ou moins pour demander des jours sans mission.",
+    "checked": "Selon les dates de l'événement au chargement de la page, il compte {days} {days, plural, one {journée} other {journées}} de service ({days, plural, =1 {le {from}} other {du {from} au {until}}}) : chaque période de {period} journées d'affilée y est vérifiée.",
+    "day": "Une journée de service va de {hour} à {hour} le lendemain.",
+    "midnight": "Une mission qui commence à 1 h compte dans la journée qui commence à minuit, pas dans celle de la veille.",
+    "night": "Une mission qui commence à {night} compte dans la journée de service de la veille : l'attente depuis une mission du soir y est une attente, pas un repos.",
+    "rest": "Entre une mission qui finit avant {hour} et une mission qui commence à {hour} ou plus tard, c'est le repos entre deux journées qui compte."
+  },
+  "personalLine": {
+    "atLeast": "{field} : {duration} au moins",
+    "atMost": "{field} : {duration} au plus"
+  },
+  "problems": {
+    "unknown": "{label} : réglage inconnu.",
+    "noValue": "{label} : sans règle, aucune valeur n'est attendue.",
+    "choose": "{label} : choisissez d'appliquer ou non cette règle.",
+    "chooseYourself": "{label} : choisissez d'appliquer ou non cette règle. Rien n'est choisi à votre place.",
+    "empty": "{label} : à compléter. Une valeur vide ne veut pas dire « sans limite ».",
+    "dayCount": "{label} : un nombre entier de {min} à {max} journées.",
+    "atLeastOne": "{label} : un nombre entier, au moins 1.",
+    "offDayTooMany": "Le nombre de jours sans mission doit être plus petit que la période : sinon personne ne pourrait avoir de mission.",
+    "missing": "{label} : à compléter.",
+    "minuteCount": "{label} : un nombre entier de {min} à {max} minutes.",
+    "oneWindow": "{label} : indiquez au moins une plage.",
+    "maxWindows": "{label} : {max} plages au plus.",
+    "windowTimes": "Plage {number} : indiquez son début et sa fin (par exemple 11:30 et 14:00).",
+    "windowOrder": "Plage {number} : elle ne peut pas passer le début de la journée de service ({start}) ni finir avant de commencer.",
+    "windowTooShort": "Plage {number} : elle doit durer au moins le temps du repas.",
+    "windowsOverlap": "La plage {number} chevauche la plage {other}.",
+    "mealDaysChoose": "{label} : choisissez tous les jours ou certains jours.",
+    "mealDaysTick": "{label} : cochez au moins un jour.",
+    "margin": "{label} : indiquez une marge de {min} à {max} minutes.",
+    "minorsOrder": "{label} — la durée sans vraie pause ne peut pas dépasser la durée par journée.",
+    "noHour": "{label} : à compléter. Aucune heure n'est choisie à votre place.",
+    "hour": "{label} : indiquez une heure (par exemple 08:00).",
+    "wholeMinutes": "{label} : indiquez un nombre entier de minutes.",
+    "between": "{label} : entre {min} et {max}.",
+    "digits": "{label} : indiquez des heures et des minutes en chiffres (minutes de 0 à 59).",
+    "dailyUnderContinuous": "La durée maximale sans vraie pause ne peut pas dépasser la durée maximale par journée de service.",
+    "eventUnderDaily": "La durée maximale sur tout l'événement ne peut pas être inférieure à la durée maximale par journée de service.",
+    "version": "Version de réglage inconnue.",
+    "timeZone": "Fuseau horaire inconnu.",
+    "unknownKey": "Réglage inconnu de cette version.",
+    "mealDayOutside": "Pause repas : un jour coché n'est pas dans les dates de l'événement.",
+    "mealEveryDay": "Pause repas : pour les nouveaux événements, la règle vaut pour tous les jours.",
+    "stricterMissing": "{who} — {label} : à compléter.",
+    "stricterRange": "{who} — {label} : entre {min} et {max}.",
+    "stricterLooser": "{who} — {label} : jamais moins stricte que la limite de l'événement ({limit}).",
+    "personalUnknown": "Limite inconnue.",
+    "personalNone": "Indiquez au moins une limite, plus stricte que celle de l'événement.",
+    "personalOrder": "Limite personnelle — la durée sans vraie pause ne peut pas dépasser la durée par journée."
   }
 }
