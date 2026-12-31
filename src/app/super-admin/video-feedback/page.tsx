@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
@@ -11,9 +12,12 @@ import { summarizeFeedback } from "@/lib/video-feedback"
 import { VIDEO_SORT_COLS } from "@/lib/super-admin-tables"
 import { parseSortParam } from "@/lib/table-sort"
 import VideoFeedbackTable from "@/components/super-admin/VideoFeedbackTable"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Avis sur les vidéos" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("operatorVideos"))("title") }
+}
 
 /**
  * Super-admin view of the « Cette vidéo vous a-t-elle été utile ? » answers (#646): Oui / Non /
@@ -22,6 +26,7 @@ export const metadata: Metadata = { title: "Avis sur les vidéos" }
  * stays visible while it has answers, never merged into the new one.
  */
 export default async function VideoFeedbackPage({ searchParams }: { searchParams: Promise<{ tri?: string | string[] }> }) {
+  const t = await getTranslations("operatorVideos")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -40,17 +45,19 @@ export default async function VideoFeedbackPage({ searchParams }: { searchParams
   return (
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Avis sur les vidéos</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <p className="text-sm text-gray-700 mt-1">
-          Réponses à « Cette vidéo vous a-t-elle été utile ? » sous chaque vidéo tutorielle, par vidéo et par révision. Une vidéo régénérée (nouvelle révision) repart de zéro. Les réponses sont anonymes et gardées {RETENTION_DAYS.videoFeedback} jours.
+          {t("intro", { days: RETENTION_DAYS.videoFeedback })}
         </p>
-        <p className="text-sm text-gray-700 mt-1">{totalAnswers === 0 ? "Aucune réponse pour l'instant." : `${totalAnswers} réponse${totalAnswers > 1 ? "s" : ""} en tout.`}</p>
+        <p className="text-sm text-gray-700 mt-1">{totalAnswers === 0 ? t("none") : t("total", { count: totalAnswers })}</p>
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucune vidéo dans le catalogue.</p>
+        <p className="text-sm text-gray-700">{t("noVideo")}</p>
       ) : (
-      <VideoFeedbackTable rows={rows} initialSort={parseSortParam(tri, VIDEO_SORT_COLS)} />
+      <ViewTexts views={["operatorVideos"]}>
+        <VideoFeedbackTable rows={rows} initialSort={parseSortParam(tri, VIDEO_SORT_COLS)} />
+      </ViewTexts>
       )}
     </div>
   )

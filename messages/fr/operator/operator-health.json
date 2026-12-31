@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "service": "Service",
+    "server": "Serveur",
+    "jobs": "Tâches planifiées et sauvegardes",
+    "config": "Configuration"
+  },
+  "title": "Santé du service",
+  "overall": "État général :",
+  "heartbeat": "Les sauvegardes et le test de restauration se signalent par <code>POST /api/cron/heartbeat</code> avec le secret des tâches planifiées ; la procédure est dans <code>docs/deploiement.md</code>.",
+  "checked": "Version {version}, vérifiée le <time></time>. Recharger la page relance les contrôles.",
+  "checkedBuild": "Version {version} ({build}), vérifiée le <time></time>. Recharger la page relance les contrôles."
+}

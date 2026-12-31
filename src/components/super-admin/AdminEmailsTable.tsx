@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { formatCount } from "@/lib/usage-counters"
 import {
   ADMIN_EMAILS_ACCEPTED_NOTE,
@@ -42,12 +43,13 @@ export default function AdminEmailsTable({
   truncated?: boolean
   unavailable?: boolean
 }) {
+  const t = useTranslations("operatorOrg")
   const showTable = !unavailable && rows.length > 0
   return (
     <section aria-labelledby={ADMIN_EMAILS_ANCHOR} className="bg-white border border-gray-200 rounded-xl p-4">
-      <h2 id={ADMIN_EMAILS_ANCHOR} className="text-sm font-semibold text-gray-900">Emails envoyés aux administrateurs</h2>
+      <h2 id={ADMIN_EMAILS_ANCHOR} className="text-sm font-semibold text-gray-900">{t("emails.title")}</h2>
       <p className="text-xs text-gray-600 mt-0.5">
-        Les {days} derniers jours, les plus récents d&apos;abord.
+        {t("emails.days", { days })}
         {showTable && ` ${ADMIN_EMAILS_ACCEPTED_NOTE}`} {zone}{showTable && truncated && ` ${ADMIN_EMAILS_TRUNCATED_SENTENCE}`}
       </p>
       {unavailable ? (
@@ -57,14 +59,14 @@ export default function AdminEmailsTable({
       ) : (
         // Focusable region so a keyboard user can scroll the table sideways on a narrow screen.
         // It has its own name: the section and the table already carry the heading's one.
-        <div tabIndex={0} role="region" aria-label="Tableau des emails envoyés aux administrateurs" className="mt-2 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+        <div tabIndex={0} role="region" aria-label={t("emails.region")} className="mt-2 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <table aria-labelledby={ADMIN_EMAILS_ANCHOR} className="w-full text-sm">
             <thead className="bg-gray-50 text-left text-xs text-gray-700">
               <tr>
-                <th scope="col" className="px-4 py-2 font-medium">Date</th>
-                <th scope="col" className="px-4 py-2 font-medium">Type d&apos;email</th>
-                <th scope="col" className="px-4 py-2 font-medium text-right">Acceptés par le serveur d&apos;envoi</th>
-                <th scope="col" className="px-4 py-2 font-medium text-right">Refusés ou en échec</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("emails.date")}</th>
+                <th scope="col" className="px-4 py-2 font-medium">{t("emails.kind")}</th>
+                <th scope="col" className="px-4 py-2 font-medium text-right">{t("emails.accepted")}</th>
+                <th scope="col" className="px-4 py-2 font-medium text-right">{t("emails.refused")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

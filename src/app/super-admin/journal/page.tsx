@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
@@ -10,7 +11,9 @@ import { operatorActionLabel } from "@/lib/operator-log"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Journal de l'opérateur" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("operatorJournal"))("title") }
+}
 
 /** How many decisions the page shows, most recent first. */
 const SHOWN = 200
@@ -20,6 +23,7 @@ const SHOWN = 200
  * and the sign-up block list. Read only; an entry outlives its space (src/lib/operator-log.ts).
  */
 export default async function OperatorJournalPage() {
+  const t = await getTranslations("operatorJournal")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -29,26 +33,26 @@ export default async function OperatorJournalPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Journal de l&apos;opérateur</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <p className="text-sm text-gray-700 mt-1">
-          Les décisions prises dans l&apos;espace super admin : espaces validés, refusés, suspendus, désactivés ou supprimés, et la liste de blocage. Une décision reste ici même quand l&apos;espace a été supprimé depuis. Les {SHOWN} plus récentes, gardées {RETENTION_DAYS.operatorLog} jours.
+          {t("intro", { count: SHOWN, days: RETENTION_DAYS.operatorLog })}
         </p>
       </div>
 
       {entries.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucune décision pour l&apos;instant.</p>
+        <p className="text-sm text-gray-700">{t("none")}</p>
       ) : (
       // Focusable region so a keyboard user can scroll the table sideways on a narrow screen.
-      <div tabIndex={0} role="region" aria-label="Décisions de l'opérateur" className="bg-white border border-gray-200 rounded-2xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+      <div tabIndex={0} role="region" aria-label={t("region")} className="bg-white border border-gray-200 rounded-2xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
         <table className="w-full text-sm">
-          <caption className="sr-only">Décisions de l&apos;opérateur, de la plus récente à la plus ancienne</caption>
+          <caption className="sr-only">{t("caption")}</caption>
           <thead className="bg-gray-50 text-left text-gray-700">
             <tr>
-              <th scope="col" className="px-4 py-2 font-medium">Date</th>
-              <th scope="col" className="px-4 py-2 font-medium">Décision</th>
-              <th scope="col" className="px-4 py-2 font-medium">Concerne</th>
-              <th scope="col" className="px-4 py-2 font-medium">Raison</th>
-              <th scope="col" className="px-4 py-2 font-medium">Par</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("columns.date")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("columns.decision")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("columns.target")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("columns.reason")}</th>
+              <th scope="col" className="px-4 py-2 font-medium">{t("columns.by")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -59,8 +63,8 @@ export default async function OperatorJournalPage() {
                 </td>
                 <th scope="row" className="px-4 py-2 text-left font-medium text-gray-900">{operatorActionLabel(e.action)}</th>
                 <td className="px-4 py-2 text-gray-800 break-words">{e.target}</td>
-                <td className="px-4 py-2 text-gray-800 break-words">{e.detail ?? <span className="text-gray-600">Aucune</span>}</td>
-                <td className="px-4 py-2 text-gray-800">{e.actorLabel ?? <span className="text-gray-600">Inconnu</span>}</td>
+                <td className="px-4 py-2 text-gray-800 break-words">{e.detail ?? <span className="text-gray-600">{t("noReason")}</span>}</td>
+                <td className="px-4 py-2 text-gray-800">{e.actorLabel ?? <span className="text-gray-600">{t("unknown")}</span>}</td>
               </tr>
             ))}
           </tbody>

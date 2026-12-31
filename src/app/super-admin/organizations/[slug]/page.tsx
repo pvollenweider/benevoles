@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { redirect, notFound } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
@@ -15,6 +16,7 @@ import { dayZoneSentence } from "@/lib/admin-emails-view"
 import { reportError } from "@/lib/report-error"
 import { daysAgo, RETENTION_DAYS } from "@/lib/retention"
 import { FRONT_DESK_ROLE, ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
+import ViewTexts from "@/i18n/ViewTexts"
 
 
 export const dynamic = "force-dynamic"
@@ -25,6 +27,7 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
   if (session.user.role !== "super_admin") redirect("/admin/login")
 
   const { slug } = await params
+  const t = await getTranslations("operatorOrg")
 
   const org = await prisma.organization.findUnique({
     where: { slug },
@@ -91,43 +94,45 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
   const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
   return (
-    <OrgDetail
-      org={{
-        ...org,
-        createdAt: org.createdAt.toISOString(),
-        suspendedAt: org.suspendedAt?.toISOString() ?? null,
-        publicationApprovedAt: org.publicationApprovedAt?.toISOString() ?? null,
-        outboundEmailApprovedAt: org.outboundEmailApprovedAt?.toISOString() ?? null,
-        autoApprovedAt: org.autoApprovedAt?.toISOString() ?? null,
-        autoApprovalReviewedAt: org.autoApprovalReviewedAt?.toISOString() ?? null,
-        updatedAt: org.updatedAt.toISOString(),
-        admins: org.admins.map((a) => ({ ...a, createdAt: a.createdAt.toISOString() })),
-      }}
-      cumulative={cumulative}
-      frontDeskCount={frontDeskCount}
-      zone={zoneSentence(APP_TIME_ZONE)}
-      recentBatches={batches.map((b) => ({ id: b.id, line: `${b.kindLabel}, ${b.eventTitle}, ${at(b.createdAt)}\u00a0: ${batchSummary(b.delivery)}.`, createdAt: b.createdAt.toISOString(), heldSentence: b.heldSentence, failed: b.delivery.failed > 0 }))}
-      limitHits={limitHits.groups[0] ? { group: limitHits.groups[0], zone: zoneSentence(APP_TIME_ZONE), truncated: limitHits.truncated } : undefined}
-      inactivity={inactivity ? {
-        orgId: org.id,
-        // The procedure's dates in the organisation's own zone (#1114), said when it is not the default.
-        status: inactivityStatusText(inactivity, inactivityMode(), now, (d) => d.toLocaleDateString("fr-FR", { timeZone: inactivity.timeZone, day: "numeric", month: "long", year: "numeric" }))
-          + (inactivity.procedure && inactivity.timeZone !== APP_TIME_ZONE ? ` Dates en heure de ${inactivity.timeZone}.` : ""),
-        postponed: inactivity.postponedUntil !== null && inactivity.postponedUntil.getTime() > now.getTime(),
-        exempt: inactivity.exempt,
-        applies: org.active && org.suspendedAt === null,
-      } : undefined}
-      adminEmails={adminEmails ? {
-        unavailable: false,
-        rows: adminEmails.rows.map((r) => ({ dateTime: r.day, dateLabel: longDay(r.day), kindLabel: r.kindLabel, accepted: r.accepted, failed: r.failed })),
-        days: RETENTION_DAYS.deliveryOutcome,
-        zone: dayZoneSentence(APP_TIME_ZONE),
-        truncated: adminEmails.truncated,
-      } : {
-        unavailable: true,
-        days: RETENTION_DAYS.deliveryOutcome,
-        zone: dayZoneSentence(APP_TIME_ZONE),
-      }}
-    />
+    <ViewTexts views={["operatorLimits", "operatorOrg"]}>
+      <OrgDetail
+        org={{
+          ...org,
+          createdAt: org.createdAt.toISOString(),
+          suspendedAt: org.suspendedAt?.toISOString() ?? null,
+          publicationApprovedAt: org.publicationApprovedAt?.toISOString() ?? null,
+          outboundEmailApprovedAt: org.outboundEmailApprovedAt?.toISOString() ?? null,
+          autoApprovedAt: org.autoApprovedAt?.toISOString() ?? null,
+          autoApprovalReviewedAt: org.autoApprovalReviewedAt?.toISOString() ?? null,
+          updatedAt: org.updatedAt.toISOString(),
+          admins: org.admins.map((a) => ({ ...a, createdAt: a.createdAt.toISOString() })),
+        }}
+        cumulative={cumulative}
+        frontDeskCount={frontDeskCount}
+        zone={zoneSentence(APP_TIME_ZONE)}
+        recentBatches={batches.map((b) => ({ id: b.id, line: `${b.kindLabel}, ${b.eventTitle}, ${at(b.createdAt)}\u00a0: ${batchSummary(b.delivery)}.`, createdAt: b.createdAt.toISOString(), heldSentence: b.heldSentence, failed: b.delivery.failed > 0 }))}
+        limitHits={limitHits.groups[0] ? { group: limitHits.groups[0], zone: zoneSentence(APP_TIME_ZONE), truncated: limitHits.truncated } : undefined}
+        inactivity={inactivity ? {
+          orgId: org.id,
+          // The procedure's dates in the organisation's own zone (#1114), said when it is not the default.
+          status: inactivityStatusText(inactivity, inactivityMode(), now, (d) => d.toLocaleDateString("fr-FR", { timeZone: inactivity.timeZone, day: "numeric", month: "long", year: "numeric" }))
+            + (inactivity.procedure && inactivity.timeZone !== APP_TIME_ZONE ? ` ${t("inactivity.zone", { zone: inactivity.timeZone })}` : ""),
+          postponed: inactivity.postponedUntil !== null && inactivity.postponedUntil.getTime() > now.getTime(),
+          exempt: inactivity.exempt,
+          applies: org.active && org.suspendedAt === null,
+        } : undefined}
+        adminEmails={adminEmails ? {
+          unavailable: false,
+          rows: adminEmails.rows.map((r) => ({ dateTime: r.day, dateLabel: longDay(r.day), kindLabel: r.kindLabel, accepted: r.accepted, failed: r.failed })),
+          days: RETENTION_DAYS.deliveryOutcome,
+          zone: dayZoneSentence(APP_TIME_ZONE),
+          truncated: adminEmails.truncated,
+        } : {
+          unavailable: true,
+          days: RETENTION_DAYS.deliveryOutcome,
+          zone: dayZoneSentence(APP_TIME_ZONE),
+        }}
+      />
+    </ViewTexts>
   )
 }

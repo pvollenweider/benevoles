@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
@@ -25,6 +26,7 @@ type Props = {
  * decided once by the server and baked into whether this component is even rendered.
  */
 export default function ReleaseBanner({ currentVersion, latestVersion, releaseUrl, dismissedVersion }: Props) {
+  const t = useTranslations("operatorShell")
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -51,7 +53,7 @@ export default function ReleaseBanner({ currentVersion, latestVersion, releaseUr
         body: JSON.stringify({ version }),
       })
       if (!res.ok) {
-        setError("Impossible de masquer ce message. Réessayez.")
+        setError(t("release.failed"))
         return
       }
       setOptimisticDismissed(version)
@@ -60,7 +62,7 @@ export default function ReleaseBanner({ currentVersion, latestVersion, releaseUr
       focusFirstAvailable([() => document.getElementById(MAIN_CONTENT_ID)])
       router.refresh()
     } catch {
-      setError("Impossible de masquer ce message. Vérifiez votre connexion et réessayez.")
+      setError(t("release.offline"))
     } finally {
       setLoading(false)
     }
@@ -68,21 +70,15 @@ export default function ReleaseBanner({ currentVersion, latestVersion, releaseUr
 
   return (
     <section
-      aria-label="Nouvelle version disponible"
+      aria-label={t("release.label")}
       className="bg-blue-50 border border-blue-200 px-4 py-3"
     >
       <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
         <p className="text-sm text-blue-900 flex-1">
-          Une nouvelle version est disponible : {version} (vous utilisez {currentVersion}).{" "}
-          <a
-            href={releaseUrl}
+          {t.rich("release.text", { version, current: currentVersion, link: (chunks) => <a href={releaseUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium underline underline-offset-2 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-          >
-            Voir les notes de version
-            <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
-          </a>
+            className="font-medium underline underline-offset-2 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</a>, span: (chunks) => <span className="sr-only">{chunks}</span> })}
         </p>
         <div className="flex flex-col items-start sm:items-end gap-1">
           <button
@@ -91,7 +87,7 @@ export default function ReleaseBanner({ currentVersion, latestVersion, releaseUr
             aria-disabled={loading || undefined}
             className="text-sm text-blue-600 border border-blue-600 rounded-lg px-3 py-1.5 hover:bg-white aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 whitespace-nowrap"
           >
-            {loading ? "Masquage…" : "Masquer jusqu'à la prochaine version"}{" "}
+            {loading ? t("release.hiding") : t("release.hide")}{" "}
             <span className="sr-only">({version})</span>
           </button>
           <p role="alert" className="text-xs font-medium text-red-700 min-h-4">{error}</p>

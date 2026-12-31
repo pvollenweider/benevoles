@@ -1,0 +1,20 @@
+{
+  "title": "Avis sur les vidéos",
+  "intro": "Réponses à « Cette vidéo vous a-t-elle été utile ? » sous chaque vidéo tutorielle, par vidéo et par révision. Une vidéo régénérée (nouvelle révision) repart de zéro. Les réponses sont anonymes et gardées {days} jours.",
+  "none": "Aucune réponse pour l'instant.",
+  "total": "{count, plural, one {{count} réponse} other {{count} réponses}} en tout.",
+  "noVideo": "Aucune vidéo dans le catalogue.",
+  "table": {
+    "caption": "Réponses par vidéo et par révision, triables par colonne",
+    "video": "Vidéo",
+    "revision": "Révision",
+    "yes": "Oui",
+    "no": "Non",
+    "total": "Total",
+    "useful": "% utile",
+    "removed": "Vidéo retirée du catalogue",
+    "noAnswer": "aucune réponse",
+    "current": "actuelle",
+    "older": "ancienne"
+  }
+}

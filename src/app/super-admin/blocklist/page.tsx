@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
@@ -11,12 +12,16 @@ import AutoApprovalSettings from "@/components/super-admin/AutoApprovalSettings"
 import { readSignupSwitch } from "@/lib/signup-switch"
 import { readAutoApprovalView } from "@/lib/auto-approval-server"
 import { isHostedService } from "@/lib/site"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Inscriptions et blocage" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("operatorSignup"))("title") }
+}
 
 /** The self-service sign-up's controls (#810): the « Inscriptions fermées » switch and the block list. */
 export default async function BlocklistPage() {
+  const t = await getTranslations("operatorSignup")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -29,11 +34,12 @@ export default async function BlocklistPage() {
     select: { id: true, kind: true, label: true, reason: true, expiresAt: true, createdAt: true },
   })
   return (
+    <ViewTexts views={["operatorSignup"]}>
     <div className="space-y-6">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Inscriptions et blocage</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <p className="text-sm text-gray-700 mt-1">
-          Fermer d&apos;un coup les inscriptions en libre-service, ou bloquer une adresse, un domaine ou une adresse IP. Une inscription bloquée reçoit la même réponse que les autres, sans que rien soit enregistré. Une adresse IP n&apos;est jamais conservée en clair et son blocage expire toujours.
+          {t("intro")}
         </p>
       </div>
       {autoApproval ? (
@@ -46,5 +52,6 @@ export default async function BlocklistPage() {
       )}
       <BlocklistManager initialBlocks={blocks.map((b) => ({ ...b, expiresAt: b.expiresAt?.toISOString() ?? null, createdAt: b.createdAt.toISOString() }))} />
     </div>
+    </ViewTexts>
   )
 }

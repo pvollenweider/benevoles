@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { PENDING_ORG_WHERE } from "@/lib/org-review"
@@ -11,6 +12,7 @@ import ReleaseBanner from "@/components/super-admin/ReleaseBanner"
 import pkg from "../../../package.json"
 
 export default async function SuperAdminLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("operatorShell")
   const session = await requestSession()
 
   // Signed out, or a super admin still to give the second factor (pentest F6): no navigation, the
@@ -44,15 +46,14 @@ export default async function SuperAdminLayout({ children }: { children: React.R
   const pendingCount = session.user?.role === "super_admin" ? await prisma.organization.count({ where: PENDING_ORG_WHERE }) : 0
 
   return (
-    <ViewTexts>
+    <ViewTexts views={["operatorShell"]}>
     <div className="min-h-screen bg-gray-50">
-      <SkipLink>Aller au contenu</SkipLink>
+      <SkipLink>{t("skip")}</SkipLink>
       <AdminNav userName={session.user?.name ?? "Super Admin"} role={session.user?.role} orgName={orgName} pendingSpaces={pendingCount} />
       {pendingCount > 0 && (
-        <section aria-label="Espaces en attente de validation" className="bg-amber-50 border-b border-amber-200 px-4 py-3">
+        <section aria-label={t("pending.label")} className="bg-amber-50 border-b border-amber-200 px-4 py-3">
           <p className="max-w-5xl mx-auto text-sm text-amber-950">
-            {pendingCount} espace{pendingCount > 1 ? "s attendent" : " attend"} une validation.{" "}
-            <Link href="/super-admin/organizations" className="font-medium underline underline-offset-2 hover:text-amber-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Voir les organisations</Link>
+            {t.rich("pending.text", { count: pendingCount, link: (chunks) => <Link href="/super-admin/organizations" className="font-medium underline underline-offset-2 hover:text-amber-800 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}
           </p>
         </section>
       )}

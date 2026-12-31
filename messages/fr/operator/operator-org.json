@@ -1,0 +1,113 @@
+{
+  "ok": "OK",
+  "emails": {
+    "title": "Emails envoyés aux administrateurs",
+    "days": "Les {days} derniers jours, les plus récents d'abord.",
+    "region": "Tableau des emails envoyés aux administrateurs",
+    "date": "Date",
+    "kind": "Type d'email",
+    "accepted": "Acceptés par le serveur d'envoi",
+    "refused": "Refusés ou en échec"
+  },
+  "inactivity": {
+    "failed": "Le changement n'a pas pu être enregistré.",
+    "title": "Vérification d'inactivité",
+    "postponed": "Vérification reportée de {months} mois.",
+    "length": "Durée du report, à partir d'aujourd'hui",
+    "months": "{months} mois",
+    "postpone": "Reporter",
+    "cancelled": "Report annulé.",
+    "cancel": "Annuler le report",
+    "restored": "Vérification automatique rétablie.",
+    "excluded": "Cette organisation ne sera jamais désactivée automatiquement.",
+    "restore": "Rétablir la vérification automatique",
+    "exclude": "Ne jamais désactiver automatiquement",
+    "zone": "Dates en heure de {zone}."
+  },
+  "resend": {
+    "failed": "L'invitation n'a pas pu être renvoyée.",
+    "renewed": "{error} Transmettez le nouveau lien affiché sous le tableau.",
+    "sent": "Invitation renvoyée à {email}. Un nouveau lien d'activation est affiché sous le tableau ; l'ancien ne fonctionne plus.",
+    "button": "Renvoyer l'invitation<span> à {email}</span>",
+    "sending": "Envoi en cours…",
+    "linkText": "{notice} Valable 7 jours.",
+    "notSent": "L'email n'a pas pu être envoyé.",
+    "link": "Nouveau lien d'activation",
+    "linkFor": "Nouveau lien d'activation pour {email}"
+  },
+  "changeFailed": "La modification n'a pas été enregistrée.",
+  "deactivated": "Organisation désactivée.",
+  "reactivated": "Organisation réactivée.",
+  "suspension": {
+    "missing": "Indiquez la raison de la suspension, entre {min} et {max} caractères.",
+    "done": "Organisation suspendue.",
+    "lifted": "Suspension levée : l'organisation reste désactivée.",
+    "reason": "Raison de la suspension : {reason}",
+    "lift": "Lever la suspension",
+    "suspend": "Suspendre pour abus",
+    "reasonLabel": "Raison de la suspension",
+    "hint": "Entre {min} et {max} caractères. Visible du super admin seulement. Pas de donnée personnelle inutile."
+  },
+  "review": {
+    "failed": "La décision n'a pas été enregistrée.",
+    "approved": "Espace validé : ses organisateurs sont prévenus par email.",
+    "approve": "Valider l'espace",
+    "refuse": "Refuser et supprimer"
+  },
+  "reread": {
+    "failed": "Le marquage n'a pas été enregistré.",
+    "done": "Espace marqué comme relu.",
+    "pending": "Validation automatique, à relire",
+    "mark": "Marquer comme relu",
+    "marked": "Validation automatique, relue"
+  },
+  "delete": {
+    "failed": "Erreur lors de la suppression.",
+    "button": "Supprimer définitivement"
+  },
+  "failed": "Erreur.",
+  "back": "Organisations",
+  "created": "Créée le {date}",
+  "manageNamed": "Gérer l'organisation {name}",
+  "manage": "Gérer →",
+  "deactivate": "Désactiver",
+  "reactivate": "Réactiver",
+  "typeSlug": "Pour confirmer, tapez l'identifiant « {slug} »",
+  "signup": {
+    "title": "Demande d'inscription",
+    "text": "Ce que l'association a écrit sur elle et son besoin en créant son espace.",
+    "source": "Comment l'association nous a connus : <strong>{sourceLabel}</strong>"
+  },
+  "counts": {
+    "events": "Événements",
+    "admins": "Organisateurs",
+    "members": "Membres"
+  },
+  "ever": {
+    "title": "Depuis le début",
+    "text": "Tout ce que cette organisation a créé, y compris ce qui a été supprimé depuis. Ce qui avait été supprimé avant la mise en place de ces compteurs n'y figure pas."
+  },
+  "batches": {
+    "title": "Envois groupés",
+    "text": "Les {days} derniers jours, les plus récents d'abord : invitations, relances, rappels et messages envoyés à plusieurs personnes. {zone}"
+  },
+  "name": {
+    "label": "Nom",
+    "saved": "Enregistré."
+  },
+  "slug": {
+    "label": "Slug",
+    "saved": "Enregistré. L'ancien slug redirige vers le nouveau."
+  },
+  "admins": {
+    "title": "Organisateurs",
+    "none": "Aucun organisateur.",
+    "name": "Nom",
+    "email": "Email",
+    "role": "Rôle",
+    "status": "Statut",
+    "active": "Actif",
+    "pending": "En attente d'activation"
+  },
+  "frontDesk": "Comptes accueil : {count}"
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { signIn } from "next-auth/react"
@@ -8,6 +9,7 @@ import PasswordRules from "@/components/PasswordRules"
 type ErrorField = "current" | "confirm" | "email" | null
 
 export default function ProfileForm({ currentEmail }: { currentEmail: string }) {
+  const t = useTranslations("operatorProfile")
   const router = useRouter()
   const [email, setEmail] = useState(currentEmail)
   const [currentPassword, setCurrentPassword] = useState("")
@@ -42,13 +44,13 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
     if (loading) return
     setSuccess(false)
 
-    if (!currentPassword) return fail("Le mot de passe actuel est obligatoire.", "current")
-    if (newPassword && newPassword !== confirm) return fail("Les mots de passe ne correspondent pas.", "confirm")
+    if (!currentPassword) return fail(t("errors.current"), "current")
+    if (newPassword && newPassword !== confirm) return fail(t("errors.mismatch"), "confirm")
 
     const payload: Record<string, string> = { currentPassword }
     if (email !== currentEmail) payload.email = email
     if (newPassword) payload.newPassword = newPassword
-    if (!payload.email && !payload.newPassword) return fail("Aucune modification détectée.", "email")
+    if (!payload.email && !payload.newPassword) return fail(t("errors.unchanged"), "email")
 
     setError(null)
     setLoading(true)
@@ -60,7 +62,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        const message = typeof data?.error === "string" ? data.error : "Une erreur est survenue."
+        const message = typeof data?.error === "string" ? data.error : t("errors.failed")
         return fail(message, /mot de passe actuel|tentatives/i.test(message) ? "current" : null)
       }
       // A new password signed out every session, this one included (#360): sign in again with it.
@@ -82,7 +84,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
       // so `currentEmail` follows.
       if (payload.email) router.refresh()
     } catch {
-      fail("Impossible d'enregistrer. Vérifiez votre connexion et réessayez.", null)
+      fail(t("errors.offline"), null)
     } finally {
       setLoading(false)
     }
@@ -94,10 +96,10 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
 
   return (
     <form onSubmit={handleSubmit} noValidate className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5">
-      <p aria-hidden="true" className="text-xs text-gray-600">* Champ obligatoire</p>
+      <p aria-hidden="true" className="text-xs text-gray-600">{t("required")}</p>
 
       <div>
-        <label htmlFor={emailId} className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <label htmlFor={emailId} className="block text-sm font-medium text-gray-700 mb-1">{t("email")}</label>
         <input
           ref={emailRef}
           id={emailId}
@@ -113,13 +115,13 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
       <hr className="border-gray-100" />
 
       <div>
-        <label htmlFor={newId} className="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+        <label htmlFor={newId} className="block text-sm font-medium text-gray-700 mb-1">{t("newPassword")}</label>
         <input
           id={newId}
           type="password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          placeholder="Laisser vide pour ne pas changer"
+          placeholder={t("keepBlank")}
           autoComplete="new-password"
           aria-describedby={rulesId}
           className={inputClass}
@@ -130,7 +132,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
       {newPassword && (
         <div>
           <label htmlFor={confirmId} className="block text-sm font-medium text-gray-700 mb-1">
-            Confirmer le nouveau mot de passe <span aria-hidden="true" className="text-red-700">*</span>
+            {t("confirmPassword")} <span aria-hidden="true" className="text-red-700">*</span>
           </label>
           <input
             ref={confirmRef}
@@ -150,7 +152,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
 
       <div>
         <label htmlFor={currentId} className="block text-sm font-medium text-gray-700 mb-1">
-          Mot de passe actuel <span aria-hidden="true" className="text-red-700">*</span>
+          {t("currentPassword")} <span aria-hidden="true" className="text-red-700">*</span>
         </label>
         <input
           ref={currentRef}
@@ -167,7 +169,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
 
       <p id={errorId} role="alert" className="text-sm font-medium text-red-700 empty:hidden">{error?.message ?? ""}</p>
       <p role="status" className="text-sm font-medium text-green-800 min-h-5">
-        {success ? "Profil mis à jour avec succès." : ""}
+        {success ? t("saved") : ""}
       </p>
 
       {/* Not `disabled`: a disabled button leaves the tab order without saying why. While saving,
@@ -177,7 +179,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
         aria-disabled={loading || undefined}
         className="w-full bg-blue-600 text-white text-sm font-medium py-2 rounded-lg hover:bg-blue-700 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
       >
-        {loading ? "Enregistrement…" : "Enregistrer les modifications"}
+        {loading ? t("saving") : t("save")}
       </button>
     </form>
   )

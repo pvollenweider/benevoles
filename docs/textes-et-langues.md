@@ -69,7 +69,7 @@ Convertie par parties ; son chemin ne rejoint `TRANSLATED_PATHS` qu'avec la dern
 - Fait : les erreurs sous les champs de « Mes limites » (`my-page.json`, `src/lib/personal-limit-texts.ts`). Si une raison est inconnue, toutes les erreurs restent les phrases du serveur, marquées en français.
 - Fait : un champ que le serveur ne peut pas lire (« lea@exemple », que le navigateur accepte) est nommé par la page (`refusal.invalid`), jamais par son nom technique.
 - Reste : le texte de la convention. Il est comparé à celui de chaque organisation et sert à retrouver ce que chaque personne a accepté : une traduction est une nouvelle convention, à relire et à faire accepter.
-- L'aperçu de l'organisateur (« vous ») passera avec les écrans des organisateurs, dans un fichier à part.
+- L'aperçu de l'organisateur (« vous ») a ses textes dans un fichier à part (`events/event-preview.json`), jamais donnés à la page des bénévoles.
 - Les raisons d'inscriptions fermées sont aussi dans `closedMessage` (`src/lib/registration-window.ts`), pour le refus de l'API : un test vérifie que les deux disent la même chose.
 - Une phrase qui cite un bouton (« Frise », « Voir qui est inscrit », « Réservé ») reçoit son libellé en variable : une traduction ne peut pas les séparer.
 - Le mot affiché sur un créneau (« Complet », « Réservé ») et le nom lu par les lecteurs d'écran viennent de la même clé (`word.*`) : une traduction ne peut pas les séparer.
@@ -92,19 +92,20 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 - Fait : « Qui est inscrit » (`shift-roster.json`). La route nomme ses refus par un code (`closed`, `minor`). Les textes de l'organisateur et la mémoire des anciens consentements restent dans `shift-roster-text.ts`.
 - Fait : « Échanger un créneau » (`shift-swaps.json`). Les raisons d'un échange impossible ou refusé y sont aussi (`reason`, choisies dans `src/lib/shift-swap-reasons.ts`) : les emails et l'écran des organisateurs lisent les mêmes, en français (`src/lib/shift-swap-refusal.ts`).
 - Fait : « Ton lien personnel », « Retrouver toutes mes inscriptions » et « Mes disponibilités » (`my-page.json`). Les réponses neutres des routes viennent de `replies.json`.
-- Fait : les tâches des créneaux et « Mes limites » (`my-page.json`). Leurs composants sont partagés avec les organisateurs, dont les textes restent dans le code.
+- Fait : les tâches des créneaux et « Mes limites » (`my-page.json`). Leurs composants sont partagés avec les organisateurs, dont les textes sont dans leurs propres vues.
 - Fait : les phrases de la page `/my/[token]` elle-même, son titre d'onglet et son nom sur l'écran d'accueil (`my-page.json`), et ce que les deux pages disent d'une place (`registration-state.json`, choisi dans `src/lib/registration-state-texts.ts`) : position en liste d'attente, délai pour accepter, heures hors bénévolat. Les deux pages donnent aussi leurs textes au pied de page et à « Espace indisponible » ; `/my/[token]` donne les siens au bouton des rappels et le nom « l'équipe » aux cartes.
 - Fait : la page « Proposition de reprise » d'une passation, `/passation/[token]` (`handover.json`, choisie dans `src/lib/series-handover-page.ts`). Le serveur nomme chaque champ à corriger par un code. Reste : son chemin dans `TRANSLATED_PATHS`, avec les dates.
 - Fait : le rythme d'une activité régulière (« chaque mardi », « le 1er samedi du mois »), dans `rhythm.json` (`src/lib/rhythm-texts.ts`, `useRhythm`), pour les pages et les emails, et « Hors bénévolat » sur ses dates. Les écrans des organisateurs lisent encore `describeWeekdays` : un test vérifie que les mots sont les mêmes. Reste : les dates, encore en français partout.
 
-## Les écrans d'organisation, en cours
+## Les écrans d'organisation et du super admin
 
 Une page donne au navigateur les seules vues que ses composants lisent : `<ViewTexts views={["eventForm"]}>` (`src/i18n/ViewTexts.tsx`), autour de ce qu'elle affiche. Les vues communes (`SHARED_ORGANISER_VIEWS`) sont toujours données. `src/i18n/__tests__/organiser-views.test.ts` suit les imports de chaque page et échoue pour une vue oubliée ou inutile.
 
 - Fait : le tableau de bord, la liste des événements, la création, l'accueil d'un événement et ses jalons, ses paramètres, la duplication, la vérification avant publication, l'en-tête et ses onglets.
 - Fait aussi : le planning (créneaux en frise et en liste, séries, permanences récurrentes, postes, secteurs, lieux des missions), « Où manque-t-il du monde ? », les responsables et le partage d'un créneau.
-- Reste sur ces écrans : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`event-lifecycle.ts`, `event-wizard.ts`, `event-overview.ts`, `event-templates.ts`, `event-duplicate.ts`, `attention.ts`, `workload-policy*.ts`, `shifts-admin.ts`, `sectors.ts`, `shift-*.ts`, `staffing.ts`, les réglages qui viennent de `*-text.ts` et `*-copy.ts`), et les fenêtres communes (`ConfirmActionModal`, `ModalShell`).
-- Reste : inscriptions, messages, disponibilités, membres, paramètres, super admin. Un événement de type « Activité » y garde pour l'instant les mots du bénévolat.
+- Fait aussi : les inscriptions, le jour J, les messages, les invitations, les pages d'information, les disponibilités, les affectations, les membres, les paramètres, le compte, la connexion, et tout l'espace super admin (`messages/fr/operator/`).
+- Les pièces communes (confirmations, fenêtres, lien d'aide) lisent `organiser-common.json` et `admin-shell.json`. `DialogShell` sert aussi aux pages des bénévoles : chaque appel lui donne le nom de son bouton de fermeture.
+- Reste : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`src/lib/*.ts` : récapitulatifs des confirmations, étapes d'un événement, limites de charge, rôles, graphique du super admin…) et les dates. Un événement de type « Activité » garde pour l'instant les mots du bénévolat sur ces écrans.
 
 ## Emails aux bénévoles
 

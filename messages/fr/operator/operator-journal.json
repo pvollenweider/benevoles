@@ -1,0 +1,16 @@
+{
+  "title": "Journal de l'opérateur",
+  "intro": "Les décisions prises dans l'espace super admin : espaces validés, refusés, suspendus, désactivés ou supprimés, et la liste de blocage. Une décision reste ici même quand l'espace a été supprimé depuis. Les {count} plus récentes, gardées {days} jours.",
+  "none": "Aucune décision pour l'instant.",
+  "region": "Décisions de l'opérateur",
+  "caption": "Décisions de l'opérateur, de la plus récente à la plus ancienne",
+  "columns": {
+    "date": "Date",
+    "decision": "Décision",
+    "target": "Concerne",
+    "reason": "Raison",
+    "by": "Par"
+  },
+  "noReason": "Aucune",
+  "unknown": "Inconnu"
+}

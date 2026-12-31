@@ -1,0 +1,91 @@
+{
+  "title": "Inscriptions et blocage",
+  "intro": "Fermer d'un coup les inscriptions en libre-service, ou bloquer une adresse, un domaine ou une adresse IP. Une inscription bloquée reçoit la même réponse que les autres, sans que rien soit enregistré. Une adresse IP n'est jamais conservée en clair et son blocage expire toujours.",
+  "auto": {
+    "missing": "Indiquez une date de fin.",
+    "range": "Choisissez une date entre aujourd'hui et le {max}.",
+    "failed": "Le changement n'a pas pu être enregistré.",
+    "done": "Validation automatique activée jusqu'au {end} inclus.",
+    "changed": "Date de fin modifiée : jusqu'au {end} inclus.",
+    "offFailed": "La désactivation n'a pas pu être enregistrée.",
+    "off": "Validation automatique désactivée.",
+    "dismissFailed": "L'avis n'a pas pu être masqué.",
+    "dismissed": "Avis masqué.",
+    "confirmChange": "Fixer la fin au {end} inclus ?",
+    "confirm": "Activer la validation automatique jusqu'au {end} inclus ?",
+    "lines": {
+      "alone": "Un espace créé par l'inscription est validé tout seul 5 à 10 minutes après l'activation du compte de son responsable, sans aucune vérification.",
+      "ceiling": "Au plus {count} validations par jour : atteint, le plafond coupe l'option et vous alerte.",
+      "waiting": "Les espaces déjà en attente restent à valider à la main."
+    },
+    "warning": "Personne ne regarde les nouveaux espaces pendant ce temps.",
+    "save": "Enregistrer",
+    "activate": "Activer",
+    "title": "Validation automatique des nouveaux espaces",
+    "dismiss": "Masquer cet avis",
+    "modify": "Modifier la date de fin",
+    "turnOff": "Désactiver maintenant",
+    "until": "Jusqu'au",
+    "hint": "Dernier jour inclus. Au plus tard le {max} ({days} jours au plus).",
+    "saveDate": "Enregistrer la date de fin",
+    "cancel": "Annuler",
+    "review": "Voir les espaces validés automatiquement, à relire"
+  },
+  "block": {
+    "failed": "L'entrée n'a pas été ajoutée.",
+    "added": "{label} ajouté à la liste de blocage.",
+    "removeFailed": "Le retrait n'a pas été enregistré. Réessayez.",
+    "removed": "{label} retiré de la liste de blocage.",
+    "title": "Bloquer",
+    "what": "Ce qui est bloqué",
+    "domainHint": "À utiliser exceptionnellement : un domaine bloque toutes les adresses qui l'utilisent.",
+    "confirmDomain": "Je confirme vouloir bloquer ce domaine, utilisé par beaucoup de personnes.",
+    "days": "Durée du blocage, en jours",
+    "daysHint": "De 1 à {days} jours : une adresse IP est souvent partagée (école, café, opérateur mobile).",
+    "reason": "Raison",
+    "adding": "Ajout…",
+    "add": "Ajouter à la liste",
+    "kinds": {
+      "email": "Adresse email",
+      "domain": "Domaine",
+      "ip": "Adresse IP"
+    },
+    "values": {
+      "email": "Adresse email à bloquer",
+      "domain": "Domaine à bloquer",
+      "ip": "Adresse IP à bloquer"
+    }
+  },
+  "entries": {
+    "title": "Entrées",
+    "none": "Aucune entrée.",
+    "region": "Entrées de la liste de blocage",
+    "caption": "Entrées de la liste de blocage, de la plus récente à la plus ancienne",
+    "value": "Bloqué",
+    "kind": "Type",
+    "reason": "Raison",
+    "until": "Jusqu'au",
+    "action": "Action",
+    "noLimit": "Sans limite",
+    "removeNamed": "Retirer {label}",
+    "remove": "Retirer",
+    "confirm": {
+      "title": "Retirer « {label} » de la liste de blocage ?",
+      "accepted": "Les inscriptions correspondantes seront de nouveau acceptées.",
+      "noEmail": "Aucun email n'est envoyé."
+    }
+  },
+  "switch": {
+    "failed": "Le changement n'a pas pu être enregistré.",
+    "opened": "Inscriptions rouvertes.",
+    "closed": "Inscriptions fermées.",
+    "title": "Ouverture des inscriptions",
+    "close": "Fermer les inscriptions",
+    "open": "Rouvrir les inscriptions",
+    "state": {
+      "open": "Les inscriptions sont ouvertes : une association peut demander un espace depuis la page d'inscription.",
+      "operator": "Les inscriptions sont fermées : la page d'inscription l'annonce avec l'adresse de contact de l'instance, et les liens de confirmation déjà envoyés ne créent plus d'espace.",
+      "config": "Les inscriptions sont fermées par la configuration du serveur (SIGNUP=off) : elles ne peuvent pas être rouvertes depuis cette page."
+    }
+  }
+}

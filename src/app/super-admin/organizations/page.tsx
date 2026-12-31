@@ -12,6 +12,7 @@ import { zoneSentence } from "@/lib/limit-hits-view"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { eventActivity, eventActivityLabel, eventActivityRank, eventActivityTone, hasEventWithinDays, ORG_ACTIVITY_FILTER, ownerActivation, ownerActivationLabel } from "@/lib/org-list-activity"
 import { AUTO_APPROVAL_REVIEW_FILTER } from "@/lib/auto-approval"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
@@ -94,14 +95,16 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
   const visibleOrgs = (activityFilter ? rows.filter((row) => row.keep) : rows).map((row) => row.org)
 
   return (
-    <OrgsManager
-      initialSort={parseSortParam(tri, ORG_SORT_COLS)}
-      filter={reviewFilter}
-      activityFilter={activityFilter}
-      limitHits={limitHits.groups}
-      limitHitsTruncated={limitHits.truncated}
-      limitHitsZone={zoneSentence(APP_TIME_ZONE)}
-      initialOrgs={visibleOrgs}
-    />
+    <ViewTexts views={["operatorLimits", "operatorOrgs"]}>
+      <OrgsManager
+        initialSort={parseSortParam(tri, ORG_SORT_COLS)}
+        filter={reviewFilter}
+        activityFilter={activityFilter}
+        limitHits={limitHits.groups}
+        limitHitsTruncated={limitHits.truncated}
+        limitHitsZone={zoneSentence(APP_TIME_ZONE)}
+        initialOrgs={visibleOrgs}
+      />
+    </ViewTexts>
   )
 }

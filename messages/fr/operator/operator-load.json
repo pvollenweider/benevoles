@@ -1,0 +1,42 @@
+{
+  "range": "Période affichée",
+  "otherShifts": "Autres créneaux",
+  "eventsAxis": "Événements (axe de droite)",
+  "perDay": "Créneaux par jour",
+  "perWeek": "Créneaux par semaine",
+  "events": "Événements",
+  "today": "aujourd'hui →",
+  "past": "← passé",
+  "keyboard": "Au clavier : flèches pour changer de période, Entrée pour le détail.",
+  "click": "Cliquer pour le détail",
+  "nav": {
+    "label": "Changer de période",
+    "previous": "Période précédente",
+    "next": "Période suivante"
+  },
+  "period": {
+    "caption": "Événements avec au moins un créneau {unit, select, day {ce jour-là} other {cette semaine}}, du plus chargé au moins chargé. Choisissez un événement pour voir toute sa durée sur le graphique.",
+    "event": "Événement",
+    "organisation": "Organisation",
+    "dates": "Dates",
+    "shifts": "{unit, select, day {Créneaux ce jour} other {Créneaux cette semaine}}",
+    "registered": "{unit, select, day {Inscrits ce jour} other {Inscrits cette semaine}}",
+    "none": "Aucun créneau sur cette période.",
+    "orgPage": "(fiche de l'organisation)",
+    "archived": "(archivé)"
+  },
+  "event": {
+    "day": "Jour",
+    "shifts": "Créneaux",
+    "places": "Places",
+    "registered": "Inscrits",
+    "none": "Aucun créneau sur la période affichée.",
+    "summary": "{organisation} · {dates}{archived, select, true { (archivé)} other {}} · sur tout l'événement : {shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}}, {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}} sur {capacity, plural, one {{capacity, number} place} other {{capacity, number} places}}",
+    "summaryFill": "{organisation} · {dates}{archived, select, true { (archivé)} other {}} · sur tout l'événement : {shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}}, {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}} sur {capacity, plural, one {{capacity, number} place} other {{capacity, number} places}} ({fill} %)",
+    "caption": "Ses jours sur la période affichée ({range}) : {shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}}, {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}}",
+    "backToDay": "Revenir au {date}",
+    "backToWeek": "Revenir à la semaine du {date}"
+  },
+  "periods": "Périodes : flèches gauche et droite pour se déplacer, Entrée pour afficher le détail",
+  "tooltip": "{shifts, plural, one {{shifts, number} créneau} other {{shifts, number} créneaux}} · {events, plural, one {{events, number} événement} other {{events, number} événements}} · {registrations, plural, one {{registrations, number} inscrit} other {{registrations, number} inscrits}}"
+}

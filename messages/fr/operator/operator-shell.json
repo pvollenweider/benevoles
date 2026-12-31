@@ -1,0 +1,23 @@
+{
+  "skip": "Aller au contenu",
+  "pending": {
+    "label": "Espaces en attente de validation",
+    "text": "{count, plural, one {{count} espace attend} other {{count} espaces attendent}} une validation. <link>Voir les organisations</link>"
+  },
+  "useOrg": {
+    "title": "Changer d'organisation",
+    "requested": "La page demandée appartient à l'organisation <strong>{name}</strong>.",
+    "current": "Vous travaillez actuellement dans <strong>{name}</strong>.",
+    "none": "Vous n'avez pas encore choisi d'organisation.",
+    "work": "Travailler dans {name}",
+    "back": "Retour aux organisations"
+  },
+  "release": {
+    "failed": "Impossible de masquer ce message. Réessayez.",
+    "offline": "Impossible de masquer ce message. Vérifiez votre connexion et réessayez.",
+    "label": "Nouvelle version disponible",
+    "text": "Une nouvelle version est disponible : {version} (vous utilisez {current}). <link>Voir les notes de version<span> (ouvre dans un nouvel onglet)</span></link>",
+    "hiding": "Masquage…",
+    "hide": "Masquer jusqu'à la prochaine version"
+  }
+}
