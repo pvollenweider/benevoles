@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { isUnlistedPublic, listingChangeLabel, orgHomeEventsWhere, orgHomeRobots, PUBLIC_ACCESS_WHERE, PUBLIC_LIST_WHERE, robotsFor, startOfToday, visibilityLabel } from "../event-visibility"
+import { isUnlistedPublic, orgHomeEventsWhere, orgHomeRobots, PUBLIC_ACCESS_WHERE, PUBLIC_LIST_WHERE, robotsFor, startOfToday, visibilityLabel } from "../event-visibility"
 
 // Unlisted events (#414): listing is a second axis, never a bypass of the lifecycle.
 describe("event visibility", () => {
@@ -23,11 +23,6 @@ describe("event visibility", () => {
     expect(robotsFor({ publicStatus: "draft", isListed: true })).toEqual({ index: false, follow: false })
     expect(robotsFor({ publicStatus: "archived", isListed: true })).toEqual({ index: false, follow: false })
     expect(robotsFor(null)).toBeUndefined()
-  })
-
-  it("words the log entry", () => {
-    expect(listingChangeLabel(true)).toBe("répertorié")
-    expect(listingChangeLabel(false)).toBe("non répertorié")
   })
 })
 

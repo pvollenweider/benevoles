@@ -82,7 +82,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const byId = new Map(volunteers.map((v) => [v.id, v]))
 
   return (
-    <ViewTexts views={["memberConfirmations", "memberForm", "memberImport", "members"]}>
+    <ViewTexts views={["memberConfirmations", "memberForm", "memberImport", "memberRecord", "members"]}>
     <MembersManager
       initialMembers={volunteers.map((v) => {
         // « Heures prévues » over every confirmed shift, past and upcoming; « Heures attestées » the

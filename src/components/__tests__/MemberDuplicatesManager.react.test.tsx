@@ -17,7 +17,7 @@ const pair = (idA: string, idB: string, nameA: string, nameB: string): Duplicate
   memberIdB: idB,
   signals: ["name"],
   score: 6,
-  reasons: ["Même nom et prénom, après normalisation — un homonyme n'est pas forcément la même personne."],
+  reasons: ["name"],
   memberA: { id: idA, firstName: nameA.split(" ")[0], lastName: nameA.split(" ")[1], active: true },
   memberB: { id: idB, firstName: nameB.split(" ")[0], lastName: nameB.split(" ")[1], active: true },
 })

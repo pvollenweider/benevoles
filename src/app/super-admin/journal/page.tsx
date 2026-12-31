@@ -62,7 +62,7 @@ export default async function OperatorJournalPage() {
                 <td className="px-4 py-2 text-gray-800 whitespace-nowrap tabular-nums">
                   <time dateTime={e.createdAt.toISOString()}>{dateText(e.createdAt, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
                 </td>
-                <th scope="row" className="px-4 py-2 text-left font-medium text-gray-900">{operatorActionLabel(e.action)}</th>
+                <th scope="row" className="px-4 py-2 text-left font-medium text-gray-900">{operatorActionLabel(t, e.action)}</th>
                 <td className="px-4 py-2 text-gray-800 break-words">{e.target}</td>
                 <td className="px-4 py-2 text-gray-800 break-words">{e.detail ?? <span className="text-gray-600">{t("noReason")}</span>}</td>
                 <td className="px-4 py-2 text-gray-800">{e.actorLabel ?? <span className="text-gray-600">{t("unknown")}</span>}</td>

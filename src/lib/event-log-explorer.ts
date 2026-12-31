@@ -8,7 +8,9 @@
  */
 
 /** A log entry as the log API returns it (JSON: dates are ISO strings). */
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
+import { textForCode } from "./text-for-code"
 
 export type ExplorerEntry = {
   id: string
@@ -24,47 +26,23 @@ export type ExplorerEntry = {
   createdAt: string
 }
 
-export const ENTITY_LABELS: Record<string, string> = {
-  Shift: "Créneau",
-  Registration: "Inscription",
-  Event: "Événement",
-  MemberInvite: "Invitation",
-  EventPage: "Page",
-  SectorLeader: "Responsable de secteur",
-  EventMilestone: "Jalon",
-  EventQuestion: "Question",
-  GroupLink: "Lien de groupe",
-  ShiftShareLink: "Lien de créneau",
-  ShiftSwap: "Échange de créneaux",
-  Availability: "Disponibilités",
+type Texts = ReturnType<typeof useTranslations<"eventLog">>
+
+/** The types of entries the journal names and filters by; their names are in the catalogue (eventLog, « types »). */
+export const ENTITY_TYPES = ["Shift", "Registration", "Event", "MemberInvite", "EventPage", "SectorLeader", "EventMilestone", "EventQuestion", "GroupLink", "ShiftShareLink", "ShiftSwap", "Availability"] as const
+export const ACTOR_TYPES = ["admin", "volunteer", "system"] as const
+/** The prefixes of the « Action » filter; no filter comes first. */
+export const ACTION_PREFIXES = ["shift", "registration", "event", "memberinvite", "eventpage", "sectorleader", "eventmilestone", "grouplink", "shiftshare", "message", "question"] as const
+
+/** « Créneau », or the raw type when the journal does not know it. */
+export function entityTypeName(t: Texts, entityType: string): string {
+  return textForCode(t, "types", entityType) ?? entityType
 }
 
-/** « Historique de créneau », « Historique d'inscription » : elides « de » before a vowel. */
-export function replayHeading(entityType: string): string {
-  const label = ENTITY_LABELS[entityType]?.toLowerCase() ?? entityType
-  return /^[aeiouyàâéèêëîïôùûüœ]/i.test(label) ? `Historique d'${label}` : `Historique de ${label}`
+/** « Historique de créneau », « Historique d'inscription ». */
+export function replayHeading(t: Texts, entityType: string): string {
+  return textForCode(t, "history", entityType) ?? t("historyOther", { type: entityType })
 }
-
-export const ACTOR_TYPE_LABELS: Record<string, string> = {
-  admin: "Admin",
-  volunteer: "Bénévole",
-  system: "Système",
-}
-
-export const ACTION_PREFIXES = [
-  { value: "", label: "Toutes les actions" },
-  { value: "shift", label: "Créneaux" },
-  { value: "registration", label: "Inscriptions" },
-  { value: "event", label: "Événement" },
-  { value: "memberinvite", label: "Invitations" },
-  { value: "eventpage", label: "Pages" },
-  { value: "sectorleader", label: "Responsables de secteur" },
-  { value: "eventmilestone", label: "Jalons" },
-  { value: "grouplink", label: "Liens de groupe" },
-  { value: "shiftshare", label: "Liens de créneau" },
-  { value: "message", label: "Messages" },
-  { value: "question", label: "Questions" },
-]
 
 export function fmtDateTime(iso: string) {
   return dateText(new Date(iso), "fr", {
@@ -101,21 +79,6 @@ export function logQueryParams(filters: LogFilters, cursor?: string): URLSearchP
   return params
 }
 
-/** Live region text after a page of entries loaded: the first page, or one more. */
-export function loadedAnnouncement(count: number, more: boolean): string {
-  const s = count > 1 ? "s" : ""
-  return more
-    ? `${count} entrée${s} supplémentaire${s} chargée${s}.`
-    : `${count} entrée${s} trouvée${s}.`
-}
-
-/** Live region text after generating the initial state. */
-export function baselineAnnouncement(created: number): string {
-  if (created === 0) return "Rien à générer : tout est déjà suivi."
-  const plural = created > 1
-  return `${created} état${plural ? "s initiaux" : " initial"} généré${plural ? "s" : ""}.`
-}
-
 export type Tab = "explore" | "replay" | "story"
 const TAB_ORDER: Tab[] = ["explore", "replay", "story"]
 
@@ -140,10 +103,3 @@ export function entryCountByEntity(entries: Pick<ExplorerEntry, "entityId">[]): 
   for (const e of entries) counts.set(e.entityId, (counts.get(e.entityId) ?? 0) + 1)
   return counts
 }
-
-/** Said in place of the story or the replay when their request fails (#1272), never an empty state. */
-export const STORY_LOAD_ERROR = "Impossible de charger le récit. Réessayez."
-export const REPLAY_LOAD_ERROR = "Impossible de charger l'historique. Réessayez."
-/** The pickers' lists (#1557): said with a « Réessayer » button, never the empty state. */
-export const REPLAY_CANDIDATES_LOAD_ERROR = "Impossible de charger les éléments à rejouer."
-export const STORY_CANDIDATES_LOAD_ERROR = "Impossible de charger les enchaînements à lire."

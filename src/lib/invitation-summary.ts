@@ -5,50 +5,32 @@
 // with agreement in number. The emails go through the outbox: they are « en cours d'envoi », never
 // claimed as sent, and one held over a sending limit is not a failure. Zero parts are left out.
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"invitations">>
 
 /** « 3 invités, 1 déjà invité, 4 emails en cours d'envoi, 1 sans email. 1 invitation pas renvoyée : … » */
-export function inviteResultText(r: { invitedNew?: number; skippedExisting?: number; emailsQueued?: number; recentlySkipped?: number; membersWithoutEmail?: number }): string {
+export function inviteResultText(t: Texts, r: { invitedNew?: number; skippedExisting?: number; emailsQueued?: number; recentlySkipped?: number; membersWithoutEmail?: number }): string {
   const parts: string[] = []
-  if (r.invitedNew) parts.push(n(r.invitedNew, "invité", "invités"))
-  if (r.skippedExisting) parts.push(n(r.skippedExisting, "déjà invité", "déjà invités"))
-  if (r.emailsQueued) parts.push(n(r.emailsQueued, "email en cours d'envoi", "emails en cours d'envoi"))
-  if (r.membersWithoutEmail) parts.push(`${r.membersWithoutEmail} sans email`)
+  if (r.invitedNew) parts.push(t("results.invited", { count: r.invitedNew }))
+  if (r.skippedExisting) parts.push(t("results.already", { count: r.skippedExisting }))
+  if (r.emailsQueued) parts.push(t("results.queued", { count: r.emailsQueued }))
+  if (r.membersWithoutEmail) parts.push(t("results.noEmail", { count: r.membersWithoutEmail }))
   const sentences = parts.length ? [`${parts.join(", ")}.`] : []
-  if (r.recentlySkipped) {
-    sentences.push(r.recentlySkipped > 1
-      ? `${r.recentlySkipped} invitations pas renvoyées : la précédente est partie il y a moins de 5 minutes, ou attend encore son tour.`
-      : "1 invitation pas renvoyée : la précédente est partie il y a moins de 5 minutes, ou attend encore son tour.")
-  }
+  if (r.recentlySkipped) sentences.push(t("results.recent", { count: r.recentlySkipped }))
   return sentences.join(" ")
 }
 
 /** « 12 relances en cours d'envoi. 3 personnes invitées ou relancées il y a moins de 48 heures ne sont pas relancées à nouveau. » */
-export function remindResultText(r: { queued: number; recentlySkipped?: number; declinedSkipped?: number }): string {
-  const sentences = [r.queued > 0 ? `${n(r.queued, "relance en cours d'envoi", "relances en cours d'envoi")}.` : "Personne n'a été relancé."]
-  if (r.recentlySkipped) {
-    sentences.push(r.recentlySkipped > 1
-      ? `${r.recentlySkipped} personnes invitées ou relancées il y a moins de 48 heures ne sont pas relancées à nouveau.`
-      : "1 personne invitée ou relancée il y a moins de 48 heures n'est pas relancée à nouveau.")
-  }
-  if (r.declinedSkipped) sentences.push(`${n(r.declinedSkipped, "personne pas disponible non relancée", "personnes pas disponibles non relancées")}.`)
+export function remindResultText(t: Texts, r: { queued: number; recentlySkipped?: number; declinedSkipped?: number }): string {
+  const sentences = [t("results.reminded", { count: r.queued })]
+  if (r.recentlySkipped) sentences.push(t("results.recentlyReminded", { count: r.recentlySkipped }))
+  if (r.declinedSkipped) sentences.push(t("results.notAvailable", { count: r.declinedSkipped }))
   return sentences.join(" ")
 }
 
 /** Under « Relancer » (#1105): why it reaches fewer people than « Sans réponse », or nobody yet. */
-export function remindWaitHint(r: { eligible: number; recent: number }): string | null {
+export function remindWaitHint(t: Texts, r: { eligible: number; recent: number }): string | null {
   if (r.recent === 0) return null
-  if (r.eligible === 0) {
-    return r.recent > 1
-      ? `Les ${r.recent} sans créneau ont été invités ou relancés il y a moins de 48 heures : vous pourrez les relancer après ce délai.`
-      : "La personne sans créneau a été invitée ou relancée il y a moins de 48 heures : vous pourrez la relancer après ce délai."
-  }
-  return r.recent > 1
-    ? `${r.recent} personnes invitées ou relancées il y a moins de 48 heures ne seront pas relancées cette fois.`
-    : "1 personne invitée ou relancée il y a moins de 48 heures ne sera pas relancée cette fois."
-}
-
-/** « 42 rappels en cours d'envoi » (manual reminder, #1105). */
-export function manualReminderResultText(queued: number): string {
-  return n(queued, "rappel en cours d'envoi", "rappels en cours d'envoi")
+  return t(r.eligible === 0 ? "remindHint.nobody" : "remindHint.some", { count: r.recent })
 }

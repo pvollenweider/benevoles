@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { fold } from "./text-fold"
 import type { AddressStatusView } from "./address-status"
 import type { MemberDeletionEligibility } from "./member-deletion"
 import type { MemberRecordState } from "./member-record-state"
+
+type Texts = ReturnType<typeof useTranslations<"members">>
 
 /**
  * Pure logic of the admin members page (MembersManager, #291): filtering, the three-state column
@@ -70,14 +73,6 @@ export function nextSort(current: SortState, col: SortCol): SortState {
   return current.dir === "asc" ? { col, dir: "desc" } : { col: null, dir: "asc" }
 }
 
-const COL_LABELS: Record<SortCol, string> = {
-  firstName: "prénom",
-  lastName: "nom",
-  hoursTotal: "heures prévues",
-  hoursAttested: "heures attestées",
-  lastShiftDate: "dernière participation",
-}
-
 const NUMERIC_COLS = new Set<SortCol>(["hoursTotal", "hoursAttested"])
 /** Null sorts first ascending (never participated), last descending — never silently mixed with a real date. */
 const compareNullableDate = (a: string | null, b: string | null): number => {
@@ -88,9 +83,9 @@ const compareNullableDate = (a: string | null, b: string | null): number => {
 }
 
 /** Live region text after a sort change. */
-export function sortAnnouncement({ col, dir }: SortState): string {
-  if (!col) return "Tri réinitialisé"
-  return `Trié par ${COL_LABELS[col]}, ${dir === "asc" ? "croissant" : "décroissant"}`
+export function sortAnnouncement(t: Texts, { col, dir }: SortState): string {
+  if (!col) return t("sorting.none")
+  return t("sorting.by", { column: t(`sorting.columns.${col}`), dir })
 }
 
 /**

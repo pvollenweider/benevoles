@@ -1,0 +1,41 @@
+{
+  "invited": "Invité",
+  "inviteUsed": "A ouvert son invitation",
+  "inviteDeclined": "A indiqué ne pas être disponible",
+  "shift": {
+    "plain": "{role} ({day})",
+    "named": "{role} · {label} ({day})"
+  },
+  "shiftDeclined": "A indiqué ne pas pouvoir : {shift}",
+  "waitlisted": "En liste d'attente : {shift}",
+  "registered": "Inscrit : {shift}",
+  "registeredOutside": "Inscrit (hors bénévolat) : {shift}",
+  "cancelled": "Inscription annulée : {shift}",
+  "present": "Présent : {shift}",
+  "leftEarly": "Parti avant la fin : {shift}",
+  "absent": "Absent : {shift}",
+  "leader": {
+    "role": "Responsable du poste « {name} »",
+    "sector": "Responsable du secteur « {name} »"
+  },
+  "actions": {
+    "member": {
+      "created": "Fiche créée",
+      "updated": "Fiche modifiée",
+      "deactivated": "Fiche désactivée",
+      "links_renewed": "Adresse corrigée : liens personnels renouvelés",
+      "imported": "Importé"
+    }
+  },
+  "absence": {
+    "recorded": "Absence {by, select, admin {enregistrée} other {indiquée}} {length, select, one {le {from}} other {du {from} au {until}}}{by, select, admin { (par l'organisation)} volunteer { (par le membre)} other {}}",
+    "changed": "Absence modifiée : désormais {length, select, one {le {from}} other {du {from} au {until}}}{by, select, admin { (par l'organisation)} volunteer { (par le membre)} other {}}",
+    "ended": "Absence terminée, dernier jour le {day}{by, select, admin { (par l'organisation)} volunteer { (par le membre)} other {}}",
+    "deleted": "Absence supprimée avant son début (prévue {length, select, one {le {from}} other {du {from} au {until}}}){by, select, admin { (par l'organisation)} volunteer { (par le membre)} other {}}"
+  },
+  "handover": {
+    "given": "A passé son inscription à toutes les dates d'un créneau à une autre personne{count, plural, =0 {} one { ({count} date)} other { ({count} dates)}}",
+    "received": "A repris l'inscription à toutes les dates d'un créneau{count, plural, =0 {} one { ({count} date)} other { ({count} dates)}}"
+  },
+  "summary": "{events} {events, plural, one {événement} other {événements}} avec une inscription confirmée, {present} {present, plural, one {présence pointée} other {présences pointées}}."
+}

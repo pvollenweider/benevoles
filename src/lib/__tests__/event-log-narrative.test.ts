@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { describeChanges, describeEntry, narrateChain } from "../event-log-narrative"
 import type { EventLogEntry } from "../event-log-read"
@@ -22,38 +23,38 @@ function entry(overrides: Partial<EventLogEntry>): EventLogEntry {
 describe("describeChanges", () => {
   it("names a milestone's owner by its account's current name, or says the account is gone (#985)", () => {
     const labels = { "adm-2": { compact: "Samira Diallo", prose: "Samira Diallo" } }
-    expect(describeChanges({ ownerId: { from: null, to: "adm-2" } }, labels, "EventMilestone")).toEqual(["qui s'en occupe : — → Samira Diallo"])
-    expect(describeChanges({ ownerId: { from: "adm-old", to: null } }, labels, "EventMilestone")).toEqual(["qui s'en occupe : compte supprimé → —"])
+    expect(describeChanges(textsOf("eventLogEntries"), { ownerId: { from: null, to: "adm-2" } }, labels, "EventMilestone")).toEqual(["qui s'en occupe : — → Samira Diallo"])
+    expect(describeChanges(textsOf("eventLogEntries"), { ownerId: { from: "adm-old", to: null } }, labels, "EventMilestone")).toEqual(["qui s'en occupe : compte supprimé → —"])
   })
 
   it("renders each changed field with its French label", () => {
-    const lines = describeChanges({ capacity: { from: 3, to: 4 }, status: { from: "open", to: "full" } }, undefined, "Shift")
+    const lines = describeChanges(textsOf("eventLogEntries"), { capacity: { from: 3, to: 4 }, status: { from: "open", to: "full" } }, undefined, "Shift")
     expect(lines).toEqual(["places : 3 → 4", "statut : ouvert → complet"])
   })
 
   it("reads a check-in and its undo in French, never the stored field name or « set »", () => {
-    expect(describeChanges({ checkedInAt: { from: null, to: "2026-07-04T09:00:00.000Z" } }, undefined, "Registration")).toEqual(["présence : — → 4 juillet"])
-    expect(describeChanges({ checkedInAt: { from: "set", to: null } }, undefined, "Registration")).toEqual(["présence : enregistrée → —"])
+    expect(describeChanges(textsOf("eventLogEntries"), { checkedInAt: { from: null, to: "2026-07-04T09:00:00.000Z" } }, undefined, "Registration")).toEqual(["présence : — → 4 juillet"])
+    expect(describeChanges(textsOf("eventLogEntries"), { checkedInAt: { from: "set", to: null } }, undefined, "Registration")).toEqual(["présence : enregistrée → —"])
   })
 
   it("reads an absence and its undo in French, never the stored state names (#1141)", () => {
-    expect(describeChanges({ attendance: { from: "expected", to: "absent" }, shiftId: { from: "s1", to: "s1" } }, undefined, "Registration")).toEqual(["pointage : attendu → absent"])
-    expect(describeChanges({ attendance: { from: "absent", to: "expected" } }, undefined, "Registration")).toEqual(["pointage : absent → attendu"])
+    expect(describeChanges(textsOf("eventLogEntries"), { attendance: { from: "expected", to: "absent" }, shiftId: { from: "s1", to: "s1" } }, undefined, "Registration")).toEqual(["pointage : attendu → absent"])
+    expect(describeChanges(textsOf("eventLogEntries"), { attendance: { from: "absent", to: "expected" } }, undefined, "Registration")).toEqual(["pointage : absent → attendu"])
   })
 
   it("shows a registration status change in French, not the stored values (#929)", () => {
-    expect(describeChanges({ status: { from: "waiting", to: "offered" } }, undefined, "Registration")).toEqual([
+    expect(describeChanges(textsOf("eventLogEntries"), { status: { from: "waiting", to: "offered" } }, undefined, "Registration")).toEqual([
       "statut : liste d'attente → place proposée",
     ])
   })
 
   it("agrees « annulé(e) » with the entity whose status changed (#929)", () => {
-    expect(describeChanges({ status: { from: "active", to: "cancelled" } }, undefined, "Registration")).toEqual(["statut : confirmée → annulée"])
-    expect(describeChanges({ status: { from: "full", to: "cancelled" } }, undefined, "Shift")).toEqual(["statut : complet → annulé"])
+    expect(describeChanges(textsOf("eventLogEntries"), { status: { from: "active", to: "cancelled" } }, undefined, "Registration")).toEqual(["statut : confirmée → annulée"])
+    expect(describeChanges(textsOf("eventLogEntries"), { status: { from: "full", to: "cancelled" } }, undefined, "Shift")).toEqual(["statut : complet → annulé"])
   })
 
   it("labels the source, the publication status and booleans (#929)", () => {
-    expect(describeChanges({
+    expect(describeChanges(textsOf("eventLogEntries"), {
       source: { from: null, to: "admin_manual" },
       publicStatus: { from: "published", to: "draft" },
       waitlistEnabled: { from: false, to: true },
@@ -65,21 +66,21 @@ describe("describeChanges", () => {
   })
 
   it("reads the default view of the shifts in French (#1407)", () => {
-    expect(describeChanges({ publicShiftView: { from: "auto", to: "liste" } }, undefined, "Event")).toEqual([
+    expect(describeChanges(textsOf("eventLogEntries"), { publicShiftView: { from: "auto", to: "liste" } }, undefined, "Event")).toEqual([
       "affichage des créneaux par défaut : automatique → liste",
     ])
   })
 
   it("keeps an unknown value as stored (#929)", () => {
-    expect(describeChanges({ status: { from: "mystery", to: "open" } }, undefined, "Shift")).toEqual(["statut : mystery → ouvert"])
+    expect(describeChanges(textsOf("eventLogEntries"), { status: { from: "mystery", to: "open" } }, undefined, "Shift")).toEqual(["statut : mystery → ouvert"])
   })
 
   it("returns an empty list when there is nothing to show", () => {
-    expect(describeChanges(null)).toEqual([])
+    expect(describeChanges(textsOf("eventLogEntries"), null)).toEqual([])
   })
 
   it("falls back to the raw field name for an unknown field", () => {
-    expect(describeChanges({ mysteryField: { from: 1, to: 2 } })).toEqual(["mysteryField : 1 → 2"])
+    expect(describeChanges(textsOf("eventLogEntries"), { mysteryField: { from: 1, to: 2 } })).toEqual(["mysteryField : 1 → 2"])
   })
 })
 
@@ -88,15 +89,15 @@ describe("describeEntry, attendance (#1141)", () => {
   const changes = (from: string, to: string) => ({ attendance: { from, to }, shiftId: { from: "s1", to: "s1" } })
 
   it("says who marked the person absent, and for which shift, in the style of the check-in", () => {
-    const checkIn = describeEntry(entry({ action: "registration.checked_in", actorLabel: "Claire Perret", changes: { checkedInAt: { from: null, to: "2026-07-04T08:05:00.000Z" }, shiftId: { from: "s1", to: "s1" } } }), labels as never)
-    const absent = describeEntry(entry({ action: "registration.marked_absent", actorLabel: "Claire Perret", changes: changes("expected", "absent") }), labels as never)
+    const checkIn = describeEntry(textsOf("eventLogEntries"), entry({ action: "registration.checked_in", actorLabel: "Claire Perret", changes: { checkedInAt: { from: null, to: "2026-07-04T08:05:00.000Z" }, shiftId: { from: "s1", to: "s1" } } }), labels as never)
+    const absent = describeEntry(textsOf("eventLogEntries"), entry({ action: "registration.marked_absent", actorLabel: "Claire Perret", changes: changes("expected", "absent") }), labels as never)
     expect(absent).toBe(checkIn.replace("a marqué la personne présente", "a marqué la personne absente"))
     expect(absent).toContain("Claire Perret a marqué la personne absente")
     expect(absent).toContain("pour le créneau Bar, samedi 4 juillet de 10h à 12h")
   })
 
   it("says who undid the absence", () => {
-    const undone = describeEntry(entry({ action: "registration.absence_undone", actorLabel: "Claire Perret", changes: changes("absent", "expected") }), labels as never)
+    const undone = describeEntry(textsOf("eventLogEntries"), entry({ action: "registration.absence_undone", actorLabel: "Claire Perret", changes: changes("absent", "expected") }), labels as never)
     expect(undone).toContain("Claire Perret a annulé l'absence")
     expect(undone).toContain("pour le créneau Bar, samedi 4 juillet de 10h à 12h")
     expect(undone).not.toMatch(/registration\.|absence_undone/)
@@ -105,23 +106,23 @@ describe("describeEntry, attendance (#1141)", () => {
 
 describe("describeEntry", () => {
   it("describes a volunteer self-service registration", () => {
-    expect(describeEntry(entry({ action: "registration.created", actorType: "volunteer", actorLabel: "Alain Dupont" }))).toBe(
+    expect(describeEntry(textsOf("eventLogEntries"), entry({ action: "registration.created", actorType: "volunteer", actorLabel: "Alain Dupont" }))).toBe(
       "Alain Dupont a enregistré une inscription",
     )
   })
 
   it("describes a system-triggered waitlist offer without a human actor", () => {
-    expect(describeEntry(entry({ action: "registration.waitlist_offered", actorType: "system", actorLabel: "Système" }))).toBe(
+    expect(describeEntry(textsOf("eventLogEntries"), entry({ action: "registration.waitlist_offered", actorType: "system", actorLabel: "Système" }))).toBe(
       "Une place s'est libérée et a été proposée",
     )
   })
 
   it("falls back to the raw action name when there is no template", () => {
-    expect(describeEntry(entry({ action: "unknown.action", actorLabel: "Alice" }))).toBe("Alice : unknown.action")
+    expect(describeEntry(textsOf("eventLogEntries"), entry({ action: "unknown.action", actorLabel: "Alice" }))).toBe("Alice : unknown.action")
   })
 
   it("describes a member declining an invitation (#558)", () => {
-    expect(describeEntry(entry({ action: "memberinvite.declined", entityType: "MemberInvite", actorType: "volunteer", actorLabel: "Alain Dupont" }))).toBe(
+    expect(describeEntry(textsOf("eventLogEntries"), entry({ action: "memberinvite.declined", entityType: "MemberInvite", actorType: "volunteer", actorLabel: "Alain Dupont" }))).toBe(
       "Alain Dupont a indiqué ne pas être disponible pour cet événement",
     )
   })
@@ -134,7 +135,7 @@ describe("describeEntry", () => {
       changes: { shiftId: { from: null, to: "shift-bar" } },
     })
     const shiftLabels = { "shift-bar": { compact: "Bar · 25/06 18:15–19:00", prose: "Bar du 25/06, 18:15–19:00" } }
-    expect(describeEntry(e, shiftLabels)).toBe(
+    expect(describeEntry(textsOf("eventLogEntries"), e, shiftLabels)).toBe(
       "Eloïse Marilou Vollenweider a enregistré une inscription pour le créneau Bar du 25/06, 18:15–19:00",
     )
   })
@@ -145,7 +146,7 @@ describe("describeEntry", () => {
       actorLabel: "Alain",
       changes: { shiftId: { from: null, to: "shift-bar" } },
     })
-    expect(describeEntry(e)).toBe("Alain a enregistré une inscription")
+    expect(describeEntry(textsOf("eventLogEntries"), e)).toBe("Alain a enregistré une inscription")
   })
 
   it("does not append a shift phrase to actions that aren't about a specific shift", () => {
@@ -155,13 +156,13 @@ describe("describeEntry", () => {
       changes: { shiftId: { from: null, to: "shift-bar" } }, // wouldn't realistically happen, but guards the allowlist
     })
     const shiftLabels = { "shift-bar": { compact: "Bar · 25/06 18:15–19:00", prose: "Bar du 25/06, 18:15–19:00" } }
-    expect(describeEntry(e, shiftLabels)).toBe("Alice a modifié ce créneau")
+    expect(describeEntry(textsOf("eventLogEntries"), e, shiftLabels)).toBe("Alice a modifié ce créneau")
   })
 })
 
 describe("narrateChain", () => {
   it("returns an empty string for an empty chain", () => {
-    expect(narrateChain([])).toBe("")
+    expect(narrateChain(textsOf("eventLogEntries"), [])).toBe("")
   })
 
   it("connects a cancellation to the waitlist offer and confirmation it caused", () => {
@@ -189,7 +190,7 @@ describe("narrateChain", () => {
       createdAt: new Date("2026-09-13T09:15:00.000Z"),
     })
 
-    const text = narrateChain([cancel, offer, confirm])
+    const text = narrateChain(textsOf("eventLogEntries"), [cancel, offer, confirm])
 
     expect(text).toContain("Alain Dupont a annulé une inscription")
     expect(text).toContain("libéré une place, proposée")
@@ -200,7 +201,7 @@ describe("narrateChain", () => {
   it("does not glue two entries with a causal connector when there is no causedByLogId between them", () => {
     const a = entry({ id: "log-1", action: "registration.created", actorLabel: "Alain", createdAt: new Date("2026-09-12T10:00:00.000Z") })
     const b = entry({ id: "log-2", action: "registration.cancelled", actorLabel: "Alain", causedByLogId: null, createdAt: new Date("2026-09-13T10:00:00.000Z") })
-    const text = narrateChain([a, b])
+    const text = narrateChain(textsOf("eventLogEntries"), [a, b])
     expect(text).not.toMatch(/ce qui a/)
   })
 
@@ -214,14 +215,14 @@ describe("narrateChain", () => {
       createdAt: new Date("2026-09-22T15:07:00.000Z"),
     })
     const shiftLabels = { "shift-bar": { compact: "Bar · 25/06 18:15–19:00", prose: "Bar du 25/06, 18:15–19:00" } }
-    const text = narrateChain([created], shiftLabels)
+    const text = narrateChain(textsOf("eventLogEntries"), [created], shiftLabels)
     expect(text).toContain("pour le créneau Bar du 25/06, 18:15–19:00")
   })
 
   it("prefixes a new day with its date instead of repeating it inline", () => {
     const a = entry({ id: "log-1", action: "registration.created", actorLabel: "Alain", createdAt: new Date("2026-09-12T10:00:00.000Z") })
     const b = entry({ id: "log-2", action: "registration.cancelled", actorLabel: "Alain", createdAt: new Date("2026-09-13T11:30:00.000Z") })
-    const text = narrateChain([a, b])
+    const text = narrateChain(textsOf("eventLogEntries"), [a, b])
     expect(text).toMatch(/Le 12 septembre/)
     expect(text).toMatch(/Le 13 septembre/)
   })
@@ -230,8 +231,8 @@ describe("narrateChain", () => {
 describe("narrateChain time zone (#344)", () => {
   it("writes days and times in the organization's zone", () => {
     const chain = [entry({ createdAt: new Date("2026-09-12T22:30:00.000Z") })]
-    expect(narrateChain(chain, undefined, "Europe/Zurich")).toMatch(/^Le 13 septembre à 00:30 : /)
-    expect(narrateChain(chain, undefined, "America/New_York")).toMatch(/^Le 12 septembre à 18:30 : /)
+    expect(narrateChain(textsOf("eventLogEntries"), chain, undefined, "Europe/Zurich")).toMatch(/^Le 13 septembre à 00:30 : /)
+    expect(narrateChain(textsOf("eventLogEntries"), chain, undefined, "America/New_York")).toMatch(/^Le 12 septembre à 18:30 : /)
   })
 })
 
@@ -241,11 +242,11 @@ describe("an availability acknowledgement in the journal (#1146, lot B)", () => 
   const labels = { "shift-1": { compact: "Bar · 11/07 14:00–20:00", spoken: "Bar, le 11 juillet de 14:00 à 20:00" } } as never
 
   it("says who confirmed it, on which shift, and the minutes, never the ranges", () => {
-    expect(describeEntry(ack, labels)).toMatch(/^Alice a confirmé l'affectation malgré les disponibilités indiquées/)
-    expect(describeChanges(ack.changes, labels, "Registration")).toEqual(["hors des disponibilités indiquées : — → pas disponible 1 h 30 sur 6 h (acceptation d'une demande)"])
+    expect(describeEntry(textsOf("eventLogEntries"), ack, labels)).toMatch(/^Alice a confirmé l'affectation malgré les disponibilités indiquées/)
+    expect(describeChanges(textsOf("eventLogEntries"), ack.changes, labels, "Registration")).toEqual(["hors des disponibilités indiquées : — → pas disponible 1 h 30 sur 6 h (acceptation d'une demande)"])
   })
 
   it("still reads an entry of another version", () => {
-    expect(describeChanges({ availabilityAck: { from: null, to: { v: 9 } } }, undefined, "Registration")).toEqual(["hors des disponibilités indiquées : — → confirmé"])
+    expect(describeChanges(textsOf("eventLogEntries"), { availabilityAck: { from: null, to: { v: 9 } } }, undefined, "Registration")).toEqual(["hors des disponibilités indiquées : — → confirmé"])
   })
 })

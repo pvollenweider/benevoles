@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   bulkDeactivateKeptLabel,
   bulkDeletionEligibility,
   bulkDeletionResultText,
-  BULK_DEACTIVATE_KEPT_LABEL,
   partitionMembersForBulkDeletion,
   selectedWithRegistrationsCount,
   type BulkDeletionMember,
@@ -92,29 +92,29 @@ describe("bulkDeletionResultText (#1305)", () => {
 
   it("reads out at most ten names and counts the rest, so a big import stays readable", () => {
     const skipped = Array.from({ length: 13 }, (_, i) => ({ id: `s${i}`, reason: "registrations" as const, name: `Membre ${i + 1}` }))
-    const text = bulkDeletionResultText(result(["1"], skipped))
+    const text = bulkDeletionResultText(textsOf("members"), result(["1"], skipped))
     expect(text).toContain("Membre 10 et 3 autres.")
     expect(text).not.toContain("Membre 11")
-    expect(bulkDeletionResultText(result(["1"], skipped.slice(0, 11)))).toContain("Membre 10 et 1 autre.")
-    expect(bulkDeletionResultText(result(["1"], skipped.slice(0, 10)))).toContain("Membre 10.")
+    expect(bulkDeletionResultText(textsOf("members"), result(["1"], skipped.slice(0, 11)))).toContain("Membre 10 et 1 autre.")
+    expect(bulkDeletionResultText(textsOf("members"), result(["1"], skipped.slice(0, 10)))).toContain("Membre 10.")
   })
 
   it("says all deleted, with the plural", () => {
-    expect(bulkDeletionResultText(result(["1", "2", "3"]))).toBe("3 membres supprimés.")
+    expect(bulkDeletionResultText(textsOf("members"), result(["1", "2", "3"]))).toBe("3 membres supprimés.")
   })
 
   it("says all deleted, with the singular", () => {
-    expect(bulkDeletionResultText(result(["1"]))).toBe("1 membre supprimé.")
+    expect(bulkDeletionResultText(textsOf("members"), result(["1"]))).toBe("1 membre supprimé.")
   })
 
   it("says none deleted when every record was kept", () => {
-    expect(bulkDeletionResultText(result([], [{ id: "a", reason: "registrations", name: "Anne Favre" }]))).toBe(
+    expect(bulkDeletionResultText(textsOf("members"), result([], [{ id: "a", reason: "registrations", name: "Anne Favre" }]))).toBe(
       "Aucun membre supprimé. 1 laissé car il a des inscriptions : Anne Favre. Vous pouvez l'effacer depuis sa fiche.",
     )
   })
 
   it("names every member kept for their registrations, as the issue's example", () => {
-    expect(bulkDeletionResultText(result(
+    expect(bulkDeletionResultText(textsOf("members"), result(
       Array.from({ length: 198 }, (_, i) => `id-${i}`),
       [
         { id: "a", reason: "registrations", name: "Anne Favre" },
@@ -127,13 +127,13 @@ describe("bulkDeletionResultText (#1305)", () => {
   })
 
   it("says merged tombstones and unknown ids separately, in the singular too", () => {
-    expect(bulkDeletionResultText(result([], [
+    expect(bulkDeletionResultText(textsOf("members"), result([], [
       { id: "a", reason: "merged", name: "Ancienne fiche" },
       { id: "b", reason: "notFound", name: null },
     ]))).toBe(
       "Aucun membre supprimé. 1 laissé car la fiche est fusionnée : Ancienne fiche. 1 identifiant introuvable dans votre organisation.",
     )
-    expect(bulkDeletionResultText(result([], [
+    expect(bulkDeletionResultText(textsOf("members"), result([], [
       { id: "a", reason: "merged", name: "A" },
       { id: "b", reason: "merged", name: "B" },
       { id: "c", reason: "notFound", name: null },
@@ -144,17 +144,17 @@ describe("bulkDeletionResultText (#1305)", () => {
   })
 
   it("only says what happened when nothing was skipped", () => {
-    expect(bulkDeletionResultText(result(["a"]))).not.toMatch(/laissé|introuvable/)
+    expect(bulkDeletionResultText(textsOf("members"), result(["a"]))).not.toMatch(/laissé|introuvable/)
   })
 })
 
 // #1307: the checkbox says how many selected members have registrations, only when the list knows.
 describe("bulk deletion checkbox (#1307)", () => {
   it("labels the checkbox with the number of selected members that have registrations, singular included", () => {
-    expect(bulkDeactivateKeptLabel(null)).toBe(BULK_DEACTIVATE_KEPT_LABEL)
-    expect(bulkDeactivateKeptLabel(0)).toBe(BULK_DEACTIVATE_KEPT_LABEL)
-    expect(bulkDeactivateKeptLabel(1)).toBe("Désactiver le membre qui a des inscriptions : il ne peut pas être supprimé")
-    expect(bulkDeactivateKeptLabel(3)).toBe("Désactiver les 3 membres qui ont des inscriptions : ils ne peuvent pas être supprimés")
+    expect(bulkDeactivateKeptLabel(textsOf("members"), null)).toBe(textsOf("members")("bulk.deactivateKept.unknown"))
+    expect(bulkDeactivateKeptLabel(textsOf("members"), 0)).toBe(textsOf("members")("bulk.deactivateKept.unknown"))
+    expect(bulkDeactivateKeptLabel(textsOf("members"), 1)).toBe("Désactiver le membre qui a des inscriptions : il ne peut pas être supprimé")
+    expect(bulkDeactivateKeptLabel(textsOf("members"), 3)).toBe("Désactiver les 3 membres qui ont des inscriptions : ils ne peuvent pas être supprimés")
   })
 
   it("counts the selected members with registrations from the counts the list already loaded", () => {
@@ -179,25 +179,25 @@ describe("bulkDeletionResultText with deactivateKept (#1307)", () => {
   ]
 
   it("says how many kept members were deactivated, with their names", () => {
-    expect(bulkDeletionResultText(
+    expect(bulkDeletionResultText(textsOf("members"), 
       { deleted: ["x", "y"], skipped: skipped.slice(0, 2), deactivated: ["a", "b"] },
       true,
     )).toBe("2 membres supprimés. 2 désactivés car ils ont des inscriptions : Anne Favre, Marc Rochat.")
   })
 
   it("uses the singular and counts the kept already inactive members as left, not deactivated", () => {
-    expect(bulkDeletionResultText(
+    expect(bulkDeletionResultText(textsOf("members"), 
       { deleted: ["x"], skipped: skipped.slice(0, 2), deactivated: ["a"] },
       true,
     )).toBe("1 membre supprimé. 1 désactivé car il a des inscriptions : Anne Favre. 1 déjà inactif, laissé tel quel : Marc Rochat.")
-    expect(bulkDeletionResultText(
+    expect(bulkDeletionResultText(textsOf("members"), 
       { deleted: [], skipped: skipped.slice(0, 2), deactivated: [] },
       true,
     )).toBe("Aucun membre supprimé. 2 déjà inactifs, laissés tels quels : Anne Favre, Marc Rochat.")
   })
 
   it("keeps the previous wording when the checkbox wasn't checked", () => {
-    expect(bulkDeletionResultText(
+    expect(bulkDeletionResultText(textsOf("members"), 
       { deleted: ["x"], skipped: skipped.slice(0, 1), deactivated: [] },
       false,
     )).toBe("1 membre supprimé. 1 laissé car il a des inscriptions : Anne Favre. Vous pouvez l'effacer depuis sa fiche.")

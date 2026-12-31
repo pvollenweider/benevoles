@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { absenceAckKey, absenceDetail, absenceOn, ackLabel, judgeAbsenceAcks } from "../availability-assist"
 import { absenceAckEvidenceText, describeChanges, describeEntry } from "../event-log-narrative"
@@ -43,16 +44,16 @@ describe("absence acknowledgement", () => {
 
 describe("the activity log of a placement during an absence", () => {
   it("says the absence's days and the action, never more", () => {
-    expect(absenceAckEvidenceText({ v: 1, via: "manual_add", absenceId: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-15", day: "2031-03-11" })).toMatch(/^absence déclarée du 10 mars au 15 mars/)
-    expect(absenceAckEvidenceText({ v: 1, via: "accept", fromDay: "2031-03-11", untilDay: "2031-03-11" })).toBe("absence déclarée le 11 mars (acceptation d'une demande)")
-    expect(absenceAckEvidenceText(null)).toBeNull()
+    expect(absenceAckEvidenceText(textsOf("eventLogEntries"), { v: 1, via: "manual_add", absenceId: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-15", day: "2031-03-11" })).toMatch(/^absence déclarée du 10 mars au 15 mars/)
+    expect(absenceAckEvidenceText(textsOf("eventLogEntries"), { v: 1, via: "accept", fromDay: "2031-03-11", untilDay: "2031-03-11" })).toBe("absence déclarée le 11 mars (acceptation d'une demande)")
+    expect(absenceAckEvidenceText(textsOf("eventLogEntries"), null)).toBeNull()
   })
 
   it("has a sentence for the entry, and a line for its evidence", () => {
     const changes = { shiftId: { from: "shift-1", to: "shift-1" }, absenceAck: { from: null, to: { v: 1, via: "manual_add", absenceId: "abs-1", fromDay: "2031-03-10", untilDay: "2031-03-15", day: "2031-03-11" } } }
     const labels = { "shift-1": { compact: "Caisse · 11/03 17:00–20:00", spoken: "Caisse, le 11 mars de 17:00 à 20:00" } } as never
-    expect(describeEntry({ action: "registration.absence_acknowledged", actorLabel: "Léa", changes } as never, labels)).toMatch(/^Léa a confirmé l'affectation malgré une absence déclarée/)
-    expect(describeChanges(changes as never, labels, "Registration")).toEqual([expect.stringMatching(/^pendant une absence déclarée\W+—\W+absence déclarée du 10 mars au 15 mars/)])
+    expect(describeEntry(textsOf("eventLogEntries"), { action: "registration.absence_acknowledged", actorLabel: "Léa", changes } as never, labels)).toMatch(/^Léa a confirmé l'affectation malgré une absence déclarée/)
+    expect(describeChanges(textsOf("eventLogEntries"), changes as never, labels, "Registration")).toEqual([expect.stringMatching(/^pendant une absence déclarée\W+—\W+absence déclarée du 10 mars au 15 mars/)])
   })
 })
 

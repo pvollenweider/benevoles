@@ -14,13 +14,8 @@ import {
 import { absenceLengthSummary, absenceSavingStatus, absencePreviewRange, absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
 import AbsenceLineItem from "@/components/AbsenceLineItem"
 import DocTopicLink from "@/components/admin/DocTopicLink"
-import { memberAbsenceConfirmWarning, MEMBER_ABSENCE_PREVIEW_EMPTY, memberAbsenceEffects, memberAbsenceEmailLine, memberAbsenceLineParts,
-  MEMBER_ABSENCE_BACK, MEMBER_ABSENCE_CLOSE, MEMBER_ABSENCE_CONFIRM, MEMBER_ABSENCE_EMPTY, MEMBER_ABSENCE_END_DETAIL,
-  MEMBER_ABSENCE_DOC_LINK, MEMBER_ABSENCE_HINT, MEMBER_ABSENCE_INTRO, MEMBER_ABSENCE_KEEP_NOTE, MEMBER_ABSENCE_KEEP_TITLE, MEMBER_ABSENCE_LOADING,
-  MEMBER_ABSENCE_OPEN, MEMBER_ABSENCE_OPEN_ANOTHER, MEMBER_ABSENCE_PREVIEW, MEMBER_ABSENCE_STARTED, MEMBER_ABSENCE_TITLE,
-  memberAbsenceEndButton, memberAbsenceEnded, memberAbsenceEndQuestion, memberAbsenceLine, memberAbsenceMailLine,
-  memberAbsenceOrigin, memberAbsencePreviewTitle, memberAbsenceSaved, type MemberAbsenceLine,
-} from "@/lib/member-absence-copy"
+import { MEMBER_ABSENCE_DOC_LINK, memberAbsenceConfirmWarning, memberAbsenceEffects, memberAbsenceEmailLine, memberAbsenceLine, memberAbsenceLineParts,
+  memberAbsenceMailLine, memberAbsenceOrigin, memberAbsenceSaved, type MemberAbsenceLine } from "@/lib/member-absence-copy"
 
 type Props = {
   memberId: string
@@ -76,6 +71,7 @@ const FIELD = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-70
  */
 export default function MemberAbsences({ memberId, memberName, today, initialAbsences, hasEmail = true, hasSeries = false }: Props) {
   const t = useTranslations("memberActivity")
+  const tAbsence = useTranslations("memberAbsences")
   const router = useRouter()
   const [absences, setAbsences] = useState(initialAbsences)
   const [step, setStep] = useState<Step>({ kind: "closed" })
@@ -180,7 +176,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
     if (!range) return
     const absenceId = step.absenceId
     setBusy(true)
-    setLoadingText(MEMBER_ABSENCE_LOADING)
+    setLoadingText(tAbsence("loading"))
     try {
       const { ok, data } = await post({ fromDay: range.fromDay, untilDay: range.untilDay, preview: true, ...(absenceId ? { absenceId } : {}) })
       if (!ok || !data || !Array.isArray(data.cancel)) {
@@ -231,9 +227,9 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
     setAbsences((rows) => [...rows.filter((a) => a.id !== saved.id), saved].sort((a, b) => a.fromDay.localeCompare(b.fromDay)))
     setStep({ kind: "closed" })
     setResult({
-      text: memberAbsenceSaved(saved, today, cancelled.length, kept.length, !!absenceId, emailQueued),
-      kept: kept.map((l) => memberAbsenceLine(l, today)),
-      after: kept.length > 0 ? memberAbsenceMailLine(emailQueued) : undefined,
+      text: memberAbsenceSaved(tAbsence, saved, today, cancelled.length, kept.length, !!absenceId, emailQueued),
+      kept: kept.map((l) => memberAbsenceLine(tAbsence, l, today)),
+      after: kept.length > 0 ? memberAbsenceMailLine(tAbsence, emailQueued) : undefined,
     })
     setFocusRequest([byId(RESULT_ID), byId(TITLE_ID)])
     router.refresh()
@@ -274,7 +270,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
       return
     }
     setAbsences((rows) => rows.filter((a) => a.id !== absence.id))
-    setResult({ text: memberAbsenceEnded(started), kept: [] })
+    setResult({ text: tAbsence(started ? "end.done.started" : "end.done.upcoming"), kept: [] })
     setFocusRequest([byId(RESULT_ID), byId(OPEN_ID), byId(TITLE_ID)])
     router.refresh()
   }
@@ -284,8 +280,8 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
 
   return (
     <section id={REGION_ID} aria-labelledby={TITLE_ID} className="bg-white rounded-xl border border-gray-200 p-4">
-      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{MEMBER_ABSENCE_TITLE}</h2>
-      <p className="text-sm text-gray-700 mt-1 max-w-prose">{MEMBER_ABSENCE_INTRO} <DocTopicLink href={MEMBER_ABSENCE_DOC_LINK} about={t("absences.title")} /></p>
+      <h2 id={TITLE_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{tAbsence("title")}</h2>
+      <p className="text-sm text-gray-700 mt-1 max-w-prose">{tAbsence("intro")} <DocTopicLink href={MEMBER_ABSENCE_DOC_LINK} about={t("absences.title")} /></p>
 
       {result && (
         <div id={RESULT_ID} tabIndex={-1} role="group" aria-label={t("absences.result")} className={`mt-3 rounded-lg border p-3 text-sm focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-blue-600 forced-colors:border-[CanvasText] ${result.error ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
@@ -299,7 +295,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
         </div>
       )}
 
-      {absences.length === 0 && step.kind === "closed" && !result && <p className="text-sm text-gray-700 mt-3">{MEMBER_ABSENCE_EMPTY}</p>}
+      {absences.length === 0 && step.kind === "closed" && !result && <p className="text-sm text-gray-700 mt-3">{tAbsence("empty")}</p>}
 
       {absences.length > 0 && (
         <ul role="list" className="mt-3 divide-y divide-gray-200 border-y border-gray-200">
@@ -311,7 +307,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
             return (
               <li key={absence.id} className="py-3">
                 <p className="text-sm font-semibold text-gray-900">{label}</p>
-                <p className="text-xs text-gray-700 mt-0.5">{memberAbsenceOrigin(absence.createdByType)}</p>
+                <p className="text-xs text-gray-700 mt-0.5">{memberAbsenceOrigin(tAbsence, absence.createdByType)}</p>
                 {step.kind === "closed" && !asking && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <button id={changeId(absence.id)} type="button" onClick={() => open(absence)} aria-disabled={busy || undefined} className={quietButton}>
@@ -324,7 +320,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                       aria-disabled={busy || undefined}
                       className={`inline-flex items-center justify-center min-h-10 text-sm font-medium text-red-700 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 aria-disabled:opacity-60 ${dangerFocus}`}
                     >
-                      {memberAbsenceEndButton(started)}<span className="sr-only"> : {label}</span>
+                      {tAbsence(started ? "end.button.started" : "end.button.upcoming")}<span className="sr-only"> : {label}</span>
                     </button>
                   </div>
                 )}
@@ -337,8 +333,8 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                     onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); keepAbsence(absence) } }}
                     className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 space-y-2 forced-colors:border-[CanvasText]"
                   >
-                    <p id={`${confirmId}-title`} className="text-sm font-medium text-red-900">{memberAbsenceEndQuestion(started, memberName)}</p>
-                    <p id={`${confirmId}-desc`} className="text-sm text-red-900">{MEMBER_ABSENCE_END_DETAIL}</p>
+                    <p id={`${confirmId}-title`} className="text-sm font-medium text-red-900">{tAbsence(started ? "end.question.started" : "end.question.upcoming", { name: memberName })}</p>
+                    <p id={`${confirmId}-desc`} className="text-sm text-red-900">{tAbsence("endDetail")}</p>
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
@@ -347,7 +343,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                        
                         className={`inline-flex items-center justify-center min-h-10 bg-red-700 text-white rounded-lg px-4 py-1.5 text-sm font-medium hover:bg-red-800 aria-disabled:opacity-60 forced-colors:border forced-colors:border-[ButtonText] ${dangerFocus}`}
                       >
-                        {busy ? t("absences.sending") : memberAbsenceEndButton(started)}
+                        {busy ? t("absences.sending") : tAbsence(started ? "end.button.started" : "end.button.upcoming")}
                       </button>
                       <button id={keepId(absence.id)} type="button" onClick={() => keepAbsence(absence)} aria-disabled={busy || undefined} className={quietButton}>
                         {t("absences.keep")}
@@ -363,13 +359,13 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
 
       {step.kind === "closed" && (
         <button id={OPEN_ID} type="button" onClick={() => open(null)} aria-disabled={busy || undefined} className={`mt-3 ${secondaryButton}`}>
-          {absences.length === 0 ? MEMBER_ABSENCE_OPEN : MEMBER_ABSENCE_OPEN_ANOTHER}
+          {absences.length === 0 ? tAbsence("open") : tAbsence("openAnother")}
         </button>
       )}
 
       {step.kind === "form" && (
         <form noValidate onSubmit={(e) => void preview(e)} className="mt-3 space-y-3">
-          <p id={HINT_ID} className="text-sm text-gray-700">{MEMBER_ABSENCE_HINT}</p>
+          <p id={HINT_ID} className="text-sm text-gray-700">{tAbsence("hint")}</p>
           <fieldset className="grid gap-3 sm:grid-cols-2 max-w-md">
             <legend className="sr-only">{t("absences.dates")}</legend>
             <div>
@@ -388,7 +384,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                 aria-describedby={describedBy(errors.from, FROM_ID)}
                 className={`${FIELD} ${startedEdit ? "bg-gray-100" : ""}`}
               />
-              {startedEdit && <p id={STARTED_ID} className="text-xs text-gray-700 mt-1">{MEMBER_ABSENCE_STARTED}</p>}
+              {startedEdit && <p id={STARTED_ID} className="text-xs text-gray-700 mt-1">{tAbsence("started")}</p>}
               {errors.from && <p id={`${FROM_ID}-error`} className="text-sm text-red-800 mt-1">{t("absences.error", { message: errors.from })}</p>}
             </div>
             <div>
@@ -415,8 +411,8 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
           </p>
           <p id={FORM_ERROR_ID} role="alert" className="text-sm text-red-800 empty:hidden">{errors.form ? t("absences.error", { message: errors.form }) : ""}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" aria-disabled={busy || undefined} className={primaryButton}>{MEMBER_ABSENCE_PREVIEW}</button>
-            <button type="button" onClick={close} aria-disabled={busy || undefined} className={quietButton}>{MEMBER_ABSENCE_CLOSE}</button>
+            <button type="submit" aria-disabled={busy || undefined} className={primaryButton}>{tAbsence("preview")}</button>
+            <button type="button" onClick={close} aria-disabled={busy || undefined} className={quietButton}>{tAbsence("close")}</button>
           </div>
         </form>
       )}
@@ -427,32 +423,32 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
       {step.kind === "preview" && (
         <div className="mt-3 space-y-3">
           <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900">{absencePreviewRange(step.range, today, step.absenceId !== null)}</p>
-          <p id={`${PREVIEW_TITLE_ID}-effects`} className="text-sm text-gray-800">{memberAbsenceEffects(hasSeries)}</p>
-          <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range ${PREVIEW_TITLE_ID}-effects`} className="text-sm font-semibold text-gray-900 focus:outline-none">{memberAbsencePreviewTitle(step.cancel.length)}</h3>
+          <p id={`${PREVIEW_TITLE_ID}-effects`} className="text-sm text-gray-800">{memberAbsenceEffects(tAbsence, hasSeries)}</p>
+          <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range ${PREVIEW_TITLE_ID}-effects`} className="text-sm font-semibold text-gray-900 focus:outline-none">{tAbsence("previewTitle", { count: step.cancel.length })}</h3>
           {step.cancel.length > 0 && (
             <ul role="list" aria-labelledby={PREVIEW_TITLE_ID} className="list-disc pl-5 space-y-2 text-sm">
-              {step.cancel.map((l) => <AbsenceLineItem key={l.registrationId} line={memberAbsenceLineParts(l, today)} />)}
+              {step.cancel.map((l) => <AbsenceLineItem key={l.registrationId} line={memberAbsenceLineParts(tAbsence, l, today)} />)}
             </ul>
           )}
-          {step.cancel.length === 0 && <p className="text-sm text-gray-700">{MEMBER_ABSENCE_PREVIEW_EMPTY}</p>}
+          {step.cancel.length === 0 && <p className="text-sm text-gray-700">{tAbsence("previewEmpty")}</p>}
           {step.keep.length > 0 && (
             <div>
-              <h4 className="text-sm font-semibold text-gray-900">{MEMBER_ABSENCE_KEEP_TITLE} ({step.keep.length})</h4>
+              <h4 className="text-sm font-semibold text-gray-900">{tAbsence("keepTitle")} ({step.keep.length})</h4>
               <ul role="list" className="mt-1 list-disc pl-5 space-y-2 text-sm">
-                {step.keep.map((l) => <AbsenceLineItem key={l.registrationId} line={memberAbsenceLineParts(l, today)} />)}
+                {step.keep.map((l) => <AbsenceLineItem key={l.registrationId} line={memberAbsenceLineParts(tAbsence, l, today)} />)}
               </ul>
-              <p className="text-sm text-gray-700 mt-1">{MEMBER_ABSENCE_KEEP_NOTE}</p>
+              <p className="text-sm text-gray-700 mt-1">{tAbsence("keepNote")}</p>
             </div>
           )}
           <div id={`${PREVIEW_TITLE_ID}-before`} className="space-y-1">
-            {memberAbsenceConfirmWarning(step.cancel.length) && <p className="text-sm text-gray-800">{memberAbsenceConfirmWarning(step.cancel.length)}</p>}
-            <p className={`text-sm ${hasEmail ? "text-gray-800" : "font-semibold text-gray-900"}`}>{memberAbsenceEmailLine(memberName, hasEmail)}</p>
+            {memberAbsenceConfirmWarning(tAbsence, step.cancel.length) && <p className="text-sm text-gray-800">{memberAbsenceConfirmWarning(tAbsence, step.cancel.length)}</p>}
+            <p className={`text-sm ${hasEmail ? "text-gray-800" : "font-semibold text-gray-900"}`}>{memberAbsenceEmailLine(tAbsence, memberName, hasEmail)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void confirm()} aria-describedby={`${PREVIEW_TITLE_ID}-before`} aria-disabled={busy || undefined} className={primaryButton}>
-              {busy ? t("absences.saving") : MEMBER_ABSENCE_CONFIRM}
+              {busy ? t("absences.saving") : tAbsence("confirm")}
             </button>
-            <button type="button" onClick={back} aria-disabled={busy || undefined} className={quietButton}>{MEMBER_ABSENCE_BACK}</button>
+            <button type="button" onClick={back} aria-disabled={busy || undefined} className={quietButton}>{tAbsence("back")}</button>
           </div>
           <p role="status" className="text-sm text-gray-700 empty:hidden">{busy ? absenceSavingStatus(step.cancel.length) : ""}</p>
         </div>

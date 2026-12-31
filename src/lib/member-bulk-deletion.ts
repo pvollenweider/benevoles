@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+
 /**
  * Pure logic of the bulk deletion of members (#1305): which selected records can go, which stay
  * (and why), and the sentence the members list announces afterwards.
@@ -104,16 +106,17 @@ export function partitionMembersForBulkDeletion<M extends BulkDeletionMember>(
   return { deletable, skipped }
 }
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
+type Texts = ReturnType<typeof useTranslations<"members">>
+
 /** At most this many names are read out; the rest are counted (« et 190 autres »). */
 export const BULK_RESULT_NAMES_MAX = 10
 
-const names = (skipped: BulkDeletionSkipped[]) => {
+const names = (t: Texts, skipped: BulkDeletionSkipped[]) => {
   const found = skipped.map((entry) => entry.name).filter((name): name is string => !!name)
   if (found.length === 0) return ""
   const shown = found.slice(0, BULK_RESULT_NAMES_MAX).join(", ")
   const rest = found.length - BULK_RESULT_NAMES_MAX
-  return rest > 0 ? ` : ${shown} et ${rest > 1 ? `${rest} autres` : "1 autre"}` : ` : ${shown}`
+  return rest > 0 ? t("bulk.namesMore", { names: shown, count: rest }) : t("bulk.names", { names: shown })
 }
 
 /**
@@ -125,64 +128,37 @@ const names = (skipped: BulkDeletionSkipped[]) => {
  * were deactivated in the same transaction: they are named as « désactivés », and the ones already
  * inactive before the action stay « laissés » (never counted as deactivated twice).
  */
-export function bulkDeletionResultText(result: BulkDeletionResult, deactivateKept = false): string {
-  const parts: string[] = []
-  const deleted = result.deleted.length
-
-  if (deleted === 0) parts.push("Aucun membre supprimé.")
-  else parts.push(`${n(deleted, "membre supprimé", "membres supprimés")}.`)
-
+export function bulkDeletionResultText(t: Texts, result: BulkDeletionResult, deactivateKept = false): string {
+  const parts = [t("bulk.deleted", { count: result.deleted.length })]
   const withRegistrations = result.skipped.filter((entry) => entry.reason === "registrations")
   const deactivatedIds = new Set(result.deactivated)
   const deactivated = withRegistrations.filter((entry) => deactivatedIds.has(entry.id))
   const left = withRegistrations.filter((entry) => !deactivatedIds.has(entry.id))
 
+  const say = (key: "deactivatedKept" | "inactiveKept" | "kept" | "mergedKept", entries: BulkDeletionSkipped[]) => {
+    if (entries.length > 0) parts.push(t(`bulk.${key}`, { count: entries.length, names: names(t, entries) }))
+  }
   if (deactivateKept) {
-    if (deactivated.length === 1) {
-      parts.push(`1 désactivé car il a des inscriptions${names(deactivated)}.`)
-    } else if (deactivated.length > 1) {
-      parts.push(`${deactivated.length} désactivés car ils ont des inscriptions${names(deactivated)}.`)
-    }
-    if (left.length === 1) {
-      parts.push(`1 déjà inactif, laissé tel quel${names(left)}.`)
-    } else if (left.length > 1) {
-      parts.push(`${left.length} déjà inactifs, laissés tels quels${names(left)}.`)
-    }
+    say("deactivatedKept", deactivated)
+    say("inactiveKept", left)
   } else {
-    if (left.length === 1) {
-      parts.push(`1 laissé car il a des inscriptions${names(left)}. Vous pouvez l'effacer depuis sa fiche.`)
-    } else if (left.length > 1) {
-      parts.push(`${left.length} laissés car ils ont des inscriptions${names(left)}. Vous pouvez les effacer depuis leur fiche.`)
-    }
+    say("kept", left)
   }
+  say("mergedKept", result.skipped.filter((entry) => entry.reason === "merged"))
 
-  const merged = result.skipped.filter((entry) => entry.reason === "merged")
-  if (merged.length === 1) {
-    parts.push(`1 laissé car la fiche est fusionnée${names(merged)}.`)
-  } else if (merged.length > 1) {
-    parts.push(`${merged.length} laissés car les fiches sont fusionnées${names(merged)}.`)
-  }
-
-  const notFound = result.skipped.filter((entry) => entry.reason === "notFound")
-  if (notFound.length > 0) {
-    parts.push(`${n(notFound.length, "identifiant introuvable", "identifiants introuvables")} dans votre organisation.`)
-  }
+  const notFound = result.skipped.filter((entry) => entry.reason === "notFound").length
+  if (notFound > 0) parts.push(t("bulk.notFound", { count: notFound }))
 
   return parts.join(" ")
 }
-
-/** The exact label of the « Désactiver les membres qui ne peuvent pas être supprimés » checkbox (#1307). */
-export const BULK_DEACTIVATE_KEPT_LABEL = "Désactiver les membres qui ne peuvent pas être supprimés (ceux qui ont des inscriptions)"
 
 /**
  * The checkbox's label, with the number of selected members that have registrations when the list
  * already knows it (`null` when an unknown count means the number can't be stated).
  */
-export function bulkDeactivateKeptLabel(withRegistrations: number | null): string {
-  if (withRegistrations === null || withRegistrations <= 0) return BULK_DEACTIVATE_KEPT_LABEL
-  return withRegistrations > 1
-    ? `Désactiver les ${withRegistrations} membres qui ont des inscriptions : ils ne peuvent pas être supprimés`
-    : "Désactiver le membre qui a des inscriptions : il ne peut pas être supprimé"
+export function bulkDeactivateKeptLabel(t: Texts, withRegistrations: number | null): string {
+  if (withRegistrations === null || withRegistrations <= 0) return t("bulk.deactivateKept.unknown")
+  return t("bulk.deactivateKept.known", { count: withRegistrations })
 }
 
 /**

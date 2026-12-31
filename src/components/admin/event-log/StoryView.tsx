@@ -4,15 +4,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { narrateChain } from "@/lib/event-log-narrative"
-import { STORY_LOAD_ERROR, type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
+import { type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
 
 export default function StoryView({ eventId, rootId, onClear }: { eventId: string; rootId: string; onClear: () => void }) {
   const t = useTranslations("eventLog")
+  const tEntry = useTranslations("eventLogEntries")
   const [text, setText] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+
+  const tell = useEffectEvent((chain: Parameters<typeof narrateChain>[1], labels: Parameters<typeof narrateChain>[2], timeZone?: string) => setText(narrateChain(tEntry, chain, labels, timeZone)))
 
   useEffect(() => {
     queueMicrotask(() => { setLoading(true); setFailed(false) })
@@ -24,7 +27,7 @@ export default function StoryView({ eventId, rootId, onClear }: { eventId: strin
       })
       .then((data) => {
         const chain = data.entries.map((e: EventLogEntry) => ({ ...e, createdAt: new Date(e.createdAt) }))
-        setText(narrateChain(chain, data.shiftLabels, data.timeZone))
+        tell(chain, data.shiftLabels, data.timeZone)
       })
       .catch(() => { setText(null); setFailed(true) })
       .finally(() => setLoading(false))
@@ -40,7 +43,7 @@ export default function StoryView({ eventId, rootId, onClear }: { eventId: strin
           transition is a text update inside this live region, not a DOM subtree replacement,
           so the finished narration actually gets announced instead of arriving silently. */}
       <p role="status" className={`text-sm leading-relaxed max-w-[70ch] ${failed && !loading ? "text-red-700" : "text-gray-800"}`}>
-        {loading ? t("loading") : failed ? STORY_LOAD_ERROR : (text || t("stories.nothing"))}
+        {loading ? t("loading") : failed ? t("stories.failed") : (text || t("stories.nothing"))}
       </p>
     </div>
   )

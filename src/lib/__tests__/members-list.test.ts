@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { addressesToVerifyCount, archivedCount, filterMembers, nextSort, parseTags, sortAnnouncement, sortMembers } from "../members-list"
 import type { AddressStatusView } from "../address-status"
@@ -84,9 +85,9 @@ describe("sorting", () => {
   })
 
   it("announces the sort for screen readers", () => {
-    expect(sortAnnouncement({ col: "firstName", dir: "asc" })).toBe("Trié par prénom, croissant")
-    expect(sortAnnouncement({ col: "hoursTotal", dir: "desc" })).toBe("Trié par heures prévues, décroissant")
-    expect(sortAnnouncement({ col: null, dir: "asc" })).toBe("Tri réinitialisé")
+    expect(sortAnnouncement(textsOf("members"), { col: "firstName", dir: "asc" })).toBe("Trié par prénom, croissant")
+    expect(sortAnnouncement(textsOf("members"), { col: "hoursTotal", dir: "desc" })).toBe("Trié par heures prévues, décroissant")
+    expect(sortAnnouncement(textsOf("members"), { col: null, dir: "asc" })).toBe("Tri réinitialisé")
   })
 
   it("sorts names case-insensitively with French collation, and hours numerically", () => {

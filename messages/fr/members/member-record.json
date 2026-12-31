@@ -1,0 +1,22 @@
+{
+  "name": "Fiche fusionnée",
+  "subject": {
+    "mergedInto": "la fiche fusionnée dans {name}",
+    "merged": "la fiche fusionnée",
+    "erased": "la fiche effacée le {day}"
+  },
+  "activity": "Activité de {subject}",
+  "erased": {
+    "status": "Données effacées",
+    "reason": "gardée pour l'historique (effectifs et heures)",
+    "page": "Elle reste pour l'historique : ses inscriptions comptent toujours dans les effectifs et les heures, sans nom."
+  },
+  "row": {
+    "known": "Fusionnée dans <kept>{name}</kept><dot> · </dot>supprimée automatiquement à partir du <day>{date}</day>",
+    "unknown": "Fusionnée dans une autre fiche<dot> · </dot>supprimée automatiquement à partir du <day>{date}</day>"
+  },
+  "page": {
+    "known": "Cette fiche a été fusionnée dans <kept>{name}</kept>. Elle est gardée {days} jours après la fusion, puis supprimée automatiquement à partir du <day>{date}</day>.",
+    "unknown": "Cette fiche a été fusionnée dans une autre fiche. Elle est gardée {days} jours après la fusion, puis supprimée automatiquement à partir du <day>{date}</day>."
+  }
+}

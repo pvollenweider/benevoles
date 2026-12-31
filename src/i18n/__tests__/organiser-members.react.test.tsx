@@ -55,7 +55,7 @@ const proposal = {
 const newEvent = { ...proposal, event: { title: "mot", days: "mot", fields: [{ field: "mot", value: "mot" }] } }
 const review = (over: object) => ({ eventId: "e1", eventTitle: "mot", proposalId: "p1", revision: 1, digest: "d", clientName: "Zed", moment: "mot", review: proposal, blocked: null, ...over }) as ComponentProps<typeof AssistantProposalReview>
 const hours = (id: string, over: object = {}) => ({ registrationId: id, eventId: "e1", eventTitle: "mot", shiftId: id, roleName: "Bar", label: "Bar", localDate: "2031-05-02", minutes: 240, attested: true, endedEarly: false, startsAt: 0, endsAt: 1, ...over })
-const pair = { memberIdA: "a", memberIdB: "b", signals: ["name"], score: 6, reasons: ["mot"], memberA: { id: "a", firstName: "Alix", lastName: "Roy", active: true }, memberB: { id: "b", firstName: "Max", lastName: "Lo", active: false } }
+const pair = { memberIdA: "a", memberIdB: "b", signals: ["name"], score: 6, reasons: ["name"], memberA: { id: "a", firstName: "Alix", lastName: "Roy", active: true }, memberB: { id: "b", firstName: "Max", lastName: "Lo", active: false } }
 const year = { from: "2031-01-01", to: "2031-12-31" }
 
 /** What each screen shows, and the buttons that open its panels. */

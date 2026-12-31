@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   answerChangeAudience, answerChangeRoles, leaderAnswerChangeGroupKey, answerChangeGroupKey, answerChangeItem, answerChangeLog, answerChangeMergeKey, answerChanges,
@@ -85,13 +86,13 @@ describe("the event log entry", () => {
 
   it("reads as a sentence naming the question, and a « réponse » line", () => {
     const changes = answerChangeLog(change)
-    expect(describeEntry({ action: "question.answer_changed", actorLabel: "Julie Martin", changes })).toBe("Julie Martin a modifié sa réponse à « Transport ? »")
-    expect(describeChanges(changes)).toEqual(["réponse : pas de réponse → Voiture, Vélo"])
+    expect(describeEntry(textsOf("eventLogEntries"), { action: "question.answer_changed", actorLabel: "Julie Martin", changes })).toBe("Julie Martin a modifié sa réponse à « Transport ? »")
+    expect(describeChanges(textsOf("eventLogEntries"), changes)).toEqual(["réponse : pas de réponse → Voiture, Vélo"])
   })
 
   it("still reads once an erasure removed the answer", () => {
-    expect(describeEntry({ action: "question.answer_changed", actorLabel: "Bénévole effacé", changes: { question: { from: "Transport ?", to: "Transport ?" } } })).toBe("Bénévole effacé a modifié sa réponse à « Transport ? »")
-    expect(describeEntry({ action: "question.answer_changed", actorLabel: "Bénévole", changes: null })).toBe("Bénévole a modifié sa réponse à une question")
+    expect(describeEntry(textsOf("eventLogEntries"), { action: "question.answer_changed", actorLabel: "Bénévole effacé", changes: { question: { from: "Transport ?", to: "Transport ?" } } })).toBe("Bénévole effacé a modifié sa réponse à « Transport ? »")
+    expect(describeEntry(textsOf("eventLogEntries"), { action: "question.answer_changed", actorLabel: "Bénévole", changes: null })).toBe("Bénévole a modifié sa réponse à une question")
   })
 })
 

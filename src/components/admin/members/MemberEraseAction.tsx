@@ -10,7 +10,6 @@ import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { eraseMemberRecap, ERASURE_CHALLENGE, type ErasureCounts } from "@/lib/member-erasure"
-import { ERASED_PAGE_TEXT } from "@/lib/member-record-state"
 
 export type MemberErasureState =
   | { kind: "eligible"; counts: ErasureCounts }
@@ -40,6 +39,7 @@ const afterColon = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
  */
 export default function MemberEraseAction({ memberId, memberName, erasure, timeZone }: Props) {
   const t = useTranslations("memberActivity")
+  const tRecord = useTranslations("memberRecord")
   const tConfirm = useTranslations("memberConfirmations")
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
@@ -56,7 +56,7 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
     // One paragraph, all of it read when it takes the focus (#1014: why the record stays).
     return (
       <p ref={noticeRef} tabIndex={-1} className="text-sm text-gray-800 bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 forced-colors:border-[CanvasText] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-        {t("erase.done", { date: formatDay(erasedAt, timeZone), text: ERASED_PAGE_TEXT })}
+        {t("erase.done", { date: formatDay(erasedAt, timeZone), text: tRecord("erased.page") })}
       </p>
     )
   }

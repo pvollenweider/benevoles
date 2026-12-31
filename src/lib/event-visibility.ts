@@ -61,11 +61,6 @@ export const LISTED_FIELD_LABEL = "Afficher cet événement sur la page publique
 export const LISTED_FIELD_HELP =
   "Si cette option est désactivée, l'événement reste accessible aux personnes disposant de son lien, mais il n'apparaît pas sur la page publique de l'organisation, dans sa liste publique ni dans le sitemap."
 
-/** How a listing change reads in the event log. */
-export function listingChangeLabel(v: unknown): string {
-  return v === true ? "répertorié" : v === false ? "non répertorié" : String(v)
-}
-
 /**
  * Robots metadata for a public event page: only published and listed events are indexed. An
  * unlisted one opens by its link but stays out of search engines; a draft or an archived one is

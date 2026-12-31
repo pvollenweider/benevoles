@@ -4,7 +4,7 @@ import {
   swapCompatibility, swapDeadline, type HeldRegistration, type SwapEndReason, type SwapRegistration, type SwapShift,
 } from "../shift-swaps"
 import { swapRefusalMessage } from "../shift-swap-refusal"
-import { SWAP_REASON_LOG_LABELS } from "../log-value-labels"
+import entries from "../../../messages/fr/events/event-log-entries.json"
 
 const ZONE = "Europe/Zurich"
 
@@ -221,7 +221,7 @@ describe("swap states and words", () => {
   })
 
   it("has a message and a log label for every reason", () => {
-    for (const code of Object.keys(SWAP_REASON_LOG_LABELS) as SwapEndReason[]) {
+    for (const code of Object.keys(entries.values.swapReason) as SwapEndReason[]) {
       expect(swapRefusalMessage(code)).toMatch(/\.$/)
       // An activity (#2049) has no « poste ».
       expect(swapRefusalMessage(code, "activite")).toMatch(/\.$/)

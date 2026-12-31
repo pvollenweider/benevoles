@@ -12,5 +12,42 @@
     "by": "Par"
   },
   "noReason": "Aucune",
-  "unknown": "Inconnu"
+  "unknown": "Inconnu",
+  "actions": {
+    "organization": {
+      "approved": "Espace validé",
+      "refused": "Espace refusé et supprimé",
+      "suspended": "Organisation suspendue",
+      "suspension_lifted": "Suspension levée",
+      "deactivated": "Organisation désactivée",
+      "reactivated": "Organisation réactivée",
+      "deleted": "Organisation supprimée",
+      "entered": "Entrée dans l'administration de l'organisation",
+      "inactivity_postponed": "Vérification d'inactivité reportée",
+      "inactivity_postponement_cancelled": "Report de la vérification d'inactivité annulé",
+      "inactivity_exempted": "Jamais désactivée automatiquement",
+      "inactivity_exemption_lifted": "Vérification d'inactivité rétablie"
+    },
+    "blocklist": {
+      "added": "Ajout à la liste de blocage",
+      "removed": "Retrait de la liste de blocage"
+    },
+    "signup": {
+      "closed": "Inscriptions fermées",
+      "opened": "Inscriptions rouvertes"
+    },
+    "auto_approval": {
+      "activated": "Validation automatique activée",
+      "until_changed": "Date de fin de la validation automatique modifiée",
+      "deactivated": "Validation automatique désactivée",
+      "cut_off": "Validation automatique coupée par le plafond",
+      "expired": "Validation automatique expirée",
+      "reviewed": "Espace validé automatiquement relu",
+      "notice_dismissed": "Avis de coupure de la validation automatique masqué"
+    },
+    "beta": {
+      "capability_opened": "Fonction bêta ouverte à l'essai",
+      "capability_closed": "Fonction bêta fermée aux nouvelles adoptions"
+    }
+  }
 }

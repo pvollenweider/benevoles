@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   bulkDeactivationResultText,
@@ -58,24 +59,24 @@ describe("bulkDeactivationResultText (#1307)", () => {
       { id: "i1", reason: "inactive" as const, name: "Anne Favre" },
       { id: "i2", reason: "inactive" as const, name: "Marc Rochat" },
     ]
-    expect(bulkDeactivationResultText(result(deactivated, skipped))).toBe("12 membres désactivés. 2 déjà inactifs.")
+    expect(bulkDeactivationResultText(textsOf("members"), result(deactivated, skipped))).toBe("12 membres désactivés. 2 déjà inactifs.")
   })
 
   it("uses the singular, and says none when nothing was deactivated", () => {
-    expect(bulkDeactivationResultText(result(["a"]))).toBe("1 membre désactivé.")
-    expect(bulkDeactivationResultText(result([], [{ id: "a", reason: "inactive", name: "Anne Favre" }]))).toBe(
+    expect(bulkDeactivationResultText(textsOf("members"), result(["a"]))).toBe("1 membre désactivé.")
+    expect(bulkDeactivationResultText(textsOf("members"), result([], [{ id: "a", reason: "inactive", name: "Anne Favre" }]))).toBe(
       "Aucun membre désactivé. 1 déjà inactif.",
     )
   })
 
   it("says merged tombstones and unknown ids apart, singular and plural", () => {
-    expect(bulkDeactivationResultText(result([], [
+    expect(bulkDeactivationResultText(textsOf("members"), result([], [
       { id: "a", reason: "merged", name: "Ancienne fiche" },
       { id: "b", reason: "notFound", name: null },
     ]))).toBe(
       "Aucun membre désactivé. 1 fiche fusionnée ignorée. 1 identifiant introuvable dans votre organisation.",
     )
-    expect(bulkDeactivationResultText(result([], [
+    expect(bulkDeactivationResultText(textsOf("members"), result([], [
       { id: "a", reason: "merged", name: "A" },
       { id: "b", reason: "merged", name: "B" },
       { id: "c", reason: "notFound", name: null },
@@ -86,6 +87,6 @@ describe("bulkDeactivationResultText (#1307)", () => {
   })
 
   it("only says what happened when everything went through", () => {
-    expect(bulkDeactivationResultText(result(["a", "b"]))).not.toMatch(/inactif|introuvable|fusionnée/)
+    expect(bulkDeactivationResultText(textsOf("members"), result(["a", "b"]))).not.toMatch(/inactif|introuvable|fusionnée/)
   })
 })

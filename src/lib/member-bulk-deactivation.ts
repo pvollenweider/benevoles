@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+
 /**
  * Pure logic of the bulk deactivation of members (#1307): which selected records become inactive,
  * which are left alone (and why), and the sentence the members list announces afterwards.
@@ -80,28 +82,18 @@ export function partitionMembersForBulkDeactivation<M extends BulkDeactivationMe
   return { deactivatable, skipped }
 }
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
+type Texts = ReturnType<typeof useTranslations<"members">>
 
 /**
  * What the list announces after a bulk deactivation, e.g. « 12 membres désactivés. 2 déjà inactifs. »
  * Singular, plural and the all-or-none cases are worded explicitly; merged tombstones and foreign
  * ids are said apart, like the bulk deletion's own result.
  */
-export function bulkDeactivationResultText(result: BulkDeactivationResult): string {
-  const parts: string[] = []
-  const deactivated = result.deactivated.length
-
-  if (deactivated === 0) parts.push("Aucun membre désactivé.")
-  else parts.push(`${n(deactivated, "membre désactivé", "membres désactivés")}.`)
-
-  const inactive = result.skipped.filter((entry) => entry.reason === "inactive").length
-  if (inactive > 0) parts.push(`${inactive} déjà inactif${inactive > 1 ? "s" : ""}.`)
-
-  const merged = result.skipped.filter((entry) => entry.reason === "merged").length
-  if (merged > 0) parts.push(n(merged, "fiche fusionnée ignorée", "fiches fusionnées ignorées") + ".")
-
-  const notFound = result.skipped.filter((entry) => entry.reason === "notFound").length
-  if (notFound > 0) parts.push(`${n(notFound, "identifiant introuvable", "identifiants introuvables")} dans votre organisation.`)
-
+export function bulkDeactivationResultText(t: Texts, result: BulkDeactivationResult): string {
+  const parts = [t("bulk.deactivated", { count: result.deactivated.length })]
+  for (const reason of ["inactive", "merged", "notFound"] as const) {
+    const count = result.skipped.filter((entry) => entry.reason === reason).length
+    if (count > 0) parts.push(t(`bulk.${reason}`, { count }))
+  }
   return parts.join(" ")
 }

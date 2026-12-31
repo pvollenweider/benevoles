@@ -1,11 +1,12 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { OPERATOR_ACTIONS, OPERATOR_ACTION_LABELS, operatorActionLabel, operatorLogData, organizationTarget } from "../operator-log"
+import { OPERATOR_ACTIONS, operatorActionLabel, operatorLogData, organizationTarget } from "../operator-log"
 
 describe("operator log (#810)", () => {
   it("has a French label for every action, and shows an unknown one as it is", () => {
-    for (const action of OPERATOR_ACTIONS) expect(OPERATOR_ACTION_LABELS[action]).toMatch(/\S/)
-    expect(operatorActionLabel("organization.refused")).toBe("Espace refusé et supprimé")
-    expect(operatorActionLabel("something.new")).toBe("something.new")
+    for (const action of OPERATOR_ACTIONS) expect(operatorActionLabel(textsOf("operatorJournal"), action)).not.toBe(action)
+    expect(operatorActionLabel(textsOf("operatorJournal"), "organization.refused")).toBe("Espace refusé et supprimé")
+    expect(operatorActionLabel(textsOf("operatorJournal"), "something.new")).toBe("something.new")
   })
 
   it("copies the author's name, else the address, and drops an empty reason", () => {

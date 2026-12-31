@@ -176,7 +176,7 @@ describe("event duplication and history", () => {
   })
 
   it("names the option in the history", () => {
-    expect(describeChanges({ overlapAllowed: { from: false, to: true } })).toEqual(["cumulable avec un autre créneau : non → oui"])
+    expect(describeChanges(textsOf("eventLogEntries"), { overlapAllowed: { from: false, to: true } })).toEqual(["cumulable avec un autre créneau : non → oui"])
   })
 })
 

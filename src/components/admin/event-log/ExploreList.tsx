@@ -4,7 +4,7 @@
 import { useTranslations } from "next-intl"
 import { describeChanges, describeEntry } from "@/lib/event-log-narrative"
 import type { ShiftLabel } from "@/lib/event-log-read"
-import { ENTITY_LABELS, entityBadgeClass, entryCountByEntity, fmtDateTime, isBaseline, type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
+import { entityBadgeClass, entityTypeName, entryCountByEntity, fmtDateTime, isBaseline, type ExplorerEntry as EventLogEntry } from "@/lib/event-log-explorer"
 import { EmptyTabPrompt } from "./Pickers"
 
 export default function ExploreList({
@@ -20,6 +20,7 @@ export default function ExploreList({
   onStory: (e: EventLogEntry) => void
 }) {
   const t = useTranslations("eventLog")
+  const tEntry = useTranslations("eventLogEntries")
   if (error) return <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
   if (loading && entries.length === 0) return <p role="status" className="text-sm text-gray-500">{t("loading")}</p>
   if (entries.length === 0) return <EmptyTabPrompt text={t("none")} />
@@ -36,7 +37,7 @@ export default function ExploreList({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${baseline ? "bg-gray-100 text-gray-700" : entityBadgeClass(entry.entityType)}`}>
-                  {ENTITY_LABELS[entry.entityType] ?? entry.entityType}
+                  {entityTypeName(t, entry.entityType)}
                 </span>
                 {baseline && (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
@@ -45,10 +46,10 @@ export default function ExploreList({
                 )}
                 <span className="text-xs text-gray-600">{fmtDateTime(entry.createdAt)}</span>
               </div>
-              <p className={`text-sm ${baseline ? "text-gray-500 italic" : "text-gray-800"}`}>{describeEntry(entry, shiftLabels)}</p>
+              <p className={`text-sm ${baseline ? "text-gray-500 italic" : "text-gray-800"}`}>{describeEntry(tEntry, entry, shiftLabels)}</p>
               {entry.changes && (
                 <ul className="mt-1.5 space-y-0.5">
-                  {describeChanges(entry.changes, shiftLabels, entry.entityType).map((line) => (
+                  {describeChanges(tEntry, entry.changes, shiftLabels, entry.entityType).map((line) => (
                     <li key={line} className="text-xs text-gray-500 tabular-nums">{line}</li>
                   ))}
                 </ul>

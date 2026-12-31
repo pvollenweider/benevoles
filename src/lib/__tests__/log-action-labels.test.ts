@@ -7,14 +7,18 @@
  * `member.merged`. Scans the source for the write paths (logOrgEvent / logEvent and direct
  * orgLog / eventLog create calls) and reads the `action:` literals inside each call.
  */
+import { textsOf } from "@/i18n/testing"
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import activityLog from "../../../messages/fr/settings/activity-log.json"
-import { ACTION_VERB, describeEntry } from "../event-log-narrative"
+import entries from "../../../messages/fr/events/event-log-entries.json"
+import { describeEntry } from "../event-log-narrative"
 
-/** « member.merged » → its label: a code is written as two levels in the text file. */
-const ACTION_LABEL = Object.fromEntries(Object.entries(activityLog.actions).flatMap(([entity, labels]) => Object.entries(labels).map(([action, label]) => [`${entity}.${action}`, label])))
+/** « member.merged » → its text: a code is written as two levels in the text file. */
+const byCode = (actions: Record<string, Record<string, string>>): Record<string, string> => Object.fromEntries(Object.entries(actions).flatMap(([entity, labels]) => Object.entries(labels).map(([action, label]) => [`${entity}.${action}`, label])))
+const ACTION_LABEL = byCode(activityLog.actions)
+const ACTION_SENTENCE = byCode(entries.actions)
 
 const ROOT = path.resolve(import.meta.dirname, "../../..")
 const SCAN_DIRS = ["src", "scripts"]
@@ -107,7 +111,7 @@ describe("log action labels (#704)", () => {
   })
 
   it("has an event log sentence for every action written to EventLog", () => {
-    expect([...event.codes].filter((code) => !ACTION_VERB[code]).sort()).toEqual([])
+    expect([...event.codes].filter((code) => !ACTION_SENTENCE[code]).sort()).toEqual([])
   })
 
   it("labels the member erasure logged by #516", () => {
@@ -117,12 +121,12 @@ describe("log action labels (#704)", () => {
   it("labels the actions that used to show as raw codes", () => {
     expect(ACTION_LABEL["member.merged"]).toBe("a fusionné deux membres")
     expect(ACTION_LABEL["member.duplicate_dismissed"]).toBe("a ignoré un doublon possible")
-    expect(describeEntry({ action: "message.sent", actorLabel: "Alice", changes: null })).toBe("Alice a envoyé un message")
-    expect(describeEntry({ action: "registration.refused", actorLabel: "Alice", changes: null })).toBe("Alice a refusé la demande d'inscription")
+    expect(describeEntry(textsOf("eventLogEntries"), { action: "message.sent", actorLabel: "Alice", changes: null })).toBe("Alice a envoyé un message")
+    expect(describeEntry(textsOf("eventLogEntries"), { action: "registration.refused", actorLabel: "Alice", changes: null })).toBe("Alice a refusé la demande d'inscription")
   })
 
   it("words every label without « · » or em-dash, so screen readers read it plainly", () => {
-    const texts = [...Object.values(ACTION_LABEL), ...Object.values(ACTION_VERB).map((verb) => verb("Alice"))]
+    const texts = [...Object.values(ACTION_LABEL), ...Object.values(ACTION_SENTENCE)]
     expect(texts.filter((t) => /[·—]/.test(t))).toEqual([])
   })
 })

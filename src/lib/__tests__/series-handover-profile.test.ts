@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { asksNothing, handoverNeeds, readHandoverProfile } from "../series-handover-profile"
 import { handoverFact } from "../member-activity"
@@ -81,9 +82,9 @@ describe("readHandoverProfile", () => {
 
 describe("handoverFact", () => {
   it("says a series given or received, with its dates, and nothing for other actions", () => {
-    expect(handoverFact({ action: "member.series_handover_given", changes: { dates: { from: null, to: 3 } } })).toBe("A passé son inscription à toutes les dates d'un créneau à une autre personne (3 dates)")
-    expect(handoverFact({ action: "member.series_handover_received", changes: { dates: { from: null, to: 1 } } })).toBe("A repris l'inscription à toutes les dates d'un créneau (1 date)")
-    expect(handoverFact({ action: "member.series_handover_received" })).toBe("A repris l'inscription à toutes les dates d'un créneau")
-    expect(handoverFact({ action: "member.updated" })).toBeNull()
+    expect(handoverFact(textsOf("memberFacts"), { action: "member.series_handover_given", changes: { dates: { from: null, to: 3 } } })).toBe("A passé son inscription à toutes les dates d'un créneau à une autre personne (3 dates)")
+    expect(handoverFact(textsOf("memberFacts"), { action: "member.series_handover_received", changes: { dates: { from: null, to: 1 } } })).toBe("A repris l'inscription à toutes les dates d'un créneau (1 date)")
+    expect(handoverFact(textsOf("memberFacts"), { action: "member.series_handover_received" })).toBe("A repris l'inscription à toutes les dates d'un créneau")
+    expect(handoverFact(textsOf("memberFacts"), { action: "member.updated" })).toBeNull()
   })
 })

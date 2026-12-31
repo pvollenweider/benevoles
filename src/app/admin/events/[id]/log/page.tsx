@@ -25,7 +25,7 @@ export default async function EventLogPage({ params, searchParams }: { params: P
   if (!event) notFound()
 
   return (
-    <ViewTexts views={["eventLog"]}>
+    <ViewTexts views={["eventLog", "eventLogEntries"]}>
     <div className="space-y-6">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>

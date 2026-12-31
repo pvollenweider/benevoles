@@ -37,12 +37,67 @@
     "previous": "Étape précédente",
     "position": "Étape dans l'historique",
     "next": "Étape suivante",
-    "step": "Étape {number} sur {count} : {date}"
+    "step": "Étape {number} sur {count} : {date}",
+    "failed": "Impossible de charger l'historique. Réessayez.",
+    "listFailed": "Impossible de charger les éléments à rejouer."
   },
   "stories": {
     "none": "Aucun enchaînement à raconter pour l'instant : le récit relie des actions qui en ont provoqué une autre (ex : une annulation qui libère une place).",
     "choose": "Choisissez un enchaînement à lire :",
     "change": "Changer d'entrée",
-    "nothing": "Rien à raconter pour cette entrée."
-  }
+    "nothing": "Rien à raconter pour cette entrée.",
+    "failed": "Impossible de charger le récit. Réessayez.",
+    "listFailed": "Impossible de charger les enchaînements à lire."
+  },
+  "types": {
+    "Shift": "Créneau",
+    "Registration": "Inscription",
+    "Event": "Événement",
+    "MemberInvite": "Invitation",
+    "EventPage": "Page",
+    "SectorLeader": "Responsable de secteur",
+    "EventMilestone": "Jalon",
+    "EventQuestion": "Question",
+    "GroupLink": "Lien de groupe",
+    "ShiftShareLink": "Lien de créneau",
+    "ShiftSwap": "Échange de créneaux",
+    "Availability": "Disponibilités"
+  },
+  "history": {
+    "Shift": "Historique de créneau",
+    "Registration": "Historique d'inscription",
+    "Event": "Historique d'événement",
+    "MemberInvite": "Historique d'invitation",
+    "EventPage": "Historique de page",
+    "SectorLeader": "Historique de responsable de secteur",
+    "EventMilestone": "Historique de jalon",
+    "EventQuestion": "Historique de question",
+    "GroupLink": "Historique de lien de groupe",
+    "ShiftShareLink": "Historique de lien de créneau",
+    "ShiftSwap": "Historique d'échange de créneaux",
+    "Availability": "Historique de disponibilités"
+  },
+  "historyOther": "Historique de {type}",
+  "actors": {
+    "admin": "Admin",
+    "volunteer": "Bénévole",
+    "system": "Système"
+  },
+  "actions": {
+    "all": "Toutes les actions",
+    "shift": "Créneaux",
+    "registration": "Inscriptions",
+    "event": "Événement",
+    "memberinvite": "Invitations",
+    "eventpage": "Pages",
+    "sectorleader": "Responsables de secteur",
+    "eventmilestone": "Jalons",
+    "grouplink": "Liens de groupe",
+    "shiftshare": "Liens de créneau",
+    "message": "Messages",
+    "question": "Questions"
+  },
+  "found": "{count} {count, plural, one {entrée trouvée} other {entrées trouvées}}.",
+  "loadedMore": "{count} {count, plural, one {entrée supplémentaire chargée} other {entrées supplémentaires chargées}}.",
+  "generatedCount": "{count, plural, =0 {Rien à générer : tout est déjà suivi.} one {{count} état initial généré.} other {{count} états initiaux générés.}}"
 }
