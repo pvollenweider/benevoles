@@ -18,17 +18,19 @@
  * transaction, under the locks, to refuse a proposal whose starting state has moved.
  */
 
+import { clockSchema } from "@/lib/shift-time-schema"
+import { frenchAnswers } from "@/i18n/answers"
+import { civilDateSchema } from "@/lib/civil-date-schema"
 import { createHash } from "node:crypto"
 import { z } from "zod"
-import { civilDateSchema, DATE_ORDER_ERROR, isDayInPeriod, isOrderedPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
-import { clockSchema, SAME_TIME_ERROR } from "@/lib/shift-time"
+import { isDayInPeriod, isOrderedPeriod } from "@/lib/civil-date"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { minVolunteersProblem } from "@/lib/staffing"
 import { cappedText, notBlank } from "@/lib/text-limits-schema"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { eventSlugFromTitle } from "@/lib/event-slug"
-import { isValidWindow, localInputToUtc, WINDOW_ORDER_ERROR } from "@/lib/registration-window"
+import { isValidWindow, localInputToUtc } from "@/lib/registration-window"
 import { localDateTimeToUtc } from "@/lib/time-zone"
 import { newEventDefaults } from "@/lib/event-create"
 import { QUESTION_LIMIT, QUESTION_TYPES } from "@/lib/event-questions"
@@ -45,6 +47,10 @@ import { sectorName, sectorNameTaken, SECTOR_NAME_MAX } from "@/lib/sectors"
 import { orgTimeZone } from "@/lib/time-zone"
 import { compareCodeUnits } from "./sort-order"
 import { frenchShiftProblem } from "./shift-problem-answer"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
+const events = frenchAnswers("eventAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -274,12 +280,12 @@ async function checkNewEvent(db: Db, organizationId: string, operations: Proposa
   if (!org) return { ok: false, problems: [{ index: null, message: "Organisation introuvable." }] }
   const zone = orgTimeZone(org)
   const fail = (message: string): CheckedProposal => ({ ok: false, problems: [{ index: 0, message }] })
-  if (!isOrderedPeriod(first.startDate, first.endDate)) return fail(DATE_ORDER_ERROR)
+  if (!isOrderedPeriod(first.startDate, first.endDate)) return fail(common("date.order"))
   if (first.endDate < civilToday(now, zone)) return fail("Ces dates sont passées : un nouvel événement se termine aujourd'hui ou plus tard.")
   const slugged = eventSlugFromTitle(first.title)
   if ("error" in slugged) return fail(slugged.error)
   const toInstant = (v: string | undefined) => (v ? localInputToUtc(v, zone, localDateTimeToUtc) : null)
-  if (!isValidWindow(toInstant(first.registrationOpensAt), toInstant(first.registrationClosesAt))) return fail(WINDOW_ORDER_ERROR)
+  if (!isValidWindow(toInstant(first.registrationOpensAt), toInstant(first.registrationClosesAt))) return fail(events("windowOrder"))
 
   const { sectorsEnabled } = await newEventDefaults(db, organizationId)
   const baseline: ProposalBaseline = { shifts: {}, sectors: {}, postes: {}, sectorsAdopted: false, newEvent: { sectorsEnabled } }
@@ -360,8 +366,8 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     }
 
     if (o.op === "create_shift") {
-      if (o.startTime === o.endTime) return fail(SAME_TIME_ERROR)
-      if (!isDayInPeriod(o.date, event.startDate, event.endDate)) return fail(SHIFT_OUTSIDE_EVENT_ERROR)
+      if (o.startTime === o.endTime) return fail(say("shift.sameTime"))
+      if (!isDayInPeriod(o.date, event.startDate, event.endDate)) return fail(say("shift.outsideEvent"))
       const min = minVolunteersProblem(o.minVolunteers ?? null, o.capacity)
       if (min) return fail(frenchShiftProblem(min))
       if (o.sectorId && o.sectorRef) return fail("Un secteur existant (sectorId) ou créé ici (sectorRef), pas les deux.")
@@ -396,8 +402,8 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     const end = set.endTime ?? (shift.endTime as string)
     const capacity = set.capacity ?? (shift.capacity as number)
     const people = committed.get(o.shiftId) ?? 0
-    if (set.date && !isDayInPeriod(set.date, event.startDate, event.endDate)) return fail(SHIFT_OUTSIDE_EVENT_ERROR)
-    if (start === end) return fail(SAME_TIME_ERROR)
+    if (set.date && !isDayInPeriod(set.date, event.startDate, event.endDate)) return fail(say("shift.outsideEvent"))
+    if (start === end) return fail(say("shift.sameTime"))
     const min = minVolunteersProblem(set.minVolunteers !== undefined ? set.minVolunteers : (shift.minVolunteers as number | null), capacity)
     if (min) return fail(frenchShiftProblem(min))
     if (capacity < people) return fail(`${people} personne${people > 1 ? "s tiennent" : " tient"} déjà ce créneau : les places ne peuvent pas descendre sous ce nombre.`)

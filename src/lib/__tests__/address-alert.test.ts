@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { alertWhenText, refusalsText } from "../address-alert-answer"
 import { describe, it, expect } from "vitest"
-import { ADDRESS_ALERT_MAX_LOOKBACK_HOURS, ADDRESS_ALERT_WINDOW_HOURS, addressAlertDedupeKey, alertWhenText, alertWindowStart, nextShiftSoon, refusalsText, type AlertOutcome, type AlertShift } from "../address-alert"
+import { ADDRESS_ALERT_MAX_LOOKBACK_HOURS, ADDRESS_ALERT_WINDOW_HOURS, addressAlertDedupeKey, alertWindowStart, nextShiftSoon, type AlertOutcome, type AlertShift } from "../address-alert"
 
 const now = new Date("2026-11-27T09:15:00Z")
 const shift = (startsAt: string, roleName = "Stand de vente"): AlertShift => ({ startsAt: new Date(startsAt), endsAt: new Date(new Date(startsAt).getTime() + 2 * 3600_000), roleName, label: null, eventTitle: "Marché de Noël" })

@@ -9,7 +9,8 @@ import { flushSync } from "react-dom"
 import Link from "next/link"
 import ModalShell from "./ModalShell"
 import { announce } from "@/lib/announce"
-import { appliedSentence, type ProposalReview } from "@/lib/mcp-change-review"
+import { appliedSentence } from "@/lib/mcp-applied-sentence"
+import type { ProposalReview } from "@/lib/mcp-change-review"
 
 /**
  * The review of event changes an MCP assistant proposed (#1742, lot 5a): before → after computed by

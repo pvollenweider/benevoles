@@ -4,7 +4,7 @@
 import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
+import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
 import { orgTimeZone } from "@/lib/time-zone"
 import { orgBaseUrl } from "@/lib/urls"
 import { hasLevel } from "@/lib/permissions"
@@ -15,6 +15,7 @@ import { TOKEN_MISS_RETRY_AFTER, recordTokenMiss, tokenLookupsBlocked, tokenUseA
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("accountAnswers")
+const volunteerAnswers = frenchAnswers("volunteerAnswers")
 
 /**
  * GET /api/public/mes-inscriptions/equipe/<token>/calendar.ics (#1938): the organisers' calendar
@@ -69,7 +70,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   }
   const { organization } = admin
   const organizationId = admin.organizationId!
-  if (!orgLinksOpen(organization)) return text(ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS)
+  if (!orgLinksOpen(organization)) return text(volunteerAnswers("spaceUnavailable"), ORG_UNAVAILABLE_STATUS)
 
   const timeZone = orgTimeZone(organization)
   const now = new Date()

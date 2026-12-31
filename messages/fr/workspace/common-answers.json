@@ -37,5 +37,13 @@
     "showName": "Le nom du spectacle : {max} caractères au maximum."
   },
   "invalidFields": "Données invalides ({fields}).",
-  "tooMany": "Trop de tentatives."
+  "tooMany": "Trop de tentatives.",
+  "ownerOnly": "Réservé aux propriétaires de l'organisation. Demandez à un propriétaire de le faire.",
+  "date": {
+    "invalid": "Date invalide : format attendu AAAA-MM-JJ.",
+    "birth": "Date de naissance invalide : indiquez une date réelle, passée, au format AAAA-MM-JJ.",
+    "order": "La date de fin ne peut pas précéder la date de début."
+  },
+  "clock": "Heure invalide : format HH:MM, de 00:00 à 23:59. Pour un créneau qui passe minuit, saisissez une heure de fin plus petite que le début (par exemple 22:00 à 02:00).",
+  "coordinatePair": "La latitude et la longitude vont ensemble : indiquez les deux, ou aucune."
 }

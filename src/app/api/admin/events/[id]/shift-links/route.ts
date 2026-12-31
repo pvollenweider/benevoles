@@ -8,7 +8,6 @@ import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { roleAssignedOnly } from "@/lib/role-assignment"
-import { SHIFT_SHARE_ASSIGNED_ONLY_ERROR } from "@/lib/shift-share-links"
 import { ensureShiftShareLink, loadAdminShiftLink, shiftShareLinkLogValues } from "@/lib/shift-share-links-data"
 
 const common = frenchAnswers("commonAnswers")
@@ -49,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     select: { roleName: true, assignedOnly: true },
   })
   if (roleAssignedOnly(roleShifts, shift.roleName)) {
-    return NextResponse.json({ error: SHIFT_SHARE_ASSIGNED_ONLY_ERROR }, { status: 400 })
+    return NextResponse.json({ error: say("shift.noPublicLink") }, { status: 400 })
   }
 
   const { link, created } = await ensureShiftShareLink(db, event, shift.id, guard.session.user?.id ?? null)

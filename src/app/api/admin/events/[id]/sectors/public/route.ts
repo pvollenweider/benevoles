@@ -7,7 +7,7 @@ import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { PUBLIC_GROUPING_NOT_ADOPTED_ERROR, sectorsAdopted } from "@/lib/sectors"
+import { sectorsAdopted } from "@/lib/sectors"
 
 const say = frenchAnswers("planningAnswers")
 
@@ -30,7 +30,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, sectorsEnabled: true, sectorsAdoptedAt: true, publicSectorGrouping: true } })
   if (!event) return notFoundResponse()
-  if (!sectorsAdopted(event)) return NextResponse.json({ error: PUBLIC_GROUPING_NOT_ADOPTED_ERROR }, { status: 409 })
+  if (!sectorsAdopted(event)) return NextResponse.json({ error: say("sector.nothingToGroup") }, { status: 409 })
 
   const enabled = parsed.data.enabled
   if (enabled !== event.publicSectorGrouping) {

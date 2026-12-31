@@ -16,7 +16,7 @@ import type { useTranslations } from "next-intl"
  * server route reuses it through member-deletion-transaction.ts.
  */
 
-import { MEMBER_DELETION_REASON, memberDeletionEligibility } from "./member-deletion"
+import { memberDeletionEligibility } from "./member-deletion"
 
 /** Most ids one request accepts. The client sends a bigger selection in batches of this size. */
 export const BULK_DELETE_MAX = 500
@@ -71,7 +71,7 @@ export function bulkDeletionEligibility(member: BulkDeletionMember, registration
   if (verdict.eligible) return { eligible: true }
   return {
     eligible: false,
-    reason: verdict.reason === MEMBER_DELETION_REASON.tombstone ? "merged" : "registrations",
+    reason: verdict.reason === "tombstone" ? "merged" : "registrations",
   }
 }
 

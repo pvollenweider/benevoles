@@ -113,29 +113,6 @@ export function leadersToNotify<T extends LeaderScopeRow & { email: string }>(ro
 }
 
 /**
- * Labels (owner decision 2026-10-26): an event without sectors keeps « responsable de secteur »
- * everywhere, nothing renamed. Once the event adopted sectors, a poste leader is a « Responsable de
- * poste » and a sector leader a « Responsable de secteur ».
- */
-export const SECTOR_LEADERS_CLOSED_ERROR = "Les responsables de secteur ne sont pas disponibles pour cette organisation : son espace n'est pas actif."
-
-export const LEGACY_LEADERS_TITLE = "Responsables de secteur"
-export const POSTE_LEADER_TITLE = "Responsable de poste"
-export const SECTOR_LEADER_TITLE = "Responsable de secteur"
-
-/** The title of one leader: null in an event without sectors (the wording of before #1169 applies). */
-export function leaderTitle(row: LeaderScopeRow, sectorsAdopted: boolean): string | null {
-  if (!sectorsAdopted) return null
-  return row.sectorId ? SECTOR_LEADER_TITLE : POSTE_LEADER_TITLE
-}
-
-/** The heading of the leader's page: « Responsable · Bar » without sectors, « Responsable de poste · Bar » or « Responsable de secteur · Parking » with them. */
-export function leaderPageHeading(scopeName: string, kind: "poste" | "sector", sectorsAdopted: boolean): string {
-  if (!sectorsAdopted) return `Responsable · ${scopeName}`
-  return `${kind === "sector" ? SECTOR_LEADER_TITLE : POSTE_LEADER_TITLE} · ${scopeName}`
-}
-
-/**
  * What a leader's emails say of their scope: `roleName` is the poste's or the sector's name (the
  * key the templates read since #186), `scopeKind` « sector » for a sector leader. A row whose
  * sector is not loaded falls back to an empty name rather than « null ».

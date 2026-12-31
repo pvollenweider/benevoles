@@ -1,21 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { questionChangeProblem } from "@/lib/question-rules"
+import { parentEditProblem } from "@/lib/question-rules"
+import { questionAnswerConditionProblem, questionAnswerConditionDeletionProblem } from "@/lib/question-rules"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { questionChangeProblem } from "@/lib/event-questions"
+
 import { questionSchema } from "@/lib/event-questions-schema"
 import { questionRoleProblem } from "@/lib/question-role"
 import { liveRoleNames } from "@/lib/question-role-data"
 import { conditionText } from "@/lib/event-questions"
 import { refusalBody } from "@/lib/question-answer"
-import { followUpProblem, normalisedShowIf, parentEditProblem } from "@/lib/question-follow-up"
+import { followUpProblem, normalisedShowIf } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
 import { SCOPE_EVENT, detachedScope, scopeLogText, scopeProblem } from "@/lib/question-scope"
-import { answerConditionDependents, questionAnswerConditionDeletionProblem, questionAnswerConditionProblem } from "@/lib/role-answer"
+import { answerConditionDependents } from "@/lib/role-answer"
 
 const say = frenchAnswers("eventAnswers")
 

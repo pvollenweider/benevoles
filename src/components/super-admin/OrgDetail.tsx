@@ -7,7 +7,6 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react"
 import { flushSync } from "react-dom"
-import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
 import { announce } from "@/lib/announce"
 import { useRequestJson } from "@/lib/use-submit"
 import { approveOrgRecap, deleteOrgRecap, liftSuspensionRecap, refuseOrgRecap, suspendOrgRecap, toggleOrgRecap } from "@/lib/action-recap"
@@ -618,7 +617,7 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
             {resend.link && (
               <div className="m-4 bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2">
                 <p id="resend-link-title" className="text-sm font-semibold text-blue-900">{resend.email ? t("resend.linkFor", { email: resend.email }) : t("resend.link")}</p>
-                <p className="text-xs text-blue-900">{t("resend.linkText", { notice: RESENT_LINK_NOTICE })}</p>
+                <p className="text-xs text-blue-900">{t("resend.linkText")}</p>
                 <input
                   readOnly
                   aria-labelledby="resend-link-title"

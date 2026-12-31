@@ -92,7 +92,7 @@ describe("MemberEraseAction (#516)", () => {
   })
 
   it("a tombstone says why in words, never a dead button", () => {
-    render(<MemberEraseAction memberId="vol-1" memberName="X" erasure={{ kind: "refused", reason: "C'est une fiche fusionnée dans une autre." }} timeZone="Europe/Zurich" />)
+    render(<MemberEraseAction memberId="vol-1" memberName="X" erasure={{ kind: "refused", reason: "tombstone" }} timeZone="Europe/Zurich" />)
     expect(screen.getByText(/ne peuvent pas être effacées : c'est une fiche fusionnée/)).toBeInTheDocument()
     expect(screen.queryByRole("button")).toBeNull()
   })

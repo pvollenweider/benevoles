@@ -23,7 +23,8 @@
     "noSectors": "Cet événement n'utilise pas de secteurs : choisissez un poste.",
     "archived": "Ce secteur est archivé : rétablissez-le avant d'y désigner un responsable.",
     "missing": "Indiquez le poste ou le secteur.",
-    "posteUnknown": "Ce poste n'existe pas dans cet événement."
+    "posteUnknown": "Ce poste n'existe pas dans cet événement.",
+    "closed": "Les responsables de secteur ne sont pas disponibles pour cette organisation : son espace n'est pas actif."
   },
   "sector": {
     "name": "Indiquez le nom du secteur ({max} caractères au plus).",
@@ -31,14 +32,25 @@
     "public": "Indiquez s'il faut regrouper ou non les créneaux par secteur.",
     "stillUsed": "Ce secteur regroupe encore {count, plural, one {1 poste} other {{count} postes}} : confirmez qu'ils passent dans « Autres postes ».",
     "everyOnce": "Indiquez chaque secteur de l'événement une fois.",
-    "none": "Cet événement n'utilise pas de secteurs : créez d'abord un secteur."
+    "none": "Cet événement n'utilise pas de secteurs : créez d'abord un secteur.",
+    "closed": "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif.",
+    "notEnabled": "Activez d'abord « Organiser les postes par secteurs » dans les informations de l'événement.",
+    "locked": "Cet événement utilise des secteurs depuis l'enregistrement du premier : cette organisation ne peut plus être désactivée.",
+    "notFound": "Secteur introuvable.",
+    "archived": "Ce secteur est archivé : rétablissez-le avant d'y placer un poste.",
+    "nothingToGroup": "Créez d'abord un secteur dans « Gérer les postes » : il n'y a encore rien à regrouper.",
+    "nameTaken": "Un secteur porte déjà ce nom dans cet événement."
   },
   "shift": {
     "notFoundDot": "Créneau introuvable.",
     "cancelAlone": "Annulez le créneau sans autre modification en même temps.",
     "notFound": "Créneau introuvable",
     "roleRequired": "Le nom du poste est obligatoire.",
-    "labelRequired": "Le libellé du créneau est obligatoire."
+    "labelRequired": "Le libellé du créneau est obligatoire.",
+    "outsidePeriod": "Des créneaux tombent en dehors des nouvelles dates ({days}) : déplacez-les ou annulez-les d'abord.",
+    "outsideEvent": "Le créneau doit tomber pendant l'événement, entre sa date de début et sa date de fin.",
+    "sameTime": "L'heure de fin doit être différente de l'heure de début.",
+    "noPublicLink": "Ce poste est attribué par l'organisation uniquement : il n'a pas de lien public."
   },
   "rota": {
     "notFound": "Permanence introuvable",

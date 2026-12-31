@@ -140,27 +140,6 @@ export function rawAnswerValues(value: unknown): string[] {
   return typeof value === "string" && value !== "" ? [value] : []
 }
 
-/** What the admin API refuses when a poste's condition is not a choice question asked to everyone. */
-export function answerConditionSettingProblem(
-  input: { questionId: string | null; answers: string[] },
-  questions: AnswerConditionQuestion[],
-): string | null {
-  if (!input.questionId) return input.answers.length > 0 ? "Choisissez une question pour ces réponses." : null
-  const question = questions.find((q) => q.id === input.questionId)
-  if (!question) return "Cette question n'existe pas dans cet événement."
-  if (!(ANSWER_CONDITION_TYPES as readonly string[]).includes(question.type)) {
-    return "La question choisie doit être à choix (oui/non, choix unique ou choix multiple)."
-  }
-  if (!isAnswerConditionQuestion(question)) {
-    return "La question choisie doit être posée à tous les bénévoles, pas à certains postes ni en question de suivi."
-  }
-  if (input.answers.length === 0) return "Choisissez au moins une réponse acceptée."
-  const choices = answerConditionChoices(question)
-  const unknown = input.answers.find((a) => !choices.includes(a))
-  if (unknown !== undefined) return `La réponse « ${unknown} » ne fait pas partie des choix de la question.`
-  return null
-}
-
 /** A poste whose access depends on the question, as the question editor reads it. */
 export type AnswerConditionDependent = { roleName: string; reservedAnswers: string[] }
 
@@ -174,41 +153,4 @@ export function answerConditionDependents(shifts: AnswerConditionShift[], questi
     byRole.set(s.roleName, answers)
   }
   return [...byRole].map(([roleName, answers]) => ({ roleName, reservedAnswers: [...answers] }))
-}
-
-const names = (dependents: AnswerConditionDependent[]) => dependents.map((d) => `« ${d.roleName} »`).join(", ")
-
-/**
- * Why a question can't be edited or removed while postes depend on it, or null when the edit is
- * safe. The simplest safe rule: keep it a choice question asked to every volunteer, and keep every
- * answer a poste accepts among its choices; its label may still change (the mention follows).
- */
-export function questionAnswerConditionProblem(
-  after: AnswerConditionQuestion,
-  dependents: AnswerConditionDependent[],
-): string | null {
-  if (dependents.length === 0) return null
-  if (!(ANSWER_CONDITION_TYPES as readonly string[]).includes(after.type)) {
-    return `Le poste ${names(dependents)} dépend de cette question : elle doit rester une question à choix.`
-  }
-  if (after.parentId) {
-    return `Le poste ${names(dependents)} dépend de cette question : elle ne peut pas devenir une question de suivi.`
-  }
-  if ((after.displayScope ?? "event") !== "event") {
-    return `Le poste ${names(dependents)} dépend de cette question : elle doit rester posée à tous les bénévoles.`
-  }
-  const choices = answerConditionChoices(after)
-  for (const dependent of dependents) {
-    const removed = dependent.reservedAnswers.find((a) => !choices.includes(a))
-    if (removed !== undefined) {
-      return `Le poste « ${dependent.roleName} » dépend de la réponse « ${removed} » : elle ne peut pas être retirée des choix.`
-    }
-  }
-  return null
-}
-
-/** Why a question can't be deleted while postes depend on it, or null when it can. */
-export function questionAnswerConditionDeletionProblem(dependents: AnswerConditionDependent[]): string | null {
-  if (dependents.length === 0) return null
-  return `Le poste ${names(dependents)} dépend de cette question : retirez d'abord sa condition d'accès.`
 }

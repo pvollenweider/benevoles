@@ -9,9 +9,10 @@ import { adminActor, logEvent, type LogChanges } from "@/lib/event-log"
 import { eventPublicUrl } from "@/lib/urls"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { checkRoles, groupLinkLogValues, groupLinkPatch, liveRoleNames, nameTaken, toAdminGroupLink } from "@/lib/group-links-data"
-import { GROUP_LINK_NAME_TAKEN, groupLinkStats } from "@/lib/group-links"
+import { groupLinkStats } from "@/lib/group-links"
 
 const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 // One share link per group (#947): rename it, change its roles or option, delete it. The code (and
 // so the URL and the printed QR codes) never changes. Deleting keeps the registrations it brought;
@@ -38,7 +39,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!before) return notFoundResponse()
 
   if (parsed.data.name !== undefined && await nameTaken(db, id, parsed.data.name, linkId)) {
-    return NextResponse.json({ error: GROUP_LINK_NAME_TAKEN, field: "name" }, { status: 409 })
+    return NextResponse.json({ error: say("groupLink.nameTaken"), field: "name" }, { status: 409 })
   }
 
   const live = await liveRoleNames(db, id)

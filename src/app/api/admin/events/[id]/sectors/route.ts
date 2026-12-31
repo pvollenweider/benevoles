@@ -7,7 +7,7 @@ import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { createSector } from "@/lib/sector-adoption"
-import { sectorName, SECTOR_NAME_MAX, SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
+import { sectorName, SECTOR_NAME_MAX } from "@/lib/sectors"
 
 const say = frenchAnswers("planningAnswers")
 
@@ -46,7 +46,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!event) return notFoundResponse()
 
   const result = await createSector(db, organizationId, id, name)
-  if (!result.ok) return NextResponse.json({ error: result.error, ...(result.error === SECTOR_NAME_TAKEN_ERROR ? { field: "name" } : {}) }, { status: result.status })
+  if (!result.ok) return NextResponse.json({ error: result.error, ...("field" in result && result.field ? { field: result.field } : {}) }, { status: result.status })
 
   const actor = adminActor(guard.session)
   const { sector, adopted } = result.value

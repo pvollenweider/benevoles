@@ -7,8 +7,6 @@
  * 18 months over. Pure, Prisma-free.
  */
 
-export const INVALID_KEEP_LINK = "Ce lien a expiré ou a déjà servi."
-
 /** Whether a stored link still works: before expiry, for a space still active and not suspended. */
 export function keepLinkValid(
   link: { expiresAt: Date; organization: { active: boolean; suspendedAt: Date | null } },

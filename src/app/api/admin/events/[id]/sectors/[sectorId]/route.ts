@@ -8,7 +8,7 @@ import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { updateSector } from "@/lib/sector-adoption"
-import { sectorName, SECTOR_NAME_MAX, SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
+import { sectorName, SECTOR_NAME_MAX } from "@/lib/sectors"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("planningAnswers")
@@ -44,7 +44,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({
       error: result.error,
       ...("postes" in result ? { postes: result.postes } : {}),
-      ...(result.error === SECTOR_NAME_TAKEN_ERROR ? { field: "name" } : {}),
+      ...("field" in result && result.field ? { field: result.field } : {}),
     }, { status: result.status })
   }
 

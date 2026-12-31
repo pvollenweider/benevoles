@@ -74,6 +74,13 @@ describe("useSubmit", () => {
     expect(result.current.error).toBeNull() // a silent call clears the previous error and shows nothing itself
   })
 
+  it("says which field a refusal is about when the API names it", async () => {
+    const { result } = renderHook(() => useSubmit())
+    const answer = (body: object) => act(() => result.current.submit(() => Promise.resolve(new Response(JSON.stringify(body), { status: 409 }))))
+    expect(await answer({ error: "Ce nom est déjà pris.", field: "name", code: "taken" })).toMatchObject({ ok: false, field: "name", code: "taken" })
+    expect(await answer({ error: "Ce nom est déjà pris.", field: 3 })).not.toHaveProperty("field")
+  })
+
   it("errorOf reads { error } with a fallback", async () => {
     expect(await errorOf(new Response(JSON.stringify({ error: " " }), { status: 400 }), "Champ invalide.")).toBe("Champ invalide.")
     expect(await errorOf(new Response("<html>", { status: 502 }), "Champ invalide.")).toBe("Champ invalide.")

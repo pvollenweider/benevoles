@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { clockSchema } from "@/lib/shift-time-schema"
+import { civilDateSchema } from "@/lib/civil-date-schema"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
-import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
-import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
+import { isDayInPeriod } from "@/lib/civil-date"
+import { isCoordinatePair } from "@/lib/map-link"
 import { z } from "zod"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { minVolunteersSchema } from "@/lib/min-volunteers-schema"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { clockSchema } from "@/lib/shift-time"
+
 import { adminActor, logEvent } from "@/lib/event-log"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { cappedText, notBlank } from "@/lib/text-limits-schema"
@@ -56,7 +58,7 @@ const schema = z.object({
    * as before, the poste's sector or none.
    */
   sectorId: z.string().min(1).nullable().optional(),
-}).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] })
+}).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
   .superRefine((d, ctx) => {
     const problem = minVolunteersProblem(d.minVolunteers, d.capacity)
     if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem), path: ["minVolunteers"] })
@@ -77,7 +79,7 @@ export async function POST(req: Request) {
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
   if (!owned) return notFoundResponse(common("eventUnknown"))
-  if (!isDayInPeriod(parsed.data.date, owned.startDate, owned.endDate)) return NextResponse.json({ error: SHIFT_OUTSIDE_EVENT_ERROR }, { status: 400 })
+  if (!isDayInPeriod(parsed.data.date, owned.startDate, owned.endDate)) return NextResponse.json({ error: say("shift.outsideEvent") }, { status: 400 })
 
   const slots = generateShiftSeries({ date, startTime, endTime, slotMinutes, breakMinutes })
   const create = (tx: Tx, poste: Partial<RoleSettings> | null) =>

@@ -120,7 +120,7 @@ export function isOpenableCapability(id: unknown, registry: BetaRegistry = BETA_
 /** The capabilities « Fonctions bêta » lists and the operator may open: shipped, not graduated. */
 export const OPENABLE_CAPABILITY_IDS = BETA_CAPABILITY_IDS.filter((id) => isOpenableCapability(id))
 
-function idList(value: unknown): unknown[] | null {
+export function idList(value: unknown): unknown[] | null {
   const list = Array.isArray(value) ? value : (value as { open?: unknown } | null | undefined)?.open
   return Array.isArray(list) ? list : null
 }
@@ -135,17 +135,6 @@ export function parseOpenCapabilities(value: unknown, registry: BetaRegistry = B
   if (!list) return []
   const wanted = new Set(list.filter((id) => isOpenableCapability(id, registry)))
   return (Object.keys(registry) as BetaCapabilityId[]).filter((id) => wanted.has(id))
-}
-
-/**
- * The operator's request (`{ open: string[] }`): the full list of capabilities to keep open. Unlike
- * a stored value, an id that cannot be opened is refused, so the screen never pretends it opened it.
- */
-export function parseCapabilityRequest(body: unknown, registry: BetaRegistry = BETA_CAPABILITIES): { ok: true; open: BetaCapabilityId[] } | { ok: false; error: string } {
-  const list = idList(body)
-  if (!list || list.some((id) => typeof id !== "string")) return { ok: false, error: "Indiquez la liste des fonctions à ouvrir." }
-  if (list.some((id) => !isOpenableCapability(id, registry))) return { ok: false, error: "Cette fonction n'existe pas ou n'est pas disponible dans cette version." }
-  return { ok: true, open: parseOpenCapabilities(list, registry) }
 }
 
 /**
@@ -194,24 +183,6 @@ export function betaAdoptionAllowed(org: BetaOrgState | null | undefined, openCa
  */
 export function betaCardVisible(openCapabilities: readonly string[], optedIn: boolean): boolean {
   return optedIn || openCapabilities.length > 0
-}
-
-export type BetaOptInDecision =
-  | { ok: true; change: "opt_in" | "opt_out" | null }
-  | { ok: false; status: 400 | 409; error: string }
-
-export const BETA_NOTHING_OPEN_ERROR = "Aucune fonction bêta n'est ouverte à l'essai pour le moment."
-
-/**
- * What an owner's request does. Joining needs something open to try; leaving is always possible.
- * Asking for the current state again changes nothing (no log entry). Neither touches an event.
- */
-export function decideBetaOptIn(optedIn: boolean, request: unknown, openCapabilities: readonly string[]): BetaOptInDecision {
-  const wanted = (request as { optIn?: unknown } | null | undefined)?.optIn
-  if (typeof wanted !== "boolean") return { ok: false, status: 400, error: "Indiquez s'il faut activer ou non les fonctions bêta." }
-  if (wanted === optedIn) return { ok: true, change: null }
-  if (wanted && openCapabilities.length === 0) return { ok: false, status: 409, error: BETA_NOTHING_OPEN_ERROR }
-  return { ok: true, change: wanted ? "opt_in" : "opt_out" }
 }
 
 // ── Texts of the Paramètres card (owners) and of the organisers' read-only row ────────────────

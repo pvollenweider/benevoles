@@ -3,7 +3,7 @@
     "answerNeeded": "Choisissez au moins une réponse acceptée pour la condition d'accès.",
     "aQuestion": "une question",
     "assignedOnly": "Poste « {role} » attribué par l'organisation uniquement",
-    "assignedOnlyHint": "{help} Les étiquettes ne s'appliquent pas tant que cette case est cochée.",
+    "assignedOnlyHint": "Le poste n'apparaît pas sur la page d'inscription, ni dans les liens de groupe ou la page intégrée, et personne ne peut s'y inscrire, même avec un lien d'invitation. Vous y ajoutez les personnes à la main ; elles le voient sur leur page « Mes inscriptions ». Les inscriptions déjà faites sont conservées. Les étiquettes ne s'appliquent pas tant que cette case est cochée.",
     "tags": "Étiquettes donnant accès au poste « {role} »",
     "tagsExample": "ex. sécurité, secouriste",
     "condition": "Condition d'accès (facultatif) : question dont la réponse réserve le poste « {role} »",

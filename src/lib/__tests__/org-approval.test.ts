@@ -1,5 +1,6 @@
+import { frenchAnswers } from "@/i18n/answers"
 import { describe, it, expect } from "vitest"
-import { ADMIN_INVITE_PENDING_ERROR, canEmailThirdParties, canInviteAdmins, canPublish, pendingRecipientAllowed, PUBLIC_ORG_WHERE, signupOwnerEmails } from "../org-approval"
+import { canEmailThirdParties, canInviteAdmins, canPublish, pendingRecipientAllowed, PUBLIC_ORG_WHERE, signupOwnerEmails } from "../org-approval"
 import { sendingVerdict, ORG_INACTIVE_REASON, ORG_PENDING_REASON } from "../notifications/org-send-guard"
 import { inviteTestFailure, INVITE_TEST_LIMIT, INVITE_TEST_WINDOW_MS } from "../invite-test-email"
 
@@ -58,7 +59,7 @@ describe("addresses a pending organisation may trust (#1045)", () => {
   it("defers inviting more administrators until the outbound email approval", () => {
     expect(canInviteAdmins({ outboundEmailApprovedAt: null })).toBe(false)
     expect(canInviteAdmins({ outboundEmailApprovedAt: approved })).toBe(true)
-    expect(ADMIN_INVITE_PENDING_ERROR).toMatch(/^Votre espace est en attente de validation\./)
+    expect(frenchAnswers("settingsAnswers")("invitePending")).toMatch(/^Votre espace est en attente de validation\./)
   })
 })
 

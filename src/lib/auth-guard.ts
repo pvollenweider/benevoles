@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { frenchAnswers } from "@/i18n/answers"
-import { hasLevel, isFrontDeskRole, OWNER_ONLY_MESSAGE, type Level } from "./permissions"
+import { hasLevel, isFrontDeskRole, type Level } from "./permissions"
 import { NextResponse } from "next/server"
 import type { Session } from "next-auth"
 import { cookies, headers } from "next/headers"
@@ -79,7 +79,7 @@ async function orgSessionOf(session: Session, level: Level) {
   // masked anyway, this says why.
   if (session.secondFactor?.pending) return secondFactorRequired()
   if (!hasLevel(session.user?.role, level)) {
-    return NextResponse.json({ error: OWNER_ONLY_MESSAGE }, { status: 403 })
+    return NextResponse.json({ error: common("ownerOnly") }, { status: 403 })
   }
 
   let organizationId = session.user?.organizationId

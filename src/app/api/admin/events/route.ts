@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
+import { civilDateSchema } from "@/lib/civil-date-schema"
 import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "@/lib/registration-window"
 import { NextResponse } from "next/server"
 import { EVENT_KINDS } from "@/lib/statuses"
-import { civilDateSchema, DATE_ORDER_ERROR, isOrderedPeriod } from "@/lib/civil-date"
-import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
+import { isOrderedPeriod } from "@/lib/civil-date"
+import { isCoordinatePair } from "@/lib/map-link"
 import { ACCENT_KEYS } from "@/lib/event-accent"
 import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -20,6 +22,8 @@ import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { createEventRecord } from "@/lib/event-create"
 import { adminActor, logEvent } from "@/lib/event-log"
+
+const common = frenchAnswers("commonAnswers")
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "title").min(1),
@@ -52,7 +56,7 @@ const schema = z.object({
   ...dayContactSchema,
   /** Volunteer self-cancellation deadline (#946): days and hours before each shift, null = until the start. */
   ...cancelDeadlineSchema,
-}).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] }).refine((d) => isOrderedPeriod(d.startDate, d.endDate), { message: DATE_ORDER_ERROR, path: ["endDate"] })
+}).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] }).refine((d) => isOrderedPeriod(d.startDate, d.endDate), { message: common("date.order"), path: ["endDate"] })
 
 export async function GET() {
   const guard = await requireOrgSession()

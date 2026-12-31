@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { sectorsSwitchDecision, firstSectorDecision } from "@/lib/sector-decisions"
 import { frenchAnswers } from "@/i18n/answers"
 import { canAdoptBeta } from "@/lib/beta-access"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import {
-  firstSectorDecision, isSectorPermutation, sectorNameTaken, sectorsSwitchDecision,
-  SECTOR_ARCHIVED_ERROR, SECTOR_NAME_TAKEN_ERROR, SECTOR_NOT_FOUND_ERROR, type SectorsEventState,
+  isSectorPermutation, sectorNameTaken, type SectorsEventState,
 } from "@/lib/sectors"
 import { newShiftSectorDecision, posteSectorConflictError, posteSectorOf } from "@/lib/poste-sector"
 import { eventPostes, posteKey } from "@/lib/poste-suggestions"
@@ -38,7 +38,7 @@ type Tx = any
 
 type LockedEvent = SectorsEventState & { id: string }
 
-export type SectorResult<T> = { ok: true; value: T } | { ok: false; status: 400 | 403 | 404 | 409; error: string }
+export type SectorResult<T> = { ok: true; value: T } | { ok: false; status: 400 | 403 | 404 | 409; error: string; /** The field the refusal is about. */ field?: "name" }
 
 /** Locks the event's row for the rest of the transaction and reads its sector mode; null when not this organisation's. */
 export async function lockEventSectors(tx: Tx, eventId: string, organizationId: string): Promise<LockedEvent | null> {
@@ -72,7 +72,7 @@ export async function createSectorInTx(tx: Tx, organizationId: string, eventId: 
   const decision = firstSectorDecision(event, await gateFor(tx, organizationId, !event.sectorsAdoptedAt && event.sectorsEnabled))
   if (!decision.ok) return decision
   const existing = await tx.sector.findMany({ where: { eventId }, select: { id: true, name: true, displayOrder: true, archivedAt: true } })
-  if (sectorNameTaken(existing, name)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+  if (sectorNameTaken(existing, name)) return { ok: false, status: 409, error: say("sector.nameTaken"), field: "name" }
   const last = Math.max(-1, ...existing.filter((s: { archivedAt: Date | null }) => !s.archivedAt).map((s: { displayOrder: number }) => s.displayOrder))
   const sector = await tx.sector.create({
     data: { eventId, name, displayOrder: last + 1 },
@@ -87,7 +87,7 @@ export async function createSector(db: OrgScopedPrisma, organizationId: string, 
     return await db.$transaction((tx: Tx) => createSectorInTx(tx, organizationId, eventId, name))
   } catch (err) {
     // Two sectors of the same name saved at once: the database's case-insensitive index refuses one.
-    if (isUniqueViolation(err)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+    if (isUniqueViolation(err)) return { ok: false, status: 409, error: say("sector.nameTaken"), field: "name" }
     throw err
   }
 }
@@ -140,7 +140,7 @@ export async function updateSectorInTx(
   const event = await lockEventSectors(tx, eventId, organizationId)
   if (!event) return { ok: false, status: 404, error: common("notFound") }
   const locked = await lockSector(tx, eventId, sectorId)
-  if (!locked) return { ok: false, status: 404, error: SECTOR_NOT_FOUND_ERROR }
+  if (!locked) return { ok: false, status: 404, error: say("sector.notFound") }
   const select = { id: true, name: true, displayOrder: true, archivedAt: true }
 
   if (patch.archived === true && !locked.archivedAt) {
@@ -159,15 +159,15 @@ export async function updateSectorInTx(
   const all: { id: string; name: string; displayOrder: number; archivedAt: Date | null }[] = await tx.sector.findMany({ where: { eventId }, select })
   if (patch.archived === false && locked.archivedAt) {
     const name = patch.name ?? locked.name
-    if (sectorNameTaken(all, name, sectorId)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+    if (sectorNameTaken(all, name, sectorId)) return { ok: false, status: 409, error: say("sector.nameTaken"), field: "name" }
     const last = Math.max(-1, ...all.filter((s) => !s.archivedAt).map((s) => s.displayOrder))
     const sector = await tx.sector.update({ where: { id: sectorId }, data: { archivedAt: null, name, displayOrder: last + 1 }, select })
     return { ok: true, value: { sector, change: { kind: "restored", name: sector.name } } }
   }
 
   if (patch.name !== undefined && patch.name !== locked.name) {
-    if (locked.archivedAt) return { ok: false, status: 409, error: SECTOR_ARCHIVED_ERROR }
-    if (sectorNameTaken(all, patch.name, sectorId)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+    if (locked.archivedAt) return { ok: false, status: 409, error: say("sector.archived") }
+    if (sectorNameTaken(all, patch.name, sectorId)) return { ok: false, status: 409, error: say("sector.nameTaken"), field: "name" }
     const sector = await tx.sector.update({ where: { id: sectorId }, data: { name: patch.name }, select })
     return { ok: true, value: { sector, change: { kind: "renamed", from: locked.name, to: sector.name } } }
   }
@@ -184,7 +184,7 @@ export async function updateSector(
   try {
     return await db.$transaction((tx: Tx) => updateSectorInTx(tx, organizationId, eventId, sectorId, patch, actor))
   } catch (err) {
-    if (isUniqueViolation(err)) return { ok: false, status: 409, error: SECTOR_NAME_TAKEN_ERROR }
+    if (isUniqueViolation(err)) return { ok: false, status: 409, error: say("sector.nameTaken"), field: "name" }
     throw err
   }
 }
@@ -232,8 +232,8 @@ export async function lockPosteDestination(tx: Tx, organizationId: string, event
   if (!event.sectorsAdoptedAt) return { ok: false, status: 409, error: say("sector.none") }
   if (sectorId === null) return { ok: true, value: { name: null } }
   const sector = await lockSector(tx, eventId, sectorId)
-  if (!sector) return { ok: false, status: 404, error: SECTOR_NOT_FOUND_ERROR }
-  if (sector.archivedAt) return { ok: false, status: 409, error: SECTOR_ARCHIVED_ERROR }
+  if (!sector) return { ok: false, status: 404, error: say("sector.notFound") }
+  if (sector.archivedAt) return { ok: false, status: 409, error: say("sector.archived") }
   return { ok: true, value: { name: sector.name } }
 }
 

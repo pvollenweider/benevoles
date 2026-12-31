@@ -28,7 +28,7 @@ export function isReservedEventSlug(slug: string): boolean {
   return RESERVED_EVENT_SLUGS.has(slug.trim().toLowerCase())
 }
 
-/** The refusal shown when an event's title gives a reserved address (same tone as RESERVED_SLUG_ERROR). */
+/** The refusal shown when an event's title gives a reserved address (same tone as the organisation's own). */
 export function reservedEventSlugError(slug: string): string {
   return say("address.reserved", { slug })
 }

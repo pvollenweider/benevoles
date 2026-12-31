@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { memberWriteRefusal } from "@/lib/member-record-answer"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -12,11 +13,10 @@ import { MEMBER_NAME_MAX, MEMBER_NOTES_MAX, MEMBER_PHONE_MAX } from "@/lib/text-
 import { availabilitySchema } from "@/lib/availability"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
-import { memberWriteRefusal } from "@/lib/member-erasure"
 import { addressCorrected } from "@/lib/member-address-change"
 import { SEND_TRANSACTION_OPTIONS } from "@/lib/invitation-sending"
 import { renewMemberLinks } from "@/lib/member-address-revocation"
-import { EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from "@/lib/member-email-removal"
+import { emailRemovalRefused } from "@/lib/member-email-removal"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import type { Tx } from "@/lib/registration-capacity"
 
@@ -69,7 +69,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // has one, here and again under the row lock below.
   const newEmail = updateData.email as string | null | undefined
   if (newEmail !== undefined && emailRemovalRefused(before.email, newEmail)) {
-    return NextResponse.json({ error: EMAIL_REMOVAL_REFUSED }, { status: 400 })
+    return NextResponse.json({ error: say("emailRemoval") }, { status: 400 })
   }
 
   // Emails are unique per organisation (Volunteer_organizationId_email_key): answer a clean 409,
@@ -113,7 +113,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         return { updated, renewed }
       }, SEND_TRANSACTION_OPTIONS)
       if ("notFound" in outcome) return notFoundResponse()
-      if ("removalRefused" in outcome) return NextResponse.json({ error: EMAIL_REMOVAL_REFUSED }, { status: 400 })
+      if ("removalRefused" in outcome) return NextResponse.json({ error: say("emailRemoval") }, { status: 400 })
       if ("refused" in outcome) return NextResponse.json({ error: outcome.refused }, { status: 409 })
       volunteer = outcome.updated
       renewal = outcome.renewed

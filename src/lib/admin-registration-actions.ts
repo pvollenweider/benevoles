@@ -14,7 +14,6 @@ import type { Send } from "./notifications/types"
 import { LIVE_STATUSES, OCCUPYING_STATUSES, isUniqueViolation } from "./registration-capacity"
 import { SECTOR_LEADER_ADMIN_SELECT } from "./admin-row-selects"
 import { lockEventSectors, lockSector } from "./sector-adoption"
-import { SECTOR_NOT_FOUND_ERROR } from "./sectors"
 import { leaderInviteScope } from "./leader-scope"
 import { endSwapsIn } from "./shift-swap-server"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "./attendance-state"
@@ -355,7 +354,7 @@ export async function addSectorLeader(
       if (!event) return { refused: { httpStatus: 404 as const, error: common("notFound") } }
       if (!event.sectorsAdoptedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_UNAVAILABLE_ERROR } }
       const sector = await lockSector(tx, ctx.event.id, sectorId)
-      if (!sector) return { refused: { httpStatus: 404 as const, error: SECTOR_NOT_FOUND_ERROR } }
+      if (!sector) return { refused: { httpStatus: 404 as const, error: say("sector.notFound") } }
       if (sector.archivedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_ARCHIVED_ERROR } }
       sectorName = sector.name
     }

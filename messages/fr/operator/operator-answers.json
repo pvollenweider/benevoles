@@ -6,7 +6,8 @@
   "slug": {
     "invalid": "Slug invalide (lettres minuscules, chiffres, tirets, sans tiret en début/fin).",
     "taken": "Ce slug est déjà utilisé.",
-    "reserved": "Ce slug est réservé."
+    "reserved": "Ce slug est réservé.",
+    "reservedByService": "Cette adresse est réservée par le service. Choisissez-en une autre."
   },
   "inactivity": {
     "none": "Indiquez un report ou une exclusion.",
@@ -61,5 +62,16 @@
   "backup": {
     "title": "{site} : {job} à vérifier",
     "message": "{detail} Page de santé : {url}"
+  },
+  "suspension": {
+    "oneAction": "Une seule action à la fois : suspendre ou (ré)activer.",
+    "already": "Cette organisation est déjà suspendue.",
+    "reason": "Indiquez la raison de la suspension ({min} à {max} caractères).",
+    "none": "Cette organisation n'est pas suspendue.",
+    "liftFirst": "Organisation suspendue : levez d'abord la suspension."
+  },
+  "beta": {
+    "list": "Indiquez la liste des fonctions à ouvrir.",
+    "unknown": "Cette fonction n'existe pas ou n'est pas disponible dans cette version."
   }
 }

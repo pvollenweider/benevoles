@@ -23,9 +23,9 @@ afterEach(() => {
 
 describe("MemberDeleteAction — ineligible record", () => {
   it("shows the reason in words instead of a button", () => {
-    render(<MemberDeleteAction memberId="vol-1" memberName="Julie Martin" deletion={{ eligible: false, reason: "Cette fiche est encore active. Désactivez-la d'abord." }} />)
+    render(<MemberDeleteAction memberId="vol-1" memberName="Julie Martin" deletion={{ eligible: false, reason: "active" }} />)
     expect(screen.queryByRole("button", { name: /Supprimer/ })).toBeNull()
-    expect(screen.getByText(/encore active/)).toBeInTheDocument()
+    expect(screen.getByText("Suppression impossible. Cette fiche est encore active. Désactivez-la d'abord.")).toBeInTheDocument()
   })
 })
 

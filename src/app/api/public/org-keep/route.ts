@@ -7,7 +7,7 @@ import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
-import { INVALID_KEEP_LINK, keepLinkValid, keepUpdate } from "@/lib/org-keep"
+import { keepLinkValid, keepUpdate } from "@/lib/org-keep"
 import { clearProcedure } from "@/lib/org-inactivity-clear"
 
 const say = frenchAnswers("accountAnswers")
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   if (!rl.ok) return tooManyRequestsResponse(say("space.tooMany"))
 
   const { token } = await req.json().catch(() => ({}))
-  if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: INVALID_KEEP_LINK }, { status: 400 })
+  if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: say("keepLink") }, { status: 400 })
 
   const now = new Date()
   const outcome = await prisma.$transaction(async (tx) => {
@@ -54,6 +54,6 @@ export async function POST(req: Request) {
     return { organizationName: link.organization.name }
   })
 
-  if (!outcome) return NextResponse.json({ error: INVALID_KEEP_LINK }, { status: 400 })
+  if (!outcome) return NextResponse.json({ error: say("keepLink") }, { status: 400 })
   return NextResponse.json({ ok: true, organizationName: outcome.organizationName })
 }

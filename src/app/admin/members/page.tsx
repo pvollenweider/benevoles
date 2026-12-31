@@ -11,7 +11,6 @@ import { addressHash } from "@/lib/notifications/smtp-outcome"
 import { env } from "@/lib/env"
 import { countDuplicatePairs } from "@/lib/member-duplicates-data"
 import { loadMemberDeletionFacts } from "@/lib/member-deletion-data"
-import { MEMBER_DELETION_REASON } from "@/lib/member-deletion"
 import { memberRecordState } from "@/lib/member-record-state"
 import HelpLink from "@/components/admin/HelpLink"
 import InviteToEventMenu from "@/components/admin/InviteToEventMenu"
@@ -105,7 +104,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           lastShiftDate,
           lastPresenceDate,
           addressStatus: serializeAddressStatus(addressStatuses.get(v.id) ?? { kind: "ok" }),
-          deletion: deletionFacts.get(v.id)?.eligibility ?? { eligible: false, reason: MEMBER_DELETION_REASON.active },
+          deletion: deletionFacts.get(v.id)?.eligibility ?? { eligible: false, reason: "active" },
           registrationCount: deletionFacts.get(v.id)?.registrationCount ?? 0,
           record: memberRecordState(v, byId, timeZone),
         }

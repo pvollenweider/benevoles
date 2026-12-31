@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { scheduleSchema } from "@/lib/targeted-message-schema"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
@@ -12,7 +13,7 @@ import { MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
 import { buildTargetedMessage, sectorAudienceAvailable, SECTOR_AUDIENCE_NOT_FOUND } from "@/lib/targeted-message-build"
 import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
 import { sendProblems } from "@/lib/message-template"
-import { formatScheduledFor, scheduledInstant, scheduleProblem, scheduleSchema } from "@/lib/scheduled-message"
+import { formatScheduledFor, scheduledInstant, scheduleProblem } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
 import { frenchMessageVariables } from "@/lib/message-variables-answer"
 

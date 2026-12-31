@@ -139,7 +139,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
             : <p key={w.key} className="text-xs text-amber-900 mt-0.5"><span className="font-semibold">{t("row.heavy")}</span> {workloadFactText(w.fact, tWorkload, "organiser")}</p>
         ))}
         {contactPhoneLines(reg).map((l) => (
-          <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${l.note} : ` : ""}{l.phone}</p>
+          <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${t(`phoneNotes.${l.note}`)} : ` : ""}{l.phone}</p>
         ))}
         {hasAvailability(reg.volunteer) && <p className="text-xs text-gray-700"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(tShared, reg.volunteer)}</p>}
         {reg.comment && <p className="text-xs text-gray-700 italic mt-0.5">{t("row.comment", { comment: reg.comment })}</p>}

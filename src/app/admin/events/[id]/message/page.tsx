@@ -119,7 +119,7 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   const opened = typeof q.brouillon === "string" ? drafts.find((d) => d.id === q.brouillon) ?? null : null
   const openedAudience = opened ? draftAudience(t, opened.audience, choices) : null
   // « Envoyer par email » on a note of the organisation (#1928): its text and its poste, to reread.
-  const note = typeof q.mot === "string" && !opened ? noteMessage(await readPosteNote(ctx.db, event.id, q.mot, now), roles, MESSAGE_SUBJECT_MAX) : undefined
+  const note = typeof q.mot === "string" && !opened ? noteMessage(t, await readPosteNote(ctx.db, event.id, q.mot, now), roles, MESSAGE_SUBJECT_MAX) : undefined
   const noteAudience = note && !note.gone && !note.posteGone ? { kind: "role" as const, roleName: note.roleName } : null
   const draftItems = assistantDraftItems(t, tMessage, drafts, choices, timeZone, opened?.id ?? null)
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { messageSchema } from "@/lib/targeted-message-schema"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -10,7 +11,7 @@ import { render } from "@/lib/notifications/templates"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
 import { BULK_SEND_TRANSACTION } from "@/lib/notifications/bulk-send-transaction"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { messagePushPayload, messageSchema, MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
+import { messagePushPayload, MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
 import { buildTargetedMessage, sectorAudienceAvailable, SECTOR_AUDIENCE_NOT_FOUND } from "@/lib/targeted-message-build"
 import { renderVariables, sendProblems } from "@/lib/message-template"
 import { eventPublicUrl } from "@/lib/urls"

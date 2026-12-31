@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
-import { canPublish, PUBLICATION_REQUESTED_MESSAGE } from "@/lib/org-approval"
+import { canPublish } from "@/lib/org-approval"
 import { rateLimit } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import { plainLabel } from "@/lib/signup"
@@ -43,5 +43,5 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       }))
       .catch(reportError("publication_request.alert"))
   }
-  return NextResponse.json({ ok: true, message: PUBLICATION_REQUESTED_MESSAGE })
+  return NextResponse.json({ ok: true, message: say("publicationRequest.received") })
 }

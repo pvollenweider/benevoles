@@ -1,6 +1,7 @@
+import { decideSuspension } from "../org-suspension-decision"
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { decideSuspension, orgStatus } from "../org-suspension"
+import { orgStatus } from "../org-suspension"
 import { liftSuspensionRecap, suspendOrgRecap, toggleOrgRecap } from "../action-recap"
 
 const now = new Date("2026-10-09T10:00:00Z")

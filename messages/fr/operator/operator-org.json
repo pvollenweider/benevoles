@@ -35,7 +35,7 @@
     "sent": "Invitation renvoyée à {email}. Un nouveau lien d'activation est affiché sous le tableau ; l'ancien ne fonctionne plus.",
     "button": "Renvoyer l'invitation<span> à {email}</span>",
     "sending": "Envoi en cours…",
-    "linkText": "{notice} Valable 7 jours.",
+    "linkText": "Un nouveau lien a été généré : l'ancien ne fonctionne plus. Celui-ci est identique à celui de l'email. Valable 7 jours.",
     "notSent": "L'email n'a pas pu être envoyé.",
     "link": "Nouveau lien d'activation",
     "linkFor": "Nouveau lien d'activation pour {email}"

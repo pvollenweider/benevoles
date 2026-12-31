@@ -1,5 +1,6 @@
+import { scheduleSchema } from "../targeted-message-schema"
 import { describe, it, expect } from "vitest"
-import { formatScheduledFor, isDue, localNow, scheduledInstant, scheduledStateLabel, scheduleProblem, scheduleSchema, skipReason, SCHEDULE_STALE_CLAIM_MS } from "../scheduled-message"
+import { formatScheduledFor, isDue, localNow, scheduledInstant, scheduledStateLabel, scheduleProblem, skipReason, SCHEDULE_STALE_CLAIM_MS } from "../scheduled-message"
 import { textsOf } from "@/i18n/testing"
 
 const tMsg = textsOf("targetedMessage")

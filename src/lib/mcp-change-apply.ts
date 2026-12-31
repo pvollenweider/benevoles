@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { logEvent, type LogActor, type LogChanges } from "@/lib/event-log"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import type { NotificationPayload } from "@/lib/notifications/types"
 import { isUniqueViolation, lockShifts } from "@/lib/registration-capacity"
 import { createSectorInTx, lockEventSectors, updateSectorInTx } from "@/lib/sector-adoption"
-import { SECTOR_NAME_TAKEN_ERROR } from "@/lib/sectors"
 import { createdShiftChanges, createShiftRecord, shiftCreateSchema } from "@/lib/shift-create"
 import { SHIFT_BEFORE_UPDATE_INCLUDE, shiftUpdateProblem, updateShiftInTx, type ShiftBeforeUpdate } from "@/lib/shift-update"
 import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
@@ -19,6 +19,8 @@ import { createEventRecord } from "@/lib/event-create"
 import { localInputToUtc } from "@/lib/registration-window"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 import { compareCodeUnits } from "./sort-order"
+
+const say = frenchAnswers("planningAnswers")
 
 /**
  * Applying event changes an MCP assistant proposed (#1742, lot 5a), by an organiser in the
@@ -175,7 +177,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
     })
   } catch (e) {
     // Two sectors of one name written at once: the database's case-insensitive index refuses one.
-    if (isUniqueViolation(e)) throw new ProposalApplyError(409, SECTOR_NAME_TAKEN_ERROR)
+    if (isUniqueViolation(e)) throw new ProposalApplyError(409, say("sector.nameTaken"))
     throw e
   }
 

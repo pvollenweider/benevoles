@@ -16,6 +16,7 @@
  * imported from src/lib modules reachable by client components (see CLAUDE.md).
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { LogActor } from "./event-log"
 import { env } from "./env"
@@ -34,6 +35,7 @@ import {
   tombstoneChain,
   type ErasureCounts,
   type ErasureInput,
+  type MemberErasureReason,
 } from "./member-erasure"
 import { erasureEmailHash, registerLine } from "./member-erasure-register"
 import { ANSWER_CHANGED_ACTION, ANSWER_LOG_FIELD } from "./answer-changes"
@@ -41,6 +43,9 @@ import { endSwapsIn } from "./shift-swap-server"
 import { scrubPeopleFromRuns } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
+
+const say = frenchAnswers("memberAnswers")
+const common = frenchAnswers("commonAnswers")
 
 export class MemberErasureConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {
@@ -100,7 +105,7 @@ async function loadErasureInput(db: Db, id: string, now: Date): Promise<ErasureI
 
 export type MemberErasurePreview =
   | { eligible: true; counts: ErasureCounts }
-  | { eligible: false; reason: string; alreadyErased: boolean }
+  | { eligible: false; reason: MemberErasureReason; alreadyErased: boolean }
 
 /** What the confirmation shows (the member page). Null when the record isn't found. */
 export async function loadMemberErasurePreview(db: OrgScopedPrisma, id: string, now = new Date()): Promise<MemberErasurePreview | null> {
@@ -127,15 +132,15 @@ export async function runMemberErasure(
     // Lock first: a concurrent edit, merge, deletion or second erasure of the same record waits,
     // then sees it erased. A concurrent registration insert waits too (FK key-share lock).
     const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Volunteer" WHERE id = ${id} FOR UPDATE`
-    if (locked.length === 0) throw new MemberErasureConflictError("Non trouvé", 404)
+    if (locked.length === 0) throw new MemberErasureConflictError(common("notFound"), 404)
 
     const input = await loadErasureInput(tx as unknown as Db, id, now)
-    if (!input) throw new MemberErasureConflictError("Non trouvé", 404)
+    if (!input) throw new MemberErasureConflictError(common("notFound"), 404)
     const { member } = input
 
     const eligibility = memberErasureEligibility(member)
     if (!eligibility.eligible) {
-      if (!eligibility.alreadyErased) throw new MemberErasureConflictError(eligibility.reason, 409)
+      if (!eligibility.alreadyErased) throw new MemberErasureConflictError(say(`erasure.${eligibility.reason}`), 409)
       // Idempotent: nothing to erase again. Only make sure the register knows about it.
       const known = await tx.erasureRecord.findUnique({ where: { volunteerId: id }, select: { id: true } })
       if (!known) await tx.erasureRecord.create({ data: { organizationId, volunteerId: id, emailHash: null, erasedAt: member.erasedAt! } })
@@ -146,7 +151,7 @@ export async function runMemberErasure(
     try {
       plan = buildErasurePlan(input)
     } catch (e) {
-      if (e instanceof MemberErasureRefusedError) throw new MemberErasureConflictError(e.message, 409)
+      if (e instanceof MemberErasureRefusedError) throw new MemberErasureConflictError(say(`erasure.${e.eligibility.reason}`), 409)
       throw e
     }
 

@@ -11,11 +11,10 @@ import { prisma } from "@/lib/prisma"
 import { isValidTimeZone } from "@/lib/time-zone"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { orgBaseUrl } from "@/lib/urls"
-import { isReservedOrgSlug, RESERVED_SLUG_ERROR } from "@/lib/org-subdomain"
+import { isReservedOrgSlug } from "@/lib/org-subdomain"
 import { parseHourRateInput } from "@/lib/volunteer-hour-value"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { SWAPS_NOT_ADOPTABLE } from "@/lib/shift-swap-data"
-import { SECTORS_CLOSED_ERROR } from "@/lib/sectors"
 import { WORKLOAD_NOT_ADOPTABLE } from "@/lib/workload-policy-data"
 import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
 import { answeredProblems } from "@/lib/workload-policy-answer"
@@ -30,6 +29,7 @@ import { hourRateRefusal } from "@/lib/hour-rate-answer"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("settingsAnswers")
+const planning = frenchAnswers("planningAnswers")
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -62,7 +62,7 @@ export async function PATCH(req: Request) {
         { status: 400 },
       )
     }
-    if (isReservedOrgSlug(slug)) return NextResponse.json({ error: RESERVED_SLUG_ERROR }, { status: 400 })
+    if (isReservedOrgSlug(slug)) return NextResponse.json({ error: say("slug.reservedByService") }, { status: 400 })
 
     const current = await prisma.organization.findUnique({
       where: { id: organizationId },
@@ -132,7 +132,7 @@ export async function PATCH(req: Request) {
   // turning it off is always possible. No existing event changes.
   if (typeof body.sectorsDefault === "boolean") {
     if (body.sectorsDefault && !(await canAdoptBeta(organizationId, "sectors"))) {
-      return NextResponse.json({ error: SECTORS_CLOSED_ERROR }, { status: 403 })
+      return NextResponse.json({ error: planning("sector.closed") }, { status: 403 })
     }
     updates.sectorsDefault = body.sectorsDefault
   }

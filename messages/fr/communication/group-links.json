@@ -34,7 +34,9 @@
     "cancel": "Annuler",
     "saving": "Enregistrement…",
     "save": "Enregistrer",
-    "create": "Créer le lien"
+    "create": "Créer le lien",
+    "nameNeeded": "Donnez un nom au lien, par exemple celui du club.",
+    "rolesNeeded": "Choisissez au moins un poste."
   },
   "embed": {
     "title": "Intégrer à votre site",
@@ -67,5 +69,9 @@
     "openPage": "Ouvrir la page d'inscription<span> (ouvre dans un nouvel onglet)</span>",
     "later": "Le lien fonctionnera une fois l'événement publié. En attendant, <link>prévisualisez la page comme un bénévole</link>.",
     "groups": "Liens par groupe et intégration"
+  },
+  "stats": {
+    "none": "Aucune inscription pour l'instant",
+    "counts": "{people, plural, one {{people} personne inscrite} other {{people} personnes inscrites}}, {shifts, plural, one {{shifts} créneau} other {{shifts} créneaux}}"
   }
 }

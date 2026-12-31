@@ -1,5 +1,6 @@
+import { clockSchema } from "../shift-time-schema"
 import { describe, it, expect } from "vitest"
-import { isValidClock, clockSchema } from "../shift-time"
+import { isValidClock } from "../shift-time"
 import { crossesMidnight, fromMin, fmt, fmtRange, hourLabel, isOvernight, toMin, toMinEnd } from "../gantt-utils"
 
 describe("isValidClock", () => {

@@ -16,13 +16,14 @@ import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/
 import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { ORG_ACCOUNT_ROLE_WHERE, ORG_ROLES, ORGANIZER_ROLE } from "@/lib/permissions"
 import { apexBaseUrl } from "@/lib/urls"
-import { ADMIN_INVITE_PENDING_ERROR, canInviteAdmins } from "@/lib/org-approval"
+import { canInviteAdmins } from "@/lib/org-approval"
 import { ADMIN_INVITE_SAME_ORG_ERROR, ADMIN_INVITES_PER_DAY, adminInviteCheck } from "@/lib/admin-invitation"
 import { findAdminEmailHolder, releaseExpiredInvitation } from "@/lib/admin-invitation-server"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { rateLimit } from "@/lib/rate-limit"
 
 const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("settingsAnswers")
 
 const postSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
   const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true, outboundEmailApprovedAt: true } })
   if (!org) return notFoundResponse(common("orgUnknown"))
   // A space awaiting validation invites nobody yet (#1045): before any account or email exists.
-  if (!canInviteAdmins(org)) return NextResponse.json({ error: ADMIN_INVITE_PENDING_ERROR, code: "org_pending" }, { status: 403 })
+  if (!canInviteAdmins(org)) return NextResponse.json({ error: say("invitePending"), code: "org_pending" }, { status: 403 })
 
   // Counted before the address is looked up, whatever the outcome, so the budget also bounds
   // attempts on addresses that receive nothing.

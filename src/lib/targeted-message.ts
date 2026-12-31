@@ -32,18 +32,6 @@ export const audienceSchema = z.discriminatedUnion("kind", [
 ])
 export type Audience = z.infer<typeof audienceSchema>
 
-export const messageSchema = z.object({
-  audience: audienceSchema,
-  subject: z.string().trim().min(1, "L'objet est obligatoire.").max(MESSAGE_SUBJECT_MAX),
-  message: z.string().trim().min(1, "Le message est obligatoire.").max(MESSAGE_BODY_MAX),
-  /** Count and preview only, nothing sent. */
-  dryRun: z.boolean().optional(),
-  /** Also a push notification to the recipients' subscribed devices (#468); the email always goes. */
-  push: z.boolean().optional(),
-  /** The assistant's draft this message was opened from (#1742, lot 4): consumed when it goes. */
-  draftId: z.string().min(1).max(64).optional(),
-})
-
 export const PUSH_TITLE_MAX = 60
 export const PUSH_BODY_MAX = 120
 
@@ -57,7 +45,6 @@ export function messagePushPayload(subject: string, message: string): { title: s
   const firstLine = message.split(/\r?\n/).map((l) => l.trim()).find(Boolean) ?? ""
   return { title: clip(subject.trim(), PUSH_TITLE_MAX), body: clip(firstLine, PUSH_BODY_MAX) }
 }
-export type MessageInput = z.infer<typeof messageSchema>
 
 export type RecipientRegistration = {
   volunteerId: string

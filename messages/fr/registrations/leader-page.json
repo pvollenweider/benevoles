@@ -41,5 +41,7 @@
   "registered": "{count, plural, one {{count} inscrit} other {{count} inscrits}}",
   "waiting": "Liste d'attente",
   "phoneNote": "{note} :",
-  "comment": "Commentaire écrit lors de l’inscription\u00a0: «\u00a0{comment}\u00a0»"
+  "comment": "Commentaire écrit lors de l’inscription\u00a0: «\u00a0{comment}\u00a0»",
+  "headingPoste": "Responsable de poste · {name}",
+  "headingSector": "Responsable de secteur · {name}"
 }

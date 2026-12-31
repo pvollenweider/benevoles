@@ -7,14 +7,15 @@
  * rules as the shift editor. Logging stays with the caller. Editing is in shift-update.ts.
  */
 
+import { clockSchema } from "@/lib/shift-time-schema"
+import { civilDateSchema } from "@/lib/civil-date-schema"
 import { frenchAnswers } from "@/i18n/answers"
 import { z } from "zod"
 import { placeChoiceProblem } from "@/lib/places"
-import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
-import { COORDINATE_PAIR_ERROR, isCoordinatePair } from "@/lib/map-link"
+import { isDayInPeriod } from "@/lib/civil-date"
+import { isCoordinatePair } from "@/lib/map-link"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 import { minVolunteersSchema } from "@/lib/min-volunteers-schema"
-import { clockSchema, SAME_TIME_ERROR } from "@/lib/shift-time"
 import { cappedText, notBlank } from "@/lib/text-limits-schema"
 import { SHIFT_DESCRIPTION_MAX, SHIFT_INTERNAL_NOTES_MAX, SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
@@ -62,7 +63,7 @@ export const shiftCreateSchema = z.object({
    * own sector, and a different one is refused (409). Absent: as before, the poste's sector or none.
    */
   sectorId: z.string().min(1).nullable().optional(),
-}).refine((d) => d.startTime !== d.endTime, { message: SAME_TIME_ERROR, path: ["endTime"] }).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] })
+}).refine((d) => d.startTime !== d.endTime, { message: say("shift.sameTime"), path: ["endTime"] }).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
   .superRefine((d, ctx) => {
     const problem = minVolunteersProblem(d.minVolunteers, d.capacity)
     if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem), path: ["minVolunteers"] })
@@ -76,7 +77,7 @@ export type WriteProblem = { ok: false; status: number; error: string; field?: s
 export async function shiftCreateProblem(db: Db, organizationId: string, data: ShiftCreateInput): Promise<WriteProblem | null> {
   const owned = await db.event.findFirst({ where: { id: data.eventId, organizationId }, select: { id: true, startDate: true, endDate: true } })
   if (!owned) return { ok: false, status: 404, error: common("eventUnknown") }
-  if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return { ok: false, status: 400, error: SHIFT_OUTSIDE_EVENT_ERROR }
+  if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return { ok: false, status: 400, error: say("shift.outsideEvent") }
   if (data.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: data.eventId }, select: { id: true, name: true, archivedAt: true } }), data.placeId, null)
     if (placeProblem) return { ok: false, status: 400, error: frenchPlaces(`refused.${placeProblem}`), field: "placeId" }

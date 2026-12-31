@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // AdminUser isn't tenant-scoped: every read and write below is filtered by organizationId.
+import { frenchAnswers } from "@/i18n/answers"
 import { prisma } from "./prisma"
-import { isOwnerRole, lastOwnerProblem, ORG_ACCOUNT_ROLE_WHERE, ORG_TEAM_ROLE_WHERE, OWNER_ROLE, type OrgRole } from "./permissions"
+import { isOwnerRole, leavesNoOwner, ORG_ACCOUNT_ROLE_WHERE, ORG_TEAM_ROLE_WHERE, OWNER_ROLE, type OrgRole } from "./permissions"
+
+const say = frenchAnswers("settingsAnswers")
 
 /**
  * Changes to an organisation's team that can take away an owner (#469): a level change and a
@@ -19,7 +22,7 @@ export type RoleChangeResult = { ok: true; from: string; changed: boolean } | Te
 export type RemovalResult = { ok: true } | TeamChangeRefusal
 
 export const ADMIN_NOT_FOUND = "Admin introuvable."
-export const CANNOT_REMOVE_SELF = "Vous ne pouvez pas vous retirer vous-même."
+export const CANNOT_REMOVE_SELF = say("removeSelf")
 export const LAST_ACTIVE_ADMIN = "Impossible de retirer le dernier organisateur actif."
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,7 +54,7 @@ export async function changeAdminRole(
     const target = await tx.adminUser.findFirst({ where: { id, organizationId, ...ORG_TEAM_ROLE_WHERE }, select: { id: true, role: true, isActive: true } })
     if (!target) return { ok: false, status: 404, error: ADMIN_NOT_FOUND }
     if (target.role === role) return { ok: true, from: target.role, changed: false }
-    const problem = lastOwnerProblem({ targetIsActiveOwner: target.isActive && isOwnerRole(target.role), nextRole: role, owners: await countOwners(tx, organizationId) })
+    const problem = leavesNoOwner({ targetIsActiveOwner: target.isActive && isOwnerRole(target.role), nextRole: role, owners: await countOwners(tx, organizationId) }) ? say("lastOwner") : null
     if (problem) return { ok: false, status: 400, error: problem }
     await tx.adminUser.update({ where: { id }, data: { role } })
     return { ok: true, from: target.role, changed: true }
@@ -72,7 +75,7 @@ export async function removeOrgAdmin(
     if (target.isActive && (await tx.adminUser.count({ where: { organizationId, isActive: true, ...ORG_ACCOUNT_ROLE_WHERE } })) <= 1) {
       return { ok: false, status: 400, error: LAST_ACTIVE_ADMIN }
     }
-    const problem = lastOwnerProblem({ targetIsActiveOwner: target.isActive && isOwnerRole(target.role), nextRole: null, owners: await countOwners(tx, organizationId) })
+    const problem = leavesNoOwner({ targetIsActiveOwner: target.isActive && isOwnerRole(target.role), nextRole: null, owners: await countOwners(tx, organizationId) }) ? say("lastOwner") : null
     if (problem) return { ok: false, status: 400, error: problem }
     await tx.adminUser.delete({ where: { id } })
     return { ok: true }

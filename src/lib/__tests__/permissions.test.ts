@@ -4,7 +4,7 @@ import path from "node:path"
 import { handlerBodies } from "@/__tests__/helpers/route-handlers"
 import { ADMIN_ROLES } from "../statuses"
 import { PRODUCT_UPDATE_RECIPIENT_WHERE } from "../product-update-recipients"
-import { FRONT_DESK_BULK_ACTIONS, FRONT_DESK_ROLE, FRONT_DESK_ROUTES, hasLevel, isFrontDeskBulkAction, isFrontDeskRole, isOrgAccountRole, isOwnerRole, lastOwnerProblem, ORG_ACCOUNT_ROLE_WHERE, ORG_ROLES, PERMISSIONS, PUBLIC_ADMIN_ROUTES } from "../permissions"
+import { FRONT_DESK_BULK_ACTIONS, FRONT_DESK_ROLE, FRONT_DESK_ROUTES, hasLevel, isFrontDeskBulkAction, isFrontDeskRole, isOrgAccountRole, isOwnerRole, leavesNoOwner, ORG_ACCOUNT_ROLE_WHERE, ORG_ROLES, PERMISSIONS, PUBLIC_ADMIN_ROUTES } from "../permissions"
 import team from "../../../messages/fr/settings/team.json"
 
 // Two admin levels (#469): Propriétaire and Organisateur.
@@ -98,13 +98,13 @@ describe("front-desk role", () => {
   })
 })
 
-describe("lastOwnerProblem", () => {
+describe("leavesNoOwner", () => {
   it("never leaves the organisation without an active owner", () => {
-    expect(lastOwnerProblem({ targetIsActiveOwner: true, nextRole: "organizer", owners: 1 })).toMatch(/au moins un propriétaire/)
-    expect(lastOwnerProblem({ targetIsActiveOwner: true, nextRole: null, owners: 1 })).toMatch(/au moins un propriétaire/)
-    expect(lastOwnerProblem({ targetIsActiveOwner: true, nextRole: "organizer", owners: 2 })).toBeNull()
-    expect(lastOwnerProblem({ targetIsActiveOwner: false, nextRole: null, owners: 1 })).toBeNull()
-    expect(lastOwnerProblem({ targetIsActiveOwner: true, nextRole: "admin", owners: 1 })).toBeNull()
+    expect(leavesNoOwner({ targetIsActiveOwner: true, nextRole: "organizer", owners: 1 })).toBe(true)
+    expect(leavesNoOwner({ targetIsActiveOwner: true, nextRole: null, owners: 1 })).toBe(true)
+    expect(leavesNoOwner({ targetIsActiveOwner: true, nextRole: "organizer", owners: 2 })).toBe(false)
+    expect(leavesNoOwner({ targetIsActiveOwner: false, nextRole: null, owners: 1 })).toBe(false)
+    expect(leavesNoOwner({ targetIsActiveOwner: true, nextRole: "admin", owners: 1 })).toBe(false)
   })
 })
 

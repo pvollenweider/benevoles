@@ -68,7 +68,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   ])
   const status = statuses.get(member.id) ?? { kind: "ok" as const }
   const statusSentence = addressStatusSentence(tShared, status, fmtDay)
-  const deletion = (await loadMemberDeletionEligibility(ctx.db, member.id)) ?? { eligible: false as const, reason: t("notFound") }
+  const deletion = (await loadMemberDeletionEligibility(ctx.db, member.id)) ?? { eligible: false as const, reason: "notFound" as const }
   // Erasure of personal data (#516): the counts of the confirmation's recap, or why it can't apply.
   const erasurePreview = await loadMemberErasurePreview(ctx.db, member.id)
   const erasedRow = await ctx.db.volunteer.findFirst({ where: { id: member.id }, select: { erasedAt: true } })
@@ -77,7 +77,7 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
     ? { kind: "erased", erasedAt: erasedRow!.erasedAt!.toISOString() }
     : erasurePreview?.eligible
       ? { kind: "eligible", counts: erasurePreview.counts }
-      : { kind: "refused", reason: erasurePreview && !erasurePreview.eligible ? erasurePreview.reason : t("notFound") }
+      : { kind: "refused", reason: erasurePreview && !erasurePreview.eligible ? erasurePreview.reason : "notFound" as const }
   // Long absences (#1923, lot 5c): none for an erased or absorbed record, which has no future.
   const now = new Date()
   const absences = !erased && !merged ? await currentAbsences({ volunteerId: member.id, organizationId: ctx.organizationId }, timeZone, now) : []

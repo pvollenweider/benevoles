@@ -1,5 +1,6 @@
+import { milestoneTitleSchema, milestoneDueDateSchema } from "../milestone-schema"
 import { describe, it, expect } from "vitest"
-import { daysUntilDue, dueDateInputValue, eligibleOwnerWhere, isEligibleMilestoneOwner, isMilestoneOverdue, milestoneChanges, milestoneDueDateSchema, milestoneReminderDue, milestoneTitleSchema, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput } from "../milestones"
+import { daysUntilDue, dueDateInputValue, eligibleOwnerWhere, isEligibleMilestoneOwner, isMilestoneOverdue, milestoneChanges, milestoneReminderDue, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput } from "../milestones"
 import { textsOf } from "@/i18n/testing"
 
 const tHome = textsOf("eventHome")

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
@@ -51,7 +52,7 @@ describe("memberErasureEligibility (#516)", () => {
   it("never a merge tombstone: erase the kept record instead", () => {
     const r = memberErasureEligibility({ mergedIntoId: "vol-2", erasedAt: null })
     expect(r).toMatchObject({ eligible: false, alreadyErased: false })
-    if (!r.eligible) expect(r.reason).toMatch(/fusionnée/)
+    if (!r.eligible) expect(frenchAnswers("memberAnswers")(`erasure.${r.reason}`)).toBe("C'est une fiche fusionnée dans une autre : effacez les données de la fiche conservée.")
   })
 })
 
@@ -202,10 +203,10 @@ describe("eraseMemberRecap (#516)", () => {
 
 describe("memberWriteRefusal: tombstones are never registered or edited", () => {
   it("refuses an erased record and a merge tombstone, and lets a live record through", async () => {
-    const { memberWriteRefusal, MEMBER_TOMBSTONE_WRITE } = await import("@/lib/member-erasure")
-    expect(memberWriteRefusal({ erasedAt: new Date(), mergedIntoId: null })).toBe(MEMBER_TOMBSTONE_WRITE.erased)
-    expect(memberWriteRefusal({ erasedAt: null, mergedIntoId: "mem-kept" })).toBe(MEMBER_TOMBSTONE_WRITE.merged)
-    expect(memberWriteRefusal({ erasedAt: new Date(), mergedIntoId: "mem-kept" })).toBe(MEMBER_TOMBSTONE_WRITE.erased)
+    const { memberWriteRefusal } = await import("@/lib/member-record-answer")
+    expect(memberWriteRefusal({ erasedAt: new Date(), mergedIntoId: null })).toBe("Les données personnelles de cette fiche ont été effacées : elle ne peut plus être inscrite ni modifiée.")
+    expect(memberWriteRefusal({ erasedAt: null, mergedIntoId: "mem-kept" })).toBe("Cette fiche a été fusionnée dans une autre : inscrivez ou modifiez la fiche conservée.")
+    expect(memberWriteRefusal({ erasedAt: new Date(), mergedIntoId: "mem-kept" })).toBe("Les données personnelles de cette fiche ont été effacées : elle ne peut plus être inscrite ni modifiée.")
     expect(memberWriteRefusal({ erasedAt: null, mergedIntoId: null })).toBeNull()
   })
 })

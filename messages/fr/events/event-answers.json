@@ -26,12 +26,38 @@
   "alreadyApproved": "Votre espace est validé : vous pouvez publier.",
   "publicationRequest": {
     "title": "Demande de publication",
-    "message": "{organisation} demande à publier « {event} » : son espace attend une validation."
+    "message": "{organisation} demande à publier « {event} » : son espace attend une validation.",
+    "received": "Votre espace est prêt ! Vous pouvez immédiatement préparer votre événement. Sa publication et l'envoi d'invitations seront possibles après une courte vérification de votre inscription. Vous recevrez un email dès que votre espace sera activé."
   },
   "questions": {
     "max": "{max} questions au plus par événement.",
     "notFound": "Question introuvable",
-    "changed": "La liste des questions a changé : rechargez la page."
+    "changed": "La liste des questions a changé : rechargez la page.",
+    "followUp": {
+      "type": "La question de suivi « {question} » dépend de cette question : elle doit rester une question Oui / non ou à choix.",
+      "choices": "La question de suivi « {question} » s''affiche pour {choices} : {count, plural, one {ce choix ne peut pas être retiré} other {ces choix ne peuvent pas être retirés}}."
+    },
+    "locked": {
+      "type": "Cette question a déjà des réponses : son type ne peut plus changer. Créez-en une nouvelle.",
+      "min": "Un bénévole a répondu {answer} : le minimum ne peut pas dépasser {answer}.",
+      "max": "Un bénévole a répondu {answer} : le maximum ne peut pas être inférieur à {answer}.",
+      "choices": "Des bénévoles ont choisi {choices} : ces choix ne peuvent pas être retirés."
+    },
+    "label": "La question est obligatoire.",
+    "bounds": {
+      "min": {
+        "whole": "Le minimum doit être un nombre entier.",
+        "negative": "Le minimum ne peut pas être négatif.",
+        "tooBig": "Le minimum ne peut pas dépasser {max}."
+      },
+      "max": {
+        "whole": "Le maximum doit être un nombre entier.",
+        "negative": "Le maximum ne peut pas être négatif.",
+        "tooBig": "Le maximum ne peut pas dépasser {max}."
+      }
+    },
+    "twoChoices": "Donnez au moins deux choix.",
+    "order": "Le maximum doit être au moins égal au minimum."
   },
   "workload": {
     "person": "Personne introuvable sur cet événement.",
@@ -49,5 +75,23 @@
   "untitled": {
     "event": "Événement",
     "newEvent": "Nouvel événement"
-  }
+  },
+  "condition": {
+    "question": "Choisissez une question pour ces réponses.",
+    "unknown": "Cette question n'existe pas dans cet événement.",
+    "type": "La question choisie doit être à choix (oui/non, choix unique ou choix multiple).",
+    "scope": "La question choisie doit être posée à tous les bénévoles, pas à certains postes ni en question de suivi.",
+    "answers": "Choisissez au moins une réponse acceptée.",
+    "notAChoice": "La réponse « {answer} » ne fait pas partie des choix de la question.",
+    "keep": {
+      "type": "Le poste {roles} dépend de cette question : elle doit rester une question à choix.",
+      "followUp": "Le poste {roles} dépend de cette question : elle ne peut pas devenir une question de suivi.",
+      "scope": "Le poste {roles} dépend de cette question : elle doit rester posée à tous les bénévoles.",
+      "deletion": "Le poste {roles} dépend de cette question : retirez d'abord sa condition d'accès.",
+      "choice": "Le poste « {role} » dépend de la réponse « {answer} » : elle ne peut pas être retirée des choix."
+    }
+  },
+  "publicationPending": "Votre espace est en attente de validation : la publication sera possible dès qu'il sera activé. Vous recevrez un email.",
+  "milestoneOwner": "Choisissez qui s'en occupe parmi les membres actifs de l'équipe.",
+  "windowOrder": "La fermeture des inscriptions doit venir après leur ouverture."
 }

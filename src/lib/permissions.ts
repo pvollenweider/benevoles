@@ -16,9 +16,6 @@ export const ORGANIZER_ROLE = "organizer"
 export const ORG_ROLES = [OWNER_ROLE, ORGANIZER_ROLE] as const
 export type OrgRole = (typeof ORG_ROLES)[number]
 
-
-export const OWNER_ONLY_MESSAGE = "Réservé aux propriétaires de l'organisation. Demandez à un propriétaire de le faire."
-
 /** Whether a session role reaches a level. The super admin has every right; unknown roles none. */
 export function hasLevel(role: string | null | undefined, level: Level): boolean {
   if (role === "super_admin" || role === OWNER_ROLE) return true
@@ -280,13 +277,9 @@ export const isFrontDeskBulkAction = (action: string): boolean => (FRONT_DESK_BU
 export const PUBLIC_ADMIN_ROUTES = ["accept-invite", "two-factor"]
 
 /**
- * Why a change to the team can't be made: an organisation always keeps at least one active owner.
- * `owners` is the number of active owners now.
+ * Whether a change to the team would leave the organisation without an active owner: it always
+ * keeps at least one. `owners` is the number of active owners now.
  */
-export function lastOwnerProblem(change: { targetIsActiveOwner: boolean; nextRole: string | null; owners: number }): string | null {
-  const stillOwner = change.nextRole === OWNER_ROLE
-  if (change.targetIsActiveOwner && !stillOwner && change.owners <= 1) {
-    return "L'organisation doit garder au moins un propriétaire actif. Nommez d'abord un autre propriétaire."
-  }
-  return null
+export function leavesNoOwner(change: { targetIsActiveOwner: boolean; nextRole: string | null; owners: number }): boolean {
+  return change.targetIsActiveOwner && change.nextRole !== OWNER_ROLE && change.owners <= 1
 }

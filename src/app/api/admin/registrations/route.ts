@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { birthDateSchema } from "@/lib/civil-date-schema"
+import { memberWriteRefusal } from "@/lib/member-record-answer"
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
-import { birthDateSchema } from "@/lib/civil-date"
+
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
@@ -27,7 +29,6 @@ import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "@/
 import type { ShiftOverrideNeed } from "@/lib/shift-override"
 import { cancelledShiftMessage, overrideLogValue } from "@/lib/shift-override-answer"
 import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
-import { memberWriteRefusal } from "@/lib/member-erasure"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX } from "@/lib/signup-limits"
 

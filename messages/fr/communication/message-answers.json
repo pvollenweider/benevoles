@@ -49,5 +49,17 @@
     "tooLate": "Trop tard : ce message est déjà parti ou a déjà été annulé."
   },
   "sectorUnknown": "Secteur introuvable dans cet événement.",
-  "draftGone": "Ce brouillon a déjà été envoyé, programmé ou supprimé. Rechargez la page."
+  "draftGone": "Ce brouillon a déjà été envoyé, programmé ou supprimé. Rechargez la page.",
+  "form": {
+    "subject": "L'objet est obligatoire.",
+    "message": "Le message est obligatoire.",
+    "date": "La date d'envoi est obligatoire.",
+    "time": "L'heure d'envoi est obligatoire."
+  },
+  "groupLink": {
+    "name": "Donnez un nom au lien, par exemple celui du club.",
+    "nameTooLong": "Le nom fait {max} caractères au plus.",
+    "roles": "Choisissez au moins un poste.",
+    "nameTaken": "Un autre lien de cet événement porte déjà ce nom : choisissez-en un autre."
+  }
 }

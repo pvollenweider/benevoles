@@ -29,12 +29,16 @@ type Texts = ReturnType<typeof useTranslations<"requestErrors">>
 /** A same-task refill may be coalesced by the browser and stay silent; a little later it is a new change. */
 const ALERT_REFILL_MS = 100
 
-export type SubmitOutcome<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number | null; /** What was refused, when the API names it (`{ error, code }`). */ code?: string }
+export type SubmitOutcome<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number | null; /** What was refused, when the API names it (`{ error, code }`). */ code?: string; /** The field it is about, when the API names it (`{ error, field }`). */ field?: string }
 
-async function refusalOf(res: Response, fallback: string): Promise<{ error: string; code?: string }> {
+async function refusalOf(res: Response, fallback: string): Promise<{ error: string; code?: string; field?: string }> {
   const data = await res.json().catch(() => ({}))
   const error = typeof data?.error === "string" && data.error.trim() ? data.error : fallback
-  return typeof data?.code === "string" ? { error, code: data.code } : { error }
+  return {
+    error,
+    ...(typeof data?.code === "string" ? { code: data.code } : {}),
+    ...(typeof data?.field === "string" ? { field: data.field } : {}),
+  }
 }
 
 /** Reads `{ error }` from a failed response, with a fallback. */

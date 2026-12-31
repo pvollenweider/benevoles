@@ -184,5 +184,9 @@
     "plain": "Convention acceptée le {day} à {time}",
     "current": "Convention acceptée le {day} à {time} (version en vigueur)",
     "previous": "Convention acceptée le {day} à {time} (version précédente, empreinte {hash})"
+  },
+  "phoneNotes": {
+    "signup": "Numéro indiqué lors de l’inscription (non vérifié)",
+    "profile": "Numéro de la fiche membre"
   }
 }

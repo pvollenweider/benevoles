@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
 import {
-  coveredRoleNames, leaderCoversRole, leaderInviteScope, leaderPageHeading, leaderRoleNamesOf, leaderScopeOf,
-  leadersToNotify, leaderTitle, posteSectorsOf, scopeRoleNames,
+  coveredRoleNames, leaderCoversRole, leaderInviteScope, leaderRoleNamesOf, leaderScopeOf,
+  leadersToNotify, posteSectorsOf, scopeRoleNames,
 } from "@/lib/leader-scope"
+import { leaderPageHeading } from "@/lib/leader-answer"
 
 // #1169: an event with a sector « Parking » (Nord, Sud, École), a sector « Accueil » archived, and
 // a poste « Bar » without sector.
@@ -92,16 +93,13 @@ describe("leadersToNotify (#1169)", () => {
 })
 
 describe("leader labels (owner decision 2026-10-26)", () => {
-  it("without sectors, nothing renamed: « Responsable · Bar » and no per-leader title", () => {
+  it("without sectors, nothing renamed: « Responsable · Bar »", () => {
     expect(leaderPageHeading("Bar", "poste", false)).toBe("Responsable · Bar")
-    expect(leaderTitle(nordLeader, false)).toBeNull()
   })
 
   it("with sectors adopted, « Responsable de poste » and « Responsable de secteur »", () => {
     expect(leaderPageHeading("Parking Nord", "poste", true)).toBe("Responsable de poste · Parking Nord")
     expect(leaderPageHeading("Parking", "sector", true)).toBe("Responsable de secteur · Parking")
-    expect(leaderTitle(nordLeader, true)).toBe("Responsable de poste")
-    expect(leaderTitle(parkingLeader, true)).toBe("Responsable de secteur")
   })
 
   it("the emails name the poste, or the sector with its kind", () => {

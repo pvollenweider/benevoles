@@ -1,5 +1,6 @@
+import { civilDateSchema, birthDateSchema, shiftsOutsidePeriodError } from "../civil-date-schema"
 import { describe, it, expect } from "vitest"
-import { birthDateSchema, civilDateSchema, isCivilDate, isDayInPeriod, isOrderedPeriod, isPlausibleBirthDate, shiftsOutsidePeriodError } from "../civil-date"
+import { isCivilDate, isDayInPeriod, isOrderedPeriod, isPlausibleBirthDate } from "../civil-date"
 
 // Calendar dates as the API accepts them (audit: invalid birth dates bypassed the minimum age).
 describe("civil dates", () => {

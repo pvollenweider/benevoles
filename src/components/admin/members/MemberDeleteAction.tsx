@@ -8,12 +8,13 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { deleteMemberRecap } from "@/lib/action-recap"
-import { memberDeletionBlockedText, type MemberDeletionEligibility } from "@/lib/member-deletion"
+import type { MemberDeletionEligibility } from "@/lib/member-deletion"
+import { RETENTION_DAYS } from "@/lib/retention"
 
 type Props = {
   memberId: string
   memberName: string
-  deletion: MemberDeletionEligibility
+  deletion: MemberDeletionEligibility | { eligible: false; reason: "notFound" }
 }
 
 /**
@@ -31,7 +32,7 @@ export default function MemberDeleteAction({ memberId, memberName, deletion }: P
   const [error, setError] = useState<string | null>(null)
 
   if (!deletion.eligible) {
-    return <p className="text-sm text-gray-700 mt-2">{memberDeletionBlockedText(deletion.reason)}</p>
+    return <p className="text-sm text-gray-700 mt-2">{t(`delete.blocked.${deletion.reason}`, { days: String(RETENTION_DAYS.mergedMemberTombstone) })}</p>
   }
 
   async function runDelete() {

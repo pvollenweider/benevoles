@@ -120,7 +120,3 @@ export type AdminShiftLink = {
   acceptsAfterClose: boolean
   registrations: number
 }
-
-/** Refused creation for a role assigned by the organisation only: it has no public link. */
-export const SHIFT_SHARE_ASSIGNED_ONLY_ERROR =
-  "Ce poste est attribué par l'organisation uniquement : il n'a pas de lien public."

@@ -22,22 +22,12 @@
  * for every client component that imports this module.
  */
 
-import { RETENTION_DAYS } from "./retention"
+/** Why a member can't be deleted: the code of a sentence (`delete.blocked` of memberActivity, `deletion` of memberAnswers). */
+export type MemberDeletionReason = "tombstone" | "active" | "hasRegistrations"
 
 export type MemberDeletionEligibility =
   | { eligible: true }
-  | { eligible: false; reason: string }
-
-export const MEMBER_DELETION_REASON = {
-  tombstone: `C'est une fiche fusionnée : elle est supprimée automatiquement ${RETENTION_DAYS.mergedMemberTombstone} jours après la fusion.`,
-  active: "Cette fiche est encore active. Désactivez-la d'abord.",
-  hasRegistrations: "Cette fiche a des inscriptions, quel que soit leur statut : elles doivent rester dans l'historique des événements.",
-} as const
-
-/** What the member page says when the member can't be deleted: a sentence, then the reason (a sentence too). */
-export function memberDeletionBlockedText(reason: string): string {
-  return `Suppression impossible. ${reason}`
-}
+  | { eligible: false; reason: MemberDeletionReason }
 
 export interface MemberDeletionSubject {
   active: boolean
@@ -62,8 +52,8 @@ export function memberDeletionEligibility(
   registrationCount: number,
   options: MemberDeletionOptions = {},
 ): MemberDeletionEligibility {
-  if (member.mergedIntoId) return { eligible: false, reason: MEMBER_DELETION_REASON.tombstone }
-  if (member.active && !options.allowActive) return { eligible: false, reason: MEMBER_DELETION_REASON.active }
-  if (registrationCount > 0) return { eligible: false, reason: MEMBER_DELETION_REASON.hasRegistrations }
+  if (member.mergedIntoId) return { eligible: false, reason: "tombstone" }
+  if (member.active && !options.allowActive) return { eligible: false, reason: "active" }
+  if (registrationCount > 0) return { eligible: false, reason: "hasRegistrations" }
   return { eligible: true }
 }

@@ -7,7 +7,7 @@ import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
-import { INVALID_REACTIVATION_LINK, SELF_REACTIVATION_WHERE, reactivationLinkValid, reactivationUpdate } from "@/lib/org-reactivation"
+import { SELF_REACTIVATION_WHERE, reactivationLinkValid, reactivationUpdate } from "@/lib/org-reactivation"
 import { isOrgAccountRole } from "@/lib/permissions"
 
 const say = frenchAnswers("accountAnswers")
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (!rl.ok) return tooManyRequestsResponse(say("space.tooMany"))
 
   const { token } = await req.json().catch(() => ({}))
-  if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: INVALID_REACTIVATION_LINK }, { status: 400 })
+  if (typeof token !== "string" || token.length < 32) return NextResponse.json({ error: say("reactivationLink") }, { status: 400 })
 
   const now = new Date()
   const tokenHash = hashToken(token)
@@ -68,6 +68,6 @@ export async function POST(req: Request) {
     return { organizationName: admin.organization!.name }
   })
 
-  if (!outcome) return NextResponse.json({ error: INVALID_REACTIVATION_LINK }, { status: 400 })
+  if (!outcome) return NextResponse.json({ error: say("reactivationLink") }, { status: 400 })
   return NextResponse.json({ ok: true, organizationName: outcome.organizationName })
 }

@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { PUBLICATION_PENDING_ERROR } from "@/lib/org-approval"
 import { isPublishing, publishBlocker, PUBLISH_WITHOUT_SHIFT_ERROR } from "@/lib/event-publish"
 
 const requireOrgSessionMock = vi.hoisted(() => vi.fn())
@@ -57,7 +56,7 @@ describe("PATCH /api/admin/events/[id] — publication rule", () => {
     const { PATCH } = await import("@/app/api/admin/events/[id]/route")
     const res = await PATCH(patch({ publicStatus: "published" }), params)
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ error: PUBLICATION_PENDING_ERROR, code: "publication_pending" })
+    expect(await res.json()).toEqual({ error: "Votre espace est en attente de validation : la publication sera possible dès qu'il sera activé. Vous recevrez un email.", code: "publication_pending" })
     expect(update).not.toHaveBeenCalled()
     // Other edits still go through.
     const edit = await PATCH(patch({ title: "Fête 2027" }), params)

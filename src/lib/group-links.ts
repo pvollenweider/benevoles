@@ -13,17 +13,14 @@
  * is left, the page shows the whole event with a short notice instead.
  */
 
+import type { useTranslations } from "next-intl"
 import { trimChars, trimEndChars } from "./trim-chars"
+
+export type GroupLinksTexts = ReturnType<typeof useTranslations<"groupLinks">>
 
 /** URL parameter of a group link: `/<event>?groupe=<code>`. */
 export const GROUP_PARAM = "groupe"
 export const GROUP_LINK_NAME_MAX = 60
-export const GROUP_LINK_NAME_REQUIRED = "Donnez un nom au lien, par exemple celui du club."
-export const GROUP_LINK_NAME_TOO_LONG = `Le nom fait ${GROUP_LINK_NAME_MAX} caractères au plus.`
-export const GROUP_LINK_ROLES_REQUIRED = "Choisissez au moins un poste."
-export const GROUP_LINK_NAME_TAKEN = "Un autre lien de cet événement porte déjà ce nom : choisissez-en un autre."
-/** The refusals about the name field; any other refusal of the form is about the roles. */
-export const GROUP_LINK_NAME_ERRORS = [GROUP_LINK_NAME_REQUIRED, GROUP_LINK_NAME_TOO_LONG, GROUP_LINK_NAME_TAKEN]
 
 /** Two links of one event never share a name (case and accents of the comparison aside): the
  * volunteers' line, the admin actions and the registrations filter are told apart by it. */
@@ -155,11 +152,9 @@ export function groupLinkStats(registrations: { groupLinkId: string | null; volu
 }
 
 /** « 3 personnes inscrites, 5 créneaux », « Aucune inscription pour l'instant ». */
-export function groupLinkStatsText(stats: { registrations: number; people: number } | undefined): string {
-  if (!stats || stats.registrations === 0) return "Aucune inscription pour l'instant"
-  const p = stats.people
-  const r = stats.registrations
-  return `${p} personne${p > 1 ? "s" : ""} inscrite${p > 1 ? "s" : ""}, ${r} créneau${r > 1 ? "x" : ""}`
+export function groupLinkStatsText(t: GroupLinksTexts, stats: { registrations: number; people: number } | undefined): string {
+  if (!stats || stats.registrations === 0) return t("stats.none")
+  return t("stats.counts", { people: stats.people, shifts: stats.registrations })
 }
 
 /** Which roles of the link are no longer on the schedule (said in the admin list). */

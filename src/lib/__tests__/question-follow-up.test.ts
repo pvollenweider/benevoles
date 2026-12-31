@@ -1,9 +1,10 @@
+import { parentEditProblem } from "@/lib/question-rules"
 import { describe, it, expect } from "vitest"
 import { checkAnswers, conditionText, consistentAdditions, followUpApplies, formOrder, visibleQuestions, type Question } from "@/lib/event-questions"
 import {
   HAS_FOLLOW_UPS, PARENT_LOCKED, PARENT_NESTED, PARENT_SELF, PARENT_TYPE, PARENT_UNKNOWN, VALUES_EMPTY, VALUES_LOCKED, VALUES_UNKNOWN,
   canMove, duplicatedParent, followUpErrorField, followUpProblem, followUpText, moveInGroups, moveStatus, normalisedOrder, normalisedShowIf,
-  parentCandidates, parentEditProblem, removalLines,
+  parentCandidates, removalLines,
 } from "@/lib/question-follow-up"
 import { textsOf } from "@/i18n/testing"
 import { refusalBody } from "@/lib/question-answer"
@@ -142,6 +143,7 @@ describe("the organiser's rules", () => {
     expect(parentEditProblem({ type: "single", options: ["S", "XL"] }, f)).toBeNull()
     expect(parentEditProblem({ type: "text", options: [] }, f)).toMatch(/Oui \/ non ou à choix/)
     expect(parentEditProblem({ type: "single", options: ["M", "L"] }, f)).toBe("La question de suivi « Combien ? » s'affiche pour « S » : ce choix ne peut pas être retiré.")
+    expect(parentEditProblem({ type: "single", options: ["M"] }, [{ label: "Combien ?", showIfValues: ["S", "L"] }])).toBe("La question de suivi « Combien ? » s'affiche pour « S », « L » : ces choix ne peuvent pas être retirés.")
     expect(parentEditProblem({ type: "text", options: [] }, [])).toBeNull()
   })
 

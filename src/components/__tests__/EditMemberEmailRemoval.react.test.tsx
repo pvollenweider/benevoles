@@ -8,8 +8,10 @@ import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import { EditMemberModal } from "@/components/admin/members/MemberFormModals"
-import { EMAIL_REMOVAL_ERROR, EMAIL_REMOVAL_REFUSED } from "@/lib/member-email-removal"
 import type { Member } from "@/lib/members-list"
+
+const KEPT = "Vous pouvez corriger cette adresse email, mais pas la supprimer ici. Renseignez une adresse pour enregistrer."
+const REFUSED = "Enregistrement impossible : l'adresse email ne peut pas rester vide."
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
@@ -27,7 +29,7 @@ describe("« Modifier le membre » with an emptied email (#1587)", () => {
     const email = screen.getByRole("textbox", { name: "Email" })
     fireEvent.change(screen.getByRole("textbox", { name: "Prénom" }), { target: { value: "Nadine" } })
     fireEvent.change(email, { target: { value: "" } })
-    expect(screen.getAllByText(EMAIL_REMOVAL_REFUSED).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(KEPT).length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     expect(fetchMock).not.toHaveBeenCalled()
@@ -35,14 +37,14 @@ describe("« Modifier le membre » with an emptied email (#1587)", () => {
     expect(email).toHaveAttribute("aria-invalid", "true")
     expect(email).toHaveFocus()
     expect(screen.getByRole("textbox", { name: "Prénom" })).toHaveValue("Nadine")
-    expect(email).toHaveAccessibleDescription(`${EMAIL_REMOVAL_REFUSED} ${EMAIL_REMOVAL_ERROR}`)
+    expect(email).toHaveAccessibleDescription(`${KEPT} ${REFUSED}`)
   })
 
   it("lets a member without an address be saved with the field empty", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "mem-1" }), { status: 200, headers: { "Content-Type": "application/json" } }))
     vi.stubGlobal("fetch", fetchMock)
     render(<EditMemberModal member={member(null)} onClose={() => {}} onSaved={() => {}} />)
-    expect(screen.queryByText(EMAIL_REMOVAL_REFUSED)).toBeNull()
+    expect(screen.queryByText(KEPT)).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
   })

@@ -12,11 +12,8 @@ export function contactPhone(reg: { phone?: string | null; volunteer: { phone: s
   return reg.phone?.trim() || reg.volunteer.phone?.trim() || null
 }
 
-/** What a person reads next to a number, so that the origin is in words, never only in a colour. */
-export const PHONE_NOTE_SIGNUP = "Numéro indiqué lors de l\u2019inscription (non vérifié)"
-export const PHONE_NOTE_PROFILE = "Numéro de la fiche membre"
-
-export type ContactPhoneLine = { phone: string; note: string | null }
+/** Where a number comes from, said in words next to it (`phoneNotes` of registrationList), never only by a colour. */
+export type ContactPhoneLine = { phone: string; note: "signup" | "profile" | null }
 
 /** Country code assumed for a number written in national form (« 079 … »). The app serves Swiss associations. */
 const DEFAULT_COUNTRY_CODE = "41"
@@ -57,7 +54,7 @@ export function contactPhoneLines(reg: {
   if (!own) return profile ? [{ phone: profile, note: null }] : []
   if (reg.source === "admin_manual") return [{ phone: own, note: null }]
   if (profile && canonical(profile) === canonical(own)) return [{ phone: own, note: null }]
-  const lines: ContactPhoneLine[] = [{ phone: own, note: PHONE_NOTE_SIGNUP }]
-  if (profile) lines.push({ phone: profile, note: PHONE_NOTE_PROFILE })
+  const lines: ContactPhoneLine[] = [{ phone: own, note: "signup" }]
+  if (profile) lines.push({ phone: profile, note: "profile" })
   return lines
 }

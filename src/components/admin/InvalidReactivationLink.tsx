@@ -6,7 +6,6 @@
 import { useTranslations } from "next-intl"
 import { useEffect, useRef } from "react"
 import Link from "next/link"
-import { INVALID_REACTIVATION_LINK } from "@/lib/org-reactivation"
 
 /**
  * A « Réactiver mon espace » link that can't be used (#811), with the way to get a new one. On
@@ -20,7 +19,7 @@ export default function InvalidReactivationLink({ focus = false }: { focus?: boo
   return (
     <div className="text-center space-y-3">
       <h2 ref={ref} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">{t("expired")}</h2>
-      <p className="text-sm text-gray-700">{INVALID_REACTIVATION_LINK}</p>
+      <p className="text-sm text-gray-700">{t("reactivate.expiredText")}</p>
       <Link href="/admin/reactivate" className="text-sm text-blue-700 underline underline-offset-2">
         {t("newLink")}
       </Link>

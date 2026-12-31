@@ -39,5 +39,6 @@
     "other": "Ton inscription a été annulée",
     "moment": "le {day} à {time}"
   },
-  "alreadyDeclined": "Tu as déjà indiqué le {day} ne pas pouvoir prendre ce créneau."
+  "alreadyDeclined": "Tu as déjà indiqué le {day} ne pas pouvoir prendre ce créneau.",
+  "spaceUnavailable": "Cet espace n'est pas disponible."
 }

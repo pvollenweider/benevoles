@@ -21,7 +21,7 @@ vi.mock("next/link", () => ({
 const member = (id: string, lastName: string): Member => ({
   id, firstName: "Alice", lastName, email: `${id}@x.ch`, phone: null, tags: [], active: true,
   hoursTotal: 0, hoursAttested: 0, lastShiftDate: null, lastPresenceDate: null, notes: null,
-  addressStatus: { kind: "ok" }, deletion: { eligible: false, reason: "Cette fiche est encore active. Désactivez-la d'abord." },
+  addressStatus: { kind: "ok" }, deletion: { eligible: false, reason: "active" },
 })
 
 afterEach(() => cleanup())

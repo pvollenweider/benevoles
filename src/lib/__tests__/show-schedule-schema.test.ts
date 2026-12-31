@@ -3,7 +3,6 @@
 
 import { describe, it, expect } from "vitest"
 import { showScheduleSchema } from "../show-schedule-schema"
-import { CLOCK_ERROR } from "../shift-time"
 
 const show = { name: "Concert", date: "2026-07-04", startTime: "20:00", endTime: "22:30" }
 
@@ -20,7 +19,7 @@ describe("showScheduleSchema", () => {
   it.each(["20h", "25:99", "", "8:00", "20:60"])("refuses the start time %j with the shift time message (#1564)", (startTime) => {
     const result = showScheduleSchema.safeParse([{ ...show, startTime }])
     expect(result.success).toBe(false)
-    if (!result.success) expect(result.error.issues[0]?.message).toBe(CLOCK_ERROR)
+    if (!result.success) expect(result.error.issues[0]?.message).toBe("Heure invalide : format HH:MM, de 00:00 à 23:59. Pour un créneau qui passe minuit, saisissez une heure de fin plus petite que le début (par exemple 22:00 à 02:00).")
   })
 
   it.each(["20h", "25:99", ""])("refuses the end time %j", (endTime) => {

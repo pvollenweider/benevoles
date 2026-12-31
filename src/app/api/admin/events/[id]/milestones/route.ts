@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { milestoneTitleSchema, milestoneDueDateSchema } from "@/lib/milestone-schema"
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { z } from "zod"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { checkMilestoneOwner, MILESTONE_OWNER_SELECT } from "@/lib/milestone-owner"
-import { milestoneDueDateSchema, milestoneTitleSchema } from "@/lib/milestones"
+
 
 const postSchema = z.object({
   title: milestoneTitleSchema,

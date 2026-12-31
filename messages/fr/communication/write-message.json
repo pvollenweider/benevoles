@@ -141,5 +141,9 @@
     "intro": "Un email, à qui c'est utile : tous les inscrits, un poste, un créneau, la liste d'attente, ou les membres invités qui n'ont pas encore de créneau confirmé (ils reçoivent leur lien d'invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions.",
     "introSectors": "Un email, à qui c'est utile : tous les inscrits, un secteur, un poste, un créneau, la liste d'attente, ou les membres invités qui n'ont pas encore de créneau confirmé (ils reçoivent leur lien d'invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions."
   },
-  "addressesToVerify": "{count} {count, plural, one {destinataire a une adresse à vérifier (un précédent message lui a été définitivement refusé)} other {destinataires ont une adresse à vérifier (un précédent message leur a été définitivement refusé)}}."
+  "addressesToVerify": "{count} {count, plural, one {destinataire a une adresse à vérifier (un précédent message lui a été définitivement refusé)} other {destinataires ont une adresse à vérifier (un précédent message leur a été définitivement refusé)}}.",
+  "noteSubject": {
+    "poste": "Info pour le poste « {role} »",
+    "team": "Info pour l'équipe"
+  }
 }

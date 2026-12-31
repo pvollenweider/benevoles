@@ -7,7 +7,6 @@ import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { eventPublicUrl } from "@/lib/urls"
-import { GROUP_LINK_NAME_TAKEN } from "@/lib/group-links"
 import {
   checkRoles,
   createWithUniqueCode,
@@ -20,6 +19,7 @@ import {
 } from "@/lib/group-links-data"
 
 const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("messageAnswers")
 
 // Share links per group (#947): list and create. An event's links are its organisation's business,
 // like its pages or milestones: organiser level (src/lib/permissions.ts).
@@ -55,7 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!event) return notFoundResponse()
 
   if (await nameTaken(db, id, parsed.data.name)) {
-    return NextResponse.json({ error: GROUP_LINK_NAME_TAKEN, field: "name" }, { status: 409 })
+    return NextResponse.json({ error: say("groupLink.nameTaken"), field: "name" }, { status: 409 })
   }
 
   const live = await liveRoleNames(db, id)

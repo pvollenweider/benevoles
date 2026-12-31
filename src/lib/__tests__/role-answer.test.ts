@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { questionAnswerConditionProblem, questionAnswerConditionDeletionProblem } from "../question-rules"
+import { answerConditionSettingProblem } from "../question-rules"
 import { describe, expect, it } from "vitest"
 import {
   answerConditionProblems,
   answerConditionQuestions,
-  answerConditionSettingProblem,
   answerValuesMatch,
-  questionAnswerConditionDeletionProblem,
-  questionAnswerConditionProblem,
   reservedAnswerConditionOf,
   reservedAnswerConditions,
 } from "../role-answer"

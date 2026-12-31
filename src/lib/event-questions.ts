@@ -279,31 +279,3 @@ export function answersByVolunteer(questions: { label: string; archivedAt: Date 
 export function answerText(values: string[] | undefined): string {
   return (values ?? []).join(", ")
 }
-
-/**
- * Why an edit of a question can't be saved while it has answers: its type can't change, an option
- * somebody chose can't disappear, and the bounds of a number question can't leave out an answer
- * given (#1015). Null when the edit is safe.
- */
-export function questionChangeProblem(
-  before: { type: string; options: string[] },
-  after: { type: string; options: string[]; minValue?: number | null; maxValue?: number | null },
-  usedOptions: string[],
-  answerCount: number,
-): string | null {
-  if (answerCount === 0) return null
-  if (before.type !== after.type) return "Cette question a déjà des réponses : son type ne peut plus changer. Créez-en une nouvelle."
-  if (after.type === "number") {
-    const given = usedOptions.map(parseWholeNumber).filter((n): n is number => n !== null && !Number.isNaN(n))
-    if (given.length === 0) return null
-    const { min, max } = numberBounds(after)
-    const lowest = Math.min(...given)
-    const highest = Math.max(...given)
-    if (lowest < min) return `Un bénévole a répondu ${lowest} : le minimum ne peut pas dépasser ${lowest}.`
-    if (max !== null && highest > max) return `Un bénévole a répondu ${highest} : le maximum ne peut pas être inférieur à ${highest}.`
-    return null
-  }
-  const removed = usedOptions.filter((o) => !after.options.includes(o))
-  if (removed.length > 0) return `Des bénévoles ont choisi ${removed.map((o) => `« ${o} »`).join(", ")} : ces choix ne peuvent pas être retirés.`
-  return null
-}
