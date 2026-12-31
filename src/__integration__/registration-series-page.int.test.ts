@@ -177,6 +177,7 @@ describe.skipIf(!url)("series from the personal page (#1921)", () => {
       expect(page.status).toBe(404)
       expect(page.body).toEqual({
         error: "Inscription introuvable ou déjà annulée.",
+        reply: "notFound",
         stoppable: [{
           id: seriesId, pattern: { weekdays: [2], everyWeeks: 1, monthWeeks: [] }, roleName: "Caisse", startTime: "17:00", endTime: "20:00",
           untilDay: tuesday(4).toISOString().slice(0, 10),
@@ -187,14 +188,14 @@ describe.skipIf(!url)("series from the personal page (#1921)", () => {
       expect(await res.json()).toEqual({ cancelled: 0, kept: [] })
       expect(await statusOf(seriesId)).toBe("stopped")
       // Nothing left to stop: a link that does not work, as any other.
-      expect((await read(token)).body).toEqual({ error: "Inscription introuvable ou déjà annulée." })
+      expect((await read(token)).body).toEqual({ error: "Inscription introuvable ou déjà annulée.", reply: "notFound" })
       expect((await stop(token, seriesId)).status).toBe(404)
     })
 
     it("does nothing while the person holds a place ahead, which has its own working link", async () => {
       const { token, seriesId, claire, shifts } = await allCancelled()
       await prisma.registration.updateMany({ where: { volunteerId: claire.id, shiftId: shifts[3].id }, data: { status: "active" } })
-      expect((await read(token)).body).toEqual({ error: "Inscription introuvable ou déjà annulée." })
+      expect((await read(token)).body).toEqual({ error: "Inscription introuvable ou déjà annulée.", reply: "notFound" })
       expect((await stop(token, seriesId)).status).toBe(404)
       expect(await statusOf(seriesId)).toBe("active")
       expect(await prisma.registration.count({ where: { volunteerId: claire.id, status: "active" } })).toBe(1)
