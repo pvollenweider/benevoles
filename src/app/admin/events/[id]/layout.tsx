@@ -11,6 +11,7 @@ import { currentStage, LIFECYCLE_STAGES, type StageId } from "@/lib/event-lifecy
 import { eventDatesLabel } from "@/lib/event-nav"
 import { localDay } from "@/lib/day-of"
 import { orgTimeZone } from "@/lib/time-zone"
+import ViewTexts from "@/i18n/ViewTexts"
 import EventHeader from "@/components/admin/event-nav/EventHeader"
 import AnnounceProvider from "@/components/admin/AnnounceProvider"
 
@@ -63,6 +64,7 @@ export default async function EventLayout({ children, params }: { children: Reac
     // One live region for the header's actions and the overview's « L'archiver » (#1098).
     <AnnounceProvider>
     <div className="space-y-6">
+      <ViewTexts views={["eventHeader"]}>
       <EventHeader
         facts={facts}
         title={event.title}
@@ -75,6 +77,7 @@ export default async function EventLayout({ children, params }: { children: Reac
         canDelete={event.publicStatus === "archived" && hasLevel(ctx.session.user?.role, "owner")}
         availabilityPage={event.availabilityEnabled || !!event.availabilityAdoptedAt}
       />
+      </ViewTexts>
       {children}
     </div>
     </AnnounceProvider>

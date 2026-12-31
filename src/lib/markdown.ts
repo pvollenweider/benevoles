@@ -193,3 +193,6 @@ function renderWith(text: string, renderer: Renderer): string {
   const html = marked.parse(text, { async: false, gfm: true, breaks: true, renderer })
   return DOMPurify.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR })
 }
+
+/** The variables of the confirmation message, as the organiser types them. */
+export const CONFIRMATION_VARIABLES = { firstName: "{prénom}", shift: "{créneau}", date: "{date}", time: "{heure}" }

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { statusBoxClass } from "@/lib/status-message"
@@ -26,6 +27,7 @@ export default function PublishToggle({
   variant?: "primary" | "menu"
   onDone?: (message: string) => void
 }) {
+  const t = useTranslations("eventActions")
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -55,10 +57,10 @@ export default function PublishToggle({
     setLoading(false)
     const data = res ? await res.json().catch(() => ({})) : null
     if (!res?.ok) {
-      setError(typeof data?.error === "string" ? data.error : "La demande n'a pas pu être envoyée. Réessayez.")
+      setError(typeof data?.error === "string" ? data.error : t("publish.requestFailed"))
       return
     }
-    setRequested(typeof data?.message === "string" ? data.message : "Demande envoyée.")
+    setRequested(typeof data?.message === "string" ? data.message : t("publish.requestSent"))
   }
 
   if (awaitingValidation && !isPublished) {
@@ -71,7 +73,7 @@ export default function PublishToggle({
           aria-describedby={requested ? `publish-request-${eventId}` : undefined}
           className={`inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium ${FOCUS} ${requested ? "bg-gray-100 text-gray-800 cursor-default" : "bg-blue-600 text-white hover:bg-blue-700"} ${loading ? "cursor-wait" : ""}`}
         >
-          {requested ? "Demande envoyée" : "Demander la publication"}{loading && <span className="sr-only"> (en cours)</span>}
+          {requested ? t("publish.requested") : t("publish.request")}{loading && <span className="sr-only"> {t("publish.busy")}</span>}
         </button>
         <p id={`publish-request-${eventId}`} aria-live="polite" aria-atomic="true" className={requested ? statusBoxClass("success") : "sr-only"}>{requested ?? ""}</p>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
@@ -101,13 +103,13 @@ export default function PublishToggle({
         throw new Error(typeof data?.error === "string" ? data.error : "")
       }
       setConfirming(false)
-      onDone?.(newStatus === "published" ? "Événement publié." : "Événement dépublié : il repasse en brouillon.")
+      onDone?.(newStatus === "published" ? t("publish.published") : t("publish.unpublished"))
       router.refresh()
       // The page changes under the user (and this button may unmount): land on the heading,
       // unless the header puts the focus somewhere itself (onDone).
       if (!onDone) document.getElementById("page-heading")?.focus()
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : "Impossible de modifier le statut. Réessayez.")
+      setError(e instanceof Error && e.message ? e.message : t("publish.failed"))
     } finally {
       setLoading(false)
     }
@@ -126,8 +128,8 @@ export default function PublishToggle({
           }}
           className="flex flex-col gap-2 bg-yellow-50 border border-yellow-300 rounded-xl px-3 py-2"
         >
-          <span id={`${id}-label`} className="text-sm text-yellow-900 font-semibold">Dépublier ?</span>
-          <span id={`${id}-desc`} className="text-xs text-yellow-900">La page d&apos;inscription se ferme et l&apos;événement repasse en brouillon. Les inscriptions déjà faites sont gardées.</span>
+          <span id={`${id}-label`} className="text-sm text-yellow-900 font-semibold">{t("publish.unpublishQuestion")}</span>
+          <span id={`${id}-desc`} className="text-xs text-yellow-900">{t("publish.unpublishWhat")}</span>
           <div className="flex items-center gap-2">
             <button
               ref={confirmRef}
@@ -136,7 +138,7 @@ export default function PublishToggle({
               aria-disabled={loading || undefined}
               className="text-sm min-h-9 bg-yellow-800 text-white px-3 py-1 rounded-full font-medium hover:bg-yellow-900 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
             >
-              {loading ? "Dépublication…" : "Confirmer"}
+              {loading ? t("publish.unpublishing") : t("confirm")}
             </button>
             <button
               type="button"
@@ -144,7 +146,7 @@ export default function PublishToggle({
               aria-disabled={loading || undefined}
               className="text-sm min-h-9 px-2 text-yellow-900 underline hover:text-yellow-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
             >
-              Annuler
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -156,7 +158,7 @@ export default function PublishToggle({
           aria-disabled={loading || undefined}
           className={variant === "menu" ? MENU_ITEM : isPublished ? `inline-flex min-h-11 items-center rounded-xl border border-gray-300 px-4 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 ${FOCUS}` : PRIMARY}
         >
-          {isPublished ? "Dépublier" : "Publier"}{loading && <span className="sr-only"> (en cours)</span>}
+          {isPublished ? t("publish.unpublish") : t("publish.publish")}{loading && <span className="sr-only"> {t("publish.busy")}</span>}
         </button>
       )}
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}

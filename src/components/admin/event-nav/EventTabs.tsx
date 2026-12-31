@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import type { EventTab } from "@/lib/event-nav"
@@ -16,9 +17,10 @@ import type { EventTab } from "@/lib/event-nav"
  * Focused links scroll in on their own (scroll-padding keeps them clear of the fade).
  */
 export default function EventTabs({ tabs }: { tabs: EventTab[] }) {
+  const t = useTranslations("eventHeader")
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState({ left: false, right: false })
-  const currentHref = tabs.find((t) => t.current)?.href
+  const currentHref = tabs.find((tab) => tab.current)?.href
 
   useLayoutEffect(() => {
     const el = scrollerRef.current
@@ -42,24 +44,24 @@ export default function EventTabs({ tabs }: { tabs: EventTab[] }) {
   }, [currentHref, tabs.length])
 
   return (
-    <nav aria-label="Sections de l'événement" className="relative border-b border-gray-200">
+    <nav aria-label={t("sections")} className="relative border-b border-gray-200">
       <div ref={scrollerRef} className="relative overflow-x-auto scroll-px-8 [scrollbar-width:thin]">
         <ul role="list" className="flex min-w-max gap-1">
-          {tabs.map((t) => (
-            <li key={t.id}>
+          {tabs.map((tab) => (
+            <li key={tab.id}>
               <Link
-                href={t.href}
-                aria-current={t.current}
+                href={tab.href}
+                aria-current={tab.current}
                 className={`flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${
-                  t.current
+                  tab.current
                     ? "border-blue-600 font-semibold text-blue-700"
                     : "border-transparent text-gray-700 hover:border-gray-300 hover:text-gray-900 forced-colors:border-[Canvas]"
                 }`}
               >
-                {t.label}
+                {tab.label}
                 {/* The main navigation also has a « Paramètres » link (the organisation's): the
                     hidden suffix tells them apart in a screen reader's list of links. */}
-                {t.id === "settings" && <span className="sr-only"> de l&apos;événement</span>}
+                {tab.id === "settings" && <span className="sr-only"> {t("ofEvent")}</span>}
               </Link>
             </li>
           ))}

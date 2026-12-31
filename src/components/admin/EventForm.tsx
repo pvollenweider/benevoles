@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { openWeeksError, openWeeksFormFrom, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
 import OpenWeeksFields, { NewEventOpenWeeks, OPEN_WEEKS_COUNT_ID } from "@/components/admin/OpenWeeksFields"
 import { useContext, useEffect, useRef, useState } from "react"
@@ -17,11 +18,11 @@ import { type SaveFailure, type SaveState, formatSavedAt, saveErrorText, saveFai
 import { DAY_CONTACT_NAME_MAX, DAY_CONTACT_PHONE_MAX } from "@/lib/day-contact"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX } from "@/lib/text-limits"
 import { ROSTER_DOC_LINKS, ROSTER_DOC_TOPIC, ROSTER_ENABLE_REMINDER, ROSTER_SETTING_HINT, ROSTER_SETTING_LABEL } from "@/lib/shift-roster-text"
+import { CONFIRMATION_VARIABLES } from "@/lib/markdown"
 import DocMoreLink from "@/components/DocMoreLink"
 import { CANCEL_DEADLINE_CREATE_ERROR, cancelDeadlineFormErrors, cancelDeadlinePayload, type CancelDeadlineForm } from "@/lib/cancel-deadline"
 import RequiredMark from "@/components/RequiredMark"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import type { ActionRecap } from "@/lib/action-recap"
 import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
@@ -106,7 +107,7 @@ const defaultData: EventFormData = {
   startDate: "",
   endDate: "",
   publicInstructions: "",
-  confirmationMessage: "Merci pour ton inscription ! À bientôt.",
+  confirmationMessage: "",
   reminderMessage: "",
   publicStatus: "draft",
   requirePhone: false,
@@ -146,21 +147,12 @@ function eventBody(form: EventFormData) {
 const emptyShow: Show = { name: "", date: "", startTime: "", endTime: "" }
 const inputCls = "w-full border border-gray-500 rounded-xl px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
 
-/** The confirmation before overlapping shifts are allowed for the event (#1467). */
-const OVERLAPS_ALLOW_RECAP: ActionRecap = {
-  title: "Autoriser les créneaux qui se chevauchent ?",
-  warning: "Plus aucune inscription ne sera refusée parce que deux créneaux se chevauchent : inscription par les bénévoles, ajout par l'organisation et échanges de créneaux. Une personne pourra être attendue à deux endroits en même temps : pensez à jeter un œil au planning. La protection des pauses et de la charge, si elle est active, garde ses propres règles.",
-  confirmLabel: "Autoriser",
-  cancelLabel: "Annuler",
-  danger: false,
-  lines: [],
-}
-
 export default function EventForm({ initialData, createdHref, timeZone = "Europe/Zurich", hasRepeatedShifts = false, seriesEveGap = null, volunteering = true }: Props) {
+  const t = useTranslations("eventForm")
   const router = useRouter()
   const isEdit = !!initialData?.id
 
-  const [form, setForm]       = useState<EventFormData>({ ...defaultData, ...initialData })
+  const [form, setForm]       = useState<EventFormData>({ ...defaultData, confirmationMessage: t("defaultConfirmation"), ...initialData })
   // « La veille » chosen on an event that sends no reminder the day before (#1933).
   const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? seriesDefaultEveWarning(seriesEveGap) : null
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)
@@ -261,7 +253,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         setSave({ kind: "saved", at: formatSavedAt(new Date()) })
         if (shouldAnnounceSaved(previousKind, announcedOnceRef.current)) {
           announcedOnceRef.current = true
-          announce(setSavedAnnouncement, "Modifications enregistrées.")
+          announce(setSavedAnnouncement, t("saved"))
         }
         return
       }
@@ -274,7 +266,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         // Also in the ref: a save waiting behind this one sends the restored dates, not the refused ones.
         formRef.current = { ...formRef.current, startDate: saved.startDate, endDate: saved.endDate }
         setForm((f) => ({ ...f, startDate: saved.startDate, endDate: saved.endDate }))
-        setDatesError({ message: typeof data.error === "string" ? data.error : "Dates non enregistrées.", lines: Array.isArray(data.workload) ? data.workload.filter((l: unknown): l is string => typeof l === "string") : [], workload: data.code === "workload" })
+        setDatesError({ message: typeof data.error === "string" ? data.error : t("datesNotSaved"), lines: Array.isArray(data.workload) ? data.workload.filter((l: unknown): l is string => typeof l === "string") : [], workload: data.code === "workload" })
         setSave({ kind: "idle" })
         return
       }
@@ -282,7 +274,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         const previous = savedStatusRef.current
         formRef.current = { ...formRef.current, publicStatus: previous }
         setForm((f) => ({ ...f, publicStatus: previous }))
-        setError(`${typeof data?.error === "string" ? data.error : "Modification refusée."} Le statut a été remis sur « ${previous === "archived" ? "Archivé" : previous === "published" ? "Publié" : "Brouillon"} ».`)
+        setError(t(`statusKept.${previous === "archived" || previous === "published" ? previous : "draft"}`, { error: typeof data?.error === "string" ? data.error : t("changeRefused") }))
         setSave({ kind: "idle" })
         return
       }
@@ -389,7 +381,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
     const openWeeks = newEventOpenWeeks ?? form.openWeeks
     const openWeeksProblem = openWeeksError(openWeeks)
     if (openWeeksProblem) {
-      setError(`Semaines à l'avance : ${openWeeksProblem}`)
+      setError(t("openWeeksNotSaved", { openWeeksProblem }))
       document.getElementById(OPEN_WEEKS_COUNT_ID)?.focus()
       return
     }
@@ -403,11 +395,11 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         body: JSON.stringify({ ...eventBody({ ...form, openWeeks }), publicStatus: "draft", showSchedule: shows }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) { setError(typeof data?.error === "string" ? data.error : "Erreur lors de la création."); return }
+      if (!res.ok) { setError(typeof data?.error === "string" ? data.error : t("createFailed")); return }
       router.push(createdHref ? createdHref.replace("{id}", data.id) : `/admin/events/${data.id}`)
       router.refresh()
     } catch {
-      setError("Erreur réseau : l'événement n'a pas été créé. Réessayez.")
+      setError(t("createOffline"))
     } finally {
       setSaving(false)
     }
@@ -438,7 +430,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                       aria-disabled={save.kind === "saving" || undefined}
                       className="font-medium underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                     >
-                      Réessayer
+                      {t("retry")}
                     </button>
                   )}
                 </>
@@ -448,7 +440,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         )}
 
         <div>
-          <label htmlFor="event-title" className="block text-sm font-medium text-gray-700 mb-1">Titre<RequiredMark /></label>
+          <label htmlFor="event-title" className="block text-sm font-medium text-gray-700 mb-1">{t("title")}<RequiredMark /></label>
           <input id="event-title" type="text" required maxLength={EVENT_TITLE_MAX} value={form.title} onChange={(e) => set("title", e.target.value)} className={inputCls} />
         </div>
 
@@ -457,12 +449,12 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         )}
 
         <div>
-          <label htmlFor="event-description" className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <label htmlFor="event-description" className="block text-sm font-medium text-gray-700 mb-1">{t("description")}</label>
           <textarea id="event-description" rows={3} maxLength={MARKDOWN_TEXT_MAX} value={form.description} onChange={(e) => set("description", e.target.value)} className={`${inputCls} resize-none`} />
         </div>
 
         <div>
-          <label htmlFor="event-location" className="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
+          <label htmlFor="event-location" className="block text-sm font-medium text-gray-700 mb-1">{t("place")}</label>
           <input id="event-location" type="text" maxLength={EVENT_LOCATION_MAX} value={form.location} onChange={(e) => set("location", e.target.value)} className={inputCls} />
         </div>
 
@@ -470,16 +462,16 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           id="event-coordinates"
           value={{ latitude: form.latitude, longitude: form.longitude }}
           onChange={(c) => setForm((f) => ({ ...f, latitude: c?.latitude ?? null, longitude: c?.longitude ?? null }))}
-          hint="Les bénévoles auront un lien « Voir sur la carte » (OpenStreetMap) sur la page d'inscription, dans les emails et sur leur page « Mes inscriptions » ; les créneaux sans lieu propre l'utilisent aussi."
+          hint={t("placeHint")}
         />
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="event-start" className="block text-sm font-medium text-gray-700 mb-1">Date début<RequiredMark /></label>
+            <label htmlFor="event-start" className="block text-sm font-medium text-gray-700 mb-1">{t("startDate")}<RequiredMark /></label>
             <input id="event-start" type="date" required value={form.startDate} aria-describedby={datesError ? "event-dates-error" : undefined} onChange={(e) => set("startDate", e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label htmlFor="event-end" className="block text-sm font-medium text-gray-700 mb-1">Date fin<RequiredMark /></label>
+            <label htmlFor="event-end" className="block text-sm font-medium text-gray-700 mb-1">{t("endDate")}<RequiredMark /></label>
             <input id="event-end" type="date" required value={form.endDate} min={form.startDate || undefined} aria-describedby={datesError ? "event-dates-error" : undefined} onChange={(e) => set("endDate", e.target.value)} className={inputCls} />
           </div>
         </div>
@@ -497,7 +489,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               {datesError.workload && (
                 <p>
                   <a href="#protection-charge" className="font-medium text-red-800 underline underline-offset-2 hover:text-red-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    Voir la protection des pauses et de la charge
+                    {t("seeWorkload")}
                   </a>
                 </p>
               )}
@@ -509,10 +501,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         {form.startDate && form.endDate && (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-gray-700">Spectacles</h2>
+            <h2 className="text-sm font-semibold text-gray-700">{t("shows.title")}</h2>
             {!addingShow && (
               <button type="button" onClick={() => { setNewShow({ ...emptyShow, date: form.startDate }); setAddingShow(true) }} className="text-xs text-blue-600 hover:underline">
-                + Ajouter
+                {t("shows.add")}
               </button>
             )}
           </div>
@@ -522,38 +514,38 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               {shows.map((show, i) =>
                 editingIdx === i ? (
                   <div key={i} className="border border-blue-200 rounded-xl p-3 space-y-2.5 bg-blue-50/40">
-                    <label htmlFor="edit-show-name" className="sr-only">Nom du spectacle</label>
+                    <label htmlFor="edit-show-name" className="sr-only">{t("shows.name")}</label>
                     <input
                       id="edit-show-name"
                       type="text"
                       maxLength={SHOW_NAME_MAX}
-                      placeholder="Nom du spectacle"
+                      placeholder={t("shows.name")}
                       value={editShow.name}
                       onChange={(e) => setEditShow((s) => ({ ...s, name: e.target.value }))}
                       className={inputCls}
                     />
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label htmlFor="edit-show-date" className="block text-xs text-gray-600 mb-1">Date</label>
+                        <label htmlFor="edit-show-date" className="block text-xs text-gray-600 mb-1">{t("shows.date")}</label>
                         <input id="edit-show-date" type="date" value={editShow.date} min={form.startDate} max={form.endDate} onChange={(e) => setEditShow((s) => ({ ...s, date: e.target.value }))} className={inputCls} />
                       </div>
                       <div>
-                        <label htmlFor="edit-show-start" className="block text-xs text-gray-600 mb-1">Début</label>
+                        <label htmlFor="edit-show-start" className="block text-xs text-gray-600 mb-1">{t("shows.start")}</label>
                         <input id="edit-show-start" type="time" value={editShow.startTime} onChange={(e) => setEditShow((s) => ({ ...s, startTime: e.target.value }))} className={inputCls} />
                       </div>
                       <div>
-                        <label htmlFor="edit-show-end" className="block text-xs text-gray-600 mb-1">Fin</label>
+                        <label htmlFor="edit-show-end" className="block text-xs text-gray-600 mb-1">{t("shows.end")}</label>
                         <input id="edit-show-end" type="time" value={editShow.endTime} onChange={(e) => setEditShow((s) => ({ ...s, endTime: e.target.value }))} className={inputCls} />
                       </div>
                     </div>
                     <div className="flex gap-2">
                       <button type="button" onClick={confirmEditShow}
                         className="bg-blue-600 text-white text-sm px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors">
-                        Confirmer
+                        {t("shows.confirm")}
                       </button>
                       <button type="button" onClick={() => setEditingIdx(null)}
                         className="text-sm text-gray-500 hover:text-gray-800 px-2">
-                        Annuler
+                        {t("shows.cancel")}
                       </button>
                     </div>
                   </div>
@@ -563,8 +555,8 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                       {show.date.split("-").reverse().join(".")} · {show.startTime}–{show.endTime}
                     </span>
                     <span className="flex-1 text-sm text-indigo-800 truncate">{show.name}</span>
-                    <button type="button" onClick={() => startEditShow(i)} aria-label={`Modifier le spectacle ${show.name}`} className="min-w-6 min-h-6 text-indigo-700 hover:text-indigo-900 flex-shrink-0 text-xs"><span aria-hidden="true">✎</span></button>
-                    <button type="button" onClick={() => removeShow(i)} aria-label={`Supprimer le spectacle ${show.name}`} className="min-w-6 min-h-6 text-indigo-700 hover:text-red-700 flex-shrink-0 text-xs"><span aria-hidden="true">✕</span></button>
+                    <button type="button" onClick={() => startEditShow(i)} aria-label={t("shows.edit", { name: show.name })} className="min-w-6 min-h-6 text-indigo-700 hover:text-indigo-900 flex-shrink-0 text-xs"><span aria-hidden="true">✎</span></button>
+                    <button type="button" onClick={() => removeShow(i)} aria-label={t("shows.delete", { name: show.name })} className="min-w-6 min-h-6 text-indigo-700 hover:text-red-700 flex-shrink-0 text-xs"><span aria-hidden="true">✕</span></button>
                   </div>
                 )
               )}
@@ -572,44 +564,44 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           )}
 
           {shows.length === 0 && !addingShow && (
-            <p className="text-xs text-gray-500 mb-2">Aucun spectacle configuré.</p>
+            <p className="text-xs text-gray-500 mb-2">{t("shows.none")}</p>
           )}
 
 
           {addingShow && (
             <div className="border border-blue-200 rounded-xl p-3 space-y-2.5 bg-blue-50/40">
-              <label htmlFor="new-show-name" className="sr-only">Nom du spectacle</label>
+              <label htmlFor="new-show-name" className="sr-only">{t("shows.name")}</label>
               <input
                 id="new-show-name"
                 type="text"
                 maxLength={SHOW_NAME_MAX}
-                placeholder="Nom du spectacle"
+                placeholder={t("shows.name")}
                 value={newShow.name}
                 onChange={(e) => setShow("name", e.target.value)}
                 className={inputCls}
               />
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label htmlFor="new-show-date" className="block text-xs text-gray-600 mb-1">Date</label>
+                  <label htmlFor="new-show-date" className="block text-xs text-gray-600 mb-1">{t("shows.date")}</label>
                   <input id="new-show-date" type="date" value={newShow.date} min={form.startDate} max={form.endDate} onChange={(e) => setShow("date", e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label htmlFor="new-show-start" className="block text-xs text-gray-600 mb-1">Début</label>
+                  <label htmlFor="new-show-start" className="block text-xs text-gray-600 mb-1">{t("shows.start")}</label>
                   <input id="new-show-start" type="time" value={newShow.startTime} onChange={(e) => setShow("startTime", e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label htmlFor="new-show-end" className="block text-xs text-gray-600 mb-1">Fin</label>
+                  <label htmlFor="new-show-end" className="block text-xs text-gray-600 mb-1">{t("shows.end")}</label>
                   <input id="new-show-end" type="time" value={newShow.endTime} onChange={(e) => setShow("endTime", e.target.value)} className={inputCls} />
                 </div>
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={addShow}
                   className="bg-blue-600 text-white text-sm px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors">
-                  Ajouter
+                  {t("shows.addOne")}
                 </button>
                 <button type="button" onClick={() => { setAddingShow(false); setNewShow(emptyShow) }}
                   className="text-sm text-gray-500 hover:text-gray-800 px-2">
-                  Annuler
+                  {t("shows.cancel")}
                 </button>
               </div>
             </div>
@@ -618,26 +610,26 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         )}
 
         <div>
-          <label htmlFor="event-public-instructions" className="block text-sm font-medium text-gray-700 mb-1">Instructions publiques</label>
+          <label htmlFor="event-public-instructions" className="block text-sm font-medium text-gray-700 mb-1">{t("instructions.label")}</label>
           <textarea id="event-public-instructions" rows={2} maxLength={MARKDOWN_TEXT_MAX} value={form.publicInstructions} onChange={(e) => set("publicInstructions", e.target.value)}
-            placeholder="Texte affiché aux bénévoles en haut de la page"
+            placeholder={t("instructions.placeholder")}
             className={`${inputCls} resize-none`} />
         </div>
 
         {/* Day-of contact (#560): the fallback of a shift without a contact, for registered volunteers only. */}
         <fieldset id="event-day-contact" aria-describedby="event-day-contact-hint">
-          <legend className="text-sm font-medium text-gray-700 mb-1">Contact le jour J</legend>
+          <legend className="text-sm font-medium text-gray-700 mb-1">{t("contact.title")}</legend>
           <p id="event-day-contact-hint" className="text-xs text-gray-600 mb-2">
-            Facultatif. La personne que les bénévoles appellent sur place quand leur créneau n&apos;a pas de contact. Visible uniquement par les bénévoles confirmés (page « Mes inscriptions », rappels, planning individuel imprimé), jamais sur la page publique. Le contact d&apos;un créneau, s&apos;il est renseigné, passe avant.
+            {t("contact.hint")}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="event-day-contact-name" className="block text-sm font-medium text-gray-700 mb-1">Nom</label>
-              <input id="event-day-contact-name" type="text" maxLength={DAY_CONTACT_NAME_MAX} autoComplete="off" value={form.dayContactName} onChange={(e) => set("dayContactName", e.target.value)} placeholder="ex. Léa (coordination)" className={inputCls} />
+              <label htmlFor="event-day-contact-name" className="block text-sm font-medium text-gray-700 mb-1">{t("contact.name")}</label>
+              <input id="event-day-contact-name" type="text" maxLength={DAY_CONTACT_NAME_MAX} autoComplete="off" value={form.dayContactName} onChange={(e) => set("dayContactName", e.target.value)} placeholder={t("contact.nameExample")} className={inputCls} />
             </div>
             <div>
-              <label htmlFor="event-day-contact-phone" className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-              <input id="event-day-contact-phone" type="tel" aria-describedby="event-day-contact-hint" maxLength={DAY_CONTACT_PHONE_MAX} autoComplete="off" value={form.dayContactPhone} onChange={(e) => set("dayContactPhone", e.target.value)} placeholder="ex. 079 000 00 00" className={inputCls} />
+              <label htmlFor="event-day-contact-phone" className="block text-sm font-medium text-gray-700 mb-1">{t("contact.phone")}</label>
+              <input id="event-day-contact-phone" type="tel" aria-describedby="event-day-contact-hint" maxLength={DAY_CONTACT_PHONE_MAX} autoComplete="off" value={form.dayContactPhone} onChange={(e) => set("dayContactPhone", e.target.value)} placeholder={t("contact.phoneExample")} className={inputCls} />
             </div>
           </div>
         </fieldset>
@@ -653,10 +645,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           />
           <div>
             <label htmlFor="event-require-phone" className="text-sm font-medium text-gray-700">
-              Téléphone obligatoire à l&apos;inscription
+              {t("phone.label")}
             </label>
             <p id="event-require-phone-hint" className="text-xs text-gray-500">
-              Les bénévoles devront indiquer un numéro pour s&apos;inscrire via le formulaire public.
+              {t("phone.hint")}
             </p>
           </div>
         </div>
@@ -673,10 +665,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           />
           <div>
             <label htmlFor="event-email-confirmation" className="text-sm font-medium text-gray-700">
-              Confirmer l&apos;adresse email avant l&apos;inscription
+              {t("emailConfirmation.label")}
             </label>
             <p id="event-email-confirmation-hint" className="text-xs text-gray-600">
-              Un bénévole qui s&apos;inscrit depuis la page publique sans son lien personnel reçoit un email et doit cliquer sur « Confirmer mon inscription ». Ses places restent réservées 24 heures au plus, jamais au-delà du début de son premier créneau.
+              {t("emailConfirmation.hint")}
             </p>
           </div>
         </div>
@@ -704,9 +696,9 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
 
         {/* Volunteer self-cancellation (#946): until the start by default, or an earlier deadline. */}
         <fieldset id="event-cancel-deadline" aria-describedby="event-cancel-deadline-hint">
-          <legend className="text-sm font-medium text-gray-700 mb-1">Annulation par le bénévole</legend>
+          <legend className="text-sm font-medium text-gray-700 mb-1">{t("cancellation.title")}</legend>
           <p id="event-cancel-deadline-hint" className="text-xs text-gray-600 mb-2">
-            Jusqu&apos;à quand un bénévole confirmé peut annuler lui-même son créneau, depuis son lien personnel. Passé ce moment, il voit les personnes à prévenir au lieu du bouton d&apos;annulation. Vous pouvez toujours retirer quelqu&apos;un vous-même.
+            {t("cancellation.hint")}
           </p>
           <div className="space-y-2">
             <div className="flex items-start gap-2">
@@ -718,7 +710,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                 onChange={() => setCancelDeadline({ mode: "start" })}
                 className="mt-0.5 h-4 w-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               />
-              <label htmlFor="event-cancel-start" className="text-sm text-gray-700">Jusqu&apos;au début du créneau</label>
+              <label htmlFor="event-cancel-start" className="text-sm text-gray-700">{t("cancellation.untilStart")}</label>
             </div>
             <div className="flex items-start gap-2">
               <input
@@ -729,14 +721,14 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                 onChange={() => setCancelDeadline({ mode: "before" })}
                 className="mt-0.5 h-4 w-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               />
-              <label htmlFor="event-cancel-before" className="text-sm text-gray-700">Plus tôt : un délai avant le début de chaque créneau</label>
+              <label htmlFor="event-cancel-before" className="text-sm text-gray-700">{t("cancellation.earlier")}</label>
             </div>
           </div>
           {form.cancelDeadline.mode === "before" && (
             <div className="mt-3 pl-6">
               <div className="grid grid-cols-2 gap-3 max-w-xs">
                 <div>
-                  <label htmlFor="event-cancel-days" className="block text-sm font-medium text-gray-700 mb-1">Jours</label>
+                  <label htmlFor="event-cancel-days" className="block text-sm font-medium text-gray-700 mb-1">{t("cancellation.days")}</label>
                   <input
                     id="event-cancel-days"
                     type="text"
@@ -753,7 +745,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                   <div aria-live="polite">{cancelErrors.days && <p id="event-cancel-days-error" className="text-xs text-red-700 mt-1">{cancelErrors.days}</p>}</div>
                 </div>
                 <div>
-                  <label htmlFor="event-cancel-hours" className="block text-sm font-medium text-gray-700 mb-1">Heures</label>
+                  <label htmlFor="event-cancel-hours" className="block text-sm font-medium text-gray-700 mb-1">{t("cancellation.hours")}</label>
                   <input
                     id="event-cancel-hours"
                     type="text"
@@ -771,25 +763,25 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               </div>
               <div aria-live="polite">{cancelErrors.total && <p id="event-cancel-total-error" className="text-xs text-red-700 mt-1">{cancelErrors.total}</p>}</div>
               <p id="event-cancel-zone" className="text-xs text-gray-600 mt-1">
-                Avant le début de chaque créneau, à l&apos;heure du fuseau de l&apos;organisation ({timeZone}). Ne concerne que les places confirmées : une personne en liste d&apos;attente ou en attente de validation peut se retirer jusqu&apos;au début du créneau.
+                {t("cancellation.zone", { timeZone })}
               </p>
             </div>
           )}
         </fieldset>
 
         <div>
-          <label htmlFor="event-confirmation-message" className="block text-sm font-medium text-gray-700 mb-1">Message de confirmation</label>
+          <label htmlFor="event-confirmation-message" className="block text-sm font-medium text-gray-700 mb-1">{t("confirmation.label")}</label>
           <textarea id="event-confirmation-message" maxLength={MARKDOWN_TEXT_MAX} aria-describedby="event-confirmation-message-hint" rows={2} value={form.confirmationMessage} onChange={(e) => set("confirmationMessage", e.target.value)}
             className={`${inputCls} resize-none`} />
-          <p id="event-confirmation-message-hint" className="text-xs text-gray-500 mt-1">{"Supporte le **gras**, les listes (- item) et les liens [texte](url). Variables : {prénom}, et pour le premier créneau de la personne : {créneau}, {date}, {heure}."}</p>
+          <p id="event-confirmation-message-hint" className="text-xs text-gray-500 mt-1">{t("confirmation.hint", CONFIRMATION_VARIABLES)}</p>
         </div>
 
         <div>
           <label htmlFor="event-reminder-message" className="block text-sm font-medium text-gray-700 mb-1">
-            Message de rappel <span className="text-gray-500 font-normal">(envoyé manuellement avant l&apos;événement)</span>
+            {t.rich("reminder.label", { span: (chunks) => <span className="text-gray-500 font-normal">{chunks}</span> })}
           </label>
           <textarea id="event-reminder-message" rows={3} value={form.reminderMessage} onChange={(e) => set("reminderMessage", e.target.value)}
-            placeholder="Consignes vestimentaires, point de RDV, accès, parking…"
+            placeholder={t("reminder.placeholder")}
             className={`${inputCls} resize-none`} />
         </div>
 
@@ -804,9 +796,9 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               className="mt-1 h-4 w-4 rounded border-gray-500 text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             />
             <div>
-              <label htmlFor="event-reminders-enabled" className="text-sm font-medium text-gray-700">Rappels automatiques</label>
+              <label htmlFor="event-reminders-enabled" className="text-sm font-medium text-gray-700">{t("reminders.label")}</label>
               <p id="event-reminders-hint" className="text-xs text-gray-600 mt-0.5">
-                Les bénévoles reçoivent les rappels J-2, J-1 et du jour avant leurs créneaux. Les rappels désactivés dans « Paramètres des emails » ne partent pas.
+                {t("reminders.hint")}
               </p>
             </div>
           </div>
@@ -814,7 +806,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
 
         {isEdit && hasRepeatedShifts && (
           <div>
-            <label htmlFor="event-series-reminders" className="block text-sm font-medium text-gray-700 mb-1">Rappels des dates d&apos;une série</label>
+            <label htmlFor="event-series-reminders" className="block text-sm font-medium text-gray-700 mb-1">{t("seriesReminders.label")}</label>
             {/* Kept in place while the reminders are off, so the setting stays found (#1933). */}
             <select
               id="event-series-reminders"
@@ -824,27 +816,27 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               onChange={(e) => set("seriesReminderDefault", SERIES_REMINDER_CHOICES.find((c) => c === e.target.value) ?? "none")}
               className={`${inputCls} disabled:bg-gray-100 disabled:text-gray-600`}
             >
-              <option value="none">Aucun rappel par date</option>
-              <option value="eve">Un rappel la veille de chaque date</option>
-              <option value="monthly">Un récapitulatif chaque mois</option>
+              <option value="none">{t("seriesReminders.none")}</option>
+              <option value="eve">{t("seriesReminders.eve")}</option>
+              <option value="monthly">{t("seriesReminders.month")}</option>
             </select>
             <p id="event-series-reminders-hint" className="text-xs text-gray-600 mt-1">
               {form.remindersEnabled
                 ? SERIES_DEFAULT_HINT
-                : "Sans effet tant que les rappels automatiques sont coupés pour cet événement."}
+                : t("seriesReminders.off")}
             </p>
             {/* Its own paragraph, in the description too; the status line voices it when the choice
                 changes on the select, which a screen reader would not re-read (#1933). */}
             {form.remindersEnabled && seriesEveWarning && (
-              <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1"><strong>Attention :</strong> {seriesEveWarning}</p>
+              <p id="event-series-reminders-warning" className="text-xs text-gray-700 mt-1">{t.rich("seriesReminders.warning", { strong: (chunks) => <strong>{chunks}</strong>, warning: seriesEveWarning })}</p>
             )}
-            <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? `Attention : ${seriesEveWarning}` : ""}</p>
+            <p role="status" className="sr-only">{form.remindersEnabled && seriesEveWarning ? t("seriesReminders.warningSpoken", { warning: seriesEveWarning }) : ""}</p>
           </div>
         )}
 
         {isEdit && (
           <div>
-            <label htmlFor="event-minimum-alert" className="block text-sm font-medium text-gray-700 mb-1">Alerte sous le minimum</label>
+            <label htmlFor="event-minimum-alert" className="block text-sm font-medium text-gray-700 mb-1">{t("minimumAlert.label")}</label>
             <select
               id="event-minimum-alert"
               aria-describedby="event-minimum-alert-hint"
@@ -855,7 +847,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               {MINIMUM_ALERT_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
             <p id="event-minimum-alert-hint" className="text-xs text-gray-600 mt-1">
-              Un email aux organisateurs quand un créneau n&apos;a pas encore son minimum d&apos;inscriptions confirmées. Il ne concerne que les créneaux ouverts où vous avez indiqué un minimum. Les bénévoles ne reçoivent rien.
+              {t("minimumAlert.hint")}
             </p>
           </div>
         )}
@@ -896,14 +888,14 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
 
         {isEdit ? (
           <fieldset>
-            <legend className="text-sm font-medium text-gray-700 mb-2">Visibilité</legend>
-            <label htmlFor="event-status" className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+            <legend className="text-sm font-medium text-gray-700 mb-2">{t("visibility")}</legend>
+            <label htmlFor="event-status" className="block text-sm font-medium text-gray-700 mb-1">{t("status.label")}</label>
             <select id="event-status" aria-describedby="event-status-hint" value={form.publicStatus} onChange={(e) => set("publicStatus", e.target.value)} className={inputCls}>
-              <option value="draft">Brouillon (non visible)</option>
-              <option value="published">Publié (visible)</option>
-              <option value="archived">Archivé</option>
+              <option value="draft">{t("status.draft")}</option>
+              <option value="published">{t("status.published")}</option>
+              <option value="archived">{t("status.archived")}</option>
             </select>
-            <p id="event-status-hint" className="text-xs text-gray-600 mt-1">Un événement ne peut être publié qu&apos;avec au moins un créneau.</p>
+            <p id="event-status-hint" className="text-xs text-gray-600 mt-1">{t("status.needsShift")}</p>
             <div className="mt-3 flex items-start gap-2">
               <input
                 id="event-listed"
@@ -926,9 +918,9 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
 
         {isEdit && (
           <fieldset aria-describedby="event-registrations-hint">
-            <legend className="text-sm font-medium text-gray-700 mb-1">Inscriptions</legend>
+            <legend className="text-sm font-medium text-gray-700 mb-1">{t("signups.title")}</legend>
             <p id="event-registrations-hint" className="text-xs text-gray-600 mb-2">
-              Indépendantes de la publication : un événement publié reste visible même quand ses inscriptions sont fermées. Vous pouvez toujours ajouter des bénévoles vous-même, et les liens personnels restent valables.
+              {t("signups.hint")}
             </p>
             <div className="flex items-start gap-2">
               <input
@@ -939,20 +931,20 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                 onChange={(e) => setForm((f) => ({ ...f, registrationsOpen: e.target.checked }))}
                 className="mt-1 h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
               />
-              <label htmlFor="event-registrations-open" className="text-sm font-medium text-gray-700">Inscriptions ouvertes</label>
+              <label htmlFor="event-registrations-open" className="text-sm font-medium text-gray-700">{t("signups.open")}</label>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 mt-3">
               <div>
-                <label htmlFor="event-registrations-opens" className="block text-sm font-medium text-gray-700 mb-1">Ouverture programmée (facultatif)</label>
+                <label htmlFor="event-registrations-opens" className="block text-sm font-medium text-gray-700 mb-1">{t("signups.opensAt")}</label>
                 <input id="event-registrations-opens" type="datetime-local" value={form.registrationOpensAt} onChange={(e) => set("registrationOpensAt", e.target.value)} aria-describedby="event-registrations-zone" className={inputCls} />
               </div>
               <div>
-                <label htmlFor="event-registrations-closes" className="block text-sm font-medium text-gray-700 mb-1">Fermeture programmée (facultatif)</label>
+                <label htmlFor="event-registrations-closes" className="block text-sm font-medium text-gray-700 mb-1">{t("signups.closesAt")}</label>
                 <input id="event-registrations-closes" type="datetime-local" value={form.registrationClosesAt} onChange={(e) => set("registrationClosesAt", e.target.value)} aria-invalid={windowOrderBad || undefined} aria-describedby={windowOrderBad ? "event-registrations-order event-registrations-zone" : "event-registrations-zone"} className={inputCls} />
                 {windowOrderBad && <p id="event-registrations-order" className="text-xs text-red-700 mt-1">{WINDOW_ORDER_ERROR}</p>}
               </div>
             </div>
-            <p id="event-registrations-zone" className="text-xs text-gray-600 mt-1">Heures du fuseau de l&apos;organisation ({timeZone}). La case « Inscriptions ouvertes » doit être cochée pour qu&apos;une ouverture programmée prenne effet.</p>
+            <p id="event-registrations-zone" className="text-xs text-gray-600 mt-1">{t("signups.zone", { timeZone })}</p>
 
             <OpenWeeksFields className="mt-4" value={form.openWeeks} onChange={(openWeeks) => setForm((f) => ({ ...f, openWeeks }))} timeZone={timeZone} />
           </fieldset>
@@ -961,10 +953,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
         {/* Overlapping shifts for the whole event (#1467): off by default, one button, a dialog
             before turning it on, and an amber note while it is on. */}
         <fieldset id="event-overlaps">
-          <legend className="text-sm font-medium text-gray-700 mb-1">Créneaux qui se chevauchent</legend>
-          <p className="text-sm text-gray-800">Chevauchements : {form.overlapsAllowed ? "autorisés" : "non autorisés"}</p>
+          <legend className="text-sm font-medium text-gray-700 mb-1">{t("overlaps.title")}</legend>
+          <p className="text-sm text-gray-800">{t(form.overlapsAllowed ? "overlaps.stateOn" : "overlaps.stateOff")}</p>
           <p id="event-overlaps-help" className="text-xs text-gray-600 mt-1">
-            Sans cette option, une personne ne peut pas s&apos;inscrire à deux créneaux aux mêmes heures, sauf si un des deux postes est cumulable.
+            {t("overlaps.hint")}
           </p>
           <button
             ref={overlapsButtonRef}
@@ -975,33 +967,33 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               if (!form.overlapsAllowed) { setOverlapsDialogOpen(true); return }
               setForm((f) => ({ ...f, overlapsAllowed: false }))
               setOverlapsTurnedOff(true)
-              announce(setSavedAnnouncement, "Chevauchements : non autorisés.")
+              announce(setSavedAnnouncement, t("overlaps.turnedOff"))
             }}
             className="mt-2 min-h-11 rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            {form.overlapsAllowed ? "Ne plus autoriser les chevauchements" : "Autoriser les chevauchements…"}
+            {form.overlapsAllowed ? t("overlaps.disallow") : t("overlaps.allow")}
           </button>
           {form.overlapsAllowed && (
             <p id="event-overlaps-note" className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 forced-colors:border-[CanvasText]">
-              <strong className="font-semibold">Attention :</strong> Les chevauchements ne sont plus vérifiés pour cet événement. Les inscriptions qui se chevauchent sont signalées dans la liste des inscriptions.
+              {t.rich("overlaps.warning", { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}
             </p>
           )}
           {/* Only after turning it off here: on an event that never allowed overlaps it would raise a question nobody asked. */}
           {!form.overlapsAllowed && overlapsTurnedOff && (
-            <p id="event-overlaps-kept" className="mt-2 text-xs text-gray-600">Les inscriptions existantes qui se chevauchent sont conservées.</p>
+            <p id="event-overlaps-kept" className="mt-2 text-xs text-gray-600">{t("overlaps.kept")}</p>
           )}
         </fieldset>
 
         {isEdit ? null : (
-          <p className="text-sm text-gray-700">L&apos;événement est créé en brouillon : les créneaux viennent ensuite, la publication à la fin.</p>
+          <p className="text-sm text-gray-700">{t("creation.note")}</p>
         )}
 
         {/* Default view of the shifts (#1407): the event's setting, under each visitor's own
             choice. A native radio group, like the cancellation deadline's. */}
         <fieldset id="event-public-shift-view" aria-describedby="event-public-shift-view-hint">
-          <legend className="text-sm font-medium text-gray-700 mb-1">Affichage des créneaux par défaut</legend>
+          <legend className="text-sm font-medium text-gray-700 mb-1">{t("view.label")}</legend>
           <p id="event-public-shift-view-hint" className="text-xs text-gray-600 mb-2">
-            Automatique : la frise sur un grand écran, et sur un téléphone quand elle y reste lisible ; sinon la liste. Toujours la liste pour des permanences sur 28 jours ou plus. Frise : sur un téléphone, il faut parfois la faire défiler sur le côté. Chaque visiteur peut changer d&apos;affichage, et son choix est gardé.
+            {t("view.hint")}
           </p>
           <div className="space-y-1">
             {SHIFT_VIEW_SETTINGS.map((setting) => (
@@ -1014,22 +1006,22 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
                   onChange={() => setForm((f) => ({ ...f, publicShiftView: setting }))}
                   className="h-4 w-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 />
-                {setting === "auto" ? "Automatique" : setting === "frise" ? "Frise" : "Liste"}
+                {setting === "auto" ? t("view.auto") : setting === "frise" ? t("view.frise") : t("view.liste")}
               </label>
             ))}
           </div>
         </fieldset>
 
         <fieldset aria-describedby="event-accent-hint">
-          <legend className="text-sm font-medium text-gray-700 mb-1">Couleur de la page d&apos;inscription</legend>
-          <p id="event-accent-hint" className="text-xs text-gray-600 mb-2">Une couleur de la palette derrière le titre de la page d&apos;inscription (le texte reste lisible). Sans couleur, l&apos;en-tête reste blanc.</p>
+          <legend className="text-sm font-medium text-gray-700 mb-1">{t("colour.label")}</legend>
+          <p id="event-accent-hint" className="text-xs text-gray-600 mb-2">{t("colour.hint")}</p>
           <div className="flex flex-wrap gap-2">
             {/* The radio covers its pill (screen-reader cursor and hit area match); the selected
                 state is a border, a check mark in currentColor and a weight change, so it survives
                 forced-colours mode. */}
             <AccentPill selected={form.accentColorKey === null} onSelect={() => setForm((f) => ({ ...f, accentColorKey: null }))} value="">
               <span aria-hidden="true" className="w-4 h-4 rounded-full border border-gray-400 bg-white forced-colors:border-[CanvasText]" />
-              Aucune<span className="sr-only"> (en-tête blanc)</span>
+              {t.rich("colour.none", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </AccentPill>
             {ACCENT_KEYS.map((key) => {
               const a = eventAccent(key)!
@@ -1043,8 +1035,8 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           </div>
           {form.accentColorKey && eventAccent(form.accentColorKey) && (
             <div aria-hidden="true" className={`mt-3 rounded-xl px-4 py-3 ${eventAccent(form.accentColorKey)!.band}`}>
-              <p className={`text-xs font-medium ${eventAccent(form.accentColorKey)!.soft}`}>Aperçu de l&apos;en-tête</p>
-              <p className="text-lg font-bold">{form.title || "Titre de l'événement"}</p>
+              <p className={`text-xs font-medium ${eventAccent(form.accentColorKey)!.soft}`}>{t("colour.preview")}</p>
+              <p className="text-lg font-bold">{form.title || t("colour.sampleTitle")}</p>
             </div>
           )}
         </fieldset>
@@ -1057,10 +1049,10 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           <div className="flex gap-3 pt-2">
             <button type="submit" disabled={saving}
               className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50">
-              {saving ? "Création…" : "Créer l'événement"}
+              {saving ? t("creation.creating") : t("creation.create")}
             </button>
             <button type="button" onClick={() => router.back()} className="text-gray-500 px-4 py-2.5 text-sm hover:text-gray-800">
-              <span aria-hidden="true">← </span>Retour
+              <span aria-hidden="true">← </span>{t("creation.back")}
             </button>
           </div>
         )}
@@ -1068,12 +1060,12 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       </form>
       {overlapsDialogOpen && (
         <ConfirmActionModal
-          recap={OVERLAPS_ALLOW_RECAP}
+          recap={{ title: t("overlaps.ask.title"), warning: t("overlaps.ask.warning"), confirmLabel: t("overlaps.ask.confirm"), cancelLabel: t("overlaps.ask.cancel"), danger: false, lines: [] }}
           busy={false}
           onConfirm={() => {
             setOverlapsDialogOpen(false)
             setForm((f) => ({ ...f, overlapsAllowed: true }))
-            announce(setSavedAnnouncement, "Chevauchements : autorisés.")
+            announce(setSavedAnnouncement, t("overlaps.turnedOn"))
           }}
           onCancel={() => setOverlapsDialogOpen(false)}
         />

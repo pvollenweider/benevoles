@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
@@ -21,6 +22,7 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
   /** Named in the inline button and its confirmation, which sit among other events. */
   eventTitle?: string
 }) {
+  const t = useTranslations("eventActions")
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -58,10 +60,10 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
       })
       if (!res.ok) throw new Error()
       setConfirming(false)
-      onDone?.("Événement archivé.")
+      onDone?.(t("archive.done"))
       router.refresh()
     } catch {
-      setError("Impossible d'archiver l'événement. Réessayez.")
+      setError(t("archive.failed"))
     } finally {
       setLoading(false)
     }
@@ -82,10 +84,10 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
             className="flex flex-col gap-2 bg-yellow-50 border border-yellow-300 rounded-xl px-3 py-2"
           >
             <span id={`${id}-label`} className="text-sm text-yellow-900 font-semibold">
-              {inline && eventTitle ? `Archiver « ${eventTitle} » ?` : "Archiver cet événement ?"}
+              {inline && eventTitle ? t("archive.questionNamed", { eventTitle }) : t("archive.question")}
             </span>
             <span id={`${id}-desc`} className="text-xs text-yellow-900">
-              Il ne sera plus visible du public. Vous pourrez ensuite le supprimer définitivement depuis ses paramètres.
+              {t("archive.what")}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -95,7 +97,7 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
                 aria-disabled={loading || undefined}
                 className="text-sm min-h-9 bg-yellow-800 text-white px-3 py-1 rounded-full font-medium hover:bg-yellow-900 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
               >
-                {loading ? "Archivage…" : "Confirmer"}
+                {loading ? t("archive.archiving") : t("confirm")}
               </button>
               <button
                 type="button"
@@ -103,7 +105,7 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
                 aria-disabled={loading || undefined}
                 className="text-sm min-h-9 px-2 text-yellow-900 underline hover:text-yellow-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
               >
-                Annuler
+                {t("cancel")}
               </button>
             </div>
           </div>
@@ -114,7 +116,7 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
             onClick={() => setConfirming(true)}
             className="inline-flex min-h-6 items-center py-1 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            L&apos;archiver
+            {t("archive.archiveIt")}
             {eventTitle && <span className="sr-only"> : {eventTitle}</span>}
           </button>
         ) : (
@@ -124,7 +126,7 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
             onClick={() => setConfirming(true)}
             className="flex w-full min-h-11 items-center rounded-lg px-3 text-left text-sm text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
           >
-            Archiver
+            {t("archive.archive")}
           </button>
         ))}
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}

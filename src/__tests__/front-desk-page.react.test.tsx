@@ -40,6 +40,8 @@ vi.mock("@/lib/prisma", () => ({
 }))
 vi.mock("@/components/admin/AdminNav", () => ({ default: () => <nav aria-label="Navigation de l'administration" /> }))
 vi.mock("@/components/admin/ChangePasswordForm", () => ({ default: () => <form aria-label="Mot de passe" /> }))
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("@/components/admin/HelpLink", () => ({ default: () => null }))
 
 import FrontDeskPage, { metadata } from "@/app/admin/front-desk/page"

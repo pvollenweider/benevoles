@@ -1,0 +1,36 @@
+{
+  "title": "Dupliquer l'événement",
+  "intro": "Repartez de « {title} » pour une nouvelle édition : choisissez les dates et ce qui suit. Les inscriptions ne sont jamais copiées.",
+  "error": "La copie n'a pas pu être créée. Réessayez.",
+  "done": "Copie créée, ouverture de l'événement.",
+  "offline": "Connexion impossible. Vérifiez votre réseau et réessayez.",
+  "form": {
+    "title": "Titre de la copie",
+    "titleMissing": "Indiquez un titre.",
+    "start": "Premier jour de la copie",
+    "startHint": "Toutes les dates (fin, créneaux, spectacles) sont décalées d'autant de jours. L'original commence le {day}.",
+    "startMissing": "Indiquez une date.",
+    "copied": "Ce qui est copié",
+    "summary": "Ce que vous allez créer",
+    "creating": "Création…",
+    "create": "Créer la copie",
+    "after": "La copie s'ouvre ensuite, en brouillon."
+  },
+  "choice": {
+    "shifts": {
+      "label": "Les créneaux",
+      "hint": "{count} {count, plural, one {créneau} other {créneaux}}, avec leurs postes, horaires, places, listes d'attente et infos pratiques. Rouverts, sans inscriptions."
+    },
+    "settings": {
+      "label": "Les messages et paramètres d'inscription",
+      "hint": "Instructions publiques, message de confirmation, rappels, téléphone obligatoire, contact le jour J, programme des spectacles."
+    },
+    "pages": {
+      "label": "Les pages personnalisées",
+      "hint": "{count, plural, =0 {Aucune page sur l'événement d'origine.} one {{count} page.} other {{count} pages.}}"
+    },
+    "leaders": {
+      "label": "Les responsables de secteur"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "draft": "Brouillon",
+  "published": "Publié",
+  "archived": "Archivé",
+  "open": "Ouvert",
+  "full": "Complet",
+  "closed": "Fermé",
+  "cancelled": "Annulé",
+  "offered": "Place proposée",
+  "requested": "Demande à traiter",
+  "unconfirmed": "En attente de confirmation par email",
+  "refused": "Refusée",
+  "waiting": "Liste d'attente"
+}

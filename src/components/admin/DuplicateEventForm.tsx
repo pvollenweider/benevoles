@@ -3,9 +3,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { dayOffset, DEFAULT_COPY, duplicateSummary, leadersChoiceHint, summaryAnnouncement, type CopyChoices, type DuplicateCounts } from "@/lib/event-duplicate"
+import { dayOffset, DEFAULT_COPY, duplicateSummary, leadersChoiceHint, SAME_DATES, summaryAnnouncement, type CopyChoices, type DuplicateCounts } from "@/lib/event-duplicate"
 
 type Props = {
   eventId: string
@@ -15,16 +16,16 @@ type Props = {
   counts: DuplicateCounts
 }
 
-const CHOICES: { key: keyof CopyChoices; label: string; hint: (c: DuplicateCounts) => string }[] = [
-  { key: "shifts", label: "Les créneaux", hint: (c) => `${c.shifts} créneau${c.shifts > 1 ? "x" : ""}, avec leurs postes, horaires, places, listes d'attente et infos pratiques. Rouverts, sans inscriptions.` },
-  { key: "settings", label: "Les messages et paramètres d'inscription", hint: () => "Instructions publiques, message de confirmation, rappels, téléphone obligatoire, contact le jour J, programme des spectacles." },
-  { key: "pages", label: "Les pages personnalisées", hint: (c) => (c.pages ? `${c.pages} page${c.pages > 1 ? "s" : ""}.` : "Aucune page sur l'événement d'origine.") },
-  { key: "leaders", label: "Les responsables de secteur", hint: leadersChoiceHint },
-]
+const CHOICES: (keyof CopyChoices)[] = ["shifts", "settings", "pages", "leaders"]
 
 /** Duplication with explicit choices (#378): title, new start date, what follows, a summary, then the copy. */
 export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, counts }: Props) {
+  const t = useTranslations("duplicateEvent")
   const id = useId()
+  const hint = (choice: keyof CopyChoices) => {
+    if (choice === "leaders") return leadersChoiceHint(counts)
+    return choice === "settings" ? t("choice.settings.hint") : t(`choice.${choice}.hint`, { count: counts[choice] })
+  }
   const router = useRouter()
   const [title, setTitle] = useState(`${sourceTitle} (copie)`)
   const [startDate, setStartDate] = useState(sourceStart)
@@ -39,7 +40,7 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
 
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(startDate)
   const offsetDays = validDate ? dayOffset(new Date(`${sourceStart}T00:00:00Z`), startDate) : 0
-  const summary = duplicateSummary(counts, copy, offsetDays).filter((l) => validDate || !l.startsWith("Mêmes dates"))
+  const summary = duplicateSummary(counts, copy, offsetDays).filter((l) => validDate || l !== SAME_DATES)
   const titleBad = title.trim().length === 0
   const announceSummary = (c: CopyChoices, days: number) => setAnnounce(summaryAnnouncement(duplicateSummary(counts, c, days)))
 
@@ -58,15 +59,15 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data.error ?? "La copie n'a pas pu être créée. Réessayez.")
+        setError(data.error ?? t("error"))
         return
       }
       const created: { id: string } = await res.json()
-      setAnnounce("Copie créée, ouverture de l'événement.")
+      setAnnounce(t("done"))
       router.push(`/admin/events/${created.id}`)
       router.refresh()
     } catch {
-      setError("Connexion impossible. Vérifiez votre réseau et réessayez.")
+      setError(t("offline"))
     } finally {
       setSubmitting(false)
     }
@@ -76,7 +77,7 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
     <form onSubmit={submit} noValidate className="space-y-6">
       <div className="space-y-4 bg-white border border-gray-200 rounded-xl p-5">
         <div>
-          <label htmlFor={`${id}-title`} className="block text-sm font-medium text-gray-700 mb-1">Titre de la copie</label>
+          <label htmlFor={`${id}-title`} className="block text-sm font-medium text-gray-700 mb-1">{t("form.title")}</label>
           <input
             id={`${id}-title`}
             ref={titleRef}
@@ -89,10 +90,10 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
             aria-describedby={titleBad ? `${id}-title-error` : undefined}
             className="input"
           />
-          {titleBad && <p id={`${id}-title-error`} className="text-sm text-red-700 mt-1">Indiquez un titre.</p>}
+          {titleBad && <p id={`${id}-title-error`} className="text-sm text-red-700 mt-1">{t("form.titleMissing")}</p>}
         </div>
         <div>
-          <label htmlFor={`${id}-start`} className="block text-sm font-medium text-gray-700 mb-1">Premier jour de la copie</label>
+          <label htmlFor={`${id}-start`} className="block text-sm font-medium text-gray-700 mb-1">{t("form.start")}</label>
           <input
             id={`${id}-start`}
             ref={startRef}
@@ -106,38 +107,38 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
             className="input"
           />
           <p id={`${id}-start-hint`} className="text-xs text-gray-600 mt-1">
-            Toutes les dates (fin, créneaux, spectacles) sont décalées d&apos;autant de jours. L&apos;original commence le {new Date(`${sourceStart}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })}.
+            {t("form.startHint")}
           </p>
-          {!validDate && <p id={`${id}-start-error`} className="text-sm text-red-700 mt-1">Indiquez une date.</p>}
+          {!validDate && <p id={`${id}-start-error`} className="text-sm text-red-700 mt-1">{t("form.startMissing")}</p>}
         </div>
       </div>
 
       <fieldset className="space-y-3 bg-white border border-gray-200 rounded-xl p-5">
-        <legend className="text-sm font-semibold text-gray-900 px-1">Ce qui est copié</legend>
+        <legend className="text-sm font-semibold text-gray-900 px-1">{t("form.copied")}</legend>
         {CHOICES.map((c) => (
-          <div key={c.key} className="flex items-start gap-3">
+          <div key={c} className="flex items-start gap-3">
             <input
-              id={`${id}-${c.key}`}
+              id={`${id}-${c}`}
               type="checkbox"
-              checked={copy[c.key]}
+              checked={copy[c]}
               onChange={(e) => {
-                const next = { ...copy, [c.key]: e.target.checked }
+                const next = { ...copy, [c]: e.target.checked }
                 setCopy(next)
                 announceSummary(next, offsetDays)
               }}
-              aria-describedby={`${id}-${c.key}-hint`}
+              aria-describedby={`${id}-${c}-hint`}
               className="mt-0.5 h-4 w-4"
             />
             <div>
-              <label htmlFor={`${id}-${c.key}`} className="text-sm font-medium text-gray-800">{c.label}</label>
-              <p id={`${id}-${c.key}-hint`} className="text-xs text-gray-600">{c.hint(counts)}</p>
+              <label htmlFor={`${id}-${c}`} className="text-sm font-medium text-gray-800">{t(`choice.${c}.label`)}</label>
+              <p id={`${id}-${c}-hint`} className="text-xs text-gray-600">{hint(c)}</p>
             </div>
           </div>
         ))}
       </fieldset>
 
       <section aria-labelledby={`${id}-summary-title`} className="bg-gray-50 border border-gray-200 rounded-xl p-5">
-        <h2 id={`${id}-summary-title`} className="text-sm font-semibold text-gray-900">Ce que vous allez créer</h2>
+        <h2 id={`${id}-summary-title`} className="text-sm font-semibold text-gray-900">{t("form.summary")}</h2>
         <ul className="mt-2 text-sm text-gray-800 space-y-1 list-disc pl-5">
           {summary.map((line) => <li key={line}>{line}</li>)}
         </ul>
@@ -153,9 +154,9 @@ export default function DuplicateEventForm({ eventId, sourceTitle, sourceStart, 
           aria-busy={submitting || undefined}
           className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${submitting || titleBad || !validDate ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {submitting ? "Création…" : "Créer la copie"}
+          {submitting ? t("form.creating") : t("form.create")}
         </button>
-        <span className="text-sm text-gray-600">La copie s&apos;ouvre ensuite, en brouillon.</span>
+        <span className="text-sm text-gray-600">{t("form.after")}</span>
       </div>
     </form>
   )

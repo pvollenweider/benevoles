@@ -1,0 +1,32 @@
+{
+  "title": "Vérifier avant publication",
+  "published": "L'événement est publié : les bénévoles peuvent s'inscrire.",
+  "publishedClosed": "L'événement est publié, mais les inscriptions ne sont pas ouvertes : voir la vérification ci-dessous.",
+  "draft": "Dernier coup d'œil avant d'ouvrir les inscriptions. Tout reste modifiable après la publication.",
+  "checks": {
+    "title": "Vérification"
+  },
+  "preview": {
+    "title": "Voir ce que verront les bénévoles",
+    "text": "<link>Prévisualiser comme un bénévole</link> : la page d'inscription telle qu'ils la verront, et l'email de confirmation qu'ils recevraient, sans rien enregistrer."
+  },
+  "publish": {
+    "title": "Publication",
+    "links": "Liens par groupe et intégration",
+    "qr": "QR code",
+    "invite": "Inviter des membres",
+    "preview": "Aperçu de l'événement",
+    "what": "Publier rend la page d'inscription accessible à qui a le lien. Rien n'est envoyé aux membres tant que vous ne les invitez pas.",
+    "incomplete": "Complétez les points marqués d'un ! (« À faire ») avant de publier.",
+    "later": "Rester en brouillon pour l'instant"
+  },
+  "check": {
+    "edit": "Modifier",
+    "complete": "Compléter",
+    "add": "Ajouter",
+    "ok": "Fait",
+    "required": "À faire",
+    "warn": "À vérifier",
+    "optional": "Facultatif"
+  }
+}

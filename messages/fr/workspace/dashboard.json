@@ -1,0 +1,45 @@
+{
+  "title": "Tableau de bord",
+  "stats": {
+    "events": "Événements",
+    "eventsDetail": "{published} {published, plural, one {publié} other {publiés}} · {upcoming} à venir",
+    "registered": "Bénévoles inscrits",
+    "registeredDetail": "{count} {count, plural, one {bénévole unique} other {bénévoles uniques}}",
+    "fill": "Taux de remplissage",
+    "fillDetail": "{registered}/{capacity} places",
+    "members": "Membres",
+    "membersDetail": "{count} avec email"
+  },
+  "fill": {
+    "title": "Remplissage par événement",
+    "count": "{registered}/{capacity} inscrits"
+  },
+  "members": {
+    "title": "Membres",
+    "total": "Total",
+    "withEmail": "Avec email",
+    "withoutEmail": "Sans email (ne peuvent pas recevoir d'invitations)"
+  },
+  "attention": {
+    "title": "Ce qui demande votre attention",
+    "none": "Rien ne demande votre attention pour l'instant.",
+    "severity": {
+      "high": "Urgent",
+      "medium": "À surveiller",
+      "low": "Info"
+    }
+  },
+  "onboarding": {
+    "title": "Premiers pas",
+    "progress": "{done} {done, plural, one {étape} other {étapes}} sur {total} {done, plural, one {terminée} other {terminées}}. Les étapes facultatives peuvent attendre.",
+    "newTab": "(ouvre dans un nouvel onglet)",
+    "next": "prochaine étape",
+    "toDo": "à faire",
+    "hideFailed": "Impossible de masquer la liste. Réessayez.",
+    "hideOffline": "Impossible de masquer la liste. Vérifiez votre connexion et réessayez.",
+    "hiding": "Masquage…",
+    "hide": "Masquer ces étapes",
+    "done": "fait",
+    "optional": "facultatif"
+  }
+}

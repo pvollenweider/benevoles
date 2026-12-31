@@ -1,0 +1,54 @@
+{
+  "row": {
+    "unlisted": "non répertorié",
+    "shifts": "{count} {count, plural, one {créneau} other {créneaux}}",
+    "registered": "{totalRegistered}/{totalCapacity} inscrits",
+    "missing": "{count} {count, plural, one {manquant} other {manquants}}",
+    "duplicate": "Dupliquer<span> {title}</span>",
+    "manage": "Gérer →"
+  },
+  "deleted": "Événement supprimé.",
+  "title": "Événements",
+  "create": "+ Nouvel événement",
+  "proposals": {
+    "rejected": "Événement proposé rejeté. Aucun événement n'a été créé.",
+    "title": "Événements proposés par un assistant",
+    "intro": "Aucun n'est encore créé : relisez chaque proposition. Appliquée, elle crée l'événement en brouillon.",
+    "by": "Proposé par {clientName}, le {moment}",
+    "expires": "Supprimée le {expires} si elle n'est pas appliquée.",
+    "review": "Relire l'événement proposé<span> : {summary} Proposé par {clientName} le {moment}</span>"
+  },
+  "empty": {
+    "title": "Aucun événement pour l'instant",
+    "text": "Créez votre premier événement pour commencer à gérer les créneaux et les bénévoles.",
+    "create": "Créer un événement"
+  },
+  "yours": "Vos événements",
+  "toArchive": {
+    "title": "Événements terminés à archiver",
+    "info": "Info",
+    "count": "{count} événements",
+    "why": "Terminés depuis plus de {days} jours et toujours publiés."
+  },
+  "archive": {
+    "failed": "Impossible d'archiver : {titles}. Réessayez.",
+    "open": "Les archiver…<span> : {count} événements terminés</span>",
+    "question": "Archiver ces événements terminés ?",
+    "what": "Ils ne seront plus visibles du public. Les inscriptions restent consultables, et vous pourrez les désarchiver quand vous voulez.",
+    "events": "Événements à archiver",
+    "ended": "· fini le {day} (il y a {days} jours)",
+    "archiving": "Archivage…",
+    "none": "Aucun événement coché",
+    "archive": "Archiver {count} {count, plural, one {événement} other {événements}}",
+    "cancel": "Annuler",
+    "done": "{count} {count, plural, one {événement archivé} other {événements archivés}}.",
+    "partly": "{count} {count, plural, one {événement archivé} other {événements archivés}}. Échec : {titles}."
+  },
+  "unarchive": {
+    "done": "Événement désarchivé, repassé en brouillon : {eventTitle}.",
+    "failed": "Impossible de désarchiver l'événement. Réessayez.",
+    "busy": "Désarchivage…",
+    "unarchive": "Désarchiver"
+  },
+  "archived": "Événements archivés ({count})"
+}

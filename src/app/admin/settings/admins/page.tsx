@@ -37,6 +37,7 @@ import { parseWorkloadDefault } from "@/lib/workload-policy-data"
 import { BETA_CAPABILITIES, betaCardVisible, betaReadOnlyValue, type BetaParticipation } from "@/lib/beta-capabilities"
 import { contactEmail } from "@/lib/site"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
@@ -102,6 +103,7 @@ export default async function AdminsSettingsPage() {
   const showWorkloadDefault = !!org && (await canAdoptBeta(organizationId, "workloadProtection") || workloadDefault !== null)
 
   return (
+    <ViewTexts views={["workloadProtection"]}>
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
@@ -223,5 +225,6 @@ export default async function AdminsSettingsPage() {
         canInvite={!!org && canInviteAdmins(org)}
       />
     </div>
+    </ViewTexts>
   )
 }

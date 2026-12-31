@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { createContext } from "react"
 import { openWeeksError, openWeeksHint, type OpenWeeksForm } from "@/lib/open-weeks-form"
 
@@ -25,6 +26,7 @@ export default function OpenWeeksFields({ value, onChange, timeZone, className =
   timeZone?: string
   className?: string
 }) {
+  const t = useTranslations("eventForm")
   const error = openWeeksError(value)
   const today = timeZone ? openWeeksHint(value, new Date(), timeZone) ?? "" : null
   return (
@@ -39,15 +41,15 @@ export default function OpenWeeksFields({ value, onChange, timeZone, className =
           className="mt-1 h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
         />
         <div>
-          <label htmlFor="event-open-weeks-on" className="text-sm font-medium text-gray-700">Ouvrir les créneaux au fil des semaines</label>
+          <label htmlFor="event-open-weeks-on" className="text-sm font-medium text-gray-700">{t("openWeeks.label")}</label>
           <p id="event-open-weeks-hint" className="text-xs text-gray-600">
-            Pour une activité longue (une saison, une année) : la page d&apos;inscription ne montre que les créneaux des prochaines semaines, et la suite s&apos;ouvre chaque jour. Vous voyez toujours tous les créneaux.
+            {t("openWeeks.hint")}
           </p>
         </div>
       </div>
       {value.on && (
         <div className="mt-2 ml-6 max-w-xs">
-          <label htmlFor={OPEN_WEEKS_COUNT_ID} className="block text-sm font-medium text-gray-700 mb-1">Semaines à l&apos;avance</label>
+          <label htmlFor={OPEN_WEEKS_COUNT_ID} className="block text-sm font-medium text-gray-700 mb-1">{t("openWeeks.count")}</label>
           <input
             id={OPEN_WEEKS_COUNT_ID}
             type="text"

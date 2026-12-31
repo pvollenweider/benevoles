@@ -4,7 +4,7 @@
 import { describe, it, expect } from "vitest"
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser"
 import activityChanges from "../../../messages/fr/activity.json"
-import { messagesFor } from "../messages"
+import { messagesFor, organiserViews } from "../messages"
 
 /** « Activité » (#2049): a course or a workshop, whose texts never speak of volunteering. */
 
@@ -32,8 +32,12 @@ const NEVER_SHOWN: Record<string, string> = {
   "seriesEmails.handover.approval.": "email to the organisers",
 }
 
-const usual = new Map(flat(messagesFor("fr")))
-const activity = new Map(flat(messagesFor("fr", "activite")))
+/** The organisers' screens speak of volunteers for every kind of event, for now (#1981). */
+const forOrganisers = (key: string) => key.split(".")[0] in organiserViews
+
+const people = (texts: [string, string][]) => new Map(texts.filter(([key]) => !forOrganisers(key)))
+const usual = people(flat(messagesFor("fr")))
+const activity = people(flat(messagesFor("fr", "activite")))
 const changes = flat(activityChanges)
 
 const values = (elements: MessageFormatElement[]): string[] => elements.flatMap((e) => {

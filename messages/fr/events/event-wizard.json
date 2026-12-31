@@ -1,0 +1,9 @@
+{
+  "label": "Étapes de création de l'événement",
+  "leave": "Quitter l'assistant",
+  "step": {
+    "done": "<hidden>Étape {number}, faite : </hidden>{label}",
+    "current": "<hidden>Étape {number}, en cours : </hidden>{label}",
+    "next": "<hidden>Étape {number} : </hidden>{label}"
+  }
+}

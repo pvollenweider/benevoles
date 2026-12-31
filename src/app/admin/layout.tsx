@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { requestSession } from "@/lib/request-session"
 // Reads the Organization row (name for the header), not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
@@ -5,6 +6,7 @@ import { prisma } from "@/lib/prisma"
 import { PENDING_ORG_WHERE } from "@/lib/org-review"
 import { resolveSuperAdminOrg } from "@/lib/auth-guard"
 import AdminNav from "@/components/admin/AdminNav"
+import ViewTexts from "@/i18n/ViewTexts"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
@@ -13,12 +15,13 @@ import { isFrontDeskRole } from "@/lib/permissions"
 import { frontDeskRedirect } from "@/lib/front-desk-pages"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("adminShell")
   const session = await requestSession()
 
   // Signed out, or a super admin still to give the second factor (pentest F6): no navigation, the
   // page is the login or the two-factor step (the proxy sends every other admin page there).
   if (!session || session.secondFactor?.pending) {
-    return <>{children}</>
+    return <ViewTexts>{children}</ViewTexts>
   }
 
   // Front desk (#1142): an account limited to one event is no administrator of the organisation.
@@ -29,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     const path = (await headers()).get(REQUEST_PATH_HEADER)
     const target = path ? frontDeskRedirect(path) : null
     if (target) redirect(target)
-    return <>{children}</>
+    return <ViewTexts>{children}</ViewTexts>
   }
 
   let orgName: string | undefined
@@ -54,13 +57,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Printed admin pages (the certificate, #965) hold only their content: no navigation, banner or
   // grey page background on paper.
   return (
+    <ViewTexts>
     <div className="min-h-screen bg-gray-50 print:min-h-0 print:bg-white">
       <SkipLink />
-      <AdminNav userName={session.user?.name ?? "Admin"} role={session.user?.role} orgName={orgName} pendingSpaces={pendingSpaces} />
+      <AdminNav userName={session.user?.name ?? t("account")} role={session.user?.role} orgName={orgName} pendingSpaces={pendingSpaces} />
       {pending && (
-        <section aria-label="Espace en attente de validation" className="bg-amber-50 border-b border-amber-200 px-4 py-3 print:hidden">
+        <section aria-label={t("pending.title")} className="bg-amber-50 border-b border-amber-200 px-4 py-3 print:hidden">
           <p className="max-w-5xl mx-auto text-sm text-amber-950">
-            Votre espace est en attente de validation. Vous pouvez tout préparer dès maintenant ; la publication de vos événements et les emails à vos bénévoles seront possibles dès qu&apos;il sera activé. Vous recevrez un email.
+            {t("pending.text")}
           </p>
         </section>
       )}
@@ -69,5 +73,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           navigation on every page. Never capped on paper. */}
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="max-w-5xl has-[[data-admin-wide]]:max-w-7xl mx-auto px-4 py-6 focus:outline-none print:max-w-none print:has-[[data-admin-wide]]:max-w-none print:p-0">{children}</main>
     </div>
+    </ViewTexts>
   )
 }

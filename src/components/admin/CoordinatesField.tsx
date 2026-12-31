@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { formatCoordinates, MAP_LINK_SR_SUFFIX, osmLink, parseCoordinates, type Coordinates } from "@/lib/map-link"
 
@@ -20,6 +21,7 @@ type Props = {
  * address search comes later, behind a provider interface.
  */
 export default function CoordinatesField({ id, value, onChange, hint, small }: Props) {
+  const t = useTranslations("mapPosition")
   const stored = value.latitude != null && value.longitude != null ? { latitude: value.latitude, longitude: value.longitude } : null
   const key = formatCoordinates(stored)
   const [text, setText] = useState(key)
@@ -46,14 +48,14 @@ export default function CoordinatesField({ id, value, onChange, hint, small }: P
   const inputCls = small ? "input" : "w-full border border-gray-500 rounded-xl px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
   return (
     <div>
-      <label htmlFor={id} className={labelCls}>Coordonnées GPS ou lien de carte</label>
+      <label htmlFor={id} className={labelCls}>{t("label")}</label>
       <input
         id={id}
         type="text"
         value={text}
         onChange={(e) => commit(e.target.value)}
         onBlur={() => setInvalid(!!text.trim() && !parseCoordinates(text))}
-        placeholder="ex. 46.1806, 6.1228 ou un lien OpenStreetMap / Google Maps"
+        placeholder={t("example")}
         aria-invalid={invalid || undefined}
         aria-describedby={`${id}-hint ${id}-error`}
         autoComplete="off"
@@ -62,18 +64,18 @@ export default function CoordinatesField({ id, value, onChange, hint, small }: P
         className={inputCls}
       />
       <p id={`${id}-hint`} className="text-xs text-gray-600 mt-1">
-        {hint ?? "Collez un lien de carte ou une paire latitude, longitude."}
+        {hint ?? t("hint")}
         {stored && !invalid && (
           <>
             {" "}
             <a href={osmLink(stored)} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline underline-offset-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              Vérifier sur la carte<span className="sr-only">{MAP_LINK_SR_SUFFIX}</span>
+              {t.rich("check", { MAP_LINK_SR_SUFFIX, span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </a>
           </>
         )}
       </p>
       <p id={`${id}-error`} role="alert" className={invalid ? "text-xs text-red-800 mt-1" : "sr-only"}>
-        {invalid ? "Coordonnées non reconnues : indiquez « latitude, longitude » (ex. 46.1806, 6.1228) ou collez un lien de carte. La valeur précédente est conservée." : ""}
+        {invalid ? t("unknown") : ""}
       </p>
     </div>
   )

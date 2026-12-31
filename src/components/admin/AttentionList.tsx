@@ -1,15 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import type { AttentionItem } from "@/lib/attention"
 import ArchiveFromList from "@/components/admin/ArchiveFromList"
 import ArchiveManyFromList from "@/components/admin/ArchiveManyFromList"
 
 const SEVERITY = {
-  high: { label: "Urgent", badge: "bg-red-100 text-red-800" },
-  medium: { label: "À surveiller", badge: "bg-amber-100 text-amber-900" },
-  low: { label: "Info", badge: "bg-gray-100 text-gray-700" },
+  high: "bg-red-100 text-red-800",
+  medium: "bg-amber-100 text-amber-900",
+  low: "bg-gray-100 text-gray-700",
 } as const
 
 /** Focused once an item's own action removed it (« L'archiver », #1098). */
@@ -20,15 +21,16 @@ export const ATTENTION_HEADING_ID = "attention-heading"
  * archives in place (#1098): render it inside an AnnounceProvider.
  */
 export default function AttentionList({ items }: { items: AttentionItem[] }) {
+  const t = useTranslations("dashboard")
   return (
     <section aria-labelledby={ATTENTION_HEADING_ID} className="space-y-3">
       {/* Focused by code only (tabIndex -1, DESIGN.md exception). */}
       <h2 id={ATTENTION_HEADING_ID} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">
-        Ce qui demande votre attention
+        {t("attention.title")}
       </h2>
       {items.length === 0 ? (
         <p className="bg-white border border-gray-200 rounded-xl p-4 text-sm text-gray-600">
-          Rien ne demande votre attention pour l&apos;instant.
+          {t("attention.none")}
         </p>
       ) : (
         // role="list": Safari/VoiceOver drops list semantics once Tailwind removes the bullets.
@@ -37,9 +39,9 @@ export default function AttentionList({ items }: { items: AttentionItem[] }) {
             <li key={item.id} className="bg-white border border-gray-200 rounded-xl p-4 flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <p className="text-xs text-gray-600">
-                  <span className={`inline-block rounded-full px-2 py-0.5 font-semibold mr-2 ${SEVERITY[item.severity].badge}`}>
+                  <span className={`inline-block rounded-full px-2 py-0.5 font-semibold mr-2 ${SEVERITY[item.severity]}`}>
                     {item.severity === "high" && <span aria-hidden="true">⚠ </span>}
-                    {SEVERITY[item.severity].label}
+                    {t(`attention.severity.${item.severity}`)}
                   </span>
                   <span className="sr-only"> : </span>
                   {item.eventTitle}

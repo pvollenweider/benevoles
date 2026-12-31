@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import ArchiveButton from "@/components/admin/ArchiveButton"
 import { useAnnounceDone } from "@/components/admin/AnnounceProvider"
 
@@ -13,6 +14,7 @@ import { useAnnounceDone } from "@/components/admin/AnnounceProvider"
  * says so and the focus moves to `focusId`, the list's heading or the page's.
  */
 export default function ArchiveFromList({ eventId, eventTitle, focusId }: { eventId: string; eventTitle: string; focusId: string }) {
+  const t = useTranslations("eventActions")
   const done = useAnnounceDone()
   return (
     <ArchiveButton
@@ -20,7 +22,7 @@ export default function ArchiveFromList({ eventId, eventTitle, focusId }: { even
       currentStatus="published"
       variant="inline"
       eventTitle={eventTitle}
-      onDone={() => done(`Événement archivé : ${eventTitle}.`, focusId)}
+      onDone={() => done(t("archive.doneNamed", { eventTitle }), focusId)}
     />
   )
 }

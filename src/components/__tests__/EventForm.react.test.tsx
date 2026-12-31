@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, act, within, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, act, within, waitFor } from "@/i18n/testing-render"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }))
 // announce()'s own two-step (empty, then the text on the next frame) is tested on its own; here we

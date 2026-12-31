@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { formatShortDate } from "@/lib/utils"
@@ -8,12 +9,13 @@ import { loadAttention } from "@/lib/attention-data"
 import HelpLink from "@/components/admin/HelpLink"
 import AnnounceProvider from "@/components/admin/AnnounceProvider"
 import Link from "next/link"
-import { pluralSuffix } from "@/lib/plural";
 import { loadDashboardStats } from "@/lib/dashboard-stats"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
 export default async function DashboardPage() {
+  const t = await getTranslations("dashboard")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -29,7 +31,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Tableau de bord</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/dashboard" />
       </div>
       {onboarding && <OnboardingChecklist steps={onboarding} viewerRole={ctx.session.user?.role} />}
@@ -41,17 +43,17 @@ export default async function DashboardPage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <BigStatCard label="Événements" value={totalEvents} sub={`${publishedEvents} publié${pluralSuffix(publishedEvents)} · ${upcomingEvents} à venir`} />
-        <BigStatCard label="Bénévoles inscrits" value={totalRegistered} sub={`${totalVolunteers} bénévole${pluralSuffix(totalVolunteers)} unique${pluralSuffix(totalVolunteers)}`} />
-        <BigStatCard label="Taux de remplissage" value={`${fillRate} %`} sub={`${totalRegistered}/${totalCapacity} places`} />
-        <BigStatCard label="Membres" value={totalMembers} sub={`${membersWithEmail} avec email`} />
+        <BigStatCard label={t("stats.events")} value={totalEvents} sub={t("stats.eventsDetail", { published: publishedEvents, upcoming: upcomingEvents })} />
+        <BigStatCard label={t("stats.registered")} value={totalRegistered} sub={t("stats.registeredDetail", { count: totalVolunteers })} />
+        <BigStatCard label={t("stats.fill")} value={`${fillRate} %`} sub={t("stats.fillDetail", { registered: totalRegistered, capacity: totalCapacity })} />
+        <BigStatCard label={t("stats.members")} value={totalMembers} sub={t("stats.membersDetail", { count: membersWithEmail })} />
       </div>
 
       {/* Fill rate per event */}
       {eventsWithShifts.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-gray-700 mb-3">
-            Remplissage par événement
+            {t("fill.title")}
           </h2>
           {/* role="list": Safari/VoiceOver drops list semantics once Tailwind removes the bullets. */}
           <ul role="list" className="space-y-2">
@@ -83,7 +85,7 @@ export default async function DashboardPage() {
                       <p className="text-xs text-gray-500 mt-0.5">{formatShortDate(event.startDate)}</p>
                     </div>
                     <span className={`text-xs font-semibold tabular-nums whitespace-nowrap ${countColor}`}>
-                      {reg}/{cap} inscrits
+                      {t("fill.count", { registered: reg, capacity: cap })}
                     </span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -102,20 +104,20 @@ export default async function DashboardPage() {
       {/* Members */}
       <section>
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
-          Membres
+          {t("members.title")}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-gray-900">{totalMembers}</p>
-            <p className="text-xs text-gray-500 mt-1">Total</p>
+            <p className="text-xs text-gray-500 mt-1">{t("members.total")}</p>
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-green-700">{membersWithEmail}</p>
-            <p className="text-xs text-gray-500 mt-1">Avec email</p>
+            <p className="text-xs text-gray-500 mt-1">{t("members.withEmail")}</p>
           </div>
           <div className={`rounded-xl border p-4 text-center ${membersWithoutEmail > 0 ? "bg-orange-50 border-orange-200" : "bg-white border-gray-200"}`}>
             <p className={`text-2xl font-bold ${membersWithoutEmail > 0 ? "text-orange-700" : "text-gray-900"}`}>{membersWithoutEmail}</p>
-            <p className="text-xs text-gray-500 mt-1">Sans email (ne peuvent pas recevoir d&apos;invitations)</p>
+            <p className="text-xs text-gray-500 mt-1">{t("members.withoutEmail")}</p>
           </div>
         </div>
       </section>
@@ -125,10 +127,12 @@ export default async function DashboardPage() {
 
 function BigStatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
+    <ViewTexts views={["dashboard", "eventList"]}>
     <div className="bg-white border border-gray-200 rounded-xl p-5 text-center">
       <p className="text-3xl font-bold text-gray-900">{value}</p>
       <p className="text-sm font-medium text-gray-700 mt-1">{label}</p>
       {sub && <p className="text-xs text-gray-500 mt-1">{sub}</p>}
     </div>
+    </ViewTexts>
   )
 }

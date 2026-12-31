@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ARCHIVE_GROUP_MIN, type ArchivableEvent } from "@/lib/attention"
@@ -19,6 +20,7 @@ const longDate = (isoDay: string) => new Date(`${isoDay}T00:00:00Z`).toLocaleDat
  * The surrounding AnnounceProvider voices the outcome and the focus moves to `focusId`.
  */
 export default function ArchiveManyFromList({ events, focusId }: { events: ArchivableEvent[]; focusId: string }) {
+  const t = useTranslations("eventList")
   const router = useRouter()
   const done = useAnnounceDone()
   const [confirming, setConfirming] = useState(false)
@@ -80,20 +82,20 @@ export default function ArchiveManyFromList({ events, focusId }: { events: Archi
     const archived = selected.length - failed.length
     if (failed.length === 0) {
       setConfirming(false)
-      done(`${archived} ${archived > 1 ? "événements archivés" : "événement archivé"}.`, focusId)
+      done(t("archive.done", { count: archived }), focusId)
       router.refresh()
       return
     }
     // Only the failures stay checked: a second try does not repeat what worked.
     setUnchecked(new Set(events.filter((e) => !failed.some((f) => f.id === e.id)).map((e) => e.id)))
     const titles = failed.map((f) => f.title).join(", ")
-    setError(`Impossible d'archiver : ${titles}. Réessayez.`)
+    setError(t("archive.failed", { titles }))
     if (archived > 0) {
       setErrorSpoken(true)
       // Fewer than ARCHIVE_GROUP_MIN left: the group goes away on refresh, with this dialog, so the
       // focus goes to the heading and the failed titles are in the announcement.
       done(
-        `${archived} ${archived > 1 ? "événements archivés" : "événement archivé"}. Échec : ${titles}.`,
+        t("archive.partly", { count: archived, titles }),
         failed.length < ARCHIVE_GROUP_MIN ? focusId : undefined,
       )
       router.refresh()
@@ -108,8 +110,7 @@ export default function ArchiveManyFromList({ events, focusId }: { events: Archi
         onClick={() => setConfirming(true)}
         className="inline-flex min-h-6 items-center py-1 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        Les archiver…
-        <span className="sr-only"> : {events.length} événements terminés</span>
+        {t.rich("archive.open", { count: events.length, span: (chunks) => <span className="sr-only">{chunks}</span> })}
       </button>
     )
   }
@@ -124,12 +125,12 @@ export default function ArchiveManyFromList({ events, focusId }: { events: Archi
       }}
       className="flex flex-col gap-2 bg-yellow-50 border border-yellow-300 rounded-xl px-3 py-2"
     >
-      <span id={`${id}-label`} className="text-sm text-yellow-900 font-semibold">Archiver ces événements terminés ?</span>
+      <span id={`${id}-label`} className="text-sm text-yellow-900 font-semibold">{t("archive.question")}</span>
       <span id={`${id}-desc`} className="text-xs text-yellow-900">
-        Ils ne seront plus visibles du public. Les inscriptions restent consultables, et vous pourrez les désarchiver quand vous voulez.
+        {t("archive.what")}
       </span>
       <fieldset className="min-w-0 border border-yellow-300 rounded-lg bg-white">
-        <legend className="sr-only">Événements à archiver</legend>
+        <legend className="sr-only">{t("archive.events")}</legend>
         <ul role="list" className="divide-y divide-gray-100">
           {events.map((e, i) => {
             const boxId = `${id}-${e.id}`
@@ -146,7 +147,7 @@ export default function ArchiveManyFromList({ events, focusId }: { events: Archi
                 />
                 <label htmlFor={boxId} className="text-sm text-gray-900 min-w-0 break-words">
                   {e.title}{" "}
-                  <span className="text-gray-700">· fini le {longDate(e.endDate)} (il y a {daysSince(e.endDate)} jours)</span>
+                  <span className="text-gray-700">{t("archive.ended", { day: longDate(e.endDate), days: daysSince(e.endDate) })}</span>
                 </label>
               </li>
             )
@@ -160,7 +161,7 @@ export default function ArchiveManyFromList({ events, focusId }: { events: Archi
           aria-disabled={loading || selected.length === 0 || undefined}
           className="text-sm min-h-9 bg-yellow-800 text-white px-3 py-1 rounded-full font-medium hover:bg-yellow-900 aria-disabled:opacity-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
         >
-          {loading ? "Archivage…" : selected.length === 0 ? "Aucun événement coché" : `Archiver ${selected.length} ${selected.length > 1 ? "événements" : "événement"}`}
+          {loading ? t("archive.archiving") : selected.length === 0 ? t("archive.none") : t("archive.archive", { count: selected.length })}
         </button>
         <button
           type="button"
@@ -168,7 +169,7 @@ export default function ArchiveManyFromList({ events, focusId }: { events: Archi
           aria-disabled={loading || undefined}
           className="text-sm min-h-9 px-2 text-yellow-900 underline hover:text-yellow-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
         >
-          Annuler
+          {t("archive.cancel")}
         </button>
       </div>
       {error && <p role={errorSpoken ? undefined : "alert"} className="text-xs text-red-700">{error}</p>}

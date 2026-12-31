@@ -1,0 +1,149 @@
+{
+  "defaultConfirmation": "Merci pour ton inscription ! À bientôt.",
+  "saved": "Modifications enregistrées.",
+  "datesNotSaved": "Dates non enregistrées.",
+  "openWeeksNotSaved": "Semaines à l'avance : {openWeeksProblem}",
+  "createFailed": "Erreur lors de la création.",
+  "createOffline": "Erreur réseau : l'événement n'a pas été créé. Réessayez.",
+  "retry": "Réessayer",
+  "title": "Titre",
+  "description": "Description",
+  "place": "Lieu",
+  "placeHint": "Les bénévoles auront un lien « Voir sur la carte » (OpenStreetMap) sur la page d'inscription, dans les emails et sur leur page « Mes inscriptions » ; les créneaux sans lieu propre l'utilisent aussi.",
+  "startDate": "Date début",
+  "endDate": "Date fin",
+  "seeWorkload": "Voir la protection des pauses et de la charge",
+  "shows": {
+    "title": "Spectacles",
+    "add": "+ Ajouter",
+    "name": "Nom du spectacle",
+    "date": "Date",
+    "start": "Début",
+    "end": "Fin",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "edit": "Modifier le spectacle {name}",
+    "delete": "Supprimer le spectacle {name}",
+    "none": "Aucun spectacle configuré.",
+    "addOne": "Ajouter"
+  },
+  "instructions": {
+    "label": "Instructions publiques",
+    "placeholder": "Texte affiché aux bénévoles en haut de la page"
+  },
+  "contact": {
+    "title": "Contact le jour J",
+    "hint": "Facultatif. La personne que les bénévoles appellent sur place quand leur créneau n'a pas de contact. Visible uniquement par les bénévoles confirmés (page « Mes inscriptions », rappels, planning individuel imprimé), jamais sur la page publique. Le contact d'un créneau, s'il est renseigné, passe avant.",
+    "name": "Nom",
+    "nameExample": "ex. Léa (coordination)",
+    "phone": "Téléphone",
+    "phoneExample": "ex. 079 000 00 00"
+  },
+  "phone": {
+    "label": "Téléphone obligatoire à l'inscription",
+    "hint": "Les bénévoles devront indiquer un numéro pour s'inscrire via le formulaire public."
+  },
+  "emailConfirmation": {
+    "label": "Confirmer l'adresse email avant l'inscription",
+    "hint": "Un bénévole qui s'inscrit depuis la page publique sans son lien personnel reçoit un email et doit cliquer sur « Confirmer mon inscription ». Ses places restent réservées 24 heures au plus, jamais au-delà du début de son premier créneau."
+  },
+  "cancellation": {
+    "title": "Annulation par le bénévole",
+    "hint": "Jusqu'à quand un bénévole confirmé peut annuler lui-même son créneau, depuis son lien personnel. Passé ce moment, il voit les personnes à prévenir au lieu du bouton d'annulation. Vous pouvez toujours retirer quelqu'un vous-même.",
+    "untilStart": "Jusqu'au début du créneau",
+    "earlier": "Plus tôt : un délai avant le début de chaque créneau",
+    "days": "Jours",
+    "hours": "Heures",
+    "zone": "Avant le début de chaque créneau, à l'heure du fuseau de l'organisation ({timeZone}). Ne concerne que les places confirmées : une personne en liste d'attente ou en attente de validation peut se retirer jusqu'au début du créneau."
+  },
+  "confirmation": {
+    "label": "Message de confirmation",
+    "hint": "Supporte le **gras**, les listes (- item) et les liens [texte](url). Variables : {firstName}, et pour le premier créneau de la personne : {shift}, {date}, {time}."
+  },
+  "reminder": {
+    "label": "Message de rappel <span>(envoyé manuellement avant l'événement)</span>",
+    "placeholder": "Consignes vestimentaires, point de RDV, accès, parking…"
+  },
+  "reminders": {
+    "label": "Rappels automatiques",
+    "hint": "Les bénévoles reçoivent les rappels J-2, J-1 et du jour avant leurs créneaux. Les rappels désactivés dans « Paramètres des emails » ne partent pas."
+  },
+  "seriesReminders": {
+    "label": "Rappels des dates d'une série",
+    "none": "Aucun rappel par date",
+    "eve": "Un rappel la veille de chaque date",
+    "month": "Un récapitulatif chaque mois",
+    "off": "Sans effet tant que les rappels automatiques sont coupés pour cet événement.",
+    "warning": "<strong>Attention :</strong> {warning}",
+    "warningSpoken": "Attention : {warning}"
+  },
+  "minimumAlert": {
+    "label": "Alerte sous le minimum",
+    "hint": "Un email aux organisateurs quand un créneau n'a pas encore son minimum d'inscriptions confirmées. Il ne concerne que les créneaux ouverts où vous avez indiqué un minimum. Les bénévoles ne reçoivent rien."
+  },
+  "visibility": "Visibilité",
+  "status": {
+    "label": "Statut",
+    "draft": "Brouillon (non visible)",
+    "published": "Publié (visible)",
+    "archived": "Archivé",
+    "needsShift": "Un événement ne peut être publié qu'avec au moins un créneau."
+  },
+  "signups": {
+    "title": "Inscriptions",
+    "hint": "Indépendantes de la publication : un événement publié reste visible même quand ses inscriptions sont fermées. Vous pouvez toujours ajouter des bénévoles vous-même, et les liens personnels restent valables.",
+    "open": "Inscriptions ouvertes",
+    "opensAt": "Ouverture programmée (facultatif)",
+    "closesAt": "Fermeture programmée (facultatif)",
+    "zone": "Heures du fuseau de l'organisation ({timeZone}). La case « Inscriptions ouvertes » doit être cochée pour qu'une ouverture programmée prenne effet."
+  },
+  "overlaps": {
+    "title": "Créneaux qui se chevauchent",
+    "hint": "Sans cette option, une personne ne peut pas s'inscrire à deux créneaux aux mêmes heures, sauf si un des deux postes est cumulable.",
+    "disallow": "Ne plus autoriser les chevauchements",
+    "allow": "Autoriser les chevauchements…",
+    "warning": "<strong>Attention :</strong> Les chevauchements ne sont plus vérifiés pour cet événement. Les inscriptions qui se chevauchent sont signalées dans la liste des inscriptions.",
+    "kept": "Les inscriptions existantes qui se chevauchent sont conservées.",
+    "stateOn": "Chevauchements : autorisés",
+    "stateOff": "Chevauchements : non autorisés",
+    "turnedOn": "Chevauchements : autorisés.",
+    "turnedOff": "Chevauchements : non autorisés.",
+    "ask": {
+      "title": "Autoriser les créneaux qui se chevauchent ?",
+      "warning": "Plus aucune inscription ne sera refusée parce que deux créneaux se chevauchent : inscription par les bénévoles, ajout par l'organisation et échanges de créneaux. Une personne pourra être attendue à deux endroits en même temps : pensez à jeter un œil au planning. La protection des pauses et de la charge, si elle est active, garde ses propres règles.",
+      "confirm": "Autoriser",
+      "cancel": "Annuler"
+    }
+  },
+  "creation": {
+    "note": "L'événement est créé en brouillon : les créneaux viennent ensuite, la publication à la fin.",
+    "creating": "Création…",
+    "create": "Créer l'événement",
+    "back": "Retour"
+  },
+  "view": {
+    "label": "Affichage des créneaux par défaut",
+    "hint": "Automatique : la frise sur un grand écran, et sur un téléphone quand elle y reste lisible ; sinon la liste. Toujours la liste pour des permanences sur 28 jours ou plus. Frise : sur un téléphone, il faut parfois la faire défiler sur le côté. Chaque visiteur peut changer d'affichage, et son choix est gardé.",
+    "auto": "Automatique",
+    "frise": "Frise",
+    "liste": "Liste"
+  },
+  "colour": {
+    "label": "Couleur de la page d'inscription",
+    "hint": "Une couleur de la palette derrière le titre de la page d'inscription (le texte reste lisible). Sans couleur, l'en-tête reste blanc.",
+    "none": "Aucune<span> (en-tête blanc)</span>",
+    "preview": "Aperçu de l'en-tête",
+    "sampleTitle": "Titre de l'événement"
+  },
+  "openWeeks": {
+    "label": "Ouvrir les créneaux au fil des semaines",
+    "hint": "Pour une activité longue (une saison, une année) : la page d'inscription ne montre que les créneaux des prochaines semaines, et la suite s'ouvre chaque jour. Vous voyez toujours tous les créneaux.",
+    "count": "Semaines à l'avance"
+  },
+  "changeRefused": "Modification refusée.",
+  "statusKept": {
+    "draft": "{error} Le statut a été remis sur « Brouillon ».",
+    "published": "{error} Le statut a été remis sur « Publié ».",
+    "archived": "{error} Le statut a été remis sur « Archivé »."
+  }
+}

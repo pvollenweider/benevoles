@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { wizardHrefs, WIZARD_STEPS, type WizardStep } from "@/lib/event-wizard"
 
@@ -9,15 +10,15 @@ import { wizardHrefs, WIZARD_STEPS, type WizardStep } from "@/lib/event-wizard"
  * be left at any time for the full interface.
  */
 export default function WizardSteps({ current, eventId }: { current: WizardStep; eventId: string | null }) {
+  const t = useTranslations("eventWizard")
   const hrefs = wizardHrefs(eventId)
   return (
-    <nav aria-label="Étapes de création de l'événement" className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+    <nav aria-label={t("label")} className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
       <ol className="flex items-center gap-2 sm:gap-4 flex-wrap text-sm">
         {WIZARD_STEPS.map((s) => {
           const done = s.n < current
           const isCurrent = s.n === current
-          const state = done ? ", faite" : isCurrent ? ", en cours" : ""
-          const name = `Étape ${s.n}${state} : ${s.label}`
+          const name = t.markup(done ? "step.done" : isCurrent ? "step.current" : "step.next", { number: String(s.n), label: s.label, hidden: (chunks) => chunks })
           const circle = (
             <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${isCurrent ? "bg-blue-600 text-white" : done ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"}`} aria-hidden="true">
               {done ? "✓" : s.n}
@@ -36,7 +37,7 @@ export default function WizardSteps({ current, eventId }: { current: WizardStep;
                 <span className="flex items-center gap-1.5">
                   {circle}
                   <span className={isCurrent ? "font-semibold text-gray-900" : "text-gray-700"}>
-                    <span className="sr-only">Étape {s.n}{state} : </span>{s.label}
+                    {t.rich(isCurrent ? "step.current" : "step.next", { number: String(s.n), label: s.label, hidden: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </span>
                 </span>
               )}
@@ -45,7 +46,7 @@ export default function WizardSteps({ current, eventId }: { current: WizardStep;
         })}
       </ol>
       <Link href={hrefs.exit} className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-        Quitter l&apos;assistant
+        {t("leave")}
       </Link>
     </nav>
   )

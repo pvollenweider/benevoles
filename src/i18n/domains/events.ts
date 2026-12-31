@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import duplicateEvent from "../../../messages/fr/events/duplicate-event.json"
+import eventActions from "../../../messages/fr/events/event-actions.json"
+import eventForm from "../../../messages/fr/events/event-form.json"
+import eventHeader from "../../../messages/fr/events/event-header.json"
+import eventHome from "../../../messages/fr/events/event-home.json"
+import eventList from "../../../messages/fr/events/event-list.json"
+import eventReview from "../../../messages/fr/events/event-review.json"
+import eventSettings from "../../../messages/fr/events/event-settings.json"
+import eventWizard from "../../../messages/fr/events/event-wizard.json"
+import mapPosition from "../../../messages/fr/events/map-position.json"
+import newEvent from "../../../messages/fr/events/new-event.json"
+import workloadProtection from "../../../messages/fr/events/workload-protection.json"
+
+/** The views of messages/fr/events/, one file each. */
+export const eventsViews = {
+  duplicateEvent,
+  eventActions,
+  eventForm,
+  eventHeader,
+  eventHome,
+  eventList,
+  eventReview,
+  eventSettings,
+  eventWizard,
+  mapPosition,
+  newEvent,
+  workloadProtection,
+}

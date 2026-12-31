@@ -47,8 +47,13 @@ import frWaitlistOffer from "../../messages/fr/waitlist-offer.json"
 import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
 import frWithdrawal from "../../messages/fr/withdrawal.json"
 import type { EventKind } from "@/lib/event-kind"
+import { eventsViews } from "./domains/events"
+import { workspaceViews } from "./domains/workspace"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
+
+/** The organisers' screens: one file per view, in a folder per domain, with one index per domain. */
+export const organiserViews = { ...eventsViews, ...workspaceViews }
 
 /**
  * The catalogue (#648): one folder per language, one file per area. French is the reference: its
@@ -99,6 +104,7 @@ const fr = {
   waitlistOffer: frWaitlistOffer,
   waitlistSteps: frWaitlistSteps,
   withdrawal: frWithdrawal,
+  ...organiserViews,
 }
 export type Messages = typeof fr
 

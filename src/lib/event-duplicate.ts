@@ -420,13 +420,16 @@ const leftOutReason = (c: DuplicateCounts, many: boolean) => (c.leftOutSectors ?
 
 const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
 
+/** The summary's line when the copy keeps the original's dates. */
+export const SAME_DATES = "Mêmes dates que l'original."
+
 /** The lines of the summary shown before creating: what follows, what doesn't, and by how much dates move. */
 export function duplicateSummary(counts: DuplicateCounts, copy: CopyChoices, offsetDays: number): string[] {
   const lines: string[] = []
   if (copy.shifts && counts.shifts > 0) lines.push(`${n(counts.shifts, "créneau copié", "créneaux copiés")}, rouverts et sans inscriptions.`)
   else lines.push("Aucun créneau : la copie démarre vide.")
   if (offsetDays !== 0) lines.push(`Toutes les dates décalées de ${offsetDays > 0 ? "+" : ""}${n(offsetDays, "jour", "jours")}.`)
-  else lines.push("Mêmes dates que l'original.")
+  else lines.push(SAME_DATES)
   if (copy.pages && counts.pages > 0) lines.push(n(counts.pages, "page personnalisée copiée.", "pages personnalisées copiées."))
   if (copy.leaders && counts.leaders > 0) lines.push(`${n(counts.leaders, "responsable de secteur repris", "responsables de secteur repris")} : chacun reçoit un email avec son lien pour la copie.`)
   else if (copy.leaders && (counts.leadersLeftOut ?? 0) > 0) lines.push((counts.leftOutSectors ?? 0) > 0 ? "Aucun responsable repris : leur poste ou leur secteur n'est plus actif." : "Aucun responsable de secteur repris : tous les créneaux de leur poste sont annulés.")

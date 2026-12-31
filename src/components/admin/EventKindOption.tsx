@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
@@ -16,6 +17,7 @@ import type { EventKind } from "@/lib/event-kind"
  * since the change hides or brings back whole features and is explained first.
  */
 export default function EventKindOption({ eventId, initialKind }: { eventId: string; initialKind: EventKind }) {
+  const t = useTranslations("eventSettings")
   const router = useRouter()
   const [saved, setSaved] = useState(initialKind)
   const [kind, setKind] = useState(initialKind)
@@ -25,7 +27,7 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
   const [error, setError] = useState<string | null>(null)
 
   function ask() {
-    if (kind === saved) { announce(setStatus, `Cet événement est déjà en « ${eventKindLabel(saved)} ».`); return }
+    if (kind === saved) { announce(setStatus, t("kind.same", { saved: eventKindLabel(saved) })); return }
     setStatus("")
     setError(null)
     setAsking(true)
@@ -40,15 +42,15 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
       if (res.ok) {
         setSaved(kind)
         setAsking(false)
-        announce(setStatus, `Type enregistré : « ${eventKindLabel(kind)} ».`)
+        announce(setStatus, t("kind.saved", { kind: eventKindLabel(kind) }))
         // The settings shown on this page follow the kind.
         router.refresh()
       } else {
         const d = await res.json().catch(() => ({}))
-        setError(typeof d.error === "string" ? d.error : "Le type n'a pas pu être enregistré. Réessayez.")
+        setError(typeof d.error === "string" ? d.error : t("kind.saveFailed"))
       }
     } catch {
-      setError("La connexion a échoué. Vérifiez-la, puis réessayez.")
+      setError(t("kind.offline"))
     }
     setSaving(false)
   }
@@ -56,14 +58,14 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
   return (
     <section aria-labelledby="event-kind-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
       <h2 id="event-kind-title" className="text-base font-semibold text-gray-900">{EVENT_KIND_TITLE}</h2>
-      <EventKindRadios id="event-kind" legend="Pourquoi les personnes s'inscrivent" value={kind} onChange={(k) => { setKind(k); setStatus("") }} />
+      <EventKindRadios id="event-kind" legend={t("kind.legend")} value={kind} onChange={(k) => { setKind(k); setStatus("") }} />
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={ask}
           className="bg-blue-600 text-white text-sm font-medium px-4 py-2 min-h-11 rounded-xl hover:bg-blue-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          Enregistrer le type
+          {t("kind.save")}
         </button>
         <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       </div>

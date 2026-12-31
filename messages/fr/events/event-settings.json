@@ -1,0 +1,111 @@
+{
+  "title": "Informations de l'événement",
+  "continue": "Continuer : postes et créneaux",
+  "deletion": {
+    "title": "Suppression définitive",
+    "ownerOnly": "Seul un propriétaire de l'organisation peut supprimer définitivement cet événement.",
+    "archiveFirst": "Archivez cet événement pour pouvoir le supprimer : bouton « Autres actions », en haut, puis Archiver.",
+    "titleMissing": "Saisissez le titre exact de l'événement pour confirmer.",
+    "failed": "La suppression a échoué. Réessayez.",
+    "offline": "La suppression a échoué. Vérifiez votre connexion et réessayez.",
+    "intro": "Cet événement est archivé. Vous pouvez le supprimer définitivement, avec ses créneaux, inscriptions et invitations.",
+    "open": "Supprimer l'événement…",
+    "question": "Supprimer définitivement cet événement ?",
+    "irreversible": "Action irréversible",
+    "what": "« {title} » et tout ce qui s'y rattache seront effacés définitivement :",
+    "kept": "Les membres du pool et l'organisation sont conservés. <strong>Les bénévoles ne sont pas prévenus</strong> : leur lien de gestion d'inscription cessera de fonctionner. Pour les prévenir, annulez d'abord les créneaux depuis la page des créneaux.",
+    "backup": {
+      "title": "Sauvegarder avant de supprimer",
+      "text": "Ouvrez l'export PDF (planning, récapitulatif par poste, liste des bénévoles), puis enregistrez-le depuis la fenêtre d'impression de votre navigateur.",
+      "open": "Ouvrir l'export PDF<span> (s'ouvre dans un nouvel onglet)</span>"
+    },
+    "typeTitle": "Pour confirmer, saisissez le titre de l'événement : <strong>{title}</strong>",
+    "titleMatches": "Le titre correspond. Vous pouvez supprimer.",
+    "titleHint": "Les majuscules et les accents ne comptent pas.",
+    "cancel": "Annuler",
+    "deleting": "Suppression…",
+    "delete": "Supprimer définitivement",
+    "shifts": "{count, plural, one {# créneau} other {# créneaux}}",
+    "registrations": "{count, plural, one {# inscription} other {# inscriptions}} (listes d'attente comprises)",
+    "invitations": "{count, plural, one {# invitation} other {# invitations}}"
+  },
+  "availability": {
+    "turnedOn": "Collecte des disponibilités activée. Demandez-les depuis la page Disponibilités.",
+    "turnedOff": "Collecte des disponibilités désactivée.",
+    "turnOffWhat": "Les liens déjà envoyés cesseront de fonctionner. Les réponses déjà données sont gardées.",
+    "saveFailed": "Le paramètre n'a pas pu être enregistré. Réessayez.",
+    "saveOffline": "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+    "stopped": "Collecte arrêtée\u00a0: les liens envoyés ne fonctionnent plus, les réponses sont gardées.",
+    "stopOffline": "La connexion a échoué\u00a0: rien n'a été fait. Réessayez.",
+    "deadline": {
+      "missing": "Indiquez une date et une heure, ou choisissez «\u00a0Sans date limite\u00a0».",
+      "saveFailed": "La date limite n'a pas pu être enregistrée. Réessayez.",
+      "saved": "Date limite enregistrée.",
+      "savedPast": "Date limite enregistrée\u00a0: elle est déjà passée, les personnes ne peuvent plus répondre.",
+      "savedNone": "Pas de date limite\u00a0: les personnes peuvent répondre tant que la collecte est active.",
+      "offline": "La connexion a échoué\u00a0: rien n'a été enregistré. Réessayez.",
+      "label": "Date limite des réponses (facultatif)",
+      "zone": "En {zone}. {deadline}",
+      "save": "Enregistrer la date limite",
+      "without": "Sans date limite",
+      "none": "Aucune date limite n'est fixée."
+    },
+    "title": "Disponibilités datées <span>bêta</span>",
+    "seeAnswers": "Voir les réponses et demander les disponibilités",
+    "past": {
+      "question": "Enregistrer une date limite déjà passée\u00a0?",
+      "what": "Cette date limite est déjà passée\u00a0: dès l'enregistrement, les personnes ne pourront plus répondre ni changer leurs réponses depuis leur lien.",
+      "after": "Vous pourrez toujours corriger leurs réponses vous-même, ou choisir plus tard une nouvelle date limite pour rouvrir la collecte.",
+      "save": "Enregistrer quand même",
+      "change": "Changer la date"
+    },
+    "stop": {
+      "question": "Arrêter de recueillir les disponibilités\u00a0?",
+      "after": "Si vous réactivez la collecte plus tard, vous retrouverez ces réponses, mais il faudra envoyer de nouveaux liens.",
+      "logged": "L'action est journalisée\u00a0: vous la retrouverez dans le journal de l'événement.",
+      "stop": "Arrêter et désactiver les liens",
+      "keep": "Continuer à recueillir"
+    }
+  },
+  "swaps": {
+    "turnedOn": "Demandes d'échange autorisées. Vous pouvez aussi faire valider chaque échange.",
+    "turnedOff": "Échanges désactivés : les bénévoles ne peuvent plus en demander.",
+    "approvalOn": "Chaque échange attendra votre validation.",
+    "approvalOff": "Seuls les échanges qui touchent un créneau sur validation attendront votre accord.",
+    "saveFailed": "Le paramètre n'a pas pu être enregistré. Réessayez.",
+    "saveOffline": "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+    "stopped": "Échanges désactivés : les demandes en cours sont annulées et les personnes prévenues.",
+    "stopOffline": "La connexion a échoué : rien n'a été fait. Réessayez.",
+    "title": "Échanges de créneaux <span>bêta</span>",
+    "see": "Voir les échanges dans Inscriptions",
+    "stop": {
+      "question": "Désactiver les échanges de créneaux ?",
+      "done": "Les échanges déjà effectués restent.",
+      "logged": "L'action est journalisée : vous la retrouverez dans le journal de l'événement.",
+      "stop": "Désactiver et annuler les demandes",
+      "keep": "Garder les échanges"
+    }
+  },
+  "sectors": {
+    "turnedOn": "Secteurs activés : créez-les dans Créneaux, « Gérer les postes ».",
+    "turnedOff": "Secteurs désactivés : l'événement garde ses postes et ses créneaux, sans secteur.",
+    "saveFailed": "Le paramètre n'a pas pu être enregistré. Réessayez.",
+    "saveOffline": "Le paramètre n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+    "title": "Secteurs",
+    "organise": "Organiser les secteurs dans Créneaux",
+    "canTurnOff": "Tant qu'aucun secteur n'est enregistré, vous pouvez désactiver cette option.",
+    "cannotTurnOff": "Une fois le premier secteur enregistré, cette organisation ne peut plus être désactivée.",
+    "grouping": {
+      "on": "Regroupement activé : la page d'inscription montre vos secteurs.",
+      "off": "Regroupement désactivé : la page d'inscription reste sans secteurs."
+    }
+  },
+  "kind": {
+    "same": "Cet événement est déjà en « {saved} ».",
+    "saved": "Type enregistré : « {kind} ».",
+    "saveFailed": "Le type n'a pas pu être enregistré. Réessayez.",
+    "offline": "La connexion a échoué. Vérifiez-la, puis réessayez.",
+    "legend": "Pourquoi les personnes s'inscrivent",
+    "save": "Enregistrer le type"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "publish": {
+    "requestFailed": "La demande n'a pas pu être envoyée. Réessayez.",
+    "requestSent": "Demande envoyée.",
+    "requested": "Demande envoyée",
+    "request": "Demander la publication",
+    "busy": "(en cours)",
+    "published": "Événement publié.",
+    "unpublished": "Événement dépublié : il repasse en brouillon.",
+    "failed": "Impossible de modifier le statut. Réessayez.",
+    "unpublishQuestion": "Dépublier ?",
+    "unpublishWhat": "La page d'inscription se ferme et l'événement repasse en brouillon. Les inscriptions déjà faites sont gardées.",
+    "unpublishing": "Dépublication…",
+    "unpublish": "Dépublier",
+    "publish": "Publier"
+  },
+  "confirm": "Confirmer",
+  "cancel": "Annuler",
+  "archive": {
+    "done": "Événement archivé.",
+    "failed": "Impossible d'archiver l'événement. Réessayez.",
+    "questionNamed": "Archiver « {eventTitle} » ?",
+    "question": "Archiver cet événement ?",
+    "what": "Il ne sera plus visible du public. Vous pourrez ensuite le supprimer définitivement depuis ses paramètres.",
+    "archiving": "Archivage…",
+    "archiveIt": "L'archiver",
+    "archive": "Archiver",
+    "doneNamed": "Événement archivé : {eventTitle}."
+  },
+  "proposalRejected": "Changements rejetés. L'événement n'a pas changé."
+}
