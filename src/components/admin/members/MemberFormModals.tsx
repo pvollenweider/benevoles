@@ -3,15 +3,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import ModalShell from "@/components/admin/ModalShell"
-import AvailabilityFields from "@/components/AvailabilityFields"
+import AvailabilityFields, { type AvailabilityTexts } from "@/components/AvailabilityFields"
 import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
 import { MEMBER_NOTES_MAX } from "@/lib/text-limits"
 import { parseTags, type Member } from "@/lib/members-list"
 import { MEMBER_TAGS_HINT as TAGS_HINT } from "@/lib/role-reservation"
-import type { AvailabilityPeriod } from "@/lib/availability"
+import { AVAILABILITY_NOTE_MAX, AVAILABILITY_PERIODS, type AvailabilityPeriod } from "@/lib/availability"
 import type { FocusCandidate } from "@/lib/focus-return"
 import RequiredMark from "@/components/RequiredMark"
 import { addressCorrected } from "@/lib/member-address-change"
@@ -20,24 +21,32 @@ import { EMAIL_REMOVAL_ERROR, EMAIL_REMOVAL_REFUSED, emailRemovalRefused } from 
 import { looksLikeEmail } from "@/lib/email-format"
 
 
+type Texts = ReturnType<typeof useTranslations<"memberForm">>
 type FieldKey = "firstName" | "lastName" | "email"
 
+/** The optional availability, in the organisers' words (the volunteers' form has its own). */
+const availabilityTexts = (t: Texts): AvailabilityTexts => ({
+  usually: t("availability.usually"),
+  optional: t("availability.optional"),
+  period: Object.fromEntries(AVAILABILITY_PERIODS.map((p) => [p.id, p.label])) as Record<AvailabilityPeriod, string>,
+  except: t("availability.except"),
+  exceptHint: (length) => t("availability.exceptHint", { count: length, max: String(AVAILABILITY_NOTE_MAX) }),
+})
+
 /** The checks a member form makes before sending; returns the first problem, with its field. */
-function memberProblem(v: { firstName: string; lastName: string; email: string; savedEmail?: string | null }): { field: FieldKey; message: string } | null {
-  if (!v.firstName.trim()) return { field: "firstName", message: "Indiquez le prénom." }
-  if (!v.lastName.trim()) return { field: "lastName", message: "Indiquez le nom." }
+function memberProblem(t: Texts, v: { firstName: string; lastName: string; email: string; savedEmail?: string | null }): { field: FieldKey; message: string } | null {
+  if (!v.firstName.trim()) return { field: "firstName", message: t("problems.firstName") }
+  if (!v.lastName.trim()) return { field: "lastName", message: t("problems.lastName") }
   if (emailRemovalRefused(v.savedEmail, v.email)) return { field: "email", message: EMAIL_REMOVAL_ERROR }
-  if (v.email.trim() && !looksLikeEmail(v.email.trim())) return { field: "email", message: "Indiquez une adresse email complète, ou laissez le champ vide." }
+  if (v.email.trim() && !looksLikeEmail(v.email.trim())) return { field: "email", message: t("problems.email") }
   return null
 }
-
-/** Shown while an organiser corrects a saved address: saving renews the member's links (src/lib/member-address-revocation.ts). */
-const LINKS_RENEWED_HINT = "À l'enregistrement, les liens personnels de ce membre (y compris l'abonnement au calendrier) seront renouvelés\u00a0: ceux déjà envoyés à l'ancienne adresse ne fonctionneront plus, et les nouveaux seront envoyés à cette adresse pour ses événements à venir."
 
 /** The API's 400/409 talk about the address (duplicate, invalid); mark it. */
 const fieldForStatus = (status: number | null): FieldKey | undefined => (status === 400 || status === 409 ? "email" : undefined)
 
 export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose }: { member: Member; onClose: () => void; onSaved: () => void; fallbackFocusOnClose?: FocusCandidate }) {
+  const t = useTranslations("memberForm")
   const [firstName, setFirstName] = useState(member.firstName)
   const [lastName, setLastName] = useState(member.lastName)
   const [email, setEmail] = useState(member.email ?? "")
@@ -59,7 +68,7 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const problem = memberProblem({ firstName, lastName, email, savedEmail: member.email })
+    const problem = memberProblem(t, { firstName, lastName, email, savedEmail: member.email })
     if (problem) { fail(problem.message, problem.field, elementFor(problem.field)); return }
     const outcome = await submit(() => fetch(`/api/admin/members/${member.id}`, {
       method: "PATCH",
@@ -68,41 +77,42 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
         firstName, lastName, email, phone, tags: parseTags(tags), notes, active,
         availabilityPeriods: availability.periods, availabilityNote: availability.note,
       })),
-    }), { silent: true, fallback: "Erreur lors de la mise à jour." })
+    }), { silent: true, fallback: t("edit.failed") })
     if (!outcome.ok) { const f = fieldForStatus(outcome.status); fail(outcome.error, f, f ? elementFor(f) : null); return }
     onSaved()
   }
 
   return (
-    <ModalShell title="Modifier le membre" busy={busy} onClose={() => { if (!busy) onClose() }} fallbackFocusOnClose={fallbackFocusOnClose}>
+    <ModalShell title={t("edit.title")} busy={busy} onClose={() => { if (!busy) onClose() }} fallbackFocusOnClose={fallbackFocusOnClose}>
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <p aria-hidden="true" className="text-xs text-gray-600">* champ obligatoire</p>
+        <p aria-hidden="true" className="text-xs text-gray-600">{t("required")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Prénom" required value={firstName} onChange={setFirstName} inputRef={firstNameRef} invalid={isInvalid("firstName")} errorId={errorId} autoComplete="off" />
-          <Field label="Nom" required value={lastName} onChange={setLastName} inputRef={lastNameRef} invalid={isInvalid("lastName")} errorId={errorId} autoComplete="off" />
+          <Field label={t("firstName")} required value={firstName} onChange={setFirstName} inputRef={firstNameRef} invalid={isInvalid("firstName")} errorId={errorId} autoComplete="off" />
+          <Field label={t("lastName")} required value={lastName} onChange={setLastName} inputRef={lastNameRef} invalid={isInvalid("lastName")} errorId={errorId} autoComplete="off" />
         </div>
         <Field
-          label="Email" type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off"
+          label={t("email")} type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off"
           liveHint
           hint={emailRemovalRefused(member.email, email) ? EMAIL_REMOVAL_REFUSED
-            : looksLikeEmail(email.trim()) && addressCorrected(member.email, email) ? LINKS_RENEWED_HINT : undefined}
+            : looksLikeEmail(email.trim()) && addressCorrected(member.email, email) ? t("linksRenewed") : undefined}
         />
-        <Field label="Téléphone" type="tel" value={phone} onChange={setPhone} autoComplete="off" />
-        <Field label="Étiquettes (séparées par des virgules)" value={tags} onChange={setTags} placeholder="bénévole, bar" hint={TAGS_HINT} />
-        <Field label="Notes" value={notes} onChange={setNotes} multiline maxLength={MEMBER_NOTES_MAX} />
-        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} />
+        <Field label={t("phone")} type="tel" value={phone} onChange={setPhone} autoComplete="off" />
+        <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("edit.tagsHint")} hint={TAGS_HINT} />
+        <Field label={t("notes")} value={notes} onChange={setNotes} multiline maxLength={MEMBER_NOTES_MAX} />
+        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t)} />
         <div className="flex items-center gap-2">
           <input id={activeId} type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-4 w-4" />
-          <label htmlFor={activeId} className="text-sm text-gray-700">Membre actif</label>
+          <label htmlFor={activeId} className="text-sm text-gray-700">{t("active")}</label>
         </div>
         <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
-        <Actions busy={busy} onClose={onClose} label="Enregistrer" />
+        <Actions busy={busy} onClose={onClose} label={t("edit.save")} />
       </form>
     </ModalShell>
   )
 }
 
 export function AddMemberModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const t = useTranslations("memberForm")
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
@@ -119,7 +129,7 @@ export function AddMemberModal({ onClose, onCreated }: { onClose: () => void; on
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const problem = memberProblem({ firstName, lastName, email })
+    const problem = memberProblem(t, { firstName, lastName, email })
     if (problem) { fail(problem.message, problem.field, elementFor(problem.field)); return }
     const outcome = await submit(() => fetch("/api/admin/members", {
       method: "POST",
@@ -133,43 +143,44 @@ export function AddMemberModal({ onClose, onCreated }: { onClose: () => void; on
         availabilityPeriods: availability.periods,
         availabilityNote: availability.note.trim() || null,
       }),
-    }), { silent: true, fallback: "Erreur lors de la création." })
+    }), { silent: true, fallback: t("add.failed") })
     if (!outcome.ok) { const f = fieldForStatus(outcome.status); fail(outcome.error, f, f ? elementFor(f) : null); return }
     onCreated()
     onClose()
   }
 
   return (
-    <ModalShell title="Nouveau membre" busy={busy} onClose={() => { if (!busy) onClose() }}>
+    <ModalShell title={t("add.title")} busy={busy} onClose={() => { if (!busy) onClose() }}>
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <p aria-hidden="true" className="text-xs text-gray-600">* champ obligatoire</p>
+        <p aria-hidden="true" className="text-xs text-gray-600">{t("required")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Prénom" required value={firstName} onChange={setFirstName} inputRef={firstNameRef} invalid={isInvalid("firstName")} errorId={errorId} autoComplete="off" />
-          <Field label="Nom" required value={lastName} onChange={setLastName} inputRef={lastNameRef} invalid={isInvalid("lastName")} errorId={errorId} autoComplete="off" />
+          <Field label={t("firstName")} required value={firstName} onChange={setFirstName} inputRef={firstNameRef} invalid={isInvalid("firstName")} errorId={errorId} autoComplete="off" />
+          <Field label={t("lastName")} required value={lastName} onChange={setLastName} inputRef={lastNameRef} invalid={isInvalid("lastName")} errorId={errorId} autoComplete="off" />
         </div>
-        <Field label="Email" type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off" />
-        <Field label="Téléphone" type="tel" value={phone} onChange={setPhone} autoComplete="off" />
-        <Field label="Étiquettes (séparées par des virgules)" value={tags} onChange={setTags} placeholder="parent CM2, bar" hint={TAGS_HINT} />
-        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} />
+        <Field label={t("email")} type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off" />
+        <Field label={t("phone")} type="tel" value={phone} onChange={setPhone} autoComplete="off" />
+        <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("add.tagsHint")} hint={TAGS_HINT} />
+        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t)} />
         <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
-        <Actions busy={busy} onClose={onClose} label="Créer" />
+        <Actions busy={busy} onClose={onClose} label={t("add.create")} />
       </form>
     </ModalShell>
   )
 }
 
 function Actions({ busy, onClose, label }: { busy: boolean; onClose: () => void; label: string }) {
+  const t = useTranslations("memberForm")
   return (
     <div className="flex justify-end gap-2 pt-2">
       <button type="button" onClick={() => { if (!busy) onClose() }} aria-disabled={busy || undefined} className="text-sm px-4 py-2 text-gray-700 hover:text-gray-900 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-        Annuler
+        {t("cancel")}
       </button>
       <button
         type="submit"
         aria-disabled={busy || undefined}
         className={`bg-blue-600 text-white text-sm px-4 py-2 rounded-xl font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${busy ? "opacity-80 cursor-wait" : ""}`}
       >
-        {busy ? "Enregistrement…" : label}
+        {busy ? t("saving") : label}
       </button>
     </div>
   )

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@/i18n/testing-render"
 import { resetPointerOpenerForTests } from "@/lib/modal-opener"
 import MembersManager from "@/components/admin/MembersManager"
 import type { Member } from "@/lib/members-list"

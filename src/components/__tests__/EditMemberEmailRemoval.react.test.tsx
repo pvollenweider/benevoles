@@ -6,7 +6,7 @@
 
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@/i18n/testing-render"
 import { EditMemberModal } from "@/components/admin/members/MemberFormModals"
 import { EMAIL_REMOVAL_ERROR, EMAIL_REMOVAL_REFUSED } from "@/lib/member-email-removal"
 import type { Member } from "@/lib/members-list"

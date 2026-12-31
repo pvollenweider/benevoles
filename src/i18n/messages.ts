@@ -49,6 +49,7 @@ import frWithdrawal from "../../messages/fr/withdrawal.json"
 import type { EventKind } from "@/lib/event-kind"
 import { communicationViews } from "./domains/communication"
 import { eventsViews } from "./domains/events"
+import { membersViews } from "./domains/members"
 import { planningViews } from "./domains/planning"
 import { registrationsViews } from "./domains/registrations"
 import { workspaceViews } from "./domains/workspace"
@@ -56,7 +57,7 @@ import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
 /** The organisers' screens: one file per view, in a folder per domain, with one index per domain. */
-export const organiserViews = { ...communicationViews, ...eventsViews, ...planningViews, ...registrationsViews, ...workspaceViews }
+export const organiserViews = { ...communicationViews, ...eventsViews, ...membersViews, ...planningViews, ...registrationsViews, ...workspaceViews }
 
 /**
  * The catalogue (#648): one folder per language, one file per area. French is the reference: its

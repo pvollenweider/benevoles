@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
@@ -37,6 +38,7 @@ const afterColon = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
  * notice that replaces the button, which is read on focus, and the page refreshes around it.
  */
 export default function MemberEraseAction({ memberId, memberName, erasure, timeZone }: Props) {
+  const t = useTranslations("memberActivity")
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -52,13 +54,13 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
     // One paragraph, all of it read when it takes the focus (#1014: why the record stays).
     return (
       <p ref={noticeRef} tabIndex={-1} className="text-sm text-gray-800 bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 forced-colors:border-[CanvasText] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-        Les données personnelles de cette fiche ont été effacées le {formatDay(erasedAt, timeZone)}. {ERASED_PAGE_TEXT}
+        {t("erase.done", { date: formatDay(erasedAt, timeZone), text: ERASED_PAGE_TEXT })}
       </p>
     )
   }
 
   if (erasure.kind === "refused") {
-    return <p className="text-sm text-gray-700">Les données personnelles de cette fiche ne peuvent pas être effacées : {afterColon(erasure.reason)}</p>
+    return <p className="text-sm text-gray-700">{t("erase.refused", { reason: afterColon(erasure.reason) })}</p>
   }
 
   async function runErase() {
@@ -68,7 +70,7 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
       const res = await fetch(`/api/admin/members/${memberId}/erase`, { method: "POST" })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(typeof data?.error === "string" ? data.error : "L'effacement n'a pas abouti : rien n'a changé. Réessayez.")
+        setError(typeof data?.error === "string" ? data.error : t("erase.failed"))
         return
       }
       const data = await res.json().catch(() => ({}))
@@ -83,7 +85,7 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
       noticeRef.current?.focus()
       router.refresh()
     } catch {
-      setError("Connexion impossible : rien n'a changé. Réessayez.")
+      setError(t("offline"))
     } finally {
       setBusy(false)
     }
@@ -94,17 +96,17 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
       <button
         type="button"
         onClick={() => { setError(null); setConfirming(true) }}
-        aria-label={`Effacer les données personnelles de ${memberName}`}
+        aria-label={t("erase.name", { memberName })}
         className="text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
       >
-        Effacer les données personnelles
+        {t("erase.button")}
       </button>
       {confirming && erasure.kind === "eligible" && (
         <ConfirmActionModal
           recap={eraseMemberRecap(memberName, erasure.counts)}
           busy={busy}
           error={error}
-          challenge={{ label: `Pour confirmer, saisissez « ${ERASURE_CHALLENGE} »`, expected: ERASURE_CHALLENGE }}
+          challenge={{ label: t("erase.confirm", { word: ERASURE_CHALLENGE }), expected: ERASURE_CHALLENGE }}
           onConfirm={() => void runErase()}
           onCancel={() => { if (!busy) { setConfirming(false); setError(null) } }}
         />

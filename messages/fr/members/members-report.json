@@ -1,0 +1,34 @@
+{
+  "back": "Retour aux membres",
+  "title": "Bilan de l'activité bénévole",
+  "period": "Période du bilan",
+  "from": "Du",
+  "to": "Au",
+  "show": "Afficher le bilan",
+  "years": "Années complètes :",
+  "year": "Année {y}",
+  "download": "Télécharger le bilan (CSV)",
+  "none": "Aucun créneau confirmé sur cette période.",
+  "table": {
+    "caption": "Détail par événement",
+    "event": "Événement",
+    "place": "Lieu",
+    "dates": "Dates",
+    "volunteers": "Bénévoles",
+    "shifts": "Créneaux",
+    "participations": "Participations",
+    "planned": "Heures prévues",
+    "attested": "Heures attestées",
+    "endedEarly": "Participations terminées avant la fin",
+    "value": "Valeur estimée des heures attestées",
+    "total": "Total"
+  },
+  "notes": {
+    "volunteers": "Le total des bénévoles compte chaque personne une seule fois, même si elle a participé à plusieurs événements.",
+    "attested": "Heures attestées : celles des créneaux dont la présence a été pointée. Une participation terminée avant la fin compte comme participation, sans heures attestées.",
+    "parallel": "Une même personne a tenu des créneaux de deux événements en même temps : ce temps est compté une seule fois dans le total, qui est donc plus petit que la somme des lignes.",
+    "rate": "Valeur estimée au taux de {rate}, fixé par l'association.",
+    "generated": "Document établi le {generatedAt}."
+  },
+  "print": "Imprimer"
+}

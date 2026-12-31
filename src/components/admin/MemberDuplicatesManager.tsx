@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
@@ -37,13 +38,13 @@ type Props = {
 const LINK_CLASS = "inline-flex items-center gap-1 min-h-6 px-1 -mx-1 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 const pairKey = (p: { memberIdA: string; memberIdB: string }) => `${p.memberIdA}\u0000${p.memberIdB}`
-const fullName = (m: MemberView) => `${m.firstName} ${m.lastName}${m.active ? "" : " (inactif)"}`
-
 /** Focus moves to the next remaining pair after a dismissal (or the previous one if the dismissed
  * pair was last, or the empty-state message once none are left) — never dropped to <body>. */
 const EMPTY_TARGET = "__empty__"
 
 export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilterMemberId, prefilterMemberName, helpLink }: Props) {
+  const t = useTranslations("memberDuplicates")
+  const fullName = (m: MemberView) => (m.active ? `${m.firstName} ${m.lastName}` : t("inactive", { firstName: m.firstName, lastName: m.lastName }))
   const [pairs, setPairs] = useState(initialPairs)
   const [onlyMemberId, setOnlyMemberId] = useState(prefilterMemberId)
   const [busyKey, setBusyKey] = useState<string | null>(null)
@@ -82,7 +83,7 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         // Announced once, through the alert role only (not also the status live region).
-        setError(typeof body?.error === "string" ? body.error : "L'action n'a pas abouti. Réessayez.")
+        setError(typeof body?.error === "string" ? body.error : t("failed"))
         return
       }
 
@@ -94,11 +95,11 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
       const target = nextFiltered[idx] ?? nextFiltered[idx - 1] ?? null
       focusTargetRef.current = target ? pairKey(target) : EMPTY_TARGET
       setPairs(nextPairs)
-      setFocusTick((t) => t + 1)
-      announce(setAnnouncement, `Paire ignorée : ${fullName(p.memberA)} et ${fullName(p.memberB)}.`)
+      setFocusTick((tick) => tick + 1)
+      announce(setAnnouncement, t("dismissed", { nameA: fullName(p.memberA), nameB: fullName(p.memberB) }))
     } catch {
       // Same rule: one announcement, through the alert only.
-      setError("Connexion interrompue. Réessayez.")
+      setError(t("offline"))
     } finally {
       setBusyKey(null)
     }
@@ -113,21 +114,18 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
 
       <div className="space-y-1">
         <Link href="/admin/members" className={LINK_CLASS}>
-          <span aria-hidden="true">←</span>Retour aux membres
+          <span aria-hidden="true">←</span>{t("back")}
         </Link>
-        <h1 className="text-xl font-bold text-gray-900">Doublons possibles</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
         {helpLink}
         <p className="text-sm text-gray-700">
-          Des fiches peut-être en double, repérées par un nom, un téléphone, une adresse email ou une date de naissance proches. Ce ne sont que des suggestions : rien n&apos;est fusionné ni modifié ici, et un nom identique n&apos;est pas forcément la même personne.
+          {t("intro")}
         </p>
       </div>
 
       {onlyMemberId && (
         <p className="text-sm text-gray-700">
-          Seulement les paires de ce membre.{" "}
-          <button type="button" onClick={() => setOnlyMemberId(undefined)} className={LINK_CLASS}>
-            Voir toutes les paires
-          </button>
+          {t.rich("onlyThis", { button: (chunks) => <button type="button" onClick={() => setOnlyMemberId(undefined)} className={LINK_CLASS}>{chunks}</button> })}
         </p>
       )}
 
@@ -135,17 +133,17 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
         <div ref={emptyRef} tabIndex={-1} className="space-y-2 text-sm text-gray-700 focus:outline-none">
           <p>
             {onlyMemberId
-              ? `Aucun doublon suggéré pour ${prefilterMemberName ?? "ce membre"}.`
-              : "Aucune paire possible en double pour l'instant."}
+              ? t("noneFor", { name: prefilterMemberName ?? t("thisMember") })
+              : t("none")}
           </p>
           {onlyMemberId && (
             isOwner ? (
               <Link href={`/admin/members/${onlyMemberId}/merge`} className={LINK_CLASS}>
-                Chercher une autre fiche à fusionner
+                {t("findOther")}
               </Link>
             ) : (
               <Link href={`/admin/members?q=${encodeURIComponent(prefilterMemberName ?? "")}`} className={LINK_CLASS}>
-                Chercher {prefilterMemberName ?? "ce membre"} dans les membres
+                {t("searchMember", { name: prefilterMemberName ?? t("thisMember") })}
               </Link>
             )
           )}
@@ -164,7 +162,7 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
                 tabIndex={-1}
                 className="rounded-xl border border-gray-300 bg-white p-4 space-y-2 focus:outline-none"
               >
-                <p className="text-sm font-medium text-gray-900">{nameA} et {nameB}</p>
+                <p className="text-sm font-medium text-gray-900">{t("pair", { nameA, nameB })}</p>
                 <ul className="list-disc pl-5 text-sm text-gray-700 space-y-0.5">
                   {p.reasons.map((reason, i) => <li key={i}>{reason}</li>)}
                 </ul>
@@ -175,17 +173,17 @@ export default function MemberDuplicatesManager({ initialPairs, isOwner, prefilt
                     aria-disabled={busy || undefined}
                     className="inline-flex items-center justify-center min-h-6 px-2 text-sm text-gray-700 hover:text-red-700 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                   >
-                    {busy ? "Ignorer…" : "Ignorer"}<span className="sr-only"> la paire {nameA} et {nameB}</span>
+                    {t.rich(busy ? "dismissing" : "dismiss", { nameA, nameB, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </button>
                   {isOwner ? (
                     <Link
                       href={`/admin/members/${p.memberIdA}/merge?with=${p.memberIdB}`}
                       className="inline-flex items-center justify-center min-h-6 px-2 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      Comparer et fusionner<span className="sr-only"> {nameA} et {nameB}</span>
+                      {t.rich("compare", { nameA, nameB, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </Link>
                   ) : (
-                    <p className="text-sm text-gray-600">Seul·e un·e propriétaire de l&apos;organisation peut fusionner ces fiches.</p>
+                    <p className="text-sm text-gray-600">{t("ownersOnly")}</p>
                   )}
                 </div>
               </li>

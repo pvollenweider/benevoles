@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@/i18n/testing-render"
 import MemberMergeFlow from "@/components/admin/MemberMergeFlow"
 
 // MemberMergeFlow (#600): the state machine from picking a duplicate through the preview,

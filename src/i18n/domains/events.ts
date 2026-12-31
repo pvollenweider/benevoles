@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import assistantProposal from "../../../messages/fr/events/assistant-proposal.json"
 import documents from "../../../messages/fr/events/documents.json"
 import duplicateEvent from "../../../messages/fr/events/duplicate-event.json"
 import eventActions from "../../../messages/fr/events/event-actions.json"
+import eventAvailability from "../../../messages/fr/events/event-availability.json"
 import eventForm from "../../../messages/fr/events/event-form.json"
 import eventHeader from "../../../messages/fr/events/event-header.json"
 import eventHome from "../../../messages/fr/events/event-home.json"
@@ -20,9 +22,11 @@ import workloadProtection from "../../../messages/fr/events/workload-protection.
 
 /** The views of messages/fr/events/, one file each. */
 export const eventsViews = {
+  assistantProposal,
   documents,
   duplicateEvent,
   eventActions,
+  eventAvailability,
   eventForm,
   eventHeader,
   eventHome,

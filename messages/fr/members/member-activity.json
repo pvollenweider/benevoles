@@ -1,0 +1,49 @@
+{
+  "title": {
+    "any": "Activité d'un membre",
+    "merged": "Activité de la fiche fusionnée",
+    "name": "Activité de {firstName} {lastName}"
+  },
+  "notFound": "Non trouvé.",
+  "members": "Membres",
+  "noEmail": "Sans email",
+  "inactive": " · fiche désactivée",
+  "editAddress": "Modifier l'adresse<span> de {firstName} {lastName}</span>",
+  "findDuplicate": "Chercher un doublon<span> pour {firstName} {lastName}</span>",
+  "intro": "Les faits enregistrés par l'application (invitations, inscriptions, présences, responsabilités, modifications de la fiche), sans appréciation. Les notes internes sont sur la fiche du membre. Ces données disparaissent avec les événements et la fiche.",
+  "certificate": "Attestation de bénévolat",
+  "merge": "Fusionner avec un autre membre<span> (doublon confirmé)</span>",
+  "timeline": "Chronologie",
+  "nothing": "Aucune activité enregistrée pour ce membre.",
+  "delete": {
+    "failed": "La suppression n'a pas abouti. Réessayez.",
+    "name": "Supprimer {memberName}",
+    "button": "Supprimer"
+  },
+  "offline": "Connexion impossible : rien n'a changé. Réessayez.",
+  "erase": {
+    "done": "Les données personnelles de cette fiche ont été effacées le {date}. {text}",
+    "refused": "Les données personnelles de cette fiche ne peuvent pas être effacées : {reason}",
+    "failed": "L'effacement n'a pas abouti : rien n'a changé. Réessayez.",
+    "name": "Effacer les données personnelles de {memberName}",
+    "button": "Effacer les données personnelles",
+    "confirm": "Pour confirmer, saisissez « {word} »"
+  },
+  "absences": {
+    "noFrom": "Indiquez la date de début.",
+    "noUntil": "Indiquez la date de fin.",
+    "previewFailed": "L'aperçu n'a pas pu être calculé. Réessayez.",
+    "saveFailed": "L'absence n'a pas pu être enregistrée. Réessayez.",
+    "changeFailed": "L'absence n'a pas pu être modifiée. Réessayez.",
+    "title": "les absences",
+    "result": "Résultat",
+    "change": "Changer les dates<span> : {label}</span>",
+    "sending": "Envoi en cours…",
+    "keep": "Non, garder",
+    "dates": "Dates de l'absence",
+    "from": "Du",
+    "until": "Au",
+    "saving": "Enregistrement…",
+    "error": "Erreur : {message}"
+  }
+}

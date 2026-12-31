@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
@@ -9,9 +10,12 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { checkProposal, proposalOperationsSchema, sameBaseline } from "@/lib/mcp-change-proposals"
 import { proposalMoment, proposalReview } from "@/lib/mcp-change-review"
 import AssistantProposalReview from "@/components/admin/AssistantProposalReview"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Proposition d'événement" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("assistantProposal"))("pageTitleNewEvent") }
+}
 
 const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -21,6 +25,7 @@ const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:
  * switched off), so a proposal that no longer holds says so before the organiser applies it.
  */
 export default async function NewEventProposalPage({ params }: { params: Promise<{ proposalId: string }> }) {
+  const t = await getTranslations("assistantProposal")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -38,9 +43,9 @@ export default async function NewEventProposalPage({ params }: { params: Promise
   if (!proposal) {
     return (
       <div className="space-y-4">
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Proposition introuvable</h1>
-        <p className="text-sm"><Link href="/admin/events" className={linkClass}>Retour aux événements</Link></p>
-        <p className="text-sm text-gray-800">Cette proposition n&apos;attend plus de relecture : elle a été appliquée, rejetée, ou supprimée après 30 jours.</p>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("gone.title")}</h1>
+        <p className="text-sm"><Link href="/admin/events" className={linkClass}>{t("backToEvents")}</Link></p>
+        <p className="text-sm text-gray-800">{t("gone.newEventText")}</p>
       </div>
     )
   }
@@ -51,16 +56,18 @@ export default async function NewEventProposalPage({ params }: { params: Promise
   const review = proposalReview(operations, [], [], {})
 
   return (
-    <AssistantProposalReview
-      eventId={null}
-      eventTitle={review.event?.title ?? "Nouvel événement"}
-      proposalId={proposal.id}
-      revision={proposal.revision}
-      digest={proposal.digest}
-      clientName={proposal.clientName}
-      moment={proposalMoment(proposal.createdAt, orgTimeZone(org))}
-      review={review}
-      blocked={blocked}
-    />
+    <ViewTexts views={["assistantProposal"]}>
+      <AssistantProposalReview
+        eventId={null}
+        eventTitle={review.event?.title ?? t("newEvent")}
+        proposalId={proposal.id}
+        revision={proposal.revision}
+        digest={proposal.digest}
+        clientName={proposal.clientName}
+        moment={proposalMoment(proposal.createdAt, orgTimeZone(org))}
+        review={review}
+        blocked={blocked}
+      />
+    </ViewTexts>
   )
 }

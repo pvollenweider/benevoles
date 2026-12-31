@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react"
 import { focusFirstAvailableNextFrame, isFocusDropped } from "@/lib/focus-return"
 
 /** « Imprimer » for a printable page (#1939); focus comes back to it when the print dialog closes (#554). */
-export default function PrintButton({ label = "Imprimer" }: { label?: string }) {
+export default function PrintButton({ label }: { label: string }) {
   const ref = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const onAfterPrint = () => {

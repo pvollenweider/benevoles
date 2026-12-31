@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import type { ComponentProps } from "react"
 import { NextIntlClientProvider } from "next-intl"
 import form from "../../../messages/fr/availability-form.json"
@@ -14,9 +15,10 @@ const TEXTS = { availabilityForm: { ...form, ...organiser } satisfies typeof for
 
 /** The form of « Mes disponibilités », filled in by an organiser; in French, as the other admin screens. */
 export default function OrganiserAvailabilityEditor(props: Omit<ComponentProps<typeof AvailabilityEditor>, "submitLabel" | "savedText">) {
+  const t = useTranslations("eventAvailability")
   return (
     <NextIntlClientProvider locale="fr" messages={TEXTS}>
-      <AvailabilityEditor {...props} submitLabel="Enregistrer la correction" savedText="Correction enregistrée." />
+      <AvailabilityEditor {...props} submitLabel={t("correct.save")} savedText={t("correct.saved")} />
     </NextIntlClientProvider>
   )
 }

@@ -1,0 +1,20 @@
+{
+  "failed": "L'action n'a pas abouti. Réessayez.",
+  "dismissed": "Paire ignorée : {nameA} et {nameB}.",
+  "offline": "Connexion interrompue. Réessayez.",
+  "back": "Retour aux membres",
+  "title": "Doublons possibles",
+  "intro": "Des fiches peut-être en double, repérées par un nom, un téléphone, une adresse email ou une date de naissance proches. Ce ne sont que des suggestions : rien n'est fusionné ni modifié ici, et un nom identique n'est pas forcément la même personne.",
+  "onlyThis": "Seulement les paires de ce membre. <button>Voir toutes les paires</button>",
+  "none": "Aucune paire possible en double pour l'instant.",
+  "findOther": "Chercher une autre fiche à fusionner",
+  "pair": "{nameA} et {nameB}",
+  "compare": "Comparer et fusionner<span> {nameA} et {nameB}</span>",
+  "ownersOnly": "Seul·e un·e propriétaire de l'organisation peut fusionner ces fiches.",
+  "inactive": "{firstName} {lastName} (inactif)",
+  "noneFor": "Aucun doublon suggéré pour {name}.",
+  "searchMember": "Chercher {name} dans les membres",
+  "thisMember": "ce membre",
+  "dismiss": "Ignorer<span> la paire {nameA} et {nameB}</span>",
+  "dismissing": "Ignorer…<span> la paire {nameA} et {nameB}</span>"
+}

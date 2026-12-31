@@ -1,0 +1,116 @@
+{
+  "titleAny": "Fusionner un membre",
+  "title": "Fusionner {firstName} {lastName}",
+  "backToMember": "Retour à la fiche",
+  "ownersOnly": "Fusion réservée aux propriétaires",
+  "askOwner": "Demandez à un propriétaire de l'organisation de fusionner ces deux fiches.",
+  "search": {
+    "failed": "La recherche a échoué. Réessayez.",
+    "offline": "Connexion interrompue : la recherche n'a pas abouti. Réessayez.",
+    "title": "Choisir la fiche à absorber",
+    "intro": "Vous allez fusionner la fiche de <strong>{firstName} {lastName}</strong> avec une autre, confirmée comme la même personne. La fiche choisie ci-dessous sera absorbée et désactivée ; vous gardez {firstName} {lastName}.",
+    "region": "Rechercher un membre par nom ou email",
+    "label": "Nom ou email",
+    "button": "Chercher",
+    "none": "Aucun autre membre trouvé.",
+    "choose": "Fusionner avec cette fiche<span> ({firstName} {lastName})</span>",
+    "results": "{count, plural, =0 {Aucun autre membre trouvé} one {{count} résultat trouvé} other {{count} résultats trouvés}}.",
+    "inactive": " (inactive)"
+  },
+  "preview": {
+    "updating": "Mise à jour de l'aperçu…",
+    "failed": "Aperçu impossible.",
+    "said": "Aperçu de la fusion avec {firstName} {lastName}.",
+    "updated": "Aperçu mis à jour.",
+    "heading": "Aperçu de la fusion avec {firstName} {lastName}",
+    "retry": "Réessayer l'aperçu"
+  },
+  "offline": "Connexion interrompue. Réessayez.",
+  "result": {
+    "said": "Fusion effectuée : la fiche de {firstName} {lastName} a été absorbée dans celle de {firstName2} {lastName2}.",
+    "title": "Fusion effectuée",
+    "moved": "{count} {count, plural, one {inscription déplacée} other {inscriptions déplacées}}, {invites} {invites, plural, one {invitation déplacée} other {invitations déplacées}}.",
+    "links": "Liens envoyés à l'adresse conservée : {count} {count, plural, one {réussi} other {réussis}}, {failed} en échec.",
+    "back": "Retour à la fiche de {firstName} {lastName}"
+  },
+  "confirm": {
+    "offline": "Connexion interrompue : la fusion n'a peut-être pas été reçue. Rechargez la fiche pour vérifier avant de réessayer.",
+    "open": "Fusionner les deux fiches",
+    "notUpdated": "L'aperçu n'a pas pu être mis à jour : réessayez avant de confirmer.",
+    "wait": "Attendez la mise à jour de l'aperçu avant de confirmer.",
+    "left": "{count} {count, plural, one {choix restant} other {choix restants}} avant de confirmer.",
+    "title": "Confirmer la fusion",
+    "text": "Fusionner {firstName} {lastName} dans {firstName2} {lastName2} ? Cette action est irréversible : la fiche absorbée sera désactivée et vidée, et les liens personnels déplacés seront régénérés.",
+    "busy": "Fusion en cours…"
+  },
+  "fields": {
+    "title": "Champs du profil à conserver",
+    "same": "Les deux fiches ont les mêmes valeurs pour ces champs.",
+    "keep": "Garder « {value} » ({firstName} {lastName})",
+    "take": "Prendre « {value} » ({firstName} {lastName})",
+    "empty": "(vide)"
+  },
+  "notes": {
+    "title": "Notes internes",
+    "keep": "Garder les notes de {firstName} {lastName}",
+    "take": "Prendre les notes de {firstName} {lastName}",
+    "both": "Mettre les deux notes à la suite"
+  },
+  "moved": {
+    "title": "Ce qui sera déplacé",
+    "caption": "Nombre de lignes concernées par la fusion, par type",
+    "data": "Donnée",
+    "count": "Nombre",
+    "invites": "Invitations",
+    "answers": "Réponses aux questions",
+    "push": "Abonnements aux notifications du navigateur (supprimés, jamais déplacés)",
+    "deliveries": "Résultats d'envoi repris sur l'adresse conservée",
+    "leaders": "Responsables de secteur à vérifier à la main (email non repris automatiquement)",
+    "registrations": "Inscriptions {status}"
+  },
+  "conflicts": {
+    "title": "Points à vérifier",
+    "overlap": "Les créneaux « {first} » et « {second} » se chevauchent désormais pour cette personne. À vérifier après la fusion.",
+    "roleLimit": "Le poste « {roleName} » dépasse sa limite ({count} créneaux pour une limite de {limit}). À vérifier après la fusion.",
+    "minAge": "Le créneau « {shiftLabel} » demande un âge minimum de {minAge} ans. À vérifier après la fusion.",
+    "reservedTag": "Le créneau « {shiftLabel} » est réservé aux membres ayant une étiquette particulière, que cette fiche n'a pas après fusion. À vérifier après la fusion.",
+    "reservedAnswer": "Le créneau « {shiftLabel} » est réservé à une réponse à une question, que cette fiche n'a pas après fusion. À vérifier après la fusion.",
+    "keepAnswer": "Garder la réponse actuelle",
+    "takeAnswer": "Prendre la réponse de la fiche absorbée",
+    "takeInvite": "Prendre l'invitation de la fiche absorbée",
+    "sameShiftRank": "Les deux fiches étaient inscrites au créneau « {shiftLabel} » : l'inscription la plus avancée est conservée, l'autre est annulée.",
+    "sameShift": "Les deux fiches étaient inscrites au créneau « {shiftLabel} » : une des deux inscriptions a été conservée (statuts équivalents), l'autre est annulée.",
+    "question": "Les deux fiches ont répondu différemment à une même question. Quelle réponse garder ?",
+    "questionRequired": "Les deux fiches ont répondu différemment à une même question. Quelle réponse garder ? (obligatoire)",
+    "inviteUsed": "Les deux fiches ont été invitées au même événement (l'invitation déjà utilisée est conservée)",
+    "invite": "Les deux fiches ont été invitées au même événement, laquelle garder ?",
+    "inviteRequired": "Les deux fiches ont été invitées au même événement, laquelle garder ? (obligatoire)",
+    "keepInvite": "Garder l'invitation actuelle"
+  },
+  "links": {
+    "label": "Envoyer les nouveaux liens personnels à l'adresse conservée",
+    "hint": "Un email est envoyé à l'adresse de {firstName} {lastName} avec les liens des inscriptions et invitations déplacées."
+  },
+  "summary": {
+    "title": "Résumé avant confirmation",
+    "text": "La fiche de {firstName} {lastName} sera désactivée et vidée de ses informations personnelles. Cette action est irréversible. Les liens personnels déplacés seront régénérés : les anciens liens ne fonctionneront plus."
+  },
+  "cancel": "Annuler",
+  "names": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "birthDate": "Date de naissance",
+    "availabilityNote": "Note de disponibilité"
+  },
+  "statuses": {
+    "active": "confirmée",
+    "waiting": "liste d'attente",
+    "offered": "proposition en attente",
+    "requested": "demande en attente",
+    "cancelled": "annulée",
+    "refused": "refusée",
+    "deleted": "supprimée"
+  }
+}

@@ -3,9 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render as renderBare, screen, fireEvent, waitFor, cleanup } from "@testing-library/react"
-import type { ReactElement } from "react"
-import { textsIn } from "@/i18n/testing"
+import { render, screen, fireEvent, waitFor, cleanup } from "@/i18n/testing-render"
 
 const refresh = vi.fn()
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
@@ -18,7 +16,6 @@ import EventAvailabilityOption from "@/components/admin/EventAvailabilityOption"
 // with focus on it, the night hint, and the organisers' option asking before revoking links.
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
-const render = (element: ReactElement) => renderBare(element, { wrapper: textsIn("fr") })
 const dates = ["2099-07-10", "2099-07-11"]
 
 describe("AvailabilityEditor", () => {
@@ -133,7 +130,7 @@ describe("AvailabilityEditor", () => {
   })
 
   it("speaks to the organisers with « vous », without any provider around it", async () => {
-    renderBare(<OrganiserAvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} onSave={vi.fn().mockRejectedValue(new TypeError("offline"))} />)
+    render(<OrganiserAvailabilityEditor idPrefix="t" dates={dates} initialDays={[]} onSave={vi.fn().mockRejectedValue(new TypeError("offline"))} />)
     expect(screen.getByRole("link", { name: /^La personne ne peut pas venir du tout/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer la correction" }))
     expect(screen.getByText(/^Choisissez au moins une date/)).toBeInTheDocument()

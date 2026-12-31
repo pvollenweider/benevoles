@@ -1,0 +1,90 @@
+{
+  "gone": {
+    "title": "Proposition introuvable",
+    "text": "Cette proposition n'attend plus de relecture : elle a été appliquée, rejetée, ou supprimée après 30 jours. <link>Le journal de l'événement</link> en garde la trace.",
+    "newEventText": "Cette proposition n'attend plus de relecture : elle a été appliquée, rejetée, ou supprimée après 30 jours."
+  },
+  "backToEvent": "Retour à l'événement",
+  "backToEvents": "Retour aux événements",
+  "creating": "Création en cours…",
+  "applying": "Application en cours…",
+  "createFailed": "L'événement n'a pas pu être créé. Réessayez.",
+  "applyFailed": "Les changements n'ont pas pu être appliqués. Réessayez.",
+  "rejectFailed": "La proposition n'a pas pu être rejetée. Réessayez.",
+  "title": {
+    "created": "Événement créé, proposé par {clientName}",
+    "newEvent": "Événement proposé par {clientName}",
+    "applied": "Changements appliqués, proposés par {clientName}",
+    "changes": "Changements proposés par {clientName}"
+  },
+  "subject": {
+    "newEvent": "Nouvel événement proposé : « {eventTitle} »",
+    "changes": "Changements proposés pour « {eventTitle} »"
+  },
+  "intro": {
+    "created": "L'événement est créé en brouillon. Le détail ci-dessous garde la proposition en mémoire jusqu'à ce que vous quittiez la page.",
+    "applied": "Ces changements sont appliqués. La liste ci-dessous les garde en mémoire jusqu'à ce que vous quittiez la page.",
+    "newEvent": "Proposé le {moment}. Aucun événement n'est encore créé. Un assistant a écrit le titre, les textes, les libellés, les consignes et les questions : relisez-les.",
+    "changes": "Proposé le {moment}. Rien n'a encore changé. Un assistant a écrit les libellés, les consignes et les questions : relisez-les."
+  },
+  "newEvent": "Nouvel événement",
+  "draftNote": "Créé en brouillon : il n'est pas publié tant que vous ne le publiez pas.",
+  "sectors": {
+    "title": "Secteurs",
+    "added": "Nouveau secteur : {name}",
+    "renamed": "Secteur renommé : {from} devient {to}"
+  },
+  "added": {
+    "title": "Créneaux ajoutés ({count})",
+    "caption": "{count} créneaux ajoutés par la proposition",
+    "role": "Poste",
+    "day": "Jour",
+    "hours": "Horaire",
+    "label": "Libellé",
+    "places": "Places",
+    "minimum": "Minimum",
+    "sector": "Secteur",
+    "options": "Options"
+  },
+  "changed": {
+    "title": "Créneaux modifiés ({count})",
+    "to": "{from}, devient {to}",
+    "people": "{count} {count, plural, one {personne inscrite : son horaire change} other {personnes inscrites : leur horaire change}}."
+  },
+  "questions": "Questions d'inscription ajoutées ({count})",
+  "decision": "Décision",
+  "openEvent": "Ouvrir l'événement",
+  "seeEvents": "Voir les événements",
+  "seeShifts": "Voir les créneaux",
+  "blocked": {
+    "newEvent": "Cette proposition ne peut plus être appliquée. Demandez à l'assistant de la refaire, ou rejetez-la.",
+    "changes": "Cette proposition ne peut plus être appliquée : l'événement a changé depuis. Demandez à l'assistant de la refaire, ou rejetez-la.",
+    "other": "Cette proposition n'est plus valable. {message}"
+  },
+  "notify": {
+    "label": "Prévenir par email les personnes inscrites dont l'horaire change",
+    "hint": "Elles reçoivent le message « créneau modifié » avec le nouvel horaire, comme quand vous modifiez un créneau vous-même."
+  },
+  "create": {
+    "busy": "Création…",
+    "button": "Créer l'événement en brouillon"
+  },
+  "apply": {
+    "busy": "Application…",
+    "button": "Appliquer les changements"
+  },
+  "reject": {
+    "button": "Rejeter",
+    "title": "Rejeter cet événement ?",
+    "keep": "Garder la proposition",
+    "busy": "Rejet…",
+    "event": "Rejeter l'événement",
+    "changes": "Rejeter les changements",
+    "changesTitle": "Rejeter ces changements ?",
+    "eventText": "Aucun événement n'est créé. La proposition de {clientName} est supprimée.",
+    "changesText": "L'événement ne change pas. La proposition de {clientName} est supprimée."
+  },
+  "none": "aucun",
+  "pageTitle": "Changements proposés",
+  "pageTitleNewEvent": "Proposition d'événement"
+}

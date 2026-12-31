@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 
@@ -20,6 +21,7 @@ const invitationsHref = (eventId: string) => `/admin/events/${eventId}/invitatio
  * event header's « ⋯ ») that Escape, a tap outside or the focus leaving it closes. None: nothing.
  */
 export default function InviteToEventMenu({ events }: { events: InviteTarget[] }) {
+  const t = useTranslations("members")
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -38,7 +40,7 @@ export default function InviteToEventMenu({ events }: { events: InviteTarget[] }
   if (events.length === 1) {
     return (
       <Link href={invitationsHref(events[0].id)} className={BUTTON}>
-        Inviter à « {events[0].title} »
+        {t("invite.one", { title: events[0].title })}
       </Link>
     )
   }
@@ -68,7 +70,7 @@ export default function InviteToEventMenu({ events }: { events: InviteTarget[] }
         onClick={() => setOpen((v) => !v)}
         className={BUTTON}
       >
-        Inviter à un événement
+        {t("invite.title")}
         <span aria-hidden="true" className="text-xs text-gray-600">{open ? "▲" : "▼"}</span>
       </button>
       {open && (

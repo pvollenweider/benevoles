@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
 import MemberDuplicatesManager, { type DuplicatePairView } from "@/components/admin/MemberDuplicatesManager"
 
 afterEach(() => {
