@@ -162,7 +162,7 @@ export function narrateChain(t: LogTexts, chain: EventLogEntry[], shiftLabels?: 
       // may start with a person's name (proper noun), which a lowercase-and-splice would break.
       const story = parts[parts.length - 1]
       parts[parts.length - 1] = entry.action === "registration.waitlist_offered"
-        ? t("story.offered", { story, name: entry.actorLabel === "Système" ? t("story.nextInLine") : entry.actorLabel })
+        ? t("story.offered", { story, name: entry.actorType === "system" ? t("story.nextInLine") : entry.actorLabel })
         : t("story.caused", { story, sentence })
       lastDay = day
       return
