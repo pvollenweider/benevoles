@@ -1,8 +1,12 @@
 import { describe, it, expect } from "vitest"
-import { FEED_UPDATE_NOTE, buildIcs, icsEscape, icsFold, shiftInstants, type IcsShift } from "../ics"
+import { frenchAnswers } from "@/i18n/answers"
+import { buildIcs, icsEscape, icsFold, shiftInstants, type IcsShift } from "../ics"
 
 // « Ajouter à mon calendrier » (#480).
 const TZ = "Europe/Zurich"
+const say = frenchAnswers("volunteerAnswers")
+const DOWNLOAD_NOTE = say("calendar.downloadNote")
+const FEED_NOTE = say("calendar.feedNote")
 const shift = (over: Partial<IcsShift> = {}): IcsShift => ({
   registrationId: "reg-1", eventTitle: "Fête", roleName: "Bar", label: "Bar soir",
   date: "2026-07-04", startTime: "18:00", endTime: "23:00", url: "https://org.benevol.app/my/tok", ...over,
@@ -49,7 +53,7 @@ describe("shiftInstants", () => {
 describe("buildIcs", () => {
   const now = new Date("2026-06-01T10:00:00Z")
   it("never lets a carriage return in organiser text start a new line or property", () => {
-    const ics = buildIcs([shift({ eventTitle: "Fête\rBEGIN:VALARM", roleName: "Bar\r", label: "Soir\r\nURL:https://example.org", location: "Salle\rX-Y:1", details: ["a\rb"] })], { timeZone: TZ, now })
+    const ics = buildIcs([shift({ eventTitle: "Fête\rBEGIN:VALARM", roleName: "Bar\r", label: "Soir\r\nURL:https://example.org", location: "Salle\rX-Y:1", details: ["a\rb"] })], { timeZone: TZ, now, note: DOWNLOAD_NOTE })
     // Every CR is part of a CRLF line ending, and no organiser text opens a line of its own.
     expect(ics).not.toMatch(/\r(?!\n)/)
     const lines = unfold(ics).split("\r\n")
@@ -57,7 +61,7 @@ describe("buildIcs", () => {
   })
 
   it("writes one VEVENT per shift, UTC times, stable UID, escaped text, CRLF", () => {
-    const ics = buildIcs([shift({ location: "Salle, 1er étage", details: ["Contact : Léa; 079 1"], latitude: 46.2, longitude: 6.1 })], { timeZone: TZ, now, host: "org.benevol.app" })
+    const ics = buildIcs([shift({ location: "Salle, 1er étage", details: ["Contact : Léa; 079 1"], latitude: 46.2, longitude: 6.1 })], { timeZone: TZ, now, host: "org.benevol.app", note: DOWNLOAD_NOTE })
     expect(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true)
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true)
     const flat = unfold(ics)
@@ -74,14 +78,14 @@ describe("buildIcs", () => {
   })
 
   it("keeps the same UIDs across two exports", () => {
-    const a = buildIcs([shift(), shift({ registrationId: "reg-2" })], { timeZone: TZ, now })
-    const b = buildIcs([shift(), shift({ registrationId: "reg-2" })], { timeZone: TZ, now: new Date() })
+    const a = buildIcs([shift(), shift({ registrationId: "reg-2" })], { timeZone: TZ, now, note: DOWNLOAD_NOTE })
+    const b = buildIcs([shift(), shift({ registrationId: "reg-2" })], { timeZone: TZ, now: new Date(), note: DOWNLOAD_NOTE })
     const uids = (s: string) => unfold(s).match(/^UID:.*$/gm)
     expect(uids(a)).toEqual(uids(b))
   })
 
   it("writes the entry's SEQUENCE and LAST-MODIFIED, 0 without them, and a confirmed status", () => {
-    const flat = unfold(buildIcs([shift({ sequence: 42, lastModified: new Date("2026-05-02T08:00:00Z") }), shift({ registrationId: "reg-2" })], { timeZone: TZ, now }))
+    const flat = unfold(buildIcs([shift({ sequence: 42, lastModified: new Date("2026-05-02T08:00:00Z") }), shift({ registrationId: "reg-2" })], { timeZone: TZ, now, note: DOWNLOAD_NOTE }))
     expect(flat).toContain("SEQUENCE:42")
     expect(flat).toContain("LAST-MODIFIED:20260502T080000Z")
     expect(flat).toContain("SEQUENCE:0")
@@ -89,7 +93,7 @@ describe("buildIcs", () => {
   })
 
   it("keeps the one-off file as it was: METHOD:PUBLISH, fetch-time DTSTAMP, download advice, and no « Mes inscriptions » line", () => {
-    const flat = unfold(buildIcs([shift({ lastModified: new Date("2026-05-02T08:00:00Z") })], { timeZone: TZ, now }))
+    const flat = unfold(buildIcs([shift({ lastModified: new Date("2026-05-02T08:00:00Z") })], { timeZone: TZ, now, note: DOWNLOAD_NOTE }))
     expect(flat).toContain("METHOD:PUBLISH")
     expect(flat).toContain("DTSTAMP:20260601T100000Z")
     expect(flat).toContain("téléchargez à nouveau le fichier")
@@ -105,7 +109,7 @@ describe("buildIcs as a subscription feed (#961)", () => {
   const entry = shift({ url: "https://org.benevol.app/fete", sequence: 7, lastModified: new Date("2026-05-02T08:00:00Z") })
 
   it("is named, gives a refresh hint and no METHOD", () => {
-    const flat = unfold(buildIcs([entry], { timeZone: TZ, now, feed }))
+    const flat = unfold(buildIcs([entry], { timeZone: TZ, now, feed, note: FEED_NOTE }))
     expect(flat).toContain("X-WR-CALNAME:Fête\\, été")
     expect(flat).toContain("NAME:Fête\\, été")
     expect(flat).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT6H")
@@ -114,23 +118,23 @@ describe("buildIcs as a subscription feed (#961)", () => {
   })
 
   it("dates each entry at its last change, so that a fetch without change gives the same entries", () => {
-    const a = buildIcs([entry], { timeZone: TZ, now, feed })
-    const b = buildIcs([entry], { timeZone: TZ, now: new Date("2026-06-02T10:00:00Z"), feed })
+    const a = buildIcs([entry], { timeZone: TZ, now, feed, note: FEED_NOTE })
+    const b = buildIcs([entry], { timeZone: TZ, now: new Date("2026-06-02T10:00:00Z"), feed, note: FEED_NOTE })
     expect(a).toBe(b)
     expect(unfold(a)).toContain("DTSTAMP:20260502T080000Z")
   })
 
   it("never carries the download advice nor a personal link, and says it updates itself", () => {
-    const flat = unfold(buildIcs([entry], { timeZone: TZ, now, feed }))
+    const flat = unfold(buildIcs([entry], { timeZone: TZ, now, feed, note: FEED_NOTE }))
     expect(flat).not.toContain("/my/")
     expect(flat).not.toContain("Mes inscriptions")
     expect(flat).not.toContain("téléchargez")
-    expect(flat).toContain(icsEscape(FEED_UPDATE_NOTE))
+    expect(flat).toContain(icsEscape(FEED_NOTE))
     expect(flat).toContain("URL:https://org.benevol.app/fete")
   })
 
   it("is a valid empty calendar when no shift is confirmed any more", () => {
-    const ics = buildIcs([], { timeZone: TZ, now, feed })
+    const ics = buildIcs([], { timeZone: TZ, now, feed, note: FEED_NOTE })
     expect(ics).not.toContain("BEGIN:VEVENT")
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true)
   })

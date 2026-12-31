@@ -13,8 +13,8 @@
  * place is held again would hide a use of the link by someone else.
  */
 
+import { withdrawalConfirmation, withdrawalMoment } from "./withdrawal-answer"
 import { digestDelayMs, queueDigestItem } from "./notifications/digest"
-import { withdrawalConfirmation, withdrawalMoment } from "./volunteer-withdraw"
 import { WITHDRAWAL_DIGEST_DELAY_MS } from "./withdrawal-notifications"
 
 export type WithdrawalConfirmationInput = {

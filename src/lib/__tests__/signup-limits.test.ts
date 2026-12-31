@@ -16,9 +16,9 @@ describe("tooLongSignupField", () => {
   })
 
   it("names the field one character over its limit, phone first", () => {
-    expect(tooLongSignupField({ phone: "1".repeat(SIGNUP_PHONE_MAX + 1) })).toMatchObject({ field: "phone" })
-    expect(tooLongSignupField({ comment: "x".repeat(SIGNUP_COMMENT_MAX + 1) })?.message).toContain("commentaire")
-    expect(tooLongSignupField({ phone: "1".repeat(99), comment: "x".repeat(9999) })?.field).toBe("phone")
+    expect(tooLongSignupField({ phone: "1".repeat(SIGNUP_PHONE_MAX + 1) })).toBe("phone")
+    expect(tooLongSignupField({ comment: "x".repeat(SIGNUP_COMMENT_MAX + 1) })).toBe("comment")
+    expect(tooLongSignupField({ phone: "1".repeat(99), comment: "x".repeat(9999) })).toBe("phone")
   })
 })
 

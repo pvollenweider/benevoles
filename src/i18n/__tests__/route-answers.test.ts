@@ -7,11 +7,12 @@ import { describe, expect, it } from "vitest"
 import { AvailabilityAckError } from "@/lib/availability-assist-data"
 import { swapsOffConfirmText } from "@/lib/shift-swap-data"
 import { swapAckRefusal } from "@/lib/shift-swap-server"
+import { signupConflictReason } from "@/lib/signup-conflict"
 import { frenchAnswers } from "../answers"
 import { messagesFor, type Messages } from "../messages"
 
-// What the routes answer organisers and the operator (#1981).
-const VIEWS = ["accountAnswers", "commonAnswers", "eventAnswers", "memberAnswers", "messageAnswers", "operatorAnswers", "planningAnswers", "registrationAnswers", "settingsAnswers"] as const satisfies readonly (keyof Messages)[]
+// What the routes answer organisers, the operator and the people who sign up (#1981).
+const VIEWS = ["accountAnswers", "commonAnswers", "eventAnswers", "memberAnswers", "messageAnswers", "operatorAnswers", "planningAnswers", "registrationAnswers", "settingsAnswers", "volunteerAnswers"] as const satisfies readonly (keyof Messages)[]
 
 type Texts = { [key: string]: string | Texts }
 const flat = (texts: Texts, at = ""): [string, string][] =>
@@ -64,5 +65,13 @@ describe("counts and choices in the shared modules' answers", () => {
     }
     expect(said("a", "a")).toBe("Une des personnes a indiqué ne pas être disponible pendant une partie du créneau qu'elle recevrait : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué.")
     expect(said("a", "b")).toBe("Les deux personnes ont indiqué ne pas être disponibles pendant une partie du créneau qu'elles recevraient : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué.")
+  })
+})
+
+describe("why a sign-up was not recorded, in the email to the address's owner", () => {
+  it("agrees with the number of shifts and names what is held", () => {
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Bar", max: 1 })).toBe("cette demande dépasserait la limite de 1 créneau pour le poste « Bar »")
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Bar", max: 3 })).toBe("cette demande dépasserait la limite de 3 créneaux pour le poste « Bar »")
+    expect(signupConflictReason({ kind: "duplicate", shift: null })).toBe("tu as déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux")
   })
 })

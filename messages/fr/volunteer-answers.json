@@ -1,0 +1,43 @@
+{
+  "eventNotFound": "Événement non trouvé",
+  "orgNotFound": "Organisation introuvable",
+  "linkNotFound": "Lien introuvable.",
+  "logoNotFound": "Logo introuvable",
+  "confirmation": {
+    "unreadable": "Ce lien ne fonctionne plus. Ouvre le dernier email reçu.",
+    "invalid": "Ce lien n'est pas valable. Refais une demande depuis la page de l'événement.",
+    "expired": "Ce lien a expiré. Refais une demande depuis la page de l'événement.",
+    "replaced": "Une nouvelle demande a remplacé celle-ci. Ouvre le dernier email reçu.",
+    "cancelled": "Cette demande a été annulée. Refais une demande depuis la page de l'événement.",
+    "full": "Les places de cette demande ne sont plus disponibles. Refais une demande depuis la page de l'événement."
+  },
+  "calendar": {
+    "unavailable": "Calendrier indisponible.",
+    "notFound": "Calendrier introuvable.",
+    "gone": "Ce calendrier n'est plus disponible : le lien personnel qui le donnait a été remplacé ou supprimé.",
+    "name": "Mes créneaux — {organization}",
+    "feedNote": "Ce calendrier se met à jour tout seul : un horaire modifié, un créneau annulé ou ajouté y apparaît après la prochaine actualisation de ton agenda.",
+    "downloadNote": "Si un horaire change, vous recevrez un email : téléchargez à nouveau le fichier."
+  },
+  "video": {
+    "tooMany": "Trop de réponses.",
+    "invalid": "Réponse invalide.",
+    "unknown": "Vidéo inconnue.",
+    "updated": "Cette vidéo a été mise à jour."
+  },
+  "notRecorded": {
+    "duplicate": "tu as déjà une inscription ou une place en liste d'attente pour « {shift} »",
+    "duplicateUnnamed": "tu as déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux",
+    "overlap": "le créneau « {shift} » chevauche ton créneau « {held} »",
+    "roleLimit": "cette demande dépasserait la limite de {max, plural, one {{max} créneau} other {{max} créneaux}} pour le poste « {role} »",
+    "workload": "avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses"
+  },
+  "withdrawn": {
+    "requested": "Ta demande d'inscription a été retirée",
+    "waiting": "Tu as quitté la liste d'attente",
+    "offered": "Tu as refusé la place qui t'était proposée",
+    "other": "Ton inscription a été annulée",
+    "moment": "le {day} à {time}"
+  },
+  "alreadyDeclined": "Tu as déjà indiqué le {day} ne pas pouvoir prendre ce créneau."
+}

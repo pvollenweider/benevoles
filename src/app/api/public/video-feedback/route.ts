@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -8,6 +9,8 @@ import { getClientIp, memoryStore, rateLimit } from "@/lib/rate-limit"
 import { loadVideoCatalog } from "@/lib/video-catalog-load"
 import { checkFeedbackTarget, feedbackDay, feedbackLanguage, FEEDBACK_RATE_LIMIT } from "@/lib/video-feedback"
 import { feedbackBodySchema } from "@/lib/video-feedback-schema"
+
+const say = frenchAnswers("volunteerAnswers")
 
 /**
  * « Cette vidéo vous a-t-elle été utile ? » (#646). Public and unauthenticated: the video library
@@ -24,17 +27,17 @@ const ipWindows = memoryStore()
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "video-feedback", FEEDBACK_RATE_LIMIT.limit, FEEDBACK_RATE_LIMIT.windowMs, ipWindows)
   if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de réponses.", { headers: { "Retry-After": String(rl.retryAfter) } })
+    return tooManyRequestsResponse(say("video.tooMany"), { headers: { "Retry-After": String(rl.retryAfter) } })
   }
 
   const parsed = feedbackBodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return NextResponse.json({ error: "Réponse invalide." }, { status: 400 })
+  if (!parsed.success) return NextResponse.json({ error: say("video.invalid") }, { status: 400 })
   const body = parsed.data
 
   const catalog = loadVideoCatalog()
   const target = checkFeedbackTarget(body, catalog)
-  if (target === "unknown-video") return notFoundResponse("Vidéo inconnue.")
-  if (target === "stale-revision") return NextResponse.json({ error: "Cette vidéo a été mise à jour." }, { status: 409 })
+  if (target === "unknown-video") return notFoundResponse(say("video.unknown"))
+  if (target === "stale-revision") return NextResponse.json({ error: say("video.updated") }, { status: 409 })
   const video = catalog.find((v) => v.id === body.videoId)!
 
   await prisma.videoFeedback.create({

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
@@ -14,8 +15,10 @@ import { allowedReservedRoles, reservedRoles } from "@/lib/role-reservation"
 import { publicShifts } from "@/lib/role-assignment"
 import { myAnswerRows, myAnswersQuery } from "@/lib/my-answers"
 
+const replies = frenchAnswers("replies")
+
 /** One answer for every refusal: an unknown, revoked or foreign invitation looks the same (#541). */
-const invalid = () => notFoundResponse("Ce lien ne fonctionne plus.")
+const invalid = () => notFoundResponse(replies("linkGone"))
 
 /** The event page reads it once per load; above this, someone is trying tokens. */
 const MEMBER_INVITE_READS_PER_HOUR = 30

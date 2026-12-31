@@ -40,20 +40,6 @@ export function roleLimitBreaches(asked: { roleName: string }[], held: { roleNam
   return breaches
 }
 
-const shiftsWord = (n: number) => `${n} créneau${n > 1 ? "x" : ""}`
-
-/** What the volunteer reads; the same sentence from the page and from the server. */
-export function roleLimitMessage(b: RoleLimitBreach): string {
-  if (b.held >= b.max) return `Tu as déjà ${shiftsWord(b.held)} « ${b.roleName} », le maximum pour ce poste.`
-  if (b.held === 0) return `Au plus ${shiftsWord(b.max)} « ${b.roleName} » par personne : tu en as choisi ${b.asked}, retires-en ${b.asked - b.max}.`
-  return `Au plus ${shiftsWord(b.max)} « ${b.roleName} » par personne : tu en as déjà ${b.held}, tu peux en ajouter ${b.max - b.held}.`
-}
-
-/** The organiser's warning before exceeding it by hand. */
-export function roleLimitAdminMessage(b: RoleLimitBreach, name: string): string {
-  return `${name} a déjà ${shiftsWord(b.held)} « ${b.roleName} », pour un maximum de ${b.max} par personne.`
-}
-
 export class RoleLimitError extends Error {
   constructor(readonly breach: RoleLimitBreach) {
     super(`Role limit reached for ${breach.roleName}`)

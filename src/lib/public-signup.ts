@@ -203,7 +203,7 @@ export function validateSignup(input: {
   if (input.requirePhone && !form.phone.trim()) return { code: "phone" }
   // #1047: a phone saved before the limit may come back pre-filled, longer than the field allows.
   const tooLong = tooLongSignupField(form)
-  if (tooLong) return tooLongProblem(tooLong.field)
+  if (tooLong) return tooLongProblem(tooLong)
   if (input.minorsProtected && !form.birthDate) return { code: "birthDateMinors" }
   if (input.ageGatedShifts.length > 0) {
     if (!form.birthDate) return { code: "birthDateShifts" }

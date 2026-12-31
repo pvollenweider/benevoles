@@ -4,7 +4,6 @@
 import { describe, expect, it, vi } from "vitest"
 import {
   answersRefusal,
-  DUPLICATE_SIGNUP_MESSAGE,
   duplicateSignupRefusal,
   existingOverlapRefusal,
   findOverlap,
@@ -147,7 +146,7 @@ describe("answersRefusal", () => {
     if (check.ok) return
     expect(answersRefusal(check)).toEqual({
       status: 400,
-      body: { error: check.errors.map((e) => e.message).join(" "), questionIds: ["q1"], questionErrors: [{ questionId: "q1", message: check.errors[0].message }], refusal: { code: "answers", answers: [{ question: "Taille de t-shirt", problem: { code: "required" } }] } },
+      body: { error: "« Taille de t-shirt » est obligatoire.", questionIds: ["q1"], questionErrors: [{ questionId: "q1", message: "« Taille de t-shirt » est obligatoire." }], refusal: { code: "answers", answers: [{ question: "Taille de t-shirt", problem: { code: "required" } }] } },
     })
   })
 })
@@ -175,9 +174,10 @@ describe("minimumAgeRefusal", () => {
 // #1047: one answer for every duplicate, which says how to get the link back by email.
 describe("duplicateSignupRefusal", () => {
   it("is a flagged 409 that names neither the status nor whether an email went out", () => {
-    expect(duplicateSignupRefusal()).toEqual({ status: 409, body: { error: DUPLICATE_SIGNUP_MESSAGE, duplicate: true, refusal: { code: "duplicate" } } })
-    expect(DUPLICATE_SIGNUP_MESSAGE).toContain("inscription ou une place en liste d'attente")
-    expect(DUPLICATE_SIGNUP_MESSAGE).toContain("boîte de réception")
-    expect(DUPLICATE_SIGNUP_MESSAGE).not.toMatch(/a été envoyé|vient de partir|on vient de/)
+    const sentence = "Cette adresse a déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux. Si c'est la tienne, le lien pour gérer tes inscriptions est dans ton email de confirmation, et on essaie de te le renvoyer (trois fois par heure au plus). Vérifie ta boîte de réception et les courriers indésirables."
+    expect(duplicateSignupRefusal()).toEqual({ status: 409, body: { error: sentence, duplicate: true, refusal: { code: "duplicate" } } })
+    expect(sentence).toContain("inscription ou une place en liste d'attente")
+    expect(sentence).toContain("boîte de réception")
+    expect(sentence).not.toMatch(/a été envoyé|vient de partir|on vient de/)
   })
 })

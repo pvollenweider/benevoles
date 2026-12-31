@@ -17,7 +17,7 @@
  */
 
 import { isPlausibleBirthDate } from "@/lib/civil-date"
-import { checkAnswers, type AnswerProblem, type Question } from "@/lib/event-questions"
+import { checkAnswers, type RefusedAnswer, type Question } from "@/lib/event-questions"
 import { SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
 import frHandover from "../../messages/fr/handover.json"
 
@@ -81,7 +81,7 @@ export type HandoverField = "firstName" | "lastName" | "phone" | "birthDate" | "
 
 export type HandoverProfileError =
   | { field: HandoverField; message: string; code?: HandoverProfileProblem; max?: number }
-  | { questionId: string; message: string; question?: string; problem?: AnswerProblem }
+  | RefusedAnswer
 
 export type HandoverGiven = {
   firstName: string | null

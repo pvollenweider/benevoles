@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -15,6 +16,8 @@ import { loadPosteSectors } from "@/lib/leader-scope-data"
 import { sectorsAdopted } from "@/lib/sectors"
 import { pagesForPostes } from "@/lib/event-page-postes"
 import { orgBaseUrl } from "@/lib/urls"
+
+const say = frenchAnswers("volunteerAnswers")
 
 // Read-only roster for a leader (#186): who's signed up on the postes of their scope, one poste or
 // one sector (#1169). No mutation here: read-only on purpose, see prisma/schema.prisma's SectorLeader doc.
@@ -31,12 +34,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     where: linkToken.where(token),
     include: { event: { select: { id: true, title: true, slug: true, publicStatus: true, sectorsEnabled: true, sectorsAdoptedAt: true, organization: { select: { ...ORG_LIFECYCLE_SELECT, slug: true } } } } },
   })
-  if (!leader) return notFoundResponse("Lien introuvable.")
+  if (!leader) return notFoundResponse(say("linkNotFound"))
   // No roster at all while the organisation is deactivated or suspended.
   if (!orgLinksOpen(leader.event.organization)) return orgUnavailableResponse()
 
   const scope = leaderScopeOf(leader)
-  if (!scope) return notFoundResponse("Lien introuvable.")
+  if (!scope) return notFoundResponse(say("linkNotFound"))
 
   let scopeName: string
   let roles: string[]
@@ -46,7 +49,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   } else {
     // The leader's sector, of this event only.
     const sector = await prisma.sector.findFirst({ where: { id: scope.sectorId, eventId: leader.eventId }, select: { name: true } })
-    if (!sector) return notFoundResponse("Lien introuvable.")
+    if (!sector) return notFoundResponse(say("linkNotFound"))
     scopeName = sector.name
     roles = scopeRoleNames(leader, await loadPosteSectors(prisma, leader.eventId))
   }

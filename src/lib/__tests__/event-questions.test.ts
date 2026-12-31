@@ -66,25 +66,25 @@ describe("number questions (#1015)", () => {
   it("an empty optional answer is no answer; an empty required one is refused", () => {
     expect(checkAnswers([count], { n: "" })).toEqual({ ok: true, values: new Map(), hidden: [] })
     expect(checkAnswers([count], {})).toEqual({ ok: true, values: new Map(), hidden: [] })
-    expect(checkAnswers([{ ...count, required: true }], { n: "" })).toMatchObject({ ok: false, errors: [{ questionId: "n", message: "« Combien de personnes ? » est obligatoire." }] })
+    expect(checkAnswers([{ ...count, required: true }], { n: "" })).toMatchObject({ ok: false, errors: [{ questionId: "n", problem: { code: "required" } }] })
   })
 
   it("refuses a non-integer", () => {
-    for (const v of ["2,5", "deux", 1.5]) expect(checkAnswers([count], { n: v })).toMatchObject({ ok: false, errors: [{ questionId: "n", message: "« Combien de personnes ? » : indique un nombre entier, sans virgule." }] })
+    for (const v of ["2,5", "deux", 1.5]) expect(checkAnswers([count], { n: v })).toMatchObject({ ok: false, errors: [{ questionId: "n", problem: { code: "whole" } }] })
   })
 
   it("refuses a negative number with the default minimum 0", () => {
-    expect(checkAnswers([count], { n: "-1" })).toMatchObject({ ok: false, errors: [{ questionId: "n", message: "« Combien de personnes ? » : au moins 0." }] })
+    expect(checkAnswers([count], { n: "-1" })).toMatchObject({ ok: false, errors: [{ questionId: "n", problem: { code: "atLeast", min: 0 } }] })
   })
 
   it("checks the bounds", () => {
     expect(checkAnswers([bounded], { b: "1" }).ok).toBe(true)
     expect(checkAnswers([bounded], { b: "10" }).ok).toBe(true)
-    expect(checkAnswers([bounded], { b: "0" })).toMatchObject({ ok: false, errors: [{ questionId: "b", message: "« Combien de personnes ? » : entre 1 et 10." }] })
-    expect(checkAnswers([bounded], { b: "11" })).toMatchObject({ ok: false, errors: [{ questionId: "b", message: "« Combien de personnes ? » : entre 1 et 10." }] })
-    expect(checkAnswers([{ ...count, maxValue: 4 }], { n: "5" })).toMatchObject({ ok: false, errors: [{ questionId: "n", message: "« Combien de personnes ? » : au plus 4." }] })
-    expect(checkAnswers([{ ...count, minValue: 2 }], { n: "1" })).toMatchObject({ ok: false, errors: [{ questionId: "n", message: "« Combien de personnes ? » : au moins 2." }] })
-    expect(checkAnswers([count], { n: String(NUMBER_ANSWER_MAX + 1) })).toMatchObject({ ok: false, errors: [{ questionId: "n", message: `« Combien de personnes ? » : au plus ${NUMBER_ANSWER_MAX}.` }] })
+    expect(checkAnswers([bounded], { b: "0" })).toMatchObject({ ok: false, errors: [{ questionId: "b", problem: { code: "between", min: 1, max: 10 } }] })
+    expect(checkAnswers([bounded], { b: "11" })).toMatchObject({ ok: false, errors: [{ questionId: "b", problem: { code: "between", min: 1, max: 10 } }] })
+    expect(checkAnswers([{ ...count, maxValue: 4 }], { n: "5" })).toMatchObject({ ok: false, errors: [{ questionId: "n", problem: { code: "atMost", max: 4 } }] })
+    expect(checkAnswers([{ ...count, minValue: 2 }], { n: "1" })).toMatchObject({ ok: false, errors: [{ questionId: "n", problem: { code: "atLeast", min: 2 } }] })
+    expect(checkAnswers([count], { n: String(NUMBER_ANSWER_MAX + 1) })).toMatchObject({ ok: false, errors: [{ questionId: "n", problem: { code: "atMost", max: NUMBER_ANSWER_MAX } }] })
   })
 
   it("says the range for people", () => {
@@ -115,7 +115,7 @@ describe("checkAnswers", () => {
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.errors.map((e) => e.questionId)).toEqual(["size", "licence", "diet", "note"])
     const missing = checkAnswers(qs, {})
-    expect(missing).toMatchObject({ ok: false, errors: [{ questionId: "size", message: "« Taille de t-shirt » est obligatoire." }] })
+    expect(missing).toMatchObject({ ok: false, errors: [{ questionId: "size", problem: { code: "required" } }] })
   })
 
   it("stores nothing for unanswered optional questions and ignores unknown ids", () => {

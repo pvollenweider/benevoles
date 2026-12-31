@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest"
 import {
-  WITHDRAWABLE_STATUSES, WITHDRAWAL_MESSAGE_MAX, planVolunteerWithdraw, withdrawalConfirmation, withdrawalMoment,
+  WITHDRAWABLE_STATUSES, WITHDRAWAL_MESSAGE_MAX, planVolunteerWithdraw,
 } from "../volunteer-withdraw"
+import { withdrawalConfirmation, withdrawalMoment } from "../withdrawal-answer"
 import { withdrawRequestSchema } from "../volunteer-withdraw-schema"
 
 describe("planVolunteerWithdraw", () => {

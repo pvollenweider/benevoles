@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchRefusal, refused } from "@/lib/signup-refusal-answer"
 import { dateText } from "@/lib/dates"
 import { shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
@@ -33,12 +34,11 @@ import { signupAddressLimitKey } from "@/lib/signup-address-limit"
 import { linkTargetInclude } from "@/lib/personal-link-send"
 import { sendNotification } from "@/lib/notifications"
 import { linkToken, registrationToken } from "@/lib/token-vault"
-import type { SignupRefusalReason } from "@/lib/signup-refusal"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { checkAnswers, consistentAdditions, planAnswerWrites } from "@/lib/event-questions"
 import { askedQuestions } from "@/lib/question-scope"
 import { reservedRoles } from "@/lib/role-reservation"
-import { answerConditionProblems, answerConditionRefusal, reservedAnswerConditions } from "@/lib/role-answer"
+import { answerConditionProblems, reservedAnswerConditions } from "@/lib/role-answer"
 import { assignedOnlyRoles, asksAssignedOnly } from "@/lib/role-assignment"
 import {
   answersRefusal,
@@ -57,8 +57,9 @@ import {
   busySignupRefusal,
   unreadableFieldRefusal,
   type SignupRefusal,
+  shiftShareStartedRefusal,
 } from "@/lib/signup-eligibility"
-import { RoleLimitError, roleLimitMessage } from "@/lib/role-limit"
+import { RoleLimitError } from "@/lib/role-limit"
 import { eventAsksConvention, resolveCharterText } from "@/lib/volunteer-charter"
 import { hashCharterText } from "@/lib/charter-hash"
 import { lockSignupVolunteer, SignupMatchMovedError } from "@/lib/signup-volunteer"
@@ -66,7 +67,7 @@ import { touchOrgActivity } from "@/lib/org-activity"
 import { isKnownMinor, signupNoticeVersion, signupRosterRefused } from "@/lib/shift-roster"
 import { applySignupRosterChoice, logRosterChange, type RosterChange } from "@/lib/roster-consent-write"
 import { parseGroupCode } from "@/lib/group-links"
-import { parseShiftShareCode, shiftShareBooking, shiftShareStartedRefusal } from "@/lib/shift-share-links"
+import { parseShiftShareCode, shiftShareBooking } from "@/lib/shift-share-links"
 import { sendSignupNotice, signupNotice } from "@/lib/signup-notice"
 import type { SignupConflict } from "@/lib/signup-conflict"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -308,7 +309,7 @@ export async function POST(req: Request) {
     const address = signupAddressLimitKey(eventId, email, getClientIp(req))
     const addressLimit = await rateLimit(address, "signup-email-confirm-address", SIGNUP_ADDRESS_LIMIT.max, SIGNUP_ADDRESS_LIMIT.windowMs)
     if (!addressLimit.ok) {
-      return tooManyRequestsResponse("Trop de demandes pour cette adresse. Réessaie dans une heure.", {
+      return tooManyRequestsResponse(frenchRefusal({ code: "tooManyAddress" }), {
         refusal: { code: "tooManyAddress" },
         headers: { "Retry-After": String(addressLimit.retryAfter) },
       })
@@ -357,25 +358,14 @@ export async function POST(req: Request) {
       ...eventQuestions.map((q) => [q.id, q.label] as const),
       ...inactiveQuestions.map((q) => [q.id, q.label] as const),
     ])
-    const messageForProblem = (p: typeof answerProblems[number]) => {
-      const label = labels.get(p.condition.questionId)
-      return label?.trim()
-        ? answerConditionRefusal(label, p.condition.answers)
-        : "Ce poste est réservé selon la réponse à une question qui n’est plus disponible."
-    }
-    const messages = answerProblems.map(messageForProblem)
-    return refuse({
-      status: 403,
-      body: {
-        error: messages.join(" "),
-        reservedAnswerShiftIds: answerProblems.map((p) => p.shiftId),
-        questionErrors: answerProblems.map((p) => ({ questionId: p.condition.questionId, message: messageForProblem(p) })),
-        refusal: { code: "conditions", conditions: answerProblems.map((p) => {
-          const question = labels.get(p.condition.questionId)
-          return question?.trim() ? { question, answers: p.condition.answers } : { question: null }
-        }) },
-      },
+    const conditions = answerProblems.map((p) => {
+      const question = labels.get(p.condition.questionId)
+      return question?.trim() ? { question, answers: p.condition.answers } : { question: null }
     })
+    return refuse(refused(403, { code: "conditions", conditions }, {
+      reservedAnswerShiftIds: answerProblems.map((p) => p.shiftId),
+      questionErrors: answerProblems.map((p, i) => ({ questionId: p.condition.questionId, message: frenchRefusal({ code: "conditions", conditions: [conditions[i]] }) })),
+    }))
   }
 
   // Chaque inscription reçoit son propre token unique.
@@ -749,7 +739,7 @@ export async function POST(req: Request) {
       if (e instanceof ShiftFullError) return refuse(fullShift(e.shiftId, e.label))
       if (e instanceof RoleLimitError) {
         const { roleName: role, max, held, asked } = e.breach
-        return refuse({ status: 409, body: { error: roleLimitMessage(e.breach), roleLimit: role, refusal: { code: "roleLimit", role, max, held, asked } } })
+        return refuse(refused(409, { code: "roleLimit", role, max, held, asked }, { roleLimit: role }))
       }
       if (e instanceof OverlapError) return refuse(overlapWithExisting(e.label))
       if (e instanceof SignupWorkloadError) return NextResponse.json(signupWorkloadBody(e), { status: 409 })
@@ -798,18 +788,18 @@ export async function POST(req: Request) {
 async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResult> {
   const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
   if (!rl.ok) {
-    return tooManyRequestsResponse("Trop de tentatives. Réessaie dans quelques minutes.", {
+    return tooManyRequestsResponse(frenchRefusal({ code: "tooMany" }), {
       refusal: { code: "tooMany" },
       headers: { "Retry-After": String(rl.retryAfter) },
     })
   }
 
   const body = await req.json().catch(() => null)
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie.", refusal: { code: "unreadable" } satisfies SignupRefusalReason }, { status: 400 })
+  if (!body || typeof body !== "object") return respond(refused(400, { code: "unreadable" }))
   // Over-long phone or comment (#1047): named, so a volunteer whose older phone came back
   // pre-filled knows what to shorten.
   const tooLong = tooLongSignupField(body ?? {})
-  if (tooLong) return NextResponse.json({ error: tooLong.message, field: tooLong.field, refusal: tooLongProblem(tooLong.field) satisfies SignupRefusalReason }, { status: 400 })
+  if (tooLong) return respond(refused(400, tooLongProblem(tooLong), { field: tooLong }))
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     const { status, body: refused } = unreadableFieldRefusal(parsed.error.issues.map((i) => i.path))
@@ -826,7 +816,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     where: { id: eventId, publicStatus: "published", organization: { ...PUBLIC_ORG_WHERE, ...(orgSlug ? { slug: orgSlug } : {}) } },
     include: { organization: { select: { name: true, slug: true, timeZone: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true } } },
   })
-  if (!event) return NextResponse.json({ error: "Événement introuvable", refusal: { code: "notFound" } satisfies SignupRefusalReason }, { status: 404 })
+  if (!event) return respond(refused(404, { code: "notFound" }))
   // The organisation may ask for no convention at all (#1468): then an acceptance is neither
   // required nor read, even from a page that still sends one.
   const conventionAsked = eventAsksConvention(event, event.organization)
@@ -834,10 +824,7 @@ async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResu
     // A page opened before the checkbox was sent with the form doesn't send it at all: reloading
     // the page brings the current form. A page loaded while no convention was asked has no box
     // either; the same message says to reload.
-    return NextResponse.json(
-      { error: "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page.", field: "charterAccepted", refusal: { code: "charter" } satisfies SignupRefusalReason },
-      { status: 400 },
-    )
+    return respond(refused(400, { code: "charter" }, { field: "charterAccepted" }))
   }
   const refuse = (r: SignupRefusal) => NextResponse.json(r.body, { status: r.status })
   const invalidShifts = () => refuse(invalidShiftsRefusal())
@@ -1195,8 +1182,9 @@ function unprovenAnswer() {
 }
 
 /** Unknown, closed or not public (#1145): one answer for all, which reveals no role. */
-const INVALID_SHIFTS = "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page."
-const invalidShiftsRefusal = (): SignupRefusal => ({ status: 409, body: { error: INVALID_SHIFTS, refusal: { code: "invalidShifts" } } })
+const invalidShiftsRefusal = () => refused(409, { code: "invalidShifts" })
+
+const respond = ({ status, body }: SignupRefusal) => NextResponse.json(body, { status })
 
 
 function signupWorkloadBody(e: SignupWorkloadError) {

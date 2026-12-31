@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_ERROR, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -12,6 +13,8 @@ import { buildIcs } from "@/lib/ics"
 import { icsShiftsFor } from "@/lib/calendar-feed"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { replySentence } from "@/lib/route-replies"
+
+const say = frenchAnswers("volunteerAnswers")
 
 /**
  * GET /api/public/registrations/[token]/calendar (#480): the volunteer's confirmed shifts of the
@@ -55,6 +58,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   const ics = buildIcs(icsShiftsFor(regs, event, { url, orgUpdatedAt: event.organization.updatedAt }), {
     timeZone: orgTimeZone(event.organization),
     host: new URL(base).hostname,
+    note: say("calendar.downloadNote"),
   })
   const name = only ? "creneau" : "mes-creneaux"
   return new NextResponse(ics, {

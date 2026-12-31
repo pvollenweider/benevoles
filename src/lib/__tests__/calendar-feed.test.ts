@@ -149,10 +149,12 @@ describe("icsShiftsForOrg (#1429, lot C)", () => {
     const perEvent = buildIcs(icsShiftsFor([registration], e, { url: "https://x/fete", orgUpdatedAt }), {
       timeZone: "Europe/Zurich",
       host: "org.benevol.app",
+      note: "Note.",
     })
     const orgWide = buildIcs(icsShiftsForOrg([{ ...registration, event: e }], { urlFor: () => "https://x/fete", orgUpdatedAt }), {
       timeZone: "Europe/Zurich",
       host: "org.benevol.app",
+      note: "Note.",
     })
     const entry = (ics: string) => {
       const block = ics.split("BEGIN:VEVENT")[1].split("END:VEVENT")[0]

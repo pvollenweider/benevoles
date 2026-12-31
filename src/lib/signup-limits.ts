@@ -39,12 +39,12 @@ export const tooLongProblem = (field: "phone" | "comment") =>
  * invite): `maxLength` doesn't cut a value set by the page, so the form and the API both say which
  * field to shorten instead of a generic refusal.
  */
-export function tooLongSignupField(form: { phone?: unknown; comment?: unknown }): { field: "phone" | "comment"; message: string } | null {
+export function tooLongSignupField(form: { phone?: unknown; comment?: unknown }): "phone" | "comment" | null {
   if (typeof form.phone === "string" && form.phone.length > SIGNUP_PHONE_MAX) {
-    return { field: "phone", message: `Le téléphone ne peut pas dépasser ${SIGNUP_PHONE_MAX} caractères. Raccourcis-le, puis confirme à nouveau.` }
+    return "phone"
   }
   if (typeof form.comment === "string" && form.comment.length > SIGNUP_COMMENT_MAX) {
-    return { field: "comment", message: `Le commentaire ne peut pas dépasser ${SIGNUP_COMMENT_MAX} caractères. Raccourcis-le, puis confirme à nouveau.` }
+    return "comment"
   }
   return null
 }

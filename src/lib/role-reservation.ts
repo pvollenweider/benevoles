@@ -37,12 +37,6 @@ export function allowedReservedRoles(reserved: Map<string, string[]>, memberTags
   return [...reserved].filter(([, tags]) => memberMayTake(memberTags, tags)).map(([role]) => role)
 }
 
-export function reservationRefusal(roleName: string, withInvite: boolean): string {
-  return withInvite
-    ? `Le poste « ${roleName} » est réservé à certains membres, et ton invitation n'y donne pas accès.`
-    : `Le poste « ${roleName} » est réservé aux membres invités : utilise le lien personnel reçu par email.`
-}
-
 /** Tags typed by the organiser (« sécurité, secouriste ») → a clean list, at most 10. */
 export function parseTagList(input: string): string[] {
   const seen = new Map<string, string>()

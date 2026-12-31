@@ -18,20 +18,6 @@ export function lastLinkEmailMoment(at: string | Date | null | undefined, timeZo
   return `${day} à ${time}`
 }
 
-/**
- * Same answer whether the address is known or not: the page never confirms who is registered.
- * Nor does it claim an email left: a request over the per-volunteer throttle (LINK_REQUEST_LIMIT)
- * or the per-address cap (src/lib/notifications/send-limits.ts) sends nothing, silently. The
- * personal link is not replaced by a request, so the last one received keeps working. The form says
- * the same sentence from the catalogue (a test compares them; the event page must not load that file here).
- */
-export const LINK_REQUEST_RESPONSE =
-  "Demande enregistrée. Si une inscription existe à cette adresse, tu recevras un email avec ton lien personnel pour toutes tes inscriptions auprès de cette association. Rien reçu ? Regarde dans tes indésirables. Le dernier lien reçu reste valable. Après plusieurs demandes, attends une heure avant de redemander."
-
-/** The renewal on the organisation page: an email is sent, the link is never returned on screen. */
-export const ORG_LINK_RENEWED_RESPONSE =
-  "Ton lien a été renouvelé : un email avec le nouveau lien vient de partir. L'ancien lien ne fonctionne plus."
-
 /** Requests per address and per hour; the same throttle as the re-send from the sign-up form. */
 export const LINK_REQUEST_LIMIT = 3
 export const LINK_REQUEST_WINDOW_MS = 60 * 60 * 1000

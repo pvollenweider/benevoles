@@ -54,7 +54,7 @@ describe("readHandoverProfile", () => {
       refusal("lastName", "lastName"),
       refusal("phone", "phone"),
       refusal("birthDate", "birthDate"),
-      { questionId: "tshirt", question: "tshirt", problem: { code: "required" }, message: "« tshirt » est obligatoire." },
+      { questionId: "tshirt", question: "tshirt", problem: { code: "required" } },
       refusal("convention", "convention"),
     ] })
   })

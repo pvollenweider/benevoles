@@ -8,7 +8,7 @@ import { createHash } from "node:crypto"
 import { PrismaClient } from "../../src/generated/prisma/client"
 import { pgAdapter } from "../../src/lib/prisma-adapter"
 import { linkToken, registrationToken } from "../../src/lib/token-vault"
-import { LINK_REQUEST_RESPONSE } from "../../src/lib/personal-link"
+import linkRequest from "../../messages/fr/link-request.json"
 import { ORG_EMAIL_SCOPE_SENTENCE } from "../../src/lib/org-personal-page"
 import orgPage from "../../messages/fr/org-page.json"
 import { showMembersCsv } from "./show-export-files"
@@ -186,7 +186,7 @@ export async function recordPrivacy(options: { page: Page; base: string; directo
       const request = async (email: string) => {
         await write(page.getByLabel(/Adresse email utilisée pour t'inscrire/), email, 20)
         await tap(page, page.getByRole("button", { name: "Recevoir mon lien par email", exact: true }))
-        await page.getByText(LINK_REQUEST_RESPONSE, { exact: true }).waitFor()
+        await page.getByText(linkRequest.sent, { exact: true }).waitFor()
       }
       await at("Depuis la page de récupération"); await request("video.privacy.a.member.0@example.org")
       await at("Vérifions le message reçu dans"); const mail = await openMail(before, "video.privacy.a.member.0@example.org", "personal")
