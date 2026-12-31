@@ -170,5 +170,21 @@
   "replacements": {
     "label": "Appels aux remplaçants",
     "hint": "Sur « Mes inscriptions », les bénévoles peuvent cocher « Je peux dépanner ». Quand une place se libère, vous leur écrivez depuis « Chercher des bénévoles » ; la première personne qui répond passe en premier."
-  }
+  },
+  "autosave": {
+    "saving": "Enregistrement…",
+    "saved": "Modifications enregistrées à {time}.",
+    "notSaved": "Modifications non enregistrées.",
+    "failed": {
+      "network": "Connexion impossible : les modifications n'ont pas été enregistrées.",
+      "server": "Les modifications n'ont pas été enregistrées."
+    },
+    "refusedBecause": "{reason} Les modifications ne sont pas enregistrées tant que cette valeur n'est pas corrigée.",
+    "refused": "Une valeur saisie est refusée : vérifiez les champs que vous venez de modifier. Les modifications ne sont pas enregistrées tant que cette valeur n'est pas corrigée."
+  },
+  "listed": {
+    "label": "Afficher cet événement sur la page publique de l'organisation",
+    "help": "Si cette option est désactivée, l'événement reste accessible aux personnes disposant de son lien, mais il n'apparaît pas sur la page publique de l'organisation, dans sa liste publique ni dans le sitemap."
+  },
+  "windowOrder": "La fermeture des inscriptions doit venir après leur ouverture."
 }

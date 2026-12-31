@@ -3,17 +3,17 @@
 
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import type { SubNavLink } from "@/lib/event-nav"
+import { tabKey, type EventTabId, type SubNavLink } from "@/lib/event-nav"
 
 /**
  * The pages of the current tab when it groups several (Créneaux, Inscriptions, Partage,
  * Paramètres): lighter than the tabs, same marking rules (aria-current, underline and weight, a
  * Canvas-coloured border in forced colours on the others so the mark stays readable there).
  */
-export default function EventSubNav({ tabLabel, links }: { tabLabel: string; links: SubNavLink[] }) {
+export default function EventSubNav({ tab, links }: { tab: EventTabId; links: SubNavLink[] }) {
   const t = useTranslations("eventHeader")
   return (
-    <nav aria-label={t("sectionPages", { section: tabLabel })}>
+    <nav aria-label={t("sectionPages", { section: t(`tabs.${tabKey(tab)}`) })}>
       <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1">
         {links.map((l) => (
           <li key={l.href}>
@@ -26,7 +26,7 @@ export default function EventSubNav({ tabLabel, links }: { tabLabel: string; lin
                   : "border-transparent text-gray-700 underline underline-offset-2 hover:text-gray-900 forced-colors:border-[Canvas]"
               }`}
             >
-              {l.label}
+              {t(`pages.${l.key}`)}
             </Link>
           </li>
         ))}

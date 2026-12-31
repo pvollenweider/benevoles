@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { removeLogoRecap } from "@/lib/action-recap"
-import { fitLogo, LOGO_ACCEPT, LOGO_ERRORS, LOGO_HINT, logoFileProblem, type OrgLogo } from "@/lib/org-logo"
+import { fitLogo, LOGO_ACCEPT, LOGO_MIN_SIDE, logoFileProblem, type LogoProblem, type OrgLogo } from "@/lib/org-logo"
 
 const BUTTON_FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
 
@@ -20,6 +20,7 @@ const BUTTON_FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visibl
 export default function OrgLogoForm({ initialLogo, organizationName }: { initialLogo: OrgLogo | null; organizationName: string }) {
   const t = useTranslations("orgSettings")
   const tConfirm = useTranslations("eventConfirmations")
+  const refusal = (problem: LogoProblem) => t(`logo.errors.${problem}`, { min: LOGO_MIN_SIDE })
   const [logo, setLogo] = useState<OrgLogo | null>(initialLogo)
   // The chosen file and its preview, a local object URL released when replaced or unmounted.
   const [chosen, setChosen] = useState<{ file: File; url: string } | null>(null)
@@ -47,7 +48,7 @@ export default function OrgLogoForm({ initialLogo, organizationName }: { initial
   function choose(next: File | null) {
     setStatus("")
     const problem = next ? logoFileProblem(next) : null
-    setError(problem)
+    setError(problem && refusal(problem))
     setFile(next && !problem ? next : null)
     // An invalid file is not kept in the field either: submitting then says « choose an image »
     // rather than sending it, and the specific error stays until the next choice.
@@ -61,7 +62,7 @@ export default function OrgLogoForm({ initialLogo, organizationName }: { initial
     const problem = logoFileProblem(file)
     if (problem || !file) {
       // Keeps the error of an invalid file just chosen; otherwise asks to choose one.
-      setError((prev) => prev ?? problem ?? LOGO_ERRORS.empty)
+      setError((prev) => prev ?? refusal(problem ?? "empty"))
       inputRef.current?.focus()
       return
     }
@@ -165,7 +166,7 @@ export default function OrgLogoForm({ initialLogo, organizationName }: { initial
             </label>
             <p id={`${inputId}-name`} aria-live="polite" className="text-sm text-gray-700 break-all">{chosen ? chosen.file.name : t("logo.noneChosen")}</p>
           </div>
-          <p id={hintId} className="mt-1 text-xs text-gray-600">{LOGO_HINT}</p>
+          <p id={hintId} className="mt-1 text-xs text-gray-600">{t("logo.fileHint")}</p>
           {error && <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-red-700">{error}</p>}
         </div>
 

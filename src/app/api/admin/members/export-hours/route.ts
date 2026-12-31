@@ -10,6 +10,7 @@ import { defaultPeriod, memberHourTotals, volunteerHourEntries, type Period } fr
 // Reads the Organization row for its name, time zone and hourly rate (#867), not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
+import { frenchMembersExport } from "@/lib/members-export-answer"
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -87,7 +88,7 @@ export async function GET(req: Request) {
 
   // With the organisation's hourly rate (#867), the estimated value of those hours; without one,
   // the file is unchanged.
-  const csv = memberHoursCsv(rows, hourRateOf(org))
+  const csv = memberHoursCsv(frenchMembersExport, rows, hourRateOf(org))
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

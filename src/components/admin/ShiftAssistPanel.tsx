@@ -10,7 +10,6 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailable } from "@/lib/focus-return"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import ConfirmActionModal from "./ConfirmActionModal"
 import { REVIEW_MERGE, REVIEW_PUBLISHED } from "@/lib/event-availability-text"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
@@ -65,6 +64,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
   shift: { id: string; name: string }
   rows: CandidateRow[]
 }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("shiftAssist")
   const tFit = useTranslations("availabilityFit")
   const tOverride = useTranslations("shiftOverride")
@@ -190,7 +190,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
       }
     } catch {
       setBusy(null)
-      setErrors((e) => ({ ...e, [row.volunteerId]: NETWORK_ERROR }))
+      setErrors((e) => ({ ...e, [row.volunteerId]: tRequest("network") }))
       return
     }
     sayAfterFocus.current = t("registered", { name, shift: shiftSpoken })
@@ -217,7 +217,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
       if (!res.ok) { refused(row, await res.json().catch(() => null), t("draftFailed")); return }
     } catch {
       setBusy(null)
-      setErrors((e) => ({ ...e, [row.volunteerId]: NETWORK_ERROR }))
+      setErrors((e) => ({ ...e, [row.volunteerId]: tRequest("network") }))
       return
     }
     // Said by the focused sentence that replaces the buttons, never also by the status.

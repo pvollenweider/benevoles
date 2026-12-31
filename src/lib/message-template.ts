@@ -8,17 +8,22 @@
  * Unknown variables, or {poste} / {créneau} without a role or shift audience, are refused before
  * sending, never sent raw. Pure.
  */
+import type { useTranslations } from "next-intl"
 import { z } from "zod"
 import { OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "./message-template-category"
+
+/** The sentences of messages/fr/communication/message-variables.json. */
+type VariableTexts = ReturnType<typeof useTranslations<"messageVariables">>
 
 export const TEMPLATE_LIMIT = 100
 export const TEMPLATE_NAME_MAX = 60
 
+/** The variables as they are written in a text, each with the key of its description (`names`). */
 export const VARIABLES = {
-  prénom: "Prénom du destinataire",
-  événement: "Titre de l'événement",
-  poste: "Poste choisi (destinataires « Les bénévoles d'un poste » ou « d'un créneau »)",
-  créneau: "Créneau choisi (destinataires « Les bénévoles d'un créneau »)",
+  prénom: "firstName",
+  événement: "event",
+  poste: "poste",
+  créneau: "shift",
 } as const
 export type VariableName = keyof typeof VARIABLES
 
@@ -34,29 +39,29 @@ export function variablesIn(text: string): string[] {
   return out
 }
 
+const isKnown = (variable: string) => norm(variable) in VARIABLES
+
+const unknownText = (t: VariableTexts, variable: string) =>
+  t("problems.unknown", { variable: `{${variable}}`, possible: Object.keys(VARIABLES).map((k) => `{${k}}`).join(", ") })
+
 /** What is wrong with the variables of a text for this audience; empty when it can be sent. */
-export function templateProblems(text: string, audienceKind: string): string[] {
+export function templateProblems(t: VariableTexts, text: string, audienceKind: string): string[] {
   const problems: string[] = []
   for (const v of new Set(variablesIn(text))) {
     const name = norm(v)
-    if (!(name in VARIABLES)) {
-      problems.push(`Variable inconnue : {${v}}. Variables possibles : ${Object.keys(VARIABLES).map((k) => `{${k}}`).join(", ")}.`)
-    } else if (name === "poste" && audienceKind !== "role" && audienceKind !== "shift") {
-      problems.push("{poste} ne s'utilise qu'avec les destinataires « Les bénévoles d'un poste » ou « Les bénévoles d'un créneau ».")
-    } else if (name === "créneau" && audienceKind !== "shift") {
-      problems.push("{créneau} ne s'utilise qu'avec les destinataires « Les bénévoles d'un créneau ».")
-    }
+    if (!isKnown(v)) problems.push(unknownText(t, v))
+    else if (name === "poste" && audienceKind !== "role" && audienceKind !== "shift") problems.push(t("problems.poste", { variable: "{poste}" }))
+    else if (name === "créneau" && audienceKind !== "shift") problems.push(t("problems.shift", { variable: "{créneau}" }))
   }
   return problems
 }
 
 /** Unknown variables only, for the template editor (the audience isn't chosen yet there). */
-export function unknownVariables(text: string): string[] {
-  return templateProblems(text, "shift").filter((p) => p.startsWith("Variable inconnue"))
+export function unknownVariables(t: VariableTexts, text: string): string[] {
+  return [...new Set(variablesIn(text))].filter((v) => !isKnown(v)).map((v) => unknownText(t, v))
 }
 
 /** A library placeholder the organiser has not replaced yet (#1414). */
-export const PLACEHOLDER_PROBLEM = "Le texte contient encore « [à compléter] » : remplacez cette mention par l'information réelle avant l'envoi."
 const PLACEHOLDER = /\[\s*à\s+compléter/i
 
 export function hasUnfilledPlaceholder(text: string): boolean {
@@ -64,16 +69,16 @@ export function hasUnfilledPlaceholder(text: string): boolean {
 }
 
 /** Placeholder problems of a text; a sibling of templateProblems() so the library can still be validated. */
-export function placeholderProblems(text: string): string[] {
-  return hasUnfilledPlaceholder(text) ? [PLACEHOLDER_PROBLEM] : []
+export function placeholderProblems(t: VariableTexts, text: string): string[] {
+  return hasUnfilledPlaceholder(text) ? [t("problems.placeholder")] : []
 }
 
 /**
  * Everything that blocks a send (#482, #1414): unknown or misplaced variables, and a `[à compléter]`
  * left in the text. The APIs, the scheduled dispatcher and the form all use this one rule.
  */
-export function sendProblems(text: string, audienceKind: string): string[] {
-  return [...templateProblems(text, audienceKind), ...placeholderProblems(text)]
+export function sendProblems(t: VariableTexts, text: string, audienceKind: string): string[] {
+  return [...templateProblems(t, text, audienceKind), ...placeholderProblems(t, text)]
 }
 
 /** Replaces the variables for one recipient (text in, text out: the email escapes it). */

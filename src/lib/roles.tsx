@@ -42,23 +42,23 @@ export type ColorKey =
   | "blue" | "amber" | "pink" | "violet" | "red" | "orange" | "stone" | "teal"
   | "indigo" | "cyan" | "lime" | "rose" | "fuchsia" | "sky" | "emerald" | "yellow"
 
-export const COLOR_OPTIONS: { key: ColorKey; label: string; swatch: string }[] = [
-  { key: "blue",     label: "Bleu",         swatch: "bg-blue-600" },
-  { key: "amber",    label: "Ambre",        swatch: "bg-amber-700" },
-  { key: "pink",     label: "Rose",         swatch: "bg-pink-600" },
-  { key: "violet",   label: "Violet",       swatch: "bg-violet-600" },
-  { key: "red",      label: "Rouge",        swatch: "bg-red-600" },
-  { key: "orange",   label: "Orange",       swatch: "bg-orange-700" },
-  { key: "stone",    label: "Gris",         swatch: "bg-stone-600" },
-  { key: "teal",     label: "Sarcelle",     swatch: "bg-teal-700" },
-  { key: "indigo",   label: "Indigo",       swatch: "bg-indigo-600" },
-  { key: "cyan",     label: "Cyan",         swatch: "bg-cyan-700" },
-  { key: "lime",     label: "Citron vert",  swatch: "bg-lime-700" },
-  { key: "rose",     label: "Corail",       swatch: "bg-rose-600" },
-  { key: "fuchsia",  label: "Fuchsia",      swatch: "bg-fuchsia-600" },
-  { key: "sky",      label: "Ciel",         swatch: "bg-sky-600" },
-  { key: "emerald",  label: "Émeraude",     swatch: "bg-emerald-700" },
-  { key: "yellow",   label: "Jaune",        swatch: "bg-yellow-700" },
+export const COLOR_OPTIONS: { key: ColorKey; swatch: string }[] = [
+  { key: "blue",     swatch: "bg-blue-600" },
+  { key: "amber",    swatch: "bg-amber-700" },
+  { key: "pink",     swatch: "bg-pink-600" },
+  { key: "violet",   swatch: "bg-violet-600" },
+  { key: "red",      swatch: "bg-red-600" },
+  { key: "orange",   swatch: "bg-orange-700" },
+  { key: "stone",    swatch: "bg-stone-600" },
+  { key: "teal",     swatch: "bg-teal-700" },
+  { key: "indigo",   swatch: "bg-indigo-600" },
+  { key: "cyan",     swatch: "bg-cyan-700" },
+  { key: "lime",     swatch: "bg-lime-700" },
+  { key: "rose",     swatch: "bg-rose-600" },
+  { key: "fuchsia",  swatch: "bg-fuchsia-600" },
+  { key: "sky",      swatch: "bg-sky-600" },
+  { key: "emerald",  swatch: "bg-emerald-700" },
+  { key: "yellow",   swatch: "bg-yellow-700" },
 ]
 
 // ── Timeline bar classes — solid dark fills, white text ──────────────────────
@@ -189,8 +189,8 @@ const PALETTE_ACCENT: Record<ColorKey, string> = {
 // Secours, for example).
 const HASH_COLOR_KEYS = ["indigo", "lime", "sky", "fuchsia"] as const satisfies readonly ColorKey[]
 
-function isColorKey(key: string): key is ColorKey {
-  return Object.prototype.hasOwnProperty.call(PALETTE_BAR, key)
+export function isColorKey(key: string | null): key is ColorKey {
+  return key !== null && Object.prototype.hasOwnProperty.call(PALETTE_BAR, key)
 }
 
 function hashRole(name: string): ColorKey {

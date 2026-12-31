@@ -22,10 +22,9 @@ export type OnboardingFacts = {
   registrationCount: number
 }
 
+/** A step: its words are `onboarding.steps.<id>` of messages/fr/workspace/dashboard.json. */
 export type OnboardingStep = {
   id: "organization" | "timeZone" | "event" | "shifts" | "publish" | "testSignup"
-  label: string
-  hint: string
   href: string
   /** Opens outside the admin (the public page). */
   external?: boolean
@@ -38,45 +37,33 @@ export function onboardingSteps(f: OnboardingFacts): OnboardingStep[] {
   return [
     {
       id: "organization",
-      label: "Personnaliser la page publique et la convention",
-      hint: "Titre affiché aux bénévoles et texte de la convention qu'ils acceptent en s'inscrivant. Des valeurs par défaut existent.",
       href: "/admin/settings/admins",
       done: f.publicTitle !== null || f.charterCustomized,
       optional: true,
     },
     {
       id: "timeZone",
-      label: "Vérifier le fuseau horaire",
-      hint: "Europe/Zurich par défaut. À changer seulement si vos événements ont lieu ailleurs.",
       href: "/admin/settings/admins",
       done: f.timeZone !== null,
       optional: true,
     },
     {
       id: "event",
-      label: "Créer votre premier événement",
-      hint: "Titre, dates, lieu et message de confirmation. Il reste en brouillon, invisible du public.",
       href: "/admin/events/new",
       done: f.firstEventId !== null,
     },
     {
       id: "shifts",
-      label: "Définir les postes et les créneaux",
-      hint: "Chaque créneau a un poste, un horaire et un nombre de places.",
       href: f.firstEventId ? `/admin/events/${f.firstEventId}/shifts` : "/admin/events/new",
       done: f.activeShiftCount > 0,
     },
     {
       id: "publish",
-      label: "Publier l'événement",
-      hint: "Depuis la page de l'événement, bouton « Publier » : les bénévoles peuvent alors s'inscrire.",
       href: eventPage,
       done: f.publishedEventUrl !== null,
     },
     {
       id: "testSignup",
-      label: "Faire une inscription de test",
-      hint: "Inscrivez-vous comme un bénévole pour vérifier le parcours et l'email reçu. Vous pourrez l'annuler ensuite.",
       href: f.publishedEventUrl ?? eventPage,
       external: f.publishedEventUrl !== null,
       done: f.registrationCount > 0,

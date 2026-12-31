@@ -1,12 +1,15 @@
 import { describe, it, expect } from "vitest"
 import { availabilityLabel, availabilitySchema, hasAvailability, AVAILABILITY_PERIODS } from "../availability"
+import { textsOf } from "@/i18n/testing"
+
+const tShared = textsOf("organiserCommon")
 
 describe("availability", () => {
   it("labels periods in day order with the note", () => {
-    expect(availabilityLabel({ availabilityPeriods: ["evening", "morning"], availabilityNote: "pas le dimanche" })).toBe("Matin, Soir · pas le dimanche")
-    expect(availabilityLabel({ availabilityPeriods: [], availabilityNote: "  semaine seulement " })).toBe("semaine seulement")
-    expect(availabilityLabel({ availabilityPeriods: ["afternoon"] })).toBe("Après-midi")
-    expect(availabilityLabel({})).toBe("")
+    expect(availabilityLabel(tShared, { availabilityPeriods: ["evening", "morning"], availabilityNote: "pas le dimanche" })).toBe("Matin, Soir · pas le dimanche")
+    expect(availabilityLabel(tShared, { availabilityPeriods: [], availabilityNote: "  semaine seulement " })).toBe("semaine seulement")
+    expect(availabilityLabel(tShared, { availabilityPeriods: ["afternoon"] })).toBe("Après-midi")
+    expect(availabilityLabel(tShared, {})).toBe("")
     expect(hasAvailability({ availabilityNote: " " })).toBe(false)
   })
 

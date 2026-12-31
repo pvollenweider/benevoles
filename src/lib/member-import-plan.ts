@@ -8,7 +8,6 @@
  */
 import type { ImportError, ParsedMemberRow } from "./csv-import"
 import { normalizeEmail } from "./email-address"
-import { plural } from "./plural"
 
 export type OnDuplicate = "skip" | "update"
 export type ExistingMember = { id: string; email: string | null; tags: string[] }
@@ -128,15 +127,4 @@ export function planDigest(plan: ImportPlan, onDuplicate: OnDuplicate): string {
     ...plan.lines.map((l) => [l.line, l.action, l.existingId ?? "", l.email ?? "", l.firstName, l.lastName, l.phone ?? "", l.tags.join(",")].join("\u001f")),
     ...plan.errors.map((e) => `!${e.line}\u001f${e.reason}`),
   ].join("\u001e")
-}
-
-/** « 180 à créer, 52 à mettre à jour, 8 déjà présents ignorés, 3 lignes en erreur. » */
-export function planSummary(counts: ImportPlan["counts"]): string {
-  const parts = [
-    `${counts.create} à créer`,
-    `${counts.update} à mettre à jour`,
-    plural(counts.skip, "déjà présent ignoré", "déjà présents ignorés"),
-    plural(counts.error, "ligne en erreur", "lignes en erreur"),
-  ]
-  return `${parts.join(", ")}.`
 }

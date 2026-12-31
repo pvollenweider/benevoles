@@ -108,31 +108,27 @@ function describeWith(i: FailureInput, msg: string | null, t: SignupErrorTexts):
   }
 }
 
+/** The texts of messages/fr/workspace/request-errors.json. */
+type BulkTexts = ReturnType<typeof useTranslations<"requestErrors">>
+
 /** A failure of an admin bulk action: partial results are reported by the caller, this is the whole-request case. */
-export function describeBulkFailure(i: FailureInput, what: string): Failure {
+export function describeBulkFailure(t: BulkTexts, i: FailureInput, what: string): Failure {
   const msg = serverMessage(i.body)
   if (i.network || i.status === undefined) {
-    return { kind: "network", title: "Connexion interrompue", message: `${what} : la demande n'a peut-être pas été reçue.`, hint: "L'action a peut-être été appliquée. Rechargez la liste pour vérifier, ou réessayez : les lignes déjà traitées sont ignorées.", retryable: true, maybeRecorded: true }
+    return { kind: "network", title: t("bulk.network.title"), message: t("bulk.network.message", { what }), hint: t("bulk.check"), retryable: true, maybeRecorded: true }
   }
   if (i.status === 400 || i.status === 409) {
-    return { kind: i.status === 400 ? "validation" : "conflict", title: `${what} : refusé`, message: msg ?? "La demande a été refusée.", hint: "Rien n'a été appliqué.", retryable: false, maybeRecorded: false }
+    return { kind: i.status === 400 ? "validation" : "conflict", title: t("bulk.refused.title", { what }), message: msg ?? t("bulk.refused.message"), hint: t("bulk.refused.hint"), retryable: false, maybeRecorded: false }
   }
   if (i.status === 429) {
-    return { kind: "rate_limit", title: "Trop de demandes", message: msg ?? "Trop de demandes en peu de temps.", hint: "Patientez une minute puis réessayez.", retryable: true, maybeRecorded: false }
+    return { kind: "rate_limit", title: t("bulk.tooMany.title"), message: msg ?? t("bulk.tooMany.message"), hint: t("bulk.tooMany.hint"), retryable: true, maybeRecorded: false }
   }
-  return { kind: "server", title: `${what} : erreur du serveur`, message: msg ?? "Une erreur est survenue de notre côté.", hint: "L'action a peut-être été appliquée. Rechargez la liste pour vérifier, ou réessayez : les lignes déjà traitées sont ignorées.", retryable: true, maybeRecorded: i.status >= 500 }
-}
-
-/** « 3 appliqués, 1 en échec » for a bulk answer that did part of the work. */
-export function partialOutcome(done: number, failed: number, noun = "inscription"): string | null {
-  if (failed === 0) return null
-  const n = (k: number) => `${k} ${noun}${k > 1 ? "s" : ""}`
-  return `${n(done)} traitée${done > 1 ? "s" : ""}, ${n(failed)} en échec : rechargez la liste et réessayez sur celles qui restent.`
+  return { kind: "server", title: t("bulk.server.title", { what }), message: msg ?? t("bulk.server.message"), hint: t("bulk.check"), retryable: true, maybeRecorded: i.status >= 500 }
 }
 
 /** What a failed merge answer means for the organizer: refused, not applied, or unknown. */
-export function mergeFailureMessage(status: number, body: { error?: string; notApplied?: boolean } | null): string {
-  if (body?.notApplied) return body.error ?? "La fusion n'a pas pu être faite. Rien n'a été modifié."
-  if (!body) return "Fusion : erreur du serveur. Rechargez la fiche pour vérifier si la fusion a eu lieu avant de réessayer."
-  return describeBulkFailure({ status, body }, "Fusion").message
+export function mergeFailureMessage(t: ReturnType<typeof useTranslations<"memberMerge">>, tRequest: BulkTexts, status: number, body: { error?: string; notApplied?: boolean } | null): string {
+  if (body?.notApplied) return body.error ?? t("failure.notApplied")
+  if (!body) return t("failure.unknown")
+  return describeBulkFailure(tRequest, { status, body }, t("failure.what")).message
 }

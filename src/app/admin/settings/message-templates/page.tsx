@@ -28,7 +28,7 @@ export default async function MessageTemplatesPage() {
   })
   const organization = await ctx.db.organization.findUnique({ where: { id: ctx.organizationId }, select: { name: true, slug: true } })
   return (
-    <ViewTexts views={["messageTemplates"]}>
+    <ViewTexts views={["messageTemplates", "messageVariables"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <Link href="/admin/settings/admins" className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">

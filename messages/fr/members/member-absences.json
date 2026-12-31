@@ -62,5 +62,22 @@
       "upcoming": "Absence supprimée."
     }
   },
-  "warning": "{count, plural, one {Cette inscription sera annulée : sa place pourra être reprise, elle ne revient pas si vous supprimez l'absence ensuite.} other {Ces {count} inscriptions seront annulées : leur place pourra être reprise, elles ne reviennent pas si vous supprimez l'absence ensuite.}}"
+  "warning": "{count, plural, one {Cette inscription sera annulée : sa place pourra être reprise, elle ne revient pas si vous supprimez l'absence ensuite.} other {Ces {count} inscriptions seront annulées : leur place pourra être reprise, elles ne reviennent pas si vous supprimez l'absence ensuite.}}",
+  "range": {
+    "ongoing": "En cours, jusqu'au {to}",
+    "day": "Le {from}",
+    "days": "Du {from} au {to}"
+  },
+  "rangeInSentence": {
+    "ongoing": "en cours, jusqu'au {to}",
+    "day": "le {from}",
+    "days": "du {from} au {to}"
+  },
+  "previewRange": {
+    "new": "Nouvelle absence : {range}",
+    "changed": "Nouvelles dates : {range}"
+  },
+  "saving": "{count, plural, =0 {Enregistrement de l'absence…} one {Enregistrement de l'absence : {count} inscription à annuler…} other {Enregistrement de l'absence : {count} inscriptions à annuler…}}",
+  "length": "{count, plural, one {{count} jour} other {{count} jours}}, {range}.",
+  "longWarning": "Plus de deux mois : vérifiez l'année."
 }

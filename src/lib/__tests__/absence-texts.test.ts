@@ -4,7 +4,9 @@
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import { absencePreviewText, absenceRangeText, absenceSavedText, absenceSummaryText } from "../absence-texts"
-import { absenceLengthSummary, absencePreviewRange, absenceRangeLabel, absenceSavingStatus } from "../volunteer-absence-copy"
+import { absenceLengthSummary, absencePreviewRange, absenceRangeLabel } from "../volunteer-absence-copy"
+
+const tAbsences = textsOf("memberAbsences")
 
 const t = textsOf("absence")
 const today = "2031-03-01"
@@ -49,14 +51,14 @@ describe("the texts of « Tes absences » (#648)", () => {
     { fromDay: "2031-02-20", untilDay: "2031-03-20" },
     { fromDay: "2031-12-20", untilDay: "2032-06-02" },
   ])("names dates as the organiser's screen does: %j", (r) => {
-    expect(absenceRangeText(r, today, t)).toBe(absenceRangeLabel(r, today))
-    for (const changing of [true, false]) expect(absencePreviewText(r, today, changing, t)).toBe(absencePreviewRange(r, today, changing))
-    const [mine, theirs] = [absenceSummaryText(r, today, t), absenceLengthSummary(r, today)]
+    expect(absenceRangeText(r, today, t)).toBe(absenceRangeLabel(tAbsences, r, today))
+    for (const changing of [true, false]) expect(absencePreviewText(r, today, changing, t)).toBe(absencePreviewRange(tAbsences, r, today, changing))
+    const [mine, theirs] = [absenceSummaryText(r, today, t), absenceLengthSummary(tAbsences, r, today)]
     expect(mine?.text).toBe(theirs?.text)
     expect(mine?.warning).toBe(theirs?.warning?.replace("vérifiez", "vérifie") ?? null)
   })
 
   it("counts registrations in the same words as the organiser's screen", () => {
-    for (const count of [0, 1, 3]) expect(t("preview.progress", { count })).toBe(absenceSavingStatus(count))
+    for (const count of [0, 1, 3]) expect(t("preview.progress", { count })).toBe(tAbsences("saving", { count }))
   })
 })

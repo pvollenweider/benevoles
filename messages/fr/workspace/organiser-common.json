@@ -19,5 +19,35 @@
       "poste": "{name} n'est plus responsable de « {role} ».",
       "sector": "{name} n'est plus responsable du secteur « {role} »."
     }
+  },
+  "tableScroll": "Le tableau est plus large que l'écran : faites-le défiler horizontalement pour voir toutes les colonnes (au clavier, sélectionnez-le puis utilisez les flèches gauche et droite).",
+  "outsideVolunteering": "Hors bénévolat",
+  "periods": {
+    "morning": "Matin",
+    "afternoon": "Après-midi",
+    "evening": "Soir"
+  },
+  "addressStatus": {
+    "to_verify": "Adresse à vérifier ({date}) : boîte inexistante ou adresse refusée par le serveur.",
+    "temporary_incident": "Incident temporaire ({date}) : nouvel essai prévu."
+  },
+  "hourRate": "{amount} de l'heure",
+  "colours": {
+    "blue": "Bleu",
+    "amber": "Ambre",
+    "pink": "Rose",
+    "violet": "Violet",
+    "red": "Rouge",
+    "orange": "Orange",
+    "stone": "Gris",
+    "teal": "Sarcelle",
+    "indigo": "Indigo",
+    "cyan": "Cyan",
+    "lime": "Citron vert",
+    "rose": "Corail",
+    "fuchsia": "Fuchsia",
+    "sky": "Ciel",
+    "emerald": "Émeraude",
+    "yellow": "Jaune"
   }
 }

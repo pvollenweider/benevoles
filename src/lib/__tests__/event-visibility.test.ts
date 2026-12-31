@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { isUnlistedPublic, orgHomeEventsWhere, orgHomeRobots, PUBLIC_ACCESS_WHERE, PUBLIC_LIST_WHERE, robotsFor, startOfToday, visibilityLabel } from "../event-visibility"
+import { isUnlistedPublic, orgHomeEventsWhere, orgHomeRobots, PUBLIC_ACCESS_WHERE, PUBLIC_LIST_WHERE, robotsFor, startOfToday, visibilityKey } from "../event-visibility"
 
 // Unlisted events (#414): listing is a second axis, never a bypass of the lifecycle.
 describe("event visibility", () => {
@@ -8,11 +8,11 @@ describe("event visibility", () => {
     expect(PUBLIC_ACCESS_WHERE).toEqual({ publicStatus: "published" })
   })
 
-  it("labels the four combinations", () => {
-    expect(visibilityLabel({ publicStatus: "draft", isListed: false })).toBe("Brouillon")
-    expect(visibilityLabel({ publicStatus: "published", isListed: true })).toBe("Publié")
-    expect(visibilityLabel({ publicStatus: "published", isListed: false })).toBe("Publié, non répertorié")
-    expect(visibilityLabel({ publicStatus: "archived", isListed: false })).toBe("Archivé")
+  it("names the four combinations", () => {
+    expect(visibilityKey({ publicStatus: "draft", isListed: false })).toBe("draft")
+    expect(visibilityKey({ publicStatus: "published", isListed: true })).toBe("listed")
+    expect(visibilityKey({ publicStatus: "published", isListed: false })).toBe("unlisted")
+    expect(visibilityKey({ publicStatus: "archived", isListed: false })).toBe("archived")
     expect(isUnlistedPublic({ publicStatus: "draft", isListed: false })).toBe(false)
     expect(isUnlistedPublic({ publicStatus: "published", isListed: false })).toBe(true)
   })

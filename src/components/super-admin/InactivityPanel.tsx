@@ -6,7 +6,6 @@
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import { announce } from "@/lib/announce"
 import { POSTPONE_MONTHS } from "@/lib/org-inactivity"
 import FormStatus from "@/components/FormStatus"
@@ -27,6 +26,7 @@ export default function InactivityPanel({ orgId, status, postponed, exempt, appl
   /** False for a suspended or deactivated organisation: nothing to postpone. */
   applies: boolean
 }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("operatorOrg")
   const id = useId()
   const router = useRouter()
@@ -51,7 +51,7 @@ export default function InactivityPanel({ orgId, status, postponed, exempt, appl
     setSending(false)
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => null) : null
-      setError(data?.error ?? (res ? t("inactivity.failed") : NETWORK_ERROR))
+      setError(data?.error ?? (res ? t("inactivity.failed") : tRequest("network")))
       return
     }
     startRefresh(() => router.refresh())

@@ -219,12 +219,12 @@ describe("the list's poste colours", () => {
       "blue-50": themeHex("blue-50"),
       "green-50": themeHex("green-50"),
     }
-    for (const { key, label } of COLOR_OPTIONS) {
+    for (const { key } of COLOR_OPTIONS) {
       const shade = getBarClasses("Peu importe", "default", key).split(" ")[0].replace("bg-", "")
       const colour = themeHex(shade)
-      expect(colour, label).toMatch(/^#[0-9a-f]{6}$/)
+      expect(colour, key).toMatch(/^#[0-9a-f]{6}$/)
       for (const [ground, hex] of Object.entries(grounds)) {
-        expect(contrastRatio(colour, hex), `${label}: ${shade} (${colour}) on ${ground} (${hex})`).toBeGreaterThanOrEqual(3)
+        expect(contrastRatio(colour, hex), `${key}: ${shade} (${colour}) on ${ground} (${hex})`).toBeGreaterThanOrEqual(3)
       }
     }
   })

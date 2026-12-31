@@ -7,6 +7,7 @@ import adminShell from "../../../messages/fr/workspace/admin-shell.json"
 import attention from "../../../messages/fr/workspace/attention.json"
 import dashboard from "../../../messages/fr/workspace/dashboard.json"
 import organiserCommon from "../../../messages/fr/workspace/organiser-common.json"
+import requestErrors from "../../../messages/fr/workspace/request-errors.json"
 import statusBadge from "../../../messages/fr/workspace/status-badge.json"
 import teamCalendarFeed from "../../../messages/fr/workspace/team-calendar-feed.json"
 
@@ -18,6 +19,7 @@ export const workspaceViews = {
   attention,
   dashboard,
   organiserCommon,
+  requestErrors,
   statusBadge,
   teamCalendarFeed,
 }

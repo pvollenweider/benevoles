@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { textsOf } from "@/i18n/testing"
+
+const tVariables = textsOf("messageVariables")
 
 /**
  * Message drafts written by an MCP assistant (#1742, lot 4): what the tool checks before storing a
@@ -77,7 +80,7 @@ describe("draft input", () => {
     expect(draftInputProblems({ ...ok, message: "Bonjour {inconnue}" })).toMatch(/Variable inconnue/)
     // Same rule as the send (sendProblems): a variable out of place for the audience is refused too.
     for (const message of ["{poste}", "{créneau}", "{événement}", "{prénom}"]) {
-      const sendRefuses = sendProblems(message, "invited_without_shift").length > 0
+      const sendRefuses = sendProblems(tVariables, message, "invited_without_shift").length > 0
       expect(typeof draftInputProblems({ ...ok, audience: { kind: "invited_without_shift" }, message }) === "string", message).toBe(sendRefuses)
     }
   })

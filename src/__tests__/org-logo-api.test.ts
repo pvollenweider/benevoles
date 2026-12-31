@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import sharp from "sharp"
 import { NextResponse } from "next/server"
-import { LOGO_ERRORS, logoVersion } from "@/lib/org-logo"
+import { logoVersion } from "@/lib/org-logo"
+import { logoRefusal } from "@/lib/org-logo-answer"
 
 // Organization logo (#300): the owners' upload/remove route and the public image route.
 
@@ -60,7 +61,7 @@ describe("PUT /api/admin/settings/organization/logo", () => {
     const { PUT } = await import("@/app/api/admin/settings/organization/logo/route")
     const res = await PUT(put('<svg xmlns="http://www.w3.org/2000/svg"/>', { "Content-Type": "image/png" }))
     expect(res.status).toBe(400)
-    expect((await res.json()).error).toBe(LOGO_ERRORS.svg)
+    expect((await res.json()).error).toBe(logoRefusal("svg"))
     expect(db.organizationLogo.upsert).not.toHaveBeenCalled()
   })
 
@@ -70,7 +71,7 @@ describe("PUT /api/admin/settings/organization/logo", () => {
     const { PUT } = await import("@/app/api/admin/settings/organization/logo/route")
     const res = await PUT(put("x", { "Content-Length": String(3 * 1024 * 1024) }))
     expect(res.status).toBe(413)
-    expect((await res.json()).error).toBe(LOGO_ERRORS.tooLarge)
+    expect((await res.json()).error).toBe(logoRefusal("tooLarge"))
     expect(db.organizationLogo.upsert).not.toHaveBeenCalled()
   })
 

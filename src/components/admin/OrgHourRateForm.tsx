@@ -11,6 +11,7 @@ import {
   hourRateFieldValue,
   hourRateLabel,
   isHourRateCurrency,
+  MAX_HOUR_RATE,
   parseHourRateInput,
   type HourRateCurrency,
 } from "@/lib/volunteer-hour-value"
@@ -29,6 +30,7 @@ const setAtLabel = (iso: string, timeZone: string) => dateText(new Date(iso), "f
  * focus there; the result is said by the status line, mounted from the first render.
  */
 export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved; timeZone: string }) {
+  const tShared = useTranslations("organiserCommon")
   const t = useTranslations("orgSettings")
   const [saved, setSaved] = useState<Saved>(initial)
   const [rate, setRate] = useState(hourRateFieldValue(initial.cents))
@@ -63,7 +65,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
     const parsed = parseHourRateInput(rate, currency)
     if (parsed.kind === "error") {
       setStatus("")
-      fail(parsed.field, parsed.error)
+      fail(parsed.field, t(`rate.errors.${parsed.problem}`, { max: MAX_HOUR_RATE }))
       return
     }
     const unchanged =
@@ -93,7 +95,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
       setCurrency(storedCurrency)
       setStatus(
         cents != null && storedCurrency
-          ? t("rate.saved", { rate: hourRateLabel({ cents, currency: storedCurrency }) })
+          ? t("rate.saved", { rate: hourRateLabel(tShared, { cents, currency: storedCurrency }) })
           : t("rate.removed"),
       )
     } catch {
@@ -154,7 +156,7 @@ export default function OrgHourRateForm({ initial, timeZone }: { initial: Saved;
       {error?.field === "form" && <p role="alert" className="text-sm font-medium text-red-700">{error.message}</p>}
       {saved.cents != null && saved.currency && saved.setAt && (
         <p className="text-sm text-gray-800">
-          {t("rate.savedOn", { date: setAtLabel(saved.setAt, timeZone), rate: hourRateLabel({ cents: saved.cents, currency: saved.currency }) })}
+          {t("rate.savedOn", { date: setAtLabel(saved.setAt, timeZone), rate: hourRateLabel(tShared, { cents: saved.cents, currency: saved.currency }) })}
         </p>
       )}
       <button

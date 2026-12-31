@@ -6,7 +6,6 @@
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
-import { NETWORK_ERROR } from "@/lib/use-submit"
 import FormStatus from "@/components/FormStatus"
 
 type Capability = { id: string; label: string; description: string; shipped: boolean }
@@ -17,6 +16,7 @@ type Capability = { id: string; label: string; description: string; shipped: boo
  * named, outside the group, never offered. The result is said once by the status line.
  */
 export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { capabilities: Capability[]; initialOpen: string[] }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("operatorBeta")
   const [open, setOpen] = useState<string[]>(initialOpen)
   const [saving, setSaving] = useState(false)
@@ -44,7 +44,7 @@ export default function BetaCapabilitiesForm({ capabilities, initialOpen }: { ca
         announce(setError, typeof data.error === "string" ? data.error : t("form.failed"))
       }
     } catch {
-      announce(setError, NETWORK_ERROR)
+      announce(setError, tRequest("network"))
     }
     setSaving(false)
   }

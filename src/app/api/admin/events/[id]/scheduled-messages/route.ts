@@ -13,6 +13,7 @@ import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
 import { sendProblems } from "@/lib/message-template"
 import { formatScheduledFor, scheduledInstant, scheduleProblem, scheduleSchema } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
+import { frenchMessageVariables } from "@/lib/message-variables-answer"
 
 /**
  * POST /api/admin/events/[id]/scheduled-messages (#1019): schedules a targeted message for a date
@@ -50,7 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (audience.kind === "sector" && !(await sectorAudienceAvailable(db, id, audience.sectorId))) {
     return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
   }
-  const problems = sendProblems(`${subject}\n${message}`, audience.kind)
+  const problems = sendProblems(frenchMessageVariables, `${subject}\n${message}`, audience.kind)
   if (problems.length > 0) return NextResponse.json({ error: problems.join(" ") }, { status: 400 })
 
   // Shared with the immediate sends: a stuck button can't flood the queue for later either.

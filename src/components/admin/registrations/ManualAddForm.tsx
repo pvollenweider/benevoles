@@ -19,8 +19,6 @@ import { ackLabel, addFormAckAnnouncement } from "@/lib/availability-assist"
 import type { PersonFit } from "@/lib/availability-assist-data"
 import ConfirmActionModal from "../ConfirmActionModal"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
-import { NETWORK_ERROR } from "@/lib/use-submit"
-import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { addConflictMessage, chosenOverlapMessage, manualAddNoticeSentence, memberChoiceLabel, memberResultsSentence } from "@/lib/manual-add-text"
 
 type Props = {
@@ -54,6 +52,8 @@ type Props = {
 
 // ── Manual registration by the organizer ─────────────────────────────────────
 export default function ManualAddForm({ eventId, shifts, registrations, timeZone, workloadMode, organizerEmail = null, availability = false, form: addForm, onFormChange: setAddForm, onAdded, onCancel, eventOverlapsAllowed = false, volunteering = true }: Props) {
+  const tShared = useTranslations("organiserCommon")
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("manualAdd")
   const tFit = useTranslations("availabilityFit")
   const tOverride = useTranslations("shiftOverride")
@@ -333,7 +333,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       })
     } catch {
       setAdding(false)
-      setAddError(NETWORK_ERROR)
+      setAddError(tRequest("network"))
       setErrorFor(JSON.stringify(addForm))
       return
     }
@@ -438,7 +438,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
             {addForm.phone && <span>, {addForm.phone}</span>}
           </p>
           {knownVolunteer && hasAvailability(knownVolunteer) && (
-            <p className="text-xs text-gray-700 mt-1">{t("member.general", { availability: availabilityLabel(knownVolunteer) })}</p>
+            <p className="text-xs text-gray-700 mt-1">{t("member.general", { availability: availabilityLabel(tShared, knownVolunteer) })}</p>
           )}
           <button type="button" onClick={changeMember} className="mt-2 min-h-11 sm:min-h-6 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
             {t("member.change")}
@@ -502,7 +502,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           <input id="add-email" type="email" value={addForm.email} aria-describedby={knownVolunteer && hasAvailability(knownVolunteer) ? "add-email-availability" : undefined} onChange={(e) => setAddForm((f) => ({ ...f, email: e.target.value }))} className="input" />
           {/* Always mounted, so the polite region announces the text when it appears. */}
           <p id="add-email-availability" aria-live="polite" className={knownVolunteer && hasAvailability(knownVolunteer) ? "text-xs text-gray-700 mt-1" : "sr-only"}>
-            {knownVolunteer && hasAvailability(knownVolunteer) ? t("member.general", { availability: availabilityLabel(knownVolunteer) }) : ""}
+            {knownVolunteer && hasAvailability(knownVolunteer) ? t("member.general", { availability: availabilityLabel(tShared, knownVolunteer) }) : ""}
           </p>
         </div>
         <div>
@@ -593,7 +593,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
             onChange={(e) => setAddForm((f) => ({ ...f, outsideVolunteering: e.target.checked }))}
             className="h-6 w-6 shrink-0 rounded border-gray-500 accent-blue-600"
           />
-          <label htmlFor="add-outside" className="text-sm text-gray-900">{OUTSIDE_VOLUNTEERING_LABEL}</label>
+          <label htmlFor="add-outside" className="text-sm text-gray-900">{tShared("outsideVolunteering")}</label>
         </div>
         <p id="add-outside-hint" className="text-xs text-gray-700">{t("fields.outsideHint")}</p>
       </div>}

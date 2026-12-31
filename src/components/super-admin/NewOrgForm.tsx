@@ -8,11 +8,12 @@ import { useEffect, useId, useRef, useState } from "react"
 import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
 import { announce } from "@/lib/announce"
 import FormStatus from "@/components/FormStatus"
-import { requestJson, useSubmit } from "@/lib/use-submit"
+import { useRequestJson, useSubmit } from "@/lib/use-submit"
 import { useRouter } from "next/navigation"
 import { looksLikeEmail } from "@/lib/email-format"
 
 export default function NewOrgForm() {
+  const requestJson = useRequestJson()
   const t = useTranslations("operatorNewOrg")
   const router = useRouter()
   const [name, setName] = useState("")

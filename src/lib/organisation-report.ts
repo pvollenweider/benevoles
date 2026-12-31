@@ -13,11 +13,15 @@
  * whole period, so a person on two overlapping shifts of two events is counted once there.
  */
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
-import { csvDocument } from "./data-export"
+import { csvDocument, valueColumns, type ExportTexts } from "./data-export"
 import { csvAmount, hoursValuation, type VolunteerHourRate } from "./volunteer-hour-value"
 import { personMinutes, splitMinutes, type HourEntry } from "./volunteer-hours"
 import { compareCodeUnits } from "@/lib/sort-order"
+
+/** The sentences of messages/fr/members/members-report.json. */
+type ReportTexts = ReturnType<typeof useTranslations<"membersReport">>
 
 export type ReportEvent = {
   id: string
@@ -106,26 +110,28 @@ export function reportDays(first: string, last: string): string {
   return first === last ? frDay(first) : `${frDay(first)} – ${frDay(last)}`
 }
 
+const REPORT_COLUMNS = ["event", "place", "dates", "volunteers", "shifts", "participations", "planned", "attested", "endedEarly"] as const
+
 /**
  * The CSV (UTF-8, semicolons, like every export). With an hourly rate, the estimated value of the
  * planned and attested hours, the rate and the currency, on each line and on the total.
  */
-export function organisationReportCsv(report: OrganisationReport, rate?: VolunteerHourRate | null): string {
-  const header = ["Événement", "Lieu", "Dates des créneaux", "Bénévoles", "Créneaux", "Participations", "Heures prévues", "Heures attestées", "Participations terminées avant la fin"]
+export function organisationReportCsv(t: ExportTexts, report: OrganisationReport, rate?: VolunteerHourRate | null): string {
+  const header = REPORT_COLUMNS.map((c) => t(`report.${c}`))
   const row = (l: ReportLine): unknown[] => [
     l.event.title, l.event.location ?? "", reportDays(l.firstDay, l.lastDay), l.volunteers, l.shifts, l.participations,
     hours(l.plannedMinutes), hours(l.attestedMinutes), l.endedEarlyCount,
   ]
-  const t = report.total
-  const totalRow: unknown[] = [`Total (${t.events} ${t.events > 1 ? "événements" : "événement"})`, "", "", t.volunteers, t.shifts, t.participations, hours(t.plannedMinutes), hours(t.attestedMinutes), t.endedEarlyCount]
+  const sum = report.total
+  const totalRow: unknown[] = [t("report.total", { count: sum.events }), "", "", sum.volunteers, sum.shifts, sum.participations, hours(sum.plannedMinutes), hours(sum.attestedMinutes), sum.endedEarlyCount]
   if (!rate) return csvDocument(header, [...report.lines.map(row), totalRow])
   const money = (m: { plannedMinutes: number; attestedMinutes: number }) => {
     const v = hoursValuation(m, rate)
     return [csvAmount(v.plannedCents), csvAmount(v.attestedCents), csvAmount(rate.cents), rate.currency]
   }
   return csvDocument(
-    [...header, "Valorisation estimée des heures prévues", "Valorisation estimée des heures attestées", "Taux horaire", "Devise"],
-    [...report.lines.map((l) => [...row(l), ...money(l)]), [...totalRow, ...money(t)]],
+    [...header, ...valueColumns(t)],
+    [...report.lines.map((l) => [...row(l), ...money(l)]), [...totalRow, ...money(sum)]],
   )
 }
 
@@ -133,12 +139,12 @@ const longDay = (iso: string) =>
   dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 /** « 3 mars 2026 » or « du 12 juin 2026 au 13 juin 2026 », for the printable report. */
-export function reportDaysLong(first: string, last: string): string {
-  return first === last ? longDay(first) : `du ${longDay(first)} au ${longDay(last)}`
+export function reportDaysLong(t: ReportTexts, first: string, last: string): string {
+  return first === last ? longDay(first) : t("days", { from: longDay(first), to: longDay(last) })
 }
 
 /** « Du 1er janvier 2026 au 31 décembre 2026 ». */
-export const reportPeriodLabel = (from: string, to: string): string => `Du ${longDay(from)} au ${longDay(to)}`
+export const reportPeriodLabel = (t: ReportTexts, from: string, to: string): string => t("periodLabel", { from: longDay(from), to: longDay(to) })
 
 /** Hours as « 412 h » or « 3 h 30 », with non-breaking spaces. */
 export function reportHours(minutes: number): string {
@@ -148,15 +154,12 @@ export function reportHours(minutes: number): string {
   return text.replace(/ /g, "\u00a0")
 }
 
-const plural = (n: number, one: string, many: string) => `${n}\u00a0${n > 1 ? many : one}`
-
 /**
  * The opening sentence: « 14 événements, 38 bénévoles différents, 412 h prévues dont 287 h
  * attestées. » With a rate: « Valeur estimée des heures attestées : 7 175,00 € (25,00 € de l'heure). »
  */
-export function reportSummary(report: OrganisationReport, money?: { attested: string; rate: string } | null): string {
-  const t = report.total
-  const people = `${t.volunteers}\u00a0${t.volunteers > 1 ? "bénévoles différents" : "bénévole"}`
-  const first = `${plural(t.events, "événement", "événements")}, ${people}, ${reportHours(t.plannedMinutes)} prévues dont ${reportHours(t.attestedMinutes)} attestées.`
-  return money ? `${first} Valeur estimée des heures attestées : ${money.attested} (${money.rate}).` : first
+export function reportSummary(t: ReportTexts, report: OrganisationReport, money?: { attested: string; rate: string } | null): string {
+  const { events, volunteers, plannedMinutes, attestedMinutes } = report.total
+  const values = { events, volunteers, planned: reportHours(plannedMinutes), attested: reportHours(attestedMinutes) }
+  return money ? t("summaryWithValue", { ...values, value: money.attested, rate: money.rate }) : t("summary", values)
 }

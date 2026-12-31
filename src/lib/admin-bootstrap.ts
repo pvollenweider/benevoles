@@ -4,7 +4,7 @@
 import bcrypt from "bcryptjs"
 import type { PrismaClient } from "@/generated/prisma/client"
 import { normalizeEmail } from "./email-address"
-import { passwordErrors } from "./password"
+import { passwordErrors } from "./password-answer"
 import { reportError } from "./report-error"
 import { UPSTREAM_DOMAIN } from "./site"
 

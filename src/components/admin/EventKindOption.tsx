@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import EventKindRadios from "@/components/admin/EventKindRadios"
-import { EVENT_KIND_TITLE, eventKindLabel, eventKindRecap } from "@/lib/event-kind-copy"
+import { eventKindRecap } from "@/lib/event-kind-copy"
 import type { EventKind } from "@/lib/event-kind"
 
 /**
@@ -19,6 +19,7 @@ import type { EventKind } from "@/lib/event-kind"
 export default function EventKindOption({ eventId, initialKind }: { eventId: string; initialKind: EventKind }) {
   const t = useTranslations("eventSettings")
   const tConfirm = useTranslations("eventConfirmations")
+  const tActions = useTranslations("eventActions")
   const router = useRouter()
   const [saved, setSaved] = useState(initialKind)
   const [kind, setKind] = useState(initialKind)
@@ -28,7 +29,7 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
   const [error, setError] = useState<string | null>(null)
 
   function ask() {
-    if (kind === saved) { announce(setStatus, t("kind.same", { saved: eventKindLabel(saved) })); return }
+    if (kind === saved) { announce(setStatus, t("kind.same", { saved: tActions(`kind.choices.${saved}.label`) })); return }
     setStatus("")
     setError(null)
     setAsking(true)
@@ -43,7 +44,7 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
       if (res.ok) {
         setSaved(kind)
         setAsking(false)
-        announce(setStatus, t("kind.saved", { kind: eventKindLabel(kind) }))
+        announce(setStatus, t("kind.saved", { kind: tActions(`kind.choices.${kind}.label`) }))
         // The settings shown on this page follow the kind.
         router.refresh()
       } else {
@@ -58,7 +59,7 @@ export default function EventKindOption({ eventId, initialKind }: { eventId: str
 
   return (
     <section aria-labelledby="event-kind-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-      <h2 id="event-kind-title" className="text-base font-semibold text-gray-900">{EVENT_KIND_TITLE}</h2>
+      <h2 id="event-kind-title" className="text-base font-semibold text-gray-900">{tActions("kind.title")}</h2>
       <EventKindRadios id="event-kind" legend={t("kind.legend")} value={kind} onChange={(k) => { setKind(k); setStatus("") }} />
       <div className="flex flex-wrap items-center gap-3">
         <button

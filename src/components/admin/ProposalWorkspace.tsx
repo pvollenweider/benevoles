@@ -10,9 +10,7 @@ import { flushSync } from "react-dom"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { announce } from "@/lib/announce"
-import { CONNECTION_ERROR, MAYBE_DONE_ERROR } from "@/lib/use-submit"
 import { ApiError, apiFetch } from "@/lib/api-client"
-import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 import { dayLabel } from "@/lib/spoken-time"
 import { fmtDuration } from "@/lib/signup-recap"
 import { staleSentence, type InputPart, type ProposalConfig } from "@/lib/proposal-config"
@@ -106,6 +104,8 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   draftsHref: string
   basePath: string
 }) {
+  const tShared = useTranslations("organiserCommon")
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("proposalRun")
   const tConfirm = useTranslations("planningConfirmations")
   const router = useRouter()
@@ -202,7 +202,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     const id = run.id
     const timer = setInterval(async () => {
       try {
-        const body = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${id}`, { cache: "no-store" })
+        const body = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${id}`, { cache: "no-store" }, { fallback: tRequest("generic") })
         if (!body?.run) throw new Error("poll")
         if (pollFailed.current) { pollFailed.current = false; setAlert(null) }
         const next = body.run
@@ -223,7 +223,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       }
     }, POLL_MS)
     return () => clearInterval(timer)
-  }, [run, data.eventId, router])
+  }, [run, data.eventId, router, tRequest])
 
   const clear = (field: string) => setProblems((list) => withoutProblem(list, field))
   const updatePerson = (id: string, patch: Partial<PersonChoice>) => {
@@ -327,7 +327,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       if (!body?.runId) return fail(t("launch.failed"))
       await follow(body.runId, body.notice ? t("launch.doneNotice", { notice: body.notice }) : t("launch.done"))
     } catch {
-      fail(CONNECTION_ERROR)
+      fail(tRequest("connection"))
     }
     function fail(text: string) {
       setLaunching(false)
@@ -341,7 +341,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
   async function follow(runId: string, said: string) {
     let next: Run | null = null
     try {
-      const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${runId}`, { cache: "no-store" })
+      const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${runId}`, { cache: "no-store" }, { fallback: tRequest("generic") })
       next = read?.run ?? null
     } catch { next = null }
     setLaunching(false)
@@ -401,7 +401,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
     } catch {
       // A network failure keeps the key: trying again returns the same run if it was recorded.
       setLaunching(false)
-      setAlert({ text: CONNECTION_ERROR, reload: false })
+      setAlert({ text: tRequest("connection"), reload: false })
     }
   }
 
@@ -415,7 +415,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
         announce(setStatus, t("stop.asked"))
       } catch (err) {
         if (!(err instanceof ApiError)) throw err
-        const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" }).catch(() => null)
+        const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" }, { fallback: tRequest("generic") }).catch(() => null)
         const next = read?.run ?? null
         if (next && isDone(next)) {
           lastState.current = `${next.status}:${next.outcome}`
@@ -426,7 +426,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
         } else setAlert({ text: err instanceof ApiError ? err.message : t("stop.failed"), reload: false })
       }
     } catch {
-      setAlert({ text: CONNECTION_ERROR, reload: false })
+      setAlert({ text: tRequest("connection"), reload: false })
     }
     setBusy(null)
   }
@@ -446,7 +446,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       }
       let next: Run = run
       try {
-        const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" })
+        const read = await apiFetch<{ run: Run }>(`/api/admin/events/${data.eventId}/proposals/${run.id}`, { cache: "no-store" }, { fallback: tRequest("generic") })
         if (read?.run) next = read.run
       } catch {
         // Keep the current run if re-reading fails after a successful write.
@@ -460,7 +460,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
       startTransition(() => router.refresh())
     } catch {
       setBusy(null)
-      setConfirmWrite({ error: MAYBE_DONE_ERROR })
+      setConfirmWrite({ error: tRequest("maybeDone") })
     }
   }
 
@@ -627,7 +627,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
 
           {/* From md up: a table in a labelled scroll region. */}
           <div className="hidden md:block space-y-1">
-            {hidesPeople && <p id="people-scroll-hint" className="text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>}
+            {hidesPeople && <p id="people-scroll-hint" className="text-sm text-gray-600">{tShared("tableScroll")}</p>}
             <div ref={peopleRegion} role="region" aria-label={t("targets.title")} aria-describedby={hidesPeople ? "people-scroll-hint" : undefined} tabIndex={hidesPeople ? 0 : undefined} className={`relative overflow-x-auto rounded-xl border border-gray-200 bg-white ${focusRing}`}>
               <table className="text-sm border-collapse min-w-full">
                 <caption className="sr-only">{t("targets.caption")}</caption>
@@ -736,7 +736,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
               <li id="reserve-hint">{t.rich("rotation.reserveHint", { span: (chunks) => <span className="font-medium text-gray-900">{chunks}</span> })}</li>
             </ul>
             <div className="hidden md:block space-y-1">
-              {hidesPostes && <p id="poste-scroll-hint" className="text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>}
+              {hidesPostes && <p id="poste-scroll-hint" className="text-sm text-gray-600">{tShared("tableScroll")}</p>}
               <div ref={posteRegion} role="region" aria-label={t("rotation.region")} aria-describedby={hidesPostes ? "poste-scroll-hint" : undefined} tabIndex={hidesPostes ? 0 : undefined} className={`relative overflow-x-auto rounded-xl border border-gray-200 bg-gray-50 ${focusRing}`}>
                 <table className="text-sm border-collapse min-w-full">
                   <caption className="sr-only">{t("rotation.caption")}</caption>
@@ -944,6 +944,7 @@ function targetError(t: Texts, p: FormProblem, suggestionMinutes: number): strin
 
 /** Each person's target against what is planned: a table from md up, a list below (no sideways scroll at 320 px). */
 function PeopleLoad({ report, nameOf, skipTo }: { report: ProposalReport; nameOf: (id: string) => string; skipTo: string | null }) {
+  const tShared = useTranslations("organiserCommon")
   const t = useTranslations("proposalRun")
   const region = useRef<HTMLDivElement>(null)
   const hides = useHidesColumns(region, [report.people.length])
@@ -953,7 +954,7 @@ function PeopleLoad({ report, nameOf, skipTo }: { report: ProposalReport; nameOf
       <h3 className="text-sm font-semibold text-gray-900">{t("load.title")}</h3>
       <div className="hidden md:block space-y-1">
         {skipTo && <a href={`#${skipTo}`} className={`text-sm ${linkClass}`} onClick={(e) => { const t = document.getElementById(skipTo); if (!t) return; e.preventDefault(); t.focus() }}>{t("load.skip")}</a>}
-        {hides && <p id="load-scroll-hint" className="text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>}
+        {hides && <p id="load-scroll-hint" className="text-sm text-gray-600">{tShared("tableScroll")}</p>}
         <div ref={region} role="region" aria-label={t("load.title")} aria-describedby={hides ? "load-scroll-hint" : undefined} tabIndex={hides ? 0 : undefined} className={`relative overflow-x-auto rounded-lg border border-gray-200 ${focusRing}`}>
           <table className="text-sm border-collapse min-w-full">
             <caption className="sr-only">{t("load.caption")}</caption>

@@ -72,7 +72,8 @@
     "saved": "Couleur du poste « {role} » : {color}.",
     "title": "Couleur du poste « {role} »",
     "automatic": "Automatique",
-    "change": "Changer la couleur du poste {role}"
+    "change": "Changer la couleur du poste {role}",
+    "noneInSentence": "automatique"
   },
   "move": {
     "failed": "Le poste n'a pas pu être déplacé.",

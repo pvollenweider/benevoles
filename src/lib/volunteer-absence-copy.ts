@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { dayLabel } from "@/lib/spoken-time"
-import { plural } from "@/lib/plural"
 import { absenceLengthDays, isAbsenceRangeInOrder, type AbsenceRange } from "@/lib/volunteer-absence"
 import { compareCodeUnits } from "@/lib/sort-order"
+
+/** The sentences of messages/fr/members/member-absences.json. */
+type Texts = ReturnType<typeof useTranslations<"memberAbsences">>
 
 /**
  * Absences in words (#1923), pure and client-safe: what the organiser's screen and the emails say,
@@ -25,10 +28,9 @@ export function absenceDayWithYear(day: string): string {
 }
 
 /** « Du mardi 3 mars au mardi 15 avril », « Le mardi 3 mars », « En cours, jusqu'au mardi 15 avril ». */
-export function absenceRangeLabel(range: AbsenceRange, today: string): string {
-  if (range.fromDay < today) return `En cours, jusqu'au ${absenceDay(range.untilDay, today)}`
-  if (range.fromDay === range.untilDay) return `Le ${absenceDay(range.fromDay, today)}`
-  return `Du ${absenceDay(range.fromDay, today)} au ${absenceDay(range.untilDay, today)}`
+export function absenceRangeLabel(t: Texts, range: AbsenceRange, today: string, group: "range" | "rangeInSentence" = "range"): string {
+  const kind = range.fromDay < today ? "ongoing" : range.fromDay === range.untilDay ? "day" : "days"
+  return t(`${group}.${kind}`, { from: absenceDay(range.fromDay, today), to: absenceDay(range.untilDay, today) })
 }
 
 /** Whether an absence has started: then only its end can change, and it is ended, not deleted. */
@@ -40,9 +42,8 @@ export function absenceStarted(range: AbsenceRange, today: string): boolean {
  * The range a preview is about, named as the subject (critique F1): an absence already saved may
  * be on screen too, and this one must read as the new or the changed one.
  */
-export function absencePreviewRange(range: AbsenceRange, today: string, changing: boolean): string {
-  const label = absenceRangeLabel(range, today)
-  return `${changing ? "Nouvelles dates" : "Nouvelle absence"}\u00a0: ${label.charAt(0).toLowerCase()}${label.slice(1)}`
+export function absencePreviewRange(t: Texts, range: AbsenceRange, today: string, changing: boolean): string {
+  return t(changing ? "previewRange.changed" : "previewRange.new", { range: absenceRangeLabel(t, range, today, "rangeInSentence") })
 }
 
 type PreviewRegistration = { id: string; shift: { date: string }; selfCancel: { allowed: boolean } }
@@ -70,11 +71,6 @@ export function absenceLineText(line: AbsenceLine): string {
   return [line.date, ...line.details, line.status].filter(Boolean).join(", ")
 }
 
-/** Said while the confirmation is saved (critique F10): cancelling many dates takes a moment. */
-export function absenceSavingStatus(count: number): string {
-  return count > 0 ? `Enregistrement de l'absence : ${plural(count, "inscription", "inscriptions")} à annuler…`.replace(" : ", "\u00a0: ") : "Enregistrement de l'absence…"
-}
-
 /** Over two months, the year is worth a look (critique F6): a warning, never a refusal. */
 export const ABSENCE_LONG_DAYS = 60
 
@@ -82,12 +78,10 @@ export const ABSENCE_LONG_DAYS = 60
  * The live summary under the two dates (critique F6): the length and the range in words, and a
  * warning past two months. Null while the range is not complete and in order.
  */
-export function absenceLengthSummary(range: { fromDay: string; untilDay: string }, today: string): { text: string; warning: string | null } | null {
+export function absenceLengthSummary(t: Texts, range: { fromDay: string; untilDay: string }, today: string): { text: string; warning: string | null } | null {
   if (!isAbsenceRangeInOrder(range)) return null
   const days = absenceLengthDays(range)
-  const words = absenceRangeLabel(range, today)
-  const text = `${plural(days, "jour", "jours")}, ${words.charAt(0).toLowerCase()}${words.slice(1)}.`
-  return { text, warning: days > ABSENCE_LONG_DAYS ? `Plus de deux mois\u00a0: vérifiez l'année.` : null }
+  return { text: t("length", { count: days, range: absenceRangeLabel(t, range, today, "rangeInSentence") }), warning: days > ABSENCE_LONG_DAYS ? t("longWarning") : null }
 }
 
 /** The days of a sign-up that fall in one of the person's absences (#1923), by absence. */

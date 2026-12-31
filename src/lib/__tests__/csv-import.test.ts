@@ -3,6 +3,9 @@ import ExcelJS from "exceljs"
 import { cellText, decodeCsv, parseCsv, parseXlsx } from "../csv-import"
 import { membersCsv } from "../data-export"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX } from "../text-limits"
+import { textsOf } from "@/i18n/testing"
+
+const tExport = textsOf("membersExport")
 
 describe("parseCsv — header detection", () => {
   it("detects standard French headers", () => {
@@ -214,10 +217,10 @@ describe("parseCsv — separator", () => {
   })
 
   it("reads the members export back, phone included", () => {
-    const exported = membersCsv([{
+    const exported = membersCsv(tExport, [{
       firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"], active: true,
       birthDate: null, availabilityPeriods: [], availabilityNote: null, notes: null, registrationCount: 0, createdAt: new Date("2026-01-05T10:00:00Z"),
-    } as unknown as Parameters<typeof membersCsv>[0][number]], "Europe/Zurich")
+    } as unknown as Parameters<typeof membersCsv>[1][number]], "Europe/Zurich")
     const result = parseCsv(Buffer.from(exported))
     expect(result.errors).toEqual([])
     expect(result.rows).toEqual([{ line: 2, firstName: "Aline", lastName: "Favre", email: "aline@example.org", phone: "+41 79 000 10 01", tags: ["bar", "montage"] }])

@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
-import type { EventTab } from "@/lib/event-nav"
+import { tabKey, type EventTab } from "@/lib/event-nav"
 
 /**
  * The tabs of an event: page links in a <nav>, not an ARIA tablist (each one loads a page). The
@@ -58,7 +58,7 @@ export default function EventTabs({ tabs }: { tabs: EventTab[] }) {
                     : "border-transparent text-gray-700 hover:border-gray-300 hover:text-gray-900 forced-colors:border-[Canvas]"
                 }`}
               >
-                {tab.label}
+                {t(`tabs.${tabKey(tab.id)}`)}
                 {/* The main navigation also has a « Paramètres » link (the organisation's): the
                     hidden suffix tells them apart in a screen reader's list of links. */}
                 {tab.id === "settings" && <span className="sr-only"> {t("ofEvent")}</span>}

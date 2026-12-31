@@ -9,7 +9,7 @@ import { inviteResultText, remindResultText, remindWaitHint } from "@/lib/invita
 import { inviteState, inviteStateCounts, type InviteState } from "@/lib/invite-state"
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react"
 import { flushSync } from "react-dom"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { remindInvitedRecap } from "@/lib/action-recap"
 import { announce } from "@/lib/announce"
@@ -51,6 +51,7 @@ type Props = {
 type Filter = "all" | InviteState
 
 export default function InvitationsManager({ eventId, members, allTags, invites }: Props) {
+  const requestJson = useRequestJson()
   const t = useTranslations("invitations")
   const tConfirm = useTranslations("registrationConfirmations")
   const router = useRouter()
@@ -331,6 +332,7 @@ function InviteModal({
   onClose: () => void
   onDone: () => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("invitations")
   const searchRef = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState("")

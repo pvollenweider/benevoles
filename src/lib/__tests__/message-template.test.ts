@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest"
 import { hasUnfilledPlaceholder, placeholderProblems, renderVariables, sendProblems, TEMPLATE_LIMIT, templateProblems, templateSchema, variablesIn } from "../message-template"
 import { OTHER_CATEGORY } from "../message-template-category"
+import { textsOf } from "@/i18n/testing"
+
+const tVariables = textsOf("messageVariables")
 
 // Message templates (#482), library placeholders (#1414).
 const ctx = { prénom: "Léa", événement: "Fête", poste: "Bar", créneau: "Bar · sam. 18h–20h" }
@@ -22,11 +25,11 @@ describe("renderVariables", () => {
 
 describe("templateProblems", () => {
   it("refuses unknown variables and misplaced ones", () => {
-    expect(templateProblems("Hello {nom}", "event")[0]).toMatch(/Variable inconnue : \{nom\}/)
-    expect(templateProblems("{poste}", "event")[0]).toMatch(/\{poste\} ne s'utilise/)
-    expect(templateProblems("{créneau}", "role")[0]).toMatch(/\{créneau\} ne s'utilise/)
-    expect(templateProblems("{poste} {créneau} {prénom}", "shift")).toEqual([])
-    expect(templateProblems("Pas de variable, {{ accolade }}", "event")).toEqual([])
+    expect(templateProblems(tVariables, "Hello {nom}", "event")[0]).toMatch(/Variable inconnue : \{nom\}/)
+    expect(templateProblems(tVariables, "{poste}", "event")[0]).toMatch(/\{poste\} ne s'utilise/)
+    expect(templateProblems(tVariables, "{créneau}", "role")[0]).toMatch(/\{créneau\} ne s'utilise/)
+    expect(templateProblems(tVariables, "{poste} {créneau} {prénom}", "shift")).toEqual([])
+    expect(templateProblems(tVariables, "Pas de variable, {{ accolade }}", "event")).toEqual([])
   })
 
   it("lists the variables used", () => {
@@ -36,18 +39,18 @@ describe("templateProblems", () => {
 
 describe("[à compléter] (#1414)", () => {
   it("keeps the library validation free of placeholder errors", () => {
-    // The library itself contains placeholders; templateProblems() validates only the variables.
-    expect(templateProblems("On se retrouve à [à compléter : lieu].", "event")).toEqual([])
+    // The library itself contains placeholders; templateProblems(tVariables, ) validates only the variables.
+    expect(templateProblems(tVariables, "On se retrouve à [à compléter : lieu].", "event")).toEqual([])
   })
 
   it("detects a placeholder in a subject or a body, and blocks the send", () => {
     expect(hasUnfilledPlaceholder("Rendez-vous à [à compléter : entrée]")).toBe(true)
     expect(hasUnfilledPlaceholder("Rendez-vous à l'entrée")).toBe(false)
-    expect(placeholderProblems("Rendez-vous à [à compléter : entrée]")).toEqual([expect.stringContaining("à compléter")])
-    expect(sendProblems("Rendez-vous à [à compléter : entrée]", "event")).toEqual([expect.stringContaining("à compléter")])
+    expect(placeholderProblems(tVariables, "Rendez-vous à [à compléter : entrée]")).toEqual([expect.stringContaining("à compléter")])
+    expect(sendProblems(tVariables, "Rendez-vous à [à compléter : entrée]", "event")).toEqual([expect.stringContaining("à compléter")])
     // A variable problem and a placeholder are both reported.
-    expect(sendProblems("{nom} à [à compléter]", "event")).toHaveLength(2)
-    expect(sendProblems("Tout est prêt.", "event")).toEqual([])
+    expect(sendProblems(tVariables, "{nom} à [à compléter]", "event")).toHaveLength(2)
+    expect(sendProblems(tVariables, "Tout est prêt.", "event")).toEqual([])
   })
 
   it("has a limit of 100 templates per organisation", () => {

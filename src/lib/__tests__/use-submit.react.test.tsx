@@ -3,9 +3,11 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, screen } from "@testing-library/react"
+import { render, renderHook } from "@/i18n/testing-render"
 import { useRef, useState } from "react"
-import { CONNECTION_ERROR, errorOf, GENERIC_ERROR, NETWORK_ERROR, requestJson, useSubmit } from "../use-submit"
+import { errorOf, requestJson, useSubmit } from "../use-submit"
+import { textsOf } from "@/i18n/testing"
 import FormStatus from "@/components/FormStatus"
 
 const FIELD_MESSAGE = "Indiquez le nom (2 caractères au moins)."
@@ -39,6 +41,8 @@ function expectOneError(message = FIELD_MESSAGE) {
 }
 
 // The shared submit logic of admin forms (#380).
+const t = textsOf("requestErrors")
+
 describe("useSubmit", () => {
   afterEach(cleanup)
 
@@ -63,16 +67,16 @@ describe("useSubmit", () => {
     expect(refused).toEqual({ ok: false, error: "Déjà administrateur.", status: 409 })
     expect(result.current.error).toBe("Déjà administrateur.")
     const down = await act(() => result.current.submit(() => Promise.reject(new Error("offline"))))
-    expect(down).toEqual({ ok: false, error: NETWORK_ERROR, status: null })
-    expect(result.current.error).toBe(NETWORK_ERROR)
+    expect(down).toEqual({ ok: false, error: t("network"), status: null })
+    expect(result.current.error).toBe(t("network"))
     const silent = await act(() => result.current.submit(() => Promise.resolve(new Response("nope", { status: 500 })), { silent: true }))
-    expect(silent).toMatchObject({ ok: false, error: GENERIC_ERROR, status: 500 })
+    expect(silent).toMatchObject({ ok: false, error: t("generic"), status: 500 })
     expect(result.current.error).toBeNull() // a silent call clears the previous error and shows nothing itself
   })
 
   it("errorOf reads { error } with a fallback", async () => {
     expect(await errorOf(new Response(JSON.stringify({ error: " " }), { status: 400 }), "Champ invalide.")).toBe("Champ invalide.")
-    expect(await errorOf(new Response("<html>", { status: 502 }))).toBe(GENERIC_ERROR)
+    expect(await errorOf(new Response("<html>", { status: 502 }), "Champ invalide.")).toBe("Champ invalide.")
   })
 
   it("FormStatus keeps both regions mounted and shows the one with text", () => {
@@ -265,12 +269,12 @@ describe("useSubmit", () => {
 
 describe("requestJson network message (#1805)", () => {
   it("says « enregistrer » by default, for a save", async () => {
-    expect(await requestJson(() => Promise.reject(new TypeError("Failed to fetch")))).toEqual({ ok: false, error: NETWORK_ERROR, status: null })
+    expect(await requestJson(t, () => Promise.reject(new TypeError("Failed to fetch")))).toEqual({ ok: false, error: t("network"), status: null })
   })
 
   it("takes the caller's message for a request that saves nothing (a deletion, a cancel)", async () => {
-    const outcome = await requestJson(() => Promise.reject(new TypeError("Failed to fetch")), "Impossible de supprimer.", CONNECTION_ERROR)
-    expect(outcome).toEqual({ ok: false, error: CONNECTION_ERROR, status: null })
-    expect(CONNECTION_ERROR).not.toMatch(/enregistrer/i)
+    const outcome = await requestJson(t, () => Promise.reject(new TypeError("Failed to fetch")), "Impossible de supprimer.", "connection")
+    expect(outcome).toEqual({ ok: false, error: t("connection"), status: null })
+    expect(t("connection")).not.toMatch(/enregistrer/i)
   })
 })

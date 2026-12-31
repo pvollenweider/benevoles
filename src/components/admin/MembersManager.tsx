@@ -25,7 +25,6 @@ import { outcomeClass } from "@/lib/status-message"
 import { formatRecordDay, isArchivedRecord, recordDisplayName, recordSubject } from "@/lib/member-record-state"
 import MergedSentenceView from "./members/MergedSentenceView"
 import { useHidesColumns } from "./members/useHidesColumns"
-import { TABLE_SCROLL_HINT } from "@/lib/table-overflow"
 
 type Props = {
   initialMembers: Member[]
@@ -55,6 +54,7 @@ const fmtDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { t
 const fmtDate = (d: Date) => dateText(d, "fr", { timeZone: undefined, day: "numeric", month: "long", year: "numeric" })
 
 export default function MembersManager({ initialMembers, allTags, initialSearch, initialAddressToVerify, initialEditId, initialDeletedName, defaultHoursPeriod, duplicatesCount = 0, helpLink, inviteMenu }: Props) {
+  const tShared = useTranslations("organiserCommon")
   const t = useTranslations("members")
   const tRecord = useTranslations("memberRecord")
   const tConfirm = useTranslations("memberConfirmations")
@@ -823,7 +823,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
             the region's description. `relative`: the absolutely positioned sr-only spans of the
             action names stay inside the scroll container instead of widening the page. */}
         {tableHidesColumns && (
-          <p id={scrollHintId} className="max-w-[65ch] text-sm text-gray-600">{TABLE_SCROLL_HINT}</p>
+          <p id={scrollHintId} className="max-w-[65ch] text-sm text-gray-600">{tShared("tableScroll")}</p>
         )}
         <div ref={tableRegionRef} role="region" aria-label={t("table.caption")} aria-describedby={tableHidesColumns ? scrollHintId : undefined} tabIndex={0} className="relative bg-white border border-gray-200 rounded-xl overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           <table aria-label={t("table.caption")} className="w-full text-sm min-w-[56rem]">
@@ -885,7 +885,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                     {m.email && <div className="text-xs [overflow-wrap:anywhere]">{m.email}</div>}
                     {m.phone && <div className="text-xs text-gray-500 whitespace-nowrap">{m.phone}</div>}
                     {!m.email && !m.phone && <span className="text-xs text-gray-500">—</span>}
-                    {hasAvailability(m) && <div className="text-xs text-gray-700 mt-0.5"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(m)}</div>}
+                    {hasAvailability(m) && <div className="text-xs text-gray-700 mt-0.5"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(tShared, m)}</div>}
                     {m.addressStatus.kind !== "ok" && (
                       <div
                         className={`inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-xs font-medium border forced-colors:border-[CanvasText] ${
@@ -895,7 +895,7 @@ export default function MembersManager({ initialMembers, allTags, initialSearch,
                         }`}
                       >
                         <span aria-hidden="true">⚠</span>
-                        {addressStatusSentence(m.addressStatus, fmtDate)}
+                        {addressStatusSentence(tShared, m.addressStatus, fmtDate)}
                       </div>
                     )}
                   </td>

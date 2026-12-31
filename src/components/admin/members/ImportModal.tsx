@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import FormStatus from "@/components/FormStatus"
 import { useSubmit } from "@/lib/use-submit"
-import { planSummary, type ImportPlan } from "@/lib/member-import-plan"
+import { type ImportPlan } from "@/lib/member-import-plan"
 import ModalShell from "../ModalShell"
 
 type Analysis = {
@@ -124,7 +124,7 @@ export default function ImportModal({ onClose, onImported }: { onClose: () => vo
         <div className="space-y-4">
           <p ref={summaryRef} tabIndex={-1} className="text-sm text-gray-900 focus:outline-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 rounded">
             {notice && <span className="block font-medium text-red-700 mb-1">{notice}</span>}
-            <strong>{t("plan.intro")}</strong> {planSummary(analysis.plan.counts)}
+            <strong>{t("plan.intro")}</strong> {t("plan.summary", analysis.plan.counts)}
           </p>
           <dl className="text-sm text-gray-700 space-y-1">
             {analysis.plan.newTags.length > 0 && (

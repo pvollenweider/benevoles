@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl"
 import { useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { archiveSectorRecap, type ActionRecap } from "@/lib/action-recap"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { roleSectorOf } from "@/lib/role-settings"
@@ -68,6 +68,7 @@ export default function SectorsSection({
   /** A sector left the active list (archived): the panel closes a poste editor that offered it. */
   onSectorGone: (id: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")
   const adopted = sectorsAdopted({ sectorsEnabled: state.enabled, sectorsAdoptedAt: state.adoptedAt })

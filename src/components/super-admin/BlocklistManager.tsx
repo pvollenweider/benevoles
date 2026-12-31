@@ -7,7 +7,7 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { NETWORK_ERROR, useSubmit } from "@/lib/use-submit"
+import { useSubmit } from "@/lib/use-submit"
 import { announce } from "@/lib/announce"
 import FormStatus from "@/components/FormStatus"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
@@ -25,6 +25,7 @@ const when = (iso: string) => dateText(new Date(iso), "fr", { timeZone: undefine
  * Forms pattern of the project (useSubmit, FormStatus): the field in error is marked and focused.
  */
 export default function BlocklistManager({ initialBlocks }: { initialBlocks: Block[] }) {
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("operatorSignup")
   const kindLabel = (kind: string) => {
     const known = KINDS.find((k) => k === kind)
@@ -63,7 +64,7 @@ export default function BlocklistManager({ initialBlocks }: { initialBlocks: Blo
       body: JSON.stringify({ kind, value, reason, days: kind === "ip" ? days : undefined, confirmCommonProvider: confirmCommon }),
     }).catch(() => null)
     setAdding(false)
-    if (!res) { fail(NETWORK_ERROR); return }
+    if (!res) { fail(tRequest("network")); return }
     const data = await res.json().catch(() => ({})) as Partial<Block> & { error?: string; field?: string; needsConfirmation?: boolean }
     if (!res.ok) {
       // The server names the field in error; a common provider shows the confirmation box.

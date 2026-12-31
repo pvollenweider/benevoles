@@ -7,7 +7,7 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { matchingPoste } from "@/lib/poste-suggestions"
 import PosteHint from "@/components/admin/shifts/PosteHint"
 import SectorSelect from "@/components/admin/shifts/SectorSelect"
@@ -66,6 +66,7 @@ type Props = {
  * generator as the API (src/lib/shift-recurrence.ts).
  */
 export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, eventEnd, defaultHolidays, existingShifts, onCreated, onClose, sectors = null }: Props) {
+  const requestJson = useRequestJson()
   const t = useTranslations("shiftRepeat")
   const tFields = useTranslations("shiftFields")
   const tRhythm = useTranslations("rhythm")

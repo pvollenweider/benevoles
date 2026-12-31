@@ -112,5 +112,10 @@
     "cancelled": "annulée",
     "refused": "refusée",
     "deleted": "supprimée"
+  },
+  "failure": {
+    "what": "Fusion",
+    "notApplied": "La fusion n'a pas pu être faite. Rien n'a été modifié.",
+    "unknown": "Fusion : erreur du serveur. Rechargez la fiche pour vérifier si la fusion a eu lieu avant de réessayer."
   }
 }

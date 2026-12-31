@@ -46,20 +46,14 @@ export function isUnlistedPublic(e: Visibility): boolean {
   return e.publicStatus === "published" && !e.isListed
 }
 
-/** « Publié, non répertorié » where the plain status badge isn't enough. */
-export function visibilityLabel(e: Visibility): string {
+/** « Publié, non répertorié » where the plain status badge isn't enough: a key of `visibility` in messages/fr/events/event-actions.json. */
+export function visibilityKey(e: Visibility): "listed" | "unlisted" | "archived" | "draft" {
   switch (e.publicStatus) {
-    case "published": return e.isListed ? "Publié" : "Publié, non répertorié"
-    case "archived": return "Archivé"
-    default: return "Brouillon"
+    case "published": return e.isListed ? "listed" : "unlisted"
+    case "archived": return "archived"
+    default: return "draft"
   }
 }
-
-export const UNLISTED_HINT = "Accessible uniquement par lien direct. Ce mode ne protège pas l'événement par mot de passe : toute personne qui a le lien peut l'ouvrir."
-
-export const LISTED_FIELD_LABEL = "Afficher cet événement sur la page publique de l'organisation"
-export const LISTED_FIELD_HELP =
-  "Si cette option est désactivée, l'événement reste accessible aux personnes disposant de son lien, mais il n'apparaît pas sur la page publique de l'organisation, dans sa liste publique ni dans le sitemap."
 
 /**
  * Robots metadata for a public event page: only published and listed events are indexed. An

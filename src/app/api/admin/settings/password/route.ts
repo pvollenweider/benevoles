@@ -9,7 +9,7 @@ import { getClientIp } from "@/lib/rate-limit"
 // AdminUser (the signed-in admin's own row, by session id) isn't a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
-import { passwordErrors } from "@/lib/password"
+import { passwordErrors } from "@/lib/password-answer"
 import { RESET_LINK_REVOKED } from "@/lib/password-reset-revocation"
 import bcrypt from "bcryptjs"
 import { z } from "zod"

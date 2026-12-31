@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { z } from "zod"
+
+/** The words of messages/fr/workspace/organiser-common.json. */
+type Texts = ReturnType<typeof useTranslations<"organiserCommon">>
 
 /**
  * Optional general availability of a volunteer (#402): periods of the day, plus a short note on
@@ -10,9 +14,9 @@ import { z } from "zod"
  */
 
 export const AVAILABILITY_PERIODS = [
-  { id: "morning", label: "Matin" },
-  { id: "afternoon", label: "Après-midi" },
-  { id: "evening", label: "Soir" },
+  { id: "morning" },
+  { id: "afternoon" },
+  { id: "evening" },
 ] as const
 
 export type AvailabilityPeriod = (typeof AVAILABILITY_PERIODS)[number]["id"]
@@ -29,13 +33,13 @@ export type Availability = z.infer<typeof availabilitySchema>
 export type AvailabilityLike = { availabilityPeriods?: string[] | null; availabilityNote?: string | null }
 
 /** « Matin, soir · pas le dimanche », or "" when nothing is set. */
-export function availabilityLabel(v: AvailabilityLike): string {
-  const periods = AVAILABILITY_PERIODS.filter((p) => v.availabilityPeriods?.includes(p.id)).map((p) => p.label)
+export function availabilityLabel(t: Texts, v: AvailabilityLike): string {
+  const periods = AVAILABILITY_PERIODS.filter((p) => v.availabilityPeriods?.includes(p.id)).map((p) => t(`periods.${p.id}`))
   const note = v.availabilityNote?.trim()
   const head = periods.length ? periods.join(", ").replace(/^(\w)/, (m) => m.toUpperCase()) : ""
   return [head, note].filter(Boolean).join(" · ")
 }
 
 export function hasAvailability(v: AvailabilityLike): boolean {
-  return availabilityLabel(v).length > 0
+  return AVAILABILITY_PERIODS.some((p) => v.availabilityPeriods?.includes(p.id)) || !!v.availabilityNote?.trim()
 }

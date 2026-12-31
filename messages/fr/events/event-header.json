@@ -5,5 +5,42 @@
   "delete": "Supprimer définitivement…",
   "sections": "Sections de l'événement",
   "ofEvent": "de l'événement",
-  "sectionPages": "Pages de la section {section}"
+  "sectionPages": "Pages de la section {section}",
+  "tabs": {
+    "overview": "Aperçu",
+    "dayOf": "Jour J",
+    "shifts": "Créneaux",
+    "registrations": "Inscriptions",
+    "communication": "Messages",
+    "share": "Partage",
+    "documents": "Documents",
+    "settings": "Paramètres"
+  },
+  "pages": {
+    "overview": "Aperçu",
+    "review": "Vérification et publication",
+    "dayOf": "Jour J",
+    "shifts": "Créneaux",
+    "staffing": "Où manque-t-il du monde ?",
+    "registrations": "Inscriptions",
+    "invitations": "Invitations",
+    "availability": "Disponibilités",
+    "message": "Messages",
+    "share": "Liens",
+    "qr": "QR code",
+    "pages": "Pages d'information",
+    "preview": "Aperçu bénévole",
+    "print": "Documents à imprimer",
+    "edit": "Informations",
+    "questions": "Questions",
+    "sectorLeaders": "Responsables de secteur",
+    "log": "Journal",
+    "duplicate": "Dupliquer"
+  },
+  "primary": {
+    "addShifts": "Ajouter des créneaux",
+    "openDayOf": "Ouvrir le jour J",
+    "shareLink": "Partager le lien",
+    "readSummary": "Voir le résumé"
+  }
 }

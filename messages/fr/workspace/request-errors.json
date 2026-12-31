@@ -1,0 +1,27 @@
+{
+  "network": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.",
+  "generic": "Une erreur est survenue.",
+  "connection": "La connexion a échoué. Vérifiez votre connexion et réessayez.",
+  "maybeDone": "La connexion a été coupée : l'action a peut-être eu lieu. Rechargez la page pour vérifier avant de réessayer.",
+  "bulk": {
+    "check": "L'action a peut-être été appliquée. Rechargez la liste pour vérifier, ou réessayez\u00a0: les lignes déjà traitées sont ignorées.",
+    "network": {
+      "title": "Connexion interrompue",
+      "message": "{what}\u00a0: la demande n'a peut-être pas été reçue."
+    },
+    "refused": {
+      "title": "{what}\u00a0: refusé",
+      "message": "La demande a été refusée.",
+      "hint": "Rien n'a été appliqué."
+    },
+    "tooMany": {
+      "title": "Trop de demandes",
+      "message": "Trop de demandes en peu de temps.",
+      "hint": "Patientez une minute puis réessayez."
+    },
+    "server": {
+      "title": "{what}\u00a0: erreur du serveur",
+      "message": "Une erreur est survenue de notre côté."
+    }
+  }
+}

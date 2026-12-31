@@ -5,7 +5,8 @@ import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { readFileSync } from "node:fs"
 import { renderToString } from "react-dom/server"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@/i18n/testing-render"
+import { inFrench } from "@/i18n/testing"
 import HydrationNotice from "@/components/HydrationNotice"
 import { FooterSiteProvider } from "@/components/OrgPageFooter"
 import SignupForm from "@/components/public/signup/SignupForm"
@@ -77,7 +78,7 @@ describe("HydrationNotice (#1343)", () => {
 })
 
 describe("SignupForm before the page has started (#1343)", () => {
-  const form = <SignupForm open siteName="benevol.app" />
+  const form = inFrench(<SignupForm open siteName="benevol.app" />)
 
   it("shows the notice before the first field and ties the submit button to it", () => {
     const html = renderToString(form)
@@ -96,6 +97,6 @@ describe("SignupForm before the page has started (#1343)", () => {
   })
 
   it("does not show it when sign-up is closed", () => {
-    expect(renderToString(<SignupForm open={false} siteName="benevol.app" />)).not.toContain("hydration-notice")
+    expect(renderToString(inFrench(<SignupForm open={false} siteName="benevol.app" />))).not.toContain("hydration-notice")
   })
 })

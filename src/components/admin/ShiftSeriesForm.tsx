@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { matchingPoste } from "@/lib/poste-suggestions"
 import PosteHint from "@/components/admin/shifts/PosteHint"
 import SectorSelect from "@/components/admin/shifts/SectorSelect"
@@ -48,6 +48,7 @@ type Props = {
  * several shifts at once, previewed before they're created. Same generator as the API.
  */
 export default function ShiftSeriesForm({ panelId, eventId, dates, existingShifts, onCreated, onClose, sectors = null }: Props) {
+  const requestJson = useRequestJson()
   const t = useTranslations("shiftSeries")
   const tFields = useTranslations("shiftFields")
   const tCommon = useTranslations("common")

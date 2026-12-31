@@ -3,7 +3,6 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { describeBulkFailure } from "@/lib/form-errors"
@@ -148,6 +147,8 @@ const telClass = `inline-flex items-center min-h-11 px-3 rounded-xl border borde
  * ordering rules in day-of-sync.ts). Polls are silent unless something changed elsewhere.
  */
 export default function DayOfBoard({ eventId, board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt, sector = "", roles = [], timeZone, registrationWindow, overlapsAllowed = false, eventDays, activeSectorIds = [], frontDesk = false, onAccessEnded }: Props) {
+  const tShared = useTranslations("organiserCommon")
+  const tRequest = useTranslations("requestErrors")
   const t = useTranslations("dayOf")
   const [snap, setSnap] = useState<Snapshot>({ board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt })
   const { board, today, refreshedAt } = snap
@@ -508,7 +509,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       // Bounded: a hung action would hold the board's refresh (reads wait for actions to settle).
       res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(ACTION_TIMEOUT_MS) })
     } catch {
-      const f = describeBulkFailure({ network: true }, what)
+      const f = describeBulkFailure(tRequest, { network: true }, what)
       fail(t("retrySoon", { title: f.title, message: f.message }))
       return
     }
@@ -534,7 +535,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
         return
       }
       const body = await res.json().catch(() => null)
-      const f = describeBulkFailure({ status: res.status, body }, what)
+      const f = describeBulkFailure(tRequest, { status: res.status, body }, what)
       // A 4xx is a refusal, not a server error: say what the server said, never « erreur du
       // serveur ». 5xx keeps the existing server-failure text.
       if (res.status >= 400 && res.status < 500) {
@@ -635,7 +636,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                       {state === "absent" && <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">✗ </span>{t("absent")}</span>}
                       {state === "left_early" && <span className="inline-block rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">→ </span>{t("leftEarly")}</span>}
                       {state === "expected" && <span className="inline-block rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-xs font-medium">{t("unmarked")}</span>}
-                      {p.outsideVolunteering && <span className="inline-block rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-medium">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
+                      {p.outsideVolunteering && <span className="inline-block rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-medium">{tShared("outsideVolunteering")}</span>}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

@@ -1,0 +1,28 @@
+{
+  "names": {
+    "firstName": "Prénom du destinataire",
+    "event": "Titre de l'événement",
+    "poste": "Poste choisi (destinataires « Les bénévoles d'un poste » ou « d'un créneau »)",
+    "shift": "Créneau choisi (destinataires « Les bénévoles d'un créneau »)"
+  },
+  "problems": {
+    "unknown": "Variable inconnue : {variable}. Variables possibles : {possible}.",
+    "poste": "{variable} ne s'utilise qu'avec les destinataires « Les bénévoles d'un poste » ou « Les bénévoles d'un créneau ».",
+    "shift": "{variable} ne s'utilise qu'avec les destinataires « Les bénévoles d'un créneau ».",
+    "placeholder": "Le texte contient encore « [à compléter] » : remplacez cette mention par l'information réelle avant l'envoi."
+  },
+  "categories": {
+    "recruit": "Recruter et compléter",
+    "welcome": "Accueil",
+    "practical": "Infos pratiques",
+    "clothing": "Tenue et matériel",
+    "framework": "Cadre",
+    "planning": "Planning",
+    "weather": "Météo et imprévus",
+    "day": "Jour J",
+    "resources": "Ressources",
+    "after": "Après",
+    "series": "Activités régulières",
+    "other": "Autres"
+  }
+}

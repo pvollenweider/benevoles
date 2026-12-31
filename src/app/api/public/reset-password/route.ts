@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
-import { passwordErrors } from "@/lib/password"
+import { passwordErrors } from "@/lib/password-answer"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
 

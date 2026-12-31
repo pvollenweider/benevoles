@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, useTransition, type ComponentProps } from 
 import { flushSync } from "react-dom"
 import { RESENT_LINK_NOTICE } from "@/lib/invite-link"
 import { announce } from "@/lib/announce"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { approveOrgRecap, deleteOrgRecap, liftSuspensionRecap, refuseOrgRecap, suspendOrgRecap, toggleOrgRecap } from "@/lib/action-recap"
 import { orgStatus, SUSPENSION_REASON_MAX, SUSPENSION_REASON_MIN } from "@/lib/org-suspension"
 import { formatCount, type UsageMetricKey, type UsageRow } from "@/lib/usage-counters"
@@ -70,6 +70,7 @@ const EMPTY_ADMIN_EMAILS = {
 }
 
 export default function OrgDetail({ org, cumulative, inactivity, limitHits, recentBatches = [], frontDeskCount = 0, zone = "", adminEmails = EMPTY_ADMIN_EMAILS }: { org: Org; cumulative: UsageRow<UsageMetricKey>[]; inactivity?: ComponentProps<typeof InactivityPanel>; limitHits?: { group: OrgLimitHits; zone: string; truncated: boolean }; recentBatches?: { id: string; line: string; createdAt: string; heldSentence: string | null; failed: boolean }[]; frontDeskCount?: number; zone?: string; adminEmails?: { unavailable?: boolean; rows?: AdminEmailDisplayRow[]; days: number; zone?: string; truncated?: boolean } }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("operatorOrg")
   const tLimits = useTranslations("operatorLimits")
   const tUsage = useTranslations("operatorUsage")

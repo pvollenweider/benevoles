@@ -40,6 +40,7 @@ const day = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "short", 
  */
 export default async function ReportsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
   const t = await getTranslations("documents")
+  const tShared = await getTranslations("organiserCommon")
   const tSheets = await getTranslations("printSheets")
   const tBadges = await getTranslations("printBadges")
   const tSectors = await getTranslations("sectors")
@@ -268,7 +269,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
             {hourRate && valuation && (
               <p className="text-sm text-gray-800 mt-1">
                 {t.rich(hourRate.setAt ? "summary.valueSetOn" : "summary.value", {
-                  planned: formatMoney(valuation.plannedCents, hourRate.currency), attested: formatMoney(valuation.attestedCents, hourRate.currency), rate: hourRateLabel(hourRate),
+                  planned: formatMoney(valuation.plannedCents, hourRate.currency), attested: formatMoney(valuation.attestedCents, hourRate.currency), rate: hourRateLabel(tShared, hourRate),
                   date: hourRate.setAt ? dateText(hourRate.setAt, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" }) : "",
                   strong: (chunks) => <strong>{chunks}</strong>,
                 })}

@@ -19,7 +19,8 @@
     "column": "{column} : colonne « {name} »",
     "errors": "Lignes en erreur, non importées ({count})",
     "members": "Membres du fichier ({count})",
-    "columnMissing": "{column} : absente"
+    "columnMissing": "{column} : absente",
+    "summary": "{create} à créer, {update} à mettre à jour, {skip, plural, one {{skip} déjà présent ignoré} other {{skip} déjà présents ignorés}}, {error, plural, one {{error} ligne en erreur} other {{error} lignes en erreur}}."
   },
   "table": {
     "line": "Ligne",

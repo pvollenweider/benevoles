@@ -25,10 +25,10 @@ type Texts = ReturnType<typeof useTranslations<"memberForm">>
 type FieldKey = "firstName" | "lastName" | "email"
 
 /** The optional availability, in the organisers' words (the volunteers' form has its own). */
-const availabilityTexts = (t: Texts): AvailabilityTexts => ({
+const availabilityTexts = (t: Texts, tShared: ReturnType<typeof useTranslations<"organiserCommon">>): AvailabilityTexts => ({
   usually: t("availability.usually"),
   optional: t("availability.optional"),
-  period: Object.fromEntries(AVAILABILITY_PERIODS.map((p) => [p.id, p.label])) as Record<AvailabilityPeriod, string>,
+  period: Object.fromEntries(AVAILABILITY_PERIODS.map((p) => [p.id, tShared(`periods.${p.id}`)])) as Record<AvailabilityPeriod, string>,
   except: t("availability.except"),
   exceptHint: (length) => t("availability.exceptHint", { count: length, max: String(AVAILABILITY_NOTE_MAX) }),
 })
@@ -46,6 +46,7 @@ function memberProblem(t: Texts, v: { firstName: string; lastName: string; email
 const fieldForStatus = (status: number | null): FieldKey | undefined => (status === 400 || status === 409 ? "email" : undefined)
 
 export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose }: { member: Member; onClose: () => void; onSaved: () => void; fallbackFocusOnClose?: FocusCandidate }) {
+  const tShared = useTranslations("organiserCommon")
   const t = useTranslations("memberForm")
   const [firstName, setFirstName] = useState(member.firstName)
   const [lastName, setLastName] = useState(member.lastName)
@@ -99,7 +100,7 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
         <Field label={t("phone")} type="tel" value={phone} onChange={setPhone} autoComplete="off" />
         <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("edit.tagsHint")} hint={TAGS_HINT} />
         <Field label={t("notes")} value={notes} onChange={setNotes} multiline maxLength={MEMBER_NOTES_MAX} />
-        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t)} />
+        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t, tShared)} />
         <div className="flex items-center gap-2">
           <input id={activeId} type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-4 w-4" />
           <label htmlFor={activeId} className="text-sm text-gray-700">{t("active")}</label>
@@ -112,6 +113,7 @@ export function EditMemberModal({ member, onClose, onSaved, fallbackFocusOnClose
 }
 
 export function AddMemberModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const tShared = useTranslations("organiserCommon")
   const t = useTranslations("memberForm")
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
@@ -160,7 +162,7 @@ export function AddMemberModal({ onClose, onCreated }: { onClose: () => void; on
         <Field label={t("email")} type="email" value={email} onChange={setEmail} inputRef={emailRef} invalid={isInvalid("email")} errorId={errorId} autoComplete="off" />
         <Field label={t("phone")} type="tel" value={phone} onChange={setPhone} autoComplete="off" />
         <Field label={t("tags")} value={tags} onChange={setTags} placeholder={t("add.tagsHint")} hint={TAGS_HINT} />
-        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t)} />
+        <AvailabilityFields periods={availability.periods} note={availability.note} onChange={setAvailability} texts={availabilityTexts(t, tShared)} />
         <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
         <Actions busy={busy} onClose={onClose} label={t("add.create")} />
       </form>

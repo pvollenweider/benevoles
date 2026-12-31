@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next"
+import { NextIntlClientProvider } from "next-intl"
+import { getLocale, getMessages } from "next-intl/server"
+import type { Messages } from "@/i18n/messages"
 import ContentShell from "@/components/public/ContentShell"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import { SITE_CONTAINER_CLASS, SITE_READING_COLUMN_CLASS } from "@/components/public/site-container"
@@ -31,7 +34,9 @@ export default async function SignupPage() {
               Votre espace est prêt dès que vous avez confirmé votre adresse : vous pouvez préparer votre événement tout de suite. Sa publication et l&apos;envoi d&apos;invitations seront possibles après une courte vérification de votre inscription ; vous recevrez un email dès que votre espace sera activé.
             </p>
           </div>
-          <SignupForm open={await isSignupOpen()} closedMessage={signupClosedMessage(contactEmail())} privacyHref={privacyHref()} siteName={siteName()} />
+          <NextIntlClientProvider locale={await getLocale()} messages={{ requestErrors: ((await getMessages()) as Messages).requestErrors }}>
+            <SignupForm open={await isSignupOpen()} closedMessage={signupClosedMessage(contactEmail())} privacyHref={privacyHref()} siteName={siteName()} />
+          </NextIntlClientProvider>
         </div>
       </main>
     </ContentShell>

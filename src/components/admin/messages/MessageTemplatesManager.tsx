@@ -10,7 +10,7 @@ import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import ModalShell from "@/components/admin/ModalShell"
 import { useSubmit } from "@/lib/use-submit"
 import { splitPlaceholders, TEMPLATE_LIMIT, TEMPLATE_NAME_MAX, unknownVariables, VARIABLES } from "@/lib/message-template"
-import { OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "@/lib/message-template-category"
+import { categoryName, OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "@/lib/message-template-category"
 import { LIBRARY_AUDIENCE_LABELS, libraryByCategory, type LibraryTemplate } from "@/lib/message-template-library"
 import type { LibraryPreviews } from "@/lib/message-template-preview"
 import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX } from "@/lib/targeted-message"
@@ -38,6 +38,7 @@ function PlaceholderText({ text }: { text: string }) {
  */
 export default function MessageTemplatesManager({ initialTemplates, libraryPreviews }: { initialTemplates: Template[]; libraryPreviews: LibraryPreviews }) {
   const t = useTranslations("messageTemplates")
+  const tVariables = useTranslations("messageVariables")
   const [templates, setTemplates] = useState(initialTemplates)
   const [editing, setEditing] = useState<string | "new" | null>(null)
   const [editingName, setEditingName] = useState("")
@@ -65,8 +66,8 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
   const triggerRef = useRef<HTMLElement | null>(null)
 
   const dirty = form.name !== saved.name || form.category !== saved.category || form.subject !== saved.subject || form.body !== saved.body
-  const subjectUnknown = unknownVariables(form.subject)
-  const bodyUnknown = unknownVariables(form.body)
+  const subjectUnknown = unknownVariables(tVariables, form.subject)
+  const bodyUnknown = unknownVariables(tVariables, form.body)
 
   function open(template: Template | null, trigger: HTMLElement) {
     triggerRef.current = trigger
@@ -194,7 +195,7 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
               <li key={template.id} className="px-4 py-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-gray-900">{template.name}</p>
-                  <p className="text-xs text-gray-600"><span className="sr-only">{t("categoryPrefix")} </span>{template.category || OTHER_CATEGORY}</p>
+                  <p className="text-xs text-gray-600"><span className="sr-only">{t("categoryPrefix")} </span>{categoryName(tVariables, template.category || OTHER_CATEGORY)}</p>
                   <p className="text-xs text-gray-700 truncate">{t("subjectLine", { subject: template.subject })}</p>
                 </div>
                 <div className="flex gap-3 flex-shrink-0">
@@ -245,7 +246,7 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
           <div>
             <label htmlFor={`${id}-category`} className="block text-sm font-medium text-gray-800 mb-1">{t("form.category")}</label>
             <select id={`${id}-category`} value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} aria-describedby={`${id}-category-hint`} className="input">
-              {TEMPLATE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+              {TEMPLATE_CATEGORIES.map((category) => <option key={category} value={category}>{categoryName(tVariables, category)}</option>)}
             </select>
             <p id={`${id}-category-hint`} className="text-xs text-gray-600 mt-1">{t("form.categoryHint")}</p>
           </div>
@@ -262,7 +263,7 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
           <div id={`${id}-vars`} className="text-xs text-gray-700">
             <p className="font-medium">{t.rich("variables.intro", { example: `{${Object.keys(VARIABLES)[0]}}`, code: (chunks) => <code>{chunks}</code> })}</p>
             <ul role="list" className="mt-1 space-y-0.5">
-              {Object.entries(VARIABLES).map(([k, v]) => <li key={k}><code>{`{${k}}`}</code> : {v}</li>)}
+              {Object.entries(VARIABLES).map(([k, v]) => <li key={k}><code>{`{${k}}`}</code> : {tVariables(`names.${v}`)}</li>)}
             </ul>
             <p className="mt-1">{t.rich("variables.braces", { open: "{{", close: "}}", code: (chunks) => <code>{chunks}</code> })}</p>
             <p className="mt-1">{t.rich("variables.toFill", { code: (chunks) => <code>{chunks}</code> })}</p>
@@ -291,7 +292,7 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
             <div className="space-y-6">
               {libraryByCategory().map((group) => (
                 <div key={group.category}>
-                  <h3 className="text-sm font-semibold text-gray-900">{group.category}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{categoryName(tVariables, group.category)}</h3>
                   <ul role="list" className="mt-2 space-y-2">
                     {group.templates.map((entry) => {
                       const added = alreadyAdded(entry)

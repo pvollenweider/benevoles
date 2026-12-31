@@ -2,6 +2,6 @@
   "label": "Coordonnées GPS ou lien de carte",
   "example": "ex. 46.1806, 6.1228 ou un lien OpenStreetMap / Google Maps",
   "hint": "Collez un lien de carte ou une paire latitude, longitude.",
-  "check": "Vérifier sur la carte<span>{MAP_LINK_SR_SUFFIX}</span>",
+  "check": "Vérifier sur la carte<span> (OpenStreetMap, ouvre dans un nouvel onglet)</span>",
   "unknown": "Coordonnées non reconnues : indiquez « latitude, longitude » (ex. 46.1806, 6.1228) ou collez un lien de carte. La valeur précédente est conservée."
 }

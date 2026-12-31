@@ -36,5 +36,9 @@
     "named": "Retirer {name}",
     "busy": "Retrait…",
     "button": "Retirer"
+  },
+  "roleNames": {
+    "admin": "Propriétaire",
+    "organizer": "Organisateur"
   }
 }

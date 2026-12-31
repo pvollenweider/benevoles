@@ -4,7 +4,8 @@ import path from "node:path"
 import { handlerBodies } from "@/__tests__/helpers/route-handlers"
 import { ADMIN_ROLES } from "../statuses"
 import { PRODUCT_UPDATE_RECIPIENT_WHERE } from "../product-update-recipients"
-import { FRONT_DESK_BULK_ACTIONS, FRONT_DESK_ROLE, FRONT_DESK_ROUTES, hasLevel, isFrontDeskBulkAction, isFrontDeskRole, isOrgAccountRole, isOwnerRole, lastOwnerProblem, ORG_ACCOUNT_ROLE_WHERE, ORG_ROLES, PERMISSIONS, PUBLIC_ADMIN_ROUTES, ROLE_LABEL } from "../permissions"
+import { FRONT_DESK_BULK_ACTIONS, FRONT_DESK_ROLE, FRONT_DESK_ROUTES, hasLevel, isFrontDeskBulkAction, isFrontDeskRole, isOrgAccountRole, isOwnerRole, lastOwnerProblem, ORG_ACCOUNT_ROLE_WHERE, ORG_ROLES, PERMISSIONS, PUBLIC_ADMIN_ROUTES } from "../permissions"
+import team from "../../../messages/fr/settings/team.json"
 
 // Two admin levels (#469): Propriétaire and Organisateur.
 describe("hasLevel", () => {
@@ -87,7 +88,7 @@ describe("front-desk role", () => {
 
   it("cannot be chosen or assigned: the role pickers and the team routes keep exactly owner and organiser", () => {
     expect([...ORG_ROLES]).toEqual(["admin", "organizer"])
-    expect(Object.keys(ROLE_LABEL).sort()).toEqual(["admin", "organizer"])
+    expect(Object.keys(team.roleNames).sort()).toEqual(["admin", "organizer"])
   })
 
   it("is limited to the attendance actions of the bulk route", () => {

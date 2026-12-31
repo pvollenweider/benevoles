@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { activityCsv, csvCell, csvDocument, eventArchive, exportFileName, memberHoursCsv, membersCsv, stripSecrets } from "../data-export"
+import { textsOf } from "@/i18n/testing"
+
+const tExport = textsOf("membersExport")
 
 // Data export and portability (#384).
 describe("csv", () => {
@@ -14,7 +17,7 @@ describe("csv", () => {
   })
 
   it("members: one row per member with tags, availability, notes and counts", () => {
-    const csv = membersCsv([{
+    const csv = membersCsv(tExport, [{
       firstName: "Zoé", lastName: "Roy", email: "z@x.ch", phone: null, tags: ["bar", "cuisine"], active: false, notes: "aime le matin",
       birthDate: new Date("2000-05-06T00:00:00Z"), availabilityPeriods: ["matin"], availabilityNote: null, createdAt: new Date("2026-07-04T08:00:00Z"), registrationCount: 3,
     }], "Europe/Zurich")
@@ -24,14 +27,14 @@ describe("csv", () => {
 
   // #569: proof of acceptance of the volunteer charter is the member's own data too.
   it("members: last charter acceptance date, empty when every registration was added manually", () => {
-    const withAcceptance = membersCsv([{
+    const withAcceptance = membersCsv(tExport, [{
       firstName: "Zoé", lastName: "Roy", email: "z@x.ch", phone: null, tags: [], active: true, notes: null,
       birthDate: null, availabilityPeriods: [], availabilityNote: null, createdAt: new Date("2026-07-04T08:00:00Z"), registrationCount: 1,
       charterAcceptedAt: new Date("2026-07-04T08:00:00Z"),
     }], "Europe/Zurich")
     expect(withAcceptance.split("\r\n")[1]).toContain("04/07/2026 10:00")
 
-    const withoutAcceptance = membersCsv([{
+    const withoutAcceptance = membersCsv(tExport, [{
       firstName: "Zoé", lastName: "Roy", email: "z@x.ch", phone: null, tags: [], active: true, notes: null,
       birthDate: null, availabilityPeriods: [], availabilityNote: null, createdAt: new Date("2026-07-04T08:00:00Z"), registrationCount: 1,
       charterAcceptedAt: null,
@@ -42,7 +45,7 @@ describe("csv", () => {
   // #598: a member's own delivery outcomes are their own data, included in the export used to
   // answer an access request — in French words, never the raw SMTP reply or the address.
   it("members: delivery outcomes are listed in French words, without any raw SMTP detail", () => {
-    const csv = membersCsv([{
+    const csv = membersCsv(tExport, [{
       firstName: "Zoé", lastName: "Roy", email: "z@x.ch", phone: null, tags: [], active: true, notes: null,
       birthDate: null, availabilityPeriods: [], availabilityNote: null, createdAt: new Date("2026-07-04T08:00:00Z"), registrationCount: 0,
       deliveryOutcomes: [{ date: new Date("2026-07-05T08:00:00Z"), kind: "Confirmation d'inscription", outcome: "refus définitif", reason: "boîte aux lettres introuvable" }],
@@ -54,7 +57,7 @@ describe("csv", () => {
   // #1139: the occurrence rows identify the member's event, day, rule and delivery state; the
   // access-request export carries them in plain French words, with the timestamps.
   it("members: reminder occurrence history in French, with the event day, state and timing", () => {
-    const csv = membersCsv([{
+    const csv = membersCsv(tExport, [{
       firstName: "Zoé", lastName: "Roy", email: "z@x.ch", phone: null, tags: [], active: true, notes: null,
       birthDate: null, availabilityPeriods: [], availabilityNote: null, createdAt: new Date("2026-07-04T08:00:00Z"), registrationCount: 1,
       reminderOccurrences: [
@@ -71,7 +74,7 @@ describe("csv", () => {
   })
 
   it("hours by volunteer: one row per member, a total line, and neutralised formula-like names (#557, #567)", () => {
-    const csv = memberHoursCsv([
+    const csv = memberHoursCsv(tExport, [
       { firstName: "Zoé", lastName: "Roy", eventsCount: 2, shiftsCount: 3, plannedHours: 4.5, attestedHours: 2 },
       { firstName: "=cmd", lastName: "Dupont", eventsCount: 1, shiftsCount: 1, plannedHours: 0, attestedHours: 2 },
     ])
@@ -83,7 +86,7 @@ describe("csv", () => {
   })
 
   it("hours by volunteer: the total line has no floating-point artefacts, for planned and attested hours (#1552)", () => {
-    const csv = memberHoursCsv([
+    const csv = memberHoursCsv(tExport, [
       { firstName: "Zoé", lastName: "Roy", eventsCount: 1, shiftsCount: 1, plannedHours: 1.1, attestedHours: 0.1 },
       { firstName: "Léo", lastName: "Dupont", eventsCount: 1, shiftsCount: 1, plannedHours: 2.2, attestedHours: 0.7 },
     ])
@@ -92,7 +95,7 @@ describe("csv", () => {
 
   it("hours by volunteer with an hourly rate (#867): estimated amounts from the minutes, rate and currency on every line", () => {
     const rate = { cents: 2550, currency: "CHF" as const, setAt: null }
-    const csv = memberHoursCsv([
+    const csv = memberHoursCsv(tExport, [
       // 2 h 50 planned, 1 h 20 attested: amounts from the minutes (72.25 and 34.00), not from the rounded hours.
       { firstName: "Zoé", lastName: "Roy", eventsCount: 2, shiftsCount: 3, plannedHours: 2.83, attestedHours: 1.33, plannedMinutes: 170, attestedMinutes: 80 },
       { firstName: "Léo", lastName: "Dupont", eventsCount: 1, shiftsCount: 1, plannedHours: 1, attestedHours: 0, plannedMinutes: 60, attestedMinutes: 0 },
@@ -107,12 +110,12 @@ describe("csv", () => {
 
   it("hours by volunteer without a rate: the same file as before (#867)", () => {
     const rows = [{ firstName: "Zoé", lastName: "Roy", eventsCount: 1, shiftsCount: 1, plannedHours: 1, attestedHours: 1, plannedMinutes: 60, attestedMinutes: 60 }]
-    expect(memberHoursCsv(rows, null)).toBe(memberHoursCsv(rows))
-    expect(memberHoursCsv(rows).split("\r\n")[0]).toBe("\uFEFFPrénom;Nom;Événements;Créneaux;Heures prévues;Heures attestées;Participations terminées avant la fin")
+    expect(memberHoursCsv(tExport, rows, null)).toBe(memberHoursCsv(tExport, rows))
+    expect(memberHoursCsv(tExport, rows).split("\r\n")[0]).toBe("\uFEFFPrénom;Nom;Événements;Créneaux;Heures prévues;Heures attestées;Participations terminées avant la fin")
   })
 
   it("hours by volunteer: early departures are a count in their own column, the other values unchanged (#1141)", () => {
-    const csv = memberHoursCsv([
+    const csv = memberHoursCsv(tExport, [
       { firstName: "Zoé", lastName: "Roy", eventsCount: 1, shiftsCount: 2, plannedHours: 4, attestedHours: 2, endedEarlyCount: 1 },
     ])
     const lines = csv.split("\r\n")
@@ -122,7 +125,7 @@ describe("csv", () => {
   })
 
   it("activity: changes serialized as JSON", () => {
-    const csv = activityCsv([{ createdAt: new Date("2026-07-04T08:00:00Z"), actorType: "admin", actorLabel: "Léa", action: "member.updated", entityType: "Member", entityId: "m1", changes: { tags: { from: [], to: ["bar"] } } }], "Europe/Zurich")
+    const csv = activityCsv(tExport, [{ createdAt: new Date("2026-07-04T08:00:00Z"), actorType: "admin", actorLabel: "Léa", action: "member.updated", entityType: "Member", entityId: "m1", changes: { tags: { from: [], to: ["bar"] } } }], "Europe/Zurich")
     expect(csv.split("\r\n")[1]).toBe('04/07/2026 10:00;Léa;admin;member.updated;Member;m1;"{""tags"":{""from"":[],""to"":[""bar""]}}"')
   })
 })

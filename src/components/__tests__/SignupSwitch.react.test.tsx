@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 import SignupSwitch from "../super-admin/SignupSwitch"
-import { NETWORK_ERROR } from "@/lib/use-submit"
+import requestErrors from "../../../messages/fr/workspace/request-errors.json"
 
 describe("SignupSwitch (#810)", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -56,7 +56,7 @@ describe("SignupSwitch (#810)", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")))
     render(<SignupSwitch initial={{ open: true, closedBy: null }} />)
     fireEvent.click(screen.getByRole("button", { name: "Fermer les inscriptions" }))
-    await screen.findByText(NETWORK_ERROR)
+    await screen.findByText(requestErrors.network)
     expect(screen.getByRole("button", { name: "Fermer les inscriptions" })).toBeInTheDocument()
   })
 })

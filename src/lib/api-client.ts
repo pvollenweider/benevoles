@@ -1,15 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Les contributeurs de benevol.app
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { GENERIC_ERROR } from "./use-submit"
-
 // `requestJson` in `src/lib/use-submit.ts` remains the existing submission helper used
 // by forms/actions with its own per-call fallback; `apiFetch` provides a shared typed
 // HTTP/JSON client with structured `ApiError` handling (`status`, `message`, `details`)
 // that can gradually replace or complement direct `fetch` calls without breaking existing callers.
 
 export interface ApiFetchOptions {
-  fallback?: string
+  /** Said when the answer has no sentence of its own. */
+  fallback: string
 }
 
 export class ApiError extends Error {
@@ -37,15 +36,15 @@ function parseBodySafely(rawText: string): unknown {
 
 export async function apiFetch<T = unknown>(
   input: RequestInfo | URL,
-  init?: RequestInit,
-  options?: ApiFetchOptions,
+  init: RequestInit | undefined,
+  options: ApiFetchOptions,
 ): Promise<T | undefined> {
   const res = await fetch(input, init)
   const parsed = parseBodySafely(await res.text())
 
   if (!res.ok) {
     const payload = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : undefined
-    const fallbackMessage = options?.fallback ?? GENERIC_ERROR
+    const fallbackMessage = options.fallback
     const apiMessage =
       typeof payload?.error === "string" && payload.error.trim() ? payload.error : fallbackMessage
     const details = payload ? ("details" in payload ? payload.details : payload) : undefined

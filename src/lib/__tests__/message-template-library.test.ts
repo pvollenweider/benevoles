@@ -3,6 +3,9 @@ import { LIBRARY_CATEGORIES, TEMPLATE_CATEGORIES } from "../message-template-cat
 import { LIBRARY_AUDIENCE_LABELS, LIBRARY_TEMPLATES, libraryByCategory, type LibraryTemplate } from "../message-template-library"
 import { splitPlaceholders, templateProblems, templateSchema, variablesIn, VARIABLES } from "../message-template"
 import { renderLibraryPreview, renderLibraryPreviews } from "../message-template-preview"
+import { textsOf } from "@/i18n/testing"
+
+const tVariables = textsOf("messageVariables")
 
 // The ready-made library (#1414).
 const byId = (id: string): LibraryTemplate => {
@@ -49,8 +52,8 @@ describe("message template library", () => {
 
   it("passes the variable rules for its suggested audience, and uses only known variables", () => {
     for (const template of LIBRARY_TEMPLATES) {
-      expect(templateProblems(template.subject, template.audience), `${template.id} subject`).toEqual([])
-      expect(templateProblems(template.body, template.audience), `${template.id} body`).toEqual([])
+      expect(templateProblems(tVariables, template.subject, template.audience), `${template.id} subject`).toEqual([])
+      expect(templateProblems(tVariables, template.body, template.audience), `${template.id} body`).toEqual([])
       for (const variable of [...variablesIn(template.subject), ...variablesIn(template.body)]) {
         expect(Object.keys(VARIABLES), `${template.id} uses ${variable}`).toContain(variable)
       }

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { problemText } from "@/lib/workload-policy-texts"
 import { personalLimitsLines, type PersonalLayers } from "@/lib/workload-personal"
 import { personalFormFrom, personalValuesFromForm, type PersonalFormState } from "@/lib/workload-policy-form"
@@ -29,6 +29,7 @@ const secondary = `min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py
  * removal, the next person's « Modifier », or « Ajouter des limites… ». Outcomes in the card's status.
  */
 export default function PersonalLimitsEditor({ eventId, event }: { eventId: string; event: Record<PersonalField, number> }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("workloadProtection")
   const texts: PersonalLimitsTexts = {
     field: Object.fromEntries(PERSONAL_FIELDS.map((f) => [f, t(`stricter.${f}`)])) as PersonalLimitsTexts["field"],
@@ -55,7 +56,7 @@ export default function PersonalLimitsEditor({ eventId, event }: { eventId: stri
       if (o.ok) { setRows(o.data.limits); setPeople(o.data.people) } else setRows([])
     })
     return () => { live = false }
-  }, [eventId])
+  }, [eventId, requestJson])
 
   function open(row: Row | null) {
     if (busy) return

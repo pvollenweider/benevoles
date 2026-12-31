@@ -11,7 +11,7 @@ import {
   ADMIN_ABSENCE_RANGE_ERRORS, absenceLastDay, absencesOverlap, checkAbsenceRange,
   type AbsenceRange, type AbsenceView,
 } from "@/lib/volunteer-absence"
-import { absenceLengthSummary, absenceSavingStatus, absencePreviewRange, absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
+import { absenceLengthSummary, absencePreviewRange, absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
 import AbsenceLineItem from "@/components/AbsenceLineItem"
 import DocTopicLink from "@/components/admin/DocTopicLink"
 import { MEMBER_ABSENCE_DOC_LINK, memberAbsenceConfirmWarning, memberAbsenceEffects, memberAbsenceEmailLine, memberAbsenceLine, memberAbsenceLineParts,
@@ -105,9 +105,9 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
   const fromValue = startedEdit && editing ? editing.fromDay : from
   // Settles before it is said: a native date field changes with every digit typed.
   useEffect(() => {
-    const id = setTimeout(() => setSummary(step.kind === "form" ? absenceLengthSummary({ fromDay: fromValue, untilDay: until }, today) : null), 700)
+    const id = setTimeout(() => setSummary(step.kind === "form" ? absenceLengthSummary(tAbsence, { fromDay: fromValue, untilDay: until }, today) : null), 700)
     return () => clearTimeout(id)
-  }, [fromValue, until, today, step.kind])
+  }, [fromValue, until, today, step.kind, tAbsence])
 
   function open(absence: AbsenceView | null) {
     if (busy) return
@@ -301,7 +301,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
         <ul role="list" className="mt-3 divide-y divide-gray-200 border-y border-gray-200">
           {absences.map((absence) => {
             const started = absenceStarted(absence, today)
-            const label = absenceRangeLabel(absence, today)
+            const label = absenceRangeLabel(tAbsence, absence, today)
             const asking = ending === absence.id
             const confirmId = `member-absence-confirm-${absence.id}`
             return (
@@ -422,7 +422,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
 
       {step.kind === "preview" && (
         <div className="mt-3 space-y-3">
-          <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900">{absencePreviewRange(step.range, today, step.absenceId !== null)}</p>
+          <p id={`${PREVIEW_TITLE_ID}-range`} className="text-sm font-semibold text-gray-900">{absencePreviewRange(tAbsence, step.range, today, step.absenceId !== null)}</p>
           <p id={`${PREVIEW_TITLE_ID}-effects`} className="text-sm text-gray-800">{memberAbsenceEffects(tAbsence, hasSeries)}</p>
           <h3 id={PREVIEW_TITLE_ID} tabIndex={-1} aria-describedby={`${PREVIEW_TITLE_ID}-range ${PREVIEW_TITLE_ID}-effects`} className="text-sm font-semibold text-gray-900 focus:outline-none">{tAbsence("previewTitle", { count: step.cancel.length })}</h3>
           {step.cancel.length > 0 && (
@@ -450,7 +450,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
             </button>
             <button type="button" onClick={back} aria-disabled={busy || undefined} className={quietButton}>{tAbsence("back")}</button>
           </div>
-          <p role="status" className="text-sm text-gray-700 empty:hidden">{busy ? absenceSavingStatus(step.cancel.length) : ""}</p>
+          <p role="status" className="text-sm text-gray-700 empty:hidden">{busy ? tAbsence("saving", { count: step.cancel.length }) : ""}</p>
         </div>
       )}
     </section>

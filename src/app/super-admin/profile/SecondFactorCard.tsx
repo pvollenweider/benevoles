@@ -11,7 +11,6 @@ import RecoveryCodesPanel, { secondaryButtonClass } from "@/components/second-fa
 import { useSubmit } from "@/lib/use-submit"
 import { useHydrated } from "@/lib/use-hydrated"
 import { codeDigits, RECOVERY_CODE_COUNT_SHOWN } from "@/lib/second-factor-display"
-import { SECOND_FACTOR_MESSAGES } from "@/lib/second-factor-copy"
 
 const inputClass = "w-full border border-gray-500 rounded-xl px-3 py-2 text-sm font-mono tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -24,6 +23,7 @@ type Props = { enabledLabel: string | null; recoveryCodesLeft: number; email: st
  */
 export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, email }: Props) {
   const t = useTranslations("operatorProfile")
+  const tAnswers = useTranslations("twoFactor")
   const id = useId()
   const hydrated = useHydrated()
   const { error, fail, reset, isInvalid, quiet, alertShown } = useSubmit()
@@ -57,7 +57,7 @@ export default function SecondFactorCard({ enabledLabel, recoveryCodesLeft, emai
       const res = await fetch("/api/super-admin/two-factor/recovery-codes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: digits }) })
       const data = await res.json().catch(() => ({})) as { error?: string; recoveryCodes?: string[] }
       if (!res.ok || !data.recoveryCodes) {
-        fail(data.error ?? SECOND_FACTOR_MESSAGES.invalidCode, "code", codeRef.current)
+        fail(data.error ?? tAnswers("answers.invalidCode"), "code", codeRef.current)
         codeRef.current?.select()
         return
       }

@@ -98,7 +98,7 @@ export default function EventMoreMenu({
           {EVENT_MENU_PAGES.map((p) => (
             <li key={p.path}>
               <Link href={eventHref(eventId, p.path)} className={ITEM} aria-current={pathname === eventHref(eventId, p.path) ? "page" : undefined}>
-                {p.label}
+                {t(`pages.${p.key}`)}
               </Link>
             </li>
           ))}

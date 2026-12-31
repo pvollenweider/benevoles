@@ -14,6 +14,7 @@ import { logEvent, SYSTEM_ACTOR } from "./event-log"
 import { orgTimeZone } from "./time-zone"
 import { pushDeviceCount, sendTargetedPush } from "./push"
 import { reportError } from "./report-error"
+import { frenchMessageVariables } from "@/lib/message-variables-answer"
 
 export type DispatchResult = { sent: number; skipped: number; failed: number }
 
@@ -104,7 +105,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
   const db = getOrgClient(sm.organizationId)
   const shiftAvailable = audience.kind !== "shift" ||
     !!(await db.shift.findFirst({ where: { id: audience.shiftId, eventId: event.id, status: { not: "cancelled" } }, select: { id: true } }))
-  const problems = sendProblems(`${sm.subject}\n${sm.message}`, audience.kind)
+  const problems = sendProblems(frenchMessageVariables, `${sm.subject}\n${sm.message}`, audience.kind)
   if (problems.length > 0) return skip(`texte à corriger (${problems.join(" ")})`)
 
   const build = await buildTargetedMessage(db, event, audience, sm.subject, sm.message)

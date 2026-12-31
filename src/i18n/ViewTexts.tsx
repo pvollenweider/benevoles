@@ -7,7 +7,7 @@ import { getLocale, getMessages } from "next-intl/server"
 import type { Messages } from "./messages"
 
 /** Texts any organiser page may show, whichever component is on it. */
-export const SHARED_ORGANISER_VIEWS = ["eventActions", "organiserCommon", "statusBadge"] as const satisfies readonly (keyof Messages)[]
+export const SHARED_ORGANISER_VIEWS = ["eventActions", "organiserCommon", "requestErrors", "statusBadge"] as const satisfies readonly (keyof Messages)[]
 
 /**
  * Gives the browser the texts of an organiser page's client components: only the views named here,

@@ -40,6 +40,32 @@
     "hiding": "Masquage…",
     "hide": "Masquer ces étapes",
     "done": "fait",
-    "optional": "facultatif"
+    "optional": "facultatif",
+    "steps": {
+      "organization": {
+        "label": "Personnaliser la page publique et la convention",
+        "hint": "Titre affiché aux bénévoles et texte de la convention qu'ils acceptent en s'inscrivant. Des valeurs par défaut existent."
+      },
+      "timeZone": {
+        "label": "Vérifier le fuseau horaire",
+        "hint": "Europe/Zurich par défaut. À changer seulement si vos événements ont lieu ailleurs."
+      },
+      "event": {
+        "label": "Créer votre premier événement",
+        "hint": "Titre, dates, lieu et message de confirmation. Il reste en brouillon, invisible du public."
+      },
+      "shifts": {
+        "label": "Définir les postes et les créneaux",
+        "hint": "Chaque créneau a un poste, un horaire et un nombre de places."
+      },
+      "publish": {
+        "label": "Publier l'événement",
+        "hint": "Depuis la page de l'événement, bouton « Publier » : les bénévoles peuvent alors s'inscrire."
+      },
+      "testSignup": {
+        "label": "Faire une inscription de test",
+        "hint": "Inscrivez-vous comme un bénévole pour vérifier le parcours et l'email reçu. Vous pourrez l'annuler ensuite."
+      }
+    }
   }
 }

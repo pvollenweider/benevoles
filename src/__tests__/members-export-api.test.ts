@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { csvDocument, csvLines, csvStart, memberCsvRow, MEMBERS_CSV_HEADER, membersCsv, type MemberExportRow } from "@/lib/data-export"
+import { csvDocument, csvLines, csvStart, memberCsvRow, membersCsvHeader, membersCsv, type MemberExportRow } from "@/lib/data-export"
 import { textsOf } from "@/i18n/testing"
 import emailLog from "../../messages/fr/communication/email-log.json"
+
+const tExport = textsOf("membersExport")
 
 // The members export, read and sent a batch of members at a time (#1369): the same file as one
 // read of everything, with more members than one batch.
@@ -83,7 +85,7 @@ describe("GET /api/admin/members/export", () => {
     // Header, 450 members (13 of the notes hold a line break inside quotes), final line end.
     expect(text.endsWith("\r\n")).toBe(true)
     expect(text.match(/membre\d+@example\.org/g)).toHaveLength(MEMBERS.filter((m) => m.email).length)
-    expect(lines[0]).toBe(`﻿${MEMBERS_CSV_HEADER.join(";")}`)
+    expect(lines[0]).toBe(`﻿${membersCsvHeader(tExport).join(";")}`)
     expect(text.indexOf("Nom 000")).toBeLessThan(text.indexOf("Nom 149"))
   })
 
@@ -116,7 +118,7 @@ describe("GET /api/admin/members/export", () => {
         eventTitle: r.event.title, localDay: r.localDay, status: r.status, dueAt: r.dueAt, sentAt: r.sentAt, ruleHours: 24,
       })),
     }))
-    expect(text).toBe(membersCsv(rows, ZONE))
+    expect(text).toBe(membersCsv(tExport, rows, ZONE))
   })
 
   it.each([0, 1, 200, 201, 400])("ends cleanly with %i members", async (count) => {
@@ -126,7 +128,7 @@ describe("GET /api/admin/members/export", () => {
       return all.slice(from, from + (args.take ?? all.length))
     })
     const { text } = await exportFile()
-    expect(text.startsWith(`\uFEFF${MEMBERS_CSV_HEADER.join(";")}\r\n`)).toBe(true)
+    expect(text.startsWith(`\uFEFF${membersCsvHeader(tExport).join(";")}\r\n`)).toBe(true)
     expect(text.endsWith("\r\n")).toBe(true)
     const expectedReads = Math.floor(count / 200) + 1
     expect(volunteerFindMany).toHaveBeenCalledTimes(expectedReads)
@@ -149,10 +151,10 @@ describe("the CSV in pieces", () => {
   })
 
   it("memberCsvRow has one cell per header column", () => {
-    const row = memberCsvRow({
+    const row = memberCsvRow(tExport, {
       firstName: "Aline", lastName: "Dubois", email: null, phone: null, tags: [], active: true, notes: null, birthDate: null,
       availabilityPeriods: [], availabilityNote: null, registrationCount: 0, createdAt: new Date("2026-03-01T10:00:00Z"),
     } as MemberExportRow, ZONE)
-    expect(row).toHaveLength(MEMBERS_CSV_HEADER.length)
+    expect(row).toHaveLength(membersCsvHeader(tExport).length)
   })
 })

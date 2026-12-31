@@ -28,17 +28,8 @@ export type LogoMimeType = (typeof LOGO_MIME_TYPES)[number]
 /** The file input's `accept`: a hint for the file picker, never trusted. */
 export const LOGO_ACCEPT = LOGO_MIME_TYPES.join(",")
 
-export const LOGO_HINT = "PNG ou JPEG, 2 Mo au plus. Le logo est réduit à 512 pixels de côté au plus. Il est affiché et imprimé sur fond blanc, souvent en noir et blanc : préférez une version foncée sur fond clair ou transparent."
-
-export const LOGO_ERRORS = {
-  empty: "Choisissez une image PNG ou JPEG.",
-  tooLarge: "Ce fichier dépasse 2 Mo. Réduisez l'image ou enregistrez-la en JPEG, puis réessayez.",
-  svg: "Les images SVG ne sont pas acceptées. Enregistrez votre logo en PNG ou en JPEG, puis réessayez.",
-  format: "Ce fichier n'est pas une image PNG ou JPEG. Enregistrez votre logo dans l'un de ces formats, puis réessayez.",
-  unreadable: "Cette image est illisible ou endommagée. Enregistrez-la à nouveau en PNG ou en JPEG, puis réessayez.",
-  tooManyPixels: "Cette image est trop grande (plus de 24 millions de pixels). Réduisez-la, puis réessayez.",
-  tooSmall: `Cette image est trop petite : au moins ${LOGO_MIN_SIDE} pixels de côté.`,
-} as const
+/** Why a logo is refused: a key of `logo.errors` in messages/fr/settings/org-settings.json. */
+export type LogoProblem = "empty" | "tooLarge" | "svg" | "format" | "unreadable" | "tooManyPixels" | "tooSmall"
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
@@ -61,26 +52,26 @@ export function looksLikeSvg(bytes: Uint8Array): boolean {
 }
 
 /**
- * The first check of an upload, before any decoding: size, then real type. Returns the refusal
- * message, or the sniffed type.
+ * The first check of an upload, before any decoding: size, then real type. Returns the reason
+ * of the refusal, or the sniffed type.
  */
-export function checkLogoUpload(bytes: Uint8Array): { ok: true; type: LogoMimeType } | { ok: false; error: string } {
-  if (bytes.length === 0) return { ok: false, error: LOGO_ERRORS.empty }
-  if (bytes.length > LOGO_MAX_UPLOAD_BYTES) return { ok: false, error: LOGO_ERRORS.tooLarge }
+export function checkLogoUpload(bytes: Uint8Array): { ok: true; type: LogoMimeType } | { ok: false; problem: LogoProblem } {
+  if (bytes.length === 0) return { ok: false, problem: "empty" }
+  if (bytes.length > LOGO_MAX_UPLOAD_BYTES) return { ok: false, problem: "tooLarge" }
   const type = sniffLogoType(bytes)
   if (type) return { ok: true, type }
-  return { ok: false, error: looksLikeSvg(bytes) ? LOGO_ERRORS.svg : LOGO_ERRORS.format }
+  return { ok: false, problem: looksLikeSvg(bytes) ? "svg" : "format" }
 }
 
 /**
  * A first check in the browser, from the file's declared type and size, before sending it. The
  * server checks again from the file's bytes (checkLogoUpload); an empty type is left to it.
  */
-export function logoFileProblem(file: { size: number; type: string } | null | undefined): string | null {
-  if (!file || file.size === 0) return LOGO_ERRORS.empty
-  if (file.type === "image/svg+xml") return LOGO_ERRORS.svg
-  if (file.type && !(LOGO_MIME_TYPES as readonly string[]).includes(file.type)) return LOGO_ERRORS.format
-  if (file.size > LOGO_MAX_UPLOAD_BYTES) return LOGO_ERRORS.tooLarge
+export function logoFileProblem(file: { size: number; type: string } | null | undefined): LogoProblem | null {
+  if (!file || file.size === 0) return "empty"
+  if (file.type === "image/svg+xml") return "svg"
+  if (file.type && !(LOGO_MIME_TYPES as readonly string[]).includes(file.type)) return "format"
+  if (file.size > LOGO_MAX_UPLOAD_BYTES) return "tooLarge"
   return null
 }
 

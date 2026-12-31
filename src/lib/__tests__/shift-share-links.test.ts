@@ -7,9 +7,9 @@ import {
   parseShiftShareCode,
   shiftShareBooking,
   shiftShareLinkUrl,
-  shiftShareRegistrationsText,
   shiftShareView,
 } from "../shift-share-links"
+import { textsOf } from "@/i18n/testing"
 
 // Share link for one shift (#1386), decision (b): the shift must be open, not started and have a
 // free place; the event's window applies unless the link accepts after close, never before it opens.
@@ -145,10 +145,10 @@ describe("shiftShareView", () => {
   })
 })
 
-describe("shiftShareRegistrationsText", () => {
+describe("the sign-ups of a link", () => {
   it("counts the sign-ups the link brought, in French", () => {
-    expect(shiftShareRegistrationsText(0)).toBe("Aucune inscription par ce lien pour l'instant")
-    expect(shiftShareRegistrationsText(1)).toBe("1 inscription par ce lien")
-    expect(shiftShareRegistrationsText(4)).toBe("4 inscriptions par ce lien")
+    expect(textsOf("shareLink")("registrations", { count: 0 })).toBe("Aucune inscription par ce lien pour l'instant")
+    expect(textsOf("shareLink")("registrations", { count: 1 })).toBe("1 inscription par ce lien")
+    expect(textsOf("shareLink")("registrations", { count: 4 })).toBe("4 inscriptions par ce lien")
   })
 })

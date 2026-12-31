@@ -92,13 +92,13 @@ describe("eventTabs", () => {
 describe("eventSubNav", () => {
   it("lists the pages of a tab that groups several, the current one marked", () => {
     const nav = eventSubNav(`${B}/questions`, "e1")!
-    expect(nav.tabLabel).toBe("Paramètres")
-    expect(nav.links.map((l) => `${l.label}:${l.current ?? "-"}`)).toEqual(["Informations:-", "Questions:page", "Responsables de secteur:-"])
+    expect(nav.tab).toBe("settings")
+    expect(nav.links.map((l) => `${l.key}:${l.current ?? "-"}`)).toEqual(["edit:-", "questions:page", "sectorLeaders:-"])
   })
 
   it("a nested page marks its parent with true", () => {
     const nav = eventSubNav(`${B}/staffing/search`, "e1")!
-    expect(nav.links.find((l) => l.current)).toEqual({ label: "Où manque-t-il du monde ?", href: `${B}/staffing`, current: "true" })
+    expect(nav.links.find((l) => l.current)).toEqual({ key: "staffing", href: `${B}/staffing`, current: "true" })
   })
 
   it("nothing for single-page tabs, the overview, the review step and the menu pages", () => {
@@ -118,19 +118,19 @@ describe("eventPrimaryAction", () => {
   const p: PrimaryFacts = { ...facts, publicStatus: "draft", shiftCount: 0, isListed: true }
 
   it("empty draft: add shifts; draft with shifts: publish", () => {
-    expect(eventPrimaryAction(p)).toEqual({ kind: "link", label: "Ajouter des créneaux", href: `${B}/shifts`, path: "shifts" })
+    expect(eventPrimaryAction(p)).toEqual({ kind: "link", key: "addShifts", href: `${B}/shifts`, path: "shifts" })
     expect(eventPrimaryAction({ ...p, shiftCount: 3 })).toEqual({ kind: "publish", path: "review" })
   })
 
   it("published: share the link, or open « Jour J » in its window (the day before included)", () => {
     const pub = { ...p, publicStatus: "published", shiftCount: 3 }
-    expect(eventPrimaryAction(pub)).toMatchObject({ label: "Partager le lien", href: `${B}/share` })
-    expect(eventPrimaryAction({ ...pub, today: "2026-07-03" })).toMatchObject({ label: "Ouvrir le jour J", href: `${B}/day-of` })
-    expect(eventPrimaryAction({ ...pub, today: "2026-07-05" })).toMatchObject({ label: "Ouvrir le jour J" })
+    expect(eventPrimaryAction(pub)).toMatchObject({ key: "shareLink", href: `${B}/share` })
+    expect(eventPrimaryAction({ ...pub, today: "2026-07-03" })).toMatchObject({ key: "openDayOf", href: `${B}/day-of` })
+    expect(eventPrimaryAction({ ...pub, today: "2026-07-05" })).toMatchObject({ key: "openDayOf" })
   })
 
   it("finished: the summary; archived: nothing", () => {
-    expect(eventPrimaryAction({ ...p, publicStatus: "published", shiftCount: 3, today: "2026-07-06" })).toMatchObject({ label: "Voir le résumé", href: `${B}/print#reports-summary` })
+    expect(eventPrimaryAction({ ...p, publicStatus: "published", shiftCount: 3, today: "2026-07-06" })).toMatchObject({ key: "readSummary", href: `${B}/print#reports-summary` })
     expect(eventPrimaryAction({ ...p, publicStatus: "archived", shiftCount: 3 })).toBeNull()
   })
 
@@ -162,17 +162,17 @@ describe("eventDatesLabel", () => {
 })
 
 describe("eventSubNav — Disponibilités (#1146)", () => {
-  const labels = (optional: { availability?: boolean }, path = "registrations") => eventSubNav(`/admin/events/e1/${path}`, "e1", optional)?.links.map((l) => l.label)
+  const labels = (optional: { availability?: boolean }, path = "registrations") => eventSubNav(`/admin/events/e1/${path}`, "e1", optional)?.links.map((l) => l.key)
   it("lists « Disponibilités » only for an event that collects availability", () => {
-    expect(labels({})).toEqual(["Inscriptions", "Invitations"])
-    expect(labels({ availability: true })).toEqual(["Inscriptions", "Invitations", "Disponibilités"])
+    expect(labels({})).toEqual(["registrations", "invitations"])
+    expect(labels({ availability: true })).toEqual(["registrations", "invitations", "availability"])
   })
   it("keeps it listed, as the current page, while on it", () => {
     const nav = eventSubNav("/admin/events/e1/availability", "e1")
-    expect(nav?.links.find((l) => l.label === "Disponibilités")?.current).toBe("page")
+    expect(nav?.links.find((l) => l.key === "availability")?.current).toBe("page")
   })
   it("shows « Affecter selon les disponibilités » (#1146, lot B) as part of « Disponibilités »", () => {
     const nav = eventSubNav("/admin/events/e1/availability/assign", "e1", { availability: true })
-    expect(nav?.links.find((l) => l.label === "Disponibilités")?.current).toBe("true")
+    expect(nav?.links.find((l) => l.key === "availability")?.current).toBe("true")
   })
 })

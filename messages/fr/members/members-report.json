@@ -30,5 +30,9 @@
     "rate": "Valeur estimée au taux de {rate}, fixé par l'association.",
     "generated": "Document établi le {generatedAt}."
   },
-  "print": "Imprimer"
+  "print": "Imprimer",
+  "days": "du {from} au {to}",
+  "periodLabel": "Du {from} au {to}",
+  "summary": "{events, plural, one {{events}\u00a0événement} other {{events}\u00a0événements}}, {volunteers, plural, one {{volunteers}\u00a0bénévole} other {{volunteers}\u00a0bénévoles différents}}, {planned} prévues dont {attested} attestées.",
+  "summaryWithValue": "{events, plural, one {{events}\u00a0événement} other {{events}\u00a0événements}}, {volunteers, plural, one {{volunteers}\u00a0bénévole} other {{volunteers}\u00a0bénévoles différents}}, {planned} prévues dont {attested} attestées. Valeur estimée des heures attestées : {value} ({rate})."
 }

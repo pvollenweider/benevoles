@@ -8,7 +8,6 @@ import {
   seriesActionText, seriesArrivalText, seriesCreatedText, seriesDateStateText, seriesPanelTexts, seriesPreviewSentence, seriesReminderDoneText, seriesReminderHelpText,
   seriesSlotText, seriesStopLabelText, seriesStoppedText, seriesStopSentence, seriesSummaryText, seriesTitleText,
 } from "../series-texts"
-import { OUTSIDE_VOLUNTEERING_LABEL } from "../outside-volunteering"
 import { rhythmIn } from "../rhythm-texts"
 import { frenchRhythm } from "../rhythm-answer"
 import { describeWeekdays, type MonthWeek, type Weekday } from "../shift-recurrence"
@@ -143,6 +142,6 @@ describe("the rhythm of a regular activity", () => {
   })
 
   it("names a place outside volunteering as the organiser does", () => {
-    expect(t("outsideVolunteering")).toBe(OUTSIDE_VOLUNTEERING_LABEL)
+    expect(t("outsideVolunteering")).toBe(textsOf("organiserCommon")("outsideVolunteering"))
   })
 })

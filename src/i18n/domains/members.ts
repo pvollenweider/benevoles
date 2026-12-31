@@ -11,6 +11,7 @@ import memberForm from "../../../messages/fr/members/member-form.json"
 import memberImport from "../../../messages/fr/members/member-import.json"
 import memberMerge from "../../../messages/fr/members/member-merge.json"
 import memberRecord from "../../../messages/fr/members/member-record.json"
+import membersExport from "../../../messages/fr/members/members-export.json"
 import members from "../../../messages/fr/members/members.json"
 import membersReport from "../../../messages/fr/members/members-report.json"
 
@@ -27,5 +28,6 @@ export const membersViews = {
   memberMerge,
   memberRecord,
   members,
+  membersExport,
   membersReport,
 }

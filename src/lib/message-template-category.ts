@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { fold } from "./text-fold"
 /**
  * Categories of message templates (#482, library #1414). The eleven library categories keep the
@@ -28,6 +29,29 @@ export const OTHER_CATEGORY = "Autres"
 export const TEMPLATE_CATEGORIES = [...LIBRARY_CATEGORIES, OTHER_CATEGORY] as const
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
 
+const CATEGORY_KEYS = {
+  "Recruter et compléter": "recruit",
+  "Accueil": "welcome",
+  "Infos pratiques": "practical",
+  "Tenue et matériel": "clothing",
+  "Cadre": "framework",
+  "Planning": "planning",
+  "Météo et imprévus": "weather",
+  "Jour J": "day",
+  "Ressources": "resources",
+  "Après": "after",
+  "Activités régulières": "series",
+  Autres: "other",
+} as const satisfies Record<TemplateCategory, string>
+
+/**
+ * The name of a category on screen. The database holds the French one (migration
+ * 20261122120000): it is the category's code, and an older value without a key is shown as it is.
+ */
+export function categoryName(t: ReturnType<typeof useTranslations<"messageVariables">>, category: string): string {
+  return Object.hasOwn(CATEGORY_KEYS, category) ? t(`categories.${CATEGORY_KEYS[category as TemplateCategory]}`) : category
+}
+
 /** Position of a category in the picker: library order, then « Autres », then anything unknown. */
 export function categoryRank(category: string): number {
   const i = (TEMPLATE_CATEGORIES as readonly string[]).indexOf(category)
@@ -53,11 +77,11 @@ export function groupTemplatesByCategory<T extends { category: string }>(templat
  * Templates matching every word of a search (name, subject or category, accents and case
  * ignored). An empty search returns everything, in the given order.
  */
-export function filterTemplates<T extends { name: string; subject: string; category: string }>(templates: readonly T[], query: string): T[] {
+export function filterTemplates<T extends { name: string; subject: string; category: string }>(templates: readonly T[], query: string, nameOf: (category: string) => string): T[] {
   const words = fold(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return [...templates]
   return templates.filter((template) => {
-    const haystack = fold(`${template.name} ${template.subject} ${template.category}`)
+    const haystack = fold(`${template.name} ${template.subject} ${nameOf(template.category)}`)
     return words.every((word) => haystack.includes(word))
   })
 }

@@ -7,7 +7,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { eventPublicUrl } from "@/lib/urls"
-import { isUnlistedPublic, UNLISTED_HINT, visibilityLabel } from "@/lib/event-visibility"
+import { isUnlistedPublic, visibilityKey } from "@/lib/event-visibility"
 import { liveRoleNames, loadAdminGroupLinks } from "@/lib/group-links-data"
 import EventShareLink from "@/components/admin/EventShareLink"
 import { registrantWordOf } from "@/lib/registrant-word"
@@ -29,6 +29,7 @@ const linkClass =
  */
 export default async function SharePage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("groupLinks")
+  const tActions = await getTranslations("eventActions")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -56,7 +57,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
 
       {isUnlistedPublic(event) && (
         <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">
-          {t.rich("page.unlisted", { visibility: visibilityLabel(event), hint: UNLISTED_HINT, strong: (chunks) => <strong>{chunks}</strong> })}
+          {t.rich("page.unlisted", { visibility: tActions(`visibility.${visibilityKey(event)}`), hint: tActions("visibility.unlistedHint"), strong: (chunks) => <strong>{chunks}</strong> })}
         </p>
       )}
 

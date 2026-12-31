@@ -5,7 +5,7 @@
 
 import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
 import { orderedPlaces, PLACE_NAME_MAX } from "@/lib/places"
 
@@ -32,6 +32,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
   setPlaces: React.Dispatch<React.SetStateAction<AdminPlace[]>>
   onAnnounce: (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const t = useTranslations("places")
   const ordered = orderedPlaces(places)
   const active = ordered.filter((p) => !p.archivedAt)

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { isFocusDropped } from "@/lib/focus-return"
-import { requestJson } from "@/lib/use-submit"
+import { useRequestJson } from "@/lib/use-submit"
 import {
   cleanTaskLabel, mergeTaskDraft, POSTE_TASK_LABEL_MAX, POSTE_TASKS_MAX, taskDraftChanged, taskListProblem,
   type PosteTaskRow, type TaskDraft,
@@ -41,6 +41,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
   onSaved:          (role: string, tasks: PosteTaskRow[]) => void
   onAnnounce:       (text: string) => void
 }) {
+  const requestJson = useRequestJson()
   const text = useTranslations("posteSettings")
   const { draft, pending } = value
   const busy = busyRole === role

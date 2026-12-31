@@ -41,6 +41,7 @@ const PRINT_STYLE = `
  */
 export default async function OrganisationReportPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const t = await getTranslations("membersReport")
+  const tShared = await getTranslations("organiserCommon")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const query = await searchParams
@@ -110,14 +111,14 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
           {logo && <OrgLogoImage logo={logo} organizationName={name} nameShownBeside maxWidth={180} maxHeight={64} tile={false} className="block mb-3 print:grayscale" />}
           <h1 id="report-title" className="text-2xl font-bold text-gray-900">{t("title")}</h1>
           <p className="text-sm text-gray-800 mt-2">{name}</p>
-          <p className="text-sm text-gray-800">{reportPeriodLabel(period.from, period.to)}.</p>
+          <p className="text-sm text-gray-800">{reportPeriodLabel(t, period.from, period.to)}.</p>
 
           {report.lines.length === 0 ? (
             <p className="text-sm text-gray-800 mt-4">{t("none")}</p>
           ) : (
             <>
               <p className="text-base text-gray-900 mt-4">
-                {reportSummary(report, rate ? { attested: money(report.total), rate: hourRateLabel(rate) } : null)}
+                {reportSummary(t, report, rate ? { attested: money(report.total), rate: hourRateLabel(tShared, rate) } : null)}
               </p>
               <div tabIndex={0} role="region" aria-labelledby="report-caption" className="overflow-x-auto print:overflow-visible mt-4 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                 <table className="w-full min-w-[52rem] print:min-w-0 text-sm border-collapse">
@@ -141,7 +142,7 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
                       <tr key={l.event.id} className="border-b border-gray-200 align-top">
                         <td className="py-1 pr-3 text-gray-900">{l.event.title}</td>
                         <td className="py-1 pr-3 text-gray-800">{l.event.location ?? ""}</td>
-                        <td className="py-1 pr-3 text-gray-800">{reportDaysLong(l.firstDay, l.lastDay)}</td>
+                        <td className="py-1 pr-3 text-gray-800">{reportDaysLong(t, l.firstDay, l.lastDay)}</td>
                         <td className="py-1 pr-3 text-right tabular-nums">{l.volunteers}</td>
                         <td className="py-1 pr-3 text-right tabular-nums">{l.shifts}</td>
                         <td className="py-1 pr-3 text-right tabular-nums">{l.participations}</td>
@@ -170,7 +171,7 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
                 <p>{t("notes.volunteers")}</p>
                 <p>{t("notes.attested")}</p>
                 {report.overlapAcrossEvents && <p>{t("notes.parallel")}</p>}
-                {rate && <p>{t("notes.rate", { rate: hourRateLabel(rate) })}</p>}
+                {rate && <p>{t("notes.rate", { rate: hourRateLabel(tShared, rate) })}</p>}
                 <p>{t("notes.generated", { generatedAt })}</p>
               </div>
             </>

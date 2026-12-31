@@ -27,7 +27,12 @@
     "sectors": "Secteurs, nouveaux événements",
     "beta": "Participation à la bêta",
     "none": "aucun",
-    "noWorkload": "aucune"
+    "noWorkload": "aucune",
+    "charterStatus": {
+      "custom": "personnalisée",
+      "default": "par défaut",
+      "none": "aucune"
+    }
   },
   "name": {
     "label": "Nom",
@@ -92,7 +97,17 @@
     "previewHint": "Aperçu avant envoi. L'image enregistrée sera réduite à 512 pixels de côté au plus.",
     "uploading": "Envoi…",
     "save": "Enregistrer le logo",
-    "remove": "Retirer le logo"
+    "remove": "Retirer le logo",
+    "fileHint": "PNG ou JPEG, 2 Mo au plus. Le logo est réduit à 512 pixels de côté au plus. Il est affiché et imprimé sur fond blanc, souvent en noir et blanc : préférez une version foncée sur fond clair ou transparent.",
+    "errors": {
+      "empty": "Choisissez une image PNG ou JPEG.",
+      "tooLarge": "Ce fichier dépasse 2 Mo. Réduisez l'image ou enregistrez-la en JPEG, puis réessayez.",
+      "svg": "Les images SVG ne sont pas acceptées. Enregistrez votre logo en PNG ou en JPEG, puis réessayez.",
+      "format": "Ce fichier n'est pas une image PNG ou JPEG. Enregistrez votre logo dans l'un de ces formats, puis réessayez.",
+      "unreadable": "Cette image est illisible ou endommagée. Enregistrez-la à nouveau en PNG ou en JPEG, puis réessayez.",
+      "tooManyPixels": "Cette image est trop grande (plus de 24 millions de pixels). Réduisez-la, puis réessayez.",
+      "tooSmall": "Cette image est trop petite : au moins {min} pixels de côté."
+    }
   },
   "workload": {
     "savedOn": "Enregistré : les nouveaux événements commenceront protégés, avec ces limites.",
@@ -120,7 +135,13 @@
     "currency": "Devise",
     "choose": "Choisir",
     "currencyHint": "Obligatoire si vous indiquez un taux.",
-    "savedOn": "Taux enregistré le {date} : {rate}."
+    "savedOn": "Taux enregistré le {date} : {rate}.",
+    "errors": {
+      "format": "Indiquez un montant positif, par exemple 28,50.",
+      "currency": "Choisissez la devise du taux horaire.",
+      "zero": "Le taux horaire doit être supérieur à zéro. Laissez le champ vide pour ne pas valoriser les heures.",
+      "tooHigh": "Le taux horaire ne peut pas dépasser {max} par heure."
+    }
   },
   "publicTitle": {
     "tooShort": "Le titre doit contenir au moins 2 caractères, ou rester vide pour utiliser « {title} ».",
