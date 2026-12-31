@@ -44,10 +44,10 @@ const invite = (id: string, over: object = {}) => ({ ...member, id, volunteerId:
 const question = (id: string, type: string) => ({ id, label: "mot", type, options: type === "choice" ? ["Bar", "Tri"] : [], required: true, roleName: null, answers: 2 })
 const infoPage = (id: string, displayOrder: number) => ({ id, slug: id, title: "mot", content: "mot", displayOrder, roleNames: ["Bar"] })
 const link = (id: string, name: string) => ({ id, code: id, name, roleNames: ["Bar"], missingRoles: ["Tri"], hideFull: true, url: "https://x.ch/fete", registrations: 2, people: 1 })
-const history = (id: string, over: object = {}) => ({ id, createdAt: day, authorName: "Alix", subject: "mot", message: "mot", audienceLabel: "Bar", recipientCount: 3, delivery: { sent: 1, failed: 2, pending: 0 }, push: null, retryable: 1, scheduledFor: day, ...over })
+const history = (id: string, over: object = {}) => ({ id, createdAt: day, authorName: "Alix", subject: "mot", message: "mot", audienceLabel: "Bar", recipientCount: 3, delivery: { sent: 1, failed: 2, pending: 0 }, push: { pushRequested: true, pushDevices: 3, pushSent: 1, pushFailed: 1 }, retryable: 1, scheduledFor: day, ...over })
 const batch = {
-  id: "b1", kind: "member_invite", kindLabel: "Bar", eventId: "e1", eventTitle: "mot", createdAt: day, actorLabel: "Alix",
-  delivery: { recipients: 3, sent: 1, heldSent: 0, failed: 2, pending: 0 }, deliveryLabel: "mot", heldSentence: null, targetedMessageId: "h1", failedInOutbox: 2, inOutbox: 3,
+  id: "b1", kind: "member_invite", eventId: "e1", eventTitle: "mot", createdAt: day, actorName: "Alix", actorDeleted: false,
+  delivery: { recipients: 3, sent: 1, heldSent: 1, heldNow: 2, maxHeldWaitSec: 185, failed: 2, pending: 0, cancelled: 1 }, targetedMessageId: "h1", failedInOutbox: 2, inOutbox: 3,
 }
 const preview = { state: "scheduled", reason: null, detail: null, ruleId: "r1", dueAt: "2031-06-12T06:00:00.000Z", localDay: "2031-06-12", recipientCount: 14, shiftCount: 22 }
 const row = (answer: string, kind: string) => ({ answer, kind, confirmed: 1, waiting: 0 })

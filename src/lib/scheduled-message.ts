@@ -3,7 +3,7 @@
 
 import { dateText } from "@/lib/dates"
 import { z } from "zod"
-import { messageSchema, type Audience } from "./targeted-message"
+import { messageSchema, type Audience, type TargetedMessageTexts } from "./targeted-message"
 import { localDateTimeToUtc } from "./time-zone"
 import type { SCHEDULED_MESSAGE_STATUSES } from "./statuses"
 
@@ -50,29 +50,29 @@ export type ScheduleProblem = { field: "date" | "time"; message: string }
  * (on the date when the day is gone, on the time when it is today), then too far ahead. The same
  * rule runs in the form and in the route.
  */
-export function scheduleProblem(input: { date: string; time: string }, timeZone: string, now: Date): ScheduleProblem | null {
+export function scheduleProblem(t: TargetedMessageTexts, input: { date: string; time: string }, timeZone: string, now: Date): ScheduleProblem | null {
   const date = input.date.trim()
   const time = input.time.trim()
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00Z`).getTime())) return { field: "date", message: "Indiquez la date d'envoi." }
-  if (!/^\d{2}:\d{2}$/.test(time) || Number(time.slice(0, 2)) > 23 || Number(time.slice(3)) > 59) return { field: "time", message: "Indiquez l'heure d'envoi." }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00Z`).getTime())) return { field: "date", message: t("problem.dateMissing") }
+  if (!/^\d{2}:\d{2}$/.test(time) || Number(time.slice(0, 2)) > 23 || Number(time.slice(3)) > 59) return { field: "time", message: t("problem.timeMissing") }
   const today = localNow(now, timeZone)
-  if (date < today.date) return { field: "date", message: "Cette date est passée : choisissez aujourd'hui ou un jour à venir." }
+  if (date < today.date) return { field: "date", message: t("problem.datePast") }
   const at = scheduledInstant(date, time, timeZone)
   if (at.getTime() <= now.getTime()) {
-    return { field: "time", message: `Cette heure est passée : choisissez une heure après ${today.time} (heure de ${timeZone}).` }
+    return { field: "time", message: t("problem.timePast", { time: today.time, zone: timeZone }) }
   }
   if (at.getTime() > now.getTime() + SCHEDULE_MAX_DAYS * 24 * 3600 * 1000) {
-    return { field: "date", message: `Programmez l'envoi au plus ${SCHEDULE_MAX_DAYS} jours à l'avance.` }
+    return { field: "date", message: t("problem.tooFar", { days: String(SCHEDULE_MAX_DAYS) }) }
   }
   return null
 }
 
 /** « lundi 20 octobre à 18:00 », the year only when it isn't the current one. */
-export function formatScheduledFor(at: Date, timeZone: string, now: Date): string {
+export function formatScheduledFor(t: TargetedMessageTexts, at: Date, timeZone: string, now: Date): string {
   const year = (d: Date) => dateText(d, "fr", { timeZone, year: "numeric" })
   const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long", ...(year(at) !== year(now) ? { year: "numeric" } : {}) })
   const hour = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `${day} à ${hour}`
+  return t("when", { day, time: hour })
 }
 
 /**
@@ -89,22 +89,27 @@ export function isDue(row: { status: string; scheduledFor: Date; claimedAt: Date
  * Why a due message is not sent, or null to send it: the event archived, the chosen shift gone or
  * cancelled, nobody left in the audience. Never falls back to another audience.
  */
-export function skipReason(f: { eventStatus: string; audience: Audience; shiftAvailable: boolean; recipients: number; sectorGone?: boolean }): string | null {
-  if (f.eventStatus === "archived") return "l'événement est archivé"
-  if (f.audience.kind === "shift" && !f.shiftAvailable) return "le créneau choisi a été supprimé ou annulé"
-  if (f.audience.kind === "sector" && f.sectorGone) return "le secteur choisi a été archivé"
-  if (f.recipients === 0) return "personne à qui écrire dans cette sélection au moment de l'envoi"
+export function skipReason(t: TargetedMessageTexts, f: { eventStatus: string; audience: Audience; shiftAvailable: boolean; recipients: number; sectorGone?: boolean }): string | null {
+  if (f.eventStatus === "archived") return t("skip.archived")
+  if (f.audience.kind === "shift" && !f.shiftAvailable) return t("skip.shiftGone")
+  if (f.audience.kind === "sector" && f.sectorGone) return t("skip.sectorGone")
+  if (f.recipients === 0) return t("skip.nobody")
   return null
 }
 
+function cancelledText(t: TargetedMessageTexts, date: string | null, name: string | null): string {
+  if (date) return name ? t("state.cancelledOnBy", { date, name }) : t("state.cancelledOn", { date })
+  return name ? t("state.cancelledBy", { name }) : t("state.cancelled")
+}
+
 /** The state line of a scheduled message in the list. */
-export function scheduledStateLabel(row: { status: string; skipReason: string | null; cancelledAt: Date | null; cancelledByName: string | null }, fmt: (d: Date) => string): string {
+export function scheduledStateLabel(t: TargetedMessageTexts, row: { status: string; skipReason: string | null; cancelledAt: Date | null; cancelledByName: string | null }, fmt: (d: Date) => string): string {
   switch (row.status) {
-    case "scheduled": return "Programmé, pas encore parti"
-    case "sending": return "Envoi en cours"
-    case "sent": return "Parti"
-    case "cancelled": return `Annulé${row.cancelledAt ? ` le ${fmt(row.cancelledAt)}` : ""}${row.cancelledByName ? `, par ${row.cancelledByName}` : ""}`
-    case "skipped": return `Non envoyé : ${row.skipReason ?? "raison inconnue"}`
+    case "scheduled": return t("state.scheduled")
+    case "sending": return t("state.sending")
+    case "sent": return t("state.sent")
+    case "cancelled": return cancelledText(t, row.cancelledAt && fmt(row.cancelledAt), row.cancelledByName)
+    case "skipped": return t("state.skipped", { reason: row.skipReason ?? t("state.unknownReason") })
     default: return row.status
   }
 }

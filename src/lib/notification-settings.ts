@@ -51,11 +51,8 @@ export function parseNotificationSettings(stored: unknown): NotificationSettings
   return parsed.success ? parsed.data : DEFAULT_NOTIFICATION_SETTINGS
 }
 
-export const REMINDER_LABELS = {
-  j2: { label: "Rappel J-2", help: "Deux jours avant le premier créneau du jour." },
-  j1: { label: "Rappel J-1", help: "La veille du premier créneau du jour." },
-  dd: { label: "Rappel du jour", help: "Deux à quatre heures avant le premier créneau du jour." },
-} as const
+/** The three usual reminders; their names are in the texts of each view (« Rappel J-2 »…). */
+export const REMINDER_KEYS = ["j2", "j1", "dd"] as const
 
 export type ReminderKey = keyof NotificationSettings["reminders"]
 
@@ -90,17 +87,4 @@ export function mergeNotificationSettings(current: NotificationSettings, patch: 
     withdrawalAdminEmail: patch.withdrawalAdminEmail ?? current.withdrawalAdminEmail,
     addressesToVerifyAdminEmail: patch.addressesToVerifyAdminEmail ?? current.addressesToVerifyAdminEmail,
   }
-}
-
-/** One sentence for the settings page. */
-export function notificationSummary(s: NotificationSettings, replyToEmail: string | null): string {
-  const on = (Object.keys(s.reminders) as ReminderKey[]).filter((k) => s.reminders[k]).map((k) => REMINDER_LABELS[k].label)
-  const parts = [
-    on.length === 0 ? "Aucun rappel automatique." : on.length === 3 ? "Les trois rappels sont envoyés." : `Rappels envoyés : ${on.join(", ")}.`,
-    s.signupAdminEmail ? "Les organisateurs reçoivent un email à chaque inscription et quand un bénévole modifie ses réponses." : "Pas d'email aux organisateurs à l'inscription ni quand un bénévole modifie ses réponses.",
-    s.withdrawalAdminEmail ? "Les organisateurs et les responsables de poste reçoivent un email à chaque désistement." : "Pas d'email aux organisateurs ni aux responsables de poste en cas de désistement.",
-    s.addressesToVerifyAdminEmail ? "Les organisateurs reçoivent un résumé quotidien si des adresses sont à vérifier." : "Pas de résumé quotidien des adresses à vérifier.",
-    replyToEmail ? `Les réponses des bénévoles arrivent à ${replyToEmail}.` : "Les réponses des bénévoles arrivent à l'adresse par défaut de la plateforme.",
-  ]
-  return parts.join(" ")
 }

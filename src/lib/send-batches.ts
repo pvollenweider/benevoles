@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { plural } from "./plural"
+import type { useTranslations } from "next-intl"
+import { textForCode } from "./text-for-code"
 
 /**
  * Bulk send history (#1101): one SendBatch per batch of emails sent at once from an event, and
@@ -19,21 +20,10 @@ export const SEND_BATCHES_ANCHOR = "envois-groupes"
 export const SEND_BATCH_KINDS = ["member_invite", "invite_reminder", "manual_reminder", "targeted_message", "scheduled_message", "open_shifts", "replacement_call", "availability_request", "availability_reminder"] as const
 export type SendBatchKind = (typeof SEND_BATCH_KINDS)[number]
 
-const KIND_LABELS: Record<SendBatchKind, string> = {
-  member_invite: "Invitations",
-  invite_reminder: "Relance des invités sans réponse",
-  manual_reminder: "Rappel aux inscrits",
-  targeted_message: "Message aux bénévoles",
-  scheduled_message: "Message programmé",
-  open_shifts: "Créneaux à compléter",
-  replacement_call: "Appel aux remplaçants",
-  availability_request: "Demande de disponibilités",
-  availability_reminder: "Relance des disponibilités sans réponse",
-}
+/** The texts of the bulk sends (view `sendBatches`). */
+type Texts = ReturnType<typeof useTranslations<"sendBatches">>
 
-export function sendBatchKindLabel(kind: string): string {
-  return KIND_LABELS[kind as SendBatchKind] ?? "Envoi groupé"
-}
+export const sendBatchKindLabel = (t: Texts, kind: string) => textForCode(t, "kinds", kind) ?? t("kinds.other")
 
 /** The message kinds: their subject and text are in « Messages envoyés », not repeated here. */
 export function isMessageKind(kind: string): boolean {
@@ -118,26 +108,24 @@ export function batchCountsToFreeze(rows: (BatchRow & { sendBatchId: string | nu
 }
 
 /** « 118 envoyés, 1 en échec, 1 annulé, 2 en attente », zero parts left out (« Aucun email parti » if all zero). */
-export function batchDeliveryLabel(d: BatchDelivery): string {
+export function batchDeliveryLabel(t: Texts, d: BatchDelivery): string {
   const parts = [
-    d.sent > 0 ? plural(d.sent, "envoyé", "envoyés") : null,
-    d.pending > 0 ? `${d.pending} en attente` : null,
-    d.failed > 0 ? `${d.failed} en échec` : null,
-    d.cancelled > 0 ? plural(d.cancelled, "annulé", "annulés") : null,
+    d.sent > 0 ? t("delivery.sent", { count: d.sent }) : null,
+    d.pending > 0 ? t("delivery.pending", { count: d.pending }) : null,
+    d.failed > 0 ? t("delivery.failed", { count: d.failed }) : null,
+    d.cancelled > 0 ? t("delivery.cancelled", { count: d.cancelled }) : null,
   ].filter(Boolean)
-  return parts.length > 0 ? parts.join(", ") : "Aucun email parti"
+  return parts.length > 0 ? parts.join(", ") : t("delivery.none")
 }
 
 /** « moins d'une minute », « une minute », « 12 minutes », « 2 heures », « 1 jour ». */
-export function waitText(sec: number): string {
-  if (sec < 45) return "moins d'une minute"
-  if (sec < 90) return "une minute"
+export function waitText(t: Texts, sec: number): string {
+  if (sec < 45) return t("wait.moment")
+  if (sec < 90) return t("wait.minute")
   const min = Math.round(sec / 60)
-  if (min < 60) return `${min} minutes`
+  if (min < 60) return t("wait.minutes", { count: min })
   const h = Math.round(sec / 3600)
-  if (h < 24) return h === 1 ? "une heure" : `${h} heures`
-  const days = Math.round(sec / 86400)
-  return days === 1 ? "un jour" : `${days} jours`
+  return h < 24 ? t("wait.hours", { count: h }) : t("wait.days", { count: Math.round(sec / 86400) })
 }
 
 /**
@@ -145,38 +133,27 @@ export function waitText(sec: number): string {
  * une minute avant de partir, à cause du plafond d'envoi. » The wait is measured from the first
  * time the limit held the email to its departure.
  */
-export function heldSentence(d: BatchDelivery): string | null {
+export function heldSentence(t: Texts, d: BatchDelivery): string | null {
   const out: string[] = []
-  if (d.heldSent > 0) {
-    const wait = waitText(d.maxHeldWaitSec)
-    out.push(d.heldSent === 1
-      ? `1 email a attendu ${wait} avant de partir, à cause du plafond d'envoi.`
-      : `${d.heldSent} emails ont attendu jusqu'à ${wait} avant de partir, à cause du plafond d'envoi.`)
-  }
-  if (d.heldNow > 0) {
-    out.push(d.heldNow === 1
-      ? "1 email attend son tour à cause du plafond d'envoi : il partira dès que le plafond le permet."
-      : `${d.heldNow} emails attendent leur tour à cause du plafond d'envoi : ils partiront dès que le plafond le permet.`)
-  }
+  if (d.heldSent > 0) out.push(t("held.sent", { count: d.heldSent, wait: waitText(t, d.maxHeldWaitSec) }))
+  if (d.heldNow > 0) out.push(t("held.waiting", { count: d.heldNow }))
   return out.length > 0 ? out.join(" ") : null
 }
 
 /** What the activity log shows of a batch (#1101), computed when the log is read. */
 export type ActivityBatch = {
-  kindLabel: string
+  kind: string
   eventId: string
   eventTitle: string
-  /** « 120 destinataires, 118 envoyés, 2 en attente ». */
-  summary: string
-  heldSentence: string | null
+  delivery: BatchDelivery
 }
 
 /** « 120 destinataires, 118 envoyés, 2 en attente », the delivery as it is now. */
-export function batchSummary(d: BatchDelivery): string {
-  return `${recipientsText(d.recipients)}, ${batchDeliveryLabel(d)}`
+export function batchSummary(t: Texts, d: BatchDelivery): string {
+  return t("summary", { recipients: recipientsText(t, d.recipients), delivery: batchDeliveryLabel(t, d) })
 }
 
 /** « 120 destinataires ». */
-export function recipientsText(n: number): string {
-  return plural(n, "destinataire", "destinataires")
+export function recipientsText(t: Texts, n: number): string {
+  return t("recipients", { count: n })
 }

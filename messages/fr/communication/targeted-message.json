@@ -1,0 +1,37 @@
+{
+  "audience": {
+    "event": "tous les bénévoles inscrits",
+    "others": "les bénévoles des « {label} »",
+    "sector": "les bénévoles du secteur « {sector} »",
+    "role": "les bénévoles du poste « {poste} »",
+    "shift": "les bénévoles du créneau {shift}",
+    "waitlist": "les personnes en liste d'attente",
+    "invited": "les invités sans créneau confirmé",
+    "gone": "à choisir : la sélection de l'assistant n'existe plus"
+  },
+  "when": "{day} à {time}",
+  "problem": {
+    "dateMissing": "Indiquez la date d'envoi.",
+    "timeMissing": "Indiquez l'heure d'envoi.",
+    "datePast": "Cette date est passée : choisissez aujourd'hui ou un jour à venir.",
+    "timePast": "Cette heure est passée : choisissez une heure après {time} (heure de {zone}).",
+    "tooFar": "Programmez l'envoi au plus {days} jours à l'avance."
+  },
+  "state": {
+    "scheduled": "Programmé, pas encore parti",
+    "sending": "Envoi en cours",
+    "sent": "Parti",
+    "cancelled": "Annulé",
+    "cancelledOn": "Annulé le {date}",
+    "cancelledBy": "Annulé, par {name}",
+    "cancelledOnBy": "Annulé le {date}, par {name}",
+    "skipped": "Non envoyé : {reason}",
+    "unknownReason": "raison inconnue"
+  },
+  "skip": {
+    "archived": "l'événement est archivé",
+    "shiftGone": "le créneau choisi a été supprimé ou annulé",
+    "sectorGone": "le secteur choisi a été archivé",
+    "nobody": "personne à qui écrire dans cette sélection au moment de l'envoi"
+  }
+}

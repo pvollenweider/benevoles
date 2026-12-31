@@ -2,5 +2,31 @@
   "kind": "(email «\u00a0{kind}\u00a0»)",
   "named": ": plafonds d'envoi",
   "title": "Plafonds d'envoi atteints",
-  "intro": "Les {days} derniers jours. Un email retenu part à la fin de la période du plafond (minute ou jour) ; un email refusé n'est pas parti. {zone}"
+  "intro": "Les {days} derniers jours. Un email retenu part à la fin de la période du plafond (minute ou jour) ; un email refusé n'est pas parti. {zone}",
+  "limits": {
+    "org_per_minute": "Plafond par minute de l'organisation",
+    "org_per_day": "Plafond par jour de l'organisation",
+    "org_bulk_per_day": "Plafond par jour des envois en masse (messages, invitations, rappels, créneaux à compléter)",
+    "org_bulk_per_day_unreviewed": "Plafond réduit par jour des envois en masse, espace validé automatiquement pas encore relu",
+    "org_account_per_day": "Plafond par jour des emails de compte organisateur",
+    "global_per_minute": "Plafond par minute de toute la plateforme",
+    "recipient_per_hour": "Trop de demandes publiques pour une même adresse en une heure",
+    "signup_per_hour": "Trop de demandes d'inscription sur la plateforme en une heure"
+  },
+  "otherLimit": "Plafond {limit}",
+  "held": "{count, plural, one {{count} email retenu} other {{count} emails retenus}}",
+  "refused": "{count, plural, one {{count} refusé} other {{count} refusés}}",
+  "queue": {
+    "none": "Plus aucun email retenu en attente",
+    "waiting": "{count, plural, one {{count} email retenu} other {{count} emails retenus}} encore en attente"
+  },
+  "when": {
+    "moment": "{day} à {time}",
+    "range": "{day} de {start} à {end}",
+    "days": "du {fromDay} à {fromTime} au {untilDay} à {untilTime}"
+  },
+  "zone": "Heures de {city}.",
+  "truncated": "Seuls les relevés les plus récents sont montrés.",
+  "platform": "Plateforme (emails sans organisation)",
+  "deletedOrg": "Organisation supprimée"
 }

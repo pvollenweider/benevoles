@@ -99,14 +99,9 @@ export function shiftDeclineState(input: {
  * The day of an answer: a real instant, read in the organisation's zone (#1801), so an answer given
  * at 00:30 in Zurich is not dated the day before.
  */
-function answerDay(declinedAt: DateLike, timeZone: string): string {
+export function answerDay(declinedAt: DateLike, timeZone: string): string {
   const d = declinedAt instanceof Date ? declinedAt : new Date(declinedAt)
   return dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
-}
-
-/** « A répondu non le 4 juillet 2026 », the reason the search list shows for that shift. */
-export function shiftDeclineReason(declinedAt: DateLike, timeZone = "UTC"): string {
-  return `A répondu non le ${answerDay(declinedAt, timeZone)}`
 }
 
 /** The sentence of a page or POST answer that cannot record anything, or null for an open shift. */

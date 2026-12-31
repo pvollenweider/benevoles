@@ -24,6 +24,9 @@ import {
   type ServerMetricFacts,
 } from "../server-metrics"
 import { loadServerMetrics } from "../server-metrics-data"
+import { textsOf } from "@/i18n/testing"
+
+const tHealth = textsOf("operatorHealth")
 
 // Super-admin health page (#1415): the pod's cgroup files, with a graceful « non disponible » when
 // they are absent (local dev, Docker Compose), and the wording of each figure.
@@ -71,35 +74,35 @@ describe("cgroup v2 parsing", () => {
 
 describe("server metric wording", () => {
   it("formats sizes, durations and percentages in French", () => {
-    expect(formatBytes(512 * 1024 * 1024)).toBe("512 Mo")
-    expect(formatBytes(1.5 * 1024 * 1024 * 1024)).toBe("1,5 Go")
-    expect(formatBytes(840)).toBe("840 o")
-    expect(formatMs(3.4)).toBe("3,4 ms")
-    expect(formatUptime(45)).toBe("45 s")
-    expect(formatUptime(12 * 60)).toBe("12 min")
-    expect(formatUptime(3 * 3600 + 20 * 60)).toBe("3 h 20 min")
-    expect(formatUptime(4 * 86_400)).toBe("4 jours")
-    expect(formatPercent(31.4)).toBe("31 %")
+    expect(formatBytes(tHealth, 512 * 1024 * 1024)).toBe("512 Mo")
+    expect(formatBytes(tHealth, 1.5 * 1024 * 1024 * 1024)).toBe("1,5 Go")
+    expect(formatBytes(tHealth, 840)).toBe("840 o")
+    expect(formatMs(tHealth, 3.4)).toBe("3,4 ms")
+    expect(formatUptime(tHealth, 45)).toBe("45 s")
+    expect(formatUptime(tHealth, 12 * 60)).toBe("12 min")
+    expect(formatUptime(tHealth, 3 * 3600 + 20 * 60)).toBe("3 h 20 min")
+    expect(formatUptime(tHealth, 4 * 86_400)).toBe("4 jours")
+    expect(formatPercent(tHealth, 31.4)).toBe("31 %")
   })
 
   it("never shows 60 seconds at the minute boundary (#1553)", () => {
-    expect(formatUptime(59.6)).toBe("1 min")
-    expect(formatUptime(59.4)).toBe("59 s")
-    expect(formatUptime(30.2)).toBe("30 s")
-    expect(formatUptime(90)).toBe("1 min")
-    expect(formatUptime(3600)).toBe("1 h")
-    expect(formatUptime(86_400)).toBe("1 jour")
+    expect(formatUptime(tHealth, 59.6)).toBe("1 min")
+    expect(formatUptime(tHealth, 59.4)).toBe("59 s")
+    expect(formatUptime(tHealth, 30.2)).toBe("30 s")
+    expect(formatUptime(tHealth, 90)).toBe("1 min")
+    expect(formatUptime(tHealth, 3600)).toBe("1 h")
+    expect(formatUptime(tHealth, 86_400)).toBe("1 jour")
   })
 
   it("reports every missing figure as unknown, never green", () => {
-    const items = assessServerMetrics(UNAVAILABLE_SERVER_METRICS)
+    const items = assessServerMetrics(tHealth, UNAVAILABLE_SERVER_METRICS)
     expect(items.map((item) => item.id)).toEqual(["server:memory", "server:cpu", "server:event-loop", "server:uptime", "server:database"])
     expect(items.every((item) => item.level === "unknown")).toBe(true)
     expect(items[0].detail).toContain("fichiers cgroup absents")
   })
 
   it("shows memory, CPU, event loop, uptime and database values with thresholds", () => {
-    const items = assessServerMetrics(facts())
+    const items = assessServerMetrics(tHealth, facts())
     expect(items.map((item) => item.level)).toEqual(["ok", "ok", "ok", "ok", "ok"])
     expect(items[0].detail).toBe("100 Mo sur 1 Go (9,8 %).")
     expect(items[1].detail).toBe("12 % d'un cœur (mesure sur 250 ms).")
@@ -107,47 +110,47 @@ describe("server metric wording", () => {
     expect(items[3].detail).toBe("En service depuis 3 jours.")
     expect(items[4].detail).toBe("512 Mo ; 18 connexions ouvertes.")
 
-    const memoryWarn = assessServerMetrics(facts({ memory: { currentBytes: 900 * 1024 * 1024, maxBytes: 1024 * 1024 * 1024, unlimited: false } }))[0]
+    const memoryWarn = assessServerMetrics(tHealth, facts({ memory: { currentBytes: 900 * 1024 * 1024, maxBytes: 1024 * 1024 * 1024, unlimited: false } }))[0]
     expect(memoryWarn.level).toBe("warn")
     expect(memoryWarn.detail).toContain("seuil d'alerte : 85 %")
-    const memoryError = assessServerMetrics(facts({ memory: { currentBytes: 990 * 1024 * 1024, maxBytes: 1024 * 1024 * 1024, unlimited: false } }))[0]
+    const memoryError = assessServerMetrics(tHealth, facts({ memory: { currentBytes: 990 * 1024 * 1024, maxBytes: 1024 * 1024 * 1024, unlimited: false } }))[0]
     expect(memoryError.level).toBe("error")
     expect(memoryError.detail).toContain("seuil critique : 95 %")
 
-    const cpuWarn = assessServerMetrics(facts({ cpuPercent: 75 }))[1]
+    const cpuWarn = assessServerMetrics(tHealth, facts({ cpuPercent: 75 }))[1]
     expect(cpuWarn.level).toBe("warn")
     expect(cpuWarn.detail).toContain("seuil d'alerte : 70 %")
-    const cpuError = assessServerMetrics(facts({ cpuPercent: 95 }))[1]
+    const cpuError = assessServerMetrics(tHealth, facts({ cpuPercent: 95 }))[1]
     expect(cpuError.level).toBe("error")
     expect(cpuError.detail).toContain("seuil critique : 90 %")
 
-    const loopWarn = assessServerMetrics(facts({ eventLoop: { meanMs: 60, maxMs: 300 } }))[2]
+    const loopWarn = assessServerMetrics(tHealth, facts({ eventLoop: { meanMs: 60, maxMs: 300 } }))[2]
     expect(loopWarn.level).toBe("warn")
     expect(loopWarn.detail).toContain("seuil d'alerte : 50 ms")
-    const loopError = assessServerMetrics(facts({ eventLoop: { meanMs: 250, maxMs: 900 } }))[2]
+    const loopError = assessServerMetrics(tHealth, facts({ eventLoop: { meanMs: 250, maxMs: 900 } }))[2]
     expect(loopError.level).toBe("error")
     expect(loopError.detail).toContain("seuil critique : 200 ms")
   })
 
   it("never calls a partial database reading ok", () => {
-    const partialSize = assessServerMetrics(facts({ database: { sizeBytes: null, connections: 18 } }))[4]
+    const partialSize = assessServerMetrics(tHealth, facts({ database: { sizeBytes: null, connections: 18 } }))[4]
     expect(partialSize.level).toBe("unknown")
     expect(partialSize.detail).toBe("Taille non disponible ; 18 connexions ouvertes.")
 
-    const partialConnections = assessServerMetrics(facts({ database: { sizeBytes: 512 * 1024 * 1024, connections: null } }))[4]
+    const partialConnections = assessServerMetrics(tHealth, facts({ database: { sizeBytes: 512 * 1024 * 1024, connections: null } }))[4]
     expect(partialConnections.level).toBe("unknown")
     expect(partialConnections.detail).toBe("512 Mo ; connexions non disponibles.")
   })
 
   it("uses a neutral reason when the whole measurement failed", () => {
-    const items = assessServerMetrics(FAILED_SERVER_METRICS)
+    const items = assessServerMetrics(tHealth, FAILED_SERVER_METRICS)
     expect(items.every((item) => item.level === "unknown")).toBe(true)
     expect(items.every((item) => item.detail === "Non disponible (mesure impossible).")).toBe(true)
     expect(items.some((item) => item.detail.includes("fichiers cgroup absents"))).toBe(false)
   })
 
   it("says when memory.max is max, without inventing a percentage", () => {
-    const item = assessServerMetrics(facts({ memory: { currentBytes: 200 * 1024 * 1024, maxBytes: null, unlimited: true } }))[0]
+    const item = assessServerMetrics(tHealth, facts({ memory: { currentBytes: 200 * 1024 * 1024, maxBytes: null, unlimited: true } }))[0]
     expect(item.level).toBe("ok")
     expect(item.detail).toBe("200 Mo utilisés ; aucune limite de mémoire appliquée au conteneur.")
   })
@@ -164,7 +167,7 @@ describe("loadServerMetrics", () => {
     expect(loaded.uptimeSeconds).toBeGreaterThan(0)
     expect(loaded.database).toEqual({ sizeBytes: 123_456, connections: 4 })
     expect(loaded.measurementFailed).toBe(false)
-    expect(assessServerMetrics(loaded)[0].detail).toContain("Non disponible")
+    expect(assessServerMetrics(tHealth, loaded)[0].detail).toContain("Non disponible")
   })
 
   it("reads memory.current, memory.max=max and two cpu.stat samples", async () => {

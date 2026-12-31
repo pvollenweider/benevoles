@@ -33,6 +33,7 @@ const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:
  */
 export default function ReplacementCallPanel({ eventId, shifts, poolSize, initialShiftId, timeZone }: Props) {
   const t = useTranslations("callReplacements")
+  const tFinder = useTranslations("findVolunteers")
   const router = useRouter()
   const id = useId()
   const [shiftId, setShiftId] = useState(initialShiftId ?? (shifts.length === 1 ? shifts[0].id : ""))
@@ -166,7 +167,7 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
               <option value="">{t("shift.choose")}</option>
               {[...byDay].map(([day, list]) => (
                 <optgroup key={day} label={day}>
-                  {list.map((s) => <option key={s.id} value={s.id}>{s.label}, {s.shortDay}, {s.hours}, {placesLeftLabel(s.placesLeft)}</option>)}
+                  {list.map((s) => <option key={s.id} value={s.id}>{s.label}, {s.shortDay}, {s.hours}, {placesLeftLabel(tFinder, s.placesLeft)}</option>)}
                 </optgroup>
               ))}
             </select>

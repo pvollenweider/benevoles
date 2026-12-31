@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest"
 import {
-  availabilityFit, candidateReasons, checkAllSelectable, exclusionSentence, findCandidates, openShiftLine, openShiftsHistory, overlapMinutes,
+  availabilityFit, candidateReasons, checkAllSelectable, exclusionSentence, findCandidates, overlapMinutes,
   selectedRecipients, shiftPeriods, type EventShiftRef, type OpenShift, type PoolMember,
 } from "../open-shifts"
+import { openShiftLine, openShiftsHistory } from "../open-shifts-answer"
 import { shiftsOverlap } from "../utils"
 import { render } from "../notifications/templates"
+import { textsOf } from "@/i18n/testing"
+
+const tFind = textsOf("findVolunteers")
 
 const ref = (id: string, date: string, startTime: string, endTime: string, roleName = "Bar"): EventShiftRef => ({ id, roleName, label: roleName, date, startTime, endTime })
 const open = (s: EventShiftRef, placesLeft = 2, reservedTags: string[] = []): OpenShift => ({ ...s, placesLeft, reservedTags })
@@ -88,7 +92,7 @@ describe("findCandidates", () => {
     const { candidates, excluded } = findCandidates({ ...base, shifts: [open(bar)] })
     expect(candidates.map((c) => c.member.id)).toEqual(["ana", "ovl", "sel", "zoe"])
     expect(excluded).toEqual({ inactive: 1, noEmail: 1, declined: 1, alreadyOnShifts: 1, reserved: 0, tooYoung: 0 })
-    expect(exclusionSentence(excluded)).toBe("Non proposés : 1 membre inactif, 1 membre sans email, 1 membre qui a répondu « pas disponible », 1 membre déjà inscrit sur ces créneaux.")
+    expect(exclusionSentence(tFind, excluded)).toBe("Non proposés : 1 membre inactif, 1 membre sans email, 1 membre qui a répondu « pas disponible », 1 membre déjà inscrit sur ces créneaux.")
   })
 
   it("shows declined members only when asked, marked as such", () => {
@@ -96,7 +100,7 @@ describe("findCandidates", () => {
     const dec = candidates.find((c) => c.member.id === "dec")!
     expect(dec.invite).toBe("declined")
     expect(excluded.declined).toBe(0)
-    expect(candidateReasons(dec, [open(bar)])).toContain("A répondu « pas disponible » à son invitation")
+    expect(candidateReasons(tFind, dec, [open(bar)])).toContain("A répondu « pas disponible » à son invitation")
   })
 
   it("shows « A répondu non le … » for that shift, keeps the person listed and selectable (#1303)", () => {
@@ -106,7 +110,7 @@ describe("findCandidates", () => {
     expect(ana.selectable).toBe(true)
     expect(ana.offer).toEqual(["bar"])
     expect(ana.declinedShifts).toEqual([{ shiftId: "bar", declinedAt: new Date("2026-06-20T10:00:00Z") }])
-    expect(candidateReasons(ana, [open(bar)]).some((r) => r.startsWith("A répondu non le 20 juin 2026"))).toBe(true)
+    expect(candidateReasons(tFind, ana, [open(bar)]).some((r) => r.startsWith("A répondu non le 20 juin 2026"))).toBe(true)
     // The event-level exclusion keeps its own counter: a per-shift answer excludes nobody.
     expect(excluded.declined).toBe(1)
   })
@@ -121,7 +125,7 @@ describe("findCandidates", () => {
     expect(ana.offer).toEqual([])
     expect(ana.fits.map((f) => f.status)).toEqual(["absent"])
     expect(ana.absences).toEqual([{ fromDay: "2026-07-04", untilDay: "2026-07-04", shiftIds: ["bar"] }])
-    expect(candidateReasons(ana, [open(bar)])).toContain("Absent le samedi 4 juillet : ce créneau ne lui sera pas proposé")
+    expect(candidateReasons(tFind, ana, [open(bar)])).toContain("Absent le samedi 4 juillet : ce créneau ne lui sera pas proposé")
     expect(checkAllSelectable(new Set(), candidates).has("ana")).toBe(false)
     expect(excluded.reserved + excluded.alreadyOnShifts + excluded.tooYoung).toBe(baseline.reserved + baseline.alreadyOnShifts + baseline.tooYoung)
   })
@@ -138,7 +142,7 @@ describe("findCandidates", () => {
     expect(ana.selectable).toBe(true)
     expect(ana.offer).toEqual(["bar"])
     expect(checkAllSelectable(new Set(), candidates).has("ana")).toBe(true)
-    expect(candidateReasons(ana, [open(bar), open(acc)])).toContain("Absent du dimanche 5 juillet au lundi 20 juillet : 1 des créneaux choisis ne lui sera pas proposé")
+    expect(candidateReasons(tFind, ana, [open(bar), open(acc)])).toContain("Absent du dimanche 5 juillet au lundi 20 juillet : 1 des créneaux choisis ne lui sera pas proposé")
     const others = candidates.filter((c) => c.member.id !== "ana")
     expect(others.every((c) => c.absences.length === 0)).toBe(true)
   })
@@ -147,7 +151,7 @@ describe("findCandidates", () => {
     const declines = [{ volunteerId: "ana", shiftId: "acc", declinedAt: new Date("2026-06-20T10:00:00Z") }]
     const { candidates } = findCandidates({ ...base, shifts: [open(bar)], declines })
     expect(candidates.find((c) => c.member.id === "ana")!.declinedShifts).toEqual([])
-    expect(candidateReasons(candidates.find((c) => c.member.id === "ana")!, [open(bar)]).some((r) => r.includes("A répondu non"))).toBe(false)
+    expect(candidateReasons(tFind, candidates.find((c) => c.member.id === "ana")!, [open(bar)]).some((r) => r.includes("A répondu non"))).toBe(false)
   })
 
   it("shows a member whose shift overlaps by a few minutes, marked, with nothing to offer them", () => {
@@ -156,7 +160,7 @@ describe("findCandidates", () => {
     expect(ovl.selectable).toBe(false)
     expect(ovl.offer).toEqual([])
     expect(ovl.fits[0]).toMatchObject({ status: "overlap", overlap: { minutes: 15, shift: { id: "early" } } })
-    expect(candidateReasons(ovl, [open(bar)]).join("\n")).toMatch(/Chevauchement : son inscription Bar .* a 15 min en commun avec ce créneau, qui ne lui sera pas proposé/)
+    expect(candidateReasons(tFind, ovl, [open(bar)]).join("\n")).toMatch(/Chevauchement : son inscription Bar .* a 15 min en commun avec ce créneau, qui ne lui sera pas proposé/)
   })
 
   it("still offers the other selected shifts to a member with an overlap", () => {
@@ -193,14 +197,14 @@ describe("findCandidates", () => {
     const { candidates, excluded } = findCandidates({ eventShifts, members: young, registrations: [], invites: [], shifts: [{ ...open(bar), minAge: 18 }] })
     expect(candidates.map((c) => c.member.id)).toEqual(["adult", "unk"])
     expect(excluded.tooYoung).toBe(1)
-    expect(exclusionSentence(excluded)).toBe("Non proposés : 1 membre sous l'âge minimum.")
+    expect(exclusionSentence(tFind, excluded)).toBe("Non proposés : 1 membre sous l'âge minimum.")
   })
 
   it("still offers another selected shift without minimum age to a younger member", () => {
     const kid = member("kid", { lastName: "Kid", birthDate: "2012-05-01" })
     const { candidates } = findCandidates({ eventShifts, members: [kid], registrations: [], invites: [], shifts: [{ ...open(bar), minAge: 18 }, open(acc)] })
     expect(candidates[0].offer).toEqual(["acc"])
-    expect(candidateReasons(candidates[0], [{ ...open(bar), minAge: 18 }, open(acc)]).join("\n")).toMatch(/âge minimum non atteint, pas proposé/)
+    expect(candidateReasons(tFind, candidates[0], [{ ...open(bar), minAge: 18 }, open(acc)]).join("\n")).toMatch(/âge minimum non atteint, pas proposé/)
   })
 
   it("filters on a tag, case-insensitively, before counting who was left out", () => {
@@ -218,17 +222,17 @@ describe("findCandidates", () => {
   it("says why each member is listed, from existing data, availability labelled indicative", () => {
     const { candidates } = findCandidates({ ...base, shifts: [open(bar)] })
     const ana = candidates.find((c) => c.member.id === "ana")!
-    expect(candidateReasons(ana, [open(bar)])).toEqual([
+    expect(candidateReasons(tFind, ana, [open(bar)])).toEqual([
       "Étiquettes : Bar",
       "Disponibilité générale (indicative) : Soir, compatible avec l'horaire de ce créneau",
       "Déjà invité à cet événement",
     ])
     const two = findCandidates({ ...base, shifts: [open(bar), open(acc)] }).candidates
-    expect(candidateReasons(two.find((c) => c.member.id === "ana")!, [open(bar), open(acc)])).toContain("Disponibilité générale (indicative) : Soir, compatible avec l'horaire de 1 des 2 créneaux choisis")
+    expect(candidateReasons(tFind, two.find((c) => c.member.id === "ana")!, [open(bar), open(acc)])).toContain("Disponibilité générale (indicative) : Soir, compatible avec l'horaire de 1 des 2 créneaux choisis")
     const noted = findCandidates({ ...base, members: [member("max", { availabilityPeriods: ["morning", "evening"], availabilityNote: "pas le dimanche" })], shifts: [open(bar)] }).candidates[0]
-    expect(candidateReasons(noted, [open(bar)])[0]).toBe("Disponibilité générale (indicative) : Matin, soir, « pas le dimanche », compatible avec l'horaire de ce créneau")
+    expect(candidateReasons(tFind, noted, [open(bar)])[0]).toBe("Disponibilité générale (indicative) : Matin, soir, « pas le dimanche », compatible avec l'horaire de ce créneau")
     const zoe = two.find((c) => c.member.id === "zoe")!
-    expect(candidateReasons(zoe, [open(bar), open(acc)])).toEqual(["Déjà inscrit à cet événement (1 créneau)", "Déjà sur Accueil, dim. 5 juil. : pas proposé à nouveau"])
+    expect(candidateReasons(tFind, zoe, [open(bar), open(acc)])).toEqual(["Déjà inscrit à cet événement (1 créneau)", "Déjà sur Accueil, dim. 5 juil. : pas proposé à nouveau"])
   })
 
   it("never keeps a selected member who can't be written to, nor an unknown id", () => {

@@ -11,14 +11,18 @@ import {
   groupAdminEmailCounts,
   groupAdminEmails,
 } from "../admin-emails-view"
-import { KIND_LABELS } from "../outbox-view"
+import emailLog from "../../../messages/fr/communication/email-log.json"
 import type { NotificationKind } from "../notifications/types"
+import { textsOf } from "@/i18n/testing"
+
+const tLog = textsOf("emailLog")
+const tOrg = textsOf("operatorOrg")
 
 const at = (iso: string, kind: string, outcome = "accepted_by_relay") => ({ kind, outcome, createdAt: new Date(iso) })
 
 describe("groupAdminEmails — day in the operator's zone", () => {
   it("puts a 23:30 UTC row on the next day in Zurich", () => {
-    const view = groupAdminEmails([
+    const view = groupAdminEmails(tLog, [
       at("2026-11-26T23:30:00Z", "admin_notification"),
       at("2026-11-26T10:00:00Z", "admin_notification"),
     ], "Europe/Zurich")
@@ -30,7 +34,7 @@ describe("groupAdminEmails — day in the operator's zone", () => {
   })
 
   it("keeps a 23:30 UTC row on the same day in UTC", () => {
-    const view = groupAdminEmails([at("2026-11-26T23:30:00Z", "admin_notification")], "UTC")
+    const view = groupAdminEmails(tLog, [at("2026-11-26T23:30:00Z", "admin_notification")], "UTC")
 
     expect(view.rows.map((r) => r.day)).toEqual(["2026-11-26"])
   })
@@ -38,7 +42,7 @@ describe("groupAdminEmails — day in the operator's zone", () => {
 
 describe("groupAdminEmails — kinds and outcomes", () => {
   it("groups by kind and counts every non-accepted outcome as refused or failed", () => {
-    const view = groupAdminEmails([
+    const view = groupAdminEmails(tLog, [
       at("2026-11-26T10:00:00Z", "admin_notification"),
       at("2026-11-26T11:00:00Z", "admin_notification", "rejected_permanent"),
       at("2026-11-26T12:00:00Z", "admin_notification", "failed_temporary"),
@@ -57,7 +61,7 @@ describe("groupAdminEmails — kinds and outcomes", () => {
   })
 
   it("orders days newest first, then the French label of the kind", () => {
-    const view = groupAdminEmails([
+    const view = groupAdminEmails(tLog, [
       at("2026-11-25T10:00:00Z", "admin_notification"),
       at("2026-11-27T10:00:00Z", "space_approved"),
       at("2026-11-27T11:00:00Z", "addresses_to_verify_summary"),
@@ -87,7 +91,7 @@ describe("groupAdminEmails — cap", () => {
   const days = (n: number) => Array.from({ length: n }, (_, i) => at(new Date(Date.UTC(2026, 0, 1 + i, 12)).toISOString(), "admin_notification"))
 
   it("keeps the latest 60 whole days and says more exist", () => {
-    const view = groupAdminEmails(days(ADMIN_EMAILS_MAX_ROWS + 1), "Europe/Zurich")
+    const view = groupAdminEmails(tLog, days(ADMIN_EMAILS_MAX_ROWS + 1), "Europe/Zurich")
 
     expect(view.rows).toHaveLength(ADMIN_EMAILS_MAX_ROWS)
     expect(view.rows[0].day).toBe("2026-03-02")
@@ -97,7 +101,7 @@ describe("groupAdminEmails — cap", () => {
   })
 
   it("does not flag exactly 60 rows", () => {
-    const view = groupAdminEmails(days(ADMIN_EMAILS_MAX_ROWS), "Europe/Zurich")
+    const view = groupAdminEmails(tLog, days(ADMIN_EMAILS_MAX_ROWS), "Europe/Zurich")
 
     expect(view.rows).toHaveLength(ADMIN_EMAILS_MAX_ROWS)
     expect(view.truncated).toBe(false)
@@ -105,7 +109,7 @@ describe("groupAdminEmails — cap", () => {
   })
 
   it("never cuts a day in the middle: stops before the day that would exceed the cap", () => {
-    const view = groupAdminEmails([
+    const view = groupAdminEmails(tLog, [
       at("2026-01-03T10:00:00Z", "admin_notification"),
       at("2026-01-03T11:00:00Z", "admin_invite"),
       at("2026-01-02T10:00:00Z", "admin_notification"),
@@ -120,7 +124,7 @@ describe("groupAdminEmails — cap", () => {
   })
 
   it("shows a single day larger than the cap whole", () => {
-    const view = groupAdminEmails([
+    const view = groupAdminEmails(tLog, [
       at("2026-01-03T10:00:00Z", "admin_notification"),
       at("2026-01-03T11:00:00Z", "admin_invite"),
       at("2026-01-03T12:00:00Z", "admin_welcome"),
@@ -136,13 +140,13 @@ describe("groupAdminEmails — cap", () => {
 
 describe("groupAdminEmails — empty", () => {
   it("returns no row and no truncation", () => {
-    expect(groupAdminEmails([], "Europe/Zurich")).toEqual({ rows: [], truncated: false, total: 0 })
+    expect(groupAdminEmails(tLog, [], "Europe/Zurich")).toEqual({ rows: [], truncated: false, total: 0 })
   })
 })
 
 describe("groupAdminEmailCounts", () => {
   it("merges per-day counts already aggregated by the database", () => {
-    const view = groupAdminEmailCounts([
+    const view = groupAdminEmailCounts(tLog, [
       { day: "2026-11-26", kind: "admin_notification", outcome: "accepted_by_relay", count: 2 },
       { day: "2026-11-26", kind: "admin_notification", outcome: "accepted_by_relay", count: 3 },
       { day: "2026-11-26", kind: "admin_notification", outcome: "rejected_permanent", count: 1 },
@@ -159,21 +163,21 @@ describe("groupAdminEmailCounts", () => {
 
 describe("dayZoneSentence", () => {
   it("names the zone as days, with the city only", () => {
-    expect(dayZoneSentence("Europe/Zurich")).toBe("Jours en heure de Zurich.")
-    expect(dayZoneSentence("America/New_York")).toBe("Jours en heure de New York.")
+    expect(dayZoneSentence(tOrg, "Europe/Zurich")).toBe("Jours en heure de Zurich.")
+    expect(dayZoneSentence(tOrg, "America/New_York")).toBe("Jours en heure de New York.")
   })
 })
 
 describe("classification of the notification kinds", () => {
-  it("puts every kind of KIND_LABELS in exactly one list", () => {
-    const kinds = Object.keys(KIND_LABELS) as NotificationKind[]
+  it("puts every kind of emailLog.kinds in exactly one list", () => {
+    const kinds = Object.keys(emailLog.kinds) as NotificationKind[]
     const admin = kinds.filter((k) => ADMIN_EMAIL_KINDS.has(k))
     const notAdmin = kinds.filter((k) => NOT_ADMIN_EMAIL_KINDS.has(k))
 
     expect([...admin, ...notAdmin].sort()).toEqual([...kinds].sort())
     expect(admin.filter((k) => NOT_ADMIN_EMAIL_KINDS.has(k))).toEqual([])
-    expect([...ADMIN_EMAIL_KINDS].filter((k) => !(k in KIND_LABELS))).toEqual([])
-    expect([...NOT_ADMIN_EMAIL_KINDS].filter((k) => !(k in KIND_LABELS))).toEqual([])
+    expect([...ADMIN_EMAIL_KINDS].filter((k) => !(k in emailLog.kinds))).toEqual([])
+    expect([...NOT_ADMIN_EMAIL_KINDS].filter((k) => !(k in emailLog.kinds))).toEqual([])
   })
 
   it("keeps the administrator kinds the owner requires, plus the organiser digests it missed", () => {

@@ -3,6 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { csvDocument, csvLines, csvStart, memberCsvRow, MEMBERS_CSV_HEADER, membersCsv, type MemberExportRow } from "@/lib/data-export"
+import { textsOf } from "@/i18n/testing"
+import emailLog from "../../messages/fr/communication/email-log.json"
 
 // The members export, read and sent a batch of members at a time (#1369): the same file as one
 // read of everything, with more members than one batch.
@@ -100,14 +102,14 @@ describe("GET /api/admin/members/export", () => {
 
   it("is the same file as the one built from a single read of everything", async () => {
     const { text } = await exportFile()
-    const { kindLabel, OUTCOME_LABEL_FR, REASON_LABEL_FR } = await import("@/lib/outbox-view")
+    const { kindLabel } = await import("@/lib/outbox-view")
     const rows: MemberExportRow[] = MEMBERS.map(({ _count, id, ...m }) => ({
       ...m,
       registrationCount: _count.registrations,
       deliveryOutcomes: OUTCOMES.filter((o) => o.volunteerId === id).map((o) => ({
-        date: o.createdAt, kind: kindLabel(o.kind),
-        outcome: (OUTCOME_LABEL_FR as Record<string, string>)[o.outcome] ?? o.outcome,
-        reason: o.reason ? ((REASON_LABEL_FR as Record<string, string>)[o.reason] ?? o.reason) : null,
+        date: o.createdAt, kind: kindLabel(textsOf("emailLog"), o.kind),
+        outcome: (emailLog.outcomes as Record<string, string>)[o.outcome] ?? o.outcome,
+        reason: o.reason ? ((emailLog.reasons as Record<string, string>)[o.reason] ?? o.reason) : null,
       })),
       charterAcceptedAt: ACCEPTANCES.find((a) => a.volunteerId === id)?.charterAcceptedAt ?? null,
       reminderOccurrences: REMINDERS.filter((r) => r.volunteerId === id).map((r) => ({

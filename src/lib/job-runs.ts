@@ -7,26 +7,26 @@ import { prisma } from "./prisma"
 /**
  * Heartbeats of the scheduled jobs (#383). Cron routes wrap their work in `recordJobRun`; the
  * backup CronJobs and the manual restore test post `heartbeat` through /api/cron/heartbeat.
- * One row per job, the latest state only.
+ * One row per job, the latest state only. Their names are in the health page's texts (`operatorHealth.jobs`).
  */
 
 export const JOBS = {
-  reminders: { label: "Rappels", maxAgeHours: 2 },
-  outbox: { label: "Envoi des emails en attente", maxAgeHours: 1 },
+  reminders: { maxAgeHours: 2 },
+  outbox: { maxAgeHours: 1 },
   // Deferred bounces (#602): read over IMAP by src/lib/bounce-mailbox.ts, which claims the run
   // itself; the health page has a dedicated item (assessDeferredBounces) instead of the generic one.
-  bounces: { label: "Rejets différés", maxAgeHours: 1 },
+  bounces: { maxAgeHours: 1 },
   // Alert to the organisers when someone expected soon has a refused address (#1476): run at the
   // end of the bounce cron; its start time is where the next run's window begins.
-  "address-alerts": { label: "Alertes d'adresse refusée", maxAgeHours: 1 },
+  "address-alerts": { maxAgeHours: 1 },
   // Series of dates (#1921): a step of the hourly reminders cron, recorded on its own.
-  series: { label: "Séries de dates", maxAgeHours: 2 },
+  series: { maxAgeHours: 2 },
   // Monthly digest of the series (#1933): the step after the series in the same cron.
-  "series-digest": { label: "Récapitulatif mensuel des séries", maxAgeHours: 2 },
-  cleanup: { label: "Nettoyage nocturne", maxAgeHours: 26 },
-  backup: { label: "Sauvegarde chiffrée", maxAgeHours: 26 },
-  "backup-offsite": { label: "Copie hors site", maxAgeHours: 26 },
-  "restore-test": { label: "Test de restauration", maxAgeHours: 24 * 90 },
+  "series-digest": { maxAgeHours: 2 },
+  cleanup: { maxAgeHours: 26 },
+  backup: { maxAgeHours: 26 },
+  "backup-offsite": { maxAgeHours: 26 },
+  "restore-test": { maxAgeHours: 24 * 90 },
 } as const
 
 export type JobName = keyof typeof JOBS

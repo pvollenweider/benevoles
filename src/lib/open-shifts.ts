@@ -8,6 +8,7 @@
  * Pure, and safe in a client component (no database client imported here).
  */
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { AVAILABILITY_PERIODS, type AvailabilityPeriod } from "./availability"
 import { clockTime, crossesMidnight, toMin, toMinEnd } from "./gantt-utils"
@@ -15,21 +16,16 @@ import { memberMayTake } from "./role-reservation"
 import { answerValuesMatch, type ReservedAnswerCondition } from "./role-answer"
 import { shiftsTooYoungFor } from "./utils"
 import { shiftsClash } from "./shift-overlap"
-import { declinedShiftsOf, shiftDeclineReason, type ShiftDeclineRef } from "./shift-declines"
+import { answerDay, declinedShiftsOf, type ShiftDeclineRef } from "./shift-declines"
 import { shiftInstants } from "./ics"
 import { localDateTimeToUtc } from "./time-zone"
-import { PUSH_BODY_MAX, PUSH_TITLE_MAX } from "./targeted-message"
-import { plural } from "./plural"
 import { isoDay } from "./iso-day"
 
 export const OPEN_SHIFTS_MAX_SHIFTS = 20
 export const OPEN_SHIFTS_MAX_RECIPIENTS = 200
 export const OPEN_SHIFTS_NOTE_MAX = 500
-/** Push of an « open shifts » send (#1304): shorter, like a targeted message. */
-const PUSH_CLIP = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s)
-
-/** Subject of the history row (#467); the email adds the event title in front. */
-export const OPEN_SHIFTS_SUBJECT = "On cherche encore du monde"
+/** The texts of « Chercher des bénévoles » (view `findVolunteers`), given by the screen or, on the server, by open-shifts-answer.ts. */
+export type FinderTexts = ReturnType<typeof useTranslations<"findVolunteers">>
 
 type DateLike = Date | string
 
@@ -335,17 +331,6 @@ export function checkAllSelectable(selected: Set<string>, candidates: Candidate[
   return next
 }
 
-/** The push of an « open shifts » send (#1304): the event and the need, short. */
-export function openShiftsPush(shifts: OpenShift[], eventTitle: string): { title: string; body: string } {
-  const title = PUSH_CLIP(`${eventTitle} : on cherche encore du monde`, PUSH_TITLE_MAX)
-  const first = shifts[0]
-  if (!first) return { title, body: "Des créneaux cherchent encore du monde." }
-  const body = shifts.length === 1
-    ? `${shiftName(first)} : ${placesLeftLabel(first.placesLeft)}.`
-    : `${shifts.length} créneaux à compléter, à partir de ${shiftName(first)}.`
-  return { title, body: PUSH_CLIP(body, PUSH_BODY_MAX) }
-}
-
 /**
  * How long the push may wait (#1304): until the last offered shift ends, never the three days of
  * other pushes. Zero once every need is over (the notification must not outlive it).
@@ -369,80 +354,60 @@ export function shiftDay(date: DateLike, weekday: "long" | "short" = "long"): st
 }
 
 /** « de 22:00 à 02:00 le lendemain ». */
-export function shiftHours(s: { startTime: string; endTime: string }): string {
-  return `de ${clockTime(s.startTime)} à ${clockTime(s.endTime)}${crossesMidnight(s.startTime, s.endTime) ? " le lendemain" : ""}`
+export function shiftHours(t: FinderTexts, s: { startTime: string; endTime: string }): string {
+  return t(crossesMidnight(s.startTime, s.endTime) ? "words.hoursNextDay" : "words.hours", { start: clockTime(s.startTime), end: clockTime(s.endTime) })
 }
 
-export const placesLeftLabel = (n: number) => plural(n, "place libre", "places libres")
+export const placesLeftLabel = (t: FinderTexts, n: number) => t("words.places", { count: n })
 
-/** One open shift for the email and the history: « Bar (Soir) : samedi 14 juin, de 22:00 à 02:00 le lendemain, 2 places libres ». */
-export function openShiftLine(s: OpenShift): string {
-  return `${shiftName(s)} : ${shiftDay(s.date)}, ${shiftHours(s)}, ${placesLeftLabel(s.placesLeft)}`
+/** « réservé aux membres « sécurité » ou « secouriste » »: who may take a reserved role, in words. */
+export function reservedForText(t: FinderTexts, tags: string[]): string {
+  const quoted = tags.map((tag) => t("words.tag", { tag }))
+  return t("words.reserved", { tags: quoted.length > 0 ? quoted.reduce((first, last) => t("words.or", { first, last })) : "" })
 }
 
-/** « les membres choisis pour 2 créneaux à compléter », for the history and the event log. */
-export function openShiftsAudienceLabel(shiftCount: number): string {
-  return `les membres choisis pour ${plural(shiftCount, "créneau à compléter", "créneaux à compléter")}`
-}
-
-/** The history row of a send (#467): what an organizer reads later in « Messages envoyés ». */
-export function openShiftsHistory(shifts: OpenShift[], note?: string | null): { subject: string; message: string; audienceLabel: string } {
-  const list = ["Créneaux proposés :", ...shifts.map((s) => `- ${openShiftLine(s)}`)].join("\n")
-  const text = note?.trim()
-  return { subject: OPEN_SHIFTS_SUBJECT, message: text ? `${text}\n\n${list}` : list, audienceLabel: openShiftsAudienceLabel(shifts.length) }
-}
-
-const fitWords: Record<Exclude<AvailabilityFit, "unknown">, string> = {
-  match: "compatible avec l'horaire",
-  partial: "en partie compatible avec l'horaire",
-  no_match: "pas compatible avec l'horaire",
-}
+const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`
 
 /**
  * The visible reasons a member is listed, from existing data only: tags, general availability
  * (labelled indicative), registrations on this event, overlaps, reserved roles and invitation.
  */
-export function candidateReasons(c: Candidate, shifts: OpenShift[], timeZone = "UTC"): string[] {
+export function candidateReasons(t: FinderTexts, c: Candidate, shifts: OpenShift[], timeZone = "UTC"): string[] {
   const byId = new Map(shifts.map((s) => [s.id, s]))
   const single = shifts.length === 1
   const out: string[] = []
-  if (c.member.tags.length > 0) out.push(`Étiquettes : ${c.member.tags.join(", ")}`)
+  const named = (s: EventShiftRef) => t("reasons.shift", { name: shiftName(s), day: shiftDay(s.date, "short") })
+  if (c.member.tags.length > 0) out.push(t("reasons.tags", { tags: c.member.tags.join(", ") }))
 
   // Not availabilityLabel: its « · » separator stays out of this copy.
-  const periods = AVAILABILITY_PERIODS.filter((p) => c.member.availabilityPeriods?.includes(p.id)).map((p) => p.label.toLocaleLowerCase("fr"))
+  const periods = AVAILABILITY_PERIODS.filter((p) => c.member.availabilityPeriods?.includes(p.id)).map((p) => t(`reasons.periods.${p.id}`))
   const availabilityNote = c.member.availabilityNote?.trim()
   const availability = [
-    periods.length > 0 ? `${periods.join(", ").charAt(0).toUpperCase()}${periods.join(", ").slice(1)}` : "",
-    availabilityNote ? `« ${availabilityNote} »` : "",
+    capital(periods.join(", ")),
+    availabilityNote ? t("reasons.note", { note: availabilityNote }) : "",
   ].filter(Boolean).join(", ")
   if (availability) {
     const known = c.fits.filter((f) => f.availability !== "unknown")
-    let fit = ""
-    if (known.length > 0) {
-      if (single) fit = `, ${fitWords[known[0].availability as keyof typeof fitWords]} de ce créneau`
-      else {
-        const matching = known.filter((f) => f.availability === "match").length
-        fit = `, compatible avec l'horaire de ${matching} des ${shifts.length} créneaux choisis`
-      }
-    }
-    out.push(`Disponibilité générale (indicative) : ${availability}${fit}`)
+    if (known.length === 0) out.push(t("reasons.availability", { availability }))
+    else if (single) out.push(t("reasons.availabilityThis", { availability, fit: t(`reasons.fit.${known[0].availability as Exclude<AvailabilityFit, "unknown">}`) }))
+    else out.push(t("reasons.availabilitySome", { availability, matching: String(known.filter((f) => f.availability === "match").length), count: String(shifts.length) }))
   }
 
-  if (c.registeredShifts.length > 0) out.push(`Déjà inscrit à cet événement (${plural(c.registeredShifts.length, "créneau", "créneaux")})`)
+  if (c.registeredShifts.length > 0) out.push(t("reasons.registered", { count: c.registeredShifts.length }))
 
   for (const f of c.fits) {
     const s = byId.get(f.shiftId)
     if (!s) continue
-    const which = single ? "ce créneau" : `${shiftName(s)}, ${shiftDay(s.date, "short")}`
+    const which = single ? t("reasons.this") : named(s)
     if (f.status === "overlap" && f.overlap) {
       const o = f.overlap
-      out.push(`Chevauchement : son inscription ${shiftName(o.shift)} (${shiftDay(o.shift.date, "short")}, ${shiftHours(o.shift)}) a ${o.minutes} min en commun avec ${which}, qui ne lui sera pas proposé`)
+      out.push(t("reasons.overlap", { name: shiftName(o.shift), day: shiftDay(o.shift.date, "short"), hours: shiftHours(t, o.shift), minutes: String(o.minutes), shift: which }))
     } else if (f.status === "registered") {
-      out.push(`Déjà sur ${which} : pas proposé à nouveau`)
+      out.push(t("reasons.already", { shift: which }))
     } else if (f.status === "reserved") {
-      out.push(`${which.charAt(0).toUpperCase()}${which.slice(1)} : poste réservé à d'autres tags, pas proposé`)
+      out.push(t("reasons.reserved", { shift: capital(which) }))
     } else if (f.status === "too_young") {
-      out.push(`${which.charAt(0).toUpperCase()}${which.slice(1)} : âge minimum non atteint, pas proposé`)
+      out.push(t("reasons.tooYoung", { shift: capital(which) }))
     }
   }
 
@@ -451,32 +416,31 @@ export function candidateReasons(c: Candidate, shifts: OpenShift[], timeZone = "
   for (const d of c.declinedShifts) {
     const s = byId.get(d.shiftId)
     if (!s) continue
-    out.push(single ? shiftDeclineReason(d.declinedAt, timeZone) : `${shiftDeclineReason(d.declinedAt, timeZone)} pour ${shiftName(s)}, ${shiftDay(s.date, "short")}`)
+    const date = answerDay(d.declinedAt, timeZone)
+    out.push(single ? t("reasons.saidNo", { date }) : t("reasons.saidNoFor", { date, shift: named(s) }))
   }
 
   // #1923: an absence the member or the organisation recorded, with its dates. Listed all the same.
   for (const a of c.absences) {
-    const span = a.fromDay === a.untilDay ? `le ${shiftDay(a.fromDay)}` : `du ${shiftDay(a.fromDay)} au ${shiftDay(a.untilDay)}`
-    out.push(single
-      ? `Absent ${span} : ce créneau ne lui sera pas proposé`
-      : `Absent ${span} : ${a.shiftIds.length === 1 ? "1 des créneaux choisis ne lui sera pas proposé" : `${a.shiftIds.length} des créneaux choisis ne lui seront pas proposés`}`)
+    const when = a.fromDay === a.untilDay ? t("reasons.absentDay", { day: shiftDay(a.fromDay) }) : t("reasons.absentSpan", { from: shiftDay(a.fromDay), until: shiftDay(a.untilDay) })
+    out.push(single ? t("reasons.absentThis", { when }) : t("reasons.absentSome", { when, count: a.shiftIds.length }))
   }
 
-  if (c.invite === "declined") out.push("A répondu « pas disponible » à son invitation")
-  else if (c.invite === "pending") out.push("Déjà invité à cet événement")
-  else if (c.link === "new_invitation") out.push("Pas encore invité : une invitation sera créée avec l'email")
+  if (c.invite === "declined") out.push(t("reasons.declined"))
+  else if (c.invite === "pending") out.push(t("reasons.invited"))
+  else if (c.link === "new_invitation") out.push(t("reasons.toInvite"))
   return out
 }
 
 /** « 3 inactifs, 2 sans email… »: who was left out of the list and why, or null if no one. */
-export function exclusionSentence(e: Exclusions): string | null {
+export function exclusionSentence(t: FinderTexts, e: Exclusions): string | null {
   const parts = [
-    e.inactive > 0 ? plural(e.inactive, "membre inactif", "membres inactifs") : null,
-    e.noEmail > 0 ? plural(e.noEmail, "membre sans email", "membres sans email") : null,
-    e.declined > 0 ? `${plural(e.declined, "membre qui a", "membres qui ont")} répondu « pas disponible »` : null,
-    e.alreadyOnShifts > 0 ? `${plural(e.alreadyOnShifts, "membre déjà inscrit", "membres déjà inscrits")} sur ces créneaux` : null,
-    e.reserved > 0 ? `${plural(e.reserved, "membre", "membres")} sans l'étiquette des postes réservés` : null,
-    e.tooYoung > 0 ? `${plural(e.tooYoung, "membre", "membres")} sous l'âge minimum` : null,
+    e.inactive > 0 ? t("leftOut.inactive", { count: e.inactive }) : null,
+    e.noEmail > 0 ? t("leftOut.noEmail", { count: e.noEmail }) : null,
+    e.declined > 0 ? t("leftOut.declined", { count: e.declined }) : null,
+    e.alreadyOnShifts > 0 ? t("leftOut.already", { count: e.alreadyOnShifts }) : null,
+    e.reserved > 0 ? t("leftOut.reserved", { count: e.reserved }) : null,
+    e.tooYoung > 0 ? t("leftOut.tooYoung", { count: e.tooYoung }) : null,
   ].filter(Boolean)
-  return parts.length > 0 ? `Non proposés : ${parts.join(", ")}.` : null
+  return parts.length > 0 ? t("leftOut.text", { list: parts.join(", ") }) : null
 }

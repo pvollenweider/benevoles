@@ -14,6 +14,10 @@ import { prisma } from "@/lib/prisma"
 import { getOrgClient } from "@/lib/prisma-org"
 import { deliverOutbox, enqueueBatch } from "@/lib/notifications/outbox"
 import { loadSendBatches } from "@/lib/send-batches-data"
+import { textsOf } from "@/i18n/testing"
+import { heldSentence } from "@/lib/send-batches"
+
+const tBatch = textsOf("sendBatches")
 
 const url = process.env.DATABASE_URL
 const tag = `int-batch-${Date.now()}`
@@ -57,16 +61,16 @@ describe.skipIf(!url)("bulk send history on Postgres (#1101)", () => {
     const now = new Date()
     expect(await deliverOutbox({ ids, now })).toMatchObject({ sent: 1, held: 2 })
     let [view] = await loadSendBatches(orgId, { eventId: event.id })
-    expect(view).toMatchObject({ kindLabel: "Invitations", eventTitle: "Fête", actorLabel: "Marie Admin", deliveryLabel: "1 envoyé, 2 en attente" })
+    expect(view).toMatchObject({ kind: "member_invite", eventTitle: "Fête", actorName: "Marie Admin", actorDeleted: false, delivery: { sent: 1, pending: 2 } })
     expect(view.delivery).toMatchObject({ recipients: 3, sent: 1, pending: 2, heldNow: 2 })
-    expect(view.heldSentence).toMatch(/^2 emails attendent leur tour à cause du plafond d'envoi/)
+    expect(heldSentence(tBatch, view.delivery)).toMatch(/^2 emails attendent leur tour à cause du plafond d'envoi/)
 
     // Room again: they leave, and the batch says they waited first.
     process.env.EMAIL_LIMIT_ORG_PER_MINUTE = "10"
     expect((await deliverOutbox({ ids, now: new Date(Date.now() + 5 * 60_000) })).sent).toBe(2)
     ;[view] = await loadSendBatches(orgId, { ids: [batch.id] })
     expect(view.delivery).toMatchObject({ sent: 3, heldSent: 2, pending: 0, heldNow: 0 })
-    expect(view.heldSentence).toMatch(/^2 emails ont attendu jusqu'à .+ avant de partir, à cause du plafond d'envoi\.$/)
+    expect(heldSentence(tBatch, view.delivery)).toMatch(/^2 emails ont attendu jusqu'à .+ avant de partir, à cause du plafond d'envoi\.$/)
 
     // The record never decides whether emails go (savepoints): a batch that cannot be written
     // (here an event that does not exist) leaves the send as it was, outside any batch.

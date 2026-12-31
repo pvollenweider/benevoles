@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+
 /**
  * History of targeted messages (#467): who wrote what, when, to whom, and how it was delivered.
  * The outbox is purged (sent rows every night, failed ones after 30 days), so each message keeps
@@ -8,6 +10,8 @@
  * in the outbox. Pure.
  */
 
+
+type Texts = ReturnType<typeof useTranslations<"sentMessages">>
 
 export type Delivery = { sent: number; failed: number; pending: number }
 
@@ -22,13 +26,13 @@ export function deliveryOf(frozen: { sentCount: number; failedCount: number }, l
 }
 
 /** « 12 envoyés, 1 en échec, 2 en attente », in words, zero parts left out (« Aucun envoi » if all zero). */
-export function deliveryLabel(d: Delivery): string {
+export function deliveryLabel(t: Texts, d: Delivery): string {
   const parts = [
-    d.sent > 0 ? `${d.sent} envoyé${d.sent > 1 ? "s" : ""}` : null,
-    d.failed > 0 ? `${d.failed} en échec` : null,
-    d.pending > 0 ? `${d.pending} en attente` : null,
+    d.sent > 0 ? t("outcome.sent", { count: d.sent }) : null,
+    d.failed > 0 ? t("outcome.failed", { count: d.failed }) : null,
+    d.pending > 0 ? t("outcome.pending", { count: d.pending }) : null,
   ].filter(Boolean)
-  return parts.length > 0 ? parts.join(", ") : "Aucun envoi"
+  return parts.length > 0 ? parts.join(", ") : t("outcome.none")
 }
 
 /**
@@ -53,14 +57,14 @@ export type PushResult = { pushRequested: boolean; pushDevices: number; pushSent
  * The push outcome of a message (#468), in words and apart from the emails; null when no push was
  * asked. Devices not yet answered are « en cours ».
  */
-export function pushLabel(p: PushResult): string | null {
+export function pushLabel(t: Texts, p: PushResult): string | null {
   if (!p.pushRequested) return null
-  if (p.pushDevices === 0) return "Notification demandée, mais aucun appareil abonné."
+  if (p.pushDevices === 0) return t("pushResult.noDevice")
   const pending = Math.max(0, p.pushDevices - p.pushSent - p.pushFailed)
   const parts = [
-    `${p.pushSent} envoyée${p.pushSent > 1 ? "s" : ""}`,
-    p.pushFailed > 0 ? `${p.pushFailed} en échec` : null,
-    pending > 0 ? `${pending} en cours` : null,
+    t("pushResult.sent", { count: p.pushSent }),
+    p.pushFailed > 0 ? t("pushResult.failed", { count: p.pushFailed }) : null,
+    pending > 0 ? t("pushResult.pending", { count: pending }) : null,
   ].filter(Boolean)
-  return `${p.pushDevices} appareil${p.pushDevices > 1 ? "s" : ""} : notification ${parts.join(", ")}`
+  return t("pushResult.text", { count: p.pushDevices, result: parts.join(", ") })
 }

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { audienceFromQuery, audienceLabel, selectInvitedWithoutShift } from "../targeted-message"
+import { textsOf } from "@/i18n/testing"
+
+const tMsg = textsOf("targetedMessage")
 
 // « Invités sans créneau confirmé » (#481).
 const inv = (volunteerId: string, day: number, email: string | null = `${volunteerId}@x.ch`) => ({ volunteerId, sentAt: new Date(Date.UTC(2026, 5, day)), volunteer: { email } })
@@ -25,7 +28,7 @@ describe("selectInvitedWithoutShift", () => {
 
 describe("audience wiring", () => {
   it("has a label and a query value", () => {
-    expect(audienceLabel({ kind: "invited_without_shift" })).toBe("les invités sans créneau confirmé")
+    expect(audienceLabel(tMsg, { kind: "invited_without_shift" })).toBe("les invités sans créneau confirmé")
     expect(audienceFromQuery({ audience: "invited" })).toEqual({ kind: "invited_without_shift" })
   })
 })

@@ -12,6 +12,7 @@ import {
   customReminderPreviewSentence,
   MAX_REMINDER_RULES,
   REMINDER_RULE_BOUNDS,
+  reminderRuleProblemText,
   validateReminderRules,
   type CustomReminderPreviewView,
   type EventReminderRulesState,
@@ -154,9 +155,10 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
       if (!validation.ok) {
         const index = Math.max(0, (validation.rule ?? 1) - 1)
         const rule = rules[index]
+        const problem = reminderRuleProblemText(t, validation.problem)
         // No such rule (more rules than the form can hold): the message goes to the form alert.
-        if (rule) fail(validation.error, rule.key, inputRefs.current.get(rule.key) ?? null)
-        else fail(validation.error)
+        if (rule) fail(problem, rule.key, inputRefs.current.get(rule.key) ?? null)
+        else fail(problem)
         return
       }
       payload = { mode: "custom", rules: inputs }
@@ -202,7 +204,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
     setSavedPreview(next.preview)
     setRemoved("")
     const nextSend = next.preview.state === "scheduled" || next.preview.state === "queued"
-      ? customReminderPreviewSentence(next.preview, timeZone)
+      ? customReminderPreviewSentence(t, next.preview, timeZone)
       : null
     setStatus(nextSend ? t("rules.savedNext", { next: nextSend }) : t("rules.saved"))
     router.refresh()
@@ -351,7 +353,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
       {showPreview && (
         <section aria-labelledby={previewId} className="space-y-1">
           <h4 id={previewId} className="text-sm font-semibold text-gray-900">{t("rules.next")}</h4>
-          <p className="text-sm text-gray-700">{customReminderPreviewSentence(savedPreview, timeZone)}</p>
+          <p className="text-sm text-gray-700">{customReminderPreviewSentence(t, savedPreview, timeZone)}</p>
         </section>
       )}
       {dirty && (

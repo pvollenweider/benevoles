@@ -80,5 +80,65 @@
   "noneToFill": "Aucun créneau à compléter pour l'instant : tous les créneaux ouverts sont complets.",
   "closed": "Les inscriptions ne sont pas ouvertes pour cet événement : vous pouvez préparer votre choix, mais l'envoi sera refusé tant qu'elles ne le sont pas. <link>Modifier les informations de l'événement</link>",
   "assignedOnly": "{count, plural, one {1 créneau d'un poste attribué par l'organisation n'est pas proposé ici} other {{count} créneaux de postes attribués par l'organisation ne sont pas proposés ici}} : ajoutez les personnes à la main depuis les <link>inscriptions</link>.",
-  "beyondWindow": "{count, plural, one {1 créneau après le {date} n'est pas proposé ici} other {{count} créneaux après le {date} ne sont pas proposés ici}} : les créneaux ouvrent aux inscriptions {weeks} {weeks, plural, one {semaine} other {semaines}} à l'avance."
+  "beyondWindow": "{count, plural, one {1 créneau après le {date} n'est pas proposé ici} other {{count} créneaux après le {date} ne sont pas proposés ici}} : les créneaux ouvrent aux inscriptions {weeks} {weeks, plural, one {semaine} other {semaines}} à l'avance.",
+  "words": {
+    "hours": "de {start} à {end}",
+    "hoursNextDay": "de {start} à {end} le lendemain",
+    "places": "{count, plural, one {{count} place libre} other {{count} places libres}}",
+    "reserved": "réservé aux membres {tags}",
+    "tag": "« {tag} »",
+    "or": "{first} ou {last}"
+  },
+  "reasons": {
+    "tags": "Étiquettes : {tags}",
+    "availability": "Disponibilité générale (indicative) : {availability}",
+    "availabilityThis": "Disponibilité générale (indicative) : {availability}, {fit} de ce créneau",
+    "availabilitySome": "Disponibilité générale (indicative) : {availability}, compatible avec l'horaire de {matching} des {count} créneaux choisis",
+    "periods": {
+      "morning": "matin",
+      "afternoon": "après-midi",
+      "evening": "soir"
+    },
+    "note": "« {note} »",
+    "fit": {
+      "match": "compatible avec l'horaire",
+      "partial": "en partie compatible avec l'horaire",
+      "no_match": "pas compatible avec l'horaire"
+    },
+    "registered": "Déjà inscrit à cet événement ({count, plural, one {{count} créneau} other {{count} créneaux}})",
+    "this": "ce créneau",
+    "shift": "{name}, {day}",
+    "overlap": "Chevauchement : son inscription {name} ({day}, {hours}) a {minutes} min en commun avec {shift}, qui ne lui sera pas proposé",
+    "already": "Déjà sur {shift} : pas proposé à nouveau",
+    "reserved": "{shift} : poste réservé à d'autres tags, pas proposé",
+    "tooYoung": "{shift} : âge minimum non atteint, pas proposé",
+    "saidNo": "A répondu non le {date}",
+    "saidNoFor": "A répondu non le {date} pour {shift}",
+    "absentDay": "le {day}",
+    "absentSpan": "du {from} au {until}",
+    "absentThis": "Absent {when} : ce créneau ne lui sera pas proposé",
+    "absentSome": "Absent {when} : {count, plural, one {{count} des créneaux choisis ne lui sera pas proposé} other {{count} des créneaux choisis ne lui seront pas proposés}}",
+    "declined": "A répondu « pas disponible » à son invitation",
+    "invited": "Déjà invité à cet événement",
+    "toInvite": "Pas encore invité : une invitation sera créée avec l'email"
+  },
+  "leftOut": {
+    "text": "Non proposés : {list}.",
+    "inactive": "{count, plural, one {{count} membre inactif} other {{count} membres inactifs}}",
+    "noEmail": "{count, plural, one {{count} membre sans email} other {{count} membres sans email}}",
+    "declined": "{count, plural, one {{count} membre qui a} other {{count} membres qui ont}} répondu « pas disponible »",
+    "already": "{count, plural, one {{count} membre déjà inscrit} other {{count} membres déjà inscrits}} sur ces créneaux",
+    "reserved": "{count, plural, one {{count} membre} other {{count} membres}} sans l'étiquette des postes réservés",
+    "tooYoung": "{count, plural, one {{count} membre} other {{count} membres}} sous l'âge minimum"
+  },
+  "message": {
+    "subject": "On cherche encore du monde",
+    "list": "Créneaux proposés :",
+    "line": "{name} : {day}, {hours}, {places}",
+    "audience": "les membres choisis pour {count, plural, one {{count} créneau à compléter} other {{count} créneaux à compléter}}",
+    "pushTitle": "{event} : on cherche encore du monde",
+    "pushNone": "Des créneaux cherchent encore du monde.",
+    "pushOne": "{name} : {places}.",
+    "pushSome": "{count} créneaux à compléter, à partir de {name}."
+  }
 }

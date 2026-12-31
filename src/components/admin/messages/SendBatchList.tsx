@@ -5,7 +5,7 @@ import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import FocusTargetHeading from "@/components/admin/event-nav/FocusTargetHeading"
 import { SEND_BATCH_LIST_LIMIT, type SendBatchView } from "@/lib/send-batches-data"
-import { recipientsText, SEND_BATCHES_ANCHOR } from "@/lib/send-batches"
+import { batchDeliveryLabel, heldSentence, recipientsText, sendBatchKindLabel, SEND_BATCHES_ANCHOR } from "@/lib/send-batches"
 
 const LINK = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -28,6 +28,7 @@ const short = (d: Date, timeZone: string) => ({
  */
 export default function SendBatchList({ items, timeZone, messageIds }: { items: SendBatchView[]; timeZone: string; messageIds: Set<string> }) {
   const t = useTranslations("sentMessages")
+  const tBatch = useTranslations("sendBatches")
   return (
     <section aria-labelledby={SEND_BATCHES_ANCHOR} className="space-y-3">
       <FocusTargetHeading id={SEND_BATCHES_ANCHOR} className="text-lg font-semibold text-gray-900">{t("batches.title")}</FocusTargetHeading>
@@ -37,23 +38,25 @@ export default function SendBatchList({ items, timeZone, messageIds }: { items: 
       ) : (
         <ol role="list" className="space-y-3">
           {items.map((b) => {
-            const name = t("batches.name", { kind: b.kindLabel, ...short(b.createdAt, timeZone) })
+            const kind = sendBatchKindLabel(tBatch, b.kind)
+            const held = heldSentence(tBatch, b.delivery)
+            const name = t("batches.name", { kind, ...short(b.createdAt, timeZone) })
             const showMessage = b.targetedMessageId !== null && messageIds.has(b.targetedMessageId)
             return (
               <li key={b.id} className="rounded-xl border border-gray-200 bg-white p-4">
                 <article aria-labelledby={`batch-${b.id}`}>
                   <h3 id={`batch-${b.id}`} className="font-medium text-gray-900">
-                    {b.kindLabel}<span className="sr-only">, {t("batches.when", short(b.createdAt, timeZone))}</span>
+                    {kind}<span className="sr-only">, {t("batches.when", short(b.createdAt, timeZone))}</span>
                   </h3>
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                     <dt className="text-gray-600">{t("sentLabel")}</dt>
-                    <dd className="text-gray-900">{t.rich("byline", { date: when(b.createdAt, timeZone), author: b.actorLabel, time: (chunks) => <time dateTime={b.createdAt.toISOString()}>{chunks}</time> })}</dd>
+                    <dd className="text-gray-900">{t.rich("byline", { date: when(b.createdAt, timeZone), author: b.actorName ?? tBatch(b.actorDeleted ? "author.deleted" : "author.unknown"), time: (chunks) => <time dateTime={b.createdAt.toISOString()}>{chunks}</time> })}</dd>
                     <dt className="text-gray-600">{t("to")}</dt>
-                    <dd className="text-gray-900">{recipientsText(b.delivery.recipients)}</dd>
+                    <dd className="text-gray-900">{recipientsText(tBatch, b.delivery.recipients)}</dd>
                     <dt className="text-gray-600">{t("delivery")}</dt>
-                    <dd className={b.delivery.failed > 0 ? "font-medium text-red-800" : "text-gray-900"}>{b.deliveryLabel}</dd>
+                    <dd className={b.delivery.failed > 0 ? "font-medium text-red-800" : "text-gray-900"}>{batchDeliveryLabel(tBatch, b.delivery)}</dd>
                   </dl>
-                  {b.heldSentence && <p className="mt-2 text-sm text-gray-700">{b.heldSentence}</p>}
+                  {held && <p className="mt-2 text-sm text-gray-700">{held}</p>}
                   {(b.inOutbox > 0 || showMessage) && (
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {b.inOutbox > 0 && (

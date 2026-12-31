@@ -27,6 +27,9 @@ vi.mock("@/lib/bounce-mailbox-config", () => ({ bounceMailboxConfigured: () => f
 vi.mock("@/lib/server-metrics-data", () => ({ loadServerMetrics: mocks.loadServerMetrics }))
 
 import { loadHealth } from "../health-data"
+import { textsOf } from "@/i18n/testing"
+
+const tHealth = textsOf("operatorHealth")
 
 // A failed resource probe must not borrow the « fichiers cgroup absents » cause: the page says a
 // neutral « mesure impossible » (#1415).
@@ -38,7 +41,7 @@ describe("loadHealth server section", () => {
     mocks.findPendingOrgs.mockResolvedValue([])
     mocks.loadServerMetrics.mockRejectedValue(new Error("probe broke"))
 
-    const { items } = await loadHealth("10.42.0.1", new Date("2026-11-19T08:00:00Z"))
+    const { items } = await loadHealth(tHealth, "10.42.0.1", new Date("2026-11-19T08:00:00Z"))
 
     const server = items.filter((item) => item.id.startsWith("server:"))
     expect(server.map((item) => item.id)).toEqual(["server:memory", "server:cpu", "server:event-loop", "server:uptime", "server:database"])

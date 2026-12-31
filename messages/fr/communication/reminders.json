@@ -23,7 +23,20 @@
     "next": "Prochain envoi",
     "saveFirst": "Enregistrez pour mettre à jour le prochain envoi.",
     "removed": "Rappel {number} retiré. Il reste {count} {count, plural, one {rappel} other {rappels}}.",
-    "wholeNumber": "Rappel {number} : le délai doit être un nombre entier."
+    "wholeNumber": "Rappel {number} : le délai doit être un nombre entier.",
+    "refused": {
+      "tooMany": "Un événement ne peut pas avoir plus de {max} rappels.",
+      "unit": "Rappel {number} : unité de rappel inconnue : « {unit} ».",
+      "hours": "Rappel {number} : un rappel en heures doit être compris entre {min} et {max} heures.",
+      "days": "Rappel {number} : un rappel en jours doit être compris entre {min} et {max} jours.",
+      "same": "Les rappels {first} et {number} ont le même délai : {hours} heures.",
+      "empty": "Ajoutez au moins un rappel, ou choisissez les délais habituels.",
+      "foreign": "Rappel {number} : ce rappel n'appartient pas à cet événement."
+    },
+    "logged": {
+      "none": "(aucun)",
+      "off": "{delay} (désactivé)"
+    }
   },
   "manual": {
     "failed": "Le rappel n'a pas pu être lancé.",
@@ -48,5 +61,78 @@
       "days": "il y a {count} j"
     }
   },
-  "queued": "{count, plural, one {{count} rappel en cours d'envoi} other {{count} rappels en cours d'envoi}}"
+  "queued": "{count, plural, one {{count} rappel en cours d'envoi} other {{count} rappels en cours d'envoi}}",
+  "kinds": {
+    "j2": "Rappel J-2",
+    "j1": "Rappel J-1",
+    "dd": "Rappel du jour"
+  },
+  "and": "{first} et {last}",
+  "delay": {
+    "days": "{count} {count, plural, one {jour} other {jours}}",
+    "hours": "{count} {count, plural, one {heure} other {heures}}"
+  },
+  "before": {
+    "days": "{count} {count, plural, one {jour} other {jours}} avant",
+    "hours": "{count} {count, plural, one {heure} other {heures}} avant"
+  },
+  "auto": {
+    "timing": {
+      "about": "environ {hours} h avant le premier créneau du jour",
+      "between": "{min} à {max} h avant le premier créneau du jour"
+    },
+    "links": {
+      "event": "Rappels automatiques de l'événement",
+      "rules": "Délais des rappels de l'événement",
+      "settings": "Paramètres des emails de l'organisation"
+    },
+    "draft": "Ils ne partent que tant que l'événement est publié.",
+    "everyone": "Chaque bénévole inscrit reçoit ces emails sans action de votre part. Inscrit à plusieurs créneaux le même jour, il reçoit un seul email par rappel, qui liste tous ses créneaux de ce jour-là.",
+    "noShift": {
+      "title": "Aucun rappel automatique à venir",
+      "note": "Aucun créneau de cet événement ne commence plus tard : plus aucun rappel automatique ne partira."
+    },
+    "eventOff": {
+      "title": "Rappels automatiques coupés pour cet événement",
+      "rules": "Aucun rappel automatique ne part pour cet événement, quels que soient les paramètres de l'organisation et les délais choisis. Cochez la case Rappels automatiques de l'événement pour les rétablir.",
+      "usual": "Aucun rappel J-2, J-1 ni du jour ne part pour cet événement, quels que soient les paramètres de l'organisation. Cochez la case Rappels automatiques de l'événement pour les rétablir."
+    },
+    "rulesOff": {
+      "title": "Rappels automatiques désactivés pour cet événement",
+      "note": "Tous les rappels de cet événement sont désactivés : aucun email automatique ne partira. Activez au moins un rappel pour les rétablir."
+    },
+    "rules": {
+      "title": "Rappels automatiques avec vos délais",
+      "item": "Rappel {delay}",
+      "note": "Ces délais remplacent les trois rappels habituels et les paramètres de l'organisation pour cet événement.",
+      "off": "{count, plural, one {{count} rappel est désactivé} other {{count} rappels sont désactivés}} pour cet événement."
+    },
+    "orgOff": {
+      "title": "Aucun rappel automatique : désactivés pour l'organisation",
+      "note": "Les bénévoles ne reçoivent aucun rappel avant leurs créneaux. Vous pouvez les réactiver dans les paramètres des emails de l'organisation."
+    },
+    "on": {
+      "title": "Rappels automatiques activés"
+    },
+    "partlyOff": {
+      "title": "Rappels automatiques en partie désactivés pour l'organisation",
+      "note": "{count, plural, one {{kinds} est désactivé} other {{kinds} sont désactivés}} pour l'organisation."
+    }
+  },
+  "preview": {
+    "scheduled": "Prochain rappel : {day} à {time}, pour {people} {people, plural, one {personne} other {personnes}} ({count} {count, plural, one {créneau} other {créneaux}}).",
+    "queued": "Un rappel est en cours d'envoi pour {people} {people, plural, one {personne} other {personnes}} ({count} {count, plural, one {créneau} other {créneaux}}).",
+    "org": {
+      "inactive": "L'organisation est désactivée : aucun email ne partira.",
+      "pending": "L'espace attend encore sa validation : aucun email ne partira pour l'instant.",
+      "reason": "L'organisation ne peut pas envoyer d'emails ({reason}).",
+      "blocked": "L'organisation ne peut pas envoyer d'emails."
+    },
+    "event-off": "Les rappels automatiques sont coupés pour cet événement : aucun rappel ne partira.",
+    "event-unpublished": "L'événement n'est pas publié : les rappels ne partiront qu'après sa publication.",
+    "no-enabled-rule": "Tous les rappels de cet événement sont désactivés : aucun email ne partira.",
+    "no-rules": "Cet événement utilise les délais habituels : choisissez ses propres délais pour voir le prochain envoi.",
+    "no-upcoming-reminder": "Rien à envoyer pour l'instant : aucun créneau à venir ne peut encore recevoir ces rappels.",
+    "none": "Aucun rappel à venir."
+  }
 }

@@ -9,5 +9,181 @@
   "overall": "État général :",
   "heartbeat": "Les sauvegardes et le test de restauration se signalent par <code>POST /api/cron/heartbeat</code> avec le secret des tâches planifiées ; la procédure est dans <code>docs/deploiement.md</code>.",
   "checked": "Version {version}, vérifiée le <time></time>. Recharger la page relance les contrôles.",
-  "checkedBuild": "Version {version} ({build}), vérifiée le <time></time>. Recharger la page relance les contrôles."
+  "checkedBuild": "Version {version} ({build}), vérifiée le <time></time>. Recharger la page relance les contrôles.",
+  "levels": {
+    "ok": "OK",
+    "warn": "À surveiller",
+    "error": "Problème",
+    "unknown": "Inconnu"
+  },
+  "jobs": {
+    "reminders": "Rappels",
+    "outbox": "Envoi des emails en attente",
+    "bounces": "Rejets différés",
+    "address-alerts": "Alertes d'adresse refusée",
+    "series": "Séries de dates",
+    "series-digest": "Récapitulatif mensuel des séries",
+    "cleanup": "Nettoyage nocturne",
+    "backup": "Sauvegarde chiffrée",
+    "backup-offsite": "Copie hors site",
+    "restore-test": "Test de restauration"
+  },
+  "ago": {
+    "minutes": "il y a {count} min",
+    "hours": "il y a {count} h",
+    "days": "il y a {count, plural, one {{count} jour} other {{count} jours}}"
+  },
+  "headline": {
+    "errors": "{count, plural, one {{count} problème à traiter.} other {{count} problèmes à traiter.}}",
+    "errorsAndWarnings": "{count, plural, one {{count} problème} other {{count} problèmes}} à traiter, {warnings, plural, one {{warnings} point} other {{warnings} points}} à surveiller.",
+    "warnings": "Rien de bloquant ; {count, plural, one {{count} point} other {{count} points}} à surveiller.",
+    "ok": "Tout est en ordre."
+  },
+  "run": {
+    "never": "Jamais exécuté (ou pas encore de battement de cœur).",
+    "stale": "Démarré {ago} et jamais terminé.",
+    "running": "En cours, démarré {ago}.",
+    "failed": "Dernière exécution en échec {ago}.",
+    "failedWith": "Dernière exécution en échec {ago} : {error}",
+    "late": "Dernier succès {ago} ; attendu toutes les {hours} h.",
+    "ok": "Dernier succès {ago}."
+  },
+  "restoreTest": {
+    "never": "Jamais enregistré : à faire, puis à signaler avec le battement de cœur « restore-test ».",
+    "failed": "Le dernier test a échoué {ago}.",
+    "tooOld": "Dernier test {ago} : plus de 90 jours.",
+    "due": "Dernier test {ago} : à refaire ce mois.",
+    "ok": "Dernier test {ago}."
+  },
+  "outbox": {
+    "label": "File d'envoi des emails",
+    "notRead": "Non lue.",
+    "empty": "Rien en attente.",
+    "oldest": "Plus ancien en attente : {minutes} min.",
+    "refused": "{count, plural, one {{count} adresse refusée} other {{count} adresses refusées}} par le destinataire en 24 h (domaine ou boîte inexistants, souvent une faute de frappe)",
+    "failed": "{count, plural, one {{count} échec définitif} other {{count} échecs définitifs}} en 24 h",
+    "stuck": "{count, plural, one {{count} envoi bloqué} other {{count} envois bloqués}}",
+    "waiting": "en attente depuis {minutes} min"
+  },
+  "bounces": {
+    "notConfigured": "Inconnu : la boîte des avis de non-remise n'est pas configurée, les rejets différés ne sont pas lus.",
+    "never": "Aucun passage enregistré depuis la configuration.",
+    "late": "Dernier succès {ago} ; attendu toutes les 15 min.",
+    "scanned": "{count, plural, one {{count} avis analysé} other {{count} avis analysés}}",
+    "scannedKinds": "{count, plural, one {{count} avis analysé} other {{count} avis analysés}} : {kinds}",
+    "flagged": "{count, plural, one {{count} signalé} other {{count} signalés}}",
+    "known": "{count, plural, one {{count} déjà connu} other {{count} déjà connus}}",
+    "temporary": "{count, plural, one {{count} avis temporaire} other {{count} avis temporaires}}",
+    "unmatched": "{count, plural, one {{count} non rattaché} other {{count} non rattachés}}",
+    "ignored": "{count, plural, one {{count} ignoré} other {{count} ignorés}}",
+    "errors": "Dernier passage {ago} : {counts}, {count, plural, one {{count} erreur} other {{count} erreurs}}.",
+    "unmatchedDay": "Dernier passage {ago} : {counts}. {count, plural, one {{count} message non rattaché} other {{count} messages non rattachés}} en 24 h.",
+    "ok": "Dernier passage {ago} : {counts}."
+  },
+  "spaces": {
+    "label": "Espaces en attente de validation",
+    "notRead": "Non lus.",
+    "none": "Aucun.",
+    "waiting": "{count} en attente.",
+    "late": "{count} en attente, dont {late} depuis plus de 24 heures."
+  },
+  "database": {
+    "label": "Base de données",
+    "unreachable": "Injoignable.",
+    "ok": "Répond en {ms} ms."
+  },
+  "visitors": {
+    "label": "Adresse des visiteurs",
+    "hidden": "Le proxy ne transmet pas l'adresse des visiteurs : ils partagent tous les mêmes limites de débit.",
+    "internal": "Vous arrivez avec une adresse interne ({address}). C'est normal depuis le réseau du serveur. Sinon, tous les visiteurs partagent les mêmes limites de débit : vérifier le réglage du proxy.",
+    "ok": "Transmise par le proxy."
+  },
+  "settings": {
+    "done": "Configuré.",
+    "smtp": {
+      "label": "Envoi d'emails (SMTP)",
+      "missing": "SMTP_HOST manquant : aucun email ne part."
+    },
+    "push": {
+      "label": "Notifications push (VAPID)",
+      "missing": "Clés VAPID absentes : rappels par email seulement."
+    },
+    "cron": {
+      "label": "Secret des tâches planifiées",
+      "missing": "CRON_SECRET manquant : les tâches planifiées sont refusées en production."
+    },
+    "tokens": {
+      "label": "Chiffrement des liens personnels",
+      "missing": "TOKEN_ENCRYPTION_KEY absente : liens stockés en clair."
+    },
+    "sentry": {
+      "label": "Remontée d'erreurs (Sentry)",
+      "missing": "Pas de DSN : erreurs visibles dans les journaux seulement."
+    }
+  },
+  "release": {
+    "label": "Nouvelle version",
+    "off": "Vérification désactivée (RELEASE_CHECK=off).",
+    "never": "Jamais vérifié.",
+    "none": "Vérifié {ago}, aucune version publiée trouvée.",
+    "newer": "{version} disponible (vous utilisez {current}) ; vérifié {ago}.",
+    "ok": "À jour ({version}) ; vérifié {ago}."
+  },
+  "migrations": {
+    "label": "Migrations de la base",
+    "notRead": "Non lues.",
+    "pending": "{count, plural, one {{count} migration du code pas encore appliquée} other {{count} migrations du code pas encore appliquées}} ({applied} appliquées).",
+    "ok": "{applied} appliquées, dernière : {name}."
+  },
+  "server": {
+    "noCgroup": "Non disponible (fichiers cgroup absents : développement local ou Docker Compose).",
+    "notMeasured": "Non disponible (mesure impossible).",
+    "unavailable": "Non disponible.",
+    "alert": " ; seuil d'alerte : {value}",
+    "critical": " ; seuil critique : {value}",
+    "memory": {
+      "label": "Mémoire de l'application",
+      "used": "{used} sur {max} ({percent}){threshold}.",
+      "unlimited": "{used} utilisés ; aucune limite de mémoire appliquée au conteneur.",
+      "noLimit": "{used} utilisés ; limite inconnue."
+    },
+    "cpu": {
+      "label": "CPU de l'application",
+      "unavailable": "Non disponible (fichier cgroup cpu.stat absent : développement local ou Docker Compose).",
+      "used": "{percent} d'un cœur{threshold}.",
+      "usedSample": "{percent} d'un cœur (mesure sur {duration}){threshold}."
+    },
+    "eventLoop": {
+      "label": "Retard de la boucle d'événements",
+      "mean": "Retard moyen {mean}{threshold}.",
+      "meanPeak": "Retard moyen {mean}, pic {peak}{threshold}."
+    },
+    "uptime": {
+      "label": "Durée de marche de l'application",
+      "since": "En service depuis {duration}."
+    },
+    "database": {
+      "label": "Taille de la base et connexions",
+      "text": "{size} ; {connections}.",
+      "noSize": "Taille non disponible",
+      "connections": "{count, plural, one {{count} connexion ouverte} other {{count} connexions ouvertes}}",
+      "noConnections": "connexions non disponibles"
+    },
+    "bytes": {
+      "b": "{value} o",
+      "kb": "{value} ko",
+      "mb": "{value} Mo",
+      "gb": "{value} Go",
+      "tb": "{value} To"
+    },
+    "ms": "{value} ms",
+    "percent": "{value} %",
+    "duration": {
+      "seconds": "{count} s",
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "hoursMinutes": "{count} h {minutes} min",
+      "days": "{count, plural, one {{count} jour} other {{count} jours}}"
+    }
+  }
 }

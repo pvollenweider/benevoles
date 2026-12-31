@@ -14,7 +14,8 @@ import { groupLimitHits, LIMIT_HITS_DAYS, type OrgLimitHits } from "@/lib/limit-
 /** At most this many hourly rows are read: past it the page says only the latest are shown. */
 export const LIMIT_HITS_MAX_ROWS = 500
 
-export async function loadLimitHits(opts: { organizationId?: string; now?: Date } = {}): Promise<{ groups: OrgLimitHits[]; truncated: boolean }> {
+/** `t`, `tLog`: the texts the lines are written with (views `operatorLimits`, `emailLog`). */
+export async function loadLimitHits(t: Parameters<typeof groupLimitHits>[0], tLog: Parameters<typeof groupLimitHits>[1], opts: { organizationId?: string; now?: Date } = {}): Promise<{ groups: OrgLimitHits[]; truncated: boolean }> {
   const since = daysAgo(opts.now ?? new Date(), LIMIT_HITS_DAYS)
   const org = opts.organizationId ? { organizationId: opts.organizationId } : {}
   const rows = await prisma.emailLimitHit.findMany({
@@ -33,6 +34,6 @@ export async function loadLimitHits(opts: { organizationId?: string; now?: Date 
   })
   const stillHeld: Record<string, number> = {}
   for (const w of waiting) stillHeld[w.organizationId ?? "platform"] = w._count._all
-  return { groups: groupLimitHits(rows, stillHeld, APP_TIME_ZONE), truncated }
+  return { groups: groupLimitHits(t, tLog, rows, stillHeld, APP_TIME_ZONE), truncated }
 }
 

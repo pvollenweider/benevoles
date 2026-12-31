@@ -14,7 +14,7 @@ export default async function ActivityPage() {
   if (!ctx) redirect("/admin/login")
 
   return (
-    <ViewTexts views={["activityLog"]}>
+    <ViewTexts views={["activityLog", "sendBatches"]}>
     <div className="space-y-6">
       <div>
         <Link href="/admin/settings/admins" className="text-sm text-blue-600">{t("settings")}</Link>

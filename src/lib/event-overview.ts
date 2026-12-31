@@ -11,9 +11,8 @@ import { dateText } from "@/lib/dates"
 import { shiftInstants } from "./ics"
 import { localDay } from "./day-of"
 import { REMINDER_WINDOW_HOURS, type RemindersState } from "./automatic-reminders"
-import { REMINDER_LABELS, type ReminderKey } from "./notification-settings"
+import type { ReminderKey } from "./notification-settings"
 import {
-  reminderRuleDelayBefore,
   type CustomReminderPreviewView,
   type EventReminderRuleView,
 } from "./reminder-rules"
@@ -25,7 +24,7 @@ export function placesSentence(t: ReturnType<typeof useTranslations<"eventHome">
 }
 
 /** `key` is a `ReminderKey` for the legacy path, the rule's index for a custom one. */
-export type NextReminder = { key: string; label: string; /** "YYYY-MM-DD" in the organisation's zone. */ day: string }
+export type NextReminder = { key: string; reminder: ReminderKey | Pick<EventReminderRuleView, "unit" | "value">; /** "YYYY-MM-DD" in the organisation's zone. */ day: string }
 
 /**
  * The next automatic reminder the hourly cron will send, for the event's shifts still to come:
@@ -55,7 +54,7 @@ export function nextAutomaticReminder(
       if (!best || at < best.at) best = { key, at }
     }
   }
-  return best ? { key: best.key, label: REMINDER_LABELS[best.key].label, day: localDay(new Date(best.at), timeZone) } : null
+  return best ? { key: best.key, reminder: best.key, day: localDay(new Date(best.at), timeZone) } : null
 }
 
 /**
@@ -87,7 +86,12 @@ export function nextCustomReminderFromPreview(
   if (preview.state !== "scheduled" && preview.state !== "queued") return null
   const rule = rules.find((candidate) => candidate.id === preview.ruleId)
   if (!rule) return null
-  return { key: `rule-${rule.id}`, label: reminderRuleDelayBefore(rule), day: localDay(new Date(preview.dueAt), timeZone) }
+  return { key: `rule-${rule.id}`, reminder: { unit: rule.unit, value: rule.value }, day: localDay(new Date(preview.dueAt), timeZone) }
+}
+
+/** « Rappel J-2 », or « 7 jours avant » for one of the event's own delays. */
+export function nextReminderLabel(t: ReturnType<typeof useTranslations<"eventHome">>, { reminder }: NextReminder): string {
+  return typeof reminder === "string" ? t(`messages.kinds.${reminder}`) : t(reminder.unit === "days" ? "messages.before.days" : "messages.before.hours", { count: reminder.value })
 }
 
 /** « « Infos parking », le 3 octobre, à 25 personnes. » */

@@ -3,13 +3,7 @@
 
 import { useTranslations } from "next-intl"
 import { formatCount } from "@/lib/usage-counters"
-import {
-  ADMIN_EMAILS_ACCEPTED_NOTE,
-  ADMIN_EMAILS_ANCHOR,
-  ADMIN_EMAILS_EMPTY_SENTENCE,
-  ADMIN_EMAILS_TRUNCATED_SENTENCE,
-  ADMIN_EMAILS_UNAVAILABLE_SENTENCE,
-} from "@/lib/admin-emails-view"
+import { ADMIN_EMAILS_ANCHOR } from "@/lib/admin-emails-view"
 
 /** One row of the section, its date already formatted on the server. */
 export type AdminEmailDisplayRow = {
@@ -50,12 +44,12 @@ export default function AdminEmailsTable({
       <h2 id={ADMIN_EMAILS_ANCHOR} className="text-sm font-semibold text-gray-900">{t("emails.title")}</h2>
       <p className="text-xs text-gray-600 mt-0.5">
         {t("emails.days", { days })}
-        {showTable && ` ${ADMIN_EMAILS_ACCEPTED_NOTE}`} {zone}{showTable && truncated && ` ${ADMIN_EMAILS_TRUNCATED_SENTENCE}`}
+        {showTable && ` ${t("emails.acceptedNote")}`} {zone}{showTable && truncated && ` ${t("emails.truncated")}`}
       </p>
       {unavailable ? (
-        <p className="text-sm text-gray-700 mt-2">{ADMIN_EMAILS_UNAVAILABLE_SENTENCE}</p>
+        <p className="text-sm text-gray-700 mt-2">{t("emails.unavailable")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-gray-700 mt-2">{ADMIN_EMAILS_EMPTY_SENTENCE}</p>
+        <p className="text-sm text-gray-700 mt-2">{t("emails.empty")}</p>
       ) : (
         // Focusable region so a keyboard user can scroll the table sideways on a narrow screen.
         // It has its own name: the section and the table already carry the heading's one.

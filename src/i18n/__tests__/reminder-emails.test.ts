@@ -6,7 +6,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { render } from "@/lib/notifications/templates"
-import { openShiftLine, OPEN_SHIFTS_SUBJECT, type OpenShift } from "@/lib/open-shifts"
+import type { OpenShift } from "@/lib/open-shifts"
+import { openShiftLine, OPEN_SHIFTS_SUBJECT } from "@/lib/open-shifts-answer"
 import { emailTextsOutside } from "../testing"
 
 /** Every state of the reminders, the member invitation and the open places (#648), as [name, kind, data]. */

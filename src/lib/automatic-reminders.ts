@@ -10,10 +10,11 @@
  * per volunteer, event and day (#672).
  */
 
-import { REMINDER_LABELS, type NotificationSettings, type ReminderKey } from "./notification-settings"
+import type { useTranslations } from "next-intl"
+import { REMINDER_KEYS, type NotificationSettings, type ReminderKey } from "./notification-settings"
 import { eventUsesCustomReminderRules, reminderRuleDelayBefore, type ReminderRuleInput } from "./reminder-rules"
 
-export const REMINDER_KEYS = Object.keys(REMINDER_LABELS) as ReminderKey[]
+type Texts = ReturnType<typeof useTranslations<"reminders">>
 
 /** Send windows of the reminders cron, in hours before the first shift of the day. */
 export const REMINDER_WINDOW_HOURS: Record<ReminderKey, { minHours: number; maxHours: number }> = {
@@ -23,10 +24,11 @@ export const REMINDER_WINDOW_HOURS: Record<ReminderKey, { minHours: number; maxH
 }
 
 /** « environ 48 h » for a narrow window around a round figure, « 2 à 4 h » otherwise. */
-export function reminderTiming(key: ReminderKey): string {
+export function reminderTiming(t: Texts, key: ReminderKey): string {
   const { minHours, maxHours } = REMINDER_WINDOW_HOURS[key]
-  const span = maxHours - minHours <= 2 && minHours >= 12 ? `environ ${(minHours + maxHours) / 2} h` : `${minHours} à ${maxHours} h`
-  return `${span} avant le premier créneau du jour`
+  return maxHours - minHours <= 2 && minHours >= 12
+    ? t("auto.timing.about", { hours: String((minHours + maxHours) / 2) })
+    : t("auto.timing.between", { min: String(minHours), max: String(maxHours) })
 }
 
 /** One of the event's own rules (#1139), as the summaries read it. */
@@ -85,41 +87,39 @@ export type RemindersSummary = {
   links: { href: string; label: string }[]
 }
 
-const list = (keys: ReminderKey[]) => {
-  const labels = keys.map((k) => REMINDER_LABELS[k].label)
-  return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} et ${labels[labels.length - 1]}` : labels[0]
+const list = (t: Texts, keys: ReminderKey[]) => {
+  const labels = keys.map((k) => t(`kinds.${k}`))
+  return labels.length > 1 ? t("and", { first: labels.slice(0, -1).join(", "), last: labels[labels.length - 1] }) : labels[0]
 }
 
 /** The reminders box of the admin event page (#705): what will be sent, when, and where it is set. */
-export function remindersSummary(r: RemindersFacts & { eventId: string; published: boolean }): RemindersSummary {
+export function remindersSummary(t: Texts, r: RemindersFacts & { eventId: string; published: boolean }): RemindersSummary {
   const state = remindersState(r)
-  const eventLink = { href: `/admin/events/${r.eventId}/edit#event-reminders`, label: "Rappels automatiques de l'événement" }
-  const customLink = { href: `/admin/events/${r.eventId}/message#event-reminder-rules`, label: "Délais des rappels de l'événement" }
-  const settingsLink = { href: EMAIL_SETTINGS_HREF, label: "Paramètres des emails de l'organisation" }
-  const draftNote = "Ils ne partent que tant que l'événement est publié."
+  const eventLink = { href: `/admin/events/${r.eventId}/edit#event-reminders`, label: t("auto.links.event") }
+  const customLink = { href: `/admin/events/${r.eventId}/message#event-reminder-rules`, label: t("auto.links.rules") }
+  const settingsLink = { href: EMAIL_SETTINGS_HREF, label: t("auto.links.settings") }
+  const draftNote = t("auto.draft")
   const custom = eventUsesCustomReminderRules(r.customRules ?? [])
 
   switch (state.kind) {
     case "no-upcoming-shift":
       return {
         state: state.kind, ok: false, sent: [], links: [],
-        title: "Aucun rappel automatique à venir",
-        notes: ["Aucun créneau de cet événement ne commence plus tard : plus aucun rappel automatique ne partira."],
+        title: t("auto.noShift.title"),
+        notes: [t("auto.noShift.note")],
       }
     case "event-off":
       return {
         state: state.kind, ok: false, sent: [], links: [eventLink],
-        title: "Rappels automatiques coupés pour cet événement",
-        notes: [custom
-          ? "Aucun rappel automatique ne part pour cet événement, quels que soient les paramètres de l'organisation et les délais choisis. Cochez la case Rappels automatiques de l'événement pour les rétablir."
-          : "Aucun rappel J-2, J-1 ni du jour ne part pour cet événement, quels que soient les paramètres de l'organisation. Cochez la case Rappels automatiques de l'événement pour les rétablir."],
+        title: t("auto.eventOff.title"),
+        notes: [t(custom ? "auto.eventOff.rules" : "auto.eventOff.usual")],
       }
     case "custom-off":
       return {
         state: state.kind, ok: false, sent: [], links: [customLink],
-        title: "Rappels automatiques désactivés pour cet événement",
+        title: t("auto.rulesOff.title"),
         notes: [
-          "Tous les rappels de cet événement sont désactivés : aucun email automatique ne partira. Activez au moins un rappel pour les rétablir.",
+          t("auto.rulesOff.note"),
           ...(!r.published ? [draftNote] : []),
         ],
       }
@@ -127,40 +127,40 @@ export function remindersSummary(r: RemindersFacts & { eventId: string; publishe
       const all = r.customRules ?? []
       const sent = state.rules.map((rule, index) => ({
         key: `rule-${index}`,
-        label: `Rappel ${reminderRuleDelayBefore(rule)}`,
+        label: t("auto.rules.item", { delay: reminderRuleDelayBefore(t, rule) }),
         // The delay already carries « avant »: no second timing sentence.
         timing: "",
       }))
       const off = all.filter((rule) => !rule.enabled).length
       const notes = [
-        "Ces délais remplacent les trois rappels habituels et les paramètres de l'organisation pour cet événement.",
-        "Chaque bénévole inscrit reçoit ces emails sans action de votre part. Inscrit à plusieurs créneaux le même jour, il reçoit un seul email par rappel, qui liste tous ses créneaux de ce jour-là.",
+        t("auto.rules.note"),
+        t("auto.everyone"),
       ]
-      if (off > 0) notes.push(`${off} rappel${off > 1 ? "s sont désactivés" : " est désactivé"} pour cet événement.`)
+      if (off > 0) notes.push(t("auto.rules.off", { count: off }))
       if (!r.published) notes.push(draftNote)
       return {
         state: state.kind, ok: true, sent, notes, links: [customLink],
-        title: "Rappels automatiques avec vos délais",
+        title: t("auto.rules.title"),
       }
     }
     case "org-off":
       return {
         state: state.kind, ok: false, sent: [], links: [settingsLink, eventLink],
-        title: "Aucun rappel automatique : désactivés pour l'organisation",
-        notes: ["Les bénévoles ne reçoivent aucun rappel avant leurs créneaux. Vous pouvez les réactiver dans les paramètres des emails de l'organisation."],
+        title: t("auto.orgOff.title"),
+        notes: [t("auto.orgOff.note")],
       }
     default: {
-      const sent = state.on.map((key) => ({ key, label: REMINDER_LABELS[key].label, timing: reminderTiming(key) }))
+      const sent = state.on.map((key) => ({ key, label: t(`kinds.${key}`), timing: reminderTiming(t, key) }))
       const notes = [
-        "Chaque bénévole inscrit reçoit ces emails sans action de votre part. Inscrit à plusieurs créneaux le même jour, il reçoit un seul email par rappel, qui liste tous ses créneaux de ce jour-là.",
+        t("auto.everyone"),
       ]
       if (state.kind === "partly-off") {
-        notes.push(`${list(state.off)} ${state.off.length > 1 ? "sont désactivés" : "est désactivé"} pour l'organisation.`)
+        notes.push(t("auto.partlyOff.note", { count: state.off.length, kinds: list(t, state.off) }))
       }
       if (!r.published) notes.push(draftNote)
       return {
         state: state.kind, ok: state.kind === "on", sent, notes, links: [eventLink, settingsLink],
-        title: state.kind === "on" ? "Rappels automatiques activés" : "Rappels automatiques en partie désactivés pour l'organisation",
+        title: t(state.kind === "on" ? "auto.on.title" : "auto.partlyOff.title"),
       }
     }
   }

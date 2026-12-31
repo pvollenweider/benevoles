@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
+import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
 import { formatScheduledFor } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
 
@@ -42,7 +43,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     entityId: id,
     changes: {
       subject: { from: scheduled.subject, to: null },
-      scheduledFor: { from: `${formatScheduledFor(scheduled.scheduledFor, timeZone, new Date())} (${timeZone})`, to: null },
+      scheduledFor: { from: `${formatScheduledFor(frenchTargetedMessage, scheduled.scheduledFor, timeZone, new Date())} (${timeZone})`, to: null },
     },
   })
   return NextResponse.json({ cancelled: true })

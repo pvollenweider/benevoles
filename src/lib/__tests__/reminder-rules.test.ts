@@ -8,10 +8,8 @@ import {
   reminderRuleHours,
   reminderRuleStatus,
   reminderPreviewView,
-  reminderRulesChange,
-  reminderRuleDelay,
   reminderRuleDelayBefore,
-  reminderRulesDelayList,
+  reminderRuleProblemText,
   rescheduleQueuedOccurrences,
   triggeredCustomReminders,
   validateReminderRules,
@@ -20,8 +18,13 @@ import {
   type ReminderRuleInput,
   type ReminderRuleRegistration,
 } from "../reminder-rules"
+import { reminderRulesChange } from "../reminder-rules-log"
+import { reminderDelays } from "../event-wizard"
 import { groupRemindersByDay, shiftLocalDay, type ReminderGroup } from "../reminder-groups"
 import { localDateTimeToUtc } from "../time-zone"
+import { textsOf } from "@/i18n/testing"
+
+const tRem = textsOf("reminders")
 
 const TZ = "Europe/Zurich"
 
@@ -67,22 +70,22 @@ describe("bounds and duplicate delays (#1139)", () => {
     const three = [rule({ id: "a" }), rule({ id: "b", value: 4 }), rule({ id: "c", value: 6 })]
     const four = [...three, rule({ id: "d", value: 8 })]
     expect(validateReminderRules(three).ok).toBe(true)
-    expect(validateReminderRules(four)).toMatchObject({ ok: false, error: expect.stringContaining("plus de 3"), rule: 4 })
+    expect(validateReminderRules(four)).toMatchObject({ ok: false, problem: { code: "tooMany", values: { max: "3" } }, rule: 4 })
   })
 
   it("bounds hours to 2–336 and days to 1–14, integer values only", () => {
     for (const value of [1, 337]) {
-      expect(validateReminderRules([rule({ value })])).toMatchObject({ ok: false, error: expect.stringContaining("heures") })
+      expect(validateReminderRules([rule({ value })])).toMatchObject({ ok: false, problem: { code: "hours" } })
     }
     for (const value of [0, 15]) {
-      expect(validateReminderRules([rule({ unit: "days", value })])).toMatchObject({ ok: false, error: expect.stringContaining("jours") })
+      expect(validateReminderRules([rule({ unit: "days", value })])).toMatchObject({ ok: false, problem: { code: "days" } })
     }
     expect(validateReminderRules([rule({ value: 2 })]).ok).toBe(true)
     expect(validateReminderRules([rule({ value: 336 })]).ok).toBe(true)
     expect(validateReminderRules([rule({ unit: "days", value: 1 })]).ok).toBe(true)
     expect(validateReminderRules([rule({ unit: "days", value: 14 })]).ok).toBe(true)
-    expect(validateReminderRules([rule({ value: 2.5 })])).toMatchObject({ ok: false, error: expect.stringContaining("entier") })
-    expect(validateReminderRules([rule({ unit: "weeks", value: 1 })])).toMatchObject({ ok: false, error: expect.stringContaining("inconnue") })
+    expect(validateReminderRules([rule({ value: 2.5 })])).toMatchObject({ ok: false, problem: { code: "whole" } })
+    expect(validateReminderRules([rule({ unit: "weeks", value: 1 })])).toMatchObject({ ok: false, problem: { code: "unit", values: { unit: "weeks" } } })
   })
 
   it("refuses two rules with the same delay once converted to hours", () => {
@@ -90,7 +93,7 @@ describe("bounds and duplicate delays (#1139)", () => {
       rule({ id: "a", unit: "days", value: 2 }),
       rule({ id: "b", unit: "hours", value: 48 }),
     ])
-    expect(result).toMatchObject({ ok: false, error: "Les rappels 1 et 2 ont le même délai : 48 heures.", rule: 2, positions: [1, 2] })
+    expect(result).toMatchObject({ ok: false, problem: { code: "same", values: { first: "1", number: "2", hours: "48" } }, rule: 2, positions: [1, 2] })
     // Distinct delays are fine, and displayOrder defaults to the input position.
     const ok = validateReminderRules([rule({ id: "a", unit: "days", value: 2 }), rule({ id: "b", unit: "hours", value: 2 })])
     expect(ok).toMatchObject({ ok: true, rules: [{ displayOrder: 0 }, { displayOrder: 1 }] })
@@ -402,7 +405,7 @@ describe("settings payload and copy (#1139, PR 2)", () => {
   it("normalises the two modes, requires a rule in custom mode, and keeps positions", () => {
     expect(validateReminderRulesInput({ mode: "default" })).toEqual({ ok: true, mode: "default", rules: [] })
     expect(validateReminderRulesInput({ mode: "custom", rules: [] })).toMatchObject({
-      ok: false, error: "Ajoutez au moins un rappel, ou choisissez les délais habituels.",
+      ok: false, problem: { code: "empty" },
     })
     const ok = validateReminderRulesInput({
       mode: "custom",
@@ -415,16 +418,15 @@ describe("settings payload and copy (#1139, PR 2)", () => {
     const bad = validateReminderRulesInput({ mode: "custom", rules: [{ unit: "hours", value: 1, enabled: true }] })
     expect(bad).toMatchObject({
       ok: false,
-      error: "Rappel 1 : un rappel en heures doit être compris entre 2 et 336 heures.",
+      problem: { code: "hours", values: { number: "1", min: "2", max: "336" } },
       rule: 1,
     })
   })
 
   it("words a delay, a list and the log's compact before/after", () => {
-    expect(reminderRuleDelay({ unit: "days", value: 1 })).toBe("1 jour")
-    expect(reminderRuleDelay({ unit: "days", value: 7 })).toBe("7 jours")
-    expect(reminderRuleDelayBefore({ unit: "hours", value: 2 })).toBe("2 heures avant")
-    expect(reminderRulesDelayList([
+    expect(reminderRuleDelayBefore(tRem, { unit: "days", value: 1 })).toBe("1 jour avant")
+    expect(reminderRuleDelayBefore(tRem, { unit: "hours", value: 2 })).toBe("2 heures avant")
+    expect(reminderDelays(textsOf("eventReview"), [
       { unit: "days", value: 7, enabled: true },
       { unit: "days", value: 2, enabled: false },
       { unit: "hours", value: 2, enabled: true },
@@ -438,28 +440,42 @@ describe("settings payload and copy (#1139, PR 2)", () => {
     })
   })
 
+  it("says why the rules can't be saved, naming the rule", () => {
+    const refusal = (rules: Parameters<typeof validateReminderRules>[0]) => {
+      const result = validateReminderRules(rules)
+      return result.ok ? null : reminderRuleProblemText(tRem, result.problem)
+    }
+    const hours = (value: number, unit = "hours") => ({ unit, value, enabled: true }) as ReminderRuleInput
+    expect(refusal([hours(2), hours(3), hours(4), hours(5)])).toBe("Un événement ne peut pas avoir plus de 3 rappels.")
+    expect(refusal([hours(1)])).toBe("Rappel 1 : un rappel en heures doit être compris entre 2 et 336 heures.")
+    expect(refusal([hours(2), hours(2.5)])).toBe("Rappel 2 : le délai doit être un nombre entier.")
+    expect(refusal([hours(1, "weeks")])).toBe("Rappel 1 : unité de rappel inconnue : « weeks ».")
+    expect(refusal([hours(48), hours(2, "days")])).toBe("Les rappels 1 et 2 ont le même délai : 48 heures.")
+    expect(reminderRuleProblemText(tRem, { code: "empty", values: {} })).toBe("Ajoutez au moins un rappel, ou choisissez les délais habituels.")
+  })
+
   it("renders the preview in French, in the organisation's zone, with agreed plurals", () => {
     const at = new Date("2030-06-12T06:00:00Z")
     const scheduled = reminderPreviewView({
       state: "scheduled", reason: null, detail: null, ruleId: "r1", dueAt: at, localDay: "2030-06-12",
       recipientCount: 14, shiftCount: 22,
     })
-    expect(customReminderPreviewSentence(scheduled, "Europe/Zurich")).toBe(
+    expect(customReminderPreviewSentence(tRem, scheduled, "Europe/Zurich")).toBe(
       "Prochain rappel : mercredi 12 juin à 08:00, pour 14 personnes (22 créneaux).",
     )
-    expect(customReminderPreviewSentence({
+    expect(customReminderPreviewSentence(tRem, {
       state: "queued", reason: null, detail: null, ruleId: "r1", dueAt: at.toISOString(), localDay: "2030-06-12",
       recipientCount: 1, shiftCount: 1,
     }, "Europe/Zurich")).toBe("Un rappel est en cours d'envoi pour 1 personne (1 créneau).")
-    expect(customReminderPreviewSentence({ state: "blocked", reason: "event-off", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
+    expect(customReminderPreviewSentence(tRem, { state: "blocked", reason: "event-off", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
       .toBe("Les rappels automatiques sont coupés pour cet événement : aucun rappel ne partira.")
-    expect(customReminderPreviewSentence({ state: "blocked", reason: "event-unpublished", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
+    expect(customReminderPreviewSentence(tRem, { state: "blocked", reason: "event-unpublished", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
       .toBe("L'événement n'est pas publié : les rappels ne partiront qu'après sa publication.")
-    expect(customReminderPreviewSentence({ state: "blocked", reason: "organization-blocked", detail: "org_inactive", ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
+    expect(customReminderPreviewSentence(tRem, { state: "blocked", reason: "organization-blocked", detail: "org_inactive", ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
       .toBe("L'organisation est désactivée : aucun email ne partira.")
-    expect(customReminderPreviewSentence({ state: "blocked", reason: "no-enabled-rule", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
+    expect(customReminderPreviewSentence(tRem, { state: "blocked", reason: "no-enabled-rule", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
       .toBe("Tous les rappels de cet événement sont désactivés : aucun email ne partira.")
-    expect(customReminderPreviewSentence({ state: "blocked", reason: "no-upcoming-reminder", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
+    expect(customReminderPreviewSentence(tRem, { state: "blocked", reason: "no-upcoming-reminder", detail: null, ruleId: null, dueAt: null, localDay: null, recipientCount: 0, shiftCount: 0 }, "Europe/Zurich"))
       .toBe("Rien à envoyer pour l'instant : aucun créneau à venir ne peut encore recevoir ces rappels.")
   })
 })

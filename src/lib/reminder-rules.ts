@@ -16,7 +16,8 @@
  * per volunteer, event and local day.
  */
 
-import { dateText } from "@/lib/dates"
+import type { useTranslations } from "next-intl"
+import { instantParts } from "@/i18n/format"
 import {
   shiftStartInstant,
   type GroupableRegistration,
@@ -24,7 +25,10 @@ import {
 } from "./reminder-groups"
 import { ORG_INACTIVE_REASON } from "./outbox-org-cancel-reason"
 import { ORG_PENDING_REASON } from "./outbox-org-pending-reason"
-import { plural } from "./plural"
+import { textForCode } from "./text-for-code"
+
+/** The texts of the reminders (view `reminders`), given by the screen or, on the server, by reminders-answer.ts. */
+type Texts = ReturnType<typeof useTranslations<"reminders">>
 
 export const REMINDER_RULE_UNITS = ["hours", "days"] as const
 export type ReminderRuleUnit = (typeof REMINDER_RULE_UNITS)[number]
@@ -79,11 +83,14 @@ export function reminderRuleHours(rule: Pick<ReminderRuleInput, "unit" | "value"
   return null
 }
 
+/** Why the rules can't be saved: the code of a sentence of the view `reminders`, with its values. */
+export type ReminderRuleProblem = { code: "tooMany" | "unit" | "whole" | "hours" | "days" | "same" | "empty"; values: Record<string, string> }
+
 export type ReminderRulesValidation =
   | { ok: true; rules: ValidReminderRule[] }
   | {
       ok: false
-      error: string
+      problem: ReminderRuleProblem
       /** 1-based position of the faulty rule, when the error is about one rule. */
       rule?: number
       /** Both 1-based positions of a duplicate delay, first then later. */
@@ -92,30 +99,29 @@ export type ReminderRulesValidation =
 
 /**
  * Bounds, integer values and the refusal of two rules with the same delay once converted to hours
- * (#1139). `displayOrder` defaults to the input position. Messages are French and name the rule
- * by its 1-based position, ready for the settings screen of PR 2.
+ * (#1139). `displayOrder` defaults to the input position. A problem names the rule
+ * by its 1-based position.
  */
 export function validateReminderRules(rules: readonly ReminderRuleInput[]): ReminderRulesValidation {
   if (rules.length > MAX_REMINDER_RULES) {
-    return { ok: false, error: `Un événement ne peut pas avoir plus de ${MAX_REMINDER_RULES} rappels.`, rule: MAX_REMINDER_RULES + 1 }
+    return { ok: false, problem: { code: "tooMany", values: { max: String(MAX_REMINDER_RULES) } }, rule: MAX_REMINDER_RULES + 1 }
   }
   const seen = new Map<number, number>()
   const normalized: ValidReminderRule[] = []
   for (const [index, rule] of rules.entries()) {
     const position = index + 1
+    const number = String(position)
     if (!isReminderRuleUnit(rule.unit)) {
-      return { ok: false, error: `Rappel ${position} : unité de rappel inconnue : « ${rule.unit} ».`, rule: position }
+      return { ok: false, problem: { code: "unit", values: { number, unit: rule.unit } }, rule: position }
     }
     if (!Number.isInteger(rule.value)) {
-      return { ok: false, error: `Rappel ${position} : le délai doit être un nombre entier.`, rule: position }
+      return { ok: false, problem: { code: "whole", values: { number } }, rule: position }
     }
     const bounds = REMINDER_RULE_BOUNDS[rule.unit]
     if (rule.value < bounds.min || rule.value > bounds.max) {
       return {
         ok: false,
-        error: rule.unit === "hours"
-          ? `Rappel ${position} : un rappel en heures doit être compris entre ${bounds.min} et ${bounds.max} heures.`
-          : `Rappel ${position} : un rappel en jours doit être compris entre ${bounds.min} et ${bounds.max} jours.`,
+        problem: { code: rule.unit, values: { number, min: String(bounds.min), max: String(bounds.max) } },
         rule: position,
       }
     }
@@ -125,7 +131,7 @@ export function validateReminderRules(rules: readonly ReminderRuleInput[]): Remi
       const first = duplicate + 1
       return {
         ok: false,
-        error: `Les rappels ${first} et ${position} ont le même délai : ${hours} heures.`,
+        problem: { code: "same", values: { first: String(first), number, hours: String(hours) } },
         // The later rule is the one that makes the delay a duplicate: mark it, so the screen can
         // focus the field the organiser has to change.
         rule: position,
@@ -162,17 +168,17 @@ export type ReminderRulesInput =
 export type ReminderRulesInputValidation =
   | { ok: true; mode: "default"; rules: [] }
   | { ok: true; mode: "custom"; rules: ValidReminderRule[] }
-  | { ok: false; error: string; rule?: number; positions?: [number, number] }
+  | { ok: false; problem: ReminderRuleProblem; rule?: number; positions?: [number, number] }
 
 /**
  * Normalises and validates the settings payload (#1139): custom mode needs at least one rule;
  * a rule without an `id` is new and gets an empty id, which the server treats as a creation.
- * Messages name the rule, so the API can attach the error to its field.
+ * A problem names its rule, so the API can attach the error to its field.
  */
 export function validateReminderRulesInput(input: ReminderRulesInput): ReminderRulesInputValidation {
   if (input.mode === "default") return { ok: true, mode: "default", rules: [] }
   if (input.rules.length === 0) {
-    return { ok: false, error: "Ajoutez au moins un rappel, ou choisissez les délais habituels." }
+    return { ok: false, problem: { code: "empty", values: {} } }
   }
   const result = validateReminderRules(input.rules.map((rule) => ({
     id: rule.id ?? "",
@@ -182,7 +188,7 @@ export function validateReminderRulesInput(input: ReminderRulesInput): ReminderR
   })))
   return result.ok
     ? { ok: true, mode: "custom", rules: result.rules }
-    : { ok: false, error: result.error, ...(result.rule ? { rule: result.rule } : {}), ...(result.positions ? { positions: result.positions } : {}) }
+    : { ok: false, problem: result.problem, ...(result.rule ? { rule: result.rule } : {}), ...(result.positions ? { positions: result.positions } : {}) }
 }
 
 /**
@@ -196,56 +202,15 @@ export function eventUsesCustomReminderRules<T extends object>(rules: readonly T
   return rules.some((rule) => !("archivedAt" in rule) || !(rule as { archivedAt?: Date | null }).archivedAt)
 }
 
-/** « 7 jours », « 2 heures »: one delay in words, singular agreed. */
-export function reminderRuleDelay(rule: Pick<ReminderRuleInput, "unit" | "value">): string {
-  const unit = rule.unit === "days" ? "jour" : "heure"
-  return `${rule.value} ${unit}${rule.value > 1 ? "s" : ""}`
-}
-
 /** « 7 jours avant »: how the summaries and the preview word one delay. */
-export function reminderRuleDelayBefore(rule: Pick<ReminderRuleInput, "unit" | "value">): string {
-  return `${reminderRuleDelay(rule)} avant`
+export const reminderRuleDelayBefore = (t: Texts, rule: Pick<ReminderRuleInput, "unit" | "value">): string =>
+  t(rule.unit === "days" ? "before.days" : "before.hours", { count: rule.value })
+
+/** The sentence of a problem, for the form and the API. */
+export function reminderRuleProblemText(t: Texts, { code, values }: ReminderRuleProblem): string {
+  return t((code === "whole" ? "rules.wholeNumber" : `rules.refused.${code}`) as "rules.wholeNumber", values as { number: string })
 }
 
-const frenchList = (items: readonly string[]): string =>
-  items.length > 1 ? `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}` : items[0] ?? ""
-
-/** The enabled delays, in the event's order: « 7 jours avant, 2 heures avant ». */
-export function reminderRulesDelayList(rules: readonly Pick<ReminderRuleInput, "unit" | "value" | "enabled">[]): string {
-  return frenchList(rules.filter((rule) => rule.enabled).map(reminderRuleDelayBefore))
-}
-
-/** A compact before/after description for the event log, disabled rules included. */
-export function reminderRulesDescription(rules: readonly Pick<ReminderRuleInput, "unit" | "value" | "enabled">[]): string {
-  return rules.length === 0
-    ? "(aucun)"
-    : rules.map((rule) => `${reminderRuleDelay(rule)}${rule.enabled ? "" : " (désactivé)"}`).join(", ")
-}
-
-export type ReminderRulesSnapshot = {
-  mode: "default" | "custom"
-  rules: readonly Pick<ReminderRuleInput, "unit" | "value" | "enabled">[]
-}
-
-/**
- * The change the event log records (#1139): the mode and the compact list before/after, nothing
- * that is not needed to understand what the organiser changed.
- */
-export function reminderRulesChange(
-  before: ReminderRulesSnapshot,
-  after: ReminderRulesSnapshot,
-): Record<string, { from: unknown; to: unknown }> {
-  const changes: Record<string, { from: unknown; to: unknown }> = {}
-  if (before.mode !== after.mode) {
-    changes.reminderRulesMode = { from: before.mode, to: after.mode }
-  }
-  const from = reminderRulesDescription(before.rules)
-  const to = reminderRulesDescription(after.rules)
-  if (from !== to) changes.reminderRules = { from, to }
-  return changes
-}
-
-/** A registration that can be grouped and whose confirmation time decides late sign-ups. */
 export type ReminderRuleRegistration = GroupableRegistration & {
   /** When the registration row was created: the request time, not necessarily the confirmation. */
   createdAt: Date
@@ -657,48 +622,22 @@ export function reminderPreviewView(preview: CustomReminderPreview): CustomRemin
       }
 }
 
-/** « jeudi 12 juin à 08:00 », in the organisation's zone. */
-function previewMoment(iso: string, timeZone: string): string {
-  const at = new Date(iso)
-  const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `${day} à ${time}`
-}
-
 /** Why an email may not go, in one sentence, from `organizationSendingVerdict`'s detail code. */
-function organizationBlockedSentence(detail: string | null): string {
-  if (detail === ORG_INACTIVE_REASON) return "L'organisation est désactivée : aucun email ne partira."
-  if (detail === ORG_PENDING_REASON) return "L'espace attend encore sa validation : aucun email ne partira pour l'instant."
-  return detail
-    ? `L'organisation ne peut pas envoyer d'emails (${detail}).`
-    : "L'organisation ne peut pas envoyer d'emails."
+function organizationBlockedSentence(t: Texts, detail: string | null): string {
+  if (detail === ORG_INACTIVE_REASON) return t("preview.org.inactive")
+  if (detail === ORG_PENDING_REASON) return t("preview.org.pending")
+  return detail ? t("preview.org.reason", { reason: detail }) : t("preview.org.blocked")
 }
 
 /**
  * The one sentence of the « Prochain envoi » block (#1139), from the saved preview. Not a live
  * region: the component renders it as ordinary text.
  */
-export function customReminderPreviewSentence(preview: CustomReminderPreviewView, timeZone: string): string {
+export function customReminderPreviewSentence(t: Texts, preview: CustomReminderPreviewView, timeZone: string): string {
   if (preview.state === "scheduled") {
-    return `Prochain rappel : ${previewMoment(preview.dueAt, timeZone)}, pour ${plural(preview.recipientCount, "personne", "personnes")} (${plural(preview.shiftCount, "créneau", "créneaux")}).`
+    return t("preview.scheduled", { ...instantParts(new Date(preview.dueAt), timeZone), people: preview.recipientCount, count: preview.shiftCount })
   }
-  if (preview.state === "queued") {
-    return `Un rappel est en cours d'envoi pour ${plural(preview.recipientCount, "personne", "personnes")} (${plural(preview.shiftCount, "créneau", "créneaux")}).`
-  }
-  switch (preview.reason) {
-    case "event-off":
-      return "Les rappels automatiques sont coupés pour cet événement : aucun rappel ne partira."
-    case "event-unpublished":
-      return "L'événement n'est pas publié : les rappels ne partiront qu'après sa publication."
-    case "organization-blocked":
-      return organizationBlockedSentence(preview.detail)
-    case "no-enabled-rule":
-      return "Tous les rappels de cet événement sont désactivés : aucun email ne partira."
-    case "no-rules":
-      return "Cet événement utilise les délais habituels : choisissez ses propres délais pour voir le prochain envoi."
-    case "no-upcoming-reminder":
-      return "Rien à envoyer pour l'instant : aucun créneau à venir ne peut encore recevoir ces rappels."
-    default:
-      return "Aucun rappel à venir."
-  }
+  if (preview.state === "queued") return t("preview.queued", { people: preview.recipientCount, count: preview.shiftCount })
+  if (preview.reason === "organization-blocked") return organizationBlockedSentence(t, preview.detail)
+  return (preview.reason ? textForCode(t, "preview", preview.reason) : undefined) ?? t("preview.none")
 }
