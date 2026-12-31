@@ -19,8 +19,6 @@ import MilestonesSection from "@/components/admin/MilestonesSection"
 import OnboardingChecklist from "@/components/admin/OnboardingChecklist"
 import PersonalLimitsEditor from "@/components/admin/PersonalLimitsEditor"
 import PublishToggle from "@/components/admin/PublishToggle"
-import { TEAM_NOTES_SETTING_HINT } from "@/lib/team-notes-copy"
-import { serviceDayExamples } from "@/lib/workload-policy"
 import { textsIn } from "../testing"
 import { outside, PSEUDO } from "./organiser-texts"
 
@@ -35,9 +33,9 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 /** Each screen, with what people wrote and the modules' assembled sentences. */
 const screens: [string, ReactNode, string[]][] = [
   ["the form of a new event", <EventForm key="s" />, []],
-  ["the form of an event", <EventForm key="s" initialData={{ id: "e1", title: "Fête", publicStatus: "published", overlapsAllowed: true }} hasRepeatedShifts />, ["Fête", TEAM_NOTES_SETTING_HINT]],
+  ["the form of an event", <EventForm key="s" initialData={{ id: "e1", title: "Fête", publicStatus: "published", overlapsAllowed: true }} hasRepeatedShifts />, ["Fête"]],
   ["the workload protection, off", <EventWorkloadPolicyCard key="s" {...card} initialEnabled={false} initialValues={null} />, []],
-  ["the workload protection, on", <EventWorkloadPolicyCard key="s" {...card} initialEnabled initialValues={VALUES as never} />, serviceDayExamples("08:00")],
+  ["the workload protection, on", <EventWorkloadPolicyCard key="s" {...card} initialEnabled initialValues={VALUES as never} />, []],
   ["the availability option", <EventAvailabilityOption key="s" eventId="e1" initial={{ enabled: true, deadline: null, deadlineInput: "", timeZone: "Europe/Zurich", open: true }} />, []],
   ["the swaps option", <EventShiftSwapsOption key="s" eventId="e1" initialEnabled initialApproval={false} />, []],
   ["the sectors option", <EventSectorsOption key="s" eventId="e1" initialEnabled adopted={false} />, []],

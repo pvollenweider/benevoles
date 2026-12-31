@@ -8,8 +8,10 @@ import { render, screen, fireEvent, cleanup, act } from "@/i18n/testing-render"
 vi.mock("@/components/ShiftTaskLists", () => ({ default: () => null }))
 import FrontDeskDayOfBoard from "../admin/FrontDeskDayOfBoard"
 import DayOfBoard from "../admin/DayOfBoard"
-import { ACCESS_ENDED_TEXT } from "@/lib/day-of-sync"
+import { textsOf } from "@/i18n/testing"
 import type { DayOfBoard as Board, DayOfShift } from "@/lib/day-of"
+
+const ACCESS_ENDED_TEXT = textsOf("dayOf")("sync.shown.access_ended")
 
 const shift: DayOfShift = {
   id: "s1", roleName: "Accueil", label: "Matin", date: "2027-06-14", startTime: "08:00", endTime: "12:00", capacity: 2,

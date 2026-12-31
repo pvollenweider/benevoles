@@ -10,7 +10,7 @@ import Link from "next/link"
 import { announce } from "@/lib/announce"
 import Switch from "@/components/public/Switch"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { AVAILABILITY_OPTION_HINT, AVAILABILITY_OPTION_LABEL, deadlineInputIsPast, organiserDeadlineSentence, zoneLabel } from "@/lib/event-availability-text"
+import { deadlineInputIsPast, organiserDeadlineSentence, zoneLabel } from "@/lib/event-availability-text"
 
 type OptionState = { enabled: boolean; deadline: string | null; deadlineInput: string; timeZone: string; open: boolean }
 
@@ -25,6 +25,7 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
  */
 export default function EventAvailabilityOption({ eventId, initial }: { eventId: string; initial: OptionState }) {
   const t = useTranslations("eventSettings")
+  const tCollection = useTranslations("availabilityCollection")
   const [state, setState] = useState(initial)
   const [deadline, setDeadline] = useState(initial.deadlineInput)
   const [saving, setSaving] = useState(false)
@@ -109,15 +110,15 @@ export default function EventAvailabilityOption({ eventId, initial }: { eventId:
         {t.rich("availability.title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">{chunks}</span> })}
       </h2>
       <Switch checked={state.enabled} onToggle={() => void toggle()} busy={saving} buttonRef={switchRef} describedBy={error ? "event-availability-hint event-availability-error" : "event-availability-hint"} data-availability-switch="1">
-        {AVAILABILITY_OPTION_LABEL}
+        {t("availability.option")}
       </Switch>
-      <p id="event-availability-hint" className="text-sm text-gray-600">{AVAILABILITY_OPTION_HINT}</p>
+      <p id="event-availability-hint" className="text-sm text-gray-600">{t("availability.optionHint")}</p>
       {state.enabled && (
         <div className="space-y-2">
           <form noValidate className="space-y-2" onSubmit={(e) => { e.preventDefault(); void saveDeadline(deadline) }}>
           <div>
             <label htmlFor="event-availability-deadline" className="block text-sm font-medium text-gray-900">{t("availability.deadline.label")}</label>
-            <p id="event-availability-deadline-hint" className="text-sm text-gray-600">{t("availability.deadline.zone", { zone: zoneLabel(state.timeZone), deadline: organiserDeadlineSentence(state.deadline, state.open, state.timeZone) })}</p>
+            <p id="event-availability-deadline-hint" className="text-sm text-gray-600">{t("availability.deadline.zone", { zone: zoneLabel(tCollection, state.timeZone), deadline: organiserDeadlineSentence(tCollection, state.deadline, state.open, state.timeZone) })}</p>
             <input
               ref={deadlineRef}
               id="event-availability-deadline"

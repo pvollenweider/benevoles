@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   ackLabel, assessCandidate, availabilityAckChanges, groupCandidates, availabilityAckKey, committedHoursText, judgeAvailabilityAcks, sameNameHints, filterCandidates, fitDetail, shiftFit, shiftInterval, sortCandidates,
@@ -8,6 +9,8 @@ import {
 } from "../availability-assist"
 import { activePolicy, buildPolicy, type WorkloadPolicyValues } from "../workload-policy"
 import { workloadModeOf } from "../workload-view"
+
+const fit = textsOf("availabilityFit")
 
 const TZ = "Europe/Zurich"
 const DATES = ["2030-07-10", "2030-07-11", "2030-07-12"]
@@ -37,7 +40,7 @@ describe("shiftFit (#1146, lot B)", () => {
     const a = answer([{ date: "2030-07-10", ranges: [] }, { date: "2030-07-11", ranges: [range("2030-07-11", "09:00", "12:00")] }])
     const f = fitOf(shift("2030-07-11", "10:00", "16:00"), a)
     expect(f).toMatchObject({ state: "partial", coveredMinutes: 120, outsideMinutes: 240, unknownMinutes: 0, needsAck: true })
-    expect(fitDetail(f)).toBe("Libre 2 h sur 6 h, pas disponible 4 h. Plages indiquées : de 09:00 à 12:00.")
+    expect(fitDetail(fit, f)).toBe("Libre 2 h sur 6 h, pas disponible 4 h. Plages indiquées : de 09:00 à 12:00.")
   })
 
   it("is outside when nothing is covered and the dates are answered « pas disponible »", () => {
@@ -66,7 +69,7 @@ describe("shiftFit (#1146, lot B)", () => {
     const a = answer([{ date: "2030-07-09", ranges: [] }, { date: "2030-07-10", ranges: [range("2030-07-10", "18:00", "22:00")] }])
     const f = shiftFit(shiftInterval(shift("2030-07-10", "20:00", "02:00"), TZ), a, ["2030-07-09", ...DATES], TZ)
     expect(f).toMatchObject({ state: "partial", coveredMinutes: 120, outsideMinutes: 120, unknownMinutes: 120, needsAck: true })
-    expect(fitDetail(f)).toBe("Libre 2 h sur 6 h, pas disponible 2 h, sans réponse 2 h. Plages indiquées : de 18:00 à 22:00.")
+    expect(fitDetail(fit, f)).toBe("Libre 2 h sur 6 h, pas disponible 2 h, sans réponse 2 h. Plages indiquées : de 18:00 à 22:00.")
   })
 
   it("ignores answers on dates outside the event", () => {
@@ -118,9 +121,9 @@ describe("assessCandidate", () => {
       held: [held("a", "2030-07-11", "08:00", "12:00"), held("b", "2030-07-10", "08:00", "10:00", "pending"), held("c", "2030-07-12", "08:00", "11:00", "draft")],
     }))
     expect(row.minutes).toEqual({ confirmed: 240, pending: 120, draft: 180, committed: 360, sameDay: 240 })
-    expect(row.sameDayLabel).toBe("le jeudi 11 juillet")
+    expect([row.shiftDay, row.serviceDay]).toEqual(["2030-07-11", false])
     // Drafts (#1146, lot C) said apart, never as committed.
-    expect(committedHoursText(row.minutes)).toBe("Déjà prévu sur l'événement : 4 h confirmées, 2 h en attente de validation ; 3 h en brouillon, pas encore publiées")
+    expect(committedHoursText(fit, row.minutes)).toBe("Déjà prévu sur l'événement : 4 h confirmées, 2 h en attente de validation ; 3 h en brouillon, pas encore publiées")
   })
 
   it("names missions back to back without a break and missions that overlap", () => {
@@ -141,7 +144,7 @@ describe("assessCandidate", () => {
     const row = assessCandidate(protectedCtx(), person("Morel", { held: [held("a", "2030-07-11", "10:00", "14:00")] }))
     expect(row.eligible).toBe(false)
     expect(row.workload[0]).toMatch(/missions d'affilée/)
-    expect(row.sameDayLabel).toBe("la journée de service du jeudi 11 juillet")
+    expect([row.shiftDay, row.serviceDay]).toEqual(["2030-07-11", true])
   })
 
   it("is eligible without findings under protection, and drafts are never judged as duty", () => {
@@ -174,9 +177,9 @@ describe("assessCandidate", () => {
 describe("review flags on the cards", () => {
   it("says why an answer needs another look, a change after a publication included (#1146, lot C)", () => {
     const ctx = warningsCtx()
-    expect(assessCandidate(ctx, person("Morel", { reviewReason: "published" })).reviewTexts).toEqual(["À revoir : disponibilités modifiées après la publication des affectations."])
-    expect(assessCandidate(ctx, person("Morel", { reviewReason: "merge" })).reviewTexts).toEqual(["À revoir : deux fiches fusionnées avaient répondu différemment."])
-    expect(assessCandidate(ctx, person("Morel")).reviewTexts).toEqual([])
+    expect(assessCandidate(ctx, person("Morel", { reviewReason: "published" })).reviewReasons).toEqual(["published"])
+    expect(assessCandidate(ctx, person("Morel", { reviewReason: "merge" })).reviewReasons).toEqual(["merge"])
+    expect(assessCandidate(ctx, person("Morel")).reviewReasons).toEqual([])
   })
 })
 
@@ -245,16 +248,16 @@ describe("sameNameHints (#1146, lot B)", () => {
   const p = (id: string, firstName: string, lastName: string, email: string | null) => ({ id, firstName, lastName, email })
 
   it("says nothing for a name listed once", () => {
-    expect(sameNameHints([p("1", "Nadia", "Rochat", "n@example.org"), p("2", "Léa", "Rochat", null)]).size).toBe(0)
+    expect(sameNameHints(fit, [p("1", "Nadia", "Rochat", "n@example.org"), p("2", "Léa", "Rochat", null)]).size).toBe(0)
   })
 
   it("tells homonyms apart by their email, or « sans email », whatever the case and spaces", () => {
-    const hints = sameNameHints([p("1", "Nadia", "Rochat", "nadia.rochat@example.org"), p("2", " nadia ", "ROCHAT", null), p("3", "Marc", "Favre", null)])
+    const hints = sameNameHints(fit, [p("1", "Nadia", "Rochat", "nadia.rochat@example.org"), p("2", " nadia ", "ROCHAT", null), p("3", "Marc", "Favre", null)])
     expect(Object.fromEntries(hints)).toEqual({ 1: "nadia.rochat@example.org", 2: "sans email" })
   })
 
   it("numbers what is still shared, in a stable order", () => {
-    const hints = sameNameHints([p("b", "Nadia", "Rochat", null), p("a", "Nadia", "Rochat", null), p("c", "Nadia", "Rochat", "n@example.org")])
+    const hints = sameNameHints(fit, [p("b", "Nadia", "Rochat", null), p("a", "Nadia", "Rochat", null), p("c", "Nadia", "Rochat", "n@example.org")])
     expect(Object.fromEntries(hints)).toEqual({ a: "sans email, fiche 1 sur 2", b: "sans email, fiche 2 sur 2", c: "n@example.org" })
   })
 })
@@ -262,21 +265,21 @@ describe("sameNameHints (#1146, lot B)", () => {
 describe("independent review: groups and the acknowledgement's words", () => {
   it("names the action the box allows, elides « que » before a vowel", () => {
     const N = " "
-    expect(ackLabel("Aline")).toBe(`Ajouter quand même${N}: je sais qu'Aline n'a pas indiqué être disponible à ces heures`)
-    expect(ackLabel("Lucas", "Garder")).toBe(`Garder ce brouillon${N}: je sais que Lucas n'a pas indiqué être disponible à ces heures`)
-    expect(ackLabel("Emma Johansson", "Valider")).toMatch(/^Valider quand même\W+je sais qu'Emma Johansson/)
+    expect(ackLabel(fit, "Aline")).toBe(`Ajouter quand même${N}: je sais qu'Aline n'a pas indiqué être disponible à ces heures`)
+    expect(ackLabel(fit, "Lucas", "keep")).toBe(`Garder ce brouillon${N}: je sais que Lucas n'a pas indiqué être disponible à ces heures`)
+    expect(ackLabel(fit, "Emma Johansson", "approve")).toMatch(/^Valider quand même\W+je sais qu'Emma Johansson/)
   })
 
   it("groups the rows by availability, best first, each sorted, empty groups left out", () => {
     const r = (lastName: string, state: "full" | "partial" | "unknown" | "outside", committed = 0, eligible = true) => ({
       volunteerId: lastName, firstName: "N", lastName, sameNameHint: null,
       fit: { state, totalMinutes: 60, coveredMinutes: 0, outsideMinutes: 0, unknownMinutes: 0, needsAck: false, ranges: [] },
-      ackKey: null, minutes: { confirmed: committed, pending: 0, draft: 0, committed, sameDay: 0 }, sameDayLabel: "", backToBack: [], overlaps: [],
-      eligible, workload: [], reviewNeeded: false, reviewTexts: [], draftOnShift: false,
+      ackKey: null, minutes: { confirmed: committed, pending: 0, draft: 0, committed, sameDay: 0 }, shiftDay: "2031-07-11", serviceDay: false, backToBack: [], overlaps: [],
+      eligible, workload: [], reviewNeeded: false, reviewReasons: [], draftOnShift: false,
     })
     const rows = [r("Aebi", "outside"), r("Zbinden", "full", 300), r("Muller", "full"), r("Morel", "full", 0, false), r("Blanc", "unknown")]
     const spread = groupCandidates(rows, "spread")
-    expect(spread.map((g) => [g.state, g.label, g.rows.map((x) => x.lastName)])).toEqual([
+    expect(spread.map((g) => [g.state, fit(`groups.${g.state}`), g.rows.map((x) => x.lastName)])).toEqual([
       ["full", "Disponibles sur tout le créneau", ["Muller", "Zbinden", "Morel"]],
       ["unknown", "Sans réponse pour ces heures", ["Blanc"]],
       ["outside", "Pas disponibles à ces heures", ["Aebi"]],
@@ -289,11 +292,11 @@ describe("independent review: groups and the acknowledgement's words", () => {
 import { addFormAckAnnouncement } from "../availability-assist"
 describe("addFormAckAnnouncement (#1923)", () => {
   it("never calls a declared absence an availability", () => {
-    expect(addFormAckAnnouncement([{ shiftName: "Bar, Soir", label: "Absence déclarée ce jour-là", absent: true }]).replace(/\u00a0/g, " "))
+    expect(addFormAckAnnouncement(fit, [{ shiftName: "Bar, Soir", label: "Absence déclarée ce jour-là", absent: true }]).replace(/\u00a0/g, " "))
       .toBe("Absence déclarée ce jour-là : Bar, Soir. Une confirmation est demandée.")
   })
   it("keeps availabilities first, then absences, in one sentence each", () => {
-    expect(addFormAckAnnouncement([
+    expect(addFormAckAnnouncement(fit, [
       { shiftName: "Bar, Soir", label: "Pas disponible à ces heures", absent: false },
       { shiftName: "Caisse, Matin", label: "Absence déclarée ce jour-là", absent: true },
     ]).replace(/\u00a0/g, " ")).toBe("Disponibilités indiquées : Bar, Soir, pas disponible à ces heures. Absence déclarée ce jour-là : Caisse, Matin. Une confirmation est demandée.")

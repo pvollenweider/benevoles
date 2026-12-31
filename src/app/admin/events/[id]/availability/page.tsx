@@ -9,12 +9,14 @@ import Link from "next/link"
 import HelpLink from "@/components/admin/HelpLink"
 import AvailabilityManager from "@/components/admin/AvailabilityManager"
 import { loadAvailabilityOverview } from "@/lib/event-availability-server"
-import { answersOpen, AVAILABILITY_PAGE_TITLE, organiserDeadlineSentence } from "@/lib/event-availability-text"
+import { answersOpen, organiserDeadlineSentence } from "@/lib/event-availability-text"
 import { sortTags } from "@/lib/sort-tags"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: AVAILABILITY_PAGE_TITLE }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("eventAvailability"))("page.title") }
+}
 
 /**
  * « Disponibilités » (#1146, beta): who was asked, where each answer stands, the requests and the
@@ -22,6 +24,7 @@ export const metadata: Metadata = { title: AVAILABILITY_PAGE_TITLE }
  */
 export default async function EventAvailabilityPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("eventAvailability")
+  const tCollection = await getTranslations("availabilityCollection")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -37,10 +40,10 @@ export default async function EventAvailabilityPage({ params }: { params: Promis
   const allTags = sortTags(members.flatMap((m) => m.tags))
 
   return (
-    <ViewTexts views={["eventAvailability"]}>
+    <ViewTexts views={["availabilityFit", "eventAvailability"]}>
     <div className="space-y-5">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{AVAILABILITY_PAGE_TITLE}</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("page.title")}</h1>
         <HelpLink route="/admin/events/[id]/availability" />
         <p className="text-sm text-gray-700 mt-1">
           {t.rich("page.assign", { link: (chunks) => <Link href={`/admin/events/${id}/availability/assign`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}
@@ -53,7 +56,7 @@ export default async function EventAvailabilityPage({ params }: { params: Promis
         eventId={id}
         enabled={event.availabilityEnabled}
         open={open}
-        deadlineSentence={organiserDeadlineSentence(event.availabilityDeadline, open, overview.timeZone)}
+        deadlineSentence={organiserDeadlineSentence(tCollection, event.availabilityDeadline, open, overview.timeZone)}
         overview={overview}
         members={members}
         allTags={allTags}

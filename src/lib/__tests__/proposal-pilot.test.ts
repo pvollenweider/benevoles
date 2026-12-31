@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { buildModel } from "../proposal-eligibility"
 import { buildReport, stateLabel } from "../proposal-explanations"
@@ -8,6 +9,8 @@ import { preflight } from "../proposal-preflight"
 import { validateAssignments } from "../proposal-proofs"
 import { solveProposal } from "../proposal-solver"
 import { FESTIVAL_DATES, pilotInput } from "./fixtures/proposal-pilot"
+
+const t = textsOf("proposalRun")
 
 // The assignment proposal (#1172) on the representative pilot: 36 people, 11 days, 210 seats. The
 // release gates of the benchmark (scripts/proposal-benchmark.ts), at a small budget to stay fast.
@@ -31,7 +34,7 @@ describe("pilot planning", () => {
     expect(out.score.critical).toBe(0)
     expect(out.score.needs).toBe(0)
     expect(report.outcome).toBe("complete")
-    expect(stateLabel(report)).toBe("Toutes les places couvertes")
+    expect(stateLabel(t, report)).toBe("Toutes les places couvertes")
     expect(report.coverage).toMatchObject({ reserveSeats: 6, reserveFilled: 6, seats: 210, filled: 210 })
   })
 

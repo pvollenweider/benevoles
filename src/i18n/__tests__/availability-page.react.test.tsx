@@ -10,7 +10,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import MyAvailabilityPage from "@/app/disponibilites/[token]/page"
 import { refusalText } from "@/app/disponibilites/[token]/refusal-text"
 import { applySubmission } from "@/lib/event-availability"
-import { COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR } from "@/lib/event-availability-text"
+import { frenchCollection } from "@/lib/availability-answer"
 import type { AppLocale } from "../locales"
 import { messagesFor } from "../messages"
 import { textsOutsideCatalogue } from "../outside-catalogue"
@@ -156,7 +156,7 @@ describe("the refusals of a save, written by the page", () => {
   })
 
   it("same words for a closed link, collection or deadline", () => {
-    for (const [code, error] of [["not_found", LINK_NOT_FOUND_ERROR], ["collection_closed", COLLECTION_CLOSED_ERROR], ["deadline_passed", DEADLINE_PASSED_ERROR]]) {
+    for (const [code, error] of [["not_found", frenchCollection("refused.linkNotFound")], ["collection_closed", frenchCollection("refused.closed")], ["deadline_passed", frenchCollection("refused.deadlinePassed")]]) {
       expect(refusalText(t, "fr", { code })).toBe(error)
     }
   })

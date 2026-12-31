@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchCollection } from "./availability-answer"
 import { prisma } from "./prisma"
 import { canAdoptBeta } from "./beta-access"
 import { availabilityDates, answerState, type AnswerState } from "./event-availability"
@@ -10,9 +11,7 @@ import { shiftFit, shiftInterval } from "./availability-assist"
 import { readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
 import { shiftWords } from "./draft-assignments"
 import {
-  AVAILABILITY_NOT_ADOPTABLE,
   answersOpen,
-  availabilityOffConfirmText,
   eventDatesLabel,
   type SendResult,
 } from "./event-availability-text"
@@ -103,7 +102,7 @@ export async function setAvailabilityOption(db: OrgScopedPrisma, organizationId:
     const timeZone = event.availabilityTimeZone ?? orgTimeZone({ timeZone: event.timeZone })
     const enabled = wanted.enabled ?? event.availabilityEnabled
     if (enabled && !event.availabilityEnabled && !event.availabilityAdoptedAt && !(await canAdoptBeta(organizationId, "availability", tx))) {
-      return { ok: false as const, status: 403 as const, error: AVAILABILITY_NOT_ADOPTABLE }
+      return { ok: false as const, status: 403 as const, error: frenchCollection("refused.notAdoptable") }
     }
     let deadline = event.availabilityDeadline
     if (wanted.deadline !== undefined) {
@@ -116,7 +115,7 @@ export async function setAvailabilityOption(db: OrgScopedPrisma, organizationId:
     const turningOff = !enabled && event.availabilityEnabled
     if (turningOff && !wanted.confirm) {
       const liveLinks = await tx.availabilityRequest.count({ where: { eventId, tokenHash: { not: null } } })
-      if (liveLinks > 0) return { ok: false as const, status: 409 as const, error: availabilityOffConfirmText(liveLinks), liveLinks }
+      if (liveLinks > 0) return { ok: false as const, status: 409 as const, error: frenchCollection("refused.turnOff", { count: liveLinks }), liveLinks }
     }
     const changes: Record<string, { from: unknown; to: unknown }> = {}
     if (enabled !== event.availabilityEnabled) changes.availabilityEnabled = { from: event.availabilityEnabled, to: enabled }
@@ -157,7 +156,7 @@ export function availabilityRequestPayload(event: EventForSend, volunteer: { id:
     firstName: volunteer.firstName,
     organizationName: event.organization.name,
     eventTitle: event.title,
-    datesLabel: eventDatesLabel(event.startDate, event.endDate),
+    datesLabel: eventDatesLabel(frenchCollection, event.startDate, event.endDate),
     deadlineLabel: event.availabilityDeadline ? formatMoment(event.availabilityDeadline, timeZone) : null,
     orgSlug: event.organization.slug,
     token,
@@ -304,7 +303,7 @@ export async function availabilityLinkView(request: ResolvedLink, now: Date = ne
   const mission = await publishedMissionWindow(prisma, request.eventId, request.volunteerId)
   const window = answersEditable({ deadline: e.availabilityDeadline, published: mission.published, until: mission.until, now })
   return {
-    event: { title: e.title, organizationName: e.organization.name, datesLabel: eventDatesLabel(e.startDate, e.endDate) },
+    event: { title: e.title, organizationName: e.organization.name, datesLabel: eventDatesLabel(frenchCollection, e.startDate, e.endDate) },
     timeZone: e.availabilityTimeZone ?? orgTimeZone(e.organization),
     dates,
     deadline: e.availabilityDeadline?.toISOString() ?? null,

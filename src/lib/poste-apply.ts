@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { plural } from "./plural"
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"shiftTimeline">>
 
 /**
  * « Appliquer au poste » from the Frise popover (#1017): the places, the minimum and the label of one
@@ -45,31 +47,23 @@ export function labelToApply(typed: string, atOpening: string, roleName: string)
 export type ApplyValues = { capacity: number; minVolunteers?: number | null; label?: string }
 
 /** The sentence under the buttons: what is applied, and what each shift keeps. */
-export function applySummary(v: ApplyValues): string {
-  const applied = [plural(v.capacity, "place", "places")]
-  const kept: string[] = []
-  if (v.minVolunteers === undefined) kept.push("son minimum")
-  else applied.push(v.minVolunteers === null ? "aucun minimum" : `un minimum de ${v.minVolunteers}`)
-  if (v.label === undefined) kept.push("son libellé")
-  else applied.push(`le libellé « ${v.label} »`)
-  const list = (items: string[]) => items.length > 1 ? `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}` : items[0]
-  return `Applique ${list(applied)}.${kept.length ? ` Chaque créneau garde ${list(kept)}.` : ""} Jamais moins de places que d'inscrits sur un créneau.`
+export function applySummary(t: Texts, v: ApplyValues): string {
+  const minimum = v.minVolunteers === undefined ? "kept" : v.minVolunteers === null ? "none" : "set"
+  return t(`applying.summary.${minimum}${v.label === undefined ? "" : "Label"}`, { capacity: v.capacity, minimum: String(v.minVolunteers ?? ""), label: v.label ?? "" })
 }
 
 /** The question asked before applying to the whole event. */
-export function confirmQuestion(count: { shifts: number; days: number }): string {
-  return `Appliquer à ${plural(count.shifts, "créneau", "créneaux")} sur ${plural(count.days, "jour", "jours")} ?`
+export function confirmQuestion(t: Texts, count: { shifts: number; days: number }): string {
+  return t("applying.confirm", { count: count.shifts, days: count.days })
 }
 
 /** What the route answers after applying (#1017): shifts and days covered, shifts kept above the places. */
 export type ApplyResult = { shifts: number; days: number; keptHigher: number }
 
 /** The result said in the popover once applied. */
-export function applyResultMessage(roleName: string, scope: ApplyScope, r: ApplyResult): string {
-  const where = scope === "day" ? " ce jour" : r.days > 1 ? ` sur ${r.days} jours` : ""
-  const head = `Appliqué à ${plural(r.shifts, "créneau", "créneaux")} du poste « ${roleName} »${where}.`
-  if (r.keptHigher === 0) return head
-  return `${head} ${r.keptHigher > 1 ? `${r.keptHigher} créneaux gardent` : "1 créneau garde"} plus de places : déjà plus d'inscrits.`
+export function applyResultMessage(t: Texts, roleName: string, scope: ApplyScope, r: ApplyResult): string {
+  const head = t(`applying.done.${scope === "day" ? "day" : r.days > 1 ? "days" : "event"}`, { count: r.shifts, role: roleName, days: String(r.days) })
+  return r.keptHigher === 0 ? head : `${head} ${t("applying.keptHigher", { count: r.keptHigher })}`
 }
 
 /** The shifts whose label changes: the label differs from theirs. */

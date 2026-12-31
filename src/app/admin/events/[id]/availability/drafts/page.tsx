@@ -57,7 +57,7 @@ export default async function DraftAssignmentsPage({ params, searchParams }: { p
         {!data.collecting && <p className="mt-2 text-sm text-gray-800 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">{t("collectionStopped")}</p>}
         {data.protection === "incomplete" && <p className="mt-2 text-sm text-red-800">{t("protectionIncomplete")}</p>}
       </div>
-      <ViewTexts views={["draftBoard"]}>
+      <ViewTexts views={["availabilityFit", "draftBoard"]}>
         <DraftBoard key={`${scope}-${view}`} eventId={id} board={data} day={day} view={view} scope={scope} basePath={base} proposals={proposals} />
       </ViewTexts>
     </div>

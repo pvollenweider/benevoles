@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { anotherSeed, canonicalConfig, changedParts, choicesKey, DEFAULT_PROPOSAL_SEED, configProblem, configShiftIds, inputParts, proposalConfigSchema, scrubPersonFromRun, staleSentence, stableStringify, type ProposalConfig } from "../proposal-config"
 import { tInput, tPerson, tShift, DATES } from "./fixtures/proposal-tiny"
+
+const t = textsOf("proposalRun")
 
 // The assignment proposal (#1172): a run's choices, their canonical form, fingerprints and scrubbing.
 const base = (extra: Partial<ProposalConfig> = {}): ProposalConfig => proposalConfigSchema.parse({
@@ -86,8 +89,8 @@ describe("fingerprints", () => {
     expect(changedParts(before, later)).toEqual(["shifts"])
     const noAnswer = inputParts({ ...input, people: [{ ...input.people[0], answer: null }] })
     expect(changedParts(before, noAnswer)).toEqual(["availability"])
-    expect(staleSentence([])).toBeNull()
-    expect(staleSentence(["availability", "targets"])).toBe("Proposition périmée : des disponibilités ont changé, des objectifs d'heures ont changé. Relancez une proposition pour en tenir compte ; la publication vérifie de toute façon chaque règle.")
+    expect(staleSentence(t, [])).toBeNull()
+    expect(staleSentence(t, ["availability", "targets"])).toBe("Proposition périmée : des disponibilités ont changé, des objectifs d'heures ont changé. Relancez une proposition pour en tenir compte ; la publication vérifie de toute façon chaque règle.")
   })
 })
 

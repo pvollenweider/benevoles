@@ -17,6 +17,7 @@ import { SWAPS_NOT_ADOPTABLE } from "@/lib/shift-swap-data"
 import { SECTORS_CLOSED_ERROR } from "@/lib/sectors"
 import { WORKLOAD_NOT_ADOPTABLE } from "@/lib/workload-policy-data"
 import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
+import { answeredProblems } from "@/lib/workload-policy-answer"
 import { Prisma } from "@/generated/prisma/client"
 import { MARKDOWN_TEXT_MAX, tooLongMessage } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
@@ -152,12 +153,11 @@ export async function PATCH(req: Request) {
       }
       const checked = checkPolicyValues(value?.values, WRITE_SECTIONS)
       if (typeof value?.enabled !== "boolean" || !checked.ok) {
-        const problems = checked.ok ? [] : checked.problems
-        return NextResponse.json({ error: problems[0]?.message ?? "Indiquez si les nouveaux événements commencent protégés.", problems }, { status: 400 })
+        return NextResponse.json(checked.ok ? { error: "Indiquez si les nouveaux événements commencent protégés.", problems: [] } : answeredProblems(checked.problems), { status: 400 })
       }
       // Dates mean nothing before an event exists: a default's meal rule applies every day.
       if (checked.values.meal?.apply && checked.values.meal.days !== "all") {
-        return NextResponse.json({ error: "Pause repas : pour les nouveaux événements, la règle vaut pour tous les jours.", problems: [{ field: "mealDays", message: "Pause repas : pour les nouveaux événements, la règle vaut pour tous les jours." }] }, { status: 400 })
+        return NextResponse.json(answeredProblems([{ field: "mealDays", say: { key: "mealEveryDay" } }]), { status: 400 })
       }
       updates.workloadPolicyDefault = { enabled: value.enabled, values: checked.values }
     }

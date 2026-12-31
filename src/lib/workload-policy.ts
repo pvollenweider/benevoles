@@ -40,6 +40,7 @@
  *
  * Still out (follow-up): draft publication (#1146).
  */
+import type workloadProtection from "../../messages/fr/events/workload-protection.json"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { isValidTimeZone, localDateTimeToUtc } from "./time-zone"
@@ -152,39 +153,15 @@ export type WorkloadField = keyof WorkloadPolicyValues | "offDayMinOffDays" | "o
 
 type LimitField = keyof WorkloadLimitsV1
 
-/** Each limit, its label on the organiser's pages and its accepted range (minutes). */
-export const WORKLOAD_LIMIT_FIELDS: { key: LimitField; label: string; min: number; max: number }[] = [
-  { key: "maxContinuousMinutes", label: "Durée maximale sans vraie pause", min: 30, max: 24 * 60 },
-  { key: "minBreakMinutes", label: "Durée minimale d'une vraie pause", min: 5, max: 12 * 60 },
-  { key: "maxDailyMinutes", label: "Durée maximale de missions par journée de service", min: 30, max: 24 * 60 },
-  { key: "maxEventMinutes", label: "Durée maximale de missions sur tout l'événement", min: 30, max: 30 * 24 * 60 },
-  { key: "minRestMinutes", label: "Repos minimum entre deux journées de service", min: 0, max: 24 * 60 },
-  { key: "maxIdleGapMinutes", label: "Attente maximale entre deux missions d'une même journée", min: 0, max: 24 * 60 },
+/** Each limit and its accepted range (minutes); its label is in the catalogue (workloadProtection, « labels »). */
+export const WORKLOAD_LIMIT_FIELDS: { key: LimitField; min: number; max: number }[] = [
+  { key: "maxContinuousMinutes", min: 30, max: 24 * 60 },
+  { key: "minBreakMinutes", min: 5, max: 12 * 60 },
+  { key: "maxDailyMinutes", min: 30, max: 24 * 60 },
+  { key: "maxEventMinutes", min: 30, max: 30 * 24 * 60 },
+  { key: "minRestMinutes", min: 0, max: 24 * 60 },
+  { key: "maxIdleGapMinutes", min: 0, max: 24 * 60 },
 ]
-
-export const SERVICE_DAY_START_LABEL = "Début de la journée de service"
-
-export const OFF_DAY_LABEL = "Jours sans mission"
-export const OFF_DAY_MIN_LABEL = "Jours sans mission au minimum"
-export const OFF_DAY_WINDOW_LABEL = "Période, en journées de service d'affilée"
-
-export const MEAL_LABEL = "Pause repas"
-export const MEAL_MINUTES_LABEL = "Durée du repas, en minutes"
-export const MEAL_WINDOWS_LABEL = "Plages du repas"
-export const MEAL_DAYS_LABEL = "Jours concernés"
-
-export const TRAVEL_LABEL = "Trajet entre deux lieux"
-export const TRAVEL_MINUTES_LABEL = "Marge entre deux lieux, en minutes"
-
-export const MINORS_LABEL = "Moins de 18 ans"
-/** The label of each stricter field, for minors and personal limits. */
-export const STRICTER_LABELS: Record<PersonalField, string> = {
-  maxContinuousMinutes: "Durée maximale sans vraie pause",
-  minBreakMinutes: "Durée minimale d'une vraie pause",
-  maxDailyMinutes: "Durée maximale par journée de service",
-  minRestMinutes: "Repos minimum entre deux journées de service",
-  maxEventMinutes: "Durée maximale sur tout l'événement",
-}
 
 /**
  * The values of the existing #465 warnings, offered as editable suggestions only: they are
@@ -204,13 +181,8 @@ export const EXISTING_WARNING_SUGGESTIONS: Partial<WorkloadLimitsV1> = {
  * asks for 24 h + 11 h of uninterrupted rest per 7-day period, not an empty service day).
  */
 export type WorkloadBenchmark = {
+  /** Its value, its source and its button are said by workloadProtection (« benchmark »). */
   id: "daily" | "rest" | "break" | "offDay" | "meal" | "travel" | "minors"
-  /** The value, as the organiser reads it. */
-  text: string
-  /** Where it comes from. */
-  source: string
-  /** Accessible name of its button. */
-  action: string
   limits?: Partial<WorkloadLimitsV1>
   offDay?: OffDayRule
   meal?: MealRule
@@ -219,13 +191,13 @@ export type WorkloadBenchmark = {
 }
 
 export const WORKLOAD_BENCHMARKS: WorkloadBenchmark[] = [
-  { id: "daily", text: "10 h au plus par journée de service.", source: "Code du travail français, durée maximale quotidienne.", action: "Utiliser 10 h par journée de service", limits: { maxDailyMinutes: 10 * 60 } },
-  { id: "rest", text: "11 h de repos au moins entre deux journées de service.", source: "Directive européenne 2003/88/CE, Code du travail français, loi suisse sur le travail.", action: "Utiliser 11 h de repos entre deux journées", limits: { minRestMinutes: 11 * 60 } },
-  { id: "break", text: "Une pause d'au moins 20 min avant 6 h de missions d'affilée.", source: "Approximation du Code du travail français (20 min dès 6 h de travail dans la journée). La loi suisse sur le travail prévoit 15 min au-delà de 5 h 30, 30 min au-delà de 7 h et 1 h au-delà de 9 h.", action: "Utiliser une pause de 20 min avant 6 h d'affilée", limits: { maxContinuousMinutes: 6 * 60, minBreakMinutes: 20 } },
-  { id: "offDay", text: "1 jour sans mission sur 7 journées de service d'affilée.", source: "Approximation du repos hebdomadaire de la directive européenne 2003/88/CE (24 h, plus les 11 h de repos quotidien, par période de 7 jours).", action: "Utiliser 1 jour sans mission sur 7", offDay: { apply: true, minOffDays: 1, windowDays: 7 } },
-  { id: "meal", text: "30 min de repas entre 11 h 30 et 14 h et entre 18 h et 21 h, tous les jours.", source: "Suggestion pour l'événementiel, pas une règle du droit du travail.", action: "Utiliser 30 min de repas entre 11 h 30 et 14 h et entre 18 h et 21 h", meal: { apply: true, minutes: 30, windows: [{ start: "11:30", end: "14:00" }, { start: "18:00", end: "21:00" }], days: "all" } },
-  { id: "travel", text: "15 min entre deux missions à des lieux différents.", source: "Suggestion pour l'événementiel, pas une règle du droit du travail : le temps d'aller d'une scène à l'autre.", action: "Utiliser 15 min entre deux lieux", travel: { apply: true, minutes: 15 } },
-  { id: "minors", text: "Moins de 18 ans (France) : 8 h au plus par journée de service, une pause d'au moins 30 min avant 4 h 30 d'affilée, 12 h de repos entre deux journées.", source: "Code du travail français pour les travailleurs de moins de 18 ans : 8 h par jour, une pause de 30 min dès 4 h 30 de travail continu, 12 h de repos (14 h avant 16 ans).", action: "Utiliser les repères pour les moins de 18 ans", minors: { apply: true, maxDailyMinutes: 8 * 60, maxContinuousMinutes: 4 * 60 + 30, minBreakMinutes: 30, minRestMinutes: 12 * 60 } },
+  { id: "daily", limits: { maxDailyMinutes: 10 * 60 } },
+  { id: "rest", limits: { minRestMinutes: 11 * 60 } },
+  { id: "break", limits: { maxContinuousMinutes: 6 * 60, minBreakMinutes: 20 } },
+  { id: "offDay", offDay: { apply: true, minOffDays: 1, windowDays: 7 } },
+  { id: "meal", meal: { apply: true, minutes: 30, windows: [{ start: "11:30", end: "14:00" }, { start: "18:00", end: "21:00" }], days: "all" } },
+  { id: "travel", travel: { apply: true, minutes: 15 } },
+  { id: "minors", minors: { apply: true, maxDailyMinutes: 8 * 60, maxContinuousMinutes: 4 * 60 + 30, minBreakMinutes: 30, minRestMinutes: 12 * 60 } },
 ]
 
 /** Why a personal limit is refused. */
@@ -234,7 +206,17 @@ export type LimitReason =
   | { code: "looser"; limit: PersonalField; event: number }
   | { code: "unknown" | "none" | "continuousOverDaily" }
 
-export type PolicyProblem = { field: WorkloadField | "timeZone" | "version"; message: string; /** The same as `message`, as data: the volunteer's page says it itself (#648). */ reason?: LimitReason }
+/** Which sentence of workloadProtection (« problems ») says a problem: the page writes it (workload-policy-texts.ts). */
+export type ProblemSentence = {
+  key: keyof typeof workloadProtection.problems
+  label?: keyof typeof workloadProtection.labels
+  /** Stricter values: whose they are, and the label is the stricter field's. */
+  who?: "minors" | "personal"
+  values?: Record<string, string | number>
+}
+
+/** `reason`: a personal limit's problem as data, for the volunteer's own page (#648). */
+export type PolicyProblem = { field: WorkloadField | "timeZone" | "version"; say: ProblemSentence; reason?: LimitReason }
 
 const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n)
 
@@ -243,33 +225,33 @@ function checkOffDay(value: unknown, problems: PolicyProblem[]): OffDayRule | un
   if (value === undefined || value === null) return undefined
   const v = (typeof value === "object" ? value : {}) as Record<string, unknown>
   if (Object.keys(v).some((k) => !["apply", "minOffDays", "windowDays"].includes(k))) {
-    problems.push({ field: "offDay", message: `${OFF_DAY_LABEL} : réglage inconnu.` })
+    problems.push({ field: "offDay", say: { key: "unknown", label: "offDay" } })
     return undefined
   }
   if (v.apply === false) {
-    if (v.minOffDays !== undefined || v.windowDays !== undefined) problems.push({ field: "offDay", message: `${OFF_DAY_LABEL} : sans règle, aucune valeur n'est attendue.` })
+    if (v.minOffDays !== undefined || v.windowDays !== undefined) problems.push({ field: "offDay", say: { key: "noValue", label: "offDay" } })
     return { apply: false }
   }
   if (v.apply !== true) {
-    problems.push({ field: "offDay", message: `${OFF_DAY_LABEL} : choisissez d'appliquer ou non cette règle.` })
+    problems.push({ field: "offDay", say: { key: "choose", label: "offDay" } })
     return undefined
   }
   const { min, max } = OFF_DAY_WINDOW_RANGE
   let ok = true
   if (v.windowDays === undefined || v.windowDays === null || v.windowDays === "") {
-    problems.push({ field: "offDayWindowDays", message: `${OFF_DAY_WINDOW_LABEL} : à compléter. Une valeur vide ne veut pas dire « sans limite ».` }); ok = false
+    problems.push({ field: "offDayWindowDays", say: { key: "empty", label: "offDayWindow" } }); ok = false
   } else if (!isInt(v.windowDays) || v.windowDays < min || v.windowDays > max) {
-    problems.push({ field: "offDayWindowDays", message: `${OFF_DAY_WINDOW_LABEL} : un nombre entier de ${min} à ${max} journées.` }); ok = false
+    problems.push({ field: "offDayWindowDays", say: { key: "dayCount", label: "offDayWindow", values: { min, max } } }); ok = false
   }
   if (v.minOffDays === undefined || v.minOffDays === null || v.minOffDays === "") {
-    problems.push({ field: "offDayMinOffDays", message: `${OFF_DAY_MIN_LABEL} : à compléter. Une valeur vide ne veut pas dire « sans limite ».` }); ok = false
+    problems.push({ field: "offDayMinOffDays", say: { key: "empty", label: "offDayMin" } }); ok = false
   } else if (!isInt(v.minOffDays) || v.minOffDays < 1) {
-    problems.push({ field: "offDayMinOffDays", message: `${OFF_DAY_MIN_LABEL} : un nombre entier, au moins 1.` }); ok = false
+    problems.push({ field: "offDayMinOffDays", say: { key: "atLeastOne", label: "offDayMin" } }); ok = false
   }
   if (!ok) return undefined
   const rule = { apply: true as const, minOffDays: v.minOffDays as number, windowDays: v.windowDays as number }
   if (rule.minOffDays >= rule.windowDays) {
-    problems.push({ field: "offDayMinOffDays", message: "Le nombre de jours sans mission doit être plus petit que la période : sinon personne ne pourrait avoir de mission." })
+    problems.push({ field: "offDayMinOffDays", say: { key: "offDayTooMany" } })
     return undefined
   }
   return rule
@@ -294,33 +276,33 @@ function checkMeal(value: unknown, serviceDayStart: unknown, problems: PolicyPro
   if (value === undefined || value === null) return undefined
   const v = (typeof value === "object" ? value : {}) as Record<string, unknown>
   if (Object.keys(v).some((k) => !["apply", "minutes", "windows", "days"].includes(k))) {
-    problems.push({ field: "meal", message: `${MEAL_LABEL} : réglage inconnu.` })
+    problems.push({ field: "meal", say: { key: "unknown", label: "meal" } })
     return undefined
   }
   if (v.apply === false) {
-    if (v.minutes !== undefined || v.windows !== undefined || v.days !== undefined) problems.push({ field: "meal", message: `${MEAL_LABEL} : sans règle, aucune valeur n'est attendue.` })
+    if (v.minutes !== undefined || v.windows !== undefined || v.days !== undefined) problems.push({ field: "meal", say: { key: "noValue", label: "meal" } })
     return { apply: false }
   }
   if (v.apply !== true) {
-    problems.push({ field: "meal", message: `${MEAL_LABEL} : choisissez d'appliquer ou non cette règle.` })
+    problems.push({ field: "meal", say: { key: "choose", label: "meal" } })
     return undefined
   }
   let ok = true
   const { min, max } = MEAL_MINUTES_RANGE
   if (v.minutes === undefined || v.minutes === null || v.minutes === "") {
-    problems.push({ field: "mealMinutes", message: `${MEAL_MINUTES_LABEL} : à compléter.` }); ok = false
+    problems.push({ field: "mealMinutes", say: { key: "missing", label: "mealMinutes" } }); ok = false
   } else if (!isInt(v.minutes) || v.minutes < min || v.minutes > max) {
-    problems.push({ field: "mealMinutes", message: `${MEAL_MINUTES_LABEL} : un nombre entier de ${min} à ${max} minutes.` }); ok = false
+    problems.push({ field: "mealMinutes", say: { key: "minuteCount", label: "mealMinutes", values: { min, max } } }); ok = false
   }
   const windows = Array.isArray(v.windows) ? v.windows : null
   if (!windows || windows.length === 0) {
-    problems.push({ field: "mealWindows", message: `${MEAL_WINDOWS_LABEL} : indiquez au moins une plage.` }); ok = false
+    problems.push({ field: "mealWindows", say: { key: "oneWindow", label: "mealWindows" } }); ok = false
   } else if (windows.length > MEAL_WINDOWS_MAX) {
-    problems.push({ field: "mealWindows", message: `${MEAL_WINDOWS_LABEL} : ${MEAL_WINDOWS_MAX} plages au plus.` }); ok = false
+    problems.push({ field: "mealWindows", say: { key: "maxWindows", label: "mealWindows", values: { max: MEAL_WINDOWS_MAX } } }); ok = false
   } else {
     windows.forEach((w, i) => {
       if (!w || typeof w !== "object" || Object.keys(w).some((k) => k !== "start" && k !== "end") || typeof w.start !== "string" || typeof w.end !== "string" || !HHMM.test(w.start) || !HHMM.test(w.end)) {
-        problems.push({ field: `mealWindow${i}`, message: `Plage ${i + 1} : indiquez son début et sa fin (par exemple 11:30 et 14:00).` }); ok = false
+        problems.push({ field: `mealWindow${i}`, say: { key: "windowTimes", values: { number: i + 1 } } }); ok = false
       }
     })
   }
@@ -332,20 +314,20 @@ function checkMeal(value: unknown, serviceDayStart: unknown, problems: PolicyPro
     // Each problem on its own row: the row's two fields carry it.
     const offsets = (windows as MealWindow[]).map((w) => mealWindowOffsets(w, serviceDayStart))
     offsets.forEach((o, i) => {
-      if (o.start >= o.end) { problems.push({ field: `mealWindow${i}`, message: `Plage ${i + 1} : elle ne peut pas passer le début de la journée de service (${serviceDayStart}) ni finir avant de commencer.` }); ok = false }
-      else if (minutesOk && o.end - o.start < (v.minutes as number)) { problems.push({ field: `mealWindow${i}`, message: `Plage ${i + 1} : elle doit durer au moins le temps du repas.` }); ok = false }
+      if (o.start >= o.end) { problems.push({ field: `mealWindow${i}`, say: { key: "windowOrder", values: { number: i + 1, start: serviceDayStart } } }); ok = false }
+      else if (minutesOk && o.end - o.start < (v.minutes as number)) { problems.push({ field: `mealWindow${i}`, say: { key: "windowTooShort", values: { number: i + 1 } } }); ok = false }
       else {
         const other = offsets.findIndex((p, j) => j < i && p.start < p.end && o.start < p.end && p.start < o.end)
-        if (other >= 0) { problems.push({ field: `mealWindow${i}`, message: `La plage ${i + 1} chevauche la plage ${other + 1}.` }); ok = false }
+        if (other >= 0) { problems.push({ field: `mealWindow${i}`, say: { key: "windowsOverlap", values: { number: i + 1, other: other + 1 } } }); ok = false }
       }
     })
   }
   // The days last, in the order of the form (the first problem takes the focus).
   const days = v.days
   if (days === undefined || days === null) {
-    problems.push({ field: "mealDays", message: `${MEAL_DAYS_LABEL} : choisissez tous les jours ou certains jours.` }); ok = false
+    problems.push({ field: "mealDays", say: { key: "mealDaysChoose", label: "mealDays" } }); ok = false
   } else if (days !== "all" && (!Array.isArray(days) || days.length === 0 || days.length > 62 || days.some((d) => typeof d !== "string" || !ISO_DAY.test(d)) || new Set(days).size !== days.length)) {
-    problems.push({ field: "mealDays", message: `${MEAL_DAYS_LABEL} : cochez au moins un jour.` }); ok = false
+    problems.push({ field: "mealDays", say: { key: "mealDaysTick", label: "mealDays" } }); ok = false
   }
   if (!ok) return undefined
   const rule = { apply: true as const, minutes: v.minutes as number, windows: (windows as MealWindow[]).map((w) => ({ start: w.start, end: w.end })), days: days === "all" ? "all" as const : [...(days as string[])].sort(compareCodeUnits) }
@@ -357,43 +339,43 @@ function checkTravel(value: unknown, problems: PolicyProblem[]): TravelRule | un
   if (value === undefined || value === null) return undefined
   const v = (typeof value === "object" ? value : {}) as Record<string, unknown>
   if (Object.keys(v).some((k) => k !== "apply" && k !== "minutes")) {
-    problems.push({ field: "travel", message: `${TRAVEL_LABEL} : réglage inconnu.` })
+    problems.push({ field: "travel", say: { key: "unknown", label: "travel" } })
     return undefined
   }
   if (v.apply === false) {
-    if (v.minutes !== undefined) problems.push({ field: "travel", message: `${TRAVEL_LABEL} : sans règle, aucune valeur n'est attendue.` })
+    if (v.minutes !== undefined) problems.push({ field: "travel", say: { key: "noValue", label: "travel" } })
     return { apply: false }
   }
   if (v.apply !== true) {
-    problems.push({ field: "travel", message: `${TRAVEL_LABEL} : choisissez d'appliquer ou non cette règle.` })
+    problems.push({ field: "travel", say: { key: "choose", label: "travel" } })
     return undefined
   }
   const { min, max } = TRAVEL_MINUTES_RANGE
   if (v.minutes === undefined || v.minutes === null || v.minutes === "") {
-    problems.push({ field: "travelMinutes", message: `${TRAVEL_MINUTES_LABEL} : à compléter. Une valeur vide ne veut pas dire « sans limite ».` })
+    problems.push({ field: "travelMinutes", say: { key: "empty", label: "travelMinutes" } })
     return undefined
   }
   if (!isInt(v.minutes) || v.minutes < min || v.minutes > max) {
-    problems.push({ field: "travelMinutes", message: `${TRAVEL_MINUTES_LABEL} : indiquez une marge de ${min} à ${max} minutes.` })
+    problems.push({ field: "travelMinutes", say: { key: "margin", label: "travelMinutes", values: { min, max } } })
     return undefined
   }
   return { apply: true, minutes: v.minutes }
 }
 
 /** Why stricter values are not valid against the event's (minors or a person): one problem per field. */
-export function stricterProblems(values: Partial<Record<PersonalField, unknown>>, event: Pick<WorkloadLimitsV1, PersonalField>, fieldOf: (f: PersonalField) => string, who: string, required: boolean): PolicyProblem[] {
+export function stricterProblems(values: Partial<Record<PersonalField, unknown>>, event: Pick<WorkloadLimitsV1, PersonalField>, fieldOf: (f: PersonalField) => string, who: "minors" | "personal", required: boolean): PolicyProblem[] {
   const problems: PolicyProblem[] = []
   for (const f of PERSONAL_FIELDS) {
     const v = values[f]
     if (v === undefined || v === null || v === "") {
-      if (required && f !== "maxEventMinutes") problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : à compléter.` })
+      if (required && f !== "maxEventMinutes") problems.push({ field: fieldOf(f) as WorkloadField, say: { key: "stricterMissing", label: f, who } })
       continue
     }
     const range = WORKLOAD_LIMIT_FIELDS.find((x) => x.key === f)!
     if (!isInt(v) || v < range.min || v > range.max) {
-      problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : entre ${fmtDuration(range.min)} et ${fmtDuration(range.max)}.`, reason: { code: "range", limit: f, min: range.min, max: range.max } })
+      problems.push({ field: fieldOf(f) as WorkloadField, say: { key: "stricterRange", label: f, who, values: { min: fmtDuration(range.min), max: fmtDuration(range.max) } }, reason: { code: "range", limit: f, min: range.min, max: range.max } })
     } else if (isMinimumField(f) ? v < event[f] : v > event[f]) {
-      problems.push({ field: fieldOf(f) as WorkloadField, message: `${who} — ${STRICTER_LABELS[f]} : jamais moins stricte que la limite de l'événement (${fmtDuration(event[f])}).`, reason: { code: "looser", limit: f, event: event[f] } })
+      problems.push({ field: fieldOf(f) as WorkloadField, say: { key: "stricterLooser", label: f, who, values: { limit: fmtDuration(event[f]) } }, reason: { code: "looser", limit: f, event: event[f] } })
     }
   }
   return problems
@@ -404,26 +386,26 @@ function checkMinors(value: unknown, event: Partial<WorkloadLimitsV1>, problems:
   if (value === undefined || value === null) return undefined
   const v = (typeof value === "object" ? value : {}) as Record<string, unknown>
   if (Object.keys(v).some((k) => k !== "apply" && !(STRICTER_FIELDS as readonly string[]).includes(k))) {
-    problems.push({ field: "minors", message: `${MINORS_LABEL} : réglage inconnu.` })
+    problems.push({ field: "minors", say: { key: "unknown", label: "minors" } })
     return undefined
   }
   if (v.apply === false) {
-    if (Object.keys(v).length > 1) problems.push({ field: "minors", message: `${MINORS_LABEL} : sans règle, aucune valeur n'est attendue.` })
+    if (Object.keys(v).length > 1) problems.push({ field: "minors", say: { key: "noValue", label: "minors" } })
     return { apply: false }
   }
   if (v.apply !== true) {
-    problems.push({ field: "minors", message: `${MINORS_LABEL} : choisissez d'appliquer ou non cette règle.` })
+    problems.push({ field: "minors", say: { key: "choose", label: "minors" } })
     return undefined
   }
   // Compared with the event's values only when those are valid (their own problems come first).
   const known = WORKLOAD_LIMIT_FIELDS.every((f) => isInt(event[f.key]))
   const base = known ? (event as WorkloadLimitsV1) : { maxContinuousMinutes: 24 * 60, minBreakMinutes: 0, maxDailyMinutes: 24 * 60, minRestMinutes: 0, maxEventMinutes: 30 * 24 * 60 }
   const before = problems.length
-  problems.push(...stricterProblems(v, base, (f) => `minors${f.charAt(0).toUpperCase()}${f.slice(1)}`, MINORS_LABEL, true))
+  problems.push(...stricterProblems(v, base, (f) => `minors${f.charAt(0).toUpperCase()}${f.slice(1)}`, "minors", true))
   if (problems.length > before) return undefined
   const rule = { apply: true as const, ...Object.fromEntries(STRICTER_FIELDS.map((f) => [f, v[f] as number])) } as Extract<MinorsRule, { apply: true }>
   if (rule.maxContinuousMinutes > rule.maxDailyMinutes) {
-    problems.push({ field: "minorsMaxContinuousMinutes", message: `${MINORS_LABEL} — la durée sans vraie pause ne peut pas dépasser la durée par journée.` })
+    problems.push({ field: "minorsMaxContinuousMinutes", say: { key: "minorsOrder", label: "minors" } })
     return undefined
   }
   return rule
@@ -441,35 +423,35 @@ export function checkPolicyValues(value: unknown, opts: { requireOffDay?: boolea
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>
   const problems: PolicyProblem[] = []
   if (v.serviceDayStart === undefined || v.serviceDayStart === null || v.serviceDayStart === "") {
-    problems.push({ field: "serviceDayStart", message: `${SERVICE_DAY_START_LABEL} : à compléter. Aucune heure n'est choisie à votre place.` })
+    problems.push({ field: "serviceDayStart", say: { key: "noHour", label: "serviceDayStart" } })
   } else if (typeof v.serviceDayStart !== "string" || !HHMM.test(v.serviceDayStart)) {
-    problems.push({ field: "serviceDayStart", message: `${SERVICE_DAY_START_LABEL} : indiquez une heure (par exemple 08:00).` })
+    problems.push({ field: "serviceDayStart", say: { key: "hour", label: "serviceDayStart" } })
   }
   for (const f of WORKLOAD_LIMIT_FIELDS) {
     const n = v[f.key]
     if (n === undefined || n === null || n === "") {
-      problems.push({ field: f.key, message: `${f.label} : à compléter. Une valeur vide ne veut pas dire « sans limite ».` })
+      problems.push({ field: f.key, say: { key: "empty", label: f.key } })
     } else if (typeof n !== "number" || !Number.isInteger(n)) {
-      problems.push({ field: f.key, message: `${f.label} : indiquez un nombre entier de minutes.` })
+      problems.push({ field: f.key, say: { key: "wholeMinutes", label: f.key } })
     } else if (n < f.min || n > f.max) {
-      problems.push({ field: f.key, message: `${f.label} : entre ${fmtDuration(f.min)} et ${fmtDuration(f.max)}.` })
+      problems.push({ field: f.key, say: { key: "between", label: f.key, values: { min: fmtDuration(f.min), max: fmtDuration(f.max) } } })
     }
   }
   const offDay = checkOffDay(v.offDay, problems)
   if (offDay === undefined && opts.requireOffDay && !problems.some((p) => p.field.startsWith("offDay"))) {
-    problems.push({ field: "offDay", message: `${OFF_DAY_LABEL} : choisissez d'appliquer ou non cette règle. Rien n'est choisi à votre place.` })
+    problems.push({ field: "offDay", say: { key: "chooseYourself", label: "offDay" } })
   }
   const meal = checkMeal(v.meal, v.serviceDayStart, problems)
   if (meal === undefined && opts.requireMeal && !problems.some((p) => p.field.startsWith("meal"))) {
-    problems.push({ field: "meal", message: `${MEAL_LABEL} : choisissez d'appliquer ou non cette règle. Rien n'est choisi à votre place.` })
+    problems.push({ field: "meal", say: { key: "chooseYourself", label: "meal" } })
   }
   const travel = checkTravel(v.travel, problems)
   if (travel === undefined && opts.requireTravel && !problems.some((p) => p.field.startsWith("travel"))) {
-    problems.push({ field: "travel", message: `${TRAVEL_LABEL} : choisissez d'appliquer ou non cette règle. Rien n'est choisi à votre place.` })
+    problems.push({ field: "travel", say: { key: "chooseYourself", label: "travel" } })
   }
   const minors = checkMinors(v.minors, v as Partial<WorkloadLimitsV1>, problems)
   if (minors === undefined && opts.requireMinors && !problems.some((p) => p.field.startsWith("minors"))) {
-    problems.push({ field: "minors", message: `${MINORS_LABEL} : choisissez d'appliquer ou non cette règle. Rien n'est choisi à votre place.` })
+    problems.push({ field: "minors", say: { key: "chooseYourself", label: "minors" } })
   }
   if (problems.length > 0) return { ok: false, problems }
   const values = {
@@ -483,10 +465,10 @@ export function checkPolicyValues(value: unknown, opts: { requireOffDay?: boolea
   // Consistency: a smaller daily or event cap than the one it contains is almost always hours typed
   // as minutes (or the reverse); refused rather than guessed.
   if (values.maxContinuousMinutes > values.maxDailyMinutes) {
-    problems.push({ field: "maxContinuousMinutes", message: "La durée maximale sans vraie pause ne peut pas dépasser la durée maximale par journée de service." })
+    problems.push({ field: "maxContinuousMinutes", say: { key: "dailyUnderContinuous" } })
   }
   if (values.maxDailyMinutes > values.maxEventMinutes) {
-    problems.push({ field: "maxEventMinutes", message: "La durée maximale sur tout l'événement ne peut pas être inférieure à la durée maximale par journée de service." })
+    problems.push({ field: "maxEventMinutes", say: { key: "eventUnderDaily" } })
   }
   return problems.length > 0 ? { ok: false, problems } : { ok: true, values }
 }
@@ -500,12 +482,12 @@ export function parseWorkloadPolicy(value: unknown): PolicyParse {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>
   const problems: PolicyProblem[] = []
   const version = v.version
-  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5) problems.push({ field: "version", message: "Version de réglage inconnue." })
-  if (typeof v.timeZone !== "string" || !isValidTimeZone(v.timeZone)) problems.push({ field: "timeZone", message: "Fuseau horaire inconnu." })
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5) problems.push({ field: "version", say: { key: "version" } })
+  if (typeof v.timeZone !== "string" || !isValidTimeZone(v.timeZone)) problems.push({ field: "timeZone", say: { key: "timeZone" } })
   // A key this version does not know is a rule it cannot enforce: never silently ignored. Version 1
   // has no days-off answer; version 2 must have one.
   const known = new Set<string>(["version", "timeZone", "serviceDayStart", ...WORKLOAD_LIMIT_FIELDS.map((f) => f.key), ...(version !== 1 ? ["offDay"] : []), ...(typeof version === "number" && version >= 3 ? ["meal"] : []), ...(typeof version === "number" && version >= 4 ? ["travel"] : []), ...(version === 5 ? ["minors"] : [])])
-  if (Object.keys(v).some((k) => !known.has(k))) problems.push({ field: "version", message: "Réglage inconnu de cette version." })
+  if (Object.keys(v).some((k) => !known.has(k))) problems.push({ field: "version", say: { key: "unknownKey" } })
   const n = typeof version === "number" ? version : 0
   const values = checkPolicyValues(v, { requireOffDay: n >= 2, requireMeal: n >= 3, requireTravel: n >= 4, requireMinors: n >= 5 })
   if (!values.ok) problems.push(...values.problems)
@@ -1067,7 +1049,6 @@ export function workloadFindingMessage(f: WorkloadFinding, policy: FindingPolicy
   }
 }
 
-
 /** Minors protected and the birth date unknown: no new commitment until it is given. */
 export const WORKLOAD_BIRTHDATE_REQUIRED = "Cet événement protège les moins de 18 ans : une date de naissance est nécessaire pour cette inscription."
 
@@ -1076,19 +1057,3 @@ export const WORKLOAD_POLICY_INCOMPLETE = "La protection des pauses et de la cha
 
 /** Public sign-up without proof of the address, when the finding involves registrations already held. */
 export const WORKLOAD_PRIVATE_REFUSAL = "Avec les inscriptions déjà enregistrées à cette adresse, ton programme serait trop chargé ou manquerait de pauses. Ouvre ton lien personnel pour voir le détail."
-
-/** Examples of the boundary, shown before saving it: which service day typical missions belong to. */
-export function serviceDayExamples(serviceDayStart: string): string[] {
-  if (!HHMM.test(serviceDayStart)) return []
-  const b = toMin(serviceDayStart)
-  const label = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return mm === 0 ? `${h} h` : `${h} h ${String(mm).padStart(2, "0")}` }
-  const examples: string[] = [`Une journée de service va de ${label(b)} à ${label(b)} le lendemain.`]
-  if (b === 0) {
-    examples.push("Une mission qui commence à 1 h compte dans la journée qui commence à minuit, pas dans celle de la veille.")
-  } else {
-    const night = Math.max(0, b - 7 * 60)
-    examples.push(`Une mission qui commence à ${label(night)} compte dans la journée de service de la veille : l'attente depuis une mission du soir y est une attente, pas un repos.`)
-    examples.push(`Entre une mission qui finit avant ${label(b)} et une mission qui commence à ${label(b)} ou plus tard, c'est le repos entre deux journées qui compte.`)
-  }
-  return examples
-}

@@ -1,8 +1,14 @@
+import { textsOf } from "@/i18n/testing"
+import type { PolicyProblem } from "../workload-policy"
 import { describe, it, expect } from "vitest"
 import {
   activePolicy, buildPolicy, minorOn, checkPolicyValues, evaluateWorkload, findingOnlyAbout, newFindings, parseWorkloadPolicy, policyChangeNeedsScan,
-  serviceDayExamples, serviceDayOf, workloadChange, workloadFindingMessage, type ActivePolicy, type DutyShift, type WorkloadPolicyValues,
+  serviceDayOf, workloadChange, workloadFindingMessage, type ActivePolicy, type DutyShift, type WorkloadPolicyValues,
 } from "../workload-policy"
+import { problemText, serviceDayExamples } from "../workload-policy-texts"
+
+const t = textsOf("workloadProtection")
+const said = (problems: PolicyProblem[]) => problems.map((p) => ({ field: p.field, message: problemText(t, p.say) }))
 
 // #1171 lot 1. The values below illustrate the rules; they are not proposed defaults.
 const VALUES: WorkloadPolicyValues = {
@@ -165,7 +171,7 @@ describe("policy values", () => {
     expect(r.ok).toBe(false)
     if (!r.ok) {
       expect(r.problems.map((p) => p.field).sort()).toEqual(["minRestMinutes", "serviceDayStart"])
-      expect(r.problems.find((p) => p.field === "minRestMinutes")!.message).toContain("ne veut pas dire « sans limite »")
+      expect(said(r.problems).find((p) => p.field === "minRestMinutes")!.message).toContain("ne veut pas dire « sans limite »")
     }
   })
 
@@ -206,10 +212,10 @@ describe("policy values", () => {
   })
 
   it("explains the boundary with examples", () => {
-    expect(serviceDayExamples("08:00")[0]).toBe("Une journée de service va de 8 h à 8 h le lendemain.")
-    expect(serviceDayExamples("08:00")[1]).toContain("commence à 1 h compte dans la journée de service de la veille")
-    expect(serviceDayExamples("00:00")).toHaveLength(2)
-    expect(serviceDayExamples("bad")).toEqual([])
+    expect(serviceDayExamples(t, "08:00")[0]).toBe("Une journée de service va de 8 h à 8 h le lendemain.")
+    expect(serviceDayExamples(t, "08:00")[1]).toContain("commence à 1 h compte dans la journée de service de la veille")
+    expect(serviceDayExamples(t, "00:00")).toHaveLength(2)
+    expect(serviceDayExamples(t, "bad")).toEqual([])
   })
 })
 
@@ -233,7 +239,7 @@ describe("policy version 2: the days-off answer", () => {
   it("requires the answer on every write, never a blank read as « no rule »", () => {
     const missing = checkPolicyValues(VALUES, { requireOffDay: true })
     expect(missing.ok).toBe(false)
-    if (!missing.ok) expect(missing.problems).toEqual([{ field: "offDay", message: expect.stringContaining("choisissez d'appliquer ou non") }])
+    if (!missing.ok) expect(said(missing.problems)).toEqual([{ field: "offDay", message: expect.stringContaining("choisissez d'appliquer ou non") }])
     expect(checkPolicyValues({ ...VALUES, offDay: { apply: false } }, { requireOffDay: true }).ok).toBe(true)
     expect(checkPolicyValues({ ...VALUES, offDay: ONE_IN_SIX }, { requireOffDay: true }).ok).toBe(true)
   })
@@ -340,7 +346,7 @@ describe("policy version 3: the meal answer", () => {
     expect(parseWorkloadPolicy(noMeal).ok).toBe(false) // version 3 needs it
     const r = checkPolicyValues({ ...VALUES, offDay: OFF }, { requireOffDay: true, requireMeal: true })
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.problems).toEqual([{ field: "meal", message: expect.stringContaining("Rien n'est choisi à votre place") }])
+    if (!r.ok) expect(said(r.problems)).toEqual([{ field: "meal", message: expect.stringContaining("Rien n'est choisi à votre place") }])
   })
 
   it("refuses incomplete or impossible windows", () => {
@@ -353,7 +359,7 @@ describe("policy version 3: the meal answer", () => {
     expect(fields({ ...MEAL, windows: [{ start: "11:30", end: "11:50" }] })).toEqual(["mealWindow0"]) // shorter than the meal
     // Overlap: on the later row, naming the other one.
     const overlap = checkPolicyValues({ ...VALUES, offDay: OFF, meal: { ...MEAL, windows: [{ start: "11:30", end: "14:00" }, { start: "13:00", end: "15:00" }] } }, { requireOffDay: true, requireMeal: true })
-    expect(overlap.ok ? [] : overlap.problems).toEqual([{ field: "mealWindow1", message: "La plage 2 chevauche la plage 1." }])
+    expect(overlap.ok ? [] : said(overlap.problems)).toEqual([{ field: "mealWindow1", message: "La plage 2 chevauche la plage 1." }])
     expect(fields(MEAL, "12:00")).toEqual(["mealWindow0"]) // 11:30-14:00 crosses a 12:00 service-day start
     expect(fields({ ...MEAL, windows: [{ start: "23:30", end: "01:00" }] }, "08:00")).toEqual([]) // midnight inside one service day
     expect(fields({ ...MEAL, days: [] })).toEqual(["mealDays"])

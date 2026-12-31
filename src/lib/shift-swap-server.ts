@@ -29,7 +29,7 @@ import { deadlineMoment, selfCancelDeadline } from "./cancel-deadline"
 import { rosterDisplayName } from "./shift-roster-text"
 import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVerdict } from "./workload-guard"
 import { AvailabilityAckError, checkAvailabilityAcksFor, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
-import { FIT_LABELS, type AckMissing } from "./availability-assist"
+import { outsideAnswer } from "./availability-answer"
 import type { AnyAckGiven } from "./availability-assist-data"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 import { isRetryableConflict, retryOnConflict } from "./db-conflict"
@@ -90,7 +90,7 @@ export type SwapResult =
       status?: SwapStatus
       code?: SwapEndReason | "unavailable" | "busy" | "revision" | "declined" | "availability"
       /** Missing availability acknowledgements (#1146, lot B), per person and shift received. */
-      outside?: (AckMissing & { label: string })[]
+      outside?: ReturnType<typeof outsideAnswer>
     }
 
 const refusal = (httpStatus: 403 | 404 | 409, reply: ReplyCode, more?: { status?: SwapStatus; code?: "unavailable" | "busy" | "declined" | "revision" | SwapEndReason }): SwapResult => ({ ok: false, httpStatus, ...refused(reply, more) })
@@ -677,7 +677,7 @@ export async function decideSwap(db: SwapDbLike, input: { organizationId: string
 export function swapAckRefusal(e: AvailabilityAckError): SwapResult {
   const n = new Set(e.missing.map((m) => m.volunteerId)).size
   const error = `${n > 1 ? "Les deux personnes ont" : "Une des personnes a"} indiqué ne pas être disponible${n > 1 ? "s" : ""} pendant une partie du créneau ${n > 1 ? "qu'elles recevraient" : "qu'elle recevrait"} : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué.`
-  return { ok: false, httpStatus: 409, error, status: "approval", code: "availability", outside: e.missing.map((m) => ({ ...m, label: FIT_LABELS[m.state] })) }
+  return { ok: false, httpStatus: 409, error, status: "approval", code: "availability", outside: outsideAnswer(e.missing) }
 }
 
 async function decideSwapIn(db: SwapDbLike, input: { organizationId: string; requestId: string; adminId: string; approve: boolean; revision: number; availabilityAck?: readonly string[] }, actor: LogActor, now: Date, setOutbox: (ids: string[]) => void): Promise<SwapResult> {

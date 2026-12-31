@@ -240,12 +240,6 @@ export function applySubmission(submitted: readonly DayAnswerInput[], storedOthe
 /** « Sans réponse », « Réponse partielle » (some dates unanswered), « Réponse complète », « Aucune date disponible » (every date, no range). */
 export type AnswerState = "none" | "partial" | "complete" | "unavailable"
 
-export const ANSWER_STATE_LABELS: Record<AnswerState, string> = {
-  none: "Sans réponse",
-  partial: "Réponse partielle",
-  complete: "Réponse complète",
-  unavailable: "Aucune date disponible",
-}
 
 /** Where a person's answer stands against the event's dates; a stored date outside them is ignored. */
 export function answerState(eventDates: readonly string[], answered: readonly { date: string; rangeCount: number }[]): AnswerState {

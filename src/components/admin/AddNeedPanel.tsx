@@ -16,7 +16,7 @@ import { toMin } from "@/lib/gantt-utils"
 import { isValidClock } from "@/lib/shift-time"
 import { normalizeTime } from "@/lib/shifts-admin"
 import { fmtHour } from "@/lib/registrations-list"
-import { canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needAlreadyOver, needDayChoices, needDayName, needSendBlockedText, NEED_CAPACITY_DEFAULT, NEED_OVER_ERROR, type NeedDayChoice, type NeedDetails } from "@/lib/day-of-need"
+import { canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needAlreadyOver, needDayChoices, needDayName, needSendBlockedText, NEED_CAPACITY_DEFAULT, type NeedDayChoice, type NeedDetails } from "@/lib/day-of-need"
 import { shiftName, type DayOfBoard, type DayOfShift } from "@/lib/day-of"
 import { isFocusDropped } from "@/lib/focus-return"
 import { registrationState, type RegistrationWindow } from "@/lib/registration-window"
@@ -108,7 +108,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const [capacity, setCapacity] = useState(String(NEED_CAPACITY_DEFAULT))
   const [locationDetails, setLocationDetails] = useState("")
   const [day, setDay] = useState(today)
-  const [choices, setChoices] = useState<NeedDayChoice[]>(() => needDayChoices(today, eventDays ?? null))
+  const [choices, setChoices] = useState<NeedDayChoice[]>(() => needDayChoices(t, today, eventDays ?? null))
   // « Ce créneau est déjà terminé » (#1599): set by a refused save, cleared when the day or a time changes.
   const [over, setOver] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -129,7 +129,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
   const shiftsLinkRef = useRef<HTMLAnchorElement>(null)
   const stepHeadingRef = useRef<HTMLHeadingElement>(null)
 
-  const blocked = needSendBlockedText(event, new Date(), timeZone)
+  const blocked = needSendBlockedText(t, event, new Date(), timeZone)
   const problems = {
     roleName: !roleName.trim(),
     startTime: !isValidClock(startTime),
@@ -166,7 +166,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
     setCapacity(String(NEED_CAPACITY_DEFAULT))
     setLocationDetails("")
     // The day as of now, not as of the page's load: past midnight, « Aujourd'hui » is the new day.
-    const days = needDayChoices(next.date, eventDays ?? null)
+    const days = needDayChoices(t, next.date, eventDays ?? null)
     setChoices(days)
     setDay(days[0].date)
     setOver(false)
@@ -451,7 +451,7 @@ export default function AddNeedPanel({ eventId, today, timeZone, event, eventOve
               )}
             </div>
           </div>
-          {over && <p id={`${id}-over-error`} className="text-sm text-red-700 -mt-2">{NEED_OVER_ERROR}</p>}
+          {over && <p id={`${id}-over-error`} className="text-sm text-red-700 -mt-2">{t("over")}</p>}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${id}-capacity`} className="block text-sm font-medium text-gray-700 mb-1">{t("fields.places")} <span aria-hidden="true">*</span></label>

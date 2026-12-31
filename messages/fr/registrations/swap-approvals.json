@@ -53,5 +53,64 @@
     "impossible": "Devenu impossible",
     "cancelled": "Annulé (échanges désactivés)"
   },
-  "both": "{first} et {second}"
+  "both": "{first} et {second}",
+  "handover": {
+    "lead": "{holder} passe sa série à {to}",
+    "slot": {
+      "full": "{role}, le {weekday}, de {start} à {end}",
+      "hours": "{role}, de {start} à {end}",
+      "weekday": "{role}, le {weekday}"
+    },
+    "names": ", {holder} à {to}, {slot}",
+    "noDate": "Plus aucune date ne passerait à {to}\u00a0: la validation n'aboutira pas.",
+    "dates": {
+      "one": "1 date passerait à {to}, le {first}.",
+      "many": "{count} dates passeraient à {to}, du {first} au {last}, puis les dates suivantes du créneau."
+    },
+    "kept": {
+      "one": "Attention\u00a0: le {day} reste à {holder}, son délai d'annulation est passé pendant l'attente.",
+      "many": "Attention\u00a0: ces dates restent à {holder}, leur délai d'annulation est passé pendant l'attente\u00a0: {days}."
+    },
+    "deadline": "À décider au plus tard le {day}, sinon la passation n'a pas lieu.",
+    "open": "{holder} a proposé sa série à {email}. En attente de sa réponse jusqu'au {day}.",
+    "approve": "{holder} passe ses {count, plural, one {{count} date} other {{count} dates}} à {to}. Toutes les règles d'inscription sont vérifiées à nouveau, puis la passation se fait.",
+    "refuse": "{holder} garde ses {count, plural, one {{count} date} other {{count} dates}}, {to} ne les reprend pas.",
+    "why": {
+      "nothing_ahead": "il ne reste aucune date à passer",
+      "full": "un des créneaux est complet",
+      "overlap": "une des dates chevauche un autre créneau de {who}",
+      "role_limit": "{who} a atteint le nombre de créneaux permis pour ce poste",
+      "workload": "ces dates dépasseraient les règles de charge de l'événement pour {who}",
+      "minimum_age": "{who} n'a pas l'âge minimum du poste",
+      "reserved": "ce poste est réservé à d'autres personnes que {who}",
+      "closed": "les dates ou leurs horaires ont changé depuis l'accord\u00a0: la personne doit accepter à nouveau",
+      "assigned_only": "ce poste est attribué par l'organisation seulement",
+      "already_on_shift": "{who} est déjà sur une de ces dates",
+      "already_series": "{who} vient déjà à toutes les dates de ce créneau",
+      "member_gone": "un des deux membres n'existe plus",
+      "absent": "{who} a déclaré une absence à l'une de ces dates",
+      "other": "une règle d'inscription l'empêche"
+    },
+    "thePerson": "la personne",
+    "answer": {
+      "offline": "La connexion a échoué\u00a0: rien n'a été fait. Réessayez.",
+      "applied": "Passation validée\u00a0: {to} reprend la série de {holder}. Les deux personnes sont prévenues par email.",
+      "declined": "Passation refusée\u00a0: {holder} garde sa série. Les deux personnes sont prévenues par email.",
+      "refused": "La passation n'a pas pu se faire\u00a0: {why}. Les deux personnes sont prévenues par email.",
+      "session": "Votre session a expiré\u00a0: reconnectez-vous, puis réessayez. Rien n'a été fait.",
+      "gone": "Cette passation a déjà été traitée, ou elle a pris fin.",
+      "failed": "La passation n'a pas pu être traitée. Réessayez."
+    },
+    "ended": {
+      "applied": "Faite",
+      "withdrawn": "Retirée par le titulaire",
+      "expiredApproval": "Expirée sans décision de l'organisation",
+      "expired": "Expirée sans réponse",
+      "refusedByOrganisation": "Refusée par l'organisation",
+      "refused": "Refusée par la personne",
+      "impossibleWhy": "Impossible\u00a0: {why}",
+      "impossible": "Impossible",
+      "other": "Terminée"
+    }
+  }
 }

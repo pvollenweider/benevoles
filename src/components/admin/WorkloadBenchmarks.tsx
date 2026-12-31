@@ -26,14 +26,14 @@ export default function WorkloadBenchmarks({ onUse }: { onUse: (b: WorkloadBench
       <ul role="list" className="mt-2 space-y-3">
         {WORKLOAD_BENCHMARKS.map((b) => (
           <li key={b.id} className="text-sm text-gray-800">
-            <p>{b.text}</p>
-            <p className="text-xs text-gray-600">{t("benchmarks.source", { source: b.source })}</p>
+            <p>{t(`benchmark.${b.id}.text`)}</p>
+            <p className="text-xs text-gray-600">{t("benchmarks.source", { source: t(`benchmark.${b.id}.source`) })}</p>
             <button
               type="button"
               onClick={() => onUse(b)}
               className="mt-1 min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50"
             >
-              {b.action}
+              {t(`benchmark.${b.id}.action`)}
             </button>
           </li>
         ))}

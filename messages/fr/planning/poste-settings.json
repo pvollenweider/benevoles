@@ -123,5 +123,27 @@
   "takeOut": "Retirer",
   "intro": "Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l'ordre. Vous pouvez aussi renommer un poste, {tasks}limiter le nombre de créneaux par personne, réserver un poste à certains membres ou à l'organisation{overlaps} ou le supprimer (avec tous ses créneaux).",
   "introTasks": "lui donner une liste de tâches, ",
-  "introOverlaps": ", le rendre cumulable avec un autre créneau"
+  "introOverlaps": ", le rendre cumulable avec un autre créneau",
+  "said": {
+    "assigned": "Poste « {role} » : attribué par l'organisation uniquement.",
+    "answers": "Poste « {role} » : réservé aux personnes qui répondent {answers} à « {question} ».",
+    "all": "Poste « {role} » : ouvert à tous.",
+    "tags": "Poste « {role} » : réservé aux membres avec l'étiquette {tags}.",
+    "dropped": "{count, plural, one {{count} étiquette ignorée (doublons, ou 10 au maximum).} other {{count} étiquettes ignorées (doublons, ou 10 au maximum).}}",
+    "or": " ou ",
+    "overlapOn": "Poste « {role} » : cumulable avec un autre créneau.",
+    "overlapOff": "Poste « {role} » : ne se cumule plus avec un autre créneau.",
+    "sector": {
+      "plain": "Poste « {role} » déplacé dans le secteur « {sector} ».",
+      "first": "Poste « {role} » déplacé dans le secteur « {sector} », en première position (1 sur {total}).",
+      "last": "Poste « {role} » déplacé dans le secteur « {sector} », en dernière position ({total} sur {total}).",
+      "middle": "Poste « {role} » déplacé dans le secteur « {sector} », en position {position} sur {total}."
+    },
+    "noSector": {
+      "plain": "Poste « {role} » déplacé dans « {none} », sans secteur.",
+      "first": "Poste « {role} » déplacé dans « {none} », sans secteur, en première position (1 sur {total}).",
+      "last": "Poste « {role} » déplacé dans « {none} », sans secteur, en dernière position ({total} sur {total}).",
+      "middle": "Poste « {role} » déplacé dans « {none} », sans secteur, en position {position} sur {total}."
+    }
+  }
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { unionMinutes, type ExclusionCode, type Model } from "./proposal-eligibility"
+import type { ProposalTexts } from "./proposal-config"
 import { personStats } from "./proposal-objectives"
 import { certificates, outcomeOf, type Certificate, type ProposalOutcome } from "./proposal-proofs"
 import type { SolveOutcome } from "./proposal-solver"
@@ -15,7 +16,7 @@ const dur = (minutes: number) => fmtDuration(minutes).replace(/ /g, " ")
 /**
  * The assignment proposal (#1172): why each person got each seat, why a seat stayed empty, and
  * each person's target against what is planned, as structured, versioned reasons (stored with the
- * run) and the French sentences built from them on display. Pure. The words never claim a unique
+ * run) and the sentences built from them on display. Pure. The words never claim a unique
  * or optimal choice: a seat is « retenue selon les critères de la proposition ». Nothing here
  * names the reason behind a person's own limits.
  */
@@ -174,64 +175,30 @@ export function buildReport(model: Model, result: Pick<SolveOutcome, "assignment
 // ── Words ─────────────────────────────────────────────────────────────────────────────────────
 
 /** The state shown to the organiser: the execution first (an interruption), then the outcome. */
-export function stateLabel(r: Pick<ProposalReport, "outcome" | "execution">): string {
-  if (r.execution === "interrupted") return "Calcul arrêté avant la fin"
-  return r.outcome === "complete" ? "Toutes les places couvertes" : r.outcome === "proven_impossible" ? "Couverture complète impossible" : "Couverture partielle"
+export function stateLabel(t: ProposalTexts, r: Pick<ProposalReport, "outcome" | "execution">): string {
+  return t(`words.state.${r.execution === "interrupted" ? "interrupted" : r.outcome}`)
 }
 
 /** One sentence about the state, never a claim of optimality. */
-export function stateSentence(r: Pick<ProposalReport, "outcome" | "execution" | "stopReason">): string {
-  if (r.execution === "interrupted") {
-    return r.stopReason === "cancelled"
-      ? "Vous avez arrêté la recherche : la proposition montrée est la meilleure trouvée jusque-là. Elle n'est écrite dans les brouillons que si vous le choisissez."
-      : "Le temps de calcul est écoulé : la proposition montrée est la meilleure trouvée jusque-là. Elle n'est écrite dans les brouillons que si vous le choisissez."
-  }
-  if (r.outcome === "complete") return "Tous les besoins choisis sont couverts, réserve comprise, sans enfreindre aucune règle. Les objectifs d'heures, la rotation et les préférences restent des objectifs : comparez avant de publier."
-  if (r.outcome === "proven_impossible") return "Certains besoins de ce périmètre ne peuvent être couverts par personne, quelle que soit la répartition : les places restantes sont signalées ci-dessous, avec leur raison."
-  return "Des besoins restent sans personne. Rien ne prouve qu'ils sont impossibles à couvrir : la recherche n'a pas trouvé de répartition qui les couvre en respectant toutes les règles."
+export function stateSentence(t: ProposalTexts, r: Pick<ProposalReport, "outcome" | "execution" | "stopReason">): string {
+  if (r.execution === "interrupted") return t(r.stopReason === "cancelled" ? "words.about.cancelled" : "words.about.timeUp")
+  return t(`words.about.${r.outcome}`)
 }
 
-const EXCLUSION_WORDS: Record<ExclusionCode, [string, string]> = {
-  no_answer: ["n'a pas donné ses disponibilités", "n'ont pas donné leurs disponibilités"],
-  absent: ["a déclaré une absence ce jour-là", "ont déclaré une absence ce jour-là"],
-  availability_unknown: ["n'a pas répondu pour ces heures", "n'ont pas répondu pour ces heures"],
-  availability_partial: ["n'est disponible que sur une partie du créneau", "ne sont disponibles que sur une partie du créneau"],
-  availability_outside: ["n'est pas disponible à ces heures", "ne sont pas disponibles à ces heures"],
-  already_on_shift: ["est déjà inscrite sur ce créneau", "sont déjà inscrites sur ce créneau"],
-  birthdate_missing: ["n'a pas de date de naissance connue (âge minimum)", "n'ont pas de date de naissance connue (âge minimum)"],
-  min_age: ["n'a pas l'âge minimum", "n'ont pas l'âge minimum"],
-  reserved: ["n'a pas l'étiquette requise", "n'ont pas l'étiquette requise"],
-  role_limit: ["a déjà atteint la limite de ce poste", "ont déjà atteint la limite de ce poste"],
-  overlap: ["a une mission à la même heure", "ont une mission à la même heure"],
-  workload_birthdate: ["n'a pas de date de naissance connue (protection des moins de 18 ans)", "n'ont pas de date de naissance connue (protection des moins de 18 ans)"],
-  workload_existing: ["a déjà un programme hors des limites de charge", "ont déjà un programme hors des limites de charge"],
-  workload: ["dépasserait les pauses et limites de charge", "dépasseraient les pauses et limites de charge"],
-}
 
-const RULE_WORDS: Record<WorkloadRule, string> = {
-  continuous: "la durée maximale sans vraie pause",
-  daily: "la durée maximale par journée de service",
-  event: "la durée maximale sur l'événement",
-  rest: "le repos entre deux journées de service",
-  idle: "l'attente maximale entre deux missions",
-  meal: "la pause repas",
-  offday: "les jours sans mission",
-  travel: "le trajet entre deux lieux",
-  places: "deux lieux en même temps",
-}
 
-const count = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
 
 /** « Disponible sur tout le créneau. Charge prévue : 24 h pour un objectif de 30 h. Autre catégorie que la veille. » */
-export function assignmentSentence(r: AssignmentReason): string {
-  const parts = ["Disponible sur tout le créneau."]
-  if (r.seat === "reserve") parts.push("Place de la réserve demandée.")
-  else if (r.seat === "critical") parts.push("Place du minimum de ce créneau.")
-  parts.push(r.targetMinutes > 0 ? `Charge prévue : ${dur(r.plannedMinutes)} pour un objectif de ${dur(r.targetMinutes)}.` : `Charge prévue : ${dur(r.plannedMinutes)}, sans objectif d'heures.`)
-  if (r.otherCategoryThanDayBefore) parts.push("Autre activité que la veille.")
-  if (r.preferred) parts.push("Poste souhaité.")
-  if (r.avoided) parts.push("Poste à éviter : aucune autre personne ne convenait mieux selon les critères de la proposition.")
-  return parts.join(" ")
+export function assignmentSentence(t: ProposalTexts, r: AssignmentReason): string {
+  const planned = dur(r.plannedMinutes)
+  return [
+    t("words.why.available"),
+    ...(r.seat === "need" ? [] : [t(`words.why.${r.seat}`)]),
+    r.targetMinutes > 0 ? t("words.why.target", { planned, target: dur(r.targetMinutes) }) : t("words.why.noTarget", { planned }),
+    ...(r.otherCategoryThanDayBefore ? [t("words.why.otherCategory")] : []),
+    ...(r.preferred ? [t("words.why.preferred")] : []),
+    ...(r.avoided ? [t("words.why.avoided")] : []),
+  ].join(" ")
 }
 
 /**
@@ -240,36 +207,37 @@ export function assignmentSentence(r: AssignmentReason): string {
  * empty place is « du minimum » and saying so adds nothing); the proof is said only when the reason
  * given does not already explain it.
  */
-export function gapSentence(g: GapReport): string {
-  const details: string[] = []
-  if (g.missingCritical > 0 && g.missingCritical < g.missing) details.push(`dont ${g.missingCritical} pour atteindre le minimum du créneau`)
-  if (g.reserveMissing > 0) details.push(`dont ${g.reserveMissing} de la réserve`)
-  const parts = [`${count(g.missing, "place vide", "places vides")}${details.length > 0 ? `, ${details.join(", ")}` : ""}.`]
+export function gapSentence(t: ProposalTexts, g: GapReport): string {
+  const minimum = g.missingCritical > 0 && g.missingCritical < g.missing
+  const which = minimum && g.reserveMissing > 0 ? "both" : minimum ? "min" : g.reserveMissing > 0 ? "reserve" : "plain"
+  const parts = [t(`words.gap.places.${which}`, { count: g.missing, critical: g.missingCritical, reserve: g.reserveMissing })]
   let explained = false
   if (g.eligible === 0 && (g.excluded.no_answer ?? 0) + (g.excluded.availability_unknown ?? 0) + (g.excluded.availability_partial ?? 0) + (g.excluded.availability_outside ?? 0) === Object.values(g.excluded).reduce((n, v) => n + (v ?? 0), 0)) {
-    parts.push("Personne n'est disponible sur tout ce créneau.")
+    parts.push(t("words.gap.nobody"))
     explained = true
   } else {
     const excluded = (Object.entries(g.excluded) as [ExclusionCode, number][]).filter(([, n]) => n > 0)
-    if (excluded.length > 0) parts.push(`Parmi les personnes choisies, ${excluded.map(([code, n]) => `${n} ${EXCLUSION_WORDS[code][n > 1 ? 1 : 0]}`).join(", ")}.`)
+    if (excluded.length > 0) parts.push(t("words.gap.excluded", { list: excluded.map(([code, n]) => t(`words.gap.people.${code}`, { count: n })).join(", ") }))
     const blocked = g.blocked
     const words: string[] = []
-    if (blocked.overlap) words.push(`${blocked.overlap} ${blocked.overlap > 1 ? "ont" : "a"} une autre mission proposée à la même heure`)
-    if (blocked.role_limit) words.push(`${blocked.role_limit} ${blocked.role_limit > 1 ? "atteindraient" : "atteindrait"} la limite de ce poste`)
+    if (blocked.overlap) words.push(t("words.gap.overlap", { count: blocked.overlap }))
+    if (blocked.role_limit) words.push(t("words.gap.role_limit", { count: blocked.role_limit }))
     if (blocked.workload) {
-      const rules = (Object.entries(g.workloadRules) as [WorkloadRule, number][]).sort((a, b) => b[1] - a[1]).map(([r]) => RULE_WORDS[r])
-      words.push(`${blocked.workload} ${blocked.workload > 1 ? "dépasseraient" : "dépasserait"} ${rules.join(", ")}`)
+      const rules = (Object.entries(g.workloadRules) as [WorkloadRule, number][]).sort((a, b) => b[1] - a[1]).map(([r]) => t(`words.gap.rules.${r}`))
+      words.push(t("words.gap.workload", { count: blocked.workload, rules: rules.join(", ") }))
     }
-    if (words.length > 0) parts.push(`Parmi les ${count(g.eligible, "personne disponible", "personnes disponibles")} sur tout le créneau, ${words.join(", ")}.`)
-    if (blocked.addable) parts.push("Aucune affectation supplémentaire trouvée dans le temps de calcul.")
+    if (words.length > 0) parts.push(t("words.gap.blocked", { count: g.eligible, list: words.join(", ") }))
+    if (blocked.addable) parts.push(t("words.gap.addable"))
   }
-  if (g.proven && !explained) parts.push("Trop peu de personnes peuvent prendre ce créneau, quelle que soit la répartition.")
+  if (g.proven && !explained) parts.push(t("words.gap.proven"))
   return parts.join(" ")
 }
 
 /** The person's line: target, planned and the gap, in words. */
-export function personSentence(p: PersonReport): string {
-  if (p.targetMinutes === 0) return `${dur(p.plannedMinutes)} prévues, sans objectif d'heures.`
-  const gap = p.gapMinutes === 0 ? "objectif atteint" : p.gapMinutes < 0 ? `${dur(-p.gapMinutes)} sous l'objectif` : `${dur(p.gapMinutes)} au-dessus de l'objectif`
-  return `${dur(p.plannedMinutes)} prévues pour un objectif de ${dur(p.targetMinutes)} : ${gap}.`
+export function personSentence(t: ProposalTexts, p: PersonReport): string {
+  const planned = dur(p.plannedMinutes)
+  if (p.targetMinutes === 0) return t("words.person.noTarget", { planned })
+  const values = { planned, target: dur(p.targetMinutes) }
+  if (p.gapMinutes === 0) return t("words.person.reached", values)
+  return t(p.gapMinutes < 0 ? "words.person.under" : "words.person.over", { ...values, gap: dur(Math.abs(p.gapMinutes)) })
 }

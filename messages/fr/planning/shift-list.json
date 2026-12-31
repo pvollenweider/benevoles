@@ -42,5 +42,9 @@
     "overlapsAllowed": "Les chevauchements sont autorisés pour tout l'événement (paramètres de l'événement).",
     "overlapsPerPoste": "Le cumul avec un autre créneau se règle aussi sur le poste.",
     "minimum": "Un créneau avec un minimum de personnes affiche « sous le minimum (2) » tant qu'il ne l'a pas, encadré de pointillés, puis « minimum atteint » jusqu'à ce qu'il soit complet."
+  },
+  "saved": {
+    "added": "Créneau ajouté : {name}, {day}, de {start} à {end}.",
+    "edited": "Créneau modifié : {name}, {day}, de {start} à {end}."
   }
 }

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { absenceDetail, absenceOn, availabilityAckKey, FIT_LABELS, fitDetail, shiftFit, shiftInterval, type AnswerForFit, type FitState } from "./availability-assist"
+import { frenchFit } from "./availability-answer"
+import { absenceDetail, absenceOn, availabilityAckKey, fitDetail, shiftFit, shiftInterval, type AnswerForFit, type FitState } from "./availability-assist"
 import { reviewReasonTexts, reviewReasons, REVIEW_PUBLISHED } from "./availability-correction"
 import { blockingMarker, currentStampFor, draftReviewState, draftShiftTerms, judgeDraftBatch, type BatchPerson, type BatchShift, type DraftProblem } from "./draft-assignments"
 import { unionLength } from "./interval-union"
@@ -206,7 +207,7 @@ export function buildBoard(input: BoardInput): Board {
     const fitOf = (s: BoardShift) => {
       if (!person.answer) return { fit: null, fitLabel: null, fitDetail: "", outside: false }
       const f = shiftFit(shiftInterval(s, availability.timeZone), person.answer, availability.dates, availability.timeZone)
-      return { fit: f.state, fitLabel: FIT_LABELS[f.state], fitDetail: fitDetail(f), outside: f.needsAck }
+      return { fit: f.state, fitLabel: frenchFit(`states.${f.state}`), fitDetail: fitDetail(frenchFit, f), outside: f.needsAck }
     }
     for (const h of committed) {
       const { outside, ...fit } = fitOf(h.shift as BoardShift)
@@ -263,7 +264,7 @@ export function buildBoard(input: BoardInput): Board {
     return {
       volunteerId: person.id, firstName: person.firstName, lastName: person.lastName, sameNameHint: person.sameNameHint,
       hasEmail: !!person.email?.trim(),
-      reviewTexts: reviewReasonTexts(person.reviewReason),
+      reviewTexts: reviewReasonTexts(frenchFit, person.reviewReason),
       seenRevision: person.reviewReason && person.answer ? person.answer.revision : null,
       committedMinutes: minutes(committed.map((h) => h.shift as BoardShift)), draftMinutes: minutes(draftShifts),
       cells, findings, markers: [...new Set(markers)], problemCount,
@@ -328,7 +329,7 @@ export type DraftOption = {
  */
 export function draftOptionsAbsence(person: Pick<BoardPerson, "absences">, date: string): string | null {
   const absence = absenceOn(date, person.absences ?? [])
-  return absence ? absenceDetail(absence) : null
+  return absence ? absenceDetail(frenchFit, absence) : null
 }
 
 export function draftOptions(input: {
@@ -358,7 +359,7 @@ export function draftOptions(input: {
       return {
         shiftId: s.id, name: shiftName(s), time: spokenTimeRange(s.startTime, s.endTime), occupied: s.occupied, capacity: s.capacity,
         drafted: Math.max(0, (input.draftsOn?.get(s.id) ?? 0) - (mine.some((d) => d.shiftId === s.id) ? 1 : 0)),
-        fit: fit?.state ?? null, fitLabel: fit ? FIT_LABELS[fit.state] : null, fitDetail: fit ? fitDetail(fit) : "",
+        fit: fit?.state ?? null, fitLabel: fit ? frenchFit(`states.${fit.state}`) : null, fitDetail: fit ? fitDetail(frenchFit, fit) : "",
         ackKey: currentAckKey(input.eventId, person.id, s, person.answer, input.availability),
         taken,
         workload: w.ok ? [] : workloadRefusalBody(w, "").workload,

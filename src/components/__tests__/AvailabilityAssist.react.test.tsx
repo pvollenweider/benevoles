@@ -22,8 +22,8 @@ const row = (lastName: string, extra: Partial<CandidateRow> = {}): CandidateRow 
   volunteerId: `v-${lastName}`, firstName: "Nadia", lastName, sameNameHint: null,
   fit: { state: "full", totalMinutes: 360, coveredMinutes: 360, outsideMinutes: 0, unknownMinutes: 0, needsAck: false, ranges: [{ date: "2031-07-11", startTime: "08:00", endTime: "22:00" }] },
   ackKey: null,
-  minutes: { confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }, sameDayLabel: "le vendredi 11 juillet",
-  backToBack: [], overlaps: [], eligible: true, workload: [], reviewNeeded: false, reviewTexts: [], draftOnShift: false,
+  minutes: { confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }, shiftDay: "2031-07-11", serviceDay: false,
+  backToBack: [], overlaps: [], eligible: true, workload: [], reviewNeeded: false, reviewReasons: [], draftOnShift: false,
   ...extra,
 })
 const outside = (lastName: string) => row(lastName, {

@@ -12,12 +12,13 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailable } from "@/lib/focus-return"
 import { NETWORK_ERROR } from "@/lib/use-submit"
 import ConfirmActionModal from "./ConfirmActionModal"
+import { REVIEW_MERGE, REVIEW_PUBLISHED } from "@/lib/event-availability-text"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
 import {
-  ackLabel, committedHoursText, filterCandidates, fitDetail, FIT_LABELS, groupCandidates, SPREAD_SORT_EXPLANATION,
+  ackLabel, committedHoursText, filterCandidates, fitDetail, groupCandidates,
   type AssistSort, type CandidateRow, type FitState,
 } from "@/lib/availability-assist"
-import { fmtDuration } from "@/lib/signup-recap"
+import { fmtDay, fmtDuration } from "@/lib/signup-recap"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const linkClass = `font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing}`
@@ -36,6 +37,8 @@ const FIT_BADGE: Record<FitState, string> = {
 }
 
 /** « Nadia Rochat », or « Nadia Rochat (nadia.rochat@example.org) » when another listed person has the same name. */
+/** « lundi 10 mars », inside a sentence. */
+const dayInSentence = (day: string) => { const d = fmtDay(day); return d.charAt(0).toLowerCase() + d.slice(1) }
 const spokenName = (row: CandidateRow) => `${row.firstName} ${row.lastName}${row.sameNameHint ? ` (${row.sameNameHint})` : ""}`
 
 const NOW_NOTE_ID = "assist-now-note"
@@ -63,6 +66,8 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
   rows: CandidateRow[]
 }) {
   const t = useTranslations("shiftAssist")
+  const tFit = useTranslations("availabilityFit")
+  const tOverride = useTranslations("shiftOverride")
   const router = useRouter()
   const [sort, setSort] = useState<AssistSort>("spread")
   const [fullOnly, setFullOnly] = useState(false)
@@ -245,7 +250,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
           {t("fullOnly")}
         </label>
       </div>
-      {sort === "spread" && <p id={explanationId} className="max-w-[75ch] text-sm text-gray-700">{SPREAD_SORT_EXPLANATION}</p>}
+      {sort === "spread" && <p id={explanationId} className="max-w-[75ch] text-sm text-gray-700">{tFit("spread")}</p>}
       <p role="status" className={status ? "text-sm text-gray-800" : "sr-only"}>{status}</p>
 
       <h2 id="assist-list-heading" ref={listHeading} tabIndex={-1} className="text-sm font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -262,7 +267,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         groups.map((group) => (
           <section key={group.state} aria-labelledby={groupHeadingId(group.state)} className="space-y-3">
             <h3 id={groupHeadingId(group.state)} tabIndex={-1} className="text-sm font-semibold text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-              {group.label} ({group.rows.length})
+              {tFit(`groups.${group.state}`)} ({group.rows.length})
             </h3>
             <ul role="list" className="space-y-3">
               {group.rows.map((row) => (
@@ -293,7 +298,7 @@ export default function ShiftAssistPanel({ eventId, shift, rows }: {
         ))
       )}
       {overrideAsk && (() => {
-        const words = shiftOverrideWords("manual_add", spokenName(overrideAsk.row), overrideAsk.shifts, "Inscrire")
+        const words = shiftOverrideWords(tOverride, "register", spokenName(overrideAsk.row), overrideAsk.shifts)
         return (
           <ConfirmActionModal
             recap={{ title: words.title, lead: words.lead, lines: [...words.lines, t("logged")], confirmLabel: words.confirmLabel, danger: false }}
@@ -320,9 +325,10 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
   onAdd: () => void
 }) {
   const t = useTranslations("shiftAssist")
+  const tFit = useTranslations("availabilityFit")
   const id = row.volunteerId
   const name = spokenName(row)
-  const detail = fitDetail(row.fit)
+  const detail = fitDetail(tFit, row.fit)
   const [firstWorkload, ...otherWorkload] = row.workload
   // A refusal the box explains is not said again by the card's alert (never both).
   const boxError = !!row.ackKey && !row.draftOnShift && !!ackError
@@ -337,12 +343,12 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
           {/* Two people of the same name (#1146, lot B): told apart by their email, inside the heading. */}
           {row.sameNameHint && <><span className="sr-only">, </span><span className="block text-sm font-normal text-gray-700 break-all">{row.sameNameHint}</span></>}
         </h4>
-        <span className={`inline-block rounded-full border border-transparent px-2 py-0.5 text-xs font-medium ${FIT_BADGE[row.fit.state]}`}>{FIT_LABELS[row.fit.state]}</span>
+        <span className={`inline-block rounded-full border border-transparent px-2 py-0.5 text-xs font-medium ${FIT_BADGE[row.fit.state]}`}>{tFit(`states.${row.fit.state}`)}</span>
       </div>
       {detail && <p id={`assist-detail-${id}`} className="text-sm text-gray-700">{detail}</p>}
-      {row.reviewTexts.map((t) => <p key={t} className="text-sm text-[#92400e]">{t}</p>)}
+      {row.reviewReasons.map((r) => <p key={r} className="text-sm text-[#92400e]">{tFit(`review.${r === REVIEW_MERGE || r === REVIEW_PUBLISHED ? r : "other"}`)}</p>)}
       <ul role="list" className="text-sm text-gray-700 space-y-0.5">
-        <li>{row.minutes.sameDay > 0 ? t("hoursSameDay", { hours: committedHoursText(row.minutes), duration: fmtDuration(row.minutes.sameDay), day: row.sameDayLabel }) : `${committedHoursText(row.minutes)}.`}</li>
+        <li>{row.minutes.sameDay > 0 ? t(row.serviceDay ? "hoursSameDay.service" : "hoursSameDay.day", { hours: committedHoursText(tFit, row.minutes), duration: fmtDuration(row.minutes.sameDay), day: dayInSentence(row.shiftDay) }) : `${committedHoursText(tFit, row.minutes)}.`}</li>
         {row.backToBack.length > 0 && <li>{t("backToBack", { shifts: row.backToBack.join(", ") })}</li>}
         {row.overlaps.length > 0 && <li>{t("overlaps", { shifts: row.overlaps.join(", ") })}</li>}
       </ul>
@@ -372,7 +378,7 @@ function CandidateCard({ row, busy, anyBusy, draftsHref, acked, ackError, error,
                   aria-describedby={[ackError && `assist-ack-error-${id}`, detail && `assist-detail-${id}`].filter(Boolean).join(" ") || undefined}
                   className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
                 />
-                <span>{ackLabel(row.firstName, "Ajouter", row.fit.state)}{row.sameNameHint && <span className="sr-only">{` (${row.sameNameHint})`}</span>}</span>
+                <span>{ackLabel(tFit, row.firstName, "add", row.fit.state)}{row.sameNameHint && <span className="sr-only">{` (${row.sameNameHint})`}</span>}</span>
               </label>
               {ackError && (
                 <p id={`assist-ack-error-${id}`} className="text-sm text-red-700">

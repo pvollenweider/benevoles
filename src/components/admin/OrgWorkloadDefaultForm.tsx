@@ -10,7 +10,7 @@ import { announce } from "@/lib/announce"
 import WorkloadBenchmarks from "@/components/admin/WorkloadBenchmarks"
 import WorkloadPolicyFields, { fieldInputId } from "@/components/admin/WorkloadPolicyFields"
 import type { WorkloadPolicyValues } from "@/lib/workload-policy"
-import { benchmarkAnnouncement, benchmarkFields, checkPolicyForm, policyFormFrom, problemsByField, SUGGESTED_LABELS, withBenchmark, withWarningSuggestions, type PolicyFormState } from "@/lib/workload-policy-form"
+import { benchmarkAnnouncement, benchmarkFields, checkPolicyForm, policyFormFrom, problemsByField, SUGGESTED_FIELDS, withBenchmark, withWarningSuggestions, type PolicyFormState } from "@/lib/workload-policy-form"
 
 const ID = "org-wl"
 
@@ -21,6 +21,7 @@ const ID = "org-wl"
  */
 export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled: boolean; values: WorkloadPolicyValues } | null }) {
   const t = useTranslations("orgSettings")
+  const tProtection = useTranslations("workloadProtection")
   const [enabled, setEnabled] = useState(initial?.enabled ?? false)
   const [form, setForm] = useState<PolicyFormState>(() => policyFormFrom(initial?.values))
   const [stored, setStored] = useState(initial !== null)
@@ -41,7 +42,7 @@ export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled
     const local = checkPolicyForm(form)
     if (!local.ok) {
       // Committed before the focus moves, so the field is read with its error.
-      flushSync(() => setErrors(problemsByField(local.problems)))
+      flushSync(() => setErrors(problemsByField(tProtection, local.problems)))
       const first = local.problems[0]
       document.getElementById(fieldInputId(ID, first.field))?.focus()
       return
@@ -95,12 +96,12 @@ export default function OrgWorkloadDefaultForm({ initial }: { initial: { enabled
           <span className="text-sm font-medium text-gray-700">{t("workload.enable")}</span>
         </label>
         <div>
-          <button type="button" onClick={() => { setForm(withWarningSuggestions(form)); announce(setStatus, t("workload.suggested", { labels: SUGGESTED_LABELS.join(", ") })) }} aria-describedby="org-wl-suggest-note" className="min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50">
+          <button type="button" onClick={() => { setForm(withWarningSuggestions(form)); announce(setStatus, t("workload.suggested", { labels: SUGGESTED_FIELDS.map((f) => tProtection(`labels.${f}`)).join(", ") })) }} aria-describedby="org-wl-suggest-note" className="min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50">
             {t("workload.suggest")}
           </button>
           <p id="org-wl-suggest-note" className="mt-1 text-xs text-gray-600">{t("workload.suggestHint")}</p>
         </div>
-        <WorkloadBenchmarks onUse={(b) => { setForm(withBenchmark(form, b)); setErrors((prev) => { const next = new Map(prev); for (const key of benchmarkFields(b)) next.delete(key); return next }); announce(setStatus, benchmarkAnnouncement(b)) }} />
+        <WorkloadBenchmarks onUse={(b) => { setForm(withBenchmark(form, b)); setErrors((prev) => { const next = new Map(prev); for (const key of benchmarkFields(b)) next.delete(key); return next }); announce(setStatus, benchmarkAnnouncement(tProtection, b)) }} />
         <WorkloadPolicyFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} />
         <div className="flex flex-wrap gap-2">
           <button ref={submitRef} type="submit" aria-disabled={saving || undefined} className={`min-h-11 sm:min-h-6 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 ${saving ? "opacity-50" : ""}`}>

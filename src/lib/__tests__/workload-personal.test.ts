@@ -1,5 +1,8 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { checkPersonalLimits, parsePersonalLayers, parsePersonalLimits, personalLimitsLines, storedPersonalLayers, stricterLimits } from "../workload-personal"
+
+const t = textsOf("workloadProtection")
 
 // #1171 lot 2: a person's own limits, never looser than the event's, no reason.
 const EVENT = { maxContinuousMinutes: 360, minBreakMinutes: 30, maxDailyMinutes: 600, maxEventMinutes: 2400, minRestMinutes: 600 }
@@ -33,6 +36,6 @@ describe("personal limits", () => {
   })
 
   it("says the limits in words", () => {
-    expect(personalLimitsLines({ maxDailyMinutes: 480, minRestMinutes: 720 })).toEqual(["Durée maximale par journée de service : 8 h au plus", "Repos minimum entre deux journées de service : 12 h au moins"])
+    expect(personalLimitsLines(t, { maxDailyMinutes: 480, minRestMinutes: 720 })).toEqual(["Durée maximale par journée de service : 8 h au plus", "Repos minimum entre deux journées de service : 12 h au moins"])
   })
 })

@@ -11,6 +11,7 @@ import organiserSeries from "../../../messages/fr/registrations/organiser-series
 import registrationConfirmations from "../../../messages/fr/registrations/registration-confirmations.json"
 import registrationDecisions from "../../../messages/fr/registrations/registration-decisions.json"
 import registrationList from "../../../messages/fr/registrations/registration-list.json"
+import shiftOverride from "../../../messages/fr/registrations/shift-override.json"
 import swapApprovals from "../../../messages/fr/registrations/swap-approvals.json"
 
 /** The views of messages/fr/registrations/, one file each. */
@@ -25,5 +26,6 @@ export const registrationsViews = {
   registrationConfirmations,
   registrationDecisions,
   registrationList,
+  shiftOverride,
   swapApprovals,
 }

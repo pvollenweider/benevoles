@@ -54,6 +54,8 @@ type Props = {
 // ── Manual registration by the organizer ─────────────────────────────────────
 export default function ManualAddForm({ eventId, shifts, registrations, timeZone, workloadMode, organizerEmail = null, availability = false, form: addForm, onFormChange: setAddForm, onAdded, onCancel, eventOverlapsAllowed = false, volunteering = true }: Props) {
   const t = useTranslations("manualAdd")
+  const tFit = useTranslations("availabilityFit")
+  const tOverride = useTranslations("shiftOverride")
   // The request the role-limit warning is about: the override only applies to that exact form.
   const [overLimitFor, setOverLimitFor] = useState<string | null>(null)
   // Manual addition: what this shift would add to the workload of a volunteer already registered.
@@ -94,7 +96,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         if (!current) return
         setFetched({ query: fitQuery, fits: Object.fromEntries((data?.fits ?? []).map((f) => [f.shiftId, f])) })
         const outside = (data?.fits ?? []).filter((f) => f.ackKey)
-        if (outside.length > 0) say(addFormAckAnnouncement(outside.map((f) => ({ shiftName: spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: t("aShift") }), label: f.label, absent: f.state === "absent" }))))
+        if (outside.length > 0) say(addFormAckAnnouncement(tFit, outside.map((f) => ({ shiftName: spokenShiftName(shifts.find((s) => s.id === f.shiftId) ?? { roleName: t("aShift") }), label: f.label, absent: f.state === "absent" }))))
       })
     return () => { current = false }
     // The request depends on the person and the shifts only (`say` and `shifts` are read when it answers).
@@ -130,7 +132,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
                 aria-describedby={[ackErrors.has(key) && `add-ack-error-${n}`, fitIdOf(n)].filter(Boolean).join(" ")}
                 className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
               />
-              <span>{ackLabel(addForm.firstName || "cette personne", "Ajouter", fit.state)}<span className="sr-only">{t("fit.shift", { number: String(n) })}</span></span>
+              <span>{ackLabel(tFit, addForm.firstName || t("thisPerson"), "add", fit.state)}<span className="sr-only">{t("fit.shift", { number: String(n) })}</span></span>
             </label>
             {ackErrors.has(key) && <p id={`add-ack-error-${n}`} className="text-xs text-red-700">{t(fit.state === "absent" ? "fit.tickAbsent" : "fit.tickUnavailable", { changed: changedKeys.has(key) ? t(fit.state === "absent" ? "fit.absenceChanged" : "fit.availabilityChanged") : "" })}</p>}
           </>
@@ -417,7 +419,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     flushSync(() => setOverrideAsk(null))
     submitRef.current?.focus()
   }
-  const overrideWords = overrideAsk ? shiftOverrideWords("manual_add", addForm.firstName.trim() || "cette personne", overrideAsk.shifts) : null
+  const overrideWords = overrideAsk ? shiftOverrideWords(tOverride, "manual_add", addForm.firstName.trim() || t("thisPerson"), overrideAsk.shifts) : null
 
   return (
     <>

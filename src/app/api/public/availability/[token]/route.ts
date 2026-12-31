@@ -14,7 +14,7 @@ import { logEvent } from "@/lib/event-log"
 import { availabilitySubmissionSchema, submissionIssue } from "@/lib/event-availability"
 import { saveAvailabilityAnswers } from "@/lib/event-availability-data"
 import { availabilityLinkView, resolveAvailabilityLink } from "@/lib/event-availability-server"
-import { LINK_NOT_FOUND_ERROR } from "@/lib/event-availability-text"
+import { frenchCollection } from "@/lib/availability-answer"
 import { queueAvailabilityChangeNotifications } from "@/lib/availability-change-notifications"
 import { randomUUID } from "node:crypto"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
@@ -37,7 +37,7 @@ const tooMany = () => json({ error: "Trop de tentatives." }, 429)
  * link, and nothing about the link. No address here (the organisation's reply address is shown only
  * behind a valid link); the email that carried the link can be answered.
  */
-const notFound = (site: { name: string } | null) => json({ error: LINK_NOT_FOUND_ERROR, code: "not_found", ...(site ? { organizationName: site.name } : {}) }, 404)
+const notFound = (site: { name: string } | null) => json({ error: frenchCollection("refused.linkNotFound"), code: "not_found", ...(site ? { organizationName: site.name } : {}) }, 404)
 
 async function open(req: Request, token: string, use: "availabilityLink" | "availabilityAnswer") {
   // The site's organisation (#541): the header comes from the proxy alone.

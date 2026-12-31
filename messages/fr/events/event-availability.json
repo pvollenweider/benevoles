@@ -1,5 +1,6 @@
 {
   "page": {
+    "title": "Disponibilités",
     "assign": "Pour placer des personnes sur un créneau selon leurs réponses : <link>Affecter selon les disponibilités</link>",
     "draft": "Pour préparer tout le planning et le publier d'un coup : <link>Affectations en brouillon</link>"
   },
@@ -70,5 +71,33 @@
   "edit": "Voir et corriger<span> les disponibilités {of}</span>",
   "markSeen": "Marquer comme vu<span>\u00a0: disponibilités {of}</span>",
   "savingOf": "Enregistrement…<span>\u00a0: disponibilités {of}</span>",
-  "outside": "{count, plural, one {Mission actuellement} other {Missions actuellement}} en dehors de ses disponibilités\u00a0:"
+  "outside": "{count, plural, one {Mission actuellement} other {Missions actuellement}} en dehors de ses disponibilités\u00a0:",
+  "answers": {
+    "none": "Sans réponse",
+    "partial": "Réponse partielle",
+    "complete": "Réponse complète",
+    "unavailable": "Aucune date disponible"
+  },
+  "sent": {
+    "asked": "{count, plural, one {{count} demande envoyée} other {{count} demandes envoyées}}.",
+    "reminded": "{count, plural, one {{count} relance envoyée} other {{count} relances envoyées}}.",
+    "noneAsked": "Attention\u00a0: aucun email envoyé.",
+    "noneReminded": "Attention\u00a0: aucune relance envoyée.",
+    "skippedAsked": "{count, plural, one {{count} personne déjà contactée il y a moins de 5 minutes, laissée de côté.} other {{count} personnes déjà contactées il y a moins de 5 minutes, laissées de côté.}}",
+    "skippedReminded": "{count, plural, one {{count} personne déjà contactée il y a moins de 48 h, laissée de côté.} other {{count} personnes déjà contactées il y a moins de 48 h, laissées de côté.}}",
+    "withoutEmail": "{count} sans adresse email\u00a0: vous pouvez saisir leurs réponses vous-même."
+  },
+  "links": {
+    "noEmail": "Pas d'adresse email\u00a0: réponses à saisir par l'organisation",
+    "revoked": "Lien désactivé, à demander de nouveau",
+    "stopped": "Lien désactivé (collecte arrêtée)",
+    "resent": "Lien renvoyé le {when}",
+    "sent": "Lien envoyé le {when}",
+    "ready": "Lien prêt"
+  },
+  "toRemind": {
+    "nobody": "Personne à relancer avec son lien actuel.",
+    "people": "{count, plural, one {{count} personne sans réponse} other {{count} personnes sans réponse}}. Une personne contactée il y a moins de 48 h n'est pas relancée.",
+    "withoutLink": "{count, plural, one {{count} personne sans réponse n'a plus de lien valable\u00a0: demandez de nouveau.} other {{count} personnes sans réponse n'ont plus de lien valable\u00a0: demandez de nouveau.}}"
+  }
 }

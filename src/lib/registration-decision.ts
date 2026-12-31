@@ -15,7 +15,8 @@ import { lockShifts } from "./registration-capacity"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "./workload-guard"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "./shift-override-server"
-import { cancelledShiftMessage, overrideLogValue, type ShiftOverrideBody, type ShiftOverrideNeed } from "./shift-override"
+import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
+import { cancelledShiftMessage, overrideLogValue } from "./shift-override-answer"
 
 /**
  * Sign-up approval (#484): the organizer accepts or refuses a request on a « Sur validation »

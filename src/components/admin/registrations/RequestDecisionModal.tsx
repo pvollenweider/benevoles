@@ -9,7 +9,7 @@ import ConfirmActionModal from "../ConfirmActionModal"
 import { acceptRequestRecap, refuseRequestRecap } from "@/lib/action-recap"
 import { personName, shiftSpoken, type Registration } from "./types"
 import { AvailabilityAckFields, useAvailabilityAck } from "../AvailabilityAck"
-import { OVERRIDE_CONFIRM_LABEL, shiftOverrideOf, shiftOverrideWarning, type ShiftOverrideBody } from "@/lib/shift-override"
+import { shiftOverrideOf, shiftOverrideWarning, type ShiftOverrideBody } from "@/lib/shift-override"
 
 type Props = {
   eventId: string
@@ -31,6 +31,7 @@ type Props = {
 // ── Sign-up approval (#484): accept or refuse a request, with an optional message ──
 export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onCancel, onDecided, availability = false }: Props) {
   const t = useTranslations("registrationDecisions")
+  const tOverride = useTranslations("shiftOverride")
   const tConfirm = useTranslations("registrationConfirmations")
   const [decisionNote, setDecisionNote] = useState("")
   const [decisionBusy, setDecisionBusy] = useState(false)
@@ -74,7 +75,7 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
     if (toConfirm) {
       setDecisionError(null)
       setOverride(toConfirm)
-      setOverrideWarning({ text: t("confirmAgain", { reason: shiftOverrideWarning(toConfirm), action: OVERRIDE_CONFIRM_LABEL.accept }) })
+      setOverrideWarning({ text: t("confirmAgain", { reason: shiftOverrideWarning(tOverride, toConfirm), action: tOverride("confirm.accept") }) })
       return
     }
     if (!res.ok) { setDecisionError(data?.error ?? t("decide.failed")); return }
@@ -84,7 +85,7 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
   return (
     <ConfirmActionModal
       recap={kind === "accept"
-        ? { ...acceptRequestRecap(tConfirm, { name: personName(reg), shift: shiftSpoken(reg), hasEmail: !!reg.volunteer.email }), ...(override ? { warning: shiftOverrideWarning(override), confirmLabel: OVERRIDE_CONFIRM_LABEL.accept } : {}) }
+        ? { ...acceptRequestRecap(tConfirm, { name: personName(reg), shift: shiftSpoken(reg), hasEmail: !!reg.volunteer.email }), ...(override ? { warning: shiftOverrideWarning(tOverride, override), confirmLabel: tOverride("confirm.accept") } : {}) }
         : refuseRequestRecap(tConfirm, {
           name: personName(reg),
           shift: shiftSpoken(reg),

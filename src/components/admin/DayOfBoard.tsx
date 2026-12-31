@@ -267,9 +267,9 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     const hiddenBySearch = q !== "" && !fold(`${shift.roleName} ${shift.label}`).includes(q)
     const inActiveSector = sectorId !== null && activeSectorIds.includes(sectorId)
     const hiddenBySector = sector === "autres" ? inActiveSector : sector !== "" && sectorId !== sector
-    const text = needCreatedAnnouncement({
+    const text = needCreatedAnnouncement(t, {
       name: shiftName(shift),
-      hours: shiftHours(shift),
+      hours: shiftHours(t, shift),
       missing: counts.missing,
       phase: result.phase,
       laterCount: result.board.laterCount,
@@ -287,7 +287,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
   const searching = query.trim() !== ""
 
   const announcedQuery = useRef(query)
-  const resultText = searchAnnouncement([...inProgress, ...upcoming, ...earlier])
+  const resultText = searchAnnouncement(t, [...inProgress, ...upcoming, ...earlier])
   useEffect(() => {
     if (announcedQuery.current === query) return
     const timer = setTimeout(() => {
@@ -303,7 +303,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     statusRef.current = { status: next, failures: nextFailures }
     setSyncStatus(next)
     setFailures(nextFailures)
-    const text = statusAnnouncement(before, after, syncedAt)
+    const text = statusAnnouncement(t, before, after, syncedAt)
     if (text && !quiet) say(text)
     return text !== null
   }
@@ -330,7 +330,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       const nextFailures = kind === "manual" ? Math.max(2, statusRef.current.failures + 1) : statusRef.current.failures + 1
       const voiced = setFreshness(next, nextFailures, snapRef.current.refreshedAt, false)
       // « Actualiser » always answers, even when the failure is not new.
-      if (kind === "manual" && !voiced) say(statusAnnouncement("ok", next, snapRef.current.refreshedAt) ?? syncStatusText(next, snapRef.current.refreshedAt))
+      if (kind === "manual" && !voiced) say(statusAnnouncement(t, "ok", next, snapRef.current.refreshedAt) ?? syncStatusText(t, next, snapRef.current.refreshedAt))
     }
     let res: Response
     try {
@@ -372,7 +372,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     const card = active?.closest<HTMLElement>("[data-shift-id]")
     if (card?.dataset.shiftId) {
       const registrationId = active?.closest<HTMLElement>("[data-registration-id]")?.dataset.registrationId ?? null
-      const leftText = registrationId && kind !== "after_action" ? leftBoardAnnouncement(before.board, next.board, registrationId) : null
+      const leftText = registrationId && kind !== "after_action" ? leftBoardAnnouncement(t, before.board, next.board, registrationId) : null
       focusAfterSync.current = { registrationId, shiftId: card.dataset.shiftId, leftText }
     }
 
@@ -392,7 +392,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     const leftText = focusAfterSync.current?.leftText ?? null
     if (kind === "after_action") return next.board
     if (kind === "manual") {
-      const said = changesAnnouncement(addChanges(unsaid.current, changes))
+      const said = changesAnnouncement(t, addChanges(unsaid.current, changes))
       unsaid.current = NO_CHANGES
       if (!reconnected && !leftText) say(said ? said.replace(/^Liste mise à jour/, t("updated", { time: next.refreshedAt })) : t("updatedSaid", { time: next.refreshedAt }))
       return next.board
@@ -401,7 +401,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     unsaid.current = addChanges(unsaid.current, changes)
     const now = nowMs()
     const busy = actionsInFlight.current > 0 || now < typingUntil.current
-    const text = changesAnnouncement(unsaid.current)
+    const text = changesAnnouncement(t, unsaid.current)
     if (text && mayAnnounceChanges({ now, lastAnnouncedAt: lastAnnouncedAt.current, lastChangesAt: lastChangesAt.current, busy })) {
       unsaid.current = NO_CHANGES
       lastChangesAt.current = now
@@ -571,7 +571,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       } else unpin()
       done()
       // Said once, and shown in the row for who does not hear the live region.
-      const text = unchangedAnnouncement(name, own, shiftName(shift), countsNow())
+      const text = unchangedAnnouncement(t, name, own, shiftName(shift), countsNow())
       setNotice({ registrationId: id, text })
       say(text)
       void sync("after_action")
@@ -583,7 +583,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     updateMarks((m) => answerMark(m, id, answeredAttendance(plan.to, own?.checkedInAt, new Date().toISOString()), ++tick.current))
     markSettling([id])
     done()
-    say(attendanceAnnouncement(name, transition, shiftName(shift), countsNow()))
+    say(attendanceAnnouncement(t, name, transition, shiftName(shift), countsNow()))
   }
 
   // Plain render functions, not components declared here: a component type created on each
@@ -591,17 +591,17 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
   function renderShiftCard(shift: DayOfShift) {
     const headingId = `dayof-shift-${shift.id}`
     const counts = shiftCounts(shift, stateOf)
-    const missing = missingLine(counts)
+    const missing = missingLine(t, counts)
     const contactPhone = shift.contactPhone?.trim()
     const contactName = shift.contactName?.trim()
     return (
       <li key={shift.id} data-shift-id={shift.id} className="bg-white border border-gray-200 rounded-xl p-4 space-y-2">
         <div>
           <h4 id={headingId} tabIndex={-1} className="text-base font-semibold text-gray-900 break-words focus:outline-none">{shiftName(shift)}</h4>
-          <p className="text-sm text-gray-700">{shiftHours(shift)}</p>
+          <p className="text-sm text-gray-700">{shiftHours(t, shift)}</p>
         </div>
         <p className="text-sm text-gray-800">
-          <strong className="font-semibold">{presenceLine(counts)}.</strong>
+          <strong className="font-semibold">{presenceLine(t, counts)}.</strong>
           {missing && <span className="text-amber-900"> {missing}</span>}
         </p>
         {(contactName || contactPhone) && (
@@ -647,14 +647,14 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                     <button
                       type="button"
                       ref={(el) => { if (el) buttons.current.set(p.registrationId, el); else buttons.current.delete(p.registrationId) }}
-                      onClick={() => act(p, shift, primary.transition)}
+                      onClick={() => act(p, shift, primary)}
                       // Named with the person, the visible label first (2.5.3). An action, not a
                       // toggle state: no aria-pressed, the label says what a press does.
-                      aria-label={`${primary.label}, ${name}`}
+                      aria-label={`${t(`primary.${state}`)}, ${name}`}
                       aria-disabled={inert || undefined}
                       className={`min-h-11 min-w-11 px-4 rounded-xl text-sm font-medium transition-colors aria-disabled:opacity-50 ${state === "expected" ? "bg-blue-600 text-white hover:bg-blue-700" : outlineButton}`}
                     >
-                      {primary.label}
+                      {t(`primary.${state}`)}
                     </button>
                     {/* Two keyed second buttons, never one node with a ternary label (#1141): a poll
                         that changes the row drops the old node and the focus, instead of silently
@@ -706,7 +706,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
           const id = `dayof-${phase}-${g.key.replace(/[^\w-]/g, "")}`
           return (
             <section key={g.key} aria-labelledby={id} className="space-y-2">
-              <h3 id={id} className="text-sm font-semibold text-gray-700">{groupHeading(g, phase, today)}</h3>
+              <h3 id={id} className="text-sm font-semibold text-gray-700">{groupHeading(t, g, phase, today)}</h3>
               <ul role="list" className="space-y-3">
                 {g.shifts.map(renderShiftCard)}
               </ul>
@@ -725,7 +725,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {/* Not a live region: the freshness changes are said once through the status region below. */}
-        <p className={shown === "ok" ? "text-sm text-gray-700" : `${statusBoxClass("warning")} flex-1 basis-60`}>{syncStatusText(shown, refreshedAt)}</p>
+        <p className={shown === "ok" ? "text-sm text-gray-700" : `${statusBoxClass("warning")} flex-1 basis-60`}>{syncStatusText(t, shown, refreshedAt)}</p>
         <button
           type="button"
           onClick={() => { if (!manualBusy) void sync("manual") }}

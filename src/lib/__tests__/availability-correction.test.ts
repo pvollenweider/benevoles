@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   answerChanged, answersEditable, correctionUntil, newlyOutside, reviewReasons, reviewReasonTexts, withReviewReason,
@@ -8,6 +9,8 @@ import {
 } from "../availability-correction"
 import type { AnswerForFit } from "../availability-assist"
 import { localDateTimeToUtc } from "../time-zone"
+
+const fit = textsOf("availabilityFit")
 
 // Availability corrected after a publication (#1146, lot C; owner decisions of 2026-10-30).
 const TZ = "Europe/Zurich"
@@ -23,11 +26,11 @@ describe("review reasons", () => {
   })
 
   it("says each reason in words", () => {
-    expect(reviewReasonTexts("merge,published")).toEqual([
+    expect(reviewReasonTexts(fit, "merge,published")).toEqual([
       "À revoir : deux fiches fusionnées avaient répondu différemment.",
       "À revoir : disponibilités modifiées après la publication des affectations.",
     ])
-    expect(reviewReasonTexts(null)).toEqual([])
+    expect(reviewReasonTexts(fit, null)).toEqual([])
   })
 })
 

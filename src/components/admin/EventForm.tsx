@@ -27,7 +27,8 @@ import { SHIFT_VIEW_SETTINGS, type ShiftViewSetting } from "@/lib/shift-view"
 import { SERIES_REMINDER_CHOICES, type SeriesReminderChoice } from "@/lib/series-reminders"
 import { MINIMUM_ALERT_CHOICES, minimumAlertDaysFrom, minimumAlertValue } from "@/lib/minimum-alert"
 import { REPLACEMENT_SETTING_HINT, REPLACEMENT_SETTING_LABEL } from "@/lib/replacement-send"
-import { TEAM_NOTES_SETTING_HINT, TEAM_NOTES_SETTING_LABEL } from "@/lib/team-notes-copy"
+import { RETENTION_DAYS } from "@/lib/retention"
+import { TEAM_NOTE_ACCESS_DAYS } from "@/lib/team-notes"
 import EventKindRadios from "@/components/admin/EventKindRadios"
 import { EVENT_KIND_TITLE } from "@/lib/event-kind-copy"
 import type { EventKind } from "@/lib/event-kind"
@@ -863,8 +864,8 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
               className="mt-0.5 h-4 w-4"
             />
             <div>
-              <label htmlFor="event-team-notes" className="text-sm font-medium text-gray-700">{TEAM_NOTES_SETTING_LABEL}</label>
-              <p id="event-team-notes-hint" className="text-xs text-gray-600">{TEAM_NOTES_SETTING_HINT}</p>
+              <label htmlFor="event-team-notes" className="text-sm font-medium text-gray-700">{t("teamNotes.label")}</label>
+              <p id="event-team-notes-hint" className="text-xs text-gray-600">{t("teamNotes.hint", { access: TEAM_NOTE_ACCESS_DAYS, kept: RETENTION_DAYS.teamNote })}</p>
             </div>
           </div>
         )}

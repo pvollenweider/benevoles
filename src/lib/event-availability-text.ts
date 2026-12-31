@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { formatMoment, localInputToUtc } from "./registration-window"
 import { localDateTimeToUtc } from "./time-zone"
-import { ANSWER_STATE_LABELS, type AnswerState } from "./event-availability"
+import type { FitTexts } from "./availability-assist"
 import { compareCodeUnits } from "./sort-order"
+
+/** The option, its deadline and its refusals (messages/fr/events/availability-collection.json). */
+export type CollectionTexts = ReturnType<typeof useTranslations<"availabilityCollection">>
+type Texts = ReturnType<typeof useTranslations<"eventAvailability">>
 
 /**
  * Words of the dated availability (#1146, lot A, owner decisions of 2026-10-29): the organisers'
@@ -13,11 +18,6 @@ import { compareCodeUnits } from "./sort-order"
  * asked has its texts in the catalogue: messages/fr/availability.json (#648).
  */
 
-export const AVAILABILITY_OPTION_LABEL = "Recueillir les disponibilités pour cet événement"
-export const AVAILABILITY_OPTION_HINT =
-  "Chaque membre à qui vous le demandez reçoit un lien personnel pour indiquer, date par date, les heures où il est libre ou « pas disponible ». Les inscriptions restent ouvertes comme d'habitude ; vous seuls voyez les réponses."
-export const AVAILABILITY_NOT_ADOPTABLE = "Cette fonction bêta n'est pas disponible pour votre organisation."
-export const AVAILABILITY_PAGE_TITLE = "Disponibilités"
 
 /**
  * Whether a deadline typed in the event's zone (« 2026-11-10T20:00 ») is already past: saving it
@@ -29,31 +29,22 @@ export function deadlineInputIsPast(value: string, timeZone: string, now: Date =
 }
 
 /** « heure suisse (Europe/Zurich) », the zone of a deadline in words. */
-export function zoneLabel(timeZone: string): string {
-  return timeZone === "Europe/Zurich" ? "heure suisse (Europe/Zurich)" : `fuseau horaire ${timeZone}`
+export function zoneLabel(t: CollectionTexts, timeZone: string): string {
+  return timeZone === "Europe/Zurich" ? t("zone.zurich") : t("zone.other", { zone: timeZone })
 }
 
 /** The deadline in words, for the organisers. */
-export function organiserDeadlineSentence(deadline: Date | string | null, open: boolean, timeZone: string): string {
-  if (!deadline) return "Pas de date limite : les personnes peuvent répondre tant que la collecte est active."
-  const when = formatMoment(new Date(deadline), timeZone)
-  return open ? `Les personnes peuvent répondre jusqu'au ${when}.` : `Date limite passée (${when}) : les personnes ne peuvent plus changer leurs réponses. Vous pouvez encore les corriger, ou rouvrir la collecte avec une nouvelle date limite.`
+export function organiserDeadlineSentence(t: CollectionTexts, deadline: Date | string | null, open: boolean, timeZone: string): string {
+  if (!deadline) return t("deadline.none")
+  return t(open ? "deadline.open" : "deadline.passed", { when: formatMoment(new Date(deadline), timeZone) })
 }
 
-export const DEADLINE_PASSED_ERROR = "La date limite est passée : les réponses ne peuvent plus être changées depuis ce lien."
-export const COLLECTION_CLOSED_ERROR = "Cet événement ne recueille plus les disponibilités."
-export const LINK_NOT_FOUND_ERROR = "Lien introuvable ou plus valable."
 
 /** Whether the person asked may still change their answers themselves: before the deadline, if any. */
 export function answersOpen(deadline: Date | string | null | undefined, now: Date = new Date()): boolean {
   return !deadline || now.getTime() < new Date(deadline).getTime()
 }
 
-/** The confirmation before turning collection off, with the number of live links. */
-export function availabilityOffConfirmText(liveLinks: number): string {
-  const links = liveLinks === 1 ? "Le lien envoyé à 1 personne cessera de fonctionner" : `Les liens envoyés à ${liveLinks} personnes cesseront de fonctionner`
-  return `${links}. Les réponses déjà données sont gardées.`
-}
 
 export type SendResult = { asked: number; emailsQueued: number; recentlySkipped: number; withoutEmail: number }
 
@@ -61,16 +52,12 @@ export type SendResult = { asked: number; emailsQueued: number; recentlySkipped:
  * What a send or a reminder did, in a sentence for the organisers. A send with no email at all is a
  * warning (independent review, #1146): it starts with « Attention » and says why.
  */
-export function sendResultText(r: SendResult, reminder = false): string {
+export function sendResultText(t: Texts, r: SendResult, reminder = false): string {
   const parts: string[] = []
-  const s = (n: number) => (n > 1 ? "s" : "")
-  if (r.emailsQueued > 0) parts.push(reminder ? `${r.emailsQueued} relance${s(r.emailsQueued)} envoyée${s(r.emailsQueued)}.` : `${r.emailsQueued} demande${s(r.emailsQueued)} envoyée${s(r.emailsQueued)}.`)
-  else parts.push(reminder ? "Attention : aucune relance envoyée." : "Attention : aucun email envoyé.")
-  if (r.recentlySkipped > 0) {
-    const since = reminder ? "il y a moins de 48 h" : "il y a moins de 5 minutes"
-    parts.push(`${r.recentlySkipped} personne${s(r.recentlySkipped)} déjà contactée${s(r.recentlySkipped)} ${since}, laissée${s(r.recentlySkipped)} de côté.`)
-  }
-  if (r.withoutEmail > 0) parts.push(`${r.withoutEmail} sans adresse email : vous pouvez saisir leurs réponses vous-même.`)
+  if (r.emailsQueued > 0) parts.push(t(reminder ? "sent.reminded" : "sent.asked", { count: r.emailsQueued }))
+  else parts.push(t(reminder ? "sent.noneReminded" : "sent.noneAsked"))
+  if (r.recentlySkipped > 0) parts.push(t(reminder ? "sent.skippedReminded" : "sent.skippedAsked", { count: r.recentlySkipped }))
+  if (r.withoutEmail > 0) parts.push(t("sent.withoutEmail", { count: String(r.withoutEmail) }))
   return parts.join(" ")
 }
 
@@ -78,11 +65,11 @@ export function sendResultText(r: SendResult, reminder = false): string {
  * A person's link in words, for the « Lien » column and the phone list: each state says it is about
  * the link, with at most one colon, so it reads alone (« Lien renvoyé le … », never « Lien : Lien … »).
  */
-export function linkStateText(r: { email: string | null; hasLink: boolean; sentAt: string | null; lastRemindedAt: string | null }, enabled: boolean, when: (iso: string) => string): string {
-  if (!r.email) return "Pas d'adresse email : réponses à saisir par l'organisation"
-  if (!r.hasLink) return enabled ? "Lien désactivé, à demander de nouveau" : "Lien désactivé (collecte arrêtée)"
-  if (r.lastRemindedAt) return `Lien renvoyé le ${when(r.lastRemindedAt)}`
-  return r.sentAt ? `Lien envoyé le ${when(r.sentAt)}` : "Lien prêt"
+export function linkStateText(t: Texts, r: { email: string | null; hasLink: boolean; sentAt: string | null; lastRemindedAt: string | null }, enabled: boolean, when: (iso: string) => string): string {
+  if (!r.email) return t("links.noEmail")
+  if (!r.hasLink) return t(enabled ? "links.revoked" : "links.stopped")
+  if (r.lastRemindedAt) return t("links.resent", { when: when(r.lastRemindedAt) })
+  return r.sentAt ? t("links.sent", { when: when(r.sentAt) }) : t("links.ready")
 }
 
 /** Whether a send or a reminder result is a warning: nothing went out. */
@@ -95,27 +82,19 @@ export function sendResultIsWarning(r: SendResult): boolean {
  * many unanswered people have no valid link any more (collection turned off then on): those are
  * asked again with « Demander leurs disponibilités », which sends them a new link.
  */
-export function remindHintText(remindable: number, withoutLink: number): string {
-  const s = (n: number) => (n > 1 ? "s" : "")
-  const head = remindable === 0
-    ? "Personne à relancer avec son lien actuel."
-    : `${remindable} personne${s(remindable)} sans réponse. Une personne contactée il y a moins de 48 h n'est pas relancée.`
-  if (withoutLink === 0) return head
-  return `${head} ${withoutLink} personne${s(withoutLink)} sans réponse ${withoutLink > 1 ? "n'ont" : "n'a"} plus de lien valable : demandez de nouveau.`
+export function remindHintText(t: Texts, remindable: number, withoutLink: number): string {
+  const head = remindable === 0 ? t("toRemind.nobody") : t("toRemind.people", { count: remindable })
+  return withoutLink === 0 ? head : `${head} ${t("toRemind.withoutLink", { count: withoutLink })}`
 }
 
-/** « Réponse complète », for a state. */
-export function answerStateLabel(state: AnswerState): string {
-  return ANSWER_STATE_LABELS[state]
-}
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 /** « le samedi 4 juillet », or « du vendredi 10 juillet au dimanche 12 juillet » (civil dates, UTC). */
-export function eventDatesLabel(startDate: Date | string, endDate: Date | string): string {
+export function eventDatesLabel(t: CollectionTexts, startDate: Date | string, endDate: Date | string): string {
   const fmt = (d: Date | string) => lowerFirst(dateText(new Date(d), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }))
   const a = fmt(startDate), b = fmt(endDate)
-  return a === b ? `le ${a}` : `du ${a} au ${b}`
+  return a === b ? t("dates.one", { day: a }) : t("dates.span", { from: a, until: b })
 }
 
 /** Why an answer needs another look; stored together in `reviewReason`, comma separated. */
@@ -132,9 +111,6 @@ export function withReviewReason(stored: string | null | undefined, reason: stri
 }
 
 /** What the organisers read about a flagged answer, one sentence per reason. */
-export function reviewReasonTexts(stored: string | null | undefined): string[] {
-  return reviewReasons(stored).map((r) =>
-    r === REVIEW_MERGE ? "À revoir : deux fiches fusionnées avaient répondu différemment."
-      : r === REVIEW_PUBLISHED ? "À revoir : disponibilités modifiées après la publication des affectations."
-        : "À revoir.")
+export function reviewReasonTexts(t: FitTexts, stored: string | null | undefined): string[] {
+  return reviewReasons(stored).map((r) => t(`review.${r === REVIEW_MERGE || r === REVIEW_PUBLISHED ? r : "other"}`))
 }

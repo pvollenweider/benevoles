@@ -3,9 +3,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
 import DayOfBoard from "./DayOfBoard"
 import TeamShiftTaskLists from "@/components/admin/TeamShiftTaskLists"
-import { ACCESS_ENDED_TEXT } from "@/lib/day-of-sync"
 
 type Props = Omit<React.ComponentProps<typeof DayOfBoard>, "frontDesk" | "onAccessEnded" | "registrationWindow">
 
@@ -17,6 +17,7 @@ type Props = Omit<React.ComponentProps<typeof DayOfBoard>, "frontDesk" | "onAcce
  * expired, and the board stays as before.
  */
 export default function FrontDeskDayOfBoard(props: Props) {
+  const t = useTranslations("dayOf")
   const [ended, setEnded] = useState(false)
   const messageRef = useRef<HTMLHeadingElement>(null)
 
@@ -28,7 +29,7 @@ export default function FrontDeskDayOfBoard(props: Props) {
     return (
       <div className="space-y-4">
         <h2 ref={messageRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-none">
-          {ACCESS_ENDED_TEXT}
+          {t("sync.shown.access_ended")}
         </h2>
       </div>
     )

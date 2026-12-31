@@ -8,14 +8,14 @@ import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
 import { requestJson } from "@/lib/use-submit"
+import { problemText } from "@/lib/workload-policy-texts"
 import { personalLimitsLines, type PersonalLayers } from "@/lib/workload-personal"
 import { personalFormFrom, personalValuesFromForm, type PersonalFormState } from "@/lib/workload-policy-form"
-import { STRICTER_LABELS, type PersonalField, type PersonalLimits } from "@/lib/workload-policy"
+import { PERSONAL_FIELDS, type PersonalField, type PersonalLimits, type PolicyProblem } from "@/lib/workload-policy"
 import PersonalLimitsFields, { personalInputId, type PersonalLimitsTexts } from "@/components/workload/PersonalLimitsFields"
 
 type Row = { volunteerId: string; name: string; layers: PersonalLayers }
 type Person = { volunteerId: string; name: string }
-type Problem = { field: string; message: string }
 
 const ID = "event-wl-person"
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -31,7 +31,7 @@ const secondary = `min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py
 export default function PersonalLimitsEditor({ eventId, event }: { eventId: string; event: Record<PersonalField, number> }) {
   const t = useTranslations("workloadProtection")
   const texts: PersonalLimitsTexts = {
-    field: STRICTER_LABELS,
+    field: Object.fromEntries(PERSONAL_FIELDS.map((f) => [f, t(`stricter.${f}`)])) as PersonalLimitsTexts["field"],
     hours: t("personal.hours"),
     minutes: t("personal.minutes"),
     event: (duration, atLeast) => t(atLeast ? "personal.eventAtLeast" : "personal.eventAtMost", { duration }),
@@ -92,8 +92,8 @@ export default function PersonalLimitsEditor({ eventId, event }: { eventId: stri
     setBusy(false)
     if (!res || !res.ok) {
       // Problems go under their fields; the findings of a refusal are listed after the alert.
-      const problems: Problem[] = Array.isArray(data.problems) ? data.problems : []
-      flushSync(() => { setErrors(new Map(problems.map((p) => [p.field, p.message]))); setFindings(Array.isArray(data.workload) ? data.workload : []) })
+      const problems: PolicyProblem[] = Array.isArray(data.problems) ? data.problems : []
+      flushSync(() => { setErrors(new Map(problems.map((p) => [p.field, problemText(t, p.say)]))); setFindings(Array.isArray(data.workload) ? data.workload : []) })
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
       announce(setError, typeof data.error === "string" ? data.error : res ? t("personal.saveFailed") : t("personal.saveOffline"))
@@ -132,7 +132,7 @@ export default function PersonalLimitsEditor({ eventId, event }: { eventId: stri
   const layerLines = (title: string, limits: PersonalLimits | null) => limits && (
     <li>
       <span className="font-medium">{title} :</span>
-      <ul role="list" className="list-disc pl-5">{personalLimitsLines(limits).map((l) => <li key={l}>{l}</li>)}</ul>
+      <ul role="list" className="list-disc pl-5">{personalLimitsLines(t, limits).map((l) => <li key={l}>{l}</li>)}</ul>
     </li>
   )
 

@@ -16,7 +16,7 @@ const ROOTS = [
   "src/app/mes-inscriptions", "src/app/ne-peux-pas", "src/app/passation", "src/app/waitlist", "src/components/public", "src/components/DayTimeline.tsx",
   "public/sw.js", "src/app/api/public", "src/lib/notifications/templates",
 ]
-const COPY = ["shift-roster-text", "shift-swap-text", "team-notes-copy", "replacement-call", "volunteer-manifest"].map((f) => `src/lib/${f}.ts`)
+const COPY = ["shift-roster-text", "shift-swap-text", "replacement-call", "volunteer-manifest"].map((f) => `src/lib/${f}.ts`)
 /** Not read by the people who sign up: the public site's own pages, the sector leaders', and the organisers' emails. */
 const OTHER_READERS = new Set([
   "NotFoundPage.tsx", "LandingStartGuides.tsx", "SectorLeaderRoster.tsx", "SignupForm.tsx",

@@ -53,7 +53,10 @@
     "stillPossible": "L'ajout reste possible."
   },
   "alreadyDrafted": "Un brouillon existe déjà pour ce créneau\u00a0: publiez-le ou retirez-le dans <link>Affectations en brouillon</link>.",
-  "hoursSameDay": "{hours}, dont {duration} {day}.",
+  "hoursSameDay": {
+    "day": "{hours}, dont {duration} le {day}.",
+    "service": "{hours}, dont {duration} la journée de service du {day}."
+  },
   "addDraft": "Ajouter en brouillon <span>: {name}</span>",
   "addingDraft": "Ajout en cours… <span>: {name}</span>",
   "registerNow": "Inscrire maintenant <span>: {name}</span>",

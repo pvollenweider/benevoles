@@ -184,7 +184,7 @@ export default function ShiftsManager({
       return next
     })
     closeForm()
-    announce(setRoleAnnouncement, shiftSavedMessage(editingId ? "edited" : "added", saved))
+    announce(setRoleAnnouncement, shiftSavedMessage(t, editingId ? "edited" : "added", saved))
   }
 
   // ── Series of shifts (#393) ───────────────────────────────────────────────

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
+import { textsOf } from "../../../src/i18n/testing"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
@@ -10,7 +11,7 @@ import { DEFAULT_PROPOSAL_SEED } from "../../../src/lib/proposal-config"
 import { DEFAULT_PROPOSAL_BUDGET, PROPOSAL_INPUT_VERSION, suggestedTargetMinutes, type ProposalInput } from "../../../src/lib/proposal-input"
 import { validateAssignments } from "../../../src/lib/proposal-proofs"
 import { ProposalSearch } from "../../../src/lib/proposal-solver"
-import { ANOTHER_HINT, anotherOffer, coverageLine, formatHours, formToConfig, posteChoicesFrom, runStateLabel, runTone, scopeShiftIds, type PersonChoice } from "../../../src/lib/proposal-view"
+import { anotherOffer, coverageLine, formatHours, formToConfig, posteChoicesFrom, runStateLabel, runTone, scopeShiftIds, type PersonChoice } from "../../../src/lib/proposal-view"
 import { addDays } from "../../../src/lib/shift-series"
 import { placesToFillText } from "../../../src/lib/draft-board"
 import { activePolicy, buildPolicy, checkPolicyValues, evaluateWorkload, parseWorkloadPolicy, WRITE_SECTIONS, type DutyShift } from "../../../src/lib/workload-policy"
@@ -20,6 +21,8 @@ import {
 } from "../../../scripts/seed-video-proposals"
 import { fridayAfter } from "../../../scripts/seed-video-workload"
 import { PB_PLAN } from "../../../scripts/seed-video-publication"
+
+const words = textsOf("proposalRun")
 
 /**
  * The ASSIGNMENT_PROPOSALS take judged before it is filmed: the seeded event
@@ -53,7 +56,7 @@ function takeInput(today: string) {
   }))
   people.find((p) => p.volunteerId === prPersonId(AP_TYPED.target.key))!.targetHours = AP_TYPED.target.hours
   const postes = PR_POSTES.map((p) => p.roleName)
-  const form = formToConfig({ dates, postes, people, posteChoices: posteChoicesFrom(null, pageShifts, postes), maxConsecutiveDays: "", maxNightAddOns: "" }, pageShifts)
+  const form = formToConfig(words, { dates, postes, people, posteChoices: posteChoicesFrom(null, pageShifts, postes), maxConsecutiveDays: "", maxNightAddOns: "" }, pageShifts)
   if (!form.ok) throw new Error(JSON.stringify(form.problems))
   const { config, targets } = form
   const scope = new Set(config.scope.shiftIds)
@@ -157,12 +160,12 @@ describe("assignment proposals video fixture (scripts/seed-video-proposals.ts)",
   })
 
   test("the result: « Couverture complète impossible », 29 seats of 31, every one written", () => {
-    expect(stateLabel(RESULT.report)).toBe(AP_EXPECTED.state)
+    expect(stateLabel(words, RESULT.report)).toBe(AP_EXPECTED.state)
     // The page's own words: the badge of a finished run and its coverage line.
-    expect(runStateLabel({ status: "finished", outcome: RESULT.report.outcome })).toBe(AP_EXPECTED.state)
+    expect(runStateLabel(words, { status: "finished", outcome: RESULT.report.outcome })).toBe(AP_EXPECTED.state)
     expect(runTone({ status: "finished", outcome: RESULT.report.outcome })).toBe("neutral") // a normal outcome, never the red error pair
     const { coverage } = RESULT.report
-    expect(coverageLine(coverage)).toBe(AP_EXPECTED.covered)
+    expect(coverageLine(words, coverage)).toBe(AP_EXPECTED.covered)
     // Every assignment passes the independent check: the write keeps them all.
     expect(validateAssignments(RESULT.input, RESULT.assignments)).toEqual([])
     expect(`${plural(RESULT.assignments.length, "affectation écrite", "affectations écrites")} dans les brouillons.`).toBe(AP_EXPECTED.written)
@@ -173,13 +176,13 @@ describe("assignment proposals video fixture (scripts/seed-video-proposals.ts)",
     const [gap] = RESULT.report.gaps
     expect(key(gap.shiftId)).toBe("ran-sun")
     expect(shifts.find((s) => s.key === "ran-sun")!.poste.roleName).toBe(AP_EXPECTED.gapPoste)
-    expect(gapSentence(gap)).toBe(AP_EXPECTED.gapReason)
+    expect(gapSentence(words, gap)).toBe(AP_EXPECTED.gapReason)
     expect(gap.missing).toBe(2)
   })
 
   test("Noah reaches his own 6 h; most others stay a little under theirs, the team offering more hours than needed", () => {
     const noah = RESULT.report.people.find((p) => key(p.volunteerId) === AP_TYPED.target.key)!
-    expect(personSentence(noah)).toBe(AP_EXPECTED.targetLoad)
+    expect(personSentence(words, noah)).toBe(AP_EXPECTED.targetLoad)
     expect(RESULT.report.people.filter((p) => p.gapMinutes < 0).length).toBeGreaterThan(RESULT.report.people.length / 2)
     expect(RESULT.report.people.every((p) => p.generated > 0)).toBe(true)
     const offered = RESULT.input.people.reduce((n, p) => n + p.targetMinutes, 0)
@@ -190,7 +193,7 @@ describe("assignment proposals video fixture (scripts/seed-video-proposals.ts)",
   test("Emma is on the bar on Friday, her wished poste, with the sentence the take shows; Lucas is not on the car park", () => {
     const line = RESULT.report.assignments.find((a) => key(a.volunteerId) === AP_TYPED.prefer.key && key(a.shiftId) === "bar-fri")
     expect(line).toBeDefined()
-    expect(assignmentSentence(line!)).toBe(AP_EXPECTED.wishSentence)
+    expect(assignmentSentence(words, line!)).toBe(AP_EXPECTED.wishSentence)
     expect(proposedTo(AP_TYPED.avoid.key).some((k) => k.startsWith("par-"))).toBe(false)
   })
 
@@ -230,7 +233,7 @@ describe("assignment proposals video fixture (scripts/seed-video-proposals.ts)",
   test("the result offers « Proposer une autre répartition » with its line: other assignments may cover as many seats", () => {
     expect(RESULT.report.onlyOne).toBeUndefined()
     expect(anotherOffer({ status: "finished", stale: [], report: RESULT.report })).toBe("button")
-    expect(AP_EXPECTED.anotherHint).toBe(ANOTHER_HINT)
+    expect(AP_EXPECTED.anotherHint).toBe(words("words.about.anotherHint"))
   })
 
   test("the first proposal is the same whatever the take's day, clock changes included", () => {

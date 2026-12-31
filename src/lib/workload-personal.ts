@@ -11,9 +11,10 @@
  */
 import { fmtDuration } from "./signup-recap"
 import {
-  isMinimumField, PERSONAL_FIELDS, stricterOf, stricterProblems, STRICTER_LABELS,
+  isMinimumField, PERSONAL_FIELDS, stricterOf, stricterProblems,
   type PersonalField, type PersonalLimits, type PolicyProblem, type WorkloadLimitsV1,
 } from "./workload-policy"
+import type { ProtectionTexts } from "./workload-policy-texts"
 
 export const PERSONAL_LIMITS_VERSION = 1
 
@@ -65,15 +66,15 @@ export function storedPersonalLayers(layers: PersonalLayers): { version: number;
 export function checkPersonalLimits(value: unknown, event: Pick<WorkloadLimitsV1, PersonalField>): { ok: true; limits: PersonalLimits } | { ok: false; problems: PolicyProblem[] } {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>
   if (Object.keys(v).some((k) => !(PERSONAL_FIELDS as readonly string[]).includes(k))) {
-    return { ok: false, problems: [{ field: "version", message: "Limite inconnue.", reason: { code: "unknown" } }] }
+    return { ok: false, problems: [{ field: "version", say: { key: "personalUnknown" }, reason: { code: "unknown" } }] }
   }
-  const problems = stricterProblems(v, event, (f) => `personal${f.charAt(0).toUpperCase()}${f.slice(1)}`, "Limite personnelle", false)
+  const problems = stricterProblems(v, event, (f) => `personal${f.charAt(0).toUpperCase()}${f.slice(1)}`, "personal", false)
   if (problems.length > 0) return { ok: false, problems }
   const limits: PersonalLimits = {}
   for (const f of PERSONAL_FIELDS) if (typeof v[f] === "number") limits[f] = v[f] as number
-  if (Object.keys(limits).length === 0) return { ok: false, problems: [{ field: "version", message: "Indiquez au moins une limite, plus stricte que celle de l'événement.", reason: { code: "none" } }] }
+  if (Object.keys(limits).length === 0) return { ok: false, problems: [{ field: "version", say: { key: "personalNone" }, reason: { code: "none" } }] }
   const cont = limits.maxContinuousMinutes, daily = limits.maxDailyMinutes ?? event.maxDailyMinutes
-  if (cont !== undefined && cont > daily) return { ok: false, problems: [{ field: "personalMaxContinuousMinutes" as PolicyProblem["field"], message: "Limite personnelle — la durée sans vraie pause ne peut pas dépasser la durée par journée.", reason: { code: "continuousOverDaily" } }] }
+  if (cont !== undefined && cont > daily) return { ok: false, problems: [{ field: "personalMaxContinuousMinutes" as PolicyProblem["field"], say: { key: "personalOrder" }, reason: { code: "continuousOverDaily" } }] }
   return { ok: true, limits }
 }
 
@@ -90,7 +91,8 @@ export function stricterLimits(a: PersonalLimits | null, b: PersonalLimits | nul
   return out
 }
 
-/** The limits in words, for the organiser's list and the personal page: « 6 h par journée de service, … ». */
-export function personalLimitsLines(limits: PersonalLimits): string[] {
-  return PERSONAL_FIELDS.filter((f) => limits[f] !== undefined).map((f) => `${STRICTER_LABELS[f]} : ${fmtDuration(limits[f]!)}${isMinimumField(f) ? " au moins" : " au plus"}`)
+/** The limits in words, for the organiser's list: « Durée maximale par journée de service : 6 h au plus ». */
+export function personalLimitsLines(t: ProtectionTexts, limits: PersonalLimits): string[] {
+  return PERSONAL_FIELDS.filter((f) => limits[f] !== undefined)
+    .map((f) => t(isMinimumField(f) ? "personalLine.atLeast" : "personalLine.atMost", { field: t(`stricter.${f}`), duration: fmtDuration(limits[f]!) }))
 }

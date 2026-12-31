@@ -1,8 +1,11 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   applyResultMessage, applySummary, confirmQuestion, groupShiftWrites, labelToApply, labelUpdates,
   posteApplyCount, posteApplyTargets, posteSpansOtherDays,
 } from "../poste-apply"
+
+const timeline = textsOf("shiftTimeline")
 
 // « Appliquer au poste » from the Frise popover (#1017): which shifts, what is copied, what is said.
 
@@ -61,31 +64,31 @@ describe("labelUpdates", () => {
 
 describe("applySummary", () => {
   it("says everything applied", () => {
-    expect(applySummary({ capacity: 5, minVolunteers: 2, label: "Bar soir" }))
+    expect(applySummary(timeline, { capacity: 5, minVolunteers: 2, label: "Bar soir" }))
       .toBe("Applique 5 places, un minimum de 2 et le libellé « Bar soir ». Jamais moins de places que d'inscrits sur un créneau.")
   })
 
   it("says what each shift keeps", () => {
-    expect(applySummary({ capacity: 1 }))
+    expect(applySummary(timeline, { capacity: 1 }))
       .toBe("Applique 1 place. Chaque créneau garde son minimum et son libellé. Jamais moins de places que d'inscrits sur un créneau.")
-    expect(applySummary({ capacity: 4, minVolunteers: null }))
+    expect(applySummary(timeline, { capacity: 4, minVolunteers: null }))
       .toBe("Applique 4 places et aucun minimum. Chaque créneau garde son libellé. Jamais moins de places que d'inscrits sur un créneau.")
-    expect(applySummary({ capacity: 4, label: "Relève" }))
+    expect(applySummary(timeline, { capacity: 4, label: "Relève" }))
       .toBe("Applique 4 places et le libellé « Relève ». Chaque créneau garde son minimum. Jamais moins de places que d'inscrits sur un créneau.")
   })
 })
 
 describe("confirmQuestion and applyResultMessage", () => {
   it("asks with the counts", () => {
-    expect(confirmQuestion({ shifts: 12, days: 3 })).toBe("Appliquer à 12 créneaux sur 3 jours ?")
-    expect(confirmQuestion({ shifts: 1, days: 1 })).toBe("Appliquer à 1 créneau sur 1 jour ?")
+    expect(confirmQuestion(timeline, { shifts: 12, days: 3 })).toBe("Appliquer à 12 créneaux sur 3 jours ?")
+    expect(confirmQuestion(timeline, { shifts: 1, days: 1 })).toBe("Appliquer à 1 créneau sur 1 jour ?")
   })
 
   it("says what was covered, and the shifts kept above the places", () => {
-    expect(applyResultMessage("Bar", "event", { shifts: 12, days: 3, keptHigher: 0 })).toBe("Appliqué à 12 créneaux du poste « Bar » sur 3 jours.")
-    expect(applyResultMessage("Bar", "day", { shifts: 3, days: 1, keptHigher: 1 }))
+    expect(applyResultMessage(timeline, "Bar", "event", { shifts: 12, days: 3, keptHigher: 0 })).toBe("Appliqué à 12 créneaux du poste « Bar » sur 3 jours.")
+    expect(applyResultMessage(timeline, "Bar", "day", { shifts: 3, days: 1, keptHigher: 1 }))
       .toBe("Appliqué à 3 créneaux du poste « Bar » ce jour. 1 créneau garde plus de places : déjà plus d'inscrits.")
-    expect(applyResultMessage("Bar", "event", { shifts: 1, days: 1, keptHigher: 2 }))
+    expect(applyResultMessage(timeline, "Bar", "event", { shifts: 1, days: 1, keptHigher: 2 }))
       .toBe("Appliqué à 1 créneau du poste « Bar ». 2 créneaux gardent plus de places : déjà plus d'inscrits.")
   })
 })

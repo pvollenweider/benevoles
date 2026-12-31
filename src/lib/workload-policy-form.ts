@@ -7,10 +7,11 @@
  * Empty stays empty: a missing value is « à compléter », never « sans limite » nor zero, except an
  * empty « heures » next to typed minutes (« 0 h 30 »).
  */
+import { problemText, type ProtectionTexts } from "./workload-policy-texts"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import {
   checkPolicyValues, EXISTING_WARNING_SUGGESTIONS, horizonDays, WRITE_SECTIONS, WORKLOAD_BENCHMARKS, WORKLOAD_LIMIT_FIELDS,
-  MEAL_WINDOWS_MAX, PERSONAL_FIELDS, STRICTER_FIELDS, type EventHorizon, type MealRule, type MinorsRule, type PersonalField, type PersonalLimits, type StricterField, type TravelRule, type PolicyProblem, type WorkloadBenchmark, type WorkloadField, type WorkloadLimitsV1, type WorkloadPolicyValues,
+  MEAL_WINDOWS_MAX, PERSONAL_FIELDS, STRICTER_FIELDS, type EventHorizon, type MealRule, type MinorsRule, type PersonalField, type PersonalLimits, type StricterField, type TravelRule, type PolicyProblem, type WorkloadBenchmark, type WorkloadLimitsV1, type WorkloadPolicyValues,
 } from "./workload-policy"
 import { compareCodeUnits } from "./sort-order"
 
@@ -52,40 +53,16 @@ const emptyMeal = (): MealInput => ({ apply: "", minutes: "", windows: [windowRo
 
 const EMPTY: DurationInput = { hours: "", minutes: "" }
 
-/** A help sentence per limit, under its fieldset. */
-export const WORKLOAD_FIELD_HELP: Record<LimitField, string> = {
-  maxContinuousMinutes: "Missions qui s'enchaînent sans vraie pause, une mission de « standby » comprise.",
-  minBreakMinutes: "Un écart plus court ne compte pas comme une pause : le travail continue.",
-  maxDailyMinutes: "Toutes les missions d'une journée de service, tous postes confondus.",
-  maxEventMinutes: "Toutes les missions de la personne sur l'événement.",
-  minRestMinutes: "Entre la dernière mission d'une journée de service et la première de la suivante.",
-  maxIdleGapMinutes: "Temps sans mission entre deux missions d'une même journée de service.",
-}
-
-export const OFF_DAY_HELP = "Une journée de service avec la moindre mission compte comme travaillée, une mission de standby ou de nuit comprise. Chaque période complète de journées d'affilée dans les dates de l'événement est vérifiée."
-
-export const MEAL_HELP = "Quand une mission touche une plage, la personne doit y avoir au moins la durée du repas sans mission. Une mission où le repas sur le pouce est possible ne retire pas ce temps, mais compte comme du travail. Une attente entre deux missions qui contient ce repas peut dépasser l'attente maximale de la durée du repas, une fois par plage."
-
-export const TRAVEL_HELP = "Au moins cette marge entre deux missions à des lieux différents de l'événement. Deux missions en même temps à deux lieux différents (sur un poste cumulable, par exemple) sont toujours refusées ; avec 0, c'est la seule vérification. Le lieu se choisit sur chaque créneau ; le trajet d'une mission sans lieu n'est pas vérifié."
-
 /** The line under the margin about shifts without a place (event card), or null at 0. */
-export function shiftsWithoutPlaceText(count: number, activePlaces: number): string | null {
-  if (activePlaces === 0) return "Cet événement n'a encore aucun lieu : créez-les dans « Lieux des missions », sur la page Créneaux."
-  if (count === 0) return null
-  return count === 1 ? "1 créneau n'a pas de lieu : son trajet n'est pas vérifié." : `${count} créneaux n'ont pas de lieu : leur trajet n'est pas vérifié.`
+export function shiftsWithoutPlaceText(t: ProtectionTexts, count: number, activePlaces: number): string | null {
+  if (activePlaces === 0) return t("notes.noPlaces")
+  return count === 0 ? null : t("notes.withoutPlace", { count })
 }
-
-export const MINORS_HELP = "L'âge est celui du jour de chaque mission, d'après la date de naissance. Cet événement demandera la date de naissance à l'inscription et à l'ajout à la main. Chaque valeur est au moins aussi stricte que celle de l'événement."
 
 /** The line under the minors' values about people without a birth date (event card), or null at 0. */
-export function peopleWithoutBirthDateText(count: number): string | null {
-  if (count === 0) return null
-  return count === 1
-    ? "1 personne inscrite n'a pas de date de naissance : elle est vérifiée comme majeure tant qu'elle n'est pas connue."
-    : `${count} personnes inscrites n'ont pas de date de naissance : elles sont vérifiées comme majeures tant qu'elle n'est pas connue.`
+export function peopleWithoutBirthDateText(t: ProtectionTexts, count: number): string | null {
+  return count === 0 ? null : t("notes.withoutBirthDate", { count })
 }
-
-export const SERVICE_DAY_START_HELP = "L'heure à laquelle une journée de service commence. Une mission de nuit avant cette heure compte dans la journée de la veille."
 
 export function emptyPolicyForm(): PolicyFormState {
   return { serviceDayStart: "", offDay: { ...EMPTY_OFF_DAY }, meal: emptyMeal(), travel: { apply: "", minutes: "" }, minors: minorsInputFrom(undefined), ...Object.fromEntries(WORKLOAD_LIMIT_FIELDS.map((f) => [f.key, { ...EMPTY }])) } as PolicyFormState
@@ -161,13 +138,16 @@ export function benchmarkFields(b: WorkloadBenchmark): string[] {
 }
 
 /** What the announcement says after a benchmark was used. */
-export function benchmarkAnnouncement(b: WorkloadBenchmark): string {
-  const parts = WORKLOAD_LIMIT_FIELDS.filter((f) => b.limits && f.key in b.limits).map((f) => `${lowerFirstLabel(f.label)} ${fmtDuration(b.limits![f.key]!)}`)
-  if (b.offDay?.apply) parts.push(`jours sans mission : règle appliquée, ${b.offDay.minOffDays} jour sur ${b.offDay.windowDays} journées de service`)
-  if (b.minors?.apply) parts.push(`moins de 18 ans : règle appliquée, ${fmtDuration(b.minors.maxDailyMinutes)} par journée, une pause de ${fmtDuration(b.minors.minBreakMinutes)} avant ${fmtDuration(b.minors.maxContinuousMinutes)} d'affilée, ${fmtDuration(b.minors.minRestMinutes)} de repos`)
-  if (b.travel?.apply) parts.push(`trajet entre deux lieux : règle appliquée, ${fmtDuration(b.travel.minutes)} de marge`)
-  if (b.meal?.apply) parts.push(`pause repas : règle appliquée, ${fmtDuration(b.meal.minutes)} entre ${b.meal.windows.map((w) => `${clock(w.start)} et ${clock(w.end)}`).join(", puis entre ")}, ${b.meal.days === "all" ? "tous les jours" : "certains jours"}`)
-  return `Rempli : ${parts.join(", ")}. Les autres champs n'ont pas changé.`
+export function benchmarkAnnouncement(t: ProtectionTexts, b: WorkloadBenchmark): string {
+  const parts = WORKLOAD_LIMIT_FIELDS.filter((f) => b.limits && f.key in b.limits).map((f) => t("filled.limit", { field: lowerFirstLabel(t(`labels.${f.key}`)), duration: fmtDuration(b.limits![f.key]!) }))
+  if (b.offDay?.apply) parts.push(t("filled.offDay", { days: b.offDay.minOffDays, window: b.offDay.windowDays }))
+  if (b.minors?.apply) parts.push(t("filled.minors", { daily: fmtDuration(b.minors.maxDailyMinutes), breakTime: fmtDuration(b.minors.minBreakMinutes), continuous: fmtDuration(b.minors.maxContinuousMinutes), rest: fmtDuration(b.minors.minRestMinutes) }))
+  if (b.travel?.apply) parts.push(t("filled.travel", { duration: fmtDuration(b.travel.minutes) }))
+  if (b.meal?.apply) {
+    const windows = b.meal.windows.map((w) => t("filled.window", { from: clock(w.start), to: clock(w.end) })).join(t("filled.thenWindow"))
+    parts.push(t("filled.meal", { duration: fmtDuration(b.meal.minutes), windows, days: b.meal.days === "all" ? "all" : "some" }))
+  }
+  return t("filled.all", { fields: parts.join(", ") })
 }
 
 const lowerFirstLabel = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + s.slice(1)
@@ -175,7 +155,7 @@ const lowerFirstLabel = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + 
 export { WORKLOAD_BENCHMARKS }
 
 /** The labels of the suggested fields, for the announcement after filling them. */
-export const SUGGESTED_LABELS = WORKLOAD_LIMIT_FIELDS.filter((f) => f.key in EXISTING_WARNING_SUGGESTIONS).map((f) => f.label)
+export const SUGGESTED_FIELDS = WORKLOAD_LIMIT_FIELDS.filter((f) => f.key in EXISTING_WARNING_SUGGESTIONS).map((f) => f.key)
 
 /** Minutes of a typed duration: undefined while empty, NaN when not whole numbers. */
 export function durationMinutes(d: DurationInput): number | undefined {
@@ -230,17 +210,17 @@ export function checkPolicyForm(form: PolicyFormState): { ok: true; values: Work
   const raw = policyValuesFromForm(form)
   const problems: PolicyProblem[] = []
   for (const f of WORKLOAD_LIMIT_FIELDS) {
-    if (raw[f.key] === "invalide") problems.push({ field: f.key, message: `${f.label} : indiquez des heures et des minutes en chiffres (minutes de 0 à 59).` })
+    if (raw[f.key] === "invalide") problems.push({ field: f.key, say: { key: "digits", label: f.key } })
   }
   const checked = checkPolicyValues(raw, WRITE_SECTIONS)
   if (!checked.ok) problems.push(...checked.problems.filter((p) => !problems.some((q) => q.field === p.field)))
   return problems.length > 0 ? { ok: false, problems } : checked
 }
 
-/** The first problem of each field, by field. */
-export function problemsByField(problems: PolicyProblem[]): Map<WorkloadField | "timeZone" | "version", string> {
-  const out = new Map<WorkloadField | "timeZone" | "version", string>()
-  for (const p of problems) if (!out.has(p.field)) out.set(p.field, p.message)
+/** The sentence of the first problem of each field, by field. */
+export function problemsByField(t: ProtectionTexts, problems: PolicyProblem[]): Map<PolicyProblem["field"], string> {
+  const out = new Map<PolicyProblem["field"], string>()
+  for (const p of problems) if (!out.has(p.field)) out.set(p.field, problemText(t, p.say))
   return out
 }
 
@@ -250,40 +230,28 @@ const clock = (hhmm: string) => {
 }
 
 /** What will be enforced, in plain words, once every value is valid; empty otherwise. */
-export function policySummaryLines(values: WorkloadPolicyValues): string[] {
+export function policySummaryLines(t: ProtectionTexts, values: WorkloadPolicyValues): string[] {
   const d = fmtDuration
+  const { offDay, meal, travel, minors } = values
+  const mealLine = () => {
+    if (!meal?.apply) return t("summaryLines.noMeal")
+    const said = { duration: d(meal.minutes), windows: meal.windows.map((w) => t("summaryLines.window", { from: clock(w.start), to: clock(w.end) })).join(", ") }
+    return meal.days === "all" ? t("summaryLines.mealEveryDay", said) : t("summaryLines.mealSomeDays", { ...said, count: meal.days.length })
+  }
   return [
-    `Une journée de service commence à ${clock(values.serviceDayStart)}.`,
-    `Personne n'enchaîne plus de ${d(values.maxContinuousMinutes)} de missions sans une pause d'au moins ${d(values.minBreakMinutes)}.`,
-    `Au plus ${d(values.maxDailyMinutes)} de missions par journée de service, et ${d(values.maxEventMinutes)} sur tout l'événement.`,
-    values.minRestMinutes === 0
-      ? "Aucun repos minimum entre deux journées de service."
-      : `Au moins ${d(values.minRestMinutes)} de repos entre la dernière mission d'une journée de service et la première de la suivante.`,
-    values.maxIdleGapMinutes === 0
-      ? "Aucune attente entre deux missions d'une même journée de service : elles doivent se suivre."
-      : `Au plus ${d(values.maxIdleGapMinutes)} d'attente entre deux missions d'une même journée de service.`,
-    !values.offDay || !values.offDay.apply
-      ? "Aucun jour sans mission demandé."
-      : `Au moins ${values.offDay.minOffDays} jour${values.offDay.minOffDays > 1 ? "s" : ""} sans mission sur toute période de ${values.offDay.windowDays} journées de service d'affilée.`,
-    !values.meal || !values.meal.apply
-      ? "Aucune pause repas demandée."
-      : `Au moins ${d(values.meal.minutes)} de repas sans mission dans chaque plage qu'une mission touche (${values.meal.windows.map((w) => `de ${clock(w.start)} à ${clock(w.end)}`).join(", ")}), ${values.meal.days === "all" ? "tous les jours" : `${values.meal.days.length} jour${values.meal.days.length > 1 ? "s" : ""} choisi${values.meal.days.length > 1 ? "s" : ""}`} ; une mission où le repas sur le pouce est possible ne retire pas ce temps.`,
-    !values.travel || !values.travel.apply
-      ? "Aucune marge de trajet demandée entre deux lieux."
-      : values.travel.minutes === 0
-        ? "Jamais deux missions en même temps à deux lieux différents, sans marge demandée entre elles ; le trajet d'une mission sans lieu n'est pas vérifié."
-        : `Au moins ${d(values.travel.minutes)} entre deux missions à des lieux différents, et jamais deux lieux à la fois ; le trajet d'une mission sans lieu n'est pas vérifié.`,
-    !values.minors || !values.minors.apply
-      ? "Aucune limite particulière pour les moins de 18 ans."
-      : `Moins de 18 ans : au plus ${d(values.minors.maxDailyMinutes)} par journée de service, une pause d'au moins ${d(values.minors.minBreakMinutes)} avant ${d(values.minors.maxContinuousMinutes)} de missions d'affilée, et ${d(values.minors.minRestMinutes)} de repos entre deux journées.`,
-    "Une mission de « standby » compte comme du travail, jamais comme une pause.",
-    "Toute inscription, tout ajout, tout échange ou changement d'horaire qui dépasserait ces limites est refusé, pour les bénévoles comme pour les organisateurs.",
+    t("summaryLines.serviceDay", { hour: clock(values.serviceDayStart) }),
+    t("summaryLines.continuous", { duration: d(values.maxContinuousMinutes), breakTime: d(values.minBreakMinutes) }),
+    t("summaryLines.totals", { daily: d(values.maxDailyMinutes), event: d(values.maxEventMinutes) }),
+    values.minRestMinutes === 0 ? t("summaryLines.noRest") : t("summaryLines.rest", { duration: d(values.minRestMinutes) }),
+    values.maxIdleGapMinutes === 0 ? t("summaryLines.noIdle") : t("summaryLines.idle", { duration: d(values.maxIdleGapMinutes) }),
+    !offDay?.apply ? t("summaryLines.noOffDay") : t("summaryLines.offDay", { count: offDay.minOffDays, window: offDay.windowDays }),
+    mealLine(),
+    !travel?.apply ? t("summaryLines.noTravel") : travel.minutes === 0 ? t("summaryLines.travelZero") : t("summaryLines.travel", { duration: d(travel.minutes) }),
+    !minors?.apply ? t("summaryLines.noMinors") : t("summaryLines.minors", { daily: d(minors.maxDailyMinutes), breakTime: d(minors.minBreakMinutes), continuous: d(minors.maxContinuousMinutes), rest: d(minors.minRestMinutes) }),
+    t("summaryLines.standby"),
+    t("summaryLines.refused"),
   ]
 }
-
-/** What the protection does not cover yet, said next to the summary. */
-/** What the protection does not cover, said next to the summary. */
-export const WORKLOAD_NOT_COVERED = "Ne couvre que les missions de cet événement : celles d'autres événements ne sont pas connues ici."
 
 // ── Personal limits (#1171, lot 2) ──────────────────────────────────────────
 
@@ -309,16 +277,12 @@ export function personalValuesFromForm(form: PersonalFormState): Record<string, 
  * service days than the period, no complete period fits and the rule would check nothing. Read from
  * the dates when the page was loaded.
  */
-export function offDayExample(form: PolicyFormState, horizon: EventHorizon): string | null {
+export function offDayExample(t: ProtectionTexts, form: PolicyFormState, horizon: EventHorizon): string | null {
   if (form.offDay.apply !== "yes") return null
-  const t = form.offDay.windowDays.trim()
-  if (!/^\d{1,3}$/.test(t)) return null
-  const p = Number(t)
+  const typed = form.offDay.windowDays.trim()
+  if (!/^\d{1,3}$/.test(typed)) return null
+  const period = Number(typed)
   const days = horizonDays(horizon)
-  const dates = days === 1 ? `le ${lowerFirstLabel(fmtDay(horizon.firstDay))}` : `du ${lowerFirstLabel(fmtDay(horizon.firstDay))} au ${lowerFirstLabel(fmtDay(horizon.lastDay))}`
-  const count = `${days} journée${days > 1 ? "s" : ""} de service`
-  if (p > days) {
-    return `Selon les dates de l'événement au chargement de la page, il compte ${count} (${dates}) : une période de ${p} journées n'y tient jamais, la règle ne vérifierait rien. Choisissez ${days} journées ou moins pour demander des jours sans mission.`
-  }
-  return `Selon les dates de l'événement au chargement de la page, il compte ${count} (${dates}) : chaque période de ${p} journées d'affilée y est vérifiée.`
+  const said = { days, period, from: lowerFirstLabel(fmtDay(horizon.firstDay)), until: lowerFirstLabel(fmtDay(horizon.lastDay)) }
+  return t(period > days ? "example.tooLong" : "example.checked", said)
 }

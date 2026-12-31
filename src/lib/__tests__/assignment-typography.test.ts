@@ -1,15 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import ts from "typescript"
-import { ackLabel, committedHoursText, fitDetail, shiftFit, shiftInterval, AVAILABILITY_ACK_REQUIRED, FIT_GROUP_LABELS, FIT_LABELS, SPREAD_SORT_EXPLANATION, type AckAction, type AnswerForFit } from "../availability-assist"
+import { ackLabel, committedHoursText, fitDetail, shiftFit, shiftInterval, type AckAction, type AnswerForFit } from "../availability-assist"
 import { blockingMarker, draftShiftTerms, judgeDraftBatch, publicationRefusalText, DRAFTS_CHANGED_TEXT, PROBLEM_MARKERS, PUBLICATION_KEY_REUSED_TEXT, type BatchPerson, type BatchShift, type DraftProblemCode } from "../draft-assignments"
 import { availabilityWords, buildBoard, type BoardPerson, type BoardShift } from "../draft-board"
 import { reviewReasonTexts } from "../event-availability-text"
 import { localDateTimeToUtc } from "../time-zone"
+
+const fit = textsOf("availabilityFit")
 
 /**
  * French typography of assisted assignment and draft assignments (#1146, independent review): a
@@ -39,12 +42,12 @@ const person = (id: string, extra: Partial<BoardPerson> = {}): BoardPerson => ({
 
 describe("no-break spaces in the assignment screens' words", () => {
   it("covers the texts the modules produce", () => {
-    const texts: string[] = [AVAILABILITY_ACK_REQUIRED, SPREAD_SORT_EXPLANATION, DRAFTS_CHANGED_TEXT, PUBLICATION_KEY_REUSED_TEXT, ...Object.values(FIT_LABELS), ...Object.values(FIT_GROUP_LABELS)]
-    for (const a of ["Ajouter", "Accepter", "Rétablir", "Valider", "Garder"] as AckAction[]) texts.push(ackLabel("Aline", a), ackLabel("Lucas", a))
+    const texts: string[] = [fit("spread"), DRAFTS_CHANGED_TEXT, PUBLICATION_KEY_REUSED_TEXT, ...(["full", "partial", "unknown", "outside", "absent"] as const).flatMap((s) => [fit(`states.${s}`), fit(`groups.${s}`)])]
+    for (const a of ["add", "accept", "restore", "approve", "keep"] as AckAction[]) texts.push(ackLabel(fit, "Aline", a), ackLabel(fit, "Lucas", a))
     for (const code of Object.keys(PROBLEM_MARKERS) as DraftProblemCode[]) texts.push(blockingMarker(code))
-    texts.push(committedHoursText({ confirmed: 120, pending: 60, draft: 60, committed: 180, sameDay: 0 }), committedHoursText({ confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }))
-    texts.push(fitDetail(shiftFit(shiftInterval({ id: "s", date: new Date("2031-07-11T00:00:00Z"), startTime: "10:00", endTime: "14:00" }, TZ), answer, DATES, TZ)))
-    texts.push(availabilityWords(answer, "2031-07-11").text, ...reviewReasonTexts("published,merge,other"))
+    texts.push(committedHoursText(fit, { confirmed: 120, pending: 60, draft: 60, committed: 180, sameDay: 0 }), committedHoursText(fit, { confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }))
+    texts.push(fitDetail(fit, shiftFit(shiftInterval({ id: "s", date: new Date("2031-07-11T00:00:00Z"), startTime: "10:00", endTime: "14:00" }, TZ), answer, DATES, TZ)))
+    texts.push(availabilityWords(answer, "2031-07-11").text, ...reviewReasonTexts(fit, "published,merge,other"))
 
     // Every refusal of a batch: gone, cancelled, ended, changed, age, reserved, overlap, capacity, limit, acknowledgement.
     const s = (id: string, extra: Partial<BatchShift> = {}) => shift(id, extra) as BatchShift

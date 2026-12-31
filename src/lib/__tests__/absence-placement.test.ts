@@ -3,9 +3,12 @@
 
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
+import { outsideAnswer } from "../availability-answer"
 import { absenceAckKey, absenceDetail, absenceOn, ackLabel, judgeAbsenceAcks } from "../availability-assist"
 import { absenceAckEvidenceText, describeChanges, describeEntry } from "../event-log-narrative"
 import { renderRegistrationAddedByOrganizer } from "../notifications/templates/registration"
+
+const fit = textsOf("availabilityFit")
 
 // A declared absence blocks placements on the organisation's side (#1923): the pure parts.
 
@@ -16,7 +19,9 @@ describe("absence acknowledgement", () => {
   it("asks for one box per shift inside the absence, none outside", () => {
     const out = judgeAbsenceAcks({ volunteerId: "v1", shifts: [shift("s1", "2031-03-09"), shift("s2", "2031-03-10"), shift("s3", "2031-03-15"), shift("s4", "2031-03-16")], absences: [absence], acks: [] })
     expect(out.missing.map((m) => m.shiftId)).toEqual(["s2", "s3"])
-    expect(out.missing[0]).toMatchObject({ state: "absent", detail: "Absence déclarée du lundi 10 mars au samedi 15 mars" })
+    expect(out.missing[0]).toMatchObject({ state: "absent", said: absence })
+    expect(outsideAnswer(out.missing)[0]).toMatchObject({ detail: "Absence déclarée du lundi 10 mars au samedi 15 mars", label: "Absence déclarée ce jour-là" })
+    expect(outsideAnswer(out.missing)[0]).not.toHaveProperty("said")
     expect(out.acknowledged).toEqual([])
   })
 
@@ -33,12 +38,12 @@ describe("absence acknowledgement", () => {
   it("finds the absence of a day, and says a one-day absence by its day", () => {
     expect(absenceOn("2031-03-12", [absence])).toBe(absence)
     expect(absenceOn("2031-03-16", [absence])).toBeNull()
-    expect(absenceDetail({ id: "a", fromDay: "2031-03-11", untilDay: "2031-03-11" })).toBe("Absence déclarée le mardi 11 mars")
+    expect(absenceDetail(fit, { id: "a", fromDay: "2031-03-11", untilDay: "2031-03-11" })).toBe("Absence déclarée le mardi 11 mars")
   })
 
   it("names what the box allows, about the person", () => {
-    expect(ackLabel("Aline", "Accepter", "absent")).toBe("Accepter quand même\u00a0: je sais qu'Aline a déclaré une absence ce jour-là")
-    expect(ackLabel("Nadia")).toBe("Ajouter quand même\u00a0: je sais que Nadia n'a pas indiqué être disponible à ces heures")
+    expect(ackLabel(fit, "Aline", "accept", "absent")).toBe("Accepter quand même\u00a0: je sais qu'Aline a déclaré une absence ce jour-là")
+    expect(ackLabel(fit, "Nadia")).toBe("Ajouter quand même\u00a0: je sais que Nadia n'a pas indiqué être disponible à ces heures")
   })
 })
 

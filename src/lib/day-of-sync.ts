@@ -13,9 +13,8 @@
  * action is still in flight keeps what it showed when tapped, whatever a poll says meanwhile.
  */
 
-import { leftShiftSentence, personName, shiftName, type DayOfBoard, type DayOfGroup, type DayOfPerson, type DayOfShift } from "./day-of"
+import { leftShiftSentence, personName, shiftName, type DayOfBoard, type DayOfGroup, type DayOfPerson, type DayOfShift, type DayOfTexts } from "./day-of"
 import { attendanceStateOf, type AttendanceState } from "./attendance-state"
-import { plural } from "./plural"
 
 /** Between two polls while the page is visible and the last poll went through. */
 export const DAY_OF_POLL_MS = 25_000
@@ -230,42 +229,23 @@ export function changedShownRows(before: DayOfBoard, marksBefore: LocalMarks, af
 }
 
 /** Said after a poll that changed something; null when nothing did (polls are silent then). */
-export function changesAnnouncement(c: BoardChanges): string | null {
-  const parts: string[] = []
-  if (c.arrived) parts.push(`${plural(c.arrived, "personne marquée présente", "personnes marquées présentes")}`)
-  if (c.undone) parts.push(`${plural(c.undone, "présence annulée", "présences annulées")}`)
-  if (c.absent) parts.push(`${plural(c.absent, "personne marquée absente", "personnes marquées absentes")}`)
-  if (c.absenceUndone) parts.push(`${plural(c.absenceUndone, "absence annulée", "absences annulées")}`)
-  if (c.leftEarly) parts.push(`${plural(c.leftEarly, "personne partie avant la fin", "personnes parties avant la fin")}`)
-  if (c.departureUndone) parts.push(`${plural(c.departureUndone, "départ annulé", "départs annulés")}`)
-  if (c.roster) parts.push("la liste des personnes attendues a changé")
-  return parts.length ? `Liste mise à jour : ${parts.join(", ")}.` : null
+export function changesAnnouncement(t: DayOfTexts, c: BoardChanges): string | null {
+  const counted = ["arrived", "undone", "absent", "absenceUndone", "leftEarly", "departureUndone"] as const
+  const parts = counted.flatMap((k) => (c[k] ? [t(`changes.${k}`, { count: c[k] })] : []))
+  if (c.roster) parts.push(t("changes.roster"))
+  return parts.length ? t("changes.line", { parts: parts.join(", ") }) : null
 }
 
-/** The end-of-access sentence of a front-desk board (#1142), focused once the board is unmounted. */
-export const ACCESS_ENDED_TEXT = "Votre accès à cet événement a pris fin. Adressez-vous à la personne qui vous a invité."
 
 /** The visible line about freshness. `syncedAt` « 14h05 », the last successful read. */
-export function syncStatusText(status: SyncStatus, syncedAt: string): string {
-  switch (status) {
-    case "ok": return `Mis à jour à ${syncedAt}.`
-    case "offline": return `Pas de connexion : liste de ${syncedAt}. Elle se mettra à jour au retour du réseau.`
-    case "error": return `La mise à jour n'a pas abouti : liste de ${syncedAt}. Nouvel essai automatique.`
-    case "expired": return "Votre session a expiré : rechargez la page pour vous reconnecter."
-    case "access_ended": return ACCESS_ENDED_TEXT
-  }
+export function syncStatusText(t: DayOfTexts, status: SyncStatus, syncedAt: string): string {
+  return t(`sync.shown.${status}`, { time: syncedAt })
 }
 
 /** Said when the freshness changes kind (a lost or regained connection), never for a repeat. */
-export function statusAnnouncement(before: SyncStatus, after: SyncStatus, syncedAt: string): string | null {
+export function statusAnnouncement(t: DayOfTexts, before: SyncStatus, after: SyncStatus, syncedAt: string): string | null {
   if (before === after) return null
-  switch (after) {
-    case "ok": return `Connexion rétablie. Liste mise à jour à ${syncedAt}.`
-    case "offline": return `Connexion perdue. La liste affichée date de ${syncedAt}.`
-    case "error": return `La liste n'a pas pu être mise à jour. Elle date de ${syncedAt}.`
-    case "expired": return syncStatusText("expired", syncedAt)
-    case "access_ended": return syncStatusText("access_ended", syncedAt)
-  }
+  return after === "expired" || after === "access_ended" ? syncStatusText(t, after, syncedAt) : t(`sync.voiced.${after}`, { time: syncedAt })
 }
 
 /**
@@ -322,11 +302,11 @@ export function findOnBoard(b: DayOfBoard, registrationId: string): { person: Da
  * The focused row's person left the board with a poll (cancelled, moved to another shift beyond
  * today): what to say as the focus moves to their shift or the page title. Null when still listed.
  */
-export function leftBoardAnnouncement(before: DayOfBoard, after: DayOfBoard, registrationId: string): string | null {
+export function leftBoardAnnouncement(t: DayOfTexts, before: DayOfBoard, after: DayOfBoard, registrationId: string): string | null {
   if (findOnBoard(after, registrationId)) return null
   const was = findOnBoard(before, registrationId)
   if (!was) return null
-  return leftShiftSentence(personName(was.person), shiftName(was.shift))
+  return leftShiftSentence(t, personName(was.person), shiftName(was.shift))
 }
 
 /**

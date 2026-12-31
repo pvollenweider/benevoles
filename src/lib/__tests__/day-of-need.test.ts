@@ -1,12 +1,15 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
-  canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needAlreadyOver, needCreatedAnnouncement, needDayChoices, nextDay, NEED_OVER_ERROR, notificationBlockedText,
+  canCheckMissingNeed, defaultNeedWindow, hasNewMatchingNeed, needAlreadyOver, needCreatedAnnouncement, needDayChoices, nextDay, notificationBlockedText,
 } from "../day-of-need"
 import { addShiftToBoard, type DayOfBoard, type DayOfShift } from "../day-of"
 import {
   checkAllSelectable, openShiftsPush, openShiftsPushTtlSeconds, registeredOnLocalDay,
   shiftOverlapsLocalDay, type Candidate, type EventShiftRef, type OpenShift,
 } from "../open-shifts"
+
+const t = textsOf("addNeed")
 
 // « Ajouter un besoin » on « Jour J » (#1304).
 const TZ = "Europe/Zurich"
@@ -61,11 +64,11 @@ describe("registrations closed on the day (#1304)", () => {
   const closesAt = new Date("2026-07-01T20:00:00Z")
 
   it("names what blocks: the switch, an opening date not reached, a closing date passed", () => {
-    expect(notificationBlockedText({ open: false, reason: "closed", opensAt: null, closesAt: null }, TZ)).toContain("case « Inscriptions ouvertes »")
-    expect(notificationBlockedText({ open: false, reason: "not_yet", opensAt, closesAt: null }, TZ)).toContain("date d'ouverture, le vendredi 10 juillet à 18h, n'est pas atteinte")
-    expect(notificationBlockedText({ open: false, reason: "ended", opensAt: null, closesAt }, TZ)).toContain("date de fermeture, le mercredi 1er juillet à 22h, est passée")
-    expect(notificationBlockedText({ open: false, reason: "not_published", opensAt: null, closesAt: null }, TZ)).toContain("n'est pas publié")
-    expect(notificationBlockedText({ open: true, closesAt: null }, TZ)).toBeNull()
+    expect(notificationBlockedText(t, { open: false, reason: "closed", opensAt: null, closesAt: null }, TZ)).toContain("case « Inscriptions ouvertes »")
+    expect(notificationBlockedText(t, { open: false, reason: "not_yet", opensAt, closesAt: null }, TZ)).toContain("date d'ouverture, le vendredi 10 juillet à 18h, n'est pas atteinte")
+    expect(notificationBlockedText(t, { open: false, reason: "ended", opensAt: null, closesAt }, TZ)).toContain("date de fermeture, le mercredi 1er juillet à 22h, est passée")
+    expect(notificationBlockedText(t, { open: false, reason: "not_published", opensAt: null, closesAt: null }, TZ)).toContain("n'est pas publié")
+    expect(notificationBlockedText(t, { open: true, closesAt: null }, TZ)).toBeNull()
   })
 })
 
@@ -126,20 +129,20 @@ describe("the created need on the board (#1304)", () => {
 
   it("says where the shift is, or which filter hides it", () => {
     const base = { name: "Bar", hours: "de 14h à 16h", missing: 2, laterCount: 3, hiddenBySearch: false, hiddenBySector: false }
-    expect(needCreatedAnnouncement({ ...base, phase: "in_progress" })).toContain("Il est affiché sur le tableau.")
-    expect(needCreatedAnnouncement({ ...base, phase: "later" })).toContain("compté dans « Encore 3 créneaux plus tard aujourd'hui », pas listé")
-    expect(needCreatedAnnouncement({ ...base, phase: "in_progress", hiddenBySearch: true })).toContain("masqué par la recherche")
-    expect(needCreatedAnnouncement({ ...base, phase: "in_progress", hiddenBySector: true })).toContain("masqué par le filtre de secteur")
+    expect(needCreatedAnnouncement(textsOf("dayOf"), { ...base, phase: "in_progress" })).toContain("Il est affiché sur le tableau.")
+    expect(needCreatedAnnouncement(textsOf("dayOf"), { ...base, phase: "later" })).toContain("compté dans « Encore 3 créneaux plus tard aujourd'hui », pas listé")
+    expect(needCreatedAnnouncement(textsOf("dayOf"), { ...base, phase: "in_progress", hiddenBySearch: true })).toContain("masqué par la recherche")
+    expect(needCreatedAnnouncement(textsOf("dayOf"), { ...base, phase: "in_progress", hiddenBySector: true })).toContain("masqué par le filtre de secteur")
   })
 
   it("says where to find a need dated tomorrow, which the board does not list yet (#1599)", () => {
     const base = { name: "Bar", hours: "de 14h à 16h", missing: 2, laterCount: 0, hiddenBySearch: false, hiddenBySector: false }
-    const text = needCreatedAnnouncement({ ...base, phase: null, laterDay: "dimanche 13 décembre" })
+    const text = needCreatedAnnouncement(textsOf("dayOf"), { ...base, phase: null, laterDay: "dimanche 13 décembre" })
     expect(text).toContain("Il est daté de demain, dimanche 13 décembre")
     expect(text).toContain("la page « Créneaux »")
     expect(text).not.toContain("Il est affiché sur le tableau")
     // Starting within the board's window, a need dated tomorrow is listed like any other.
-    expect(needCreatedAnnouncement({ ...base, phase: "upcoming", laterDay: "dimanche 13 décembre" })).toContain("Il est affiché sur le tableau.")
+    expect(needCreatedAnnouncement(textsOf("dayOf"), { ...base, phase: "upcoming", laterDay: "dimanche 13 décembre" })).toContain("Il est affiché sur le tableau.")
   })
 })
 
@@ -147,13 +150,13 @@ describe("the day of a need (#1599)", () => {
   const event = { start: "2026-12-11", end: "2026-12-13" }
 
   it("offers today, and tomorrow only while it is one of the event's days", () => {
-    expect(needDayChoices("2026-12-12", event)).toEqual([
+    expect(needDayChoices(t, "2026-12-12", event)).toEqual([
       { date: "2026-12-12", label: "Aujourd'hui, samedi 12 décembre" },
       { date: "2026-12-13", label: "Demain, dimanche 13 décembre" },
     ])
-    expect(needDayChoices("2026-12-13", event)).toEqual([{ date: "2026-12-13", label: "Aujourd'hui, dimanche 13 décembre" }])
-    expect(needDayChoices("2026-12-12", null)).toHaveLength(1)
-    expect(needDayChoices("2026-12-12", { start: "2026-12-11T00:00:00.000Z", end: "2026-12-13T00:00:00.000Z" })).toHaveLength(2)
+    expect(needDayChoices(t, "2026-12-13", event)).toEqual([{ date: "2026-12-13", label: "Aujourd'hui, dimanche 13 décembre" }])
+    expect(needDayChoices(t, "2026-12-12", null)).toHaveLength(1)
+    expect(needDayChoices(t, "2026-12-12", { start: "2026-12-11T00:00:00.000Z", end: "2026-12-13T00:00:00.000Z" })).toHaveLength(2)
   })
 
   it("crosses months and years", () => {
@@ -172,7 +175,7 @@ describe("the day of a need (#1599)", () => {
     expect(needAlreadyOver({ date: "2026-12-12", startTime: "23:40", endTime: "01:40" }, now, TZ)).toBe(false)
     // Ends exactly now: over.
     expect(needAlreadyOver({ date: "2026-12-12", startTime: "21:50", endTime: "23:50" }, now, TZ)).toBe(true)
-    expect(NEED_OVER_ERROR).toBe("Ce créneau est déjà terminé. Vérifiez la date et les heures.")
+    expect(t("over")).toBe("Ce créneau est déjà terminé. Vérifiez la date et les heures.")
   })
 })
 

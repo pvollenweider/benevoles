@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { buildModel } from "../proposal-eligibility"
 import { assignmentSentence, buildReport, gapSentence, personSentence, stateLabel, stateSentence, type GapReport } from "../proposal-explanations"
@@ -8,6 +9,8 @@ import { solveProposal } from "../proposal-solver"
 import { localDateTimeToUtc } from "../time-zone"
 import { localParts } from "../workload-policy"
 import { tInput, tPerson, tShift, DATES } from "./fixtures/proposal-tiny"
+
+const t = textsOf("proposalRun")
 
 // The assignment proposal (#1172): the reasons stored with a run and the sentences shown.
 const [D1, D2] = DATES
@@ -29,9 +32,9 @@ describe("report", () => {
     expect(renfort.map((a) => a.seat)).toEqual(renfort.length === 2 ? ["reserve", "need"] : ["reserve"])
     const bar = report.assignments.find((a) => a.shiftId === "bar")!
     expect(bar).toMatchObject({ volunteerId: "p", preferred: true, otherCategoryThanDayBefore: true })
-    expect(assignmentSentence(bar)).toContain("Poste souhaité.")
-    expect(assignmentSentence(bar)).toContain("Autre activité que la veille.")
-    expect(assignmentSentence(renfort[0])).toContain("Place de la réserve demandée.")
+    expect(assignmentSentence(t, bar)).toContain("Poste souhaité.")
+    expect(assignmentSentence(t, bar)).toContain("Autre activité que la veille.")
+    expect(assignmentSentence(t, renfort[0])).toContain("Place de la réserve demandée.")
   })
 
   it("explains each empty seat, and proves it when nobody can take it", () => {
@@ -39,7 +42,7 @@ describe("report", () => {
     const gap = report.gaps[0]
     expect(gap).toMatchObject({ shiftId: "drive", missing: 1, missingCritical: 1, eligible: 0, excluded: { reserved: 2 }, proven: true })
     // Its minimum is all its places: « du minimum » would add nothing.
-    expect(gapSentence(gap)).toBe("1 place vide. Parmi les personnes choisies, 2 n'ont pas l'étiquette requise. Trop peu de personnes peuvent prendre ce créneau, quelle que soit la répartition.")
+    expect(gapSentence(t, gap)).toBe("1 place vide. Parmi les personnes choisies, 2 n'ont pas l'étiquette requise. Trop peu de personnes peuvent prendre ce créneau, quelle que soit la répartition.")
     expect(report.outcome).toBe("proven_impossible")
     expect(report.coverage).toMatchObject({ reserveSeats: 1, reserveFilled: 1 })
   })
@@ -47,8 +50,8 @@ describe("report", () => {
   it("gives each person's target against what is planned", () => {
     const p = report.people.find((x) => x.volunteerId === "p")!
     expect(p.targetMinutes).toBe(10 * H)
-    expect(personSentence({ ...p, plannedMinutes: 8 * H, gapMinutes: -2 * H })).toBe("8 h prévues pour un objectif de 10 h : 2 h sous l'objectif.")
-    expect(personSentence({ ...p, targetMinutes: 0, plannedMinutes: 4 * H, gapMinutes: 4 * H })).toBe("4 h prévues, sans objectif d'heures.")
+    expect(personSentence(t, { ...p, plannedMinutes: 8 * H, gapMinutes: -2 * H })).toBe("8 h prévues pour un objectif de 10 h : 2 h sous l'objectif.")
+    expect(personSentence(t, { ...p, targetMinutes: 0, plannedMinutes: 4 * H, gapMinutes: 4 * H })).toBe("4 h prévues, sans objectif d'heures.")
   })
 })
 
@@ -56,30 +59,30 @@ describe("words", () => {
   it("says nobody's availability covers the shift when that is the only reason", () => {
     const g: GapReport = { shiftId: "s", missing: 2, missingCritical: 0, reserveMissing: 0, eligible: 0, excluded: { no_answer: 1, availability_partial: 3 }, blocked: {}, workloadRules: {}, proven: true }
     // Plain words, the proof not repeated: the reason already says why (coordinator review 2026-10-31).
-    expect(gapSentence(g)).toBe("2 places vides. Personne n'est disponible sur tout ce créneau.")
-    expect(gapSentence({ ...g, missingCritical: 2 })).toBe("2 places vides. Personne n'est disponible sur tout ce créneau.")
+    expect(gapSentence(t, g)).toBe("2 places vides. Personne n'est disponible sur tout ce créneau.")
+    expect(gapSentence(t, { ...g, missingCritical: 2 })).toBe("2 places vides. Personne n'est disponible sur tout ce créneau.")
   })
 
   it("names what blocks the available people here, and a search that stopped first", () => {
     const g: GapReport = { shiftId: "s", missing: 1, missingCritical: 0, reserveMissing: 1, eligible: 4, excluded: {}, blocked: { overlap: 1, workload: 2, addable: 1 }, workloadRules: { daily: 2, rest: 1 }, proven: false }
-    expect(gapSentence(g)).toBe("1 place vide, dont 1 de la réserve. Parmi les 4 personnes disponibles sur tout le créneau, 1 a une autre mission proposée à la même heure, 2 dépasseraient la durée maximale par journée de service, le repos entre deux journées de service. Aucune affectation supplémentaire trouvée dans le temps de calcul.")
+    expect(gapSentence(t, g)).toBe("1 place vide, dont 1 de la réserve. Parmi les 4 personnes disponibles sur tout le créneau, 1 a une autre mission proposée à la même heure, 2 dépasseraient la durée maximale par journée de service, le repos entre deux journées de service. Aucune affectation supplémentaire trouvée dans le temps de calcul.")
   })
 
   it("names the minimum only when it is below the shift's places", () => {
     const g: GapReport = { shiftId: "s", missing: 3, missingCritical: 1, reserveMissing: 0, eligible: 0, excluded: { availability_outside: 2 }, blocked: {}, workloadRules: {}, proven: false }
-    expect(gapSentence(g)).toBe("3 places vides, dont 1 pour atteindre le minimum du créneau. Personne n'est disponible sur tout ce créneau.")
-    expect(gapSentence(g)).not.toMatch(/places? du minimum|Impossible à pourvoir|sans personne/)
+    expect(gapSentence(t, g)).toBe("3 places vides, dont 1 pour atteindre le minimum du créneau. Personne n'est disponible sur tout ce créneau.")
+    expect(gapSentence(t, g)).not.toMatch(/places? du minimum|Impossible à pourvoir|sans personne/)
   })
 
   it("labels the four states and never claims an optimum", () => {
-    expect(stateLabel({ outcome: "complete", execution: "finished" })).toBe("Toutes les places couvertes")
-    expect(stateLabel({ outcome: "incomplete", execution: "finished" })).toBe("Couverture partielle")
-    expect(stateLabel({ outcome: "proven_impossible", execution: "finished" })).toBe("Couverture complète impossible")
-    expect(stateLabel({ outcome: "complete", execution: "interrupted" })).toBe("Calcul arrêté avant la fin")
+    expect(stateLabel(t, { outcome: "complete", execution: "finished" })).toBe("Toutes les places couvertes")
+    expect(stateLabel(t, { outcome: "incomplete", execution: "finished" })).toBe("Couverture partielle")
+    expect(stateLabel(t, { outcome: "proven_impossible", execution: "finished" })).toBe("Couverture complète impossible")
+    expect(stateLabel(t, { outcome: "complete", execution: "interrupted" })).toBe("Calcul arrêté avant la fin")
     for (const outcome of ["complete", "incomplete", "proven_impossible"] as const) {
-      expect(stateSentence({ outcome, execution: "finished", stopReason: "budget" })).not.toMatch(/optimal|meilleure possible/i)
+      expect(stateSentence(t, { outcome, execution: "finished", stopReason: "budget" })).not.toMatch(/optimal|meilleure possible/i)
     }
-    expect(stateSentence({ outcome: "complete", execution: "interrupted", stopReason: "cancelled" })).toContain("Vous avez arrêté la recherche")
+    expect(stateSentence(t, { outcome: "complete", execution: "interrupted", stopReason: "cancelled" })).toContain("Vous avez arrêté la recherche")
   })
 })
 
