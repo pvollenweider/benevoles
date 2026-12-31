@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { orderedPlaces, placeChoiceProblem, placeName, placeNameTaken, PLACE_ARCHIVED_ERROR, PLACE_NOT_FOUND_ERROR, selectablePlaces } from "../places"
+import { orderedPlaces, placeChoiceProblem, placeName, placeNameTaken, selectablePlaces } from "../places"
 
 // #1171 lot 2: places of an event (invented stage names).
 const p = (id: string, name: string, archivedAt: string | null = null, displayOrder = 0) => ({ id, name, archivedAt, displayOrder })
@@ -21,8 +21,8 @@ describe("places", () => {
     expect(selectablePlaces(list, null).map((x) => x.id)).toEqual(["a", "c"])
     expect(selectablePlaces(list, "b").map((x) => x.id)).toEqual(["a", "c", "b"])
     expect(placeChoiceProblem(list, null, null)).toBeNull()
-    expect(placeChoiceProblem(list, "zz", null)).toBe(PLACE_NOT_FOUND_ERROR)
-    expect(placeChoiceProblem(list, "b", null)).toBe(PLACE_ARCHIVED_ERROR)
+    expect(placeChoiceProblem(list, "zz", null)).toBe("notFound")
+    expect(placeChoiceProblem(list, "b", null)).toBe("archived")
     expect(placeChoiceProblem(list, "b", "b")).toBeNull()
   })
 })

@@ -12,6 +12,7 @@ import { slugify } from "@/lib/utils"
 import { answerText } from "@/lib/event-questions"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFileSuffix } from "@/lib/sector-filter"
+import { frenchAttendance } from "@/lib/attendance-export-answer"
 
 /**
  * GET /api/admin/events/[id]/export/attendance (#399): the attendance sheet as CSV. `?secteur=`
@@ -63,7 +64,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       answers: questions.map((q) => answerText(q.answers.find((a) => a.volunteerId === r.volunteerId)?.values)),
     })),
     orgTimeZone(event.organization),
-    questions.map((q) => (q.archivedAt ? `${q.label} (question retirée)` : q.label)),
+    questions.map((q) => (q.archivedAt ? frenchAttendance("retired", { question: q.label }) : q.label)),
   )
 
   return new NextResponse(csv, {

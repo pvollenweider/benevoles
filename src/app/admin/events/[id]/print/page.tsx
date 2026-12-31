@@ -40,6 +40,8 @@ const day = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "short", 
  */
 export default async function ReportsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
   const t = await getTranslations("documents")
+  const tSheets = await getTranslations("printSheets")
+  const tBadges = await getTranslations("printBadges")
   const tSectors = await getTranslations("sectors")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
@@ -76,6 +78,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
   const roles = [...new Set(event.shifts.map((s) => s.roleName))]
   // For the badge reprint: one option per volunteer id; two homonyms are told apart by their email.
   const volunteers = reprintOptions(
+    tBadges,
     event.shifts.flatMap((s) => s.registrations.filter((r) => r.status === "active").map((r) => ({ ...r.volunteer, post: s.roleName }))),
   )
   const base = `/api/admin/events/${event.id}/export`
@@ -163,7 +166,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         <h2 id="reports-volunteers" className="text-base font-semibold text-gray-900">{t("toShow")}</h2>
         <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
           {forVolunteers.flatMap((v) => [
-            row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), v.name, v.description),
+            row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), tSheets(`views.${v.id}.name`), tSheets(`views.${v.id}.description`)),
             // The week at a glance (#1507) also as a spreadsheet, right under it: the same grid, names and places only.
             ...(v.id === "week" ? [row(withSectorFilter(`${base}/week-csv`, sector.filter), t("week.title"), t("week.hint"), undefined, "download")] : []),
           ])}
@@ -176,7 +179,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         <ul role="list" className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
           {row(withSectorFilter(`${base}/pdf`, sector.filter), t("full.title"), t("full.hint"), "reports-organizers-note")}
           {/* The answers summary (#686) has counts only, no phone number: not described by the note. */}
-          {forOrganizers.map((v) => row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), v.name, v.description, v.id === "answers" ? undefined : "reports-organizers-note"))}
+          {forOrganizers.map((v) => row(withSectorFilter(`${base}/sheets/${v.id}`, sector.filter), tSheets(`views.${v.id}.name`), tSheets(`views.${v.id}.description`), v.id === "answers" ? undefined : "reports-organizers-note"))}
         </ul>
       </section>
       <section aria-labelledby="reports-badges" className="space-y-2">

@@ -29,19 +29,20 @@ const DAY_MS = 24 * 60 * MINUTE_MS
 /** A label as stored: one line, single spaces. */
 export const cleanTaskLabel = (raw: string): string => raw.replace(/\s+/g, " ").trim()
 
-export type TaskListProblem = { index: number; error: string }
+/** The first row to correct; the sentence is in poste-task-text.ts. */
+export type TaskListProblem = { index: number; code: "tooMany" | "empty" | "tooLong" | "duplicate"; label: string }
 
 /** The first thing wrong with a list, by row; null when it can be saved. */
 export function taskListProblem(labels: readonly string[]): TaskListProblem | null {
-  if (labels.length > POSTE_TASKS_MAX) return { index: POSTE_TASKS_MAX, error: `Un poste a ${POSTE_TASKS_MAX} tâches au plus.` }
+  if (labels.length > POSTE_TASKS_MAX) return { index: POSTE_TASKS_MAX, code: "tooMany", label: "" }
   const seen = new Set<string>()
   for (const [index, raw] of labels.entries()) {
     const label = cleanTaskLabel(raw)
-    if (!label) return { index, error: "Écrivez la tâche ou retirez la ligne." }
-    if (label.length > POSTE_TASK_LABEL_MAX) return { index, error: `Une tâche fait ${POSTE_TASK_LABEL_MAX} caractères au plus.` }
+    if (!label) return { index, code: "empty", label }
+    if (label.length > POSTE_TASK_LABEL_MAX) return { index, code: "tooLong", label }
     // Two boxes with the same name could not be told apart.
     const key = label.toLocaleLowerCase("fr")
-    if (seen.has(key)) return { index, error: `« ${label} » est déjà dans la liste.` }
+    if (seen.has(key)) return { index, code: "duplicate", label }
     seen.add(key)
   }
   return null

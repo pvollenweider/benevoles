@@ -30,6 +30,7 @@ import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guar
 import type { WriteProblem } from "@/lib/shift-create"
 import { formatCalendarDay } from "./utils"
 import { frenchShiftProblem } from "./shift-problem-answer"
+import { frenchPlaces } from "./places-answer"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -101,7 +102,7 @@ export async function shiftUpdateProblem(db: Db, before: ShiftBeforeUpdate, patc
   if (minProblem) return { ok: false, status: 400, error: frenchShiftProblem(minProblem) }
   if (patch.placeId !== undefined && patch.placeId !== before.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: before.eventId }, select: { id: true, name: true, archivedAt: true } }), patch.placeId, before.placeId)
-    if (placeProblem) return { ok: false, status: 400, error: placeProblem, field: "placeId" }
+    if (placeProblem) return { ok: false, status: 400, error: frenchPlaces(`refused.${placeProblem}`), field: "placeId" }
   }
   return null
 }

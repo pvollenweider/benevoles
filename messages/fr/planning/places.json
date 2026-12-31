@@ -27,5 +27,10 @@
   "cancel": "Annuler",
   "new": "Nouveau lieu",
   "saving": "Enregistrement…",
-  "add": "Ajouter le lieu"
+  "add": "Ajouter le lieu",
+  "refused": {
+    "nameTaken": "Un lieu porte déjà ce nom dans cet événement.",
+    "notFound": "Lieu introuvable.",
+    "archived": "Ce lieu est archivé : rétablissez-le avant d'y placer un créneau."
+  }
 }

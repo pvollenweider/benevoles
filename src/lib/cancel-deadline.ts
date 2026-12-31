@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
-import { teamNameOf } from "./team-name"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
 import { contactText, onSiteContact, telHref, type ShiftInfo, type ShiftInfoTexts } from "./shift-info"
-import { plural } from "./plural"
 
 /**
  * Volunteer self-cancellation (#946). Pure (no Prisma): shared by the DELETE route (the source of
@@ -113,30 +111,11 @@ export function isLateWithdrawal(shiftStart: Date, now: Date): boolean {
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
-/** « 2 jours », « 4 heures », « 1 jour et 6 heures »; null without an earlier deadline. */
-export function cancelDeadlineLabel(s: CancelDeadlineSetting | null | undefined): string | null {
-  const days = whole(s?.cancelDeadlineDays)
-  const hours = whole(s?.cancelDeadlineHours)
-  const parts = [days ? plural(days, "jour", "jours") : "", hours ? plural(hours, "heure", "heures") : ""].filter(Boolean)
-  return parts.length ? parts.join(" et ") : null
-}
-
-/** The rule in one sentence for the confirmation email; null when it is the default (until the start). */
-export function cancelPolicySentence(s: CancelDeadlineSetting | null | undefined, organizationName?: string | null): string | null {
-  const label = cancelDeadlineLabel(s)
-  return label ? `Tu peux annuler toi-même jusqu'à ${label} avant le début de chaque créneau. Passé ce délai, préviens ${teamNameOf(organizationName)}.` : null
-}
-
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */
 export function deadlineMoment(at: Date, timeZone: string): string {
   const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
   const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
-}
-
-/** In the reminder emails; the pages read the same sentence in the catalogue (withdraw-texts.ts). */
-export function cancelUntilText(deadline: Date, timeZone: string): string {
-  return `Tu peux annuler toi-même jusqu'au ${deadlineMoment(deadline, timeZone)}.`
 }
 
 export type CancelContact = { label: string; text: string; href?: string }
@@ -160,26 +139,6 @@ export function cancelContacts(info: ShiftInfo, contactEmail: string | null | un
   return out
 }
 
-/** The refusal of the DELETE route (409), for a page loaded before the deadline or the start: the pages say the catalogue's text for the reason. */
-export function cancelRefusedError(reason: SelfCancelReason): string {
-  if (reason === "deadline") return "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
-  if (reason === "ended") return "Ce créneau est terminé : rien n'a été annulé."
-  return "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement l'équipe ou le responsable du poste."
-}
-
-/**
- * The cancellation line of an automatic reminder, for the group's first shift; null without an
- * earlier deadline. Says the date while it is ahead, and who to tell once it has passed.
- */
-export function reminderCancelNotice(shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date, organizationName?: string | null): string | null {
-  const team = teamNameOf(organizationName)
-  if (!hasEarlierDeadline(setting)) return null
-  const deadline = selfCancelDeadline(shift, setting, timeZone)
-  return now.getTime() < deadline.getTime()
-    ? `${cancelUntilText(deadline, timeZone)} Passé ce délai, préviens ${team}.`
-    : `Le délai pour annuler toi-même est passé : en cas d'empêchement, préviens directement ${team}.`
-}
-
 // ── Settings form and API ───────────────────────────────────────────────────
 
 /** The form's choice: until the start, or an earlier deadline typed as days and hours. */
@@ -191,12 +150,8 @@ export function cancelDeadlineFormFrom(s: CancelDeadlineSetting | null | undefin
   return days || hours ? { mode: "before", days: days ? String(days) : "", hours: hours ? String(hours) : "" } : { mode: "start", days: "", hours: "" }
 }
 
-const NOT_SAVED = "Ce délai n'est pas enregistré tant qu'il n'est pas corrigé."
-
-/** Said when an event is created with an invalid deadline: nothing is created. */
-export const CANCEL_DEADLINE_CREATE_ERROR = "Le délai d'annulation n'est pas valide : corrigez-le avant de créer l'événement."
-
-export type CancelDeadlineErrors = { days?: string; hours?: string; total?: string }
+/** The fields to correct; the form writes the sentences (view `eventForm`, `cancellation.errors`). */
+export type CancelDeadlineErrors = { days?: true; hours?: true; total?: true }
 
 const parseCount = (raw: string): number | null => (raw.trim() === "" ? 0 : /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : null)
 
@@ -206,9 +161,9 @@ export function cancelDeadlineFormErrors(f: CancelDeadlineForm): CancelDeadlineE
   const errors: CancelDeadlineErrors = {}
   const days = parseCount(f.days)
   const hours = parseCount(f.hours)
-  if (days === null || days > CANCEL_DEADLINE_DAYS_MAX) errors.days = `Nombre de jours entier, de 0 à ${CANCEL_DEADLINE_DAYS_MAX}. ${NOT_SAVED}`
-  if (hours === null || hours > CANCEL_DEADLINE_HOURS_MAX) errors.hours = `Nombre d'heures entier, de 0 à ${CANCEL_DEADLINE_HOURS_MAX}. Au-delà, utilisez les jours. ${NOT_SAVED}`
-  if (!errors.days && !errors.hours && days === 0 && hours === 0) errors.total = `Indiquez au moins un jour ou une heure, ou choisissez « Jusqu'au début du créneau ». ${NOT_SAVED}`
+  if (days === null || days > CANCEL_DEADLINE_DAYS_MAX) errors.days = true
+  if (hours === null || hours > CANCEL_DEADLINE_HOURS_MAX) errors.hours = true
+  if (!errors.days && !errors.hours && days === 0 && hours === 0) errors.total = true
   return errors
 }
 

@@ -20,7 +20,7 @@ import { newPosteSectorHint, posteSectorOf } from "@/lib/poste-sector"
 import { usePosteSector } from "./usePosteSector"
 import SectorSelect from "./SectorSelect"
 import type { RawShift } from "./types"
-import { NO_PLACE_LABEL, selectablePlaces } from "@/lib/places"
+import { selectablePlaces } from "@/lib/places"
 import { shiftProblemText } from "@/lib/shift-problem-text"
 
 export const emptyShift = {
@@ -392,7 +392,7 @@ export default function ShiftEditor({
             aria-describedby={`placeId-hint-${sfx}`}
             className="input"
           >
-            <option value="">{NO_PLACE_LABEL}</option>
+            <option value="">{t("place.none")}</option>
             {selectablePlaces(places, form.placeId || null).map((p) => (
               <option key={p.id} value={p.id}>{p.archivedAt ? t("place.archived", { name: p.name }) : p.name}</option>
             ))}

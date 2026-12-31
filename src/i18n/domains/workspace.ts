@@ -7,6 +7,7 @@ import attention from "../../../messages/fr/workspace/attention.json"
 import dashboard from "../../../messages/fr/workspace/dashboard.json"
 import organiserCommon from "../../../messages/fr/workspace/organiser-common.json"
 import statusBadge from "../../../messages/fr/workspace/status-badge.json"
+import teamCalendarFeed from "../../../messages/fr/workspace/team-calendar-feed.json"
 
 /** The views of messages/fr/workspace/, one file each. */
 export const workspaceViews = {
@@ -16,4 +17,5 @@ export const workspaceViews = {
   dashboard,
   organiserCommon,
   statusBadge,
+  teamCalendarFeed,
 }

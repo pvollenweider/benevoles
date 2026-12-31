@@ -8,12 +8,6 @@
  */
 
 export const PLACE_NAME_MAX = 60
-export const PLACE_NAME_TAKEN_ERROR = "Un lieu porte déjà ce nom dans cet événement."
-export const PLACE_NOT_FOUND_ERROR = "Lieu introuvable."
-export const PLACE_ARCHIVED_ERROR = "Ce lieu est archivé : rétablissez-le avant d'y placer un créneau."
-
-/** The label of a shift without a place, and what it means for the travel margin. */
-export const NO_PLACE_LABEL = "Aucun lieu (trajet non vérifié)"
 
 export type PlaceLike = { id: string; name: string; displayOrder?: number; archivedAt?: Date | string | null }
 
@@ -48,10 +42,10 @@ export function selectablePlaces<P extends PlaceLike>(places: P[], currentId: st
  * Why a shift cannot take `placeId` (#1171, lot 2), or null: none is always fine; a place must be
  * one of the event's; an archived one is kept on the shifts that have it, never given to others.
  */
-export function placeChoiceProblem(places: PlaceLike[], placeId: string | null | undefined, currentId: string | null | undefined): string | null {
+export function placeChoiceProblem(places: PlaceLike[], placeId: string | null | undefined, currentId: string | null | undefined): "notFound" | "archived" | null {
   if (!placeId) return null
   const place = places.find((p) => p.id === placeId)
-  if (!place) return PLACE_NOT_FOUND_ERROR
-  if (place.archivedAt && placeId !== currentId) return PLACE_ARCHIVED_ERROR
+  if (!place) return "notFound"
+  if (place.archivedAt && placeId !== currentId) return "archived"
   return null
 }

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { clearShiftDeclines } from "./shift-decline-clear"
-import { cancelPolicySentence } from "./cancel-deadline"
+import { frenchCancelDeadline } from "./cancel-deadline-answer"
+import { cancelPolicySentence } from "./cancel-deadline-text"
 import { z } from "zod"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"
@@ -137,7 +138,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
                 eventTitle: reg.event.title,
                 orgSlug: reg.event.organization.slug,
                 confirmationMessage: reg.event.confirmationMessage ?? undefined,
-                cancelNotice: cancelPolicySentence(reg.event, reg.event.organization.name),
+                cancelNotice: cancelPolicySentence(frenchCancelDeadline, reg.event, reg.event.organization.name),
                 eventId: reg.eventId,
               },
               registrationIds: [id],

@@ -1,0 +1,123 @@
+{
+  "views": {
+    "day": {
+      "name": "Planning par jour",
+      "description": "Pour chaque jour, la frise des postes avec les prénoms dans les créneaux, puis le détail avec les places libres."
+    },
+    "role": {
+      "name": "Planning par poste",
+      "description": "Une page par poste : ses créneaux, ses bénévoles, son responsable. À donner à chaque responsable."
+    },
+    "week": {
+      "name": "Planning de la semaine",
+      "description": "Une page par semaine, ou tous les jours sur une page : les jours en colonnes, les horaires en lignes, les prénoms et le nombre d'inscrits dans chaque case. À afficher pour des permanences."
+    },
+    "individual": {
+      "name": "Planning individuel",
+      "description": "Une page par bénévole : ses contacts, puis ses créneaux de chaque jour avec ses coéquipiers. À remettre à l'arrivée."
+    },
+    "attendance": {
+      "name": "Feuille de présence",
+      "description": "Par créneau, une case à cocher par bénévole et des lignes vides pour les arrivées imprévues."
+    },
+    "phones": {
+      "name": "Liste avec téléphones",
+      "description": "Tous les bénévoles par ordre alphabétique, une colonne par jour, avec téléphone, email et créneaux."
+    },
+    "answers": {
+      "name": "Synthèse des réponses",
+      "description": "Par question posée aux bénévoles, le nombre de réponses des confirmés et des personnes en attente, sans nom ni coordonnées. Pour passer commande (t-shirts, repas)."
+    }
+  },
+  "print": "Imprimer",
+  "printedOn": "imprimé le {date}",
+  "noShifts": "Aucun créneau.",
+  "noneInScope": "Aucun créneau dans ce choix ({scope}).",
+  "shifts": "{count, plural, one {{count} créneau} other {{count} créneaux}}",
+  "filled": "{filled}/{capacity} inscrits",
+  "toFill": "{count, plural, one {{count} place} other {{count} places}} à pourvoir",
+  "full": "complet",
+  "nobody": "personne",
+  "freePlaces": "{count, plural, one {{count} place libre} other {{count} places libres}}",
+  "hours": "de {start} à {end}",
+  "cell": "de {start} à {end}, {places}",
+  "to": "à",
+  "nextDay": "(fin le lendemain)",
+  "nextDaySpoken": "le lendemain",
+  "overview": "Vue d'ensemble du {day}",
+  "band": "Frise horaire du {day} de {start} à {end}",
+  "bandNextDay": "Frise horaire du {day} de {start} à {end} (lendemain)",
+  "dayDetail": "Détail des créneaux du {day}",
+  "roleDetail": "{role} : détail des créneaux du {day}",
+  "leaders": "{count, plural, one {Responsable} other {Responsables}} : {names}",
+  "noLeader": "Pas de responsable de secteur désigné.",
+  "minimumLegend": "Effectif : inscrits sur les places. « Sous le minimum (2) » : moins de personnes que le minimum avec lequel le créneau peut tourner ; « minimum atteint » : le créneau peut tourner, sans être complet.",
+  "columns": {
+    "poste": "Poste",
+    "label": "Libellé",
+    "shift": "Créneau",
+    "time": "Horaire",
+    "volunteers": "Bénévoles",
+    "filling": "Effectif"
+  },
+  "legend": {
+    "label": "Légende",
+    "title": "Légende :",
+    "free": "places libres",
+    "ratio": "2/3 inscrits / places",
+    "dashNobody": "— personne d'inscrit",
+    "dashOtherTime": "— pas cet horaire ce jour-là",
+    "belowMinimum": "sous le minimum"
+  },
+  "individual": {
+    "contacts": "Contacts",
+    "info": "Informations",
+    "roleInfo": "{role} : {lines}",
+    "shifts": "Créneaux",
+    "with": "Avec",
+    "alone": "personne d'autre",
+    "none": "Aucun bénévole inscrit."
+  },
+  "week": {
+    "title": "Semaine du {start} au {end}",
+    "days": "Du {start} au {end}",
+    "caption": "{title} : bénévoles et places par horaire et par jour",
+    "posteAndTime": "Poste et horaire",
+    "noShift": "pas de créneau",
+    "showCounts": "Afficher le nombre d'inscrits",
+    "hideCounts": "Masquer le nombre d'inscrits",
+    "onePerWeek": "Une page par semaine",
+    "oneTable": "Tous les jours dans un seul tableau",
+    "a4": "Mettre en page pour A4",
+    "a3": "Mettre en page pour A3",
+    "a3Hint": "Format A3 paysage : choisissez aussi A3 dans la fenêtre d'impression."
+  },
+  "attendance": {
+    "present": "Présent",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "phone": "Téléphone",
+    "arrival": "Arrivée",
+    "note": "Remarque",
+    "here": "présent",
+    "toTick": "à cocher",
+    "outside": "(hors bénévolat)",
+    "blank": "ligne vide"
+  },
+  "phones": {
+    "notice": "Document pour les organisateurs : contient des numéros de téléphone. Ne pas afficher ni distribuer.",
+    "caption": "Bénévoles, coordonnées et créneaux par jour",
+    "volunteer": "Bénévole",
+    "noShift": "aucun créneau",
+    "total": "{count, plural, one {{count} bénévole} other {{count} bénévoles}}."
+  },
+  "answers": {
+    "none": "Aucune question posée aux bénévoles pour cet événement.",
+    "noneConfirmed": "Aucun bénévole confirmé pour l'instant.",
+    "intro": "Chaque bénévole compte une fois, quel que soit son nombre de créneaux : {confirmed}. Les inscriptions annulées ne comptent pas, ni les questions retirées.",
+    "introWaiting": "Chaque bénévole compte une fois, quel que soit son nombre de créneaux : {confirmed}, et {waiting}. Les inscriptions annulées ne comptent pas, ni les questions retirées.",
+    "answer": "Réponse",
+    "confirmed": "Confirmés",
+    "waiting": "En attente"
+  }
+}

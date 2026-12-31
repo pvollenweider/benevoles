@@ -1,0 +1,19 @@
+{
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "email": "Email",
+  "phone": "Téléphone",
+  "poste": "Poste",
+  "shift": "Créneau",
+  "date": "Date",
+  "start": "Début",
+  "end": "Fin",
+  "present": "Présent",
+  "checkedInAt": "Pointé le",
+  "absent": "Absence notée",
+  "leftEarly": "Parti avant la fin",
+  "outside": "Hors bénévolat",
+  "yes": "oui",
+  "no": "non",
+  "retired": "{question} (question retirée)"
+}

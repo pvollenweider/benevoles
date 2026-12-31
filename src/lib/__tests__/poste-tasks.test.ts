@@ -6,6 +6,8 @@ import {
   mergeTaskDraft, planTaskList, repeatedTaskLabels, shiftTaskHeadings, taskDraftChanged, taskListProblem, taskOnShift, taskWindow,
   type ShiftTasksView, type StoredTask,
 } from "../poste-tasks"
+import { frenchPosteSettings } from "../poste-settings-answer"
+import { taskListProblemText } from "../poste-task-text"
 
 const stored = (id: string, label: string, position: number, ticked = false): StoredTask => ({ id, label, position, ticked })
 const loaded = (list: StoredTask[]) => list.map(({ id, label }) => ({ id, label }))
@@ -17,10 +19,15 @@ describe("a poste's list of tasks (#1928)", () => {
   it("names the row that stops the save", () => {
     expect(taskListProblem([])).toBeNull()
     expect(taskListProblem(["Ouvrir", " "])).toMatchObject({ index: 1 })
-    expect(taskListProblem(["Fermer la caisse", "fermer  la CAISSE"])).toMatchObject({ index: 1, error: "« fermer la CAISSE » est déjà dans la liste." })
+    expect(taskListProblem(["Fermer la caisse", "fermer  la CAISSE"])).toEqual({ index: 1, code: "duplicate", label: "fermer la CAISSE" })
     expect(taskListProblem(["x".repeat(100)])).toBeNull()
     expect(taskListProblem(["x".repeat(101)])).toMatchObject({ index: 0 })
     expect(taskListProblem(Array.from({ length: 11 }, (_, i) => `T${i}`))).toMatchObject({ index: 10 })
+    const said = (labels: string[]) => taskListProblemText(frenchPosteSettings, taskListProblem(labels)!)
+    expect(said(["Fermer", "fermer"])).toBe("« fermer » est déjà dans la liste.")
+    expect(said([" "])).toBe("Écrivez la tâche ou retirez la ligne.")
+    expect(said(["x".repeat(101)])).toBe("Une tâche fait 100 caractères au plus.")
+    expect(said(Array.from({ length: 11 }, (_, i) => `T${i}`))).toBe("Un poste a 10 tâches au plus.")
   })
 
   it("creates, reorders and renames; a ticked task is retired rather than deleted", () => {

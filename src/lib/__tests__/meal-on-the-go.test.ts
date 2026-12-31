@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { mealOnTheGoAnnouncement, posteMealOnTheGo, posteMealOnTheGoLabel } from "../meal-on-the-go"
+import { textsOf } from "@/i18n/testing"
+import { posteMealOnTheGo } from "../meal-on-the-go"
 
 // #1171 lot 2: the poste panel reads and sets « repas sur le pouce possible » for all live shifts.
 describe("posteMealOnTheGo", () => {
@@ -11,9 +12,11 @@ describe("posteMealOnTheGo", () => {
     expect(posteMealOnTheGo([], "Bar")).toBe("none")
   })
   it("names the button and the announcement in words", () => {
-    expect(posteMealOnTheGoLabel("some", "Bar")).toEqual({ text: "Repas : sur certains créneaux", name: "Repas : sur certains créneaux, poste « Bar », repas sur le pouce possible" })
-    expect(posteMealOnTheGoLabel("none", "Bar").name).toBe("Repas : non, poste « Bar » sans repas sur le pouce")
-    expect(posteMealOnTheGoLabel("all", "Bar").text).toBe("Repas : sur le pouce")
-    expect(mealOnTheGoAnnouncement("Bar", false)).toBe("Poste « Bar » : repas sur le pouce retiré de tous ses créneaux.")
+    const t = textsOf("posteSettings")
+    expect(t("meal.name.some", { role: "Bar" })).toBe("Repas : sur certains créneaux, poste « Bar », repas sur le pouce possible")
+    expect(t("meal.name.none", { role: "Bar" })).toBe("Repas : non, poste « Bar » sans repas sur le pouce")
+    expect(t("meal.off", { role: "Bar" })).toBe("Poste « Bar » : repas sur le pouce retiré de tous ses créneaux.")
+    // The accessible name starts with the visible words (Label in Name).
+    for (const value of ["all", "some", "none"] as const) expect(t(`meal.name.${value}`, { role: "Bar" }).startsWith(t(`meal.button.${value}`))).toBe(true)
   })
 })

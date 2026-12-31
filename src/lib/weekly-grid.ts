@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { csvDocument } from "./data-export"
+import { frenchWeekGrid as say } from "./week-grid-answer"
 import { normalizeName } from "./gantt-utils"
 import { effectiveMinimum } from "./staffing"
 import { compareCodeUnits } from "./sort-order"
@@ -190,22 +191,21 @@ export function rowTitle(row: Pick<WeekRow, "label" | "startTime" | "endTime">):
 /** The same shortage in the CSV and in the sheet's spoken count. */
 export function weekCellMinimumText(cell: WeekCell, spoken = false): string {
   if (cell.belowMinimum === null) return ""
-  const shared = cell.shifts.length > 1 ? "dont un créneau " : ""
-  const threshold = spoken ? `de ${cell.belowMinimum}` : `(${cell.belowMinimum})`
-  return `${shared}sous le minimum ${threshold}`
+  const key = cell.shifts.length > 1 ? "sharedBelow" : "below"
+  return say(spoken ? `spoken.${key}` : key, { min: cell.belowMinimum })
 }
 
 /** The names, fill and minimum status for one CSV cell, or "" without a shift. */
 export function cellText(cell: WeekCell | null): string {
   if (!cell) return ""
-  const names = cell.names.length ? cell.names.join(", ") : "aucun inscrit"
+  const names = cell.names.length ? cell.names.join(", ") : say("nobody")
   const minimum = weekCellMinimumText(cell)
   return `${names} (${cell.registered}/${cell.capacity})${minimum ? ` · ${minimum}` : ""}`
 }
 
 const csvDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
-const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
-const dayName = (iso: string) => DAY_NAMES[new Date(`${iso}T00:00:00Z`).getUTCDay()]
+const DAY_KEYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const
+const dayName = (iso: string) => say(`days.${DAY_KEYS[new Date(`${iso}T00:00:00Z`).getUTCDay()]}`)
 
 /**
  * The same grid for a spreadsheet: per week, a title line, a header (« Poste », « Horaire », then
@@ -216,10 +216,10 @@ export function weeklyCsv(weeks: Week[]): string {
   const lines: string[][] = []
   weeks.forEach((w, i) => {
     if (i > 0) lines.push([])
-    lines.push([`Semaine du ${csvDate(w.start)} au ${csvDate(w.end)}`])
-    lines.push(["Poste", "Horaire", ...w.days.map((d) => `${dayName(d)} ${csvDate(d)}`)])
+    lines.push([say("week", { start: csvDate(w.start), end: csvDate(w.end) })])
+    lines.push([say("poste"), say("time"), ...w.days.map((d) => `${dayName(d)} ${csvDate(d)}`)])
     for (const g of w.groups) for (const r of g.rows) lines.push([g.roleName, rowTitle(r), ...r.cells.map(cellText)])
   })
-  const [first, ...rest] = lines.length ? lines : [["Aucun créneau."]]
+  const [first, ...rest] = lines.length ? lines : [[say("noShifts")]]
   return csvDocument(first, rest)
 }

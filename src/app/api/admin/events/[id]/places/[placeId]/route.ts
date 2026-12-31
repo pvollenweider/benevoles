@@ -7,7 +7,8 @@ import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { workloadProtectionOffered, WORKLOAD_NOT_OFFERED } from "@/lib/workload-policy-data"
-import { placeName, placeNameTaken, PLACE_NAME_MAX, PLACE_NAME_TAKEN_ERROR, PLACE_NOT_FOUND_ERROR } from "@/lib/places"
+import { placeName, placeNameTaken, PLACE_NAME_MAX } from "@/lib/places"
+import { frenchPlaces } from "@/lib/places-answer"
 
 /**
  * One place (#1171, lot 2): rename, archive, restore. Never deleted. An archived place stays on
@@ -40,12 +41,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED }, { status: 403 })
   const places = await db.eventPlace.findMany({ where: { eventId: id }, select: PLACE_SELECT })
   const place = places.find((p) => p.id === placeId)
-  if (!place) return notFoundResponse(PLACE_NOT_FOUND_ERROR)
+  if (!place) return notFoundResponse(frenchPlaces("refused.notFound"))
 
   const nextName = name ?? place.name
   const archived = parsed.data.archived ?? !!place.archivedAt
   if (!archived && (name !== undefined || place.archivedAt) && placeNameTaken(places, nextName, place.id)) {
-    return NextResponse.json({ error: PLACE_NAME_TAKEN_ERROR, field: "name" }, { status: 409 })
+    return NextResponse.json({ error: frenchPlaces("refused.nameTaken"), field: "name" }, { status: 409 })
   }
   let saved
   try {
@@ -55,7 +56,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       select: PLACE_SELECT,
     })
   } catch (e) {
-    if (isUniqueViolation(e)) return NextResponse.json({ error: PLACE_NAME_TAKEN_ERROR, field: "name" }, { status: 409 })
+    if (isUniqueViolation(e)) return NextResponse.json({ error: frenchPlaces("refused.nameTaken"), field: "name" }, { status: 409 })
     throw e
   }
 

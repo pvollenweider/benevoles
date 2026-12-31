@@ -1,0 +1,36 @@
+{
+  "title": "{event} – Export",
+  "exportedOn": "Export du {date}",
+  "print": "Imprimer / Enregistrer en PDF",
+  "filled": "{filled}/{capacity} inscrits",
+  "sections": {
+    "planning": "Planning",
+    "byPoste": "Récap par poste",
+    "volunteers": "Liste des bénévoles"
+  },
+  "columns": {
+    "poste": "Poste",
+    "label": "Libellé",
+    "start": "Début",
+    "end": "Fin",
+    "places": "Places",
+    "filled": "Inscrits",
+    "volunteers": "Bénévoles",
+    "waitlist": "File d'attente",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "email": "Email",
+    "phone": "Téléphone"
+  },
+  "sector": "Secteur {name}",
+  "shows": "Spectacles",
+  "nobody": "personne",
+  "hours": "de {start} à {end}",
+  "hoursBefore": "de {start} à {end} :",
+  "cell": "de {start} à {end}, {places}",
+  "timeline": "Frise horaire du {day}",
+  "overview": "Vue d'ensemble du {day}",
+  "band": "Frise horaire du {day} de {start} à {end}",
+  "bandNextDay": "Frise horaire du {day} de {start} à {end} (lendemain)",
+  "denseDay": "Journée dense : le récapitulatif par poste de cette journée n'est pas repris ; les noms et les effectifs figurent dans la frise par tranches de 6 h."
+}

@@ -42,7 +42,8 @@
     "label": "Lieu de la mission",
     "archived": "{name} (archivé)",
     "hint": "Pour la marge de trajet de la protection des pauses et de la charge. Les bénévoles lisent toujours le champ « Lieu de rendez-vous ».",
-    "create": " Créez les lieux dans « Lieux des missions », sur cette page."
+    "create": " Créez les lieux dans « Lieux des missions », sur cette page.",
+    "none": "Aucun lieu (trajet non vérifié)"
   },
   "notes": "Notes internes (jamais montrées aux bénévoles)",
   "age": {

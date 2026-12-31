@@ -1,0 +1,22 @@
+{
+  "week": "Semaine du {start} au {end}",
+  "poste": "Poste",
+  "time": "Horaire",
+  "noShifts": "Aucun créneau.",
+  "nobody": "aucun inscrit",
+  "below": "sous le minimum ({min})",
+  "sharedBelow": "dont un créneau sous le minimum ({min})",
+  "spoken": {
+    "below": "sous le minimum de {min}",
+    "sharedBelow": "dont un créneau sous le minimum de {min}"
+  },
+  "days": {
+    "monday": "Lundi",
+    "tuesday": "Mardi",
+    "wednesday": "Mercredi",
+    "thursday": "Jeudi",
+    "friday": "Vendredi",
+    "saturday": "Samedi",
+    "sunday": "Dimanche"
+  }
+}

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { badgeOptionsFrom, badgesOf, DEFAULT_BADGE_OPTIONS, emptyMessage, PALETTE_HEX, renderBadges, reprintOptions, type BadgeData } from "../print-badges"
+import { frenchBadges } from "../print-badges-answer"
 import { COLOR_OPTIONS } from "../roles"
 
 const alice = { id: "v-alice", firstName: "Alice", lastName: "Martin", email: "a@x.ch", phone: null }
@@ -110,13 +111,13 @@ describe("homonyms", () => {
   })
 
   it("tells them apart in the reprint list", () => {
-    expect(reprintOptions([{ ...lea1, post: "Bar" }, { ...lea2, post: "Accueil" }, { ...lea1, post: "Bar" }, { id: "v3", firstName: "Bob", lastName: "Durand", email: "b@x.ch" }])).toEqual([
+    expect(reprintOptions(frenchBadges, [{ ...lea1, post: "Bar" }, { ...lea2, post: "Accueil" }, { ...lea1, post: "Bar" }, { id: "v3", firstName: "Bob", lastName: "Durand", email: "b@x.ch" }])).toEqual([
       { id: "v3", label: "Bob Durand" },
       { id: "v2", label: "Léa Roy (sans email, Accueil)" },
       { id: "v1", label: "Léa Roy (sans email, Bar)" },
     ])
     // Same name, no email, same post: a number, so no two options read the same.
-    const labels = reprintOptions([{ ...lea1, post: "Bar" }, { ...lea2, post: "Bar" }]).map((o) => o.label)
+    const labels = reprintOptions(frenchBadges, [{ ...lea1, post: "Bar" }, { ...lea2, post: "Bar" }]).map((o) => o.label)
     expect(labels).toEqual(["Léa Roy (sans email, Bar) n° 1", "Léa Roy (sans email, Bar) n° 2"])
   })
 })

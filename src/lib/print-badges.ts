@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { esc, volunteersOf, type SheetShift } from "./print-sheets"
 import type { ColorKey } from "./roles"
 import { clockTime } from "@/lib/gantt-utils"
 import { printLogoHtml, type OrgLogo } from "./org-logo"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
+import { frenchBadges as say } from "./print-badges-answer"
+
+type BadgeTexts = ReturnType<typeof useTranslations<"printBadges">>
 
 /**
  * Printable identification badges (#190, V1): one badge per active volunteer of an event,
@@ -111,7 +115,7 @@ function badgeHtml(b: Badge, o: BadgeOptions, d: BadgeData): string {
     ${o.lastName && b.lastName ? `<span class="last">${esc(b.lastName)}</span>` : ""}
   </h2>
   <p class="role">${esc(b.roles.join(" · ")) || "&nbsp;"}</p>
-  ${o.shifts && b.shifts.length ? `<ul class="shifts" role="list">${b.shifts.slice(0, 4).map((s) => `<li>${esc(s)}</li>`).join("")}${b.shifts.length > 4 ? `<li>+ ${b.shifts.length - 4} autre${b.shifts.length - 4 > 1 ? "s" : ""}</li>` : ""}</ul>` : ""}
+  ${o.shifts && b.shifts.length ? `<ul class="shifts" role="list">${b.shifts.slice(0, 4).map((s) => `<li>${esc(s)}</li>`).join("")}${b.shifts.length > 4 ? `<li>${say("moreShifts", { count: b.shifts.length - 4 })}</li>` : ""}</ul>` : ""}
 </li>`
 }
 
@@ -125,9 +129,9 @@ function chunk<T>(items: T[], size: number): T[][] {
 
 /** Why no badge came out, in words that name what was chosen (the form is on another tab). */
 export function emptyMessage(o: BadgeOptions, chosenName: string | null): string {
-  if (o.volunteer && !chosenName) return "Ce bénévole n'a plus d'inscription active sur cet événement."
-  if (o.volunteer && o.role) return `${esc(chosenName)} n'est inscrit·e sur aucun créneau du poste « ${esc(o.role)} ». Choisissez « Tous les postes » pour imprimer son badge.`
-  return `Aucun bénévole inscrit${o.role ? ` pour le poste « ${esc(o.role)} »` : ""}.`
+  if (o.volunteer && !chosenName) return say("empty.gone")
+  if (o.volunteer && o.role) return say("empty.notOnPoste", { name: esc(chosenName), role: esc(o.role) })
+  return o.role ? say("empty.poste", { role: esc(o.role) }) : say("empty.none")
 }
 
 /** A printable A4 page of badges (2 × 5 per sheet, 90 × 55 mm each), with a screen header. */
@@ -136,14 +140,14 @@ export function renderBadges(d: BadgeData, o: BadgeOptions = DEFAULT_BADGE_OPTIO
   // The chosen person, looked up across every post, so an empty result can still name them.
   const chosen = o.volunteer ? volunteersOf(d.shifts).find((e) => e.volunteer.id === o.volunteer)?.volunteer ?? null : null
   const chosenName = chosen ? `${chosen.firstName} ${chosen.lastName}`.trim() : null
-  const scope = [o.role ? `poste « ${o.role} »` : null, chosenName].filter(Boolean).join(", ")
+  const scope = [o.role ? say("poste", { role: o.role }) : null, chosenName].filter(Boolean).join(", ")
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Badges – ${esc(d.eventTitle)}${d.sectorCaption ? ` – ${esc(d.sectorCaption)}` : ""}</title>
+  <title>${say("title")} – ${esc(d.eventTitle)}${d.sectorCaption ? ` – ${esc(d.sectorCaption)}` : ""}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --ink: #111; --ink-2: #444; --rule: #bbb; }
@@ -186,14 +190,14 @@ export function renderBadges(d: BadgeData, o: BadgeOptions = DEFAULT_BADGE_OPTIO
   <header class="doc-head">
     <div>
       <h1>${esc(d.eventTitle)}</h1>
-      <p class="kind"><strong>Badges</strong> · ${esc(d.organizationName)} · ${badges.length} badge${badges.length > 1 ? "s" : ""}${d.sectorCaption ? ` · ${esc(d.sectorCaption)}` : ""}${scope ? ` · ${esc(scope)}` : ""}${badges.length ? ` · ${BADGES_PER_SHEET} par feuille A4, à découper sur les pointillés` : ""}</p>
+      <p class="kind"><strong>${say("title")}</strong> · ${esc(d.organizationName)} · ${say("count", { count: badges.length })}${d.sectorCaption ? ` · ${esc(d.sectorCaption)}` : ""}${scope ? ` · ${esc(scope)}` : ""}${badges.length ? ` · ${say("cutting", { count: BADGES_PER_SHEET })}` : ""}</p>
     </div>
-    <button type="button" class="print-btn" data-print>Imprimer</button>
+    <button type="button" class="print-btn" data-print>${say("print")}</button>
   </header>
   <main${o.color === "none" ? ` class="mono"` : ""}>
     ${badges.length === 0
       ? `<p class="empty">${emptyMessage(o, chosenName)}</p>`
-      : chunk(badges, BADGES_PER_SHEET).map((group, i, all) => `<ul class="sheet" role="list" aria-label="Feuille ${i + 1} sur ${all.length}">${group.map((b) => badgeHtml(b, o, d)).join("")}</ul>`).join("")}
+      : chunk(badges, BADGES_PER_SHEET).map((group, i, all) => `<ul class="sheet" role="list" aria-label="${say("sheet", { number: i + 1, count: all.length })}">${group.map((b) => badgeHtml(b, o, d)).join("")}</ul>`).join("")}
   </main>
   ${PRINT_BUTTON_SCRIPT_TAG}
 </body>
@@ -205,13 +209,13 @@ export function renderBadges(d: BadgeData, o: BadgeOptions = DEFAULT_BADGE_OPTIO
  * are told apart by their email; if that is still ambiguous (no email), by their first post, and
  * as a last resort by a number, so no two options ever read the same.
  */
-export function reprintOptions(people: { id: string; firstName: string; lastName: string; email: string | null; post?: string | null }[]): { id: string; label: string }[] {
+export function reprintOptions(t: BadgeTexts, people: { id: string; firstName: string; lastName: string; email: string | null; post?: string | null }[]): { id: string; label: string }[] {
   const unique = [...new Map(people.map((p) => [p.id, p])).values()]
   const nameOf = (p: (typeof unique)[number]) => `${p.firstName} ${p.lastName}`.trim()
   const tally = (labels: string[]) => labels.reduce((m, l) => m.set(l.toLowerCase(), (m.get(l.toLowerCase()) ?? 0) + 1), new Map<string, number>())
   let labels = unique.map(nameOf)
   let seen = tally(labels)
-  labels = unique.map((p, i) => ((seen.get(labels[i].toLowerCase()) ?? 0) > 1 ? `${nameOf(p)} (${p.email ?? "sans email"})` : labels[i]))
+  labels = unique.map((p, i) => ((seen.get(labels[i].toLowerCase()) ?? 0) > 1 ? `${nameOf(p)} (${p.email ?? t("noEmail")})` : labels[i]))
   seen = tally(labels)
   labels = unique.map((p, i) => ((seen.get(labels[i].toLowerCase()) ?? 0) > 1 && p.post ? `${labels[i].slice(0, -1)}, ${p.post})` : labels[i]))
   seen = tally(labels)
@@ -220,7 +224,7 @@ export function reprintOptions(people: { id: string; firstName: string; lastName
     if ((seen.get(l.toLowerCase()) ?? 0) < 2) return l
     const n = (rank.get(l.toLowerCase()) ?? 0) + 1
     rank.set(l.toLowerCase(), n)
-    return `${l} n° ${n}`
+    return t("sameName", { name: l, number: n })
   })
   return unique.map((p, i) => ({ id: p.id, label: labels[i] })).sort((a, b) => a.label.localeCompare(b.label, "fr"))
 }

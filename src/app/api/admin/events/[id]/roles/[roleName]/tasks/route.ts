@@ -8,6 +8,8 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { taskListProblem } from "@/lib/poste-tasks"
 import { savePosteTasks } from "@/lib/poste-tasks-server"
+import { frenchPosteSettings } from "@/lib/poste-settings-answer"
+import { taskListProblemText } from "@/lib/poste-task-text"
 
 /**
  * The tasks of a poste (#1928), from its editor: PUT the whole list as edited, with the list it was
@@ -31,7 +33,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   const parsed = putSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
   const problem = taskListProblem(parsed.data.tasks.map((t) => t.label))
-  if (problem) return NextResponse.json(problem, { status: 400 })
+  if (problem) return NextResponse.json({ index: problem.index, error: taskListProblemText(frenchPosteSettings, problem) }, { status: 400 })
   const result = await savePosteTasks(event.id, roleName, parsed.data.tasks, parsed.data.known, new Date())
   if (result.status === "no_poste") return notFoundResponse("Poste introuvable")
   if (result.status === "anonymised") return NextResponse.json({ error: "Cet événement est anonymisé : ses tâches ne se modifient plus." }, { status: 409 })
