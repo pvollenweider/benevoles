@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchCollection } from "./availability-answer"
+import { frenchAvailability, frenchCollection } from "./availability-answer"
 import { prisma } from "./prisma"
 import { canAdoptBeta } from "./beta-access"
 import { availabilityDates, answerState, type AnswerState } from "./event-availability"
@@ -109,7 +109,7 @@ export async function setAvailabilityOption(db: OrgScopedPrisma, organizationId:
       if (wanted.deadline === null || wanted.deadline.trim() === "") deadline = null
       else {
         deadline = localInputToUtc(wanted.deadline, timeZone, localDateTimeToUtc)
-        if (!deadline) return { ok: false as const, status: 400 as const, error: "Date limite invalide : indiquez une date et une heure." }
+        if (!deadline) return { ok: false as const, status: 400 as const, error: frenchAvailability("deadlineInvalid") }
       }
     }
     const turningOff = !enabled && event.availabilityEnabled
@@ -190,8 +190,8 @@ export async function sendAvailabilityRequests(db: OrgScopedPrisma, eventId: str
     })
     if (!event) return { ok: false as const, status: 404 as const, error: "Non trouvé" }
     await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR SHARE`
-    if (!event.availabilityEnabled) return { ok: false as const, status: 409 as const, error: "Activez d'abord « Recueillir les disponibilités pour cet événement »." }
-    if (!answersOpen(event.availabilityDeadline, now)) return { ok: false as const, status: 409 as const, error: "La date limite est passée : choisissez une nouvelle date limite pour rouvrir la collecte, puis envoyez les demandes." }
+    if (!event.availabilityEnabled) return { ok: false as const, status: 409 as const, error: frenchAvailability("turnOnFirst") }
+    if (!answersOpen(event.availabilityDeadline, now)) return { ok: false as const, status: 409 as const, error: frenchAvailability("reopenFirst") }
 
     let targetIds: string[]
     if (input.reminder) {
@@ -201,14 +201,14 @@ export async function sendAvailabilityRequests(db: OrgScopedPrisma, eventId: str
       targetIds = pending.map((r) => r.volunteerId)
     } else {
       targetIds = [...new Set(input.volunteerIds ?? [])]
-      if (targetIds.length === 0) return { ok: false as const, status: 400 as const, error: "Choisissez au moins une personne." }
+      if (targetIds.length === 0) return { ok: false as const, status: 400 as const, error: frenchAvailability("nobodyChosen") }
     }
     const members = targetIds.length === 0 ? [] : await tx.volunteer.findMany({
       where: { id: { in: targetIds }, organizationId: event.organizationId, active: true, erasedAt: null, mergedIntoId: null },
       select: { id: true, firstName: true, lastName: true, email: true },
       orderBy: { id: "asc" },
     })
-    if (!input.reminder && members.length === 0) return { ok: false as const, status: 400 as const, error: "Aucun membre actif de l'organisation parmi les personnes choisies." }
+    if (!input.reminder && members.length === 0) return { ok: false as const, status: 400 as const, error: frenchAvailability("noMember") }
     if (members.length > 0) await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ANY(${members.map((m) => m.id)}::text[]) ORDER BY id FOR UPDATE`
 
     const existing = await tx.availabilityRequest.findMany({

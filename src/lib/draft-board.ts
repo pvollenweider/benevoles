@@ -8,13 +8,15 @@ import { blockingMarker, currentStampFor, draftReviewState, draftShiftTerms, jud
 import { unionLength } from "./interval-union"
 import { fmtHour } from "./registrations-list"
 import { spokenTimeRange } from "./spoken-time"
-import { judgeDutyChange, workloadRefusalBody, type WorkloadGate } from "./workload-guard"
+import { judgeDutyChange, type WorkloadGate } from "./workload-guard"
+import { workloadRefusalBody } from "./workload-answer"
 import type { ReservedAnswerCondition } from "./role-answer"
 import type { DutyShift, WorkloadPerson } from "./workload-policy"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
 import { BOOKED_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
 import { frenchTimes } from "./spoken-time-answer"
+import { frenchDrafts } from "./draft-answer"
 
 /**
  * The review screen of draft assignments (#1146, lot C), « Affectations en brouillon »: one row per
@@ -151,9 +153,10 @@ export const cellAnchor = (volunteerId: string, date: string) => `cell-${volunte
 /** « 9h à 12h, 20h à 3h le lendemain », « Pas disponible » or « Sans réponse », for one date. */
 export function availabilityWords(answer: AnswerForFit | null, date: string): { text: string; kind: BoardCell["availabilityKind"] } {
   const d = answer?.days.find((x) => x.date === date)
-  if (!d) return { text: "Sans réponse", kind: "unknown" }
-  if (d.ranges.length === 0) return { text: "Pas disponible", kind: "unavailable" }
-  return { text: `Libre ${d.ranges.map((r) => `de ${fmtHour(r.startTime)} à ${fmtHour(r.endTime)}${r.endTime <= r.startTime ? " le lendemain" : ""}`).join(", ")}`, kind: "ranges" }
+  if (!d) return { text: frenchDrafts("board.noAnswer"), kind: "unknown" }
+  if (d.ranges.length === 0) return { text: frenchDrafts("board.unavailable"), kind: "unavailable" }
+  const ranges = d.ranges.map((r) => frenchFit(r.endTime <= r.startTime ? "detail.rangeNextDay" : "detail.range", { start: fmtHour(r.startTime), end: fmtHour(r.endTime) }))
+  return { text: frenchDrafts("board.free", { ranges: ranges.join(", ") }), kind: "ranges" }
 }
 
 /** The key an acknowledgement must carry now for this person and shift, or null when none is needed. */
@@ -209,7 +212,7 @@ export function buildBoard(input: BoardInput): Board {
     }
     for (const h of committed) {
       const { outside, ...fit } = fitOf(h.shift as BoardShift)
-      const review = flagged && outside ? "À revoir : actuellement en dehors de ses disponibilités corrigées." : null
+      const review = flagged && outside ? frenchDrafts("board.reviewOutside") : null
       const name = shiftName(h.shift), time = spokenTimeRange(frenchTimes, h.shift.startTime, h.shift.endTime)
       if (review) toReview.push({ volunteerId: person.id, date: day(h.shift.date), name, time })
       push(day(h.shift.date), { kind: h.status === "active" ? "confirmed" : "pending", shiftId: h.shift.id, registrationId: h.id, name, startTime: h.shift.startTime, time, ...fit, review })
@@ -228,7 +231,7 @@ export function buildBoard(input: BoardInput): Board {
         kind: "draft", shiftId: s.id, name: shiftName(s), startTime: s.startTime, time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), fit: state, fitLabel, fitDetail: detail, review: null,
         draft: {
           id: d.id, revision: d.revision, source: d.source, locked: !!d.locked, stale: review.stale,
-          staleText: review.shiftChanged ? "À revoir : le créneau a changé depuis le brouillon." : review.availabilityChanged ? "À revoir : ses disponibilités de ces heures ont changé depuis le brouillon." : null,
+          staleText: review.shiftChanged ? frenchDrafts("board.reviewShift") : review.availabilityChanged ? frenchDrafts("board.reviewAvailability") : null,
           ackKey, acked,
           problems: found.map((f) => f.message),
           markers: [...new Set(found.map((f) => f.marker))],
@@ -248,10 +251,10 @@ export function buildBoard(input: BoardInput): Board {
     if (usable.length > 0) {
       const w = judgeDutyChange(input.gate, committed.map((h) => duty(h.shift as BoardShift)), { add: usable.map((u) => duty(input.shifts.get(u.shift.id)!)) }, { birthDate: person.birthDate, personal: person.personal })
       if (!w.ok) {
-        const body = workloadRefusalBody(w, "Avec tous ses brouillons, ce programme ne respecterait plus les pauses et limites de charge :")
+        const body = workloadRefusalBody(w, frenchDrafts("board.workload"))
         findings.push(...body.workload)
         markers.push(blockingMarker("workload"))
-        summaryProblems.push({ code: "workload", volunteerId: person.id, message: `${person.firstName} ${person.lastName} : ${body.workload[0]}`, short: body.workload[0], details: body.workload, anchor: `row-${person.id}`, date: null })
+        summaryProblems.push({ code: "workload", volunteerId: person.id, message: frenchDrafts("board.problem", { name: `${person.firstName} ${person.lastName}`, problem: body.workload[0] }), short: body.workload[0], details: body.workload, anchor: `row-${person.id}`, date: null })
       }
     }
     const cells = dates.map((date) => {

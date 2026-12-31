@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import availabilityAnswers from "../../../messages/fr/planning/availability-answers.json"
 import availabilityFit from "../../../messages/fr/planning/availability-fit.json"
+import draftAnswers from "../../../messages/fr/planning/draft-answers.json"
 import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import places from "../../../messages/fr/planning/places.json"
 import planningConfirmations from "../../../messages/fr/planning/planning-confirmations.json"
 import posteSettings from "../../../messages/fr/planning/poste-settings.json"
+import proposalAnswers from "../../../messages/fr/planning/proposal-answers.json"
 import proposalRun from "../../../messages/fr/planning/proposal-run.json"
 import sectorLeaders from "../../../messages/fr/planning/sector-leaders.json"
 import sectors from "../../../messages/fr/planning/sectors.json"
@@ -19,14 +22,18 @@ import shiftSeries from "../../../messages/fr/planning/shift-series.json"
 import shiftTimeline from "../../../messages/fr/planning/shift-timeline.json"
 import staffingState from "../../../messages/fr/planning/staffing-state.json"
 import staffing from "../../../messages/fr/planning/staffing.json"
+import workloadAnswers from "../../../messages/fr/planning/workload-answers.json"
 
 /** The views of messages/fr/planning/, one file each. */
 export const planningViews = {
+  availabilityAnswers,
   availabilityFit,
+  draftAnswers,
   draftBoard,
   places,
   planningConfirmations,
   posteSettings,
+  proposalAnswers,
   proposalRun,
   sectorLeaders,
   sectors,
@@ -40,4 +47,5 @@ export const planningViews = {
   shiftTimeline,
   staffing,
   staffingState,
+  workloadAnswers,
 }

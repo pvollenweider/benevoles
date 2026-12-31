@@ -179,7 +179,7 @@ export function resolvedAnswer(person: PrPerson, firstDay: string) {
   if (!person.answer) return []
   return (Object.entries(person.answer) as [string, PrRange[]][]).map(([day, ranges]) => {
     const resolved = resolveDay({ date: addDays(firstDay, Number(day)), ranges }, PR_TIME_ZONE)
-    if (!resolved.ok) throw new Error(resolved.error)
+    if (!resolved.ok) throw new Error(resolved.refusal.code)
     return resolved.value
   })
 }

@@ -10,7 +10,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import MyAvailabilityPage from "@/app/disponibilites/[token]/page"
 import { refusalText } from "@/app/disponibilites/[token]/refusal-text"
 import { applySubmission } from "@/lib/event-availability"
-import { frenchCollection } from "@/lib/availability-answer"
+import { frenchCollection, refusedDaysSentence } from "@/lib/availability-answer"
 import type { AppLocale } from "../locales"
 import { messagesFor } from "../messages"
 import { textsOutsideCatalogue } from "../outside-catalogue"
@@ -149,10 +149,10 @@ describe("the refusals of a save, written by the page", () => {
     ["overlap of two nights", [day(DATES[0], ["20:00", "05:00"], ["22:00", "06:00"])], "overlap"],
     ["overlap over midnight", [day(DATES[0], ["20:00", "05:00"]), day(DATES[1], ["04:00", "08:00"])], "overlap"],
   ])("%s: the same words as the server's", (_name, days, code) => {
-    const applied = applySubmission(days, [], DATES, TZ, "tu")
+    const applied = applySubmission(days, [], DATES, TZ)
     if (applied.ok) throw new Error("not refused")
     expect(applied.refusal.code).toBe(code)
-    expect(refusalText(t, "fr", { error: "", ...applied.refusal })).toBe(applied.error)
+    expect(refusalText(t, "fr", { error: "", ...applied.refusal })).toBe(refusedDaysSentence(applied.refusal, "person"))
   })
 
   it("same words for a closed link, collection or deadline", () => {

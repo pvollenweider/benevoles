@@ -11,20 +11,19 @@ import {
   availabilitySubmissionSchema,
   checkAnswerSet,
   nextDate,
-  rangeLabel,
   resolveDay,
-  submissionIssue,
   resolveLocalTime,
   wholeEventUnavailable,
   type ResolvedDay,
 } from "../event-availability"
+import { frenchAvailability, refusedDaysSentence, submissionAnswer } from "../availability-answer"
 
 const TZ = "Europe/Zurich"
 const day = (s: string) => new Date(`${s}T00:00:00Z`)
 const hours = (d: ResolvedDay, i = 0) => (d.ranges[i].endsAt.getTime() - d.ranges[i].startsAt.getTime()) / 3_600_000
 const resolved = (date: string, ranges: [string, string][]): ResolvedDay => {
   const r = resolveDay({ date, ranges: ranges.map(([start, end]) => ({ start, end })) }, TZ)
-  if (!r.ok) throw new Error(r.error)
+  if (!r.ok) throw new Error(r.refusal.code)
   return r.value
 }
 
@@ -95,17 +94,17 @@ describe("resolveDay", () => {
   })
   it("refuses an empty range", () => {
     const r = resolveDay({ date: "2026-07-10", ranges: [{ start: "10:00", end: "10:00" }] }, TZ)
-    expect(r).toMatchObject({ ok: false, error: expect.stringContaining("commence et finit à 10:00"), at: { date: "2026-07-10", range: 0, field: "end" } })
+    expect(r).toMatchObject({ ok: false, refusal: { code: "same_time", details: { date: "2026-07-10", time: "10:00" } }, at: { date: "2026-07-10", range: 0, field: "end" } })
   })
   it("refuses an end inside the hour lived twice, on the next date", () => {
     const r = resolveDay({ date: "2026-10-24", ranges: [{ start: "22:00", end: "02:30" }] }, TZ)
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.error).toContain("existe deux fois le dimanche 25 octobre")
+    if (!r.ok) expect(refusedDaysSentence(r.refusal, "person")).toContain("existe deux fois le dimanche 25 octobre")
   })
-  it("says nothing with « tu » or « vous » (shared by volunteers and organisers)", () => {
+  it("says a refused hour to both readers without « tu » nor « vous »", () => {
     const r = resolveDay({ date: "2026-03-29", ranges: [{ start: "02:15", end: "05:00" }] }, TZ)
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.error).not.toMatch(/\b(tu|vous|choisissez|choisis)\b/i)
+    if (!r.ok) for (const reader of ["person", "organiser"] as const) expect(refusedDaysSentence(r.refusal, reader)).not.toMatch(/\b(tu|vous|choisissez|choisis)\b/i)
   })
 })
 
@@ -113,24 +112,28 @@ describe("checkAnswerSet", () => {
   const dates = ["2026-07-10", "2026-07-11"]
   it("refuses a date outside the event", () => {
     const r = checkAnswerSet([resolved("2026-07-12", [])], dates)
-    expect(r).toMatchObject({ ok: false, error: "Le dimanche 12 juillet ne fait pas partie de l'événement.", at: { date: "2026-07-12" } })
+    expect(r).toMatchObject({ ok: false, at: { date: "2026-07-12" } })
+    if (!r.ok) expect(refusedDaysSentence(r.refusal, "organiser")).toBe("Le dimanche 12 juillet ne fait pas partie de l'événement.")
   })
   it("refuses two ranges sharing time on one date", () => {
     const r = checkAnswerSet([resolved("2026-07-10", [["08:00", "14:00"], ["13:00", "18:00"]])], dates)
     expect(r.ok).toBe(false)
-    expect(r).toMatchObject({ ok: false, error: "Deux horaires se recouvrent : le vendredi 10 juillet de 8h à 14h, et de 13h à 18h. Il faut raccourcir l'un des deux.", at: { date: "2026-07-10", range: 1, field: "start" } })
+    expect(r).toMatchObject({ ok: false, at: { date: "2026-07-10", range: 1, field: "start" } })
+    if (!r.ok) expect(refusedDaysSentence(r.refusal, "organiser")).toBe("Deux horaires se recouvrent : le vendredi 10 juillet de 8h à 14h, et de 13h à 18h. Raccourcissez l'un des deux.")
   })
   it("refuses a night range running into an early range of the next date", () => {
     const r = checkAnswerSet([resolved("2026-07-10", [["20:00", "03:00"]]), resolved("2026-07-11", [["01:00", "05:00"]])], dates)
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.error).toBe("Deux horaires se recouvrent : vendredi 10 juillet de 20h à 3h le lendemain, et samedi 11 juillet de 1h à 5h. Il faut raccourcir l'un des deux.")
+    if (!r.ok) expect(refusedDaysSentence(r.refusal, "organiser")).toBe("Deux horaires se recouvrent : vendredi 10 juillet de 20h à 3h le lendemain, et samedi 11 juillet de 1h à 5h. Raccourcissez l'un des deux.")
   })
-  it("points an overlap across midnight at the night range's end, in the page's voice", () => {
+  it("points an overlap across midnight at the night range's end, in the reader's voice", () => {
     const day = (date: string, ranges: [string, string][]) => ({ date, ranges: ranges.map(([start, end]) => ({ start, end })) })
-    const r = applySubmission([day("2026-07-10", [["20:00", "03:00"]]), day("2026-07-11", [["01:00", "05:00"]])], [], dates, "Europe/Zurich", "tu")
-    expect(r).toMatchObject({ ok: false, error: expect.stringMatching(/Raccourcis l'un des deux\.$/), at: { date: "2026-07-10", range: 0, field: "end" } })
-    const same = applySubmission([day("2026-07-10", [["08:00", "14:00"], ["13:00", "18:00"]])], [], dates, "Europe/Zurich", "vous")
-    expect(same).toMatchObject({ ok: false, error: expect.stringMatching(/Raccourcissez l'un des deux\.$/), at: { date: "2026-07-10", range: 1, field: "start" } })
+    const r = applySubmission([day("2026-07-10", [["20:00", "03:00"]]), day("2026-07-11", [["01:00", "05:00"]])], [], dates, "Europe/Zurich")
+    if (!r.ok) expect(refusedDaysSentence(r.refusal, "person")).toMatch(/Raccourcis l'un des deux\.$/)
+    expect(r).toMatchObject({ ok: false, at: { date: "2026-07-10", range: 0, field: "end" } })
+    const same = applySubmission([day("2026-07-10", [["08:00", "14:00"], ["13:00", "18:00"]])], [], dates, "Europe/Zurich")
+    if (!same.ok) expect(refusedDaysSentence(same.refusal, "organiser")).toMatch(/Raccourcissez l'un des deux\.$/)
+    expect(same).toMatchObject({ ok: false, at: { date: "2026-07-10", range: 1, field: "start" } })
   })
   it("accepts ranges that only touch, and a night range before a « pas disponible » date", () => {
     expect(checkAnswerSet([resolved("2026-07-10", [["08:00", "14:00"], ["14:00", "20:00"]])], dates).ok).toBe(true)
@@ -213,11 +216,11 @@ describe("availabilityMergeAction", () => {
   })
 })
 
-describe("submissionIssue", () => {
+describe("submissionAnswer", () => {
   const issue = (body: unknown) => {
     const r = availabilitySubmissionSchema.safeParse(body)
     if (r.success) throw new Error("expected a refusal")
-    return submissionIssue(r.error, body)
+    return submissionAnswer(r.error, body)
   }
   it("says a wrong time in plain words, at its field, with no « HH:MM » nor organiser voice", () => {
     const body = { days: [{ date: "2026-07-10", ranges: [{ start: "8h", end: "12:00" }] }] }
@@ -227,16 +230,16 @@ describe("submissionIssue", () => {
     expect(issue({ days: [] }).error).toBe("Au moins une date est nécessaire.")
     expect(issue({ days: [] }).error).not.toMatch(/\b(Indiquez|saisissez|vous)\b/)
   })
+  it("says a date that does not exist", () => {
+    expect(issue({ days: [{ date: "2026-02-30", ranges: [] }] })).toEqual({ error: frenchAvailability("submission.date"), at: { date: "2026-02-30" } })
+    expect(frenchAvailability("submission.date")).toMatch(/^Date invalide/)
+  })
   it("never shows a library message", () => {
     expect(issue(null).error).toBe("Les disponibilités envoyées ne sont pas lisibles : recharger la page puis recommencer.")
   })
 })
 
 describe("labels", () => {
-  it("shows the next morning on an overnight range", () => {
-    expect(rangeLabel({ startTime: "20:00", endTime: "03:00" })).toBe("de 20h à 3h le lendemain")
-    expect(rangeLabel({ startTime: "08:30", endTime: "14:00" })).toBe("de 8h30 à 14h")
-  })
   it("gives the next calendar day across a month", () => {
     expect(nextDate("2026-07-31")).toBe("2026-08-01")
   })

@@ -3,8 +3,9 @@ import type { PolicyProblem } from "../workload-policy"
 import { describe, it, expect } from "vitest"
 import {
   activePolicy, buildPolicy, minorOn, checkPolicyValues, evaluateWorkload, findingOnlyAbout, newFindings, parseWorkloadPolicy, policyChangeNeedsScan,
-  serviceDayOf, workloadChange, workloadFindingMessage, type ActivePolicy, type DutyShift, type WorkloadPolicyValues,
+  serviceDayOf, workloadChange, type ActivePolicy, type DutyShift, type WorkloadPolicyValues,
 } from "../workload-policy"
+import { findingSentence } from "../workload-answer"
 import { problemText, serviceDayExamples } from "../workload-policy-texts"
 
 const t = textsOf("workloadProtection")
@@ -35,7 +36,7 @@ describe("evaluateWorkload: the four pilot patterns", () => {
     const night = s("2026-07-05", "01:00", "03:00")
     const findings = evaluateWorkload([day, night], POLICY)
     expect(findings).toEqual([expect.objectContaining({ rule: "idle", serviceDay: "2026-07-04", minutes: 300, limit: 120, shiftIds: [day.id, night.id] })])
-    expect(workloadFindingMessage(findings[0], POLICY)).toBe("Journée de service du samedi 4 juillet : ces deux missions laissent 5 h entre elles, de 20 h à 1 h. La limite de cet événement est de 2 h.")
+    expect(findingSentence(findings[0], POLICY)).toBe("Journée de service du samedi 4 juillet : ces deux missions laissent 5 h entre elles, de 20 h à 1 h. La limite de cet événement est de 2 h.")
   })
 
   it("an evening chained into a night task with only a short break is continuous duty", () => {
@@ -43,7 +44,7 @@ describe("evaluateWorkload: the four pilot patterns", () => {
     const night = s("2026-07-05", "02:15", "05:00")
     const findings = evaluateWorkload([evening, night], POLICY)
     expect(findings).toEqual([expect.objectContaining({ rule: "continuous", serviceDay: "2026-07-04", minutes: 540, limit: 360 })])
-    expect(workloadFindingMessage(findings[0], POLICY)).toBe("Journée de service du samedi 4 juillet : 9 h de missions d'affilée, de 20 h à 5 h, sans vraie pause. La limite de cet événement est de 6 h.")
+    expect(findingSentence(findings[0], POLICY)).toBe("Journée de service du samedi 4 juillet : 9 h de missions d'affilée, de 20 h à 5 h, sans vraie pause. La limite de cet événement est de 6 h.")
   })
 
   it("a night task then the next morning's 08h slot is checked as rest between two service days", () => {
@@ -51,7 +52,7 @@ describe("evaluateWorkload: the four pilot patterns", () => {
     const morning = s("2026-07-05", "08:00", "14:00")
     const findings = evaluateWorkload([night, morning], POLICY)
     expect(findings).toEqual([expect.objectContaining({ rule: "rest", serviceDay: "2026-07-04", minutes: 300, limit: 600 })])
-    expect(workloadFindingMessage(findings[0], POLICY)).toContain("seulement 5 h de repos")
+    expect(findingSentence(findings[0], POLICY)).toContain("seulement 5 h de repos")
   })
 
   it("parallel duty counts once", () => {
@@ -135,7 +136,7 @@ describe("evaluateWorkload: time", () => {
   it("caps the whole event", () => {
     const days = ["2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07"].map((d) => s(d, "09:00", "15:00"))
     expect(rules(days, policy({ maxEventMinutes: 23 * 60 }))).toEqual(["event"])
-    expect(workloadFindingMessage(evaluateWorkload(days, policy({ maxEventMinutes: 23 * 60 }))[0], POLICY)).toBe("Sur tout l'événement : 24 h de missions. La limite de cet événement est de 23 h.")
+    expect(findingSentence(evaluateWorkload(days, policy({ maxEventMinutes: 23 * 60 }))[0], POLICY)).toBe("Sur tout l'événement : 24 h de missions. La limite de cet événement est de 23 h.")
   })
 })
 
@@ -283,7 +284,7 @@ describe("evaluateWorkload: days without mission", () => {
   it("1 in 6 over a 6-day festival: every day worked is caught, one day off passes", () => {
     const all = offday(days(1, 6), rule(1, 6))
     expect(all).toEqual([expect.objectContaining({ rule: "offday", serviceDay: "2026-07-01", minutes: 0, limit: 1 })])
-    expect(workloadFindingMessage(all[0], rule(1, 6))).toBe("Du mercredi 1er juillet au lundi 6 juillet : 6 journées de service d'affilée, toutes avec une mission. Cet événement demande au moins 1 jour sans mission sur 6 journées de service.")
+    expect(findingSentence(all[0], rule(1, 6))).toBe("Du mercredi 1er juillet au lundi 6 juillet : 6 journées de service d'affilée, toutes avec une mission. Cet événement demande au moins 1 jour sans mission sur 6 journées de service.")
     expect(offday([...days(1, 3), ...days(5, 6)], rule(1, 6))).toEqual([])
   })
 
@@ -296,14 +297,14 @@ describe("evaluateWorkload: days without mission", () => {
     const f = offday(days(1, 8), rule(1, 7, tenDays))
     expect(f).toHaveLength(1)
     expect(f[0]).toEqual(expect.objectContaining({ serviceDay: "2026-07-01", minutes: 0 }))
-    expect(workloadFindingMessage(f[0], rule(1, 7, tenDays))).toMatch(/^Du mercredi 1er juillet au mercredi 8 juillet : 8 journées de service d'affilée/)
+    expect(findingSentence(f[0], rule(1, 7, tenDays))).toMatch(/^Du mercredi 1er juillet au mercredi 8 juillet : 8 journées de service d'affilée/)
   })
 
   it("counts empty days of the event as days off, and says how many were found when some", () => {
     const p = rule(2, 7, { startDate: "2026-07-01", endDate: "2026-07-07" })
     const f = offday([...days(1, 3), ...days(5, 7)], p)
     expect(f).toEqual([expect.objectContaining({ minutes: 1, limit: 2 })])
-    expect(workloadFindingMessage(f[0], p)).toContain(": seulement 1 jour sans mission sur 7 journées de service d'affilée. Cet événement demande au moins 2 jours sans mission sur 7 journées de service.")
+    expect(findingSentence(f[0], p)).toContain(": seulement 1 jour sans mission sur 7 journées de service d'affilée. Cet événement demande au moins 2 jours sans mission sur 7 journées de service.")
   })
 
   it("a night task and a standby make the day worked; a mission ending at the boundary does not work the next day", () => {
@@ -388,7 +389,7 @@ describe("evaluateWorkload: meals", () => {
   it("a mission covering the whole lunch window leaves no meal, with a specific message", () => {
     const f = of([m("2026-07-04", "10:00", "15:00")])
     expect(f).toEqual([expect.objectContaining({ rule: "meal", serviceDay: "2026-07-04", minutes: 0, limit: 30 })])
-    expect(workloadFindingMessage(f[0], meal())).toBe("Journée de service du samedi 4 juillet : pas de pause repas de 30 min entre 11 h 30 et 14 h (aucun moment sans mission dans cette plage). Cet événement demande 30 min de repas dans cette plage, ou une mission où le repas sur le pouce est possible.")
+    expect(findingSentence(f[0], meal())).toBe("Journée de service du samedi 4 juillet : pas de pause repas de 30 min entre 11 h 30 et 14 h (aucun moment sans mission dans cette plage). Cet événement demande 30 min de repas dans cette plage, ou une mission où le repas sur le pouce est possible.")
   })
 
   it("free time before or after the mission inside the window holds the meal; touching an end does not trigger", () => {
@@ -430,7 +431,7 @@ describe("evaluateWorkload: meals", () => {
     // 2 h 31 is over 2 h + 30 min: refused, and the message says the meal was counted.
     const longer = evaluateWorkload([m("2026-07-04", "09:00", "11:29"), m("2026-07-04", "14:00", "16:00")], meal()).filter((f) => f.rule === "idle")
     expect(longer).toEqual([expect.objectContaining({ minutes: 151, limit: 150 })])
-    expect(workloadFindingMessage(longer[0], meal())).toContain("La limite de cet événement est de 2 h 30, pause repas comprise.")
+    expect(findingSentence(longer[0], meal())).toContain("La limite de cet événement est de 2 h 30, pause repas comprise.")
     // A gap outside any window gets no credit.
     expect(evaluateWorkload([m("2026-07-04", "14:00", "15:00"), m("2026-07-04", "17:20", "18:00")], meal({}, { ...MEAL, windows: [{ start: "11:30", end: "14:00" }] })).filter((f) => f.rule === "idle")).toHaveLength(1)
   })
@@ -480,7 +481,7 @@ describe("evaluateWorkload: travel between places", () => {
   it("two missions at different places too close: refused with both places and the margin", () => {
     const f = of([at("gs", "2026-07-04", "10:00", "14:00"), at("dome", "2026-07-04", "14:05", "16:00")])
     expect(f).toEqual([expect.objectContaining({ rule: "travel", minutes: 5, limit: 15, places: ["Grande Scène", "Le Dôme"] })])
-    expect(workloadFindingMessage(f[0], travel())).toBe("Journée de service du samedi 4 juillet : seulement 5 min entre une mission à « Grande Scène » qui finit à 14 h et une mission à « Le Dôme » qui commence à 14 h 05. Cet événement demande 15 min entre deux lieux différents.")
+    expect(findingSentence(f[0], travel())).toBe("Journée de service du samedi 4 juillet : seulement 5 min entre une mission à « Grande Scène » qui finit à 14 h et une mission à « Le Dôme » qui commence à 14 h 05. Cet événement demande 15 min entre deux lieux différents.")
   })
 
   it("the same place, enough margin, or a mission without a place is not a finding", () => {
@@ -492,7 +493,7 @@ describe("evaluateWorkload: travel between places", () => {
   it("two places at the same time are refused, even with a margin of 0 (a cumulable poste included)", () => {
     const f = of([at("gs", "2026-07-04", "10:00", "15:00"), at("dome", "2026-07-04", "14:00", "16:00")], travel(0))
     expect(f).toEqual([expect.objectContaining({ rule: "places", minutes: 60, places: ["Grande Scène", "Le Dôme"] })])
-    expect(workloadFindingMessage(f[0], travel(0))).toBe("Journée de service du samedi 4 juillet : deux missions en même temps à deux lieux différents, « Grande Scène » et « Le Dôme », de 14 h à 15 h. Une personne ne peut pas être à deux endroits à la fois.")
+    expect(findingSentence(f[0], travel(0))).toBe("Journée de service du samedi 4 juillet : deux missions en même temps à deux lieux différents, « Grande Scène » et « Le Dôme », de 14 h à 15 h. Une personne ne peut pas être à deux endroits à la fois.")
     // Back to back at two places with a margin of 0 is fine.
     expect(of([at("gs", "2026-07-04", "10:00", "14:00"), at("dome", "2026-07-04", "14:00", "16:00")], travel(0))).toEqual([])
   })
@@ -547,7 +548,7 @@ describe("evaluateWorkload: minors and personal limits", () => {
     expect(evaluateWorkload(day, p, adult)).toEqual([])
     const f = evaluateWorkload(day, p, minor)
     expect(f).toEqual([expect.objectContaining({ rule: "continuous", limit: 270, scope: "minor" })])
-    expect(workloadFindingMessage(f[0], p)).toContain("La limite de cet événement pour les moins de 18 ans est de 4 h 30.")
+    expect(findingSentence(f[0], p)).toContain("La limite de cet événement pour les moins de 18 ans est de 4 h 30.")
     // Rest between two days: 12 h for a minor, 10 h for an adult.
     const nights = [s("2026-07-04", "17:00", "21:00"), s("2026-07-05", "08:00", "11:00")]
     expect(evaluateWorkload(nights, p, adult).map((x) => x.rule)).toEqual([])
@@ -567,7 +568,7 @@ describe("evaluateWorkload: minors and personal limits", () => {
     const day = [s("2026-07-04", "09:00", "16:00")] // 7 h, a 6 h continuous event limit
     const strict = evaluateWorkload([s("2026-07-04", "09:00", "14:00")], p, { personal: { maxContinuousMinutes: 240, maxDailyMinutes: 1000 } })
     expect(strict).toEqual([expect.objectContaining({ rule: "continuous", limit: 240, scope: "personal" })])
-    expect(workloadFindingMessage(strict[0], p)).toContain("La limite personnelle de cette personne est de 4 h.")
+    expect(findingSentence(strict[0], p)).toContain("La limite personnelle de cette personne est de 4 h.")
     expect(evaluateWorkload(day, p, { personal: { maxContinuousMinutes: 600 } })).toEqual([expect.objectContaining({ rule: "continuous", limit: 360 })])
     // The strictest of the three wins.
     expect(evaluateWorkload([s("2026-07-04", "09:00", "13:30")], p, { ...minor, personal: { maxContinuousMinutes: 240 } })).toEqual([expect.objectContaining({ limit: 240, scope: "personal" })])

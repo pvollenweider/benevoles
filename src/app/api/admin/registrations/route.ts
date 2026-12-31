@@ -18,7 +18,8 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { queueAddedByOrganizer } from "@/lib/notifications/added-by-organizer"
 import { MANUAL_ADD_MAX_SHIFTS, manualAddNotice, manualAddNoticeLog } from "@/lib/manual-add-notice"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
-import { checkDutyChange, judgeDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, withPlaceNames, workloadRefusalBody, WorkloadRefusalError } from "@/lib/workload-guard"
+import { checkDutyChange, judgeDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, withPlaceNames, WorkloadRefusalError } from "@/lib/workload-guard"
+import { frenchWorkloadAnswers, workloadRefusalBody } from "@/lib/workload-answer"
 import { lockShifts } from "@/lib/registration-capacity"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "@/lib/availability-assist-data"
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "@/lib/shift-override-server"
@@ -31,8 +32,7 @@ import { SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX } from "@/lib/signup-limits"
 
 /** The organiser's refusal (#1171): who, and the first limit the addition would break. */
 function manualAddWorkloadBody(e: WorkloadRefusalError, name: string, shiftCount: number) {
-  const lead = `Ajout impossible : avec ${shiftCount > 1 ? "ces créneaux" : "ce créneau"}, le programme de ${name} ne respecterait plus les pauses et limites de charge de cet événement.`
-  return workloadRefusalBody(e.verdict, lead)
+  return { ...workloadRefusalBody(e.verdict, frenchWorkloadAnswers("lead.add", { count: shiftCount, name })), reason: e.verdict.reason }
 }
 
 

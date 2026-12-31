@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchFit } from "./availability-answer"
-import { absenceDetail, absenceOn, judgeAvailabilityAcks, shiftInterval, type AbsenceForAck, type AckGiven, type AnswerForFit } from "./availability-assist"
+import { dayInSentence } from "@/i18n/format"
+import { frenchDrafts } from "./draft-answer"
+import { absenceOn, judgeAvailabilityAcks, shiftInterval, type AbsenceForAck, type AckGiven, type AnswerForFit } from "./availability-assist"
 import { nextDate } from "./event-availability"
 import type { Interval } from "./interval-union"
 import { localParts } from "./workload-policy"
@@ -79,28 +80,7 @@ export type DraftProblem = {
 }
 
 /** The cell's short marker of a problem: « Bloque la publication : places ». The sentence is in the summary. */
-export const PROBLEM_MARKERS: Record<DraftProblemCode, string> = {
-  event_archived: "événement archivé",
-  not_in_use: "disponibilités non recueillies",
-  drafts_changed: "brouillons modifiés",
-  shift_cancelled: "créneau annulé",
-  shift_ended: "créneau terminé",
-  shift_changed: "créneau modifié",
-  availability_changed: "disponibilités modifiées",
-  person_gone: "plus membre actif",
-  already_on_shift: "déjà inscrit·e",
-  overlap: "chevauchement",
-  capacity: "places",
-  reserved: "poste réservé",
-  min_age: "âge minimum",
-  birthdate_missing: "date de naissance inconnue",
-  role_limit: "limite du poste",
-  ack_missing: "confirmation à donner",
-  absent: "absence déclarée",
-  workload: "pauses et charge",
-}
-
-export const blockingMarker = (code: DraftProblemCode) => `Bloque la publication : ${PROBLEM_MARKERS[code]}`
+export const blockingMarker = (code: DraftProblemCode) => frenchDrafts("blocks", { problem: frenchDrafts(`markers.${code}`) })
 
 /** At most this many drafts in one publication: a festival's planning, not a bulk import. */
 export const MAX_PUBLISH_DRAFTS = 500
@@ -250,6 +230,11 @@ export type BatchVerdict = {
   usable: Map<string, { draftId: string; shift: BatchShift }[]>
 }
 
+/** The problems said about one person, in messages/fr/planning/draft-answers.json. */
+type PersonProblem =
+  | "shift_cancelled" | "shift_unknown" | "shift_ended" | "shift_changed" | "availability_changed" | "absent_day" | "absent_span" | "already_on_shift" | "birthdate_missing"
+  | "min_age" | "reserved_tags" | "reserved_answer" | "overlap_held" | "overlap_draft" | "role_limit" | "ack_missing"
+
 /** Every hard refusal of a batch, the workload protection aside. No problem: it may be published. Pure. */
 export function judgeDraftBatch(input: BatchInput): BatchVerdict {
   const problems: DraftProblem[] = []
@@ -270,7 +255,7 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       const names = input.drafts.filter((d) => d.shiftId === shiftId).map((d) => input.people.get(d.volunteerId)).flatMap((p) => (p ? [nameOf(p)] : [])).sort((a, b) => a.localeCompare(b, "fr"))
       problems.push({
         code: "capacity", shiftId,
-        message: `${shiftWords(s)} : ${s.capacity} place${s.capacity > 1 ? "s" : ""}, ${s.occupied} déjà prise${s.occupied > 1 ? "s" : ""} et ${added} affectation${added > 1 ? "s" : ""} à publier${names.length > 0 ? ` (${names.join(", ")})` : ""}. Retirez-en ${over} ou augmentez la capacité.`,
+        message: frenchDrafts(names.length > 0 ? "problems.capacityNamed" : "problems.capacity", { shift: shiftWords(s), capacity: s.capacity, occupied: s.occupied, added, over, names: names.join(", ") }),
       })
     }
   }
@@ -278,11 +263,15 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
   for (const [volunteerId, drafts] of byPerson) {
     const person = input.people.get(volunteerId)
     if (!person || !person.active || person.erasedAt || person.mergedIntoId || person.organizationId !== input.organizationId) {
-      const short = "n'est plus membre actif de l'organisation : retirez ses affectations en brouillon."
-      problems.push({ code: "person_gone", volunteerId, message: person && nameOf(person) ? `${nameOf(person)} ${short}` : `Une personne ${short}`, short: `${short.charAt(0).toUpperCase()}${short.slice(1)}` })
+      const name = person ? nameOf(person) : ""
+      problems.push({ code: "person_gone", volunteerId, message: name ? frenchDrafts("problems.person_gone.named", { name }) : frenchDrafts("problems.person_gone.unnamed"), short: frenchDrafts("problems.person_gone.short") })
       continue
     }
-    const who = nameOf(person)
+    /** The problem with the person's name, and without it. */
+    const said = (problem: PersonProblem, values: Record<string, string | number> = {}) => ({
+      message: frenchDrafts(`problems.${problem}.named`, { name: nameOf(person), ...values }),
+      short: capFirst(frenchDrafts(`problems.${problem}.short`, values)),
+    })
     const live = person.held.filter((h) => LIVE.has(h.status))
     const committed = live.filter((h) => COMMITTED.has(h.status) && h.shift.status !== "cancelled")
     const usable: { draft: BatchDraft; shift: BatchShift }[] = []
@@ -291,52 +280,51 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       const shift = input.shifts.get(draft.shiftId)
       const at = { draftId: draft.id, volunteerId, shiftId: draft.shiftId }
       if (!shift || shift.eventId !== input.eventId || shift.status === "cancelled") {
-        problems.push({ ...at, code: "shift_cancelled", message: `${who} : le créneau${shift ? ` ${shiftWords(shift)}` : ""} est annulé.`, short: `Le créneau${shift ? ` ${shiftWords(shift)}` : ""} est annulé.` })
+        problems.push({ ...at, code: "shift_cancelled", ...said(shift ? "shift_cancelled" : "shift_unknown", { shift: shift ? shiftWords(shift) : "" }) })
         continue
       }
       if (shiftEndsAt(shift, input.timeZone).getTime() <= input.now.getTime()) {
-        problems.push({ ...at, code: "shift_ended", message: `${who} : ${shiftWords(shift)} est déjà terminé. Ajoutez la personne à la main si c'est une correction après coup.`, short: capFirst(`${shiftWords(shift)} est déjà terminé. Ajoutez la personne à la main si c'est une correction après coup.`) })
+        problems.push({ ...at, code: "shift_ended", ...said("shift_ended", { shift: shiftWords(shift) }) })
         continue
       }
       const review = draftReviewState(draft, { shiftTerms: draftShiftTerms(shift), availabilityStamp: currentStampFor(draft.availabilityStamp, person.answer, shift, input.availability.timeZone) })
       if (review.shiftChanged) {
-        problems.push({ ...at, code: "shift_changed", message: `${who} : ${shiftWords(shift)} a changé depuis le brouillon. Revoyez cette affectation.`, short: capFirst(`${shiftWords(shift)} a changé depuis le brouillon. Revoyez cette affectation.`) })
+        problems.push({ ...at, code: "shift_changed", ...said("shift_changed", { shift: shiftWords(shift) }) })
         continue
       }
       if (review.availabilityChanged) {
-        problems.push({ ...at, code: "availability_changed", message: `${who} : ses disponibilités ont changé depuis le brouillon. Revoyez cette affectation.`, short: `Ses disponibilités ont changé depuis le brouillon. Revoyez cette affectation.` })
+        problems.push({ ...at, code: "availability_changed", ...said("availability_changed") })
         continue
       }
       // A declared absence (#1923): never published from a draft. The organiser who knows better
       // adds the person by hand, where the absence is acknowledged explicitly.
       const absence = absenceOn(day(shift.date), person.absences ?? [])
       if (absence) {
-        const what = `${absenceDetail(frenchFit, absence).replace("Absence déclarée", "a déclaré une absence")}`
-        problems.push({ ...at, code: "absent", message: `${who} ${what} : retirez l'affectation ${shiftWords(shift)}, ou ajoutez la personne à la main en le confirmant.`, short: capFirst(`${what.replace(/^a déclaré/, "A déclaré")} : retirez l'affectation ${shiftWords(shift)}, ou ajoutez la personne à la main en le confirmant.`) })
+        problems.push({ ...at, code: "absent", ...said(absence.fromDay === absence.untilDay ? "absent_day" : "absent_span", { shift: shiftWords(shift), from: dayInSentence(absence.fromDay), until: dayInSentence(absence.untilDay) }) })
         continue
       }
       if (live.some((h) => h.shift.id === shift.id)) {
-        problems.push({ ...at, code: "already_on_shift", message: `${who} est déjà inscrit·e sur ${shiftWords(shift)}.`, short: `Déjà inscrit·e sur ${shiftWords(shift)}.` })
+        problems.push({ ...at, code: "already_on_shift", ...said("already_on_shift", { shift: shiftWords(shift) }) })
         continue
       }
       if (shift.minAge != null) {
         if (!person.birthDate) {
-          problems.push({ ...at, code: "birthdate_missing", message: `${who} : ${shiftWords(shift)} demande ${shift.minAge} ans au moins, et sa date de naissance n'est pas connue.`, short: capFirst(`${shiftWords(shift)} demande ${shift.minAge} ans au moins, et sa date de naissance n'est pas connue.`) })
+          problems.push({ ...at, code: "birthdate_missing", ...said("birthdate_missing", { shift: shiftWords(shift), age: shift.minAge }) })
           continue
         }
         if (shiftsTooYoungFor(person.birthDate, [{ minAge: shift.minAge, date: shift.date }]).length > 0) {
-          problems.push({ ...at, code: "min_age", message: `${who} n'a pas l'âge minimum de ${shift.minAge} ans pour ${shiftWords(shift)}.`, short: `Âge minimum de ${shift.minAge} ans non atteint pour ${shiftWords(shift)}.` })
+          problems.push({ ...at, code: "min_age", ...said("min_age", { shift: shiftWords(shift), age: shift.minAge }) })
           continue
         }
       }
       const required = input.reserved.get(shift.roleName)
       if (required && !memberMayTake(person.tags, required)) {
-        problems.push({ ...at, code: "reserved", message: `${who} : le poste « ${shift.roleName} » est réservé aux membres ${required.map((t) => `« ${t} »`).join(" ou ")}.`, short: `Le poste « ${shift.roleName} » est réservé aux membres ${required.map((t) => `« ${t} »`).join(" ou ")}.` })
+        problems.push({ ...at, code: "reserved", ...said("reserved_tags", { role: shift.roleName, tags: required.map((tag) => frenchDrafts("tag", { tag })).reduce((first, second) => frenchDrafts("tagOr", { first, second })) }) })
         continue
       }
       const condition = input.answerConditions?.get(shift.roleName)
       if (condition && !answerValuesMatch(condition, person.answers?.[condition.questionId])) {
-        problems.push({ ...at, code: "reserved", message: `${who} : le poste « ${shift.roleName} » est réservé à une réponse à une question de l'inscription.`, short: `Le poste « ${shift.roleName} » est réservé à une réponse à une question de l'inscription.` })
+        problems.push({ ...at, code: "reserved", ...said("reserved_answer", { role: shift.roleName }) })
         continue
       }
       usable.push({ draft, shift })
@@ -347,19 +335,19 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       const { draft, shift } = usable[i]
       const held = committed.find((h) => shiftsClash(h.shift, shift, input.overlapsAllowed))
       if (held) {
-        problems.push({ draftId: draft.id, volunteerId, shiftId: shift.id, code: "overlap", message: `${who} : ${shiftWords(shift)} chevauche ${shiftWords(held.shift)}, déjà prévu.`, short: capFirst(`${shiftWords(shift)} chevauche ${shiftWords(held.shift)}, déjà prévu.`) })
+        problems.push({ draftId: draft.id, volunteerId, shiftId: shift.id, code: "overlap", ...said("overlap_held", { shift: shiftWords(shift), other: shiftWords(held.shift) }) })
         continue
       }
       for (let j = i + 1; j < usable.length; j++) {
         if (shiftsClash(usable[j].shift, shift, input.overlapsAllowed)) {
-          problems.push({ draftId: draft.id, volunteerId, shiftId: shift.id, code: "overlap", message: `${who} : ${shiftWords(shift)} chevauche ${shiftWords(usable[j].shift)}, deux affectations à publier.`, short: capFirst(`${shiftWords(shift)} chevauche ${shiftWords(usable[j].shift)}, deux affectations à publier.`) })
+          problems.push({ draftId: draft.id, volunteerId, shiftId: shift.id, code: "overlap", ...said("overlap_draft", { shift: shiftWords(shift), other: shiftWords(usable[j].shift) }) })
         }
       }
     }
 
     // The limit per person of a poste (#466): what is held, plus the whole batch.
     for (const b of roleLimitBreaches(usable.map((u) => u.shift), live.map((h) => h.shift), new Map(input.limits))) {
-      problems.push({ volunteerId, code: "role_limit", message: `${who} : au plus ${b.max} créneau${b.max > 1 ? "x" : ""} « ${b.roleName} » par personne, ${b.held} déjà prévu${b.held > 1 ? "s" : ""} et ${b.asked} à publier.`, short: `Au plus ${b.max} créneau${b.max > 1 ? "x" : ""} « ${b.roleName} » par personne, ${b.held} déjà prévu${b.held > 1 ? "s" : ""} et ${b.asked} à publier.` })
+      problems.push({ volunteerId, code: "role_limit", ...said("role_limit", { role: b.roleName, max: b.max, held: b.held, asked: b.asked }) })
     }
 
     // Outside declared availability: the draft's own acknowledgement, checked on the current answer.
@@ -374,7 +362,7 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
     })
     for (const m of acks.missing) {
       const u = usable.find((x) => x.shift.id === m.shiftId)!
-      problems.push({ draftId: u.draft.id, volunteerId, shiftId: m.shiftId, code: "ack_missing", message: `${who} a indiqué ne pas être disponible pendant ${shiftWords(u.shift)} : confirmez cette affectation dans le brouillon pour la publier.`, short: `A indiqué ne pas être disponible pendant ${shiftWords(u.shift)} : confirmez cette affectation dans le brouillon pour la publier.` })
+      problems.push({ draftId: u.draft.id, volunteerId, shiftId: m.shiftId, code: "ack_missing", ...said("ack_missing", { shift: shiftWords(u.shift) }) })
     }
     acknowledged.push(...acks.acknowledged)
     usableOf.set(volunteerId, usable.map((u) => ({ draftId: u.draft.id, shift: u.shift })))
@@ -384,15 +372,14 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
 
 /** The refusal's lead sentence: how many problems, and that nothing was published (the list follows, never repeated here). */
 export function publicationRefusalText(problems: readonly DraftProblem[]): string {
-  const n = problems.length
-  return `Rien n'a été publié : ${n} point${n > 1 ? "s" : ""} à régler.`
+  return frenchDrafts("refusal", { count: problems.length })
 }
 
 /** When the selection sent no longer matches the drafts (edited, discarded or published meanwhile). */
-export const DRAFTS_CHANGED_TEXT = "Les brouillons ont changé depuis l'ouverture de la page : rechargez-la avant de publier. Rien n'a été publié."
+export const DRAFTS_CHANGED_TEXT = frenchDrafts("changed")
 
 /** The same idempotency key sent again for another selection. */
-export const PUBLICATION_KEY_REUSED_TEXT = "Cette publication a déjà été faite avec d'autres affectations : rechargez la page. Rien n'a été publié."
+export const PUBLICATION_KEY_REUSED_TEXT = frenchDrafts("keyReused")
 
 /** The canonical form of a selection, hashed by the server to tell a retry from another request. */
 export function selectionCanonical(drafts: readonly { id: string; revision: number }[]): string {

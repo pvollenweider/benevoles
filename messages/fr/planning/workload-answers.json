@@ -1,0 +1,18 @@
+{
+  "lead": {
+    "add": "Ajout impossible : avec {count, plural, one {ce créneau} other {ces créneaux}}, le programme de {name} ne respecterait plus les pauses et limites de charge de cet événement.",
+    "accept": "Acceptation impossible : le programme de {name} ne respecterait plus les pauses et limites de charge de cet événement.",
+    "restore": "Impossible de rétablir : le programme de {name} ne respecterait plus les pauses et limites de charge de cet événement."
+  },
+  "edit": "Modification impossible : {cause, select, change {avec ce changement} place {avec ce lieu} shiftMeal {sans repas sur le pouce sur ce créneau} roleMeal {sans repas sur le pouce sur les créneaux de ce poste} other {avec ces horaires}}, le programme de {count, plural, =1 {{name}} other {{count} personnes}} ne respecterait plus les pauses et limites de charge de cet événement. Rien n'a été modifié. {first}",
+  "line": "{name} : {problem}",
+  "dates": "Dates non enregistrées : avec ces dates, le programme de {count, plural, =1 {{name}} other {{count} personnes}} ne respecterait plus la règle des jours sans mission de cet événement. Les dates précédentes sont gardées. Modifiez ces programmes ou la règle (Protection des pauses et de la charge), puis enregistrez à nouveau.",
+  "policy": "Ces limites ne sont pas respectées aujourd'hui par le programme de {count, plural, =1 {{name}} other {{count} personnes}}. Modifiez ces programmes ou les limites, puis enregistrez à nouveau : rien n'a été activé ni modifié.",
+  "notOffered": "La protection des pauses et de la charge n'est pas proposée pour cette organisation.",
+  "notAdoptable": "La protection des pauses et de la charge ne peut pas être activée pour cette organisation.",
+  "personal": {
+    "needsProtection": "Les limites personnelles demandent que la protection des pauses et de la charge soit activée sur cet événement.",
+    "notFound": "Personne introuvable sur cet événement.",
+    "broken": "Ces limites ne sont pas respectées par le programme actuel : rien n'a été enregistré. Il faut d'abord retirer ou déplacer des missions."
+  }
+}

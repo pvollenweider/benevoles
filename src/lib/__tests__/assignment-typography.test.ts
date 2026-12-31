@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import ts from "typescript"
 import { ackLabel, committedHoursText, fitDetail, shiftFit, shiftInterval, type AckAction, type AnswerForFit } from "../availability-assist"
-import { blockingMarker, draftShiftTerms, judgeDraftBatch, publicationRefusalText, DRAFTS_CHANGED_TEXT, PROBLEM_MARKERS, PUBLICATION_KEY_REUSED_TEXT, type BatchPerson, type BatchShift, type DraftProblemCode } from "../draft-assignments"
+import draftAnswers from "../../../messages/fr/planning/draft-answers.json"
+import { blockingMarker, draftShiftTerms, judgeDraftBatch, publicationRefusalText, DRAFTS_CHANGED_TEXT, PUBLICATION_KEY_REUSED_TEXT, type BatchPerson, type BatchShift, type DraftProblemCode } from "../draft-assignments"
 import { availabilityWords, buildBoard, type BoardPerson, type BoardShift } from "../draft-board"
 import { reviewReasonTexts } from "../event-availability-text"
 import { localDateTimeToUtc } from "../time-zone"
@@ -44,7 +45,7 @@ describe("no-break spaces in the assignment screens' words", () => {
   it("covers the texts the modules produce", () => {
     const texts: string[] = [fit("spread"), DRAFTS_CHANGED_TEXT, PUBLICATION_KEY_REUSED_TEXT, ...(["full", "partial", "unknown", "outside", "absent"] as const).flatMap((s) => [fit(`states.${s}`), fit(`groups.${s}`)])]
     for (const a of ["add", "accept", "restore", "approve", "keep"] as AckAction[]) texts.push(ackLabel(fit, "Aline", a), ackLabel(fit, "Lucas", a))
-    for (const code of Object.keys(PROBLEM_MARKERS) as DraftProblemCode[]) texts.push(blockingMarker(code))
+    for (const code of Object.keys(draftAnswers.markers) as DraftProblemCode[]) texts.push(blockingMarker(code))
     texts.push(committedHoursText(fit, { confirmed: 120, pending: 60, draft: 60, committed: 180, sameDay: 0 }), committedHoursText(fit, { confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }))
     texts.push(fitDetail(fit, shiftFit(shiftInterval({ id: "s", date: new Date("2031-07-11T00:00:00Z"), startTime: "10:00", endTime: "14:00" }, TZ), answer, DATES, TZ)))
     texts.push(availabilityWords(answer, "2031-07-11").text, ...reviewReasonTexts(fit, "published,merge,other"))
@@ -72,6 +73,7 @@ describe("no-break spaces in the assignment screens' words", () => {
     for (const r of board.rows) for (const c of r.cells) for (const i of c.items) texts.push(i.review ?? "", i.fitLabel ?? "", i.fitDetail)
     expect(board.summary.toReview).toHaveLength(1)
 
+    texts.push(...JSON.stringify(draftAnswers).split('","'))
     expect(texts.length).toBeGreaterThan(40)
     expect(bad(texts)).toEqual([])
     expect(bad(["Lien : x", "« Pas disponible »", "a ; b", "Prêt ?"])).toHaveLength(4)

@@ -68,23 +68,26 @@ export type ResolvedProposalConfig = ProposalConfig & { seed: number }
 
 const duplicates = (list: readonly string[]) => list.length !== new Set(list).size
 
+export type ConfigProblem =
+  | "twiceSelected" | "reserveTwice" | "reserveOutside" | "nightTwice" | "categoryKey" | "categoryName" | "categoryShift" | "preferencesTwice" | "preferencesOutside" | "preferAndAvoid"
+
 /**
- * What is wrong with a parsed configuration, in the organiser's words, or null. The event's own
+ * What is wrong with a parsed configuration (its sentence is in messages/fr/planning/proposal-answers.json), or null. The event's own
  * ids (shifts of the event, active members) are checked by the server against its rows.
  */
-export function configProblem(c: ProposalConfig): string | null {
-  if (duplicates(c.scope.shiftIds) || duplicates(c.scope.volunteerIds)) return "Un créneau ou une personne figure deux fois dans la sélection."
+export function configProblem(c: ProposalConfig): ConfigProblem | null {
+  if (duplicates(c.scope.shiftIds) || duplicates(c.scope.volunteerIds)) return "twiceSelected"
   const inScope = new Set(c.scope.shiftIds)
-  if (duplicates(c.reserve.map((r) => r.shiftId))) return "Une réserve est demandée deux fois sur le même créneau."
-  if (c.reserve.some((r) => !inScope.has(r.shiftId))) return "Une réserve est demandée sur un créneau qui n'est pas dans la sélection."
-  if (duplicates(c.nightShiftIds)) return "Un ajout de nuit figure deux fois."
-  if (duplicates(c.categories.map((k) => k.key))) return "Deux catégories de rotation ont la même clé."
-  if (duplicates(c.categories.map((k) => k.name.toLocaleLowerCase("fr-FR")))) return "Deux catégories de rotation ont le même nom."
-  if (duplicates(c.categories.flatMap((k) => k.shiftIds))) return "Un créneau est dans deux catégories de rotation."
+  if (duplicates(c.reserve.map((r) => r.shiftId))) return "reserveTwice"
+  if (c.reserve.some((r) => !inScope.has(r.shiftId))) return "reserveOutside"
+  if (duplicates(c.nightShiftIds)) return "nightTwice"
+  if (duplicates(c.categories.map((k) => k.key))) return "categoryKey"
+  if (duplicates(c.categories.map((k) => k.name.toLocaleLowerCase("fr-FR")))) return "categoryName"
+  if (duplicates(c.categories.flatMap((k) => k.shiftIds))) return "categoryShift"
   const people = new Set(c.scope.volunteerIds)
-  if (duplicates(c.preferences.map((p) => p.volunteerId))) return "Les préférences d'une personne figurent deux fois."
-  if (c.preferences.some((p) => !people.has(p.volunteerId))) return "Des préférences concernent une personne qui n'est pas dans la sélection."
-  if (c.preferences.some((p) => p.prefer.some((r) => p.avoid.includes(r)))) return "Un poste ne peut pas être à la fois souhaité et à éviter pour la même personne."
+  if (duplicates(c.preferences.map((p) => p.volunteerId))) return "preferencesTwice"
+  if (c.preferences.some((p) => !people.has(p.volunteerId))) return "preferencesOutside"
+  if (c.preferences.some((p) => p.prefer.some((r) => p.avoid.includes(r)))) return "preferAndAvoid"
   return null
 }
 

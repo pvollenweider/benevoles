@@ -153,7 +153,7 @@ export async function updateShiftInTx(tx: Db, before: ShiftBeforeUpdate, patch: 
       placeId: patch.placeId !== undefined ? patch.placeId : before.placeId,
       placeName: null,
     }])
-    if (refusals.length > 0) throw new ScheduleEditRefusalError(refusals, timesMove ? undefined : placeMoves ? "avec ce lieu" : "sans repas sur le pouce sur ce créneau")
+    if (refusals.length > 0) throw new ScheduleEditRefusalError(refusals, timesMove ? "hours" : placeMoves ? "place" : "shiftMeal")
   }
   const after = await tx.shift.update({ where: { id }, data: updateData })
   // A new time, day, place, poste or requirement ends the swap requests agreed on the old one

@@ -9,9 +9,9 @@ import type { WorkloadRefusal } from "./workload-refusal"
 import type { WorkloadFact } from "./workload-view"
 
 /**
- * What the volunteers' pages say about a workload notice (#465, #1171), from messages/fr/workload.json
- * (#648). The organiser's screens still read `workloadMessage` and `workloadFindingMessage`: a test
- * keeps the sentences the same.
+ * What the pages say about a workload notice (#465, #1171), from messages/fr/workload.json (#648).
+ * The person and the organiser read the same sentences, except about the person's own limits:
+ * « Ta limite personnelle » or « La limite personnelle de cette personne ».
  */
 export type WorkloadTexts = ReturnType<typeof useTranslations<"workload">>
 
@@ -20,7 +20,7 @@ const inSentence = (day: string) => {
   return label.charAt(0).toLowerCase() + label.slice(1)
 }
 
-export function workloadFactText(fact: WorkloadFact, t: WorkloadTexts): string {
+export function workloadFactText(fact: WorkloadFact, t: WorkloadTexts, reader: "person" | "organiser" = "person"): string {
   if (fact.kind === "incomplete") return t("incomplete")
   if (fact.kind === "warning") {
     const w = fact.warning
@@ -31,7 +31,7 @@ export function workloadFactText(fact: WorkloadFact, t: WorkloadTexts): string {
 
   const { finding: f, policy } = fact
   const at = (ms: number | null) => (ms === null ? "" : clockLabel(ms, policy.timeZone))
-  const scope = f.scope ?? "event"
+  const scope = f.scope === "personal" && reader === "organiser" ? "member" : (f.scope ?? "event")
   const limit = fmtDuration(f.limit)
   const said = { day: f.serviceDay ? inSentence(f.serviceDay) : "", duration: fmtDuration(f.minutes), start: at(f.start), end: at(f.end) }
   const [first, second] = f.places ?? [t("place"), t("otherPlace")]

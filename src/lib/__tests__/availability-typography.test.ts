@@ -10,7 +10,8 @@ import {
   linkStateText, organiserDeadlineSentence,
   remindHintText, sendResultText, zoneLabel,
 } from "../event-availability-text"
-import { applySubmission, availabilitySubmissionSchema, checkAnswerSet, resolveDay, submissionIssue } from "../event-availability"
+import { refusedDaysSentence, submissionAnswer } from "../availability-answer"
+import { applySubmission, availabilitySubmissionSchema, checkAnswerSet, resolveDay } from "../event-availability"
 import { renderAvailabilityRequest } from "../notifications/templates/availability"
 
 const collection = textsOf("availabilityCollection")
@@ -45,19 +46,19 @@ describe("no-break spaces in the dated availability's words", () => {
       for (const enabled of [true, false]) texts.push(linkStateText(overview, { email, hasLink, sentAt, lastRemindedAt }, enabled, when))
     }
     const dates = ["2099-07-10", "2099-07-11"]
-    for (const voice of ["tu", "vous"] as const) {
-      const overlap = applySubmission([{ date: dates[0], ranges: [{ start: "20:00", end: "03:00" }] }, { date: dates[1], ranges: [{ start: "01:00", end: "05:00" }] }], [], dates, tz, voice)
-      if (!overlap.ok) texts.push(overlap.error)
+    for (const reader of ["person", "organiser"] as const) {
+      const overlap = applySubmission([{ date: dates[0], ranges: [{ start: "20:00", end: "03:00" }] }, { date: dates[1], ranges: [{ start: "01:00", end: "05:00" }] }], [], dates, tz)
+      if (!overlap.ok) texts.push(refusedDaysSentence(overlap.refusal, reader))
     }
     const day = resolveDay({ date: "2026-03-29", ranges: [{ start: "02:15", end: "05:00" }] }, tz)
-    if (!day.ok) texts.push(day.error)
+    if (!day.ok) texts.push(refusedDaysSentence(day.refusal, "person"), refusedDaysSentence(day.refusal, "organiser"))
     const same = resolveDay({ date: dates[0], ranges: [{ start: "10:00", end: "10:00" }] }, tz)
-    if (!same.ok) texts.push(same.error)
+    if (!same.ok) texts.push(refusedDaysSentence(same.refusal, "person"), refusedDaysSentence(same.refusal, "organiser"))
     const outside = checkAnswerSet([{ date: "2099-07-12", ranges: [] }], dates)
-    if (!outside.ok) texts.push(outside.error)
+    if (!outside.ok) texts.push(refusedDaysSentence(outside.refusal, "person"), refusedDaysSentence(outside.refusal, "organiser"))
     for (const body of [{ days: [] }, { days: [{ date: dates[0], ranges: [{ start: "8h", end: "9:00" }] }] }, null]) {
       const r = availabilitySubmissionSchema.safeParse(body)
-      if (!r.success) texts.push(submissionIssue(r.error, body).error)
+      if (!r.success) texts.push(submissionAnswer(r.error, body).error)
     }
     for (const reminder of [true, false]) {
       const mail = renderAvailabilityRequest({ kind: "availability_request", recipient: { email: "a@example.org", name: "Léa" }, organizationId: "o", data: { firstName: "Léa", organizationName: "Les Amis", eventTitle: "Fête", datesLabel: "le samedi 4 juillet", deadlineLabel: reminder ? null : "dimanche 28 juin à 23h59", orgSlug: "amis", token: "t", reminder } })

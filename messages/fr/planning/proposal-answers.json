@@ -1,0 +1,45 @@
+{
+  "config": {
+    "twiceSelected": "Un créneau ou une personne figure deux fois dans la sélection.",
+    "reserveTwice": "Une réserve est demandée deux fois sur le même créneau.",
+    "reserveOutside": "Une réserve est demandée sur un créneau qui n'est pas dans la sélection.",
+    "nightTwice": "Un ajout de nuit figure deux fois.",
+    "categoryKey": "Deux catégories de rotation ont la même clé.",
+    "categoryName": "Deux catégories de rotation ont le même nom.",
+    "categoryShift": "Un créneau est dans deux catégories de rotation.",
+    "preferencesTwice": "Les préférences d'une personne figurent deux fois.",
+    "preferencesOutside": "Des préférences concernent une personne qui n'est pas dans la sélection.",
+    "preferAndAvoid": "Un poste ne peut pas être à la fois souhaité et à éviter pour la même personne."
+  },
+  "preflight": {
+    "invalid_input": "Les données de cette proposition ne sont pas valables : rechargez la page.",
+    "policy_missing": "Complétez et activez la protection des pauses et de la charge avant de générer une proposition. Aucun réglage manquant ne sera interprété comme une absence de limite.",
+    "no_people": "Choisissez au moins une personne pour la proposition.",
+    "no_needs": "Les besoins choisis sont déjà couverts. Aucune proposition à générer.",
+    "no_availability": "Aucune personne choisie n'a déclaré de disponibilité couvrant entièrement un créneau à pourvoir. Recueillez ou complétez les disponibilités avant de générer une proposition.",
+    "nobody_eligible": "Aucune personne choisie ne remplit les conditions des créneaux à pourvoir (âge, étiquette, missions déjà prévues, pauses et limites de charge)."
+  },
+  "partial": "Les disponibilités sont renseignées pour {answered, plural, one {{answered} personne} other {{answered} personnes}} sur {people}. Vous pouvez générer une proposition partielle ; les heures sans réponse ne seront jamais considérées comme disponibles.",
+  "choicesGone": "Les choix de cette proposition ne peuvent plus être repris : préparez une nouvelle proposition.",
+  "notFound": "Proposition introuvable.",
+  "unfinished": "Cette proposition n'est pas terminée : attendez sa fin ou préparez une nouvelle proposition.",
+  "keyReused": "Cette proposition a déjà été lancée avec d'autres choix : rechargez la page.",
+  "busyHere": "Plusieurs propositions de votre organisation attendent déjà leur calcul : réessayez dans une minute.",
+  "busy": "Trop de propositions sont en attente sur le service : réessayez dans une minute.",
+  "active": "Une proposition est déjà en cours pour cet événement : attendez qu'elle finisse ou arrêtez-la.",
+  "protectionOff": "La protection des pauses et de la charge n'est plus complète et active\u00a0: rien n'a été écrit dans les brouillons.",
+  "noResult": "Cette proposition n'a pas de résultat à écrire.",
+  "written": "Cette proposition est déjà écrite dans les brouillons.",
+  "targets": {
+    "twice": "Une personne figure deux fois.",
+    "minutes": "Un objectif d'heures doit être un nombre de minutes entre 0 et 30 jours.",
+    "changed": "Des objectifs d'heures ont changé depuis l'ouverture de la page\u00a0: rechargez-la.",
+    "memberGone": "Une personne n'est pas membre actif de l'organisation.",
+    "missing": "Fixez un objectif d'heures pour chaque personne choisie (0 pour aucun objectif)\u00a0: {count} n'en {count, plural, one {a} other {ont}} pas."
+  },
+  "eventNotFound": "Événement introuvable.",
+  "noAvailability": "Cet événement ne recueille pas les disponibilités.",
+  "shiftGone": "Un créneau choisi n'existe plus ou est annulé\u00a0: rechargez la page.",
+  "personGone": "Une personne choisie n'est plus membre actif de l'organisation\u00a0: rechargez la page.",
+  "closed": "La proposition d'affectations n'est pas ouverte pour cette organisation."
+}

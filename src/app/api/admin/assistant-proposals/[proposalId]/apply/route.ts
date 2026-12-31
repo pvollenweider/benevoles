@@ -6,7 +6,8 @@ import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { applyProposal, ProposalApplyError } from "@/lib/mcp-change-apply"
-import { scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 
 /**
  * Applies a new event an MCP assistant proposed (#1742, lot 5b): the organiser confirms the revision

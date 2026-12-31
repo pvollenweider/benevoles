@@ -41,7 +41,7 @@
  * Still out (follow-up): draft publication (#1146).
  */
 import type workloadProtection from "../../messages/fr/events/workload-protection.json"
-import { fmtDay, fmtDuration } from "./signup-recap"
+import { fmtDuration } from "./signup-recap"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { isValidTimeZone, localDateTimeToUtc } from "./time-zone"
 import { mergeIntervals } from "./interval-union"
@@ -989,8 +989,6 @@ export function clockLabel(ms: number, timeZone: string): string {
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + s.slice(1)
-
 /** The first and last service days of an « offday » finding, and how many they are. */
 export function offDaySpan(f: Pick<WorkloadFinding, "serviceDay" | "end">, timeZone: string): { from: string; to: string; days: number } {
   const to = f.end === null ? (f.serviceDay ?? "") : addDays(localParts(f.end, timeZone).date, -1)
@@ -1000,60 +998,3 @@ export function offDaySpan(f: Pick<WorkloadFinding, "serviceDay" | "end">, timeZ
 
 /** What a sentence about a finding needs of the policy. */
 export type FindingPolicy = Pick<WorkloadPolicy, "timeZone" | "offDay" | "meal"> & Partial<Pick<WorkloadPolicy, "maxIdleGapMinutes">>
-
-/**
- * One sentence per finding, the same on every page (no « tu » nor « vous »): the rule, the service
- * day, the times, what was measured and the event's limit.
- */
-export function workloadFindingMessage(f: WorkloadFinding, policy: FindingPolicy): string {
-  const day = f.serviceDay ? `Journée de service du ${lowerFirst(fmtDay(f.serviceDay))}` : ""
-  const at = (ms: number | null) => (ms === null ? "" : clockLabel(ms, policy.timeZone))
-  // Whose limit: the event's, the minors' or the person's own.
-  const of = f.scope === "minor" ? "La limite de cet événement pour les moins de 18 ans" : f.scope === "personal" ? "La limite personnelle de cette personne" : "La limite de cet événement"
-  const restOf = f.scope === "minor" ? "Le repos minimum de cet événement pour les moins de 18 ans" : f.scope === "personal" ? "Le repos minimum personnel de cette personne" : "Le repos minimum de cet événement"
-  switch (f.rule) {
-    case "continuous":
-      return `${day} : ${fmtDuration(f.minutes)} de missions d'affilée, de ${at(f.start)} à ${at(f.end)}, sans vraie pause. ${of} est de ${fmtDuration(f.limit)}.`
-    case "idle": {
-      const withMeal = policy.meal?.apply && f.limit > (policy.maxIdleGapMinutes ?? f.limit) ? ", pause repas comprise" : ""
-      return `${day} : ces deux missions laissent ${fmtDuration(f.minutes)} entre elles, de ${at(f.start)} à ${at(f.end)}. La limite de cet événement est de ${fmtDuration(f.limit)}${withMeal}.`
-    }
-    case "places": {
-      const [p1, p2] = f.places ?? ["un lieu", "un autre lieu"]
-      return `${day} : deux missions en même temps à deux lieux différents, « ${p1} » et « ${p2} », de ${at(f.start)} à ${at(f.end)}. Une personne ne peut pas être à deux endroits à la fois.`
-    }
-    case "travel": {
-      const [p1, p2] = f.places ?? ["un lieu", "un autre lieu"]
-      const gap = f.minutes === 0 ? "aucun temps" : `seulement ${fmtDuration(f.minutes)}`
-      return `${day} : ${gap} entre une mission à « ${p1} » qui finit à ${at(f.start)} et une mission à « ${p2} » qui commence à ${at(f.end)}. Cet événement demande ${fmtDuration(f.limit)} entre deux lieux différents.`
-    }
-    case "meal": {
-      const found = f.minutes === 0 ? "aucun moment sans mission" : `au plus ${fmtDuration(f.minutes)} sans mission`
-      return `${day} : pas de pause repas de ${fmtDuration(f.limit)} entre ${at(f.start)} et ${at(f.end)} (${found} dans cette plage). Cet événement demande ${fmtDuration(f.limit)} de repas dans cette plage, ou une mission où le repas sur le pouce est possible.`
-    }
-    case "rest":
-      return `${day} : seulement ${fmtDuration(f.minutes)} de repos avant la journée suivante, de ${at(f.start)} à ${at(f.end)}. ${restOf} est de ${fmtDuration(f.limit)}.`
-    case "daily":
-      return `${day} : ${fmtDuration(f.minutes)} de missions. ${of} est de ${fmtDuration(f.limit)} par journée de service.`
-    case "event":
-      return `Sur tout l'événement : ${fmtDuration(f.minutes)} de missions. ${of} est de ${fmtDuration(f.limit)}.`
-    case "offday": {
-      const { from, to: lastDay, days } = offDaySpan(f, policy.timeZone)
-      const span = `Du ${lowerFirst(fmtDay(from))} au ${lowerFirst(fmtDay(lastDay))}`
-      const window = policy.offDay?.apply ? policy.offDay.windowDays : null
-      const per = window === null ? "" : ` sur ${window}`
-      const ask = `Cet événement demande au moins ${f.limit} jour${f.limit > 1 ? "s" : ""} sans mission${per}${window === null ? "" : " journées de service"}.`
-      if (f.minutes === 0) return `${span} : ${days} journées de service d'affilée, toutes avec une mission. ${ask}`
-      return `${span} : seulement ${f.minutes} jour${f.minutes > 1 ? "s" : ""} sans mission${window === null ? "" : ` sur ${window} journées de service d'affilée`}. ${ask}`
-    }
-  }
-}
-
-/** Minors protected and the birth date unknown: no new commitment until it is given. */
-export const WORKLOAD_BIRTHDATE_REQUIRED = "Cet événement protège les moins de 18 ans : une date de naissance est nécessaire pour cette inscription."
-
-/** The configuration of an enabled event does not parse: nothing new is accepted until it is fixed. */
-export const WORKLOAD_POLICY_INCOMPLETE = "La protection des pauses et de la charge de cet événement est incomplète : aucune nouvelle inscription n'est possible tant qu'elle n'est pas complétée."
-
-/** Public sign-up without proof of the address, when the finding involves registrations already held. */
-export const WORKLOAD_PRIVATE_REFUSAL = "Avec les inscriptions déjà enregistrées à cette adresse, ton programme serait trop chargé ou manquerait de pauses. Ouvre ton lien personnel pour voir le détail."

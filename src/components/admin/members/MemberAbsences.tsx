@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import {
-  ADMIN_ABSENCE_RANGE_ERRORS, absenceLastDay, absencesOverlap, checkAbsenceRange,
+  absenceLastDay, absencesOverlap, checkAbsenceRange,
   type AbsenceRange, type AbsenceView,
 } from "@/lib/volunteer-absence"
 import { absenceLengthSummary, absencePreviewRange, absenceRangeLabel, absenceStarted } from "@/lib/volunteer-absence-copy"
@@ -136,12 +136,12 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
       if (checked === "invalid") {
         if (!fromValue) e.from = t("absences.noFrom")
         if (!until) e.until = t("absences.noUntil")
-        if (fromValue && until) e.from = ADMIN_ABSENCE_RANGE_ERRORS.invalid
-      } else if (checked === "past") e.from = ADMIN_ABSENCE_RANGE_ERRORS.past
-      else e.until = ADMIN_ABSENCE_RANGE_ERRORS[checked]
+        if (fromValue && until) e.from = tAbsence("refused.invalid")
+      } else if (checked === "past") e.from = tAbsence("refused.past")
+      else e.until = tAbsence(`refused.${checked}`)
     } else {
       const range = startedEdit && editing ? { fromDay: editing.fromDay, untilDay: checked.untilDay } : checked
-      if (absences.some((a) => a.id !== editing?.id && absencesOverlap(range, a))) e.from = ADMIN_ABSENCE_RANGE_ERRORS.overlap
+      if (absences.some((a) => a.id !== editing?.id && absencesOverlap(range, a))) e.from = tAbsence("refused.overlap")
       else {
         setErrors({})
         return range

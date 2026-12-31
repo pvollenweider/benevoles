@@ -11,7 +11,7 @@ import {
 import { shiftShareStartedRefusal } from "../shift-share-links"
 import { orgTimeZone } from "../time-zone"
 import type { SignupRefusalReason } from "../signup-refusal"
-import { WORKLOAD_PRIVATE_REFUSAL } from "../workload-policy"
+import { frenchWorkload } from "../workload-answer"
 
 // #648: a refusal goes out as a French sentence and as a code with its values. The page says the
 // code's text: in French, the very same sentence.
@@ -91,7 +91,7 @@ describe("describeSignupFailure", () => {
   })
 
   it("says a workload refusal with the page's text", () => {
-    expect(describe_({ error: "Autre phrase.", code: "workload", refusal: { code: "workload", reason: "private" } }).message).toBe(WORKLOAD_PRIVATE_REFUSAL)
+    expect(describe_({ error: "Autre phrase.", code: "workload", refusal: { code: "workload", reason: "private" } }).message).toBe(frenchWorkload("refusal.private"))
   })
 
   it("falls back to the server's sentence, marked as French, for an unknown or absent code", () => {

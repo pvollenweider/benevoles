@@ -82,9 +82,10 @@ describe("RegistrationRow", () => {
   })
 
   it("shows only the workload warnings that involve this row's shift, and the waiting position", () => {
-    const n = (key: string, shiftIds: string[]) => ({ key, text: "Samedi 4 juillet : 10 h de créneaux dans la journée.", shiftIds })
+    const n = (key: string, shiftIds: string[]) => ({ key, fact: { kind: "warning" as const, warning: { kind: "daily" as const, day: "2026-07-04", minutes: 600, shiftIds } }, shiftIds })
     const { unmount } = renderRow({ workload: [n("a", ["s1"]), n("b", ["s9"])] })
     expect(screen.getAllByText(/Charge élevée/)).toHaveLength(1)
+    expect(screen.getByText(/Samedi 4 juillet : 10 h de créneaux dans la journée\./)).toBeInTheDocument()
     unmount()
     renderRow({ reg: reg({ status: "waiting", waitingPosition: 2 }), workload: [n("a", ["s1"])] })
     expect(screen.queryByText(/Charge élevée/)).toBeNull()
@@ -93,9 +94,12 @@ describe("RegistrationRow", () => {
 
   // #1171: on a protected event, a limit the event enforces, on a request too.
   it("says « Limite dépassée » on a protected event, a pending request included", () => {
-    const notice = { key: "k", text: "Sur tout l'événement : 30 h de missions. La limite de cet événement est de 24 h.", shiftIds: ["s1"] }
+    const finding = { rule: "event" as const, serviceDay: null, start: null, end: null, minutes: 1800, limit: 1440, shiftIds: ["s1"], scope: "personal" as const }
+    const notice = { key: "k", fact: { kind: "finding" as const, finding, policy: { timeZone: "Europe/Zurich" } }, shiftIds: ["s1"] }
     const { unmount } = renderRow({ workload: [notice], workloadBlocks: true })
     expect(screen.getByText(/Limite dépassée/)).toBeInTheDocument()
+    // The organiser reads about the person, where the person reads « Ta limite personnelle ».
+    expect(screen.getByText(/Sur tout l'événement : 30 h de missions\. La limite personnelle de cette personne est de 24 h\./)).toBeInTheDocument()
     expect(screen.queryByText(/Charge élevée/)).toBeNull()
     unmount()
     renderRow({ reg: reg({ status: "requested" }), workload: [notice], workloadBlocks: true })

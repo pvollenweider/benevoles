@@ -20,7 +20,8 @@ import { dayLabel } from "@/lib/spoken-time"
 import { answerState, type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
 import { titleWithSiteName } from "@/lib/document-title"
 import { availabilityLinkFailure } from "@/lib/availability-link-failure"
-import { hoursText, refusalText } from "./refusal-text"
+import { hoursText } from "@/lib/availability-refusal-text"
+import { refusalText } from "./refusal-text"
 
 type View = {
   event: { title: string; organizationName: string; datesLabel: string }

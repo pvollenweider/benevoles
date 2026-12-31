@@ -1,0 +1,32 @@
+{
+  "hours": "de {start} à {end}",
+  "hoursNextDay": "de {start} à {end} le lendemain",
+  "refused": {
+    "same_time": "Un horaire du {day} commence et finit à {time}\u00a0: l'heure de fin doit être différente du début.",
+    "hour_skipped": "{time} n'existe pas le {day}\u00a0: les horloges avancent d'une heure cette nuit-là\u00a0: il faut choisir une autre heure.",
+    "hour_repeated": "{time} existe deux fois le {day}\u00a0: les horloges reculent d'une heure cette nuit-là\u00a0: il faut choisir une heure avant ou après ce changement.",
+    "outside_event": "Le {day} ne fait pas partie de l'événement.",
+    "overlap": "Deux horaires se recouvrent\u00a0: le {day} {first}, et {second}. Raccourcissez l'un des deux.",
+    "overlap_night": "Deux horaires se recouvrent\u00a0: {firstDay} {first}, et {secondDay} {second}. Raccourcissez l'un des deux."
+  },
+  "submission": {
+    "time": "Une heure n'est pas valable\u00a0: elle doit être comprise entre 0h00 et 23h59.",
+    "tooManyRanges": "Au plus {max} horaires par date.",
+    "noDate": "Au moins une date est nécessaire.",
+    "tooManyDates": "Au plus {max} dates.",
+    "sameDate": "Une même date est indiquée deux fois.",
+    "unreadable": "Les disponibilités envoyées ne sont pas lisibles\u00a0: recharger la page puis recommencer.",
+    "date": "Date invalide : format attendu AAAA-MM-JJ."
+  },
+  "ack": {
+    "absent": "{name} a déclaré une absence {count, plural, =1 {le jour de ce créneau} other {pendant {count} de ces créneaux}} : cochez la confirmation pour {via, select, accept {accepter sa demande} restore {rétablir son inscription} swap {valider l''échange} publish {publier l''affectation} other {l''ajouter}} quand même. {via, select, accept {La demande n''a pas été acceptée.} restore {Rien n''a été rétabli.} swap {L''échange n''a pas été effectué.} publish {Rien n''a été publié.} other {Rien n''a été ajouté.}}",
+    "outside": "{name} a indiqué ne pas être disponible pendant {count, plural, =1 {une partie de ce créneau} other {{count} de ces créneaux}} : cochez la confirmation pour {via, select, accept {accepter sa demande} restore {rétablir son inscription} swap {valider l''échange} publish {publier l''affectation} other {l''ajouter}} quand même. {via, select, accept {La demande n''a pas été acceptée.} restore {Rien n''a été rétabli.} swap {L''échange n''a pas été effectué.} publish {Rien n''a été publié.} other {Rien n''a été ajouté.}}"
+  },
+  "notFound": "Personne ou événement introuvable.",
+  "unknownZone": "Le fuseau horaire des disponibilités de cet événement est inconnu.",
+  "deadlineInvalid": "Date limite invalide\u00a0: indiquez une date et une heure.",
+  "turnOnFirst": "Activez d'abord «\u00a0Recueillir les disponibilités pour cet événement\u00a0».",
+  "reopenFirst": "La date limite est passée\u00a0: choisissez une nouvelle date limite pour rouvrir la collecte, puis envoyez les demandes.",
+  "nobodyChosen": "Choisissez au moins une personne.",
+  "noMember": "Aucun membre actif de l'organisation parmi les personnes choisies."
+}

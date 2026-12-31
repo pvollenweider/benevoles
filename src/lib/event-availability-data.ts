@@ -5,7 +5,7 @@ import { isValidTimeZone, orgTimeZone } from "./time-zone"
 import { answerChanged, answersEditable, correctionUntil, newlyOutside, withReviewReason, REVIEW_PUBLISHED, type Mission } from "./availability-correction"
 import type { AnswerForFit } from "./availability-assist"
 import { COMMITTED_STATUSES, LIVE_STATUSES } from "./registration-capacity"
-import { frenchCollection } from "./availability-answer"
+import { frenchAvailability, frenchCollection, refusedDaysSentence } from "./availability-answer"
 import type { Tx } from "./registration-capacity"
 import { linkToken } from "./token-vault"
 import { generateToken } from "./utils"
@@ -69,7 +69,7 @@ export type SaveAvailabilityResult =
   | { ok: true; revision: number; days: ResolvedDay[]; afterPublication?: AfterPublication }
   | { ok: false; status: 404 | 409 | 400; error: string; refusal?: SaveRefusal; at?: AvailabilityErrorAt }
 
-const NOT_FOUND = { ok: false as const, status: 404 as const, error: "Personne ou événement introuvable." }
+const NOT_FOUND = { ok: false as const, status: 404 as const, error: frenchAvailability("notFound") }
 
 /**
  * Saves the dates of `days` for the person (each one replaces what that date said; the other dates
@@ -114,11 +114,11 @@ export async function saveAvailabilityAnswers(tx: Tx, input: { eventId: string; 
     return { ok: false, status: 409, error: frenchCollection("refused.deadlinePassed"), refusal: { code: "deadline_passed" } }
   }
   const timeZone = event.availabilityTimeZone
-  if (!timeZone || !isValidTimeZone(timeZone)) return { ok: false, status: 409, error: "Le fuseau horaire des disponibilités de cet événement est inconnu." }
+  if (!timeZone || !isValidTimeZone(timeZone)) return { ok: false, status: 409, error: frenchAvailability("unknownZone") }
 
   const existing = await readAvailability(tx, eventId, volunteerId)
-  const applied = applySubmission(days, existing?.days ?? [], availabilityDates(event.startDate, event.endDate), timeZone, by === "volunteer" ? "tu" : "vous")
-  if (!applied.ok) return { ok: false, status: 400, error: applied.error, refusal: applied.refusal, at: applied.at }
+  const applied = applySubmission(days, existing?.days ?? [], availabilityDates(event.startDate, event.endDate), timeZone)
+  if (!applied.ok) return { ok: false, status: 400, error: refusedDaysSentence(applied.refusal, by === "volunteer" ? "person" : "organiser"), refusal: applied.refusal, at: applied.at }
 
   const changed = answerChanged(existing?.days ?? [], applied.value.submitted)
   const flag = !!published?.published && changed

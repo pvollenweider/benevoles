@@ -3,7 +3,8 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { hashToken } from "@/lib/token-hash"
-import { activePolicy, buildPolicy, WORKLOAD_POLICY_INCOMPLETE, WORKLOAD_PRIVATE_REFUSAL, type WorkloadFinding, type WorkloadPolicyValues } from "@/lib/workload-policy"
+import { frenchWorkload } from "@/lib/workload-answer"
+import { activePolicy, buildPolicy, type WorkloadFinding, type WorkloadPolicyValues } from "@/lib/workload-policy"
 import { SIGNUP_ADDRESS_LIMIT } from "@/lib/signup-limits"
 
 // Targeted branch and error-path tests pinning down POST /api/public/registrations (#1703).
@@ -570,7 +571,7 @@ describe("POST /api/public/registrations — workload protection branches (#1703
 
     const res = await POST(makeRequest())
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ error: WORKLOAD_PRIVATE_REFUSAL, code: "workload", workload: [], refusal: { code: "workload", reason: "private" } })
+    expect(await res.json()).toEqual({ error: frenchWorkload("refusal.private"), code: "workload", workload: [], refusal: { code: "workload", reason: "private" } })
   })
 
   it("names a field it cannot read in the person's words, never the schema's", async () => {
@@ -585,15 +586,15 @@ describe("POST /api/public/registrations — workload protection branches (#1703
     }
   })
 
-  it("refuses with WORKLOAD_POLICY_INCOMPLETE when the event workload gate is incomplete", async () => {
+  it("refuses, saying the protection is incomplete, when the event workload gate is incomplete", async () => {
     const { POST } = await import("@/app/api/public/registrations/route")
     m.readWorkloadGate.mockResolvedValue({ kind: "incomplete" })
     const res = await POST(makeRequest())
     expect(res.status).toBe(409)
     expect(await res.json()).toEqual({
-      error: WORKLOAD_POLICY_INCOMPLETE,
+      error: frenchWorkload("incomplete"),
       code: "workload",
-      workload: [WORKLOAD_POLICY_INCOMPLETE],
+      workload: [frenchWorkload("incomplete")],
       refusal: { code: "workload", reason: "incomplete" },
     })
   })

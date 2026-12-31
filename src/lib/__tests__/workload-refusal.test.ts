@@ -3,9 +3,11 @@
 
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import { judgeDutyChange, workloadRefusalBody } from "../workload-guard"
-import { activePolicy, buildPolicy, workloadFindingMessage, WORKLOAD_PRIVATE_REFUSAL, type DutyShift, type WorkloadFinding } from "../workload-policy"
-import { spokenFinding, workloadRefusalOf } from "../workload-refusal"
+import { judgeDutyChange } from "../workload-guard"
+import { activePolicy, buildPolicy, type DutyShift, type WorkloadFinding } from "../workload-policy"
+import { findingSentence, frenchWorkload, workloadRefusalBody } from "../workload-answer"
+import { workloadRefusalOf } from "../workload-refusal"
+import { spokenFinding } from "../workload-view"
 import { workloadRefusalText } from "../workload-texts"
 
 // #648: a workload refusal goes out as a French sentence and as data; the page says the same sentence.
@@ -32,7 +34,7 @@ describe("workloadRefusalText", () => {
   })
 
   it("names no detail without proof of the address, and leaves an unknown reason to the server's sentence", () => {
-    expect(workloadRefusalText({ code: "workload", reason: "private" }, "signup", t)).toBe(WORKLOAD_PRIVATE_REFUSAL)
+    expect(workloadRefusalText({ code: "workload", reason: "private" }, "signup", t)).toBe(frenchWorkload("refusal.private"))
     expect(workloadRefusalText({ code: "workload", reason: "later" } as never, "signup", t)).toBeNull()
     expect(workloadRefusalText({ code: "workload", reason: "findings", facts: [] }, "signup", t)).toBeNull()
   })
@@ -42,7 +44,7 @@ describe("spokenFinding", () => {
   const finding = (rule: WorkloadFinding["rule"]): WorkloadFinding => ({ rule, serviceDay: "2031-07-04", start: Date.parse("2031-07-04T06:00:00Z"), end: Date.parse("2031-07-06T06:00:00Z"), minutes: 700, limit: 600, shiftIds: ["held"] })
 
   it("keeps what the sentence says", () => {
-    for (const rule of ["continuous", "idle", "travel", "places", "meal", "rest", "daily", "event", "offday"] as const) expect(workloadFindingMessage(spokenFinding(finding(rule)), policy)).toBe(workloadFindingMessage(finding(rule), policy))
+    for (const rule of ["continuous", "idle", "travel", "places", "meal", "rest", "daily", "event", "offday"] as const) expect(findingSentence(spokenFinding(finding(rule)), policy)).toBe(findingSentence(finding(rule), policy))
   })
 
   it("sends neither the shifts nor the hours the sentence leaves out", () => {

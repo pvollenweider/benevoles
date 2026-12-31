@@ -16,6 +16,7 @@ import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
+import { frenchProposals } from "./proposal-answer"
 
 /**
  * The assignment proposal (#1172), server only: the frozen input of a run, read from the rows of an
@@ -77,16 +78,16 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
     where: { id: eventId },
     select: { id: true, organizationId: true, availabilityEnabled: true, availabilityAdoptedAt: true, overlapsAllowed: true, organization: { select: { timeZone: true } }, ...WORKLOAD_EVENT_SELECT },
   })
-  if (!event) return { ok: false, status: 404, error: "Événement introuvable.", code: "not_found" }
+  if (!event) return { ok: false, status: 404, error: frenchProposals("eventNotFound"), code: "not_found" }
   const gate = await readAvailabilityGate(db as never, eventId)
-  if (!usesAvailability(event) || !gate.inUse) return { ok: false, status: 409, error: "Cet événement ne recueille pas les disponibilités.", code: "not_in_use" }
+  if (!usesAvailability(event) || !gate.inUse) return { ok: false, status: 409, error: frenchProposals("noAvailability"), code: "not_in_use" }
   const workload = workloadGateOf(event)
 
   const shiftRows = await db.shift.findMany({ where: { eventId, status: { not: "cancelled" } }, select: SHIFT_SELECT, orderBy: { id: "asc" } }) as unknown as ShiftRow[]
   const live = new Set(shiftRows.map((s) => s.id))
   const scope = new Set(config.scope.shiftIds)
   if ([...scope].some((id) => !live.has(id)) || config.nightShiftIds.some((id) => !live.has(id)) || config.categories.some((k) => k.shiftIds.some((id) => !live.has(id)))) {
-    return { ok: false, status: 409, error: "Un créneau choisi n'existe plus ou est annulé : rechargez la page.", code: "shift_gone" }
+    return { ok: false, status: 409, error: frenchProposals("shiftGone"), code: "shift_gone" }
   }
 
   const people = await db.volunteer.findMany({
@@ -94,7 +95,7 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
     select: { id: true, birthDate: true, tags: true },
     orderBy: { id: "asc" },
   })
-  if (people.length !== new Set(config.scope.volunteerIds).size) return { ok: false, status: 409, error: "Une personne choisie n'est plus membre actif de l'organisation : rechargez la page.", code: "person_gone" }
+  if (people.length !== new Set(config.scope.volunteerIds).size) return { ok: false, status: 409, error: frenchProposals("personGone"), code: "person_gone" }
   const ids = people.map((p) => p.id)
 
   const [regs, drafts, answers, limits, targets, questionAnswers] = await Promise.all([
@@ -114,7 +115,7 @@ export async function buildProposalSnapshot(db: Db, eventId: string, config: Pro
   const absentDaysOf = (id: string) => shiftDays.filter((d) => (absences.get(id) ?? []).some((a) => a.fromDay <= d && d <= a.untilDay))
   const targetOf = new Map(targets.map((t) => [t.volunteerId, t.targetMinutes]))
   const missing = ids.filter((id) => !targetOf.has(id)).length
-  if (missing > 0) return { ok: false, status: 409, error: `Fixez un objectif d'heures pour chaque personne choisie (0 pour aucun objectif) : ${missing} n'en ${missing > 1 ? "ont" : "a"} pas.`, code: "targets_missing" }
+  if (missing > 0) return { ok: false, status: 409, error: frenchProposals("targets.missing", { count: missing }), code: "targets_missing" }
 
   // The replacement set, and the drafts the run keeps.
   const frozen: Replacement = replacement === "compute"

@@ -1,8 +1,11 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { blocksWorkload, newWorkloadNotices, recapWorkloadNotices, workloadByPerson, workloadModeOf, workloadNotices } from "../workload-view"
-import { activePolicy, buildPolicy, WORKLOAD_POLICY_INCOMPLETE } from "../workload-policy"
+import { activePolicy, buildPolicy } from "../workload-policy"
 import { describeSignupFailure } from "../form-errors"
+import { workloadFactText } from "../workload-texts"
+
+const words = textsOf("workload")
 
 // #1171: one entry point for every surface; the #465 warnings stay for events without protection.
 const TZ = "Europe/Zurich"
@@ -27,14 +30,14 @@ describe("workloadNotices", () => {
   it("never reports the same situation in two vocabularies", () => {
     // 9 h without a break: a #465 warning without protection, a finding of the policy with it.
     const warnings = workloadNotices([long], { kind: "warnings", timeZone: TZ })
-    expect(warnings.map((n) => n.text)).toEqual(["Samedi 4 juillet : 7 h d'affilée, de 8 h à 15 h, sans pause d'au moins 30 minutes."])
+    expect(warnings.map((n) => workloadFactText(n.fact, words))).toEqual(["Samedi 4 juillet : 7 h d'affilée, de 8 h à 15 h, sans pause d'au moins 30 minutes."])
     const findings = workloadNotices([long], { kind: "policy", policy: POLICY })
-    expect(findings.map((n) => n.text)).toEqual(["Journée de service du samedi 4 juillet : 7 h de missions d'affilée, de 8 h à 15 h, sans vraie pause. La limite de cet événement est de 6 h."])
+    expect(findings.map((n) => workloadFactText(n.fact, words))).toEqual(["Journée de service du samedi 4 juillet : 7 h de missions d'affilée, de 8 h à 15 h, sans vraie pause. La limite de cet événement est de 6 h."])
     expect(findings[0].shiftIds).toEqual(["long"])
   })
 
   it("says an unreadable protection once", () => {
-    expect(workloadNotices([day], { kind: "incomplete" })).toEqual([{ key: "incomplete", text: WORKLOAD_POLICY_INCOMPLETE, fact: { kind: "incomplete" }, shiftIds: ["day"] }])
+    expect(workloadNotices([day], { kind: "incomplete" })).toEqual([{ key: "incomplete", fact: { kind: "incomplete" }, shiftIds: ["day"] }])
     expect(workloadByPerson([{ volunteerId: "v", status: "active", shift: day }], { kind: "incomplete" }).size).toBe(0)
   })
 })
@@ -47,6 +50,15 @@ describe("newWorkloadNotices and recapWorkloadNotices", () => {
     expect(recapWorkloadNotices([], [day, night], mode)).toEqual([])
     // Without protection, the recap shows every warning, as before (#465).
     expect(recapWorkloadNotices([long], [], { kind: "warnings", timeZone: TZ })).toHaveLength(1)
+  })
+})
+
+describe("newWorkloadNotices", () => {
+  const mode = { kind: "warnings" as const, timeZone: TZ }
+  it("shows again a day the change makes heavier, and not one it leaves as it was", () => {
+    const morning = s("m", "2026-07-04", "08:00", "13:00"), afternoon = s("a", "2026-07-04", "14:00", "18:00"), evening = s("e", "2026-07-04", "19:00", "20:00")
+    expect(newWorkloadNotices([morning, afternoon], [morning, afternoon, evening], mode).map((n) => workloadFactText(n.fact, words))).toEqual(["Samedi 4 juillet : 10 h de créneaux dans la journée."])
+    expect(newWorkloadNotices([morning, afternoon], [morning, afternoon, s("o", "2026-07-06", "08:00", "09:00")], mode)).toEqual([])
   })
 })
 

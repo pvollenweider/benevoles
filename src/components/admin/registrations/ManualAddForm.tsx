@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateActio
 import { flushSync } from "react-dom"
 import ShiftSelect from "./ShiftSelect"
 import { blocksWorkload, newWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
-import { WORKLOAD_BIRTHDATE_REQUIRED } from "@/lib/workload-policy"
+import { workloadFactText } from "@/lib/workload-texts"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
 import { isAddFormPerson, MEMBER_CHOICES_SHOWN, shiftsOfAddFormPerson, type MemberChoice, type ShiftRef } from "@/lib/registrations-list"
 import type { AddFormValues, Registration } from "./types"
@@ -58,6 +58,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
   const tFit = useTranslations("availabilityFit")
   const tOverride = useTranslations("shiftOverride")
   const tCommon = useTranslations("common")
+  const tWorkload = useTranslations("workload")
   // The request the role-limit warning is about: the override only applies to that exact form.
   const [overLimitFor, setOverLimitFor] = useState<string | null>(null)
   // Manual addition: what this shift would add to the workload of a volunteer already registered.
@@ -154,8 +155,8 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     const counted = blocks ? ["active", "requested"] : ["active"]
     const held = registrations.filter((r) => counted.includes(r.status) && isAddFormPerson(r.volunteer, person) && !chosenIds.includes(r.shift.id))
     if (!blocks && held.length === 0 && chosenShifts.length === 1) return []
-    return newWorkloadNotices(held.map((r) => r.shift), [...held.map((r) => r.shift), ...chosenShifts], mode).map((n) => n.text)
-  }, [person, chosenIds, chosenShifts, registrations, mode, blocks])
+    return newWorkloadNotices(held.map((r) => r.shift), [...held.map((r) => r.shift), ...chosenShifts], mode).map((n) => workloadFactText(n.fact, tWorkload, "organiser"))
+  }, [person, chosenIds, chosenShifts, registrations, mode, blocks, tWorkload])
   const overLimit = overLimitFor === JSON.stringify(addForm)
   // A full or closed shift (AUTHZ-15): the server's refusal opens a confirmation; once confirmed,
   // its keys go with every submit of this same form (a role-limit warning after it included).
@@ -348,8 +349,8 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
     if (res.status === 409 && data.code === "role_limit") { setAddError(data.error); setOverLimitFor(JSON.stringify(addForm)); return }
     setOverLimitFor(null)
     // A birth date the minors' protection needs (#1171, lot 2): said on the field too, which takes focus.
-    const missingBirth = res.status === 409 && Array.isArray(data.workload) && data.workload[0] === WORKLOAD_BIRTHDATE_REQUIRED
-    setBirthError(missingBirth ? WORKLOAD_BIRTHDATE_REQUIRED : null)
+    const missingBirth = res.status === 409 && data.code === "workload" && data.reason === "birthdate"
+    setBirthError(missingBirth ? tWorkload("refusal.birthdate") : null)
     if (missingBirth) requestAnimationFrame(() => document.getElementById("add-birthdate")?.focus())
     // Availability (#1146, lot B): answered meanwhile, or a member found by their email: the shifts
     // to acknowledge come back with the refusal; the first box takes focus.

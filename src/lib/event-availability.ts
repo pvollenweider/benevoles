@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from "zod"
-import { civilDateSchema } from "./civil-date"
+import { isCivilDate } from "./civil-date"
 import { CLOCK_RE } from "./shift-time"
-import { dayLabel } from "./spoken-time"
-import { fmtHour } from "./registrations-list"
 import { compareCodeUnits } from "./sort-order"
 
 /**
@@ -23,8 +21,7 @@ import { compareCodeUnits } from "./sort-order"
  * starts that date; the night before may still run into its first hours. Comparisons use the real
  * instants each range resolves to in the event's snapshotted zone, half-open [start, end).
  *
- * The messages avoid « tu » and « vous »: the same rules answer the person asked and the organisers;
- * only the last advice of an overlap takes the page's voice when the caller gives it (`Voice`).
+ * A refusal is a code with its values: the person asked and the organisers each read their own words.
  * Pure and Prisma-free: the volunteer page and the organiser screens read the same rules.
  */
 
@@ -45,35 +42,33 @@ export function availabilityDates(startDate: Date, endDate: Date): string[] {
   return out
 }
 
-/** Who reads a message: the person asked (« tu ») or the organisers (« vous »). */
-export type Voice = "tu" | "vous"
+/** What is wrong with a submission's shape: a schema's message is one of these, said in messages/fr/planning/availability-answers.json. */
+export type SubmissionProblem = "time" | "date" | "tooManyRanges" | "noDate" | "tooManyDates" | "sameDate" | "unreadable"
+const SUBMISSION_PROBLEMS: readonly string[] = ["time", "date", "tooManyRanges", "noDate", "tooManyDates", "sameDate"] satisfies SubmissionProblem[]
 
-// Plain words, never « HH:MM » nor an organiser's « saisissez » (independent review, #1146): the
-// person asked reads these messages too.
-const AVAILABILITY_CLOCK_ERROR = "Une heure n'est pas valable : elle doit être comprise entre 0h00 et 23h59."
-const availabilityClock = z.string().regex(CLOCK_RE, AVAILABILITY_CLOCK_ERROR)
+const availabilityClock = z.string().regex(CLOCK_RE, "time")
 const rangeSchema = z.object({ start: availabilityClock, end: availabilityClock })
-const daySchema = z.object({ date: civilDateSchema, ranges: z.array(rangeSchema).max(AVAILABILITY_MAX_RANGES_PER_DAY, `Au plus ${AVAILABILITY_MAX_RANGES_PER_DAY} horaires par date.`) })
+const daySchema = z.object({ date: z.string().trim().refine(isCivilDate, "date"), ranges: z.array(rangeSchema).max(AVAILABILITY_MAX_RANGES_PER_DAY, "tooManyRanges") })
 
 /** One submission: the dates answered now, each with its ranges (none = « pas disponible » that date). */
 export const availabilitySubmissionSchema = z.object({
-  days: z.array(daySchema).min(1, "Au moins une date est nécessaire.").max(AVAILABILITY_MAX_DAYS, `Au plus ${AVAILABILITY_MAX_DAYS} dates.`),
-}).refine((v) => new Set(v.days.map((d) => d.date)).size === v.days.length, { message: "Une même date est indiquée deux fois." })
+  days: z.array(daySchema).min(1, "noDate").max(AVAILABILITY_MAX_DAYS, "tooManyDates"),
+}).refine((v) => new Set(v.days.map((d) => d.date)).size === v.days.length, { message: "sameDate" })
 
 /**
- * The first problem of a refused submission, in plain words, with the date (and time field) it
+ * The first problem of a refused submission, with the date (and time field) it
  * concerns when the body says it, so the form can point at it.
  */
-export function submissionIssue(error: z.ZodError, body: unknown): { error: string; at?: AvailabilityErrorAt } {
+export function submissionIssue(error: z.ZodError, body: unknown): { problem: SubmissionProblem; at?: AvailabilityErrorAt } {
   const issue = error.issues[0]
-  const message = issue?.message && !/^(Invalid|Expected|Required)/.test(issue.message) ? issue.message : "Les disponibilités envoyées ne sont pas lisibles : recharger la page puis recommencer."
+  const problem = (issue && SUBMISSION_PROBLEMS.includes(issue.message) ? issue.message : "unreadable") as SubmissionProblem
   const path = issue?.path ?? []
-  if (path[0] !== "days" || typeof path[1] !== "number") return { error: message }
+  if (path[0] !== "days" || typeof path[1] !== "number") return { problem }
   const day = (body as { days?: { date?: unknown }[] } | null)?.days?.[path[1]]
   const date = typeof day?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day.date) ? day.date : null
-  if (!date) return { error: message }
+  if (!date) return { problem }
   const field = path[4] === "start" || path[4] === "end" ? path[4] : undefined
-  return { error: message, at: path[2] === "ranges" && typeof path[3] === "number" && field ? { date, range: path[3], field } : { date } }
+  return { problem, at: path[2] === "ranges" && typeof path[3] === "number" && field ? { date, range: path[3], field } : { date } }
 }
 
 export type AvailabilitySubmission = z.infer<typeof availabilitySubmissionSchema>
@@ -141,33 +136,13 @@ export type AvailabilityErrorAt = { date: string; range?: number; field?: "start
 
 type RefusedRange = { date: string; startTime: string; endTime: string }
 
-/** Why a submission is refused, as a code and raw values: the person's page writes its own sentence (#648). */
+/** Why a submission is refused, as a code and raw values: said by `checkRefusalText` (#648). */
 export type AvailabilityRefusal =
   | { code: "same_time" | "hour_skipped" | "hour_repeated"; details: { date: string; time: string } }
   | { code: "outside_event"; details: { date: string } }
   | { code: "overlap"; details: { first: RefusedRange; second: RefusedRange } }
 
-export type AvailabilityCheck<T> = { ok: true; value: T } | { ok: false; error: string; refusal: AvailabilityRefusal; at?: AvailabilityErrorAt }
-
-/** « de 20h à 3h le lendemain » for one range of a date. */
-export function rangeLabel(r: { startTime: string; endTime: string }): string {
-  return `de ${fmtHour(r.startTime)} à ${fmtHour(r.endTime)}${r.endTime < r.startTime ? " le lendemain" : ""}`
-}
-
-const OVERLAP_ADVICE: Record<Voice | "neutral", string> = {
-  tu: "Raccourcis l'un des deux.",
-  vous: "Raccourcissez l'un des deux.",
-  neutral: "Il faut raccourcir l'un des deux.",
-}
-
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-
-function timeError(date: string, time: string, reason: "missing" | "repeated"): string {
-  const day = lower(dayLabel(date))
-  return reason === "missing"
-    ? `${time} n'existe pas le ${day} : les horloges avancent d'une heure cette nuit-là : il faut choisir une autre heure.`
-    : `${time} existe deux fois le ${day} : les horloges reculent d'une heure cette nuit-là : il faut choisir une heure avant ou après ce changement.`
-}
+export type AvailabilityCheck<T> = { ok: true; value: T } | { ok: false; refusal: AvailabilityRefusal; at?: AvailabilityErrorAt }
 
 const clockRefusal = (date: string, time: string, reason: "missing" | "repeated"): AvailabilityRefusal => ({ code: reason === "missing" ? "hour_skipped" : "hour_repeated", details: { date, time } })
 const refusedRange = ({ date, r }: { date: string; r: ResolvedRange }): RefusedRange => ({ date, startTime: r.startTime, endTime: r.endTime })
@@ -176,12 +151,12 @@ const refusedRange = ({ date, r }: { date: string; r: ResolvedRange }): RefusedR
 export function resolveDay(day: DayAnswerInput, timeZone: string): AvailabilityCheck<ResolvedDay> {
   const ranges: ResolvedRange[] = []
   for (const [i, r] of day.ranges.entries()) {
-    if (r.start === r.end) return { ok: false, error: `Un horaire du ${lower(dayLabel(day.date))} commence et finit à ${r.start} : l'heure de fin doit être différente du début.`, refusal: { code: "same_time", details: { date: day.date, time: r.start } }, at: { date: day.date, range: i, field: "end" } }
+    if (r.start === r.end) return { ok: false, refusal: { code: "same_time", details: { date: day.date, time: r.start } }, at: { date: day.date, range: i, field: "end" } }
     const endDate = r.end < r.start ? nextDate(day.date) : day.date
     const start = resolveLocalTime(day.date, r.start, timeZone)
-    if (!start.ok) return { ok: false, error: timeError(day.date, r.start, start.reason), refusal: clockRefusal(day.date, r.start, start.reason), at: { date: day.date, range: i, field: "start" } }
+    if (!start.ok) return { ok: false, refusal: clockRefusal(day.date, r.start, start.reason), at: { date: day.date, range: i, field: "start" } }
     const end = resolveLocalTime(endDate, r.end, timeZone)
-    if (!end.ok) return { ok: false, error: timeError(endDate, r.end, end.reason), refusal: clockRefusal(endDate, r.end, end.reason), at: { date: day.date, range: i, field: "end" } }
+    if (!end.ok) return { ok: false, refusal: clockRefusal(endDate, r.end, end.reason), at: { date: day.date, range: i, field: "end" } }
     ranges.push({ startTime: r.start, endTime: r.end, startsAt: start.instant, endsAt: end.instant, input: i })
   }
   ranges.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
@@ -194,23 +169,20 @@ export function resolveDay(day: DayAnswerInput, timeZone: string): AvailabilityC
  * same date or across midnight (a night range of one date and an early range of the next). Ranges
  * that only touch (one ends at 14:00, the next starts at 14:00) are fine.
  */
-export function checkAnswerSet(days: readonly ResolvedDay[], eventDates: readonly string[], voice?: Voice): AvailabilityCheck<ResolvedDay[]> {
+export function checkAnswerSet(days: readonly ResolvedDay[], eventDates: readonly string[]): AvailabilityCheck<ResolvedDay[]> {
   const allowed = new Set(eventDates)
   const outside = days.find((d) => !allowed.has(d.date))
-  if (outside) return { ok: false, error: `Le ${lower(dayLabel(outside.date))} ne fait pas partie de l'événement.`, refusal: { code: "outside_event", details: { date: outside.date } }, at: { date: outside.date } }
+  if (outside) return { ok: false, refusal: { code: "outside_event", details: { date: outside.date } }, at: { date: outside.date } }
   const all = days.flatMap((d) => d.ranges.map((r) => ({ date: d.date, r }))).sort((a, b) => a.r.startsAt.getTime() - b.r.startsAt.getTime())
   for (let i = 1; i < all.length; i++) {
     const prev = all[i - 1], cur = all[i]
     if (cur.r.startsAt < prev.r.endsAt) {
-      const what = prev.date === cur.date
-        ? `le ${lower(dayLabel(cur.date))} ${rangeLabel(prev.r)}, et ${rangeLabel(cur.r)}`
-        : `${lower(dayLabel(prev.date))} ${rangeLabel(prev.r)}, et ${lower(dayLabel(cur.date))} ${rangeLabel(cur.r)}`
       // Shown where the person looks for it: on a night range that runs into the next date, its
       // « Fin » (the date it starts on, the range that spills over); otherwise the later range's start.
       const at: AvailabilityErrorAt = prev.date !== cur.date && prev.r.input !== undefined
         ? { date: prev.date, range: prev.r.input, field: "end" }
         : { date: cur.date, ...(cur.r.input !== undefined ? { range: cur.r.input, field: "start" as const } : {}) }
-      return { ok: false, error: `Deux horaires se recouvrent : ${what}. ${OVERLAP_ADVICE[voice ?? "neutral"]}`, refusal: { code: "overlap", details: { first: refusedRange(prev), second: refusedRange(cur) } }, at }
+      return { ok: false, refusal: { code: "overlap", details: { first: refusedRange(prev), second: refusedRange(cur) } }, at }
     }
   }
   return { ok: true, value: [...days].sort((a, b) => a.date.localeCompare(b.date)) }
@@ -221,7 +193,7 @@ export function checkAnswerSet(days: readonly ResolvedDay[], eventDates: readonl
  * that left the event since (its dates were shortened) is on no page any more: it stays stored, but
  * must not refuse what the person sends for the dates that remain.
  */
-export function applySubmission(submitted: readonly DayAnswerInput[], storedOthers: readonly ResolvedDay[], eventDates: readonly string[], timeZone: string, voice?: Voice): AvailabilityCheck<{ submitted: ResolvedDay[]; all: ResolvedDay[] }> {
+export function applySubmission(submitted: readonly DayAnswerInput[], storedOthers: readonly ResolvedDay[], eventDates: readonly string[], timeZone: string): AvailabilityCheck<{ submitted: ResolvedDay[]; all: ResolvedDay[] }> {
   const resolved: ResolvedDay[] = []
   for (const day of submitted) {
     const r = resolveDay(day, timeZone)
@@ -230,7 +202,7 @@ export function applySubmission(submitted: readonly DayAnswerInput[], storedOthe
   }
   const submittedDates = new Set(resolved.map((d) => d.date))
   const inEvent = new Set(eventDates)
-  const check = checkAnswerSet([...storedOthers.filter((d) => inEvent.has(d.date) && !submittedDates.has(d.date)), ...resolved], eventDates, voice)
+  const check = checkAnswerSet([...storedOthers.filter((d) => inEvent.has(d.date) && !submittedDates.has(d.date)), ...resolved], eventDates)
   if (!check.ok) return check
   return { ok: true, value: { submitted: resolved, all: check.value } }
 }

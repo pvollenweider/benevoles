@@ -79,12 +79,3 @@ export function absenceLastDay(fromDay: string): string {
 export function isAbsenceRangeInOrder(range: AbsenceRange): boolean {
   return isDayKey(range.fromDay) && isDayKey(range.untilDay) && range.fromDay <= range.untilDay
 }
-
-/** Why the dates are refused, for an organiser (the admin pages). A volunteer reads them in messages/fr/absence.json. */
-export const ADMIN_ABSENCE_RANGE_ERRORS: Record<AbsenceRangeError | "overlap", string> = {
-  invalid: "Indiquez une date de début et une date de fin.",
-  past: "La date de début ne peut pas être passée.",
-  order: "La date de fin doit être le même jour que la date de début ou après.",
-  too_long: "Une absence dure au plus un an.",
-  overlap: "Une absence de ce membre couvre déjà une partie de ces dates : modifiez-la plutôt.",
-}
