@@ -9,7 +9,7 @@ import { clockSchema } from "./shift-time"
 
 /** The shows of an event's schedule, as the create and update routes of an event receive them. */
 export const showScheduleSchema = z.array(z.object({
-  name: cappedText(SHOW_NAME_MAX, "Le nom du spectacle"),
+  name: cappedText(SHOW_NAME_MAX, "showName"),
   date: civilDateSchema,
   // « HH:MM » like a shift's times (#1564): the display computes with them.
   startTime: clockSchema,

@@ -24,5 +24,6 @@
   "eventKind": "Choisissez « Bénévolat » ou « Activité ».",
   "protected": "Indiquez si les nouveaux événements commencent protégés.",
   "title": "Titre invalide (2–100 caractères, ou vide pour « Bénévoles »).",
-  "timeZone": "Fuseau horaire inconnu."
+  "timeZone": "Fuseau horaire inconnu.",
+  "alreadyInTeam": "Cette adresse fait déjà partie de votre équipe, ou son invitation est encore valable."
 }

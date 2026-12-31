@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
 import { decryptValue, encryptValue } from "./token-vault"
@@ -14,6 +15,8 @@ import { configuredAppUrl } from "./urls"
 import { siteName } from "./site"
 import { passwordRecentEnough, requiresSecondFactor } from "./second-factor-session"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
+
+const say = frenchAnswers("operatorAnswers")
 
 /**
  * The super admin's second factor on the server (pentest F6): enrolment, code checks, recovery
@@ -295,20 +298,20 @@ type SecurityEvent = "enrolled" | "recovery_code_used" | "recovery_codes_regener
 
 const ALERT_TEXT: Record<SecurityEvent, { title: string; message: string }> = {
   enrolled: {
-    title: "Double authentification activée",
-    message: "Un compte super admin vient d'activer la double authentification. Si ce n'est pas vous, réinitialisez-la et changez le mot de passe.",
+    title: say("security.on.title"),
+    message: say("security.on.message"),
   },
   recovery_code_used: {
-    title: "Code de secours utilisé",
-    message: "Un code de secours vient de servir à se connecter à un compte super admin. Si ce n'est pas vous, réinitialisez la double authentification et changez le mot de passe.",
+    title: say("security.codeUsed.title"),
+    message: say("security.codeUsed.message"),
   },
   recovery_codes_regenerated: {
-    title: "Nouveaux codes de secours",
-    message: "De nouveaux codes de secours viennent d'être créés pour un compte super admin ; les anciens ne fonctionnent plus.",
+    title: say("security.newCodes.title"),
+    message: say("security.newCodes.message"),
   },
   reset: {
-    title: "Double authentification réinitialisée",
-    message: "La double authentification d'un compte super admin vient d'être réinitialisée depuis le serveur. La prochaine connexion demandera de l'activer à nouveau.",
+    title: say("security.reset.title"),
+    message: say("security.reset.message"),
   },
 }
 

@@ -22,13 +22,13 @@ import { createEventRecord } from "@/lib/event-create"
 import { adminActor, logEvent } from "@/lib/event-log"
 
 const schema = z.object({
-  title: cappedText(EVENT_TITLE_MAX, "Le titre").min(1),
-  description: cappedText(MARKDOWN_TEXT_MAX, "La description").optional(),
-  location: cappedText(EVENT_LOCATION_MAX, "Le lieu").optional(),
+  title: cappedText(EVENT_TITLE_MAX, "title").min(1),
+  description: cappedText(MARKDOWN_TEXT_MAX, "description").optional(),
+  location: cappedText(EVENT_LOCATION_MAX, "location").optional(),
   startDate: civilDateSchema,
   endDate: civilDateSchema,
-  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "Les informations pratiques").optional(),
-  confirmationMessage: cappedText(MARKDOWN_TEXT_MAX, "Le message de confirmation").optional(),
+  publicInstructions: cappedText(MARKDOWN_TEXT_MAX, "instructions").optional(),
+  confirmationMessage: cappedText(MARKDOWN_TEXT_MAX, "confirmation").optional(),
   showSchedule: showScheduleSchema.optional(),
   /** « Bénévolat » or « Activité » (#2049); the organisation's default when absent. */
   kind: z.enum(EVENT_KINDS).optional(),

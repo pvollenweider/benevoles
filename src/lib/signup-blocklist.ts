@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { createHmac } from "node:crypto"
 
 /**
@@ -19,6 +20,8 @@ import { createHmac } from "node:crypto"
 import { canonicalIp } from "./ip-address"
 import { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind } from "./signup-blocklist-limits"
 import { looksLikeEmail } from "./email-format"
+
+const say = frenchAnswers("operatorAnswers")
 
 export { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind }
 
@@ -69,26 +72,26 @@ export type BlockValidation = { ok: true; block: NewBlock } | { ok: false; error
 /** Checks and normalises a new entry; the IP is turned into its key here. */
 export function validateBlock(input: BlockInput, secret: string, now: Date = new Date()): BlockValidation {
   const kind = input.kind
-  if (kind !== "email" && kind !== "domain" && kind !== "ip") return { ok: false, error: "Choisissez ce qui est bloqué : une adresse, un domaine ou une adresse IP.", field: "kind" }
+  if (kind !== "email" && kind !== "domain" && kind !== "ip") return { ok: false, error: say("block.kind"), field: "kind" }
   const raw = typeof input.value === "string" ? input.value.trim().toLowerCase() : ""
   const reason = typeof input.reason === "string" ? input.reason.trim() : ""
-  if (reason.length < REASON_MIN || reason.length > REASON_MAX) return { ok: false, error: `Indiquez la raison du blocage (${REASON_MIN} à ${REASON_MAX} caractères).`, field: "reason" }
+  if (reason.length < REASON_MIN || reason.length > REASON_MAX) return { ok: false, error: say("block.reason", { min: REASON_MIN, max: REASON_MAX }), field: "reason" }
 
   if (kind === "email") {
-    if (!looksLikeEmail(raw)) return { ok: false, error: "Indiquez une adresse email complète, par exemple nom@exemple.org.", field: "value" }
+    if (!looksLikeEmail(raw)) return { ok: false, error: say("block.email"), field: "value" }
     return { ok: true, block: { kind, value: raw, label: raw, reason, expiresAt: null } }
   }
   if (kind === "domain") {
     const domain = raw.replace(/^@/, "")
-    if (!DOMAIN.test(domain)) return { ok: false, error: "Indiquez un nom de domaine, par exemple exemple.org.", field: "value" }
+    if (!DOMAIN.test(domain)) return { ok: false, error: say("block.domain"), field: "value" }
     if (COMMON_PROVIDERS.includes(domain) && input.confirmCommonProvider !== true) {
-      return { ok: false, error: `${domain} est utilisé par beaucoup de personnes : le bloquer empêche toutes de s'inscrire. Cochez la confirmation pour le bloquer quand même.`, field: "value", needsConfirmation: true }
+      return { ok: false, error: say("block.common", { domain }), field: "value", needsConfirmation: true }
     }
     return { ok: true, block: { kind, value: domain, label: domain, reason, expiresAt: null } }
   }
-  if (!IPV4.test(raw) && !(raw.includes(":") && IPV6.test(raw))) return { ok: false, error: "Indiquez une adresse IP, par exemple 203.0.113.7.", field: "value" }
+  if (!IPV4.test(raw) && !(raw.includes(":") && IPV6.test(raw))) return { ok: false, error: say("block.ip"), field: "value" }
   const days = input.days === undefined || input.days === "" ? IP_DEFAULT_DAYS : Number(input.days)
-  if (!Number.isInteger(days) || days < 1 || days > IP_MAX_DAYS) return { ok: false, error: `Une adresse IP se bloque de 1 à ${IP_MAX_DAYS} jours.`, field: "days" }
+  if (!Number.isInteger(days) || days < 1 || days > IP_MAX_DAYS) return { ok: false, error: say("block.days", { max: IP_MAX_DAYS }), field: "days" }
   return { ok: true, block: { kind, value: ipKey(raw, secret), label: ipLabel(raw), reason, expiresAt: new Date(now.getTime() + days * 24 * 60 * 60 * 1000) } }
 }
 

@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { RESERVED_PATH_SEGMENTS } from "@/lib/reserved-paths"
 import { slugify } from "@/lib/utils"
+
+const say = frenchAnswers("eventAnswers")
 
 /**
  * An event's public address is `/<slug>` on its organisation's host (src/app/[eventSlug]). A slug
@@ -27,12 +30,12 @@ export function isReservedEventSlug(slug: string): boolean {
 
 /** The refusal shown when an event's title gives a reserved address (same tone as RESERVED_SLUG_ERROR). */
 export function reservedEventSlugError(slug: string): string {
-  return `Ce titre donnerait à l'événement l'adresse « /${slug} », réservée par le service. Changez le titre, par exemple en y ajoutant l'année.`
+  return say("address.reserved", { slug })
 }
 
 /** The refusal shown when an event's title has no Latin letter or digit, so no address (same tone as reservedEventSlugError). */
 export const EMPTY_EVENT_SLUG_ERROR =
-  "Ce titre ne donnerait aucune adresse à l'événement : il faut y mettre au moins une lettre de l'alphabet latin ou un chiffre. Ajoutez-en au titre, par exemple l'année."
+  say("address.none")
 
 /** The slug a title gives, or the refusal when that slug is empty or reserved. Pure: the route checks uniqueness. */
 export function eventSlugFromTitle(title: string): { slug: string } | { error: string } {

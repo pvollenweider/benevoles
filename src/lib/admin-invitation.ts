@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
+
+const say = frenchAnswers("settingsAnswers")
+
 /**
  * When an admin address is free again (#1053). `AdminUser.email` is unique across the platform,
  * and an invitation is an inactive account until its link is used: without this rule, an
@@ -75,7 +79,7 @@ export function isReleasableInvitation(row: AdminEmailHolder, now: Date): boolea
 }
 
 /** Same organisation: the person already appears in its own team list. */
-export const ADMIN_INVITE_SAME_ORG_ERROR = "Cette adresse fait déjà partie de votre équipe, ou son invitation est encore valable."
+export const ADMIN_INVITE_SAME_ORG_ERROR = say("alreadyInTeam")
 /**
  * Invitations an organisation may send per day: every authorised attempt counts, sent or not, so the
  * budget also bounds attempts on addresses that receive nothing (an address held elsewhere gets the

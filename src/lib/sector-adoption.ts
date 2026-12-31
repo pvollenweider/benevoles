@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { canAdoptBeta } from "@/lib/beta-access"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import {
@@ -13,6 +14,9 @@ import { ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/r
 import { recomputeSwapsIn } from "@/lib/shift-swap-server"
 import { SYSTEM_ACTOR, type LogActor } from "@/lib/event-log"
 import { frenchShiftFields } from "@/lib/shift-problem-answer"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
 
 /**
  * Writes of the sectors (#1147), server only. Every change of the event's sector mode goes through
@@ -64,7 +68,7 @@ export type CreatedSector = { sector: { id: string; name: string; displayOrder: 
  */
 export async function createSectorInTx(tx: Tx, organizationId: string, eventId: string, name: string): Promise<SectorResult<CreatedSector>> {
   const event = await lockEventSectors(tx, eventId, organizationId)
-  if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+  if (!event) return { ok: false, status: 404, error: common("notFound") }
   const decision = firstSectorDecision(event, await gateFor(tx, organizationId, !event.sectorsAdoptedAt && event.sectorsEnabled))
   if (!decision.ok) return decision
   const existing = await tx.sector.findMany({ where: { eventId }, select: { id: true, name: true, displayOrder: true, archivedAt: true } })
@@ -103,7 +107,7 @@ type SwitchResult = SectorResult<{ sectorsEnabled: boolean; sectorsAdoptedAt: Da
 export async function setSectorsEnabled(db: OrgScopedPrisma, organizationId: string, eventId: string, enabled: boolean): Promise<SwitchResult> {
   return db.$transaction(async (tx: Tx): Promise<SwitchResult> => {
     const event = await lockEventSectors(tx, eventId, organizationId)
-    if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+    if (!event) return { ok: false, status: 404, error: common("notFound") }
     const needsGate = enabled && !event.sectorsEnabled && !event.sectorsAdoptedAt
     const decision = sectorsSwitchDecision(event, enabled, await gateFor(tx, organizationId, needsGate))
     if (!decision.ok) return decision
@@ -134,7 +138,7 @@ export async function updateSectorInTx(
 ): Promise<UpdateResult> {
   // The event first, then the sector: the order every sector write takes (no deadlock).
   const event = await lockEventSectors(tx, eventId, organizationId)
-  if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+  if (!event) return { ok: false, status: 404, error: common("notFound") }
   const locked = await lockSector(tx, eventId, sectorId)
   if (!locked) return { ok: false, status: 404, error: SECTOR_NOT_FOUND_ERROR }
   const select = { id: true, name: true, displayOrder: true, archivedAt: true }
@@ -142,7 +146,7 @@ export async function updateSectorInTx(
   if (patch.archived === true && !locked.archivedAt) {
     const live: { roleName: string }[] = await tx.shift.findMany({ where: { eventId, sectorId, status: { not: "cancelled" } }, select: { roleName: true }, distinct: ["roleName"] })
     if (live.length > 0 && !patch.detachPostes) {
-      return { ok: false, status: 409, error: `Ce secteur regroupe encore ${live.length} poste${live.length > 1 ? "s" : ""} : confirmez qu'ils passent dans « Autres postes ».`, postes: live.length }
+      return { ok: false, status: 409, error: say("sector.stillUsed", { count: live.length }), postes: live.length }
     }
     const moved: { id: string }[] = await tx.shift.findMany({ where: { eventId, sectorId }, select: { id: true } })
     await tx.shift.updateMany({ where: { eventId, sectorId }, data: { sectorId: null } })
@@ -189,9 +193,9 @@ export async function updateSector(
 export async function reorderSectors(db: OrgScopedPrisma, organizationId: string, eventId: string, sectorIds: string[]): Promise<SectorResult<SectorRow[]>> {
   return db.$transaction(async (tx: Tx): Promise<SectorResult<SectorRow[]>> => {
     const event = await lockEventSectors(tx, eventId, organizationId)
-    if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+    if (!event) return { ok: false, status: 404, error: common("notFound") }
     const active: { id: string }[] = await tx.sector.findMany({ where: { eventId, archivedAt: null }, select: { id: true } })
-    if (!isSectorPermutation(sectorIds, active.map((s) => s.id))) return { ok: false, status: 400, error: "Indiquez chaque secteur de l'événement une fois." }
+    if (!isSectorPermutation(sectorIds, active.map((s) => s.id))) return { ok: false, status: 400, error: say("sector.everyOnce") }
     for (const [index, id] of sectorIds.entries()) await tx.sector.update({ where: { id }, data: { displayOrder: index } })
     return { ok: true, value: await tx.sector.findMany({ where: { eventId }, select: { id: true, name: true, displayOrder: true, archivedAt: true }, orderBy: { displayOrder: "asc" } }) }
   })
@@ -224,8 +228,8 @@ export async function assignPosteSector(tx: Tx, organizationId: string, eventId:
  */
 export async function lockPosteDestination(tx: Tx, organizationId: string, eventId: string, sectorId: string | null): Promise<SectorResult<{ name: string | null }>> {
   const event = await lockEventSectors(tx, eventId, organizationId)
-  if (!event) return { ok: false, status: 404, error: "Non trouvé" }
-  if (!event.sectorsAdoptedAt) return { ok: false, status: 409, error: "Cet événement n'utilise pas de secteurs : créez d'abord un secteur." }
+  if (!event) return { ok: false, status: 404, error: common("notFound") }
+  if (!event.sectorsAdoptedAt) return { ok: false, status: 409, error: say("sector.none") }
   if (sectorId === null) return { ok: true, value: { name: null } }
   const sector = await lockSector(tx, eventId, sectorId)
   if (!sector) return { ok: false, status: 404, error: SECTOR_NOT_FOUND_ERROR }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { JWT } from "next-auth/jwt"
 import { prisma } from "./prisma"
 import { isRateLimited, releaseHit, reserveHit, type RateLimitStore } from "./rate-limit"
@@ -9,6 +10,8 @@ import { claimLoginSlot, type LoginSlotStore } from "./login-slot"
 import { sessionHardExpiry } from "./session-lifetime"
 import { reportError } from "./report-error"
 import { normalizeEmail } from "./email-address"
+
+const say = frenchAnswers("accountAnswers")
 
 /**
  * Re-reads the admin behind a session token on every server-side auth() call, so a JWT issued
@@ -177,4 +180,4 @@ export async function beginPasswordCheck(ip: string, adminId: string, using?: Ra
   return { allowed: true, succeeded: giveBack }
 }
 
-export const PASSWORD_CHECK_BLOCKED = "Trop de tentatives avec un mot de passe incorrect. Réessayez dans un quart d'heure."
+export const PASSWORD_CHECK_BLOCKED = say("password.blocked")

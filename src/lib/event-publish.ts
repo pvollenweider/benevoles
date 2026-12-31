@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
+
+const say = frenchAnswers("eventAnswers")
+
 /**
  * The one business rule of publication: an event with no live shift can't be published, the
  * volunteers would have nothing to choose. Checked by the API (create, edit, publish toggle), so
@@ -8,7 +12,7 @@
  */
 
 export const PUBLISH_WITHOUT_SHIFT_ERROR =
-  "Impossible de publier un événement sans créneau : ajoutez au moins un créneau, puis publiez."
+  say("publishNoShift")
 
 type ShiftCounter = { shift: { count: (args: { where: { eventId: string; status: { not: string } } }) => Promise<number> } }
 

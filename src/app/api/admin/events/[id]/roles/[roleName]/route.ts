@@ -28,7 +28,8 @@ import { endSwapsAfter, endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { validationError, notFoundResponse } from "@/lib/api-error"
-import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
+import { tooLong } from "@/lib/text-limit-answer"
+import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 const common = frenchAnswers("commonAnswers")
@@ -96,7 +97,7 @@ async function updateQuestionScopes(
 const COLOR_KEYS = COLOR_OPTIONS.map((c) => c.key) as [string, ...string[]]
 
 const updateSchema = z.object({
-  name: z.string().trim().min(1).max(SHIFT_ROLE_NAME_MAX, { message: tooLongMessage("Le nom du poste", SHIFT_ROLE_NAME_MAX) }).optional(),
+  name: z.string().trim().min(1).max(SHIFT_ROLE_NAME_MAX, { message: tooLong("roleName", SHIFT_ROLE_NAME_MAX) }).optional(),
   colorKey: z.enum(COLOR_KEYS).nullable().optional(),
   /** Applied to every live shift of the role (#398), never below the people confirmed on a shift. */
   capacity: shiftCapacitySchema.optional(),
@@ -122,7 +123,7 @@ const updateSchema = z.object({
    */
   mealOnTheGo: z.boolean().optional(),
   /** Label copied onto the live shifts, with the places and minimum (#1017). */
-  label: z.string().trim().min(1).max(SHIFT_LABEL_MAX, { message: tooLongMessage("Le libellé du créneau", SHIFT_LABEL_MAX) }).optional(),
+  label: z.string().trim().min(1).max(SHIFT_LABEL_MAX, { message: tooLong("shiftLabel", SHIFT_LABEL_MAX) }).optional(),
   /** Day the places, minimum and label apply to (#1017, « ce jour »); absent: the whole event. */
   date: z.string().refine(isCivilDate).optional(),
 }).refine((d) => d.name !== undefined || d.colorKey !== undefined || d.capacity !== undefined || d.minVolunteers !== undefined || d.label !== undefined || d.maxPerVolunteer !== undefined || d.reservedTags !== undefined || d.reservedQuestionId !== undefined || d.reservedAnswers !== undefined || d.overlapAllowed !== undefined || d.assignedOnly !== undefined || d.sectorId !== undefined || d.mealOnTheGo !== undefined, { message: common("nothingToChange") })

@@ -39,5 +39,15 @@
     "values": "Indiquez les valeurs à essayer.",
     "tooManyPreviews": "Trop d'aperçus cette heure-ci. Réessayez plus tard."
   },
-  "templateUnknown": "Modèle inconnu."
+  "templateUnknown": "Modèle inconnu.",
+  "address": {
+    "reserved": "Ce titre donnerait à l'événement l'adresse « /{slug} », réservée par le service. Changez le titre, par exemple en y ajoutant l'année.",
+    "none": "Ce titre ne donnerait aucune adresse à l'événement : il faut y mettre au moins une lettre de l'alphabet latin ou un chiffre. Ajoutez-en au titre, par exemple l'année.",
+    "pageReserved": "L'adresse « /{slug} » est réservée pour la page de confirmation d'inscription."
+  },
+  "publishNoShift": "Impossible de publier un événement sans créneau : ajoutez au moins un créneau, puis publiez.",
+  "untitled": {
+    "event": "Événement",
+    "newEvent": "Nouvel événement"
+  }
 }

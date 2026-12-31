@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { organisationReport, type OrganisationReport } from "./organisation-report"
 import { defaultPeriod, volunteerHourEntries, type Period } from "./volunteer-hours"
+
+const say = frenchAnswers("memberAnswers")
 
 /**
  * The organisation report of a period (#1939), read through the organisation-scoped client: the
@@ -43,4 +46,4 @@ export function reportPeriod(from: string | null | undefined, to: string | null 
   return { from: from!, to: to! }
 }
 
-export const REPORT_PERIOD_ERROR = "La période est invalide : choisissez une date de début et une date de fin qui la suit."
+export const REPORT_PERIOD_ERROR = say("reportPeriod")

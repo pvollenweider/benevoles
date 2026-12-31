@@ -7,6 +7,7 @@
  * rules as the shift editor. Logging stays with the caller. Editing is in shift-update.ts.
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import { z } from "zod"
 import { placeChoiceProblem } from "@/lib/places"
 import { civilDateSchema, isDayInPeriod, SHIFT_OUTSIDE_EVENT_ERROR } from "@/lib/civil-date"
@@ -23,28 +24,31 @@ import { newShiftsSector } from "@/lib/sector-adoption"
 import { frenchShiftProblem } from "./shift-problem-answer"
 import { frenchPlaces } from "./places-answer"
 
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("planningAnswers")
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
 
 export const shiftCreateSchema = z.object({
   eventId: z.string(),
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "Le nom du poste").refine(notBlank, { message: "Le nom du poste est obligatoire." }),
-  label: cappedText(SHIFT_LABEL_MAX, "Le libellé du créneau").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }),
-  description: cappedText(SHIFT_DESCRIPTION_MAX, "La description du créneau").optional(),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: say("shift.roleRequired") }),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: say("shift.labelRequired") }),
+  description: cappedText(SHIFT_DESCRIPTION_MAX, "shiftDescription").optional(),
   date: civilDateSchema,
   startTime: clockSchema,
   endTime: clockSchema,
   capacity: shiftCapacitySchema,
   // Minimum per shift (#949): 1 to capacity, null = none (the same as capacity).
   minVolunteers: minVolunteersSchema,
-  locationDetails: cappedText(SHIFT_LOCATION_DETAILS_MAX, "Le lieu de rendez-vous").optional(),
+  locationDetails: cappedText(SHIFT_LOCATION_DETAILS_MAX, "meetingPoint").optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
   contactName: z.string().max(SHIFT_CONTACT_NAME_MAX).optional().nullable(),
   contactPhone: z.string().max(SHIFT_CONTACT_PHONE_MAX).optional().nullable(),
   instructions: z.string().max(SHIFT_INSTRUCTIONS_MAX).optional().nullable(),
   displayOrder: z.number().int().optional(),
-  internalNotes: cappedText(SHIFT_INTERNAL_NOTES_MAX, "Les notes internes").optional(),
+  internalNotes: cappedText(SHIFT_INTERNAL_NOTES_MAX, "internalNotes").optional(),
   waitlistEnabled: z.boolean().optional(),
   requiresApproval: z.boolean().optional(),
   minAge: z.number().int().min(0).max(120).nullable().optional(),
@@ -71,7 +75,7 @@ export type WriteProblem = { ok: false; status: number; error: string; field?: s
 /** The checks made before a new shift is written: the event is the organisation's, the day is in it, the place is active. */
 export async function shiftCreateProblem(db: Db, organizationId: string, data: ShiftCreateInput): Promise<WriteProblem | null> {
   const owned = await db.event.findFirst({ where: { id: data.eventId, organizationId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return { ok: false, status: 404, error: "Événement introuvable" }
+  if (!owned) return { ok: false, status: 404, error: common("eventUnknown") }
   if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return { ok: false, status: 400, error: SHIFT_OUTSIDE_EVENT_ERROR }
   if (data.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: data.eventId }, select: { id: true, name: true, archivedAt: true } }), data.placeId, null)

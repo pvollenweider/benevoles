@@ -23,7 +23,7 @@ const volunteerSchema = z.object({
   email: z.string().trim().toLowerCase().email().optional().or(z.literal("")),
   phone: z.string().max(MEMBER_PHONE_MAX).optional(),
   tags: memberTagsSchema.optional(),
-  notes: cappedText(MEMBER_NOTES_MAX, "Les notes").optional(),
+  notes: cappedText(MEMBER_NOTES_MAX, "memberNotes").optional(),
   active: z.boolean().optional(),
   availabilityPeriods: availabilitySchema.shape.availabilityPeriods.optional(),
   availabilityNote: availabilitySchema.shape.availabilityNote.optional(),

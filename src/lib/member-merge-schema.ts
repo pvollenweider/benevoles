@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { z } from "zod"
 import { MERGEABLE_FIELDS, type MergeableField } from "./member-merge"
+
+const say = frenchAnswers("memberAnswers")
 
 const fieldChoice = z.enum(["keep", "absorb"])
 const MERGEABLE_FIELD_SET = new Set<string>(MERGEABLE_FIELDS)
@@ -14,7 +17,7 @@ const MERGEABLE_FIELD_SET = new Set<string>(MERGEABLE_FIELDS)
  */
 const fieldChoiceMap = z
   .record(z.string(), fieldChoice)
-  .refine((obj) => Object.keys(obj).every((k) => MERGEABLE_FIELD_SET.has(k)), "Champ de fusion inconnu")
+  .refine((obj) => Object.keys(obj).every((k) => MERGEABLE_FIELD_SET.has(k)), say("merge.field"))
   .transform((obj) => obj as Partial<Record<MergeableField, "keep" | "absorb">>)
 
 /** Request body shared by the preview and the merge endpoints (#600). */

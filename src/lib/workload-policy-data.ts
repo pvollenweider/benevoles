@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { canAdoptBeta } from "./beta-access"
 import { COMMITTED_STATUSES } from "./registration-capacity"
 import { orgTimeZone } from "./time-zone"
@@ -13,6 +14,8 @@ import {
 } from "./workload-policy"
 import { answeredProblems } from "./workload-policy-answer"
 import { findingSentence, frenchWorkloadAnswers } from "./workload-answer"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * Settings of the workload protection (#1171), server only: the event's policy, its preview, the
@@ -128,7 +131,7 @@ export type WorkloadPreview =
  */
 export async function previewWorkloadPolicy(db: Db, eventId: string, values: unknown): Promise<WorkloadPreview> {
   const event: EventRow | null = await db.event.findFirst({ where: { id: eventId }, select: EVENT_SELECT })
-  if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+  if (!event) return { ok: false, status: 404, error: common("notFound") }
   const checked = checkPolicyValues(values, WRITE_SECTIONS)
   if (!checked.ok) return { ok: false, status: 400, ...answeredProblems(checked.problems) }
   const outside = mealDaysOutside(checked.values, event)
@@ -191,10 +194,10 @@ export async function setWorkloadPolicy(db: Db, organizationId: string, eventId:
   return db.$transaction(async (tx: Db): Promise<WorkloadSetResult> => {
     // The scoped client confirms the event belongs to the organisation before any lock is taken on
     // its id; the event is read again after the lock, for the values the write is judged on.
-    if (!(await tx.event.findFirst({ where: { id: eventId }, select: { id: true } }))) return { ok: false, status: 404, error: "Non trouvé" }
+    if (!(await tx.event.findFirst({ where: { id: eventId }, select: { id: true } }))) return { ok: false, status: 404, error: common("notFound") }
     await lockWorkloadExclusive(tx, eventId)
     const event: EventRow | null = await tx.event.findFirst({ where: { id: eventId }, select: EVENT_SELECT })
-    if (!event) return { ok: false, status: 404, error: "Non trouvé" }
+    if (!event) return { ok: false, status: 404, error: common("notFound") }
     const stored = parseWorkloadPolicy(event.workloadPolicy)
     const prev = event.workloadProtectionEnabled && stored.ok ? stored.policy : null
 

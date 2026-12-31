@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import type { z } from "zod"
 import { firstIssueMessage } from "./shift-time"
 import type { SignupRefusalReason } from "./signup-refusal"
 import { TOO_LONG_MESSAGE } from "./text-limits"
+
+const common = frenchAnswers("commonAnswers")
 
 /**
  * One error shape for every API route (#320): `{ error: string, details?: unknown }`.
@@ -16,7 +19,7 @@ import { TOO_LONG_MESSAGE } from "./text-limits"
 /** Message naming the invalid fields, e.g. "Données invalides (email, phone)." */
 export function invalidFieldsMessage(error: z.ZodError): string {
   const fields = [...new Set(error.issues.map((i) => i.path.join(".")).filter(Boolean))]
-  return fields.length ? `Données invalides (${fields.join(", ")}).` : "Données invalides."
+  return fields.length ? common("invalidFields", { fields: fields.join(", ") }) : common("invalidData")
 }
 
 /**
@@ -36,7 +39,7 @@ export function validationError(error: z.ZodError, opts: { useIssueMessage?: boo
  * If `message` is provided, use it as the `error` value;
  * otherwise default to `"Non trouvé"`.
  */
-export function notFoundResponse(message = "Non trouvé", code?: string) {
+export function notFoundResponse(message = common("notFound"), code?: string) {
   return NextResponse.json({ error: message, code }, { status: 404 })
 }
 
@@ -46,6 +49,6 @@ export function notFoundResponse(message = "Non trouvé", code?: string) {
  * otherwise default to `"Trop de tentatives."`. `opts.headers` carries
  * extra headers such as `Retry-After`, unchanged; `opts.code` a stable code for a page of the catalogue (#648), `opts.refusal` the sign-up's.
  */
-export function tooManyRequestsResponse(message = "Trop de tentatives.", opts: { headers?: HeadersInit; code?: string; refusal?: SignupRefusalReason } = {}) {
+export function tooManyRequestsResponse(message = common("tooMany"), opts: { headers?: HeadersInit; code?: string; refusal?: SignupRefusalReason } = {}) {
   return NextResponse.json({ error: message, code: opts.code, refusal: opts.refusal }, { status: 429, headers: opts.headers })
 }

@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { guardShiftPlacement, type ShiftOverrideNeed } from "./shift-override"
+
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * « Rétablir » a cancelled registration (#809): an organiser puts back a place cancelled by
@@ -38,12 +41,12 @@ export type RestorePlan =
  * caller under the shift lock.
  */
 export function planRestore(input: RestoreInput): RestorePlan {
-  if (input.status !== "cancelled") return { ok: false, reason: "not_cancelled", message: "Cette inscription n'est pas annulée." }
+  if (input.status !== "cancelled") return { ok: false, reason: "not_cancelled", message: say("restore.notCancelled") }
   if (input.previousStatus !== "active" && input.previousStatus !== "requested") {
-    return { ok: false, reason: "not_restorable", message: "Seule une place confirmée ou une demande annulée peut être rétablie." }
+    return { ok: false, reason: "not_restorable", message: say("restore.notRestorable") }
   }
-  if (input.shiftStatus === "cancelled") return { ok: false, reason: "shift_cancelled", message: "Ce créneau est annulé\u00a0: rien n'a été fait. Rouvrez d'abord le créneau." }
-  if (input.now.getTime() >= input.shiftStart.getTime()) return { ok: false, reason: "started", message: "Ce créneau a déjà commencé." }
+  if (input.shiftStatus === "cancelled") return { ok: false, reason: "shift_cancelled", message: say("restore.shiftCancelled") }
+  if (input.now.getTime() >= input.shiftStart.getTime()) return { ok: false, reason: "started", message: say("restore.started") }
   return { ok: true, status: input.previousStatus }
 }
 
@@ -94,8 +97,6 @@ export type RecentCancellation = {
   override?: (ShiftOverrideNeed & { roleName: string; label: string; date: string; startTime: string; endTime: string }) | null
 }
 
-const BY: Record<string, string> = { volunteer: "par la personne", admin: "par l'organisation" }
-
 /**
  * The « Annulations récentes » list (#809): cancelled places and requests on shifts that haven't
  * started, the latest cancellation first. What could never be restored (a waitlist entry, a
@@ -128,8 +129,8 @@ export function recentCancellations(rows: CancelledRegistration[], now: Date, ti
       hasEmail: r.hasEmail,
       shift: r.shift,
       previousStatus: cancelledFrom(r.cancellation.changes) as RestoredStatus,
-      cancelled: `Annulée ${BY[r.cancellation.actorType] ?? ""} le ${day} à ${time}`.replace("  ", " "),
-      blocked: r.liveAgainOnShift ? "Cette personne a une autre inscription en cours sur ce créneau." : null,
+      cancelled: say(`restore.cancelledBy.${r.cancellation.actorType === "volunteer" || r.cancellation.actorType === "admin" ? r.cancellation.actorType : "other"}`, { day, time }),
+      blocked: r.liveAgainOnShift ? say("restore.otherSignup") : null,
       override: guard.kind === "confirm" && r.shiftParts ? { ...guard.need, ...r.shiftParts } : null,
     } })
   }

@@ -8,12 +8,15 @@
  * (requireFrontDeskOrOrganizer, src/lib/auth-guard.ts): a revocation, an expiry, an archived event
  * or an event that is over refuses the next request, whatever session is still open.
  */
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import { FRONT_DESK_ROLE } from "./permissions"
 import { orgTimeZone, localDateTimeToUtc } from "./time-zone"
 import { DAY_MS, RETENTION_DAYS } from "./retention"
 import type { OrgScopedPrisma } from "./prisma-org"
+
+const say = frenchAnswers("registrationAnswers")
 
 export type GrantFacts = { revokedAt: Date | null; expiresAt: Date | null }
 
@@ -45,7 +48,7 @@ export const FRONT_DESK_INVITES_PER_DAY = 20
  * (#1142): a person who can already administer the organisation needs no front-desk access.
  * Unlike another organisation's account, this one is not hidden.
  */
-export const FRONT_DESK_ALREADY_ADMIN = "Cette personne fait déjà partie de l'équipe d'administration de votre organisation : elle n'a pas besoin d'un accès accueil."
+export const FRONT_DESK_ALREADY_ADMIN = say("frontDesk.alreadyAdmin")
 
 /**
  * The prefix shared by every outbox row of one front-desk account's invitations (#1142): the
@@ -71,7 +74,7 @@ export function frontDeskInviteDedupeKey(organizationId: string, adminUserId: st
  * The open refusal for a front-desk account of this organisation that was activated and later
  * deactivated (#1142): it is not a pending invitation, so it may not be silently re-invited.
  */
-export const FRONT_DESK_ACCOUNT_DEACTIVATED = "Ce compte accueil a été désactivé."
+export const FRONT_DESK_ACCOUNT_DEACTIVATED = say("frontDesk.deactivated")
 
 /** The instant a grant on this event ends, in the organisation's time zone. */
 export function frontDeskAccessEnd(event: Pick<GrantEventFacts, "endDate" | "timeZone">): Date {

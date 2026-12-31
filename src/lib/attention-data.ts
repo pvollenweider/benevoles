@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { useTranslations } from "next-intl"
 import { leaderRoleNamesOf } from "./leader-scope"
 import type { OrgScopedPrisma } from "./prisma-org"
@@ -11,6 +12,8 @@ import { selectInvitedWithoutShift } from "./targeted-message"
 import { loadOrganizationsWithNewAddressesToVerify } from "./delivery-summary-data"
 import { daysAgo, RETENTION_DAYS } from "./retention"
 import { isMilestoneOverdue } from "./milestones"
+
+const say = frenchAnswers("eventAnswers")
 
 /** The workload facts of one event (#465, #1171): who is counted, and in which mode. */
 function workloadAttention(e: { registrations: { volunteerId: string; status: string; shift: { id: string; date: Date; startTime: string; endTime: string; mealOnTheGo: boolean; placeId: string | null } }[]; organization: { timeZone: string | null }; kind: string; workloadProtectionEnabled: boolean; workloadPolicy: unknown; startDate: Date; endDate: Date }) {
@@ -105,7 +108,7 @@ async function loadAssistantWork(db: OrgScopedPrisma, now: Date, eventId?: strin
   return [
     ...drafts.map((d) => ({ kind: "draft" as const, id: d.id, eventId: d.eventId, eventTitle: d.event.title, clientName: d.clientName })),
     ...proposals.map((p) => p.eventId
-      ? { kind: "changes" as const, id: p.id, eventId: p.eventId, eventTitle: p.event?.title ?? "Événement", clientName: p.clientName }
-      : { kind: "new_event" as const, id: p.id, eventId: null, eventTitle: (p.preview as { eventCreated?: { title?: string } } | null)?.eventCreated?.title ?? "Nouvel événement", clientName: p.clientName }),
+      ? { kind: "changes" as const, id: p.id, eventId: p.eventId, eventTitle: p.event?.title ?? say("untitled.event"), clientName: p.clientName }
+      : { kind: "new_event" as const, id: p.id, eventId: null, eventTitle: (p.preview as { eventCreated?: { title?: string } } | null)?.eventCreated?.title ?? say("untitled.newEvent"), clientName: p.clientName }),
   ]
 }

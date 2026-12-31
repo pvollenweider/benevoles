@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { clearShiftDeclines } from "./shift-decline-clear"
 import { frenchCancelDeadline } from "./cancel-deadline-answer"
 import { cancelPolicySentence } from "./cancel-deadline-text"
@@ -19,6 +20,9 @@ import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAv
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "./shift-override-server"
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
 import { cancelledShiftMessage, overrideLogValue } from "./shift-override-answer"
+
+const common = frenchAnswers("commonAnswers")
+const say = frenchAnswers("registrationAnswers")
 
 /**
  * Sign-up approval (#484): the organizer accepts or refuses a request on a « Sur validation »
@@ -55,7 +59,7 @@ export type DecisionResult =
   | { ok: false; httpStatus: 409; error: string; code: "shift_cancelled" }
   | ({ ok: false; httpStatus: 409 } & ShiftOverrideBody)
 
-export const ALREADY_SETTLED = "Cette demande a déjà été traitée ou annulée. Rechargez la page."
+export const ALREADY_SETTLED = say("alreadySettled")
 
 export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: string, input: Decision): Promise<DecisionResult> {
   const reg = await db.registration.findFirst({
@@ -66,7 +70,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
       event: { include: { organization: { select: { name: true, slug: true } } } },
     },
   })
-  if (!reg) return { ok: false, httpStatus: 404, error: "Non trouvé" }
+  if (!reg) return { ok: false, httpStatus: 404, error: common("notFound") }
   if (reg.status !== "requested") return { ok: false, httpStatus: 409, error: ALREADY_SETTLED }
 
   const status = decidedStatus(input.decision)

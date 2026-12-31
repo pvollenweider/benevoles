@@ -29,14 +29,9 @@ export const SHOW_SCHEDULE_MAX = 500
 export const SHOW_TIME_MAX = 5
 
 /** 20000 → « 20 000 » (the same on the server and in every browser, unlike Intl). */
-function groupThousands(n: number): string {
+export function groupThousands(n: number): string {
   return String(n).replace(/\B(?=(\d{3})+$)/g, " ")
 }
 
-/** « La description : 20 000 caractères au maximum. » */
-export function tooLongMessage(label: string, max: number): string {
-  return `${label} : ${groupThousands(max)} caractères au maximum.`
-}
-
-/** Recognises the messages of `tooLongMessage`, so a route can show one as is (api-error.ts). */
+/** Recognises the messages of `tooLong` (text-limit-answer.ts), so a route can show one as is (api-error.ts). */
 export const TOO_LONG_MESSAGE = / caractères au maximum\.$/

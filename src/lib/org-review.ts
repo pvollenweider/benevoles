@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { orgStatus, type OrgState } from "@/lib/org-suspension"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
+
+const say = frenchAnswers("operatorAnswers")
 
 /**
  * The operator's review of a space created by self-service sign-up (#810, part 4c): validate it
@@ -19,8 +22,8 @@ export type ReviewOutcome =
   | { ok: false; status: 400 | 409; error: string }
 
 export function decideReview(org: OrgState, decision: unknown, now: Date = new Date()): ReviewOutcome {
-  if (decision !== "approve" && decision !== "refuse") return { ok: false, status: 400, error: "Décision inconnue : valider ou refuser." }
-  if (orgStatus(org) !== "pending") return { ok: false, status: 409, error: "Cet espace n'est pas en attente de validation." }
+  if (decision !== "approve" && decision !== "refuse") return { ok: false, status: 400, error: say("reviewDecision") }
+  if (orgStatus(org) !== "pending") return { ok: false, status: 409, error: say("notPending") }
   if (decision === "approve") return { ok: true, decision, update: { publicationApprovedAt: now, outboundEmailApprovedAt: now } }
   return { ok: true, decision }
 }
@@ -65,7 +68,6 @@ export function expiredDeactivatedOrgWhere(cutoff: Date) {
 export function pendingSummary(createdAts: readonly Date[], now: Date): string | null {
   if (createdAts.length === 0) return null
   const late = createdAts.filter((d) => now.getTime() - d.getTime() > 24 * 60 * 60 * 1000).length
-  const n = createdAts.length
-  const head = `${n} espace${n > 1 ? "s attendent" : " attend"} une validation`
-  return late > 0 ? `${head}, dont ${late} depuis plus de 24 heures.` : `${head}.`
+  const count = createdAts.length
+  return late > 0 ? say("pendingLate", { count, late }) : say("pending", { count })
 }

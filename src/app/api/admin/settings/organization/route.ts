@@ -20,7 +20,8 @@ import { WORKLOAD_NOT_ADOPTABLE } from "@/lib/workload-policy-data"
 import { checkPolicyValues, WRITE_SECTIONS } from "@/lib/workload-policy"
 import { answeredProblems } from "@/lib/workload-policy-answer"
 import { Prisma } from "@/generated/prisma/client"
-import { MARKDOWN_TEXT_MAX, tooLongMessage } from "@/lib/text-limits"
+import { tooLong } from "@/lib/text-limit-answer"
+import { MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { EVENT_KINDS, REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
 import type { EventKind } from "@/lib/event-kind"
@@ -87,7 +88,7 @@ export async function PATCH(req: Request) {
   if ("volunteerCharter" in body) {
     const charter = typeof body.volunteerCharter === "string" ? body.volunteerCharter.trim() : ""
     if (charter.length > MARKDOWN_TEXT_MAX) {
-      return NextResponse.json({ error: tooLongMessage("La convention", MARKDOWN_TEXT_MAX) }, { status: 400 })
+      return NextResponse.json({ error: tooLong("charter", MARKDOWN_TEXT_MAX) }, { status: 400 })
     }
     updates.volunteerCharter = charter || null
   }

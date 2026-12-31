@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { clearShiftDeclines } from "./shift-decline-clear"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
@@ -34,6 +35,8 @@ import type { AnyAckGiven } from "./availability-assist-data"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 import { isRetryableConflict, retryOnConflict } from "./db-conflict"
 import { frenchTimes } from "./spoken-time-answer"
+
+const say = frenchAnswers("registrationAnswers")
 
 /** The swap code of a workload refusal (#1171): the first rule broken, never whose plan. */
 function workloadSwapCode(v: Exclude<WorkloadVerdict, { ok: true }>): SwapRefusalCode {
@@ -677,7 +680,7 @@ export async function decideSwap(db: SwapDbLike, input: { organizationId: string
 /** The refusal of an approval missing an availability acknowledgement: who, and which shift. */
 export function swapAckRefusal(e: AvailabilityAckError): SwapResult {
   const n = new Set(e.missing.map((m) => m.volunteerId)).size
-  const error = `${n > 1 ? "Les deux personnes ont" : "Une des personnes a"} indiqué ne pas être disponible${n > 1 ? "s" : ""} pendant une partie du créneau ${n > 1 ? "qu'elles recevraient" : "qu'elle recevrait"} : cochez la confirmation pour valider l'échange quand même. L'échange n'a pas été effectué.`
+  const error = say("swap.outside", { count: n })
   return { ok: false, httpStatus: 409, error, status: "approval", code: "availability", outside: outsideAnswer(e.missing) }
 }
 

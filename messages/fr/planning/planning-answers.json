@@ -19,17 +19,26 @@
   "leader": {
     "choose": "Indiquez un poste ou un secteur.",
     "posteAlready": "Cette personne est déjà responsable de ce poste",
-    "sectorAlready": "Cette personne est déjà responsable de ce secteur"
+    "sectorAlready": "Cette personne est déjà responsable de ce secteur",
+    "noSectors": "Cet événement n'utilise pas de secteurs : choisissez un poste.",
+    "archived": "Ce secteur est archivé : rétablissez-le avant d'y désigner un responsable.",
+    "missing": "Indiquez le poste ou le secteur.",
+    "posteUnknown": "Ce poste n'existe pas dans cet événement."
   },
   "sector": {
     "name": "Indiquez le nom du secteur ({max} caractères au plus).",
     "mode": "Indiquez s'il faut activer ou non les secteurs.",
-    "public": "Indiquez s'il faut regrouper ou non les créneaux par secteur."
+    "public": "Indiquez s'il faut regrouper ou non les créneaux par secteur.",
+    "stillUsed": "Ce secteur regroupe encore {count, plural, one {1 poste} other {{count} postes}} : confirmez qu'ils passent dans « Autres postes ».",
+    "everyOnce": "Indiquez chaque secteur de l'événement une fois.",
+    "none": "Cet événement n'utilise pas de secteurs : créez d'abord un secteur."
   },
   "shift": {
     "notFoundDot": "Créneau introuvable.",
     "cancelAlone": "Annulez le créneau sans autre modification en même temps.",
-    "notFound": "Créneau introuvable"
+    "notFound": "Créneau introuvable",
+    "roleRequired": "Le nom du poste est obligatoire.",
+    "labelRequired": "Le libellé du créneau est obligatoire."
   },
   "rota": {
     "notFound": "Permanence introuvable",
