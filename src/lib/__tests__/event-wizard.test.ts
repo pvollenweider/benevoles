@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { canPublish, hasUpcomingShift, practicalInfoGaps, reviewChecks, wizardHrefs, WIZARD_STEPS, type ReviewFacts } from "../event-wizard"
 import { staffingSummary, type StaffingShift } from "../staffing"
@@ -10,7 +11,7 @@ const facts: ReviewFacts = {
 
 describe("event wizard", () => {
   it("has three steps and knows where each one lives", () => {
-    expect(WIZARD_STEPS.map((s) => s.label)).toEqual(["Informations", "Postes et créneaux", "Vérification et publication"])
+    expect(WIZARD_STEPS.map((s) => textsOf("eventWizard")(`names.${s.name}`))).toEqual(["Informations", "Postes et créneaux", "Vérification et publication"])
     expect(wizardHrefs(null)[1]).toBe("/admin/events/new")
     expect(wizardHrefs("e")[1]).toBe("/admin/events/e/edit?wizard=1")
     expect(wizardHrefs("e")[2]).toBe("/admin/events/e/shifts?wizard=1")
@@ -19,7 +20,7 @@ describe("event wizard", () => {
   })
 
   it("lists the required checks first and words them from the facts", () => {
-    const checks = reviewChecks(facts)
+    const checks = reviewChecks(textsOf("eventReview"), facts)
     expect(checks.map((c) => [c.id, c.ok, c.required])).toEqual([
       ["dates", true, true], ["shifts", true, true], ["location", true, false], ["confirmation", true, false], ["instructions", false, false], ["leaders", false, false],
     ])
@@ -30,18 +31,18 @@ describe("event wizard", () => {
   })
 
   it("blocks publication without shifts, not without optional details", () => {
-    const checks = reviewChecks({ ...facts, shiftCount: 0, roleCount: 0, capacity: 0, location: null, confirmationMessage: null })
+    const checks = reviewChecks(textsOf("eventReview"), { ...facts, shiftCount: 0, roleCount: 0, capacity: 0, location: null, confirmationMessage: null })
     expect(checks[1].label).toBe("Aucun créneau")
     expect(checks[1].hint).toMatch(/rien à choisir/)
     expect(canPublish(checks)).toBe(false)
-    expect(canPublish(reviewChecks({ ...facts, location: null, confirmationMessage: null }))).toBe(true)
+    expect(canPublish(reviewChecks(textsOf("eventReview"), { ...facts, location: null, confirmationMessage: null }))).toBe(true)
   })
 })
 
 // #565: non-blocking items for practical info, the registration window, reminders and coverage.
 const TZ = "Europe/Zurich"
 const NOW = new Date("2026-06-01T10:00:00Z") // 12:00 in Zurich
-const check = (f: Partial<ReviewFacts>, id: string) => reviewChecks({ ...facts, ...f }).find((c) => c.id === id)
+const check = (f: Partial<ReviewFacts>, id: string) => reviewChecks(textsOf("eventReview"), { ...facts, ...f }).find((c) => c.id === id)
 const allOn = { j2: true, j1: true, dd: true }
 
 describe("practicalInfoGaps", () => {
@@ -223,7 +224,7 @@ describe("review: coverage item", () => {
 
 describe("review: the new items never block", () => {
   it("publishes with every new item in its worst state", () => {
-    const checks = reviewChecks({
+    const checks = reviewChecks(textsOf("eventReview"), {
       ...facts,
       practicalInfo: { shifts: 6, noPlace: 6, noContact: 6, noPlaceNorContact: 6, incomplete: 6 },
       registration: { registrationsOpen: false, opensAt: null, closesAt: null, timeZone: TZ, now: NOW },

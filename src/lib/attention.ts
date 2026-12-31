@@ -10,9 +10,12 @@
  * here yet: outbox rows aren't linked to an organization until #382.
  */
 
+import type { useTranslations } from "next-intl"
 import { WORKLOAD_LIMITS } from "./workload"
 import { APP_TIME_ZONE } from "./time-zone"
 import { shiftStaffingState } from "./staffing"
+
+type Texts = ReturnType<typeof useTranslations<"attention">>
 
 const DAY = 24 * 60 * 60 * 1000
 export const UNDERFILLED_WINDOW_DAYS = 7
@@ -53,13 +56,12 @@ export type OverdueMilestone = { title: string; ownerName: string | null }
 export const OVERDUE_MILESTONES_LISTED = 3
 
 /** « 2 jalons sont en retard : « A » (qui s'en occupe : Samira Diallo), « B ». » */
-export function overdueMilestonesMessage(milestones: OverdueMilestone[]): string {
-  const n = milestones.length
+export function overdueMilestonesMessage(t: Texts, milestones: OverdueMilestone[]): string {
   const named = milestones.slice(0, OVERDUE_MILESTONES_LISTED)
-    .map((m) => `« ${m.title} »${m.ownerName ? ` (qui s'en occupe : ${m.ownerName})` : ""}`)
-  const rest = n - named.length
-  const list = rest > 0 ? `${named.join(", ")} et ${rest} ${plural(rest, "autre", "autres")}` : named.join(", ")
-  return `${n} ${plural(n, "jalon est en retard", "jalons sont en retard")} : ${list}.`
+    .map((m) => (m.ownerName ? t("milestones.owned", { title: m.title, owner: m.ownerName }) : t("milestones.one", { title: m.title })))
+    .join(", ")
+  const rest = milestones.length - OVERDUE_MILESTONES_LISTED
+  return t("milestones.late", { count: milestones.length, list: rest > 0 ? t("milestones.more", { list: named, rest }) : named })
 }
 
 export type AttentionInput = {
@@ -107,19 +109,18 @@ function startOfDayInZone(d: Date, timeZone: string): number {
   const isoDay = d.toLocaleDateString("sv-SE", { timeZone })
   return Date.parse(`${isoDay}T00:00:00Z`)
 }
-const plural = (n: number, one: string, many: string) => (n > 1 ? many : one)
 
 /** The assistants' names, in a sentence: « Claude », « Claude et ChatGPT ». */
-function clientNames(work: AssistantWork[]): string {
+function clientNames(t: Texts, work: AssistantWork[]): string {
   const names = [...new Set(work.map((w) => w.clientName))]
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}` : names[0]
+  return names.length > 1 ? t("names", { first: names.slice(0, -1).join(", "), last: names[names.length - 1] }) : names[0]
 }
 
 /**
  * One item per event and kind of work (#1742): the drafts of an event, its proposed changes, each
  * proposed new event. Always named by the event, so the organiser knows which one it is about.
  */
-export function assistantAttentionItems(work: AssistantWork[] = []): AttentionItem[] {
+export function assistantAttentionItems(t: Texts, work: AssistantWork[] = []): AttentionItem[] {
   const items: AttentionItem[] = []
   const groups = new Map<string, AssistantWork[]>()
   for (const w of work) {
@@ -128,47 +129,47 @@ export function assistantAttentionItems(work: AssistantWork[] = []): AttentionIt
   }
   for (const [id, list] of groups) {
     const first = list[0]
-    const by = clientNames(list)
-    const several = new Set(list.map((w) => w.clientName)).size > 1
-    const n = list.length
+    const by = clientNames(t, list)
+    const several = new Set(list.map((w) => w.clientName)).size > 1 ? "yes" : "no"
+    const count = list.length
     if (first.kind === "draft") {
       items.push({
         id, severity: "medium", eventTitle: first.eventTitle,
-        message: `${by} ${several ? "ont" : "a"} préparé ${n} ${plural(n, "brouillon de message", "brouillons de message")}. Rien n'est envoyé avant que vous ${plural(n, "le relisiez et l'envoyiez", "les relisiez et les envoyiez")}.`,
-        action: plural(n, "Relire le brouillon", "Relire les brouillons"), href: `/admin/events/${first.eventId}/message`,
+        message: t("drafts.message", { by, several, count }),
+        action: t("drafts.action", { count }), href: `/admin/events/${first.eventId}/message`,
       })
     } else if (first.kind === "changes") {
       items.push({
         id, severity: "medium", eventTitle: first.eventTitle,
-        message: `${by} ${several ? "proposent" : "propose"} des changements à cet événement. Rien ne change avant que vous ${plural(n, "la relisiez et l'appliquiez", "les relisiez et les appliquiez")}.`,
-        action: plural(n, "Relire la proposition", "Relire les propositions"),
-        href: n === 1 ? `/admin/events/${first.eventId}/proposals/${first.id}` : `/admin/events/${first.eventId}`,
+        message: t("changes.message", { by, several, count }),
+        action: t("changes.action", { count }),
+        href: count === 1 ? `/admin/events/${first.eventId}/proposals/${first.id}` : `/admin/events/${first.eventId}`,
       })
     } else {
       items.push({
-        id, severity: "medium", eventTitle: `${first.eventTitle} (proposé)`,
-        message: `${by} propose de créer cet événement. Il n'existe pas encore : relisez la proposition, puis créez-le en brouillon ou rejetez-la.`,
-        action: "Relire l'événement", href: `/admin/events/proposed/${first.id}`,
+        id, severity: "medium", eventTitle: t("newEvent.title", { title: first.eventTitle }),
+        message: t("newEvent.message", { by }),
+        action: t("newEvent.action"), href: `/admin/events/proposed/${first.id}`,
       })
     }
   }
   return items
 }
 
-export function attentionItems({ now, events, offers, addressesToVerifyCount = 0, timeZone = APP_TIME_ZONE, assistantWork = [] }: AttentionInput): AttentionItem[] {
+export function attentionItems(t: Texts, { now, events, offers, addressesToVerifyCount = 0, timeZone = APP_TIME_ZONE, assistantWork = [] }: AttentionInput): AttentionItem[] {
   const today = startOfDayInZone(now, timeZone)
   const items: AttentionItem[] = []
   // Ended for longer than ARCHIVE_GROUP_AFTER_DAYS: lined up here, grouped after the loop.
   const longEnded: AttentionEvent[] = []
-  const endedItem = endedItemFor
+  const endedItem = (e: { id: string; title: string }) => endedItemFor(t, e)
 
-  items.push(...assistantAttentionItems(assistantWork))
+  items.push(...assistantAttentionItems(t, assistantWork))
 
   if (addressesToVerifyCount > 0) {
     items.push({
-      id: "addresses-to-verify", severity: "medium", eventTitle: "Membres",
-      message: `${addressesToVerifyCount} ${plural(addressesToVerifyCount, "membre a", "membres ont")} une adresse à vérifier : un message important (confirmation, proposition de liste d'attente ou rappel) a été refusé définitivement par le serveur destinataire.`,
-      action: "Voir les membres concernés", href: "/admin/members?verify=1",
+      id: "addresses-to-verify", severity: "medium", eventTitle: t("addresses.title"),
+      message: t("addresses.message", { count: addressesToVerifyCount }),
+      action: t("addresses.action"), href: "/admin/members?verify=1",
     })
   }
 
@@ -194,12 +195,11 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
       const reached = (s: AttentionShift) => shiftStaffingState(s) === "minimum_reached"
       const within2Days = soon.some((s) => startOfUtcDay(s.date) <= today + 2 * DAY && !reached(s))
       const below = soon.filter((s) => shiftStaffingState(s) === "below_minimum").length
-      const belowText = below > 0 ? `, dont ${below} sous ${plural(below, "son", "leur")} minimum` : ""
       items.push({
         id: `underfilled:${e.id}`, severity: within2Days ? "high" : "medium", eventTitle: e.title,
-        message: `${soon.length} ${plural(soon.length, "créneau", "créneaux")} des ${UNDERFILLED_WINDOW_DAYS} prochains jours ${plural(soon.length, "n'est pas complet", "ne sont pas complets")}${belowText} (${free} ${plural(free, "place libre", "places libres")}).`,
+        message: t("underfilled.message", { count: soon.length, days: UNDERFILLED_WINDOW_DAYS, below, free }),
         // Straight to the shifts to complete, critical first, when some have a minimum.
-        action: "Voir les créneaux", href: below > 0 ? `${base}/staffing` : `${base}/shifts`,
+        action: t("underfilled.action"), href: below > 0 ? `${base}/staffing` : `${base}/shifts`,
       })
     }
 
@@ -208,8 +208,8 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
     if (expiring.length > 0) {
       items.push({
         id: `offers:${e.id}`, severity: "medium", eventTitle: e.title,
-        message: `${expiring.length} ${plural(expiring.length, "place proposée", "places proposées")} en liste d'attente ${plural(expiring.length, "expire", "expirent")} dans les ${OFFER_WARNING_HOURS} prochaines heures sans réponse.`,
-        action: "Voir les inscriptions", href: `${base}/registrations`,
+        message: t("offers", { count: expiring.length, hours: OFFER_WARNING_HOURS }),
+        action: t("registrations"), href: `${base}/registrations`,
       })
     }
 
@@ -217,16 +217,16 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
     if (requests > 0) {
       items.push({
         id: `requests:${e.id}`, severity: "high", eventTitle: e.title,
-        message: `${requests} ${plural(requests, "demande d'inscription attend", "demandes d'inscription attendent")} votre décision sur des créneaux sur validation.`,
-        action: "Les traiter", href: `${base}/registrations?demandes=1`,
+        message: t("requests.message", { count: requests }),
+        action: t("requests.action"), href: `${base}/registrations?demandes=1`,
       })
     }
 
     if (e.overdueMilestones.length > 0) {
       items.push({
         id: `milestones:${e.id}`, severity: "high", eventTitle: e.title,
-        message: overdueMilestonesMessage(e.overdueMilestones),
-        action: "Voir les jalons", href: `${base}#jalons`,
+        message: overdueMilestonesMessage(t, e.overdueMilestones),
+        action: t("milestones.action"), href: `${base}#jalons`,
       })
     }
 
@@ -234,28 +234,28 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
     if (e.workloadMode === "incomplete") {
       items.push({
         id: `workload:${e.id}`, severity: "high", eventTitle: e.title,
-        message: "La protection des pauses et de la charge est incomplète : plus aucune inscription n'est acceptée tant qu'elle n'est pas complétée.",
-        action: "La compléter", href: `${base}/edit#protection-charge`,
+        message: t("workload.incomplete"),
+        action: t("workload.complete"), href: `${base}/edit#protection-charge`,
       })
     } else if (e.workloadMode === "policy" && overloaded > 0) {
       items.push({
         id: `workload:${e.id}`, severity: "high", eventTitle: e.title,
-        message: `Le programme de ${overloaded} ${plural(overloaded, "bénévole", "bénévoles")} dépasse les limites de pauses et de charge de l'événement, par exemple après une annulation.`,
-        action: "Voir les inscriptions", href: `${base}/registrations`,
+        message: t("workload.policy", { count: overloaded }),
+        action: t("registrations"), href: `${base}/registrations`,
       })
     } else if (overloaded > 0) {
       items.push({
         id: `workload:${e.id}`, severity: "medium", eventTitle: e.title,
-        message: `${overloaded} ${plural(overloaded, "bénévole a", "bénévoles ont")} une charge élevée : plus de ${WORKLOAD_LIMITS.dailyMinutes / 60} h dans la journée, ou plus de ${WORKLOAD_LIMITS.continuousMinutes / 60} h d'affilée sans vraie pause.`,
-        action: "Voir les inscriptions", href: `${base}/registrations`,
+        message: t("workload.high", { count: overloaded, daily: WORKLOAD_LIMITS.dailyMinutes / 60, continuous: WORKLOAD_LIMITS.continuousMinutes / 60 }),
+        action: t("registrations"), href: `${base}/registrations`,
       })
     }
 
     if (e.unansweredInvites > 0) {
       items.push({
         id: `invites:${e.id}`, severity: "medium", eventTitle: e.title,
-        message: `${e.unansweredInvites} ${plural(e.unansweredInvites, "personne invitée", "personnes invitées")} il y a plus de ${INVITE_NUDGE_DAYS} jours ${plural(e.unansweredInvites, "n'a", "n'ont")} encore aucun créneau confirmé.`,
-        action: "Leur écrire", href: `${base}/message?audience=invited`,
+        message: t("invites.message", { count: e.unansweredInvites, days: INVITE_NUDGE_DAYS }),
+        action: t("invites.action"), href: `${base}/message?audience=invited`,
       })
     }
 
@@ -266,8 +266,8 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
       // would nag about a feature it doesn't need.
       items.push({
         id: `leaders:${e.id}`, severity: "low", eventTitle: e.title,
-        message: `${withoutLeader.length} ${plural(withoutLeader.length, "poste n'a", "postes n'ont")} pas de responsable : ${withoutLeader.join(", ")}.`,
-        action: "Désigner", href: `${base}/sector-leaders`,
+        message: t("leaders.message", { count: withoutLeader.length, list: withoutLeader.join(", ") }),
+        action: t("leaders.action"), href: `${base}/sector-leaders`,
       })
     }
 
@@ -275,8 +275,8 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
     if (daysToStart >= 0 && daysToStart <= 7) {
       items.push({
         id: `starting:${e.id}`, severity: "low", eventTitle: e.title,
-        message: daysToStart === 0 ? "L'événement commence aujourd'hui." : `L'événement commence dans ${daysToStart} ${plural(daysToStart, "jour", "jours")}.`,
-        action: "Ouvrir l'événement", href: base,
+        message: t("starting.message", { days: daysToStart }),
+        action: t("starting.action"), href: base,
       })
     }
   }
@@ -286,9 +286,9 @@ export function attentionItems({ now, events, offers, addressesToVerifyCount = 0
       .map((e) => ({ id: e.id, title: e.title, endDate: new Date(startOfUtcDay(e.endDate)).toISOString().slice(0, 10) }))
       .sort((a, b) => a.endDate.localeCompare(b.endDate))
     items.push({
-      id: "ended-group", severity: "low", eventTitle: `${archiveEvents.length} événements`,
-      message: `Terminés depuis plus de ${ARCHIVE_GROUP_AFTER_DAYS} jours et toujours publiés.`,
-      action: "Les archiver", href: "/admin/events", archiveEvents,
+      id: "ended-group", severity: "low", eventTitle: t("endedGroup.title", { count: archiveEvents.length }),
+      message: t("endedGroup.message", { days: ARCHIVE_GROUP_AFTER_DAYS }),
+      action: t("endedGroup.action"), href: "/admin/events", archiveEvents,
     })
   } else {
     for (const e of longEnded) items.push(endedItem(e))
@@ -321,7 +321,7 @@ const COVERED_ON_EVENT_PAGE = new Set(["underfilled", "starting", "assistant-cha
 
 /** The items of one event, for its overview page: the dashboard's list, without what that page
  * already says elsewhere. */
-export function eventAttentionItems(items: AttentionItem[], eventId: string): AttentionItem[] {
+export function eventAttentionItems(t: Texts, items: AttentionItem[], eventId: string): AttentionItem[] {
   const own = items.filter((i) => {
     const [kind, id] = i.id.split(":")
     return id === eventId && !COVERED_ON_EVENT_PAGE.has(kind)
@@ -329,13 +329,13 @@ export function eventAttentionItems(items: AttentionItem[], eventId: string): At
   // The grouped item (#1634) belongs to no single event, yet this event's page keeps its own
   // « L'archiver » when it is one of the events the group holds.
   const grouped = items.find((i) => i.archiveEvents?.some((e) => e.id === eventId))?.archiveEvents?.find((e) => e.id === eventId)
-  return grouped ? [...own, endedItemFor(grouped)] : own
+  return grouped ? [...own, endedItemFor(t, grouped)] : own
 }
 
-function endedItemFor(e: { id: string; title: string }): AttentionItem {
+function endedItemFor(t: Texts, e: { id: string; title: string }): AttentionItem {
   return {
     id: `ended:${e.id}`, severity: "low", eventTitle: e.title,
-    message: "L'événement est terminé mais toujours publié.",
-    action: "L'archiver", href: `/admin/events/${e.id}`, archiveEventId: e.id,
+    message: t("ended.message"),
+    action: t("ended.action"), href: `/admin/events/${e.id}`, archiveEventId: e.id,
   }
 }

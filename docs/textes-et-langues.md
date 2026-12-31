@@ -106,7 +106,8 @@ Une page donne au navigateur les seules vues que ses composants lisent : `<ViewT
 - Fait aussi : les inscriptions, le jour J, les messages, les invitations, les pages d'information, les disponibilités, les affectations, les membres, les paramètres, le compte, la connexion, et tout l'espace super admin (`messages/fr/operator/`).
 - Les pièces communes (confirmations, fenêtres, lien d'aide) lisent `organiser-common.json` et `admin-shell.json`. `DialogShell` sert aussi aux pages des bénévoles : chaque appel lui donne le nom de son bouton de fermeture.
 - Fait aussi : les récapitulatifs des confirmations (`src/lib/action-recap.ts`, effacement d'un membre, type d'événement, nouvelle répartition), dans un fichier `…-confirmations.json` par domaine. Chaque fonction reçoit les textes en premier (`t`), le composant les lui donne.
-- Reste : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`src/lib/*.ts` : étapes d'un événement, limites de charge, rôles, graphique du super admin…), et la langue à donner aux dates. Un événement de type « Activité » garde pour l'instant les mots du bénévolat sur ces écrans.
+- Fait aussi : les étapes d'un événement (`event-steps.json`), la vérification avant publication (`event-review.json`), « À traiter » (`attention.json`), les phrases de l'accueil d'un événement et le résumé d'une duplication. Un module qui choisit une phrase sans la composer rend sa clé (modèle : `src/lib/event-lifecycle.ts`), le composant l'écrit.
+- Reste : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`src/lib/*.ts` : limites de charge, rôles, graphique du super admin…), et la langue à donner aux dates. Un événement de type « Activité » garde pour l'instant les mots du bénévolat sur ces écrans.
 
 ## Emails aux bénévoles
 

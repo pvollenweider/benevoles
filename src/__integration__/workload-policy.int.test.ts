@@ -402,7 +402,7 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       expect(res.status).toBe(200)
       const { workloadFacts } = await res.json()
       expect(workloadFacts.map((f: WorkloadFact) => workloadFactText(f, textsOf("workload")))).toEqual([expect.stringContaining("ces deux missions laissent 6 h entre elles, de 10 h à 16 h")])
-      const items = await loadAttention(getOrgClient(orgId), orgId, NOW, { eventId: e.id })
+      const items = await loadAttention(textsOf("attention"), getOrgClient(orgId), orgId, NOW, { eventId: e.id })
       expect(items.find((i) => i.id === `workload:${e.id}`)).toMatchObject({ severity: "high" })
     })
   })

@@ -18,7 +18,8 @@ export default function WizardSteps({ current, eventId }: { current: WizardStep;
         {WIZARD_STEPS.map((s) => {
           const done = s.n < current
           const isCurrent = s.n === current
-          const name = t.markup(done ? "step.done" : isCurrent ? "step.current" : "step.next", { number: String(s.n), label: s.label, hidden: (chunks) => chunks })
+          const label = t(`names.${s.name}`)
+          const name = t.markup(done ? "step.done" : isCurrent ? "step.current" : "step.next", { number: String(s.n), label, hidden: (chunks) => chunks })
           const circle = (
             <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${isCurrent ? "bg-blue-600 text-white" : done ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"}`} aria-hidden="true">
               {done ? "✓" : s.n}
@@ -31,13 +32,13 @@ export default function WizardSteps({ current, eventId }: { current: WizardStep;
                 // inline spans, giving « faite :Informations » to screen readers.
                 <Link href={hrefs[s.n]} aria-label={name} className="flex items-center gap-1.5 rounded hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                   {circle}
-                  <span className="text-gray-700">{s.label}</span>
+                  <span className="text-gray-700">{label}</span>
                 </Link>
               ) : (
                 <span className="flex items-center gap-1.5">
                   {circle}
                   <span className={isCurrent ? "font-semibold text-gray-900" : "text-gray-700"}>
-                    {t.rich(isCurrent ? "step.current" : "step.next", { number: String(s.n), label: s.label, hidden: (chunks) => <span className="sr-only">{chunks}</span> })}
+                    {t.rich(isCurrent ? "step.current" : "step.next", { number: String(s.n), label, hidden: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </span>
                 </span>
               )}

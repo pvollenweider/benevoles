@@ -28,5 +28,64 @@
     "required": "À faire",
     "warn": "À vérifier",
     "optional": "Facultatif"
+  },
+  "point": {
+    "dates": "Dates : {days, plural, one {1 jour} other {{days} jours}} à partir du {start}",
+    "shifts": "{shifts} {shifts, plural, one {créneau} other {créneaux}}, {roles} {roles, plural, one {poste} other {postes}}, {capacity} {capacity, plural, one {place} other {places}}",
+    "noShift": "Aucun créneau",
+    "noShiftHint": "Les bénévoles n'auraient rien à choisir.",
+    "location": "Lieu : {place}",
+    "noLocation": "Pas de lieu indiqué",
+    "locationHint": "Affiché sur la page d'inscription et dans les invitations.",
+    "confirmation": "Message de confirmation renseigné",
+    "noConfirmation": "Pas de message de confirmation",
+    "confirmationHint": "Affiché après l'inscription et dans l'email de confirmation.",
+    "instructions": "Instructions publiques renseignées",
+    "noInstructions": "Pas d'instructions publiques",
+    "instructionsHint": "Texte en haut de la page d'inscription.",
+    "leaders": "{count} {count, plural, one {responsable} other {responsables}} de secteur",
+    "noLeader": "Pas de responsable de secteur",
+    "leadersHint": "Une personne par poste qui reçoit les inscriptions de son équipe.",
+    "practical": {
+      "ok": "Lieu et contact indiqués pour chaque créneau",
+      "neither": "{count} {count, plural, one {créneau} other {créneaux}} sans lieu ni contact",
+      "noContact": "{count} {count, plural, one {créneau} other {créneaux}} sans contact",
+      "noPlace": "{count} {count, plural, one {créneau} other {créneaux}} sans lieu de rendez-vous",
+      "either": "{count} {count, plural, one {créneau} other {créneaux}} sans lieu ou sans contact",
+      "hint": "Le lieu et la personne à contacter figurent dans l'email de confirmation, les rappels et la page « Mes inscriptions » des bénévoles.",
+      "contactHint": "Le lieu et la personne à contacter figurent dans l'email de confirmation, les rappels et la page « Mes inscriptions » des bénévoles. Un contact le jour J, dans les paramètres de l'événement, vaut pour tous les créneaux sans contact."
+    },
+    "registration": {
+      "open": "Inscriptions ouvertes",
+      "openUntil": "Inscriptions ouvertes jusqu'au {moment}",
+      "willOpen": "Inscriptions ouvertes dès la publication",
+      "willOpenUntil": "Inscriptions ouvertes dès la publication jusqu'au {moment}",
+      "opensOn": "Ouverture des inscriptions le {moment}",
+      "ended": "Inscriptions fermées depuis le {moment}",
+      "endedHint": "La fermeture programmée est passée : plus personne ne peut s'inscrire.",
+      "closed": "Inscriptions fermées, sans date d'ouverture",
+      "uncheckedHint": "L'ouverture programmée du {moment} ne prend effet que si la case « Inscriptions ouvertes » est cochée.",
+      "closedHint": "Les bénévoles voient le planning mais ne peuvent pas s'inscrire.",
+      "closedDraftHint": "Une fois l'événement publié, les bénévoles verront le planning sans pouvoir s'inscrire."
+    },
+    "reminders": {
+      "settings": "Paramètres des emails",
+      "eventOff": "Rappels automatiques coupés pour cet événement",
+      "eventOffCustomHint": "Aucun rappel automatique ne part pour cet événement, quels que soient les paramètres de l'organisation et les délais choisis.",
+      "eventOffHint": "Aucun rappel J-2, J-1 ni du jour ne part pour cet événement, quels que soient les paramètres de l'organisation.",
+      "on": "Rappels automatiques J-2, J-1 et du jour activés",
+      "orgOff": "Aucun rappel automatique : désactivés pour l'organisation",
+      "orgOffHint": "Les bénévoles ne reçoivent aucun rappel avant leurs créneaux.",
+      "partlyOff": "Rappels automatiques en partie désactivés pour l'organisation",
+      "partlyOffHint": "Seuls partent : {list}.",
+      "custom": "Rappels automatiques : {delays}",
+      "customOff": "Rappels automatiques désactivés pour cet événement",
+      "customOffHint": "Aucun email automatique ne partira pour cet événement. Activez au moins un rappel dans l'onglet Messages, section Rappels."
+    },
+    "coverage": {
+      "action": "Voir les créneaux incomplets",
+      "full": "{active} {active, plural, one {place occupée} other {places occupées}} sur {capacity}, aucun créneau incomplet",
+      "incomplete": "{active} {active, plural, one {place occupée} other {places occupées}} sur {capacity}, {incomplete} {incomplete, plural, one {créneau incomplet} other {créneaux incomplets}}"
+    }
   }
 }

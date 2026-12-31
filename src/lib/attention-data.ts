@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { leaderRoleNamesOf } from "./leader-scope"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { attentionItems, INVITE_NUDGE_DAYS, type AssistantWork, type AttentionItem } from "./attention"
@@ -21,7 +22,7 @@ function workloadAttention(e: { registrations: { volunteerId: string; status: st
  * with `eventId`, one event's only (its overview page's « À traiter »).
  * `organizationId` is also needed as such (not just through `db`): DeliveryOutcome isn't a tenant
  * model of the org-scoped client (#598), so its own loader takes the id explicitly (#599). */
-export async function loadAttention(db: OrgScopedPrisma, organizationId: string, now: Date = new Date(), options: { eventId?: string } = {}): Promise<AttentionItem[]> {
+export async function loadAttention(t: ReturnType<typeof useTranslations<"attention">>, db: OrgScopedPrisma, organizationId: string, now: Date = new Date(), options: { eventId?: string } = {}): Promise<AttentionItem[]> {
   const { eventId } = options
   const inviteCutoff = new Date(now.getTime() - INVITE_NUDGE_DAYS * 24 * 60 * 60 * 1000)
   const [events, offers, addressSummary, assistantWork] = await Promise.all([
@@ -69,7 +70,7 @@ export async function loadAttention(db: OrgScopedPrisma, organizationId: string,
     loadAssistantWork(db, now, eventId),
   ])
 
-  return attentionItems({
+  return attentionItems(t, {
     now,
     timeZone: orgTimeZone(events[0]?.organization),
     events: events.map((e) => ({

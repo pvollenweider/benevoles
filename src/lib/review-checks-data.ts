@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { hasUpcomingShift, practicalInfoGaps, reviewChecks, type ReviewCheck } from "./event-wizard"
 import { parseNotificationSettings } from "./notification-settings"
@@ -12,7 +13,7 @@ import { orgTimeZone } from "./time-zone"
  * The pre-publication checklist of an event (#401), read with the organisation-scoped client:
  * shown by the review page (step 3 of the creation) and by the overview while the event is a draft.
  */
-export async function loadReviewChecks(db: OrgScopedPrisma, id: string, now: Date = new Date()) {
+export async function loadReviewChecks(t: ReturnType<typeof useTranslations<"eventReview">>, db: OrgScopedPrisma, id: string, now: Date = new Date()) {
   const event = await db.event.findFirst({
     where: { id },
     select: {
@@ -42,7 +43,7 @@ export async function loadReviewChecks(db: OrgScopedPrisma, id: string, now: Dat
     waiting: s.registrations.filter((r) => r.status === "waiting" || r.status === "offered").length,
     requested: s.registrations.filter((r) => r.status === "requested").length,
   }))
-  const checks: ReviewCheck[] = reviewChecks({
+  const checks: ReviewCheck[] = reviewChecks(t, {
     id: event.id, title: event.title,
     startDate: event.startDate.toISOString().slice(0, 10), endDate: event.endDate.toISOString().slice(0, 10),
     location: event.location, confirmationMessage: event.confirmationMessage, publicInstructions: event.publicInstructions,

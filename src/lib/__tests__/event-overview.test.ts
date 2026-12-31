@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   lastMessageSentence,
@@ -11,10 +12,10 @@ import type { CustomReminderPreviewView } from "../reminder-rules"
 
 describe("placesSentence", () => {
   it("says the places in words, requests only when there are some", () => {
-    expect(placesSentence({ capacity: 48, confirmed: 30, requested: 2, left: 16 })).toBe("30 personnes confirmées, 2 demandes à traiter, 16 places encore libres.")
-    expect(placesSentence({ capacity: 4, confirmed: 1, requested: 0, left: 1 })).toBe("1 personne confirmée, 1 place encore libre.")
-    expect(placesSentence({ capacity: 4, confirmed: 4, requested: 0, left: 0 })).toBe("4 personnes confirmées, plus aucune place libre.")
-    expect(placesSentence({ capacity: 0, confirmed: 0, requested: 0, left: 0 })).toBeNull()
+    expect(placesSentence(textsOf("eventHome"), { capacity: 48, confirmed: 30, requested: 2, left: 16 })).toBe("30 personnes confirmées, 2 demandes à traiter, 16 places encore libres.")
+    expect(placesSentence(textsOf("eventHome"), { capacity: 4, confirmed: 1, requested: 0, left: 1 })).toBe("1 personne confirmée, 1 place encore libre.")
+    expect(placesSentence(textsOf("eventHome"), { capacity: 4, confirmed: 4, requested: 0, left: 0 })).toBe("4 personnes confirmées, plus aucune place libre.")
+    expect(placesSentence(textsOf("eventHome"), { capacity: 0, confirmed: 0, requested: 0, left: 0 })).toBeNull()
   })
 })
 
@@ -47,9 +48,9 @@ describe("nextAutomaticReminder", () => {
 
 describe("lastMessageSentence", () => {
   it("subject, day in the organisation's zone, recipients", () => {
-    expect(lastMessageSentence({ subject: "Infos parking", createdAt: new Date("2030-10-02T23:30:00Z"), recipientCount: 25 }, "Europe/Paris"))
+    expect(lastMessageSentence(textsOf("eventHome"), { subject: "Infos parking", createdAt: new Date("2030-10-02T23:30:00Z"), recipientCount: 25 }, "Europe/Paris"))
       .toBe("« Infos parking », le 3 octobre, à 25 personnes.")
-    expect(lastMessageSentence({ subject: "Merci", createdAt: new Date("2030-10-02T10:00:00Z"), recipientCount: 1 }, "Europe/Paris")).toContain("à 1 personne.")
+    expect(lastMessageSentence(textsOf("eventHome"), { subject: "Merci", createdAt: new Date("2030-10-02T10:00:00Z"), recipientCount: 1 }, "Europe/Paris")).toContain("à 1 personne.")
   })
 })
 

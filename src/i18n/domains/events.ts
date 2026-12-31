@@ -15,6 +15,7 @@ import eventLog from "../../../messages/fr/events/event-log.json"
 import eventPreview from "../../../messages/fr/events/event-preview.json"
 import eventReview from "../../../messages/fr/events/event-review.json"
 import eventSettings from "../../../messages/fr/events/event-settings.json"
+import eventSteps from "../../../messages/fr/events/event-steps.json"
 import eventWizard from "../../../messages/fr/events/event-wizard.json"
 import infoPages from "../../../messages/fr/events/info-pages.json"
 import mapPosition from "../../../messages/fr/events/map-position.json"
@@ -38,6 +39,7 @@ export const eventsViews = {
   eventPreview,
   eventReview,
   eventSettings,
+  eventSteps,
   eventWizard,
   infoPages,
   mapPosition,

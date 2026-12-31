@@ -34,7 +34,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const { id } = await params
 
   const now = new Date()
-  const loaded = await loadReviewChecks(ctx.db, id, now)
+  const loaded = await loadReviewChecks(t, ctx.db, id, now)
   if (!loaded) notFound()
   const { event, checks } = loaded
   const ready = canPublish(checks)

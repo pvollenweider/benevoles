@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { z } from "zod"
 import { generateRecurrence, recurrenceProblem, type HolidayCalendar, type MonthWeek, type RecurrenceInput, type Weekday } from "./shift-recurrence"
 import { civilDateSchema } from "./civil-date"
@@ -413,46 +414,47 @@ function duplicatedQuestions(questions: NonNullable<DuplicableEvent["questions"]
  */
 export type DuplicateCounts = { shifts: number; pages: number; leaders: number; leadersLeftOut?: number; leftOutSectors?: number; hasSettings: boolean }
 
-/** Why leaders are left out: the wording of #1010 unless some lead an archived sector (#1169). */
-const leftOutReason = (c: DuplicateCounts, many: boolean) => (c.leftOutSectors ?? 0) > 0
-  ? (many ? "de postes ou de secteurs qui ne sont plus actifs" : "d'un poste ou d'un secteur qui n'est plus actif")
-  : (many ? "de postes aux créneaux tous annulés" : "d'un poste aux créneaux tous annulés")
+type Texts = ReturnType<typeof useTranslations<"duplicateEvent">>
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
-
-/** The summary's line when the copy keeps the original's dates. */
-export const SAME_DATES = "Mêmes dates que l'original."
+/** A line of the summary; `about` tells apart the dates line and the leaders' one, whatever the language. */
+export type SummaryLine = { about: "shifts" | "dates" | "pages" | "leaders" | "settings" | "never"; text: string }
 
 /** The lines of the summary shown before creating: what follows, what doesn't, and by how much dates move. */
-export function duplicateSummary(counts: DuplicateCounts, copy: CopyChoices, offsetDays: number): string[] {
-  const lines: string[] = []
-  if (copy.shifts && counts.shifts > 0) lines.push(`${n(counts.shifts, "créneau copié", "créneaux copiés")}, rouverts et sans inscriptions.`)
-  else lines.push("Aucun créneau : la copie démarre vide.")
-  if (offsetDays !== 0) lines.push(`Toutes les dates décalées de ${offsetDays > 0 ? "+" : ""}${n(offsetDays, "jour", "jours")}.`)
-  else lines.push(SAME_DATES)
-  if (copy.pages && counts.pages > 0) lines.push(n(counts.pages, "page personnalisée copiée.", "pages personnalisées copiées."))
-  if (copy.leaders && counts.leaders > 0) lines.push(`${n(counts.leaders, "responsable de secteur repris", "responsables de secteur repris")} : chacun reçoit un email avec son lien pour la copie.`)
-  else if (copy.leaders && (counts.leadersLeftOut ?? 0) > 0) lines.push((counts.leftOutSectors ?? 0) > 0 ? "Aucun responsable repris : leur poste ou leur secteur n'est plus actif." : "Aucun responsable de secteur repris : tous les créneaux de leur poste sont annulés.")
-  lines.push(copy.settings ? "Messages et paramètres d'inscription copiés." : "Messages et paramètres d'inscription remis à zéro.")
-  lines.push("Les inscriptions et les jalons ne sont jamais copiés. La copie est un brouillon.")
+export function duplicateSummary(t: Texts, counts: DuplicateCounts, copy: CopyChoices, offsetDays: number): SummaryLine[] {
+  const lines: SummaryLine[] = [
+    { about: "shifts", text: copy.shifts && counts.shifts > 0 ? t("summary.shifts", { count: counts.shifts }) : t("summary.noShift") },
+    // « +7 jours ». Back in time the noun stays singular, as it always did (« -7 jour »).
+    { about: "dates", text: offsetDays === 0 ? t("summary.sameDates") : t("summary.moved", { offset: `${offsetDays > 0 ? "+" : ""}${offsetDays}`, count: Math.max(1, offsetDays) }) },
+  ]
+  if (copy.pages && counts.pages > 0) lines.push({ about: "pages", text: t("summary.pages", { count: counts.pages }) })
+  if (copy.leaders && counts.leaders > 0) lines.push({ about: "leaders", text: t("summary.leaders", { count: counts.leaders }) })
+  else if (copy.leaders && (counts.leadersLeftOut ?? 0) > 0) lines.push({ about: "leaders", text: t((counts.leftOutSectors ?? 0) > 0 ? "summary.noLeaderActive" : "summary.noLeaderCancelled") })
+  lines.push({ about: "settings", text: t(copy.settings ? "summary.settings" : "summary.settingsReset") })
+  lines.push({ about: "never", text: t("summary.never") })
   return lines
 }
 
-/** The hint of the « Les responsables de secteur » choice: who follows, and who doesn't (#1010). */
-export function leadersChoiceHint(c: DuplicateCounts): string {
+/**
+ * The hint of the « Les responsables de secteur » choice: who follows, and who doesn't (#1010). The
+ * reason is the wording of #1010 unless some lead an archived sector (#1169).
+ */
+export function leadersChoiceHint(t: Texts, c: DuplicateCounts): string {
   const out = c.leadersLeftOut ?? 0
-  const leftOut = out === 0 ? "" : out > 1 ? `${out} autres, ${leftOutReason(c, true)}, ne sont pas repris.` : `1 autre, ${leftOutReason(c, false)}, n'est pas repris.`
-  if (c.leaders > 0) return `${n(c.leaders, "responsable", "responsables")} : chacun reçoit tout de suite un email avec son lien pour la copie.${leftOut ? ` ${leftOut}` : ""}`
-  if (out > 0) return `Aucun responsable repris : ${out > 1 ? `${out} responsables, ${leftOutReason(c, true)}, ne sont pas repris.` : `1 responsable, ${leftOutReason(c, false)}, n'est pas repris.`}`
-  return "Aucun responsable sur l'événement d'origine."
+  const inactive = (c.leftOutSectors ?? 0) > 0
+  if (c.leaders > 0) {
+    const follow = t("choice.leaders.follow", { count: c.leaders })
+    return out > 0 ? `${follow} ${t(inactive ? "choice.leaders.othersInactive" : "choice.leaders.othersCancelled", { count: out })}` : follow
+  }
+  return out > 0 ? t(inactive ? "choice.leaders.noneInactive" : "choice.leaders.noneCancelled", { count: out }) : t("choice.leaders.none")
 }
 
 /**
  * What a screen reader hears when a choice or the date changes: the shifts and dates lines, and
  * the leaders' line when there is one, so checking them is heard with who follows (#1010).
  */
-export function summaryAnnouncement(lines: string[]): string {
-  return `Résumé mis à jour : ${[...lines.slice(0, 2), ...lines.slice(2).filter((l) => l.includes("responsable"))].join(" ")}`
+export function summaryAnnouncement(t: Texts, lines: SummaryLine[]): string {
+  const heard = lines.filter((l) => l.about === "shifts" || l.about === "dates" || l.about === "leaders")
+  return t("summary.updated", { lines: heard.map((l) => l.text).join(" ") })
 }
 
 const isRecurring = (s: DuplicableShift, source: DuplicableEvent) =>

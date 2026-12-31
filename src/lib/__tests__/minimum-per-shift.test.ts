@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { roleMinimumPlan } from "../shift-quick-edit"
 import { timelineBarDescription, timelineBarName, timelineBarPlaces } from "../shifts-admin"
@@ -72,7 +73,7 @@ describe("Dashboard « Ce qui demande votre attention »", () => {
   })
 
   it("names the shifts below their minimum and links to « Où manque-t-il du monde ? »", () => {
-    const [item] = attentionItems({ now, events: [ev([
+    const [item] = attentionItems(textsOf("attention"), { now, events: [ev([
       { date: day(1), capacity: 4, active: 1, minVolunteers: 2, roleName: "Bar" },
       { date: day(4), capacity: 4, active: 3, roleName: "Bar" },
     ])], offers: [] })
@@ -81,7 +82,7 @@ describe("Dashboard « Ce qui demande votre attention »", () => {
   })
 
   it("isn't urgent when the shifts of the next two days reached their minimum", () => {
-    const [item] = attentionItems({ now, events: [ev([{ date: day(1), capacity: 4, active: 2, minVolunteers: 2, roleName: "Bar" }])], offers: [] })
+    const [item] = attentionItems(textsOf("attention"), { now, events: [ev([{ date: day(1), capacity: 4, active: 2, minVolunteers: 2, roleName: "Bar" }])], offers: [] })
     expect(item).toMatchObject({ severity: "medium", href: "/admin/events/e1/shifts" })
     expect(item.message).toBe("1 créneau des 7 prochains jours n'est pas complet (2 places libres).")
   })

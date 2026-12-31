@@ -5,5 +5,10 @@
     "done": "<hidden>Étape {number}, faite : </hidden>{label}",
     "current": "<hidden>Étape {number}, en cours : </hidden>{label}",
     "next": "<hidden>Étape {number} : </hidden>{label}"
+  },
+  "names": {
+    "info": "Informations",
+    "shifts": "Postes et créneaux",
+    "review": "Vérification et publication"
   }
 }

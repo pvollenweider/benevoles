@@ -1,0 +1,29 @@
+{
+  "stage": {
+    "draft": "Brouillon",
+    "ready": "Prêt à publier",
+    "published": "Publié",
+    "finished": "Terminé",
+    "archived": "Archivé"
+  },
+  "needs": {
+    "shifts": "Aucun créneau : <link>ajoutez au moins un créneau</link> pour pouvoir publier.",
+    "confirmation": "Facultatif : la page d'inscription n'a pas de message de confirmation. <link>Ajouter un message de confirmation</link>",
+    "invite": "Aucun membre invité pour l'instant : <link>inviter des membres</link>, chacun reçoit son lien par email.",
+    "inviteMore": "{count} {count, plural, one {membre invité} other {membres invités}}. <link>Inviter d'autres membres</link>",
+    "archive": "L'événement est passé : archivez-le pour le clore (« L'archiver » dans « À traiter », ou « Autres actions » en haut, puis Archiver)."
+  },
+  "means": {
+    "draft": "Invisible pour les bénévoles, aucune inscription possible.",
+    "noReminder": "Aucun rappel n'est envoyé.",
+    "ready": "Toujours invisible pour les bénévoles : publiez pour ouvrir les inscriptions.",
+    "listed": "Visible sur la page publique de l'organisation, inscriptions ouvertes.",
+    "unlisted": "Accessible par son lien seulement (non répertorié), inscriptions ouvertes.",
+    "remindersOn": "Les rappels partent avant chaque créneau.",
+    "remindersOff": "Les rappels sont désactivés.",
+    "finished": "Toujours visible pour les bénévoles tant qu'il n'est pas archivé.",
+    "deleteLater": "La suppression définitive n'est possible qu'une fois archivé.",
+    "archived": "Invisible pour les bénévoles, inscriptions fermées, aucun rappel.",
+    "delete": "La suppression définitive est possible, en bas de ses paramètres."
+  }
+}
