@@ -11,8 +11,10 @@
 import { dateText } from "@/lib/dates"
 import { clockTime, ganttColumnWidths, normalizeName, toMin, toMinEnd } from "@/lib/gantt-utils"
 import { dayAxis, dayBands, shouldSplitDay } from "@/lib/day-sheet-bands"
-import { placesInWords } from "@/lib/staffing"
+import { frenchStaffingState } from "@/lib/staffing-answer"
+import { placesInWords } from "@/lib/staffing-text"
 import { groupedRoleOrder, groupRolesBySector, type SectorGroup, type SectorLike } from "@/lib/sectors"
+import { frenchSectors } from "@/lib/sectors-answer"
 
 // Re-exported for the printable sheets, which import it from here (#923); the implementation now
 // lives in gantt-utils so day-sheet-bands can use it without a circular import.
@@ -180,7 +182,7 @@ export function buildDayParts(
       `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}</span>`
     const overviewCell = (s: ShiftRow) => {
       const filled = s.registrations.length
-      return `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}, ${placesInWords(filled, s.capacity)}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
+      return `<span class="sr-only">de ${esc(clockTime(s.startTime))} à ${esc(clockTime(s.endTime))}, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
     }
     const bandCell = (s: ShiftRow) => {
       const filled = s.registrations.length
@@ -189,7 +191,7 @@ export function buildDayParts(
       // A partial shift carries its count after the names, on its own line: the dense note says
       // the counts are in the timeline, and the overview alone is not printed with the names.
       if (filled >= s.capacity) return timeSpan(s) + names
-      return `${timeSpan(s)}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(filled, s.capacity)}</span>`
+      return `${timeSpan(s)}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span>`
     }
 
     const tableFor = (startMin: number, endMin: number, tableShifts: ShiftRow[], caption: string, cellOf: (s: ShiftRow) => string, kind: "overview" | "band"): string => {
@@ -517,7 +519,7 @@ export function buildDayParts(
 
 /** The first row of a sector's body (#1147): its name across every column, heading the group. */
 function sectorHeaderRow(g: SectorGroup, columns: number): string {
-  const name = g.id === null ? esc(g.name) : `Secteur ${esc(g.name)}`
+  const name = g.name === null ? esc(frenchSectors("others")) : `Secteur ${esc(g.name)}`
   return `<tr class="sector-row"><th scope="rowgroup" colspan="${columns}" class="sector-cell">${name}</th></tr>`
 }
 

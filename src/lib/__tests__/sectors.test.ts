@@ -1,10 +1,8 @@
 import { describe, it, expect } from "vitest"
-import {
-  activeSectors, archiveSectorSentence, archivedSectors, firstSectorDecision, groupedRoleOrder, groupRolesBySector,
-  isSectorPermutation, managePostesLabel, MANAGE_POSTES_LABEL, MANAGE_SECTORS_POSTES_LABEL, moveSector, NO_SECTOR_LABEL, sectorName, sectorNameTaken, sectorsAdopted, sectorsManaged,
-  sectorsOptionOffered, sectorsSwitchDecision, sectorGroupKey, SECTORS_CLOSED_ERROR, SECTORS_LOCKED_ERROR,
-  SECTORS_NOT_ENABLED_ERROR,
-} from "../sectors"
+import { activeSectors, archivedSectors, firstSectorDecision, groupedRoleOrder, groupRolesBySector, isSectorPermutation, managePostesLabel, moveSector, sectorName, sectorNameTaken, sectorsAdopted, sectorsManaged, sectorsOptionOffered, sectorsSwitchDecision, sectorGroupKey, SECTORS_CLOSED_ERROR, SECTORS_LOCKED_ERROR, SECTORS_NOT_ENABLED_ERROR } from "../sectors"
+import { textsOf } from "@/i18n/testing"
+
+const tSectors = textsOf("sectors")
 
 // Sectors grouping postes (#1147): the option, its adoption lock rules, names and the grouping.
 const OFF = { sectorsEnabled: false, sectorsAdoptedAt: null }
@@ -29,16 +27,14 @@ describe("the event option", () => {
   })
 
   it("names the panel and its button « Gérer les secteurs et postes » once sectors are adopted, else « Gérer les postes »", () => {
-    expect(MANAGE_POSTES_LABEL).toBe("Gérer les postes")
-    expect(MANAGE_SECTORS_POSTES_LABEL).toBe("Gérer les secteurs et postes")
-    expect(managePostesLabel(OFF)).toBe(MANAGE_POSTES_LABEL)
+    expect(managePostesLabel(tSectors, OFF)).toBe("Gérer les postes")
     // The option on with no sector saved yet keeps the old name.
-    expect(managePostesLabel(ON)).toBe(MANAGE_POSTES_LABEL)
-    expect(managePostesLabel(null)).toBe(MANAGE_POSTES_LABEL)
-    expect(managePostesLabel(undefined)).toBe(MANAGE_POSTES_LABEL)
-    expect(managePostesLabel(ADOPTED)).toBe(MANAGE_SECTORS_POSTES_LABEL)
+    expect(managePostesLabel(tSectors, ON)).toBe("Gérer les postes")
+    expect(managePostesLabel(tSectors, null)).toBe("Gérer les postes")
+    expect(managePostesLabel(tSectors, undefined)).toBe("Gérer les postes")
+    expect(managePostesLabel(tSectors, ADOPTED)).toBe("Gérer les secteurs et postes")
     // Adoption stays even with the option flag off (every sector archived, BE06).
-    expect(managePostesLabel({ sectorsEnabled: false, sectorsAdoptedAt: new Date("2026-10-26T10:00:00Z") })).toBe(MANAGE_SECTORS_POSTES_LABEL)
+    expect(managePostesLabel(tSectors, { sectorsEnabled: false, sectorsAdoptedAt: new Date("2026-10-26T10:00:00Z") })).toBe("Gérer les secteurs et postes")
   })
 
   it("turns on only through the gate, and off only before the first sector (A02, A03)", () => {
@@ -115,7 +111,7 @@ describe("groupRolesBySector", () => {
       { id: "s-scene", name: "Scène", roles: ["Régie"] },
       { id: "s-parking", name: "Parking", roles: ["Parking Nord", "Parking Mairie"] },
       // An archived or unknown sector shows as « Autres postes ».
-      { id: null, name: NO_SECTOR_LABEL, roles: ["Bar", "Vestiaire", "Accueil"] },
+      { id: null, name: null, roles: ["Bar", "Vestiaire", "Accueil"] },
     ])
     expect(groupedRoleOrder(groups)).toEqual(["Régie", "Parking Nord", "Parking Mairie", "Bar", "Vestiaire", "Accueil"])
   })
@@ -136,7 +132,5 @@ describe("groupRolesBySector", () => {
   it("keys the groups and words the archive confirmation", () => {
     expect(sectorGroupKey({ id: "s" })).toBe("s")
     expect(sectorGroupKey({ id: null })).toBe("none")
-    expect(archiveSectorSentence("Parking", 0)).toBe("Le secteur « Parking » sera archivé. Vous pourrez le rétablir.")
-    expect(archiveSectorSentence("Parking", 3)).toContain("ses 3 postes passeront dans « Autres postes »")
   })
 })

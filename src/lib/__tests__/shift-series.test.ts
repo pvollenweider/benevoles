@@ -1,6 +1,14 @@
 import { describe, it, expect } from "vitest"
 import { addDays, describeSeries, generateShiftSeries, seriesProblem, SERIES_MAX_SHIFTS } from "../shift-series"
 import { fmtDuration } from "../signup-recap"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
+const tSeries = textsOf("shiftSeries")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 const times = (slots: { startTime: string; endTime: string }[]) => slots.map((s) => `${s.startTime}-${s.endTime}`)
 
@@ -36,23 +44,23 @@ describe("generateShiftSeries", () => {
 
 describe("seriesProblem", () => {
   const ok = { date: "2026-07-04", startTime: "10:00", endTime: "22:00", slotMinutes: 120 }
-  it("accepts a valid series", () => expect(seriesProblem(ok)).toBeNull())
-  it("refuses a slot shorter than the minimum", () => expect(seriesProblem({ ...ok, slotMinutes: 10 })).toMatch(/15 minutes/))
-  it("refuses a slot longer than the range", () => expect(seriesProblem({ ...ok, slotMinutes: 13 * 60 })).toMatch(/dépasse/))
-  it("refuses equal start and end", () => expect(seriesProblem({ ...ok, endTime: "10:00" })).toMatch(/différente/))
+  it("accepts a valid series", () => expect(said(seriesProblem(ok))).toBeNull())
+  it("refuses a slot shorter than the minimum", () => expect(said(seriesProblem({ ...ok, slotMinutes: 10 }))).toMatch(/15 minutes/))
+  it("refuses a slot longer than the range", () => expect(said(seriesProblem({ ...ok, slotMinutes: 13 * 60 }))).toMatch(/dépasse/))
+  it("refuses equal start and end", () => expect(said(seriesProblem({ ...ok, endTime: "10:00" }))).toMatch(/différente/))
   it("refuses a negative or huge break", () => {
-    expect(seriesProblem({ ...ok, breakMinutes: -5 })).toMatch(/pause/)
-    expect(seriesProblem({ ...ok, breakMinutes: 500 })).toMatch(/pause/)
+    expect(said(seriesProblem({ ...ok, breakMinutes: -5 }))).toMatch(/pause/)
+    expect(said(seriesProblem({ ...ok, breakMinutes: 500 }))).toMatch(/pause/)
   })
-  it("refuses more shifts than the cap", () => expect(seriesProblem({ ...ok, startTime: "00:00", endTime: "23:59", slotMinutes: 15 })).toMatch(/au plus 48/))
+  it("refuses more shifts than the cap", () => expect(said(seriesProblem({ ...ok, startTime: "00:00", endTime: "23:59", slotMinutes: 15 }))).toMatch(/au plus 48/))
 })
 
 describe("wording", () => {
   it("describes equal and uneven series", () => {
-    expect(describeSeries(generateShiftSeries({ date: "2026-07-04", startTime: "10:00", endTime: "22:00", slotMinutes: 120 }))).toBe("6 créneaux de 2 h")
-    expect(describeSeries(generateShiftSeries({ date: "2026-07-04", startTime: "09:00", endTime: "12:30", slotMinutes: 90 }))).toBe("3 créneaux de 1 h 30, le dernier de 30 min")
-    expect(describeSeries(generateShiftSeries({ date: "2026-07-04", startTime: "09:00", endTime: "10:00", slotMinutes: 60 }))).toBe("1 créneau de 1 h")
-    expect(describeSeries([])).toBe("Aucun créneau.")
+    expect(describeSeries(tSeries, generateShiftSeries({ date: "2026-07-04", startTime: "10:00", endTime: "22:00", slotMinutes: 120 }))).toBe("6 créneaux de 2 h")
+    expect(describeSeries(tSeries, generateShiftSeries({ date: "2026-07-04", startTime: "09:00", endTime: "12:30", slotMinutes: 90 }))).toBe("3 créneaux de 1 h 30, le dernier de 30 min")
+    expect(describeSeries(tSeries, generateShiftSeries({ date: "2026-07-04", startTime: "09:00", endTime: "10:00", slotMinutes: 60 }))).toBe("1 créneau de 1 h")
+    expect(describeSeries(tSeries, [])).toBe("Aucun créneau.")
   })
   it("formats durations", () => {
     expect(fmtDuration(45)).toBe("45 min")

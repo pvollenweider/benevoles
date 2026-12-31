@@ -33,7 +33,7 @@
     "poste": "Écrire à ce poste",
     "all": "Écrire aux bénévoles",
     "sector": "Écrire au secteur {sector}",
-    "others": "Écrire aux « {label} »"
+    "others": "Écrire aux « Autres postes »"
   },
   "addByHand": "+ Ajouter manuellement",
   "whoIsFree": "Voir qui est disponible pour ce créneau",
@@ -101,7 +101,10 @@
     "choose": "Sélectionner…",
     "all": "Tous les créneaux",
     "registered": "Déjà inscrit",
-    "overlap": "⚠ conflit"
+    "overlap": "⚠ conflit",
+    "conflict": "conflit",
+    "filled": "{count, plural, =0 {aucun inscrit} one {{count} inscrit} other {{count} inscrits}} sur {capacity}",
+    "chosen": "{date}, de {start} à {end}, {name}"
   },
   "title": "Inscriptions",
   "export": "Exporter les présences (CSV)",
@@ -150,5 +153,36 @@
       "modified": "{count, plural, one {{count} autre personne non modifiée : inscription modifiée entre-temps. Rechargez la page pour voir son état actuel.} other {{count} autres personnes non modifiées : inscriptions modifiées entre-temps. Rechargez la page pour voir leur état actuel.}}"
     }
   },
-  "archivedQuestion": "{label} (question retirée)"
+  "archivedQuestion": "{label} (question retirée)",
+  "said": {
+    "cancelled": "{count, plural, one {{count} bénévole retiré} other {{count} bénévoles retirés}}.",
+    "cancelledFailed": "{count, plural, one {{count} bénévole retiré} other {{count} bénévoles retirés}}, {failed, plural, one {{failed} échec} other {{failed} échecs}}.",
+    "held": "{count, plural, one {{count} bénévole sera retiré dans {seconds} secondes. « Annuler le retrait » pour le garder.} other {{count} bénévoles seront retirés dans {seconds} secondes. « Annuler le retrait » pour les garder.}}",
+    "undone": "{count, plural, one {Retrait annulé : le bénévole reste inscrit, aucun email envoyé.} other {Retrait annulé : les {count} bénévoles restent inscrits, aucun email envoyé.}}",
+    "leaders": "{count, plural, one {{count} responsable ajouté.} other {{count} responsables ajoutés.}}",
+    "failed": "{count, plural, one {{count} échec.} other {{count} échecs.}}",
+    "leadersIgnored": "{count, plural, one {{count} ignoré (pas d'email).} other {{count} ignorés (pas d'email).}}",
+    "shift": "{name}, {date}, de {start} à {end}",
+    "added": "Inscription de {person} ajoutée : {shift}.",
+    "addedMany": "Inscriptions de {person} ajoutées sur {count} créneaux : {shifts}.",
+    "outside": "Hors bénévolat.",
+    "resent": "{count, plural, one {Lien renvoyé à {count} bénévole} other {Lien renvoyé à {count} bénévoles}}.",
+    "resentFailed": "{count, plural, one {Lien renvoyé à {count} bénévole} other {Lien renvoyé à {count} bénévoles}}, {failed, plural, one {{failed} échec} other {{failed} échecs}}.",
+    "listed": "{count, plural, one {{count} inscription affichée} other {{count} inscriptions affichées}}",
+    "outsideNone": "{count, plural, one {Rien n'a changé : cette inscription a été modifiée entre-temps. Rechargez la page pour voir son état actuel.} other {Rien n'a changé : ces inscriptions ont été modifiées entre-temps. Rechargez la page pour voir leur état actuel.}}",
+    "outsideOn": "{count, plural, one {{count} inscription marquée hors bénévolat.} other {{count} inscriptions marquées hors bénévolat.}}",
+    "outsideOff": "{count, plural, one {{count} inscription comptée comme bénévolat.} other {{count} inscriptions comptées comme bénévolat.}}",
+    "outsideLeft": "{count, plural, one {{count} autre inscription non modifiée. Rechargez la page pour voir son état actuel.} other {{count} autres inscriptions non modifiées. Rechargez la page pour voir leur état actuel.}}"
+  },
+  "summary": {
+    "active": "{count, plural, =0 {Aucune inscription active} one {{count} inscription active} other {{count} inscriptions actives}}",
+    "unconfirmed": "{count} en attente de confirmation par email",
+    "waiting": "{count} en liste d'attente",
+    "requested": "{count, plural, one {{count} demande à traiter} other {{count} demandes à traiter}}"
+  },
+  "charter": {
+    "plain": "Convention acceptée le {day} à {time}",
+    "current": "Convention acceptée le {day} à {time} (version en vigueur)",
+    "previous": "Convention acceptée le {day} à {time} (version précédente, empreinte {hash})"
+  }
 }

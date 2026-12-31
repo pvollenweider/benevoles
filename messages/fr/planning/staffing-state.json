@@ -1,0 +1,8 @@
+{
+  "below": "sous le minimum ({min})",
+  "spokenBelow": "sous le minimum de {min}",
+  "reached": "minimum atteint",
+  "full": "complet",
+  "registered": "{count, plural, one {{count} inscrit} other {{count} inscrits}} sur {capacity}",
+  "places": "{count, plural, one {{count} inscrit} other {{count} inscrits}} sur {capacity, plural, one {{capacity} place} other {{capacity} places}}"
+}

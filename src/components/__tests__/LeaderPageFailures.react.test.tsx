@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 
 // The leader's page (#1593): only a 404 says the link is dead. Too many attempts, a server error
 // and a lost connection each have their own heading and a « Réessayer » button.

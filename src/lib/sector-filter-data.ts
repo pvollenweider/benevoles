@@ -9,15 +9,15 @@
 
 import type { OrgScopedPrisma } from "./prisma-org"
 import { posteSectorsOf } from "./leader-scope"
-import { sectorsAdopted } from "./sectors"
-import { ALL_SECTORS, SECTOR_FILTER_PARAM, parseSectorFilter, postesInSectorFilter, sectorFilterOptions, shiftSectorWhere, registrationSectorWhere, type SectorFilter, type SectorFilterOption } from "./sector-filter"
+import { sectorsAdopted, type SectorLike } from "./sectors"
+import { ALL_SECTORS, SECTOR_FILTER_PARAM, parseSectorFilter, postesInSectorFilter, shiftSectorWhere, registrationSectorWhere, type SectorFilter } from "./sector-filter"
 
 export type SectorFilterState = {
   /** Whether the event adopted sectors: the filter is offered only then. */
   offered: boolean
   filter: SectorFilter
-  /** The select's choices; empty when not offered. */
-  options: SectorFilterOption[]
+  /** The event's sectors, for the select's choices (sectorFilterOptions); empty when not offered. */
+  sectors: SectorLike[]
   /** The postes kept, or null for « Tous les secteurs ». */
   postes: string[] | null
   /** The condition to AND into a Shift `where` (`{}` when not filtered). */
@@ -26,7 +26,7 @@ export type SectorFilterState = {
   registrationWhere: { shift?: { roleName: { in: string[] } } }
 }
 
-export const UNFILTERED: SectorFilterState = { offered: false, filter: ALL_SECTORS, options: [], postes: null, shiftWhere: {}, registrationWhere: {} }
+export const UNFILTERED: SectorFilterState = { offered: false, filter: ALL_SECTORS, sectors: [], postes: null, shiftWhere: {}, registrationWhere: {} }
 
 /**
  * The filter `raw` (the `secteur` search param) asks for, on the event `eventId`. Null when the
@@ -45,15 +45,15 @@ export async function loadSectorFilter(db: OrgScopedPrisma, eventId: string, raw
   if (!event) return null
   if (!sectorsAdopted(event)) return UNFILTERED
   const filter = parseSectorFilter(raw, event, event.sectors)
-  const options = sectorFilterOptions(event.sectors)
-  if (filter.kind === "all") return { offered: true, filter, options, postes: null, shiftWhere: {}, registrationWhere: {} }
+  const { sectors } = event
+  if (filter.kind === "all") return { offered: true, filter, sectors, postes: null, shiftWhere: {}, registrationWhere: {} }
   const liveShifts = await db.shift.findMany({
     where: { eventId, status: { not: "cancelled" } },
     select: { roleName: true, sectorId: true, updatedAt: true },
   })
   const { sectorOf, activeSectorIds } = posteSectorsOf(liveShifts, event.sectors)
   const postes = postesInSectorFilter(filter, sectorOf, activeSectorIds)
-  return { offered: true, filter, options, postes, shiftWhere: shiftSectorWhere(postes), registrationWhere: registrationSectorWhere(postes) }
+  return { offered: true, filter, sectors, postes, shiftWhere: shiftSectorWhere(postes), registrationWhere: registrationSectorWhere(postes) }
 }
 
 /**

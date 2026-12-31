@@ -8,7 +8,7 @@ import { render, screen, fireEvent, cleanup, within, waitFor, act } from "@/i18n
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }))
 
 import RegistrationsManager from "../admin/RegistrationsManager"
-import { heldAnnouncement } from "@/lib/registrations-list"
+import { textsOf } from "@/i18n/testing"
 import { UNDO_MS } from "@/lib/use-delayed-action"
 
 // The registrations page's table and shift filter, as assistive technologies see them (#555).
@@ -106,7 +106,7 @@ describe("RegistrationsManager — count announcements", () => {
     fireEvent.click(screen.getByLabelText(/^Sélectionner l'inscription de Alice Martin, /))
     fireEvent.click(screen.getByRole("button", { name: "Retirer de leur créneau (1)" }))
     fireEvent.click(screen.getByRole("button", { name: "Retirer" }))
-    await waitFor(() => expect(outcome().textContent).toBe(heldAnnouncement(1, UNDO_MS / 1000)))
+    await waitFor(() => expect(outcome().textContent).toBe(textsOf("registrationList")("said.held", { count: 1, seconds: UNDO_MS / 1000 })))
     expect(hiddenCount()).toHaveTextContent("1 inscription affichée")
     expect(screen.queryByText("Alice Martin")).toBeNull()
   })
@@ -136,7 +136,7 @@ describe("RegistrationsManager — count announcements", () => {
     fireEvent.click(screen.getByLabelText(/^Sélectionner l'inscription de Alice Martin, /))
     fireEvent.click(screen.getByRole("button", { name: "Retirer de leur créneau (1)" }))
     fireEvent.click(screen.getByRole("button", { name: "Retirer" }))
-    await waitFor(() => expect(outcome().textContent).toBe(heldAnnouncement(1, UNDO_MS / 1000)))
+    await waitFor(() => expect(outcome().textContent).toBe(textsOf("registrationList")("said.held", { count: 1, seconds: UNDO_MS / 1000 })))
     expect(outcome().textContent).not.toMatch(/affichée/)
     expect(hiddenCount()).toHaveTextContent("0 inscription affichée")
   })

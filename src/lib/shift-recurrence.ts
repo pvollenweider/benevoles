@@ -3,6 +3,7 @@
 
 import { addDays, generateShiftSeries, seriesProblem, type SeriesSlot } from "./shift-series"
 import { toMin, toMinEnd } from "./gantt-utils"
+import { shiftProblem, type ShiftProblem } from "./shift-problems"
 
 /**
  * Recurring permanences (#866): « every Wednesday 14:00–17:00 until June » described once gives
@@ -33,11 +34,7 @@ export const WEEKDAYS: { value: Weekday; label: string; short: string }[] = [
  * observe; cantonal holidays are not covered, they go in the closures).
  */
 export type HolidayCalendar = "none" | "FR" | "CH"
-export const HOLIDAY_CALENDARS: { value: HolidayCalendar; label: string }[] = [
-  { value: "none", label: "Aucun" },
-  { value: "FR", label: "France (jours fériés nationaux)" },
-  { value: "CH", label: "Suisse (jours fériés communs à la plupart des cantons)" },
-]
+export const HOLIDAY_CALENDARS: HolidayCalendar[] = ["none", "FR", "CH"]
 
 /**
  * Position of a weekday in its month (#1920): 1 to 4 for the 1st to 4th, -1 for the last. A « 5th »
@@ -75,7 +72,8 @@ export type RecurrenceInput = {
   closures: string[]
 }
 
-export type SkippedDate = { date: string; reason: string }
+/** A date left out: a public holiday, or a closure (null). */
+export type SkippedDate = { date: string; holiday: Holiday | null }
 export type RecurrenceShift = SeriesSlot & { /** The day the permanence belongs to (a shift past midnight keeps it). */ day: string }
 
 /** ISO weekday of a "YYYY-MM-DD" date. */
@@ -112,33 +110,49 @@ export function easterSunday(year: number): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
 }
 
-/** The public holidays of a calendar for one year, date → name. */
-export function publicHolidays(calendar: HolidayCalendar, year: number): Map<string, string> {
-  const out = new Map<string, string>()
+/** A public holiday; its name is in the catalogue (`shiftRepeat.holidays`). */
+export type Holiday =
+  | "newYear"
+  | "easterMonday"
+  | "labourDay"
+  | "victory1945"
+  | "ascension"
+  | "whitMonday"
+  | "nationalDay"
+  | "assumption"
+  | "allSaints"
+  | "armistice1918"
+  | "christmas"
+  | "goodFriday"
+  | "saintStephen"
+
+/** The public holidays of a calendar for one year, date → holiday. */
+export function publicHolidays(calendar: HolidayCalendar, year: number): Map<string, Holiday> {
+  const out = new Map<string, Holiday>()
   if (calendar === "none") return out
-  const fixed = (md: string, name: string) => out.set(`${year}-${md}`, name)
+  const fixed = (md: string, name: Holiday) => out.set(`${year}-${md}`, name)
   const easter = easterSunday(year)
-  const fromEaster = (days: number, name: string) => out.set(addDays(easter, days), name)
-  fixed("01-01", "Nouvel an")
+  const fromEaster = (days: number, name: Holiday) => out.set(addDays(easter, days), name)
+  fixed("01-01", "newYear")
   if (calendar === "FR") {
-    fromEaster(1, "Lundi de Pâques")
-    fixed("05-01", "Fête du travail")
-    fixed("05-08", "Victoire 1945")
-    fromEaster(39, "Ascension")
-    fromEaster(50, "Lundi de Pentecôte")
-    fixed("07-14", "Fête nationale")
-    fixed("08-15", "Assomption")
-    fixed("11-01", "Toussaint")
-    fixed("11-11", "Armistice 1918")
-    fixed("12-25", "Noël")
+    fromEaster(1, "easterMonday")
+    fixed("05-01", "labourDay")
+    fixed("05-08", "victory1945")
+    fromEaster(39, "ascension")
+    fromEaster(50, "whitMonday")
+    fixed("07-14", "nationalDay")
+    fixed("08-15", "assumption")
+    fixed("11-01", "allSaints")
+    fixed("11-11", "armistice1918")
+    fixed("12-25", "christmas")
   } else {
-    fromEaster(-2, "Vendredi saint")
-    fromEaster(1, "Lundi de Pâques")
-    fromEaster(39, "Ascension")
-    fromEaster(50, "Lundi de Pentecôte")
-    fixed("08-01", "Fête nationale")
-    fixed("12-25", "Noël")
-    fixed("12-26", "Saint-Étienne")
+    fromEaster(-2, "goodFriday")
+    fromEaster(1, "easterMonday")
+    fromEaster(39, "ascension")
+    fromEaster(50, "whitMonday")
+    fixed("08-01", "nationalDay")
+    fixed("12-25", "christmas")
+    fixed("12-26", "saintStephen")
   }
   return out
 }
@@ -165,7 +179,7 @@ export function recurrenceDays(input: Pick<RecurrenceInput, "from" | "until" | "
   const closures = new Set(input.closures)
   const firstMonday = mondayOf(input.from)
   const monthly = (input.monthWeeks?.length ?? 0) > 0
-  const holidays = new Map<number, Map<string, string>>()
+  const holidays = new Map<number, Map<string, Holiday>>()
   const holidayOf = (date: string) => {
     const year = Number(date.slice(0, 4))
     if (!holidays.has(year)) holidays.set(year, publicHolidays(input.holidays, year))
@@ -178,8 +192,8 @@ export function recurrenceDays(input: Pick<RecurrenceInput, "from" | "until" | "
       if (!isAtMonthWeek(date, input.monthWeeks!)) continue
     } else if (input.everyWeeks === 2 && Math.floor(daysBetween(firstMonday, date) / 7) % 2 === 1) continue
     const holiday = holidayOf(date)
-    if (holiday) { skipped.push({ date, reason: `jour férié (${holiday})` }); continue }
-    if (closures.has(date)) { skipped.push({ date, reason: "fermeture" }); continue }
+    if (holiday) { skipped.push({ date, holiday }); continue }
+    if (closures.has(date)) { skipped.push({ date, holiday: null }); continue }
     days.push(date)
   }
   return { days, skipped }
@@ -201,31 +215,31 @@ export function generateRecurrence(input: RecurrenceInput): { shifts: Recurrence
 /** The field a problem is about, so the form can focus it; null: the rule as a whole (the summary). */
 export type RecurrenceField = "from" | "until" | "weekdays" | "monthWeeks" | "startTime" | "closures"
 
-export type RecurrenceIssue = { message: string; field: RecurrenceField | null }
+export type RecurrenceIssue = { problem: ShiftProblem; field: RecurrenceField | null }
 
 /** Why a rule can't be created, and which field to fix (the form focuses it); null when it can. */
 export function recurrenceIssue(input: RecurrenceInput, eventPeriod?: { start: string; end: string }): RecurrenceIssue | null {
-  if (!DATE_RE.test(input.from)) return { message: "Indiquez la date de début et la date de fin.", field: "from" }
-  if (!DATE_RE.test(input.until)) return { message: "Indiquez la date de début et la date de fin.", field: "until" }
-  if (input.until < input.from) return { message: "La date de fin est avant la date de début.", field: "until" }
+  if (!DATE_RE.test(input.from)) return { problem: shiftProblem("periodNeeded"), field: "from" }
+  if (!DATE_RE.test(input.until)) return { problem: shiftProblem("periodNeeded"), field: "until" }
+  if (input.until < input.from) return { problem: shiftProblem("periodOrder"), field: "until" }
   if (eventPeriod && (input.from < eventPeriod.start || input.until > eventPeriod.end))
-    return { message: "Les dates doivent rester dans la période de l'événement.", field: input.from < eventPeriod.start ? "from" : "until" }
+    return { problem: shiftProblem("outsideEvent"), field: input.from < eventPeriod.start ? "from" : "until" }
   // Longer than the loop's cap: the dates after it would be left out without a word (#1801).
   if (daysBetween(input.from, input.until) >= RECURRENCE_MAX_DAYS)
-    return { message: `La période dépasse ${RECURRENCE_MAX_DAYS} jours : raccourcissez-la ou créez une deuxième répétition.`, field: "until" }
-  if (input.weekdays.length === 0) return { message: "Choisissez au moins un jour de la semaine.", field: "weekdays" }
-  if (input.monthWeeks?.some((m) => !MONTH_WEEK_VALUES.has(m))) return { message: "Choisissez la place du jour dans le mois : 1er, 2e, 3e, 4e ou dernier.", field: "monthWeeks" }
-  if (input.closures.some((d) => !DATE_RE.test(d))) return { message: "Une date de fermeture n'est pas valide.", field: "closures" }
+    return { problem: shiftProblem("periodMax", { max: RECURRENCE_MAX_DAYS }), field: "until" }
+  if (input.weekdays.length === 0) return { problem: shiftProblem("weekdayNeeded"), field: "weekdays" }
+  if (input.monthWeeks?.some((m) => !MONTH_WEEK_VALUES.has(m))) return { problem: shiftProblem("monthWeek"), field: "monthWeeks" }
+  if (input.closures.some((d) => !DATE_RE.test(d))) return { problem: shiftProblem("closure"), field: "closures" }
   const series = seriesProblem({ date: input.from, startTime: input.startTime, endTime: input.endTime, slotMinutes: input.slotMinutes, breakMinutes: input.breakMinutes })
-  if (series) return { message: series, field: "startTime" }
+  if (series) return { problem: series, field: "startTime" }
   const { shifts } = generateRecurrence(input)
-  if (shifts.length === 0) return { message: "Aucune date ne correspond : vérifiez les jours et la période.", field: null }
-  if (shifts.length > RECURRENCE_MAX_SHIFTS) return { message: `Cette répétition créerait ${shifts.length} créneaux ; le maximum est de ${RECURRENCE_MAX_SHIFTS}. Raccourcissez la période ou espacez les créneaux.`, field: null }
+  if (shifts.length === 0) return { problem: shiftProblem("noDate"), field: null }
+  if (shifts.length > RECURRENCE_MAX_SHIFTS) return { problem: shiftProblem("repeatMax", { count: shifts.length, max: RECURRENCE_MAX_SHIFTS }), field: null }
   return null
 }
 
-export function recurrenceProblem(input: RecurrenceInput, eventPeriod?: { start: string; end: string }): string | null {
-  return recurrenceIssue(input, eventPeriod)?.message ?? null
+export function recurrenceProblem(input: RecurrenceInput, eventPeriod?: { start: string; end: string }): ShiftProblem | null {
+  return recurrenceIssue(input, eventPeriod)?.problem ?? null
 }
 
 /** « de 14:00 à 18:00 »: an en dash range is often read « 14 heures 18 heures ». */
@@ -303,28 +317,27 @@ export function planChange(
   shifts: RuleShift[],
   from: string,
   change: RuleChange,
-): { update: string[]; problem: string | null; tooSmall: RuleShift[] } {
+): { update: string[]; problem: ShiftProblem | null; tooSmall: RuleShift[] } {
   const affected = shifts.filter((s) => live(s, from))
   const changesTime = change.startTime !== undefined || change.endTime !== undefined
   const none = { update: [] as string[], tooSmall: [] as RuleShift[] }
-  if (!changesTime && change.capacity === undefined) return { ...none, problem: "Rien à modifier." }
-  if (affected.length === 0) return { ...none, problem: "Aucune date de cette permanence à partir de ce jour." }
+  if (!changesTime && change.capacity === undefined) return { ...none, problem: shiftProblem("nothingToChange") }
+  if (affected.length === 0) return { ...none, problem: shiftProblem("noDateLeft") }
   if (changesTime) {
     const range = toMinEnd(rule.endTime, rule.startTime) - toMin(rule.startTime)
-    if (rule.slotMinutes !== range) return { ...none, problem: "Les horaires ne se modifient d'un coup que pour une permanence d'un seul créneau par jour : modifiez chaque créneau séparément." }
+    if (rule.slotMinutes !== range) return { ...none, problem: shiftProblem("severalSlots") }
     const start = change.startTime ?? rule.startTime
     const end = change.endTime ?? rule.endTime
-    if (start === end) return { ...none, problem: "L'heure de fin doit être différente de l'heure de début." }
+    if (start === end) return { ...none, problem: shiftProblem("sameTimes") }
   }
   if (change.capacity !== undefined) {
-    if (!Number.isInteger(change.capacity) || change.capacity < 1) return { ...none, problem: "Indiquez au moins une personne par créneau." }
+    if (!Number.isInteger(change.capacity) || change.capacity < 1) return { ...none, problem: shiftProblem("capacityMin") }
     const tooSmall = affected.filter((s) => s.committed > change.capacity!)
-    if (tooSmall.length > 0) return { update: [], tooSmall, problem: `Plus de ${change.capacity} personne${change.capacity > 1 ? "s sont" : " est"} déjà inscrite${change.capacity > 1 ? "s" : ""} sur ${tooSmall.length} date${tooSmall.length > 1 ? "s" : ""}.` }
+    if (tooSmall.length > 0) return { update: [], tooSmall, problem: shiftProblem("moreRegistered", { capacity: change.capacity, count: tooSmall.length }) }
     // Places under a date's minimum of people (#949): its minimum is lowered first, on that date.
     const belowMin = affected.filter((s) => s.minVolunteers != null && s.minVolunteers > change.capacity!)
     if (belowMin.length > 0) {
-      const n = belowMin.length
-      return { ...none, problem: `Sur ${n} date${n > 1 ? "s" : ""}, le minimum de personnes dépasserait ${change.capacity} place${change.capacity > 1 ? "s" : ""} : baissez d'abord le minimum de ${n > 1 ? "ces créneaux" : "ce créneau"}.` }
+      return { ...none, problem: shiftProblem("minimumOnDates", { count: belowMin.length, capacity: change.capacity }) }
     }
   }
   return { update: affected.map((s) => s.id), problem: null, tooSmall: [] }

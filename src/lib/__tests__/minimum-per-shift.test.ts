@@ -1,13 +1,21 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { roleMinimumPlan } from "../shift-quick-edit"
-import { timelineBarDescription, timelineBarName, timelineBarPlaces } from "../shifts-admin"
 import { attentionItems, type AttentionEvent } from "../attention"
 import { eventSummary } from "../event-summary"
 import { effectifCell, minimumLegend, type SheetShift } from "../print-sheets"
 import { planChange, type RuleShift } from "../shift-recurrence"
 import { copiedShift, duplicatedRecurrences, type DuplicableEvent, type DuplicableShift } from "../event-duplicate"
 import { templateToEvent, type EventTemplate } from "../event-templates"
+import { timelineBarDescription, timelineBarName, timelineBarPlaces } from "../timeline-bar"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+
+const tFields = textsOf("shiftFields")
+const tState = textsOf("staffingState")
+const tBar = textsOf("shiftTimeline")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 // Minimum per shift (#949) wherever a shift's places are shown or copied. Each surface without a
 // minimum keeps its existing tests; these are the cases with one.
@@ -29,14 +37,14 @@ describe("roleMinimumPlan (« Appliquer à tout le poste »)", () => {
   })
 
   it("refuses, updating nothing, a minimum above a shift's places", () => {
-    expect(roleMinimumPlan(shifts, 5)).toEqual({ updates: [], problem: "Sur 2 créneaux du poste, le minimum dépasserait les places : baissez d'abord le minimum." })
-    expect(roleMinimumPlan(shifts, 0).problem).toMatch(/au moins 1 personne/)
+    expect(roleMinimumPlan(shifts, 5)).toEqual({ updates: [], problem: { code: "minimumOnShifts", values: { count: 2 } } })
+    expect(said(roleMinimumPlan(shifts, 0).problem)).toMatch(/au moins 1 personne/)
   })
 
   it("refuses places under a shift's own minimum until the minimum is lowered", () => {
     const lowered = shifts.map((s) => ({ ...s, capacity: 2 }))
-    expect(roleMinimumPlan(lowered, undefined).problem).toBe("Sur 1 créneau du poste, le minimum dépasserait les places : baissez d'abord le minimum.")
-    expect(roleMinimumPlan(lowered, 2).problem).toBeNull()
+    expect(said(roleMinimumPlan(lowered, undefined).problem)).toBe("Sur 1 créneau du poste, le minimum dépasserait les places : baissez d'abord le minimum.")
+    expect(said(roleMinimumPlan(lowered, 2).problem)).toBeNull()
   })
 })
 
@@ -44,24 +52,24 @@ describe("Frise bars", () => {
   const bar = { roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", capacity: 4 }
 
   it("show the state against the minimum in place of the free spots", () => {
-    expect(timelineBarPlaces({ ...bar, registrationCount: 1, minVolunteers: 2 })).toBe("1/4 inscrit · sous le minimum (2)")
-    expect(timelineBarPlaces({ ...bar, registrationCount: 2, minVolunteers: 2 })).toBe("2/4 inscrits · minimum atteint")
-    expect(timelineBarPlaces({ ...bar, registrationCount: 4, minVolunteers: 2 })).toBe("4/4 inscrits · Complet")
-    expect(timelineBarPlaces({ ...bar, registrationCount: 1, minVolunteers: 2, minAge: 18 })).toBe("18 ans min. · 1/4 inscrit · sous le minimum (2)")
+    expect(timelineBarPlaces(tBar, tState, { ...bar, registrationCount: 1, minVolunteers: 2 })).toBe("1/4 inscrit · sous le minimum (2)")
+    expect(timelineBarPlaces(tBar, tState, { ...bar, registrationCount: 2, minVolunteers: 2 })).toBe("2/4 inscrits · minimum atteint")
+    expect(timelineBarPlaces(tBar, tState, { ...bar, registrationCount: 4, minVolunteers: 2 })).toBe("4/4 inscrits · Complet")
+    expect(timelineBarPlaces(tBar, tState, { ...bar, registrationCount: 1, minVolunteers: 2, minAge: 18 })).toBe("18 ans min. · 1/4 inscrit · sous le minimum (2)")
   })
 
   it("are unchanged without a minimum", () => {
-    expect(timelineBarPlaces({ ...bar, registrationCount: 1 })).toBe("1/4 inscrit · 3 libres")
-    expect(timelineBarPlaces({ ...bar, registrationCount: 1, minVolunteers: null })).toBe("1/4 inscrit · 3 libres")
+    expect(timelineBarPlaces(tBar, tState, { ...bar, registrationCount: 1 })).toBe("1/4 inscrit · 3 libres")
+    expect(timelineBarPlaces(tBar, tState, { ...bar, registrationCount: 1, minVolunteers: null })).toBe("1/4 inscrit · 3 libres")
   })
 
   it("show their visible text in their name, in words in their description", () => {
-    expect(timelineBarName({ ...bar, registrationCount: 1, minVolunteers: 2 })).toBe("Bar, 10h–12h, 1/4 inscrit, sous le minimum (2), modifier")
-    expect(timelineBarName({ ...bar, registrationCount: 3, minVolunteers: 2 })).toBe("Bar, 10h–12h, 3/4 inscrits, minimum atteint, modifier")
-    expect(timelineBarName({ ...bar, registrationCount: 4, minVolunteers: 2 })).toBe("Bar, 10h–12h, 4/4 inscrits, Complet, modifier")
-    expect(timelineBarDescription({ ...bar, registrationCount: 1, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 1 inscrit sur 4, sous le minimum de 2")
-    expect(timelineBarDescription({ ...bar, registrationCount: 3, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 3 inscrits sur 4, minimum atteint")
-    expect(timelineBarDescription({ ...bar, registrationCount: 4, minVolunteers: 2 }, true)).toBe("de 10h à 12h, 4 inscrits sur 4, complet")
+    expect(timelineBarName(tBar, tState, { ...bar, registrationCount: 1, minVolunteers: 2 })).toBe("Bar, 10h–12h, 1/4 inscrit, sous le minimum (2), modifier")
+    expect(timelineBarName(tBar, tState, { ...bar, registrationCount: 3, minVolunteers: 2 })).toBe("Bar, 10h–12h, 3/4 inscrits, minimum atteint, modifier")
+    expect(timelineBarName(tBar, tState, { ...bar, registrationCount: 4, minVolunteers: 2 })).toBe("Bar, 10h–12h, 4/4 inscrits, Complet, modifier")
+    expect(timelineBarDescription(tBar, tState, { ...bar, registrationCount: 1, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 1 inscrit sur 4, sous le minimum de 2")
+    expect(timelineBarDescription(tBar, tState, { ...bar, registrationCount: 3, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 3 inscrits sur 4, minimum atteint")
+    expect(timelineBarDescription(tBar, tState, { ...bar, registrationCount: 4, minVolunteers: 2 }, true)).toBe("de 10h à 12h, 4 inscrits sur 4, complet")
   })
 })
 
@@ -127,9 +135,9 @@ describe("Recurring permanence: places changed from a date", () => {
   ]
 
   it("refuses places under a date's minimum, with a message", () => {
-    expect(planChange(rule, shifts, "2026-09-01", { capacity: 2 }).problem).toBe("Sur 1 date, le minimum de personnes dépasserait 2 places : baissez d'abord le minimum de ce créneau.")
-    expect(planChange(rule, shifts, "2026-09-05", { capacity: 2 }).problem).toBeNull()
-    expect(planChange(rule, shifts, "2026-09-01", { capacity: 3 }).problem).toBeNull()
+    expect(said(planChange(rule, shifts, "2026-09-01", { capacity: 2 }).problem)).toBe("Sur 1 date, le minimum de personnes dépasserait 2 places : baissez d'abord le minimum de ce créneau.")
+    expect(said(planChange(rule, shifts, "2026-09-05", { capacity: 2 }).problem)).toBeNull()
+    expect(said(planChange(rule, shifts, "2026-09-01", { capacity: 3 }).problem)).toBeNull()
   })
 })
 

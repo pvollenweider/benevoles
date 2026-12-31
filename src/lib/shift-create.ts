@@ -20,6 +20,7 @@ import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX
 import { minVolunteersProblem } from "@/lib/staffing"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
+import { frenchShiftProblem } from "./shift-problem-answer"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -59,7 +60,7 @@ export const shiftCreateSchema = z.object({
 }).refine((d) => d.startTime !== d.endTime, { message: SAME_TIME_ERROR, path: ["endTime"] }).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] })
   .superRefine((d, ctx) => {
     const problem = minVolunteersProblem(d.minVolunteers, d.capacity)
-    if (problem) ctx.addIssue({ code: "custom", message: problem, path: ["minVolunteers"] })
+    if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem), path: ["minVolunteers"] })
   })
 
 export type ShiftCreateInput = z.infer<typeof shiftCreateSchema>

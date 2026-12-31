@@ -17,6 +17,7 @@ import shiftList from "../../../messages/fr/planning/shift-list.json"
 import shiftRepeat from "../../../messages/fr/planning/shift-repeat.json"
 import shiftSeries from "../../../messages/fr/planning/shift-series.json"
 import shiftTimeline from "../../../messages/fr/planning/shift-timeline.json"
+import staffingState from "../../../messages/fr/planning/staffing-state.json"
 import staffing from "../../../messages/fr/planning/staffing.json"
 
 /** The views of messages/fr/planning/, one file each. */
@@ -38,4 +39,5 @@ export const planningViews = {
   shiftSeries,
   shiftTimeline,
   staffing,
+  staffingState,
 }

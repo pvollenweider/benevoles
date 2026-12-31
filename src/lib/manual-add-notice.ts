@@ -26,16 +26,6 @@ export function manualAddNotice(input: {
   return { send: true, email }
 }
 
-/** The line under the add button, read before submitting. */
-export function manualAddNoticeSentence(notice: ManualAddNotice): string {
-  if (notice.send) return `Un email de confirmation partira à ${notice.email} dans une dizaine de minutes, avec tous les créneaux ajoutés pour cette personne d'ici là.`
-  switch (notice.reason) {
-    case "no_email": return "Pas d'email de confirmation : cette personne n'a pas d'adresse email."
-    case "self": return "Pas d'email de confirmation : vous vous inscrivez vous-même."
-    case "past": return "Pas d'email de confirmation : ce créneau a déjà commencé."
-  }
-}
-
 /** How the event log records the outcome, in the organizers' words. */
 export function manualAddNoticeLog(notice: ManualAddNotice): string {
   if (notice.send) return "prévu, regroupé avec les autres ajouts des prochaines minutes"

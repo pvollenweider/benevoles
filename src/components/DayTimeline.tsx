@@ -480,7 +480,7 @@ export default function DayTimeline({
                   className="absolute z-20 flex items-end border-b border-gray-300 bg-white pb-1 pl-1 forced-colors:border-[CanvasText]"
                   style={{ top: groupTop[g] - BAND_H, height: BAND_H, left: -LABEL_W, right: 0 }}
                 >
-                  <span id={bandId(g)} className="line-clamp-2 text-xs font-semibold leading-[14px] text-gray-800 break-words" lang={group.id === null ? undefined : ownLang}>{group.id === null ? t("day.noSector") : group.name}</span>
+                  <span id={bandId(g)} className="line-clamp-2 text-xs font-semibold leading-[14px] text-gray-800 break-words" lang={group.id === null ? undefined : ownLang}>{group.name ?? t("day.noSector")}</span>
                 </div>
                 <div role="group" aria-labelledby={bandId(g)} className="absolute inset-x-0" style={{ top: groupTop[g], height: groupHeight[g] }}>
                   {group.roles.map((role) => renderRole(role, groupTop[g]))}

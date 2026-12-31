@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { shiftProblem, type ShiftProblem } from "./shift-problems"
 import { addMinutes, toMin, toMinEnd } from "./gantt-utils"
 import { addDays } from "./shift-series"
 import { minVolunteersProblem } from "./staffing"
@@ -51,7 +52,7 @@ export type MinimumTarget = { id: string; capacity: number; minVolunteers: numbe
  * every shift's own minimum, null removes it. Refused, with nothing to update, when a minimum would
  * be above a shift's places: the organizer lowers the minimum first.
  */
-export function roleMinimumPlan(shifts: MinimumTarget[], minVolunteers: number | null | undefined): { updates: { id: string; minVolunteers: number | null }[]; problem: string | null } {
+export function roleMinimumPlan(shifts: MinimumTarget[], minVolunteers: number | null | undefined): { updates: { id: string; minVolunteers: number | null }[]; problem: ShiftProblem | null } {
   if (minVolunteers != null) {
     const invalid = minVolunteersProblem(minVolunteers, Math.max(...shifts.map((s) => s.capacity), 1))
     if (invalid) return { updates: [], problem: invalid }
@@ -59,8 +60,7 @@ export function roleMinimumPlan(shifts: MinimumTarget[], minVolunteers: number |
   const next = (s: MinimumTarget) => (minVolunteers === undefined ? s.minVolunteers : minVolunteers)
   const tooHigh = shifts.filter((s) => { const m = next(s); return m != null && m > s.capacity })
   if (tooHigh.length > 0) {
-    const n = tooHigh.length
-    return { updates: [], problem: `Sur ${n} créneau${n > 1 ? "x" : ""} du poste, le minimum dépasserait les places : baissez d'abord le minimum.` }
+    return { updates: [], problem: shiftProblem("minimumOnShifts", { count: tooHigh.length }) }
   }
   return {
     updates: shifts.filter((s) => next(s) !== s.minVolunteers).map((s) => ({ id: s.id, minVolunteers: next(s) })),
@@ -69,8 +69,8 @@ export function roleMinimumPlan(shifts: MinimumTarget[], minVolunteers: number |
 }
 
 /** Why a moved time range can't be saved, or null. */
-export function moveProblem(startTime: string, endTime: string): string | null {
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) return "Heure invalide : format HH:MM, de 00:00 à 23:59."
-  if (startTime === endTime) return "L'heure de fin doit être différente de l'heure de début."
+export function moveProblem(startTime: string, endTime: string): ShiftProblem | null {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) return shiftProblem("timeFormat")
+  if (startTime === endTime) return shiftProblem("sameTimes")
   return null
 }

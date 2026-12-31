@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { eventPostes, matchingPoste, posteKey, posteSettingsHint, posteSuggestions } from "../poste-suggestions"
 import { KNOWN_ROLES } from "../roles"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
 
 // #1018: the poste field of the shift forms suggests the event's postes first, then the examples.
 
@@ -75,6 +78,6 @@ describe("matchingPoste", () => {
 
 describe("posteSettingsHint", () => {
   it("names the poste and the settings it carries", () => {
-    expect(posteSettingsHint("Bar")).toBe("Les paramètres du poste «\u00a0Bar\u00a0» s'appliquent (couleur, limite, accès, chevauchement).")
+    expect(posteSettingsHint(tFields, "Bar")).toBe("Les paramètres du poste «\u00a0Bar\u00a0» s'appliquent (couleur, limite, accès, chevauchement).")
   })
 })

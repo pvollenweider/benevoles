@@ -27,7 +27,7 @@ describe("a recurrence longer than its cap is refused, not cut", () => {
   const base: RecurrenceInput = { from: "2026-09-01", until: "2026-09-30", weekdays: [3], everyWeeks: 2, startTime: "14:00", endTime: "17:00", slotMinutes: 180, holidays: "none", closures: [] }
   it("refuses an until beyond the cap", () => {
     expect(recurrenceIssue({ ...base, until: "2029-01-01" })).toMatchObject({ field: "until" })
-    expect(recurrenceIssue({ ...base, until: "2029-01-01" })!.message).toContain(`${RECURRENCE_MAX_DAYS} jours`)
+    expect(recurrenceIssue({ ...base, until: "2029-01-01" })!.problem).toEqual({ code: "periodMax", values: { max: RECURRENCE_MAX_DAYS } })
   })
   it("accepts a period just under it", () => {
     expect(recurrenceIssue({ ...base, until: "2028-11-08" })).toBeNull()

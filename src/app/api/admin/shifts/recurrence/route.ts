@@ -16,6 +16,7 @@ import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
 import { compareCodeUnits, compareNumbers } from "@/lib/sort-order"
+import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 const schema = z.object({
   eventId: z.string(),
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
     startTime, endTime, slotMinutes, breakMinutes, holidays, closures: [...new Set(closures)].sort(compareCodeUnits),
   }
   const problem = recurrenceProblem(input, { start: day(owned.startDate), end: day(owned.endDate) })
-  if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+  if (problem) return NextResponse.json({ error: frenchShiftProblem(problem) }, { status: 400 })
 
   const { shifts: slots } = generateRecurrence(input)
   const shiftLabel = label?.trim() || roleName

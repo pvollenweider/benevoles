@@ -91,5 +91,13 @@
       "event": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} du poste « {role} »."
     },
     "keptHigher": "{count, plural, one {{count} créneau garde plus de places : déjà plus d'inscrits.} other {{count} créneaux gardent plus de places : déjà plus d'inscrits.}}"
+  },
+  "bar": {
+    "registered": "{count}/{capacity} {count, plural, one {inscrit} other {inscrits}}",
+    "free": "{count, plural, one {{count} libre} other {{count} libres}}",
+    "full": "Complet",
+    "minimumAge": "{age} ans minimum",
+    "minimumAgeShort": "{age} ans min.",
+    "edit": "modifier"
   }
 }

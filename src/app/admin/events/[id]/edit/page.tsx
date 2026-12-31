@@ -109,7 +109,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
   }
 
   return (
-    <ViewTexts views={["availabilityCollection", "eventConfirmations", "eventForm", "eventSettings", "mapPosition", "workloadProtection"]}>
+    <ViewTexts views={["availabilityCollection", "eventConfirmations", "eventForm", "eventSettings", "mapPosition", "sectors", "workloadProtection"]}>
     <div className="max-w-2xl space-y-6">
       {wizard && <WizardSteps current={1} eventId={id} />}
       <div className="flex items-start justify-between gap-3 flex-wrap">

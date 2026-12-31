@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+import { shiftProblem, type ShiftProblem } from "./shift-problems"
 import { fromMin, toMin, toMinEnd } from "./gantt-utils"
 import { fmtDuration } from "./signup-recap"
 
@@ -56,27 +58,25 @@ export function generateShiftSeries({ date, startTime, endTime, slotMinutes, bre
 }
 
 /** Why the series can't be generated, or null. Mirrors the API's validation for the form. */
-export function seriesProblem(input: SeriesInput): string | null {
+export function seriesProblem(input: SeriesInput): ShiftProblem | null {
   if (!Number.isInteger(input.slotMinutes) || input.slotMinutes < SERIES_MIN_SLOT_MINUTES)
-    return `La durée d'un créneau est d'au moins ${SERIES_MIN_SLOT_MINUTES} minutes.`
+    return shiftProblem("slotMin", { min: SERIES_MIN_SLOT_MINUTES })
   const brk = input.breakMinutes ?? 0
   if (!Number.isInteger(brk) || brk < 0 || brk > SERIES_MAX_BREAK_MINUTES)
-    return `La pause entre deux créneaux va de 0 à ${SERIES_MAX_BREAK_MINUTES} minutes.`
-  if (input.startTime === input.endTime) return "L'heure de fin doit être différente de l'heure de début."
+    return shiftProblem("breakRange", { max: SERIES_MAX_BREAK_MINUTES })
+  if (input.startTime === input.endTime) return shiftProblem("sameTimes")
   const total = toMinEnd(input.endTime, input.startTime) - toMin(input.startTime)
-  if (input.slotMinutes > total) return "La durée d'un créneau dépasse la plage horaire."
+  if (input.slotMinutes > total) return shiftProblem("slotTooLong")
   if (Math.ceil(total / (input.slotMinutes + brk)) > SERIES_MAX_SHIFTS)
-    return `Une série compte au plus ${SERIES_MAX_SHIFTS} créneaux.`
+    return shiftProblem("seriesMax", { max: SERIES_MAX_SHIFTS })
   return null
 }
 
 /** « 6 créneaux de 2 h, le dernier de 1 h 30 » for the preview and the confirmation. */
-export function describeSeries(slots: SeriesSlot[]): string {
-  if (slots.length === 0) return "Aucun créneau."
-  const n = slots.length
+export function describeSeries(t: ReturnType<typeof useTranslations<"shiftSeries">>, slots: SeriesSlot[]): string {
+  if (slots.length === 0) return t("slots.none")
   const full = slots[0].minutes
-  const last = slots[n - 1].minutes
-  const head = `${n} créneau${n > 1 ? "x" : ""} de ${fmtDuration(full)}`
-  return last !== full ? `${head}, le dernier de ${fmtDuration(last)}` : head
+  const last = slots[slots.length - 1].minutes
+  return t(last === full ? "slots.same" : "slots.lastShorter", { count: slots.length, duration: fmtDuration(full), last: fmtDuration(last) })
 }
 

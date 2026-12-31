@@ -41,7 +41,13 @@
       "saving": "Enregistrement…",
       "adding": "Ajout…",
       "save": "Enregistrer",
-      "add": "Ajouter"
+      "add": "Ajouter",
+      "problems": {
+        "titleNeeded": "Indiquez le titre du jalon.",
+        "titleTooLong": "Le titre du jalon ne doit pas dépasser {max} caractères.",
+        "dueNeeded": "Indiquez l'échéance."
+      },
+      "disabledAccount": "{name} (compte désactivé)"
     },
     "added": "Jalon « {title} » ajouté.",
     "saved": "Jalon « {title} » enregistré.",

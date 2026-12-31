@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { minVolunteersProblem, parseMinVolunteers } from "./staffing"
+import type { ShiftProblem } from "./shift-problems"
 
 /**
  * The label, places and minimum typed in the Frise popover (#398, #949), saved when it closes, and
@@ -27,7 +28,7 @@ export type ClosingPatch = { label: string; capacity?: number; minVolunteers?: n
  * the minimum when it changed. A minimum that does not fit the places saves neither, and
  * `pairProblem` says why, to be announced once the popover is gone.
  */
-export function closingPatch(shift: PopoverShift, typed: TypedEdits): { patch: ClosingPatch; pairProblem: string | null } {
+export function closingPatch(shift: PopoverShift, typed: TypedEdits): { patch: ClosingPatch; pairProblem: ShiftProblem | null } {
   const min = parseMinVolunteers(typed.minimum)
   const capacityOk = typed.capacity >= Math.max(shift.registrationCount, 1)
   const pairProblem = minVolunteersProblem(min, capacityOk ? typed.capacity : shift.capacity)

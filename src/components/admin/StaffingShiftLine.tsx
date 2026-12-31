@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { fmtRange } from "@/lib/gantt-utils"
-import { fillPercent, shiftStaffingState, spokenStaffingState, staffingStateText, type StaffingShiftLine as Line, type StaffingState } from "@/lib/staffing"
+import { fillPercent, shiftStaffingState, type StaffingShiftLine as Line, type StaffingState } from "@/lib/staffing"
 import ShiftShareButton from "@/components/admin/ShiftShareButton"
+import { spokenStaffingState, staffingStateText } from "@/lib/staffing-text"
 
 /**
  * The state of a shift against its minimum (#949), in words: « sous le minimum (2) » in a red badge
@@ -14,9 +16,10 @@ import ShiftShareButton from "@/components/admin/ShiftShareButton"
  * Erreur pair of DESIGN.md (#fee2e2 / #b91c1c), with a border in forced colours.
  */
 export function StaffingStateLabel({ s, state }: { s: { capacity: number; minVolunteers?: number | null }; state: StaffingState }) {
-  const text = staffingStateText(s, state)
+  const t = useTranslations("staffingState")
+  const text = staffingStateText(t, s, state)
   if (!text) return null
-  const spoken = spokenStaffingState(s, state) ?? text
+  const spoken = spokenStaffingState(t, s, state) ?? text
   const words = (
     <>
       <span aria-hidden="true">{text}</span>
@@ -34,8 +37,9 @@ export function StaffingStateLabel({ s, state }: { s: { capacity: number; minVol
 
 /** « · minimum atteint » after the figures, or nothing for a shift without a minimum. */
 export function StaffingStateSuffix({ s }: { s: { capacity: number; minVolunteers?: number | null; active: number; requested?: number; state?: StaffingState } }) {
+  const t = useTranslations("staffingState")
   const state = s.state ?? shiftStaffingState(s)
-  if (!staffingStateText(s, state)) return null
+  if (!staffingStateText(t, s, state)) return null
   return <> · <StaffingStateLabel s={s} state={state} /></>
 }
 

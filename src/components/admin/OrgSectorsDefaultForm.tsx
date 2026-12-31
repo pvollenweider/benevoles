@@ -6,7 +6,6 @@
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
-import { SECTORS_OPTION_LABEL } from "@/lib/sectors"
 
 /**
  * Sectors for the next new events (#1147), Paramètres (owners), like « Qui est inscrit »
@@ -58,7 +57,7 @@ export default function OrgSectorsDefaultForm({ initialValue, available }: { ini
           className="mt-0.5 h-4 w-4"
         />
         <div>
-          <label htmlFor="org-sectors-default" className="text-sm font-medium text-gray-700">{t("sectors.label", { option: SECTORS_OPTION_LABEL })}</label>
+          <label htmlFor="org-sectors-default" className="text-sm font-medium text-gray-700">{t("sectors.label")}</label>
           <p id="org-sectors-default-hint" className="text-xs text-gray-600">
             {t("sectors.hint")}
             {!available && t("sectors.unavailable")}

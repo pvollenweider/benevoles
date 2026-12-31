@@ -20,6 +20,7 @@ import { focusLeftContainer } from "@/lib/focus-leave"
 import { isFocusDropped } from "@/lib/focus-return"
 import { applyResultMessage, applySummary, confirmQuestion, labelToApply, type ApplyResult, type ApplyScope, type ApplyValues } from "@/lib/poste-apply"
 import type { AdminShift } from "../AdminDayTimeline"
+import { shiftProblemText } from "@/lib/shift-problem-text"
 
 /**
  * Quick edits of one shift from the timeline (#398): label, capacity and minimum (#949, for this
@@ -56,6 +57,7 @@ export default function ShiftPopover({
   onNotSaved?: (message: string) => void
 }) {
   const t = useTranslations("shiftTimeline")
+  const tFields = useTranslations("shiftFields")
   const id = useId()
   const router = useRouter()
   const [label, setLabel]       = useState(shift.label === shift.roleName ? "" : shift.label)
@@ -159,8 +161,8 @@ export default function ShiftPopover({
     const opener = usable ? recorded : document.getElementById(`shift-bar-${shift.id}`)
     if (restoreFocus && opener?.isConnected) opener.focus()
     // The field's message is gone with the popover: the discarded pair is announced (3.3.1, 4.1.3).
-    if (pairProblem) onNotSaved?.(t("places.problem", { problem: pairProblem }))
-  }, [shift, onPatch, onClose, onNotSaved, router, t])
+    if (pairProblem) onNotSaved?.(t("places.problem", { problem: shiftProblemText(tFields, pairProblem) }))
+  }, [shift, onPatch, onClose, onNotSaved, router, t, tFields])
 
   useEffect(() => {
     function onMD(e: MouseEvent) {
@@ -336,7 +338,7 @@ export default function ShiftPopover({
           </div>
         </div>
         <p id={`${id}-minimum-hint`} className={`text-xs -mt-2 ${minimumError ? "text-red-700" : "text-gray-600"}`}>
-          {minimumError ? t("places.notSaved", { problem: minimumError }) : t("places.minimumHint")}
+          {minimumError ? t("places.notSaved", { problem: shiftProblemText(tFields, minimumError) }) : t("places.minimumHint")}
         </p>
         {capacityTooLow && (
           <p id={`${id}-capacity-hint`} className="text-xs -mt-2 text-red-700">
@@ -422,7 +424,7 @@ export default function ShiftPopover({
             </button>
           </div>
           <p id={`${id}-move-hint`} className={`text-xs mt-1 ${moveError ? "text-red-700" : "text-gray-600"}`}>
-            {moveError ?? (!moved ? t("times.hint") : shift.registrationCount > 0 ? t("times.emailHint") : t("times.format"))}
+            {moveError ? shiftProblemText(tFields, moveError) : (!moved ? t("times.hint") : shift.registrationCount > 0 ? t("times.emailHint") : t("times.format"))}
           </p>
         </fieldset>
 

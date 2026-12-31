@@ -23,24 +23,16 @@ import { EMPTY_ADD_FORM, personName, type AddFormValues, type Registration } fro
 import { blocksWorkload, workloadByPerson, type WorkloadMode } from "@/lib/workload-view"
 import type { PersonalLimits } from "@/lib/workload-policy"
 import {
-  cancelAnnouncement,
-  heldAnnouncement,
-  undoneAnnouncement,
   filterRegistrations,
-  leaderAnnouncement as leaderAddedAnnouncement,
-  leaderDesignatedAnnouncement,
   leaderRoleOptions,
-  listCountAnnouncement,
-  manualAddManyAnnouncement,
   allowedOverlapMarks,
-  resendAnnouncement,
   type ShiftRef,
 } from "@/lib/registrations-list"
 import { statusBoxClass } from "@/lib/status-message"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "@/lib/attendance-state"
 import { messagePageHref, writeToSectorLabel } from "@/lib/targeted-message"
 import { bulkAttendanceMessage } from "@/lib/attendance-bulk-message"
-import { outsideVolunteeringMessage } from "@/lib/outside-volunteering"
+import { cancelAnnouncement, leaderAnnouncement, manualAddManyAnnouncement, outsideVolunteeringMessage, resendAnnouncement } from "@/lib/registration-sentences"
 
 /** Typing in the search box: its count is announced once typing has paused this long. */
 const SEARCH_ANNOUNCE_MS = 500
@@ -82,6 +74,7 @@ type Props = {
 export default function RegistrationsManager({ eventId, initialRegistrations, shifts, initialShiftFilter, initialSearch, initialRequestsOnly = false, timeZone, workloadMode, personalLimits, answersByVolunteer = {}, organizerEmail = null, groupLinks = [], initialGroupFilter = "", sectorFilter = null, availability = false, eventOverlapsAllowed = false, volunteering = true }: Props) {
   const t = useTranslations("registrationList")
   const tConfirm = useTranslations("registrationConfirmations")
+  const tCommon = useTranslations("organiserCommon")
   const [registrations, setRegistrations] = useState<Registration[]>(initialRegistrations)
   // Workload per volunteer, from the registrations shown here: the non-blocking #465 warnings, or,
   // on a protected event (#1171), the limits it enforces that a programme no longer respects.
@@ -163,7 +156,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
   // A filter change is answered with the number of rows left, in the outcome region; an addition or
   // a removal changes the list without a filter change, so it only says its own result (#574).
   // Selects and the checkbox speak at once; the search waits until typing pauses.
-  const filteredCount = filtered.length
+  const listed = t("said.listed", { count: filtered.length })
   const otherFiltersKey = JSON.stringify([roleFilter, shiftFilter, requestsOnly, groupFilter])
   const filtersKey = JSON.stringify([search, otherFiltersKey])
   const announcedFilters = useRef({ all: filtersKey, others: otherFiltersKey })
@@ -172,12 +165,12 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     const say = () => {
       announcedFilters.current = { all: filtersKey, others: otherFiltersKey }
       const seq = statusSeq.current
-      announce((text) => { if (text === "" || statusSeq.current === seq) setCountStatus(text) }, listCountAnnouncement(filteredCount))
+      announce((text) => { if (text === "" || statusSeq.current === seq) setCountStatus(text) }, listed)
     }
     if (announcedFilters.current.others !== otherFiltersKey) { say(); return }
     const timer = setTimeout(say, SEARCH_ANNOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [filtersKey, otherFiltersKey, filteredCount])
+  }, [filtersKey, otherFiltersKey, listed])
 
   function openDecision(reg: Registration, kind: "accept" | "refuse") {
     setDecision({ reg, kind })
@@ -369,7 +362,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     // Cleared first so the same sentence twice in a row is announced again.
     setActionStatus("")
     requestAnimationFrame(() => {
-      setActionStatus(outsideVolunteeringMessage(outside, targets.length, changed.size))
+      setActionStatus(outsideVolunteeringMessage(t, outside, targets.length, changed.size))
       afterBulkRef.current?.focus()
     })
   }
@@ -404,7 +397,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     setBulkError(null)
     holdReasons.current.clear()
     undo.start(() => void commitBulkCancel(all), { replace: true })
-    announce(setActionStatus, heldAnnouncement(all.length, UNDO_MS / 1000))
+    announce(setActionStatus, t("said.held", { count: all.length, seconds: UNDO_MS / 1000 }))
     // The toolbar is gone with the selection: the focus lands on « Annuler le retrait ».
     requestAnimationFrame(() => undoRef.current?.focus())
   }
@@ -414,7 +407,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     const rows = held
     setHeld([])
     restore(rows)
-    announce(setActionStatus, undoneAnnouncement(rows.length))
+    announce(setActionStatus, t("said.undone", { count: rows.length }))
     afterBulkRef.current?.focus()
   }
 
@@ -434,7 +427,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     const kept = rows.filter((r) => !cancelledIds.has(r.id))
     if (kept.length > 0) restore(kept)
     setLastLogLink(logLinkFor(eventId, startedAt))
-    announce(setActionStatus, cancelAnnouncement(cancelledIds.size, kept.length))
+    announce(setActionStatus, cancelAnnouncement(t, cancelledIds.size, kept.length))
   }
 
   function handleBulkMakeLeader() {
@@ -458,7 +451,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     setSelectedIds(new Set())
     setPending(null)
     setLastLogLink(logLinkFor(eventId, startedAt))
-    setActionStatus(leaderAddedAnnouncement(succeeded, failed, withoutEmail))
+    setActionStatus(leaderAnnouncement(t, succeeded, failed, withoutEmail))
   }
 
   // A single selected row opens the modal (lets the admin pick among several roles if the
@@ -490,7 +483,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     setSelectedIds(new Set())
     setPending(null)
     setLastLogLink(logLinkFor(eventId, startedAt))
-    setActionStatus(resendAnnouncement(succeeded, failed))
+    setActionStatus(resendAnnouncement(t, succeeded, failed))
   }
 
   function handleAdded(newRegs: Registration[]) {
@@ -500,7 +493,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
     addButtonRef.current?.focus()
     // No journal link: the one left from an earlier action would not be about this addition.
     setLastLogLink(null)
-    announce(setActionStatus, manualAddManyAnnouncement(personName(newRegs[0]), newRegs.map((r) => r.shift), newRegs[0].outsideVolunteering ?? false))
+    announce(setActionStatus, manualAddManyAnnouncement(t, personName(newRegs[0]), newRegs.map((r) => r.shift), newRegs[0].outsideVolunteering ?? false))
   }
 
   function handleAddCancel() {
@@ -616,7 +609,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
         )}
         {/* How many rows are on the list, always up to date for reading; not a live region: a
             filter change says it through the outcome region above, an addition does not. */}
-        <p className="sr-only">{listCountAnnouncement(filtered.length)}</p>
+        <p className="sr-only">{listed}</p>
         <span id={shiftFilterLabelId} className="sr-only">{t("filters.byShift")}</span>
         <div className="min-w-64">
           <ShiftSelect
@@ -754,7 +747,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           defaultRole={leaderTarget.defaultRole}
           onClose={() => setLeaderTarget(null)}
           onDone={(roleName) => {
-            setActionStatus(leaderDesignatedAnnouncement(leaderTarget.volunteerName, roleName))
+            setActionStatus(tCommon("leader.designated.poste", { name: leaderTarget.volunteerName, role: roleName }))
             setLeaderTarget(null)
           }}
         />

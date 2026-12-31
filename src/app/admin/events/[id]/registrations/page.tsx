@@ -14,7 +14,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { answersByVolunteer } from "@/lib/event-questions"
 import { BOOKED_STATUSES } from "@/lib/registration-capacity"
 import { confirmationDeadlineLabel } from "@/lib/signup-confirmation"
-import { registrationsSummary, charterAcceptanceLabel } from "@/lib/registrations-list"
+import { registrationsSummary, charterAcceptanceLabel } from "@/lib/registration-sentences"
 import { resolveCharterText } from "@/lib/volunteer-charter"
 import { hashCharterText } from "@/lib/charter-hash"
 import HelpLink from "@/components/admin/HelpLink"
@@ -31,7 +31,7 @@ import { createHash } from "node:crypto"
 import AdminSeriesSection from "@/components/admin/registrations/AdminSeriesSection"
 import { adminSeriesView } from "@/lib/registration-series-admin"
 import { seriesRhythm } from "@/lib/registration-series-copy"
-import { REGISTRATION_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { sectorFilterAnnouncement, sectorFilterOptions, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 import { compareCodeUnits } from "@/lib/sort-order"
 import ViewTexts from "@/i18n/ViewTexts"
 
@@ -48,6 +48,7 @@ export default async function RegistrationsPage({
   searchParams: Promise<{ shift?: string; q?: string | string[]; demandes?: string; lien?: string; secteur?: string | string[] }>
 }) {
   const t = await getTranslations("registrationList")
+  const tSectors = await getTranslations("sectors")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -141,7 +142,7 @@ export default async function RegistrationsPage({
         </div>
         <HelpLink route="/admin/events/[id]/registrations" />
         <p className="text-sm text-gray-500">
-          {registrationsSummary({
+          {registrationsSummary(t, {
             active: event.registrations.filter(r => r.status === "active").length,
             waiting: event.registrations.filter(r => r.status === "waiting" || r.status === "offered").length,
             requested: event.registrations.filter(r => r.status === "requested").length,
@@ -152,9 +153,9 @@ export default async function RegistrationsPage({
 
       {sector.offered && (
         <SectorFilter
-          options={sector.options}
+          options={sectorFilterOptions(tSectors, sector.sectors)}
           value={sectorValue}
-          announcement={sectorFilterAnnouncement(sector.filter, event.registrations.length, REGISTRATION_WORDS)}
+          announcement={sectorFilterAnnouncement(tSectors, sector.filter, event.registrations.length, "registrations")}
           hint={t("exportHint")}
           // A shift chosen before may not be in the new sector: the list opens on the whole sector.
           clear={["shift"]}
@@ -185,7 +186,7 @@ export default async function RegistrationsPage({
         groupLinks={event.groupLinks}
         availability={event.availabilityEnabled || !!event.availabilityAdoptedAt}
         eventOverlapsAllowed={event.overlapsAllowed}
-        sectorFilter={sectorValue ? { value: sectorValue, label: sector.options.find((o) => o.value === sectorValue)?.label ?? "" } : null}
+        sectorFilter={sectorValue ? { value: sectorValue, label: sectorFilterOptions(tSectors, sector.sectors).find((o) => o.value === sectorValue)?.label ?? "" } : null}
         initialGroupFilter={lien && (lien === "none" || event.groupLinks.some((l) => l.id === lien)) ? lien : ""}
         initialRegistrations={event.registrations.map((r) => ({
           id: r.id,
@@ -205,7 +206,7 @@ export default async function RegistrationsPage({
           attendanceStatus: r.attendanceStatus ?? null,
           outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
           charterAcceptance: r.charterAcceptedAt
-            ? charterAcceptanceLabel({ acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHash: currentCharterHash, timeZone: orgTimeZone(event.organization) })
+            ? charterAcceptanceLabel(t, { acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHash: currentCharterHash, timeZone: orgTimeZone(event.organization) })
             : null,
           volunteer: r.volunteer,
           isLeader: isSectorLeader(leaderKeys, r.shift.roleName, r.volunteer.email),

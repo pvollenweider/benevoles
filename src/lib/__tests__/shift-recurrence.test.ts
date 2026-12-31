@@ -3,6 +3,13 @@ import {
   defaultHolidayCalendar, describeWeekdays, easterSunday, generateRecurrence, isAtMonthWeek, planChange, planStop, publicHolidays, recurrenceDays,
   recurrenceIssue, recurrenceProblem, RECURRENCE_MAX_SHIFTS, timeRange, weekdayOf, type RecurrenceInput, type RuleShift,
 } from "../shift-recurrence"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 const base: RecurrenceInput = {
   from: "2026-09-01", until: "2026-09-30", weekdays: [3], everyWeeks: 1,
@@ -29,21 +36,21 @@ describe("shift recurrence (#866)", () => {
   it("leaves out closures and public holidays, with their reason", () => {
     const r = recurrenceDays({ ...base, from: "2026-12-01", until: "2026-12-31", weekdays: [5], holidays: "CH", closures: ["2026-12-04"] })
     expect(r.days).toEqual(["2026-12-11", "2026-12-18"])
-    expect(r.skipped).toEqual([{ date: "2026-12-04", reason: "fermeture" }, { date: "2026-12-25", reason: "jour férié (Noël)" }])
+    expect(r.skipped).toEqual([{ date: "2026-12-04", holiday: null }, { date: "2026-12-25", holiday: "christmas" }])
   })
 
   it("computes Easter and the holidays that depend on it", () => {
     expect(easterSunday(2026)).toBe("2026-04-05")
     expect(easterSunday(2027)).toBe("2027-03-28")
     const fr = publicHolidays("FR", 2026)
-    expect(fr.get("2026-04-06")).toBe("Lundi de Pâques")
-    expect(fr.get("2026-05-14")).toBe("Ascension")
-    expect(fr.get("2026-05-25")).toBe("Lundi de Pentecôte")
-    expect(fr.get("2026-07-14")).toBe("Fête nationale")
+    expect(fr.get("2026-04-06")).toBe("easterMonday")
+    expect(fr.get("2026-05-14")).toBe("ascension")
+    expect(fr.get("2026-05-25")).toBe("whitMonday")
+    expect(fr.get("2026-07-14")).toBe("nationalDay")
     expect(fr.has("2026-08-01")).toBe(false)
     const ch = publicHolidays("CH", 2026)
-    expect(ch.get("2026-04-03")).toBe("Vendredi saint")
-    expect(ch.get("2026-08-01")).toBe("Fête nationale")
+    expect(ch.get("2026-04-03")).toBe("goodFriday")
+    expect(ch.get("2026-08-01")).toBe("nationalDay")
     expect(ch.has("2026-07-14")).toBe(false)
     expect(publicHolidays("none", 2026).size).toBe(0)
   })
@@ -51,7 +58,7 @@ describe("shift recurrence (#866)", () => {
   it("spans the turn of the year", () => {
     const r = recurrenceDays({ ...base, from: "2026-12-28", until: "2027-01-08", weekdays: [5], holidays: "FR" })
     expect(r.days).toEqual(["2027-01-08"])
-    expect(r.skipped).toEqual([{ date: "2027-01-01", reason: "jour férié (Nouvel an)" }])
+    expect(r.skipped).toEqual([{ date: "2027-01-01", holiday: "newYear" }])
   })
 
   it("repeats the daily series on each day, a slot past midnight keeping its day", () => {
@@ -63,12 +70,12 @@ describe("shift recurrence (#866)", () => {
   })
 
   it("explains what is wrong", () => {
-    expect(recurrenceProblem({ ...base, weekdays: [] })).toMatch(/au moins un jour/)
-    expect(recurrenceProblem({ ...base, until: "2026-08-01" })).toMatch(/avant la date de début/)
-    expect(recurrenceProblem(base, { start: "2026-09-10", end: "2026-12-31" })).toMatch(/période de l'événement/)
-    expect(recurrenceProblem({ ...base, from: "2026-09-03", until: "2026-09-08" })).toMatch(/Aucune date/)
-    expect(recurrenceProblem({ ...base, closures: ["demain"] })).toMatch(/fermeture/)
-    expect(recurrenceProblem(base)).toBeNull()
+    expect(said(recurrenceProblem({ ...base, weekdays: [] }))).toMatch(/au moins un jour/)
+    expect(said(recurrenceProblem({ ...base, until: "2026-08-01" }))).toMatch(/avant la date de début/)
+    expect(said(recurrenceProblem(base, { start: "2026-09-10", end: "2026-12-31" }))).toMatch(/période de l'événement/)
+    expect(said(recurrenceProblem({ ...base, from: "2026-09-03", until: "2026-09-08" }))).toMatch(/Aucune date/)
+    expect(said(recurrenceProblem({ ...base, closures: ["demain"] }))).toMatch(/fermeture/)
+    expect(said(recurrenceProblem(base))).toBeNull()
   })
 
   it("names the field to fix, so the form can focus it", () => {
@@ -78,7 +85,7 @@ describe("shift recurrence (#866)", () => {
     expect(recurrenceIssue({ ...base, weekdays: [] })?.field).toBe("weekdays")
     expect(recurrenceIssue({ ...base, closures: ["demain"] })?.field).toBe("closures")
     expect(recurrenceIssue({ ...base, startTime: "17:00", endTime: "17:00" })?.field).toBe("startTime")
-    expect(recurrenceIssue({ ...base, from: "2026-09-03", until: "2026-09-08" })).toMatchObject({ field: null, message: expect.stringMatching(/Aucune date/) })
+    expect(recurrenceIssue({ ...base, from: "2026-09-03", until: "2026-09-08" })).toMatchObject({ field: null, problem: { code: "noDate" } })
     expect(recurrenceIssue(base)).toBeNull()
   })
 
@@ -88,7 +95,7 @@ describe("shift recurrence (#866)", () => {
 
   it("refuses more than the bound", () => {
     const big = { ...base, from: "2026-01-01", until: "2026-12-31", weekdays: [1, 2, 3, 4, 5, 6, 7] as RecurrenceInput["weekdays"], startTime: "08:00", endTime: "20:00", slotMinutes: 60 }
-    expect(recurrenceProblem(big)).toMatch(String(RECURRENCE_MAX_SHIFTS))
+    expect(said(recurrenceProblem(big))).toMatch(String(RECURRENCE_MAX_SHIFTS))
   })
 
   it("describes the rhythm and suggests a calendar from the time zone", () => {
@@ -125,19 +132,19 @@ describe("stopping and changing a permanence from a date (#866)", () => {
     const refused = planChange(rule, shifts, "2026-09-01", { capacity: 1 })
     expect(refused.update).toEqual([])
     expect(refused.tooSmall.map((s) => s.id)).toEqual(["a"])
-    expect(refused.problem).toMatch(/1 date/)
+    expect(said(refused.problem)).toMatch(/1 date/)
   })
 
   it("moves the hours only for one shift per day", () => {
-    expect(planChange({ startTime: "14:00", endTime: "17:00", slotMinutes: 180 }, shifts, "2026-09-09", { startTime: "13:30" }).problem).toBeNull()
-    expect(planChange({ startTime: "14:00", endTime: "18:00", slotMinutes: 120 }, shifts, "2026-09-09", { startTime: "13:30" }).problem).toMatch(/un seul créneau par jour/)
-    expect(planChange({ startTime: "14:00", endTime: "17:00", slotMinutes: 180 }, shifts, "2026-09-09", { startTime: "17:00" }).problem).toMatch(/différente/)
+    expect(said(planChange({ startTime: "14:00", endTime: "17:00", slotMinutes: 180 }, shifts, "2026-09-09", { startTime: "13:30" }).problem)).toBeNull()
+    expect(said(planChange({ startTime: "14:00", endTime: "18:00", slotMinutes: 120 }, shifts, "2026-09-09", { startTime: "13:30" }).problem)).toMatch(/un seul créneau par jour/)
+    expect(said(planChange({ startTime: "14:00", endTime: "17:00", slotMinutes: 180 }, shifts, "2026-09-09", { startTime: "17:00" }).problem)).toMatch(/différente/)
   })
 
   it("says when there is nothing to do", () => {
     const rule = { startTime: "14:00", endTime: "17:00", slotMinutes: 180 }
-    expect(planChange(rule, shifts, "2026-09-09", {}).problem).toBe("Rien à modifier.")
-    expect(planChange(rule, shifts, "2026-10-01", { capacity: 2 }).problem).toMatch(/Aucune date/)
+    expect(said(planChange(rule, shifts, "2026-09-09", {}).problem)).toBe("Rien à modifier.")
+    expect(said(planChange(rule, shifts, "2026-10-01", { capacity: 2 }).problem)).toMatch(/Aucune date/)
   })
 })
 
@@ -180,7 +187,7 @@ describe("monthly pattern (#1920)", () => {
     // The 1st Monday of April 2026 is Easter Monday (Easter Sunday is 5 April 2026).
     const { days, skipped } = recurrenceDays({ ...base, holidays: "FR", from: "2026-04-01", until: "2026-05-31", weekdays: [1], monthWeeks: [1] })
     expect(days).toEqual(["2026-05-04"])
-    expect(skipped).toEqual([{ date: "2026-04-06", reason: "jour férié (Lundi de Pâques)" }])
+    expect(skipped).toEqual([{ date: "2026-04-06", holiday: "easterMonday" }])
   })
 
   it("keeps the weekly pattern when monthWeeks is empty", () => {

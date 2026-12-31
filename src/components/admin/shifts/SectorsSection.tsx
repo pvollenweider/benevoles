@@ -10,10 +10,7 @@ import { requestJson } from "@/lib/use-submit"
 import { archiveSectorRecap, type ActionRecap } from "@/lib/action-recap"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { roleSectorOf } from "@/lib/role-settings"
-import {
-  activeSectors, archivedSectors, moveSector, NO_SECTOR_LABEL, postesCount, SECTOR_NAME_MAX, SECTORS_ADOPTED_NOTICE,
-  SECTORS_EXISTING_POSTES_NOTICE, SECTORS_FIRST_SAVE_NOTICE, sectorsAdopted, type SectorGroup,
-} from "@/lib/sectors"
+import { activeSectors, archivedSectors, moveSector, SECTOR_NAME_MAX, sectorsAdopted, type SectorGroup } from "@/lib/sectors"
 import type { AdminSector, AdminSectorsState } from "../ShiftsManager"
 import type { RawShift } from "./types"
 
@@ -214,7 +211,7 @@ export default function SectorsSection({
       if (postes > 0) setShifts((prev) => prev.map((s) => (s.sectorId === sector.id ? { ...s, sectorId: null } : s)))
     })
     focusAfterRemoval(index, ids)
-    onAnnounce(postes > 0 ? t("archive.doneWithPostes", { name: sector.name, postes: postesCount(postes), count: postes, group: NO_SECTOR_LABEL }) : t("archive.done", { name: sector.name }))
+    onAnnounce(postes > 0 ? t("archive.doneWithPostes", { name: sector.name, count: postes }) : t("archive.done", { name: sector.name }))
   }
 
   function archive(sector: AdminSector) {
@@ -271,7 +268,7 @@ export default function SectorsSection({
       <button type="submit" aria-disabled={adding || undefined} className={`bg-blue-600 text-white px-3 py-1.5 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-50 ${focusRing}`}>
         {adding ? t("saving") : t("add")}
       </button>
-      <p id={noticeId} className="basis-full text-xs text-gray-800">{adopted ? SECTORS_ADOPTED_NOTICE : SECTORS_FIRST_SAVE_NOTICE}</p>
+      <p id={noticeId} className="basis-full text-xs text-gray-800">{t(adopted ? "notices.adopted" : "notices.firstSave")}</p>
       {addError && <p id={addErrorId} role="alert" className="basis-full text-xs text-red-700">{addError}</p>}
     </form>
   )
@@ -337,7 +334,7 @@ export default function SectorsSection({
                   )}
                   {/* The heading keeps the name alone (stable in the headings list); the count beside it. */}
                   <h4 className="text-sm font-semibold text-gray-900 [overflow-wrap:anywhere]">{sector.name}</h4>
-                  <span className="text-xs text-gray-600 flex-1 min-w-[5rem]">{postesCount(group.roles.length)}</span>
+                  <span className="text-xs text-gray-600 flex-1 min-w-[5rem]">{t("postes", { count: group.roles.length })}</span>
                   {!isRenaming && (
                     <>
                       <button ref={setButton(`rename:${sector.id}`)} type="button" onClick={() => startRename(sector)} aria-disabled={busy || undefined} aria-label={t("rename.sector", { name: sector.name })} className={small}>{t("rename.button")}</button>
@@ -386,10 +383,10 @@ export default function SectorsSection({
       {others && others.roles.length > 0 && (
         <div className={`space-y-2 ${active.length > 0 ? "border-t border-gray-200 pt-3" : ""}`}>
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <h4 className="text-sm font-semibold text-gray-900">{NO_SECTOR_LABEL}</h4>
-            <span className="text-xs text-gray-600">{postesCount(others.roles.length)}</span>
+            <h4 className="text-sm font-semibold text-gray-900">{t("others")}</h4>
+            <span className="text-xs text-gray-600">{t("postes", { count: others.roles.length })}</span>
           </div>
-          {allInOthers && active.length > 0 && <p className="text-xs text-gray-800">{SECTORS_EXISTING_POSTES_NOTICE}</p>}
+          {allInOthers && active.length > 0 && <p className="text-xs text-gray-800">{t("notices.existingPostes")}</p>}
           <PosteList render={renderPostes} group={others} />
         </div>
       )}

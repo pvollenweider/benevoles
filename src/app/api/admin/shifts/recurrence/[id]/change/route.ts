@@ -18,6 +18,7 @@ import { loadRuleShifts } from "@/lib/shift-recurrence-data"
 import { moveSeriesWithRule } from "@/lib/registration-series-rule"
 import { endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
+import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 const schema = z.object({
   from: civilDateSchema,
@@ -50,7 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const plan = planChange(rule, shifts, from, change)
   if (plan.problem) {
-    return NextResponse.json({ error: plan.problem, tooSmall: plan.tooSmall.map((s) => ({ date: s.date, startTime: s.startTime, committed: s.committed })) }, { status: 400 })
+    return NextResponse.json({ error: frenchShiftProblem(plan.problem), tooSmall: plan.tooSmall.map((s) => ({ date: s.date, startTime: s.startTime, committed: s.committed })) }, { status: 400 })
   }
 
   const data: Record<string, unknown> = {}

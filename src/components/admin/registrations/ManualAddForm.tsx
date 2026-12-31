@@ -10,10 +10,10 @@ import ShiftSelect from "./ShiftSelect"
 import { blocksWorkload, newWorkloadNotices, workloadNeedsBirthDate, type WorkloadMode } from "@/lib/workload-view"
 import { WORKLOAD_BIRTHDATE_REQUIRED } from "@/lib/workload-policy"
 import { availabilityLabel, hasAvailability } from "@/lib/availability"
-import { addConflictMessage, chosenOverlapMessage, isAddFormPerson, MEMBER_CHOICES_SHOWN, memberChoiceLabel, memberResultsSentence, shiftsOfAddFormPerson, type MemberChoice, type ShiftRef } from "@/lib/registrations-list"
+import { isAddFormPerson, MEMBER_CHOICES_SHOWN, shiftsOfAddFormPerson, type MemberChoice, type ShiftRef } from "@/lib/registrations-list"
 import type { AddFormValues, Registration } from "./types"
 import { spokenShiftName } from "@/lib/spoken-time"
-import { manualAddNotice, manualAddNoticeSentence } from "@/lib/manual-add-notice"
+import { manualAddNotice } from "@/lib/manual-add-notice"
 import { localDateTimeToUtc } from "@/lib/time-zone"
 import { ackLabel, addFormAckAnnouncement } from "@/lib/availability-assist"
 import type { PersonFit } from "@/lib/availability-assist-data"
@@ -21,6 +21,7 @@ import ConfirmActionModal from "../ConfirmActionModal"
 import { shiftOverrideOf, shiftOverrideWords, type ShiftOverrideBody } from "@/lib/shift-override"
 import { NETWORK_ERROR } from "@/lib/use-submit"
 import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
+import { addConflictMessage, chosenOverlapMessage, manualAddNoticeSentence, memberChoiceLabel, memberResultsSentence } from "@/lib/manual-add-text"
 
 type Props = {
   eventId: string
@@ -196,7 +197,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
       if (!res.ok) { setChoices(null); setSearchError(t("search.failed")); return }
       const rows = (await res.json()) as MemberChoice[]
       setChoices(rows)
-      requestAnimationFrame(() => setAnnouncement(memberResultsSentence(rows.length)))
+      requestAnimationFrame(() => setAnnouncement(memberResultsSentence(t, rows.length)))
     } catch {
       setChoices(null)
       setSearchError(t("search.offline"))
@@ -246,7 +247,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
   // overlaps another shift chosen in this form. A warning: the add stays possible.
   function conflictOf(shiftId: string): string | null {
     const selected = shifts.find((s) => s.id === shiftId) ?? null
-    return addConflictMessage(selected, volunteerShifts, eventOverlapsAllowed) ?? chosenOverlapMessage(selected, chosenShifts, eventOverlapsAllowed)
+    return addConflictMessage(t, selected, volunteerShifts, eventOverlapsAllowed) ?? chosenOverlapMessage(t, selected, chosenShifts, eventOverlapsAllowed)
   }
   const conflictMessage = selectedShiftObj ? conflictOf(selectedShiftObj.id) : null
   // The shifts a line offers: not those already chosen on another line.
@@ -471,7 +472,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
           <ul role="list" aria-label={t("search.found")} className="mt-2 space-y-1">
             {choices.slice(0, MEMBER_CHOICES_SHOWN).map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-1.5">
-                <span className="text-sm text-gray-900 min-w-0 break-words">{memberChoiceLabel(m)}</span>
+                <span className="text-sm text-gray-900 min-w-0 break-words">{memberChoiceLabel(t, m)}</span>
                 <button type="button" onClick={() => chooseMember(m)} className="shrink-0 min-h-11 sm:min-h-6 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                   {t.rich("search.choose", { firstName: m.firstName, lastName: m.lastName, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                 </button>
@@ -629,7 +630,7 @@ export default function ManualAddForm({ eventId, shifts, registrations, timeZone
         </>}
       </div>
 
-      {notice && <p id="add-notice" className="text-sm text-gray-700">{manualAddNoticeSentence(notice)}</p>}
+      {notice && <p id="add-notice" className="text-sm text-gray-700">{manualAddNoticeSentence(t, notice)}</p>}
       <div className="flex gap-3">
         <button ref={submitRef} type="submit" aria-disabled={adding || undefined} aria-describedby={[addWarnings.length > 0 && "add-workload", notice && "add-notice"].filter(Boolean).join(" ") || undefined} className={`min-h-11 sm:min-h-6 bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 ${adding ? "opacity-60 cursor-wait" : ""}`}>
           {adding ? t("adding") : t("add")}

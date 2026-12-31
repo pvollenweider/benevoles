@@ -10,7 +10,9 @@ import { frenchQuestions } from "@/lib/question-answer"
 import { answerSummary, answerSummarySelect, countedPeople, rowLabel } from "@/lib/question-answer-summary"
 import { conditionSentence } from "@/lib/question-text"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
-import { staffingHeadline, staffingSummary, type StaffingShiftLine } from "@/lib/staffing"
+import { staffingSummary, type StaffingShiftLine } from "@/lib/staffing"
+import { frenchStaffing } from "@/lib/staffing-answer"
+import { staffingHeadline } from "@/lib/staffing-text"
 
 /**
  * The read tools of the organiser MCP connector (#1742, lot 3). Every read goes through the
@@ -128,7 +130,7 @@ export function staffingAnswer(shifts: ShiftFacts[], counts: Counts, leaderRoles
   const extra: LineExtra = new Map(shifts.map((s) => [s.id, { sector: s.sectorId ? sectorNames.get(s.sectorId) ?? null : null, offered: counts.get(s.id)?.offered ?? 0 }]))
   const out = lineOut(extra)
   return {
-    headline: staffingHeadline(summary.totals),
+    headline: staffingHeadline(frenchStaffing, summary.totals),
     totals: summary.totals,
     belowMinimum: summary.belowMinimum.slice(0, LINES_MAX).map(out),
     underfilled: summary.underfilled.slice(0, LINES_MAX).map(out),

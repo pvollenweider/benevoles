@@ -4,9 +4,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
+import { useTranslations } from "next-intl"
 import { useId, useMemo, useState } from "react"
 import { fmtRange } from "@/lib/gantt-utils"
-import { spokenStaffingState, staffingStateText, type StaffingState } from "@/lib/staffing"
+import type { StaffingState } from "@/lib/staffing"
+import { spokenStaffingState, staffingStateText } from "@/lib/staffing-text"
 import { mailtoHref } from "@/lib/email-address"
 import { telHref } from "@/lib/shift-info"
 import { dayKey } from "@/lib/leader-scope"
@@ -41,13 +43,14 @@ function Dot() {
 }
 
 function StaffingLine({ s }: { s: RosterStaffing }) {
-  const text = staffingStateText(s, s.state)
+  const t = useTranslations("staffingState")
+  const text = staffingStateText(t, s, s.state)
   if (!text) return null
   const below = s.state === "below_minimum"
   return (
     <p className={`text-xs mt-0.5 ${below ? "font-semibold text-red-800" : "text-gray-700"}`}>
       <span aria-hidden="true">{below ? "⚠ " : ""}{s.active}/{s.capacity} · {text}</span>
-      <span className="sr-only">{s.active} inscrit{s.active > 1 ? "s" : ""} sur {s.capacity}, {spokenStaffingState(s, s.state)}</span>
+      <span className="sr-only">{t("registered", { count: s.active, capacity: s.capacity })}, {spokenStaffingState(t, s, s.state)}</span>
     </p>
   )
 }
@@ -61,6 +64,7 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
   /** Pages attached to a poste of the sector (#1324), title and URL only. */
   readBefore?: { title: string; url: string }[]
 }) {
+  const t = useTranslations("leaderPage")
   const ids = useId()
   const days = useMemo(() => leaderRosterDays(registrations, staffing), [registrations, staffing])
   const [day, setDay] = useState("")
@@ -70,7 +74,6 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
   const belowMinimum = staffing.filter((s) => s.state === "below_minimum" && inDay(s.date))
   const byPoste = leaderRosterByPoste(postes, visible)
   const count = leaderRosterCount(visible)
-  const countText = `${count} bénévole${count > 1 ? "s" : ""} inscrit${count > 1 ? "s" : ""}`
   const staffingByKey = new Map(staffing.map((s) => [`${s.roleName}__${s.label}__${s.date}__${s.startTime}`, s]))
 
   return (
@@ -80,14 +83,14 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
         <h1 className="text-xl font-bold text-gray-900 break-words">{heading}</h1>
         {showFilter && (
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <label htmlFor={`${ids}-day`} className="text-sm text-gray-700">Jour</label>
+            <label htmlFor={`${ids}-day`} className="text-sm text-gray-700">{t("day")}</label>
             <select
               id={`${ids}-day`}
               value={day}
               onChange={(e) => setDay(e.target.value)}
               className="w-full sm:w-auto border border-gray-500 rounded-lg px-3 py-1.5 text-sm bg-white"
             >
-              <option value="">Tous les jours</option>
+              <option value="">{t("allDays")}</option>
               {days.map((d) => <option key={d} value={d}>{longDay(d)}</option>)}
             </select>
           </div>
@@ -95,18 +98,18 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
         {/* The count follows the day filter; one region, never remounted, read in full. */}
         {showFilter ? (
           <p role="status" aria-atomic="true" className="text-sm text-gray-600 mt-1">
-            {countText}, {day ? longDay(day) : "tous les jours"}
-            {belowMinimum.length > 0 && <span className="sr-only">, {belowMinimum.length > 1 ? `${belowMinimum.length} créneaux sous leur minimum` : "1 créneau sous son minimum"}</span>}
+            {day ? t("peopleOnDay", { count, day: longDay(day) }) : t("peopleAllDays", { count })}
+            {belowMinimum.length > 0 && <span className="sr-only">, {t("below.count", { count: belowMinimum.length })}</span>}
           </p>
         ) : (
-          <p className="text-sm text-gray-600 mt-1">{countText}</p>
+          <p className="text-sm text-gray-600 mt-1">{t("people", { count })}</p>
         )}
       </div>
 
       {readBefore && readBefore.length > 0 && (
         <section aria-labelledby={`${ids}-read-before`} className="bg-white rounded-xl border border-gray-200 p-4">
-          <h2 id={`${ids}-read-before`} className="text-sm font-semibold text-gray-900">À lire avant les créneaux</h2>
-          <p className="text-xs text-gray-600 mt-0.5">{readBefore.length > 1 ? "Les bénévoles de vos postes reçoivent ces liens avec leur confirmation et leurs rappels." : "Les bénévoles de vos postes reçoivent ce lien avec leur confirmation et leurs rappels."}</p>
+          <h2 id={`${ids}-read-before`} className="text-sm font-semibold text-gray-900">{t("readBefore.title")}</h2>
+          <p className="text-xs text-gray-600 mt-0.5">{t("readBefore.hint", { count: readBefore.length })}</p>
           <ReadBeforeLinks pages={readBefore} className="mt-1" />
         </section>
       )}
@@ -114,9 +117,9 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
       {belowMinimum.length > 0 && (
         <section aria-labelledby={`${ids}-below`} className="bg-white rounded-xl border border-red-200 p-4">
           <h2 id={`${ids}-below`} className="font-medium text-gray-900 text-sm">
-            <span aria-hidden="true">⚠ </span>{belowMinimum.length > 1 ? `${belowMinimum.length} créneaux sous leur minimum` : "1 créneau sous son minimum"}
+            <span aria-hidden="true">⚠ </span>{t("below.count", { count: belowMinimum.length })}
           </h2>
-          <p className="text-xs text-gray-600 mt-0.5">Sous ce nombre de personnes, le créneau ne peut pas tourner.</p>
+          <p className="text-xs text-gray-600 mt-0.5">{t("below.hint")}</p>
           <ul role="list" className="mt-2 space-y-1 text-sm text-gray-900">
             {belowMinimum.map((s, i) => (
               <li key={i} className="break-words">
@@ -130,7 +133,7 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
 
       {postes.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
-          Aucun poste n&apos;est dans ce secteur pour l&apos;instant.
+          {t("noPoste")}
         </div>
       ) : (
         <div className="space-y-4">
@@ -141,10 +144,10 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
               <section key={poste.roleName} aria-labelledby={posteId} className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
                 <h2 id={posteId} className="font-semibold text-gray-900 break-words">
                   {poste.roleName}<span className="sr-only">, </span>
-                  <span className="ml-2 text-xs font-normal text-gray-600">{n} inscrit{n > 1 ? "s" : ""}</span>
+                  <span className="ml-2 text-xs font-normal text-gray-600">{t("registered", { count: n })}</span>
                 </h2>
                 {poste.shifts.length === 0 ? (
-                  <p className="text-sm text-gray-500">{day ? "Personne n'est inscrit·e ce jour-là." : "Personne n'est encore inscrit·e sur ce poste."}</p>
+                  <p className="text-sm text-gray-500">{day ? t("nobodyThatDay") : t("nobodyYet")}</p>
                 ) : poste.shifts.map((group, g) => {
                   const shiftId = `${posteId}-shift-${g}`
                   const st = staffingByKey.get(`${poste.roleName}__${group.label}__${group.date}__${group.startTime}`)
@@ -159,7 +162,7 @@ export default function SectorLeaderRoster({ heading, eventTitle, postes, regist
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-sm text-gray-900">{reg.volunteer.firstName} {reg.volunteer.lastName}</span>
                               {reg.status === "waiting" && (
-                                <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">Liste d&apos;attente</span>
+                                <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 flex-shrink-0">{t("waiting")}</span>
                               )}
                             </div>
                             <div className="text-xs text-gray-500 mt-0.5 flex flex-wrap gap-x-3 break-all">

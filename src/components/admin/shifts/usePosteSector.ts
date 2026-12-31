@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import {
   effectiveSector, newPosteSectorHint, posteFollowHint, posteSectorMessage, posteSectorMismatch,
@@ -29,6 +30,7 @@ export function usePosteSector({ sectors, presetSector = null, existingShifts, r
   /** The poste field's current value. */
   roleName: string
 }) {
+  const t = useTranslations("shiftFields")
   const send = !!sectors
   const shown = send && sectors.length > 0
   const activeIds = new Set((sectors ?? []).map((s) => s.id))
@@ -74,9 +76,9 @@ export function usePosteSector({ sectors, presetSector = null, existingShifts, r
      */
     suggestions: shown && chosen ? posteSuggestionsInSector(existingShifts, current, activeIds) : posteSuggestions(existingShifts),
     /** Under the poste field: the mismatch, or where the followed poste is; null for the plain settings hint. */
-    message: mismatch ? posteSectorMessage(mismatch.poste, nameOf(mismatch.sectorId)) : following ? posteFollowHint(poste, nameOf(current)) : null,
-    switchLabel: mismatch ? switchSectorLabel(nameOf(mismatch.sectorId)) : null,
+    message: mismatch ? posteSectorMessage(t, mismatch.poste, nameOf(mismatch.sectorId)) : following ? posteFollowHint(t, poste, nameOf(current)) : null,
+    switchLabel: mismatch ? switchSectorLabel(t, nameOf(mismatch.sectorId)) : null,
     /** What saving creates while the poste typed is new (null otherwise). */
-    newPosteHint: (many = false) => (shown && !poste && roleName.trim() ? newPosteSectorHint(nameOf(current), many) : null),
+    newPosteHint: (many = false) => (shown && !poste && roleName.trim() ? newPosteSectorHint(t, nameOf(current), many) : null),
   }
 }

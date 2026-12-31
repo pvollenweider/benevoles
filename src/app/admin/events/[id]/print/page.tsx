@@ -20,7 +20,7 @@ import { formatMoney, hourRateLabel, hourRateOf, hoursValuation } from "@/lib/vo
 import { StaffingStateSuffix } from "@/components/admin/StaffingShiftLine"
 import SectorFilter from "@/components/admin/SectorFilter"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
-import { SECTOR_FILTER_PARAM, documentsScopeAnnouncement, sectorFilterCaption, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { SECTOR_FILTER_PARAM, documentsScopeAnnouncement, sectorFilterCaption, sectorFilterOptions, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
@@ -40,6 +40,7 @@ const day = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "short", 
  */
 export default async function ReportsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
   const t = await getTranslations("documents")
+  const tSectors = await getTranslations("sectors")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -48,7 +49,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
   const sector = await loadSectorFilter(ctx.db, id, (await searchParams).secteur)
   if (!sector) notFound()
   const sectorValue = sectorFilterValue(sector.filter)
-  const sectorCaption = sectorFilterCaption(sector.filter)
+  const sectorCaption = sectorFilterCaption(tSectors, sector.filter)
   const [event, org] = await Promise.all([
     ctx.db.event.findFirst({
       where: { id },
@@ -151,9 +152,9 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
 
       {sector.offered && (
         <SectorFilter
-          options={sector.options}
+          options={sectorFilterOptions(tSectors, sector.sectors)}
           value={sectorValue}
-          announcement={documentsScopeAnnouncement(sector.filter)}
+          announcement={documentsScopeAnnouncement(tSectors, sector.filter)}
           hint={t("sectorHint")}
         />
       )}

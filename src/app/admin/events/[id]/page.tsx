@@ -4,7 +4,8 @@ import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import { notFound, redirect } from "next/navigation"
 import Link from "next/link"
 import { getOrgContext } from "@/lib/auth-guard"
-import { belowMinimumSentence, staffingHeadline, staffingSummary } from "@/lib/staffing"
+import { staffingSummary } from "@/lib/staffing"
+import { belowMinimumSentence, staffingHeadline } from "@/lib/staffing-text"
 import MilestonesSection from "@/components/admin/MilestonesSection"
 import EventLifecycleBar from "@/components/admin/EventLifecycleBar"
 import ReviewChecklist from "@/components/admin/ReviewChecklist"
@@ -44,6 +45,7 @@ const h2Class = "text-base font-semibold text-gray-900"
 export default async function AdminEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ proposition?: string }> }) {
   const t = await getTranslations("eventHome")
   const tAttention = await getTranslations("attention")
+  const tStaffing = await getTranslations("staffing")
   const tReview = await getTranslations("eventReview")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
@@ -117,7 +119,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
     // A poste with its own leader or its sector's (#1169).
     leaderRoleNamesOf(event.sectorLeaders, event.shifts, event.sectors),
   )
-  const belowMinimum = belowMinimumSentence(staffing.belowMinimum.length)
+  const belowMinimum = belowMinimumSentence(tStaffing, staffing.belowMinimum.length)
 
   // What the reminders cron will actually send for this event (#705), as on the review page (#565).
   const shiftTimes = event.shifts.map((sh) => ({ date: sh.date.toISOString().slice(0, 10), startTime: sh.startTime, endTime: sh.endTime }))
@@ -152,7 +154,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
       <section aria-labelledby="overview-staffing" className={sectionClass}>
         <h2 id="overview-staffing" className={h2Class}>{t("staffing.title")}</h2>
         <p className="text-sm text-gray-800">
-          {staffingHeadline(staffing.totals)}
+          {staffingHeadline(tStaffing, staffing.totals)}
           {belowMinimum && ` ${belowMinimum}`}
           {staffing.totals.waiting > 0 && ` ${t("staffing.waiting", { count: staffing.totals.waiting })}`}
         </p>

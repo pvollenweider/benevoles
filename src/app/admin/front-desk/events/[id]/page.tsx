@@ -59,7 +59,7 @@ export default async function FrontDeskDayOfPage({ params }: { params: Promise<{
   const dates = start === end ? t("dates.one", { date: start }) : t("dates.several", { start, end })
 
   return (
-    <ViewTexts views={["addNeed", "dayOf", "findVolunteers", "frontDesk"]}>
+    <ViewTexts views={["addNeed", "dayOf", "findVolunteers", "frontDesk", "staffingState"]}>
     <main id="main" tabIndex={-1} className="min-h-screen bg-gray-50 px-4 py-6 focus:outline-none">
       <div className="max-w-2xl mx-auto space-y-6">
         <header className="flex flex-wrap items-start justify-between gap-3">

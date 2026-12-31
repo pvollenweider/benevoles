@@ -39,5 +39,11 @@
   "filled": "<strong>{active}</strong> {active, plural, one {place pourvue} other {places pourvues}} sur <span>{capacity}</span>",
   "requests": "<link>{count} {count, plural, one {demande} other {demandes}} à traiter</link> {count, plural, one {garde sa place} other {gardent leur place}} en attendant votre décision.",
   "outOf": "sur",
-  "shifts": " · {count} {count, plural, one {créneau} other {créneaux}}"
+  "shifts": " · {count} {count, plural, one {créneau} other {créneaux}}",
+  "headline": {
+    "none": "Aucun créneau pour l'instant.",
+    "complete": "Tous les créneaux sont complets.",
+    "missing": "Il manque encore {count, plural, one {{count} personne} other {{count} personnes}} sur {capacity, plural, one {{capacity} place} other {{capacity} places}} ({shifts, plural, one {{shifts} créneau} other {{shifts} créneaux}}).",
+    "belowMinimum": "{count, plural, one {1 créneau est sous son minimum.} other {{count} créneaux sont sous leur minimum.}}"
+  }
 }

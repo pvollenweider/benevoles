@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import { NO_SECTOR_LABEL } from "@/lib/sectors"
 
 type Texts = ReturnType<typeof useTranslations<"posteSettings">>
 
@@ -27,5 +26,5 @@ export function overlapAnnouncement(t: Texts, role: string, overlapAllowed: bool
 export function sectorAnnouncement(t: Texts, role: string, sectorName: string | null, place?: { index: number; total: number }): string {
   const at = !place || place.total <= 1 ? "plain" : place.index === 0 ? "first" : place.index === place.total - 1 ? "last" : "middle"
   const values = { role, position: (place?.index ?? 0) + 1, total: place?.total ?? 1 }
-  return sectorName ? t(`said.sector.${at}`, { ...values, sector: sectorName }) : t(`said.noSector.${at}`, { ...values, none: NO_SECTOR_LABEL })
+  return sectorName ? t(`said.sector.${at}`, { ...values, sector: sectorName }) : t(`said.noSector.${at}`, values)
 }

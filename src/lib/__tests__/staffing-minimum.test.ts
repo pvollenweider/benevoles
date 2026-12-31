@@ -1,8 +1,15 @@
 import { describe, it, expect } from "vitest"
-import {
-  belowMinimumSentence, effectiveMinimum, minVolunteersProblem, parseMinVolunteers, shiftStaffingState,
-  spokenStaffingState, staffingStateText, staffingSummary, type StaffingShift,
-} from "../staffing"
+import { effectiveMinimum, minVolunteersProblem, parseMinVolunteers, shiftStaffingState, staffingSummary, type StaffingShift } from "../staffing"
+import { belowMinimumSentence, spokenStaffingState, staffingStateText } from "../staffing-text"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
+const tState = textsOf("staffingState")
+const tStaffing = textsOf("staffing")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 // Minimum per shift (#949): below minimum, minimum reached, full.
 
@@ -50,33 +57,33 @@ describe("shiftStaffingState", () => {
 describe("staffingStateText", () => {
   it("says the state in words, with the minimum when below it", () => {
     const s = { capacity: 4, minVolunteers: 2 }
-    expect(staffingStateText(s, "below_minimum")).toBe("sous le minimum (2)")
-    expect(staffingStateText(s, "minimum_reached")).toBe("minimum atteint")
-    expect(staffingStateText(s, "full")).toBe("complet")
-    expect(spokenStaffingState(s, "below_minimum")).toBe("sous le minimum de 2")
-    expect(spokenStaffingState(s, "minimum_reached")).toBe("minimum atteint")
+    expect(staffingStateText(tState, s, "below_minimum")).toBe("sous le minimum (2)")
+    expect(staffingStateText(tState, s, "minimum_reached")).toBe("minimum atteint")
+    expect(staffingStateText(tState, s, "full")).toBe("complet")
+    expect(spokenStaffingState(tState, s, "below_minimum")).toBe("sous le minimum de 2")
+    expect(spokenStaffingState(tState, s, "minimum_reached")).toBe("minimum atteint")
   })
 
   it("says nothing without a minimum, so the shift reads as before", () => {
-    expect(staffingStateText({ capacity: 4 }, "open")).toBeNull()
-    expect(staffingStateText({ capacity: 4, minVolunteers: null }, "full")).toBeNull()
-    expect(spokenStaffingState({ capacity: 4 }, "open")).toBeNull()
+    expect(staffingStateText(tState, { capacity: 4 }, "open")).toBeNull()
+    expect(staffingStateText(tState, { capacity: 4, minVolunteers: null }, "full")).toBeNull()
+    expect(spokenStaffingState(tState, { capacity: 4 }, "open")).toBeNull()
   })
 })
 
 describe("minVolunteersProblem", () => {
   it("accepts no minimum, or 1 to the places", () => {
-    expect(minVolunteersProblem(null, 4)).toBeNull()
-    expect(minVolunteersProblem(undefined, 4)).toBeNull()
-    expect(minVolunteersProblem(1, 4)).toBeNull()
-    expect(minVolunteersProblem(4, 4)).toBeNull()
+    expect(said(minVolunteersProblem(null, 4))).toBeNull()
+    expect(said(minVolunteersProblem(undefined, 4))).toBeNull()
+    expect(said(minVolunteersProblem(1, 4))).toBeNull()
+    expect(said(minVolunteersProblem(4, 4))).toBeNull()
   })
 
   it("refuses 0, a negative or a decimal minimum, and one above the places, with a clear message", () => {
-    expect(minVolunteersProblem(0, 4)).toMatch(/au moins 1 personne/)
-    expect(minVolunteersProblem(-2, 4)).toMatch(/au moins 1 personne/)
-    expect(minVolunteersProblem(1.5, 4)).toMatch(/nombre entier/)
-    expect(minVolunteersProblem(5, 4)).toBe("Le minimum (5) dépasse les places (4) : baissez le minimum ou augmentez les places.")
+    expect(said(minVolunteersProblem(0, 4))).toMatch(/au moins 1 personne/)
+    expect(said(minVolunteersProblem(-2, 4))).toMatch(/au moins 1 personne/)
+    expect(said(minVolunteersProblem(1.5, 4))).toMatch(/nombre entier/)
+    expect(said(minVolunteersProblem(5, 4))).toBe("Le minimum (5) dépasse les places (4) : baissez le minimum ou augmentez les places.")
   })
 
   it("reads an empty field as no minimum", () => {
@@ -124,8 +131,8 @@ describe("staffingSummary with minimums", () => {
   })
 
   it("sums up the shifts below their minimum in one sentence", () => {
-    expect(belowMinimumSentence(0)).toBeNull()
-    expect(belowMinimumSentence(1)).toBe("1 créneau est sous son minimum.")
-    expect(belowMinimumSentence(3)).toBe("3 créneaux sont sous leur minimum.")
+    expect(belowMinimumSentence(tStaffing, 0)).toBeNull()
+    expect(belowMinimumSentence(tStaffing, 1)).toBe("1 créneau est sous son minimum.")
+    expect(belowMinimumSentence(tStaffing, 3)).toBe("3 créneaux sont sous leur minimum.")
   })
 })

@@ -9,7 +9,7 @@ import { announce } from "@/lib/announce"
 import { flushSync } from "react-dom"
 import { dayLabel, spokenTimeRange } from "@/lib/spoken-time"
 import { cancelShiftRecapFor, deleteShiftRecapFor } from "@/lib/action-recap"
-import { timelineBarDescription, timelineBarName, timelineBarPlaces, timelineBarTime } from "@/lib/shifts-admin"
+import { timelineBarDescription, timelineBarName, timelineBarPlaces, timelineBarTime } from "@/lib/timeline-bar"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { NETWORK_ERROR } from "@/lib/use-submit"
 import { ApiError, apiFetch } from "@/lib/api-client"
@@ -20,7 +20,7 @@ import {
   AXIS_H, GAP, HANDLE_W, LABEL_W, LANE_GAP, MIN_DUR, NARROW_BAR_PX, PX_PER_MIN, ROW_H, SECTOR_H, SHOW_H,
   dayRange, draftEnd, draftStart, hourTicks, layoutRoles, layoutSectorGroups, offsetToMin, resizedTimes,
 } from "@/lib/day-timeline"
-import { groupRolesBySector, postesCount, sectorGroupKey, type SectorLike } from "@/lib/sectors"
+import { groupRolesBySector, sectorGroupKey, type SectorLike } from "@/lib/sectors"
 import { applyResultMessage, posteApplyCount, posteApplyTargets, posteSpansOtherDays, type ApplyResult, type ApplyScope, type ApplyValues } from "@/lib/poste-apply"
 import ShiftPopover from "./day-timeline/ShiftPopover"
 import Toast from "./day-timeline/Toast"
@@ -85,6 +85,8 @@ interface Props {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = shifts, shows = [], roleOrder, sectorGrouping, onCreated, onUpdated, onDeleted }: Props) {
   const t = useTranslations("shiftTimeline")
+  const tState = useTranslations("staffingState")
+  const tSectors = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")
   const containerRef = useRef<HTMLDivElement>(null)
   const groupIdBase = useId()
@@ -493,7 +495,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
               tabIndex={0}
               aria-haspopup="dialog"
               aria-expanded={isSelected}
-              aria-label={timelineBarName(shift, { labelFirst })}
+              aria-label={timelineBarName(t, tState, shift, { labelFirst })}
               aria-describedby={`shift-bar-desc-${shift.id}`}
               onMouseDown={e => e.stopPropagation()}
               onClick={e => { e.stopPropagation(); openPopover(shift.id) }}
@@ -504,7 +506,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                   (the bar's children are presentational, so this one is not exposed). */}
               <div
                 className="flex flex-col justify-center px-2 overflow-hidden w-full"
-                title={(labelFirst ? [shift.label, timelineBarTime(shift)] : [timelineBarTime(shift), hasLabel ? shift.label : null]).concat(timelineBarPlaces(shift)).filter(Boolean).join(" · ")}
+                title={(labelFirst ? [shift.label, timelineBarTime(shift)] : [timelineBarTime(shift), hasLabel ? shift.label : null]).concat(timelineBarPlaces(t, tState, shift)).filter(Boolean).join(" · ")}
               >
                 {/* The spaces between the lines keep their words apart in the visible
                     text that the bar's name must contain (WCAG 2.5.3); a flex column
@@ -527,11 +529,11 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                   </>
                 )}
                 <span className="text-white text-[11px] leading-none truncate mt-0.5">
-                  {timelineBarPlaces(shift)}
+                  {timelineBarPlaces(t, tState, shift)}
                 </span>
               </div>
               {/* The hours and places in words (#587), read after the name. */}
-              <span id={`shift-bar-desc-${shift.id}`} hidden>{timelineBarDescription(shift, isFull)}</span>
+              <span id={`shift-bar-desc-${shift.id}`} hidden>{timelineBarDescription(t, tState, shift, isFull)}</span>
 
               {/* Left resize handle */}
               <div
@@ -651,8 +653,8 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                               </svg>
                               <span className="min-w-0 truncate">
-                                <span id={nameId}>{g.name}</span>{" "}
-                                <span className="font-normal text-gray-700">· {postesCount(g.roles.length)}</span>
+                                <span id={nameId}>{g.name ?? tSectors("others")}</span>{" "}
+                                <span className="font-normal text-gray-700">· {tSectors("postes", { count: g.roles.length })}</span>
                               </span>
                             </button>
                           </div>

@@ -105,6 +105,7 @@ export default function RoleManagerPanel({
   initialTasks?: { roleName: string; tasks: PosteTaskRow[] }[] | null
 }) {
   const t = useTranslations("posteSettings")
+  const tSectors = useTranslations("sectors")
   const tConfirm = useTranslations("planningConfirmations")
   const [dragRoleIdx, setDragRoleIdx]     = useState<number | null>(null)
   const [savingOrder, setSavingOrder]     = useState(false)
@@ -203,14 +204,14 @@ export default function RoleManagerPanel({
     const moved: { roles: string[]; index: number; total: number } | null = grouped
       ? moveRoleInGroup(roleGroups, role, dir)
       : (() => { const m = moveRole(roles, role, dir); return m && { ...m, total: m.roles.length } })()
-    if (!moved) { onAnnounce(roleMoveBoundaryMessage(role, dir)); return }
+    if (!moved) { onAnnounce(roleMoveBoundaryMessage(t, role, dir)); return }
     setRoles(moved.roles)
     setFocusRequest({ candidates: [
       () => moveBtnRefs.current.get(`${dir}:${role}`),
       () => moveBtnRefs.current.get(`${dir === "up" ? "down" : "up"}:${role}`),
       () => headingRef.current,
     ] })
-    onAnnounce(roleMoveMessage(role, moved.index, moved.total))
+    onAnnounce(roleMoveMessage(t, role, moved.index, moved.total))
   }
 
   async function saveRoleOrder() {
@@ -431,7 +432,7 @@ export default function RoleManagerPanel({
   // from its sector), its postes under it, then « Autres postes », like the timeline. The order
   // shown is the order saved.
   const grouped = sectorsInUse
-  const roleGroups: SectorGroup[] = grouped ? groupRolesBySector(roles, sectorOfRole, liveSectors, { keepEmptySectors: true }) : [{ id: null, name: "", roles }]
+  const roleGroups: SectorGroup[] = grouped ? groupRolesBySector(roles, sectorOfRole, liveSectors, { keepEmptySectors: true }) : [{ id: null, name: null, roles }]
 
   /** The poste's place in the group it would move to (« Déplacer… »), for the announcement. */
   function placeAfterMove(role: string, next: string | null): { index: number; total: number } {
@@ -502,7 +503,7 @@ export default function RoleManagerPanel({
   function renderRoleList(group: SectorGroup) {
     // role="list": Safari drops the list role of an <ol> without bullets.
     return (
-      <ol role="list" aria-label={grouped ? t("order.titleIn", { name: group.name }) : t("order.title")} className="space-y-1.5">
+      <ol role="list" aria-label={grouped ? t("order.titleIn", { name: group.name ?? tSectors("others") }) : t("order.title")} className="space-y-1.5">
         {group.roles.map((role) => {
           const i = displayRoles.indexOf(role)
           const siblings = group.roles
@@ -851,7 +852,7 @@ export default function RoleManagerPanel({
     <div id={panelId} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
       <div>
         {/* Focused by code only, when the row whose button should get focus back is gone. */}
-        <h2 ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">{managePostesLabel(sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">{managePostesLabel(tSectors, sectorsState ? { sectorsEnabled: sectorsState.enabled, sectorsAdoptedAt: sectorsState.adoptedAt } : null)}</h2>
         <p className="text-xs text-gray-500 mt-0.5">{t("intro", { tasks: initialTasks ? t("introTasks") : "", overlaps: overlapsAllowed ? "" : t("introOverlaps") })}</p>
       </div>
       {/* The « Cumul » control is replaced, once for the whole panel (#1467): every shift of the

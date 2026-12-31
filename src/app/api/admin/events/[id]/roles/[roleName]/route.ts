@@ -27,6 +27,7 @@ import { endSwapsAfter, endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, scheduleEditRefusalBody, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX, tooLongMessage } from "@/lib/text-limits"
+import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 /** What the three functions below need: the scoped client, or a transaction of it. */
 type RoleNamesDb = Pick<OrgScopedPrisma, "eventGroupLink" | "eventPage" | "eventQuestion">
@@ -178,7 +179,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const minPlan = capacity !== undefined || minVolunteers !== undefined
     ? roleMinimumPlan(live.map((s) => ({ id: s.id, capacity: capacityAfter.get(s.id) ?? s.capacity, minVolunteers: s.minVolunteers })), minVolunteers)
     : { updates: [], problem: null }
-  if (minPlan.problem) return NextResponse.json({ error: minPlan.problem }, { status: 400 })
+  if (minPlan.problem) return NextResponse.json({ error: frenchShiftProblem(minPlan.problem) }, { status: 400 })
 
   // Every other refusal before any write (#1821): a request refused for its name or its question
   // condition used to leave its earlier sections applied.

@@ -18,6 +18,7 @@ import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX
 import { minVolunteersProblem } from "@/lib/staffing"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
+import { frenchShiftProblem } from "@/lib/shift-problem-answer"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = any
@@ -54,7 +55,7 @@ const schema = z.object({
 }).refine(isCoordinatePair, { message: COORDINATE_PAIR_ERROR, path: ["longitude"] })
   .superRefine((d, ctx) => {
     const problem = minVolunteersProblem(d.minVolunteers, d.capacity)
-    if (problem) ctx.addIssue({ code: "custom", message: problem, path: ["minVolunteers"] })
+    if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem), path: ["minVolunteers"] })
   })
 
 /** Creates a series of shifts (#393) in one transaction: all of them, or none. */
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
   const { eventId, slotMinutes, breakMinutes, date, startTime, endTime, label, sectorId, ...rest } = parsed.data
 
   const problem = seriesProblem({ date, startTime, endTime, slotMinutes, breakMinutes })
-  if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+  if (problem) return NextResponse.json({ error: frenchShiftProblem(problem) }, { status: 400 })
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
   if (!owned) return notFoundResponse("Événement introuvable")

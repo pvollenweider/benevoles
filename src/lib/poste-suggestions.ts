@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { KNOWN_ROLES } from "./roles"
+import type { ShiftFieldsTexts } from "./shift-problem-text"
 
 /**
  * The poste field of the shift forms (#1018): the event's postes come first, then the examples.
@@ -49,6 +50,6 @@ export function matchingPoste(shifts: readonly PosteShift[], typed: string): str
 }
 
 /** The hint under the field when an existing poste is chosen (non-breaking spaces inside « »). */
-export function posteSettingsHint(poste: string): string {
-  return `Les paramètres du poste «\u00a0${poste}\u00a0» s'appliquent (couleur, limite, accès, chevauchement).`
+export function posteSettingsHint(t: ShiftFieldsTexts, poste: string): string {
+  return t("poste.settings", { poste })
 }

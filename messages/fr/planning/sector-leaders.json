@@ -20,7 +20,7 @@
     "title": "Responsable de",
     "sector": "Tout un secteur",
     "poste": "Un poste précis",
-    "createSector": "Pour confier tout un secteur à un responsable, créez d'abord un secteur dans « {panel} ».",
+    "createSector": "Pour confier tout un secteur à un responsable, créez d'abord un secteur dans « Gérer les secteurs et postes ».",
     "needsSectors": "Confier tout un secteur à un responsable demande un événement qui utilise des secteurs."
   },
   "fromRegistered": {
@@ -57,5 +57,6 @@
     "deleted": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur un poste aux créneaux tous annulés",
     "archived": "{count} {count, plural, one {responsable} other {responsables}}, dont {archived} sur un secteur archivé",
     "both": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur un poste aux créneaux tous annulés et {archived} sur un secteur archivé"
-  }
+  },
+  "others": "Autres postes"
 }

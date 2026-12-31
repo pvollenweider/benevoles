@@ -5,7 +5,6 @@ import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, fireEvent, cleanup, within } from "@/i18n/testing-render"
 import SectorLeadersManager from "../admin/SectorLeadersManager"
-import { NO_SECTOR_LABEL } from "@/lib/sectors"
 
 // #582: the leaders screen reads in words: no « un·e » (« un point e »), no « · » in the options
 // of the native select, no asterisk in the field names (« étoile »).
@@ -109,7 +108,7 @@ describe("SectorLeadersManager — poste and sector leaders (#1169)", () => {
 
   it("with sectors: grouped by sector, « Responsable de secteur » then the poste leaders, « Autres postes » last", () => {
     render(<SectorLeadersManager eventId="e" roleNames={["Parking Nord"]} initialLeaders={[...leaders, { id: "l4", roleName: "Bar", sectorId: null, name: "Bob", email: "bob@x.ch" }]} sectors={sectors} />)
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Parking", "Accueil, Secteur archivé", NO_SECTOR_LABEL])
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Parking", "Accueil, Secteur archivé", "Autres postes"])
     const parking = screen.getByRole("region", { name: "Parking" })
     expect(within(parking).getByText("Postes : École, Parking Nord, Parking Sud")).toBeInTheDocument()
     expect(within(parking).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Responsable de secteur", "Responsable de poste · , Parking Nord"])

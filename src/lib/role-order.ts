@@ -4,6 +4,10 @@
 // Keyboard reorder of the roles in « Gérer les postes » (#554): the move and its announcement.
 // The announcement names the role as its row shows it (`roleName`), never a shift's label.
 
+import type { useTranslations } from "next-intl"
+
+type Texts = ReturnType<typeof useTranslations<"posteSettings">>
+
 export type MoveDirection = "up" | "down"
 
 /** Moves `role` one step; null when it is absent or already at that end. Never mutates `roles`. */
@@ -19,15 +23,14 @@ export function moveRole(roles: readonly string[], role: string, dir: MoveDirect
 }
 
 /** « Bar déplacé en position 2 sur 5. »; `index` is 0-based. */
-export function roleMoveMessage(role: string, index: number, total: number): string {
-  if (index === 0) return `${role} déplacé en première position.`
-  if (index === total - 1) return `${role} déplacé en dernière position.`
-  return `${role} déplacé en position ${index + 1} sur ${total}.`
+export function roleMoveMessage(t: Texts, role: string, index: number, total: number): string {
+  const at = index === 0 ? "first" : index === total - 1 ? "last" : "middle"
+  return t(`order.moved.${at}`, { role, position: index + 1, count: total })
 }
 
 /** Said when a move would go past an end: nothing changes. */
-export function roleMoveBoundaryMessage(role: string, dir: MoveDirection): string {
-  return `${role} est déjà en ${dir === "up" ? "première" : "dernière"} position.`
+export function roleMoveBoundaryMessage(t: Texts, role: string, dir: MoveDirection): string {
+  return t(`order.boundary.${dir}`, { role })
 }
 
 /**

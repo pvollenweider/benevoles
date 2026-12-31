@@ -31,5 +31,22 @@
   "title": "Pages d'information",
   "intro": "Règlement, FAQ, infos pratiques — du contenu libre en plus des instructions publiques, visible sur la page d'inscription.",
   "up": "Monter la page « {title} »",
-  "down": "Descendre la page « {title} »"
+  "down": "Descendre la page « {title} »",
+  "move": {
+    "moved": {
+      "first": "Page « {title} » déplacée en première position.",
+      "last": "Page « {title} » déplacée en dernière position.",
+      "middle": "Page « {title} » déplacée en position {position} sur {count}."
+    },
+    "boundary": {
+      "up": "La page « {title} » est déjà en première position.",
+      "down": "La page « {title} » est déjà en dernière position."
+    },
+    "failed": "L'ordre des pages n'a pas pu être enregistré. L'ordre enregistré est rétabli."
+  },
+  "postes": {
+    "one": "Pour le poste {name}",
+    "several": "Pour {count} postes : {names}",
+    "deleted": "{name} (poste supprimé)"
+  }
 }

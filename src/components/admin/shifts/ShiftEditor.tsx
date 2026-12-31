@@ -18,10 +18,10 @@ import { minVolunteersProblem, parseMinVolunteers } from "@/lib/staffing"
 import PosteHint from "./PosteHint"
 import { newPosteSectorHint, posteSectorOf } from "@/lib/poste-sector"
 import { usePosteSector } from "./usePosteSector"
-import { MANAGE_SECTORS_POSTES_LABEL, NO_SECTOR_LABEL } from "@/lib/sectors"
 import SectorSelect from "./SectorSelect"
 import type { RawShift } from "./types"
 import { NO_PLACE_LABEL, selectablePlaces } from "@/lib/places"
+import { shiftProblemText } from "@/lib/shift-problem-text"
 
 export const emptyShift = {
   roleName: "", label: "", description: "", date: "", startTime: "", endTime: "",
@@ -123,7 +123,7 @@ export default function ShiftEditor({
   const suggestions = sector.suggestions
   // What the save will create, said under the heading while the poste typed is new.
   const newPosteHint = sectorFieldShown && !poste && (presetSector || form.roleName.trim())
-    ? newPosteSectorHint(sector.sectorName)
+    ? newPosteSectorHint(tFields, sector.sectorName)
     : null
   // Editing: the sector belongs to the poste, shown, changed with « Déplacer… » (the shift takes
   // the sector of the poste it goes to; a new name keeps the shift's own).
@@ -267,7 +267,7 @@ export default function ShiftEditor({
             </button>
           )}
           {editSectorName !== undefined && (
-            <p id={editSectorId} className="text-xs text-gray-600 mt-1">{t("fields.sectorHint", { name: editSectorName ?? NO_SECTOR_LABEL, panel: MANAGE_SECTORS_POSTES_LABEL })}</p>
+            <p id={editSectorId} className="text-xs text-gray-600 mt-1">{editSectorName === null ? t("fields.othersHint") : t("fields.sectorHint", { name: editSectorName })}</p>
           )}
           <datalist id={listId}>
             {suggestions.map(r => <option key={r} value={r} />)}
@@ -342,7 +342,7 @@ export default function ShiftEditor({
             aria-describedby={minimumInvalid ? `minVolunteers-error-${sfx} minVolunteers-hint-${sfx}` : `minVolunteers-hint-${sfx}`}
             className={`input ${minimumInvalid ? "!border-red-600" : ""}`}
           />
-          {minimumInvalid && <p id={`minVolunteers-error-${sfx}`} className="text-xs text-red-700 mt-1">{minimumProblem}</p>}
+          {minimumInvalid && <p id={`minVolunteers-error-${sfx}`} className="text-xs text-red-700 mt-1">{shiftProblemText(tFields, minimumProblem)}</p>}
           <p id={`minVolunteers-hint-${sfx}`} className="text-xs text-gray-600 mt-1">{t("fields.minimumHint")}</p>
         </div>
         <div className="col-span-2 sm:col-span-1">

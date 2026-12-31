@@ -14,6 +14,7 @@ import { withDayContact, withSectorLeaders } from "@/lib/shift-info"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFilterCaption } from "@/lib/sector-filter"
+import { frenchSectors } from "@/lib/sectors-answer"
 
 /**
  * GET /api/admin/events/[id]/export/sheets/[view] (#400): one printable sheet of the event.
@@ -64,7 +65,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     printedAt: dateText(new Date(), "fr", { dateStyle: "short", timeStyle: "short", timeZone }),
     leaders: event.sectorLeaders,
     answers: forAnswers ? answerSummary(forAnswers.questions, forAnswers.registrations) : undefined,
-    sectorCaption: sectorFilterCaption(sector.filter),
+    sectorCaption: sectorFilterCaption(frenchSectors, sector.filter),
     // The week sheet (#1507) can hide its counts for a poster: `?inscrits=masquer`, toggled by a link.
     hideCounts: view === "week" && weekCountsHidden(req.url),
     countsToggleHref: view === "week" ? weekCountsToggleHref(req.url) : null,

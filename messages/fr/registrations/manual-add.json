@@ -22,7 +22,9 @@
     "found": "Membres trouvés",
     "choose": "Choisir<span> {firstName} {lastName}</span>",
     "tooMany": "{count} membres trouvés, les {max} premiers affichés\u00a0: précisez la recherche.",
-    "none": "Aucun membre trouvé."
+    "none": "Aucun membre trouvé.",
+    "noneSaid": "Aucun membre trouvé. Remplissez les champs pour une nouvelle personne.",
+    "count": "{count, plural, one {{count} membre trouvé.} other {{count} membres trouvés.}}"
   },
   "failed": "Erreur.",
   "changed": "Le formulaire a changé\u00a0: validez à nouveau.",
@@ -30,7 +32,8 @@
   "member": {
     "chosen": "Membre choisi",
     "general": "Disponible en général\u00a0: {availability}",
-    "change": "Changer de personne"
+    "change": "Changer de personne",
+    "inactive": "{name} (fiche inactive)"
   },
   "fields": {
     "firstName": "Prénom",
@@ -62,5 +65,16 @@
   "addAnyway": "Ajouter malgré la limite",
   "add": "Ajouter",
   "cancel": "Annuler",
-  "thisPerson": "cette personne"
+  "thisPerson": "cette personne",
+  "notice": {
+    "send": "Un email de confirmation partira à {email} dans une dizaine de minutes, avec tous les créneaux ajoutés pour cette personne d'ici là.",
+    "no_email": "Pas d'email de confirmation : cette personne n'a pas d'adresse email.",
+    "self": "Pas d'email de confirmation : vous vous inscrivez vous-même.",
+    "past": "Pas d'email de confirmation : ce créneau a déjà commencé."
+  },
+  "conflict": {
+    "same": "Ce bénévole est déjà inscrit à ce créneau.",
+    "hours": "Ce bénévole est déjà inscrit à un autre créneau pour cette plage horaire.",
+    "chosen": "Ce créneau chevauche un autre créneau choisi dans ce formulaire."
+  }
 }

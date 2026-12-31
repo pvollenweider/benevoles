@@ -30,6 +30,7 @@ import { hasUpcomingShift } from "@/lib/event-wizard"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { loadEventReminderRulesState } from "@/lib/reminder-rules-data"
 import ViewTexts from "@/i18n/ViewTexts"
+import { sectorFilterOptions } from "@/lib/sector-filter"
 
 export const dynamic = "force-dynamic"
 export async function generateMetadata(): Promise<Metadata> {
@@ -99,7 +100,7 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   }))
   // The sector audience (#1170), offered once the event adopted sectors: active sectors then « Autres postes ».
   const sectorState = await loadSectorFilter(ctx.db, event.id, null)
-  const sectors = sectorState?.offered ? sectorState.options.filter((o) => o.value !== "") : []
+  const sectors = sectorState?.offered ? sectorFilterOptions(await getTranslations("sectors"), sectorState.sectors).filter((o) => o.value !== "") : []
   const initial = audienceFromQuery(q)
   // A prefilled shift, role or sector that no longer exists (or is not offered) falls back to everyone.
   const valid =

@@ -8,7 +8,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
-import { belowMinimumSentence, staffingHeadline, staffingSummary } from "@/lib/staffing"
+import { staffingSummary } from "@/lib/staffing"
+import { belowMinimumSentence, staffingHeadline } from "@/lib/staffing-text"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { shiftDay, shiftHours, shiftName } from "@/lib/open-shifts"
 import { assignedOnlyRoles } from "@/lib/role-assignment"
@@ -17,7 +18,7 @@ import HelpLink from "@/components/admin/HelpLink"
 import { Meter, ShiftLine, StaffingStateSuffix, staffingLinkClass } from "@/components/admin/StaffingShiftLine"
 import SectorFilter from "@/components/admin/SectorFilter"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
-import { SHIFT_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import { sectorFilterAnnouncement, sectorFilterOptions, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
@@ -54,6 +55,7 @@ function Group({ id, title, count, hint, children }: { id: string; title: string
 /** « Où manque-t-il encore du monde ? » (#394): the event's shifts grouped by what to do next. */
 export default async function StaffingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
   const text = await getTranslations("staffing")
+  const tSectors = await getTranslations("sectors")
   const tFinder = await getTranslations("findVolunteers")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
@@ -106,7 +108,7 @@ export default async function StaffingPage({ params, searchParams }: { params: P
       </div>
 
       {sector.offered && (
-        <SectorFilter options={sector.options} value={sectorFilterValue(sector.filter)} announcement={sectorFilterAnnouncement(sector.filter, t.shifts, SHIFT_WORDS)} />
+        <SectorFilter options={sectorFilterOptions(tSectors, sector.sectors)} value={sectorFilterValue(sector.filter)} announcement={sectorFilterAnnouncement(tSectors, sector.filter, t.shifts, "shifts")} />
       )}
 
       {t.shifts === 0 && sector.filter.kind !== "all" ? (
@@ -126,8 +128,8 @@ export default async function StaffingPage({ params, searchParams }: { params: P
             </p>
             <Meter active={t.active} capacity={t.capacity} className="mt-2" />
             <p className="mt-2 text-sm text-gray-700">
-              {staffingHeadline(t)}
-              {belowMinimumSentence(summary.belowMinimum.length) && ` ${belowMinimumSentence(summary.belowMinimum.length)}`}
+              {staffingHeadline(text, t)}
+              {belowMinimumSentence(text, summary.belowMinimum.length) && ` ${belowMinimumSentence(text, summary.belowMinimum.length)}`}
               {t.waiting > 0 && text("waiting", { count: t.waiting })}
               {t.requested > 0 && (
                 <>

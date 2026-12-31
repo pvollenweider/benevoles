@@ -3,7 +3,6 @@
 
 import type { useTranslations } from "next-intl"
 import { z } from "zod"
-import { NO_SECTOR_LABEL } from "./sectors"
 import { SECTOR_FILTER_OTHERS, SECTOR_FILTER_PARAM } from "./sector-filter"
 
 /** The texts of the targeted and scheduled messages (view `targetedMessage`), given by the screen or, on the server, by targeted-message-answer.ts. */
@@ -112,7 +111,7 @@ export function selectRecipients<R extends RecipientRegistration>(registrations:
 export function audienceLabel(t: TargetedMessageTexts, audience: Audience, shiftName?: string, sectorName?: string): string {
   switch (audience.kind) {
     case "event": return t("audience.event")
-    case "sector": return audience.sectorId === SECTOR_FILTER_OTHERS ? t("audience.others", { label: NO_SECTOR_LABEL }) : t("audience.sector", { sector: sectorName ?? audience.sectorId })
+    case "sector": return audience.sectorId === SECTOR_FILTER_OTHERS ? t("audience.others") : t("audience.sector", { sector: sectorName ?? audience.sectorId })
     case "role": return t("audience.role", { poste: audience.roleName })
     case "shift": return t("audience.shift", { shift: shiftName ?? audience.shiftId })
     case "waitlist": return t("audience.waitlist")
@@ -182,7 +181,7 @@ export function messagePageHref(eventId: string, f: { shiftId?: string; roleName
 
 /** The link's text for a sector (#1170), naming it: « Écrire au secteur Parking », « Écrire aux « Autres postes » ». */
 export function writeToSectorLabel(t: ReturnType<typeof useTranslations<"registrationList">>, sector: { value: string; label: string }): string {
-  return sector.value === SECTOR_FILTER_OTHERS ? t("write.others", { label: NO_SECTOR_LABEL }) : t("write.sector", { sector: sector.label })
+  return sector.value === SECTOR_FILTER_OTHERS ? t("write.others") : t("write.sector", { sector: sector.label })
 }
 
 // ── Recipient count of the form (#1558) ──────────────────────────────────────────────────────

@@ -1,23 +1,8 @@
 import { describe, it, expect } from "vitest"
-import {
-  ALL_SECTORS,
-  CURRENT_SHIFT_WORDS,
-  REGISTRATION_WORDS,
-  SHIFT_WORDS,
-  documentsScopeAnnouncement,
-  parseSectorFilter,
-  postesInSectorFilter,
-  registrationSectorWhere,
-  roleInSectorFilter,
-  sectorFileSuffix,
-  sectorFilterAnnouncement,
-  sectorFilterCaption,
-  sectorFilterOptions,
-  sectorFilterSearch,
-  sectorFilterValue,
-  shiftSectorWhere,
-  withSectorFilter,
-} from "../sector-filter"
+import { ALL_SECTORS, documentsScopeAnnouncement, parseSectorFilter, postesInSectorFilter, registrationSectorWhere, roleInSectorFilter, sectorFileSuffix, sectorFilterAnnouncement, sectorFilterCaption, sectorFilterOptions, sectorFilterSearch, sectorFilterValue, shiftSectorWhere, withSectorFilter } from "../sector-filter"
+import { textsOf } from "@/i18n/testing"
+
+const tSectors = textsOf("sectors")
 
 const adopted = { sectorsEnabled: true, sectorsAdoptedAt: new Date("2026-10-01") }
 const notAdopted = { sectorsEnabled: true, sectorsAdoptedAt: null }
@@ -51,7 +36,7 @@ describe("parseSectorFilter (#1170)", () => {
 
 describe("sectorFilterOptions", () => {
   it("offers all sectors, the active sectors in their order, then « Autres postes »; no archived sector", () => {
-    expect(sectorFilterOptions(sectors)).toEqual([
+    expect(sectorFilterOptions(tSectors, sectors)).toEqual([
       { value: "", label: "Tous les secteurs" },
       { value: "sec-bar", label: "Bar" },
       { value: "sec-park", label: "Parking" },
@@ -60,7 +45,7 @@ describe("sectorFilterOptions", () => {
   })
 
   it("round-trips through the URL value", () => {
-    for (const o of sectorFilterOptions(sectors)) expect(sectorFilterValue(parseSectorFilter(o.value, adopted, sectors))).toBe(o.value)
+    for (const o of sectorFilterOptions(tSectors, sectors)) expect(sectorFilterValue(parseSectorFilter(o.value, adopted, sectors))).toBe(o.value)
   })
 })
 
@@ -141,24 +126,24 @@ describe("texts", () => {
   const park = { kind: "sector" as const, id: "sec-park", name: "Parking" }
 
   it("announces none, one and many, for a sector, the others and all", () => {
-    expect(sectorFilterAnnouncement(park, 0, REGISTRATION_WORDS)).toBe("Aucune inscription dans le secteur « Parking ».")
-    expect(sectorFilterAnnouncement(park, 1, REGISTRATION_WORDS)).toBe("1 inscription dans le secteur « Parking ».")
-    expect(sectorFilterAnnouncement(park, 12, REGISTRATION_WORDS)).toBe("12 inscriptions dans le secteur « Parking ».")
-    expect(sectorFilterAnnouncement({ kind: "others" }, 3, SHIFT_WORDS)).toBe("3 créneaux dans « Autres postes ».")
-    expect(sectorFilterAnnouncement(ALL_SECTORS, 40, REGISTRATION_WORDS)).toBe("40 inscriptions, tous secteurs.")
-    expect(sectorFilterAnnouncement(ALL_SECTORS, 0, SHIFT_WORDS)).toBe("Aucun créneau, tous secteurs.")
-    expect(sectorFilterAnnouncement(park, 2, CURRENT_SHIFT_WORDS)).toBe("2 créneaux en cours ou à venir dans le secteur « Parking ».")
+    expect(sectorFilterAnnouncement(tSectors, park, 0, "registrations")).toBe("Aucune inscription dans le secteur « Parking ».")
+    expect(sectorFilterAnnouncement(tSectors, park, 1, "registrations")).toBe("1 inscription dans le secteur « Parking ».")
+    expect(sectorFilterAnnouncement(tSectors, park, 12, "registrations")).toBe("12 inscriptions dans le secteur « Parking ».")
+    expect(sectorFilterAnnouncement(tSectors, { kind: "others" }, 3, "shifts")).toBe("3 créneaux dans « Autres postes ».")
+    expect(sectorFilterAnnouncement(tSectors, ALL_SECTORS, 40, "registrations")).toBe("40 inscriptions, tous secteurs.")
+    expect(sectorFilterAnnouncement(tSectors, ALL_SECTORS, 0, "shifts")).toBe("Aucun créneau, tous secteurs.")
+    expect(sectorFilterAnnouncement(tSectors, park, 2, "currentShifts")).toBe("2 créneaux en cours ou à venir dans le secteur « Parking ».")
   })
 
   it("says what the documents cover", () => {
-    expect(documentsScopeAnnouncement(park)).toBe("Documents limités au secteur « Parking ».")
-    expect(documentsScopeAnnouncement({ kind: "others" })).toBe("Documents limités à « Autres postes ».")
-    expect(documentsScopeAnnouncement(ALL_SECTORS)).toBe("Documents pour tous les secteurs.")
+    expect(documentsScopeAnnouncement(tSectors, park)).toBe("Documents limités au secteur « Parking ».")
+    expect(documentsScopeAnnouncement(tSectors, { kind: "others" })).toBe("Documents limités à « Autres postes ».")
+    expect(documentsScopeAnnouncement(tSectors, ALL_SECTORS)).toBe("Documents pour tous les secteurs.")
   })
 
   it("captions a filtered document, nothing otherwise", () => {
-    expect(sectorFilterCaption(park)).toBe("Secteur : Parking")
-    expect(sectorFilterCaption({ kind: "others" })).toBe("Secteur : Autres postes")
-    expect(sectorFilterCaption(ALL_SECTORS)).toBeNull()
+    expect(sectorFilterCaption(tSectors, park)).toBe("Secteur : Parking")
+    expect(sectorFilterCaption(tSectors, { kind: "others" })).toBe("Secteur : Autres postes")
+    expect(sectorFilterCaption(tSectors, ALL_SECTORS)).toBeNull()
   })
 })

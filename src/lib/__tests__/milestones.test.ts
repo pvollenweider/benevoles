@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
-import {
-  daysUntilDue, dueDateInputValue, eligibleOwnerWhere, isEligibleMilestoneOwner, isMilestoneOverdue, milestoneChanges,
-  milestoneDueDateSchema, milestoneReminderDue, milestoneTitleSchema, ownerOptionLabel, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput,
-} from "../milestones"
+import { daysUntilDue, dueDateInputValue, eligibleOwnerWhere, isEligibleMilestoneOwner, isMilestoneOverdue, milestoneChanges, milestoneDueDateSchema, milestoneReminderDue, milestoneTitleSchema, ownerOptions, replaceMilestone, sortMilestones, validateMilestoneInput } from "../milestones"
+import { textsOf } from "@/i18n/testing"
+
+const tHome = textsOf("eventHome")
 
 describe("validateMilestoneInput (#989)", () => {
   it("accepts a title and a date, and trims the title", () => {
@@ -12,19 +12,20 @@ describe("validateMilestoneInput (#989)", () => {
 
   it("asks for the title first, even when the date is missing too", () => {
     expect(validateMilestoneInput({ title: "   ", dueDate: "" }))
-      .toEqual({ ok: false, field: "title", message: "Indiquez le titre du jalon." })
+      .toEqual({ ok: false, field: "title", problem: "titleNeeded" })
   })
 
   it("asks for the due date when it is empty or not a date", () => {
     for (const dueDate of ["", "20.09.2026", "2026-13-45"]) {
       expect(validateMilestoneInput({ title: "Rappels", dueDate }))
-        .toEqual({ ok: false, field: "dueDate", message: "Indiquez l'échéance." })
+        .toEqual({ ok: false, field: "dueDate", problem: "dueNeeded" })
     }
   })
 
   it("refuses a title longer than the API allows", () => {
     const result = validateMilestoneInput({ title: "a".repeat(141), dueDate: "2026-09-20" })
-    expect(result).toMatchObject({ ok: false, field: "title" })
+    expect(result).toMatchObject({ ok: false, field: "title", problem: "titleTooLong" })
+    expect(tHome("milestones.form.problems.titleTooLong", { max: 140 })).toBe("Le titre du jalon ne doit pas dépasser 140 caractères.")
     expect(validateMilestoneInput({ title: "a".repeat(140), dueDate: "2026-09-20" }).ok).toBe(true)
   })
 
@@ -37,7 +38,7 @@ describe("milestone dates and titles the API accepts (#1563)", () => {
   it("refuses a day that does not exist, in the form validator", () => {
     for (const dueDate of ["2026-02-30", "2026-13-01"]) {
       expect(validateMilestoneInput({ title: "Rappels", dueDate }))
-        .toEqual({ ok: false, field: "dueDate", message: "Indiquez l'échéance." })
+        .toEqual({ ok: false, field: "dueDate", problem: "dueNeeded" })
     }
     expect(validateMilestoneInput({ title: "Rappels", dueDate: "2026-02-28" }).ok).toBe(true)
   })
@@ -143,8 +144,7 @@ describe("milestone owner (#985)", () => {
     expect(ownerOptions(team, { id: "s", name: "Samira" })).toHaveLength(3)
     const withGone = ownerOptions(team, { id: "g", name: "Léa" })
     expect(withGone.at(-1)).toEqual({ id: "g", name: "Léa", inactive: true })
-    expect(ownerOptionLabel(withGone.at(-1)!)).toBe("Léa (compte désactivé)")
-    expect(ownerOptionLabel(withGone[0])).toBe("colette")
+    expect(withGone[0]).toEqual({ id: "c", name: "colette" })
   })
 })
 

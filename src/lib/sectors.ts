@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+
 /**
  * Sectors grouping several postes (#1147), available to every active organisation since #1311
  * (they left the beta programme). A sector groups postes of one event (« Parking » for « Parking
@@ -23,17 +25,10 @@
  * never deleted. Pure and Prisma-free: the client components read the texts and the grouping.
  */
 
-export const SECTOR_NAME_MAX = 60
+/** The texts of the sectors (view `sectors`), given by the page or, on the server, by sectors-answer.ts. */
+export type SectorsTexts = ReturnType<typeof useTranslations<"sectors">>
 
-export const SECTORS_OPTION_LABEL = "Organiser les postes par secteurs"
-export const SECTORS_OPTION_HINT = "Un secteur regroupe plusieurs postes, par exemple « Parking » pour « Parking Nord » et « Parking Mairie ». Les secteurs servent à l'organisation : les bénévoles ne les voient pas, sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription."
-export const SECTORS_FIRST_SAVE_NOTICE = "En créant ce premier secteur, vous conservez l'organisation par secteurs pour cet événement."
-export const SECTORS_ADOPTED_NOTICE = "Cet événement utilise des secteurs. Vous pouvez les réorganiser, mais vous ne pouvez plus désactiver cette organisation."
-export const NO_SECTOR_LABEL = "Autres postes"
-/** The « no sector » choice of the sector selects (« Déplacer… », the shift form): one wording for both. */
-export const NO_SECTOR_OPTION = "Autres postes (aucun secteur)"
-/** Under « Autres postes » while every poste is still there, right after the first sector is saved. */
-export const SECTORS_EXISTING_POSTES_NOTICE = "Vos postes existants restent dans « Autres postes ». Utilisez « Déplacer… » pour les ranger dans vos secteurs."
+export const SECTOR_NAME_MAX = 60
 
 export const SECTORS_CLOSED_ERROR = "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif."
 export const SECTORS_NOT_ENABLED_ERROR = "Activez d'abord « Organiser les postes par secteurs » dans les informations de l'événement."
@@ -55,17 +50,12 @@ export function sectorsOptionOffered(event: SectorsEventState, canAdopt: boolean
   return canAdopt || event.sectorsEnabled || sectorsAdopted(event)
 }
 
-export const MANAGE_POSTES_LABEL = "Gérer les postes"
-export const MANAGE_SECTORS_POSTES_LABEL = "Gérer les secteurs et postes"
-
 /**
  * The name of the roles panel and of the button that opens it: « Gérer les secteurs et postes »
  * once the event adopted sectors (the panel then shows the sector → poste tree), else
  * « Gérer les postes », also while the option is on with no sector saved yet.
  */
-export function managePostesLabel(event: SectorsEventState | null | undefined): string {
-  return sectorsAdopted(event) ? MANAGE_SECTORS_POSTES_LABEL : MANAGE_POSTES_LABEL
-}
+export const managePostesLabel = (t: SectorsTexts, event: SectorsEventState | null | undefined): string => t(sectorsAdopted(event) ? "manage.sectors" : "manage.postes")
 
 /** Whether « Gérer les postes » shows the sectors: the option is on, or the event adopted them. */
 export function sectorsManaged(event: SectorsEventState | null | undefined): boolean {
@@ -147,9 +137,9 @@ export function isSectorPermutation(requested: string[], active: string[]): bool
 }
 
 export type SectorGroup = {
-  /** The sector's id, or null for « Autres postes ». */
+  /** The sector's id and name, or null for « Autres postes »: the screen names it (`sectors.others`). */
   id: string | null
-  name: string
+  name: string | null
   roles: string[]
 }
 
@@ -175,7 +165,7 @@ export function groupRolesBySector(roles: string[], sectorOf: (role: string) => 
     } else none.push(role)
   }
   const groups: SectorGroup[] = ordered.filter((s) => keepEmptySectors || byId.has(s.id)).map((s) => ({ id: s.id, name: s.name, roles: byId.get(s.id) ?? [] }))
-  if (none.length > 0) groups.push({ id: null, name: NO_SECTOR_LABEL, roles: none })
+  if (none.length > 0) groups.push({ id: null, name: null, roles: none })
   return groups
 }
 
@@ -184,23 +174,8 @@ export function groupedRoleOrder(groups: SectorGroup[]): string[] {
   return groups.flatMap((g) => g.roles)
 }
 
-const n = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`
-
-/** « 3 postes », for a sector's header and the archive confirmation. */
-export const postesCount = (count: number) => n(count, "poste", "postes")
-
-/** What the archive confirmation says for a sector that holds postes. */
-export function archiveSectorSentence(name: string, postes: number): string {
-  return postes === 0
-    ? `Le secteur « ${name} » sera archivé. Vous pourrez le rétablir.`
-    : `Le secteur « ${name} » sera archivé et ses ${postesCount(postes)} passeront dans « ${NO_SECTOR_LABEL} ». Vous pourrez rétablir le secteur, mais pas y remettre automatiquement ses postes.`
-}
-
 /** The key of a group in the timeline's collapsed set: the sector's id, or « none ». */
 export const sectorGroupKey = (group: Pick<SectorGroup, "id">) => group.id ?? "none"
-
-export const PUBLIC_GROUPING_LABEL = "Regrouper les créneaux par secteur sur la page d'inscription"
-export const PUBLIC_GROUPING_HINT = "Les bénévoles voient alors le nom de vos secteurs, en titre au-dessus de leurs postes. Désactivé, la page d'inscription reste sans secteurs."
 
 export const PUBLIC_GROUPING_NOT_ADOPTED_ERROR = "Créez d'abord un secteur dans « Gérer les postes » : il n'y a encore rien à regrouper."
 
@@ -222,7 +197,7 @@ export function publicSectorsOf(
   return { sectors, sectorOf: (id) => (id && known.has(id) ? id : null) }
 }
 
-export type SectorShiftGroup<T> = { id: string | null; name: string; shifts: T[] }
+export type SectorShiftGroup<T> = { id: string | null; name: string | null; shifts: T[] }
 
 /**
  * A day's shifts grouped for the sign-up page (#1469), in the order the page reads them: the
@@ -242,11 +217,11 @@ export function groupShiftsBySector<T extends { sectorId?: string | null }>(shif
     } else none.push(shift)
   }
   const groups: SectorShiftGroup<T>[] = sectors.filter((s) => byId.has(s.id)).map((s) => ({ id: s.id, name: s.name, shifts: byId.get(s.id)! }))
-  if (none.length > 0) groups.push({ id: null, name: NO_SECTOR_LABEL, shifts: none })
+  if (none.length > 0) groups.push({ id: null, name: null, shifts: none })
   return groups
 }
 
-export type SectorRows = { id: string | null; name: string; roles: string[] }
+export type SectorRows = { id: string | null; name: string | null; roles: string[] }
 
 /**
  * The day's postes grouped by sector for the frise (#1469): the sectors in their order, each with
@@ -265,6 +240,6 @@ export function sectorRowGroups(postes: string[], sectorOf: (role: string) => st
   }
   if (byId.size === 0) return null
   const groups: SectorRows[] = sectors.filter((s) => byId.has(s.id)).map((s) => ({ id: s.id, name: s.name, roles: byId.get(s.id)! }))
-  if (none.length > 0) groups.push({ id: null, name: NO_SECTOR_LABEL, roles: none })
+  if (none.length > 0) groups.push({ id: null, name: null, roles: none })
   return groups
 }

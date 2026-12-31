@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { groupShiftsBySector, NO_SECTOR_LABEL, publicSectorsOf, sectorRowGroups, SECTORS_OPTION_HINT } from "../sectors"
+import { groupShiftsBySector, publicSectorsOf, sectorRowGroups } from "../sectors"
 import { toPublicEvent, type PublicEventRow } from "../public-event"
 import { duplicatePlan, type DuplicableEvent } from "../event-duplicate"
+import { textsOf } from "@/i18n/testing"
+
+const tSectors = textsOf("sectors")
 
 // Shifts grouped by sector on the sign-up page (#1469): only when the event chose it.
 const ADOPTED = { sectorsEnabled: true, sectorsAdoptedAt: new Date("2026-10-26T10:00:00Z") }
@@ -47,7 +50,7 @@ describe("groupShiftsBySector", () => {
   it("follows the sectors' order, puts « Autres postes » last and skips empty groups", () => {
     const shifts = [{ id: "1", sectorId: null }, { id: "2", sectorId: "b" }, { id: "3", sectorId: "b" }, { id: "4", sectorId: "gone" }]
     const groups = groupShiftsBySector(shifts, sectors)!
-    expect(groups.map((g) => g.name)).toEqual(["Parking", NO_SECTOR_LABEL])
+    expect(groups.map((g) => g.name)).toEqual(["Parking", null])
     expect(groups[0].shifts.map((s) => s.id)).toEqual(["2", "3"])
     expect(groups[1]).toMatchObject({ id: null, shifts: [{ id: "1" }, { id: "4" }] })
   })
@@ -61,7 +64,7 @@ describe("sectorRowGroups (the frise's rows)", () => {
     expect(sectorRowGroups(["Parking Nord", "Info", "Bar"], sectorOf, sectors)).toEqual([
       { id: "a", name: "Buvette", roles: ["Bar"] },
       { id: "b", name: "Parking", roles: ["Parking Nord"] },
-      { id: null, name: NO_SECTOR_LABEL, roles: ["Info"] },
+      { id: null, name: null, roles: ["Info"] },
     ])
   })
 
@@ -73,7 +76,7 @@ describe("sectorRowGroups (the frise's rows)", () => {
 
 describe("the organiser's hint", () => {
   it("no longer promises that volunteers never see the sectors", () => {
-    expect(SECTORS_OPTION_HINT).toContain("sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription")
+    expect(tSectors("option.hint")).toContain("sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription")
   })
 })
 

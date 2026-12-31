@@ -1,7 +1,7 @@
 {
   "audience": {
     "event": "tous les bénévoles inscrits",
-    "others": "les bénévoles des « {label} »",
+    "others": "les bénévoles des « Autres postes »",
     "sector": "les bénévoles du secteur « {sector} »",
     "role": "les bénévoles du poste « {poste} »",
     "shift": "les bénévoles du créneau {shift}",

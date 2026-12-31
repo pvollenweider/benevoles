@@ -4,6 +4,9 @@ import {
   posteSuggestionsInSector, switchSectorLabel,
   effectiveSector, newPosteSectorHint, posteFollowHint, typedPosteSector,
 } from "../poste-sector"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
 
 // Sector first, then poste (#1147): suggestions per sector, the « est dans le secteur » check of
 // the shift form and the create route's decision.
@@ -84,11 +87,11 @@ describe("posteSectorMismatch", () => {
 
 describe("texts", () => {
   it("names the sector, or « Autres postes »", () => {
-    expect(posteSectorMessage("Accueil", "Entrées")).toBe("Le poste « Accueil » est dans le secteur « Entrées ».")
-    expect(posteSectorMessage("Montage", null)).toBe("Le poste « Montage » est dans « Autres postes ».")
-    expect(switchSectorLabel("Entrées")).toBe("Utiliser ce poste dans « Entrées »")
-    expect(switchSectorLabel(null)).toBe("Utiliser ce poste dans « Autres postes »")
-    expect(posteSectorConflictError("Accueil", "Entrées")).toBe("Le poste « Accueil » est dans le secteur « Entrées » : choisissez ce secteur, ou un autre nom pour créer un nouveau poste.")
+    expect(posteSectorMessage(tFields, "Accueil", "Entrées")).toBe("Le poste « Accueil » est dans le secteur « Entrées ».")
+    expect(posteSectorMessage(tFields, "Montage", null)).toBe("Le poste « Montage » est dans « Autres postes ».")
+    expect(switchSectorLabel(tFields, "Entrées")).toBe("Utiliser ce poste dans « Entrées »")
+    expect(switchSectorLabel(tFields, null)).toBe("Utiliser ce poste dans « Autres postes »")
+    expect(posteSectorConflictError(tFields, "Accueil", "Entrées")).toBe("Le poste « Accueil » est dans le secteur « Entrées » : choisissez ce secteur, ou un autre nom pour créer un nouveau poste.")
   })
 })
 
@@ -144,12 +147,12 @@ describe("the « Secteur » select following the poste typed (#1147 follow-up)",
   })
 
   it("posteFollowHint names the sector, then the poste's settings", () => {
-    expect(posteFollowHint("Accueil", "Entrées")).toBe("Secteur du poste : « Entrées ». Les paramètres du poste « Accueil » s'appliquent (couleur, limite, accès, chevauchement).")
-    expect(posteFollowHint("Montage", null)).toMatch(/^Secteur du poste : « Autres postes »\./)
+    expect(posteFollowHint(tFields, "Accueil", "Entrées")).toBe("Secteur du poste : « Entrées ». Les paramètres du poste « Accueil » s'appliquent (couleur, limite, accès, chevauchement).")
+    expect(posteFollowHint(tFields, "Montage", null)).toMatch(/^Secteur du poste : « Autres postes »\./)
   })
 
   it("newPosteSectorHint: one shift or several", () => {
-    expect(newPosteSectorHint("Bar")).toBe("Le poste sera créé dans « Bar » avec son premier créneau.")
-    expect(newPosteSectorHint(null, true)).toBe("Le poste sera créé dans « Autres postes » avec ses créneaux.")
+    expect(newPosteSectorHint(tFields, "Bar")).toBe("Le poste sera créé dans « Bar » avec son premier créneau.")
+    expect(newPosteSectorHint(tFields, null, true)).toBe("Le poste sera créé dans « Autres postes » avec ses créneaux.")
   })
 })

@@ -2,23 +2,12 @@ import { deleteShiftRecapFor } from "../action-recap"
 import { textsOf } from "@/i18n/testing"
 import { visibleTextInName } from "@/__tests__/helpers/label-in-name"
 import { describe, it, expect } from "vitest"
-import {
-  activeShiftsByDay,
-  applyRoleOrder,
-  eventDates,
-  moveItem,
-  normalizeTime,
-  renameRole,
-  roleDeletionWarning,
-  roleOrder,
-  shiftListStatus,
-  sortShifts,
-  spokenPlaces,
-  timelineBarDescription,
-  timelineBarName,
-  timelineBarTime,
-  timelineBarPlaces,
-} from "../shifts-admin"
+import { activeShiftsByDay, applyRoleOrder, eventDates, moveItem, normalizeTime, renameRole, roleOrder, shiftListStatus, sortShifts } from "../shifts-admin"
+import { spokenPlaces } from "../staffing-text"
+import { timelineBarDescription, timelineBarName, timelineBarTime, timelineBarPlaces } from "../timeline-bar"
+
+const tState = textsOf("staffingState")
+const tBar = textsOf("shiftTimeline")
 
 const s = (id: string, over: Partial<{ roleName: string; label: string; date: string; startTime: string; status: string; displayOrder: number; registrationCount: number }> = {}) => ({
   id, roleName: "Bar", label: "Bar", date: "2030-06-01", startTime: "10:00", status: "open", displayOrder: 0, registrationCount: 0, ...over,
@@ -80,12 +69,6 @@ describe("roles", () => {
     const renamed = renameRole([s("a"), s("b", { label: "Bar du soir" })], "Bar", "Buvette")
     expect(renamed.map((x) => [x.roleName, x.label])).toEqual([["Buvette", "Buvette"], ["Buvette", "Bar du soir"]])
   })
-
-  it("warns about volunteers who'll be emailed when deleting a role", () => {
-    expect(roleDeletionWarning([s("a"), s("b")], "Bar")).toBe("Supprimer le poste « Bar » (2 créneaux) ?")
-    expect(roleDeletionWarning([s("a", { registrationCount: 1 })], "Bar")).toBe("Supprimer le poste « Bar » (1 créneau) ? 1 bénévole inscrit sera prévenu par email.")
-    expect(roleDeletionWarning([s("a", { registrationCount: 2 }), s("b", { registrationCount: 1 })], "Bar")).toContain("3 bénévoles inscrits seront prévenus")
-  })
 })
 
 describe("grouping and sorting", () => {
@@ -124,53 +107,53 @@ describe("spoken shift wording", () => {
   })
 
   it("spokenPlaces says the registered and the places, singular or plural", () => {
-    expect(spokenPlaces(3, 5)).toBe("3 inscrits sur 5")
-    expect(spokenPlaces(1, 2)).toBe("1 inscrit sur 2")
-    expect(spokenPlaces(0, 2)).toBe("0 inscrit sur 2")
+    expect(spokenPlaces(tState, 3, 5)).toBe("3 inscrits sur 5")
+    expect(spokenPlaces(tState, 1, 2)).toBe("1 inscrit sur 2")
+    expect(spokenPlaces(tState, 0, 2)).toBe("0 inscrit sur 2")
   })
 
   // axe-core 4.14 (label-content-name-mismatch): the bar's visible words, in a row, in its name.
   it("timelineBarName says the role, then the bar's visible text in its order, then the action", () => {
-    expect(timelineBarName(shift)).toBe("Bar, 10h30–12h15, Soir, 3/5 inscrits, 2 libres, modifier")
-    expect(timelineBarName({ ...shift, label: "Bar", registrationCount: 5 })).toBe("Bar, 10h30–12h15, 5/5 inscrits, Complet, modifier")
-    expect(timelineBarName({ ...shift, registrationCount: 4 })).toBe("Bar, 10h30–12h15, Soir, 4/5 inscrits, 1 libre, modifier")
-    expect(timelineBarName({ ...shift, minAge: 18 })).toBe("Bar, 10h30–12h15, Soir, 18 ans min., 3/5 inscrits, 2 libres, modifier")
+    expect(timelineBarName(tBar, tState, shift)).toBe("Bar, 10h30–12h15, Soir, 3/5 inscrits, 2 libres, modifier")
+    expect(timelineBarName(tBar, tState, { ...shift, label: "Bar", registrationCount: 5 })).toBe("Bar, 10h30–12h15, 5/5 inscrits, Complet, modifier")
+    expect(timelineBarName(tBar, tState, { ...shift, registrationCount: 4 })).toBe("Bar, 10h30–12h15, Soir, 4/5 inscrits, 1 libre, modifier")
+    expect(timelineBarName(tBar, tState, { ...shift, minAge: 18 })).toBe("Bar, 10h30–12h15, Soir, 18 ans min., 3/5 inscrits, 2 libres, modifier")
   })
 
   it("timelineBarName holds the bar's visible text, the minimum age and the minimum included (WCAG 2.5.3)", () => {
     const cases = [shift, { ...shift, label: "Bar" }, { ...shift, minAge: 16 }, { ...shift, registrationCount: 1, minVolunteers: 2 }, { ...shift, registrationCount: 5 }, { ...shift, startTime: "22:00", endTime: "02:00" }]
     for (const s of cases) {
-      const visible = [timelineBarTime(s), s.label !== s.roleName ? s.label : null, timelineBarPlaces(s)].filter(Boolean).join(" ")
-      expect(visibleTextInName(visible, timelineBarName(s)), timelineBarName(s)).toBe(true)
+      const visible = [timelineBarTime(s), s.label !== s.roleName ? s.label : null, timelineBarPlaces(tBar, tState, s)].filter(Boolean).join(" ")
+      expect(visibleTextInName(visible, timelineBarName(tBar, tState, s)), timelineBarName(tBar, tState, s)).toBe(true)
     }
   })
 
   it("timelineBarDescription says the time and places in words, and when it is full (#587)", () => {
-    expect(timelineBarDescription(shift, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres")
-    expect(timelineBarDescription({ ...shift, registrationCount: 5 }, true)).toBe("de 10h30 à 12h15, 5 inscrits sur 5, complet")
-    expect(timelineBarDescription({ ...shift, startTime: "22:00", endTime: "02:00" }, false)).toBe("de 22h à 2h, jusqu'au lendemain, 3 inscrits sur 5, 2 libres")
-    expect(timelineBarDescription({ ...shift, registrationCount: 4 }, false)).toBe("de 10h30 à 12h15, 4 inscrits sur 5, 1 libre")
-    expect(timelineBarDescription({ ...shift, minAge: 18 }, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres, 18 ans minimum")
-    for (const s of [shift, { ...shift, startTime: "22:00", endTime: "02:00" }]) expect(timelineBarDescription(s, false)).not.toMatch(/[–·/]/)
+    expect(timelineBarDescription(tBar, tState, shift, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres")
+    expect(timelineBarDescription(tBar, tState, { ...shift, registrationCount: 5 }, true)).toBe("de 10h30 à 12h15, 5 inscrits sur 5, complet")
+    expect(timelineBarDescription(tBar, tState, { ...shift, startTime: "22:00", endTime: "02:00" }, false)).toBe("de 22h à 2h, jusqu'au lendemain, 3 inscrits sur 5, 2 libres")
+    expect(timelineBarDescription(tBar, tState, { ...shift, registrationCount: 4 }, false)).toBe("de 10h30 à 12h15, 4 inscrits sur 5, 1 libre")
+    expect(timelineBarDescription(tBar, tState, { ...shift, minAge: 18 }, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres, 18 ans minimum")
+    for (const s of [shift, { ...shift, startTime: "22:00", endTime: "02:00" }]) expect(timelineBarDescription(tBar, tState, s, false)).not.toMatch(/[–·/]/)
   })
 })
 
 // #925: the bar's « 2/4 · 2 libre » didn't say what it counted, nor agreed « libres ».
 describe("timelineBarPlaces", () => {
   it("says the figures are registrations, then the free places, singular or plural", () => {
-    expect(timelineBarPlaces({ registrationCount: 2, capacity: 4 })).toBe("2/4 inscrits · 2 libres")
-    expect(timelineBarPlaces({ registrationCount: 1, capacity: 2 })).toBe("1/2 inscrit · 1 libre")
-    expect(timelineBarPlaces({ registrationCount: 0, capacity: 3 })).toBe("0/3 inscrit · 3 libres")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 2, capacity: 4 })).toBe("2/4 inscrits · 2 libres")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 1, capacity: 2 })).toBe("1/2 inscrit · 1 libre")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 0, capacity: 3 })).toBe("0/3 inscrit · 3 libres")
   })
 
   it("says « Complet » when no place is left, even over capacity", () => {
-    expect(timelineBarPlaces({ registrationCount: 3, capacity: 3 })).toBe("3/3 inscrits · Complet")
-    expect(timelineBarPlaces({ registrationCount: 4, capacity: 3 })).toBe("4/3 inscrits · Complet")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 3, capacity: 3 })).toBe("3/3 inscrits · Complet")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 4, capacity: 3 })).toBe("4/3 inscrits · Complet")
   })
 
   it("puts the minimum age first when the shift has one, so a narrow bar keeps it", () => {
-    expect(timelineBarPlaces({ registrationCount: 2, capacity: 4, minAge: 18 })).toBe("18 ans min. · 2/4 inscrits · 2 libres")
-    expect(timelineBarPlaces({ registrationCount: 2, capacity: 4, minAge: null })).toBe("2/4 inscrits · 2 libres")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 2, capacity: 4, minAge: 18 })).toBe("18 ans min. · 2/4 inscrits · 2 libres")
+    expect(timelineBarPlaces(tBar, tState, { registrationCount: 2, capacity: 4, minAge: null })).toBe("2/4 inscrits · 2 libres")
   })
 })
 
@@ -188,8 +171,8 @@ describe("shiftListStatus", () => {
 describe("timelineBarName with the label first", () => {
   it("puts the shift's own label before its hours, and only when it differs from the poste", () => {
     const s = { roleName: "Signaleurs", label: "Km 12", date: "2026-07-04", startTime: "08:00", endTime: "08:30", registrationCount: 0, capacity: 2 }
-    expect(timelineBarName(s, { labelFirst: true })).toBe("Signaleurs, Km 12, 08h–08h30, 0/2 inscrit, 2 libres, modifier")
-    expect(timelineBarName(s)).toBe("Signaleurs, 08h–08h30, Km 12, 0/2 inscrit, 2 libres, modifier")
-    expect(timelineBarName({ ...s, label: "Signaleurs" }, { labelFirst: true })).toBe("Signaleurs, 08h–08h30, 0/2 inscrit, 2 libres, modifier")
+    expect(timelineBarName(tBar, tState, s, { labelFirst: true })).toBe("Signaleurs, Km 12, 08h–08h30, 0/2 inscrit, 2 libres, modifier")
+    expect(timelineBarName(tBar, tState, s)).toBe("Signaleurs, 08h–08h30, Km 12, 0/2 inscrit, 2 libres, modifier")
+    expect(timelineBarName(tBar, tState, { ...s, label: "Signaleurs" }, { labelFirst: true })).toBe("Signaleurs, 08h–08h30, 0/2 inscrit, 2 libres, modifier")
   })
 })

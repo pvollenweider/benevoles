@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { closingPatch, linkPlan, type PopoverShift } from "../shift-popover-edits"
+import { shiftProblemText } from "../shift-problem-text"
+import type { ShiftProblem } from "../shift-problems"
+import { textsOf } from "@/i18n/testing"
+
+const tFields = textsOf("shiftFields")
+/** A refusal, in its words. */
+const said = (problem: ShiftProblem | null) => problem && shiftProblemText(tFields, problem)
 
 const shift: PopoverShift = { roleName: "Bar", label: "Bar", capacity: 3, registrationCount: 2, minVolunteers: null }
 // The popover shows an empty label when it is the role name.
@@ -21,7 +28,7 @@ describe("closingPatch", () => {
     expect(closingPatch({ ...shift, minVolunteers: 2 }, { ...untouched, minimum: "" }).patch).toEqual({ label: "Bar", capacity: 3, minVolunteers: null })
     const bad = closingPatch(shift, { ...untouched, capacity: 4, minimum: "6" })
     expect(bad.patch).toEqual({ label: "Bar" })
-    expect(bad.pairProblem).toMatch(/dépasse les places/)
+    expect(said(bad.pairProblem)).toMatch(/dépasse les places/)
   })
 })
 

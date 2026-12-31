@@ -8,9 +8,6 @@
  */
 
 import { dateText } from "@/lib/dates"
-import { fmt } from "./gantt-utils"
-import { spokenTimeRange } from "./spoken-time"
-import { shiftStaffingState, spokenStaffingState, staffingStateText } from "./staffing"
 
 type ShiftLike = {
   id: string
@@ -94,17 +91,6 @@ export function renameRole<S extends ShiftLike>(shifts: S[], oldName: string, ne
   return shifts.map((s) => (s.roleName === oldName ? { ...s, roleName: newName, label: s.label === oldName ? newName : s.label } : s))
 }
 
-/** Confirmation text before deleting a role, warning about the volunteers who'll be emailed. */
-export function roleDeletionWarning(shifts: ShiftLike[], role: string): string {
-  const roleShifts = active(shifts).filter((s) => s.roleName === role)
-  const n = roleShifts.length
-  const regs = roleShifts.reduce((sum, s) => sum + s.registrationCount, 0)
-  const base = `Supprimer le poste « ${role} » (${n} créneau${n > 1 ? "x" : ""}) ?`
-  if (regs === 0) return base
-  const p = regs > 1 ? "s" : ""
-  return `${base} ${regs} bénévole${p} inscrit${p} ${regs > 1 ? "seront" : "sera"} prévenu${p} par email.`
-}
-
 /** Active shifts grouped by day. */
 export function activeShiftsByDay<S extends ShiftLike>(shifts: S[]): Record<string, S[]> {
   return active(shifts).reduce<Record<string, S[]>>((acc, s) => {
@@ -118,63 +104,6 @@ export function sortShifts<S extends ShiftLike>(shifts: S[]): S[] {
   return [...active(shifts)].sort((a, b) =>
     a.date.localeCompare(b.date) || (a.displayOrder ?? 0) - (b.displayOrder ?? 0) || a.startTime.localeCompare(b.startTime),
   )
-}
-
-type ShiftWords = { roleName: string; label?: string | null; date: string; startTime: string; endTime: string }
-
-/** « 3 inscrits sur 5 », « 1 inscrit sur 2 »: a shift's places in words, for « 3/5 » read « 3 barre 5 » (#587). */
-export function spokenPlaces(registered: number, capacity: number): string {
-  return `${registered} inscrit${registered > 1 ? "s" : ""} sur ${capacity}`
-}
-
-type BarShift = ShiftWords & { registrationCount: number; capacity: number; minAge?: number | null; minVolunteers?: number | null }
-
-/** The hours a bar on the admin timeline shows: « 07h–09h ». */
-export function timelineBarTime(s: { startTime: string; endTime: string }): string {
-  return `${fmt(s.startTime)}–${fmt(s.endTime)}`
-}
-
-/**
- * The accessible name of a shift's bar on the admin timeline: the role (shown by the row, not the
- * bar), then the bar's visible text in its order, then the action. A narrow bar (#1470,
- * NARROW_BAR_PX) shows its label before its hours, and its name follows (`labelFirst`): « Bar, 10h30–12h15, Soir,
- * 3/5 inscrits, 2 libres, modifier ». It holds the visible words in a row so that a voice command
- * using them reaches the bar (WCAG 2.5.3, axe `label-content-name-mismatch`); the « · » of the bar
- * becomes a comma. The hours and places in words (#587) are its description, `timelineBarDescription`.
- */
-export function timelineBarName(s: BarShift, opts: { labelFirst?: boolean } = {}): string {
-  const hasLabel = !!s.label && s.label !== s.roleName
-  const places = timelineBarPlaces(s).split(" · ").join(", ")
-  if (hasLabel && opts.labelFirst) return `${s.roleName}, ${s.label}, ${timelineBarTime(s)}, ${places}, modifier`
-  const label = hasLabel ? `, ${s.label}` : ""
-  return `${s.roleName}, ${timelineBarTime(s)}${label}, ${places}, modifier`
-}
-
-/**
- * The description of a bar on the admin timeline (#587), read after its name: the hours and places
- * in words, for « 07h–09h » and « 3/5 » read with « tiret » and « barre »: « de 10h30 à 12h, 3
- * inscrits sur 5, complet, 18 ans minimum ».
- */
-export function timelineBarDescription(s: BarShift, full: boolean): string {
-  const free = s.capacity - s.registrationCount
-  // Against the minimum (#949): « sous le minimum de 2 », « minimum atteint », as on the bar.
-  const minState = full ? null : spokenStaffingState(s, shiftStaffingState({ ...s, active: s.registrationCount }))
-  const state = full ? ", complet" : minState ? `, ${minState}` : free > 0 ? `, ${free} libre${free > 1 ? "s" : ""}` : ""
-  return `${spokenTimeRange(s.startTime, s.endTime)}, ${spokenPlaces(s.registrationCount, s.capacity)}${state}${s.minAge != null ? `, ${s.minAge} ans minimum` : ""}`
-}
-
-/**
- * The places line of a bar on the admin timeline (#925): « 2/4 inscrits · 2 libres », « 3/3 inscrits
- * · Complet », after « 18 ans min. · » for a shift with a minimum age (first, so that a narrow bar
- * cuts the figures rather than the rule). « inscrits » says what the figures count, « libres »
- * agrees with the number as in the list view. With a minimum of people (#949), the state takes the
- * place of the free spots: « 1/4 inscrits · sous le minimum (2) », « 2/4 inscrits · minimum atteint ».
- */
-export function timelineBarPlaces(s: { registrationCount: number; capacity: number; minAge?: number | null; minVolunteers?: number | null }): string {
-  const free = s.capacity - s.registrationCount
-  const minState = free > 0 ? staffingStateText(s, shiftStaffingState({ ...s, active: s.registrationCount })) : null
-  const places = `${s.registrationCount}/${s.capacity} inscrit${s.registrationCount > 1 ? "s" : ""} · ${minState ?? (free > 0 ? `${free} libre${free > 1 ? "s" : ""}` : "Complet")}`
-  return s.minAge != null ? `${s.minAge} ans min. · ${places}` : places
 }
 
 export type ShiftListStatus = "open" | "full" | "closed"

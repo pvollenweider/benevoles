@@ -29,6 +29,7 @@ import { shiftMateriallyChanged } from "@/lib/shift-swaps"
 import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import type { WriteProblem } from "@/lib/shift-create"
 import { formatCalendarDay } from "./utils"
+import { frenchShiftProblem } from "./shift-problem-answer"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -97,7 +98,7 @@ export async function shiftUpdateProblem(db: Db, before: ShiftBeforeUpdate, patc
   // The minimum and the places as they will be (#949): lowering the places under the minimum is
   // refused until the minimum is lowered too.
   const minProblem = minVolunteersProblem(patch.minVolunteers !== undefined ? patch.minVolunteers : before.minVolunteers, patch.capacity ?? before.capacity)
-  if (minProblem) return { ok: false, status: 400, error: minProblem }
+  if (minProblem) return { ok: false, status: 400, error: frenchShiftProblem(minProblem) }
   if (patch.placeId !== undefined && patch.placeId !== before.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: before.eventId }, select: { id: true, name: true, archivedAt: true } }), patch.placeId, before.placeId)
     if (placeProblem) return { ok: false, status: 400, error: placeProblem, field: "placeId" }
