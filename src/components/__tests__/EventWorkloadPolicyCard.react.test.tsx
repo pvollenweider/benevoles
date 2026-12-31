@@ -115,7 +115,7 @@ describe("EventWorkloadPolicyCard", () => {
     expect(mealGroup().getByLabelText("Début de la plage 1")).toHaveFocus()
     expect(mealGroup().getByLabelText("Début de la plage 1")).toHaveValue("18:00")
     fireEvent.click(mealGroup().getByRole("radio", { name: "Certains jours" }))
-    expect(mealGroup().getAllByRole("checkbox").map((c) => c.closest("label")?.textContent)).toEqual(["mercredi 1 juillet", "jeudi 2 juillet", "vendredi 3 juillet", "samedi 4 juillet", "dimanche 5 juillet", "lundi 6 juillet"])
+    expect(mealGroup().getAllByRole("checkbox").map((c) => c.closest("label")?.textContent)).toEqual(["mercredi 1er juillet", "jeudi 2 juillet", "vendredi 3 juillet", "samedi 4 juillet", "dimanche 5 juillet", "lundi 6 juillet"])
   })
 
   it("meal: a problem stays on its own row, and focus goes to it", () => {

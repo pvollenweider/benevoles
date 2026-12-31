@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { fold } from "./text-fold"
 
 import { shiftsClash } from "./shift-overlap"
@@ -33,9 +34,9 @@ type ListRegistration = {
   volunteer: { id: string; firstName: string; lastName: string; email: string | null; birthDate?: string | Date | null }
 }
 
-/** Short date, e.g. "sam. 1 juin". */
+/** Short date, e.g. "sam. 1er juin". */
 export function fmtShortDate(iso: string): string {
-  return new Date(iso + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })
+  return dateText(new Date(iso + "T00:00:00Z"), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 }
 
 /** Proof of charter acceptance (#569) as shown under a registration in the admin list, e.g.
@@ -44,9 +45,8 @@ export function fmtShortDate(iso: string): string {
  * by the start of its hash, which the charter version table resolves back to the text. */
 export function charterAcceptanceLabel(input: { acceptedAt: Date; hash: string | null; currentHash: string; timeZone: string }): string {
   const { acceptedAt, hash, currentHash, timeZone } = input
-  const day = acceptedAt.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
-  const parts = new Intl.DateTimeFormat("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(acceptedAt)
-  const hour = fmtHour(`${parts.find((p) => p.type === "hour")?.value}:${parts.find((p) => p.type === "minute")?.value}`)
+  const day = dateText(acceptedAt, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  const hour = fmtHour(dateText(acceptedAt, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }))
   const version = !hash ? "" : hash === currentHash ? " (version en vigueur)" : ` (version précédente, empreinte ${hash.slice(0, 8)})`
   return `Convention acceptée le ${day} à ${hour}${version}`
 }

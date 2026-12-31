@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { kindLabel } from "@/lib/outbox-view"
 import { plural } from "./plural"
 
@@ -54,8 +55,8 @@ export function queueStatusText(stillHeld: number): string {
 }
 
 const parts = (d: Date, timeZone: string) => ({
-  day: d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "short" }),
-  time: d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }),
+  day: dateText(d, "fr", { timeZone, day: "numeric", month: "short" }),
+  time: dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" }),
 })
 
 /** « 23 oct. à 21:04 », « 23 oct. de 21:04 à 21:17 », or across days « du 23 oct. à 23:58 au 24 oct. à 00:01 ». */

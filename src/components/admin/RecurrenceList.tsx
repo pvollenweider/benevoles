@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { toMin, toMinEnd } from "@/lib/gantt-utils"
@@ -13,7 +14,7 @@ import type { AdminRecurrence, RawShift } from "./shifts/types"
 import { compareCodeUnits } from "@/lib/sort-order"
 
 const fmtDay = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
 type Listed = { date: string; startTime: string; committed: number }
 

@@ -1,3 +1,4 @@
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import { notFound, redirect } from "next/navigation"
@@ -136,7 +137,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
     : state.kind === "custom"
       ? reminderRulesState && nextCustomReminderFromPreview(reminderRulesState.preview, reminderRulesState.rules, timeZone)
       : nextLegacyReminder(state, shiftTimes, now, timeZone)
-  const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  const day = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 
   const base = `/admin/events/${event.id}`
 

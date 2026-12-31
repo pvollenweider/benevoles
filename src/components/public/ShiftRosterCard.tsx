@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
@@ -152,8 +153,8 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
         // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
         // Printed short (« jeu. 22 oct. »), spoken whole: « jeu. » alone is read as a word.
         const day = new Date(shift.date)
-        const shortDate = day.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
-        const longDate = day.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+        const shortDate = dateText(day, "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+        const longDate = dateText(day, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
         // After the list, not a list item: the list's count stays the number of people named.
         const others = shift.othersCount > 0 && t(shift.names.length > 0 ? "othersAfterNames" : "othersAlone", { count: shift.othersCount, word })
         return (

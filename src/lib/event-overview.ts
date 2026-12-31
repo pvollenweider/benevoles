@@ -6,6 +6,7 @@
  * stat cards, the last message sent and the next automatic reminder. Pure: no Prisma, no clock.
  */
 
+import { dateText } from "@/lib/dates"
 import { shiftInstants } from "./ics"
 import { localDay } from "./day-of"
 import { REMINDER_WINDOW_HOURS, type RemindersState } from "./automatic-reminders"
@@ -95,6 +96,6 @@ export function nextCustomReminderFromPreview(
 
 /** « « Infos parking », le 3 octobre, à 25 personnes. » */
 export function lastMessageSentence(m: { subject: string; createdAt: Date; recipientCount: number }, timeZone: string): string {
-  const day = m.createdAt.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" })
+  const day = dateText(m.createdAt, "fr", { timeZone, day: "numeric", month: "long" })
   return `« ${m.subject} », le ${day}, à ${plural(m.recipientCount, "personne", "personnes")}.`
 }

@@ -97,7 +97,7 @@ describe("dates and times in a sentence", () => {
   })
   it("names a civil date and a deadline", () => {
     expect(dayInSentence("2099-07-11")).toBe("samedi 11 juillet")
-    expect(deadlineParts(new Date("2099-07-01T21:59:00Z"), "Europe/Zurich")).toEqual({ day: "mercredi 1 juillet", time: "23h59" })
+    expect(deadlineParts(new Date("2099-07-01T21:59:00Z"), "Europe/Zurich")).toEqual({ day: "mercredi 1er juillet", time: "23h59" })
     expect(deadlineParts(new Date("2099-07-01T22:00:00Z"), "Europe/Zurich")).toEqual({ day: "jeudi 2 juillet", time: "0h" })
   })
   it("gives an instant in the organisation's time zone", () => {

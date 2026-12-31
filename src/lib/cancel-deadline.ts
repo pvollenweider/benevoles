@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { teamNameOf } from "./team-name"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
@@ -128,8 +129,8 @@ export function cancelPolicySentence(s: CancelDeadlineSetting | null | undefined
 
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */
 export function deadlineMoment(at: Date, timeZone: string): string {
-  const day = at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
 }
 

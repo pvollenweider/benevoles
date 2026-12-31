@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import {
@@ -19,7 +20,7 @@ type Saved = { cents: number | null; currency: HourRateCurrency | ""; setAt: str
 type Field = "rate" | "currency" | "form"
 
 // In the organisation's time zone, so the server and the browser render the same date.
-const setAtLabel = (iso: string, timeZone: string) => new Date(iso).toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+const setAtLabel = (iso: string, timeZone: string) => dateText(new Date(iso), "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
 
 /**
  * Valorisation du bénévolat (#867), Paramètres (owners): the hourly rate the association chooses and

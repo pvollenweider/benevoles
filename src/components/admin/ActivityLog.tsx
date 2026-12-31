@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useState, useEffect, useEffectEvent, useCallback, useId, useRef } from "react"
 import { SEND_BATCHES_ANCHOR, type ActivityBatch } from "@/lib/send-batches"
@@ -26,8 +27,8 @@ export type OrgLogEntry = {
 const ENTITY_TYPES = ["Member", "AdminUser", "NotificationOutbox", "SendBatch", "Organization"] as const
 
 function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  return dateText(new Date(iso), "fr", {
+    timeZone: undefined, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   })
 }
 

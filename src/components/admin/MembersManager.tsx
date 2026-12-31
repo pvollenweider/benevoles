@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react"
@@ -50,8 +51,8 @@ type Props = {
 }
 
 /** "2026-05-02" → "2 mai 2026", for the last-participation column (#557) and the address status date (#599). */
-const fmtDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
-const fmtDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+const fmtDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const fmtDate = (d: Date) => dateText(d, "fr", { timeZone: undefined, day: "numeric", month: "long", year: "numeric" })
 
 export default function MembersManager({ initialMembers, allTags, initialSearch, initialAddressToVerify, initialEditId, initialDeletedName, defaultHoursPeriod, duplicatesCount = 0, helpLink, inviteMenu }: Props) {
   const t = useTranslations("members")

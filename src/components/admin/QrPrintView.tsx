@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 
 type Props = {
@@ -19,11 +20,11 @@ type Props = {
 function formatDateRange(startISO: string, endISO: string) {
   const start = new Date(startISO)
   const end = new Date(endISO)
-  const opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" }
-  if (start.toDateString() === end.toDateString()) {
-    return start.toLocaleDateString("fr-FR", opts)
+  const opts = { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" } as const
+  if (startISO.slice(0, 10) === endISO.slice(0, 10)) {
+    return dateText(start, "fr", opts)
   }
-  return `${start.toLocaleDateString("fr-FR", opts)} → ${end.toLocaleDateString("fr-FR", opts)}`
+  return `${dateText(start, "fr", opts)} → ${dateText(end, "fr", opts)}`
 }
 
 const PRINT_STYLE = `

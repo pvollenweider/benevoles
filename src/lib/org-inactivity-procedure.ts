@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { randomBytes } from "crypto"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
@@ -39,7 +40,7 @@ type Tx = Prisma.TransactionClient
 const APP_URL = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "")
 
 const day = (d: Date, timeZone: string, weekday = false) =>
-  d.toLocaleDateString("fr-FR", { timeZone, ...(weekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", year: "numeric" })
+  dateText(d, "fr", { timeZone, ...(weekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", year: "numeric" })
 
 const STEP_SELECT = { id: true, step: true, queuedAt: true, confirmedAt: true, recipients: true, recipientHashes: true, plannedAt: true } as const
 

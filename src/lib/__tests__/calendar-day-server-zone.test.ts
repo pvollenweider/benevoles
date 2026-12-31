@@ -33,12 +33,12 @@ describe("a stored calendar day on a server west of UTC", () => {
   ]
   it.each(MODULES)("%s formats stored days in UTC", (file) => {
     const source = fs.readFileSync(path.join(__dirname, "..", file), "utf-8")
-    const calls = source.split("\n").filter((line) => /(\.date|[sS]tartDate|[eE]ndDate|\bd)\.toLocaleDateString\(/.test(line))
+    const calls = source.split("\n").filter((line) => /dateText\([^,]*(\.date|[sS]tartDate|[eE]ndDate|\bd)\b[^,]*,/.test(line))
     for (const line of calls) expect(line, file).toContain('timeZone: "UTC"')
   })
 
   it("the event log labels a shift by its own day", () => {
     const source = fs.readFileSync(path.join(__dirname, "..", "event-log-read.ts"), "utf-8")
-    expect(source).toMatch(/const shiftDateFmt = new Intl\.DateTimeFormat\("fr-FR", \{ timeZone: "UTC"/)
+    expect(source).toMatch(/const shiftDateFmt = \(d: Date\) => dateText\(d, "fr", \{ timeZone: "UTC"/)
   })
 })

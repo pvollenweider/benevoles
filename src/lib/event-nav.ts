@@ -9,6 +9,7 @@
  * client component, so nothing here may import a server module.
  */
 
+import { dateText, dayOfMonthText } from "@/lib/dates"
 import { currentStage, type StageId } from "./event-lifecycle"
 import { trimEndChars } from "./trim-chars"
 
@@ -202,14 +203,14 @@ export function primaryIsCurrent(action: PrimaryAction, pathname: string, eventI
 
 /**
  * The event's dates for the header, read as calendar days (stored as UTC midnights): « 4 juillet
- * 2026 », « 4 au 5 juillet 2026 », « 30 juin au 2 juillet 2026 », « 31 décembre 2026 au 1 janvier 2027 ».
+ * 2026 », « 4 au 5 juillet 2026 », « 30 juin au 2 juillet 2026 », « 31 décembre 2026 au 1er janvier 2027 ».
  */
 export function eventDatesLabel(startDate: string, endDate: string): string {
   const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
-    new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", ...opts })
+    dateText(new Date(`${iso.slice(0, 10)}T00:00:00Z`), "fr", { timeZone: "UTC", ...opts })
   const [s, e] = [startDate.slice(0, 10), endDate.slice(0, 10)]
   const full: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }
   if (e <= s) return fmt(s, full)
-  const from = s.slice(0, 4) !== e.slice(0, 4) ? fmt(s, full) : s.slice(0, 7) !== e.slice(0, 7) ? fmt(s, { day: "numeric", month: "long" }) : fmt(s, { day: "numeric" })
+  const from = s.slice(0, 4) !== e.slice(0, 4) ? fmt(s, full) : s.slice(0, 7) !== e.slice(0, 7) ? fmt(s, { day: "numeric", month: "long" }) : dayOfMonthText(new Date(`${s}T00:00:00Z`), "fr", "UTC")
   return `${from} au ${fmt(e, full)}`
 }

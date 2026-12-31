@@ -10,6 +10,7 @@
  * email, so two passes running together never both write about it, and a failed enqueue leaves the
  * shift to the next pass. The outbox delivers (the cron calls deliverOutbox right after).
  */
+import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import { enqueueNotifications } from "./notifications/outbox"
 import { minimumAlertPlan, MINIMUM_ALERT_MAX_DAYS } from "./minimum-alert"
@@ -106,7 +107,7 @@ async function alertEvent(eventId: string, now: Date, from: Date, to: Date): Pro
 
     const items: MinimumAlertItem[] = shifts.map((s) => ({
       roleName: s.roleName, label: s.label, startTime: s.startTime, endTime: s.endTime,
-      day: s.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
+      day: dateText(s.date, "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
       active: s.active, requested: s.requested, minimum: s.minVolunteers!,
     }))
     await enqueueNotifications(admins.map((a) => ({

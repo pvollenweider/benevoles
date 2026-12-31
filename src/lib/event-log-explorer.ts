@@ -8,6 +8,8 @@
  */
 
 /** A log entry as the log API returns it (JSON: dates are ISO strings). */
+import { dateText } from "@/lib/dates"
+
 export type ExplorerEntry = {
   id: string
   eventId: string
@@ -65,8 +67,8 @@ export const ACTION_PREFIXES = [
 ]
 
 export function fmtDateTime(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  return dateText(new Date(iso), "fr", {
+    timeZone: undefined, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   })
 }
 

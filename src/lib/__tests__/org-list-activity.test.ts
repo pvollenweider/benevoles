@@ -133,7 +133,7 @@ describe("ownerActivationLabel", () => {
     expect(ownerActivationLabel({ kind: "pending", expiresAt: new Date("2026-10-29T09:00:00Z") }, now, "Europe/Zurich")).toBe("Lien d'activation valable jusqu'au 29 oct.")
     // 23:30 UTC on 2 November is already 3 November in Zurich.
     expect(ownerActivationLabel({ kind: "expired", expiresAt: new Date("2026-11-02T23:30:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 3 nov.)")
-    expect(ownerActivationLabel({ kind: "expired", expiresAt: new Date("2025-12-01T12:00:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 1 déc. 2025)")
+    expect(ownerActivationLabel({ kind: "expired", expiresAt: new Date("2025-12-01T12:00:00Z") }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé (lien expiré le 1er déc. 2025)")
     expect(ownerActivationLabel({ kind: "expired", expiresAt: null }, now, "Europe/Zurich")).toBe("Propriétaire jamais activé")
     expect(ownerActivationLabel({ kind: "none" }, now, "Europe/Zurich")).toBe("Aucun compte propriétaire")
   })

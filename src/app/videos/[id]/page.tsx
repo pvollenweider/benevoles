@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
@@ -77,7 +78,7 @@ export default async function VideoDetailPage({ params, searchParams }: { params
   if (mediaUrls?.poster) preload(mediaUrls.poster, posterPreloadOptions())
   const jsonLd = videoJsonLd(video, videoSeoContext())
   const related = relatedVideos(video, catalog)
-  const updatedAtLabel = new Date(`${video.updatedAt}T00:00:00Z`).toLocaleDateString("fr-CH", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  const updatedAtLabel = dateText(new Date(`${video.updatedAt}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
   const viewer = video.manifest.viewer
 

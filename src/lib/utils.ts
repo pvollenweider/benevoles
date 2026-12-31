@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { customAlphabet } from "nanoid"
 import { toMin, toMinEnd } from "./gantt-utils"
 
@@ -11,13 +12,13 @@ export function generateToken(): string {
 }
 
 /**
- * A calendar day (stored at midnight UTC, or written YYYY-MM-DD) as « samedi 1 juin », read in UTC:
+ * A calendar day (stored at midnight UTC, or written YYYY-MM-DD) as « samedi 1er juin », read in UTC:
  * the same text on the server and in any browser, so the server-rendered public event page and its
  * hydration agree (#773), and the same day in an email whatever the zone of the server (#1581).
  */
 export function formatCalendarDay(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 
@@ -25,7 +26,7 @@ export function formatCalendarDay(date: Date | string): string {
 /** The same calendar day as « 14/06/2026 », read in UTC like formatCalendarDay (#1595). */
 export function formatNumericCalendarDay(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return d.toLocaleDateString("fr-FR", { timeZone: "UTC" })
+  return dateText(d, "fr", { timeZone: "UTC" })
 }
 
 /** « Le créneau « Bar » est ouvert à partir de 18 ans. »: shown when the person is too young for these shifts. */
@@ -34,10 +35,10 @@ export function minimumAgeText(shifts: { label: string; minAge: number | null }[
   return `Ces créneaux ont un âge minimum : ${shifts.map((s) => `${s.label} (${s.minAge} ans)`).join(", ")}.`
 }
 
-/** The same calendar day as « 1 juin 2026 », read in UTC too (#1581): an event's start and end days. */
+/** The same calendar day as « 1er juin 2026 », read in UTC too (#1581): an event's start and end days. */
 export function formatShortDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  return dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 }
 
 // Age in whole years on `referenceDate` — the shift's date for the minimum-age rule (#192): what

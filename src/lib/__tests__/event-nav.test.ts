@@ -157,7 +157,7 @@ describe("eventDatesLabel", () => {
     expect(eventDatesLabel("2026-07-04", "2026-07-04")).toBe("4 juillet 2026")
     expect(eventDatesLabel("2026-07-04", "2026-07-05")).toBe("4 au 5 juillet 2026")
     expect(eventDatesLabel("2026-06-30", "2026-07-02")).toBe("30 juin au 2 juillet 2026")
-    expect(eventDatesLabel("2026-12-31", "2027-01-01")).toBe("31 décembre 2026 au 1 janvier 2027")
+    expect(eventDatesLabel("2026-12-31", "2027-01-01")).toBe("31 décembre 2026 au 1er janvier 2027")
   })
 })
 

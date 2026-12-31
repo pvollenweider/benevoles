@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { crossesMidnight, toMin } from "./gantt-utils"
 import { fmtHour, fmtShortDate } from "./registrations-list"
 
@@ -12,7 +13,7 @@ import { fmtHour, fmtShortDate } from "./registrations-list"
 
 /** "Samedi 4 juillet" from an ISO date (read in UTC, so server and browser agree). */
 export function dayLabel(date: string): string {
-  const day = new Date(`${date}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  const day = dateText(new Date(`${date}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}`
 }
 

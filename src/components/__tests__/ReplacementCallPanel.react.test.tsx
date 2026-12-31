@@ -111,7 +111,7 @@ describe("ReplacementCallPanel (#1927)", () => {
 
   it("recalls a call already sent, next to the button too", () => {
     render(<ReplacementCallPanel {...base} shifts={[{ ...bar, lastCall: "2031-07-01T08:30:00Z" }]} />)
-    expect(trigger()).toHaveAccessibleDescription(/déjà été envoyé pour ce créneau le 1 juillet/)
+    expect(trigger()).toHaveAccessibleDescription(/déjà été envoyé pour ce créneau le 1er juillet/)
   })
 
   it("says an approval shift still needs the organiser's answer", () => {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -35,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("writeMessage"))("page.title") }
 }
 
-const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+const day = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
 /**
  * « Messages »: the message drafts an assistant prepared (#1742, lot 4), opened in the form with

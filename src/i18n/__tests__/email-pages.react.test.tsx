@@ -27,7 +27,7 @@ const shift = { label: "Soir", roleName: "Bar", date: "2030-11-02", startTime: "
 const signup = {
   eventTitle: "Fête du village", eventSlug: "fete", organizationName: "Les Amis",
   firstShifts: [shift, { ...shift, startTime: "22:00", endTime: "02:00", waitlist: true }, { ...shift, startTime: "08:00", requiresApproval: true }],
-  identity: { name: "Léa Muller", phone: "079" }, deadline: { day: "vendredi 1 novembre", time: "18:00" }, counts: null,
+  identity: { name: "Léa Muller", phone: "079" }, deadline: { day: "vendredi 1er novembre", time: "18:00" }, counts: null,
 }
 const call = { eventTitle: "Fête du village", poste: "Bar", day: "Samedi 2 novembre", hours: { start: "14h", end: "18h", nextDay: false }, place: "Salle", requiresApproval: false, convention: null }
 /** What people wrote, and the dates. */

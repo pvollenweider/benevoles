@@ -25,7 +25,7 @@ async function login(page: Page) {
   await expect(page).toHaveURL(/\/admin\/dashboard/)
 }
 
-/** Two shifts on 2030-10-01 (« mardi 1 octobre »): Bar in the morning, Accueil in the afternoon. */
+/** Two shifts on 2030-10-01 (« mardi 1er octobre »): Bar in the morning, Accueil in the afternoon. */
 const SHIFTS = [
   { label: "Bar", startTime: "10:00", endTime: "12:00", capacity: 3 },
   { label: "Accueil", startTime: "14:00", endTime: "16:00", capacity: 2 },
@@ -61,7 +61,7 @@ test.describe("public sign-up page, shift picker", () => {
 
   test("registrations open: bars are toggle buttons, then the selection and « Continuer »", async ({ page }) => {
     await page.goto(`/${open.slug}?org=default`)
-    const region = page.getByRole("region", { name: "Planning du mardi 1 octobre" })
+    const region = page.getByRole("region", { name: "Planning du mardi 1er octobre" })
     const bar = region.getByRole("button", { name: /^10h–12h \d+\/\d+, Bar\b/ })
     await waitForHydration(bar)
 
@@ -69,8 +69,8 @@ test.describe("public sign-up page, shift picker", () => {
     await expect(region.getByRole("button")).toHaveCount(2)
     await expect(page.getByRole("main")).toMatchAriaSnapshot(`
       - main:
-        - heading "mardi 1 octobre" [level=2]
-        - region "Planning du mardi 1 octobre":
+        - heading "mardi 1er octobre" [level=2]
+        - region "Planning du mardi 1er octobre":
           - button /^10h–12h \\d+.3, Bar\\W+sélectionner \\(\\d+ places? libres? sur 3\\)$/ [pressed=false]
           - button /^14h–16h \\d+.2, Accueil\\W+sélectionner \\(\\d+ places? libres? sur 2\\)$/ [pressed=false]
     `)
@@ -80,7 +80,7 @@ test.describe("public sign-up page, shift picker", () => {
     // Bar pressed, its name says the next action; the summary and the button to go on appear.
     await expect(page.getByRole("main")).toMatchAriaSnapshot(`
       - main:
-        - region "Planning du mardi 1 octobre":
+        - region "Planning du mardi 1er octobre":
           - button /^10h–12h \\d+.3, Bar\\W+désélectionner \\(\\d+ places? libres? sur 3\\)$/ [pressed]
           - button /^14h–16h \\d+.\\d+, Accueil\\W+sélectionner/ [pressed=false]
         - paragraph: Créneaux sélectionnés
@@ -90,7 +90,7 @@ test.describe("public sign-up page, shift picker", () => {
 
     await page.getByRole("button", { name: "Retirer Bar de la sélection" }).click()
     await expect(region).toMatchAriaSnapshot(`
-      - region "Planning du mardi 1 octobre":
+      - region "Planning du mardi 1er octobre":
         - button /^10h–12h \\d+.\\d+, Bar\\W+sélectionner/ [pressed=false]
     `)
     await expect(page.getByRole("button", { name: /^Continuer/ })).toHaveCount(0)
@@ -99,13 +99,13 @@ test.describe("public sign-up page, shift picker", () => {
   test("registrations closed: the message comes first and describes the disabled bars", async ({ page }) => {
     await page.goto(`/${closed.slug}?org=default`)
     const message = "Les inscriptions sont fermées pour le moment. Si tu as déjà des créneaux, ton lien personnel reste valable."
-    const region = page.getByRole("region", { name: "Planning du mardi 1 octobre" })
+    const region = page.getByRole("region", { name: "Planning du mardi 1er octobre" })
     await expect(region).toBeVisible()
 
     await expect(page.getByRole("main")).toMatchAriaSnapshot(`
       - main:
         - paragraph: ${message}
-        - region "Planning du mardi 1 octobre":
+        - region "Planning du mardi 1er octobre":
           - paragraph: /^Flèches gauche et droite\\W+créneaux du même poste/
           - button /^10h–12h \\d+.\\d+, Bar.*inscriptions fermées$/ [disabled]
           - button /^14h–16h \\d+.\\d+, Accueil.*inscriptions fermées$/ [disabled]
@@ -225,8 +225,8 @@ test.describe("admin", () => {
       - combobox "Créneau" [expanded] [invalid]
       - listbox "Créneau":
         - /children: equal
-        - option /^mar\\. 1 oct\\., 10h.12h, Bar, \\d+\\W3, (aucun inscrit|\\d+ inscrits?) sur 3$/
-        - option /^mar\\. 1 oct\\., 14h.16h, Accueil, \\d+\\W2, (aucun inscrit|\\d+ inscrits?) sur 2$/
+        - option /^mar\\. 1er oct\\., 10h.12h, Bar, \\d+\\W3, (aucun inscrit|\\d+ inscrits?) sur 3$/
+        - option /^mar\\. 1er oct\\., 14h.16h, Accueil, \\d+\\W2, (aucun inscrit|\\d+ inscrits?) sur 2$/
       - paragraph: Sélectionnez un créneau.
     `)
 

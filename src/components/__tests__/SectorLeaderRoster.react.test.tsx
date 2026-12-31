@@ -34,7 +34,7 @@ describe("SectorLeaderRoster (#1169)", () => {
     expect(status).toHaveAttribute("aria-atomic", "true")
     expect(status).toHaveTextContent("2 bénévoles inscrits, tous les jours")
     fireEvent.change(screen.getByRole("combobox", { name: "Jour" }), { target: { value: "2030-06-01" } })
-    expect(status).toHaveTextContent(/^1 bénévole inscrit, samedi 1 juin$/)
+    expect(status).toHaveTextContent(/^1 bénévole inscrit, samedi 1er juin$/)
     const sud = screen.getByRole("region", { name: /Parking Sud/ })
     expect(within(sud).getByText("Personne n'est inscrit·e ce jour-là.")).toBeInTheDocument()
   })

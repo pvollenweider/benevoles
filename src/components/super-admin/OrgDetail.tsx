@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react"
 import { flushSync } from "react-dom"
@@ -277,8 +278,8 @@ export default function OrgDetail({ org, cumulative, inactivity, limitHits, rece
     router.push(`/super-admin/organizations/${d.slug}`)
   }
 
-  const createdAt = new Date(org.createdAt).toLocaleDateString("fr-FR", {
-    year: "numeric", month: "long", day: "numeric",
+  const createdAt = dateText(new Date(org.createdAt), "fr", {
+    timeZone: undefined, year: "numeric", month: "long", day: "numeric",
   })
 
   return (

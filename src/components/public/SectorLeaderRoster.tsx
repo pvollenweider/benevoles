@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useId, useMemo, useState } from "react"
 import { fmtRange } from "@/lib/gantt-utils"
 import { spokenStaffingState, staffingStateText, type StaffingState } from "@/lib/staffing"
@@ -32,7 +33,7 @@ export type RosterStaffing = {
   capacity: number; minVolunteers: number; active: number; state: StaffingState
 }
 
-const longDay = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+const longDay = (key: string) => dateText(new Date(`${key}T00:00:00Z`), "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
 
 /** « · » between parts, read as a comma. */
 function Dot() {

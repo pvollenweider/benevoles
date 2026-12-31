@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { formatMoment, localInputToUtc } from "./registration-window"
 import { localDateTimeToUtc } from "./time-zone"
 import { ANSWER_STATE_LABELS, type AnswerState } from "./event-availability"
@@ -112,7 +113,7 @@ const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 /** « le samedi 4 juillet », or « du vendredi 10 juillet au dimanche 12 juillet » (civil dates, UTC). */
 export function eventDatesLabel(startDate: Date | string, endDate: Date | string): string {
-  const fmt = (d: Date | string) => lowerFirst(new Date(d).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }))
+  const fmt = (d: Date | string) => lowerFirst(dateText(new Date(d), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }))
   const a = fmt(startDate), b = fmt(endDate)
   return a === b ? `le ${a}` : `du ${a} au ${b}`
 }

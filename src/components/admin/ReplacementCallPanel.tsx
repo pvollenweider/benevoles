@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -60,7 +61,7 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
       ? t("outcome.placesSeveral", { count: shift?.placesLeft ?? 0 })
       : t("outcome.placeOne")
   const lastCall = shift?.lastCall
-    ? t("already", { date: new Date(shift.lastCall).toLocaleString("fr-FR", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })
+    ? t("already", { date: dateText(new Date(shift.lastCall), "fr", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })
     : ""
   const hint = !shift ? t("shift.needed")
     : waitlist ? t("waitlist")

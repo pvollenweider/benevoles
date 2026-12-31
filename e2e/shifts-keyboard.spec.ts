@@ -73,7 +73,7 @@ test("a shift is added with the keyboard: errors reached by focus, focus back on
   await expect(add).toBeFocused()
   await expect(page.getByRole("status").filter({ hasText: "Créneau ajouté" })).toHaveCount(1)
   await expect(page.getByRole("status").filter({ hasText: /\S/ })).toHaveCount(1)
-  await expect(page.getByRole("status").filter({ hasText: "Créneau ajouté" })).toHaveText(/^Créneau ajouté : Buvette, mardi 1 octobre, de 17h à 18h\.$/)
+  await expect(page.getByRole("status").filter({ hasText: "Créneau ajouté" })).toHaveText(/^Créneau ajouté : Buvette, mardi 1er octobre, de 17h à 18h\.$/)
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(0)
 })
 
@@ -94,7 +94,7 @@ test("after editing a shift from the list, focus is back on that row's « Modifi
   await openShiftsPage(page)
   await page.getByRole("button", { name: "Liste", exact: true }).click()
   // Named with its shift (#587), starting with the visible « Modifier ».
-  const barEdit = () => page.getByRole("button", { name: /^Modifier le créneau Bar, mardi 1 octobre, de 10h à/ })
+  const barEdit = () => page.getByRole("button", { name: /^Modifier le créneau Bar, mardi 1er octobre, de 10h à/ })
   await barEdit().focus()
   await page.keyboard.press("Enter")
 
@@ -106,7 +106,7 @@ test("after editing a shift from the list, focus is back on that row's « Modifi
 
   await expect(editor).toBeHidden()
   await expect(barEdit()).toBeFocused()
-  await expect(page.getByRole("status").filter({ hasText: "Créneau modifié" })).toHaveText(/^Créneau modifié : Bar, mardi 1 octobre, de 10h à 13h\.$/)
+  await expect(page.getByRole("status").filter({ hasText: "Créneau modifié" })).toHaveText(/^Créneau modifié : Bar, mardi 1er octobre, de 10h à 13h\.$/)
   await expect(page.getByRole("status").filter({ hasText: /\S/ })).toHaveCount(1)
 })
 
@@ -310,11 +310,11 @@ test("list view: « Modifier » and « Supprimer » are named with their shift, 
   await openShiftsPage(page)
   await page.getByRole("button", { name: "Liste", exact: true }).click()
   await expect(page.getByRole("button", { name: /^Modifier le créneau / })).toHaveCount(2)
-  await expect(page.getByRole("button", { name: "Supprimer le créneau Accueil, mardi 1 octobre, de 14h à 16h", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Supprimer le créneau Accueil, mardi 1er octobre, de 14h à 16h", exact: true })).toBeVisible()
   await expect(page.getByRole("columnheader", { name: "Date et horaire" })).toBeVisible()
-  await page.getByRole("button", { name: "Supprimer le créneau Bar, mardi 1 octobre, de 10h à 12h", exact: true }).click()
+  await page.getByRole("button", { name: "Supprimer le créneau Bar, mardi 1er octobre, de 10h à 12h", exact: true }).click()
   const confirm = page.getByRole("alertdialog", { name: "Supprimer le créneau « Bar » ?" })
-  await expect(confirm).toContainText("Mardi 1 octobre, de 10h à 12h.")
+  await expect(confirm).toContainText("Mardi 1er octobre, de 10h à 12h.")
   await confirm.getByRole("button", { name: "Annuler" }).click()
 })
 

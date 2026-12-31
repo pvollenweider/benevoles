@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { audienceLabel, audienceSchema, type Audience } from "./targeted-message"
 
 /**
@@ -39,8 +40,8 @@ export function draftAudienceLabel(raw: unknown, choices: AudienceChoices): stri
   return audienceLabel(audience, shiftName, sectorName)
 }
 
-const created = (d: Date, timeZone: string) => d.toLocaleString("fr-FR", { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-const day = (d: Date, timeZone: string) => d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" })
+const created = (d: Date, timeZone: string) => dateText(d, "fr", { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+const day = (d: Date, timeZone: string) => dateText(d, "fr", { timeZone, day: "numeric", month: "long" })
 
 /** The items of « Brouillons préparés par un assistant », newest first as given. */
 export function assistantDraftItems(drafts: readonly StoredDraft[], choices: AudienceChoices, timeZone: string, openId: string | null) {

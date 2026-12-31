@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -60,7 +61,7 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
   const showEndedEarly = (report?.total.endedEarlyCount ?? 0) > 0
   const money = (m: { plannedMinutes: number; attestedMinutes: number }) => (rate ? formatMoney(hoursValuation(m, rate).attestedCents, rate.currency) : "")
   const csvHref = `/api/admin/members/export-report?from=${encodeURIComponent(period.from)}&to=${encodeURIComponent(period.to)}`
-  const generatedAt = now.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  const generatedAt = dateText(now, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
   const errorId = "report-period-error"
 
   return (

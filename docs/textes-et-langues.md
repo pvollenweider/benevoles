@@ -17,7 +17,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 - **Apostrophe devant une variable ou une balise : la doubler** (`l''{nom}`), sinon la variable s'affiche telle quelle. Un test le vérifie.
 - Pluriels : `{count, plural, =0 {aucune place} one {# place} other {# places}}`.
 - « tu » pour les bénévoles, « vous » pour les organisateurs : jamais dans le même fichier.
-- Dates et heures : une valeur préparée par `src/i18n/format.ts`, les mots autour dans le catalogue.
+- Dates et heures : `dateText(date, langue, options)` (`src/lib/dates.ts`) écrit la valeur, les mots autour sont dans le catalogue. Le fuseau horaire est obligatoire ; « 1er » est écrit tout seul. Un test refuse une date en français écrite ailleurs.
 - Une route qui refuse une demande d'une page convertie renvoie un `code` stable en plus de `error` ; la page affiche son propre texte pour ce code (`src/i18n/refusal.ts`), et la phrase française du serveur, marquée comme telle, pour un code inconnu. Si le refus dépend de valeurs (date, heures), la route les envoie dans `details`, sans les mettre en mots (modèle : `src/app/disponibilites/[token]/refusal-text.ts`, qui dans une autre langue remplace la phrase d'un code inconnu par une phrase générale traduite).
 - Email : `emailTexts(p)` (`src/lib/notifications/templates/texts.ts`) donne chaque phrase pour les deux versions, texte et HTML, et échappe les valeurs dans le HTML. Une seule clé suffit : `<strong>` ne paraît que dans le HTML, `<quoted>` met des guillemets dans le texte et du gras dans le HTML. Un lien au milieu d'une phrase est une balise passée à part (`tags`), pour le HTML seulement. Ce que l'association a écrit passe par `own`.
 - Un libellé partagé avec du code pas encore converti reste dans le catalogue, et l'ancien module l'y lit (modèle : `shift-info.json`, lu par `src/lib/shift-info.ts`).
@@ -115,7 +115,7 @@ Tous leurs modèles sont dans le catalogue. Le message ciblé (`targeted-message
 
 - Enregistrer la langue à l'inscription, et écrire au moment de l'envoi les dates des emails et les phrases préparées à la mise en file : délai d'annulation, raison d'un refus, action et heure d'un retrait.
 - Charger entièrement la page suivante quand sa langue peut changer : une navigation interne garde l'ancien `lang`.
-- Écrire les jours et les heures dans la langue de la page (`src/i18n/format.ts`, `dayLabel`, `datesLabel`) : ils sont encore en français partout.
+- Donner la langue de la page à `dateText` : les appels passent encore `"fr"` (chercher `dateText(` suivi de `"fr"`), ainsi que `src/i18n/format.ts`, `dayLabel` et `datesLabel`, qui l'appellent.
 - Page d'événement : le « +1 » d'un créneau de nuit, écrit dans `DayTimeline.tsx`, doit venir de la même clé que le nom de la barre ; ajouter `lang` aux textes de l'association mêlés à d'autres dans une phrase (titre d'un créneau de la liste, ligne sous la frise, réponse requise).
 - « Mes limites » (`my-page.json`, `limits.problem`) : reprendre les termes de `limits.field` pour nommer une limite, et garder « moins stricte », jamais « plus haute » ou « plus basse » (pour une pause ou un repos, la limite la plus stricte est la plus longue).
 - Questions de l'inscription et « Mes réponses » : marquer `lang` sur les questions et les choix dans les champs (`SignupQuestions.tsx`), sur les réponses conservées qui sont des choix, sur la question citée dans un message d'erreur, et sur la phrase du serveur quand une réponse refusée arrive sans code.

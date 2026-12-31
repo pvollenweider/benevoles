@@ -1,5 +1,6 @@
 "use client"
 
+import { dateText } from "@/lib/dates"
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { teamNameOf } from "@/lib/team-name"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
@@ -721,7 +722,7 @@ export default function MyRegistrationPage() {
           ))}
           {registrationsOutsideSeries(data.registrations, data.series ?? []).map((reg) => {
             // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
-            const date = new Date(reg.shift.date).toLocaleDateString("fr-FR", {
+            const date = dateText(new Date(reg.shift.date), "fr", {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
             })
             const state = waitlistStateText(reg, tState)

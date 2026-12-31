@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { z } from "zod"
 import { messageSchema, type Audience } from "./targeted-message"
 import { localDateTimeToUtc } from "./time-zone"
@@ -68,9 +69,9 @@ export function scheduleProblem(input: { date: string; time: string }, timeZone:
 
 /** « lundi 20 octobre à 18:00 », the year only when it isn't the current one. */
 export function formatScheduledFor(at: Date, timeZone: string, now: Date): string {
-  const year = (d: Date) => new Intl.DateTimeFormat("fr-FR", { timeZone, year: "numeric" }).format(d)
-  const day = at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long", ...(year(at) !== year(now) ? { year: "numeric" } : {}) })
-  const hour = at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const year = (d: Date) => dateText(d, "fr", { timeZone, year: "numeric" })
+  const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long", ...(year(at) !== year(now) ? { year: "numeric" } : {}) })
+  const hour = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${hour}`
 }
 

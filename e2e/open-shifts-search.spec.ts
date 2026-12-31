@@ -92,7 +92,7 @@ test("proposes an underfilled shift to members picked by hand, one email each, r
   const mail = await waitForMessage(`to:"${anaEmail}"`)
   const text = await getMessageText(mail.ID)
   expect(text).toContain("On compte sur toi !")
-  expect(text).toMatch(/- Bar : \S+ 1 novembre, de 22:00 à 02:00 le lendemain, 3 places libres/)
+  expect(text).toMatch(/- Bar : \S+ 1er novembre, de 22:00 à 02:00 le lendemain, 3 places libres/)
   expect(text).toMatch(/T'inscrire : https?:\/\/\S*[?&]token=\S+/)
   expect(text).not.toContain("Accueil")
 

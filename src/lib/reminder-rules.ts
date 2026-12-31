@@ -16,6 +16,7 @@
  * per volunteer, event and local day.
  */
 
+import { dateText } from "@/lib/dates"
 import {
   shiftStartInstant,
   type GroupableRegistration,
@@ -659,8 +660,8 @@ export function reminderPreviewView(preview: CustomReminderPreview): CustomRemin
 /** « jeudi 12 juin à 08:00 », in the organisation's zone. */
 function previewMoment(iso: string, timeZone: string): string {
   const at = new Date(iso)
-  const day = at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
 }
 

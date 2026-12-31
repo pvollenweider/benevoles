@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest"
-import { readFileSync } from "node:fs"
-import { execSync } from "node:child_process"
 import { shiftDeclineReason, shiftDeclineUnavailableMessage } from "../shift-declines"
 import { defaultPeriod } from "../volunteer-hours"
 import { recurrenceIssue, RECURRENCE_MAX_DAYS, type RecurrenceInput } from "../shift-recurrence"
@@ -48,13 +46,5 @@ describe("the downloaded calendar file", () => {
     expect(description.endsWith("Si un horaire change\\, vous recevrez un email : téléchargez à nouveau le fichier.")).toBe(true)
     expect(description).not.toContain("/my/tok")
     expect(description).toContain("…")
-  })
-})
-
-describe("civil dates in emails are read in UTC", () => {
-  it("no « weekday day month » label of a stored day without timeZone", () => {
-    const files = execSync("git ls-files 'src/app/**/*.ts' 'src/lib/**/*.ts'", { encoding: "utf8" }).split("\n").filter((f) => f && !f.includes("__tests__"))
-    const offenders = files.filter((f) => readFileSync(f, "utf8").includes('.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })') && !f.endsWith("shifts-admin.ts"))
-    expect(offenders).toEqual([])
   })
 })

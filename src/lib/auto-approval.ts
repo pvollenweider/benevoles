@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { z } from "zod"
 import { APP_TIME_ZONE, localDateTimeToUtc } from "@/lib/time-zone"
 import { signupOwnerEmails } from "@/lib/org-approval"
@@ -313,14 +314,14 @@ export function autoApprovalMaxDay(now: Date, timeZone: string = APP_TIME_ZONE):
 
 /** « 16 décembre 2026 », a calendar day rendered in `timeZone` (noon avoids a DST edge). */
 export function autoApprovalDayLabel(day: string, timeZone: string = APP_TIME_ZONE): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", {
+  return dateText(new Date(`${day}T12:00:00Z`), "fr", {
     day: "numeric", month: "long", year: "numeric", timeZone,
   })
 }
 
 /** « 16 décembre 2026 à 14:32 », an instant rendered in `timeZone`. */
 export function autoApprovalMomentLabel(iso: string, timeZone: string = APP_TIME_ZONE): string {
-  return new Date(iso).toLocaleString("fr-FR", {
+  return dateText(new Date(iso), "fr", {
     day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone,
   })
 }

@@ -1,3 +1,4 @@
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import { redirect, notFound } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
@@ -88,10 +89,10 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
   ])
   // Its batches of emails of the same days (#1101): the same records the organisers see.
   const batches = await loadSendBatches(org.id, { since: daysAgo(now, LIMIT_HITS_DAYS), limit: 30 })
-  const at = (d: Date) => d.toLocaleString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+  const at = (d: Date) => dateText(d, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
   // A civil day ("YYYY-MM-DD") is already a calendar day: format it as UTC, not in the operator's
   // zone (which would shift it again).
-  const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  const longDay = (day: string) => dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
   return (
     <ViewTexts views={["operatorLimits", "operatorOrg"]}>
@@ -115,7 +116,7 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
         inactivity={inactivity ? {
           orgId: org.id,
           // The procedure's dates in the organisation's own zone (#1114), said when it is not the default.
-          status: inactivityStatusText(inactivity, inactivityMode(), now, (d) => d.toLocaleDateString("fr-FR", { timeZone: inactivity.timeZone, day: "numeric", month: "long", year: "numeric" }))
+          status: inactivityStatusText(inactivity, inactivityMode(), now, (d) => dateText(d, "fr", { timeZone: inactivity.timeZone, day: "numeric", month: "long", year: "numeric" }))
             + (inactivity.procedure && inactivity.timeZone !== APP_TIME_ZONE ? ` ${t("inactivity.zone", { zone: inactivity.timeZone })}` : ""),
           postponed: inactivity.postponedUntil !== null && inactivity.postponedUntil.getTime() > now.getTime(),
           exempt: inactivity.exempt,

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { describeWeekdays, type MonthWeek, type Weekday } from "./shift-recurrence"
 
 /**
@@ -25,7 +26,7 @@ export function seriesTitle(p: SeriesPattern, roleName: string): string {
 
 /** A calendar day stored at UTC midnight, « mardi 11 mars ». */
 export function seriesDay(day: Date | string): string {
-  return new Date(day).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(day), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 export type PreviewCounts = {
@@ -40,13 +41,13 @@ export function seriesLaterText(laterFrom: string | null | undefined): string | 
 }
 
 const formatDayKey = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 
 /** « 30 juin » (with the year when it is not this one's, « 30 juin 2032 »). */
 export function seriesUntil(day: Date | string, now: Date = new Date()): string {
   const d = new Date(day)
   const sameYear = d.getUTCFullYear() === now.getUTCFullYear()
-  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", ...(sameYear ? {} : { year: "numeric" }) })
+  return dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", ...(sameYear ? {} : { year: "numeric" }) })
 }
 
 /** What the personal page receives for each live series (src/lib/registration-series-page.ts). */

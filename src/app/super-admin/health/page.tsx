@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { headers } from "next/headers"
@@ -52,7 +53,7 @@ export default async function HealthPage() {
           {t.rich(gitSha ? "checkedBuild" : "checked", {
             version,
             build: gitSha?.slice(0, 7) ?? "",
-            time: () => <time dateTime={checkedAt.toISOString()}>{checkedAt.toLocaleString("fr-FR", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>,
+            time: () => <time dateTime={checkedAt.toISOString()}>{dateText(checkedAt, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>,
           })}
         </p>
       </div>

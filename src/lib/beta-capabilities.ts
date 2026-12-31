@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { orgLinksOpen } from "./org-lifecycle"
 
 /**
@@ -233,7 +234,7 @@ export type BetaParticipation = { optedIn: boolean; optedInAt: string | null; op
 
 export const BETA_SWITCH_LABEL = "Essayer les fonctions avancées en bêta"
 
-const dateLabel = (iso: string, timeZone: string) => new Date(iso).toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+const dateLabel = (iso: string, timeZone: string) => dateText(new Date(iso), "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
 
 /** The state line above the switch: since when, and who turned it on when the account still exists. */
 export function betaStateSentence(p: BetaParticipation, timeZone: string): string {

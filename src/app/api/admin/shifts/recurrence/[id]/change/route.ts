@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
@@ -26,7 +27,7 @@ const schema = z.object({
   notifyVolunteers: z.boolean().optional(),
 })
 
-const fmtDate = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+const fmtDate = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 
 /**
  * Changes a recurring permanence from a date on (#866): capacity, or hours when each day has a

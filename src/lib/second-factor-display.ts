@@ -6,6 +6,8 @@
  */
 
 /** Codes in a set (same as RECOVERY_CODE_COUNT on the server, which can't be imported here). */
+import { dateText } from "@/lib/dates"
+
 export const RECOVERY_CODE_COUNT_SHOWN = 10
 
 export const RECOVERY_CODES_FILE_NAME = "benevol-codes-de-secours.txt"
@@ -30,6 +32,5 @@ export function codeDigits(input: string): string {
 
 /** A French date with the ordinal for the first of the month: « 1er novembre 2026 ». */
 export function frenchLongDate(date: Date, timeZone?: string): string {
-  const text = date.toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric", timeZone })
-  return text.replace(/^1 /, "1er ")
+  return dateText(date, "fr", { day: "numeric", month: "long", year: "numeric", timeZone })
 }

@@ -213,7 +213,7 @@ describe("CertificateView", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /Inclure les heures prévues/ }))
     await waitFor(() => {
       const announced = screen.getAllByRole("status").map((el) => el.textContent).find((t) => t && /créneau/.test(t))
-      expect(announced).toBe("1 créneau confirmé, 4 h attestées, du 1 mai 2025 au 31 mai 2026.")
+      expect(announced).toBe("1 créneau confirmé, 4 h attestées, du 1er mai 2025 au 31 mai 2026.")
     })
   })
 

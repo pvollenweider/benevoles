@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText, dayOfMonthText } from "@/lib/dates"
 import { eventLead, orgHomeLead, registrantWordOf, wantedOn, type RegistrantWord } from "./registrant-word"
 import type { Metadata } from "next"
 import { robotsFor, type Visibility } from "./event-visibility"
@@ -58,9 +59,8 @@ export function previewText(text: string | null | undefined, max = PREVIEW_DESCR
   return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.!?-]+$/, "")}…`
 }
 
-// « 1er juin », as written in French, not « 1 juin ».
 const day = (d: Date, opts: Intl.DateTimeFormatOptions) =>
-  d.toLocaleDateString("fr-FR", { timeZone: "UTC", ...opts }).replace(/^1(?=\s|$)/, "1er")
+  dateText(d, "fr", { timeZone: "UTC", ...opts })
 
 /**
  * « le 6 juin 2031 », « du 5 au 7 juin 2031 », « du 30 mai au 2 juin 2031 », « du 30 décembre 2031
@@ -73,7 +73,7 @@ export function eventDateRange(start: Date, end: Date): string {
   const s = start.toISOString().slice(0, 10)
   const e = end.toISOString().slice(0, 10)
   if (e <= s) return `le ${day(start, full)}`
-  if (s.slice(0, 7) === e.slice(0, 7)) return `du ${day(start, { day: "numeric" })} au ${day(end, full)}`
+  if (s.slice(0, 7) === e.slice(0, 7)) return `du ${dayOfMonthText(start, "fr", "UTC")} au ${day(end, full)}`
   if (s.slice(0, 4) === e.slice(0, 4)) return `du ${day(start, { day: "numeric", month: "long" })} au ${day(end, full)}`
   return `du ${day(start, full)} au ${day(end, full)}`
 }

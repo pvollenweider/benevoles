@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
@@ -48,8 +49,8 @@ export default async function MemberActivityPage({ params }: { params: Promise<{
   const org = await ctx.db.organization.findUnique({ where: { id: ctx.organizationId }, select: { timeZone: true } })
   const timeZone = orgTimeZone(org)
   const facts = memberTimeline(data.sources)
-  const when = (d: Date) => d.toLocaleString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })
-  const fmtDay = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  const when = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  const fmtDay = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
   const { member } = data
   // Absorbed by a merge or erased (#1014): said in one sentence below the heading.
   const record = (await loadMemberRecordState(ctx.db, member.id, timeZone)) ?? { kind: "ordinary" as const }

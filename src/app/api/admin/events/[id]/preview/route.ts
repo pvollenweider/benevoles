@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { cancelPolicySentence } from "@/lib/cancel-deadline"
 import { NextResponse } from "next/server"
 import { z } from "zod"
@@ -79,7 +80,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       shifts: confirmedShifts.map((s, i) => ({
         label: s.label,
         roleName: s.roleName,
-        date: s.date.toLocaleDateString("fr-FR"),
+        date: dateText(s.date, "fr", { timeZone: "UTC" }),
         startTime: s.startTime,
         endTime: s.endTime,
         ...pickShiftInfo(s, event),

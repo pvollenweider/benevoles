@@ -13,6 +13,7 @@
  * time zone.
  */
 
+import { dateText } from "@/lib/dates"
 import { compareCodeUnits } from "./sort-order"
 
 /** An event's days, as "YYYY-MM-DD". */
@@ -84,7 +85,7 @@ export function hasEventWithinDays(a: EventActivity, today: string, days: number
 
 /** « 12 nov. », with the year when it is not this year's. */
 function dayLabel(ymd: string, todayYmd: string): string {
-  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString("fr-FR", {
+  return dateText(new Date(`${ymd}T00:00:00Z`), "fr", {
     day: "numeric",
     month: "short",
     ...(ymd.slice(0, 4) === todayYmd.slice(0, 4) ? {} : { year: "numeric" }),
@@ -141,7 +142,7 @@ export function ownerActivation(owners: readonly OwnerAccount[], now: Date): Own
 /** « 3 nov. » in the organisation's zone, with the year when it is not the current one. */
 function instantLabel(at: Date, now: Date, timeZone: string): string {
   const year = (d: Date) => new Intl.DateTimeFormat("en", { timeZone, year: "numeric" }).format(d)
-  return at.toLocaleDateString("fr-FR", {
+  return dateText(at, "fr", {
     day: "numeric",
     month: "short",
     ...(year(at) === year(now) ? {} : { year: "numeric" }),

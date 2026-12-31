@@ -13,6 +13,8 @@
  */
 
 /** The platform counters shown, in reading order, with the words the page uses for each. */
+import { dateText } from "@/lib/dates"
+
 export const PUBLIC_FIGURE_METRICS = ["organizations", "events", "shifts", "registrations"] as const
 export type PublicFigureMetric = (typeof PUBLIC_FIGURE_METRICS)[number]
 
@@ -34,7 +36,7 @@ export function formatFigure(n: number): string {
  * read when the page is, so this is their date.
  */
 export function figuresDate(now: Date): string {
-  return now.toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich" })
+  return dateText(now, "fr", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich" })
 }
 
 /**

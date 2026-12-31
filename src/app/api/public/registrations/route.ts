@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { ORG_HEADER } from "@/lib/org-subdomain"
@@ -577,7 +578,7 @@ export async function POST(req: Request) {
             charterAcceptedHash: charterHash, charterAcceptedAt,
           })
           const confirmUrl = `${orgBaseUrl(event.organization.slug)}/confirmation/${encodeURIComponent(token)}`
-          const expiresAtLabel = confirmationDeadlineLabel(expiresAt, timeZone) ?? expiresAt.toLocaleString("fr-FR")
+          const expiresAtLabel = confirmationDeadlineLabel(expiresAt, timeZone) ?? dateText(expiresAt, "fr", { timeZone, dateStyle: "short", timeStyle: "short" })
           const outboxIds = await enqueueNotifications([{
             kind: "signup_email_confirmation",
             organizationId: event.organizationId,

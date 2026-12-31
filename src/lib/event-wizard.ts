@@ -7,6 +7,7 @@
  * assistant at any point just means using the full interface. Pure helpers, used by the pages.
  */
 
+import { dateText } from "@/lib/dates"
 import { coordinatesOf } from "./map-link"
 import { EMAIL_SETTINGS_HREF, remindersState, type RemindersFacts } from "./automatic-reminders"
 import { eventUsesCustomReminderRules, reminderRulesDelayList } from "./reminder-rules"
@@ -210,7 +211,7 @@ export function reviewChecks(f: ReviewFacts): ReviewCheck[] {
   const archived = f.publicStatus === "archived"
   return [
     {
-      id: "dates", label: `Dates : ${days > 1 ? `${days} jours` : "1 jour"} à partir du ${new Date(`${f.startDate}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })}`,
+      id: "dates", label: `Dates : ${days > 1 ? `${days} jours` : "1 jour"} à partir du ${dateText(new Date(`${f.startDate}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })}`,
       ok: Date.parse(f.endDate) >= Date.parse(f.startDate), required: true, href: `${base}/edit`,
     },
     {

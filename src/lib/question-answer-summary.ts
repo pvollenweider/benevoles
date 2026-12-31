@@ -19,6 +19,7 @@
  * those registrations: a volunteer confirmed at the reception but waiting for the bar is waiting
  * for a bar question. Pure, no Prisma: also used by the print sheets.
  */
+import { dateText } from "@/lib/dates"
 import { csvDocument } from "./data-export"
 import { NO, YES, conditionText, followUpApplies, formOrder, parseWholeNumber } from "./event-questions"
 import { fmtHour } from "./registrations-list"
@@ -271,12 +272,11 @@ export function waitingLine(n: number): string {
 
 /**
  * « État au 5 octobre 2026 à 14h32 », in the organization's time zone (hours written like the rest of the app, fmtHour): registrations keep moving
- * until the order. Assembled from parts: locale output varies across runtimes.
+ * until the order.
  */
 export function stateAt(d: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("fr-FR", { timeZone, day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d)
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
-  return `État au ${get("day")} ${get("month")} ${get("year")} à ${fmtHour(`${get("hour")}:${get("minute")}`)}`
+  const time = dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  return `État au ${dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })} à ${fmtHour(time)}`
 }
 
 /** Under a multiple choice: why the counts can exceed the number of people. */

@@ -45,7 +45,7 @@ test("restores a removed place with a new personal link", async ({ page }) => {
   await expect(section).toContainText(name)
   await expect(section).toContainText("Annulée par l'organisation")
 
-  await section.getByRole("button", { name: `Rétablir l'inscription de ${name}, Bar, mardi 1 octobre, de 10h à 12h` }).click()
+  await section.getByRole("button", { name: `Rétablir l'inscription de ${name}, Bar, mardi 1er octobre, de 10h à 12h` }).click()
   const dialog = page.getByRole("dialog", { name: `Rétablir l'inscription de ${name} ?` })
   await expect(dialog).toBeVisible()
   expect.soft(await seriousViolations(page)).toEqual([])
@@ -73,7 +73,7 @@ test("asks for a confirmation once the spot was taken back, then restores over c
   await page.goto(`/admin/events/${event.id}/registrations`)
   const section = page.getByRole("region", { name: "Annulations récentes" })
   await expect(section).toContainText(name)
-  await section.getByRole("button", { name: `Rétablir l'inscription de ${name}, Bar, mardi 1 octobre, de 10h à 12h` }).click()
+  await section.getByRole("button", { name: `Rétablir l'inscription de ${name}, Bar, mardi 1er octobre, de 10h à 12h` }).click()
   const dialog = page.getByRole("dialog", { name: `Rétablir l'inscription de ${name} ?` })
   await expect(dialog).toContainText("Ce créneau est complet")
   await expect(dialog).toContainText("1 place sur 1 est prise")

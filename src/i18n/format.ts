@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { crossesMidnight, toMin } from "@/lib/gantt-utils"
 import { fmtHour } from "@/lib/registrations-list"
 import { dayLabel, dayLabelWithYear } from "@/lib/spoken-time"
@@ -18,8 +19,8 @@ export function shiftHours(start: string, end: string): { start: string; end: st
 /** « samedi 4 juillet » and « 12:30 », in the organisation's time zone. */
 export function instantParts(at: Date, timeZone: string): { day: string; time: string } {
   return {
-    day: at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" }),
-    time: at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" }),
+    day: dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" }),
+    time: dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" }),
   }
 }
 
@@ -35,7 +36,7 @@ export function shiftDayInSentence(date: string): string {
   return label.charAt(0).toLowerCase() + label.slice(1)
 }
 
-/** « mercredi 1 juillet » and « 23h59 », for a deadline in the event's time zone. */
+/** « mercredi 1er juillet » and « 23h59 », for a deadline in the event's time zone. */
 export function deadlineParts(at: Date, timeZone: string): { day: string; time: string } {
   return { day: instantParts(at, timeZone).day, time: fmtHour(at.toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })) }
 }

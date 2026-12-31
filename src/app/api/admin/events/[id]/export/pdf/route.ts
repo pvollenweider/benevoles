@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -124,7 +125,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     <td>${esc(v.phone ?? "")}</td>
   </tr>`).join("")
 
-  const ts = new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: orgTimeZone(event.organization) })
+  const ts = dateText(new Date(), "fr", { dateStyle: "short", timeStyle: "short", timeZone: orgTimeZone(event.organization) })
 
   const html = `<!DOCTYPE html>
 <html lang="fr">

@@ -16,6 +16,7 @@
  * Pure and client-safe (no Prisma): team-notes-server.ts loads, these functions decide.
  */
 
+import { dateText } from "@/lib/dates"
 import { shiftEndsAt, shiftStartsAt } from "./cancel-deadline"
 export const TEAM_NOTE_MAX = 500
 /** How long after the end of a shift its people still read and write the poste's notes. */
@@ -107,7 +108,7 @@ export function groupTeamNotes(notes: readonly AdminTeamNote[]): { roleName: str
 /** « mardi 5 janvier à 14h05 », in the organisation's zone. */
 export function teamNoteWhen(createdAt: string, timeZone: string): string {
   const at = new Date(createdAt)
-  const day = at.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).replace(":", "h")
+  const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).replace(":", "h")
   return `${day} à ${time}`
 }

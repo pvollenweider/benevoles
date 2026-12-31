@@ -8,6 +8,7 @@
  * pulls in next-auth (via requireOrgSession), which fails to resolve in vitest's plain node
  * environment.
  */
+import { dateText } from "@/lib/dates"
 import { clockTime, ganttColumnWidths, normalizeName, toMin, toMinEnd } from "@/lib/gantt-utils"
 import { dayAxis, dayBands, shouldSplitDay } from "@/lib/day-sheet-bands"
 import { placesInWords } from "@/lib/staffing"
@@ -48,7 +49,7 @@ function fmtSlot(mins: number) {
 }
 
 function fmtDate(d: Date) {
-  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  return dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 }
 
 function esc(s: string) {

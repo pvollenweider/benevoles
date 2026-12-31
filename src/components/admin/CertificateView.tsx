@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react"
 import { certificateTotals, eventHourSummaries, hasParallelShifts, withinPeriod, type HourEntry } from "@/lib/volunteer-hours"
@@ -27,7 +28,7 @@ type Props = {
   generatedAt: string
 }
 
-const fmtDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const fmtDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 /**
  * The form (period, free text, planned-hours checkbox) and the certificate itself, on one page

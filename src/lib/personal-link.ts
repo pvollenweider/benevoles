@@ -7,12 +7,14 @@
  */
 
 /** When the link was last emailed, « samedi 4 juillet à 10:30 », or null when never recorded. */
+import { dateText } from "@/lib/dates"
+
 export function lastLinkEmailMoment(at: string | Date | null | undefined, timeZone: string): string | null {
   if (!at) return null
   const d = new Date(at)
   if (Number.isNaN(d.getTime())) return null
-  const day = d.toLocaleDateString("fr-FR", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = d.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const day = dateText(d, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const time = dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `${day} à ${time}`
 }
 

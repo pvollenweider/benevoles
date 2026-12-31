@@ -6,6 +6,7 @@
  * (UTF-8 with BOM, semicolons, CRLF: opens as is in Excel), JSON for the full archive of an
  * event. Pure: the routes read through the org-scoped client and call these.
  */
+import { dateText } from "@/lib/dates"
 import { csvAmount, hoursValuation, type VolunteerHourRate } from "./volunteer-hour-value"
 import { trimChars } from "./trim-chars"
 
@@ -44,7 +45,7 @@ export function csvLines(rows: unknown[][]): string {
 }
 
 const when = (d: Date | string | null | undefined, timeZone: string) =>
-  d ? new Date(d).toLocaleString("fr-FR", { timeZone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""
+  d ? dateText(new Date(d), "fr", { timeZone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""
 const day = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : "")
 /** A stored local day ("YYYY-MM-DD") as a French date, without shifting it through a time zone. */
 const localDayLabel = (value: string) => {

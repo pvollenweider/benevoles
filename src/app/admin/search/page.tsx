@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
@@ -30,7 +31,7 @@ const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 // Shift.date is stored as UTC midnight of the shift's day.
-const shiftDay = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const shiftDay = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 function Group({ id, title, count, more, children }: { id: string; title: string; count: number; more: boolean; children: React.ReactNode }) {
   const t = useTranslations("adminSearch")

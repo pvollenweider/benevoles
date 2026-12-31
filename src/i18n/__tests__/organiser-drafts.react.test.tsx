@@ -116,7 +116,7 @@ const screens: [string, ReactNode, RegExp[]][] = [
 /** Dates, and sentences put together by the shared modules. */
 const prepared = [
   "Jeudi 10 juillet", "Vendredi 11 juillet", "vendredi 11 juillet", "jeu. 10 juil.", "ven. 11 juil.", "2 places à pourvoir", "3 places couvertes sur 3", "2 jours d'affilée au plus, 2 ajouts de nuit par personne au plus",
-  "Proposition 1, lancée le 1 juin à 12:00.",
+  "Proposition 1, lancée le 1er juin à 12:00.",
 ]
 /** The same, with the hours or the name of a person in them (availability-assist.ts, proposal-explanations.ts, proposal-config.ts). */
 const composed = /^(\d+\sh prévues pour un objectif|Disponible sur tout le créneau\. |Proposition périmée\s: |(Ajouter quand même|Garder ce brouillon)\s: je sais qu|Libre .* pas disponible|Pas disponible \d)/

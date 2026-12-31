@@ -1,3 +1,4 @@
+import { dateText } from "@/lib/dates"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
@@ -83,7 +84,7 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
         ownerAlert: owner.kind === "expired" || owner.kind === "none",
         createdAt: o.createdAt.toISOString(),
         // Formatted here, in the organisation's zone: the same text on the server and in the browser.
-        createdLabel: o.createdAt.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: zone }),
+        createdLabel: dateText(o.createdAt, "fr", { day: "numeric", month: "short", year: "numeric", timeZone: zone }),
         suspendedAt: o.suspendedAt?.toISOString() ?? null,
         publicationApprovedAt: o.publicationApprovedAt?.toISOString() ?? null,
         outboundEmailApprovedAt: o.outboundEmailApprovedAt?.toISOString() ?? null,

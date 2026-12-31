@@ -41,7 +41,7 @@ describe("signupAbsenceTexts (#1923)", () => {
       { ...away, days: ["2031-03-04", "2031-03-11", "2031-03-18"] },
       { fromDay: "2031-04-01", untilDay: "2031-04-01", days: ["2031-04-01"] },
     ]))
-    expect(text).toMatch(/^Le mardi 4 mars 2031, le mardi 11 mars 2031 et le mardi 18 mars 2031 tombent pendant ton absence du lundi 3 mars 2031 au jeudi 20 mars 2031\. Le mardi 1 avril 2031 tombe pendant ton absence du mardi 1 avril 2031\. /)
+    expect(text).toMatch(/^Le mardi 4 mars 2031, le mardi 11 mars 2031 et le mardi 18 mars 2031 tombent pendant ton absence du lundi 3 mars 2031 au jeudi 20 mars 2031\. Le mardi 1er avril 2031 tombe pendant ton absence du mardi 1er avril 2031\. /)
   })
 
   it("tells a waiting list that no place comes during the absence", () => {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { dateText } from "@/lib/dates"
 import { LIVE_STATUSES, OCCUPYING_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
 
 /**
@@ -62,7 +63,7 @@ export function withdrawalConfirmation(previousStatus: string): string {
 
 /** When the change was made, in the organisation's time zone: « le 9 octobre à 14:05 ». */
 export function withdrawalMoment(at: Date, timeZone: string): string {
-  const day = at.toLocaleDateString("fr-FR", { timeZone, day: "numeric", month: "long" })
-  const time = at.toLocaleTimeString("fr-FR", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const day = dateText(at, "fr", { timeZone, day: "numeric", month: "long" })
+  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
   return `le ${day} à ${time}`
 }
