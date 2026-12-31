@@ -1,6 +1,7 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { acceptRequestRecap, bulkCancelCounts, bulkCancelRecap, bulkDeactivateMembersRecap, bulkDeleteMembersRecap, dayLabel, bulkLeaderRecap, bulkResendRecap, deactivateMemberRecap, broadcastRecap, prefillRecap, prefillNeedsConfirmation, deleteMilestoneRecap, deleteOrgRecap, deletePageRecap, toggleOrgRecap, deleteRoleRecap, deleteShiftRecap, shiftWhen, logLinkFor, remindInvitedRecap, removeLeaderRecap, unsavedRoleOrderRecap } from "../action-recap"
+import { frenchTimes } from "../spoken-time-answer"
 
 // Confirmation before sensitive actions (#379).
 describe("action recaps", () => {
@@ -91,10 +92,10 @@ describe("action recaps", () => {
 
   // #587: in words, without the en dash read « tiret »; minutes and past midnight kept.
   it("formats the moment of a shift in words", () => {
-    expect(shiftWhen("2026-07-04", "18:00", "23:00")).toBe("Samedi 4 juillet, de 18h à 23h")
-    expect(shiftWhen("2026-07-04", "10:30", "12:15")).toBe("Samedi 4 juillet, de 10h30 à 12h15")
-    expect(shiftWhen("2026-07-04", "22:00", "02:00")).toBe("Samedi 4 juillet, de 22h à 2h, jusqu'au lendemain")
-    expect(shiftWhen("2026-07-04", "18:00", "23:00")).not.toMatch(/[–·]/)
+    expect(shiftWhen(frenchTimes, "2026-07-04", "18:00", "23:00")).toBe("Samedi 4 juillet, de 18h à 23h")
+    expect(shiftWhen(frenchTimes, "2026-07-04", "10:30", "12:15")).toBe("Samedi 4 juillet, de 10h30 à 12h15")
+    expect(shiftWhen(frenchTimes, "2026-07-04", "22:00", "02:00")).toBe("Samedi 4 juillet, de 22h à 2h, jusqu'au lendemain")
+    expect(shiftWhen(frenchTimes, "2026-07-04", "18:00", "23:00")).not.toMatch(/[–·]/)
   })
 
   it("shift and role deletion", () => {

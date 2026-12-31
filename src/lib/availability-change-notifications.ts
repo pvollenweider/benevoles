@@ -7,6 +7,7 @@ import type { AvailabilityChangeItem } from "./notifications/templates/availabil
 import { spokenShift } from "./spoken-time"
 import type { Mission } from "./availability-correction"
 import { isoDay as day } from "./iso-day"
+import { frenchTimes } from "./spoken-time-answer"
 
 /**
  * The organisers' email when a person with a published mission corrects their availability
@@ -26,7 +27,7 @@ export function mergeAvailabilityChangeItems(previous: AvailabilityChangeItem, n
 }
 
 export function availabilityChangeItem(volunteerName: string, outside: readonly Mission[]): AvailabilityChangeItem {
-  return { volunteerName, outside: outside.map((m) => spokenShift({ roleName: m.name, label: null, date: day(m.date), startTime: m.startTime, endTime: m.endTime })) }
+  return { volunteerName, outside: outside.map((m) => spokenShift(frenchTimes, { roleName: m.name, label: null, date: day(m.date), startTime: m.startTime, endTime: m.endTime })) }
 }
 
 export async function queueAvailabilityChangeNotifications(input: {

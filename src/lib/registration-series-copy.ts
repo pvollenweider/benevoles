@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
-import { describeWeekdays, type MonthWeek, type Weekday } from "./shift-recurrence"
+import type { Rhythm } from "./rhythm-texts"
 
 /**
  * The rhythm and dates of a series (#1921), the words of the organiser's screens, and what the
@@ -12,16 +12,12 @@ import { describeWeekdays, type MonthWeek, type Weekday } from "./shift-recurren
 
 export type SeriesPattern = { weekdays: number[]; everyWeeks: number; monthWeeks: number[] }
 
-/** « chaque mardi », « un mardi sur deux », « le 1er samedi du mois ». */
-export function seriesRhythm(p: SeriesPattern): string {
-  return describeWeekdays(p.weekdays as Weekday[], p.everyWeeks === 2 ? 2 : 1, p.monthWeeks as MonthWeek[])
-}
 
 const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
 /** The series card's title: « Chaque mardi · Caisse ». */
-export function seriesTitle(p: SeriesPattern, roleName: string): string {
-  return `${capitalize(seriesRhythm(p))} · ${roleName}`
+export function seriesTitle(rhythm: Rhythm, p: SeriesPattern, roleName: string): string {
+  return `${capitalize(rhythm(p))} · ${roleName}`
 }
 
 /** A calendar day stored at UTC midnight, « mardi 11 mars ». */
@@ -95,19 +91,6 @@ export function readSignupSeriesOutcome(raw: string | null): SignupSeriesOutcome
   return null
 }
 
-/** Under the organiser's default for the series of an event (#1933). */
-export const SERIES_DEFAULT_HINT = "Pour les personnes inscrites à une série (venir chaque mardi, par exemple) : aucun email avant chaque date, un rappel la veille de chaque date, ou un seul email vers le 25 avec les dates du mois suivant. Chacune peut changer ce choix sur sa page. Une inscription ponctuelle garde les rappels habituels."
-
-/**
- * Under it, its own paragraph, when « la veille » is chosen on an event that sends none (after
- * « Attention : »), with what to change: the event's own delays, or the organisation's J-1.
- */
-export function seriesDefaultEveWarning(gap: "rules" | "organisation"): string {
-  const said = "pour les inscriptions à une série, aucun rappel ne sera envoyé avec ce choix : cet événement n'envoie pas de rappel la veille."
-  return gap === "rules"
-    ? `${said} Pour qu'il parte, ajoutez un délai entre 12 et 36 heures avant le créneau dans l'onglet Messages, section Rappels.`
-    : `${said} Pour qu'il parte, réactivez le rappel J-1 dans Paramètres, puis Emails, ou donnez à l'événement un délai entre 12 et 36 heures avant le créneau (onglet Messages, section Rappels).`
-}
 
 /**
  * The registrations that get a card of their own on the page: those no series card shows. A date

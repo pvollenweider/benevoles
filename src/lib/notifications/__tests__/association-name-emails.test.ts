@@ -13,6 +13,7 @@ import { emailChannel } from "../channels/email"
 import { frenchCancelDeadline } from "../../cancel-deadline-answer"
 import { cancelPolicySentence, reminderCancelNotice } from "../../cancel-deadline-text"
 import type { NotificationKind, NotificationPayload } from "../types"
+import { frenchTimes } from "../../spoken-time-answer"
 
 /**
  * Volunteers read the association's own name in their emails, never « l'organisation ». The name
@@ -83,8 +84,8 @@ describe("the association's name in volunteer emails", () => {
     const setting = { cancelDeadlineDays: 2, cancelDeadlineHours: null }
     expect(cancelPolicySentence(frenchCancelDeadline, setting, NAME)).toMatch(/Passé ce délai, préviens Les Amis du Parc\.$/)
     const when = { date: new Date("2030-07-12T00:00:00Z"), startTime: "09:00", endTime: "12:30" }
-    expect(reminderCancelNotice(frenchCancelDeadline, when, setting, "Europe/Zurich", new Date("2030-07-01T00:00:00Z"), NAME)).toMatch(/préviens Les Amis du Parc\.$/)
-    expect(reminderCancelNotice(frenchCancelDeadline, when, setting, "Europe/Zurich", new Date("2030-07-11T00:00:00Z"), NAME)).toMatch(/préviens directement Les Amis du Parc\.$/)
+    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, when, setting, "Europe/Zurich", new Date("2030-07-01T00:00:00Z"), NAME)).toMatch(/préviens Les Amis du Parc\.$/)
+    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, when, setting, "Europe/Zurich", new Date("2030-07-11T00:00:00Z"), NAME)).toMatch(/préviens directement Les Amis du Parc\.$/)
   })
 
   it("the channel adds the name to an email queued without it, and never replaces one", async () => {

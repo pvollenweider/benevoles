@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from "vitest"
-import { linkAfterStop, registrationsOutsideSeries, readSignupSeriesOutcome, seriesRhythm, seriesTitle, seriesUntil } from "../registration-series-copy"
+import { linkAfterStop, registrationsOutsideSeries, readSignupSeriesOutcome, seriesTitle, seriesUntil } from "../registration-series-copy"
+import { frenchRhythm } from "../rhythm-answer"
 
 // The words of a series of dates in the emails and for the organiser (#1921).
 
@@ -10,10 +11,10 @@ const firstSaturday = { weekdays: [6], everyWeeks: 1, monthWeeks: [1] }
 
 describe("series rhythm and title", () => {
   it("says the rhythm of the rule, and in the title", () => {
-    expect(seriesRhythm(tuesdays)).toBe("chaque mardi")
-    expect(seriesRhythm({ ...tuesdays, everyWeeks: 2 })).toBe("un mardi sur deux")
-    expect(seriesRhythm(firstSaturday)).toBe("le 1er samedi du mois")
-    expect(seriesTitle(tuesdays, "Caisse")).toBe("Chaque mardi · Caisse")
+    expect(frenchRhythm(tuesdays)).toBe("chaque mardi")
+    expect(frenchRhythm({ ...tuesdays, everyWeeks: 2 })).toBe("un mardi sur deux")
+    expect(frenchRhythm(firstSaturday)).toBe("le 1er samedi du mois")
+    expect(seriesTitle(frenchRhythm, tuesdays, "Caisse")).toBe("Chaque mardi · Caisse")
   })
 
   it("gives the end date, with the year only when it is another one", () => {

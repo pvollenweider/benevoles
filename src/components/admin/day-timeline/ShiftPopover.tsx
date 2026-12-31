@@ -58,6 +58,7 @@ export default function ShiftPopover({
 }) {
   const t = useTranslations("shiftTimeline")
   const tFields = useTranslations("shiftFields")
+  const tCommon = useTranslations("common")
   const id = useId()
   const router = useRouter()
   const [label, setLabel]       = useState(shift.label === shift.roleName ? "" : shift.label)
@@ -309,7 +310,7 @@ export default function ShiftPopover({
           <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="flex items-center gap-1.5 min-w-0 focus:outline-none">
             <span aria-hidden="true" className={`w-2 h-2 rounded-full flex-shrink-0 ${getRoleAccent(shift.roleName, shift.colorKey)}`} />
             <span className="text-sm font-semibold text-gray-800 min-w-0 [overflow-wrap:anywhere]">{shift.roleName}</span>
-            <span className="sr-only">, {spokenTimeRange(shift.startTime, shift.endTime)}</span>
+            <span className="sr-only">, {spokenTimeRange(tCommon, shift.startTime, shift.endTime)}</span>
             <span aria-hidden="true" className="text-xs text-gray-600 flex-shrink-0">{fmt(shift.startTime)}–{fmt(shift.endTime)}</span>
           </h3>
           <button type="button" onClick={() => closeAndSave()} aria-label={t("close")} aria-disabled={busy === "navigate" ? true : undefined} className="text-gray-600 hover:text-gray-900 flex-shrink-0 rounded p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">

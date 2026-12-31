@@ -5,6 +5,7 @@ import { frenchCancelDeadline } from "../cancel-deadline-answer"
 import { cancelRefusedError } from "../cancel-deadline-text"
 import { WITHDRAWABLE_STATUSES } from "../volunteer-withdraw"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen } from "../withdraw-texts"
+import { frenchTimes } from "../spoken-time-answer"
 
 const t = textsOf("withdrawal")
 // The shift as /my receives it: the calendar day is an ISO timestamp at midnight UTC.
@@ -79,7 +80,7 @@ describe("a failure", () => {
 it("the deadline reads as in the reminder emails", () => {
   const at = new Date("2026-07-02T08:00:00Z")
   expect(cancelUntil(at, "Europe/Zurich", t)).toBe("Tu peux annuler toi-même jusqu'au jeudi 2 juillet à 10:00.")
-  expect(frenchCancelDeadline("until", { moment: deadlineMoment(at, "Europe/Zurich"), team: "l'équipe" }).startsWith(cancelUntil(at, "Europe/Zurich", t))).toBe(true)
+  expect(frenchCancelDeadline("until", { moment: deadlineMoment(frenchTimes, at, "Europe/Zurich"), team: "l'équipe" }).startsWith(cancelUntil(at, "Europe/Zurich", t))).toBe(true)
 })
 
 it("the message's hint counts, says who reads it and that no reason is needed", () => {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ShiftRef } from "@/lib/registrations-list"
-import { spokenShift, spokenShiftName } from "@/lib/spoken-time"
+import { spokenShift, spokenShiftName, type TimeTexts } from "@/lib/spoken-time"
 
 export type Volunteer = {
   id: string; firstName: string; lastName: string; email: string | null; phone: string | null
@@ -54,5 +54,5 @@ export const EMPTY_ADD_FORM: AddFormValues = { volunteerId: "", firstName: "", l
 /** « Bar, Soir »: commas, not the « · » screen readers read « point » (#582). */
 export const shiftName = (r: Registration) => spokenShiftName(r.shift)
 /** « Bar, Soir, samedi 4 juillet, de 10h à 12h »: tells apart two rows of the same person. */
-export const shiftSpoken = (r: Registration) => spokenShift(r.shift)
+export const shiftSpoken = (t: TimeTexts, r: Registration) => spokenShift(t, r.shift)
 export const personName = (r: Registration) => `${r.volunteer.firstName} ${r.volunteer.lastName}`

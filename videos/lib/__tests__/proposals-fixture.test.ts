@@ -13,7 +13,6 @@ import { validateAssignments } from "../../../src/lib/proposal-proofs"
 import { ProposalSearch } from "../../../src/lib/proposal-solver"
 import { anotherOffer, coverageLine, formatHours, formToConfig, posteChoicesFrom, runStateLabel, runTone, scopeShiftIds, type PersonChoice } from "../../../src/lib/proposal-view"
 import { addDays } from "../../../src/lib/shift-series"
-import { placesToFillText } from "../../../src/lib/draft-board"
 import { activePolicy, buildPolicy, checkPolicyValues, evaluateWorkload, parseWorkloadPolicy, WRITE_SECTIONS, type DutyShift } from "../../../src/lib/workload-policy"
 import { AP_EXPECTED, AP_TYPED, PROPOSALS_OWNER_EMAIL } from "../record-assignment-proposals"
 import {
@@ -142,7 +141,7 @@ describe("assignment proposals video fixture (scripts/seed-video-proposals.ts)",
 
   test("the planning's « À pourvoir » row reads each date's places before the proposal", () => {
     const perDate = [0, 1, 2].map((day) => shifts.filter((s) => s.day === day).reduce((n, s) => n + s.capacity, 0))
-    expect(perDate.map(placesToFillText)).toEqual([...AP_EXPECTED.coverage])
+    expect(perDate.map((count) => textsOf("draftBoard")("coverage.places", { count }))).toEqual([...AP_EXPECTED.coverage])
     expect(perDate.reduce((a, b) => a + b, 0)).toBe(31)
   })
 

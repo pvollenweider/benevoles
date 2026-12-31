@@ -1254,7 +1254,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
             {proposedShiftId && (() => {
               const proposed = event.shifts.find((s) => s.id === proposedShiftId)
               const state = proposedShiftState(proposed, { myShiftIds, selected: selectedShifts, reservedIds: reservedShiftIds, accepting })
-              const text = t(`proposed.${state}`, { shift: proposed ? spokenShift(proposed) : "" })
+              const text = t(`proposed.${state}`, { shift: proposed ? spokenShift(tCommon, proposed) : "" })
               return (
                 <div className={`rounded-xl border p-4 text-sm ${state === "unavailable" ? "border-amber-300 bg-amber-50 text-amber-950" : "border-blue-200 bg-blue-50 text-blue-950"}`}>
                   {/* Focused after « Je prends ce créneau »: the button is gone, this says what happened. */}

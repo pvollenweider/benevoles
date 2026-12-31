@@ -4,7 +4,7 @@
 import type { OrgScopedPrisma } from "./prisma-org"
 import { LIVE_STATUSES, OCCUPYING_STATUSES } from "./registration-capacity"
 import { recentCancellations, type RecentCancellation } from "./registration-restore"
-import { spokenShift } from "./spoken-time"
+import { spokenShift, type TimeTexts } from "./spoken-time"
 import { localDateTimeToUtc } from "./time-zone"
 
 /** At most this many cancelled rows are read: the list is about recent mistakes. */
@@ -16,7 +16,7 @@ const READ_LIMIT = 200
  * entry, and what decides whether the spot is still free. `shiftWhere` narrows them to some
  * postes (the « Secteur » filter, #1170). Server only.
  */
-export async function loadRecentCancellations(db: OrgScopedPrisma, eventId: string, timeZone: string, now: Date = new Date(), shiftWhere: { roleName?: { in: string[] } } = {}): Promise<RecentCancellation[]> {
+export async function loadRecentCancellations(t: TimeTexts, db: OrgScopedPrisma, eventId: string, timeZone: string, now: Date = new Date(), shiftWhere: { roleName?: { in: string[] } } = {}): Promise<RecentCancellation[]> {
   const yesterday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1))
   const cancelled = await db.registration.findMany({
     where: { eventId, status: "cancelled", shift: { status: { not: "cancelled" }, date: { gte: yesterday }, ...shiftWhere } },
@@ -54,7 +54,7 @@ export async function loadRecentCancellations(db: OrgScopedPrisma, eventId: stri
       shiftId: r.shiftId,
       volunteerName: `${r.volunteer.firstName} ${r.volunteer.lastName}`,
       hasEmail: !!r.volunteer.email,
-      shift: spokenShift({ ...r.shift, date: r.shift.date.toISOString().slice(0, 10) }),
+      shift: spokenShift(t, { ...r.shift, date: r.shift.date.toISOString().slice(0, 10) }),
       shiftParts: { roleName: r.shift.roleName, label: r.shift.label, date: r.shift.date.toISOString().slice(0, 10), startTime: r.shift.startTime, endTime: r.shift.endTime },
       shiftStatus: r.shift.status,
       shiftStart: localDateTimeToUtc(r.shift.date, r.shift.startTime, timeZone),

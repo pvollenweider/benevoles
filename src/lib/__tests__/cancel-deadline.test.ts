@@ -9,6 +9,7 @@ import { frenchCancelDeadline } from "../cancel-deadline-answer"
 import { cancelDeadlineLabel, cancelPolicySentence, cancelRefusedError, reminderCancelNotice } from "../cancel-deadline-text"
 import { cancelDeadlineSchema } from "../cancel-deadline-schema"
 import { z } from "zod"
+import { frenchTimes } from "../spoken-time-answer"
 
 // Volunteer self-cancellation (#946): until the shift starts by default, an optional earlier
 // deadline for a confirmed place, computed per shift in the organisation's zone.
@@ -127,7 +128,7 @@ describe("words", () => {
   })
 
   it("says the date in the organisation's zone", () => {
-    expect(deadlineMoment(at("2026-07-02T08:00:00Z"), ZH)).toBe("jeudi 2 juillet à 10:00")
+    expect(deadlineMoment(frenchTimes, at("2026-07-02T08:00:00Z"), ZH)).toBe("jeudi 2 juillet à 10:00")
   })
 
   it("explains why the server refused", () => {
@@ -136,9 +137,9 @@ describe("words", () => {
   })
 
   it("words the reminder: the date while ahead, the contacts once past, nothing by default", () => {
-    expect(reminderCancelNotice(frenchCancelDeadline, shift, {}, ZH, at("2026-07-02T06:00:00Z"))).toBeNull()
-    expect(reminderCancelNotice(frenchCancelDeadline, shift, { cancelDeadlineDays: 1 }, ZH, at("2026-07-02T08:00:00Z"), "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'au vendredi 3 juillet à 10:00. Passé ce délai, préviens Les Amis du Parc.")
-    expect(reminderCancelNotice(frenchCancelDeadline, shift, { cancelDeadlineDays: 2 }, ZH, at("2026-07-03T08:00:00Z"))).toContain("est passé")
+    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, shift, {}, ZH, at("2026-07-02T06:00:00Z"))).toBeNull()
+    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, shift, { cancelDeadlineDays: 1 }, ZH, at("2026-07-02T08:00:00Z"), "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'au vendredi 3 juillet à 10:00. Passé ce délai, préviens Les Amis du Parc.")
+    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, shift, { cancelDeadlineDays: 2 }, ZH, at("2026-07-03T08:00:00Z"))).toContain("est passé")
   })
 })
 

@@ -62,11 +62,11 @@ export default async function OrgPersonalPageRoute({ params }: { params: Promise
   }
   // Only what the page reads. The page itself follows the organisation's default kind, and each
   // registration the kind of its own event (#2049).
-  const { absence, calendar, footer, orgPage, registrationState, replies } = await eventMessages(loaded.data.organization.kind)
+  const { absence, calendar, common, footer, orgPage, registrationState, replies } = await eventMessages(loaded.data.organization.kind)
   const { withdrawal } = await eventMessages("benevolat")
   const activityWithdrawal = loaded.data.registrations.some((r) => r.event.kind === "activite") ? (await eventMessages("activite")).withdrawal : undefined
   return (
-    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, footer, orgPage, registrationState, replies, withdrawal }}>
+    <NextIntlClientProvider locale={await getLocale()} messages={{ absence, calendar, common, footer, orgPage, registrationState, replies, withdrawal }}>
       <OrgPersonalPage token={token} data={loaded.data} activityWithdrawal={activityWithdrawal} />
     </NextIntlClientProvider>
   )

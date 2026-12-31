@@ -3,7 +3,7 @@
 
 import type { useTranslations } from "next-intl"
 import { fmt } from "./gantt-utils"
-import { spokenTimeRange } from "./spoken-time"
+import { spokenTimeRange, type TimeTexts } from "./spoken-time"
 import { shiftStaffingState } from "./staffing"
 import { spokenPlaces, spokenStaffingState, staffingStateText, type StaffingStateTexts } from "./staffing-text"
 
@@ -37,11 +37,11 @@ export function timelineBarName(t: Texts, tState: StaffingStateTexts, s: BarShif
  * in words, for « 07h–09h » and « 3/5 » read with « tiret » and « barre »: « de 10h30 à 12h, 3
  * inscrits sur 5, complet, 18 ans minimum ».
  */
-export function timelineBarDescription(t: Texts, tState: StaffingStateTexts, s: BarShift, full: boolean): string {
+export function timelineBarDescription(t: Texts, tState: StaffingStateTexts, tTime: TimeTexts, s: BarShift, full: boolean): string {
   const free = s.capacity - s.registrationCount
   // Against the minimum (#949): « sous le minimum de 2 », « minimum atteint », as on the bar.
   const state = full ? tState("full") : spokenStaffingState(tState, s, stateOf(s)) ?? (free > 0 ? t("bar.free", { count: free }) : null)
-  return [spokenTimeRange(s.startTime, s.endTime), spokenPlaces(tState, s.registrationCount, s.capacity), state, s.minAge != null ? t("bar.minimumAge", { age: s.minAge }) : null].filter(Boolean).join(", ")
+  return [spokenTimeRange(tTime, s.startTime, s.endTime), spokenPlaces(tState, s.registrationCount, s.capacity), state, s.minAge != null ? t("bar.minimumAge", { age: s.minAge }) : null].filter(Boolean).join(", ")
 }
 
 /** The parts of the places line, in its order. */

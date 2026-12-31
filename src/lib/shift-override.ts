@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import { spokenShift } from "./spoken-time"
+import { spokenShift, type TimeTexts } from "./spoken-time"
 
 /** The words of a confirmation (messages/fr/registrations/shift-override.json). */
 export type OverrideTexts = ReturnType<typeof useTranslations<"shiftOverride">>
@@ -117,19 +117,19 @@ type Words = ShiftOverrideNeed & ShiftWords
  * même ? »), then « Il y aura 6 personnes pour 5 places. ». Several shifts (a manual add of
  * several): one line each. `register` for « Inscrire maintenant » (availability assistant).
  */
-export function shiftOverrideWords(t: OverrideTexts, action: OverrideVia | "register", name: string, needs: Words[]): { title: string; lead: string; lines: string[]; confirmLabel: string } {
+export function shiftOverrideWords(t: OverrideTexts, tTime: TimeTexts, action: OverrideVia | "register", name: string, needs: Words[]): { title: string; lead: string; lines: string[]; confirmLabel: string } {
   const what = !needs.some((n) => n.closed) ? "full" : needs.some((n) => n.full) ? "both" : "closed"
   const ask = t(`ask.${action}`, { name })
   const confirmLabel = t(`confirm.${action}`)
   if (needs.length === 1) {
     const n = needs[0]
-    return { title: t(`title.one.${what}`), lead: `${overrideStateSentence(t, n)} ${ask}`, lines: [`${spokenShift(n)}.`, afterText(t, n)], confirmLabel }
+    return { title: t(`title.one.${what}`), lead: `${overrideStateSentence(t, n)} ${ask}`, lines: [`${spokenShift(tTime, n)}.`, afterText(t, n)], confirmLabel }
   }
   const count = String(needs.length)
   return {
     title: t(`title.many.${what}`, { count }),
     lead: `${t(`chosen.${what}`, { count })} ${ask}`,
-    lines: needs.map((n) => t(`line.${stateKey(n)}`, { shift: spokenShift(n), taken: takenText(t, n), after: afterText(t, n) })),
+    lines: needs.map((n) => t(`line.${stateKey(n)}`, { shift: spokenShift(tTime, n), taken: takenText(t, n), after: afterText(t, n) })),
     confirmLabel,
   }
 }

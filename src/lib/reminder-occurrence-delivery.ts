@@ -28,6 +28,7 @@ import { reminderCancelNotice } from "./cancel-deadline-text"
 import type { NotificationPayload } from "./notifications/types"
 import { formatCalendarDay } from "./utils"
 import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
+import { frenchTimes } from "@/lib/spoken-time-answer"
 
 /** The rules that can stand for « the day before » (#1933). */
 export const activeRuleSelect = { id: true, unit: true, value: true, enabled: true, archivedAt: true } as const
@@ -152,7 +153,7 @@ export function buildCustomReminderPayload(input: {
       editToken: registrationToken.reveal(first),
       hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / 3_600_000)),
       ruleHours: reminderRuleHours(rule) ?? 0,
-      cancelNotice: reminderCancelNotice(frenchCancelDeadline, first.shift, event, timeZone, now, event.organization.name),
+      cancelNotice: reminderCancelNotice(frenchCancelDeadline, frenchTimes, first.shift, event, timeZone, now, event.organization.name),
       cancelClosed: hasEarlierDeadline(event) && now >= selfCancelDeadline(first.shift, event, timeZone),
     },
   }

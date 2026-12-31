@@ -3,13 +3,15 @@
 
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import { seriesRhythm, seriesTitle, seriesUntil } from "../registration-series-copy"
+import { seriesTitle, seriesUntil, type SeriesPattern } from "../registration-series-copy"
 import {
   seriesActionText, seriesArrivalText, seriesCreatedText, seriesDateStateText, seriesPanelTexts, seriesPreviewSentence, seriesReminderDoneText, seriesReminderHelpText,
   seriesSlotText, seriesStopLabelText, seriesStoppedText, seriesStopSentence, seriesSummaryText, seriesTitleText,
 } from "../series-texts"
 import { OUTSIDE_VOLUNTEERING_LABEL } from "../outside-volunteering"
 import { rhythmIn } from "../rhythm-texts"
+import { frenchRhythm } from "../rhythm-answer"
+import { describeWeekdays, type MonthWeek, type Weekday } from "../shift-recurrence"
 
 // The sentences of a series of dates on « Mes inscriptions » (#1921, #648), chosen in the catalogue.
 
@@ -25,12 +27,12 @@ const patterns = [tuesdays, { ...tuesdays, everyWeeks: 2 }, { weekdays: [6], eve
 describe("the same words on the page, in the form, in the emails and for the organiser", () => {
   it("names the action, the stop, the title and the slot", () => {
     for (const p of patterns) {
-      const rhythm = seriesRhythm(p)
+      const rhythm = frenchRhythm(p)
       expect(seriesActionText(p, t, rhythmOf)).toBe(`Venir ${rhythm}`)
       expect(form("series.action", { rhythm })).toBe(`Venir ${rhythm}`)
       expect(emails("confirm.button", { rhythm })).toBe(`Confirmer : venir ${rhythm}`)
       expect(seriesStopLabelText(p, t, rhythmOf)).toBe(`Ne plus venir ${rhythm}`)
-      expect(seriesTitleText(p, "Caisse", t, rhythmOf)).toBe(seriesTitle(p, "Caisse"))
+      expect(seriesTitleText(p, "Caisse", t, rhythmOf)).toBe(seriesTitle(frenchRhythm, p, "Caisse"))
     }
     expect(form("series.slot", { role: "Caisse", start: "17:00", end: "20:00" })).toBe("(Caisse, 17:00–20:00)")
   })
@@ -128,13 +130,14 @@ describe("the series card", () => {
 })
 
 describe("the rhythm of a regular activity", () => {
+  const written = (p: SeriesPattern) => describeWeekdays(p.weekdays as Weekday[], p.everyWeeks === 2 ? 2 : 1, p.monthWeeks as MonthWeek[])
   /** Every subset of `items`. */
   const subsets = (items: number[]) => Array.from({ length: 2 ** items.length }, (_, mask) => items.filter((_, i) => mask & (1 << i)))
 
-  it("reads the same as on the organiser's screens, whatever the days and the positions", () => {
+  it("reads the same as in the event templates, whatever the days and the positions", () => {
     for (const weekdays of subsets([7, 1, 2, 3, 4, 5, 6])) for (const monthWeeks of subsets([-1, 1, 2, 3, 4])) for (const everyWeeks of [1, 2]) {
       const pattern = { weekdays, everyWeeks, monthWeeks }
-      if (rhythmOf(pattern) !== seriesRhythm(pattern)) expect(rhythmOf(pattern), JSON.stringify(pattern)).toBe(seriesRhythm(pattern))
+      if (rhythmOf(pattern) !== written(pattern)) expect(rhythmOf(pattern), JSON.stringify(pattern)).toBe(written(pattern))
     }
     expect(rhythmOf({ weekdays: [6], everyWeeks: 1, monthWeeks: [-1, 1, 3] })).toBe("le 1er, le 3e et le dernier samedi du mois")
   })

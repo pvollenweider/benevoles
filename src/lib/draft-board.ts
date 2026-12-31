@@ -14,6 +14,7 @@ import type { DutyShift, WorkloadPerson } from "./workload-policy"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
 import { BOOKED_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
+import { frenchTimes } from "./spoken-time-answer"
 
 /**
  * The review screen of draft assignments (#1146, lot C), « Affectations en brouillon »: one row per
@@ -113,9 +114,6 @@ export type BoardRow = {
   problemCount: number
 }
 
-/** « 3 places à pourvoir », « 1 place à pourvoir », « Rien à pourvoir »: what a date still misses after the drafts. */
-export const placesToFillText = (n: number) => (n === 0 ? "Rien à pourvoir" : `${n} ${n > 1 ? "places à pourvoir" : "place à pourvoir"}`)
-
 /** A shift of a date that still misses people once the drafts are published. */
 export type CoverageShift = { shiftId: string; name: string; time: string; missing: number }
 export type DayCoverage = { date: string; missing: number; shifts: CoverageShift[] }
@@ -212,7 +210,7 @@ export function buildBoard(input: BoardInput): Board {
     for (const h of committed) {
       const { outside, ...fit } = fitOf(h.shift as BoardShift)
       const review = flagged && outside ? "À revoir : actuellement en dehors de ses disponibilités corrigées." : null
-      const name = shiftName(h.shift), time = spokenTimeRange(h.shift.startTime, h.shift.endTime)
+      const name = shiftName(h.shift), time = spokenTimeRange(frenchTimes, h.shift.startTime, h.shift.endTime)
       if (review) toReview.push({ volunteerId: person.id, date: day(h.shift.date), name, time })
       push(day(h.shift.date), { kind: h.status === "active" ? "confirmed" : "pending", shiftId: h.shift.id, registrationId: h.id, name, startTime: h.shift.startTime, time, ...fit, review })
     }
@@ -227,7 +225,7 @@ export function buildBoard(input: BoardInput): Board {
       const found = [...(problemsOfDraft.get(d.id) ?? []), ...(problemsOfShift.get(s.id) ?? [])]
       const { fit: state, fitLabel, fitDetail: detail } = fitOf(s)
       push(day(s.date), {
-        kind: "draft", shiftId: s.id, name: shiftName(s), startTime: s.startTime, time: spokenTimeRange(s.startTime, s.endTime), fit: state, fitLabel, fitDetail: detail, review: null,
+        kind: "draft", shiftId: s.id, name: shiftName(s), startTime: s.startTime, time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), fit: state, fitLabel, fitDetail: detail, review: null,
         draft: {
           id: d.id, revision: d.revision, source: d.source, locked: !!d.locked, stale: review.stale,
           staleText: review.shiftChanged ? "À revoir : le créneau a changé depuis le brouillon." : review.availabilityChanged ? "À revoir : ses disponibilités de ces heures ont changé depuis le brouillon." : null,
@@ -279,7 +277,7 @@ export function buildBoard(input: BoardInput): Board {
     const shifts = [...input.shifts.values()]
       .filter((s) => day(s.date) === date && s.status !== "cancelled")
       .sort((a, b) => a.startTime.localeCompare(b.startTime) || shiftName(a).localeCompare(shiftName(b), "fr"))
-      .map((s) => ({ shiftId: s.id, name: shiftName(s), time: spokenTimeRange(s.startTime, s.endTime), missing: Math.max(0, s.capacity - s.occupied - (draftsOn.get(s.id) ?? 0)) }))
+      .map((s) => ({ shiftId: s.id, name: shiftName(s), time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), missing: Math.max(0, s.capacity - s.occupied - (draftsOn.get(s.id) ?? 0)) }))
       .filter((s) => s.missing > 0)
     return { date, missing: shifts.reduce((n, s) => n + s.missing, 0), shifts }
   })
@@ -357,7 +355,7 @@ export function draftOptions(input: {
       const taken = live.some((h) => h.shift.id === s.id) ? "registered" as const : mine.some((d) => d.shiftId === s.id) ? "draft" as const : null
       const w = taken ? { ok: true as const } : judgeDutyChange(input.gate, committed.map((h) => duty(h.shift as BoardShift)), { add: [...draftDuty, duty(s)] }, { birthDate: person.birthDate, personal: person.personal })
       return {
-        shiftId: s.id, name: shiftName(s), time: spokenTimeRange(s.startTime, s.endTime), occupied: s.occupied, capacity: s.capacity,
+        shiftId: s.id, name: shiftName(s), time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), occupied: s.occupied, capacity: s.capacity,
         drafted: Math.max(0, (input.draftsOn?.get(s.id) ?? 0) - (mine.some((d) => d.shiftId === s.id) ? 1 : 0)),
         fit: fit?.state ?? null, fitLabel: fit ? frenchFit(`states.${fit.state}`) : null, fitDetail: fit ? fitDetail(frenchFit, fit) : "",
         ackKey: currentAckKey(input.eventId, person.id, s, person.answer, input.availability),

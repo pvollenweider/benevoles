@@ -14,6 +14,7 @@ import {
   adminSeriesActionLabel, adminSeriesLine, adminSlotHint, adminStopConfirmLabel, adminStoppedMessage, adminStopText,
 } from "@/lib/registration-series-admin-copy"
 import { NETWORK_ERROR } from "@/lib/use-submit"
+import { useRhythm } from "@/components/public/useRhythm"
 
 /**
  * « Séries » on the registrations page (#1921): who holds a usual slot (with « Arrêter la série »),
@@ -31,6 +32,7 @@ type Open = { kind: "stop"; id: string } | { kind: "offer"; id: string } | null
 
 export default function AdminSeriesSection({ eventId, initial }: { eventId: string; initial: AdminSeriesView }) {
   const t = useTranslations("organiserSeries")
+  const rhythm = useRhythm()
   const router = useRouter()
   const [view, setView] = useState(initial)
   const [open, setOpen] = useState<Open>(null)
@@ -100,7 +102,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
             {view.series.map((s) => (
               <li key={s.id} className="py-2">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm text-gray-900">{adminSeriesLine(t, s)}</p>
+                  <p className="text-sm text-gray-900">{adminSeriesLine(t, rhythm, s)}</p>
                   <button
                     id={stopTriggerId(s.id)}
                     type="button"
@@ -109,7 +111,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                     onClick={() => setOpen(open?.kind === "stop" && open.id === s.id ? null : { kind: "stop", id: s.id })}
                     className={`shrink-0 min-h-11 sm:min-h-8 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 ${focusRing}`}
                   >
-                    {t.rich("stop.button", { name: adminSlotHint(t, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                    {t.rich("stop.button", { name: adminSlotHint(t, rhythm, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </button>
                 </div>
                 {open?.kind === "stop" && open.id === s.id && (
@@ -143,7 +145,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                     return (
                       <li key={o.registrationId} className="py-2">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="text-sm text-gray-900">{adminOfferLine(t, o)}</p>
+                          <p className="text-sm text-gray-900">{adminOfferLine(t, rhythm, o)}</p>
                           <button
                             id={offerTriggerId(o.registrationId)}
                             type="button"
@@ -152,7 +154,7 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                             onClick={() => setOpen(isOpen ? null : { kind: "offer", id: o.registrationId })}
                             className={`shrink-0 min-h-11 sm:min-h-8 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 ${focusRing}`}
                           >
-                            {adminSeriesActionLabel(t, o.pattern)}<span className="sr-only">{adminSlotHint(t, o)}</span>
+                            {adminSeriesActionLabel(t, rhythm, o.pattern)}<span className="sr-only">{adminSlotHint(t, rhythm, o)}</span>
                           </button>
                         </div>
                         {isOpen && (
@@ -160,10 +162,10 @@ export default function AdminSeriesSection({ eventId, initial }: { eventId: stri
                             offer={o}
                             endpoint={`/api/admin/events/${encodeURIComponent(eventId)}/series`}
                             texts={{
-                              title: adminOfferTitle(t, o),
-                              commit: (until) => adminCommitText(t, o, until),
+                              title: adminOfferTitle(t, rhythm, o),
+                              commit: (until) => adminCommitText(t, rhythm, o, until),
                               preview: (counts) => adminPreviewText(t, counts),
-                              confirm: adminSeriesActionLabel(t, o.pattern),
+                              confirm: adminSeriesActionLabel(t, rhythm, o.pattern),
                               calculating: t("add.counting"),
                               toTheEnd: (day) => t("add.toEnd", { date: day }),
                               chooseEnd: t("add.otherEnd"),

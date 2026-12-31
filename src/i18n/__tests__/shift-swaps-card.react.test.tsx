@@ -30,7 +30,7 @@ const others = {
 }
 const view = (mine: MySwap[], over: Partial<VolunteerSwapView> = {}): VolunteerSwapView => ({ enabled: true, scope: "poste", publishable: [], offers: [], ownShifts: {}, mine, ...over })
 // What stays in French: the association's words, the names, the days and hours, the server's reasons.
-const known = ["Bar", "Soir", "Caisse", "Tente nord", "Jean D.", "Jean\u00a0D.", "Bar, Soir", "jeudi 4 juillet", "vendredi 5 juillet", "de 10h à 12h", "à 10:00", REASON]
+const known = ["Bar", "Soir", "Caisse", "Tente nord", "Jean D.", "Jean\u00a0D.", "Bar, Soir", "jeudi 4 juillet", "vendredi 5 juillet", REASON]
 
 function serve(v: VolunteerSwapView, status = 200, body: unknown = {}) {
   vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) =>

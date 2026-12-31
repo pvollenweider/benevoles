@@ -64,7 +64,8 @@ function French({ children }: { children: ReactNode }) {
 
 /** « Bar, Soir, samedi 4 juillet, de 10h à 12h », and the place when it is asked for. */
 function Shift({ shift, place = false }: { shift: SwapShiftView; place?: boolean }) {
-  return <French>{swapMission(shift)}, {swapWhen(shift)}{place && shift.locationDetails ? `, ${shift.locationDetails}` : ""}</French>
+  const tCommon = useTranslations("common")
+  return <French>{swapMission(shift)}, {swapWhen(tCommon, shift)}{place && shift.locationDetails ? `, ${shift.locationDetails}` : ""}</French>
 }
 
 /** The other person of a request, printed « Jean D. » and said « Jean, initiale D ». */
@@ -86,7 +87,8 @@ function State({ m }: { m: MySwap }) {
 /** The sentence under the heading: what happens next, or what happened. */
 function StateText({ m, timeZone }: { m: MySwap; timeZone: string }) {
   const t = useTranslations("shiftSwaps")
-  const until = deadlineMoment(new Date(m.deadline), timeZone)
+  const tCommon = useTranslations("common")
+  const until = deadlineMoment(tCommon, new Date(m.deadline), timeZone)
   const own = m.endReason && t.has(`reason.${m.endReason}`) ? t(`reason.${m.endReason}`) : null
   const why = own ?? m.endMessage
   const reason = (text: string) => (own ? text : <French>{text}</French>)
@@ -104,9 +106,10 @@ function StateText({ m, timeZone }: { m: MySwap; timeZone: string }) {
 
 /** One shift: mission, day and hours, then its place and important information. */
 function ShiftText({ shift }: { shift: SwapShiftView }) {
+  const tCommon = useTranslations("common")
   return (
     <>
-      <French><span className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(shift)}</French>
+      <French><span className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</French>
       <ShiftInfoList info={{ locationDetails: shift.locationDetails, instructions: shift.instructions }} className="mt-1 text-xs text-gray-700" />
     </>
   )
@@ -115,8 +118,9 @@ function ShiftText({ shift }: { shift: SwapShiftView }) {
 /** One of my shifts, to give; the rare one the server did not name is « un de tes créneaux ». */
 function OwnShift({ shift }: { shift: SwapShiftView | null | undefined }) {
   const t = useTranslations("shiftSwaps")
+  const tCommon = useTranslations("common")
   if (!shift) return <>{t("someShift")}</>
-  return <French><span className="font-medium">{swapMission(shift)}</span>, {swapWhen(shift)}</French>
+  return <French><span className="font-medium">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</French>
 }
 
 /** « Tu cèdes » and « Tu reçois », stacked at every width. */
@@ -156,6 +160,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
   refreshKey?: number
 }) {
   const t = useTranslations("shiftSwaps")
+  const tCommon = useTranslations("common")
   /** On what is in French whatever the page's language. */
   const tReplies = useTranslations("replies")
   const ownLang = frenchLang(useLocale())
@@ -262,7 +267,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
   function doneText(action: Action, result: string | undefined, received?: SwapShiftView | null): string {
     if (action !== "confirm") return t(`done.${action}`)
     if (result !== "applied") return t("done.approval")
-    return received ? t("done.appliedShift", { shift: `${swapMission(received)}, ${swapWhen(received)}` }) : t("done.applied")
+    return received ? t("done.appliedShift", { shift: `${swapMission(received)}, ${swapWhen(tCommon, received)}` }) : t("done.applied")
   }
 
   function offer(o: SwapOfferable) {
@@ -303,7 +308,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
           <ul role="list" className="mt-2 space-y-3">
             {live.map((m) => {
               const deadlineId = `swap-${m.requestId}-deadline`
-              const suffix = <span lang={ownLang} className="sr-only">, {swapMission(m.gives)}, {swapWhen(m.gives)}</span>
+              const suffix = <span lang={ownLang} className="sr-only">, {swapMission(m.gives)}, {swapWhen(tCommon, m.gives)}</span>
               const open = confirming === m.requestId
               return (
                 <li key={m.requestId} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
@@ -370,10 +375,10 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
               const shift = p.shift
               return (
                 <li key={p.registrationId} className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p lang={ownLang} className="min-w-0 break-words text-sm text-gray-800"><span className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(shift)}</p>
+                  <p lang={ownLang} className="min-w-0 break-words text-sm text-gray-800"><span className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</p>
                   <button type="button" className={`${SECONDARY} sm:shrink-0`} aria-disabled={isBusy || undefined}
                     onClick={() => act("publish", { registrationId: p.registrationId }, { key: `publish-${p.registrationId}` })}>
-                    {t("publish.action")}<span lang={ownLang} className="sr-only">, {swapMission(shift)}, {swapWhen(shift)}</span>
+                    {t("publish.action")}<span lang={ownLang} className="sr-only">, {swapMission(shift)}, {swapWhen(tCommon, shift)}</span>
                   </button>
                 </li>
               )
@@ -390,7 +395,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
               const single = o.registrationIds.length === 1 ? o.registrationIds[0] : null
               const chosen = single ?? choices[o.requestId]
               const giving = chosen ? view.ownShifts[chosen] : null
-              const until = deadlineMoment(new Date(o.deadline), timeZone)
+              const until = deadlineMoment(tCommon, new Date(o.deadline), timeZone)
               const commitId = `swap-commit-${o.requestId}`
               const errorId = `swap-choice-error-${o.requestId}`
               return (

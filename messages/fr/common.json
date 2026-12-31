@@ -9,5 +9,6 @@
     "next": "Dans une heure, clique à nouveau sur le lien reçu par email.",
     "urgent": "C'est urgent ? Ouvre le lien sur ton téléphone, wifi coupé. Sinon, contacte l'équipe de l'événement."
   },
-  "skip": "Aller au contenu"
+  "skip": "Aller au contenu",
+  "moment": "{day} à {time}"
 }

@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest"
 import { activeShiftsByDay, applyRoleOrder, eventDates, moveItem, normalizeTime, renameRole, roleOrder, shiftListStatus, sortShifts } from "../shifts-admin"
 import { spokenPlaces } from "../staffing-text"
 import { timelineBarDescription, timelineBarName, timelineBarTime, timelineBarPlaces } from "../timeline-bar"
+import { frenchTimes } from "../spoken-time-answer"
 
 const tState = textsOf("staffingState")
 const tBar = textsOf("shiftTimeline")
@@ -95,7 +96,7 @@ describe("spoken shift wording", () => {
   const shift = { roleName: "Bar", label: "Soir", date: "2026-07-04", startTime: "10:30", endTime: "12:15", registrationCount: 3, capacity: 5 }
 
   it("deleteShiftRecapFor keeps the minutes (regression: the timeline's recap said 10:00) and says « Bar, Soir »", () => {
-    const recap = deleteShiftRecapFor(textsOf("planningConfirmations"), shift)
+    const recap = deleteShiftRecapFor(textsOf("planningConfirmations"), frenchTimes, shift)
     expect(recap.title).toBe("Supprimer le créneau « Bar, Soir » ?")
     expect(recap.lines[0]).toBe("Samedi 4 juillet, de 10h30 à 12h15.")
     expect(recap.lines[1]).toBe("3 bénévoles inscrits : leurs inscriptions sont annulées et ils sont prévenus par email.")
@@ -103,7 +104,7 @@ describe("spoken shift wording", () => {
   })
 
   it("deleteShiftRecapFor names the role alone when the label is the role", () => {
-    expect(deleteShiftRecapFor(textsOf("planningConfirmations"), { ...shift, label: "Bar", registrationCount: 0 }).title).toBe("Supprimer le créneau « Bar » ?")
+    expect(deleteShiftRecapFor(textsOf("planningConfirmations"), frenchTimes, { ...shift, label: "Bar", registrationCount: 0 }).title).toBe("Supprimer le créneau « Bar » ?")
   })
 
   it("spokenPlaces says the registered and the places, singular or plural", () => {
@@ -129,12 +130,12 @@ describe("spoken shift wording", () => {
   })
 
   it("timelineBarDescription says the time and places in words, and when it is full (#587)", () => {
-    expect(timelineBarDescription(tBar, tState, shift, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres")
-    expect(timelineBarDescription(tBar, tState, { ...shift, registrationCount: 5 }, true)).toBe("de 10h30 à 12h15, 5 inscrits sur 5, complet")
-    expect(timelineBarDescription(tBar, tState, { ...shift, startTime: "22:00", endTime: "02:00" }, false)).toBe("de 22h à 2h, jusqu'au lendemain, 3 inscrits sur 5, 2 libres")
-    expect(timelineBarDescription(tBar, tState, { ...shift, registrationCount: 4 }, false)).toBe("de 10h30 à 12h15, 4 inscrits sur 5, 1 libre")
-    expect(timelineBarDescription(tBar, tState, { ...shift, minAge: 18 }, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres, 18 ans minimum")
-    for (const s of [shift, { ...shift, startTime: "22:00", endTime: "02:00" }]) expect(timelineBarDescription(tBar, tState, s, false)).not.toMatch(/[–·/]/)
+    expect(timelineBarDescription(tBar, tState, frenchTimes, shift, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres")
+    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...shift, registrationCount: 5 }, true)).toBe("de 10h30 à 12h15, 5 inscrits sur 5, complet")
+    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...shift, startTime: "22:00", endTime: "02:00" }, false)).toBe("de 22h à 2h, jusqu'au lendemain, 3 inscrits sur 5, 2 libres")
+    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...shift, registrationCount: 4 }, false)).toBe("de 10h30 à 12h15, 4 inscrits sur 5, 1 libre")
+    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...shift, minAge: 18 }, false)).toBe("de 10h30 à 12h15, 3 inscrits sur 5, 2 libres, 18 ans minimum")
+    for (const s of [shift, { ...shift, startTime: "22:00", endTime: "02:00" }]) expect(timelineBarDescription(tBar, tState, frenchTimes, s, false)).not.toMatch(/[–·/]/)
   })
 })
 

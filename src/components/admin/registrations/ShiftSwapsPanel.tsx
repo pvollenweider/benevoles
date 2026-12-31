@@ -26,10 +26,11 @@ const isState = (state: string): state is (typeof STATES)[number] => (STATES as 
 
 function Person({ name, gives, receives }: { name: string; gives: OrganiserSwap["requester"]["shift"]; receives?: OrganiserSwap["requester"]["shift"] }) {
   const t = useTranslations("swapApprovals")
+  const tCommon = useTranslations("common")
   return (
     <p className="break-words text-sm text-gray-800">
-      {t.rich("gives", { name, shift: swapMission(gives), when: swapWhen(gives), span: (chunks) => <span className="font-medium text-gray-900">{chunks}</span> })}
-      {receives && <>{t("receives", { shift: swapMission(receives), when: swapWhen(receives) })}</>}
+      {t.rich("gives", { name, shift: swapMission(gives), when: swapWhen(tCommon, gives), span: (chunks) => <span className="font-medium text-gray-900">{chunks}</span> })}
+      {receives && <>{t("receives", { shift: swapMission(receives), when: swapWhen(tCommon, receives) })}</>}
     </p>
   )
 }
@@ -42,6 +43,7 @@ export default function ShiftSwapsPanel({ eventId, requests, timeZone, availabil
   availability?: boolean
 }) {
   const t = useTranslations("swapApprovals")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [target, setTarget] = useState<{ swap: OrganiserSwap; approve: boolean } | null>(null)
@@ -123,7 +125,7 @@ export default function ShiftSwapsPanel({ eventId, requests, timeZone, availabil
             <li key={r.requestId} className="space-y-2 px-4 py-3">
               <Person name={r.requester.name} gives={r.requester.shift} receives={r.counterpart?.shift} />
               {r.counterpart && <Person name={r.counterpart.name} gives={r.counterpart.shift} receives={r.requester.shift} />}
-              <p className="text-sm text-gray-700">{t("deadline", { date: deadlineMoment(new Date(r.deadline), timeZone) })}</p>
+              <p className="text-sm text-gray-700">{t("deadline", { date: deadlineMoment(tCommon, new Date(r.deadline), timeZone) })}</p>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button type="button" onClick={() => { setError(null); setStatus(""); setConflict(""); setTarget({ swap: r, approve: true }) }}
                   className="min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -179,8 +181,8 @@ export default function ShiftSwapsPanel({ eventId, requests, timeZone, availabil
               ? t("confirm.approveHint")
               : t("confirm.refuseHint"),
             lines: [
-              t("confirm.gives", { name: target.swap.requester.name, shift: swapMission(target.swap.requester.shift), when: swapWhen(target.swap.requester.shift) }),
-              ...(target.swap.counterpart ? [t("confirm.gives", { name: target.swap.counterpart.name, shift: swapMission(target.swap.counterpart.shift), when: swapWhen(target.swap.counterpart.shift) })] : []),
+              t("confirm.gives", { name: target.swap.requester.name, shift: swapMission(target.swap.requester.shift), when: swapWhen(tCommon, target.swap.requester.shift) }),
+              ...(target.swap.counterpart ? [t("confirm.gives", { name: target.swap.counterpart.name, shift: swapMission(target.swap.counterpart.shift), when: swapWhen(tCommon, target.swap.counterpart.shift) })] : []),
               t("told"),
               t("confirm.logged"),
             ],

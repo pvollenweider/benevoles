@@ -23,6 +23,7 @@ import { deadlineMoment } from "./cancel-deadline"
 import { APP_TIME_ZONE, localDateTimeToUtc } from "./time-zone"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 import { formatNumericCalendarDay } from "./utils"
+import { frenchTimes } from "./spoken-time-answer"
 
 export type WithdrawalNotificationInput = {
   registrationId: string
@@ -71,7 +72,7 @@ export async function buildWithdrawalNotifications(
     placesMissing: input.placesMissing,
     waitlistTookSpot: input.waitlistTookSpot,
     message: input.message,
-    ...(input.late ? { late: true, startsAt: deadlineMoment(startInstant(shift, input.timeZone), input.timeZone ?? APP_TIME_ZONE) } : {}),
+    ...(input.late ? { late: true, startsAt: deadlineMoment(frenchTimes, startInstant(shift, input.timeZone), input.timeZone ?? APP_TIME_ZONE) } : {}),
   }
 
   // The organisation's administrators only: never a front-desk account (#1142).

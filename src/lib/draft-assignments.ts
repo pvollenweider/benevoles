@@ -17,6 +17,7 @@ import { spokenShift } from "./spoken-time"
 import { shiftsTooYoungFor } from "./utils"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
+import { frenchTimes } from "./spoken-time-answer"
 
 /**
  * Draft assignments and their publication (#1146, lot C; Codex design of 2026-10-30): the rules,
@@ -238,7 +239,7 @@ const nameOf = (p: Pick<BatchPerson, "firstName" | "lastName">) => `${p.firstNam
 /** « Bar, Soir, samedi… » → itself; « le créneau… » → « Le créneau… ». */
 const capFirst = (t: string) => t.charAt(0).toLocaleUpperCase("fr-FR") + t.slice(1)
 /** « Bar, Soir, samedi 11 juillet, de 18h à 23h ». */
-export const shiftWords = (s: Pick<BatchShift, "roleName" | "label" | "date" | "startTime" | "endTime">) => spokenShift({ roleName: s.roleName, label: s.label, date: day(s.date), startTime: s.startTime, endTime: s.endTime })
+export const shiftWords = (s: Pick<BatchShift, "roleName" | "label" | "date" | "startTime" | "endTime">) => spokenShift(frenchTimes, { roleName: s.roleName, label: s.label, date: day(s.date), startTime: s.startTime, endTime: s.endTime })
 
 export type BatchVerdict = {
   /** Every hard refusal, the workload protection aside (the server adds its verdicts). */

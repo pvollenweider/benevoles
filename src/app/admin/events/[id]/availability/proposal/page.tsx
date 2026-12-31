@@ -31,7 +31,7 @@ export default async function ProposalPage({ params, searchParams }: { params: P
   if (!ctx) redirect("/admin/login")
   const { id } = await params
   const q = await searchParams
-  const data = await loadProposalPage(ctx.db, ctx.organizationId, id, first(q.run) ?? null)
+  const data = await loadProposalPage(await getTranslations("common"), ctx.db, ctx.organizationId, id, first(q.run) ?? null)
   if (!data) notFound()
   const drafts = `/admin/events/${id}/availability/drafts`
 

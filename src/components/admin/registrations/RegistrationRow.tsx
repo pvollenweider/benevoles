@@ -41,6 +41,7 @@ type Props = {
 // ── One row of the registrations table ──────────────────────────────────────
 export default function RegistrationRow({ reg, timeZone, selected, onToggleSelected, onDecision, answers, workload, workloadBlocks = false, overlapsWith }: Props) {
   const t = useTranslations("registrationList")
+  const tCommon = useTranslations("common")
   // Presence, absence and an early departure are shown for confirmed people only (#399, #1141).
   const attendance = reg.status === "active" ? attendanceStateOf(reg) : "expected"
   return (
@@ -48,7 +49,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
       <td className="px-4 py-3">
         <label className="sr-only" htmlFor={`reg-select-${reg.id}`}>
           {/* The shift and time tell apart two rows of the same person (#582). */}
-          {t(reg.outsideVolunteering ? "row.selectOutside" : "row.select", { name: personName(reg), shift: shiftSpoken(reg) })}
+          {t(reg.outsideVolunteering ? "row.selectOutside" : "row.select", { name: personName(reg), shift: shiftSpoken(tCommon, reg) })}
         </label>
         <input
           id={`reg-select-${reg.id}`}
@@ -100,7 +101,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
             // Two shifts at the same hours for this person (#986, #1467), whatever let it through; the
             // other shift is named for screen readers.
             <span className="inline-flex items-center rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-              {t.rich("row.overlaps", { overlapsWith: spokenShift(overlapsWith), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+              {t.rich("row.overlaps", { overlapsWith: spokenShift(tCommon, overlapsWith), span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </span>
           )}
         </p>
@@ -114,14 +115,14 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
               onClick={() => onDecision("accept")}
               className="text-xs font-medium text-white bg-green-700 hover:bg-green-800 rounded-full px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
             >
-              {t.rich("row.accept", { name: personName(reg), shift: shiftSpoken(reg), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+              {t.rich("row.accept", { name: personName(reg), shift: shiftSpoken(tCommon, reg), span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </button>
             <button
               type="button"
               onClick={() => onDecision("refuse")}
               className="text-xs font-medium text-red-800 border border-red-300 bg-white hover:bg-red-50 rounded-full px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
             >
-              {t.rich("row.refuse", { name: personName(reg), shift: shiftSpoken(reg), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+              {t.rich("row.refuse", { name: personName(reg), shift: shiftSpoken(tCommon, reg), span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </button>
           </div>
         )}
@@ -145,7 +146,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
       <td className="px-4 py-3 hidden sm:table-cell">
         {/* In words, as read aloud: no « · » nor en dash (#582). */}
         <p className="text-gray-700">{shiftName(reg)}</p>
-        <p className="text-xs text-gray-500">{spokenShortWhen(reg.shift)}</p>
+        <p className="text-xs text-gray-500">{spokenShortWhen(tCommon, reg.shift)}</p>
       </td>
       <td className="px-4 py-3 hidden md:table-cell">
         <span className="text-xs text-gray-500">{isSource(reg.source) ? t(`source.${reg.source}`) : reg.source}</span>

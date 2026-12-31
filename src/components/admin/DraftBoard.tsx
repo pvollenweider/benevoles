@@ -18,7 +18,7 @@ import { dayLabel } from "@/lib/spoken-time"
 import { fmtDuration } from "@/lib/signup-recap"
 import { ackLabel, type FitState } from "@/lib/availability-assist"
 import { de } from "@/lib/french-elision"
-import { placesToFillText, type BoardItem, type BoardRow, type DayCoverage, type DraftOption } from "@/lib/draft-board"
+import type { BoardItem, BoardRow, DayCoverage, DraftOption } from "@/lib/draft-board"
 import type { DraftBoardData } from "@/lib/draft-board-data"
 import type { DraftProblem } from "@/lib/draft-assignments"
 import { useHidesColumns } from "@/components/admin/members/useHidesColumns"
@@ -78,7 +78,6 @@ function hoursText(t: Texts, r: BoardRow): string {
   return parts.filter(Boolean).join(", ")
 }
 
-const missingText = placesToFillText
 
 /** The registrations page, on the mission's shift and the person (« Voir l'inscription »). */
 const registrationHref = (eventId: string, shiftId: string, row: BoardRow) => `/admin/events/${eventId}/registrations?${new URLSearchParams({ shift: shiftId, q: personName(row) })}`
@@ -388,8 +387,8 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
                         <td className="px-3 py-1.5 text-gray-700">{t("coverage.after")}</td>
                         {summary.coverage.map((c) => (
                           <td key={c.date} className="px-3 py-1.5">
-                            {c.missing === 0 ? <span className="text-gray-700">{missingText(0)}</span> : (
-                              <a href={`${query({ day: c.date, view: "day" })}#${COVERAGE_ID}`} className={linkClass}>{t.rich("coverage.missing", { missing: missingText(c.missing), day: lowerFirst(dayLabel(c.date)), span: (chunks) => <span className="sr-only">{chunks}</span> })}</a>
+                            {c.missing === 0 ? <span className="text-gray-700">{t("coverage.places", { count: 0 })}</span> : (
+                              <a href={`${query({ day: c.date, view: "day" })}#${COVERAGE_ID}`} className={linkClass}>{t.rich("coverage.missing", { missing: t("coverage.places", { count: c.missing }), day: lowerFirst(dayLabel(c.date)), span: (chunks) => <span className="sr-only">{chunks}</span> })}</a>
                             )}
                           </td>
                         ))}
@@ -485,7 +484,7 @@ function DayCoverageList({ coverage }: { coverage: DayCoverage }) {
       <h4 className="font-semibold text-gray-900">{t("coverage.dayTitle")}</h4>
       {coverage.shifts.length === 0 ? <p className="text-gray-700">{t("coverage.dayNone")}</p> : (
         <ul role="list" className="mt-1 space-y-0.5 text-gray-800">
-          {coverage.shifts.map((s) => <li key={s.shiftId} className="break-words"><ShiftName name={s.name} />, {s.time} : {missingText(s.missing).toLowerCase()}</li>)}
+          {coverage.shifts.map((s) => <li key={s.shiftId} className="break-words"><ShiftName name={s.name} />, {s.time} : {t("coverage.places", { count: s.missing }).toLowerCase()}</li>)}
         </ul>
       )}
     </div>

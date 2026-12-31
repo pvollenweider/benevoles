@@ -9,7 +9,7 @@ import { suggestedTargetMinutes } from "./proposal-input"
 import { latestConfiguration, listRuns, readRun, runCoverages, type RunView } from "./proposal-runs-server"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { OCCUPYING_STATUSES } from "./registration-capacity"
-import { spokenShift } from "./spoken-time"
+import { spokenShift, type TimeTexts } from "./spoken-time"
 import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 
@@ -65,7 +65,7 @@ export async function proposalAvailable(db: Db, organizationId: string, eventId:
 
 const day = (d: Date) => d.toISOString().slice(0, 10)
 
-export async function loadProposalPage(db: Db, organizationId: string, eventId: string, runId: string | null, now: Date = new Date()): Promise<ProposalPageData | null> {
+export async function loadProposalPage(t: TimeTexts, db: Db, organizationId: string, eventId: string, runId: string | null, now: Date = new Date()): Promise<ProposalPageData | null> {
   if (!(await proposalAvailable(db, organizationId, eventId))) return null
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true, organization: { select: { timeZone: true } }, ...WORKLOAD_EVENT_SELECT } })
   if (!event) return null
@@ -127,7 +127,7 @@ export async function loadProposalPage(db: Db, organizationId: string, eventId: 
     for (const v of await db.volunteer.findMany({ where: { id: { in: missing } }, select: { id: true, firstName: true, lastName: true } })) names[v.id] = `${v.firstName} ${v.lastName}`.trim()
   }
   const shiftWords: Record<string, string> = {}
-  for (const s of shifts) shiftWords[s.id] = spokenShift({ roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime })
+  for (const s of shifts) shiftWords[s.id] = spokenShift(t, { roleName: s.roleName, label: s.label, date: s.date, startTime: s.startTime, endTime: s.endTime })
 
   return {
     eventId, timeZone, dates: gate.dates, shifts, postes, people, protection: workload.kind, maxEventMinutes: cap,

@@ -16,7 +16,7 @@ import AbsenceSection from "@/components/public/AbsenceSection"
 import type { AbsenceLine } from "@/lib/volunteer-absence-copy"
 import { calendarCard } from "@/lib/calendar-card-copy"
 import { fmtRange } from "@/lib/gantt-utils"
-import { dayLabelWithYear, spokenTimeRange } from "@/lib/spoken-time"
+import { dayLabelWithYear, spokenTimeRange, type TimeTexts } from "@/lib/spoken-time"
 import { cancelUntil, withdrawDoneText, withdrawFailureText, withdrawKind, withdrawWhen, type WithdrawFailure, type WithdrawTexts } from "@/lib/withdraw-texts"
 import type { SelfCancelReason } from "@/lib/cancel-deadline"
 import { offerDeadlineText, orgStatusText } from "@/lib/registration-state-texts"
@@ -50,13 +50,13 @@ function timeLabel(reg: OrgPageRegistration): string {
   return fmtRange(reg.shift.startTime, reg.shift.endTime)
 }
 
-function spokenTime(reg: OrgPageRegistration): string {
-  return spokenTimeRange(reg.shift.startTime, reg.shift.endTime)
+function spokenTime(tCommon: TimeTexts, reg: OrgPageRegistration): string {
+  return spokenTimeRange(tCommon, reg.shift.startTime, reg.shift.endTime)
 }
 
 /** One line of the absence preview (#1923): date, time in words, event, poste, and the state when it is not a place. */
-function absenceLine(reg: OrgPageRegistration, t: Parameters<typeof orgStatusText>[1]): AbsenceLine {
-  return { date: dateLabel(reg.shift.date), details: [spokenTime(reg), reg.event.title, roleOf(reg)], status: reg.status === "active" ? null : orgStatusText(reg, t, true) }
+function absenceLine(tCommon: TimeTexts, reg: OrgPageRegistration, t: Parameters<typeof orgStatusText>[1]): AbsenceLine {
+  return { date: dateLabel(reg.shift.date), details: [spokenTime(tCommon, reg), reg.event.title, roleOf(reg)], status: reg.status === "active" ? null : orgStatusText(reg, t, true) }
 }
 
 /**
@@ -80,6 +80,7 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
   const tWithdraw = useTranslations("withdrawal")
   const tWithdrawActivity: WithdrawTexts = createTranslator({ locale, messages: { withdrawal: activityWithdrawal ?? messages.withdrawal }, namespace: "withdrawal" })
   const tCalendar = useTranslations("calendar")
+  const tCommon = useTranslations("common")
   const [registrations, setRegistrations] = useState(data.registrations)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [cancellingId, setCancellingId] = useState<string | null>(null)
@@ -356,7 +357,7 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
             today={data.today}
             initialAbsences={data.absences}
             registrations={registrations}
-            line={(reg) => absenceLine(reg, t)}
+            line={(reg) => absenceLine(tCommon, reg, t)}
             hasSeries={data.hasSeries}
             renewed={renewed}
             locked={lockedHere}

@@ -111,11 +111,15 @@ export function isLateWithdrawal(shiftStart: Date, now: Date): boolean {
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
+/** The sentence of messages/fr/common.json, as `TimeTexts` in spoken-time.ts. */
+export type MomentTexts = (key: "moment", values: { day: string; time: string }) => string
+
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */
-export function deadlineMoment(at: Date, timeZone: string): string {
-  const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `${day} à ${time}`
+export function deadlineMoment(t: MomentTexts, at: Date, timeZone: string): string {
+  return t("moment", {
+    day: dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" }),
+    time: dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" }),
+  })
 }
 
 export type CancelContact = { label: string; text: string; href?: string }

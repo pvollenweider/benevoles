@@ -92,7 +92,7 @@ export default async function AssignByAvailabilityPage({ params, searchParams }:
               {scope === "all" ? t("scope.seeEvent") : t("scope.seeAll")}
             </Link>
           </p>
-          <ViewTexts views={["availabilityFit", "shiftAssist", "shiftOverride"]}>
+          <ViewTexts views={["availabilityFit", "common", "shiftAssist", "shiftOverride"]}>
             <ShiftAssistPanel key={`${data.shift.id}-${scope}`} eventId={id} shift={{ id: data.shift.id, name: data.shift.name }} rows={data.rows} />
           </ViewTexts>
         </>

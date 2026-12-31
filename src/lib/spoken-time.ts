@@ -31,14 +31,16 @@ export function dayLabelWithYear(date: string, now: Date = new Date()): string {
 type ShiftNameParts = { roleName: string; label?: string | null }
 type ShiftWhenParts = { date: string; startTime: string; endTime: string }
 
+/** The sentences about hours of messages/fr/common.json: the view `common`, or `frenchTimes` on the server. */
+export type TimeTexts = (key: "timeRange" | "timeRangeNextDay", values: { start: string; end: string }) => string
+
 /**
  * « de 10h à 12h », « de 22h à 2h, jusqu'au lendemain » (fmtHour, modulo 24). A legacy end written
  * past 24:00 (« 25:30 ») also runs into the next day.
  */
-export function spokenTimeRange(start: string, end: string): string {
-  const range = `de ${fmtHour(start)} à ${fmtHour(end)}`
+export function spokenTimeRange(t: TimeTexts, start: string, end: string): string {
   const nextDay = crossesMidnight(start, end) || toMin(end) > 24 * 60
-  return nextDay ? `${range}, jusqu'au lendemain` : range
+  return t(nextDay ? "timeRangeNextDay" : "timeRange", { start: fmtHour(start), end: fmtHour(end) })
 }
 
 /** « Bar, Soir », or « Bar » when the label is the role (or empty). */
@@ -47,12 +49,12 @@ export function spokenShiftName(s: ShiftNameParts): string {
 }
 
 /** « sam. 4 juil., de 10h à 12h »: the short date of a table cell, in words. */
-export function spokenShortWhen(s: ShiftWhenParts): string {
-  return `${fmtShortDate(s.date)}, ${spokenTimeRange(s.startTime, s.endTime)}`
+export function spokenShortWhen(t: TimeTexts, s: ShiftWhenParts): string {
+  return `${fmtShortDate(s.date)}, ${spokenTimeRange(t, s.startTime, s.endTime)}`
 }
 
 /** « Bar, Soir, samedi 4 juillet, de 10h à 12h ». */
-export function spokenShift(s: ShiftNameParts & ShiftWhenParts): string {
+export function spokenShift(t: TimeTexts, s: ShiftNameParts & ShiftWhenParts): string {
   const day = dayLabel(s.date)
-  return `${spokenShiftName(s)}, ${day.charAt(0).toLowerCase()}${day.slice(1)}, ${spokenTimeRange(s.startTime, s.endTime)}`
+  return `${spokenShiftName(s)}, ${day.charAt(0).toLowerCase()}${day.slice(1)}, ${spokenTimeRange(t, s.startTime, s.endTime)}`
 }

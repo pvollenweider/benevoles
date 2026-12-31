@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import { seriesDay, seriesRhythm, seriesUntil, type PreviewCounts, type SeriesPattern } from "@/lib/registration-series-copy"
+import { seriesDay, seriesUntil, type PreviewCounts, type SeriesPattern } from "@/lib/registration-series-copy"
+import type { Rhythm } from "@/lib/rhythm-texts"
 
 /**
  * The words of the « Séries » section of the registrations page (#1921), for the organiser: the
@@ -12,36 +13,36 @@ import { seriesDay, seriesRhythm, seriesUntil, type PreviewCounts, type SeriesPa
 type Texts = ReturnType<typeof useTranslations<"organiserSeries">>
 
 type Slot = { person: string; pattern: SeriesPattern; roleName: string; startTime: string; endTime: string }
-const slotOf = (s: Slot) => ({ person: s.person, rhythm: seriesRhythm(s.pattern), role: s.roleName, start: s.startTime, end: s.endTime })
+const slotOf = (rhythm: Rhythm, s: Slot) => ({ person: s.person, rhythm: rhythm(s.pattern), role: s.roleName, start: s.startTime, end: s.endTime })
 
 /** « Claire Martin, chaque mardi, Caisse 17:00–20:00, jusqu'au 30 juin, 8 dates à venir »: read as one sentence. */
-export function adminSeriesLine(t: Texts, s: Slot & { untilDay: string; ahead: number }): string {
-  return t("said.series", { ...slotOf(s), day: seriesUntil(s.untilDay), count: s.ahead })
+export function adminSeriesLine(t: Texts, rhythm: Rhythm, s: Slot & { untilDay: string; ahead: number }): string {
+  return t("said.series", { ...slotOf(rhythm, s), day: seriesUntil(s.untilDay), count: s.ahead })
 }
 
 /** « Karim Benali, chaque samedi, Accueil 09:00–12:00, à partir du 3 janvier ». */
-export function adminOfferLine(t: Texts, o: Slot & { firstDay: string }): string {
-  return t("said.offer", { ...slotOf(o), day: seriesUntil(o.firstDay) })
+export function adminOfferLine(t: Texts, rhythm: Rhythm, o: Slot & { firstDay: string }): string {
+  return t("said.offer", { ...slotOf(rhythm, o), day: seriesUntil(o.firstDay) })
 }
 
 /** What tells two identical buttons apart for a screen reader: « de Claire Martin, chaque mardi, Caisse ». */
-export function adminSlotHint(t: Texts, s: Slot): string {
-  return t("said.slot", slotOf(s))
+export function adminSlotHint(t: Texts, rhythm: Rhythm, s: Slot): string {
+  return t("said.slot", slotOf(rhythm, s))
 }
 
 /** The offer's button and the panel's confirm: « Inscrire chaque samedi ». */
-export function adminSeriesActionLabel(t: Texts, p: SeriesPattern): string {
-  return t("said.action", { rhythm: seriesRhythm(p) })
+export function adminSeriesActionLabel(t: Texts, rhythm: Rhythm, p: SeriesPattern): string {
+  return t("said.action", { rhythm: rhythm(p) })
 }
 
 /** The panel's title names the person: several panels are opened in turn. */
-export function adminOfferTitle(t: Texts, o: Slot): string {
-  return t("said.offerTitle", { rhythm: seriesRhythm(o.pattern), person: o.person })
+export function adminOfferTitle(t: Texts, rhythm: Rhythm, o: Slot): string {
+  return t("said.offerTitle", { rhythm: rhythm(o.pattern), person: o.person })
 }
 
 /** What the confirmation does, said before it. */
-export function adminCommitText(t: Texts, o: Slot, until: string): string {
-  return t("said.commit", { ...slotOf(o), day: seriesUntil(until) })
+export function adminCommitText(t: Texts, rhythm: Rhythm, o: Slot, until: string): string {
+  return t("said.commit", { ...slotOf(rhythm, o), day: seriesUntil(until) })
 }
 
 /** The preview, in the third person. */
