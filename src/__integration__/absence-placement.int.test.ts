@@ -14,6 +14,7 @@ vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/ser
  */
 
 import { prisma } from "@/lib/prisma"
+import { outsideAnswer } from "@/lib/availability-answer"
 import { AvailabilityAckError, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "@/lib/availability-assist-data"
 import { promoteNextInWaitlist } from "@/lib/waitlist"
 import { registrationToken } from "@/lib/token-vault"
@@ -61,7 +62,7 @@ describe.skipIf(!url)("declared absences block placements (#1923)", () => {
     expect(missing).toBeInstanceOf(AvailabilityAckError)
     const items = (missing as AvailabilityAckError).missing
     expect(items).toHaveLength(1)
-    expect(items[0]).toMatchObject({ shiftId: inside.id, state: "absent", detail: "Absence déclarée du lundi 10 mars au samedi 15 mars" })
+    expect(outsideAnswer(items)[0]).toMatchObject({ shiftId: inside.id, state: "absent", detail: "Absence déclarée du lundi 10 mars au samedi 15 mars" })
     expect(items[0].key).toBe(`b1|${lukas.id}|${inside.id}|2031-03-11|${absence.id}|2031-03-10|2031-03-15`)
 
     const reg = await prisma.registration.create({ data: { eventId: e.id, shiftId: inside.id, volunteerId: lukas.id, source: "admin_manual", ...registrationToken.data(generateToken()) } })
