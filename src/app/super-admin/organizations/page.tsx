@@ -13,6 +13,7 @@ import { zoneSentence } from "@/lib/limit-hits-view"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { eventActivity, eventActivityLabel, eventActivityRank, eventActivityTone, hasEventWithinDays, ORG_ACTIVITY_FILTER, ownerActivation, ownerActivationLabel } from "@/lib/org-list-activity"
 import { AUTO_APPROVAL_REVIEW_FILTER } from "@/lib/auto-approval"
+import { getTranslations } from "next-intl/server"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
@@ -63,7 +64,8 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
 
   const now = new Date()
   // Sending limits reached lately (#1100): the block above the list and each row's marker.
-  const limitHits = await loadLimitHits({ now })
+  const tLimits = await getTranslations("operatorLimits")
+  const limitHits = await loadLimitHits(tLimits, await getTranslations("emailLog"), { now })
 
   // The 30-day screen (#1415) runs on the same `today` as the label and the tone, so the three
   // always agree; the pure helper is tested in src/lib/__tests__/org-list-activity.test.ts.
@@ -103,7 +105,7 @@ export default async function SuperAdminOrgsPage({ searchParams }: { searchParam
         activityFilter={activityFilter}
         limitHits={limitHits.groups}
         limitHitsTruncated={limitHits.truncated}
-        limitHitsZone={zoneSentence(APP_TIME_ZONE)}
+        limitHitsZone={zoneSentence(tLimits, APP_TIME_ZONE)}
         initialOrgs={visibleOrgs}
       />
     </ViewTexts>

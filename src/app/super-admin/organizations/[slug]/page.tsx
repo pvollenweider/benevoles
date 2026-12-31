@@ -11,7 +11,7 @@ import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { loadLimitHits } from "@/lib/limit-hits-data"
 import { LIMIT_HITS_DAYS, zoneSentence } from "@/lib/limit-hits-view"
 import { loadSendBatches } from "@/lib/send-batches-data"
-import { batchSummary } from "@/lib/send-batches"
+import { batchSummary, heldSentence, sendBatchKindLabel } from "@/lib/send-batches"
 import { loadAdminEmails } from "@/lib/admin-emails-data"
 import { dayZoneSentence } from "@/lib/admin-emails-view"
 import { reportError } from "@/lib/report-error"
@@ -73,16 +73,17 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
 
   if (!org) notFound()
   const now = new Date()
+  const [tLimits, tLog, tBatch] = await Promise.all([getTranslations("operatorLimits"), getTranslations("emailLog"), getTranslations("sendBatches")])
   const [cumulative, inactivity, limitHits, frontDeskCount, adminEmails] = await Promise.all([
     loadOrganizationCumulative(org.id),
     loadOrganizationInactivity(org.id, now),
-    loadLimitHits({ organizationId: org.id, now }),
+    loadLimitHits(tLimits, tLog, { organizationId: org.id, now }),
     // Apart from the administrators (#1142): one count, never the list.
     prisma.adminUser.count({ where: { organizationId: org.id, role: FRONT_DESK_ROLE } }),
     // The emails its administrators received, over the DeliveryOutcome retention window. A
     // failure here must not take down the whole sheet and its actions (there is no error.tsx):
     // the section says it is unavailable, and only the error is reported, never the SQL or a value.
-    loadAdminEmails({ organizationId: org.id, now }).catch((error) => {
+    loadAdminEmails(tLog, { organizationId: org.id, now }).catch((error) => {
       reportError("super_admin.organization_admin_emails")(error)
       return null
     }),
@@ -110,9 +111,9 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
         }}
         cumulative={cumulative}
         frontDeskCount={frontDeskCount}
-        zone={zoneSentence(APP_TIME_ZONE)}
-        recentBatches={batches.map((b) => ({ id: b.id, line: `${b.kindLabel}, ${b.eventTitle}, ${at(b.createdAt)}\u00a0: ${batchSummary(b.delivery)}.`, createdAt: b.createdAt.toISOString(), heldSentence: b.heldSentence, failed: b.delivery.failed > 0 }))}
-        limitHits={limitHits.groups[0] ? { group: limitHits.groups[0], zone: zoneSentence(APP_TIME_ZONE), truncated: limitHits.truncated } : undefined}
+        zone={zoneSentence(tLimits, APP_TIME_ZONE)}
+        recentBatches={batches.map((b) => ({ id: b.id, line: tBatch("line", { kind: sendBatchKindLabel(tBatch, b.kind), event: b.eventTitle, date: at(b.createdAt), summary: batchSummary(tBatch, b.delivery) }), createdAt: b.createdAt.toISOString(), heldSentence: heldSentence(tBatch, b.delivery), failed: b.delivery.failed > 0 }))}
+        limitHits={limitHits.groups[0] ? { group: limitHits.groups[0], zone: zoneSentence(tLimits, APP_TIME_ZONE), truncated: limitHits.truncated } : undefined}
         inactivity={inactivity ? {
           orgId: org.id,
           // The procedure's dates in the organisation's own zone (#1114), said when it is not the default.
@@ -126,12 +127,12 @@ export default async function OrgDetailPage({ params }: { params: Promise<{ slug
           unavailable: false,
           rows: adminEmails.rows.map((r) => ({ dateTime: r.day, dateLabel: longDay(r.day), kindLabel: r.kindLabel, accepted: r.accepted, failed: r.failed })),
           days: RETENTION_DAYS.deliveryOutcome,
-          zone: dayZoneSentence(APP_TIME_ZONE),
+          zone: dayZoneSentence(t, APP_TIME_ZONE),
           truncated: adminEmails.truncated,
         } : {
           unavailable: true,
           days: RETENTION_DAYS.deliveryOutcome,
-          zone: dayZoneSentence(APP_TIME_ZONE),
+          zone: dayZoneSentence(t, APP_TIME_ZONE),
         }}
       />
     </ViewTexts>

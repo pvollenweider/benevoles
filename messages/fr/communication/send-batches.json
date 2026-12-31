@@ -1,0 +1,39 @@
+{
+  "kinds": {
+    "member_invite": "Invitations",
+    "invite_reminder": "Relance des invités sans réponse",
+    "manual_reminder": "Rappel aux inscrits",
+    "targeted_message": "Message aux bénévoles",
+    "scheduled_message": "Message programmé",
+    "open_shifts": "Créneaux à compléter",
+    "replacement_call": "Appel aux remplaçants",
+    "availability_request": "Demande de disponibilités",
+    "availability_reminder": "Relance des disponibilités sans réponse",
+    "other": "Envoi groupé"
+  },
+  "recipients": "{count, plural, one {{count} destinataire} other {{count} destinataires}}",
+  "delivery": {
+    "sent": "{count, plural, one {{count} envoyé} other {{count} envoyés}}",
+    "pending": "{count} en attente",
+    "failed": "{count} en échec",
+    "cancelled": "{count, plural, one {{count} annulé} other {{count} annulés}}",
+    "none": "Aucun email parti"
+  },
+  "summary": "{recipients}, {delivery}",
+  "wait": {
+    "moment": "moins d'une minute",
+    "minute": "une minute",
+    "minutes": "{count} minutes",
+    "hours": "{count, plural, =1 {une heure} other {{count} heures}}",
+    "days": "{count, plural, =1 {un jour} other {{count} jours}}"
+  },
+  "held": {
+    "sent": "{count, plural, =1 {1 email a attendu {wait} avant de partir, à cause du plafond d'envoi.} other {{count} emails ont attendu jusqu'à {wait} avant de partir, à cause du plafond d'envoi.}}",
+    "waiting": "{count, plural, =1 {1 email attend son tour à cause du plafond d'envoi : il partira dès que le plafond le permet.} other {{count} emails attendent leur tour à cause du plafond d'envoi : ils partiront dès que le plafond le permet.}}"
+  },
+  "author": {
+    "unknown": "Un organisateur",
+    "deleted": "Un organisateur (compte supprimé)"
+  },
+  "line": "{kind}, {event}, {date}\u00a0: {summary}."
+}

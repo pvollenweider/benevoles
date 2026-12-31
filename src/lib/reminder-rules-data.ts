@@ -23,7 +23,7 @@ import {
   nextEventReminderPreview,
   reminderPreviewView,
   reminderRuleHours,
-  reminderRulesChange,
+  reminderRuleProblemText,
   validateReminderRulesInput,
   type EventReminderRuleView,
   type ReminderRuleInput,
@@ -31,6 +31,8 @@ import {
   type ReminderRulesInput,
   type ValidReminderRule,
 } from "./reminder-rules"
+import { reminderRulesChange } from "./reminder-rules-log"
+import { frenchReminders } from "./reminders-answer"
 import {
   customReminderEventWithRulesSelect,
   isActiveReminderRule,
@@ -182,7 +184,7 @@ export async function saveEventReminderRules(
       return {
         ok: false,
         status: 400,
-        error: validation.error,
+        error: reminderRuleProblemText(frenchReminders, validation.problem),
         ...(validation.rule ? { rule: validation.rule } : {}),
         ...(validation.positions ? { positions: validation.positions } : {}),
       }
@@ -194,7 +196,7 @@ export async function saveEventReminderRules(
       const eventRuleIds = new Set(event.reminderRules.map((row) => row.id))
       for (const [index, rule] of validation.rules.entries()) {
         if (rule.id && !eventRuleIds.has(rule.id)) {
-          return { ok: false, status: 400, error: `Rappel ${index + 1} : ce rappel n'appartient pas à cet événement.`, rule: index + 1 }
+          return { ok: false, status: 400, error: frenchReminders("rules.refused.foreign", { number: String(index + 1) }), rule: index + 1 }
         }
       }
     }

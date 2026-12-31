@@ -10,6 +10,9 @@ import { loadAdminEmails } from "../admin-emails-data"
 import { ADMIN_EMAIL_KINDS, adminEmailsWindowStart } from "../admin-emails-view"
 import { APP_TIME_ZONE } from "../time-zone"
 import { RETENTION_DAYS } from "../retention"
+import { textsOf } from "@/i18n/testing"
+
+const tLog = textsOf("emailLog")
 
 const now = new Date("2026-12-15T12:00:00Z")
 
@@ -24,7 +27,7 @@ describe("loadAdminEmails", () => {
   it("always filters by organisation and by the administrator kinds", async () => {
     queryRaw.mockResolvedValue([])
 
-    await loadAdminEmails({ organizationId: "org-a", now })
+    await loadAdminEmails(tLog, { organizationId: "org-a", now })
 
     const { sql, values } = lastQuery()
     expect(sql).toContain(`WHERE "organizationId" = ?`)
@@ -36,7 +39,7 @@ describe("loadAdminEmails", () => {
   it("takes the window from the DeliveryOutcome retention constant, starting at local midnight", async () => {
     queryRaw.mockResolvedValue([])
 
-    await loadAdminEmails({ organizationId: "org-a", now })
+    await loadAdminEmails(tLog, { organizationId: "org-a", now })
 
     const { values } = lastQuery()
     expect(values[2]).toEqual(adminEmailsWindowStart(now, RETENTION_DAYS.deliveryOutcome))
@@ -47,7 +50,7 @@ describe("loadAdminEmails", () => {
   it("groups the civil day in APP_TIME_ZONE, reading the stored UTC timestamp first", async () => {
     queryRaw.mockResolvedValue([])
 
-    await loadAdminEmails({ organizationId: "org-a", now })
+    await loadAdminEmails(tLog, { organizationId: "org-a", now })
 
     const { sql, values } = lastQuery()
     expect(sql).toContain(`("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ?`)
@@ -59,8 +62,8 @@ describe("loadAdminEmails", () => {
   it("scopes each call to the organisation it was given", async () => {
     queryRaw.mockResolvedValue([])
 
-    await loadAdminEmails({ organizationId: "org-a", now })
-    await loadAdminEmails({ organizationId: "org-b", now })
+    await loadAdminEmails(tLog, { organizationId: "org-a", now })
+    await loadAdminEmails(tLog, { organizationId: "org-b", now })
 
     const calls = queryRaw.mock.calls as [TemplateStringsArray, ...unknown[]][]
     expect(calls[0][2]).toBe("org-a")
@@ -74,7 +77,7 @@ describe("loadAdminEmails", () => {
       { day: "2026-11-25", kind: "admin_invite", outcome: "accepted_by_relay", count: 3 },
     ])
 
-    const view = await loadAdminEmails({ organizationId: "org-a", now })
+    const view = await loadAdminEmails(tLog, { organizationId: "org-a", now })
 
     expect(view.rows).toEqual([
       { day: "2026-11-26", kind: "admin_notification", kindLabel: "Notification à l'équipe", accepted: 2, failed: 1 },

@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { z } from "zod"
 import { NO_SECTOR_LABEL } from "./sectors"
 import { SECTOR_FILTER_OTHERS, SECTOR_FILTER_PARAM } from "./sector-filter"
+
+/** The texts of the targeted and scheduled messages (view `targetedMessage`), given by the screen or, on the server, by targeted-message-answer.ts. */
+export type TargetedMessageTexts = ReturnType<typeof useTranslations<"targetedMessage">>
 
 /**
  * Targeted messages (#396): a subject and a plain-text message to the volunteers of an event,
@@ -105,14 +109,14 @@ export function selectRecipients<R extends RecipientRegistration>(registrations:
 }
 
 /** « les 12 bénévoles inscrits », « les 3 bénévoles du poste Bar »… for confirmations and the log. */
-export function audienceLabel(audience: Audience, shiftName?: string, sectorName?: string): string {
+export function audienceLabel(t: TargetedMessageTexts, audience: Audience, shiftName?: string, sectorName?: string): string {
   switch (audience.kind) {
-    case "event": return "tous les bénévoles inscrits"
-    case "sector": return audience.sectorId === SECTOR_FILTER_OTHERS ? `les bénévoles des « ${NO_SECTOR_LABEL} »` : `les bénévoles du secteur « ${sectorName ?? audience.sectorId} »`
-    case "role": return `les bénévoles du poste « ${audience.roleName} »`
-    case "shift": return `les bénévoles du créneau ${shiftName ?? audience.shiftId}`
-    case "waitlist": return "les personnes en liste d'attente"
-    case "invited_without_shift": return "les invités sans créneau confirmé"
+    case "event": return t("audience.event")
+    case "sector": return audience.sectorId === SECTOR_FILTER_OTHERS ? t("audience.others", { label: NO_SECTOR_LABEL }) : t("audience.sector", { sector: sectorName ?? audience.sectorId })
+    case "role": return t("audience.role", { poste: audience.roleName })
+    case "shift": return t("audience.shift", { shift: shiftName ?? audience.shiftId })
+    case "waitlist": return t("audience.waitlist")
+    case "invited_without_shift": return t("audience.invited")
   }
 }
 
@@ -177,17 +181,20 @@ export function messagePageHref(eventId: string, f: { shiftId?: string; roleName
 }
 
 /** The link's text for a sector (#1170), naming it: « Écrire au secteur Parking », « Écrire aux « Autres postes » ». */
-export function writeToSectorLabel(sector: { value: string; label: string }): string {
-  return sector.value === SECTOR_FILTER_OTHERS ? `Écrire aux « ${NO_SECTOR_LABEL} »` : `Écrire au secteur ${sector.label}`
+export function writeToSectorLabel(t: ReturnType<typeof useTranslations<"registrationList">>, sector: { value: string; label: string }): string {
+  return sector.value === SECTOR_FILTER_OTHERS ? t("write.others", { label: NO_SECTOR_LABEL }) : t("write.sector", { sector: sector.label })
 }
 
 // ── Recipient count of the form (#1558) ──────────────────────────────────────────────────────
 
-/** The answer to the form's count request: the server's figures, or why there are none. */
-export type RecipientCountOutcome<T> = { ok: true; data: T } | { ok: false; message: string }
+/** The answer to the form's count request: the server's figures, or why there are none (« no-answer », the server's own words, or null). */
+export type RecipientCountOutcome<T> = { ok: true; data: T } | { ok: false; reason: "no-answer" | { said: string } | null }
 
-export const RECIPIENT_COUNT_FAILED = "Le nombre de destinataires n'a pas pu être calculé"
-export const RECIPIENT_COUNT_NO_ANSWER = `${RECIPIENT_COUNT_FAILED} : le serveur n'a pas répondu. Vérifiez votre connexion.`
+/** The sentence of a failed count. */
+export function recipientCountFailure(t: ReturnType<typeof useTranslations<"writeMessage">>, reason: "no-answer" | { said: string } | null): string {
+  if (reason === null) return t("audience.countFailed")
+  return reason === "no-answer" ? t("audience.countNoAnswer") : t("audience.countRefused", { reason: reason.said })
+}
 
 /**
  * Reads the answer to the count request. A refusal (a sector archived in another tab, an expired
@@ -197,12 +204,11 @@ export const RECIPIENT_COUNT_NO_ANSWER = `${RECIPIENT_COUNT_FAILED} : le serveur
  * the answer was not JSON.
  */
 export function recipientCountOutcome<T extends { recipients: number }>(response: { ok: boolean; body: unknown } | null): RecipientCountOutcome<T> {
-  if (!response) return { ok: false, message: RECIPIENT_COUNT_NO_ANSWER }
+  if (!response) return { ok: false, reason: "no-answer" }
   const body = response.body && typeof response.body === "object" ? (response.body as Record<string, unknown>) : null
   if (response.ok && body && typeof body.recipients === "number" && Number.isFinite(body.recipients)) {
     return { ok: true, data: body as unknown as T }
   }
-  const reason = !response.ok && body && typeof body.error === "string" ? body.error.trim() : ""
-  if (!reason) return { ok: false, message: `${RECIPIENT_COUNT_FAILED}.` }
-  return { ok: false, message: `${RECIPIENT_COUNT_FAILED} : ${reason}${/[.!?…]$/.test(reason) ? "" : "."}` }
+  const said = !response.ok && body && typeof body.error === "string" ? body.error.trim() : ""
+  return { ok: false, reason: said ? { said: /[.!?…]$/.test(said) ? said : `${said}.` } : null }
 }

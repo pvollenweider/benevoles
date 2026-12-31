@@ -10,9 +10,8 @@
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { coordinatesOf } from "./map-link"
-import { EMAIL_SETTINGS_HREF, remindersState, type RemindersFacts } from "./automatic-reminders"
-import { eventUsesCustomReminderRules, reminderRulesDelayList } from "./reminder-rules"
-import { REMINDER_LABELS } from "./notification-settings"
+import { EMAIL_SETTINGS_HREF, remindersState, type CustomReminderRule, type RemindersFacts } from "./automatic-reminders"
+import { eventUsesCustomReminderRules } from "./reminder-rules"
 import { formatMoment, registrationState } from "./registration-window"
 import type { StaffingSummary } from "./staffing"
 import { localDateTimeToUtc } from "./time-zone"
@@ -146,6 +145,12 @@ function registrationCheck(t: Texts, r: NonNullable<ReviewFacts["registration"]>
   }
 }
 
+/** The enabled delays, in the event's order: « 7 jours avant et 2 heures avant ». */
+export function reminderDelays(t: Texts, rules: readonly CustomReminderRule[]): string {
+  const delays = rules.filter((rule) => rule.enabled).map((rule) => t(rule.unit === "days" ? "point.reminders.before.days" : "point.reminders.before.hours", { count: rule.value }))
+  return delays.length > 1 ? t("point.reminders.and", { first: delays.slice(0, -1).join(", "), last: delays[delays.length - 1] }) : delays[0] ?? ""
+}
+
 function remindersCheck(t: Texts, r: NonNullable<ReviewFacts["reminders"]>, base: string): ReviewCheck {
   const settings = { href: EMAIL_SETTINGS_HREF, action: t("point.reminders.settings") }
   const own = { href: `${base}/message#event-reminder-rules`, action: t("check.edit") }
@@ -165,10 +170,10 @@ function remindersCheck(t: Texts, r: NonNullable<ReviewFacts["reminders"]>, base
     case "partly-off":
       return {
         id: "reminders", label: t("point.reminders.partlyOff"), ok: false, required: false, warn: true, ...settings,
-        hint: t("point.reminders.partlyOffHint", { list: state.on.map((k) => REMINDER_LABELS[k].label).join(", ") }),
+        hint: t("point.reminders.partlyOffHint", { list: state.on.map((k) => t(`point.reminders.kinds.${k}`)).join(", ") }),
       }
     case "custom":
-      return { id: "reminders", label: t("point.reminders.custom", { delays: reminderRulesDelayList(r.customRules ?? []) }), ok: true, required: false, ...own }
+      return { id: "reminders", label: t("point.reminders.custom", { delays: reminderDelays(t, r.customRules ?? []) }), ok: true, required: false, ...own }
     case "custom-off":
       return { id: "reminders", label: t("point.reminders.customOff"), ok: false, required: false, warn: true, ...own, hint: t("point.reminders.customOffHint") }
   }

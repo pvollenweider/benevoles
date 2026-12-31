@@ -11,6 +11,7 @@ import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
 import { render } from "@/lib/notifications/templates"
 import type { ReplacementCallEmailData } from "@/lib/notifications/templates/replacement-call"
 import type { NotificationPayload } from "@/lib/notifications/types"
+import { frenchFinder } from "@/lib/open-shifts-answer"
 import { OPEN_SHIFTS_NOTE_MAX, shiftDay, shiftHours, shiftName } from "@/lib/open-shifts"
 import { loadOpenShiftsContext } from "@/lib/open-shifts-data"
 import { rateLimit } from "@/lib/rate-limit"
@@ -93,7 +94,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!rl.ok) return tooManyRequestsResponse("Trop de messages envoyés cette heure. Réessayez plus tard.")
 
   const batchId = crypto.randomUUID()
-  const name = `${shiftName(shift)}, ${shiftDay(shift.date, "short")}, ${shiftHours(shift)}`
+  const name = `${shiftName(shift)}, ${shiftDay(shift.date, "short")}, ${shiftHours(frenchFinder, shift)}`
   const audienceLabel = `les personnes qui peuvent dépanner (${name})`
   const sent = await db.$transaction(async (tx) => {
     // The agreements as they are now, held until the links hang on them: one taken back meanwhile gets nothing.

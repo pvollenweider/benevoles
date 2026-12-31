@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText } from "@/lib/dates"
+import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
 import { loadHealth } from "@/lib/health-data"
-import { healthHeadline, LEVEL_LABELS, worstLevel, type HealthItem, type HealthLevel } from "@/lib/health-view"
+import { healthHeadline, worstLevel, type HealthItem, type HealthLevel } from "@/lib/health-view"
 import { getExactClientIp } from "@/lib/rate-limit"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 
@@ -31,7 +32,7 @@ export default async function HealthPage() {
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
 
-  const { items, version, gitSha, checkedAt } = await loadHealth(getExactClientIp({ headers: await headers() }))
+  const { items, version, gitSha, checkedAt } = await loadHealth(t, getExactClientIp({ headers: await headers() }))
   const worst = worstLevel(items)
   const groups: { key: string; title: string; ids: (id: string) => boolean }[] = [
     { key: "service", title: t("groups.service"), ids: (id) => id === "database" || id === "outbox" || id === "deferred-bounces" || id === "migrations" || id === "release" },
@@ -46,8 +47,8 @@ export default async function HealthPage() {
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <p className="text-sm text-gray-700 mt-1">
           <span className="sr-only">{t("overall")} </span>
-          <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium mr-2 ${LEVEL_STYLE[worst]}`}>{LEVEL_LABELS[worst]}</span>
-          {healthHeadline(items)}
+          <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium mr-2 ${LEVEL_STYLE[worst]}`}>{t(`levels.${worst}`)}</span>
+          {healthHeadline(t, items)}
         </p>
         <p className="text-sm text-gray-600 mt-1">
           {t.rich(gitSha ? "checkedBuild" : "checked", {
@@ -78,13 +79,14 @@ export default async function HealthPage() {
 }
 
 function Item({ item }: { item: HealthItem }) {
+  const t = useTranslations("operatorHealth")
   return (
     <li className="px-4 py-3 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 items-start">
       <div>
         <p className="text-sm font-medium text-gray-900">{item.label}</p>
         <p className="text-sm text-gray-700 break-words">{item.detail}</p>
       </div>
-      <span className={`inline-block self-start rounded-full px-2 py-0.5 text-xs font-medium ${LEVEL_STYLE[item.level]}`}>{LEVEL_LABELS[item.level]}</span>
+      <span className={`inline-block self-start rounded-full px-2 py-0.5 text-xs font-medium ${LEVEL_STYLE[item.level]}`}>{t(`levels.${item.level}`)}</span>
     </li>
   )
 }

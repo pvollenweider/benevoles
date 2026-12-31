@@ -4,7 +4,7 @@
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import type { MessageHistoryItem } from "@/lib/message-history-data"
-import { deliveryLabel } from "@/lib/message-history"
+import { deliveryLabel, pushLabel } from "@/lib/message-history"
 import ResendFailedButton from "./ResendFailedButton"
 
 // The year only when it isn't this one (messages are kept 12 months).
@@ -45,17 +45,17 @@ export default function MessageHistory({ eventId, items, timeZone }: { eventId: 
                   <dd className="text-gray-900">{t("history.audience", { audience: m.audienceLabel, count: m.recipientCount })}</dd>
                   <dt className="text-gray-600">{t("delivery")}</dt>
                   <dd className={m.delivery.failed > 0 ? "font-medium text-red-800" : "text-gray-900"}>
-                    {deliveryLabel(m.delivery)}
+                    {deliveryLabel(t, m.delivery)}
                     {m.delivery.failed > m.retryable && (
                       <span className="block font-normal text-gray-700">
                         {m.retryable === 0 ? t("history.tooOld") : t("history.someTooOld", { count: m.delivery.failed - m.retryable })}
                       </span>
                     )}
                   </dd>
-                  {m.push && (
+                  {m.push.pushRequested && (
                     <>
                       <dt className="text-gray-600">{t("history.push")}</dt>
-                      <dd className="text-gray-900">{m.push}</dd>
+                      <dd className="text-gray-900">{pushLabel(t, m.push)}</dd>
                     </>
                   )}
                 </dl>

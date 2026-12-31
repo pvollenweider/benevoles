@@ -54,6 +54,7 @@ function Group({ id, title, count, hint, children }: { id: string; title: string
 /** « Où manque-t-il encore du monde ? » (#394): the event's shifts grouped by what to do next. */
 export default async function StaffingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
   const text = await getTranslations("staffing")
+  const tFinder = await getTranslations("findVolunteers")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -175,17 +176,17 @@ export default async function StaffingPage({ params, searchParams }: { params: P
                   detail={<><strong><Ratio active={s.active} capacity={s.capacity} /></strong><StaffingStateSuffix s={s} />{s.requested ? text("requested", { count: s.requested }) : ""}{text("toFill.missing", { count: s.missing })}</>}
                   action={<span className="flex flex-wrap gap-x-4">{assignedOnly.has(s.roleName) ? (
                     <Link href={withSectorFilter(`${base}/registrations?shift=${encodeURIComponent(s.id)}`, sector.filter)} className={`inline-block py-3 sm:py-0.5 text-sm ${linkClass}`}>
-                      {text.rich("toFill.add", { name: shiftName(s), date: shiftDay(s.date), time: shiftHours(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                      {text.rich("toFill.add", { name: shiftName(s), date: shiftDay(s.date), time: shiftHours(tFinder, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </Link>
                   ) : (
                     <Link href={`${base}/staffing/search?shift=${encodeURIComponent(s.id)}`} className={`inline-block py-3 sm:py-0.5 text-sm ${linkClass}`}>
-                      {text.rich("toFill.find", { name: shiftName(s), date: shiftDay(s.date), time: shiftHours(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                      {text.rich("toFill.find", { name: shiftName(s), date: shiftDay(s.date), time: shiftHours(tFinder, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </Link>
                   )}
                   {/* Dated availability (#1146, lot B): who is free for this shift, to add by hand. */}
                   {usesAvailability(event) && (
                     <Link href={`${base}/availability/assign?shift=${encodeURIComponent(s.id)}`} className={`inline-block py-3 sm:py-0.5 text-sm ${linkClass}`}>
-                      {text.rich("toFill.availability", { name: shiftName(s), date: shiftDay(s.date), time: shiftHours(s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                      {text.rich("toFill.availability", { name: shiftName(s), date: shiftDay(s.date), time: shiftHours(tFinder, s), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </Link>
                   )}</span>}
                 />

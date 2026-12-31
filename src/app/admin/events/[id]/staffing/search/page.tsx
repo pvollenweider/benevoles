@@ -57,7 +57,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
     </p>
   )
 
-  const calls = event.replacementCallsEnabled && event.publicStatus === "published" ? await replacementShiftViews(ctx.db, data) : null
+  const calls = event.replacementCallsEnabled && event.publicStatus === "published" ? await replacementShiftViews(t, ctx.db, data) : null
   // Its own list: a call may name a shift beyond the rolling window, which the finder leaves out.
   const calledFor = calls?.filter((s) => asked.has(s.id))
   const finderIntro = (

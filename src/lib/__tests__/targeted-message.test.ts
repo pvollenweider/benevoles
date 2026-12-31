@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest"
-import { audienceFromQuery, audienceLabel, countDeclinedExcluded, messagePageHref, messageSchema, recipientCountOutcome, RECIPIENT_COUNT_NO_ANSWER, writeToSectorLabel, selectInvitedWithoutShift, selectRecipients, type RecipientRegistration } from "../targeted-message"
+import { audienceFromQuery, audienceLabel, countDeclinedExcluded, messagePageHref, messageSchema, recipientCountFailure, recipientCountOutcome, writeToSectorLabel, selectInvitedWithoutShift, selectRecipients, type RecipientRegistration } from "../targeted-message"
+import { textsOf } from "@/i18n/testing"
+
+const tMsg = textsOf("targetedMessage")
+const tWrite = textsOf("writeMessage")
+const tReg = textsOf("registrationList")
 
 const reg = (id: string, over: Partial<RecipientRegistration> & { volunteerId: string; shiftId: string }): RecipientRegistration => ({
   status: "active",
@@ -83,10 +88,10 @@ describe("selectInvitedWithoutShift — declines excluded (#558)", () => {
 
 describe("wording and query", () => {
   it("labels each audience", () => {
-    expect(audienceLabel({ kind: "event" })).toBe("tous les bénévoles inscrits")
-    expect(audienceLabel({ kind: "role", roleName: "Bar" })).toBe("les bénévoles du poste « Bar »")
-    expect(audienceLabel({ kind: "shift", shiftId: "s1" }, "Bar 10:00–12:00")).toBe("les bénévoles du créneau Bar 10:00–12:00")
-    expect(audienceLabel({ kind: "waitlist" })).toBe("les personnes en liste d'attente")
+    expect(audienceLabel(tMsg, { kind: "event" })).toBe("tous les bénévoles inscrits")
+    expect(audienceLabel(tMsg, { kind: "role", roleName: "Bar" })).toBe("les bénévoles du poste « Bar »")
+    expect(audienceLabel(tMsg, { kind: "shift", shiftId: "s1" }, "Bar 10:00–12:00")).toBe("les bénévoles du créneau Bar 10:00–12:00")
+    expect(audienceLabel(tMsg, { kind: "waitlist" })).toBe("les personnes en liste d'attente")
   })
   it("reads the audience from the page's query string", () => {
     expect(audienceFromQuery({ shift: "s1", role: "Bar" })).toEqual({ kind: "shift", shiftId: "s1" })
@@ -112,8 +117,8 @@ describe("sector audience (#1170)", () => {
   it("is a valid audience, named after the sector", () => {
     expect(messageSchema.safeParse({ audience: { kind: "sector", sectorId: "sec-bar" }, subject: "a", message: "b" }).success).toBe(true)
     expect(messageSchema.safeParse({ audience: { kind: "sector", sectorId: "" }, subject: "a", message: "b" }).success).toBe(false)
-    expect(audienceLabel({ kind: "sector", sectorId: "sec-bar" }, undefined, "Buvette")).toBe("les bénévoles du secteur « Buvette »")
-    expect(audienceLabel({ kind: "sector", sectorId: "autres" })).toBe("les bénévoles des « Autres postes »")
+    expect(audienceLabel(tMsg, { kind: "sector", sectorId: "sec-bar" }, undefined, "Buvette")).toBe("les bénévoles du secteur « Buvette »")
+    expect(audienceLabel(tMsg, { kind: "sector", sectorId: "autres" })).toBe("les bénévoles des « Autres postes »")
   })
 
   it("is prefilled from ?secteur=, after ?shift= and ?role=", () => {
@@ -129,8 +134,8 @@ describe("sector audience (#1170)", () => {
   })
 
   it("names the sector in the link", () => {
-    expect(writeToSectorLabel({ value: "sec-bar", label: "Buvette" })).toBe("Écrire au secteur Buvette")
-    expect(writeToSectorLabel({ value: "autres", label: "Autres postes" })).toBe("Écrire aux « Autres postes »")
+    expect(writeToSectorLabel(tReg, { value: "sec-bar", label: "Buvette" })).toBe("Écrire au secteur Buvette")
+    expect(writeToSectorLabel(tReg, { value: "autres", label: "Autres postes" })).toBe("Écrire aux « Autres postes »")
   })
 })
 
@@ -144,25 +149,27 @@ describe("recipientCountOutcome (#1558)", () => {
 
   it("reports a refusal with the server's message, never as a count of zero", () => {
     expect(recipientCountOutcome({ ok: false, body: { error: "Créneau introuvable dans cet événement." } }))
-      .toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé : Créneau introuvable dans cet événement." })
+      .toEqual({ ok: false, reason: { said: "Créneau introuvable dans cet événement." } })
     expect(recipientCountOutcome({ ok: false, body: { error: "Non autorisé" } }))
-      .toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé : Non autorisé." })
+      .toEqual({ ok: false, reason: { said: "Non autorisé." } })
   })
 
   it("reports a refusal without a message, or an answer that is not JSON", () => {
     for (const response of [{ ok: false, body: {} }, { ok: false, body: null }, { ok: false, body: { error: "  " } }, { ok: false, body: "<html>" }]) {
-      expect(recipientCountOutcome(response)).toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé." })
+      expect(recipientCountOutcome(response)).toEqual({ ok: false, reason: null })
     }
   })
 
   it("does not trust a 200 without a count", () => {
     for (const body of [null, {}, { error: "x" }, { recipients: "12" }, { recipients: Number.NaN }, []]) {
-      expect(recipientCountOutcome({ ok: true, body })).toEqual({ ok: false, message: "Le nombre de destinataires n'a pas pu être calculé." })
+      expect(recipientCountOutcome({ ok: true, body })).toEqual({ ok: false, reason: null })
     }
   })
 
   it("reports a request that got no answer", () => {
-    expect(recipientCountOutcome(null)).toEqual({ ok: false, message: RECIPIENT_COUNT_NO_ANSWER })
-    expect(RECIPIENT_COUNT_NO_ANSWER).toBe("Le nombre de destinataires n'a pas pu être calculé : le serveur n'a pas répondu. Vérifiez votre connexion.")
+    expect(recipientCountOutcome(null)).toEqual({ ok: false, reason: "no-answer" })
+    expect(recipientCountFailure(tWrite, null)).toBe("Le nombre de destinataires n'a pas pu être calculé.")
+    expect(recipientCountFailure(tWrite, { said: "Non autorisé." })).toBe("Le nombre de destinataires n'a pas pu être calculé : Non autorisé.")
+    expect(recipientCountFailure(tWrite, "no-answer")).toBe("Le nombre de destinataires n'a pas pu être calculé : le serveur n'a pas répondu. Vérifiez votre connexion.")
   })
 })

@@ -73,5 +73,18 @@
     "button": "{count, plural, one {Renvoyer l'email en échec} other {Renvoyer les {count} emails en échec}}",
     "message": " : message « {subject} »"
   },
-  "to": "À"
+  "to": "À",
+  "outcome": {
+    "sent": "{count, plural, one {{count} envoyé} other {{count} envoyés}}",
+    "failed": "{count} en échec",
+    "pending": "{count} en attente",
+    "none": "Aucun envoi"
+  },
+  "pushResult": {
+    "noDevice": "Notification demandée, mais aucun appareil abonné.",
+    "sent": "{count, plural, one {{count} envoyée} other {{count} envoyées}}",
+    "failed": "{count} en échec",
+    "pending": "{count} en cours",
+    "text": "{count, plural, one {{count} appareil} other {{count} appareils}} : notification {result}"
+  }
 }

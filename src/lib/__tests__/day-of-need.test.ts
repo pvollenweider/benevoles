@@ -5,9 +5,10 @@ import {
 } from "../day-of-need"
 import { addShiftToBoard, type DayOfBoard, type DayOfShift } from "../day-of"
 import {
-  checkAllSelectable, openShiftsPush, openShiftsPushTtlSeconds, registeredOnLocalDay,
+  checkAllSelectable, openShiftsPushTtlSeconds, registeredOnLocalDay,
   shiftOverlapsLocalDay, type Candidate, type EventShiftRef, type OpenShift,
 } from "../open-shifts"
+import { openShiftsPush } from "../open-shifts-answer"
 
 const t = textsOf("addNeed")
 

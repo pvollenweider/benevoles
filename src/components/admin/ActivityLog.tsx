@@ -6,7 +6,7 @@
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useState, useEffect, useEffectEvent, useCallback, useId, useRef } from "react"
-import { SEND_BATCHES_ANCHOR, type ActivityBatch } from "@/lib/send-batches"
+import { batchSummary, heldSentence, sendBatchKindLabel, SEND_BATCHES_ANCHOR, type ActivityBatch } from "@/lib/send-batches"
 
 const LINK = "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
@@ -36,6 +36,7 @@ type LabelKey = "actions.member.created"
 
 export default function ActivityLog() {
   const t = useTranslations("activityLog")
+  const tBatch = useTranslations("sendBatches")
   const [entries, setEntries] = useState<OrgLogEntry[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -161,10 +162,10 @@ export default function ActivityLog() {
                 </p>
                 {entry.batch && (
                   <p className="text-sm text-gray-700 mt-0.5">
-                    {entry.batch.kindLabel}, {entry.batch.eventTitle}{"\u00a0"}: {entry.batch.summary}.
-                    {entry.batch.heldSentence && <> {entry.batch.heldSentence}</>}{" "}
+                    {sendBatchKindLabel(tBatch, entry.batch.kind)}, {entry.batch.eventTitle}{"\u00a0"}: {batchSummary(tBatch, entry.batch.delivery)}.
+                    {heldSentence(tBatch, entry.batch.delivery) && <> {heldSentence(tBatch, entry.batch.delivery)}</>}{" "}
                     <a href={`/admin/events/${entry.batch.eventId}/message#${SEND_BATCHES_ANCHOR}`} className={LINK}>
-                      {t.rich("seeMessages", { kind: entry.batch.kindLabel, event: entry.batch.eventTitle, date: fmtDateTime(entry.createdAt), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+                      {t.rich("seeMessages", { kind: sendBatchKindLabel(tBatch, entry.batch.kind), event: entry.batch.eventTitle, date: fmtDateTime(entry.createdAt), span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </a>
                   </p>
                 )}

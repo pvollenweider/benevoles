@@ -153,7 +153,7 @@ it("the sign-in links lead to forms and results in the catalogue", async () => {
 
 it("the activity log reads each kind of action in the catalogue", async () => {
   const actions = Object.entries(activityLog.actions).flatMap(([entity, labels]) => Object.keys(labels).map((action) => `${entity}.${action}`))
-  const batch = { eventId: "e1", kindLabel: "mot", eventTitle: "Zed", summary: "mot", heldSentence: null }
+  const batch = { eventId: "e1", kind: "member_invite", eventTitle: "Zed", delivery: { recipients: 3, sent: 1, heldSent: 1, heldNow: 2, maxHeldWaitSec: 185, failed: 2, pending: 0, cancelled: 1 } }
   const entries = actions.map((action, i) => ({ id: `l${i}`, actorId: null, actorLabel: "Alix Roy", action, entityType: "Member", entityId: "m", changes: null, createdAt: "2031-01-05T10:00:00.000Z", batch: i === 0 ? batch : null }))
   answer({ entries, nextCursor: "c" })
   show(<ActivityLog />)

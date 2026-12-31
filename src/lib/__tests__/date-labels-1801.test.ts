@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { shiftDeclineReason, shiftDeclineUnavailableMessage } from "../shift-declines"
+import { answerDay, shiftDeclineUnavailableMessage } from "../shift-declines"
 import { defaultPeriod } from "../volunteer-hours"
 import { recurrenceIssue, RECURRENCE_MAX_DAYS, type RecurrenceInput } from "../shift-recurrence"
 import { buildIcs, type IcsShift } from "../ics"
@@ -10,7 +10,7 @@ describe("an answer's day is read in the organisation's zone", () => {
   // 00:30 on 21 June in Zurich is still 20 June in UTC.
   const at = new Date("2026-06-20T22:30:00Z")
   it("in the search list", () => {
-    expect(shiftDeclineReason(at, "Europe/Zurich")).toBe("A répondu non le 21 juin 2026")
+    expect(answerDay(at, "Europe/Zurich")).toBe("21 juin 2026")
   })
   it("in the answer to a second click", () => {
     expect(shiftDeclineUnavailableMessage({ kind: "declined", declinedAt: at }, "Europe/Zurich")).toBe("Tu as déjà indiqué le 21 juin 2026 ne pas pouvoir prendre ce créneau.")

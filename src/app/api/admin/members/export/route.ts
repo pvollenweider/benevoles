@@ -5,9 +5,10 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { csvLines, csvStart, exportFileName, memberCsvRow, MEMBERS_CSV_HEADER, type MemberExportRow } from "@/lib/data-export"
 import { orgTimeZone } from "@/lib/time-zone"
-import { kindLabel, OUTCOME_LABEL_FR, REASON_LABEL_FR } from "@/lib/outbox-view"
+import { frenchEmailLog } from "@/lib/email-log-answer"
+import { kindLabel } from "@/lib/outbox-view"
+import { textForCode } from "@/lib/text-for-code"
 import { reminderRuleHours } from "@/lib/reminder-rules"
-import type { SmtpOutcome, SmtpReason } from "@/lib/notifications/smtp-outcome"
 // Reads the Organization row for its name and time zone, not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
@@ -103,9 +104,9 @@ export async function GET() {
       registrationCount: _count.registrations,
       deliveryOutcomes: (outcomesByVolunteer.get(id) ?? []).map((o) => ({
         date: o.createdAt,
-        kind: kindLabel(o.kind),
-        outcome: OUTCOME_LABEL_FR[o.outcome as SmtpOutcome] ?? o.outcome,
-        reason: o.reason ? (REASON_LABEL_FR[o.reason as SmtpReason] ?? o.reason) : null,
+        kind: kindLabel(frenchEmailLog, o.kind),
+        outcome: textForCode(frenchEmailLog, "outcomes", o.outcome) ?? o.outcome,
+        reason: o.reason ? (textForCode(frenchEmailLog, "reasons", o.reason) ?? o.reason) : null,
       })),
       charterAcceptedAt: latestCharterAcceptanceByVolunteer.get(id) ?? null,
       reminderOccurrences: (remindersByVolunteer.get(id) ?? []).map((o) => ({

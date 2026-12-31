@@ -21,7 +21,16 @@
     "waitingPart": ", dont {count} en liste d'attente",
     "today": "{count} {count, plural, one {personne} other {personnes}} aujourd'hui{waiting} ; le nombre est recalculé au moment de l'envoi.",
     "willReceive": "{count} {count, plural, one {personne recevra} other {personnes recevront}} ce message{waiting}.",
-    "declined": " {count} {count, plural, one {personne a indiqué ne pas être disponible et ne reçoit rien} other {personnes ont indiqué ne pas être disponibles et ne reçoivent rien}}."
+    "declined": " {count} {count, plural, one {personne a indiqué ne pas être disponible et ne reçoit rien} other {personnes ont indiqué ne pas être disponibles et ne reçoivent rien}}.",
+    "countFailed": "Le nombre de destinataires n'a pas pu être calculé.",
+    "countRefused": "Le nombre de destinataires n'a pas pu être calculé : {reason}",
+    "countNoAnswer": "Le nombre de destinataires n'a pas pu être calculé : le serveur n'a pas répondu. Vérifiez votre connexion.",
+    "draftGone": {
+      "shift": "Le créneau choisi par l'assistant n'existe plus dans cet événement : choisissez à qui écrire.",
+      "role": "Le poste choisi par l'assistant n'existe plus dans cet événement : choisissez à qui écrire.",
+      "sector": "Le secteur choisi par l'assistant n'existe plus dans cet événement : choisissez à qui écrire.",
+      "unreadable": "Les destinataires de ce brouillon ne sont pas lisibles : choisissez à qui écrire."
+    }
   },
   "templates": {
     "none": "Aucun modèle ne correspond.",

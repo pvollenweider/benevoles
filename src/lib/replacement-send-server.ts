@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { shiftStartsAt } from "@/lib/cancel-deadline"
-import { shiftDay, shiftHours, shiftName, type PoolMember } from "@/lib/open-shifts"
+import { shiftDay, shiftHours, shiftName, type FinderTexts, type PoolMember } from "@/lib/open-shifts"
 import type { loadOpenShiftsContext } from "@/lib/open-shifts-data"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import { askedQuestions } from "@/lib/question-scope"
@@ -79,13 +79,13 @@ export async function loadReplacementAudiences(db: OrgScopedPrisma, ctx: Context
 const nameOf = (m: PoolMember) => `${m.firstName} ${m.lastName}`.trim()
 
 /** The same, as the screen needs it: names and reasons, nothing else about the people. */
-export async function replacementShiftViews(db: OrgScopedPrisma, ctx: Context): Promise<ReplacementShiftView[]> {
+export async function replacementShiftViews(t: FinderTexts, db: OrgScopedPrisma, ctx: Context): Promise<ReplacementShiftView[]> {
   return (await loadReplacementAudiences(db, ctx)).map(({ shift, waitlist, audience }) => ({
     id: shift.id,
     label: shiftName(shift),
     day: shiftDay(shift.date),
     shortDay: shiftDay(shift.date, "short"),
-    hours: shiftHours(shift),
+    hours: shiftHours(t, shift),
     placesLeft: shift.placesLeft,
     requiresApproval: !!shift.requiresApproval,
     waitlist,

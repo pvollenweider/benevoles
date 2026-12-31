@@ -31,7 +31,9 @@
   "write": {
     "shift": "Écrire à ce créneau",
     "poste": "Écrire à ce poste",
-    "all": "Écrire aux bénévoles"
+    "all": "Écrire aux bénévoles",
+    "sector": "Écrire au secteur {sector}",
+    "others": "Écrire aux « {label} »"
   },
   "addByHand": "+ Ajouter manuellement",
   "whoIsFree": "Voir qui est disponible pour ce créneau",

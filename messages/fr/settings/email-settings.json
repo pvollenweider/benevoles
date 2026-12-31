@@ -43,7 +43,19 @@
   "connectionFailed": "Connexion impossible. Réessayez.",
   "reminders": {
     "title": "Rappels automatiques aux bénévoles inscrits",
-    "hint": "Pour toute l'organisation ; un événement peut en plus couper tous ses rappels dans ses propres paramètres."
+    "hint": "Pour toute l'organisation ; un événement peut en plus couper tous ses rappels dans ses propres paramètres.",
+    "j2": {
+      "label": "Rappel J-2",
+      "help": "Deux jours avant le premier créneau du jour."
+    },
+    "j1": {
+      "label": "Rappel J-1",
+      "help": "La veille du premier créneau du jour."
+    },
+    "dd": {
+      "label": "Rappel du jour",
+      "help": "Deux à quatre heures avant le premier créneau du jour."
+    }
   },
   "signup": {
     "label": "Prévenir les organisateurs à chaque inscription",

@@ -9,7 +9,7 @@ import {
   shiftDeclineApiPath,
   shiftDeclineDay,
   shiftDeclinePagePath,
-  shiftDeclineReason,
+  answerDay,
   shiftDeclineSecretFromSegment,
   shiftDeclineShiftName,
   shiftDeclineState,
@@ -45,7 +45,7 @@ describe("« Je ne peux pas » — the answer for one shift (#1303)", () => {
   })
 
   it("says « A répondu non le … » with the answer's date", () => {
-    expect(shiftDeclineReason(new Date("2026-06-20T10:00:00Z"))).toBe("A répondu non le 20 juin 2026")
+    expect(answerDay(new Date("2026-06-20T10:00:00Z"), "UTC")).toBe("20 juin 2026")
   })
 
   it("opens each shift; the answer is about that shift only", () => {

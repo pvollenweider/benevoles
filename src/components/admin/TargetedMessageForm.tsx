@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
-import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, recipientCountOutcome, type Audience, type RecipientCountOutcome } from "@/lib/targeted-message"
+import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, recipientCountFailure, recipientCountOutcome, type Audience, type RecipientCountOutcome } from "@/lib/targeted-message"
 import { sendProblems, hasUnfilledPlaceholder, VARIABLES } from "@/lib/message-template"
 import { filterTemplates, groupTemplatesByCategory, TEMPLATE_SEARCH_THRESHOLD } from "@/lib/message-template-category"
 import { announce } from "@/lib/announce"
@@ -53,6 +53,7 @@ type DryRun = { recipients: number; pushDevices?: number; waitlistOnly?: number;
  */
 export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft, note }: Props) {
   const t = useTranslations("writeMessage")
+  const tMessage = useTranslations("targetedMessage")
   const audienceGone = draft?.audienceGone ?? (note?.gone ? t("audience.choose") : note?.posteGone ? t("audience.noteGone", { poste: note.roleName }) : null)
   const prefill = draft ?? (note && !note.gone ? note : undefined)
   const router = useRouter()
@@ -125,10 +126,10 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   const later = when === "later"
   // Checked with the same rule as the server, only once « Programmer l'envoi » is chosen (the
   // clock is read on the client then, never during the first render).
-  const whenProblem: ScheduleProblem | null = later ? (serverWhen ?? scheduleProblem({ date, time }, timeZone, new Date())) : null
+  const whenProblem: ScheduleProblem | null = later ? (serverWhen ?? scheduleProblem(tMessage, { date, time }, timeZone, new Date())) : null
   const dateProblem = attempted && whenProblem?.field === "date" ? whenProblem.message : null
   const timeProblem = attempted && whenProblem?.field === "time" ? whenProblem.message : null
-  const whenLabel = later && !whenProblem ? `${formatScheduledFor(scheduledInstant(date, time, timeZone), timeZone, new Date())} (${timeZone})` : ""
+  const whenLabel = later && !whenProblem ? `${formatScheduledFor(tMessage, scheduledInstant(date, time, timeZone), timeZone, new Date())} (${timeZone})` : ""
 
   // Recipient count for the chosen audience; the subject and message are placeholders here, the
   // count doesn't depend on them.
@@ -149,7 +150,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
   }, [eventId, audienceKey, countKey])
   const counting = !audienceMissing && dryFor?.key !== countKey
   const dry = !counting && dryFor?.outcome.ok ? dryFor.outcome.data : null
-  const countFailure = !counting && dryFor && !dryFor.outcome.ok ? dryFor.outcome.message : null
+  const countFailure = !counting && dryFor && !dryFor.outcome.ok ? recipientCountFailure(t, dryFor.outcome.reason) : null
 
   // The picker (#1414): grouped by category, filtered by the search field once the list is long.
   const filteredTemplates = filterTemplates(templates, templateQuery)

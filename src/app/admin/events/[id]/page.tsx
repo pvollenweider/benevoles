@@ -22,7 +22,7 @@ import { loadAttention } from "@/lib/attention-data"
 import { eventAttentionItems } from "@/lib/attention"
 import { loadReviewChecks } from "@/lib/review-checks-data"
 import ArchiveFromList from "@/components/admin/ArchiveFromList"
-import { lastMessageSentence, nextCustomReminderFromPreview, nextLegacyReminder, placesSentence } from "@/lib/event-overview"
+import { lastMessageSentence, nextCustomReminderFromPreview, nextLegacyReminder, nextReminderLabel, placesSentence } from "@/lib/event-overview"
 import { loadEventReminderRulesState } from "@/lib/reminder-rules-data"
 import ProposalRejectedNotice from "@/components/admin/ProposalRejectedNotice"
 import { proposalExpiry, proposalMoment, proposalSummary } from "@/lib/mcp-change-review"
@@ -127,7 +127,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
     upcomingShifts: hasUpcomingShift(shiftTimes, now, timeZone),
   }
   const customRules = event.reminderRules
-  const reminders = remindersSummary({ ...reminderFacts, eventId: event.id, published, customRules })
+  const reminders = remindersSummary(await getTranslations("reminders"), { ...reminderFacts, eventId: event.id, published, customRules })
   const state = remindersState({ ...reminderFacts, customRules })
   // The custom line comes from the same loader and evaluator as the message page's « Prochain
   // envoi »: a volunteer registered only on the day's later shift can be due first.
@@ -269,7 +269,7 @@ export default async function AdminEventPage({ params, searchParams }: { params:
           </li>
           <li>
             {nextReminder
-              ? <>{t.rich("messages.reminder", { label: nextReminder.label, day: day(nextReminder.day), span: (chunks) => <span className="font-medium text-gray-900">{chunks}</span> })}</>
+              ? <>{t.rich("messages.reminder", { label: nextReminderLabel(t, nextReminder), day: day(nextReminder.day), span: (chunks) => <span className="font-medium text-gray-900">{chunks}</span> })}</>
               : <>{reminders.title}.{!published && ` ${t("messages.afterPublication")}`}</>}
           </li>
         </ul>

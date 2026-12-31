@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { listOrgLogs } from "@/lib/org-log-read"
 import { loadSendBatches } from "@/lib/send-batches-data"
-import { batchSummary, type ActivityBatch } from "@/lib/send-batches"
+import type { ActivityBatch } from "@/lib/send-batches"
 
 /**
  * Org-level activity log (#194) — Member and AdminUser changes, not tied to one event.
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
   const batches = new Map((await loadSendBatches(organizationId, { ids: batchIds, limit: batchIds.length })).map((b) => [b.id, b]))
   const withBatches = entries.map((e) => {
     const b = e.entityType === "SendBatch" ? batches.get(e.entityId) : undefined
-    const batch: ActivityBatch | null = b ? { kindLabel: b.kindLabel, eventId: b.eventId, eventTitle: b.eventTitle, summary: batchSummary(b.delivery), heldSentence: b.heldSentence } : null
+    const batch: ActivityBatch | null = b ? { kind: b.kind, eventId: b.eventId, eventTitle: b.eventTitle, delivery: b.delivery } : null
     return { ...e, batch }
   })
 

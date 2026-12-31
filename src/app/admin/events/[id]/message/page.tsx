@@ -70,7 +70,8 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   const reminderRulesState = await loadEventReminderRulesState(ctx.db, ctx.organizationId, event.id, now)
   if (!reminderRulesState) notFound()
   const history = await loadMessageHistory(ctx.db, ctx.organizationId, event.id)
-  const scheduled = await loadScheduledMessages(ctx.db, event.id, timeZone, new Date())
+  const tMessage = await getTranslations("targetedMessage")
+  const scheduled = await loadScheduledMessages(tMessage, ctx.db, event.id, timeZone, new Date())
   // Every batch of emails of the event (#1101), with its delivery.
   const batches = await loadSendBatches(ctx.organizationId, { eventId: event.id })
   // One reminder email per person: the unique volunteers with a confirmed shift.
@@ -80,7 +81,7 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
     distinct: ["volunteerId"],
   })
   // What the reminders cron will actually send for this event (#705), as on the review page (#565).
-  const reminders = remindersSummary({
+  const reminders = remindersSummary(await getTranslations("reminders"), {
     eventId: event.id,
     published: event.publicStatus === "published",
     eventEnabled: event.remindersEnabled,
@@ -115,14 +116,14 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   })
   const choices = { roles, shifts, sectors }
   const opened = typeof q.brouillon === "string" ? drafts.find((d) => d.id === q.brouillon) ?? null : null
-  const openedAudience = opened ? draftAudience(opened.audience, choices) : null
+  const openedAudience = opened ? draftAudience(t, opened.audience, choices) : null
   // « Envoyer par email » on a note of the organisation (#1928): its text and its poste, to reread.
   const note = typeof q.mot === "string" && !opened ? noteMessage(await readPosteNote(ctx.db, event.id, q.mot, now), roles, MESSAGE_SUBJECT_MAX) : undefined
   const noteAudience = note && !note.gone && !note.posteGone ? { kind: "role" as const, roleName: note.roleName } : null
-  const draftItems = assistantDraftItems(drafts, choices, timeZone, opened?.id ?? null)
+  const draftItems = assistantDraftItems(t, tMessage, drafts, choices, timeZone, opened?.id ?? null)
 
   return (
-    <ViewTexts views={["reminders", "sentMessages", "writeMessage"]}>
+    <ViewTexts views={["reminders", "sentMessages", "targetedMessage", "writeMessage"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("page.title")}</h1>

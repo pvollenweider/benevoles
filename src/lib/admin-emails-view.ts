@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import type { NotificationKind } from "@/lib/notifications/types"
 import { civilDate } from "@/lib/operator-activity"
-import { kindLabel } from "@/lib/outbox-view"
+import { kindLabel, type EmailLogTexts } from "@/lib/outbox-view"
 import { daysAgo } from "@/lib/retention"
 import { APP_TIME_ZONE, localDateTimeToUtc } from "@/lib/time-zone"
 
@@ -21,18 +22,6 @@ export const ADMIN_EMAILS_ANCHOR = "org-admin-emails"
 
 /** At most this many (day, kind) rows: the cap never cuts a day, see groupAdminEmailCounts. */
 export const ADMIN_EMAILS_MAX_ROWS = 60
-
-/** Said when the section holds more rows than it shows. */
-export const ADMIN_EMAILS_TRUNCATED_SENTENCE = "Seuls les jours les plus récents sont affichés."
-
-/** What a column of accepted emails means: taken in charge by our server, not delivered. */
-export const ADMIN_EMAILS_ACCEPTED_NOTE = "Un email accepté a été pris en charge par notre serveur d'envoi ; cela ne prouve pas qu'il est arrivé dans la boîte du destinataire."
-
-/** The section's own sentence when its query failed: the page and its actions stay usable. */
-export const ADMIN_EMAILS_UNAVAILABLE_SENTENCE = "Ces emails ne peuvent pas être affichés pour le moment."
-
-/** The section's own sentence when the window has no administrator email. */
-export const ADMIN_EMAILS_EMPTY_SENTENCE = "Aucun email envoyé aux administrateurs sur cette période."
 
 /**
  * The start of the retention window: local midnight of its oldest civil day, so the oldest day
@@ -128,9 +117,9 @@ export const NOT_ADMIN_EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set<Noti
 ])
 
 /** « Jours en heure de Zurich. »: the day wording of the section, sibling of zoneSentence. */
-export function dayZoneSentence(timeZone: string): string {
+export function dayZoneSentence(t: ReturnType<typeof useTranslations<"operatorOrg">>, timeZone: string): string {
   const city = timeZone.split("/").pop()?.replace(/_/g, " ") || timeZone
-  return `Jours en heure de ${city}.`
+  return t("emails.zone", { city })
 }
 
 /** One DeliveryOutcome row reduced to what the grouping needs. */
@@ -143,7 +132,7 @@ export type AdminEmailLine = {
   /** "YYYY-MM-DD" in APP_TIME_ZONE. */
   day: string
   kind: string
-  /** The kind in French, as the section shows it. */
+  /** The kind's name, as the section shows it. */
   kindLabel: string
   /** Accepted by the relay (outcome `accepted_by_relay`). */
   accepted: number
@@ -174,15 +163,15 @@ function add(map: Map<string, Pending>, day: string, kind: string, outcome: stri
   else entry.failed += count
 }
 
-function finish(map: Map<string, Pending>, maxRows: number): AdminEmailsView {
+function finish(t: EmailLogTexts, map: Map<string, Pending>, maxRows: number): AdminEmailsView {
   const all: AdminEmailLine[] = [...map.values()].map((e) => ({
     day: e.day,
     kind: e.kind,
-    kindLabel: kindLabel(e.kind),
+    kindLabel: kindLabel(t, e.kind),
     accepted: e.accepted,
     failed: e.failed,
   }))
-  // Newest civil day first, then the French label, as the operator reads them.
+  // Newest civil day first, then the kind's name, as the operator reads them.
   all.sort((a, b) =>
     b.day.localeCompare(a.day)
     || a.kindLabel.localeCompare(b.kindLabel, "fr")
@@ -206,10 +195,10 @@ function finish(map: Map<string, Pending>, maxRows: number): AdminEmailsView {
  * Groups per-day counts already aggregated by the database. Used by the loader, which must not
  * read every DeliveryOutcome row to count them.
  */
-export function groupAdminEmailCounts(counts: readonly AdminEmailCountRow[], maxRows: number = ADMIN_EMAILS_MAX_ROWS): AdminEmailsView {
+export function groupAdminEmailCounts(t: EmailLogTexts, counts: readonly AdminEmailCountRow[], maxRows: number = ADMIN_EMAILS_MAX_ROWS): AdminEmailsView {
   const map = new Map<string, Pending>()
   for (const c of counts) add(map, c.day, c.kind, c.outcome, c.count)
-  return finish(map, maxRows)
+  return finish(t, map, maxRows)
 }
 
 /**
@@ -217,8 +206,8 @@ export function groupAdminEmailCounts(counts: readonly AdminEmailCountRow[], max
  * on the next day in Zurich). The day-in-zone rule lives here; the loader lets PostgreSQL apply it
  * with the same APP_TIME_ZONE so no per-row result is read.
  */
-export function groupAdminEmails(rows: readonly AdminEmailOutcomeRow[], timeZone: string = APP_TIME_ZONE, maxRows: number = ADMIN_EMAILS_MAX_ROWS): AdminEmailsView {
+export function groupAdminEmails(t: EmailLogTexts, rows: readonly AdminEmailOutcomeRow[], timeZone: string = APP_TIME_ZONE, maxRows: number = ADMIN_EMAILS_MAX_ROWS): AdminEmailsView {
   const map = new Map<string, Pending>()
   for (const r of rows) add(map, civilDate(r.createdAt, timeZone), r.kind, r.outcome, 1)
-  return finish(map, maxRows)
+  return finish(t, map, maxRows)
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchHealth } from "./health-answer"
 import { JOBS, type JobName } from "./job-runs"
 import { assessJob, assessRestoreTest, type JobRunFacts } from "./health-view"
 import { siteName } from "./site"
@@ -45,13 +46,13 @@ export function backupAlerts(
     // reason, never that text (no personal data in an operator alert).
     const safeRun = run.error === null ? run : { ...run, error: null }
     const item = job === "restore-test"
-      ? assessRestoreTest(safeRun, now)
-      : assessJob(JOBS[job].label, safeRun, now, JOBS[job].maxAgeHours)
+      ? assessRestoreTest(frenchHealth, safeRun, now)
+      : assessJob(frenchHealth, job, safeRun, now, JOBS[job].maxAgeHours)
     if (item.level !== "error") continue
 
     alerts.push({
       key: `backup-alert:${job}:${day}`,
-      title: `${siteName()} : ${JOBS[job].label} à vérifier`,
+      title: `${siteName()} : ${frenchHealth(`jobs.${job}`)} à vérifier`,
       message: `${item.detail} Page de santé : ${healthUrl}`,
       priority: 4,
       url: healthUrl,

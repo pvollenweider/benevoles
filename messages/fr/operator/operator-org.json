@@ -7,7 +7,12 @@
     "date": "Date",
     "kind": "Type d'email",
     "accepted": "Acceptés par le serveur d'envoi",
-    "refused": "Refusés ou en échec"
+    "refused": "Refusés ou en échec",
+    "zone": "Jours en heure de {city}.",
+    "truncated": "Seuls les jours les plus récents sont affichés.",
+    "acceptedNote": "Un email accepté a été pris en charge par notre serveur d'envoi ; cela ne prouve pas qu'il est arrivé dans la boîte du destinataire.",
+    "unavailable": "Ces emails ne peuvent pas être affichés pour le moment.",
+    "empty": "Aucun email envoyé aux administrateurs sur cette période."
   },
   "inactivity": {
     "failed": "Le changement n'a pas pu être enregistré.",

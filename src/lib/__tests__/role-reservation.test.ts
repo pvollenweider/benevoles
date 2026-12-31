@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { allowedReservedRoles, memberMayTake, parseTagList, reservationRefusal, reservedForText, reservedRoles } from "../role-reservation"
+import { allowedReservedRoles, memberMayTake, parseTagList, reservationRefusal, reservedRoles } from "../role-reservation"
+import { textsOf } from "@/i18n/testing"
+import { reservedForText } from "../open-shifts"
+
+const tFind = textsOf("findVolunteers")
 
 // Roles reserved to members with a tag (#470).
 describe("reservedRoles", () => {
@@ -39,7 +43,7 @@ describe("parseTagList and messages", () => {
 
 describe("reservedForText", () => {
   it("names who may take a reserved role with « Étiquettes » wording, never « tags »", () => {
-    expect(reservedForText(["sécurité"])).toBe("réservé aux membres « sécurité »")
-    expect(reservedForText(["sécurité", "secouriste"])).toBe("réservé aux membres « sécurité » ou « secouriste »")
+    expect(reservedForText(tFind, ["sécurité"])).toBe("réservé aux membres « sécurité »")
+    expect(reservedForText(tFind, ["sécurité", "secouriste"])).toBe("réservé aux membres « sécurité » ou « secouriste »")
   })
 })

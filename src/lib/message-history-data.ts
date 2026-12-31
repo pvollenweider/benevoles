@@ -3,7 +3,8 @@
 
 import type { OrgScopedPrisma } from "./prisma-org"
 import { prisma } from "./prisma"
-import { deliveryOf, pushLabel, type Delivery } from "./message-history"
+import { deliveryOf, type Delivery, type PushResult } from "./message-history"
+import type { TargetedMessageTexts } from "./targeted-message"
 import { formatScheduledFor, scheduledStateLabel } from "./scheduled-message"
 
 export type MessageHistoryItem = {
@@ -15,8 +16,8 @@ export type MessageHistoryItem = {
   audienceLabel: string
   recipientCount: number
   delivery: Delivery
-  /** Push outcome (#468), null when none was asked. */
-  push: string | null
+  /** Push outcome (#468). */
+  push: PushResult
   /** Failed emails still in the outbox, so resendable (the cleanup removes them after 30 days). */
   retryable: number
   /** When it was scheduled for (#1019), if it was sent by « Programmer l'envoi ». */
@@ -41,7 +42,7 @@ export async function loadMessageHistory(db: OrgScopedPrisma, organizationId: st
   return messages.map(({ sentCount, failedCount, pushRequested, pushDevices, pushSent, pushFailed, scheduled, ...m }) => ({
     ...m,
     scheduledFor: scheduled?.scheduledFor ?? null,
-    push: pushLabel({ pushRequested, pushDevices, pushSent, pushFailed }),
+    push: { pushRequested, pushDevices, pushSent, pushFailed },
     delivery: deliveryOf({ sentCount, failedCount }, rows.filter((r) => r.targetedMessageId === m.id)),
     retryable: rows.filter((r) => r.targetedMessageId === m.id && r.status === "failed").length,
   }))
@@ -86,13 +87,13 @@ export type ScheduledMessageItem = {
  * The scheduled messages of one event (#1019) not sent yet, then the cancelled or skipped ones;
  * a sent one is listed with the messages sent. Soonest first, then most recent first.
  */
-export async function loadScheduledMessages(db: OrgScopedPrisma, eventId: string, timeZone: string, now: Date): Promise<ScheduledMessageItem[]> {
+export async function loadScheduledMessages(t: TargetedMessageTexts, db: OrgScopedPrisma, eventId: string, timeZone: string, now: Date): Promise<ScheduledMessageItem[]> {
   const rows = await db.scheduledMessage.findMany({
     where: { eventId, status: { not: "sent" } },
     orderBy: { scheduledFor: "asc" },
     select: { id: true, subject: true, message: true, audienceLabel: true, authorName: true, scheduledFor: true, status: true, skipReason: true, cancelledAt: true, cancelledByName: true },
   })
-  const fmt = (d: Date) => formatScheduledFor(d, timeZone, now)
+  const fmt = (d: Date) => formatScheduledFor(t, d, timeZone, now)
   const isOpen = (r: { status: string }) => r.status === "scheduled" || r.status === "sending"
   return [...rows.filter(isOpen), ...rows.filter((r) => !isOpen(r)).reverse()].map((r) => ({
     id: r.id,
@@ -103,6 +104,6 @@ export async function loadScheduledMessages(db: OrgScopedPrisma, eventId: string
     scheduledFor: r.scheduledFor.toISOString(),
     when: fmt(r.scheduledFor),
     pending: r.status === "scheduled",
-    state: scheduledStateLabel(r, fmt),
+    state: scheduledStateLabel(t, r, fmt),
   }))
 }

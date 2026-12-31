@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { countsToFreeze, deliveryLabel, deliveryOf } from "../message-history"
+import { textsOf } from "@/i18n/testing"
+
+const tSent = textsOf("sentMessages")
 
 // Communications history (#467): delivery survives the outbox purge.
 describe("deliveryOf", () => {
@@ -34,8 +37,8 @@ describe("countsToFreeze", () => {
 
 describe("deliveryLabel", () => {
   it("says it in words, leaving out zeros", () => {
-    expect(deliveryLabel({ sent: 12, failed: 1, pending: 2 })).toBe("12 envoyés, 1 en échec, 2 en attente")
-    expect(deliveryLabel({ sent: 1, failed: 0, pending: 0 })).toBe("1 envoyé")
-    expect(deliveryLabel({ sent: 0, failed: 0, pending: 0 })).toBe("Aucun envoi")
+    expect(deliveryLabel(tSent, { sent: 12, failed: 1, pending: 2 })).toBe("12 envoyés, 1 en échec, 2 en attente")
+    expect(deliveryLabel(tSent, { sent: 1, failed: 0, pending: 0 })).toBe("1 envoyé")
+    expect(deliveryLabel(tSent, { sent: 0, failed: 0, pending: 0 })).toBe("Aucun envoi")
   })
 })

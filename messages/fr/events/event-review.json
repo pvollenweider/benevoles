@@ -80,7 +80,17 @@
       "partlyOffHint": "Seuls partent : {list}.",
       "custom": "Rappels automatiques : {delays}",
       "customOff": "Rappels automatiques désactivés pour cet événement",
-      "customOffHint": "Aucun email automatique ne partira pour cet événement. Activez au moins un rappel dans l'onglet Messages, section Rappels."
+      "customOffHint": "Aucun email automatique ne partira pour cet événement. Activez au moins un rappel dans l'onglet Messages, section Rappels.",
+      "kinds": {
+        "j2": "Rappel J-2",
+        "j1": "Rappel J-1",
+        "dd": "Rappel du jour"
+      },
+      "before": {
+        "days": "{count} {count, plural, one {jour} other {jours}} avant",
+        "hours": "{count} {count, plural, one {heure} other {heures}} avant"
+      },
+      "and": "{first} et {last}"
     },
     "coverage": {
       "action": "Voir les créneaux incomplets",

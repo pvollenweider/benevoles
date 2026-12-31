@@ -9,7 +9,8 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getOrgContext } from "@/lib/auth-guard"
 import { loadOutbox, OUTBOX_PAGE_LIMIT } from "@/lib/outbox-data"
-import { outboxHeadline, STATE_LABELS, type OutboxRowView, type OutboxState } from "@/lib/outbox-view"
+import { MAX_ATTEMPTS } from "@/lib/notifications/types"
+import { kindLabel, outboxErrorText, outboxHeadline, type OutboxRowView, type OutboxState } from "@/lib/outbox-view"
 import { orgTimeZone } from "@/lib/time-zone"
 import OutboxRetryButton from "@/components/admin/OutboxRetryButton"
 import NotificationSettingsForm from "@/components/admin/NotificationSettingsForm"
@@ -20,6 +21,7 @@ import { parseNotificationSettings } from "@/lib/notification-settings"
 import { prisma } from "@/lib/prisma"
 import HelpLink from "@/components/admin/HelpLink"
 import FocusTargetHeading from "@/components/admin/event-nav/FocusTargetHeading"
+import { sendBatchKindLabel } from "@/lib/send-batches"
 import { loadSendBatches } from "@/lib/send-batches-data"
 import ViewTexts from "@/i18n/ViewTexts"
 
@@ -42,6 +44,7 @@ const STATE_STYLE: Record<OutboxState, string> = {
 /** Emails of the organization (#382): pending, retrying, sent, failed, with the reason and a « Renvoyer ». */
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ envoi?: string | string[] }> }) {
   const t = await getTranslations("emailSettings")
+  const tLog = await getTranslations("emailLog")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   // `?envoi=<id>`: only the emails of one batch (#1101) of this organisation; any other id is ignored.
@@ -55,7 +58,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const tz = orgTimeZone(org)
   const when = (d: Date) => dateText(d, "fr", { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
   const ofBatch = batch && {
-    kind: batch.kindLabel,
+    kind: sendBatchKindLabel(await getTranslations("sendBatches"), batch.kind),
     date: dateText(batch.createdAt, "fr", { timeZone: tz, day: "numeric", month: "long" }),
     time: dateText(batch.createdAt, "fr", { timeZone: tz, hour: "2-digit", minute: "2-digit" }),
     event: batch.eventTitle,
@@ -100,7 +103,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         {askedBatch && !batch && (
           <p className="text-sm text-gray-900 mt-1">{t("sent.unknownBatch")}</p>
         )}
-        <p className="text-sm text-gray-700 mt-1">{outboxHeadline(counts)}</p>
+        <p className="text-sm text-gray-700 mt-1">{outboxHeadline(tLog, counts)}</p>
         <p className="text-sm text-gray-600 mt-1">
           {t("sent.kept")}
           {truncated && t("sent.truncated", { count: OUTBOX_PAGE_LIMIT })}
@@ -110,7 +113,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {order.map((s) => (
           <div key={s} className="bg-white border border-gray-200 rounded-xl px-4 py-3">
-            <dt className="text-xs text-gray-600">{STATE_LABELS[s]}</dt>
+            <dt className="text-xs text-gray-600">{tLog(`states.${s}`)}</dt>
             <dd className="text-xl font-semibold text-gray-900 tabular-nums">{counts[s]}</dd>
           </div>
         ))}
@@ -144,21 +147,22 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
 function Row({ r, when }: { r: OutboxRowView; when: (d: Date) => string }) {
   const t = useTranslations("emailSettings")
+  const tLog = useTranslations("emailLog")
   return (
     <tr>
       <td className="px-4 py-2 whitespace-nowrap text-gray-700 tabular-nums align-top">{when(r.createdAt)}</td>
-      <td className="px-4 py-2 text-gray-900 align-top">{r.kindLabel}</td>
+      <td className="px-4 py-2 text-gray-900 align-top">{kindLabel(tLog, r.kind)}</td>
       <td className="px-4 py-2 text-gray-800 align-top break-all">{r.recipient}</td>
       <td className="px-4 py-2 align-top">
-        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATE_STYLE[r.state]}`}>{r.stateLabel}</span>
-        {r.attemptsLabel && <span className="block text-xs text-gray-600 mt-0.5">{r.attemptsLabel}</span>}
+        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATE_STYLE[r.state]}`}>{tLog(`states.${r.state}`)}</span>
+        {r.attempt !== null && <span className="block text-xs text-gray-600 mt-0.5">{tLog("attempt", { number: String(r.attempt), max: String(MAX_ATTEMPTS) })}</span>}
       </td>
       <td className="px-4 py-2 text-gray-700 align-top">
         {r.state === "sent" && r.sentAt && <span className="block">{t("sent.sentAt", { time: when(r.sentAt) })}</span>}
         {r.nextAttemptAt && <span className="block">{t("sent.nextAttempt", { time: when(r.nextAttemptAt) })}</span>}
-        {r.lastError && (r.lastErrorIsCancellation
-          ? <span className="block text-xs text-gray-700 mt-0.5 break-words">{r.lastError}</span>
-          : <span className="block text-xs text-red-800 mt-0.5 break-words">{t("sent.error", { error: r.lastError })}</span>)}
+        {r.error && (r.errorIsCancellation
+          ? <span className="block text-xs text-gray-700 mt-0.5 break-words">{outboxErrorText(tLog, r.error)}</span>
+          : <span className="block text-xs text-red-800 mt-0.5 break-words">{t("sent.error", { error: outboxErrorText(tLog, r.error) })}</span>)}
         <span className="block mt-1"><OutboxRetryButton id={r.id} recipient={r.recipient} canRetry={r.canRetry} /></span>
       </td>
     </tr>

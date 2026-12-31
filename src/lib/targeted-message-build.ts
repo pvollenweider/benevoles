@@ -4,6 +4,7 @@
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { NotificationPayload } from "./notifications/types"
 import { fmtRange } from "./gantt-utils"
+import { frenchTargetedMessage } from "./targeted-message-answer"
 import { audienceLabel, countDeclinedExcluded, selectInvitedWithoutShift, selectRecipients, type Audience } from "./targeted-message"
 import { linkToken, registrationToken } from "./token-vault"
 import { renderVariables, type VariableContext } from "./message-template"
@@ -113,7 +114,7 @@ export async function buildTargetedMessage(
   const shiftName = audience.kind === "shift"
     ? (() => { const s = regs.find((r) => r.shiftId === audience.shiftId)?.shift; return s ? `${s.label} (${fmtDate(s.date)}, ${fmtRange(s.startTime, s.endTime)})` : undefined })()
     : undefined
-  const label = audienceLabel(audience, shiftName, sectorName)
+  const label = audienceLabel(frenchTargetedMessage, audience, shiftName, sectorName)
   const roleOfAudience = audience.kind === "role" ? audience.roleName : audience.kind === "shift" ? regs.find((x) => x.shiftId === audience.shiftId)?.shift.roleName : undefined
   const vars = (r: Target) => ({ prénom: r.firstName, événement: event.title, poste: roleOfAudience, créneau: shiftName })
 

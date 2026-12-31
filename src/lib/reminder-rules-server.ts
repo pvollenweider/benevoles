@@ -30,8 +30,10 @@ import {
   rescheduleQueuedOccurrences,
   type ReminderRuleInput,
   triggeredCustomReminders,
+  reminderRuleProblemText,
   validateReminderRules,
 } from "./reminder-rules"
+import { frenchReminders } from "./reminders-answer"
 import { enqueueNotifications } from "./notifications/outbox"
 import { reportError } from "./report-error"
 import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
@@ -343,7 +345,7 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
       // Defensive: a row written outside the future admin API must not send a nonsensical delay.
       const validation = validateReminderRules(rules)
       if (!validation.ok) {
-        reportError("reminders.custom.invalid_rule")(new Error(`Événement ${event.id} : ${validation.error}`))
+        reportError("reminders.custom.invalid_rule")(new Error(`Événement ${event.id} : ${reminderRuleProblemText(frenchReminders, validation.problem)}`))
         continue
       }
       run.rules += validation.rules.length

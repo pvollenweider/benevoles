@@ -9,11 +9,10 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
 import {
-  candidateReasons, checkAllSelectable, exclusionSentence, findCandidates, placesLeftLabel, registeredOnLocalDay, shiftDay, shiftHours, shiftName,
+  candidateReasons, checkAllSelectable, exclusionSentence, findCandidates, placesLeftLabel, registeredOnLocalDay, reservedForText, shiftDay, shiftHours, shiftName,
   OPEN_SHIFTS_MAX_RECIPIENTS, OPEN_SHIFTS_NOTE_MAX,
   type AbsenceRef, type EventShiftRef, type InviteRef, type LiveRegistration, type OpenShift, type PoolMember,
 } from "@/lib/open-shifts"
-import { reservedForText } from "@/lib/role-reservation"
 import type { ShiftDeclineRef } from "@/lib/shift-declines"
 
 const NO_ABSENCES: AbsenceRef[] = []
@@ -105,7 +104,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
   const q = fold(search.trim())
   const listed = q ? view.candidates.filter((c) => fold(`${c.member.firstName} ${c.member.lastName}`).includes(q)) : view.candidates
   const chosen = all.candidates.filter((c) => c.selectable && selected.has(c.member.id))
-  const excludedText = exclusionSentence(view.excluded)
+  const excludedText = exclusionSentence(t, view.excluded)
   const tooMany = chosen.length > OPEN_SHIFTS_MAX_RECIPIENTS
   const canPreview = chosenShifts.length > 0 && chosen.length > 0 && !tooMany
   const selectableListed = listed.filter((c) => c.selectable)
@@ -214,11 +213,11 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
           <ul role="list" className="space-y-1">
             {shifts.map((s) => (
               <li key={s.id} className="text-sm">
-                <p className="font-medium text-gray-900">{shiftName(s)}, {shiftDay(s.date, "short")}, {shiftHours(s)}</p>
+                <p className="font-medium text-gray-900">{shiftName(s)}, {shiftDay(s.date, "short")}, {shiftHours(t, s)}</p>
                 <p className="text-gray-700">
-                  {placesLeftLabel(s.placesLeft)}
+                  {placesLeftLabel(t, s.placesLeft)}
                   {s.staffingState && <>, <span aria-hidden="true">{s.staffingState}</span><span className="sr-only">{s.spokenStaffingState ?? s.staffingState}</span></>}
-                  {(s.reservedTags ?? []).length > 0 && `, ${reservedForText(s.reservedTags!)}`}
+                  {(s.reservedTags ?? []).length > 0 && `, ${reservedForText(t, s.reservedTags!)}`}
                 </p>
               </li>
             ))}
@@ -237,11 +236,11 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                   className="mt-0.5 h-6 w-6 shrink-0 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
                 />
                 <div className="min-w-0 text-sm">
-                  <label htmlFor={`${id}-shift-${s.id}`} className="font-medium text-gray-900">{shiftName(s)}, {shiftDay(s.date, "short")}, {shiftHours(s)}</label>
+                  <label htmlFor={`${id}-shift-${s.id}`} className="font-medium text-gray-900">{shiftName(s)}, {shiftDay(s.date, "short")}, {shiftHours(t, s)}</label>
                   <p id={`${id}-shift-${s.id}-detail`} className="text-gray-700">
-                    {placesLeftLabel(s.placesLeft)}
+                    {placesLeftLabel(t, s.placesLeft)}
                     {s.staffingState && <>, <span aria-hidden="true">{s.staffingState}</span><span className="sr-only">{s.spokenStaffingState ?? s.staffingState}</span></>}
-                    {(s.reservedTags ?? []).length > 0 && `, ${reservedForText(s.reservedTags!)}`}
+                    {(s.reservedTags ?? []).length > 0 && `, ${reservedForText(t, s.reservedTags!)}`}
                   </p>
                 </div>
               </li>
@@ -306,7 +305,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                 {listed.map((c) => {
                   const cb = `${id}-m-${c.member.id}`
                   const overlap = c.fits.some((f) => f.status === "overlap")
-                  const reasons = candidateReasons(c, chosenShifts, timeZone)
+                  const reasons = candidateReasons(t, c, chosenShifts, timeZone)
                   return (
                     <li key={c.member.id} className={`flex items-start gap-3 px-4 py-3 ${c.selectable ? "" : "bg-gray-50"}`}>
                       <input

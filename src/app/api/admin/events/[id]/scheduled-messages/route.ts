@@ -9,6 +9,7 @@ import { rateLimit } from "@/lib/rate-limit"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
 import { buildTargetedMessage, sectorAudienceAvailable, SECTOR_AUDIENCE_NOT_FOUND } from "@/lib/targeted-message-build"
+import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
 import { sendProblems } from "@/lib/message-template"
 import { formatScheduledFor, scheduledInstant, scheduleProblem, scheduleSchema } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const timeZone = orgTimeZone(event.organization)
   const now = new Date()
-  const problem = scheduleProblem({ date, time }, timeZone, now)
+  const problem = scheduleProblem(frenchTargetedMessage, { date, time }, timeZone, now)
   if (problem) return NextResponse.json({ error: problem.message, field: problem.field }, { status: 400 })
 
   if (audience.kind === "shift") {
@@ -87,7 +88,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     throw error
   }
 
-  const when = `${formatScheduledFor(scheduledFor, timeZone, now)} (${timeZone})`
+  const when = `${formatScheduledFor(frenchTargetedMessage, scheduledFor, timeZone, now)} (${timeZone})`
   await logEvent({
     eventId: id,
     actor: adminActor(guard.session),

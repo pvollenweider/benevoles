@@ -9,7 +9,7 @@ import { env, releaseCheckEnabled } from "./env"
 import { outboxHealth } from "./notifications/outbox"
 import { JOBS, loadJobRuns, type JobName } from "./job-runs"
 import {
-  assessConfig, assessDatabase, assessDeferredBounces, assessPendingSpaces, assessJob, assessMigrations, assessOutbox, assessReleaseCheck, assessRestoreTest, assessVisitorAddress, type HealthItem, type MigrationFacts,
+  assessConfig, assessDatabase, assessDeferredBounces, assessPendingSpaces, assessJob, assessMigrations, assessOutbox, assessReleaseCheck, assessRestoreTest, assessVisitorAddress, type HealthItem, type HealthTexts, type MigrationFacts,
 } from "./health-view"
 import { bounceMailboxConfigured } from "./bounce-mailbox-config"
 import { isNewerVersion } from "./release-check"
@@ -22,7 +22,7 @@ import pkg from "../../package.json"
  * probe (the database first of all) doesn't hide the others. `visitorAddress` is the address of
  * the person reading the page, as the reverse proxy passes it on; it is shown to them only.
  */
-export async function loadHealth(visitorAddress: string, now: Date = new Date()) {
+export async function loadHealth(t: HealthTexts, visitorAddress: string, now: Date = new Date()) {
   // The resource probe reads cgroup files and samples the event loop; it runs beside the first
   // database probe and never fails the page (missing files → « non disponible »).
   const [database, server] = await Promise.all([probeDatabase(), loadServerMetrics().catch(() => null)])
@@ -39,15 +39,16 @@ export async function loadHealth(visitorAddress: string, now: Date = new Date())
 
   const jobs: HealthItem[] = (Object.keys(JOBS) as JobName[])
     .filter((j) => j !== "restore-test" && j !== "bounces")
-    .map((j) => assessJob(JOBS[j].label, runs[j] ?? null, now, JOBS[j].maxAgeHours))
-  jobs.push(assessRestoreTest(runs["restore-test"] ?? null, now))
+    .map((j) => assessJob(t, j, runs[j] ?? null, now, JOBS[j].maxAgeHours))
+  jobs.push(assessRestoreTest(t, runs["restore-test"] ?? null, now))
 
   const version = pkg.version as string
   const items: HealthItem[] = [
-    assessDatabase(database),
-    outbox ? assessOutbox(outbox) : { id: "outbox", label: "File d'envoi des emails", level: "unknown", detail: "Non lue." },
-    assessDeferredBounces({ configured: bounceMailboxConfigured(), run: runs.bounces ?? null }, now),
+    assessDatabase(t, database),
+    outbox ? assessOutbox(t, outbox) : { id: "outbox", label: t("outbox.label"), level: "unknown", detail: t("outbox.notRead") },
+    assessDeferredBounces(t, { configured: bounceMailboxConfigured(), run: runs.bounces ?? null }, now),
     assessReleaseCheck(
+      t,
       {
         enabled: releaseCheckEnabled(),
         latestVersion: releaseState?.latestVersion ?? null,
@@ -57,18 +58,18 @@ export async function loadHealth(visitorAddress: string, now: Date = new Date())
       version,
       now,
     ),
-    pending ? assessPendingSpaces(pending.map((o) => o.createdAt), now) : { id: "pending-spaces", label: "Espaces en attente de validation", level: "unknown", detail: "Non lus." },
+    pending ? assessPendingSpaces(t, pending.map((o) => o.createdAt), now) : { id: "pending-spaces", label: t("spaces.label"), level: "unknown", detail: t("spaces.notRead") },
     ...jobs,
-    migrations ? assessMigrations(migrations) : { id: "migrations", label: "Migrations de la base", level: "unknown", detail: "Non lues." },
-    ...assessConfig({
+    migrations ? assessMigrations(t, migrations) : { id: "migrations", label: t("migrations.label"), level: "unknown", detail: t("migrations.notRead") },
+    ...assessConfig(t, {
       smtp: !!process.env.SMTP_HOST,
       push: !!(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
       cronSecret: !!env.CRON_SECRET,
       tokenEncryption: !!env.TOKEN_ENCRYPTION_KEY?.trim(),
       sentry: !!process.env.NEXT_PUBLIC_SENTRY_DSN,
     }),
-    assessVisitorAddress(visitorAddress),
-    ...assessServerMetrics(server ?? FAILED_SERVER_METRICS),
+    assessVisitorAddress(t, visitorAddress),
+    ...assessServerMetrics(t, server ?? FAILED_SERVER_METRICS),
   ]
   return { items, version, gitSha: env.GIT_SHA ?? null, migrations, checkedAt: now }
 }

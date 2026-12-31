@@ -14,6 +14,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { loadAdminEmails } from "@/lib/admin-emails-data"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
+import { textsOf } from "@/i18n/testing"
+
+const tLog = textsOf("emailLog")
 
 const url = process.env.DATABASE_URL
 const tag = `int-admin-emails-${Date.now()}`
@@ -63,7 +66,7 @@ describe.skipIf(!url || APP_TIME_ZONE !== "Europe/Zurich")("administrator emails
   })
 
   it("groups by Zurich day and kind, counts outcomes, and applies the window and filters", async () => {
-    expect(await loadAdminEmails({ organizationId, now })).toEqual({
+    expect(await loadAdminEmails(tLog, { organizationId, now })).toEqual({
       rows: [
         { day: "2026-04-11", kind: "admin_notification", kindLabel: "Notification à l'équipe", accepted: 1, failed: 0 },
         { day: "2026-04-10", kind: "admin_notification", kindLabel: "Notification à l'équipe", accepted: 1, failed: 0 },

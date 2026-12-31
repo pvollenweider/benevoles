@@ -3,7 +3,7 @@
 
 import { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
-import { batchDelivery, batchDeliveryLabel, heldSentence, sendBatchKindLabel, type BatchDelivery } from "./send-batches"
+import { batchDelivery, type BatchDelivery } from "./send-batches"
 
 /** How many batches a list shows at most (the Communication tab says so when it is reached). */
 export const SEND_BATCH_LIST_LIMIT = 50
@@ -11,17 +11,14 @@ export const SEND_BATCH_LIST_LIMIT = 50
 export type SendBatchView = {
   id: string
   kind: string
-  kindLabel: string
   eventId: string
   eventTitle: string
   createdAt: Date
-  /** Who sent it (who scheduled it, for a scheduled message), read now: a removed account says so. */
-  actorLabel: string
+  /** Who sent it (who scheduled it, for a scheduled message), read now: null when not known, or when the account is gone. */
+  actorName: string | null
+  /** The account that sent it was removed since. */
+  actorDeleted: boolean
   delivery: BatchDelivery
-  /** « 118 envoyés, 1 en échec, 2 en attente ». */
-  deliveryLabel: string
-  /** The sentence when a sending limit delayed part of it, or null. */
-  heldSentence: string | null
   /** The message history row (#467) for a message kind, while it exists. */
   targetedMessageId: string | null
   /** Failed emails of the batch still in the outbox: « Emails envoyés » can show them (30 days). */
@@ -29,9 +26,6 @@ export type SendBatchView = {
   /** Any email of the batch still in the outbox, whatever its state. */
   inOutbox: number
 }
-
-const actorLabelOf = (actorId: string | null, names: Map<string, string>) =>
-  actorId ? (names.get(actorId) ?? "Un organisateur (compte supprimé)") : "Un organisateur"
 
 /**
  * The batches of one organisation (#1101), newest first: of one event, or the given ids (the
@@ -83,14 +77,12 @@ export async function loadSendBatches(
     return {
       id: b.id,
       kind: b.kind,
-      kindLabel: sendBatchKindLabel(b.kind),
       eventId: b.eventId,
       eventTitle: b.event.title,
       createdAt: b.createdAt,
-      actorLabel: actorLabelOf(b.actorId, names),
+      actorName: (b.actorId && names.get(b.actorId)) ?? null,
+      actorDeleted: !!b.actorId && !names.has(b.actorId),
       delivery,
-      deliveryLabel: batchDeliveryLabel(delivery),
-      heldSentence: heldSentence(delivery),
       targetedMessageId: b.targetedMessageId,
       failedInOutbox: live.filter((r) => r.status === "failed").length,
       inOutbox: live.length,

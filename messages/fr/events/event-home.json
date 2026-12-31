@@ -66,7 +66,16 @@
     "open": "Ouvrir les messages",
     "openWhat": ": écrire aux bénévoles, rappels et messages envoyés.",
     "afterPublication": "Ils ne partent qu'une fois l'événement publié.",
-    "sent": "« {subject} », le {day}, à {count} {count, plural, one {personne} other {personnes}}."
+    "sent": "« {subject} », le {day}, à {count} {count, plural, one {personne} other {personnes}}.",
+    "kinds": {
+      "j2": "Rappel J-2",
+      "j1": "Rappel J-1",
+      "dd": "Rappel du jour"
+    },
+    "before": {
+      "days": "{count} {count, plural, one {jour} other {jours}} avant",
+      "hours": "{count} {count, plural, one {heure} other {heures}} avant"
+    }
   },
   "places": "{confirmed} {confirmed, plural, one {personne confirmée} other {personnes confirmées}}{unconfirmed, plural, =0 {} one {, {unconfirmed} place en attente de confirmation par email} other {, {unconfirmed} places en attente de confirmation par email}}{requested, plural, =0 {} one {, {requested} demande à traiter} other {, {requested} demandes à traiter}}, {left, plural, =0 {plus aucune place libre} one {{left} place encore libre} other {{left} places encore libres}}."
 }

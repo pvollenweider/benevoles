@@ -632,7 +632,7 @@ export default function RegistrationsManager({ eventId, initialRegistrations, sh
           href={messagePageHref(eventId, { shiftId: shiftFilter, roleName: roleFilter, sector: sectorFilter?.value })}
           className="border border-gray-300 text-gray-800 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {shiftFilter ? t("write.shift") : roleFilter ? t("write.poste") : sectorFilter ? writeToSectorLabel(sectorFilter) : t("write.all")}
+          {shiftFilter ? t("write.shift") : roleFilter ? t("write.poste") : sectorFilter ? writeToSectorLabel(t, sectorFilter) : t("write.all")}
         </Link>
         <button
           ref={addButtonRef}

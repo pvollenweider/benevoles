@@ -5,7 +5,7 @@
 
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
-import { REMINDER_LABELS, type NotificationSettings, type ReminderKey } from "@/lib/notification-settings"
+import { REMINDER_KEYS, type NotificationSettings, type ReminderKey } from "@/lib/notification-settings"
 import { looksLikeEmail } from "@/lib/email-format"
 
 type Props = { initialSettings: NotificationSettings; initialReplyTo: string | null; adminEmail: string | null }
@@ -93,12 +93,12 @@ export default function NotificationSettingsForm({ initialSettings, initialReply
       <fieldset className="space-y-2">
         <legend className="text-sm text-gray-800 mb-1">{t("reminders.title")}</legend>
         <p id={`${id}-reminders-note`} className="text-xs text-gray-600 pb-1">{t("reminders.hint")}</p>
-        {(Object.keys(REMINDER_LABELS) as ReminderKey[]).map((k) => (
+        {REMINDER_KEYS.map((k) => (
           <div key={k} className="flex items-start gap-3">
             <input id={`${id}-${k}`} type="checkbox" checked={settings.reminders[k]} onChange={() => toggle(k)} aria-describedby={`${id}-${k}-help ${id}-reminders-note`} className={checkboxClass} />
             <div>
-              <label htmlFor={`${id}-${k}`} className="text-sm font-medium text-gray-800">{REMINDER_LABELS[k].label}</label>
-              <p id={`${id}-${k}-help`} className="text-xs text-gray-600">{REMINDER_LABELS[k].help}</p>
+              <label htmlFor={`${id}-${k}`} className="text-sm font-medium text-gray-800">{t(`reminders.${k}.label`)}</label>
+              <p id={`${id}-${k}-help`} className="text-xs text-gray-600">{t(`reminders.${k}.help`)}</p>
             </div>
           </div>
         ))}

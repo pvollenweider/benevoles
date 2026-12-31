@@ -4,6 +4,7 @@
 import { prisma } from "@/lib/prisma"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { RETENTION_DAYS } from "@/lib/retention"
+import type { EmailLogTexts } from "@/lib/outbox-view"
 import { ADMIN_EMAIL_KINDS, adminEmailsWindowStart, groupAdminEmailCounts, type AdminEmailsView } from "@/lib/admin-emails-view"
 
 /**
@@ -12,7 +13,7 @@ import { ADMIN_EMAIL_KINDS, adminEmailsWindowStart, groupAdminEmailCounts, type 
  * outcome, so the page never loads thousands of rows to count them. The organisation filter is
  * always applied, and only the kinds addressed to administrators are read.
  */
-export async function loadAdminEmails(opts: { organizationId: string; now?: Date }): Promise<AdminEmailsView> {
+export async function loadAdminEmails(t: EmailLogTexts, opts: { organizationId: string; now?: Date }): Promise<AdminEmailsView> {
   // Whole oldest day: local midnight, not the exact instant of `now - 30 days`.
   const since = adminEmailsWindowStart(opts.now ?? new Date(), RETENTION_DAYS.deliveryOutcome)
   // Prisma stores createdAt as a timestamp WITHOUT time zone holding UTC (prisma/migrations):
@@ -31,5 +32,5 @@ export async function loadAdminEmails(opts: { organizationId: string; now?: Date
       AND "kind" = ANY(${[...ADMIN_EMAIL_KINDS]}::text[])
     GROUP BY 1, 2, 3
   `
-  return groupAdminEmailCounts(rows)
+  return groupAdminEmailCounts(t, rows)
 }

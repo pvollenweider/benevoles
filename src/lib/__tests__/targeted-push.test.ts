@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest"
 import { messagePushPayload, PUSH_BODY_MAX, PUSH_TITLE_MAX } from "../targeted-message"
 import { pushLabel } from "../message-history"
+import { textsOf } from "@/i18n/testing"
+
+const tSent = textsOf("sentMessages")
 
 // Push with a targeted message (#468).
 describe("messagePushPayload", () => {
@@ -19,9 +22,9 @@ describe("messagePushPayload", () => {
 describe("pushLabel", () => {
   const base = { pushRequested: true, pushDevices: 5, pushSent: 0, pushFailed: 0 }
   it("says the push outcome apart from the emails, in words", () => {
-    expect(pushLabel({ ...base, pushRequested: false })).toBeNull()
-    expect(pushLabel({ ...base, pushDevices: 0 })).toBe("Notification demandée, mais aucun appareil abonné.")
-    expect(pushLabel({ ...base, pushSent: 4, pushFailed: 1 })).toBe("5 appareils : notification 4 envoyées, 1 en échec")
-    expect(pushLabel({ ...base, pushSent: 1 })).toBe("5 appareils : notification 1 envoyée, 4 en cours")
+    expect(pushLabel(tSent, { ...base, pushRequested: false })).toBeNull()
+    expect(pushLabel(tSent, { ...base, pushDevices: 0 })).toBe("Notification demandée, mais aucun appareil abonné.")
+    expect(pushLabel(tSent, { ...base, pushSent: 4, pushFailed: 1 })).toBe("5 appareils : notification 4 envoyées, 1 en échec")
+    expect(pushLabel(tSent, { ...base, pushSent: 1 })).toBe("5 appareils : notification 1 envoyée, 4 en cours")
   })
 })

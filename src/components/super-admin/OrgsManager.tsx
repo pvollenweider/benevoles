@@ -16,7 +16,7 @@ import { ORG_SORT_LABELS, ORG_STATE_LABELS, orgSortKey, orgState, type OrgSortCo
 import { nextSort, sortAnnouncement, sortParam, sortRows, urlWithSort, type SortState } from "@/lib/table-sort"
 import { ORG_ACTIVITY_FILTER_HREF, type EventActivityTone } from "@/lib/org-list-activity"
 import LimitHitsList from "@/components/super-admin/LimitHitsList"
-import { LIMIT_HITS_ANCHOR, LIMIT_HITS_DAYS, TRUNCATED_SENTENCE, type OrgLimitHits } from "@/lib/limit-hits-view"
+import { LIMIT_HITS_ANCHOR, LIMIT_HITS_DAYS, type OrgLimitHits } from "@/lib/limit-hits-view"
 
 type OrgCount = {
   events: number
@@ -186,7 +186,7 @@ export default function OrgsManager({ initialOrgs, initialSort = { col: null, di
         <section aria-labelledby="send-limit-hits-heading" className="bg-white border border-gray-200 rounded-xl p-4">
           <h2 id="send-limit-hits-heading" className="text-base font-semibold text-gray-900">{tLimits("title")}</h2>
           <p className="text-sm text-gray-700 mt-0.5 mb-3">
-            {tLimits("intro", { days: LIMIT_HITS_DAYS, zone: limitHitsZone })}{limitHitsTruncated && ` ${TRUNCATED_SENTENCE}`}
+            {tLimits("intro", { days: LIMIT_HITS_DAYS, zone: limitHitsZone })}{limitHitsTruncated && ` ${tLimits("truncated")}`}
           </p>
           <LimitHitsList groups={limitHits} />
         </section>

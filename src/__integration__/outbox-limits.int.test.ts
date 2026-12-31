@@ -13,6 +13,10 @@ vi.mock("next/server", () => ({ after: vi.fn() }))
 import { prisma } from "@/lib/prisma"
 import { deliverOutbox, enqueueNotifications } from "@/lib/notifications/outbox"
 import { loadLimitHits } from "@/lib/limit-hits-data"
+import { textsOf } from "@/i18n/testing"
+
+const tLog = textsOf("emailLog")
+const tLimits = textsOf("operatorLimits")
 
 const url = process.env.DATABASE_URL
 const tag = `int-limits-${Date.now()}`
@@ -55,7 +59,7 @@ describe.skipIf(!url)("outbox and sending limits on Postgres (#810)", () => {
     expect(held.every((r) => r.lastHeldAt !== null)).toBe(true)
     const hits = await prisma.emailLimitHit.findMany({ where: { organizationId: orgId } })
     expect(hits).toMatchObject([{ limit: "org_per_minute", kind: "registration_confirmation", heldCount: 2, refusedCount: 0 }])
-    let [view] = (await loadLimitHits({ organizationId: orgId, now })).groups
+    let [view] = (await loadLimitHits(tLimits, tLog, { organizationId: orgId, now })).groups
     expect(view).toMatchObject({ key: orgId, stillHeld: 2, queueStatus: "2 emails retenus encore en attente" })
 
     // Held again within the same hour (a retry still over the limit): not counted twice.
@@ -68,7 +72,7 @@ describe.skipIf(!url)("outbox and sending limits on Postgres (#810)", () => {
     process.env.EMAIL_LIMIT_ORG_PER_MINUTE = "10"
     const later = new Date(Date.now() + 10 * 60_000)
     expect((await deliverOutbox({ ids, now: later })).sent).toBe(2)
-    ;[view] = (await loadLimitHits({ organizationId: orgId, now: later })).groups
+    ;[view] = (await loadLimitHits(tLimits, tLog, { organizationId: orgId, now: later })).groups
     expect(view).toMatchObject({ stillHeld: 0, queueStatus: "Plus aucun email retenu en attente" })
   })
 
