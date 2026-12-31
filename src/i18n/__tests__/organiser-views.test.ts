@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest"
 import { SHARED_ORGANISER_VIEWS } from "../ViewTexts"
 import { eventsViews } from "../domains/events"
 import { planningViews } from "../domains/planning"
+import { registrationsViews } from "../domains/registrations"
 import { workspaceViews } from "../domains/workspace"
 import { organiserViews } from "../messages"
 
@@ -14,7 +15,7 @@ import { organiserViews } from "../messages"
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
-const domains: Record<string, Record<string, object>> = { events: eventsViews, planning: planningViews, workspace: workspaceViews }
+const domains: Record<string, Record<string, object>> = { events: eventsViews, planning: planningViews, registrations: registrationsViews, workspace: workspaceViews }
 const views = Object.keys(organiserViews)
 const source = new Map<string, string>()
 const read = (file: string) => { if (!source.has(file)) source.set(file, readFileSync(file, "utf8")); return source.get(file)! }
@@ -85,9 +86,9 @@ describe("the text files", () => {
       for (const [view, texts] of Object.entries(given)) expect((organiserViews as Record<string, object>)[view], view).toBe(texts)
     }
   })
-  it("of the organisers say « vous »: only the default message to a volunteer says « tu »", () => {
+  it("of the organisers say « vous »: only the default message to a volunteer and one sentence of the team tasks say « tu »", () => {
     const flat = (o: object, path: string): [string, string][] => Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[`${path}${k}`, v] as [string, string]] : flat(v, `${path}${k}.`)))
     const familiar = flat(organiserViews, "").filter(([, text]) => /(?<!\p{L})(tu|toi|ton|ta|tes|t')(?!\p{L})/iu.test(text))
-    expect(familiar.map(([key]) => key)).toEqual(["eventForm.defaultConfirmation"])
+    expect(familiar.map(([key]) => key)).toEqual(["eventForm.defaultConfirmation", "dayOf.tasks.opens"])
   })
 })

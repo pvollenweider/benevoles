@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 
 // « Passations de séries » (#1923, lot 5d-4): buttons named by people and slot, the dialog's
 // lead names them, after a decision focus on the heading and the result said (an alert when

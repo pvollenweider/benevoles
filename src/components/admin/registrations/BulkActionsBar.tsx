@@ -45,6 +45,7 @@ export default function BulkActionsBar({
   selectedCount, toCheckInCount, toUndoCount, toMarkAbsentCount, toUndoAbsentCount, toMarkLeftEarlyCount, toUndoLeftEarlyCount, toMarkOutsideCount, toUnmarkOutsideCount, activeCount, noneWithEmail, noActiveWithEmail, busy,
   onPresence, onAbsence, onDeparture, onOutsideVolunteering, onMakeResponsible, onResendLink, onCancelRegistrations, onClearSelection,
 }: Props) {
+  const t = useTranslations("registrationList")
   // Inert buttons stay focusable (aria-disabled, not disabled): a request starting under the
   // focus does not drop it to the page.
   const noUndo = busy
@@ -52,9 +53,9 @@ export default function BulkActionsBar({
   const noResend = busy || noActiveWithEmail
   const noCancel = busy || activeCount === 0
   return (
-    <div role="group" aria-label="Actions sur la sélection" className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex-wrap">
+    <div role="group" aria-label={t("bulk.title")} className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex-wrap">
       <span className="text-sm text-blue-900 font-medium">
-        {selectedCount} sélectionnée{selectedCount > 1 ? "s" : ""}
+        {t("bulk.selected", { count: selectedCount })}
       </span>
       <button
         type="button"
@@ -62,7 +63,7 @@ export default function BulkActionsBar({
         aria-disabled={busy || toCheckInCount === 0}
         className={`text-xs text-green-800 border border-green-300 bg-white px-3 py-1.5 rounded-full hover:bg-green-50 transition-colors ${busy || toCheckInCount === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
       >
-        {`Marquer présent${toCheckInCount > 1 ? "s" : ""} (${toCheckInCount})`}
+        {t("bulk.present", { count: toCheckInCount })}
       </button>
       {toUndoCount > 0 && (
         <button
@@ -71,7 +72,7 @@ export default function BulkActionsBar({
           aria-disabled={noUndo}
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${noUndo ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {`Annuler la présence (${toUndoCount})`}
+          {t("bulk.undoPresent", { count: toUndoCount })}
         </button>
       )}
       <button
@@ -80,7 +81,7 @@ export default function BulkActionsBar({
         aria-disabled={busy || toMarkAbsentCount === 0}
         className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${busy || toMarkAbsentCount === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
       >
-        {`Marquer absent${toMarkAbsentCount > 1 ? "s" : ""} (${toMarkAbsentCount})`}
+        {t("bulk.absent", { count: toMarkAbsentCount })}
       </button>
       {toUndoAbsentCount > 0 && (
         <button
@@ -89,7 +90,7 @@ export default function BulkActionsBar({
           aria-disabled={noUndo}
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${noUndo ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {`Annuler l'absence (${toUndoAbsentCount})`}
+          {t("bulk.undoAbsent", { count: toUndoAbsentCount })}
         </button>
       )}
       {/* Departures (#1141): the pair stays adjacent, after the absence pair and before the other
@@ -101,7 +102,7 @@ export default function BulkActionsBar({
           aria-disabled={busy || toMarkLeftEarlyCount === 0}
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${busy || toMarkLeftEarlyCount === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {`Marquer parti${toMarkLeftEarlyCount > 1 ? "s" : ""} avant la fin (${toMarkLeftEarlyCount})`}
+          {t("bulk.leftEarly", { count: toMarkLeftEarlyCount })}
         </button>
       )}
       {toUndoLeftEarlyCount > 0 && (
@@ -111,7 +112,7 @@ export default function BulkActionsBar({
           aria-disabled={noUndo}
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${noUndo ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {`Annuler le départ (${toUndoLeftEarlyCount})`}
+          {t("bulk.undoLeftEarly", { count: toUndoLeftEarlyCount })}
         </button>
       )}
       {/* Outside volunteering (#1929): each button acts on its own part of a mixed selection. */}
@@ -122,7 +123,7 @@ export default function BulkActionsBar({
           aria-disabled={busy}
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${busy ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {`Marquer hors bénévolat (${toMarkOutsideCount})`}
+          {t("bulk.outside", { count: toMarkOutsideCount })}
         </button>
       )}
       {toUnmarkOutsideCount > 0 && (
@@ -132,7 +133,7 @@ export default function BulkActionsBar({
           aria-disabled={busy}
           className={`text-xs text-gray-700 border border-gray-300 bg-white px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors ${busy ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          {`Compter comme bénévolat (${toUnmarkOutsideCount})`}
+          {t("bulk.undoOutside", { count: toUnmarkOutsideCount })}
         </button>
       )}
       <button
@@ -141,7 +142,7 @@ export default function BulkActionsBar({
         aria-disabled={noLeader}
         className={`text-xs text-blue-700 border border-blue-300 bg-white px-3 py-1.5 rounded-full hover:bg-blue-50 transition-colors ${noLeader ? "opacity-50 cursor-not-allowed" : ""}`}
       >
-        Rendre responsable
+        {t("bulk.leader")}
       </button>
       <button
         type="button"
@@ -149,7 +150,7 @@ export default function BulkActionsBar({
         aria-disabled={noResend}
         className={`text-xs text-blue-700 border border-blue-300 bg-white px-3 py-1.5 rounded-full hover:bg-blue-50 transition-colors ${noResend ? "opacity-50 cursor-not-allowed" : ""}`}
       >
-        Renvoyer le lien
+        {t("bulk.resend")}
       </button>
       <button
         type="button"
@@ -157,15 +158,16 @@ export default function BulkActionsBar({
         aria-disabled={noCancel}
         className={`text-xs text-red-600 border border-red-300 bg-white px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors ${noCancel ? "opacity-50 cursor-not-allowed" : ""}`}
       >
-        {`Retirer de leur créneau (${activeCount})`}
+        {t("bulk.remove", { count: activeCount })}
       </button>
       <button
         type="button"
         onClick={onClearSelection}
         className="text-xs text-blue-600 hover:text-blue-800 ml-auto"
       >
-        Désélectionner
+        {t("bulk.clear")}
       </button>
     </div>
   )
-}
+}import { useTranslations } from "next-intl"
+

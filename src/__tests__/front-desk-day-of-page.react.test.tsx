@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 import path from "node:path"
 import fs from "node:fs"
 
@@ -12,6 +12,8 @@ const auth = vi.hoisted(() => vi.fn())
 vi.mock("@/auth", () => ({ auth }))
 const nav = vi.hoisted(() => ({ redirect: vi.fn((url: string) => { throw new Error(`NEXT_REDIRECT:${url}`) }) }))
 vi.mock("next/navigation", () => ({ redirect: nav.redirect, usePathname: () => "/admin/front-desk/events/evt-fete" }))
+vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchServer)
+vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }))
 
 type Row = Record<string, unknown>

@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { createRef } from "react"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup } from "@/i18n/testing-render"
 import UndoRemovalBar from "../admin/registrations/UndoRemovalBar"
 
 // The undo window of a bulk removal (#379), on its own.

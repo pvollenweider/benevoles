@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, type RefObject } from "react"
 import { statusBoxClass } from "@/lib/status-message"
 
@@ -23,6 +24,7 @@ type Props = {
 
 // ── Undo window of a bulk removal (#379) ────────────────────────────────────
 export default function UndoRemovalBar({ count, secondsLeft, undoButtonRef, onUndo, onRemoveNow, onHold, onRelease }: Props) {
+  const t = useTranslations("registrationList")
   const undoBarRef = useRef<HTMLDivElement>(null)
   const undoTextId = useId()
   return (
@@ -35,8 +37,7 @@ export default function UndoRemovalBar({ count, secondsLeft, undoButtonRef, onUn
       className={`${statusBoxClass("warning")} flex flex-wrap items-center gap-x-3 gap-y-1`}
     >
       <span id={undoTextId}>
-        {count} {count > 1 ? "bénévoles seront retirés" : "bénévole sera retiré"} de {count > 1 ? "leur" : "son"} créneau
-        {" "}<span role="timer">dans {secondsLeft} s</span>. Le compte à rebours attend tant que vous êtes sur cette barre.
+        {t.rich("undo.pending", { count, seconds: String(secondsLeft), span: (chunks) => <span role="timer">{chunks}</span> })}
       </span>
       <button
         ref={undoButtonRef}
@@ -45,7 +46,7 @@ export default function UndoRemovalBar({ count, secondsLeft, undoButtonRef, onUn
         aria-describedby={undoTextId}
         className="font-medium text-blue-800 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        Annuler le retrait
+        {t("undo.cancel")}
       </button>
       <button
         type="button"
@@ -53,7 +54,7 @@ export default function UndoRemovalBar({ count, secondsLeft, undoButtonRef, onUn
         aria-describedby={undoTextId}
         className="text-gray-700 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        Retirer maintenant
+        {t("undo.now")}
       </button>
     </div>
   )

@@ -1,0 +1,133 @@
+{
+  "undo": {
+    "removing": "Retrait en cours…",
+    "pending": "{count, plural, one {{count} bénévole sera retiré de son créneau} other {{count} bénévoles seront retirés de leur créneau}} <span>dans {seconds} s</span>. Le compte à rebours attend tant que vous êtes sur cette barre.",
+    "cancel": "Annuler le retrait",
+    "now": "Retirer maintenant"
+  },
+  "seeLog": "Voir cette action dans le journal",
+  "retrying": "Nouvel essai…",
+  "retry": "Réessayer",
+  "counts": {
+    "present": "<span>{present} {present, plural, one {présent} other {présents}}</span> sur {count} {count, plural, one {inscrit} other {inscrits}}",
+    "nonePresent": "{count} {count, plural, one {inscrit} other {inscrits}}, aucun présent",
+    "noneYet": "{count} {count, plural, one {inscrit} other {inscrits}}, personne encore marqué présent",
+    "absent": ", {count} {count, plural, one {absent} other {absents}}",
+    "leftEarly": ", {count} {count, plural, one {parti} other {partis}} avant la fin"
+  },
+  "filters": {
+    "search": "Rechercher un bénévole",
+    "searchExample": "Rechercher (nom, email…)",
+    "byPoste": "Filtrer par poste",
+    "allPostes": "Tous les postes",
+    "byLink": "Filtrer par lien de groupe",
+    "allLinks": "Tous les liens de groupe",
+    "link": "Lien : {name}",
+    "noLink": "Sans lien de groupe",
+    "requests": "Demandes à traiter ({count})",
+    "byShift": "Filtrer par créneau",
+    "allShifts": "Tous les créneaux"
+  },
+  "write": {
+    "shift": "Écrire à ce créneau",
+    "poste": "Écrire à ce poste",
+    "all": "Écrire aux bénévoles"
+  },
+  "addByHand": "+ Ajouter manuellement",
+  "whoIsFree": "Voir qui est disponible pour ce créneau",
+  "none": {
+    "all": "Aucune inscription.",
+    "requests": "Aucune demande à traiter.",
+    "results": "Aucun résultat."
+  },
+  "table": {
+    "title": "Inscriptions",
+    "selectAll": "Sélectionner toutes les inscriptions visibles",
+    "volunteer": "Bénévole",
+    "shift": "Créneau",
+    "source": "Source",
+    "status": "Statut"
+  },
+  "row": {
+    "leader": "Responsable<span> du poste {poste}</span>",
+    "series": "Série<span> : inscription d'une série {series}</span>",
+    "present": "Présent<span> depuis {time}</span>",
+    "absent": "Absent",
+    "leftEarly": "Parti avant la fin",
+    "overlaps": "Chevauche un autre créneau<span> : {overlapsWith}</span>",
+    "request": "Demande à traiter",
+    "accept": "Accepter <span>la demande de {name} pour {shift}</span>",
+    "refuse": "Refuser <span>la demande de {name} pour {shift}</span>",
+    "overLimit": "Limite dépassée :",
+    "heavy": "Charge élevée :",
+    "available": "Disponible :",
+    "comment": "Commentaire écrit lors de l’inscription\u00a0: «\u00a0{comment}\u00a0»",
+    "until": "Jusqu'au {date}",
+    "position": "position {position}",
+    "select": "Sélectionner l'inscription de {name}, {shift}",
+    "selectOutside": "Sélectionner l'inscription de {name}, {shift}, hors bénévolat"
+  },
+  "bulk": {
+    "title": "Actions sur la sélection",
+    "selected": "{count} {count, plural, one {sélectionnée} other {sélectionnées}}",
+    "present": "{count, plural, one {Marquer présent} other {Marquer présents}} ({count})",
+    "undoPresent": "Annuler la présence ({count})",
+    "absent": "{count, plural, one {Marquer absent} other {Marquer absents}} ({count})",
+    "undoAbsent": "Annuler l'absence ({count})",
+    "leftEarly": "{count, plural, one {Marquer parti} other {Marquer partis}} avant la fin ({count})",
+    "undoLeftEarly": "Annuler le départ ({count})",
+    "outside": "Marquer hors bénévolat ({count})",
+    "undoOutside": "Compter comme bénévolat ({count})",
+    "leader": "Rendre responsable",
+    "resend": "Renvoyer le lien",
+    "remove": "Retirer de leur créneau ({count})",
+    "clear": "Désélectionner"
+  },
+  "leader": {
+    "emailNeeded": "Indiquez une adresse email complète.",
+    "title": "Rendre {name} responsable",
+    "poste": "Poste",
+    "severalPostes": "{name} a des inscriptions sur plusieurs postes : choisissez celui dont cette personne sera responsable.",
+    "email": "Email",
+    "emailHint": "Aucun email enregistré pour cette personne : il en faut un pour lui envoyer son lien de responsable.",
+    "cancel": "Annuler",
+    "sending": "Envoi…",
+    "confirm": "Rendre responsable"
+  },
+  "select": {
+    "full": "Complet",
+    "choose": "Sélectionner…",
+    "all": "Tous les créneaux",
+    "registered": "Déjà inscrit",
+    "overlap": "⚠ conflit"
+  },
+  "title": "Inscriptions",
+  "export": "Exporter les présences (CSV)",
+  "exportHint": "S'applique aussi à l'export des présences.",
+  "limitsIncomplete": "<strong>Protection des pauses et de la charge incomplète :</strong> plus aucune inscription n'est acceptée. <link>La compléter</link>",
+  "actions": {
+    "cancel": "Retrait",
+    "make_leader": "Désignation des responsables",
+    "resend_link": "Renvoi des liens",
+    "check_in": "Présence",
+    "undo_check_in": "Présence",
+    "mark_absent": "Absence",
+    "undo_absent": "Absence",
+    "mark_left_early": "Départ",
+    "undo_left_early": "Départ",
+    "mark_outside_volunteering": "Hors bénévolat",
+    "unmark_outside_volunteering": "Hors bénévolat"
+  },
+  "decided": {
+    "accept": "Demande de {name} acceptée.",
+    "refuse": "Demande de {name} refusée.",
+    "acceptEmailed": "Demande de {name} acceptée : email de confirmation envoyé.",
+    "refuseEmailed": "Demande de {name} refusée : email envoyé."
+  },
+  "source": {
+    "public_form": "Formulaire",
+    "admin_manual": "Manuel",
+    "admin_draft": "Affectation publiée",
+    "replacement_call": "Appel de remplacement"
+  }
+}

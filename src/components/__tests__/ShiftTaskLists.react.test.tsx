@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
-import ShiftTaskLists from "../ShiftTaskLists"
+import TeamShiftTaskLists from "../admin/TeamShiftTaskLists"
 import MyShiftTaskLists from "../public/MyShiftTaskLists"
 
 const fetchMock = vi.fn()
@@ -16,7 +16,7 @@ const shift = (over = {}) => ({
   shiftId: "s1", roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "18:00", endTime: "22:00", state: "open", opensAt: "2026-07-04T15:30:00.000Z", earlier: false,
   tasks: [{ id: "a", label: "Ouvrir la caisse", done: false }, { id: "b", label: "Ranger", done: true }], ...over,
 })
-const show = (voice: "mine" | "team" = "mine", props = {}) => render(voice === "mine" ? <MyShiftTaskLists url="/api/tasks" timeZone="Europe/Zurich" {...props} /> : <ShiftTaskLists url="/api/tasks" voice="team" timeZone="Europe/Zurich" {...props} />)
+const show = (voice: "mine" | "team" = "mine", props = {}) => render(voice === "mine" ? <MyShiftTaskLists url="/api/tasks" timeZone="Europe/Zurich" {...props} /> : <TeamShiftTaskLists url="/api/tasks" timeZone="Europe/Zurich" {...props} />)
 const open = () => screen.findByRole("checkbox", { name: "Ouvrir la caisse" })
 
 describe("ShiftTaskLists (#1928)", () => {

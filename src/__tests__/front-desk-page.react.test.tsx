@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup } from "@/i18n/testing-render"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -44,7 +44,7 @@ vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchS
 vi.mock("@/i18n/ViewTexts", () => ({ default: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock("@/components/admin/HelpLink", () => ({ default: () => null }))
 
-import FrontDeskPage, { metadata } from "@/app/admin/front-desk/page"
+import FrontDeskPage, { generateMetadata } from "@/app/admin/front-desk/page"
 import AdminLayout from "@/app/admin/layout"
 import AccountPage from "@/app/admin/account/page"
 
@@ -70,8 +70,8 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("/admin/front-desk", () => {
-  it("has its own title and is not indexed", () => {
-    expect(metadata).toEqual({ title: "Accès accueil", robots: { index: false, follow: false } })
+  it("has its own title and is not indexed", async () => {
+    expect(await generateMetadata()).toEqual({ title: "Accès accueil", robots: { index: false, follow: false } })
   })
 
   it("with no live access says so plainly: one main landmark, one heading, one paragraph, one button", async () => {

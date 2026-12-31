@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import FormStatus from "@/components/FormStatus"
 import RequiredMark from "@/components/RequiredMark"
@@ -15,19 +16,20 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 const fieldClass = `w-full min-h-11 border border-gray-500 rounded-xl px-3 py-2 text-sm ${focusRing}`
 const buttonClass = `inline-flex items-center justify-center min-h-11 px-4 rounded-xl text-sm font-medium ${focusRing}`
 
-const STATUS: Record<FrontDeskAccessStatus, { label: string; className: string; sign?: string }> = {
-  active: { label: "Actif", className: "bg-green-100 text-green-700", sign: "✓ " },
-  invitation_sent: { label: "Invitation envoyée", className: "bg-amber-100 text-amber-900" },
-  revoked: { label: "Révoqué", className: "bg-gray-100 text-gray-700" },
-  expired: { label: "Expiré", className: "bg-gray-100 text-gray-600" },
+const STATUS: Record<FrontDeskAccessStatus, { className: string; sign?: string }> = {
+  active: { className: "bg-green-100 text-green-700", sign: "✓ " },
+  invitation_sent: { className: "bg-amber-100 text-amber-900" },
+  revoked: { className: "bg-gray-100 text-gray-700" },
+  expired: { className: "bg-gray-100 text-gray-600" },
 }
 
 function StatusWord({ status }: { status: FrontDeskAccessStatus }) {
+  const t = useTranslations("frontDesk")
   const s = STATUS[status]
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${s.className}`}>
       {s.sign && <span aria-hidden="true">{s.sign}</span>}
-      {s.label}
+      {t(`status.${status}`)}
     </span>
   )
 }
@@ -46,6 +48,7 @@ type Props = {
  * never closes it. The invitation link exists only in the email: nothing here shows it.
  */
 export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props) {
+  const t = useTranslations("frontDesk")
   const id = useId()
   const [accesses, setAccesses] = useState<FrontDeskAccessView[]>(initialAccesses)
   const [open, setOpen] = useState(false)
@@ -90,12 +93,12 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
     if (name.trim().length < 2) {
       // A new client-side failure must not leave the previous success sentence on screen.
       setStatus("")
-      fail("Indiquez le nom de la personne (2 caractères au moins).", "name", nameRef.current)
+      fail(t("errors.name"), "name", nameRef.current)
       return
     }
     if (!looksLikeEmail(email.trim())) {
       setStatus("")
-      fail("Indiquez une adresse email complète.", "email", emailRef.current)
+      fail(t("errors.email"), "email", emailRef.current)
       return
     }
     const invited = email.trim()
@@ -118,7 +121,7 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
     if (!rows) {
       // The invitation request succeeded but the list could not be read: say nothing about what
       // the list shows, and never claim an email was sent.
-      setStatus("L'invitation est prise en compte. La liste n'a pas pu être relue : rechargez la page.")
+      setStatus(t("invite.sentUnread"))
       inviteRef.current?.focus()
       return
     }
@@ -126,8 +129,8 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
     // was added or re-opened without any email. The reloaded row says which case happened.
     const existingAccount = rows.find((row) => row.email.toLowerCase() === invited.toLowerCase() && row.status === "active")
     setStatus(existingAccount
-      ? `Accès ajouté pour ${existingAccount.name}, qui a déjà un compte accueil.`
-      : "Si cette adresse peut recevoir un accès accueil, l'invitation est partie. L'accès apparaît dans la liste ci-dessous.")
+      ? t("invite.added", { name: existingAccount.name })
+      : t("invite.sent"))
     inviteRef.current?.focus()
   }
 
@@ -145,7 +148,7 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
     }
     // A success clears an earlier error and its `aria-invalid`, not only the status line.
     reset()
-    setStatus(`Invitation renvoyée à ${access.name}. Le lien précédent ne fonctionne plus.`)
+    setStatus(t("invite.sentAgain", { name: access.name }))
   }
 
   async function handleRevoke() {
@@ -163,44 +166,44 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
     setAccesses((rows) => rows.map((row) => (row.id === target.id ? { ...row, status: "revoked" } : row)))
     setRevoking(null)
     reset()
-    setStatus(`${target.name} : accès révoqué.`)
+    setStatus(t("revoke.done", { name: target.name }))
     focusAfterRevoke.current = target.id
   }
 
   const revokeRecap: ActionRecap = {
-    title: revoking ? `Révoquer l'accès de ${revoking.name} ?` : "Révoquer cet accès ?",
+    title: revoking ? t("revoke.title", { name: revoking.name }) : t("revoke.titleShort"),
     lines: revoking
       ? [
-          `${revoking.name} ne pourra plus ouvrir le pointage de cet événement, même avec une page déjà ouverte.`,
-          "Son compte est conservé ; sa session reste ouverte, mais l'accès à cet événement est fermé.",
-          "Vous pourrez lui redonner un accès en l'invitant de nouveau.",
+          t("revoke.effect", { name: revoking.name }),
+          t("revoke.account"),
+          t("revoke.again"),
         ]
       : [],
-    confirmLabel: "Révoquer",
+    confirmLabel: t("revoke.button"),
     danger: true,
   }
 
   return (
     <section aria-labelledby={`${id}-title`} className="border-t border-gray-200 pt-4">
       <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-none">
-        Accès accueil ({liveCount})
+        {t("title", { count: liveCount })}
       </h2>
       <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="mt-2">
         <summary className={`min-h-11 py-3 cursor-pointer rounded-xl text-sm font-medium text-blue-700 underline underline-offset-2 ${focusRing}`}>
-          Gérer les accès accueil de cet événement
+          {t("manage")}
         </summary>
         <div className="mt-3 space-y-5">
           <p className="text-sm text-gray-700">
-            Ces personnes peuvent seulement marquer les présences sur cette page, le jour de l&apos;événement. Elles voient le nom et le téléphone des bénévoles attendus, rien d&apos;autre de votre espace.
+            {t("intro")}
           </p>
 
           <FormStatus status={status} error={error} errorId={`${id}-error`} quiet={quiet} alertShown={alertShown} />
 
           <form onSubmit={handleInvite} noValidate aria-labelledby={`${id}-form-title`} className="space-y-3">
-            <h3 id={`${id}-form-title`} className="text-sm font-semibold text-gray-900">Inviter une personne</h3>
+            <h3 id={`${id}-form-title`} className="text-sm font-semibold text-gray-900">{t("invite.title")}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor={`${id}-name`} className="block text-sm font-medium text-gray-700 mb-1">Prénom et nom<RequiredMark /></label>
+                <label htmlFor={`${id}-name`} className="block text-sm font-medium text-gray-700 mb-1">{t("invite.name")}<RequiredMark /></label>
                 <input
                   id={`${id}-name`}
                   ref={nameRef}
@@ -215,7 +218,7 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
                 />
               </div>
               <div>
-                <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700 mb-1">Email<RequiredMark /></label>
+                <label htmlFor={`${id}-email`} className="block text-sm font-medium text-gray-700 mb-1">{t("invite.email")}<RequiredMark /></label>
                 <input
                   id={`${id}-email`}
                   ref={emailRef}
@@ -236,12 +239,12 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
               aria-disabled={busy || undefined}
               className={`${buttonClass} bg-blue-600 text-white hover:bg-blue-700 aria-disabled:opacity-50 aria-disabled:cursor-wait`}
             >
-              {busy ? "Envoi…" : "Inviter"}
+              {busy ? t("invite.sending") : t("invite.button")}
             </button>
           </form>
 
           {accesses.length === 0 ? (
-            <p className="text-sm text-gray-700">Personne n&apos;a encore d&apos;accès accueil pour cet événement.</p>
+            <p className="text-sm text-gray-700">{t("none")}</p>
           ) : (
             <ul role="list" className="divide-y divide-gray-100 border-t border-gray-100">
               {accesses.map((access) => (
@@ -261,10 +264,10 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
                       <StatusWord status={access.status} />
                       <p className="text-xs text-gray-600">
                         {access.status === "revoked"
-                          ? "Accès révoqué"
+                          ? t("status.revokedLong")
                           : access.status === "expired"
-                            ? `Accès terminé le ${access.endsOnLabel}`
-                            : `Jusqu'au ${access.endsOnLabel} inclus`}
+                            ? t("status.ended", { date: access.endsOnLabel })
+                            : t("status.until", { date: access.endsOnLabel })}
                       </p>
                     </div>
                   </div>
@@ -275,19 +278,19 @@ export default function FrontDeskAccessPanel({ eventId, initialAccesses }: Props
                           type="button"
                           onClick={() => handleResend(access)}
                           aria-disabled={resendingIds.has(access.id) || undefined}
-                          aria-label={`Renvoyer l'invitation, ${access.name}`}
+                          aria-label={t("invite.againOf", { name: access.name })}
                           className={`${buttonClass} border border-blue-600 text-blue-700 bg-white hover:bg-blue-50 aria-disabled:opacity-50 aria-disabled:cursor-wait`}
                         >
-                          Renvoyer l&apos;invitation
+                          {t("invite.again")}
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => { setRevokeError(null); lastRevokedRef.current = null; setRevoking(access) }}
-                        aria-label={`Révoquer, ${access.name}`}
+                        aria-label={t("revoke.of", { name: access.name })}
                         className={`${buttonClass} border border-gray-300 text-gray-800 bg-white hover:bg-gray-50`}
                       >
-                        Révoquer
+                        {t("revoke.button")}
                       </button>
                     </div>
                   )}

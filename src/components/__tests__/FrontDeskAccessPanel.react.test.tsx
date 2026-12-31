@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 import FrontDeskAccessPanel from "../admin/FrontDeskAccessPanel"
 import type { FrontDeskAccessView } from "@/lib/front-desk-access"
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -14,7 +15,7 @@ import FrontDeskAccessPanel from "@/components/admin/FrontDeskAccessPanel"
 import { loadDayOf } from "@/lib/day-of-load"
 import TeamNotesPanel from "@/components/admin/TeamNotesPanel"
 import { loadAdminTeamNotes, noteablePostes } from "@/lib/team-notes-server"
-import ShiftTaskLists from "@/components/ShiftTaskLists"
+import TeamShiftTaskLists from "@/components/admin/TeamShiftTaskLists"
 import DayOfBoard from "@/components/admin/DayOfBoard"
 import HelpLink from "@/components/admin/HelpLink"
 import { statusBoxClass } from "@/lib/status-message"
@@ -25,7 +26,9 @@ import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = { title: "Jour J" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("dayOf"))("title") }
+}
 
 const navLinkClass =
   "inline-flex items-center min-h-11 px-4 rounded-xl border border-gray-300 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -36,6 +39,7 @@ const navLinkClass =
  * name, the shift, the state and the phone: no email, answers or notes.
  */
 export default async function DayOfPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ secteur?: string | string[] }> }) {
+  const t = await getTranslations("dayOf")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -70,19 +74,18 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
   const frontDeskAccesses = owner ? await listEventFrontDeskAccesses(ctx.db, ctx.organizationId, id, now) : []
 
   return (
-    <ViewTexts views={["sectors"]}>
+    <ViewTexts views={["addNeed", "dayOf", "findVolunteers", "frontDesk", "sectors"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Jour J</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/events/[id]/day-of" />
       </div>
 
       {!eventDay && (
         <p className={`${statusBoxClass("info")} px-4 py-3`}>
           {formatShortDate(event.startDate) === formatShortDate(event.endDate)
-            ? `L'événement a lieu le ${formatShortDate(event.startDate)}.`
-            : `L'événement a lieu du ${formatShortDate(event.startDate)} au ${formatShortDate(event.endDate)}.`}
-          {" "}Cette page sert pendant l&apos;événement : les créneaux en cours, ceux des prochaines heures et les présences.
+            ? t("notToday.oneDay", { date: formatShortDate(event.startDate) })
+            : t("notToday.severalDays", { start: formatShortDate(event.startDate), end: formatShortDate(event.endDate) })}
         </p>
       )}
 
@@ -116,7 +119,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
       />
 
       {/* Tasks of the postes (#1928): nothing on the page while no shift has some to tick. */}
-      {volunteering && <ShiftTaskLists key={`tasks-${sectorValue}`} url={withSectorFilter(`/api/admin/events/${event.id}/tasks`, sector.filter)} voice="team" timeZone={timeZone} />}
+      {volunteering && <TeamShiftTaskLists key={`tasks-${sectorValue}`} url={withSectorFilter(`/api/admin/events/${event.id}/tasks`, sector.filter)} timeZone={timeZone} />}
 
       {(notesOn || teamNotes.length > 0) && (
         <TeamNotesPanel eventId={event.id} orgName={notesSetting?.organization.name ?? ""} initialNotes={teamNotes} timeZone={timeZone} postes={notesOn ? postes : null} />
@@ -125,11 +128,11 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
       {owner && <FrontDeskAccessPanel eventId={event.id} initialAccesses={frontDeskAccesses} />}
 
       <nav aria-labelledby="dayof-more" className="border-t border-gray-200 pt-4 space-y-2">
-        <h2 id="dayof-more" className="text-sm font-semibold text-gray-700">Autres pages de l&apos;événement</h2>
+        <h2 id="dayof-more" className="text-sm font-semibold text-gray-700">{t("otherPages")}</h2>
         <ul role="list" className="flex flex-wrap gap-2">
-          <li><Link href={withSectorFilter(`${base}/registrations`, sector.filter)} className={navLinkClass}>Inscriptions</Link></li>
-          <li><Link href={withSectorFilter(`${base}/staffing`, sector.filter)} className={navLinkClass}>Où manque-t-il du monde ?</Link></li>
-          <li><Link href={`${base}/message`} className={navLinkClass}>Écrire aux bénévoles</Link></li>
+          <li><Link href={withSectorFilter(`${base}/registrations`, sector.filter)} className={navLinkClass}>{t("registrations")}</Link></li>
+          <li><Link href={withSectorFilter(`${base}/staffing`, sector.filter)} className={navLinkClass}>{t("staffing")}</Link></li>
+          <li><Link href={`${base}/message`} className={navLinkClass}>{t("write")}</Link></li>
         </ul>
       </nav>
     </div>

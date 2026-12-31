@@ -1,0 +1,45 @@
+{
+  "offline": "La connexion a échoué : rien n'a été fait. Réessayez.",
+  "confirmAgain": "{reason} Choisissez « {action} » pour confirmer.",
+  "decide": {
+    "failed": "La décision n'a pas pu être enregistrée.",
+    "message": "Message à la personne (facultatif)",
+    "messageHint": "Ajouté tel quel à l'email. Sans message, l'email ne donne aucune raison."
+  },
+  "restore": {
+    "failed": "L'inscription n'a pas pu être rétablie.",
+    "title": "Annulations récentes",
+    "hint": "Une place ou une demande annulée par erreur, ou depuis un lien personnel utilisé par quelqu'un d'autre, peut être rétablie jusqu'au début du créneau. Sur un créneau complet ou fermé, une confirmation est demandée.",
+    "none": "Aucune annulation à rétablir sur un créneau à venir.",
+    "button": "Rétablir <span>l'inscription de {name}, {shift}</span>",
+    "newLink": "Le lien a été utilisé par quelqu'un d'autre : envoyer un nouveau lien",
+    "done": "Inscription de {name} rétablie.",
+    "doneNewLink": "Inscription de {name} rétablie, avec un nouveau lien personnel.",
+    "linksReplacedEmail": "Tous les liens personnels de cette personne pour l'événement sont remplacés : l'ancien n'ouvre plus rien. Le nouveau part avec l'email.",
+    "linksReplacedNoEmail": "Tous les liens personnels de cette personne pour l'événement sont remplacés : l'ancien n'ouvre plus rien. Cette personne n'a pas d'adresse : elle ne recevra pas le nouveau lien.",
+    "wasRequest": "{name} (demande)"
+  },
+  "ack": {
+    "needed": {
+      "accept": "{people}. Une confirmation est demandée avant d'accepter la demande.",
+      "restore": "{people}. Une confirmation est demandée avant de rétablir l'inscription.",
+      "approve": "{people}. Une confirmation est demandée avant de valider l'échange."
+    },
+    "tickAbsent": {
+      "accept": "{changed}Cochez cette case pour accepter la demande malgré l'absence déclarée\u00a0: rien n'a encore été fait.",
+      "restore": "{changed}Cochez cette case pour rétablir l'inscription malgré l'absence déclarée\u00a0: rien n'a encore été fait.",
+      "approve": "{changed}Cochez cette case pour valider l'échange malgré l'absence déclarée\u00a0: rien n'a encore été fait."
+    },
+    "tickUnavailable": {
+      "accept": "{changed}Cochez cette case pour accepter la demande malgré ses disponibilités\u00a0: rien n'a encore été fait.",
+      "restore": "{changed}Cochez cette case pour rétablir l'inscription malgré ses disponibilités\u00a0: rien n'a encore été fait.",
+      "approve": "{changed}Cochez cette case pour valider l'échange malgré ses disponibilités\u00a0: rien n'a encore été fait."
+    },
+    "checking": "Vérification des disponibilités et absences{of}…",
+    "unchecked": "Disponibilités et absences{of} non vérifiées\u00a0: elles le sont à la confirmation.",
+    "said": "Disponibilités indiquées : <span>{availability}.</span>{detail}",
+    "saidBy": "Disponibilités indiquées par {name} pour le créneau reçu : <span>{availability}.</span>{detail}",
+    "absenceChanged": "L'absence {of} a changé entre-temps. ",
+    "availabilityChanged": "Les disponibilités {of} ont changé entre-temps. "
+  }
+}

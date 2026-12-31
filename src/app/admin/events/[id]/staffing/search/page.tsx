@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -13,9 +14,12 @@ import { replacementShiftViews } from "@/lib/replacement-send-server"
 import HelpLink from "@/components/admin/HelpLink"
 import { localDay } from "@/lib/day-of"
 import { orgTimeZone } from "@/lib/time-zone"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Chercher des bénévoles" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("findVolunteers"))("title") }
+}
 
 const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -25,6 +29,7 @@ const linkClass =
  * the members to write to, picked by hand, and one email each listing the open shifts.
  */
 export default async function OpenShiftsSearchPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shift?: string | string[] }> }) {
+  const t = await getTranslations("findVolunteers")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -41,20 +46,14 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
   const leftOut = data.assignedOnlyLeftOut
   const assignedOnlyNote = leftOut > 0 && (
     <p role="note" className="text-sm text-gray-700">
-      {leftOut > 1
-        ? `${leftOut} créneaux de postes attribués par l'organisation ne sont pas proposés ici : `
-        : "1 créneau d'un poste attribué par l'organisation n'est pas proposé ici : "}
-      ajoutez les personnes à la main depuis les <Link href={`${base}/registrations`} className={linkClass}>inscriptions</Link>.
+      {t.rich("assignedOnly", { count: leftOut, link: (chunks) => <Link href={`${base}/registrations`} className={linkClass}>{chunks}</Link> })}
     </p>
   )
 
   // Shifts beyond the rolling window (#1922), left out: nobody could take them yet.
   const windowNote = data.beyondWindow && (
     <p role="note" className="text-sm text-gray-700">
-      {data.beyondWindow.count > 1
-        ? `${data.beyondWindow.count} créneaux après le ${formatDay(data.beyondWindow.horizon)} ne sont pas proposés ici : `
-        : `1 créneau après le ${formatDay(data.beyondWindow.horizon)} n'est pas proposé ici : `}
-      les créneaux ouvrent aux inscriptions {data.beyondWindow.weeks} semaine{data.beyondWindow.weeks > 1 ? "s" : ""} à l&apos;avance.
+      {t("beyondWindow", { count: data.beyondWindow.count, date: formatDay(data.beyondWindow.horizon), weeks: data.beyondWindow.weeks })}
     </p>
   )
 
@@ -63,14 +62,15 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
   const calledFor = calls?.filter((s) => asked.has(s.id))
   const finderIntro = (
     <p className="text-sm text-gray-700 mt-1">
-      Choisissez les créneaux à compléter, puis cochez les membres à qui les proposer. Personne n&apos;est coché d&apos;avance et rien ne part sans votre confirmation. Chaque personne reçoit un seul email avec les créneaux qui la concernent et son lien pour s&apos;inscrire.
+      {t("intro")}
     </p>
   )
 
   return (
+    <ViewTexts views={["callReplacements", "findVolunteers"]}>
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Chercher des bénévoles</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
         <HelpLink route="/admin/events/[id]/staffing/search" />
         {!calls && finderIntro}
       </div>
@@ -87,7 +87,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
       )}
       {calls && data.openShifts.length > 0 && (
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Choisir vous-même à qui écrire</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{t("chooseYourself")}</h2>
           {finderIntro}
         </div>
       )}
@@ -95,12 +95,12 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
       {data.openShifts.length === 0 ? (
         leftOut > 0 || data.beyondWindow ? (
           <>
-            <p className="text-sm text-gray-700">Aucun créneau à proposer ici.</p>
+            <p className="text-sm text-gray-700">{t("noneHere")}</p>
             {assignedOnlyNote}
             {windowNote}
           </>
         ) : (
-          <p className="text-sm text-gray-700">Aucun créneau à compléter pour l&apos;instant : tous les créneaux ouverts sont complets.</p>
+          <p className="text-sm text-gray-700">{t("noneToFill")}</p>
         )
       ) : (
         <>
@@ -108,8 +108,7 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
           {windowNote}
           {!acceptsRegistrations(event) && (
             <p role="note" className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 forced-colors:border-[CanvasText]">
-              Les inscriptions ne sont pas ouvertes pour cet événement : vous pouvez préparer votre choix, mais l&apos;envoi sera refusé tant qu&apos;elles ne le sont pas.{" "}
-              <Link href={`${base}/edit`} className={linkClass}>Modifier les informations de l&apos;événement</Link>
+              {t.rich("closed", { link: (chunks) => <Link href={`${base}/edit`} className={linkClass}>{chunks}</Link> })}
             </p>
           )}
           <OpenShiftsFinder
@@ -131,5 +130,6 @@ export default async function OpenShiftsSearchPage({ params, searchParams }: { p
         </>
       )}
     </div>
+    </ViewTexts>
   )
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client"
 
+import { useTranslations } from "next-intl"
 import { OUTSIDE_VOLUNTEERING_LABEL } from "@/lib/outside-volunteering"
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
@@ -124,10 +125,6 @@ type Snapshot = { board: Board; today: string; refreshedAt: string }
 type SyncKind = "poll" | "manual" | "after_action"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-const actionWhat: Record<AttendanceTransition, string> = {
-  check_in: "Présence", undo_check_in: "Présence", mark_absent: "Absence", undo_absent: "Absence",
-  mark_left_early: "Départ", undo_left_early: "Départ",
-}
 const outlineButton = "border border-blue-600 text-blue-700 bg-white hover:bg-blue-50"
 const telClass = `inline-flex items-center min-h-11 px-3 rounded-xl border border-gray-300 bg-white text-sm font-medium text-blue-700 underline underline-offset-2 hover:bg-gray-50 ${focusRing}`
 
@@ -151,6 +148,7 @@ const telClass = `inline-flex items-center min-h-11 px-3 rounded-xl border borde
  * ordering rules in day-of-sync.ts). Polls are silent unless something changed elsewhere.
  */
 export default function DayOfBoard({ eventId, board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt, sector = "", roles = [], timeZone, registrationWindow, overlapsAllowed = false, eventDays, activeSectorIds = [], frontDesk = false, onAccessEnded }: Props) {
+  const t = useTranslations("dayOf")
   const [snap, setSnap] = useState<Snapshot>({ board: initialBoard, today: initialToday, refreshedAt: initialRefreshedAt })
   const { board, today, refreshedAt } = snap
   const [query, setQuery] = useState("")
@@ -396,7 +394,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
     if (kind === "manual") {
       const said = changesAnnouncement(addChanges(unsaid.current, changes))
       unsaid.current = NO_CHANGES
-      if (!reconnected && !leftText) say(said ? said.replace(/^Liste mise à jour/, `Liste mise à jour à ${next.refreshedAt}`) : `Liste mise à jour à ${next.refreshedAt}.`)
+      if (!reconnected && !leftText) say(said ? said.replace(/^Liste mise à jour/, t("updated", { time: next.refreshedAt })) : t("updatedSaid", { time: next.refreshedAt }))
       return next.board
     }
     if (reconnected || leftText) { unsaid.current = NO_CHANGES; return next.board }
@@ -497,7 +495,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       }
     }
     const { url, body } = attendanceRequest(eventId, id, transition, shift.id)
-    const what = `${actionWhat[transition]} de ${name}`
+    const what = t(`actionOf.${transition}`, { name })
     const fail = (text: string) => {
       errorSeq.current += 1
       setError({ registrationId: id, text, seq: errorSeq.current })
@@ -511,7 +509,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(ACTION_TIMEOUT_MS) })
     } catch {
       const f = describeBulkFailure({ network: true }, what)
-      fail(`${f.title}. ${f.message} Réessayez dans un instant.`)
+      fail(t("retrySoon", { title: f.title, message: f.message }))
       return
     }
     if (!res.ok) {
@@ -542,8 +540,8 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       if (res.status >= 400 && res.status < 500) {
         const said = typeof body?.error === "string" && body.error.trim()
           ? body.error.trim()
-          : "La demande a été refusée."
-        fail(`${what} : refusé. ${said}`)
+          : t("refusedNoReason")
+        fail(t("refused", { action: what, reason: said }))
         return
       }
       fail(`${f.title}. ${f.message}`)
@@ -608,9 +606,9 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
         </p>
         {(contactName || contactPhone) && (
           <p className="text-sm text-gray-700 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>Contact du créneau{contactName ? ` : ${contactName}` : ""}</span>
+            <span>{contactName ? t("contact.named", { name: contactName }) : t("contact.unnamed")}</span>
             {contactPhone && (
-              <a href={telHref(contactPhone)} aria-label={`Appeler ${contactName ? `${contactName}, contact du créneau,` : "le contact du créneau"} au ${contactPhone}`} className={telClass}>
+              <a href={telHref(contactPhone)} aria-label={contactName ? t("contact.callNamed", { name: contactName, phone: contactPhone }) : t("contact.call", { phone: contactPhone })} className={telClass}>
                 {contactPhone}
               </a>
             )}
@@ -618,7 +616,7 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
         )}
         {shift.people.length > 0 && (
           // role="list": Safari/VoiceOver drops list semantics once Tailwind removes the bullets.
-          <ul role="list" aria-label={`Personnes attendues, ${shiftName(shift)}`} className="divide-y divide-gray-100 border-t border-gray-100">
+          <ul role="list" aria-label={t("expected", { shift: shiftName(shift) })} className="divide-y divide-gray-100 border-t border-gray-100">
             {shift.people.map((p) => {
               const state = stateOf(p)
               const busy = pending.has(p.registrationId)
@@ -633,16 +631,16 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                       {/* Never by colour alone: each of the four states has its word, and a sign for the
                           three recorded ones. « Parti avant la fin » uses the blue pair of « Complet »,
                           never the amber of an absence (a fact, not a fault) nor the red of an error. */}
-                      {state === "present" && <span className="inline-block rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">✓ </span>Présent</span>}
-                      {state === "absent" && <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">✗ </span>Absent</span>}
-                      {state === "left_early" && <span className="inline-block rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">→ </span>Parti avant la fin</span>}
-                      {state === "expected" && <span className="inline-block rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-xs font-medium">Pas encore marqué</span>}
+                      {state === "present" && <span className="inline-block rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">✓ </span>{t("present")}</span>}
+                      {state === "absent" && <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">✗ </span>{t("absent")}</span>}
+                      {state === "left_early" && <span className="inline-block rounded-full bg-blue-100 text-blue-700 px-2 py-0.5 text-xs font-medium"><span aria-hidden="true">→ </span>{t("leftEarly")}</span>}
+                      {state === "expected" && <span className="inline-block rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-xs font-medium">{t("unmarked")}</span>}
                       {p.outsideVolunteering && <span className="inline-block rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-medium">{OUTSIDE_VOLUNTEERING_LABEL}</span>}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {p.phone && (
-                      <a href={telHref(p.phone)} aria-label={`Appeler ${name} au ${p.phone}`} className={telClass}>{p.phone}</a>
+                      <a href={telHref(p.phone)} aria-label={t("call", { name, phone: p.phone })} className={telClass}>{p.phone}</a>
                     )}
                     {/* The row's first button never unmounts: « Marquer présent », then the undo of
                         what was recorded. The focus stays on it through every change. */}
@@ -666,11 +664,11 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                         key="absent"
                         type="button"
                         onClick={() => act(p, shift, "mark_absent")}
-                        aria-label={`Marquer absent, ${name}`}
+                        aria-label={t("markAbsentOf", { name })}
                         aria-disabled={inert || undefined}
                         className={`min-h-11 min-w-11 px-4 rounded-xl text-sm font-medium transition-colors aria-disabled:opacity-50 ${outlineButton}`}
                       >
-                        Marquer absent
+                        {t("markAbsent")}
                       </button>
                     )}
                     {state === "present" && (
@@ -678,11 +676,11 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
                         key="left"
                         type="button"
                         onClick={() => act(p, shift, "mark_left_early")}
-                        aria-label={`Marquer parti avant la fin, ${name}`}
+                        aria-label={t("markLeftEarlyOf", { name })}
                         aria-disabled={inert || undefined}
                         className={`min-h-11 min-w-11 px-4 rounded-xl text-sm font-medium transition-colors aria-disabled:opacity-50 ${outlineButton}`}
                       >
-                        Marquer parti avant la fin
+                        {t("markLeftEarly")}
                       </button>
                     )}
                   </div>
@@ -734,12 +732,12 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
           aria-disabled={manualBusy || undefined}
           className="min-h-11 px-4 rounded-xl border border-blue-600 text-blue-700 bg-white text-sm font-medium hover:bg-blue-50 aria-disabled:opacity-50"
         >
-          {manualBusy ? "Mise à jour…" : "Actualiser"}
+          {manualBusy ? t("refreshing") : t("refresh")}
         </button>
       </div>
 
       <div role="search">
-        <label htmlFor={searchId} className="block text-sm font-medium text-gray-700 mb-1">Rechercher un bénévole ou un poste</label>
+        <label htmlFor={searchId} className="block text-sm font-medium text-gray-700 mb-1">{t("search")}</label>
         <input
           id={searchId}
           type="search"
@@ -750,8 +748,8 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
         />
       </div>
 
-      <p role="status" aria-live="polite" aria-label="Mise à jour du tableau" className="sr-only">{status}</p>
-      {nothingFound && <p className="text-sm text-gray-700">Aucun bénévole ni poste ne correspond à « {query.trim()} ».</p>}
+      <p role="status" aria-live="polite" aria-label={t("boardUpdating")} className="sr-only">{status}</p>
+      {nothingFound && <p className="text-sm text-gray-700">{t("noMatch", { search: query.trim() })}</p>}
 
       {!frontDesk && registrationWindow && (
         <AddNeedPanel
@@ -771,40 +769,40 @@ export default function DayOfBoard({ eventId, board: initialBoard, today: initia
       )}
 
       <section aria-labelledby="dayof-now" className="space-y-3">
-        <h2 id="dayof-now" className="text-lg font-semibold text-gray-900">En cours</h2>
+        <h2 id="dayof-now" className="text-lg font-semibold text-gray-900">{t("now.title")}</h2>
         {inProgress.length > 0
           ? renderGroups(inProgress, "in_progress")
-          : <p className="text-sm text-gray-700">{searching ? "Aucun résultat en cours." : "Aucun créneau en cours."}</p>}
+          : <p className="text-sm text-gray-700">{searching ? t("now.noMatch") : t("now.none")}</p>}
       </section>
 
       <section aria-labelledby="dayof-next" className="space-y-3">
-        <h2 id="dayof-next" className="text-lg font-semibold text-gray-900">Dans les {DAY_OF_WINDOW_HOURS} prochaines heures</h2>
+        <h2 id="dayof-next" className="text-lg font-semibold text-gray-900">{t("next.title", { count: DAY_OF_WINDOW_HOURS })}</h2>
         {upcoming.length > 0
           ? renderGroups(upcoming, "upcoming")
-          : <p className="text-sm text-gray-700">{searching ? "Aucun résultat à venir." : "Aucun créneau ne commence dans les prochaines heures."}</p>}
+          : <p className="text-sm text-gray-700">{searching ? t("next.noMatch") : t("next.none")}</p>}
         {!searching && board.laterCount > 0 && (
           <p className="text-sm text-gray-700">
-            Encore {board.laterCount} créneau{board.laterCount > 1 ? "x" : ""} plus tard aujourd&apos;hui.
+            {t("later", { count: board.laterCount })}
           </p>
         )}
       </section>
 
       {board.earlier.length > 0 && (
         <section aria-labelledby="dayof-earlier" className="space-y-3">
-          <h2 id="dayof-earlier" className="text-lg font-semibold text-gray-900">Plus tôt aujourd&apos;hui</h2>
+          <h2 id="dayof-earlier" className="text-lg font-semibold text-gray-900">{t("earlier.title")}</h2>
           {earlier.length > 0 ? (
             // Open while searching, so a match among the finished shifts is visible; otherwise as
             // left by hand, so clearing the search doesn't close a section the user opened.
             <details open={searching || earlierOpen} onToggle={(e) => { if (!searching) setEarlierOpen(e.currentTarget.open) }}>
               <summary id="dayof-earlier-summary" className={`py-3 cursor-pointer rounded-xl text-sm font-medium text-blue-700 underline underline-offset-2 ${focusRing}`}>
-                {count(earlier)} créneau{count(earlier) > 1 ? "x" : ""} terminé{count(earlier) > 1 ? "s" : ""}
+                {t("earlier.count", { count: count(earlier) })}
               </summary>
               <div className="mt-3">
                 {renderGroups(earlier, "earlier")}
               </div>
             </details>
           ) : (
-            <p className="text-sm text-gray-700">Aucun résultat parmi les créneaux terminés.</p>
+            <p className="text-sm text-gray-700">{t("earlier.noMatch")}</p>
           )}
         </section>
       )}

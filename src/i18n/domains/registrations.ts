@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import addNeed from "../../../messages/fr/registrations/add-need.json"
+import callReplacements from "../../../messages/fr/registrations/call-replacements.json"
+import dayOf from "../../../messages/fr/registrations/day-of.json"
+import findVolunteers from "../../../messages/fr/registrations/find-volunteers.json"
+import frontDesk from "../../../messages/fr/registrations/front-desk.json"
+import manualAdd from "../../../messages/fr/registrations/manual-add.json"
+import organiserSeries from "../../../messages/fr/registrations/organiser-series.json"
+import registrationDecisions from "../../../messages/fr/registrations/registration-decisions.json"
+import registrationList from "../../../messages/fr/registrations/registration-list.json"
+import swapApprovals from "../../../messages/fr/registrations/swap-approvals.json"
+
+/** The views of messages/fr/registrations/, one file each. */
+export const registrationsViews = {
+  addNeed,
+  callReplacements,
+  dayOf,
+  findVolunteers,
+  frontDesk,
+  manualAdd,
+  organiserSeries,
+  registrationDecisions,
+  registrationList,
+  swapApprovals,
+}

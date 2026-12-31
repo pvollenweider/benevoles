@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ConfirmActionModal from "../ConfirmActionModal"
@@ -28,6 +29,7 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
   /** "YYYY-MM-DD" in the organisation's calendar, to write years only when needed. */
   today: string
 }) {
+  const t = useTranslations("swapApprovals")
   const router = useRouter()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [target, setTarget] = useState<{ h: OrganiserHandover; approve: boolean } | null>(null)
@@ -81,20 +83,20 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
   return (
     <section id="passations" aria-labelledby="passations-heading" className="space-y-3 scroll-mt-4" data-handovers-panel="1">
       <h2 id="passations-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-hidden">
-        Passations de séries
+        {t("series.title")}
       </h2>
-      <p className="text-sm text-gray-700">Un bénévole qui vient à toutes les dates d&apos;un créneau peut passer sa série à quelqu&apos;un d&apos;autre. Quand l&apos;événement fait valider les échanges, ou qu&apos;une date est sur validation, la passation acceptée attend ici votre accord, deux semaines au plus&nbsp;: rien ne change avant.</p>
+      <p className="text-sm text-gray-700">{t("series.intro")}</p>
       <p role="status" className={status ? "text-sm font-medium text-green-800" : "sr-only"}>{status}</p>
       <p role="alert" className={conflict ? "text-sm font-medium text-red-800" : "sr-only"}>{conflict}</p>
 
-      <h3 className="text-sm font-semibold text-gray-900">À valider</h3>
+      <h3 className="text-sm font-semibold text-gray-900">{t("toApprove")}</h3>
       {toDecide.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucune passation n&apos;attend votre validation.</p>
+        <p className="text-sm text-gray-700">{t("series.noneToApprove")}</p>
       ) : (
         <ul role="list" className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {toDecide.map((h) => {
             const kept = handoverKeptText(h, today)
-            const suffix = <span className="sr-only">{handoverButtonSuffix(h)}</span>
+            const named = { names: handoverButtonSuffix(h), span: (chunks: ReactNode) => <span className="sr-only">{chunks}</span> }
             return (
               <li key={h.id} className="space-y-2 px-4 py-3" data-handover-id={h.id}>
                 <p className="break-words text-sm font-medium text-gray-900">{handoverLead(h)}</p>
@@ -105,11 +107,11 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button type="button" onClick={() => open(h, true)}
                     className="min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    Valider la passation{suffix}
+                    {t.rich("series.approveOf", named)}
                   </button>
                   <button type="button" onClick={() => open(h, false)}
                     className="min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    Refuser{suffix}
+                    {t.rich("series.refuseOf", named)}
                   </button>
                 </div>
               </li>
@@ -118,9 +120,9 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
         </ul>
       )}
 
-      <h3 className="text-sm font-semibold text-gray-900">En attente de réponse</h3>
+      <h3 className="text-sm font-semibold text-gray-900">{t("series.pending")}</h3>
       {waiting.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucune proposition n&apos;attend la réponse d&apos;une personne.</p>
+        <p className="text-sm text-gray-700">{t("series.nonePending")}</p>
       ) : (
         <ul role="list" className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {waiting.map((h) => (
@@ -134,13 +136,13 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
       {ended.length > 0 && (
         <details className="rounded-2xl border border-gray-200 bg-white">
           <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium text-gray-900 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Terminées récemment ({ended.length})
+            {t("series.ended", { count: ended.length })}
           </summary>
           <ul role="list" className="divide-y divide-gray-100 border-t border-gray-100">
             {ended.map((h) => (
               <li key={h.id} className="space-y-1 px-4 py-3">
                 <p className="text-xs font-medium text-gray-700">{endedState(h.status, h.endReason)}</p>
-                <p className="break-words text-sm text-gray-800">{h.holderName} à {h.recipientName ?? h.recipientEmail}, {h.roleName}</p>
+                <p className="break-words text-sm text-gray-800">{t("series.line", { holder: h.holderName, recipient: h.recipientName ?? h.recipientEmail, poste: h.roleName })}</p>
               </li>
             ))}
           </ul>
@@ -150,16 +152,16 @@ export default function SeriesHandoversPanel({ eventId, handovers, today }: {
       {target && (
         <ConfirmActionModal
           recap={{
-            title: target.approve ? "Valider cette passation ?" : "Refuser cette passation ?",
+            title: t(target.approve ? "series.confirmApprove" : "series.confirmRefuse"),
             lead: decisionLead(target.h, target.approve),
             lines: [
               handoverSlot(target.h) + ".",
               ...(target.approve ? [handoverDatesText(target.h, today)] : []),
-              "Les deux personnes sont prévenues par email.",
+              t("told"),
             ],
             // The one line that changes the outcome: a warning, read when the dialog opens.
             ...(target.approve && handoverKeptText(target.h, today) ? { warning: handoverKeptText(target.h, today)! } : {}),
-            confirmLabel: target.approve ? "Valider la passation" : "Refuser la passation",
+            confirmLabel: target.approve ? t("series.approve") : t("series.refuse"),
             danger: !target.approve,
           }}
           busy={busy}

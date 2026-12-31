@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, within } from "@/i18n/testing-render"
 
 import OpenShiftsFinder from "../admin/OpenShiftsFinder"
 import type { EventShiftRef, InviteRef, LiveRegistration, OpenShift, PoolMember } from "@/lib/open-shifts"

@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { useState } from "react"
-import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, within } from "@/i18n/testing-render"
 import ManualAddForm from "../admin/registrations/ManualAddForm"
 import { activePolicy, buildPolicy } from "@/lib/workload-policy"
 import { EMPTY_ADD_FORM, type AddFormValues, type Registration } from "../admin/registrations/types"

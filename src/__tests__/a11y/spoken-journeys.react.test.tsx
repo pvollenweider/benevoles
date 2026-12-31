@@ -1,11 +1,10 @@
 /**
  * @vitest-environment jsdom
  */
-import { textsIn } from "@/i18n/testing"
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { useRef, useState } from "react"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@/i18n/testing-render"
 
 import FormStatus from "@/components/FormStatus"
 import EventReminderRulesForm from "@/components/admin/EventReminderRulesForm"
@@ -327,7 +326,7 @@ describe("virtual screen reader — spoken journeys (#739)", () => {
   // order like any page, a level-1 heading then its paragraphs; no live region speaks it again.
   it("reads « Réessaie dans une heure » as a level-1 heading, then its three paragraphs, with nothing live", async () => {
     const { tooManyAttempts: tooMany } = messagesFor("fr").common
-    const view = render(<main><TooManyAttemptsNotice /></main>, { wrapper: textsIn("fr") })
+    const view = render(<main><TooManyAttemptsNotice /></main>)
     const reader = await startVirtualScreenReader(view.container)
 
     const heard: string[] = []

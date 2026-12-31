@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -52,13 +53,13 @@ type Sent = { sent: number; skipped: number; noLongerOpen: number; newInvitation
 
 const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`
 
 /**
  * The shifts to propose, the members with the reasons they're listed, a manual selection, a
  * preview, then one email per person (#566). Nothing is ever ticked by the page itself.
  */
 export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members, registrations, invites, declines, absences = NO_ABSENCES, tags, initialShiftIds, today, timeZone, registeredTodayDefault = false, pushDefaultOn = false, lockedShift = false, eventOverlapsAllowed = false, nested = false, onSent }: Props) {
+  const t = useTranslations("findVolunteers")
   const router = useRouter()
   const Heading = nested ? "h3" : "h2"
   const id = useId()
@@ -111,7 +112,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
   const canCheckAll = selectableListed.length > 0 && chosen.length < OPEN_SHIFTS_MAX_RECIPIENTS
   const countText = chosenShifts.length === 0
     ? ""
-    : listed.length === 0 ? "Aucun membre à proposer avec ces critères." : `${listed.length} membre${listed.length > 1 ? "s" : ""} listé${listed.length > 1 ? "s" : ""}.`
+    : listed.length === 0 ? t("members.none") : t("members.listed", { count: listed.length })
   // The live count is voiced once the filters settle (500 ms after the last change), not at
   // every keystroke; ticking a box changes nothing in it.
   const [announcedCount, setAnnouncedCount] = useState("")
@@ -149,10 +150,10 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
     try {
       const res = await fetch(`/api/admin/events/${eventId}/open-shifts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: body(true) })
       const d = await res.json().catch(() => ({}))
-      if (!res.ok) { setError(typeof d?.error === "string" ? d.error : "L'aperçu n'a pas pu être préparé."); return }
+      if (!res.ok) { setError(typeof d?.error === "string" ? d.error : t("preview.failed")); return }
       setDry(d)
     } catch {
-      setError("L'aperçu n'a pas pu être préparé. Vérifiez votre connexion et réessayez.")
+      setError(t("preview.offline"))
     } finally {
       setLoadingPreview(false)
     }
@@ -166,7 +167,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
       const res = await fetch(`/api/admin/events/${eventId}/open-shifts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: body(false) })
       const d = await res.json().catch(() => ({}))
       setDry(null)
-      if (!res.ok) { setError(`${typeof d?.error === "string" ? d.error : "L'envoi a échoué."} Votre sélection est conservée.`); return }
+      if (!res.ok) { setError(t("send.failedKept", { error: typeof d?.error === "string" ? d.error : t("send.failed") })); return }
       setSent(d)
       setSelected(new Set())
       setNote("")
@@ -174,7 +175,7 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
       router.refresh()
     } catch {
       setDry(null)
-      setError("L'envoi a échoué. Vérifiez votre connexion ; votre sélection est conservée.")
+      setError(t("send.offline"))
     } finally {
       setSending(false)
     }
@@ -184,21 +185,21 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
     return (
       <section aria-labelledby={`${id}-done`} className="bg-white rounded-2xl border border-green-200 p-5 space-y-3">
         <Heading id={`${id}-done`} ref={resultRef} tabIndex={-1} className="font-semibold text-gray-900 focus:outline-none">
-          Email envoyé à {people(sent.sent)}
+          {t("sent.title", { count: sent.sent })}
         </Heading>
         <p className="text-sm text-gray-700">
-          Destinataires : {sent.audience}. L&apos;envoi se fait dans la minute ; un email qui échoue est renvoyé automatiquement.
-          {sent.newInvitations > 0 && ` ${sent.newInvitations} invitation${sent.newInvitations > 1 ? "s ont été créées" : " a été créée"} pour les membres qui n'étaient pas encore invités.`}
-          {sent.skipped > 0 && ` ${people(sent.skipped)} cochée${sent.skipped > 1 ? "s n'ont" : " n'a"} rien reçu : plus rien à leur proposer.`}
-          {sent.noLongerOpen > 0 && ` ${sent.noLongerOpen} créneau${sent.noLongerOpen > 1 ? "x complets entre-temps n'ont pas été proposés" : " complet entre-temps n'a pas été proposé"}.`}
+          {t("sent.audience", { audience: sent.audience })}
+          {sent.newInvitations > 0 && t("sent.invited", { count: sent.newInvitations })}
+          {sent.skipped > 0 && t("sent.skipped", { count: sent.skipped })}
+          {sent.noLongerOpen > 0 && t("sent.full", { count: sent.noLongerOpen })}
           {sent.pushRequested && ((sent.pushDevices ?? 0) > 0
-            ? ` Une notification part aussi sur ${sent.pushDevices} appareil${(sent.pushDevices ?? 0) > 1 ? "s" : ""} abonné${(sent.pushDevices ?? 0) > 1 ? "s" : ""} ; son résultat s'affiche dans les messages envoyés.`
-            : " Aucune notification n'est partie : aucun destinataire n'a activé les notifications.")}
+            ? t("sent.push", { count: sent.pushDevices ?? 0 })
+            : t("sent.noPush"))}
         </p>
         <p className="text-sm flex flex-wrap gap-x-4 gap-y-2">
-          <Link href={`/admin/events/${eventId}/message`} className={linkClass}>Voir les messages envoyés</Link>
-          <Link href={`/admin/events/${eventId}/staffing`} className={linkClass}>Retour à Où manque-t-il du monde ?</Link>
-          <button type="button" onClick={() => { setSent(null); setRestarts((n) => n + 1) }} className={linkClass}>Chercher pour d&apos;autres créneaux</button>
+          <Link href={`/admin/events/${eventId}/message`} className={linkClass}>{t("sent.messages")}</Link>
+          <Link href={`/admin/events/${eventId}/staffing`} className={linkClass}>{t("sent.back")}</Link>
+          <button type="button" onClick={() => { setSent(null); setRestarts((n) => n + 1) }} className={linkClass}>{t("sent.again")}</button>
         </p>
       </section>
     )
@@ -207,8 +208,8 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
   return (
     <div className="space-y-6">
       <section aria-labelledby={`${id}-shifts`} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
-        <Heading id={`${id}-shifts`} ref={shiftsHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{lockedShift ? "Créneau à proposer" : "Créneaux à proposer"}</Heading>
-        <p id={`${id}-shifts-hint`} className="text-sm text-gray-600">Les créneaux qui manquent de monde, par date. Chaque personne ne reçoit que ceux qu&apos;elle peut prendre.</p>
+        <Heading id={`${id}-shifts`} ref={shiftsHeadingRef} tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{lockedShift ? t("shifts.one") : t("shifts.several")}</Heading>
+        <p id={`${id}-shifts-hint`} className="text-sm text-gray-600">{t("shifts.hint")}</p>
         {lockedShift ? (
           <ul role="list" className="space-y-1">
             {shifts.map((s) => (
@@ -251,11 +252,11 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
       </section>
 
       <section aria-labelledby={`${id}-members`} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-        <Heading id={`${id}-members`} className="text-base font-semibold text-gray-900">Membres</Heading>
+        <Heading id={`${id}-members`} className="text-base font-semibold text-gray-900">{t("members.title")}</Heading>
         {/* Always mounted, so the first announcement isn't lost. */}
         <p role="status" aria-atomic="true" className="sr-only">{announcedCount}</p>
         {chosenShifts.length === 0 ? (
-          <p className="text-sm text-gray-700">Cochez au moins un créneau pour voir les membres à qui le proposer.</p>
+          <p className="text-sm text-gray-700">{t("members.chooseShift")}</p>
         ) : (
           <>
             {todayIds && (
@@ -267,40 +268,40 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                   onChange={(e) => setRegisteredToday(e.target.checked)}
                   className="h-6 w-6 shrink-0 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
                 />
-                Inscrits aujourd&apos;hui
+                {t("members.registeredToday")}
               </label>
             )}
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <label htmlFor={`${id}-tag`} className="block text-sm font-medium text-gray-700 mb-1">Étiquette</label>
+                <label htmlFor={`${id}-tag`} className="block text-sm font-medium text-gray-700 mb-1">{t("members.tag")}</label>
                 <select id={`${id}-tag`} value={tag} onChange={(e) => setTag(e.target.value)} className="input min-w-40">
-                  <option value="">Tous les membres</option>
+                  <option value="">{t("members.all")}</option>
                   {tags.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               <div className="flex-1 min-w-48">
-                <label htmlFor={`${id}-search`} className="block text-sm font-medium text-gray-700 mb-1">Rechercher un nom</label>
+                <label htmlFor={`${id}-search`} className="block text-sm font-medium text-gray-700 mb-1">{t("members.search")}</label>
                 <input id={`${id}-search`} type="search" value={search} onChange={(e) => setSearch(e.target.value)} className="input w-full" />
               </div>
             </div>
             {anyDeclined && (
               <div className="flex items-start gap-2">
                 <input id={`${id}-declined`} type="checkbox" checked={includeDeclined} onChange={(e) => setIncludeDeclined(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-                <label htmlFor={`${id}-declined`} className="text-sm text-gray-800">Afficher aussi les membres qui ont répondu « pas disponible »</label>
+                <label htmlFor={`${id}-declined`} className="text-sm text-gray-800">{t("members.unavailableToo")}</label>
               </div>
             )}
 
             <div className="text-sm text-gray-700 space-y-1">
               <p>
-                {listed.length === 0 ? "Aucun membre à proposer avec ces critères." : `${listed.length} membre${listed.length > 1 ? "s" : ""} listé${listed.length > 1 ? "s" : ""}, par nom.`}
-                {" "}{chosen.length === 0 ? "Personne n'est coché." : `${people(chosen.length)} cochée${chosen.length > 1 ? "s" : ""}.`}
+                {listed.length === 0 ? t("members.none") : t("members.listedByName", { count: listed.length })}
+                {" "}{chosen.length === 0 ? t("members.noneTicked") : t("members.ticked", { count: chosen.length })}
               </p>
               {excludedText && <p>{excludedText}</p>}
             </div>
-            <p className="text-xs text-gray-600">La disponibilité générale est indicative : elle a été donnée par le membre une fois pour toutes, elle ne confirme rien pour ces créneaux.</p>
+            <p className="text-xs text-gray-600">{t("members.generalHint")}</p>
 
             {listed.length > 0 && (
-              <div role="group" aria-label="Membres à qui proposer ces créneaux">
+              <div role="group" aria-label={t("members.group")}>
               <ul role="list" className="border border-gray-200 rounded-xl divide-y divide-gray-100">
                 {listed.map((c) => {
                   const cb = `${id}-m-${c.member.id}`
@@ -322,14 +323,14 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <label htmlFor={cb} className="font-medium text-gray-900">{c.member.firstName} {c.member.lastName}</label>
                           {overlap && (
-                            <span className="rounded-full bg-amber-50 border border-amber-300 px-2 py-0.5 text-xs font-medium text-amber-900">Chevauchement</span>
+                            <span className="rounded-full bg-amber-50 border border-amber-300 px-2 py-0.5 text-xs font-medium text-amber-900">{t("members.overlap")}</span>
                           )}
                           {c.absences.length > 0 && (
-                            <span className="rounded-full bg-gray-100 border border-gray-400 px-2 py-0.5 text-xs font-medium text-gray-900 forced-colors:border-[CanvasText]">Absent</span>
+                            <span className="rounded-full bg-gray-100 border border-gray-400 px-2 py-0.5 text-xs font-medium text-gray-900 forced-colors:border-[CanvasText]">{t("members.absent")}</span>
                           )}
                         </div>
                         <ul role="list" id={`${cb}-reasons`} className="mt-1 space-y-0.5 text-gray-700">
-                          {!c.selectable && <li className="font-medium text-gray-900">Rien à lui proposer parmi ces créneaux.</li>}
+                          {!c.selectable && <li className="font-medium text-gray-900">{t("members.nothing")}</li>}
                           {reasons.map((r) => <li key={r}>{r}</li>)}
                         </ul>
                       </div>
@@ -347,16 +348,16 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
                 onClick={() => { if (canCheckAll) setSelected((prev) => checkAllSelectable(prev, listed)) }}
                 className={`min-h-11 text-sm ${linkClass} ${canCheckAll ? "" : "opacity-60 cursor-not-allowed"}`}
               >
-                Tout cocher
+                {t("members.tickAll")}
               </button>
-              <button type="button" aria-disabled={chosen.length === 0 || undefined} onClick={() => setSelected(new Set())} className={`min-h-11 text-sm ${linkClass} ${chosen.length === 0 ? "opacity-60 cursor-not-allowed" : ""}`}>Tout décocher</button>
+              <button type="button" aria-disabled={chosen.length === 0 || undefined} onClick={() => setSelected(new Set())} className={`min-h-11 text-sm ${linkClass} ${chosen.length === 0 ? "opacity-60 cursor-not-allowed" : ""}`}>{t("members.untickAll")}</button>
             </div>
           </>
         )}
       </section>
 
       <section aria-labelledby={`${id}-send`} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-        <Heading id={`${id}-send`} className="text-base font-semibold text-gray-900">Email</Heading>
+        <Heading id={`${id}-send`} className="text-base font-semibold text-gray-900">{t("email.title")}</Heading>
         <label className="flex min-h-11 items-center gap-2 text-sm text-gray-800">
           <input
             id={`${id}-push`}
@@ -366,15 +367,15 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
             aria-describedby={`${id}-push-hint`}
             className="h-6 w-6 shrink-0 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
           />
-          Envoyer aussi une notification sur le téléphone
+          {t("email.push")}
         </label>
-        <p id={`${id}-push-hint`} className="text-xs text-gray-600">Une notification sur les appareils abonnés des destinataires, en plus de l&apos;email. Leur nombre est indiqué avant l&apos;envoi.</p>
+        <p id={`${id}-push-hint`} className="text-xs text-gray-600">{t("email.pushHint")}</p>
         <div>
-          <label htmlFor={`${id}-note`} className="block text-sm font-medium text-gray-700 mb-1">Un mot pour accompagner (facultatif)</label>
+          <label htmlFor={`${id}-note`} className="block text-sm font-medium text-gray-700 mb-1">{t("email.note")}</label>
           <textarea id={`${id}-note`} rows={3} value={note} maxLength={OPEN_SHIFTS_NOTE_MAX} onChange={(e) => setNote(e.target.value)} aria-describedby={`${id}-note-hint`} className="input w-full" />
-          <p id={`${id}-note-hint`} className="text-xs text-gray-600 mt-1">Ajouté en tête de l&apos;email, avant la liste des créneaux. {note.length}/{OPEN_SHIFTS_NOTE_MAX} caractères.</p>
+          <p id={`${id}-note-hint`} className="text-xs text-gray-600 mt-1">{t("email.noteHint", { count: note.length, max: OPEN_SHIFTS_NOTE_MAX })}</p>
         </div>
-        {tooMany && <p id={`${id}-too-many`} className="text-sm text-red-700">{OPEN_SHIFTS_MAX_RECIPIENTS} personnes au plus par envoi : décochez-en {chosen.length - OPEN_SHIFTS_MAX_RECIPIENTS}.</p>}
+        {tooMany && <p id={`${id}-too-many`} className="text-sm text-red-700">{t("email.tooMany", { max: OPEN_SHIFTS_MAX_RECIPIENTS, extra: chosen.length - OPEN_SHIFTS_MAX_RECIPIENTS })}</p>}
         {error && <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -384,18 +385,18 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
             aria-describedby={tooMany ? `${id}-send-hint ${id}-too-many` : `${id}-send-hint`}
             className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${canPreview && !loadingPreview ? "" : "opacity-50 cursor-not-allowed"}`}
           >
-            {loadingPreview ? "Préparation de l'aperçu…" : "Voir l'aperçu et envoyer"}
+            {loadingPreview ? t("preview.preparing") : t("preview.open")}
           </button>
-          <span role="status" className="sr-only">{loadingPreview ? "Préparation de l'aperçu…" : ""}</span>
+          <span role="status" className="sr-only">{loadingPreview ? t("preview.preparing") : ""}</span>
           <p id={`${id}-send-hint`} className="text-sm text-gray-700">
-            {chosenShifts.length === 0 ? "Cochez au moins un créneau." : chosen.length === 0 ? "Cochez au moins une personne." : `${people(chosen.length)}, ${chosenShifts.length} créneau${chosenShifts.length > 1 ? "x" : ""}.`}
+            {chosenShifts.length === 0 ? t("preview.needShift") : chosen.length === 0 ? t("preview.needPerson") : t("preview.selection", { people: chosen.length, count: chosenShifts.length })}
           </p>
         </div>
       </section>
 
       {dry && (
         <ModalShell
-          title="Aperçu de l'email"
+          title={t("preview.title")}
           onClose={() => { if (!sending) setDry(null) }}
           panelClassName="max-w-2xl"
           closeOnBackdrop={false}
@@ -404,25 +405,25 @@ export default function OpenShiftsFinder({ eventId, shifts, eventShifts, members
           busy={sending}
         >
           <div className="space-y-3" aria-busy={sending}>
-            <p className="text-sm text-gray-700">Tel que le recevra {dry.previewName} ; chaque personne voit seulement les créneaux qu&apos;elle peut prendre, avec son propre lien.</p>
-            <p className="text-sm"><span className="font-medium">Objet :</span> {dry.preview.subject}</p>
-            <iframe title="Contenu de l'email" sandbox="" srcDoc={dry.preview.html} className="w-full h-[50vh] max-h-[28rem] border border-gray-200 rounded-lg bg-white" />
+            <p className="text-sm text-gray-700">{t("preview.asReceived", { name: dry.previewName })}</p>
+            <p className="text-sm"><span className="font-medium">{t("preview.subject")}</span> {dry.preview.subject}</p>
+            <iframe title={t("preview.content")} sandbox="" srcDoc={dry.preview.html} className="w-full h-[50vh] max-h-[28rem] border border-gray-200 rounded-lg bg-white" />
             <p id={`${id}-confirm-text`} className="text-sm text-gray-800">
-              L&apos;email part à <strong>{people(dry.recipients)}</strong> ({dry.audience}).
-              {dry.newInvitations > 0 && ` ${dry.newInvitations} invitation${dry.newInvitations > 1 ? "s seront créées" : " sera créée"} pour les membres pas encore invités.`}
-              {dry.skipped > 0 && ` ${people(dry.skipped)} cochée${dry.skipped > 1 ? "s ne recevront" : " ne recevra"} rien : plus rien à leur proposer.`}
-              {dry.noLongerOpen > 0 && ` ${dry.noLongerOpen} créneau${dry.noLongerOpen > 1 ? "x sont complets" : " est complet"} depuis l'ouverture de la page et ne sera pas proposé.`}
+              {t.rich("preview.recipients", { count: dry.recipients, audience: dry.audience, strong: (chunks) => <strong>{chunks}</strong> })}
+              {dry.newInvitations > 0 && t("preview.invited", { count: dry.newInvitations })}
+              {dry.skipped > 0 && t("preview.skipped", { count: dry.skipped })}
+              {dry.noLongerOpen > 0 && t("preview.full", { count: dry.noLongerOpen })}
               {push && ((dry.pushDevices ?? 0) > 0
-                ? ` Une notification part aussi sur ${dry.pushDevices} appareil${(dry.pushDevices ?? 0) > 1 ? "s" : ""} abonné${(dry.pushDevices ?? 0) > 1 ? "s" : ""}.`
-                : " Aucun destinataire n'a activé les notifications : l'email part seul.")}
-              {" "}Cet envoi ne peut pas être annulé.
+                ? t("preview.push", { count: dry.pushDevices ?? 0 })
+                : t("preview.noPush"))}
+              {" "}{t("preview.final")}
             </p>
             <div className="flex flex-wrap gap-3 justify-end">
               <button ref={cancelRef} type="button" aria-disabled={sending || undefined} onClick={() => { if (!sending) setDry(null) }} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                Retour à la sélection
+                {t("preview.back")}
               </button>
               <button type="button" aria-disabled={sending || undefined} onClick={send} className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${sending ? "opacity-50" : ""}`}>
-                {sending ? "Envoi…" : `Envoyer à ${people(dry.recipients)}`}
+                {sending ? t("send.sending") : t("send.button", { count: dry.recipients })}
               </button>
             </div>
           </div>

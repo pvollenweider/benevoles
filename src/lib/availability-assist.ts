@@ -161,6 +161,10 @@ export function availabilityAckKey(p: { eventId: string; volunteerId: string; sh
 /** The action an acknowledgement allows: its box starts with it, so the box names what it unlocks. */
 export type AckAction = "Ajouter" | "Accepter" | "Rétablir" | "Valider" | "Garder"
 
+/** What an organiser's confirmation dialog does, and the word its button and its box start with. */
+export type AckVerb = "accept" | "restore" | "approve"
+export const ACK_BUTTONS: Record<AckVerb, AckAction> = { accept: "Accepter", restore: "Rétablir", approve: "Valider" }
+
 const ACK_LEADS: Record<AckAction, string> = {
   Ajouter: "Ajouter quand même",
   Accepter: "Accepter quand même",

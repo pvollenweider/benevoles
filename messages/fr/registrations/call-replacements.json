@@ -1,0 +1,51 @@
+{
+  "outcome": {
+    "requestSeveral": "Les premières personnes qui répondent passent en premier, puis vous acceptez ou refusez leur demande.",
+    "requestOne": "La première personne qui répond passe en premier, puis vous acceptez ou refusez sa demande.",
+    "placesSeveral": "Les premières personnes qui répondent prennent les {count} places libres.",
+    "placeOne": "La première personne qui répond prend la place."
+  },
+  "already": "Un appel a déjà été envoyé pour ce créneau le {date}.",
+  "shift": {
+    "needed": "Choisissez un créneau.",
+    "title": "Créneau à compléter",
+    "choose": "Choisissez un créneau"
+  },
+  "waitlist": "Des personnes sont en liste d'attente sur ce créneau : la place leur revient d'abord, aucun appel ne part.",
+  "nobodyFits": "Aucune des personnes qui peuvent dépanner ne peut prendre ce créneau.",
+  "preview": {
+    "failed": "L'aperçu n'a pas pu être préparé.",
+    "offline": "L'aperçu n'a pas pu être préparé. Vérifiez votre connexion et réessayez.",
+    "preparing": "Préparation de l'aperçu…",
+    "open": "Voir l'aperçu de l'appel",
+    "title": "Aperçu de l'appel",
+    "asReceived": "Tel que le recevra {name}, avec un lien pour chaque personne.",
+    "subject": "Objet\u00a0:",
+    "content": "Contenu de l'appel",
+    "recipients": "L'appel part à <strong>{count} {count, plural, one {personne} other {personnes}}</strong>",
+    "changed": " (la liste a changé depuis l'ouverture de la page)",
+    "final": "{outcome} Cet envoi ne peut pas être annulé.",
+    "back": "Revenir au choix du créneau"
+  },
+  "send": {
+    "refused": "{error} Aucun email n'est parti.",
+    "unsure": "Impossible de savoir si l'appel est parti. Vérifiez les messages envoyés avant de réessayer.",
+    "sending": "Envoi…",
+    "button": "Envoyer l'appel à {count} {count, plural, one {personne} other {personnes}}"
+  },
+  "title": "Appeler les remplaçants",
+  "sent": {
+    "title": "Appel envoyé à {count} {count, plural, one {personne} other {personnes}}",
+    "follow": "{outcome} Vous suivez les réponses dans les inscriptions. Si personne ne répond, c'est à vous de trouver quelqu'un.",
+    "messages": "Voir les messages envoyés",
+    "again": "Appeler pour un autre créneau"
+  },
+  "nobody": "Personne n'a encore coché «\u00a0Je peux dépanner\u00a0». Les bénévoles inscrits à cet événement trouvent cette case sur leur page «\u00a0Mes inscriptions\u00a0».",
+  "intro": "Seules les personnes qui ont coché «\u00a0Je peux dépanner\u00a0» reçoivent l'email. {outcome} Sans réponse, cherchez aussi parmi vos membres.",
+  "willReceive": "{count, plural, one {Recevra} other {Recevront}} l'appel ({count})",
+  "note": "Un mot pour accompagner l'appel (facultatif)",
+  "registrations": "Voir les inscriptions",
+  "willReceiveHint": "{count, plural, one {{count} personne recevra} other {{count} personnes recevront}} l'appel.",
+  "leftOut": "{count, plural, one {{count} personne ne le recevra pas} other {{count} personnes ne le recevront pas}}",
+  "leftOutPerson": "{name}\u00a0: {reason}"
+}

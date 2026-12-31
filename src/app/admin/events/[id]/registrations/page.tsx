@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { isVolunteering, volunteeringOnly } from "@/lib/event-kind"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
@@ -35,7 +36,9 @@ import { compareCodeUnits } from "@/lib/sort-order"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Inscriptions" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("registrationList"))("title") }
+}
 
 export default async function RegistrationsPage({
   params,
@@ -44,6 +47,7 @@ export default async function RegistrationsPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ shift?: string; q?: string | string[]; demandes?: string; lien?: string; secteur?: string | string[] }>
 }) {
+  const t = await getTranslations("registrationList")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -123,16 +127,16 @@ export default async function RegistrationsPage({
     .digest("hex").slice(0, 12)
 
   return (
-    <ViewTexts views={["sectors"]}>
+    <ViewTexts views={["manualAdd", "organiserSeries", "registrationDecisions", "registrationList", "sectors", "swapApprovals"]}>
     <div className="space-y-6">
       <div>
         <div className="flex items-start justify-between gap-3 flex-wrap">
-          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Inscriptions</h1>
+          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
           <a
             href={withSectorFilter(`/api/admin/events/${id}/export/attendance`, sector.filter)}
             className="text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            Exporter les présences (CSV)
+            {t("export")}
           </a>
         </div>
         <HelpLink route="/admin/events/[id]/registrations" />
@@ -151,7 +155,7 @@ export default async function RegistrationsPage({
           options={sector.options}
           value={sectorValue}
           announcement={sectorFilterAnnouncement(sector.filter, event.registrations.length, REGISTRATION_WORDS)}
-          hint="S'applique aussi à l'export des présences."
+          hint={t("exportHint")}
           // A shift chosen before may not be in the new sector: the list opens on the whole sector.
           clear={["shift"]}
         />
@@ -159,8 +163,7 @@ export default async function RegistrationsPage({
 
       {workloadMode.kind === "incomplete" && (
         <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800">
-          <strong>Protection des pauses et de la charge incomplète :</strong> plus aucune inscription n&apos;est acceptée.{" "}
-          <Link href={`/admin/events/${id}/edit#protection-charge`} className="font-medium underline underline-offset-2 hover:text-red-950 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">La compléter</Link>
+          {t.rich("limitsIncomplete", { strong: (chunks) => <strong>{chunks}</strong>, link: (chunks) => <Link href={`/admin/events/${id}/edit#protection-charge`} className="font-medium underline underline-offset-2 hover:text-red-950 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}
         </p>
       )}
 

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import ConfirmActionModal from "../ConfirmActionModal"
 import { acceptRequestRecap, refuseRequestRecap } from "@/lib/action-recap"
@@ -29,11 +30,12 @@ type Props = {
 
 // ── Sign-up approval (#484): accept or refuse a request, with an optional message ──
 export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onCancel, onDecided, availability = false }: Props) {
+  const t = useTranslations("registrationDecisions")
   const [decisionNote, setDecisionNote] = useState("")
   const [decisionBusy, setDecisionBusy] = useState(false)
   const [decisionError, setDecisionError] = useState<string | null>(null)
   const people = [{ volunteerId: reg.volunteer.id, shiftId: reg.shift.id, firstName: reg.volunteer.firstName, fullName: personName(reg) }]
-  const ack = useAvailabilityAck(eventId, people, kind === "accept", "Accepter")
+  const ack = useAvailabilityAck(eventId, people, kind === "accept", "accept")
   // A full or closed shift (AUTHZ-15): the server says so; the dialog then warns, and the next
   // confirm sends the confirmation's key.
   const [override, setOverride] = useState<ShiftOverrideBody["shifts"] | null>(null)
@@ -60,7 +62,7 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
       })
     } catch {
       setDecisionBusy(false)
-      setDecisionError("La connexion a échoué : rien n'a été fait. Réessayez.")
+      setDecisionError(t("offline"))
       return
     }
     const data = await res.json().catch(() => null)
@@ -71,10 +73,10 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
     if (toConfirm) {
       setDecisionError(null)
       setOverride(toConfirm)
-      setOverrideWarning({ text: `${shiftOverrideWarning(toConfirm)} Choisissez « ${OVERRIDE_CONFIRM_LABEL.accept} » pour confirmer.` })
+      setOverrideWarning({ text: t("confirmAgain", { reason: shiftOverrideWarning(toConfirm), action: OVERRIDE_CONFIRM_LABEL.accept }) })
       return
     }
-    if (!res.ok) { setDecisionError(data?.error ?? "La décision n'a pas pu être enregistrée."); return }
+    if (!res.ok) { setDecisionError(data?.error ?? t("decide.failed")); return }
     onDecided(startedAt)
   }
 
@@ -94,10 +96,10 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
       onCancel={onCancel}
       lateWarning={overrideWarning}
     >
-      {kind === "accept" && <AvailabilityAckFields onlyNeeded={!availability} prefix={`decision-${reg.id}`} people={people} verb="Accepter" state={ack} />}
+      {kind === "accept" && <AvailabilityAckFields onlyNeeded={!availability} prefix={`decision-${reg.id}`} people={people} verb="accept" state={ack} />}
       {kind === "refuse" && reg.volunteer.email && (
         <div className="mt-4">
-          <label htmlFor="refusal-note" className="block text-sm text-gray-800 mb-1">Message à la personne (facultatif)</label>
+          <label htmlFor="refusal-note" className="block text-sm text-gray-800 mb-1">{t("decide.message")}</label>
           <textarea
             id="refusal-note"
             value={decisionNote}
@@ -107,7 +109,7 @@ export default function RequestDecisionModal({ eventId, reg, kind, waitlist, onC
             aria-describedby="refusal-note-hint"
             className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           />
-          <p id="refusal-note-hint" className="text-xs text-gray-600 mt-1">Ajouté tel quel à l&apos;email. Sans message, l&apos;email ne donne aucune raison.</p>
+          <p id="refusal-note-hint" className="text-xs text-gray-600 mt-1">{t("decide.messageHint")}</p>
         </div>
       )}
     </ConfirmActionModal>

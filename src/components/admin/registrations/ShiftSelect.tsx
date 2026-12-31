@@ -3,14 +3,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useId, type KeyboardEvent } from "react"
 import { fmtHour, fmtShortDate, overlappingShiftIds, type ShiftRef } from "@/lib/registrations-list"
 import { isRepeatedLetter, moveActive, panelShift, shiftOptionLabel, shiftTypeaheadText, shiftValueText, typeaheadIndex, type MoveKey } from "@/lib/shift-select"
 
 // ── Status pill ───────────────────────────────────────────────────────────────
 function StatusPill({ s }: { s: ShiftRef }) {
+  const t = useTranslations("registrationList")
   if (s.registrationCount >= s.capacity) {
-    return <span className="shrink-0 whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-800 font-medium">Complet</span>
+    return <span className="shrink-0 whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-800 font-medium">{t("select.full")}</span>
   }
   if (s.registrationCount === 0) {
     return <span className="shrink-0 whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium">0/{s.capacity}</span>
@@ -38,7 +40,7 @@ const TYPEAHEAD_RESET_MS = 500
 // A select-only combobox (WAI-ARIA APG, #555): the focus stays on the trigger, the option being
 // pointed at is given by aria-activedescendant.
 export default function ShiftSelect({
-  shifts, value, onChange, placeholder = "Sélectionner…", nullable = false, existingShifts, labelledBy, id, required, invalid, describedBy,
+  shifts, value, onChange, placeholder, nullable = false, existingShifts, labelledBy, id, required, invalid, describedBy,
 }: {
   shifts: ShiftRef[]
   value: string
@@ -57,6 +59,7 @@ export default function ShiftSelect({
   /** Ids of the texts describing the field: its error, a warning. */
   describedBy?: string
 }) {
+  const t = useTranslations("registrationList")
   const listboxId = useId()
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -94,9 +97,9 @@ export default function ShiftSelect({
 
   // Every option in list order: « Tous les créneaux » first when the choice can be empty.
   const options = useMemo(() => [
-    ...(nullable ? [{ id: "", domId: `${listboxId}-opt-all`, typeahead: "Tous les créneaux" }] : []),
+    ...(nullable ? [{ id: "", domId: `${listboxId}-opt-all`, typeahead: t("select.all") }] : []),
     ...shifts.map(s => ({ id: s.id, domId: `${listboxId}-opt-${s.id}`, typeahead: shiftTypeaheadText(s) })),
-  ], [nullable, shifts, listboxId])
+  ], [nullable, shifts, listboxId, t])
   const selectedIndex = options.findIndex(o => o.id === value)
   const activeDomId = open && activeIndex >= 0 ? options[activeIndex]?.domId : undefined
 
@@ -199,7 +202,7 @@ export default function ShiftSelect({
             <span className="sr-only">{shiftValueText(selected)}</span>
           </span>
         ) : (
-          <span className="text-left min-w-0 wrap-break-word sm:truncate text-gray-500">{placeholder}</span>
+          <span className="text-left min-w-0 wrap-break-word sm:truncate text-gray-500">{placeholder ?? t("select.choose")}</span>
         )}
         <svg
           aria-hidden="true"
@@ -235,7 +238,7 @@ export default function ShiftSelect({
                 ${activeIndex === 0 ? "outline outline-2 -outline-offset-2 outline-blue-600" : ""}`}
             >
               {!value && <Check className="left-0.5" />}
-              Tous les créneaux
+              {t("select.all")}
             </div>
           )}
           {shifts.map((s, i) => {
@@ -281,10 +284,10 @@ export default function ShiftSelect({
                   )}
                 </span>{" "}
                 {alreadyReg && (
-                  <><span className="shrink-0 whitespace-nowrap text-[10px] text-orange-800 font-medium">Déjà inscrit</span>{" "}</>
+                  <><span className="shrink-0 whitespace-nowrap text-[10px] text-orange-800 font-medium">{t("select.registered")}</span>{" "}</>
                 )}
                 {isConflict && (
-                  <><span className="shrink-0 whitespace-nowrap text-[10px] text-amber-800 font-medium">⚠ conflit</span>{" "}</>
+                  <><span className="shrink-0 whitespace-nowrap text-[10px] text-amber-800 font-medium">{t("select.overlap")}</span>{" "}</>
                 )}
                 <StatusPill s={s} />
               </div>
