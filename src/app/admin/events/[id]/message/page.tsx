@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
@@ -27,9 +28,12 @@ import { parseNotificationSettings } from "@/lib/notification-settings"
 import { hasUpcomingShift } from "@/lib/event-wizard"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { loadEventReminderRulesState } from "@/lib/reminder-rules-data"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Messages" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("writeMessage"))("page.title") }
+}
 
 const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
@@ -41,6 +45,7 @@ const day = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekda
  * sent (#467).
  */
 export default async function MessagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shift?: string; role?: string; audience?: string; secteur?: string; brouillon?: string; mot?: string }> }) {
+  const t = await getTranslations("writeMessage")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { id } = await params
@@ -116,33 +121,32 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
   const draftItems = assistantDraftItems(drafts, choices, timeZone, opened?.id ?? null)
 
   return (
+    <ViewTexts views={["reminders", "sentMessages", "writeMessage"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Messages</h1>
+        <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">{t("page.title")}</h1>
         <HelpLink route="/admin/events/[id]/message" />
       </div>
       <AssistantDrafts eventId={event.id} items={draftItems} />
       <section aria-labelledby="message-write" className="space-y-4">
         <div>
-          <h2 id="message-write" tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">Écrire aux bénévoles</h2>
+          <h2 id="message-write" tabIndex={-1} className="text-base font-semibold text-gray-900 focus:outline-none">{t("page.write")}</h2>
           <p className="text-sm text-gray-700 mt-1">
-            Un email, à qui c&apos;est utile : tous les inscrits, {sectors.length > 0 ? "un secteur, " : ""}un poste, un créneau, la liste d&apos;attente, ou les membres invités qui n&apos;ont pas encore de créneau confirmé (ils reçoivent leur lien d&apos;invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions.
+            {t(sectors.length > 0 ? "page.introSectors" : "page.intro")}
           </p>
           {/* Before the form, so following it never leaves a message half written (#1098). */}
           <p className="text-sm text-gray-700 mt-1">
-            Les messages que vous envoyez souvent peuvent devenir des modèles, à choisir dans « Partir d&apos;un modèle » :{" "}
-            <Link href="/admin/settings/message-templates" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">gérer les modèles de messages</Link>.
+            {t.rich("page.templates", { link: (chunks) => <Link href="/admin/settings/message-templates" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{chunks}</Link> })}
           </p>
         </div>
       <TargetedMessageForm eventId={event.id} roles={roles} shifts={shifts} sectors={sectors} note={note} initialAudience={openedAudience?.audience ?? noteAudience ?? (valid ? initial : { kind: "event" })} templates={templates} timeZone={timeZone} canSchedule={event.publicStatus !== "archived"}
         draft={opened && openedAudience ? { id: opened.id, clientName: opened.clientName, subject: opened.subject, message: opened.message, audienceGone: openedAudience.gone } : undefined} />
       <p className="text-sm text-gray-600">
-        Pour renvoyer leur lien d&apos;invitation aux membres invités sans créneau confirmé, utilisez « Relancer les … sans créneau » dans{" "}
-        <Link href={`/admin/events/${event.id}/invitations`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">les invitations</Link>.
+        {t.rich("page.invited", { link: (chunks) => <Link href={`/admin/events/${event.id}/invitations`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">{chunks}</Link> })}
       </p>
       </section>
       <section aria-labelledby="message-reminders" className="space-y-3">
-        <h2 id="message-reminders" className="text-base font-semibold text-gray-900">Rappels</h2>
+        <h2 id="message-reminders" className="text-base font-semibold text-gray-900">{t("page.reminders")}</h2>
         <AutomaticRemindersBox summary={reminders} />
         <EventReminderRulesForm eventId={event.id} timeZone={timeZone} initialState={reminderRulesState} />
         <SendReminderButton
@@ -156,5 +160,6 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
       <SendBatchList items={batches} timeZone={timeZone} messageIds={new Set(history.map((m) => m.id))} />
       <MessageHistory eventId={event.id} items={history} timeZone={timeZone} />
     </div>
+    </ViewTexts>
   )
 }

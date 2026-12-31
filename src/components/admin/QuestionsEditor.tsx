@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import FormStatus from "@/components/FormStatus"
@@ -33,6 +34,7 @@ const isChoice = (t: string) => t === "single" || t === "multiple"
  * only to those who pick shifts of some postes (#1140), a follow-up following its parent's.
  */
 export default function QuestionsEditor({ eventId, initialQuestions, roles = [] }: { eventId: string; initialQuestions: Q[]; roles?: QuestionRoleChoice[] }) {
+  const t = useTranslations("questions")
   const [questions, setQuestions] = useState(() => formOrder(initialQuestions))
   const [editing, setEditing] = useState<string | "new" | null>(null)
   const [draft, setDraft] = useState<Draft>(EMPTY)
@@ -65,17 +67,17 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
     e.preventDefault()
     if (editor.busy || !editing) return
     const options = draft.options.split("\n").map((o) => o.trim()).filter(Boolean)
-    if (!draft.label.trim()) { editor.fail("La question est obligatoire.", "label", document.getElementById(`${id}-label`)); return }
-    if (isChoice(draft.type) && options.length < 2) { editor.fail("Donnez au moins deux choix, un par ligne.", "options", document.getElementById(`${id}-options`)); return }
+    if (!draft.label.trim()) { editor.fail(t("errors.label"), "label", document.getElementById(`${id}-label`)); return }
+    if (isChoice(draft.type) && options.length < 2) { editor.fail(t("errors.choices"), "options", document.getElementById(`${id}-options`)); return }
     // Bounds of a number question (#1015): whole numbers 0 or more, empty for none; the server checks again.
     const isNumber = draft.type === "number"
     const minValue = isNumber ? parseWholeNumber(draft.min) : null
     const maxValue = isNumber ? parseWholeNumber(draft.max) : null
     if (isNumber) {
       const bad = (n: number | null) => n !== null && (Number.isNaN(n) || n < 0 || n > NUMBER_ANSWER_MAX)
-      if (bad(minValue)) { editor.fail(`Le minimum doit être un nombre entier entre 0 et ${NUMBER_ANSWER_MAX}.`, "min", document.getElementById(`${id}-min`)); return }
-      if (bad(maxValue)) { editor.fail(`Le maximum doit être un nombre entier entre 0 et ${NUMBER_ANSWER_MAX}.`, "max", document.getElementById(`${id}-max`)); return }
-      if (maxValue !== null && maxValue < (minValue ?? 0)) { editor.fail(`Le maximum doit être égal ou supérieur au minimum (${minValue ?? 0}).`, "max", document.getElementById(`${id}-max`)); return }
+      if (bad(minValue)) { editor.fail(t("errors.min", { max: String(NUMBER_ANSWER_MAX) }), "min", document.getElementById(`${id}-min`)); return }
+      if (bad(maxValue)) { editor.fail(t("errors.max", { max: String(NUMBER_ANSWER_MAX) }), "max", document.getElementById(`${id}-max`)); return }
+      if (maxValue !== null && maxValue < (minValue ?? 0)) { editor.fail(t("errors.range", { min: String(minValue ?? 0) }), "max", document.getElementById(`${id}-max`)); return }
     }
     // A follow-up (#1016) needs at least one answer of its parent that shows it.
     if (draft.parentId && draft.showIf.length === 0) { editor.fail(VALUES_EMPTY, "showif", document.getElementById(`${id}-showif-0`)); return }
@@ -90,7 +92,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
       method: isNew ? "POST" : "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ label: draft.label, type: draft.type, options, required: draft.required, minValue, maxValue, roleName: draft.roleName || null, parentId: draft.parentId || null, showIfValues: draft.parentId ? draft.showIf : [], ...(draft.parentId ? {} : { displayScope: draft.scope, displayRoleNames: draft.scope === SCOPE_ROLES ? draft.scopeRoles : [] }) }),
-    }), { fallback: "Impossible d'enregistrer la question.", silent: true })
+    }), { fallback: t("errors.save"), silent: true })
     if (!outcome.ok) {
       // A refused poste marks and focuses its field; any other refusal is shown as before.
       if (outcome.error) {
@@ -105,8 +107,8 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
     const before = isNew ? null : questions.find((q) => q.id === saved.id)
     setQuestions((prev) => formOrder(isNew ? [...prev, saved] : prev.map((q) => (q.id === saved.id ? saved : q))))
     const parent = saved.parentId && saved.parentId !== before?.parentId ? questions.find((q) => q.id === saved.parentId) : null
-    const placed = parent ? ` Elle est placée après « ${parent.label} ».` : ""
-    list.setStatus(isNew ? `Question « ${saved.label} » ajoutée.${placed}` : `Question « ${saved.label} » enregistrée.${placed}`)
+    const placed = parent ? t("placed", { label: parent.label }) : ""
+    list.setStatus(isNew ? t("added", { label: saved.label, placed }) : t("saved", { label: saved.label, placed }))
     close()
     router.refresh()
   }
@@ -118,7 +120,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
   async function move(q: Q, delta: -1 | 1, trigger: HTMLElement) {
     const next = moveInGroups(questions, q.id, delta)
     if (list.busy || !next) return
-    const outcome = await list.submit(() => fetch(`${base}/reorder`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: next.map((x) => x.id) }) }), { fallback: "Impossible de changer l'ordre." })
+    const outcome = await list.submit(() => fetch(`${base}/reorder`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: next.map((x) => x.id) }) }), { fallback: t("errors.order") })
     if (!outcome.ok) return
     setQuestions(next)
     router.refresh()
@@ -129,7 +131,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
   }
 
   async function remove(q: Q) {
-    const outcome = await list.submit<{ archived: boolean; followUps?: { id: string; label: string }[] }>(() => fetch(`${base}/${q.id}`, { method: "DELETE" }), { fallback: "Impossible de retirer la question.", silent: true })
+    const outcome = await list.submit<{ archived: boolean; followUps?: { id: string; label: string }[] }>(() => fetch(`${base}/${q.id}`, { method: "DELETE" }), { fallback: t("errors.remove"), silent: true })
     if (!outcome.ok) return
     // Its follow-ups (#1016) went with it.
     const gone = new Set([q.id, ...(outcome.data.followUps ?? []).map((f) => f.id)])
@@ -137,8 +139,8 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
     if (editing && gone.has(editing)) setEditing(null)
     setQuestions((prev) => prev.filter((x) => !gone.has(x.id) && !(x.parentId && gone.has(x.parentId))))
     const removedFollowUps = (outcome.data.followUps ?? []).length
-    const also = removedFollowUps > 1 ? ` Ses ${removedFollowUps} questions de suivi sont retirées aussi.` : removedFollowUps === 1 ? " Sa question de suivi est retirée aussi." : ""
-    list.setStatus((outcome.data.archived ? `Question « ${q.label} » retirée du formulaire ; ses réponses restent dans les exports.` : `Question « ${q.label} » supprimée.`) + also)
+    const also = removedFollowUps > 1 ? t("followUpsRemoved", { count: removedFollowUps }) : removedFollowUps === 1 ? t("followUpRemoved") : ""
+    list.setStatus((outcome.data.archived ? t("archived", { label: q.label }) : t("deleted", { label: q.label })) + also)
     headingRef.current?.focus()
     router.refresh()
   }
@@ -173,29 +175,29 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
     return (
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-gray-900 break-words">{q.label}{q.required ? " (obligatoire)" : ""}</p>
+          <p className="text-sm font-medium text-gray-900 break-words">{q.label}{q.required ? t("required") : ""}</p>
           <p className="text-xs text-gray-700 break-words">
             {QUESTION_TYPE_LABEL[q.type as QuestionType] ?? q.type}
             {isChoice(q.type) ? ` : ${q.options.join(", ")}` : ""}
             {q.type === "number" ? ` : ${numberRangeText(q)}` : ""}
-            {` · ${q.answers} réponse${q.answers > 1 ? "s" : ""}`}
+            {t("answers", { count: q.answers })}
             {q.roleName ? ` · ${questionRoleText(q.roleName)}` : ""}
           </p>
-          {condition && <p className="text-xs text-gray-700 break-words">Question de suivi · {condition}</p>}
+          {condition && <p className="text-xs text-gray-700 break-words">{t("followUp", { condition })}</p>}
           {!q.parentId && scopeText(q) && <p className="text-xs text-gray-700 break-words">{scopeText(q)}</p>}
         </div>
         <div className="flex flex-wrap gap-2 flex-shrink-0 justify-end">
           <button type="button" data-move="up" data-q={q.id} onClick={(e) => void move(q, -1, e.currentTarget)} aria-disabled={!up || undefined} className={`text-xs font-medium text-gray-700 hover:text-gray-900 rounded px-1 py-1 min-h-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${!up ? "opacity-50 cursor-not-allowed" : ""}`}>
-            Monter{" "}<span className="sr-only">« {q.label} »</span>
+            {t.rich("up", { label: q.label, span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </button>
           <button type="button" data-move="down" data-q={q.id} onClick={(e) => void move(q, 1, e.currentTarget)} aria-disabled={!down || undefined} className={`text-xs font-medium text-gray-700 hover:text-gray-900 rounded px-1 py-1 min-h-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${!down ? "opacity-50 cursor-not-allowed" : ""}`}>
-            Descendre{" "}<span className="sr-only">« {q.label} »</span>
+            {t.rich("down", { label: q.label, span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </button>
           <button type="button" onClick={(e) => open(q, e.currentTarget)} className="text-xs font-medium text-blue-700 hover:text-blue-900 rounded px-1 py-1 min-h-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Modifier{" "}<span className="sr-only">la question « {q.label} »</span>
+            {t.rich("edit", { label: q.label, span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </button>
           <button type="button" onClick={(e) => { triggerRef.current = e.currentTarget; list.reset(); setPendingDelete(q) }} className="text-xs font-medium text-red-700 hover:text-red-900 rounded px-1 py-1 min-h-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
-            Retirer{" "}<span className="sr-only">la question « {q.label} »</span>
+            {t.rich("remove", { label: q.label, span: (chunks) => <span className="sr-only">{chunks}</span> })}
           </button>
         </div>
       </div>
@@ -207,7 +209,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
       <FormStatus status={list.status} error={pendingDelete ? null : list.error} errorId={`${id}-error`} />
       <section aria-labelledby={`${id}-list`} className="bg-white rounded-2xl border border-gray-200">
         <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
-          <h2 id={`${id}-list`} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-800 focus:outline-none">Questions ({questions.length}/{QUESTION_LIMIT})</h2>
+          <h2 id={`${id}-list`} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-800 focus:outline-none">{t("count", { count: questions.length, max: String(QUESTION_LIMIT) })}</h2>
           <button
             ref={addRef}
             type="button"
@@ -216,12 +218,12 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
             aria-describedby={full ? `${id}-full` : undefined}
             className={`text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${full ? "opacity-60 cursor-not-allowed" : ""}`}
           >
-            Ajouter une question
+            {t("add")}
           </button>
         </div>
-        {full && <p id={`${id}-full`} className="px-4 py-2 text-xs text-gray-700">{QUESTION_LIMIT} questions au plus : retirez-en une pour en ajouter une autre.</p>}
+        {full && <p id={`${id}-full`} className="px-4 py-2 text-xs text-gray-700">{t("limit", { max: String(QUESTION_LIMIT) })}</p>}
         {questions.length === 0 ? (
-          <p className="px-4 py-3 text-sm text-gray-700">Aucune question : le formulaire demande seulement les informations habituelles.</p>
+          <p className="px-4 py-3 text-sm text-gray-700">{t("none")}</p>
         ) : (
           <ol role="list" className="divide-y divide-gray-100">
             {questions.filter((q) => !q.parentId || !questions.some((p) => p.id === q.parentId)).map((q) => (
@@ -242,9 +244,9 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
       {pendingDelete && (
         <ConfirmActionModal
           recap={{
-            title: `Retirer la question « ${pendingDelete.label} » ?`,
+            title: t("confirm", { label: pendingDelete.label }),
             lines: removalLines(pendingDelete, followUpsOf(pendingDelete)),
-            confirmLabel: "Retirer",
+            confirmLabel: t("confirmButton"),
             danger: true,
           }}
           busy={list.busy}
@@ -256,50 +258,50 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
 
       {editing && (
         <form onSubmit={save} noValidate aria-labelledby={`${id}-form-title`} className="bg-white rounded-2xl border border-blue-200 p-4 space-y-4">
-          <h2 id={`${id}-form-title`} className="text-sm font-semibold text-gray-800">{editing === "new" ? "Nouvelle question" : "Modifier la question"}</h2>
-          <p aria-hidden="true" className="text-xs text-gray-600">Les champs marqués d&apos;un astérisque (*) sont obligatoires.</p>
+          <h2 id={`${id}-form-title`} className="text-sm font-semibold text-gray-800">{editing === "new" ? t("form.new") : t("form.edit")}</h2>
+          <p aria-hidden="true" className="text-xs text-gray-600">{t("form.required")}</p>
           <div>
-            <label htmlFor={`${id}-label`} className="block text-sm font-medium text-gray-800 mb-1">Question posée aux bénévoles<RequiredMark /></label>
-            <input id={`${id}-label`} type="text" required maxLength={120} value={draft.label} onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))} aria-invalid={editor.isInvalid("label")} aria-describedby={describedBy("label")} className="input" placeholder="ex. Taille de t-shirt" />
+            <label htmlFor={`${id}-label`} className="block text-sm font-medium text-gray-800 mb-1">{t("form.label")}<RequiredMark /></label>
+            <input id={`${id}-label`} type="text" required maxLength={120} value={draft.label} onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))} aria-invalid={editor.isInvalid("label")} aria-describedby={describedBy("label")} className="input" placeholder={t("form.example")} />
           </div>
           <div>
-            <label htmlFor={`${id}-type`} className="block text-sm font-medium text-gray-800 mb-1">Type de réponse</label>
+            <label htmlFor={`${id}-type`} className="block text-sm font-medium text-gray-800 mb-1">{t("form.type")}</label>
             <select id={`${id}-type`} value={draft.type} onChange={(e) => {
               // Leaving « Nombre » removes its fields: no error may stay tied to them.
               if (editor.invalidField === "min" || editor.invalidField === "max") editor.reset()
               setDraft((d) => ({ ...d, type: e.target.value as QuestionType }))
             }} disabled={answered > 0} aria-describedby={[answered > 0 ? `${id}-type-locked` : null, hasFollowUps ? `${id}-type-parent` : null].filter(Boolean).join(" ") || undefined} className="input">
-              {QUESTION_TYPES.map((t) => <option key={t} value={t}>{QUESTION_TYPE_LABEL[t]}</option>)}
+              {QUESTION_TYPES.map((type) => <option key={type} value={type}>{QUESTION_TYPE_LABEL[type]}</option>)}
             </select>
-            {answered > 0 && <p id={`${id}-type-locked`} className="text-xs text-gray-600 mt-1">Cette question a déjà des réponses : son type ne peut plus changer.</p>}
-            {hasFollowUps && <p id={`${id}-type-parent`} className="text-xs text-gray-600 mt-1">Cette question a une question de suivi : elle reste une question Oui / non ou à choix, et garde les choix qui l&apos;affichent.</p>}
+            {answered > 0 && <p id={`${id}-type-locked`} className="text-xs text-gray-600 mt-1">{t("form.typeLocked")}</p>}
+            {hasFollowUps && <p id={`${id}-type-parent`} className="text-xs text-gray-600 mt-1">{t("form.followUpLocked")}</p>}
           </div>
           {isChoice(draft.type) && (
             <div>
-              <label htmlFor={`${id}-options`} className="block text-sm font-medium text-gray-800 mb-1">Choix proposés<RequiredMark /></label>
+              <label htmlFor={`${id}-options`} className="block text-sm font-medium text-gray-800 mb-1">{t("form.choices")}<RequiredMark /></label>
               <textarea id={`${id}-options`} rows={4} required value={draft.options} onChange={(e) => setDraft((d) => ({ ...d, options: e.target.value }))} aria-invalid={editor.isInvalid("options")} aria-describedby={describedBy("options", `${id}-options-hint`)} className="input" />
-              <p id={`${id}-options-hint`} className="text-xs text-gray-600 mt-1">Un choix par ligne, au moins deux, douze au plus.{answered > 0 ? " Les choix déjà retenus par des bénévoles ne peuvent pas être retirés." : ""}</p>
+              <p id={`${id}-options-hint`} className="text-xs text-gray-600 mt-1">{t(answered > 0 ? "form.choicesAnswered" : "form.choicesHint")}</p>
             </div>
           )}
           {draft.type === "number" && (
             <fieldset>
-              <legend className="block text-sm font-medium text-gray-800 mb-1">Valeurs acceptées</legend>
+              <legend className="block text-sm font-medium text-gray-800 mb-1">{t("form.accepted")}</legend>
               <div className="flex flex-wrap gap-4">
                 <div>
-                  <label htmlFor={`${id}-min`} className="block text-sm text-gray-800 mb-1">Minimum <span className="text-gray-600">(facultatif)</span></label>
+                  <label htmlFor={`${id}-min`} className="block text-sm text-gray-800 mb-1">{t.rich("form.min", { span: (chunks) => <span className="text-gray-600">{chunks}</span> })}</label>
                   <input id={`${id}-min`} type="text" inputMode="numeric" autoComplete="off" value={draft.min} onChange={(e) => setDraft((d) => ({ ...d, min: e.target.value }))} aria-invalid={editor.isInvalid("min")} aria-describedby={describedBy("min", `${id}-bounds-hint`)} className="input w-32 tabular-nums" />
                 </div>
                 <div>
-                  <label htmlFor={`${id}-max`} className="block text-sm text-gray-800 mb-1">Maximum <span className="text-gray-600">(facultatif)</span></label>
+                  <label htmlFor={`${id}-max`} className="block text-sm text-gray-800 mb-1">{t.rich("form.max", { span: (chunks) => <span className="text-gray-600">{chunks}</span> })}</label>
                   <input id={`${id}-max`} type="text" inputMode="numeric" autoComplete="off" value={draft.max} onChange={(e) => setDraft((d) => ({ ...d, max: e.target.value }))} aria-invalid={editor.isInvalid("max")} aria-describedby={describedBy("max", `${id}-bounds-hint`)} className="input w-32 tabular-nums" />
                 </div>
               </div>
-              <p id={`${id}-bounds-hint`} className="text-xs text-gray-600 mt-1">Nombres entiers, 0 ou plus. Sans minimum, les réponses partent de 0 ; sans maximum, pas de limite. La synthèse additionne les réponses.{answered > 0 ? " Les nombres déjà donnés par des bénévoles doivent rester acceptés." : ""}</p>
+              <p id={`${id}-bounds-hint`} className="text-xs text-gray-600 mt-1">{t(answered > 0 ? "form.numbersAnswered" : "form.numbersHint")}</p>
             </fieldset>
           )}
           <div className="flex items-center gap-2">
             <input id={`${id}-required`} type="checkbox" checked={draft.required} onChange={(e) => setDraft((d) => ({ ...d, required: e.target.checked }))} className="h-4 w-4 rounded border-gray-500" />
-            <label htmlFor={`${id}-required`} className="text-sm text-gray-800">Réponse obligatoire</label>
+            <label htmlFor={`${id}-required`} className="text-sm text-gray-800">{t("form.mandatory")}</label>
           </div>
           {hasFollowUps ? (
             <p className="text-xs text-gray-600">{HAS_FOLLOW_UPS_HINT}</p>
@@ -385,7 +387,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
               <p id={`${id}-scope-hint`} className="text-xs text-gray-600 mt-1">{SCOPE_HINT}</p>
               {draft.scope === SCOPE_ROLES && (
                 <fieldset className="mt-3">
-                  <legend className="block text-sm font-medium text-gray-800 mb-1">{SCOPE_ROLES_LEGEND}<RequiredMark />{" "}<span className="text-gray-600 font-normal">(un ou plusieurs)</span></legend>
+                  <legend className="block text-sm font-medium text-gray-800 mb-1">{SCOPE_ROLES_LEGEND}<RequiredMark />{" "}<span className="text-gray-600 font-normal">{t("form.oneOrMore")}</span></legend>
                   {showNobody && <p id={`${id}-scope-nobody`} className="text-xs text-gray-800 mb-2">{SCOPE_NOBODY}</p>}
                   <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
                     {scopeChoices.map((c, i) => (
@@ -421,9 +423,9 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
           <FormStatus error={editor.error} errorId={`${id}-editor-error`} quiet={editor.quiet} alertShown={editor.alertShown} />
           <div className="flex gap-3">
             <button type="submit" aria-disabled={editor.busy || undefined} className={`bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${editor.busy ? "opacity-60 cursor-wait" : ""}`}>
-              {editor.busy ? "Enregistrement…" : "Enregistrer"}
+              {editor.busy ? t("form.saving") : t("form.save")}
             </button>
-            <button type="button" onClick={close} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Annuler</button>
+            <button type="button" onClick={close} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("form.cancel")}</button>
           </div>
         </form>
       )}

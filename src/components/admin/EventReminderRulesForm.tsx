@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import FormStatus from "@/components/FormStatus"
@@ -15,7 +16,6 @@ import {
   type CustomReminderPreviewView,
   type EventReminderRulesState,
 } from "@/lib/reminder-rules"
-import { plural } from "@/lib/plural"
 
 type DraftRule = {
   /** Stable React key; never sent to the server. */
@@ -59,6 +59,7 @@ const signature = (rules: readonly DraftRule[]): string =>
  * admin forms (`useSubmit.fail`, quiet path, `FormStatus`).
  */
 export default function EventReminderRulesForm({ eventId, timeZone, initialState }: Props) {
+  const t = useTranslations("reminders")
   const id = useId()
   const router = useRouter()
   const { submit, busy, error, status, setStatus, fail, isInvalid, quiet, alertShown } = useSubmit()
@@ -124,7 +125,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
     const next = rules.filter((_, i) => i !== index)
     pendingAddFocus.current = true
     setRules(next)
-    setRemoved(`Rappel ${index + 1} retiré. Il reste ${plural(next.length, "rappel", "rappels")}.`)
+    setRemoved(t("rules.removed", { number: String(index + 1), count: next.length }))
   }
 
   async function save(e: React.FormEvent) {
@@ -139,7 +140,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
         const raw = rule.value.trim()
         const value = /^\d+$/.test(raw) ? Number(raw) : Number.NaN
         if (!Number.isInteger(value)) {
-          fail(`Rappel ${index + 1} : le délai doit être un nombre entier.`, rule.key, inputRefs.current.get(rule.key) ?? null)
+          fail(t("rules.wholeNumber", { number: String(index + 1) }), rule.key, inputRefs.current.get(rule.key) ?? null)
           return
         }
         inputs.push({ ...(rule.id ? { id: rule.id } : {}), unit: rule.unit, value, enabled: rule.enabled })
@@ -203,7 +204,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
     const nextSend = next.preview.state === "scheduled" || next.preview.state === "queued"
       ? customReminderPreviewSentence(next.preview, timeZone)
       : null
-    setStatus(nextSend ? `Rappels enregistrés. ${nextSend}` : "Rappels enregistrés.")
+    setStatus(nextSend ? t("rules.savedNext", { next: nextSend }) : t("rules.saved"))
     router.refresh()
   }
 
@@ -214,10 +215,10 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
   return (
     <section id="event-reminder-rules" className="space-y-4">
       <form onSubmit={save} noValidate aria-labelledby={titleId} className="space-y-4">
-        <h3 id={titleId} className="text-sm font-semibold text-gray-900">Délais des rappels automatiques</h3>
+        <h3 id={titleId} className="text-sm font-semibold text-gray-900">{t("rules.title")}</h3>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm text-gray-800 mb-1">Quand envoyer les rappels de cet événement ?</legend>
+          <legend className="text-sm text-gray-800 mb-1">{t("rules.question")}</legend>
           <div className="flex items-start gap-3">
             <input
               id={`${id}-default`}
@@ -228,7 +229,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
               className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 focus:ring-2 focus:ring-blue-500"
             />
             <label htmlFor={`${id}-default`} className="text-sm text-gray-800">
-              Délais habituels : 2 jours avant, la veille et le jour même
+              {t("rules.usual")}
             </label>
           </div>
           <div className="flex items-start gap-3">
@@ -242,11 +243,11 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
               className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 focus:ring-2 focus:ring-blue-500"
             />
             <label htmlFor={`${id}-custom`} className="text-sm text-gray-800">
-              Délais propres à cet événement
+              {t("rules.own")}
             </label>
           </div>
           <p id={customHintId} className="text-xs text-gray-600">
-            Ces délais remplacent les trois rappels habituels pour cet événement, y compris les paramètres de l&apos;organisation.
+            {t("rules.ownHint")}
           </p>
         </fieldset>
 
@@ -257,10 +258,10 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
               const invalid = isInvalid(rule.key)
               return (
                 <fieldset key={rule.key} className="space-y-2">
-                  <legend className="text-sm font-semibold text-gray-900">Rappel {index + 1}</legend>
+                  <legend className="text-sm font-semibold text-gray-900">{t("rules.one", { number: String(index + 1) })}</legend>
                   <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
                     <div>
-                      <label htmlFor={`${id}-${ruleKey}-value`} className="block text-sm text-gray-800 mb-1">Délai</label>
+                      <label htmlFor={`${id}-${ruleKey}-value`} className="block text-sm text-gray-800 mb-1">{t("rules.delay")}</label>
                       <input
                         id={`${id}-${ruleKey}-value`}
                         ref={(el) => {
@@ -278,15 +279,15 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
                       />
                     </div>
                     <div>
-                      <label htmlFor={`${id}-${ruleKey}-unit`} className="block text-sm text-gray-800 mb-1">Unité</label>
+                      <label htmlFor={`${id}-${ruleKey}-unit`} className="block text-sm text-gray-800 mb-1">{t("rules.unit")}</label>
                       <select
                         id={`${id}-${ruleKey}-unit`}
                         value={rule.unit}
                         onChange={(e) => setRules((current) => current.map((candidate) => candidate.key === rule.key ? { ...candidate, unit: e.target.value as "hours" | "days" } : candidate))}
                         className={selectClass}
                       >
-                        <option value="hours">heures</option>
-                        <option value="days">jours</option>
+                        <option value="hours">{t("rules.hours")}</option>
+                        <option value="days">{t("rules.days")}</option>
                       </select>
                     </div>
                     <div className="flex items-center gap-2 pb-2">
@@ -297,7 +298,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
                         onChange={(e) => setRules((current) => current.map((candidate) => candidate.key === rule.key ? { ...candidate, enabled: e.target.checked } : candidate))}
                         className="h-4 w-4 shrink-0 rounded text-blue-600 focus:ring-2 focus:ring-blue-500"
                       />
-                      <label htmlFor={`${id}-${ruleKey}-enabled`} className="text-sm font-medium text-gray-800">Actif</label>
+                      <label htmlFor={`${id}-${ruleKey}-enabled`} className="text-sm font-medium text-gray-800">{t("rules.active")}</label>
                     </div>
                     {rules.length > 1 && (
                       <button
@@ -305,7 +306,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
                         onClick={() => removeRule(index)}
                         className="text-sm font-medium text-blue-700 underline underline-offset-2 min-h-6 rounded hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        Retirer le rappel {index + 1}
+                        {t("rules.remove", { number: String(index + 1) })}
                       </button>
                     )}
                   </div>
@@ -314,16 +315,16 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
             })}
 
             <p id={boundsId} className="text-xs text-gray-600">
-              Un jour compte 24 heures. Entre {REMINDER_RULE_BOUNDS.hours.min} et {REMINDER_RULE_BOUNDS.hours.max} heures, ou entre {REMINDER_RULE_BOUNDS.days.min} et {REMINDER_RULE_BOUNDS.days.max} jours.
+              {t("rules.limits", { minHours: REMINDER_RULE_BOUNDS.hours.min, maxHours: REMINDER_RULE_BOUNDS.hours.max, minDays: REMINDER_RULE_BOUNDS.days.min, maxDays: REMINDER_RULE_BOUNDS.days.max })}
             </p>
-            <p id={anchorId} className="text-xs text-gray-600">Chaque délai est compté avant le premier créneau de la journée.</p>
+            <p id={anchorId} className="text-xs text-gray-600">{t("rules.countedFrom")}</p>
 
             <div className="flex flex-wrap items-center gap-3">
               {atMax ? (
-                <p className="text-sm text-gray-700">Trois rappels au maximum.</p>
+                <p className="text-sm text-gray-700">{t("rules.max")}</p>
               ) : (
                 <button ref={addRef} type="button" onClick={addRule} className={buttonClass}>
-                  Ajouter un rappel
+                  {t("rules.add")}
                 </button>
               )}
             </div>
@@ -337,7 +338,7 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
             aria-describedby={dirty ? dirtyId : undefined}
             className={`bg-blue-600 text-white rounded-xl px-4 py-2 text-sm font-medium hover:bg-blue-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${busy ? "opacity-60 cursor-not-allowed" : ""}`}
           >
-            {busy ? "Enregistrement…" : "Enregistrer les rappels"}
+            {busy ? t("rules.saving") : t("rules.save")}
           </button>
         </div>
 
@@ -349,12 +350,12 @@ export default function EventReminderRulesForm({ eventId, timeZone, initialState
 
       {showPreview && (
         <section aria-labelledby={previewId} className="space-y-1">
-          <h4 id={previewId} className="text-sm font-semibold text-gray-900">Prochain envoi</h4>
+          <h4 id={previewId} className="text-sm font-semibold text-gray-900">{t("rules.next")}</h4>
           <p className="text-sm text-gray-700">{customReminderPreviewSentence(savedPreview, timeZone)}</p>
         </section>
       )}
       {dirty && (
-        <p id={dirtyId} className="text-sm text-gray-700">Enregistrez pour mettre à jour le prochain envoi.</p>
+        <p id={dirtyId} className="text-sm text-gray-700">{t("rules.saveFirst")}</p>
       )}
     </section>
   )

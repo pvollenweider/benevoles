@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, useTransition } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
@@ -17,6 +18,7 @@ import type { ScheduledMessageItem } from "@/lib/message-history-data"
  * whole section survives the refresh after a cancel.
  */
 export default function ScheduledMessages({ eventId, items, timeZone }: { eventId: string; items: ScheduledMessageItem[]; timeZone: string }) {
+  const t = useTranslations("sentMessages")
   const router = useRouter()
   const [, startTransition] = useTransition()
   const [confirm, setConfirm] = useState<ScheduledMessageItem | null>(null)
@@ -58,22 +60,22 @@ export default function ScheduledMessages({ eventId, items, timeZone }: { eventI
     setBusy(false)
     if (!res || !res.ok) {
       // Kept open: the reason is read in the dialog, focus stays on its buttons.
-      setError(typeof data?.error === "string" ? data.error : "L'envoi programmé n'a pas pu être annulé.")
+      setError(typeof data?.error === "string" ? data.error : t("scheduled.failed"))
       if (res?.status === 409) { setStale(true); startTransition(() => router.refresh()) }
       return
     }
     // The item stays listed (now « Annulé »): its heading takes the focus, the button is gone.
     flushSync(() => setConfirm(null))
     focusItem(item.id)
-    announce(setStatus, `Envoi programmé de « ${item.subject} » annulé.`)
+    announce(setStatus, t("scheduled.cancelled", { subject: item.subject }))
     startTransition(() => router.refresh())
   }
 
   return (
     <section aria-labelledby="scheduled-messages-heading" className="space-y-3">
-      <h2 id="scheduled-messages-heading" tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-none">Messages programmés</h2>
+      <h2 id="scheduled-messages-heading" tabIndex={-1} className="text-lg font-semibold text-gray-900 focus:outline-none">{t("scheduled.title")}</h2>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucun envoi programmé pour cet événement.</p>
+        <p className="text-sm text-gray-700">{t("scheduled.none")}</p>
       ) : (
         <ol role="list" className="space-y-3">
           {items.map((m) => (
@@ -81,16 +83,16 @@ export default function ScheduledMessages({ eventId, items, timeZone }: { eventI
               <article aria-labelledby={`scheduled-${m.id}`}>
                 <h3 id={`scheduled-${m.id}`} tabIndex={-1} className="font-medium text-gray-900 break-words focus:outline-none">{m.subject}</h3>
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt className="text-gray-600">Programmé pour</dt>
-                  <dd className="text-gray-900">le <time dateTime={m.scheduledFor}>{m.when}</time> <span className="text-gray-700">({timeZone})</span>, par {m.authorName}</dd>
-                  <dt className="text-gray-600">À</dt>
-                  <dd className="text-gray-900">{m.audienceLabel}, recalculé au moment de l&apos;envoi</dd>
-                  <dt className="text-gray-600">État</dt>
+                  <dt className="text-gray-600">{t("scheduled.for")}</dt>
+                  <dd className="text-gray-900">{t.rich("scheduled.when", { date: m.when, zone: timeZone, author: m.authorName, time: (chunks) => <time dateTime={m.scheduledFor}>{chunks}</time>, span: (chunks) => <span className="text-gray-700">{chunks}</span> })}</dd>
+                  <dt className="text-gray-600">{t("to")}</dt>
+                  <dd className="text-gray-900">{t("scheduled.audience", { audience: m.audienceLabel })}</dd>
+                  <dt className="text-gray-600">{t("scheduled.state")}</dt>
                   <dd className="text-gray-900">{m.state}</dd>
                 </dl>
                 <details className="mt-2">
                   <summary className="cursor-pointer text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-                    Voir le texte<span className="sr-only"> : « {m.subject} »</span>
+                    {t.rich("scheduled.text", { subject: m.subject, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                   </summary>
                   <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-gray-50 p-3 text-sm text-gray-800">{m.message}</p>
                 </details>
@@ -101,7 +103,7 @@ export default function ScheduledMessages({ eventId, items, timeZone }: { eventI
                       onClick={() => { setError(null); setStale(false); setFocusId(null); setConfirm(m) }}
                       className="text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-900 rounded px-1 py-1 -mx-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                      Annuler l&apos;envoi<span className="sr-only"> : « {m.subject} »</span>
+                      {t.rich("scheduled.cancel", { subject: m.subject, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                   </div>
                 )}
@@ -114,7 +116,7 @@ export default function ScheduledMessages({ eventId, items, timeZone }: { eventI
 
       {confirm && (
         <ModalShell
-          title="Annuler cet envoi programmé ?"
+          title={t("scheduled.confirm")}
           role="alertdialog"
           onClose={closeDialog}
           initialFocusRef={keepRef}
@@ -124,13 +126,13 @@ export default function ScheduledMessages({ eventId, items, timeZone }: { eventI
         >
           <div className="space-y-4" aria-busy={busy}>
             <p id="scheduled-cancel-text" className="text-sm text-gray-800">
-              « {confirm.subject} » ne partira pas le {confirm.when} ({timeZone}), à {confirm.audienceLabel}. Il restera listé comme annulé.
+              {t("scheduled.confirmDetail", { subject: confirm.subject, date: confirm.when, zone: timeZone, audience: confirm.audienceLabel })}
             </p>
             {error && <p id="scheduled-cancel-error" role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{error}</p>}
             <div className="flex gap-3 justify-end flex-wrap">
-              <button ref={keepRef} type="button" aria-disabled={busy || undefined} onClick={closeDialog} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Garder l&apos;envoi</button>
+              <button ref={keepRef} type="button" aria-disabled={busy || undefined} onClick={closeDialog} className="text-sm text-gray-700 px-3 py-2 rounded hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("scheduled.keep")}</button>
               <button type="button" aria-disabled={busy || undefined} onClick={() => cancel(confirm)} className={`bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${busy ? "opacity-50" : ""}`}>
-                {busy ? "Annulation…" : "Annuler l'envoi"}
+                {busy ? t("scheduled.cancelling") : t("scheduled.cancelButton")}
               </button>
             </div>
           </div>

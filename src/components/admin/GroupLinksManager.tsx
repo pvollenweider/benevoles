@@ -49,6 +49,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   published: boolean
   embed?: { publicUrl: string; eventTitle: string; eventSlug: string; eventKind?: string; registrantWord?: RegistrantWord }
 }) {
+  const t = useTranslations("groupLinks")
   const tLink = useTranslations("shareLink")
   const [links, setLinks] = useState(initialLinks)
   // "new" for the creation form, a link id for its edit form, null when no form is open.
@@ -94,7 +95,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   function saved(link: AdminGroupLink, created: boolean) {
     setLinks((prev) => (created ? [...prev, link] : prev.map((l) => (l.id === link.id ? link : l))))
     setFailed(false)
-    announce(setMessage, created ? `Lien « ${link.name} » créé.` : `Lien « ${link.name} » enregistré.`)
+    announce(setMessage, created ? t("created", { name: link.name }) : t("saved", { name: link.name }))
     // Getters: the create button is only rendered again once the form has closed.
     closeForm([byAction(link.id, created ? "copy" : "edit"), () => createButtonRef.current, headingRef.current])
   }
@@ -104,7 +105,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
     setDeleteError(null)
     const outcome = await requestJson(
       () => fetch(`/api/admin/events/${eventId}/group-links/${link.id}`, { method: "DELETE" }),
-      `Impossible de supprimer le lien « ${link.name} ».`,
+      t("deleteFailed", { name: link.name }),
     )
     setDeleting(false)
     if (!outcome.ok) { setDeleteError(outcome.error); return }
@@ -115,19 +116,19 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
       setLinks((prev) => prev.filter((l) => l.id !== link.id))
     })
     setFailed(false)
-    announce(setMessage, `Lien « ${link.name} » supprimé.`)
+    announce(setMessage, t("deleted", { name: link.name }))
     focusFirstAvailable([neighbour ? byAction(neighbour.id, "copy") : null, createButtonRef.current, headingRef.current])
   }
 
   return (
     <div className="space-y-3 border-t border-gray-200 pt-3">
       <div>
-        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-900 focus:outline-none">Liens par groupe</h3>
+        <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-gray-900 focus:outline-none">{t("title")}</h3>
         <p className="text-sm text-gray-700">
-          Un lien et un QR code par club ou par équipe : la page n&apos;affiche que ses postes, et vous voyez combien d&apos;inscriptions chaque lien a apportées.
+          {t("intro")}
         </p>
         {!published && (
-          <p className="text-sm text-gray-700 mt-1">L&apos;événement n&apos;est pas publié : en attendant, ces liens mènent à une page introuvable, comme le lien principal. Ils ouvriront sa page dès sa publication.</p>
+          <p className="text-sm text-gray-700 mt-1">{t("unpublished")}</p>
         )}
       </div>
 
@@ -160,18 +161,18 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
                   <div>
                     <p className="text-sm font-semibold text-gray-900 break-words">{link.name}</p>
                     <p className="text-sm text-gray-700 break-words">
-                      {link.roleNames.length > 0 ? <>Postes : {link.roleNames.join(", ")}</> : "Aucun poste"}
-                      {link.hideFull && " · créneaux complets masqués"}
+                      {link.roleNames.length > 0 ? <>{t("postes", { postes: link.roleNames.join(", ") })}</> : t("noPoste")}
+                      {link.hideFull && t("fullHidden")}
                     </p>
                     {link.missingRoles.length > 0 && (
                       <p className="text-sm text-amber-900">
                         {link.missingRoles.length === link.roleNames.length
-                          ? "Aucun de ses postes n'est sur la page d'inscription : le lien affiche tout l'événement."
-                          : `Plus sur la page d'inscription : ${link.missingRoles.join(", ")}.`}
+                          ? t("nothingShown")
+                          : t("missing", { postes: link.missingRoles.join(", ") })}
                       </p>
                     )}
                     {link.roleNames.length === 0 && (
-                      <p className="text-sm text-amber-900">Le lien affiche tout l&apos;événement : modifiez-le pour choisir ses postes.</p>
+                      <p className="text-sm text-amber-900">{t("showsAll")}</p>
                     )}
                     <p className="text-sm text-gray-700">
                       {groupLinkStatsText({ registrations: link.registrations, people: link.people })}
@@ -182,36 +183,31 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
                             href={`/admin/events/${eventId}/registrations?lien=${encodeURIComponent(link.id)}`}
                             className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                           >
-                            Voir ses inscriptions<span className="sr-only"> (« {link.name} »)</span>
+                            {t.rich("seeRegistrations", { name: link.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                           </Link>
                         </>
                       )}
                     </p>
                     <p className="text-sm text-gray-700 mt-1">
-                      Lien :{" "}
-                      <span
-                        ref={(el) => { if (el) urlRefs.current.set(link.id, el); else urlRefs.current.delete(link.id) }}
-                        className="font-medium text-gray-900 break-all select-all"
-                      >
-                        {link.url}
-                      </span>
+                      {t.rich("url", { url: link.url, span: (chunks) => <span ref={(el) => { if (el) urlRefs.current.set(link.id, el); else urlRefs.current.delete(link.id) }}
+                        className="font-medium text-gray-900 break-all select-all">{chunks}</span> })}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button type="button" data-action="copy" onClick={() => void copy(link)} className={outlineButton}>
-                      Copier le lien<span className="sr-only"> « {link.name} »</span>
+                      {t.rich("copy", { name: link.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     <a href={`/api/admin/events/${eventId}/qr?link=${encodeURIComponent(link.id)}&format=png&download=1`} download className={quietButton}>
-                      QR code PNG<span className="sr-only"> « {link.name} », fichier à télécharger</span>
+                      {t.rich("png", { name: link.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </a>
                     <a href={`/api/admin/events/${eventId}/qr?link=${encodeURIComponent(link.id)}&format=svg&download=1`} download className={quietButton}>
-                      QR code SVG<span className="sr-only"> « {link.name} », fichier à télécharger</span>
+                      {t.rich("svg", { name: link.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </a>
                     <button type="button" data-action="edit" onClick={() => setEditing(link.id)} className={quietButton}>
-                      Modifier<span className="sr-only"> le lien « {link.name} »</span>
+                      {t.rich("edit", { name: link.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                     <button type="button" data-action="delete" onClick={() => { setDeleteError(null); setPendingDelete(link) }} className={dangerButton}>
-                      Supprimer<span className="sr-only"> le lien « {link.name} »</span>
+                      {t.rich("delete", { name: link.name, span: (chunks) => <span className="sr-only">{chunks}</span> })}
                     </button>
                   </div>
                 </>
@@ -231,10 +227,10 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
           />
         </div>
       ) : roles.length === 0 ? (
-        <p className="text-sm text-gray-700">Ajoutez d&apos;abord des postes au planning pour créer un lien par groupe.</p>
+        <p className="text-sm text-gray-700">{t("needPostes")}</p>
       ) : (
         <button ref={createButtonRef} type="button" onClick={() => setEditing("new")} className={outlineButton}>
-          Créer un lien pour un groupe
+          {t("create")}
         </button>
       )}
 
@@ -253,6 +249,7 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
   onSaved: (link: AdminGroupLink) => void
   onCancel: () => void
 }) {
+  const t = useTranslations("groupLinks")
   const id = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const firstRoleRef = useRef<HTMLInputElement>(null)
@@ -300,10 +297,10 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
   const rolesInvalid = isInvalid("roles")
 
   return (
-    <form onSubmit={handleSubmit} noValidate aria-label={link ? `Modifier le lien « ${link.name} »` : "Nouveau lien pour un groupe"} className="space-y-3">
+    <form onSubmit={handleSubmit} noValidate aria-label={link ? t("form.editTitle", { name: link.name }) : t("form.newTitle")} className="space-y-3">
       <div>
         <label htmlFor={`${id}-name`} className="block text-sm font-medium text-gray-700 mb-1">
-          Nom du groupe <span aria-hidden="true">*</span>
+          {t("form.name")} <span aria-hidden="true">*</span>
         </label>
         <input
           ref={nameRef}
@@ -318,7 +315,7 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
           className={`input w-full ${nameInvalid ? "!border-red-600" : ""}`}
         />
         <p id={`${id}-name-hint`} className="text-xs text-gray-600 mt-1">
-          Par exemple « Amicale des pompiers ». Il s&apos;affiche sur la page du lien. {GROUP_LINK_NAME_MAX} caractères au plus.
+          {t("form.nameHint", { max: String(GROUP_LINK_NAME_MAX) })}
         </p>
       </div>
       <fieldset
@@ -326,9 +323,9 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
         className={`rounded-xl border p-2 -m-2 ${rolesInvalid ? "border-red-600" : "border-transparent"}`}
       >
         <legend className="block text-sm font-medium text-gray-700 mb-1">
-          Postes affichés <span aria-hidden="true">*</span>
+          {t("form.postes")} <span aria-hidden="true">*</span>
         </legend>
-        <p id={`${id}-roles-hint`} className="text-xs text-gray-600 mb-1">Cochez au moins un poste.</p>
+        <p id={`${id}-roles-hint`} className="text-xs text-gray-600 mb-1">{t("form.tickOne")}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {roles.map((role, i) => (
             <label key={role} className="inline-flex items-center gap-2 text-sm text-gray-800 min-h-9 cursor-pointer">
@@ -356,20 +353,20 @@ function GroupLinkForm({ eventId, roles, link, onSaved, onCancel }: {
             aria-describedby={`${id}-full-hint`}
             className="h-4 w-4 rounded border-gray-500"
           />
-          Masquer les créneaux complets
+          {t("form.hideFull")}
         </label>
-        <p id={`${id}-full-hint`} className="text-xs text-gray-600">Les bénévoles ne voient que les créneaux où il reste de la place.</p>
+        <p id={`${id}-full-hint`} className="text-xs text-gray-600">{t("form.hideFullHint")}</p>
       </div>
       <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
-      <p role="status" className="sr-only">{busy ? "Enregistrement en cours…" : ""}</p>
+      <p role="status" className="sr-only">{busy ? t("form.savingStatus") : ""}</p>
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onCancel} className={quietButton}>Annuler</button>
+        <button type="button" onClick={onCancel} className={quietButton}>{t("form.cancel")}</button>
         <button
           type="submit"
           aria-disabled={busy || undefined}
           className="inline-flex items-center min-h-9 border border-transparent bg-blue-600 text-white px-4 py-1.5 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-50 aria-disabled:cursor-wait transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {busy ? "Enregistrement…" : link ? "Enregistrer" : "Créer le lien"}
+          {busy ? t("form.saving") : link ? t("form.save") : t("form.create")}
         </button>
       </div>
     </form>

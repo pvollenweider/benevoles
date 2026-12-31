@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "savedNext": "Rappels enregistrés. {next}",
+    "saved": "Rappels enregistrés.",
+    "title": "Délais des rappels automatiques",
+    "question": "Quand envoyer les rappels de cet événement ?",
+    "usual": "Délais habituels : 2 jours avant, la veille et le jour même",
+    "own": "Délais propres à cet événement",
+    "ownHint": "Ces délais remplacent les trois rappels habituels pour cet événement, y compris les paramètres de l'organisation.",
+    "one": "Rappel {number}",
+    "delay": "Délai",
+    "unit": "Unité",
+    "hours": "heures",
+    "days": "jours",
+    "active": "Actif",
+    "remove": "Retirer le rappel {number}",
+    "limits": "Un jour compte 24 heures. Entre {minHours} et {maxHours} heures, ou entre {minDays} et {maxDays} jours.",
+    "countedFrom": "Chaque délai est compté avant le premier créneau de la journée.",
+    "max": "Trois rappels au maximum.",
+    "add": "Ajouter un rappel",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer les rappels",
+    "next": "Prochain envoi",
+    "saveFirst": "Enregistrez pour mettre à jour le prochain envoi.",
+    "removed": "Rappel {number} retiré. Il reste {count} {count, plural, one {rappel} other {rappels}}.",
+    "wholeNumber": "Rappel {number} : le délai doit être un nombre entier."
+  },
+  "manual": {
+    "failed": "Le rappel n'a pas pu être lancé.",
+    "title": "Rappel ponctuel manuel",
+    "intro": "Envoie un message libre à tous les bénévoles inscrits, en plus des rappels automatiques. Utile pour transmettre des infos de dernière minute, un point de rendez-vous, ou toute communication urgente.",
+    "configure": "<link>Configurer le message</link> dans les paramètres de l'événement.",
+    "send": "📧 Envoyer le rappel ({count} {count, plural, one {bénévole} other {bénévoles}})",
+    "last": "Dernier envoi {when}",
+    "confirm": "Envoyer le rappel ?",
+    "confirmDetail": "Un email individuel sera envoyé à chaque bénévole inscrit (<strong>{count} {count, plural, one {destinataire} other {destinataires}}</strong>). Chaque email contient le récapitulatif personnel des créneaux de la personne, suivi du message de rappel configuré sur l'événement.",
+    "empty": "⚠ Le message de rappel est vide. L'email contiendra uniquement le récap des créneaux.<br></br><link>Ajouter un message</link>",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "sending": "Envoi…",
+    "retry": "Réessayer",
+    "sendButton": "Envoyer",
+    "sendingStatus": "Envoi en cours…",
+    "ago": {
+      "now": "à l'instant",
+      "minutes": "il y a {count} min",
+      "hours": "il y a {count} h",
+      "days": "il y a {count} j"
+    }
+  }
+}

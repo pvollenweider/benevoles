@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { ACTION_PREFIXES, ACTOR_TYPE_LABELS, ENTITY_LABELS } from "@/lib/event-log-explorer"
 
 export default function FilterBar(props: {
@@ -10,29 +11,30 @@ export default function FilterBar(props: {
   since: string; onSince: (v: string) => void
   until: string; onUntil: (v: string) => void
 }) {
+  const t = useTranslations("eventLog")
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
-      <Field label="Type d'élément">
+      <Field label={t("filters.type")}>
         <select className="input" value={props.entityType} onChange={(e) => props.onEntityType(e.target.value)}>
-          <option value="">Tous</option>
+          <option value="">{t("filters.all")}</option>
           {Object.entries(ENTITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </Field>
-      <Field label="Qui">
+      <Field label={t("filters.who")}>
         <select className="input" value={props.actorType} onChange={(e) => props.onActorType(e.target.value)}>
-          <option value="">Tous</option>
+          <option value="">{t("filters.all")}</option>
           {Object.entries(ACTOR_TYPE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </Field>
-      <Field label="Action">
+      <Field label={t("filters.action")}>
         <select className="input" value={props.action} onChange={(e) => props.onAction(e.target.value)}>
           {ACTION_PREFIXES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
         </select>
       </Field>
-      <Field label="Depuis">
+      <Field label={t("filters.from")}>
         <input type="date" className="input" value={props.since} onChange={(e) => props.onSince(e.target.value)} />
       </Field>
-      <Field label="Jusqu'à">
+      <Field label={t("filters.to")}>
         <input type="date" className="input" value={props.until} onChange={(e) => props.onUntil(e.target.value)} />
       </Field>
     </div>

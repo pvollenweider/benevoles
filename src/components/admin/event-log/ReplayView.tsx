@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { describeChanges, describeEntry } from "@/lib/event-log-narrative"
 import type { ShiftLabel } from "@/lib/event-log-read"
@@ -16,6 +17,7 @@ export default function ReplayView({
   scope: { entityType: string; entityId: string }
   onClear: () => void
 }) {
+  const t = useTranslations("eventLog")
   const [entries, setEntries] = useState<EventLogEntry[]>([])
   const [shiftLabels, setShiftLabels] = useState<Record<string, ShiftLabel>>({})
   const [loading, setLoading] = useState(true)
@@ -61,12 +63,12 @@ export default function ReplayView({
   if (loading || failed) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p role="status" className={`text-sm ${failed && !loading ? "text-red-700" : "text-gray-500"}`}>{loading ? "Chargement…" : REPLAY_LOAD_ERROR}</p>
-        {failed && !loading && <button onClick={onClear} className="text-xs text-gray-500 hover:text-gray-800">Changer d&apos;élément</button>}
+        <p role="status" className={`text-sm ${failed && !loading ? "text-red-700" : "text-gray-500"}`}>{loading ? t("loading") : REPLAY_LOAD_ERROR}</p>
+        {failed && !loading && <button onClick={onClear} className="text-xs text-gray-500 hover:text-gray-800">{t("replays.change")}</button>}
       </div>
     )
   }
-  if (entries.length === 0) return <EmptyTabPrompt text="Aucun historique pour cet élément." />
+  if (entries.length === 0) return <EmptyTabPrompt text={t("replays.noHistory")} />
 
   const entry = entries[step]
 
@@ -74,9 +76,9 @@ export default function ReplayView({
     <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-xs text-gray-500">
-          {replayHeading(scope.entityType)} · {entries.length} étape{entries.length > 1 ? "s" : ""}
+          {t("replays.steps", { element: replayHeading(scope.entityType), count: entries.length })}
         </p>
-        <button onClick={onClear} className="text-xs text-gray-500 hover:text-gray-800">Changer d'élément</button>
+        <button onClick={onClear} className="text-xs text-gray-500 hover:text-gray-800">{t("replays.change")}</button>
       </div>
 
       <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
@@ -86,7 +88,7 @@ export default function ReplayView({
           <p className="text-xs text-gray-600">{fmtDateTime(entry.createdAt)}</p>
           {isBaseline(entry.action) && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-              Généré, pas une action réelle
+              {t("generated")}
             </span>
           )}
         </div>
@@ -104,7 +106,7 @@ export default function ReplayView({
         <button
           onClick={() => setStep((s) => Math.max(0, s - 1))}
           disabled={step === 0}
-          aria-label="Étape précédente"
+          aria-label={t("replays.previous")}
           className="border border-gray-200 rounded-full w-8 h-8 flex items-center justify-center hover:bg-gray-50 disabled:opacity-30 transition-colors"
         >
           ‹
@@ -116,14 +118,14 @@ export default function ReplayView({
           max={Math.max(entries.length - 1, 0)}
           value={step}
           onChange={(e) => setStep(Number(e.target.value))}
-          aria-label="Étape dans l'historique"
-          aria-valuetext={`Étape ${step + 1} sur ${entries.length} : ${fmtDateTime(entry.createdAt)}`}
+          aria-label={t("replays.position")}
+          aria-valuetext={t("replays.step", { number: String(step + 1), count: entries.length, date: fmtDateTime(entry.createdAt) })}
           className="flex-1 accent-blue-600"
         />
         <button
           onClick={() => setStep((s) => Math.min(entries.length - 1, s + 1))}
           disabled={step === entries.length - 1}
-          aria-label="Étape suivante"
+          aria-label={t("replays.next")}
           className="border border-gray-200 rounded-full w-8 h-8 flex items-center justify-center hover:bg-gray-50 disabled:opacity-30 transition-colors"
         >
           ›
