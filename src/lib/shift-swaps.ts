@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { eventKindOf } from "./event-kind"
 import { selfCancelDeadline, type CancelDeadlineSetting, type ShiftWhen } from "./cancel-deadline"
 import { roleLimitBreaches } from "./role-limit"
 import { memberMayTake } from "./role-reservation"
@@ -248,94 +247,4 @@ export function shiftMateriallyChanged(before: SwapShift, after: SwapShift): boo
 /** The terms both people agree on: the two shifts, in the request's order. */
 export function agreementTerms(requesterShift: SwapShift, counterShift: SwapShift): string {
   return `${materialTerms(requesterShift)}|${materialTerms(counterShift)}`
-}
-
-// ── Words ───────────────────────────────────────────────────────────────────
-
-/** The reasons that name a poste, in the words of an activity (#2049). */
-const ACTIVITY_REFUSALS: Partial<Record<SwapEndReason, string>> = {
-  role_limit: "Cet échange dépasse le nombre de créneaux autorisé par personne pour cette activité.",
-  shift_changed: "L'un des deux créneaux a changé (horaire, lieu, activité ou conditions).",
-  assigned_only: "Cette activité est attribuée directement : elle ne s'échange pas.",
-  other_poste: "Ces deux créneaux ne sont pas de la même activité : ils ne peuvent pas s'échanger.",
-  other_sector: "Ces deux activités ne permettent pas un échange de créneaux.",
-  sector_changed: "La répartition des activités a changé : cet échange n'est plus possible.",
-}
-
-/**
- * Why a swap cannot happen, in the volunteers' register. Never names the other person's mission
- * nor which of the two plans breaks a rule: « Cet échange crée un conflit d'horaire » is enough.
- */
-/** An offer the requester's own situation stops (AUTHZ-08): said to the offerer, without why. */
-export const SWAP_OFFER_NOT_POSSIBLE = "Cet échange n'est pas possible avec ce créneau. Propose un autre de tes créneaux."
-
-export function swapRefusalMessage(code: SwapEndReason, kind?: string | null): string {
-  const activity = eventKindOf(kind) === "activite" ? ACTIVITY_REFUSALS[code] : undefined
-  if (activity) return activity
-  switch (code) {
-    case "overlap":
-      return "Cet échange crée un conflit d'horaire."
-    case "role_limit":
-      return "Cet échange dépasse le nombre de créneaux autorisé par personne pour ce poste."
-    case "min_age":
-    case "reserved":
-      return "Cet échange ne respecte pas les conditions d'inscription d'un des deux créneaux."
-    case "already_on_shift":
-      return "L'une des deux personnes est déjà inscrite sur l'autre créneau."
-    case "deadline":
-      return "Le délai pour cet échange est passé."
-    case "volunteer_gone":
-    case "registration_gone":
-    case "not_confirmed":
-      return "L'une des deux inscriptions n'est plus confirmée."
-    case "shift_cancelled":
-      return "L'un des deux créneaux a été annulé."
-    case "shift_changed":
-      return "L'un des deux créneaux a changé (horaire, lieu, poste ou conditions)."
-    case "link_revoked":
-      return "Le lien personnel de l'une des deux personnes a été renouvelé."
-    case "option_off":
-      return "Les échanges de créneaux sont désactivés pour cet événement."
-    case "organiser":
-      return "Cet échange n'a pas été validé."
-    case "assigned_only":
-      return "Ce poste est attribué directement : il ne s'échange pas."
-    case "other_poste":
-      return "Ces deux créneaux ne sont pas du même poste : ils ne peuvent pas s'échanger."
-    case "other_sector":
-      // Volunteers see sectors only on a sign-up page grouped by sector (#1469), never in swaps
-      // (#1175): the words say the postes, not why.
-      return "Ces deux postes ne permettent pas un échange de créneaux."
-    case "sector_changed":
-      return "La répartition des postes a changé : cet échange n'est plus possible."
-    case "not_possible":
-      return "Cet échange n'est pas possible avec ces deux créneaux."
-    case "same_person":
-    case "same_registration":
-    case "same_shift":
-    case "other_event":
-      return "Ces deux créneaux ne peuvent pas s'échanger."
-    case "workload_continuous":
-      return "Cet échange ne peut pas être effectué : la durée maximale sans vraie pause ne serait pas respectée."
-    case "workload_daily":
-      return "Cet échange ne peut pas être effectué : la durée maximale de missions par journée de service serait dépassée."
-    case "workload_event":
-      return "Cet échange ne peut pas être effectué : la durée maximale de missions sur l'événement serait dépassée."
-    case "workload_rest":
-      return "Cet échange ne peut pas être effectué : le repos minimum ne serait pas respecté."
-    case "workload_idle":
-      return "Cet échange ne peut pas être effectué : l'attente entre deux missions dépasserait la limite de l'événement."
-    case "workload_incomplete":
-      return "Cet échange ne peut pas être effectué : la protection des pauses et de la charge de l'événement est incomplète."
-    case "workload_offday":
-      return "Cet échange ne peut pas être effectué : les jours sans mission demandés par l'événement ne seraient pas respectés."
-    case "workload_meal":
-      return "Cet échange ne peut pas être effectué : la pause repas ne serait pas respectée."
-    case "workload_travel":
-      return "Cet échange ne peut pas être effectué : la marge de trajet entre deux lieux ne serait pas respectée."
-    case "workload_places":
-      return "Cet échange ne peut pas être effectué : deux missions auraient lieu en même temps à deux lieux différents."
-    case "workload_birthdate":
-      return "Cet échange ne peut pas être effectué : cet événement protège les moins de 18 ans et une date de naissance manque."
-  }
 }

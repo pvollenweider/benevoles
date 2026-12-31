@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { asksNothing, handoverNeeds, readHandoverProfile, HANDOVER_PROFILE_ERRORS } from "../series-handover-profile"
+import { asksNothing, handoverNeeds, readHandoverProfile } from "../series-handover-profile"
 import { handoverFact } from "../member-activity"
 import type { Question } from "../event-questions"
+import frHandover from "../../../messages/fr/handover.json"
+
+const refusal = (field: string, code: keyof typeof frHandover.profile, max = 100) => ({ field, code, max, message: frHandover.profile[code].replace("{max}", String(max)) })
 
 // What the person taking over a series gives first (#1923, lot 5d-3).
 
@@ -46,12 +49,12 @@ describe("readHandoverProfile", () => {
   it("says every missing field, each with its message", () => {
     const out = readHandoverProfile(allNeeds, [tshirt, diet], new Map(), {})
     expect(out).toEqual({ ok: false, errors: [
-      { field: "firstName", message: HANDOVER_PROFILE_ERRORS.firstName },
-      { field: "lastName", message: HANDOVER_PROFILE_ERRORS.lastName },
-      { field: "phone", message: HANDOVER_PROFILE_ERRORS.phone },
-      { field: "birthDate", message: HANDOVER_PROFILE_ERRORS.birthDate },
-      { questionId: "tshirt", message: "« tshirt » est obligatoire." },
-      { field: "convention", message: HANDOVER_PROFILE_ERRORS.convention },
+      refusal("firstName", "firstName"),
+      refusal("lastName", "lastName"),
+      refusal("phone", "phone"),
+      refusal("birthDate", "birthDate"),
+      { questionId: "tshirt", question: "tshirt", problem: { code: "required" }, message: "« tshirt » est obligatoire." },
+      refusal("convention", "convention"),
     ] })
   })
 
@@ -65,14 +68,14 @@ describe("readHandoverProfile", () => {
 
   it("ignores what is not asked, and refuses a birth date that cannot be real", () => {
     const needs = { name: false, phone: false, birthDate: [{ roleName: "Bar", minAge: 16 }], questions: [], convention: false }
-    expect(readHandoverProfile(needs, [], new Map(), { firstName: "X", birthDate: "2999-01-01" })).toEqual({ ok: false, errors: [{ field: "birthDate", message: HANDOVER_PROFILE_ERRORS.birthDateInvalid }] })
+    expect(readHandoverProfile(needs, [], new Map(), { firstName: "X", birthDate: "2999-01-01" })).toEqual({ ok: false, errors: [refusal("birthDate", "birthDateInvalid")] })
     expect(readHandoverProfile(needs, [], new Map(), { firstName: "X", birthDate: "2001-02-03" })).toEqual({ ok: true, given: { firstName: null, lastName: null, phone: null, birthDate: "2001-02-03", answers: new Map() } })
   })
 
   it("never takes the convention for accepted without a true tick, and bounds the name", () => {
     const needs = { name: true, phone: false, birthDate: null, questions: [], convention: true }
     const out = readHandoverProfile(needs, [], new Map(), { firstName: "x".repeat(101), lastName: "Morand", conventionAccepted: "true" })
-    expect(out).toEqual({ ok: false, errors: [{ field: "firstName", message: HANDOVER_PROFILE_ERRORS.nameTooLong }, { field: "convention", message: HANDOVER_PROFILE_ERRORS.convention }] })
+    expect(out).toEqual({ ok: false, errors: [refusal("firstName", "nameTooLong"), refusal("convention", "convention")] })
   })
 })
 

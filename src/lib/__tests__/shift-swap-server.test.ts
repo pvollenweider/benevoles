@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 vi.mock("@/lib/notifications/outbox", () => ({ enqueueNotifications: vi.fn(), deliverAfterResponse: vi.fn() }))
 
-import { SWAP_REGISTRATION_RESETS, isRetryableConflict, runSwapTransaction, swapStateError, type SwapDb } from "../shift-swap-server"
+import { SWAP_REGISTRATION_RESETS, isRetryableConflict, runSwapTransaction, swapStateReply, type SwapDb } from "../shift-swap-server"
+import { replySentence } from "../route-replies"
 import { attendanceStateOf } from "../attendance-state"
 
 /** The error Prisma 7's pg adapter throws on a deadlock (seen against Postgres 16). */
@@ -71,11 +72,11 @@ describe("a swap resets attendance (#1141)", () => {
   })
 })
 
-describe("swapStateError (#1174 E14)", () => {
+describe("swapStateReply (#1174 E14)", () => {
   it("answers a replayed action with where the request stands", () => {
-    expect(swapStateError("applied")).toBe("Cet échange a déjà été effectué.")
-    expect(swapStateError("approval")).toBe("Cet échange doit encore être validé.")
-    expect(swapStateError("expired")).toBe("Cette demande d'échange a expiré.")
-    expect(swapStateError("impossible")).toBe("Cet échange ne peut plus être effectué.")
+    expect(replySentence(swapStateReply("applied"))).toBe("Cet échange a déjà été effectué.")
+    expect(replySentence(swapStateReply("approval"))).toBe("Cet échange doit encore être validé.")
+    expect(replySentence(swapStateReply("expired"))).toBe("Cette demande d'échange a expiré.")
+    expect(replySentence(swapStateReply("impossible"))).toBe("Cet échange ne peut plus être effectué.")
   })
 })

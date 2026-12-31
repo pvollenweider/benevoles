@@ -17,8 +17,9 @@
  */
 
 import { isPlausibleBirthDate } from "@/lib/civil-date"
-import { checkAnswers, refusedAnswerMessages, type Question } from "@/lib/event-questions"
+import { checkAnswers, type AnswerProblem, type Question } from "@/lib/event-questions"
 import { SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
+import frHandover from "../../messages/fr/handover.json"
 
 /** As the public sign-up bounds them. */
 export const HANDOVER_NAME_MAX = 100
@@ -78,7 +79,9 @@ export type HandoverProfileInput = {
 
 export type HandoverField = "firstName" | "lastName" | "phone" | "birthDate" | "convention"
 
-export type HandoverProfileError = { field: HandoverField; message: string } | { questionId: string; message: string }
+export type HandoverProfileError =
+  | { field: HandoverField; message: string; code?: HandoverProfileProblem; max?: number }
+  | { questionId: string; message: string; question?: string; problem?: AnswerProblem }
 
 export type HandoverGiven = {
   firstName: string | null
@@ -90,16 +93,12 @@ export type HandoverGiven = {
   answers: Map<string, string[]>
 }
 
-export const HANDOVER_PROFILE_ERRORS = {
-  firstName: "Indique ton prénom.",
-  lastName: "Indique ton nom.",
-  nameTooLong: `${HANDOVER_NAME_MAX} caractères au plus.`,
-  phone: "Indique ton numéro de téléphone\u00a0: il est demandé pour cette activité.",
-  phoneTooLong: `${HANDOVER_PHONE_MAX} caractères au plus.`,
-  birthDate: "Indique ta date de naissance\u00a0: un âge minimum s'applique à ce créneau.",
-  birthDateInvalid: "Cette date de naissance n'est pas valable.",
-  convention: "Coche la case pour accepter la convention.",
-} as const
+/** The sentences of the refusals, in French; the page says its own from the code. */
+export type HandoverProfileProblem = keyof typeof frHandover.profile
+const problem = (field: HandoverField, code: HandoverProfileProblem): HandoverProfileError => {
+  const max = code === "phoneTooLong" ? HANDOVER_PHONE_MAX : HANDOVER_NAME_MAX
+  return { field, code, max, message: frHandover.profile[code].replace("{max}", String(max)) }
+}
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "")
 
@@ -118,21 +117,21 @@ export function readHandoverProfile(
   if (needs.name) {
     for (const field of ["firstName", "lastName"] as const) {
       const v = text(input[field])
-      if (!v) errors.push({ field, message: HANDOVER_PROFILE_ERRORS[field] })
-      else if (v.length > HANDOVER_NAME_MAX) errors.push({ field, message: HANDOVER_PROFILE_ERRORS.nameTooLong })
+      if (!v) errors.push(problem(field, field))
+      else if (v.length > HANDOVER_NAME_MAX) errors.push(problem(field, "nameTooLong"))
       else given[field] = v
     }
   }
   if (needs.phone) {
     const v = text(input.phone)
-    if (!v) errors.push({ field: "phone", message: HANDOVER_PROFILE_ERRORS.phone })
-    else if (v.length > HANDOVER_PHONE_MAX) errors.push({ field: "phone", message: HANDOVER_PROFILE_ERRORS.phoneTooLong })
+    if (!v) errors.push(problem("phone", "phone"))
+    else if (v.length > HANDOVER_PHONE_MAX) errors.push(problem("phone", "phoneTooLong"))
     else given.phone = v
   }
   if (needs.birthDate) {
     const v = text(input.birthDate)
-    if (!v) errors.push({ field: "birthDate", message: HANDOVER_PROFILE_ERRORS.birthDate })
-    else if (!isPlausibleBirthDate(v)) errors.push({ field: "birthDate", message: HANDOVER_PROFILE_ERRORS.birthDateInvalid })
+    if (!v) errors.push(problem("birthDate", "birthDate"))
+    else if (!isPlausibleBirthDate(v)) errors.push(problem("birthDate", "birthDateInvalid"))
     else given.birthDate = v
   }
   if (needs.questions.length > 0 || asked.length > 0) {
@@ -142,9 +141,9 @@ export function readHandoverProfile(
     const sent = Object.fromEntries(Object.entries(raw).filter(([id]) => shown.has(id)))
     for (const id of shown) if (!Object.hasOwn(sent, id)) sent[id] = undefined
     const check = checkAnswers(asked, sent, { keep: stored })
-    if (!check.ok) errors.push(...refusedAnswerMessages(check.errors))
+    if (!check.ok) errors.push(...check.errors)
     else for (const [id, values] of check.values) if (shown.has(id)) given.answers.set(id, values)
   }
-  if (needs.convention && input.conventionAccepted !== true) errors.push({ field: "convention", message: HANDOVER_PROFILE_ERRORS.convention })
+  if (needs.convention && input.conventionAccepted !== true) errors.push(problem("convention", "convention"))
   return errors.length > 0 ? { ok: false, errors } : { ok: true, given }
 }

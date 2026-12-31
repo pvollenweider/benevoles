@@ -139,28 +139,3 @@ export function handoverExpiry(now: Date): Date {
 export function handoverNeedsApproval(input: { eventApproval: boolean; anyRequested: boolean }): boolean {
   return input.eventApproval || input.anyRequested
 }
-
-/** The reason, for the person reading the proposal (tu, as every volunteer-facing text). */
-export const HANDOVER_REFUSAL_TEXT: Record<HandoverRefusal, string> = {
-  nothing_ahead: "Il ne reste aucune date confirmée à reprendre dans cette série.",
-  full: "Un des créneaux est complet : la place ne peut pas passer à toi.",
-  overlap: "Une des dates chevauche un créneau où tu es déjà inscrit·e.",
-  role_limit: "Tu as déjà atteint le nombre de créneaux permis pour ce poste.",
-  workload: "Avec ces dates, ton programme serait trop chargé ou manquerait de pauses.",
-  minimum_age: "Ce poste a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
-  reserved: "Ce poste est réservé à d'autres personnes.",
-  closed: "Un des créneaux est fermé ou annulé.",
-  assigned_only: "Ce poste est attribué directement, sans inscription en ligne.",
-  already_on_shift: "Tu es déjà inscrit·e à une de ces dates.",
-  already_series: "Tu es déjà inscrit·e à toutes les dates de ce créneau.",
-  member_gone: "Cette proposition n'est plus possible.",
-  absent: "Tu as déclaré une absence à l'une de ces dates. Raccourcis-la depuis ta page personnelle si tu peux finalement venir.",
-}
-
-/** The reasons an activity says with its own words (#2049). */
-export const HANDOVER_REFUSAL_ACTIVITY_TEXT: Partial<Record<HandoverRefusal, string>> = {
-  role_limit: "Tu as déjà atteint le nombre de créneaux permis pour cette activité.",
-  minimum_age: "Cette activité a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
-  reserved: "Cette activité est réservée à d'autres personnes.",
-  assigned_only: "Cette activité est attribuée directement, sans inscription en ligne.",
-}

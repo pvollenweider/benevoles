@@ -21,6 +21,7 @@ import ShiftInfoList from "@/components/ShiftInfoList"
 import { docHref, SECTION_DOC_LINKS } from "@/lib/help-links"
 import type { MySwap, SwapOfferable, SwapShiftView, VolunteerSwapView } from "@/lib/shift-swap-view"
 import { SWAPS_SECTION_ID, swapMission, swapWhen } from "@/lib/shift-swap-text"
+import { swapReasonText } from "@/lib/shift-swap-reasons"
 
 /**
  * « Échanger un créneau » (#1174) on the personal page: the person's own swap requests with
@@ -86,15 +87,17 @@ function State({ m }: { m: MySwap }) {
 function StateText({ m, timeZone }: { m: MySwap; timeZone: string }) {
   const t = useTranslations("shiftSwaps")
   const until = deadlineMoment(new Date(m.deadline), timeZone)
-  const why = m.endMessage
+  const own = swapReasonText(m.endReason, t)
+  const why = own ?? m.endMessage
+  const reason = (text: string) => (own ? text : <French>{text}</French>)
   switch (m.status) {
     case "open": return <>{t("next.open", { until })}</>
     case "offered": return <>{t(m.side === "requester" ? "next.offeredToYou" : "next.offeredByYou", { until })}</>
     case "approval": return <>{t("next.approval", { until })}</>
     case "withdrawn":
-    case "refused": return <>{why ? t.rich("next.notDoneWhy", { reason: () => <French>{why}</French> }) : t("next.notDone")}</>
-    // The server's reason is a sentence of its own: it continues this one.
-    case "impossible": return <>{why ? t.rich("next.impossibleWhy", { reason: () => <French>{why.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}</French> }) : t("next.impossible")}</>
+    case "refused": return <>{why ? t.rich("next.notDoneWhy", { reason: () => reason(why) }) : t("next.notDone")}</>
+    // The reason is a sentence of its own: it continues this one.
+    case "impossible": return <>{why ? t.rich("next.impossibleWhy", { reason: () => reason(why.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")) }) : t("next.impossible")}</>
     default: return <>{t(`next.${m.status}`)}</>
   }
 }
@@ -215,7 +218,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
     // land after a request that failed immediately, and stay.
     setStatus(t("sending"))
     let res: Response | null = null
-    let data: { ok?: boolean; requestId?: string; status?: string; error?: string; code?: string } = {}
+    let data: { ok?: boolean; requestId?: string; status?: string; error?: string; code?: string; reply?: string } = {}
     try {
       res = await fetch(requireTokenPath("/api/public/registrations", token) + "/swaps", {
         method: "POST",
@@ -242,7 +245,9 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
       // The state moved on since the page loaded (another answer, a change of the organisation):
       // the refreshed item takes focus first, then says why nothing was done, under its heading.
       const refusal = refusalOf(data, REFUSALS, "failed")
-      const said = "french" in refusal ? replyText(data, tReplies) ?? { text: refusal.french, french: true } : { text: t(`error.${refusal.code}`), french: false }
+      const reason = data.reply ? null : swapReasonText(data.code, t)
+      const said = !("french" in refusal) ? { text: t(`error.${refusal.code}`), french: false }
+        : reason !== null ? { text: reason, french: false } : replyText(data, tReplies) ?? { text: refusal.french, french: true }
       const message = said.text
       setFrenchFailure(said.french)
       setStatus("")

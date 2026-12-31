@@ -14,8 +14,9 @@ import { orgTimeZone } from "./time-zone"
 import { rosterDisplayName } from "./shift-roster-text"
 import type { LogActor } from "./event-log"
 import { endSwapsIn } from "./shift-swap-server"
-import { needsSwapApproval, swapDeadline, swapRefusalMessage, SWAP_LIVE_STATUSES, type SwapEndReason, type SwapStatus } from "./shift-swaps"
+import { needsSwapApproval, swapDeadline, SWAP_LIVE_STATUSES, type SwapEndReason, type SwapStatus } from "./shift-swaps"
 import { buildVolunteerSwapView, shiftView, type SwapShiftView, type ViewRegistration, type ViewRequest, type ViewShift, type VolunteerSwapView } from "./shift-swap-view"
+import { swapRefusalMessage } from "./shift-swap-refusal"
 
 /**
  * Reads and settings of shift swaps (#1174), server only: the event option and its organisation

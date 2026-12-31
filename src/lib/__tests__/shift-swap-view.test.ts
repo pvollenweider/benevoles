@@ -67,6 +67,7 @@ describe("buildVolunteerSwapView (#1174)", () => {
   it("says why an ended request did not happen, but not for a person's own withdrawal", () => {
     const ended = buildVolunteerSwapView(input({ me: "vp", requests: [request({ status: "impossible", endReason: "overlap" }), request({ id: "q2", status: "withdrawn", endReason: null })] }))
     expect(ended.mine.map((m) => m.endMessage)).toEqual(["Cet échange crée un conflit d'horaire.", null])
+    expect(ended.mine.map((m) => m.endReason)).toEqual(["overlap", null])
   })
 
   it("with swaps off: the person's own requests only, nothing to publish or answer", () => {

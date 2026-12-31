@@ -138,6 +138,14 @@
     },
     "offers": {
       "title": "Échanges proposés par d'autres personnes"
+    },
+    "reason": {
+      "role_limit": "Cet échange dépasse le nombre de créneaux autorisé par personne pour cette activité.",
+      "shift_changed": "L'un des deux créneaux a changé (horaire, lieu, activité ou conditions).",
+      "assigned_only": "Cette activité est attribuée directement : elle ne s'échange pas.",
+      "other_poste": "Ces deux créneaux ne sont pas de la même activité : ils ne peuvent pas s'échanger.",
+      "other_sector": "Ces deux activités ne permettent pas un échange de créneaux.",
+      "sector_changed": "La répartition des activités a changé : cet échange n'est plus possible."
     }
   },
   "signupConfirmation": {
@@ -185,6 +193,14 @@
     "failure": {
       "started": "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement {team}.",
       "deadline": "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement {team}."
+    }
+  },
+  "handover": {
+    "refused": {
+      "role_limit": "Tu as déjà atteint le nombre de créneaux permis pour cette activité.",
+      "minimum_age": "Cette activité a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
+      "reserved": "Cette activité est réservée à d'autres personnes.",
+      "assigned_only": "Cette activité est attribuée directement, sans inscription en ligne."
     }
   }
 }

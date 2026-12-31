@@ -19,9 +19,12 @@ import type { LogActor } from "./event-log"
 import { reportError } from "./report-error"
 import {
   agreementTerms, beforeSwapDeadline, materialTerms, needsSwapApproval, personSwapCheck, swapCompatibility, swapDeadline,
-  swapRefusalMessage, SWAP_OFFER_NOT_POSSIBLE, SWAP_COUNTER_LIVE_STATUSES, SWAP_LIVE_STATUSES,
+  SWAP_COUNTER_LIVE_STATUSES, SWAP_LIVE_STATUSES,
   type SwapEndReason, type SwapRefusalCode, type SwapRegistration, type SwapShift, type SwapStatus,
 } from "./shift-swaps"
+import { swapRefusalMessage } from "./shift-swap-refusal"
+import { refused, type ReplyCode } from "./route-replies"
+import frShiftSwaps from "../../messages/fr/shift-swaps.json"
 import { deadlineMoment, selfCancelDeadline } from "./cancel-deadline"
 import { rosterDisplayName } from "./shift-roster-text"
 import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVerdict } from "./workload-guard"
@@ -81,6 +84,8 @@ export type SwapResult =
       ok: false
       httpStatus: 403 | 404 | 409
       error: string
+      /** The sentence's code (src/lib/route-replies.ts), when it is not the one of `code`. */
+      reply?: ReplyCode
       /** The request's current status, when it exists: a replayed or late action shows where it stands. */
       status?: SwapStatus
       code?: SwapEndReason | "unavailable" | "busy" | "revision" | "declined" | "availability"
@@ -88,30 +93,27 @@ export type SwapResult =
       outside?: (AckMissing & { label: string })[]
     }
 
-export const SWAP_NOT_FOUND = "Demande d'échange introuvable."
-export const SWAP_UNAVAILABLE = "Les échanges de créneaux ne sont pas disponibles pour cet événement."
-export const SWAP_BUSY = "Ce créneau fait déjà partie d'une autre demande d'échange : retire-la d'abord."
-export const SWAP_NEW_TERMS = "La proposition a changé : relis les deux créneaux avant de confirmer."
-export const SWAP_OFFER_GONE = "Ta proposition d'échange n'est plus en cours."
-export const SWAP_ALREADY_DECLINED = "Ta proposition a déjà été refusée pour cette demande."
-
-const notFound = (): SwapResult => ({ ok: false, httpStatus: 404, error: SWAP_NOT_FOUND })
+const refusal = (httpStatus: 403 | 404 | 409, reply: ReplyCode, more?: { status?: SwapStatus; code?: "unavailable" | "busy" | "declined" | "revision" | SwapEndReason }): SwapResult => ({ ok: false, httpStatus, ...refused(reply, more) })
+const notFound = () => refusal(404, "swapNotFound")
+const busy = () => refusal(409, "swapBusy", { code: "busy" })
+/** The proposal moved on: the card has its own text for it (messages/fr/shift-swaps.json). */
+const newTerms = (status: string): SwapResult => ({ ok: false, httpStatus: 409, error: frShiftSwaps.error.revision, status: status as SwapStatus, code: "revision" })
 
 /** The answer to an action the request's current state does not allow (replayed link, double click). */
-export function swapStateError(status: string): string {
+export function swapStateReply(status: string): ReplyCode {
   switch (status) {
-    case "applied": return "Cet échange a déjà été effectué."
-    case "approval": return "Cet échange doit encore être validé."
-    case "offered": return "Une proposition attend déjà une réponse pour cette demande."
-    case "open": return "Cette demande attend encore une proposition."
-    case "expired": return "Cette demande d'échange a expiré."
+    case "applied": return "swapApplied"
+    case "approval": return "swapApproval"
+    case "offered": return "swapOffered"
+    case "open": return "swapOpen"
+    case "expired": return "swapExpired"
     case "withdrawn":
-    case "refused": return "Cet échange n'a pas eu lieu."
-    default: return "Cet échange ne peut plus être effectué."
+    case "refused": return "swapNotDone"
+    default: return "swapImpossible"
   }
 }
 
-const stateError = (status: string): SwapResult => ({ ok: false, httpStatus: 409, error: swapStateError(status), status: status as SwapStatus })
+const stateError = (status: string) => refusal(409, swapStateReply(status), { status: status as SwapStatus })
 
 // ── Transaction, locks and reads ────────────────────────────────────────────
 
@@ -184,7 +186,7 @@ function eventUnavailable(event: LoadedEvent): boolean {
   return !orgLinksOpen(event.organization) || event.publicStatus === "archived"
 }
 
-const unavailable = (): SwapResult => ({ ok: false, httpStatus: 403, error: SWAP_UNAVAILABLE, code: "unavailable" })
+const unavailable = (): SwapResult => (refusal(403, "swapUnavailable", { code: "unavailable" }))
 
 const termsHashOf = (a: SwapShift, b: SwapShift) => hashToken(agreementTerms(a, b))
 const shiftHashOf = (s: SwapShift) => hashToken(materialTerms(s))
@@ -437,7 +439,7 @@ export async function publishSwapRequest(db: SwapDbLike, input: { registrationId
       const deadline = selfCancelDeadline(reg.shift, event, orgTimeZone(event.organization))
       const expiresAt = input.expiresAt && input.expiresAt < deadline ? input.expiresAt : deadline
       if (!beforeSwapDeadline(now, expiresAt)) return { ok: false, httpStatus: 409, error: swapRefusalMessage("deadline", event.kind), code: "deadline" }
-      if (await registrationBusy(tx, reg.id)) return { ok: false, httpStatus: 409, error: SWAP_BUSY, code: "busy" }
+      if (await registrationBusy(tx, reg.id)) return busy()
       const created = await tx.shiftSwapRequest.create({
         data: { eventId: event.id, registrationId: reg.id, volunteerId: reg.volunteerId, shiftId: reg.shiftId, shiftHash: shiftHashOf(reg.shift), expiresAt },
         select: { id: true },
@@ -453,7 +455,7 @@ export async function publishSwapRequest(db: SwapDbLike, input: { registrationId
     })
   } catch (e) {
     // Two publications of the same registration at once: the partial unique index keeps one.
-    if (isUniqueViolation(e)) return { ok: false, httpStatus: 409, error: SWAP_BUSY, code: "busy" }
+    if (isUniqueViolation(e)) return busy()
     throw e
   }
 }
@@ -482,11 +484,11 @@ export async function offerSwap(db: SwapDbLike, input: { requestId: string; regi
       if (eventUnavailable(event)) return unavailable()
       if (req.status !== "open") return stateError(req.status)
       if (req.volunteerId === input.volunteerId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("same_person", event.kind), code: "same_person" }
-      if (req.declinedVolunteerIds.includes(input.volunteerId)) return { ok: false, httpStatus: 409, error: SWAP_ALREADY_DECLINED, code: "declined" }
+      if (req.declinedVolunteerIds.includes(input.volunteerId)) return refusal(409, "swapDeclined", { code: "declined" })
       const [mine, theirs] = await Promise.all([loadRegistration(tx, req.registrationId), loadRegistration(tx, input.registrationId)])
       if (!theirs || theirs.volunteerId !== input.volunteerId) return notFound()
       if (theirs.status !== "active" || theirs.shiftId !== preReg.shiftId) return { ok: false, httpStatus: 409, error: swapRefusalMessage("not_confirmed", event.kind), code: "not_confirmed" }
-      if (await registrationBusy(tx, theirs.id, req.id)) return { ok: false, httpStatus: 409, error: SWAP_BUSY, code: "busy" }
+      if (await registrationBusy(tx, theirs.id, req.id)) return busy()
       // Pierre's side or the request itself can no longer work: it ends, and he is told.
       const own = requesterSide(req, event, mine, now)
       if (!own.ok) {
@@ -496,7 +498,9 @@ export async function offerSwap(db: SwapDbLike, input: { requestId: string; regi
       // Anything else is about this offer: refused, the request stays open for another one.
       const proposed: LockedRequest = { ...req, counterRegistrationId: theirs.id, counterVolunteerId: theirs.volunteerId, counterShiftId: theirs.shiftId }
       const verdict = await evaluateSwap(tx, proposed, event, mine, theirs, now, { terms: false, viewer: "offerer" })
-      if (!verdict.ok) return { ok: false, httpStatus: 409, error: verdict.reason === "not_possible" ? SWAP_OFFER_NOT_POSSIBLE : swapRefusalMessage(verdict.reason, event.kind), status: "open", code: verdict.reason }
+      // The requester's own situation (AUTHZ-08): said to the offerer without why.
+      if (!verdict.ok && verdict.reason === "not_possible") return refusal(409, "swapOfferNotPossible", { status: "open", code: verdict.reason })
+      if (!verdict.ok) return { ok: false, httpStatus: 409, error: swapRefusalMessage(verdict.reason, event.kind), status: "open", code: verdict.reason }
       const revision = req.revision + 1
       await tx.shiftSwapRequest.update({
         where: { id: req.id },
@@ -520,7 +524,7 @@ export async function offerSwap(db: SwapDbLike, input: { requestId: string; regi
     deliver(outboxIds)
     return result
   } catch (e) {
-    if (isUniqueViolation(e)) return { ok: false, httpStatus: 409, error: SWAP_BUSY, code: "busy" }
+    if (isUniqueViolation(e)) return busy()
     throw e
   }
 }
@@ -618,7 +622,7 @@ export async function confirmSwap(db: SwapDbLike, input: { requestId: string; vo
     const { req, event } = locked
     if (eventUnavailable(event)) return unavailable()
     if (req.status !== "offered") return stateError(req.status)
-    if (locked.stale || req.revision !== input.revision) return { ok: false, httpStatus: 409, error: SWAP_NEW_TERMS, status: req.status as SwapStatus, code: "revision" }
+    if (locked.stale || req.revision !== input.revision) return newTerms(req.status)
     const [mine, theirs] = await Promise.all([loadRegistration(tx, req.registrationId), loadRegistration(tx, req.counterRegistrationId)])
     const verdict = await evaluateSwap(tx, req, event, mine, theirs, now, { terms: true, viewer: "requester" })
     if (!verdict.ok) {
@@ -684,7 +688,7 @@ async function decideSwapIn(db: SwapDbLike, input: { organizationId: string; req
     const { req, event } = locked
     if (eventUnavailable(event)) return unavailable()
     if (req.status !== "approval") return stateError(req.status)
-    if (locked.stale || req.revision !== input.revision) return { ok: false, httpStatus: 409, error: SWAP_NEW_TERMS, status: req.status as SwapStatus, code: "revision" }
+    if (locked.stale || req.revision !== input.revision) return newTerms(req.status)
     if (!input.approve) {
       outboxIds = await endRequest(tx, req, event, "refused", "organiser", actor, now, { decidedById: input.adminId })
       return { ok: true, requestId: req.id, status: "refused" }
@@ -722,7 +726,7 @@ export async function declineSwapOffer(db: SwapDbLike, input: { requestId: strin
     if (!locked || locked.req.volunteerId !== input.volunteerId) return notFound()
     const { req, event } = locked
     if (req.status !== "offered") return stateError(req.status)
-    if (locked.stale || req.revision !== input.revision) return { ok: false, httpStatus: 409, error: SWAP_NEW_TERMS, status: req.status as SwapStatus, code: "revision" }
+    if (locked.stale || req.revision !== input.revision) return newTerms(req.status)
     const theirs = await loadRegistration(tx, req.counterRegistrationId)
     await tx.shiftSwapRequest.update({
       where: { id: req.id },
@@ -755,11 +759,11 @@ export async function withdrawSwapOffer(db: SwapDbLike, input: { requestId: stri
     const locked = await lockForStep(tx, input.requestId)
     if (!locked) return notFound()
     // Already withdrawn, declined or replaced: no longer this person's offer (says nothing of the request).
-    if (locked.req.counterVolunteerId !== input.volunteerId) return { ok: false, httpStatus: 409, error: SWAP_OFFER_GONE }
+    if (locked.req.counterVolunteerId !== input.volunteerId) return refusal(409, "swapOfferGone")
     const { req, event } = locked
     if (req.status !== "offered" && req.status !== "approval") return stateError(req.status)
     // An old page's POST never takes back a later offer of the same person (Codex, PR 2).
-    if (locked.stale || req.revision !== input.revision) return { ok: false, httpStatus: 409, error: SWAP_OFFER_GONE, code: "revision" }
+    if (locked.stale || req.revision !== input.revision) return refusal(409, "swapOfferGone", { code: "revision" })
     await tx.shiftSwapRequest.update({
       where: { id: req.id },
       data: { status: "open", counterRegistrationId: null, counterVolunteerId: null, counterShiftId: null, termsHash: null, offeredAt: null, confirmedAt: null },

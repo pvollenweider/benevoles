@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   agreementTerms, beforeSwapDeadline, isLiveSwapStatus, materialTerms, needsSwapApproval, personSwapCheck, shiftMateriallyChanged,
-  swapCompatibility, swapDeadline, swapRefusalMessage, type HeldRegistration, type SwapEndReason, type SwapRegistration, type SwapShift,
+  swapCompatibility, swapDeadline, type HeldRegistration, type SwapEndReason, type SwapRegistration, type SwapShift,
 } from "../shift-swaps"
+import { swapRefusalMessage } from "../shift-swap-refusal"
 import { SWAP_REASON_LOG_LABELS } from "../log-value-labels"
 
 const ZONE = "Europe/Zurich"

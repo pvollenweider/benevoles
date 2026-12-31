@@ -17,6 +17,7 @@ import frSignupFields from "../../messages/fr/signup-fields.json"
 import frSignupForm from "../../messages/fr/signup-form.json"
 import frEventSchedule from "../../messages/fr/event-schedule.json"
 import frFooter from "../../messages/fr/footer.json"
+import frHandover from "../../messages/fr/handover.json"
 import frInvitationEmails from "../../messages/fr/invitation-emails.json"
 import frLinkRequest from "../../messages/fr/link-request.json"
 import frMissionBrief from "../../messages/fr/mission-brief.json"
@@ -69,6 +70,7 @@ const fr = {
   signupForm: frSignupForm,
   eventSchedule: frEventSchedule,
   footer: frFooter,
+  handover: frHandover,
   invitationEmails: frInvitationEmails,
   linkRequest: frLinkRequest,
   missionBrief: frMissionBrief,

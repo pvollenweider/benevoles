@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect } from "vitest"
-import { handoverExpiry, handoverNeedsApproval, handoverTermsHash, HANDOVER_REFUSAL_TEXT, splitHandoverDates } from "../series-handover"
+import { handoverExpiry, handoverNeedsApproval, handoverTermsHash, splitHandoverDates } from "../series-handover"
 
 const TZ = "Europe/Zurich"
 const reg = (id: string, day: string, status = "active", startTime = "18:00") => ({ id, status, shift: { id: `s-${id}`, date: day, startTime, endTime: "22:00" } })
@@ -51,9 +51,5 @@ describe("handover terms, expiry and approval", () => {
     expect(handoverNeedsApproval({ eventApproval: false, anyRequested: false })).toBe(false)
     expect(handoverNeedsApproval({ eventApproval: true, anyRequested: false })).toBe(true)
     expect(handoverNeedsApproval({ eventApproval: false, anyRequested: true })).toBe(true)
-  })
-
-  it("has a sentence for every refusal", () => {
-    for (const text of Object.values(HANDOVER_REFUSAL_TEXT)) expect(text).toMatch(/\.$/)
   })
 })

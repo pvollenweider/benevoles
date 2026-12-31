@@ -11,6 +11,7 @@ import { hashToken } from "@/lib/token-hash"
 import { isTokenShaped } from "@/lib/token-path"
 import { acceptHandover, loadHandoverOffer, previewHandover, refuseHandover } from "@/lib/series-handover-server"
 import { HANDOVER_NAME_MAX, HANDOVER_PHONE_MAX } from "@/lib/series-handover-profile"
+import { refused } from "@/lib/route-replies"
 
 /**
  * The link of a series handover (#1923, lot 5d-3): GET reads the offer, writing nothing (an email
@@ -21,7 +22,7 @@ import { HANDOVER_NAME_MAX, HANDOVER_PHONE_MAX } from "@/lib/series-handover-pro
 
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
-const tooMany = () => json({ error: "Trop de tentatives. Attends quelques minutes, puis réessaie." }, 429)
+const tooMany = () => json(refused("tooManyWait"), 429)
 const notFound = () => json({ kind: "gone" }, 404)
 
 const profileSchema = z.object({
@@ -67,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   const { response } = await open(req, token, "handoverAction")
   if (response) return response
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return json({ error: "Quelque chose n'a pas marché. Recharge la page, puis réessaie." }, 400)
+  if (!parsed.success) return json(refused("failed"), 400)
   const now = new Date()
   const body = parsed.data
   if (body.action === "refuse") return json({ kind: (await refuseHandover({ token, now })) ? "refused_by_you" : "gone" })
