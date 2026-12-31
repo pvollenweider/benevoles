@@ -3,6 +3,7 @@
 
 import activityLog from "../../../messages/fr/settings/activity-log.json"
 import assistants from "../../../messages/fr/settings/assistants.json"
+import betaFeatures from "../../../messages/fr/settings/beta-features.json"
 import charter from "../../../messages/fr/settings/charter.json"
 import emailSettings from "../../../messages/fr/settings/email-settings.json"
 import messageTemplates from "../../../messages/fr/settings/message-templates.json"
@@ -13,6 +14,7 @@ import team from "../../../messages/fr/settings/team.json"
 export const settingsViews = {
   activityLog,
   assistants,
+  betaFeatures,
   charter,
   emailSettings,
   messageTemplates,

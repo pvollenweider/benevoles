@@ -11,13 +11,6 @@
 export const QUESTION_LIMIT = 5
 export const QUESTION_TYPES = ["text", "yesno", "single", "multiple", "number"] as const
 export type QuestionType = (typeof QUESTION_TYPES)[number]
-export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
-  text: "Texte court",
-  yesno: "Oui / non",
-  single: "Choix unique",
-  multiple: "Choix multiple",
-  number: "Nombre",
-}
 export const TEXT_ANSWER_MAX = 200
 export const YES = "Oui"
 export const NO = "Non"
@@ -60,12 +53,6 @@ export function numberBounds(q: { minValue?: number | null; maxValue?: number | 
   return { min: q.minValue ?? 0, max: q.maxValue ?? null }
 }
 
-/** The accepted range for people: « de 1 à 10 », « 0 ou plus », « 5 au plus ». */
-export function numberRangeText(q: { minValue?: number | null; maxValue?: number | null }): string {
-  const { min, max } = numberBounds(q)
-  if (max === null) return `${min} ou plus`
-  return min === 0 ? `${max} au plus` : `de ${min} à ${max}`
-}
 
 /**
  * A typed number: its value, null when empty, NaN when not a whole number. Spaces are ignored
@@ -181,7 +168,10 @@ export function visibleQuestions<T extends Question>(questions: T[], answers: Ra
   return formOrder(questions).filter((q) => !q.parentId || (ids.has(q.parentId) && followUpApplies(q, rawValues(answers[q.parentId]))))
 }
 
-/** « Si « Oui » à « Tu manges avec nous ? » », or with several answers « Si « Oui » ou « Peut-être » à … ». */
+/**
+ * « Si « Oui » à « Tu manges avec nous ? » », or with several answers « Si « Oui » ou « Peut-être » à … »,
+ * as the event log and an assistant's proposal write it; the screens use question-text.ts.
+ */
 export function conditionText(showIfValues: string[], parentLabel: string): string {
   return `Si ${showIfValues.map((v) => `« ${v} »`).join(" ou ")} à « ${parentLabel} »`
 }
@@ -287,14 +277,17 @@ export function planAnswerWrites(questionIds: string[], values: Map<string, stri
   return { replace: answered, addMissing: [], clear: questionIds.filter((id) => !values.has(id)) }
 }
 
+/** An answer in the registrations list; `archived`: its question was removed since. */
+export type VolunteerAnswer = { label: string; text: string; archived?: boolean }
+
 /** Each volunteer's answers, « label : answer », for the registrations list. */
-export function answersByVolunteer(questions: { label: string; archivedAt: Date | null; answers: { volunteerId: string; values: string[] }[] }[]): Record<string, { label: string; text: string }[]> {
-  const out: Record<string, { label: string; text: string }[]> = {}
+export function answersByVolunteer(questions: { label: string; archivedAt: Date | null; answers: { volunteerId: string; values: string[] }[] }[]): Record<string, VolunteerAnswer[]> {
+  const out: Record<string, VolunteerAnswer[]> = {}
   for (const q of questions) {
     for (const a of q.answers) {
       const text = answerText(a.values)
       if (!text) continue
-      ;(out[a.volunteerId] ??= []).push({ label: q.archivedAt ? `${q.label} (question retirée)` : q.label, text })
+      ;(out[a.volunteerId] ??= []).push({ label: q.label, text, ...(q.archivedAt ? { archived: true } : {}) })
     }
   }
   return out

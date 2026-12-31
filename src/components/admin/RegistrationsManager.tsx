@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { VolunteerAnswer } from "@/lib/event-questions"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { announce } from "@/lib/announce"
@@ -62,7 +63,7 @@ type Props = {
   /** Personal workload limits by volunteer (#1171, lot 2), for the rows' findings. */
   personalLimits?: Record<string, PersonalLimits>
   /** Answers to the event's custom questions (#483), by volunteer. */
-  answersByVolunteer?: Record<string, { label: string; text: string }[]>
+  answersByVolunteer?: Record<string, VolunteerAnswer[]>
   /** The signed-in organizer's email: placing oneself sends no confirmation email (#916). */
   organizerEmail?: string | null
   /** The event's share links per group (#947), for the « Par lien de groupe » filter. */

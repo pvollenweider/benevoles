@@ -9,16 +9,16 @@ import { useRouter } from "next/navigation"
 import FormStatus from "@/components/FormStatus"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import { useSubmit } from "@/lib/use-submit"
-import { NUMBER_ANSWER_MAX, QUESTION_LIMIT, QUESTION_TYPE_LABEL, QUESTION_TYPES, formOrder, numberRangeText, parentChoices, parseWholeNumber, type QuestionType } from "@/lib/event-questions"
+import { NUMBER_ANSWER_MAX, QUESTION_LIMIT, QUESTION_TYPES, formOrder, parentChoices, parseWholeNumber, type QuestionType } from "@/lib/event-questions"
 import {
-  ALWAYS_LABEL, FOLLOW_UP_HINT, FOLLOW_UP_LABEL, FOLLOW_UP_LOCKED_HINT, FOLLOW_UP_VALUES_LEGEND, HAS_FOLLOW_UPS_HINT, NO_PARENT_HINT, VALUES_EMPTY,
   canMove, followUpErrorField, followUpText, moveInGroups, moveStatus, parentCandidates, removalLines,
 } from "@/lib/question-follow-up"
-import { NO_ROLES_HINT, QUESTION_ROLE_HINT, QUESTION_ROLE_LABEL, questionErrorField, questionRoleOptions, questionRoleText, type QuestionRoleChoice } from "@/lib/question-role"
+import { questionErrorField, questionRoleOptions, questionRoleText, type QuestionRoleChoice } from "@/lib/question-role"
 import {
-  SCOPE_EVENT, SCOPE_EVENT_LABEL, SCOPE_HINT, SCOPE_LEGEND, SCOPE_NOBODY, SCOPE_NO_ROLES_HINT, SCOPE_ROLES, SCOPE_ROLES_EMPTY, SCOPE_ROLES_LABEL, SCOPE_ROLES_LEGEND, SCOPE_ROLE_UNKNOWN,
+  SCOPE_EVENT, SCOPE_ROLES, SCOPE_ROLES_EMPTY, SCOPE_ROLE_UNKNOWN,
   detachedScope, inheritedScopeText, scopeRoleChoices, scopeText, type DisplayScope,
 } from "@/lib/question-scope"
+import { numberRangeText } from "@/lib/question-text"
 import RequiredMark from "@/components/RequiredMark"
 
 type Q = { id: string; label: string; type: string; options: string[]; required: boolean; minValue?: number | null; maxValue?: number | null; roleName: string | null; parentId?: string | null; showIfValues?: string[]; displayScope?: string | null; displayRoleNames?: string[] | null; answers: number }
@@ -80,13 +80,13 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
       if (maxValue !== null && maxValue < (minValue ?? 0)) { editor.fail(t("errors.range", { min: String(minValue ?? 0) }), "max", document.getElementById(`${id}-max`)); return }
     }
     // A follow-up (#1016) needs at least one answer of its parent that shows it.
-    if (draft.parentId && draft.showIf.length === 0) { editor.fail(VALUES_EMPTY, "showif", document.getElementById(`${id}-showif-0`)); return }
+    if (draft.parentId && draft.showIf.length === 0) { editor.fail(t("refused.valuesEmpty"), "showif", document.getElementById(`${id}-showif-0`)); return }
     // Asked to some postes (#1140): at least one, unless it already had none left and stays so.
     const stored = editing !== "new" ? questions.find((q) => q.id === editing) : undefined
     // A follow-up detached keeps its former parent's audience, nobody included (#1140).
     const effective = stored?.parentId ? questions.find((q) => q.id === stored.parentId) : stored
     const keptNobody = effective?.displayScope === SCOPE_ROLES && (effective.displayRoleNames ?? []).length === 0
-    if (!draft.parentId && draft.scope === SCOPE_ROLES && draft.scopeRoles.length === 0 && !keptNobody) { editor.fail(SCOPE_ROLES_EMPTY, "roles", document.getElementById(`${id}-scope-role-0`)); return }
+    if (!draft.parentId && draft.scope === SCOPE_ROLES && draft.scopeRoles.length === 0 && !keptNobody) { editor.fail(t("refused.scopeEmpty"), "roles", document.getElementById(`${id}-scope-role-0`)); return }
     const isNew = editing === "new"
     const outcome = await editor.submit<Q & { _count: { answers: number } }>(() => fetch(isNew ? base : `${base}/${editing}`, {
       method: isNew ? "POST" : "PATCH",
@@ -96,7 +96,8 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
     if (!outcome.ok) {
       // A refused poste marks and focuses its field; any other refusal is shown as before.
       if (outcome.error) {
-        const field = questionErrorField(outcome.error) ?? followUpErrorField(outcome.error) ?? ([SCOPE_ROLES_EMPTY, SCOPE_ROLE_UNKNOWN].includes(outcome.error) ? "roles" : null)
+        const refusal: string = outcome.code ?? outcome.error
+        const field = questionErrorField(refusal) ?? followUpErrorField(refusal) ?? (refusal === SCOPE_ROLES_EMPTY || refusal === SCOPE_ROLE_UNKNOWN ? "roles" : null)
         const target = field === "showif" ? `${id}-showif-0` : field === "roles" ? `${id}-scope-role-0` : `${id}-${field}`
         editor.fail(outcome.error, field ?? undefined, field ? document.getElementById(target) : undefined)
       }
@@ -124,7 +125,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
     if (!outcome.ok) return
     setQuestions(next)
     router.refresh()
-    list.setStatus(moveStatus(q.label, next.filter((x) => x.parentId === q.id).length, next.findIndex((x) => x.id === q.id) + 1, next.length))
+    list.setStatus(moveStatus(t, q.label, next.filter((x) => x.parentId === q.id).length, next.findIndex((x) => x.id === q.id) + 1, next.length))
     // The button moved with its row: keep the focus on the same action of the same question.
     const kind = trigger.dataset.move
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-move="${kind}"][data-q="${q.id}"]`)?.focus())
@@ -147,7 +148,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
 
   const full = questions.length >= QUESTION_LIMIT
   const answered = editing && editing !== "new" ? (questions.find((q) => q.id === editing)?.answers ?? 0) : 0
-  const roleOptions = questionRoleOptions(roles, editing && editing !== "new" ? questions.find((q) => q.id === editing)?.roleName : null)
+  const roleOptions = questionRoleOptions(t, roles, editing && editing !== "new" ? questions.find((q) => q.id === editing)?.roleName : null)
   // The follow-up's condition (#1016): which questions can show it, and what it may still change.
   const editingId = editing && editing !== "new" ? editing : null
   const current = editingId ? questions.find((q) => q.id === editingId) : undefined
@@ -160,7 +161,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
   const chosenParent = questions.find((q) => q.id === draft.parentId)
   const followUpsOf = (q: Q) => questions.filter((x) => x.parentId === q.id)
   // Who is asked (#1140): the event's postes, plus the ticked ones without shifts any more.
-  const scopeChoices = scopeRoleChoices(roles.map((r) => r.roleName), draft.scopeRoles)
+  const scopeChoices = scopeRoleChoices(t, roles.map((r) => r.roleName), draft.scopeRoles)
   const effectiveCurrent = current?.parentId ? questions.find((q) => q.id === current.parentId) : current
   const storedNobody = effectiveCurrent?.displayScope === SCOPE_ROLES && (effectiveCurrent.displayRoleNames ?? []).length === 0
   const showNobody = storedNobody && draft.scope === SCOPE_ROLES && draft.scopeRoles.length === 0
@@ -169,7 +170,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
 
   /** One question of the list: its label, its details, and its actions. */
   function row(q: Q) {
-    const condition = followUpText(q, questions)
+    const condition = followUpText(t, q, questions)
     const up = canMove(questions, q.id, -1)
     const down = canMove(questions, q.id, 1)
     return (
@@ -177,14 +178,14 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
         <div className="min-w-0">
           <p className="text-sm font-medium text-gray-900 break-words">{q.label}{q.required ? t("required") : ""}</p>
           <p className="text-xs text-gray-700 break-words">
-            {QUESTION_TYPE_LABEL[q.type as QuestionType] ?? q.type}
+            {(QUESTION_TYPES as readonly string[]).includes(q.type) ? t(`types.${q.type as QuestionType}`) : q.type}
             {isChoice(q.type) ? ` : ${q.options.join(", ")}` : ""}
-            {q.type === "number" ? ` : ${numberRangeText(q)}` : ""}
+            {q.type === "number" ? ` : ${numberRangeText(t, q)}` : ""}
             {t("answers", { count: q.answers })}
-            {q.roleName ? ` · ${questionRoleText(q.roleName)}` : ""}
+            {q.roleName ? ` · ${questionRoleText(t, q.roleName)}` : ""}
           </p>
           {condition && <p className="text-xs text-gray-700 break-words">{t("followUp", { condition })}</p>}
-          {!q.parentId && scopeText(q) && <p className="text-xs text-gray-700 break-words">{scopeText(q)}</p>}
+          {!q.parentId && scopeText(t, q) && <p className="text-xs text-gray-700 break-words">{scopeText(t, q)}</p>}
         </div>
         <div className="flex flex-wrap gap-2 flex-shrink-0 justify-end">
           <button type="button" data-move="up" data-q={q.id} onClick={(e) => void move(q, -1, e.currentTarget)} aria-disabled={!up || undefined} className={`text-xs font-medium text-gray-700 hover:text-gray-900 rounded px-1 py-1 min-h-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${!up ? "opacity-50 cursor-not-allowed" : ""}`}>
@@ -245,7 +246,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
         <ConfirmActionModal
           recap={{
             title: t("confirm", { label: pendingDelete.label }),
-            lines: removalLines(pendingDelete, followUpsOf(pendingDelete)),
+            lines: removalLines(t, pendingDelete, followUpsOf(pendingDelete)),
             confirmLabel: t("confirmButton"),
             danger: true,
           }}
@@ -271,7 +272,7 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
               if (editor.invalidField === "min" || editor.invalidField === "max") editor.reset()
               setDraft((d) => ({ ...d, type: e.target.value as QuestionType }))
             }} disabled={answered > 0} aria-describedby={[answered > 0 ? `${id}-type-locked` : null, hasFollowUps ? `${id}-type-parent` : null].filter(Boolean).join(" ") || undefined} className="input">
-              {QUESTION_TYPES.map((type) => <option key={type} value={type}>{QUESTION_TYPE_LABEL[type]}</option>)}
+              {QUESTION_TYPES.map((type) => <option key={type} value={type}>{t(`types.${type}`)}</option>)}
             </select>
             {answered > 0 && <p id={`${id}-type-locked`} className="text-xs text-gray-600 mt-1">{t("form.typeLocked")}</p>}
             {hasFollowUps && <p id={`${id}-type-parent`} className="text-xs text-gray-600 mt-1">{t("form.followUpLocked")}</p>}
@@ -304,13 +305,13 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
             <label htmlFor={`${id}-required`} className="text-sm text-gray-800">{t("form.mandatory")}</label>
           </div>
           {hasFollowUps ? (
-            <p className="text-xs text-gray-600">{HAS_FOLLOW_UPS_HINT}</p>
+            <p className="text-xs text-gray-600">{t("refused.hasFollowUps")}</p>
           ) : candidates.length === 0 && !draft.parentId ? (
-            <p className="text-xs text-gray-600">{NO_PARENT_HINT}</p>
+            <p className="text-xs text-gray-600">{t("followUps.noParent")}</p>
           ) : (
             <div className="space-y-3">
               <div>
-                <label htmlFor={`${id}-parent`} className="block text-sm font-medium text-gray-800 mb-1">{FOLLOW_UP_LABEL}</label>
+                <label htmlFor={`${id}-parent`} className="block text-sm font-medium text-gray-800 mb-1">{t("followUps.label")}</label>
                 <select
                   id={`${id}-parent`}
                   value={draft.parentId}
@@ -330,16 +331,16 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
                   aria-describedby={describedBy("parent", [parentLocked ? `${id}-parent-locked` : `${id}-parent-hint`, chosenParent ? `${id}-scope-inherited` : null].filter(Boolean).join(" "))}
                   className="input"
                 >
-                  <option value="">{ALWAYS_LABEL}</option>
+                  <option value="">{t("followUps.always")}</option>
                   {parentOptions.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                 </select>
                 {parentLocked
-                  ? <p id={`${id}-parent-locked`} className="text-xs text-gray-600 mt-1">{FOLLOW_UP_LOCKED_HINT}</p>
-                  : <p id={`${id}-parent-hint`} className="text-xs text-gray-600 mt-1">{FOLLOW_UP_HINT}</p>}
+                  ? <p id={`${id}-parent-locked`} className="text-xs text-gray-600 mt-1">{t("followUps.locked")}</p>
+                  : <p id={`${id}-parent-hint`} className="text-xs text-gray-600 mt-1">{t("followUps.hint")}</p>}
               </div>
               {chosenParent && (
                 <fieldset>
-                  <legend className="block text-sm font-medium text-gray-800 mb-1">{FOLLOW_UP_VALUES_LEGEND}<RequiredMark /></legend>
+                  <legend className="block text-sm font-medium text-gray-800 mb-1">{t("followUps.values")}<RequiredMark /></legend>
                   <div className="flex flex-wrap gap-x-4 gap-y-2">
                     {parentChoices(chosenParent).map((c, i) => (
                       <label key={c} htmlFor={`${id}-showif-${i}`} className="flex items-center gap-2 text-sm text-gray-800 min-h-8">
@@ -361,14 +362,14 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
             </div>
           )}
           {chosenParent ? (
-            <p id={`${id}-scope-inherited`} className="text-xs text-gray-600">{inheritedScopeText(chosenParent)}</p>
+            <p id={`${id}-scope-inherited`} className="text-xs text-gray-600">{inheritedScopeText(t, chosenParent)}</p>
           ) : scopeChoices.length === 0 && draft.scope === SCOPE_EVENT ? (
-            <p className="text-xs text-gray-600">{SCOPE_NO_ROLES_HINT}</p>
+            <p className="text-xs text-gray-600">{t("scope.noRoles")}</p>
           ) : (
             <fieldset>
-              <legend className="block text-sm font-medium text-gray-800 mb-1">{SCOPE_LEGEND}</legend>
+              <legend className="block text-sm font-medium text-gray-800 mb-1">{t("scope.legend")}</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-2">
-                {([[SCOPE_EVENT, SCOPE_EVENT_LABEL], [SCOPE_ROLES, SCOPE_ROLES_LABEL]] as const).map(([value, label]) => (
+                {([[SCOPE_EVENT, t("scope.everyone")], [SCOPE_ROLES, t("scope.some")]] as const).map(([value, label]) => (
                   <label key={value} htmlFor={`${id}-scope-${value}`} className="flex items-center gap-2 text-sm text-gray-800 min-h-8">
                     <input
                       id={`${id}-scope-${value}`}
@@ -384,11 +385,11 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
                   </label>
                 ))}
               </div>
-              <p id={`${id}-scope-hint`} className="text-xs text-gray-600 mt-1">{SCOPE_HINT}</p>
+              <p id={`${id}-scope-hint`} className="text-xs text-gray-600 mt-1">{t("scope.hint")}</p>
               {draft.scope === SCOPE_ROLES && (
                 <fieldset className="mt-3">
-                  <legend className="block text-sm font-medium text-gray-800 mb-1">{SCOPE_ROLES_LEGEND}<RequiredMark />{" "}<span className="text-gray-600 font-normal">{t("form.oneOrMore")}</span></legend>
-                  {showNobody && <p id={`${id}-scope-nobody`} className="text-xs text-gray-800 mb-2">{SCOPE_NOBODY}</p>}
+                  <legend className="block text-sm font-medium text-gray-800 mb-1">{t("scope.roles")}<RequiredMark />{" "}<span className="text-gray-600 font-normal">{t("form.oneOrMore")}</span></legend>
+                  {showNobody && <p id={`${id}-scope-nobody`} className="text-xs text-gray-800 mb-2">{t("scope.nobody")}</p>}
                   <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
                     {scopeChoices.map((c, i) => (
                       <label key={c.value} htmlFor={`${id}-scope-role-${i}`} className="flex items-center gap-2 text-sm text-gray-800 min-h-8 break-words">
@@ -411,14 +412,14 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
           )}
           {roleOptions.length > 1 ? (
             <div>
-              <label htmlFor={`${id}-role`} className="block text-sm font-medium text-gray-800 mb-1">{QUESTION_ROLE_LABEL}</label>
+              <label htmlFor={`${id}-role`} className="block text-sm font-medium text-gray-800 mb-1">{t("role.label")}</label>
               <select id={`${id}-role`} value={draft.roleName} onChange={(e) => setDraft((d) => ({ ...d, roleName: e.target.value }))} aria-invalid={editor.isInvalid("role")} aria-describedby={describedBy("role", `${id}-role-hint`)} className="input">
                 {roleOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
-              <p id={`${id}-role-hint`} className="text-xs text-gray-600 mt-1">{QUESTION_ROLE_HINT}</p>
+              <p id={`${id}-role-hint`} className="text-xs text-gray-600 mt-1">{t("role.hint")}</p>
             </div>
           ) : (
-            <p className="text-xs text-gray-600">{NO_ROLES_HINT}</p>
+            <p className="text-xs text-gray-600">{t("role.noRoles")}</p>
           )}
           <FormStatus error={editor.error} errorId={`${id}-editor-error`} quiet={editor.quiet} alertShown={editor.alertShown} />
           <div className="flex gap-3">

@@ -12,26 +12,10 @@ import { findCandidates, type AbsenceRef, type EventShiftRef, type LiveRegistrat
 import { COMMITTED_STATUSES } from "./registration-capacity"
 import type { ShiftDeclineRef } from "./shift-declines"
 
-export const REPLACEMENT_SETTING_LABEL = "Appels aux remplaçants"
-export const REPLACEMENT_SETTING_HINT = "Sur « Mes inscriptions », les bénévoles peuvent cocher « Je peux dépanner ». Quand une place se libère, vous leur écrivez depuis « Chercher des bénévoles » ; la première personne qui répond passe en premier."
 export const REPLACEMENT_CALL_SUBJECT = "Peux-tu dépanner ?"
 
+/** Why somebody is not written to; the view `callReplacements` has its words (group `reasons`). */
 export type LeftOutReason = "no_place" | "inactive" | "no_email" | "already" | "reserved" | "age" | "absent" | "overlap" | "role_limit" | "workload" | "incomplete" | "declined"
-
-export const LEFT_OUT_TEXTS: Record<LeftOutReason, string> = {
-  no_place: "n'a plus d'inscription à cet événement",
-  inactive: "membre inactif",
-  no_email: "sans adresse email",
-  already: "déjà inscrit sur ce créneau, ou en attente",
-  reserved: "poste réservé à d'autres",
-  age: "âge minimum non atteint, ou date de naissance non indiquée",
-  absent: "absence ce jour-là",
-  overlap: "autre créneau au même moment",
-  role_limit: "a déjà le nombre maximum de créneaux sur ce poste",
-  workload: "dépasserait les limites de charge de l'événement",
-  incomplete: "il manque son téléphone ou une réponse demandée pour ce poste",
-  declined: "a répondu « Je ne peux pas » pour ce créneau",
-}
 
 export type ReplacementAudience = {
   recipients: PoolMember[]

@@ -21,9 +21,10 @@
  */
 import { dateText } from "@/lib/dates"
 import { csvDocument } from "./data-export"
-import { NO, YES, conditionText, followUpApplies, formOrder, parseWholeNumber } from "./event-questions"
+import { NO, YES, followUpApplies, formOrder, parseWholeNumber } from "./event-questions"
 import { fmtHour } from "./registrations-list"
 import { effectiveScope } from "./question-scope"
+import { conditionValues, type QuestionTexts } from "./question-text"
 
 export type SummaryQuestion = {
   id: string
@@ -47,9 +48,10 @@ export type SummaryRegistration = { volunteerId: string; status: string; shift?:
  * "total": the sum of a number question's answers; "count": how many people answered it; "none": no answer.
  */
 export type SummaryRowKind = "option" | "removed" | "text" | "total" | "count" | "none"
+/** `answer` is empty for the lines that count: `rowLabel` names them. */
 export type SummaryRow = { answer: string; kind: SummaryRowKind; confirmed: number; waiting: number }
-/** A follow-up's condition (#1016), « Si « Oui » à « … » », and how many people it was asked to. */
-export type SummaryCondition = { text: string; confirmed: number; waiting: number }
+/** A follow-up's condition (#1016), the answers that show it and its parent's label, and how many people it was asked to. */
+export type SummaryCondition = { values: string[]; parent: string; confirmed: number; waiting: number }
 /** A question asked to some postes only (#1140): the postes, and how many people it was asked to. */
 export type SummaryScope = { roles: string[]; confirmed: number; waiting: number }
 export type QuestionSummary = { id: string; label: string; type: string; rows: SummaryRow[]; condition?: SummaryCondition; scope?: SummaryScope }
@@ -59,10 +61,6 @@ const CONFIRMED_STATUSES = new Set(["active"])
 /** Not a place yet, but likely to become one: the margin of an order. */
 const WAITING_STATUSES = new Set(["waiting", "offered", "requested"])
 
-export const NO_ANSWER = "Sans réponse"
-export const REMOVED_SUFFIX = " (choix retiré)"
-export const NUMBER_TOTAL = "Total"
-export const NUMBER_COUNT = "Nombre de réponses"
 
 /** Trimmed, inner spaces collapsed, without accents nor case: « Végétarien » and « vegetarien » match. */
 export function textKey(s: string): string {
@@ -140,8 +138,8 @@ function summarizeQuestion(q: SummaryQuestion, people: Map<string, "confirmed" |
       bump(count, who)
     }
     rows = [
-      { answer: NUMBER_TOTAL, kind: "total", ...total },
-      { answer: NUMBER_COUNT, kind: "count", ...count },
+      { answer: "", kind: "total", ...total },
+      { answer: "", kind: "count", ...count },
     ]
   } else if (q.type === "text") {
     const groups = new Map<string, Tally & { spellings: Map<string, number> }>()
@@ -179,7 +177,7 @@ function summarizeQuestion(q: SummaryQuestion, people: Map<string, "confirmed" |
       ...removed.sort((a, b) => a.localeCompare(b, "fr")).map((o) => ({ answer: o, kind: "removed" as const, ...tallies.get(o)! })),
     ]
   }
-  rows.push({ answer: NO_ANSWER, kind: "none", ...none })
+  rows.push({ answer: "", kind: "none", ...none })
   return { id: q.id, label: q.label, type: q.type, rows }
 }
 
@@ -226,7 +224,8 @@ export function answerSummary(questions: SummaryQuestion[], registrations: Summa
       return {
         ...summarizeQuestion(q, asked),
         condition: {
-          text: conditionText(q.showIfValues ?? [], parent?.label ?? ""),
+          values: q.showIfValues ?? [],
+          parent: parent?.label ?? "",
           confirmed: whos.filter((w) => w === "confirmed").length,
           waiting: whos.filter((w) => w === "waiting").length,
         },
@@ -239,62 +238,68 @@ export function answerSummary(questions: SummaryQuestion[], registrations: Summa
  * Under a follow-up (#1016): whom it was asked to. « Posée seulement si « Oui » à « … » :
  * 3 bénévoles confirmés concernés », with the waiting people when the summary has them.
  */
-export function conditionLine(c: SummaryCondition, waiting: boolean): string {
-  const text = c.text.replace(/^Si /, "Posée seulement si ")
-  const confirmed = `${c.confirmed} bénévole${c.confirmed > 1 ? "s" : ""} confirmé${c.confirmed > 1 ? "s" : ""} concerné${c.confirmed > 1 ? "s" : ""}`
-  return `${text} : ${confirmed}${waiting ? `, ${c.waiting} en attente` : ""}.`
+export function conditionLine(t: QuestionTexts, c: SummaryCondition, waiting: boolean): string {
+  const said = { values: conditionValues(t, c.values), label: c.parent, count: c.confirmed }
+  return waiting ? t("condition.askedWaiting", { ...said, waiting: String(c.waiting) }) : t("condition.asked", said)
 }
 
 /**
  * Under a question asked to some postes only (#1140): whom it was asked to. « Posée seulement pour
  * Bar, Cuisine. 3 bénévoles confirmés concernés. », with the waiting people when the summary has them.
  */
-export function scopeLine(s: SummaryScope, waiting: boolean): string {
-  if (s.roles.length === 0) return "Posée à personne : plus aucun de ses postes n'a de créneau."
-  const confirmed = `${s.confirmed} bénévole${s.confirmed > 1 ? "s" : ""} confirmé${s.confirmed > 1 ? "s" : ""} concerné${s.confirmed > 1 ? "s" : ""}`
-  return `Posée seulement pour ${s.roles.join(", ")}. ${confirmed}${waiting ? `, ${s.waiting} en attente` : ""}.`
+export function scopeLine(t: QuestionTexts, s: SummaryScope, waiting: boolean): string {
+  if (s.roles.length === 0) return t("scope.askedNobody")
+  const said = { roles: s.roles.join(", "), count: s.confirmed }
+  return waiting ? t("scope.askedWaiting", { ...said, waiting: String(s.waiting) }) : t("scope.asked", said)
 }
 
 /** An answer as shown and exported: a removed choice says so. */
-export function rowLabel(row: SummaryRow): string {
-  return row.kind === "removed" ? `${row.answer}${REMOVED_SUFFIX}` : row.answer
+export function rowLabel(t: QuestionTexts, row: SummaryRow): string {
+  switch (row.kind) {
+    case "total": return t("summary.total")
+    case "count": return t("summary.count")
+    case "none": return t("summary.noAnswer")
+    case "removed": return t("summary.removedChoice", { answer: row.answer })
+    default: return row.answer
+  }
 }
 
 /** « 12 bénévoles confirmés » / « 1 bénévole confirmé ». */
-export function confirmedLine(n: number): string {
-  return `${n} bénévole${n > 1 ? "s" : ""} confirmé${n > 1 ? "s" : ""}`
+export function confirmedLine(t: QuestionTexts, n: number): string {
+  return t("summary.people", { count: n })
 }
 
 /** « 3 en attente (liste d'attente ou demande à valider) », empty when nobody. */
-export function waitingLine(n: number): string {
-  return n > 0 ? `${n} en attente (liste d'attente ou demande à valider)` : ""
+export function waitingLine(t: QuestionTexts, n: number): string {
+  return n > 0 ? t("summary.waitingPeople", { count: String(n) }) : ""
 }
 
 /**
  * « État au 5 octobre 2026 à 14h32 », in the organization's time zone (hours written like the rest of the app, fmtHour): registrations keep moving
  * until the order.
  */
-export function stateAt(d: Date, timeZone: string): string {
+export function stateAt(t: QuestionTexts, d: Date, timeZone: string): string {
   const time = dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-  return `État au ${dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })} à ${fmtHour(time)}`
+  return t("summary.stamp", { date: dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" }), time: fmtHour(time) })
 }
 
-/** Under a multiple choice: why the counts can exceed the number of people. */
-export const MULTIPLE_NOTE = "Plusieurs choix possibles : le total peut dépasser le nombre de bénévoles."
 
 /** Under a number question: what its total is, and that the waiting people have their own (#1015). */
-export function numberNote(waiting: boolean): string {
-  return waiting
-    ? "Somme des nombres indiqués, séparément pour les confirmés et les personnes en attente."
-    : "Somme des nombres indiqués par les bénévoles confirmés."
+export function numberNote(t: QuestionTexts, waiting: boolean): string {
+  return t(waiting ? "summary.numberWaiting" : "summary.number")
 }
 
 /** The summary as CSV, one line per answer, to send to a supplier as is. */
-export function answerSummaryCsv(summary: AnswerSummary): string {
+export function answerSummaryCsv(t: QuestionTexts, summary: AnswerSummary): string {
+  // A follow-up (#1016) says its condition next to its label: the file is read on its own.
+  // A question asked to some postes (#1140) names them the same way.
+  const label = (q: QuestionSummary) => {
+    if (q.condition) return t("condition.csv", { question: q.label, values: conditionValues(t, q.condition.values), label: q.condition.parent })
+    if (!q.scope) return q.label
+    return q.scope.roles.length === 0 ? t("scope.csvNobody", { question: q.label }) : t("scope.csv", { question: q.label, roles: q.scope.roles.join(", ") })
+  }
   return csvDocument(
-    ["Question", "Réponse", "Confirmés", "En attente"],
-    // A follow-up (#1016) says its condition next to its label: the file is read on its own.
-    // A question asked to some postes (#1140) names them the same way.
-    summary.questions.flatMap((q) => q.rows.map((r) => [q.condition ? `${q.label} (${q.condition.text.replace(/^Si /, "si ")})` : q.scope ? `${q.label} (postes : ${q.scope.roles.join(", ") || "aucun"})` : q.label, rowLabel(r), r.confirmed, r.waiting])),
+    [t("summary.question"), t("summary.answer"), t("summary.confirmed"), t("summary.waiting")],
+    summary.questions.flatMap((q) => q.rows.map((r) => [label(q), rowLabel(t, r), r.confirmed, r.waiting])),
   )
 }

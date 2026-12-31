@@ -6,7 +6,6 @@
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
-import { SWAPS_OPTION_LABEL } from "@/lib/shift-swap-text"
 
 /**
  * Shift swaps for the next new events (#1174, beta), Paramètres (owners), like the sectors default
@@ -59,7 +58,7 @@ export default function OrgShiftSwapsDefaultForm({ initialValue }: { initialValu
           className="mt-0.5 h-5 w-5 shrink-0"
         />
         <span>
-          <span id="org-swaps-default-label" className="block text-sm font-medium text-gray-700">{t("swaps.label", { option: SWAPS_OPTION_LABEL })}</span>
+          <span id="org-swaps-default-label" className="block text-sm font-medium text-gray-700">{t("swaps.label")}</span>
           <span id="org-swaps-default-hint" className="block text-xs text-gray-600">
             {t("swaps.hint")}
           </span>

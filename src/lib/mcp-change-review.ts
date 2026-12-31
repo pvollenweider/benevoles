@@ -4,7 +4,7 @@
 import { dateText } from "@/lib/dates"
 import type { ProposalOperation, ProposalPreview } from "@/lib/mcp-change-proposals"
 import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
-import { conditionText, QUESTION_TYPE_LABEL, type QuestionType } from "@/lib/event-questions"
+import { conditionText, type QuestionType } from "@/lib/event-questions"
 import { scopeLogText } from "@/lib/question-scope"
 import { plural } from "./plural"
 
@@ -14,6 +14,9 @@ import { plural } from "./plural"
  * from text the assistant wrote about them: the labels and instructions it wrote are shown as
  * data, the rest is the application's own wording. Pure, so tested on its own.
  */
+
+/** The type of a proposed question, in the French this server-made review is written in. */
+const PROPOSED_TYPE: Record<QuestionType, string> = { text: "Texte court", yesno: "Oui / non", single: "Choix unique", multiple: "Choix multiple", number: "Nombre" }
 
 export type ReviewShift = { id: string; roleName: string; label: string; date: Date; startTime: string; endTime: string; capacity: number; minVolunteers: number | null; waitlistEnabled: boolean; requiresApproval: boolean; instructions: string | null; sectorName: string | null }
 
@@ -76,7 +79,7 @@ export function proposalReview(operations: ProposalOperation[], shifts: ReviewSh
       if (!parsed.ok) continue
       const q = parsed.question
       if (o.ref) questionLabel.set(questionRefId(o.ref), q.label)
-      const details = [QUESTION_TYPE_LABEL[q.type as QuestionType], q.required ? "obligatoire" : "facultative"]
+      const details = [PROPOSED_TYPE[q.type as QuestionType], q.required ? "obligatoire" : "facultative"]
       if (q.options.length) details.push(`choix : ${q.options.join(", ")}`)
       if (q.type === "number") details.push(q.maxValue === null ? `nombre à partir de ${q.minValue ?? 0}` : `nombre de ${q.minValue ?? 0} à ${q.maxValue}`)
       if (q.parentId) details.push(conditionText(q.showIfValues ?? [], questionLabel.get(q.parentId) ?? "une question introuvable").replace(/^Si /, "seulement si "))

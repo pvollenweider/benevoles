@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Beta access (#1168), operator level: what is open for trial, and which organisations take part. */
 export default async function BetaPage() {
   const t = await getTranslations("operatorBeta")
+  const features = await getTranslations("betaFeatures")
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
@@ -32,7 +33,7 @@ export default async function BetaPage() {
       select: { id: true, name: true, slug: true, betaOptInAt: true },
     }),
   ])
-  const capabilities = OPENABLE_CAPABILITY_IDS.map((id) => ({ id, ...BETA_CAPABILITIES[id] }))
+  const capabilities = OPENABLE_CAPABILITY_IDS.map((id) => ({ id, label: features(`${id}.label`), description: features(`${id}.description`), shipped: BETA_CAPABILITIES[id].shipped }))
   const since = (d: Date) => dateText(d, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "long", year: "numeric" })
 
   return (

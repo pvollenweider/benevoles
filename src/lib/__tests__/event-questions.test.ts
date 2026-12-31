@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest"
-import { answerText, checkAnswers, numberRangeText, parseWholeNumber, questionChangeProblem, planAnswerWrites, NUMBER_ANSWER_MAX } from "../event-questions"
+import { textsOf } from "@/i18n/testing"
+import { numberRangeText } from "../question-text"
+import { answerText, checkAnswers, parseWholeNumber, questionChangeProblem, planAnswerWrites, NUMBER_ANSWER_MAX } from "../event-questions"
 import { questionSchema } from "../event-questions-schema"
+
+const words = textsOf("questions")
 
 // Custom sign-up questions (#483).
 const qs = [
@@ -84,10 +88,10 @@ describe("number questions (#1015)", () => {
   })
 
   it("says the range for people", () => {
-    expect(numberRangeText({})).toBe("0 ou plus")
-    expect(numberRangeText({ minValue: 2 })).toBe("2 ou plus")
-    expect(numberRangeText({ minValue: 0, maxValue: 5 })).toBe("5 au plus")
-    expect(numberRangeText({ minValue: 1, maxValue: 10 })).toBe("de 1 à 10")
+    expect(numberRangeText(words, {})).toBe("0 ou plus")
+    expect(numberRangeText(words, { minValue: 2 })).toBe("2 ou plus")
+    expect(numberRangeText(words, { minValue: 0, maxValue: 5 })).toBe("5 au plus")
+    expect(numberRangeText(words, { minValue: 1, maxValue: 10 })).toBe("de 1 à 10")
   })
 
   it("bounds can't leave out an answer already given", () => {
@@ -146,7 +150,7 @@ describe("exports and lists (#483)", () => {
       { label: "Taille", archivedAt: null, answers: [{ volunteerId: "v1", values: ["M"] }] },
       { label: "Régime", archivedAt: new Date(), answers: [{ volunteerId: "v1", values: ["Végétarien", "Sans gluten"] }, { volunteerId: "v2", values: [] }] },
     ])
-    expect(map).toEqual({ v1: [{ label: "Taille", text: "M" }, { label: "Régime (question retirée)", text: "Végétarien, Sans gluten" }] })
+    expect(map).toEqual({ v1: [{ label: "Taille", text: "M" }, { label: "Régime", text: "Végétarien, Sans gluten", archived: true }] })
   })
 })
 

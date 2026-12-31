@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { VolunteerAnswer } from "@/lib/event-questions"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import StatusBadge from "../StatusBadge"
@@ -27,7 +28,7 @@ type Props = {
   /** Opens the confirmation of the accept or refuse decision on a request (#484). */
   onDecision: (kind: "accept" | "refuse") => void
   /** Answers to the event's custom questions (#483) of this volunteer. */
-  answers: { label: string; text: string }[]
+  answers: VolunteerAnswer[]
   /** Workload warnings (#465) of this volunteer. */
   /** The person's workload notices (#465 warnings, or #1171 protection findings when `workloadBlocks`). */
   workload: Omit<WorkloadNotice, "fact">[]
@@ -126,7 +127,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
         )}
         {answers.length > 0 && (
           <ul role="list" className="text-xs text-gray-700 mt-0.5">
-            {answers.map((a) => <li key={a.label}><span className="text-gray-600">{a.label} :</span> {a.text}</li>)}
+            {answers.map((a) => <li key={a.label}><span className="text-gray-600">{a.archived ? t("archivedQuestion", { label: a.label }) : a.label} :</span> {a.text}</li>)}
           </ul>
         )}
         {(reg.status === "active" || (workloadBlocks && reg.status === "requested")) && workload.filter((w) => w.shiftIds.includes(reg.shift.id)).map((w) => (

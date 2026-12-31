@@ -86,7 +86,11 @@
       "logged": "L'action est journalisée : vous la retrouverez dans le journal de l'événement.",
       "stop": "Désactiver et annuler les demandes",
       "keep": "Garder les échanges"
-    }
+    },
+    "option": "Autoriser les demandes d'échange de créneaux",
+    "optionHint": "Deux bénévoles confirmés sur le même poste, ou sur deux postes du même secteur si l'événement range ses postes par secteurs, peuvent échanger leurs créneaux depuis leur page « Mes inscriptions ». Un échange qui touche un créneau « sur validation » attend toujours votre accord.",
+    "approval": "Valider chaque échange",
+    "approvalHint": "Chaque échange attend votre accord, même entre deux créneaux ordinaires. Vous le validez dans la page Inscriptions."
   },
   "sectors": {
     "turnedOn": "Secteurs activés : créez-les dans Créneaux, « Gérer les postes ».",

@@ -6,7 +6,9 @@ import { attendanceStateOf, ATTENDANCE_LABELS } from "@/lib/attendance-state"
 import { attendanceSummary, attendanceTotals } from "@/lib/attendance"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import { getOrgClient } from "@/lib/prisma-org"
-import { answerSummary, answerSummarySelect, countedPeople } from "@/lib/question-answer-summary"
+import { frenchQuestions } from "@/lib/question-answer"
+import { answerSummary, answerSummarySelect, countedPeople, rowLabel } from "@/lib/question-answer-summary"
+import { conditionSentence } from "@/lib/question-text"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { staffingHeadline, staffingSummary, type StaffingShiftLine } from "@/lib/staffing"
 
@@ -353,6 +355,6 @@ export async function questionAnswers(organizationId: string, eventId: string, o
   const questions = summary.questions
     .filter((q) => !opts.questionId || q.id === opts.questionId)
     // A text question's summary lines hold what volunteers typed: cut and marked, like the items (audit A1).
-    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows.map((r) => (r.kind === "text" ? { ...r, answer: untrustedText(r.answer) } : r)), ...(q.condition ? { condition: q.condition } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
+    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows.map((r) => ({ ...r, answer: r.kind === "text" ? untrustedText(r.answer) : r.answer || rowLabel(frenchQuestions, r) })), ...(q.condition ? { condition: { text: conditionSentence(frenchQuestions, q.condition.values, q.condition.parent), confirmed: q.condition.confirmed, waiting: q.condition.waiting } } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
   return { ...head, ...VOLUNTEER_FIELDS, confirmedPeople: summary.confirmedCount, waitingPeople: summary.waitingCount, questions, ...pageOf(items, listed.length, window) }
 }

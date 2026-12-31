@@ -9,7 +9,6 @@ import Link from "next/link"
 import { announce } from "@/lib/announce"
 import Switch from "@/components/public/Switch"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { SWAPS_APPROVAL_HINT, SWAPS_APPROVAL_LABEL, SWAPS_OPTION_HINT, SWAPS_OPTION_LABEL } from "@/lib/shift-swap-text"
 
 /**
  * « Échanges de créneaux » (#1174, beta), on the event's information page, like the sectors card:
@@ -80,15 +79,15 @@ export default function EventShiftSwapsOption({ eventId, initialEnabled, initial
         {t.rich("swaps.title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">{chunks}</span> })}
       </h2>
       <Switch checked={enabled} onToggle={() => { if (!saving) void save({ enabled: !enabled }) }} busy={saving} describedBy={error ? "event-swaps-hint event-swaps-error" : "event-swaps-hint"} data-swaps-switch="1">
-        {SWAPS_OPTION_LABEL}
+        {t("swaps.option")}
       </Switch>
-      <p id="event-swaps-hint" className="text-xs text-gray-600">{SWAPS_OPTION_HINT}</p>
+      <p id="event-swaps-hint" className="text-xs text-gray-600">{t("swaps.optionHint")}</p>
       {enabled && (
         <>
           <Switch checked={approval} onToggle={() => { if (!saving) void save({ approval: !approval }) }} busy={saving} describedBy={error ? "event-swaps-approval-hint event-swaps-error" : "event-swaps-approval-hint"} data-swaps-approval-switch="1">
-            {SWAPS_APPROVAL_LABEL}
+            {t("swaps.approval")}
           </Switch>
-          <p id="event-swaps-approval-hint" className="text-xs text-gray-600">{SWAPS_APPROVAL_HINT}</p>
+          <p id="event-swaps-approval-hint" className="text-xs text-gray-600">{t("swaps.approvalHint")}</p>
           <p className="text-sm">
             <Link href={`/admin/events/${eventId}/registrations#echanges`} className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("swaps.see")}</Link>
           </p>

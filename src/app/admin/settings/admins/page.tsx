@@ -35,7 +35,7 @@ import OrgSectorsDefaultForm from "@/components/admin/OrgSectorsDefaultForm"
 import OrgShiftSwapsDefaultForm from "@/components/admin/OrgShiftSwapsDefaultForm"
 import OrgWorkloadDefaultForm from "@/components/admin/OrgWorkloadDefaultForm"
 import { parseWorkloadDefault } from "@/lib/workload-policy-data"
-import { BETA_CAPABILITIES, betaCardVisible, betaReadOnlyValue, type BetaParticipation } from "@/lib/beta-capabilities"
+import { betaCardVisible, betaReadOnlyValue, type BetaParticipation } from "@/lib/beta-capabilities"
 import { contactEmail } from "@/lib/site"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
 import ViewTexts from "@/i18n/ViewTexts"
@@ -44,6 +44,7 @@ export const dynamic = "force-dynamic"
 
 export default async function AdminsSettingsPage() {
   const t = await getTranslations("orgSettings")
+  const features = await getTranslations("betaFeatures")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId, session } = ctx
@@ -150,7 +151,7 @@ export default async function AdminsSettingsPage() {
             {showSwapsDefault && <><dt className="text-gray-600">{t("readOnly.swaps")}</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
             {showWorkloadDefault && <><dt className="text-gray-600">{t("readOnly.workload")}</dt><dd className="text-gray-900">{workloadDefault ? (workloadDefault.enabled ? t("readOnly.workloadOn") : t("readOnly.workloadOff")) : t("readOnly.noWorkload")}</dd></>}
             {showSectorsDefault && <><dt className="text-gray-600">{t("readOnly.sectors")}</dt><dd className="text-gray-900">{org.sectorsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
-            {showBeta && <><dt className="text-gray-600">{t("readOnly.beta")}</dt><dd className="text-gray-900">{betaReadOnlyValue(beta, zone)}</dd></>}
+            {showBeta && <><dt className="text-gray-600">{t("readOnly.beta")}</dt><dd className="text-gray-900">{betaReadOnlyValue(t, beta, zone)}</dd></>}
           </dl>
         </section>
       )}
@@ -206,7 +207,7 @@ export default async function AdminsSettingsPage() {
       {org && isOwner && showBeta && (
         <OrgBetaForm
           initial={beta}
-          capabilities={openBeta.map((id) => ({ id, label: BETA_CAPABILITIES[id].label, description: BETA_CAPABILITIES[id].description }))}
+          capabilities={openBeta.map((id) => ({ id, label: features(`${id}.label`), description: features(`${id}.description`) }))}
           timeZone={zone}
           contact={contactEmail()}
         />

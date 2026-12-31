@@ -22,9 +22,3 @@ export function swapWhen(s: Pick<SwapShiftView, "date" | "startTime" | "endTime"
 export function swapMission(s: Pick<SwapShiftView, "roleName" | "label">): string {
   return s.label && s.label !== s.roleName ? `${s.roleName}, ${s.label}` : s.roleName
 }
-
-/** The organisers' event option. */
-export const SWAPS_OPTION_LABEL = "Autoriser les demandes d'échange de créneaux"
-export const SWAPS_APPROVAL_LABEL = "Valider chaque échange"
-export const SWAPS_OPTION_HINT = "Deux bénévoles confirmés sur le même poste, ou sur deux postes du même secteur si l'événement range ses postes par secteurs, peuvent échanger leurs créneaux depuis leur page « Mes inscriptions ». Un échange qui touche un créneau « sur validation » attend toujours votre accord."
-export const SWAPS_APPROVAL_HINT = "Chaque échange attend votre accord, même entre deux créneaux ordinaires. Vous le validez dans la page Inscriptions."

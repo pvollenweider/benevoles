@@ -26,7 +26,15 @@ const card = {
   rosterDoneText: (action: "show" | "hide" | "widen") => texts(`done.${action}`),
   rosterOthersText: (count: number, withNames: boolean) => (count > 0 ? texts(withNames ? "othersAfterNames" : "othersAlone", { count, word: "benevole" }) : null),
 }
-const api: Api = Object.assign({}, ...Object.keys(modules).sort().map((k) => modules[k]), card)
+const [form, review, settings] = [textsOf("eventForm"), textsOf("eventReview"), textsOf("orgSettings")]
+/** The organisers' labels and notes, in the catalogue since #1981. */
+const organiser = {
+  ROSTER_DOC_TOPIC: form("roster.topic"), ROSTER_ENABLE_REMINDER: form("roster.reminder"),
+  ROSTER_ORG_DEFAULT_HINT: settings("roster.hint"), ROSTER_ORG_DEFAULT_LABEL: settings("roster.label"),
+  ROSTER_PUBLISH_NOTE: review("roster.off"), ROSTER_PUBLISH_NOTE_ON: review("roster.on"),
+  ROSTER_SETTING_HINT: form("roster.hint"), ROSTER_SETTING_LABEL: form("roster.label"), ROSTER_SETTING_LINK: review("roster.link"),
+}
+const api: Api = Object.assign({}, ...Object.keys(modules).sort().map((k) => modules[k]), card, organiser)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fn = (name: string) => api[name] as (...args: any[]) => any
 

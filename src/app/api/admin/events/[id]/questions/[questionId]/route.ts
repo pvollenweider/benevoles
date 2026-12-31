@@ -10,6 +10,7 @@ import { questionSchema } from "@/lib/event-questions-schema"
 import { questionRoleProblem } from "@/lib/question-role"
 import { liveRoleNames } from "@/lib/question-role-data"
 import { conditionText } from "@/lib/event-questions"
+import { refusalBody } from "@/lib/question-answer"
 import { followUpProblem, normalisedShowIf, parentEditProblem } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
 import { SCOPE_EVENT, detachedScope, scopeLogText, scopeProblem } from "@/lib/question-scope"
@@ -59,7 +60,7 @@ export async function PATCH(req: Request, { params }: Params) {
   const { roleName } = parsed.data
   const live = (roleName && roleName !== existing.roleName) || parsed.data.displayRoleNames?.length ? await liveRoleNames(guard.db, id) : []
   const roleProblem = roleName && roleName !== existing.roleName ? questionRoleProblem(roleName, live, existing.roleName) : null
-  if (roleProblem) return NextResponse.json({ error: roleProblem, field: "roleName" }, { status: 400 })
+  if (roleProblem) return NextResponse.json({ ...refusalBody(roleProblem), field: "roleName" }, { status: 400 })
 
   // A parent keeps what its follow-ups' conditions use (#1016).
   const followUps = existing.followUps ?? []
@@ -75,7 +76,7 @@ export async function PATCH(req: Request, { params }: Params) {
       questions,
       { parentId: existing.parentId ?? null, showIfValues: existing.showIfValues ?? [], answerCount: existing.answers.length },
     )
-    if (problem) return NextResponse.json({ error: problem, field: "parentId" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "parentId" }, { status: 400 })
     const parent = questions.find((q) => q.id === data.parentId)
     if (parent) data.showIfValues = normalisedShowIf(parent, data.showIfValues ?? [])
   }
@@ -93,7 +94,7 @@ export async function PATCH(req: Request, { params }: Params) {
     // A follow-up detached is judged against the audience it had, its former parent's.
     const before = existing.parentId ? (existing.parent ?? undefined) : existing
     const problem = scopeProblem({ displayScope: data.displayScope, displayRoleNames: data.displayRoleNames ?? [] }, live, before)
-    if (problem) return NextResponse.json({ error: problem, field: "displayScope" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "displayScope" }, { status: 400 })
   }
 
   // A poste reserved by this question's answer (#962) keeps it a choice question asked to every

@@ -87,5 +87,11 @@
       "full": "{active} {active, plural, one {place occupée} other {places occupées}} sur {capacity}, aucun créneau incomplet",
       "incomplete": "{active} {active, plural, one {place occupée} other {places occupées}} sur {capacity}, {incomplete} {incomplete, plural, one {créneau incomplet} other {créneaux incomplets}}"
     }
+  },
+  "roster": {
+    "on": "« Qui est inscrit » est activé : prévenez vos bénévoles.",
+    "off": "« Qui est inscrit » est désactivé. L'activer, maintenant ou plus tard, ne change rien à la publication.",
+    "link": "Modifier le paramètre « Qui est inscrit »",
+    "topic": "« Qui est inscrit »"
   }
 }

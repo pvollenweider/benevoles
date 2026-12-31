@@ -8,12 +8,10 @@
  * event's live shifts. Pure and client-safe (no Prisma, no zod): the editor shows the choices, the
  * admin API checks them, the duplication carries them.
  */
+import type { QuestionRefusal, QuestionTexts } from "./question-text"
 
-export const QUESTION_ROLE_LABEL = "Poste concerné"
-export const NO_QUESTION_ROLE_LABEL = "Aucun"
-export const QUESTION_ROLE_HINT = "Quand un bénévole modifie sa réponse depuis sa page « Mes inscriptions », l'email part aux responsables de ce poste au lieu de vous : ils voient son nom et sa réponse. Sans responsable pour ce poste, vous restez prévenu. Ce paramètre ne change pas à qui la question est posée : c'est le rôle de « À qui poser cette question ? »."
-export const NO_ROLES_HINT = "Ajoutez des créneaux à l'événement pour rattacher cette question à un poste."
-export const QUESTION_ROLE_PROBLEM = "Ce poste n'existe pas dans cet événement : choisissez-en un dans la liste."
+/** The refusal of an unknown poste: the code of a sentence of the view `questions`. */
+export const QUESTION_ROLE_PROBLEM = "roleUnknown"
 
 /** A poste of the event, as the editor lists it: its name and how many sector leaders it has. */
 export type QuestionRoleChoice = { roleName: string; leaders: number }
@@ -24,11 +22,11 @@ export type QuestionRoleChoice = { roleName: string; leaders: number }
  * attached to but that no live shift carries any more stays listed, saying so, so the current
  * value shows and an unchanged save keeps it.
  */
-export function questionRoleOptions(roles: QuestionRoleChoice[], current: string | null | undefined): { value: string; label: string }[] {
+export function questionRoleOptions(t: QuestionTexts, roles: QuestionRoleChoice[], current: string | null | undefined): { value: string; label: string }[] {
   const sorted = [...roles].sort((a, b) => a.roleName.localeCompare(b.roleName, "fr"))
-  const out = [{ value: "", label: NO_QUESTION_ROLE_LABEL }]
-  for (const r of sorted) out.push({ value: r.roleName, label: r.leaders > 0 ? r.roleName : `${r.roleName} (aucun responsable)` })
-  if (current && !roles.some((r) => r.roleName === current)) out.push({ value: current, label: `${current} (plus aucun créneau)` })
+  const out = [{ value: "", label: t("role.none") }]
+  for (const r of sorted) out.push({ value: r.roleName, label: r.leaders > 0 ? r.roleName : t("role.noLeader", { role: r.roleName }) })
+  if (current && !roles.some((r) => r.roleName === current)) out.push({ value: current, label: t("role.stale", { role: current }) })
   return out
 }
 
@@ -36,15 +34,15 @@ export function questionRoleOptions(roles: QuestionRoleChoice[], current: string
  * Why the poste of a question can't be saved: it must be one of the event's live postes, or the
  * one the question already has (kept unchanged). Null when fine, null or empty meaning none.
  */
-export function questionRoleProblem(roleName: string | null | undefined, liveRoles: string[], current?: string | null): string | null {
+export function questionRoleProblem(roleName: string | null | undefined, liveRoles: string[], current?: string | null): QuestionRefusal | null {
   if (!roleName) return null
   if (roleName === current) return null
   return liveRoles.includes(roleName) ? null : QUESTION_ROLE_PROBLEM
 }
 
 /** The poste in the list of questions: « Poste : Cuisine », nothing without one. */
-export function questionRoleText(roleName: string | null | undefined): string | null {
-  return roleName ? `Poste : ${roleName}` : null
+export function questionRoleText(t: QuestionTexts, roleName: string | null | undefined): string | null {
+  return roleName ? t("role.text", { role: roleName }) : null
 }
 
 /**
@@ -57,7 +55,8 @@ export function duplicatedQuestionRole(roleName: string | null | undefined, copi
 
 /**
  * The editor's field an API refusal is about, to mark and focus it: the poste, or a bound of a
- * number question (#1015), whose messages name « le minimum » or « le maximum ».
+ * number question (#1015), whose messages name « le minimum » or « le maximum ». `error`: the
+ * refusal's code when it has one, its sentence otherwise.
  */
 export function questionErrorField(error: string): "role" | "min" | "max" | null {
   if (error === QUESTION_ROLE_PROBLEM) return "role"

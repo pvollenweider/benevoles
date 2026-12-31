@@ -1,0 +1,30 @@
+{
+  "sectors": {
+    "label": "Secteurs",
+    "description": "Regrouper plusieurs postes sous une même coordination."
+  },
+  "sectorLeaders": {
+    "label": "Responsables de secteur",
+    "description": "Confier tous les postes d'un secteur à un même responsable, en lecture seule."
+  },
+  "shiftSwaps": {
+    "label": "Échanges de créneaux",
+    "description": "Permettre à deux bénévoles inscrits sur le même poste d'échanger leurs créneaux."
+  },
+  "workloadProtection": {
+    "label": "Protection des pauses et de la charge",
+    "description": "Refuser toute affectation qui dépasse les limites de travail continu, de charge, de repos ou d'attente fixées pour l'événement."
+  },
+  "availability": {
+    "label": "Disponibilités datées",
+    "description": "Demander à chaque membre ses plages libres, date par date, par un lien personnel, et voir qui a répondu."
+  },
+  "assignmentProposals": {
+    "label": "Proposition d'affectations",
+    "description": "Proposer une répartition des créneaux en brouillon, selon les disponibilités, les règles de l'événement et l'objectif d'heures de chacun ; rien n'est publié sans vous."
+  },
+  "aiAssistants": {
+    "label": "Assistants IA",
+    "description": "Autoriser un assistant IA, comme Claude, à lire les événements, les créneaux et les inscriptions de l'organisation, sans rien pouvoir modifier."
+  }
+}

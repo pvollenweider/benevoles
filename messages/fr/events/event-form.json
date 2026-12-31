@@ -149,5 +149,15 @@
   "teamNotes": {
     "label": "Mots entre équipes",
     "hint": "Les bénévoles d'un même poste se laissent un mot court d'un créneau à l'autre, depuis « Mes inscriptions ». Toute personne confirmée sur le poste les lit, jusqu'à {access} jours après son créneau. Vous les voyez dans Jour J, où vous pouvez en écrire un ou en supprimer ; ils sont effacés après {kept} jours. Personne n'est prévenu par email."
+  },
+  "roster": {
+    "label": "Montrer aux bénévoles qui est inscrit",
+    "hint": "Les bénévoles confirmés et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.",
+    "reminder": "Informez vos bénévoles, y compris les personnes déjà inscrites : leur place confirmée est comptée même si leur nom reste masqué.",
+    "topic": "« Qui est inscrit »"
+  },
+  "replacements": {
+    "label": "Appels aux remplaçants",
+    "hint": "Sur « Mes inscriptions », les bénévoles peuvent cocher « Je peux dépanner ». Quand une place se libère, vous leur écrivez depuis « Chercher des bénévoles » ; la première personne qui répond passe en premier."
   }
 }

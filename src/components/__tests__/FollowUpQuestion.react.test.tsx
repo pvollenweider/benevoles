@@ -11,7 +11,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 import SignupQuestions, { type Answers } from "../public/SignupQuestions"
 import QuestionsEditor from "../admin/QuestionsEditor"
 import MyAnswersCard from "../public/MyAnswersCard"
-import { VALUES_EMPTY } from "@/lib/question-follow-up"
 
 // Follow-up questions (#1016): « Tu manges avec nous ? » then, if « Oui », « Combien de personnes ? ».
 const meal = { id: "meal", label: "Tu manges avec nous ?", type: "yesno", options: [], required: true }
@@ -99,7 +98,7 @@ describe("questions editor: « Afficher seulement si… »", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
     const oui = within(group).getByRole("checkbox", { name: "Oui" })
     expect(document.activeElement).toBe(oui)
-    expect(oui).toHaveAccessibleDescription(VALUES_EMPTY)
+    expect(oui).toHaveAccessibleDescription("Cochez au moins une réponse qui affiche cette question.")
     expect(fetchMock).not.toHaveBeenCalled()
     fireEvent.click(oui)
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))

@@ -10,6 +10,7 @@ import { questionSchema } from "@/lib/event-questions-schema"
 import { questionRoleProblem } from "@/lib/question-role"
 import { liveRoleNames } from "@/lib/question-role-data"
 import { conditionText } from "@/lib/event-questions"
+import { refusalBody } from "@/lib/question-answer"
 import { followUpProblem, normalisedShowIf } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
 import { SCOPE_EVENT, scopeLogText, scopeProblem } from "@/lib/question-scope"
@@ -42,12 +43,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // A poste of this very event only (#984, part 3): never another event's, nor another organisation's.
   const live = parsed.data.roleName || parsed.data.displayRoleNames?.length ? await liveRoleNames(db, id) : []
   const roleProblem = parsed.data.roleName ? questionRoleProblem(parsed.data.roleName, live) : null
-  if (roleProblem) return NextResponse.json({ error: roleProblem, field: "roleName" }, { status: 400 })
+  if (roleProblem) return NextResponse.json({ ...refusalBody(roleProblem), field: "roleName" }, { status: 400 })
   // Who is asked (#1140): postes of this very event, at least one. A follow-up has no scope of its
   // own (it follows its parent's), so none is checked nor stored for it.
   if (!parsed.data.parentId && parsed.data.displayScope) {
     const problem = scopeProblem({ displayScope: parsed.data.displayScope, displayRoleNames: parsed.data.displayRoleNames ?? [] }, live)
-    if (problem) return NextResponse.json({ error: problem, field: "displayScope" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "displayScope" }, { status: 400 })
   }
 
   const active = await db.eventQuestion.count({ where: { eventId: id, archivedAt: null } })
@@ -61,7 +62,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     data.displayRoleNames = []
     const questions = await activeQuestions(db, id)
     const problem = followUpProblem({ selfId: null, parentId: data.parentId, showIfValues: data.showIfValues ?? [] }, questions)
-    if (problem) return NextResponse.json({ error: problem, field: "parentId" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "parentId" }, { status: 400 })
     const parent = questions.find((q) => q.id === data.parentId)!
     data.showIfValues = normalisedShowIf(parent, data.showIfValues ?? [])
     parentLabel = parent.label

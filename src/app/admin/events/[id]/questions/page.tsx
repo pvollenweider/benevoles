@@ -67,7 +67,7 @@ export default async function EventQuestionsPage({ params }: { params: Promise<{
       <AnswerSummary
         eventId={id}
         summary={answerSummary(event.questions, event.registrations)}
-        stamp={stateAt(new Date(), orgTimeZone(org))}
+        stamp={stateAt(t, new Date(), orgTimeZone(org))}
       />
     </div>
     </ViewTexts>

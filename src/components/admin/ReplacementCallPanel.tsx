@@ -10,7 +10,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
 import { OPEN_SHIFTS_NOTE_MAX, placesLeftLabel } from "@/lib/open-shifts"
-import { LEFT_OUT_TEXTS, type ReplacementShiftView } from "@/lib/replacement-send"
+import type { ReplacementShiftView } from "@/lib/replacement-send"
 
 type Props = {
   eventId: string
@@ -186,7 +186,7 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
                 <details key={`${shiftId}-${count === 0}`} open={count === 0} className="text-sm text-gray-700">
                   <summary className={`min-h-11 py-2 cursor-pointer font-medium text-gray-900 rounded ${FOCUS}`}>{t("leftOut", { count: shift.leftOut.length })}</summary>
                   <ul role="list" className="space-y-0.5">
-                    {shift.leftOut.map(({ id: person, name, reason }) => <li key={person}>{t("leftOutPerson", { name, reason: LEFT_OUT_TEXTS[reason] })}</li>)}
+                    {shift.leftOut.map(({ id: person, name, reason }) => <li key={person}>{t("leftOutPerson", { name, reason: t(`reasons.${reason}`) })}</li>)}
                   </ul>
                 </details>
               )}

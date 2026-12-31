@@ -8,25 +8,19 @@
  * side (which question is asked, what is checked and cleared) is in event-questions.ts. Pure and
  * client-safe (no Prisma, no zod): the editor shows the same rules the admin API enforces.
  */
-import { canBeParent, conditionText, formOrder, parentChoices } from "./event-questions"
+import { canBeParent, formOrder, parentChoices } from "./event-questions"
+import { conditionSentence, type QuestionRefusal, type QuestionTexts } from "./question-text"
 
-export const FOLLOW_UP_LABEL = "Afficher seulement si…"
-export const ALWAYS_LABEL = "Toujours (sans condition)"
-export const FOLLOW_UP_VALUES_LEGEND = "Réponses qui affichent cette question"
-export const FOLLOW_UP_HINT = "Choisissez une question Oui / non ou à choix : celle-ci n'apparaîtra, juste après elle, qu'aux bénévoles qui y donnent l'une des réponses cochées ; sinon elle reste cachée et n'est pas obligatoire."
-export const NO_PARENT_HINT = "Pour poser cette question seulement après une réponse donnée, ajoutez d'abord une question Oui / non ou à choix."
-export const FOLLOW_UP_LOCKED_HINT = "Cette question a déjà des réponses : elle ne peut plus dépendre d'une autre question. Vous pouvez seulement ajouter des réponses qui l'affichent, ou la poser sans condition."
-export const HAS_FOLLOW_UPS_HINT = "Cette question a une question de suivi : elle ne peut pas dépendre elle-même d'une autre question."
-
-export const PARENT_UNKNOWN = "Cette question n'existe pas dans cet événement : choisissez-en une dans la liste."
-export const PARENT_SELF = "Une question ne peut pas dépendre d'elle-même."
-export const PARENT_NESTED = "Une question de suivi ne peut pas avoir elle-même de question de suivi : choisissez une question sans condition."
-export const PARENT_TYPE = "Seule une question Oui / non ou à choix peut afficher une question de suivi."
-export const HAS_FOLLOW_UPS = "Cette question a une question de suivi : elle ne peut pas dépendre elle-même d'une autre question."
-export const VALUES_EMPTY = "Cochez au moins une réponse qui affiche cette question."
-export const VALUES_UNKNOWN = "Une des réponses cochées n'est pas un choix de cette question."
-export const PARENT_LOCKED = "Cette question a déjà des réponses : elle ne peut plus dépendre d'une autre question. Vous pouvez la poser sans condition."
-export const VALUES_LOCKED = "Cette question a déjà des réponses : vous pouvez ajouter des réponses qui l'affichent, pas en retirer."
+// Why a condition is refused: the code of a sentence of the view `questions` (group `refused`).
+export const PARENT_UNKNOWN = "parentUnknown"
+export const PARENT_SELF = "parentSelf"
+export const PARENT_NESTED = "parentNested"
+export const PARENT_TYPE = "parentType"
+export const HAS_FOLLOW_UPS = "hasFollowUps"
+export const VALUES_EMPTY = "valuesEmpty"
+export const VALUES_UNKNOWN = "valuesUnknown"
+export const PARENT_LOCKED = "parentLocked"
+export const VALUES_LOCKED = "valuesLocked"
 
 type Candidate = { id: string; label: string; type: string; options: string[]; parentId?: string | null }
 
@@ -58,7 +52,7 @@ export function followUpProblem(
   input: { selfId: string | null; parentId: string | null; showIfValues: string[] },
   questions: Candidate[],
   existing?: { parentId: string | null; showIfValues: string[]; answerCount: number },
-): string | null {
+): QuestionRefusal | null {
   const { selfId, parentId, showIfValues } = input
   const answered = (existing?.answerCount ?? 0) > 0
   if (!parentId) return null
@@ -136,10 +130,10 @@ export function canMove(questions: { id: string; parentId?: string | null }[], i
 }
 
 /** The condition of a follow-up in the list of questions: « Si « Oui » à « Tu manges… ? » ». */
-export function followUpText(q: { parentId?: string | null; showIfValues?: string[] }, questions: { id: string; label: string }[]): string | null {
+export function followUpText(t: QuestionTexts, q: { parentId?: string | null; showIfValues?: string[] }, questions: { id: string; label: string }[]): string | null {
   if (!q.parentId) return null
   const parent = questions.find((p) => p.id === q.parentId)
-  return parent ? conditionText(q.showIfValues ?? [], parent.label) : null
+  return parent ? conditionSentence(t, q.showIfValues ?? [], parent.label) : null
 }
 
 /**
@@ -154,9 +148,9 @@ export function duplicatedParent(parentId: string | null | undefined, copiedIds:
  * The editor's field a follow-up refusal is about, to mark and focus it: the parent select, or
  * the accepted answers. Null for any other message.
  */
-export function followUpErrorField(error: string): "parent" | "showif" | null {
-  if ([VALUES_EMPTY, VALUES_UNKNOWN, VALUES_LOCKED].includes(error)) return "showif"
-  if ([PARENT_UNKNOWN, PARENT_SELF, PARENT_NESTED, PARENT_TYPE, HAS_FOLLOW_UPS, PARENT_LOCKED].includes(error)) return "parent"
+export function followUpErrorField(code: string): "parent" | "showif" | null {
+  if (([VALUES_EMPTY, VALUES_UNKNOWN, VALUES_LOCKED] as string[]).includes(code)) return "showif"
+  if (([PARENT_UNKNOWN, PARENT_SELF, PARENT_NESTED, PARENT_TYPE, HAS_FOLLOW_UPS, PARENT_LOCKED] as string[]).includes(code)) return "parent"
   return null
 }
 
@@ -164,22 +158,14 @@ export function followUpErrorField(error: string): "parent" | "showif" | null {
  * The lines of the removal confirmation (#483), with what happens to the follow-ups (#1016): they
  * go too, their answers kept in the exports like the question's own.
  */
-export function removalLines(q: { answers: number }, followUps: { label: string; answers: number }[]): string[] {
-  const s = (n: number) => (n > 1 ? "s" : "")
-  const lines = [q.answers > 0
-    ? `Elle disparaît du formulaire. Ses ${q.answers} réponse${s(q.answers)} restent dans les inscriptions et les exports, jusqu'à la suppression de l'événement.`
-    : "Elle disparaît du formulaire. Personne n'y a encore répondu."]
-  for (const f of followUps) {
-    lines.push(f.answers > 0
-      ? `Sa question de suivi « ${f.label} » est retirée aussi ; ses ${f.answers} réponse${s(f.answers)} restent dans les exports.`
-      : `Sa question de suivi « ${f.label} » est retirée aussi.`)
-  }
-  return lines
+export function removalLines(t: QuestionTexts, q: { answers: number }, followUps: { label: string; answers: number }[]): string[] {
+  return [
+    q.answers > 0 ? t("removal.answered", { count: q.answers }) : t("removal.unanswered"),
+    ...followUps.map((f) => (f.answers > 0 ? t("removal.followUpAnswered", { label: f.label, count: f.answers }) : t("removal.followUp", { label: f.label }))),
+  ]
 }
 
 /** The status line after a move: the question, with its follow-ups when they moved with it. */
-export function moveStatus(label: string, followUps: number, position: number, total: number): string {
-  if (followUps === 0) return `« ${label} » est maintenant en position ${position} sur ${total}.`
-  const what = followUps > 1 ? "ses questions de suivi sont" : "sa question de suivi sont"
-  return `« ${label} » et ${what} maintenant en position ${position} sur ${total}.`
+export function moveStatus(t: QuestionTexts, label: string, followUps: number, position: number, total: number): string {
+  return t("moved", { label, count: followUps, position: String(position), total: String(total) })
 }
