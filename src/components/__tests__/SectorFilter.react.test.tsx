@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup, fireEvent, act } from "@testing-library/react"
+import { render, screen, cleanup, fireEvent, act } from "@/i18n/testing-render"
 
 // The « Secteur » filter (#1170): a labelled native select; a choice replaces the URL's param,
 // the select keeps the focus and the choice, and the server's count is said once, after the view.

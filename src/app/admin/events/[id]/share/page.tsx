@@ -12,6 +12,7 @@ import EventShareLink from "@/components/admin/EventShareLink"
 import { registrantWordOf } from "@/lib/registrant-word"
 import GroupLinksManager from "@/components/admin/GroupLinksManager"
 import HelpLink from "@/components/admin/HelpLink"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Liens à partager" }
@@ -42,6 +43,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   const [groupLinks, roles] = archived ? [[], []] : await Promise.all([loadAdminGroupLinks(db, event), liveRoleNames(db, event.id)])
 
   return (
+    <ViewTexts views={["shareLink"]}>
     <div className="space-y-6 max-w-3xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Liens à partager</h1>
@@ -91,5 +93,6 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
         </>
       )}
     </div>
+    </ViewTexts>
   )
 }

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useRef, useState, useSyncExternalStore } from "react"
 import { announce } from "@/lib/announce"
 
@@ -17,10 +18,6 @@ export function useNativeShare(): boolean {
 const buttonClass =
   "text-sm font-medium border border-blue-600 text-blue-700 px-3 py-1.5 rounded-xl hover:bg-blue-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
-export const COPIED = "Lien copié."
-export const COPY_FAILED = "Copie impossible : le lien est sélectionné, copiez-le."
-export const SHARED = "Lien partagé."
-export const SHARE_FAILED = "Partage impossible : utilisez « Copier le lien »."
 
 /**
  * The public link of a published event, as plain selectable text (the admin header already links
@@ -32,6 +29,7 @@ export const SHARE_FAILED = "Partage impossible : utilisez « Copier le lien ».
  * selected so that it can be copied by hand, whatever the device.
  */
 export default function EventShareLink({ url }: { url: string }) {
+  const t = useTranslations("shareLink")
   const canShare = useNativeShare()
   const [message, setMessage] = useState("")
   const [failed, setFailed] = useState(false)
@@ -45,37 +43,36 @@ export default function EventShareLink({ url }: { url: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
-      show(COPIED)
+      show(t("copied"))
     } catch {
       if (urlRef.current) window.getSelection()?.selectAllChildren(urlRef.current)
-      show(COPY_FAILED, true)
+      show(t("copyFailed"), true)
     }
   }
 
   async function share() {
     try {
       await navigator.share({ url })
-      show(SHARED)
+      show(t("shared"))
     } catch (err) {
       // Closing the share sheet is not a failure: nothing to say.
       if (err instanceof DOMException && err.name === "AbortError") { setFailed(false); setMessage(""); return }
-      show(SHARE_FAILED, true)
+      show(t("shareFailed"), true)
     }
   }
 
   return (
     <div className="space-y-2">
       <p className="text-sm text-gray-700">
-        Lien à partager :{" "}
-        <span ref={urlRef} className="font-medium text-gray-900 break-all select-all">{url}</span>
+        {t.rich("link", { url, span: (chunks) => <span ref={urlRef} className="font-medium text-gray-900 break-all select-all">{chunks}</span> })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => void copy()} className={buttonClass}>
-          Copier le lien
+          {t("copy")}
         </button>
         {canShare && (
           <button type="button" onClick={() => void share()} className={buttonClass}>
-            Partager
+            {t("share")}
           </button>
         )}
       </div>

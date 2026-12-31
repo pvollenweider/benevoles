@@ -102,8 +102,9 @@ Deux pages : `/my/[token]` (un événement) et `/mes-inscriptions/[token]` (tout
 Une page donne au navigateur les seules vues que ses composants lisent : `<ViewTexts views={["eventForm"]}>` (`src/i18n/ViewTexts.tsx`), autour de ce qu'elle affiche. Les vues communes (`SHARED_ORGANISER_VIEWS`) sont toujours données. `src/i18n/__tests__/organiser-views.test.ts` suit les imports de chaque page et échoue pour une vue oubliée ou inutile.
 
 - Fait : le tableau de bord, la liste des événements, la création, l'accueil d'un événement et ses jalons, ses paramètres, la duplication, la vérification avant publication, l'en-tête et ses onglets.
-- Reste sur ces écrans : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`event-lifecycle.ts`, `event-wizard.ts`, `event-overview.ts`, `event-templates.ts`, `event-duplicate.ts`, `attention.ts`, `workload-policy*.ts`, les réglages qui viennent de `*-text.ts` et `*-copy.ts`), et les fenêtres communes (`ConfirmActionModal`, `ModalShell`).
-- Reste : planning, inscriptions, messages, disponibilités, membres, paramètres, super admin. Un événement de type « Activité » y garde pour l'instant les mots du bénévolat.
+- Fait aussi : le planning (créneaux en frise et en liste, séries, permanences récurrentes, postes, secteurs, lieux des missions), « Où manque-t-il du monde ? », les responsables et le partage d'un créneau.
+- Reste sur ces écrans : les phrases préparées par des modules partagés avec le serveur ou d'autres écrans (`event-lifecycle.ts`, `event-wizard.ts`, `event-overview.ts`, `event-templates.ts`, `event-duplicate.ts`, `attention.ts`, `workload-policy*.ts`, `shifts-admin.ts`, `sectors.ts`, `shift-*.ts`, `staffing.ts`, les réglages qui viennent de `*-text.ts` et `*-copy.ts`), et les fenêtres communes (`ConfirmActionModal`, `ModalShell`).
+- Reste : inscriptions, messages, disponibilités, membres, paramètres, super admin. Un événement de type « Activité » y garde pour l'instant les mots du bénévolat.
 
 ## Emails aux bénévoles
 

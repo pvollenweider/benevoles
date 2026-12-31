@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, cleanup } from "@testing-library/react"
+import { render, screen, cleanup } from "@/i18n/testing-render"
 
 import Link from "next/link"
 import { ShiftLine } from "../admin/StaffingShiftLine"

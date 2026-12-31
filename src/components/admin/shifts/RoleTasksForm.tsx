@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { isFocusDropped } from "@/lib/focus-return"
@@ -39,6 +40,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
   onSaved:          (role: string, tasks: PosteTaskRow[]) => void
   onAnnounce:       (text: string) => void
 }) {
+  const text = useTranslations("posteSettings")
   const { draft, pending } = value
   const busy = busyRole === role
   const full = draft.length >= POSTE_TASKS_MAX
@@ -69,10 +71,11 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     if (busy || full) return
     const found = taskListProblem([...draft.map((t) => t.label), pending])
     // An older row's problem waits for the save: only the new text is judged here.
-    if (found && (found.index === draft.length || !pending.trim())) { refuse(NEW, found.index === draft.length ? found.error : "Écrivez la tâche."); return }
+    if (found && (found.index === draft.length || !pending.trim())) { refuse(NEW, found.index === draft.length ? found.error : text("tasks.empty")); return }
     change({ draft: [...draft, { key: `new-${Date.now()}-${nextKey.current++}`, label: cleanTaskLabel(pending), ticked: false }], pending: "" })
     focus(NEW)
-    onAnnounce(`Tâche ajoutée, ${draft.length + 1} sur ${POSTE_TASKS_MAX}.${draft.length + 1 === POSTE_TASKS_MAX ? ` Maximum de ${POSTE_TASKS_MAX} tâches atteint.` : ""}`)
+    const number = draft.length + 1
+    onAnnounce(text("tasks.added", { number: String(number), max: POSTE_TASKS_MAX }) + (number === POSTE_TASKS_MAX ? ` ${text("tasks.full", { max: POSTE_TASKS_MAX })}` : ""))
   }
 
   function move(i: number, by: -1 | 1) {
@@ -82,14 +85,14 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     ;[next[i], next[to]] = [next[to], next[i]]
     change({ draft: next })
     focus(`${by < 0 ? "up" : "down"}-${draft[i].key}`)
-    onAnnounce(`Tâche « ${draft[i].label} » en position ${to + 1} sur ${draft.length}.`)
+    onAnnounce(text("tasks.moved", { label: draft[i].label, position: String(to + 1), count: String(draft.length) }))
   }
 
   function remove(i: number) {
     if (busy) return
     change({ draft: draft.filter((_, n) => n !== i) })
     focus(...[draft[i + 1], draft[i - 1]].flatMap((t) => (t ? [`remove-${t.key}`] : [])), NEW)
-    onAnnounce(`Tâche « ${draft[i].label} » retirée. Enregistrez pour confirmer.`)
+    onAnnounce(text("tasks.removed", { label: draft[i].label }))
   }
 
   async function save() {
@@ -113,7 +116,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
         if (Array.isArray(body?.tasks)) conflict = body.tasks
       }
       return res
-    }, "Les tâches n'ont pas pu être enregistrées.")
+    }, text("tasks.failed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       flushSync(() => {
@@ -126,7 +129,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
     }
     onSaved(role, outcome.data?.tasks ?? [])
     onClose(role)
-    onAnnounce(`Tâches du poste « ${role} » enregistrées.`)
+    onAnnounce(text("tasks.saved", { role }))
   }
 
   const errorOf = (key: string) => (problem?.key === key ? problem : null)
@@ -144,30 +147,30 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
         if (e.key !== "Escape") return
         e.stopPropagation()
         // A typed list is not lost on a key press: « Annuler » drops it.
-        if (taskDraftChanged(draft, pending, value.known)) onAnnounce("Des changements ne sont pas enregistrés. Enregistrez ou annulez.")
+        if (taskDraftChanged(draft, pending, value.known)) onAnnounce(text("tasks.unsaved"))
         else if (!busy) onClose(role)
       }}
       className="px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
     >
       <fieldset aria-describedby={id("help")} className="space-y-3">
-        <legend className="text-xs font-medium text-gray-700 [overflow-wrap:anywhere]">Tâches du poste « {role} »</legend>
+        <legend className="text-xs font-medium text-gray-700 [overflow-wrap:anywhere]">{text("tasks.title", { role })}</legend>
         <p id={id("help")} className="text-xs text-gray-600">
-          {POSTE_TASKS_MAX} tâches au plus, {POSTE_TASK_LABEL_MAX} caractères chacune. Les bénévoles confirmés les cochent pour leur créneau, de 30 minutes avant le début à 7 jours après la fin.
+          {text("tasks.hint", { max: POSTE_TASKS_MAX, length: POSTE_TASK_LABEL_MAX })}
         </p>
         {draft.length > 0 && (
           <ol role="list" className="space-y-2">
             {draft.map((t, i) => {
-              const name = t.label.trim() || `tâche ${i + 1}`
+              const name = t.label.trim() || text("tasks.unnamed", { number: String(i + 1) })
               return (
                 <li key={t.key} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {t.ticked ? (
                     <div className="basis-full sm:basis-0 sm:flex-1 min-w-0">
                       <p className="text-sm text-gray-900 [overflow-wrap:anywhere]">{t.label}</p>
-                      <p id={id(`ticked-${t.key}`)} className="text-xs text-gray-600">Déjà cochée&nbsp;: pour changer le texte, retirez-la et ajoutez une nouvelle tâche.</p>
+                      <p id={id(`ticked-${t.key}`)} className="text-xs text-gray-600">{text("tasks.checked")}</p>
                     </div>
                   ) : (
                     <div className="basis-full sm:basis-0 sm:flex-1 min-w-0">
-                      <label htmlFor={id(t.key)} className="sr-only">Tâche {i + 1} sur {draft.length}</label>
+                      <label htmlFor={id(t.key)} className="sr-only">{text("tasks.label", { number: String(i + 1), count: String(draft.length) })}</label>
                       <input
                         id={id(t.key)}
                         type="text"
@@ -182,9 +185,9 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
                       />
                     </div>
                   )}
-                  <button id={id(`up-${t.key}`)} type="button" onClick={() => move(i, -1)} aria-disabled={busy || i === 0 || undefined} aria-label={`Monter la tâche « ${name} »`} className={`${SMALL} text-gray-700 hover:text-gray-900`}>Monter</button>
-                  <button id={id(`down-${t.key}`)} type="button" onClick={() => move(i, 1)} aria-disabled={busy || i === draft.length - 1 || undefined} aria-label={`Descendre la tâche « ${name} »`} className={`${SMALL} text-gray-700 hover:text-gray-900`}>Descendre</button>
-                  <button id={id(`remove-${t.key}`)} type="button" onClick={() => remove(i)} aria-disabled={busy || undefined} aria-label={`Retirer la tâche « ${name} »`} aria-describedby={t.ticked ? id(`ticked-${t.key}`) : undefined} className={`${SMALL} text-red-700 hover:text-red-900`}>Retirer</button>
+                  <button id={id(`up-${t.key}`)} type="button" onClick={() => move(i, -1)} aria-disabled={busy || i === 0 || undefined} aria-label={text("tasks.up", { name })} className={`${SMALL} text-gray-700 hover:text-gray-900`}>{text("up")}</button>
+                  <button id={id(`down-${t.key}`)} type="button" onClick={() => move(i, 1)} aria-disabled={busy || i === draft.length - 1 || undefined} aria-label={text("tasks.down", { name })} className={`${SMALL} text-gray-700 hover:text-gray-900`}>{text("down")}</button>
+                  <button id={id(`remove-${t.key}`)} type="button" onClick={() => remove(i)} aria-disabled={busy || undefined} aria-label={text("tasks.remove", { name })} aria-describedby={t.ticked ? id(`ticked-${t.key}`) : undefined} className={`${SMALL} text-red-700 hover:text-red-900`}>{text("takeOut")}</button>
                   {errorLine(t.key)}
                 </li>
               )
@@ -193,7 +196,7 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
         )}
         <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
           <div className="basis-full sm:basis-0 sm:flex-1 min-w-0">
-            <label htmlFor={id(NEW)} className="block text-xs font-medium text-gray-700 mb-1">Nouvelle tâche</label>
+            <label htmlFor={id(NEW)} className="block text-xs font-medium text-gray-700 mb-1">{text("tasks.new")}</label>
             <input
               id={id(NEW)}
               type="text"
@@ -208,15 +211,15 @@ export default function RoleTasksForm({ eventId, autoFocus = true, role, index, 
               className={FIELD}
             />
           </div>
-          <button type="button" onClick={add} aria-disabled={busy || full || undefined} className={`${SMALL} text-blue-700 font-medium hover:text-blue-900 sm:py-1.5`}>Ajouter la tâche</button>
+          <button type="button" onClick={add} aria-disabled={busy || full || undefined} className={`${SMALL} text-blue-700 font-medium hover:text-blue-900 sm:py-1.5`}>{text("tasks.add")}</button>
           {errorLine(NEW)}
-          {full && <p id={id("full")} className="basis-full text-xs text-gray-700">Maximum de {POSTE_TASKS_MAX} tâches atteint.</p>}
+          {full && <p id={id("full")} className="basis-full text-xs text-gray-700">{text("tasks.full", { max: POSTE_TASKS_MAX })}</p>}
         </div>
       </fieldset>
       <p role="alert" className={formError ? "mt-2 text-xs text-red-700" : "sr-only"}>{formError}</p>
       <div className="mt-2 flex flex-wrap gap-x-4">
-        <button type="submit" aria-disabled={busy || undefined} className={`${SMALL} text-blue-700 font-medium hover:text-blue-900 sm:py-1.5`}>{busy ? "Enregistrement…" : "Enregistrer"}</button>
-        <button type="button" onClick={() => { if (!busy) onClose(role) }} aria-disabled={busy || undefined} className={`${SMALL} text-gray-600 hover:text-gray-900 sm:py-1.5`}>Annuler</button>
+        <button type="submit" aria-disabled={busy || undefined} className={`${SMALL} text-blue-700 font-medium hover:text-blue-900 sm:py-1.5`}>{busy ? text("saving") : text("save")}</button>
+        <button type="button" onClick={() => { if (!busy) onClose(role) }} aria-disabled={busy || undefined} className={`${SMALL} text-gray-600 hover:text-gray-900 sm:py-1.5`}>{text("cancel")}</button>
       </div>
     </form>
   )

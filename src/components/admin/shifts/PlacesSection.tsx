@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { requestJson } from "@/lib/use-submit"
 import { focusFirstAvailable, type FocusCandidate } from "@/lib/focus-return"
@@ -31,6 +32,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
   setPlaces: React.Dispatch<React.SetStateAction<AdminPlace[]>>
   onAnnounce: (text: string) => void
 }) {
+  const t = useTranslations("places")
   const ordered = orderedPlaces(places)
   const active = ordered.filter((p) => !p.archivedAt)
   const archived = ordered.filter((p) => p.archivedAt)
@@ -63,7 +65,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
     if (adding) return
     const name = newName.replace(/\s+/g, " ").trim()
     if (!name) {
-      setAddError(`Indiquez le nom du lieu (${PLACE_NAME_MAX} caractères au plus).`)
+      setAddError(t("nameNeeded", { max: PLACE_NAME_MAX }))
       addInputRef.current?.focus()
       return
     }
@@ -71,12 +73,12 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
     setAddError(null)
     const outcome = await requestJson<{ place: AdminPlace }>(() => fetch(`/api/admin/events/${eventId}/places`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
-    }), "Le lieu n'a pas pu être ajouté. Réessayez.")
+    }), t("addFailed"))
     setAdding(false)
     if (!outcome.ok) { setAddError(outcome.error); return }
     setPlaces((prev) => [...prev, toAdmin(outcome.data.place)])
     setNewName("")
-    onAnnounce(`Lieu « ${outcome.data.place.name} » ajouté.`)
+    onAnnounce(t("added", { name: outcome.data.place.name }))
   }
 
   function startRename(p: AdminPlace) {
@@ -95,7 +97,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
     setBusy(p.id)
     const outcome = await requestJson<{ place: AdminPlace }>(() => fetch(`/api/admin/events/${eventId}/places/${p.id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    }), "La modification n'a pas pu être enregistrée. Réessayez.")
+    }), t("changeFailed"))
     setBusy(null)
     if (!outcome.ok) return outcome.error
     const saved = toAdmin(outcome.data.place)
@@ -107,12 +109,12 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
     if (busy) return
     const name = renameValue.replace(/\s+/g, " ").trim()
     const focusInput = () => document.getElementById(`place-rename-${p.id}`)?.focus()
-    if (!name) { setRenameError(`Indiquez le nom du lieu (${PLACE_NAME_MAX} caractères au plus).`); focusInput(); return }
+    if (!name) { setRenameError(t("nameNeeded", { max: PLACE_NAME_MAX })); focusInput(); return }
     if (name === p.name) { closeRename(p); return }
     const result = await patch(p, { name })
     if (typeof result === "string") { setRenameError(result); focusInput(); return }
     closeRename(p)
-    onAnnounce(`Lieu « ${p.name} » renommé en « ${result.name} ».`)
+    onAnnounce(t("rename.saved", { name: p.name, newName: result.name }))
   }
 
   async function archive(p: AdminPlace) {
@@ -123,7 +125,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
     const result = await patch(p, { archived: true })
     if (typeof result === "string") { setRowError({ id: p.id, text: result }); return }
     pendingFocus.current = [next && byId(`place-rename-btn-${next.id}`), prev && byId(`place-rename-btn-${prev.id}`), byId(`place-restore-${p.id}`)]
-    onAnnounce(`Lieu « ${p.name} » archivé. Les créneaux qui l'ont le gardent et restent vérifiés ; il n'est plus proposé pour les autres.`)
+    onAnnounce(t("archive.done", { name: p.name }))
   }
 
   async function restore(p: AdminPlace) {
@@ -132,20 +134,20 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
     const result = await patch(p, { archived: false })
     if (typeof result === "string") { setRowError({ id: p.id, text: result }); return }
     pendingFocus.current = [byId(`place-rename-btn-${p.id}`)]
-    onAnnounce(`Lieu « ${p.name} » rétabli.`)
+    onAnnounce(t("restore.done", { name: p.name }))
   }
 
   return (
     <section id="lieux" aria-labelledby="places-title" className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3 scroll-mt-6" data-places-section="1">
       <h2 id="places-title" ref={headingRef} tabIndex={-1} className={`text-base font-semibold text-gray-900 rounded ${focusRing}`}>
-        Lieux des missions <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">bêta</span>
+        {t.rich("title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">{chunks}</span> })}
       </h2>
       <p className="text-xs text-gray-600">
-        Les lieux où se passent les missions (une scène, un chapiteau, un dépôt), pour la marge de trajet de la protection des pauses et de la charge. Chaque créneau en reçoit un dans sa fiche. Les bénévoles ne voient pas ces lieux : ils lisent le lieu de rendez-vous de chaque créneau.
+        {t("intro")}
       </p>
 
       {active.length === 0 ? (
-        <p className="text-sm text-gray-700">Aucun lieu pour l&apos;instant.</p>
+        <p className="text-sm text-gray-700">{t("none")}</p>
       ) : (
         <ul role="list" className="divide-y divide-gray-100">
           {active.map((p) => (
@@ -157,7 +159,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
                   onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); closeRename(p) } }}
                   className="flex flex-wrap items-center gap-2"
                 >
-                  <label className="sr-only" htmlFor={`place-rename-${p.id}`}>Nouveau nom du lieu « {p.name} »</label>
+                  <label className="sr-only" htmlFor={`place-rename-${p.id}`}>{t("rename.label", { name: p.name })}</label>
                   <input
                     id={`place-rename-${p.id}`}
                     autoFocus
@@ -168,15 +170,15 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
                     aria-describedby={renameError ? `place-rename-error-${p.id}` : undefined}
                     onChange={(e) => { setRenameValue(e.target.value); setRenameError(null) }}
                   />
-                  <button type="submit" aria-disabled={busy !== null || undefined} className={`text-blue-700 hover:text-blue-900 ${smallButton}`}>Valider</button>
-                  <button type="button" onClick={() => closeRename(p)} className={`text-gray-600 hover:text-gray-900 ${smallButton}`}>Annuler</button>
+                  <button type="submit" aria-disabled={busy !== null || undefined} className={`text-blue-700 hover:text-blue-900 ${smallButton}`}>{t("rename.confirm")}</button>
+                  <button type="button" onClick={() => closeRename(p)} className={`text-gray-600 hover:text-gray-900 ${smallButton}`}>{t("cancel")}</button>
                   {renameError && <p id={`place-rename-error-${p.id}`} role="alert" className="basis-full text-sm text-red-700">{renameError}</p>}
                 </form>
               ) : (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-sm text-gray-900 [overflow-wrap:anywhere] min-w-0">{p.name}</span>
-                  <button id={`place-rename-btn-${p.id}`} type="button" onClick={() => startRename(p)} aria-label={`Renommer le lieu ${p.name}`} aria-disabled={busy !== null || undefined} className={`text-gray-600 hover:text-blue-600 ${smallButton}`}>Renommer</button>
-                  <button type="button" onClick={() => void archive(p)} aria-label={`Archiver le lieu ${p.name}`} aria-disabled={busy !== null || undefined} aria-describedby={rowError?.id === p.id ? `place-row-error-${p.id}` : undefined} className={`text-gray-600 hover:text-blue-600 ${smallButton}`}>Archiver</button>
+                  <button id={`place-rename-btn-${p.id}`} type="button" onClick={() => startRename(p)} aria-label={t("rename.place", { name: p.name })} aria-disabled={busy !== null || undefined} className={`text-gray-600 hover:text-blue-600 ${smallButton}`}>{t("rename.button")}</button>
+                  <button type="button" onClick={() => void archive(p)} aria-label={t("archive.place", { name: p.name })} aria-disabled={busy !== null || undefined} aria-describedby={rowError?.id === p.id ? `place-row-error-${p.id}` : undefined} className={`text-gray-600 hover:text-blue-600 ${smallButton}`}>{t("archive.button")}</button>
                   {rowError?.id === p.id && <p id={`place-row-error-${p.id}`} role="alert" className="basis-full text-sm text-red-700">{rowError.text}</p>}
                 </div>
               )}
@@ -187,7 +189,7 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); void add() }} className="flex flex-wrap items-end gap-2">
         <div>
-          <label htmlFor="place-new" className="block text-xs font-medium text-gray-700 mb-1">Nouveau lieu</label>
+          <label htmlFor="place-new" className="block text-xs font-medium text-gray-700 mb-1">{t("new")}</label>
           <input
             id="place-new"
             ref={addInputRef}
@@ -200,19 +202,19 @@ export default function PlacesSection({ eventId, places, setPlaces, onAnnounce }
           />
         </div>
         <button type="submit" aria-disabled={adding || undefined} className={`min-h-11 sm:min-h-6 rounded-xl border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 ${adding ? "opacity-60" : ""} ${focusRing}`}>
-          {adding ? "Enregistrement…" : "Ajouter le lieu"}
+          {adding ? t("saving") : t("add")}
         </button>
         {addError && <p id="place-new-error" role="alert" className="basis-full text-sm text-red-700">{addError}</p>}
       </form>
 
       {archived.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">Lieux archivés</h3>
+          <h3 className="text-sm font-semibold text-gray-900">{t("archive.list")}</h3>
           <ul role="list" className="divide-y divide-gray-100">
             {archived.map((p) => (
               <li key={p.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-sm text-gray-700 [overflow-wrap:anywhere] min-w-0">{p.name}</span>
-                <button id={`place-restore-${p.id}`} type="button" onClick={() => void restore(p)} aria-label={`Rétablir le lieu ${p.name}`} aria-disabled={busy !== null || undefined} aria-describedby={rowError?.id === p.id ? `place-row-error-${p.id}` : undefined} className={`text-gray-600 hover:text-blue-600 ${smallButton}`}>Rétablir</button>
+                <button id={`place-restore-${p.id}`} type="button" onClick={() => void restore(p)} aria-label={t("restore.place", { name: p.name })} aria-disabled={busy !== null || undefined} aria-describedby={rowError?.id === p.id ? `place-row-error-${p.id}` : undefined} className={`text-gray-600 hover:text-blue-600 ${smallButton}`}>{t("restore.button")}</button>
                 {rowError?.id === p.id && <p id={`place-row-error-${p.id}`} role="alert" className="basis-full text-sm text-red-700">{rowError.text}</p>}
               </li>
             ))}

@@ -1,0 +1,61 @@
+{
+  "allCancelled": "<span>, </span>Créneaux tous annulés",
+  "posteGone": "Ce poste a été supprimé, ou tous ses créneaux annulés. Ses responsables ne sont pas repris si vous dupliquez l'événement ; un nouveau créneau de ce poste leur rend leur poste.",
+  "errors": {
+    "sector": "Choisissez le secteur.",
+    "poste": "Indiquez le poste.",
+    "name": "Indiquez le nom.",
+    "email": "Indiquez une adresse email complète.",
+    "thisPerson": "Cette personne"
+  },
+  "remove": {
+    "failed": "Le retrait n'a pas abouti. Réessayez.",
+    "offline": "Connexion impossible : le retrait n'a pas été fait. Réessayez.",
+    "person": "Retirer {name} des responsables {of}",
+    "button": "Retirer"
+  },
+  "none": "Aucun responsable pour l'instant.",
+  "add": "+ Ajouter un responsable",
+  "scope": {
+    "title": "Responsable de",
+    "sector": "Tout un secteur",
+    "poste": "Un poste précis",
+    "createSector": "Pour confier tout un secteur à un responsable, créez d'abord un secteur dans « {panel} ».",
+    "needsSectors": "Confier tout un secteur à un responsable demande un événement qui utilise des secteurs."
+  },
+  "fromRegistered": {
+    "label": "Depuis les inscrits (optionnel)",
+    "choose": "Choisir parmi les bénévoles inscrits…",
+    "hintSector": "Remplit le nom et l'email ci-dessous ; vous pouvez les modifier avant l'ajout.",
+    "hintPoste": "Remplit le nom, l'email et le poste ci-dessous ; vous pouvez les modifier avant l'ajout."
+  },
+  "fields": {
+    "sector": "Secteur",
+    "chooseSector": "Choisir un secteur…",
+    "poste": "Poste",
+    "posteExample": "ex. Bar",
+    "name": "Nom",
+    "email": "Email"
+  },
+  "cancel": "Annuler",
+  "sending": "Envoi…",
+  "send": "Ajouter et envoyer le lien",
+  "sectorArchived": "<span>, </span>Secteur archivé",
+  "sectorArchivedHint": "Ce secteur est archivé : ses responsables ne voient plus aucun poste et ne sont pas repris si vous dupliquez l'événement. Rétablir le secteur puis y placer des postes leur rend leur accès.",
+  "postes": "Postes : {names}",
+  "noPoste": "Aucun poste dans ce secteur pour l'instant.",
+  "ofSector": "Responsable de secteur",
+  "ofSectorName": "du secteur {name}",
+  "nobody": "Personne pour tout le secteur.",
+  "ofPoste": "Responsable de poste",
+  "ofPosteName": "du poste {name}",
+  "title": "Responsables de poste et de secteur",
+  "introSectors": "Un ou plusieurs bénévoles responsables d'un poste, ou de tous les postes d'un secteur : ils reçoivent un lien personnel pour voir qui est inscrit (nom, email, téléphone), sans accès admin au reste de l'événement.",
+  "intro": "Un ou plusieurs bénévoles responsables d'un poste : ils reçoivent un lien personnel pour voir qui est inscrit (nom, email, téléphone), sans accès admin au reste de l'événement.",
+  "count": {
+    "all": "{count} {count, plural, one {responsable} other {responsables}}",
+    "deleted": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur un poste aux créneaux tous annulés",
+    "archived": "{count} {count, plural, one {responsable} other {responsables}}, dont {archived} sur un secteur archivé",
+    "both": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur un poste aux créneaux tous annulés et {archived} sur un secteur archivé"
+  }
+}

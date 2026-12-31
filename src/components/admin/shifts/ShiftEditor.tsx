@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import CoordinatesField from "@/components/admin/CoordinatesField"
@@ -62,6 +63,7 @@ export default function ShiftEditor({
   /** Places of the event (#1171, lot 2), where the workload protection can be used; null: no field. */
   places?: { id: string; name: string; displayOrder: number; archivedAt: string | null }[] | null
 }) {
+  const t = useTranslations("shiftEditor")
   const singleDay = dates.length === 1
   const [form, setForm] = useState<ShiftFormValues>({ ...emptyShift, ...initial })
   const [saving, setSaving]       = useState(false)
@@ -111,7 +113,7 @@ export default function ShiftEditor({
   const chosenSector = sector.sectorId
   const sectorNameOf = (id: string | null) => (id ? sectors?.find((s) => s.id === id)?.name ?? null : null)
   const mismatch = sector.mismatch
-  const mismatchText = sector.message ? `${sector.message}${mismatch && attempted ? " Choisissez ce secteur, ou un autre nom de poste." : ""}` : null
+  const mismatchText = sector.message ? `${sector.message}${mismatch && attempted ? t("chooseSector") : ""}` : null
   const mismatchInvalid = attempted && !!mismatch
   // The live hint stays silent right after focus moved for it (switch, blocked save); typing again speaks.
   const [hintQuiet, setHintQuiet] = useState(false)
@@ -211,7 +213,7 @@ export default function ShiftEditor({
       ? { ...values, ...place, roleName, label, capacity: Number(form.capacity), minVolunteers, minAge, displayOrder }
       : { ...values, ...place, roleName, label, eventId, capacity: Number(form.capacity), minVolunteers, minAge, displayOrder, ...(sendSector ? { sectorId: chosenSector } : {}) }
 
-    const outcome = await requestJson<RawShift & { date?: string }>(() => fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), "Erreur lors de la sauvegarde.")
+    const outcome = await requestJson<RawShift & { date?: string }>(() => fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), t("saveFailed"))
     setSaving(false)
 
     if (!outcome.ok) {
@@ -224,7 +226,7 @@ export default function ShiftEditor({
   return (
     <div ref={ref} role="group" aria-labelledby={`shift-editor-title-${sfx}`} className="bg-white rounded-2xl border border-blue-200 p-5 space-y-4">
       <div>
-        <h2 id={`shift-editor-title-${sfx}`} className="font-semibold text-gray-800">{editingId ? "Modifier le créneau" : presetSector ? "Nouveau poste : premier créneau" : "Nouveau créneau"}</h2>
+        <h2 id={`shift-editor-title-${sfx}`} className="font-semibold text-gray-800">{editingId ? t("title.edit") : presetSector ? t("title.newPoste") : t("title.new")}</h2>
         {newPosteHint && <p id={newPosteHintId} className="text-xs text-gray-600 mt-0.5">{newPosteHint}</p>}
       </div>
       {sectorFieldShown && (
@@ -243,7 +245,7 @@ export default function ShiftEditor({
       )}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor={`roleName-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Poste <span aria-hidden="true">*</span></label>
+          <label htmlFor={`roleName-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.poste")} <span aria-hidden="true">*</span></label>
           {/* The editor remounts on every open (key): focus lands here each time. */}
           <input
             ref={roleInputRef}
@@ -253,7 +255,7 @@ export default function ShiftEditor({
             aria-describedby={roleDescribedBy}
             value={form.roleName}
             onChange={e => { setField("roleName", e.target.value); sector.followPoste(e.target.value); setHintQuiet(false) }}
-            placeholder="ex. Billetterie"
+            placeholder={t("fields.posteExample")}
             className={`input ${roleField.border || (mismatchInvalid ? "!border-red-600" : "")}`}
           />
           {roleField.message}
@@ -264,21 +266,21 @@ export default function ShiftEditor({
             </button>
           )}
           {editSectorName !== undefined && (
-            <p id={editSectorId} className="text-xs text-gray-600 mt-1">Secteur : {editSectorName ?? NO_SECTOR_LABEL}. Le secteur appartient au poste : pour le changer, utilisez « Déplacer… » dans « {MANAGE_SECTORS_POSTES_LABEL} ».</p>
+            <p id={editSectorId} className="text-xs text-gray-600 mt-1">{t("fields.sectorHint", { name: editSectorName ?? NO_SECTOR_LABEL, panel: MANAGE_SECTORS_POSTES_LABEL })}</p>
           )}
           <datalist id={listId}>
             {suggestions.map(r => <option key={r} value={r} />)}
           </datalist>
         </div>
         <div>
-          <label htmlFor={`label-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Libellé</label>
+          <label htmlFor={`label-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.label")}</label>
           <input
             id={`label-${sfx}`}
             type="text"
             maxLength={SHIFT_LABEL_MAX}
             value={form.label}
             onChange={e => setField("label", e.target.value)}
-            placeholder={hintPoste ?? (form.roleName || "ex. Entrée principale")}
+            placeholder={hintPoste ?? (form.roleName || t("fields.labelExample"))}
             className="input"
           />
         </div>
@@ -286,22 +288,22 @@ export default function ShiftEditor({
       <div className="grid grid-cols-3 gap-3">
         <div>
           {/* No asterisk on the read-only date of a one-day event: there is nothing to fill in. */}
-          <label htmlFor={`date-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Date{singleDay ? "" : <> <span aria-hidden="true">*</span></>}</label>
+          <label htmlFor={`date-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.date")}{singleDay ? "" : <> <span aria-hidden="true">*</span></>}</label>
           {singleDay ? (
             <input id={`date-${sfx}`} type="text" readOnly value={fmtDate(dates[0])} className="input bg-gray-50 text-gray-700" />
           ) : (
             <select id={`date-${sfx}`} required {...dateField.invalidProps} value={form.date} onChange={e => setField("date", e.target.value)} className={`input ${dateField.border}`}>
-              <option value="">— choisir —</option>
+              <option value="">{t("fields.choose")}</option>
               {dates.map(d => <option key={d} value={d}>{fmtDate(d)}</option>)}
             </select>
           )}
           {dateField.message}
         </div>
         <div>
-          <label htmlFor={`startTime-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Début <span aria-hidden="true">*</span></label>
+          <label htmlFor={`startTime-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.start")} <span aria-hidden="true">*</span></label>
           <input
             id={`startTime-${sfx}`}
-            type="text" placeholder="HH:MM" value={form.startTime}
+            type="text" placeholder={t("fields.time")} value={form.startTime}
             required {...startField.invalidProps}
             className={`input ${startField.border}`}
             onChange={e => setStart(e.target.value)}
@@ -310,10 +312,10 @@ export default function ShiftEditor({
           {startField.message}
         </div>
         <div>
-          <label htmlFor={`endTime-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Fin <span aria-hidden="true">*</span></label>
+          <label htmlFor={`endTime-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.end")} <span aria-hidden="true">*</span></label>
           <input
             id={`endTime-${sfx}`}
-            type="text" placeholder="HH:MM" value={form.endTime}
+            type="text" placeholder={t("fields.time")} value={form.endTime}
             required {...endField.invalidProps}
             className={`input ${endField.border}`}
             onChange={e => setEnd(e.target.value)}
@@ -324,15 +326,15 @@ export default function ShiftEditor({
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div>
-          <label htmlFor={`capacity-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Places <span aria-hidden="true">*</span></label>
+          <label htmlFor={`capacity-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.places")} <span aria-hidden="true">*</span></label>
           <input id={`capacity-${sfx}`} type="number" min="1" required {...capacityField.invalidProps} {...(minimumInvalid && !capacityField.invalidProps["aria-describedby"] ? { "aria-describedby": `minVolunteers-error-${sfx}` } : {})} value={form.capacity} onChange={e => setField("capacity", e.target.value)} className={`input ${capacityField.border}`} />
           {capacityField.message}
         </div>
         <div>
-          <label htmlFor={`minVolunteers-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Minimum (optionnel)</label>
+          <label htmlFor={`minVolunteers-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.minimum")}</label>
           <input
             id={`minVolunteers-${sfx}`}
-            type="number" min="1" max={Number(form.capacity) || undefined} inputMode="numeric" placeholder="ex. 2"
+            type="number" min="1" max={Number(form.capacity) || undefined} inputMode="numeric" placeholder={t("fields.minimumExample")}
             value={form.minVolunteers}
             onChange={e => setField("minVolunteers", e.target.value)}
             aria-invalid={minimumInvalid || undefined}
@@ -340,20 +342,20 @@ export default function ShiftEditor({
             className={`input ${minimumInvalid ? "!border-red-600" : ""}`}
           />
           {minimumInvalid && <p id={`minVolunteers-error-${sfx}`} className="text-xs text-red-700 mt-1">{minimumProblem}</p>}
-          <p id={`minVolunteers-hint-${sfx}`} className="text-xs text-gray-600 mt-1">Sous ce nombre de personnes, le créneau ne peut pas tourner. Vide : toutes les places.</p>
+          <p id={`minVolunteers-hint-${sfx}`} className="text-xs text-gray-600 mt-1">{t("fields.minimumHint")}</p>
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <label htmlFor={`description-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Description</label>
+          <label htmlFor={`description-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.description")}</label>
           <input id={`description-${sfx}`} type="text" maxLength={SHIFT_DESCRIPTION_MAX} value={form.description} onChange={e => setField("description", e.target.value)} className="input" />
         </div>
       </div>
       <fieldset aria-describedby={`shiftinfo-hint-${sfx}`} className="border border-gray-200 rounded-xl p-3 space-y-3">
-        <legend className="text-xs font-semibold text-gray-700 px-1">Infos pratiques pour les bénévoles</legend>
-        <p id={`shiftinfo-hint-${sfx}`} className="text-xs text-gray-600">Lieu et consigne sont visibles sur la page d&apos;inscription. La personne de contact et son téléphone ne sont envoyés qu&apos;aux inscrits : email de confirmation, rappels, page « Mes inscriptions ».</p>
+        <legend className="text-xs font-semibold text-gray-700 px-1">{t("practical.title")}</legend>
+        <p id={`shiftinfo-hint-${sfx}`} className="text-xs text-gray-600">{t("practical.hint")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label htmlFor={`locationDetails-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Lieu de rendez-vous</label>
-            <input id={`locationDetails-${sfx}`} type="text" maxLength={SHIFT_LOCATION_DETAILS_MAX} value={form.locationDetails} onChange={e => setField("locationDetails", e.target.value)} placeholder="ex. Entrée B, côté parking" className="input" />
+            <label htmlFor={`locationDetails-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("practical.meeting")}</label>
+            <input id={`locationDetails-${sfx}`} type="text" maxLength={SHIFT_LOCATION_DETAILS_MAX} value={form.locationDetails} onChange={e => setField("locationDetails", e.target.value)} placeholder={t("practical.meetingExample")} className="input" />
           </div>
           <div className="sm:col-span-3">
             <CoordinatesField
@@ -361,27 +363,27 @@ export default function ShiftEditor({
               small
               value={{ latitude: form.latitude, longitude: form.longitude }}
               onChange={(c) => setForm((f) => ({ ...f, latitude: c?.latitude ?? null, longitude: c?.longitude ?? null }))}
-              hint="Vide : le lieu de l'événement est utilisé pour le lien « Voir sur la carte »."
+              hint={t("practical.meetingHint")}
             />
           </div>
           <div>
-            <label htmlFor={`contactName-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Personne de contact</label>
-            <input id={`contactName-${sfx}`} type="text" maxLength={SHIFT_CONTACT_NAME_MAX} value={form.contactName} onChange={e => setField("contactName", e.target.value)} placeholder="ex. Léa (responsable bar)" className="input" />
+            <label htmlFor={`contactName-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("practical.contact")}</label>
+            <input id={`contactName-${sfx}`} type="text" maxLength={SHIFT_CONTACT_NAME_MAX} value={form.contactName} onChange={e => setField("contactName", e.target.value)} placeholder={t("practical.contactExample")} className="input" />
           </div>
           <div>
-            <label htmlFor={`contactPhone-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Téléphone du contact</label>
-            <input id={`contactPhone-${sfx}`} type="tel" maxLength={SHIFT_CONTACT_PHONE_MAX} value={form.contactPhone} onChange={e => setField("contactPhone", e.target.value)} placeholder="ex. 079 000 00 00" className="input" />
+            <label htmlFor={`contactPhone-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("practical.phone")}</label>
+            <input id={`contactPhone-${sfx}`} type="tel" maxLength={SHIFT_CONTACT_PHONE_MAX} value={form.contactPhone} onChange={e => setField("contactPhone", e.target.value)} placeholder={t("practical.phoneExample")} className="input" />
           </div>
         </div>
         <div>
-          <label htmlFor={`instructions-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Consigne pratique</label>
-          <textarea id={`instructions-${sfx}`} rows={2} maxLength={SHIFT_INSTRUCTIONS_MAX} aria-describedby={`instructions-hint-${sfx}`} value={form.instructions} onChange={e => setField("instructions", e.target.value)} placeholder="ex. Venir 10 min avant, tenue noire, gilet fourni sur place." className="input" />
-          <p id={`instructions-hint-${sfx}`} className="text-xs text-gray-600 mt-1">{form.instructions.length}/{SHIFT_INSTRUCTIONS_MAX} caractères</p>
+          <label htmlFor={`instructions-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("practical.instructions")}</label>
+          <textarea id={`instructions-${sfx}`} rows={2} maxLength={SHIFT_INSTRUCTIONS_MAX} aria-describedby={`instructions-hint-${sfx}`} value={form.instructions} onChange={e => setField("instructions", e.target.value)} placeholder={t("practical.instructionsExample")} className="input" />
+          <p id={`instructions-hint-${sfx}`} className="text-xs text-gray-600 mt-1">{t("practical.characters", { count: form.instructions.length, max: SHIFT_INSTRUCTIONS_MAX })}</p>
         </div>
       </fieldset>
       {places && (
         <div>
-          <label htmlFor={`placeId-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Lieu de la mission</label>
+          <label htmlFor={`placeId-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("place.label")}</label>
           <select
             id={`placeId-${sfx}`}
             value={form.placeId}
@@ -391,31 +393,31 @@ export default function ShiftEditor({
           >
             <option value="">{NO_PLACE_LABEL}</option>
             {selectablePlaces(places, form.placeId || null).map((p) => (
-              <option key={p.id} value={p.id}>{p.archivedAt ? `${p.name} (archivé)` : p.name}</option>
+              <option key={p.id} value={p.id}>{p.archivedAt ? t("place.archived", { name: p.name }) : p.name}</option>
             ))}
           </select>
           <p id={`placeId-hint-${sfx}`} className="text-xs text-gray-600 mt-1">
-            Pour la marge de trajet de la protection des pauses et de la charge. Les bénévoles lisent toujours le champ « Lieu de rendez-vous ».
-            {places.filter((p) => !p.archivedAt).length === 0 && " Créez les lieux dans « Lieux des missions », sur cette page."}
+            {t("place.hint")}
+            {places.filter((p) => !p.archivedAt).length === 0 && t("place.create")}
           </p>
         </div>
       )}
       <div>
-        <label htmlFor={`internalNotes-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Notes internes (jamais montrées aux bénévoles)</label>
+        <label htmlFor={`internalNotes-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("notes")}</label>
         <input id={`internalNotes-${sfx}`} type="text" maxLength={SHIFT_INTERNAL_NOTES_MAX} value={form.internalNotes} onChange={e => setField("internalNotes", e.target.value)} className="input" />
       </div>
       <div>
-        <label htmlFor={`minAge-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">Âge minimum (optionnel)</label>
+        <label htmlFor={`minAge-${sfx}`} className="block text-xs font-medium text-gray-600 mb-1">{t("age.label")}</label>
         <input
           id={`minAge-${sfx}`}
-          type="number" min="0" max="120" placeholder="ex. 18"
+          type="number" min="0" max="120" placeholder={t("age.example")}
           value={form.minAge}
           onChange={e => setField("minAge", e.target.value === "" ? "" : Number(e.target.value))}
           aria-describedby={`minAge-hint-${sfx}`}
           className="input"
         />
         <p id={`minAge-hint-${sfx}`} className="text-[11px] text-gray-500 mt-1">
-          Affiché en info sur le créneau public ; vérifié à l&apos;inscription (date de naissance demandée si besoin).
+          {t("age.hint")}
         </p>
       </div>
       <div className="flex items-center gap-2">
@@ -427,7 +429,7 @@ export default function ShiftEditor({
           className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
         />
         <label htmlFor={`waitlistEnabled-${sfx}`} className="text-xs font-medium text-gray-600 select-none cursor-pointer">
-          Activer la liste d'attente (si complet, les bénévoles peuvent s'y inscrire)
+          {t("options.waitlist")}
         </label>
       </div>
       <div>
@@ -441,11 +443,11 @@ export default function ShiftEditor({
             className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
           />
           <label htmlFor={`requiresApproval-${sfx}`} className="text-xs font-medium text-gray-600 select-none cursor-pointer">
-            Sur validation (chaque inscription est une demande à accepter ou refuser)
+            {t("options.onRequest")}
           </label>
         </div>
         <p id={`requiresApproval-hint-${sfx}`} className="text-xs text-gray-600 mt-1 ml-6">
-          Pour un poste sensible (conduite, caisse, sécurité). Une demande garde sa place jusqu&apos;à votre décision ; les inscriptions déjà confirmées ne changent pas.
+          {t("options.onRequestHint")}
         </p>
       </div>
       {mealOnTheGoShown && (
@@ -460,11 +462,11 @@ export default function ShiftEditor({
               className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500"
             />
             <label htmlFor={`mealOnTheGo-${sfx}`} className="text-xs font-medium text-gray-600 select-none cursor-pointer">
-              Repas sur le pouce possible
+              {t("options.meal")}
             </label>
           </div>
           <p id={`mealOnTheGo-hint-${sfx}`} className="text-xs text-gray-600 mt-1 ml-6">
-            Le repas peut se prendre pendant cette mission. Pour la pause repas de l&apos;événement, elle ne compte pas comme du temps pris ; elle reste comptée comme du travail.
+            {t("options.mealHint")}
           </p>
         </div>
       )}
@@ -476,17 +478,17 @@ export default function ShiftEditor({
       {missing.length > 0 && (
         <p className="text-xs text-red-700">{missingFieldsSummary(missing)}</p>
       )}
-      {minimumInvalid && <p className="text-xs text-red-700">À corriger : le minimum.</p>}
-      {mismatchInvalid && <p className="text-xs text-red-700">À corriger : le secteur du poste.</p>}
+      {minimumInvalid && <p className="text-xs text-red-700">{t("fixMinimum")}</p>}
+      {mismatchInvalid && <p className="text-xs text-red-700">{t("fixSector")}</p>}
 
       <div className="flex gap-3">
         <button type="button" onClick={handleSave} aria-disabled={saving || undefined}
           className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-50">
-          {saving ? (editingId ? "Enregistrement en cours…" : "Ajout en cours…") : editingId ? "Enregistrer" : "Ajouter"}
+          {saving ? (editingId ? t("saving") : t("adding")) : editingId ? t("save") : t("add")}
         </button>
         <button type="button" onClick={onCancel}
           className="text-gray-500 px-3 py-2 text-sm hover:text-gray-800">
-          Annuler
+          {t("cancel")}
         </button>
       </div>
     </div>

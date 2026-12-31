@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useId } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -54,6 +55,7 @@ export default function ShiftPopover({
   /** Said out loud by the parent once the popover is closed (#949): what closing did not save, and why. */
   onNotSaved?: (message: string) => void
 }) {
+  const t = useTranslations("shiftTimeline")
   const id = useId()
   const router = useRouter()
   const [label, setLabel]       = useState(shift.label === shift.roleName ? "" : shift.label)
@@ -157,8 +159,8 @@ export default function ShiftPopover({
     const opener = usable ? recorded : document.getElementById(`shift-bar-${shift.id}`)
     if (restoreFocus && opener?.isConnected) opener.focus()
     // The field's message is gone with the popover: the discarded pair is announced (3.3.1, 4.1.3).
-    if (pairProblem) onNotSaved?.(`Places et minimum non enregistrés : ${pairProblem}`)
-  }, [shift, onPatch, onClose, onNotSaved, router])
+    if (pairProblem) onNotSaved?.(t("places.problem", { problem: pairProblem }))
+  }, [shift, onPatch, onClose, onNotSaved, router, t])
 
   useEffect(() => {
     function onMD(e: MouseEvent) {
@@ -185,7 +187,7 @@ export default function ShiftPopover({
     setBusy("move")
     await onPatch(shift.id, { startTime, endTime })
     setBusy(null)
-    announce(shift.registrationCount > 0 ? "Horaires enregistrés, les inscrits sont prévenus." : "Horaires enregistrés.")
+    announce(shift.registrationCount > 0 ? t("times.savedNotified") : t("times.saved"))
   }
 
   async function duplicate() {
@@ -193,7 +195,7 @@ export default function ShiftPopover({
     setBusy("duplicate")
     await onDuplicate(shift.id)
     setBusy(null)
-    announce("Créneau dupliqué juste après celui-ci.")
+    announce(t("duplicated"))
   }
 
   // What « Appliquer au poste » copies (#1017). The minimum goes with the places when there is one,
@@ -308,7 +310,7 @@ export default function ShiftPopover({
             <span className="sr-only">, {spokenTimeRange(shift.startTime, shift.endTime)}</span>
             <span aria-hidden="true" className="text-xs text-gray-600 flex-shrink-0">{fmt(shift.startTime)}–{fmt(shift.endTime)}</span>
           </h3>
-          <button type="button" onClick={() => closeAndSave()} aria-label="Fermer et enregistrer" aria-disabled={busy === "navigate" ? true : undefined} className="text-gray-600 hover:text-gray-900 flex-shrink-0 rounded p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+          <button type="button" onClick={() => closeAndSave()} aria-label={t("close")} aria-disabled={busy === "navigate" ? true : undefined} className="text-gray-600 hover:text-gray-900 flex-shrink-0 rounded p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
             <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -318,33 +320,33 @@ export default function ShiftPopover({
         <div role="status" aria-live="polite" className={statusShown ? "min-h-6 text-xs text-green-800 bg-green-50 rounded-lg px-2 py-1" : "sr-only"}>{message}</div>
 
         <div>
-          <label htmlFor={`${id}-label`} className="block text-xs font-medium text-gray-700 mb-1">Libellé</label>
+          <label htmlFor={`${id}-label`} className="block text-xs font-medium text-gray-700 mb-1">{t("label.title")}</label>
           <input id={`${id}-label`} type="text" value={label} onChange={e => setLabel(e.target.value)} placeholder={shift.roleName} aria-describedby={`${id}-label-hint`} className={field} />
-          <p id={`${id}-label-hint`} className="text-xs text-gray-600 mt-0.5">Laisser vide si identique au poste. Libellé et places sont enregistrés à la fermeture (Échap ou « Fermer et enregistrer »).</p>
+          <p id={`${id}-label-hint`} className="text-xs text-gray-600 mt-0.5">{t("label.hint")}</p>
         </div>
 
         <div className="flex items-end gap-2">
           <div className="w-20">
-            <label htmlFor={`${id}-capacity`} className="block text-xs font-medium text-gray-700 mb-1">Places</label>
+            <label htmlFor={`${id}-capacity`} className="block text-xs font-medium text-gray-700 mb-1">{t("places.title")}</label>
             <input ref={capacityInputRef} id={`${id}-capacity`} type="number" min={minCapacity} value={capacity} aria-invalid={capacityTooLow ? true : undefined} aria-describedby={[capacityTooLow && `${id}-capacity-hint`, minimumError && `${id}-minimum-hint`].filter(Boolean).join(" ") || undefined} onChange={e => setCapacity(Number(e.target.value))} className={`${field} text-center`} />
           </div>
           <div className="w-24">
-            <label htmlFor={`${id}-minimum`} className="block text-xs font-medium text-gray-700 mb-1">Minimum</label>
-            <input ref={minimumInputRef} id={`${id}-minimum`} type="number" min={1} max={capacity} inputMode="numeric" value={minimum} placeholder="Aucun" aria-invalid={minimumError ? true : undefined} aria-describedby={`${id}-minimum-hint`} onChange={e => setMinimum(e.target.value)} className={`${field} text-center ${minimumError ? "!border-red-600" : ""}`} />
+            <label htmlFor={`${id}-minimum`} className="block text-xs font-medium text-gray-700 mb-1">{t("places.minimum")}</label>
+            <input ref={minimumInputRef} id={`${id}-minimum`} type="number" min={1} max={capacity} inputMode="numeric" value={minimum} placeholder={t("places.noMinimum")} aria-invalid={minimumError ? true : undefined} aria-describedby={`${id}-minimum-hint`} onChange={e => setMinimum(e.target.value)} className={`${field} text-center ${minimumError ? "!border-red-600" : ""}`} />
           </div>
         </div>
         <p id={`${id}-minimum-hint`} className={`text-xs -mt-2 ${minimumError ? "text-red-700" : "text-gray-600"}`}>
-          {minimumError ? `${minimumError} Non enregistré.` : "Facultatif : sous ce nombre de personnes, le créneau ne peut pas tourner. Vide : toutes les places."}
+          {minimumError ? t("places.notSaved", { problem: minimumError }) : t("places.minimumHint")}
         </p>
         {capacityTooLow && (
           <p id={`${id}-capacity-hint`} className="text-xs -mt-2 text-red-700">
-            {`Au moins ${minCapacity} : ${shift.registrationCount} personne${shift.registrationCount > 1 ? "s sont déjà inscrites" : " est déjà inscrite"}. Non enregistré en dessous.`}
+            {t("places.tooFew", { min: minCapacity, count: shift.registrationCount })}
           </p>
         )}
         <div>
           {eventCount ? (
             <>
-              <p id={`${id}-apply-label`} className="text-xs font-medium text-gray-700 mb-1">Appliquer au poste « {shift.roleName} » :</p>
+              <p id={`${id}-apply-label`} className="text-xs font-medium text-gray-700 mb-1">{t("apply.title", { role: shift.roleName })}</p>
               {confirming ? (
                 <div
                   role="group"
@@ -367,17 +369,17 @@ export default function ShiftPopover({
                       aria-describedby={applyDescribedBy}
                       className={`text-xs font-medium rounded-lg px-3 py-1.5 bg-blue-700 text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${busy || applyBlocked ? "opacity-50" : ""}`}
                     >
-                      {busy === "apply-event" ? "Application…" : "Confirmer"}
+                      {busy === "apply-event" ? t("apply.applying") : t("apply.confirm")}
                     </button>
                     <button type="button" onClick={cancelConfirm} aria-disabled={busy !== null} className={`${action} text-xs px-3 text-gray-800 hover:bg-gray-100 ${busy ? "opacity-50" : ""}`}>
-                      Annuler
+                      {t("cancel")}
                     </button>
                   </div>
                 </div>
               ) : (
                 <div role="group" aria-labelledby={`${id}-apply-label`} className="flex flex-wrap gap-1">
                   <button type="button" onClick={() => void applyToPoste("day")} aria-disabled={busy !== null || applyBlocked} aria-describedby={applyDescribedBy} className={`${action} px-3 border border-blue-200 text-blue-700 hover:bg-blue-50 ${busy || applyBlocked ? "opacity-50" : ""}`}>
-                    {busy === "apply-day" ? "Application…" : "Ce jour"}
+                    {busy === "apply-day" ? t("apply.applying") : t("apply.day")}
                   </button>
                   <button
                     ref={eventButtonRef}
@@ -387,45 +389,45 @@ export default function ShiftPopover({
                     aria-describedby={applyDescribedBy}
                     className={`${action} px-3 border border-blue-200 text-blue-700 hover:bg-blue-50 ${busy || applyBlocked ? "opacity-50" : ""}`}
                   >
-                    Tout l&apos;événement
+                    {t("apply.event")}
                   </button>
                 </div>
               )}
             </>
           ) : (
             <button type="button" onClick={() => void applyToPoste("day")} aria-disabled={busy !== null || applyBlocked} aria-describedby={applyDescribedBy} className={`${action} text-blue-700 hover:bg-blue-50 ${busy || applyBlocked ? "opacity-50" : ""}`}>
-              {busy === "apply-day" ? "Application…" : "Appliquer à tout le poste"}
+              {busy === "apply-day" ? t("apply.applying") : t("apply.all")}
             </button>
           )}
           <p id={`${id}-apply-hint`} className="text-xs mt-1 text-gray-600">
             {busy === "apply-day" || busy === "apply-event"
-              ? "Enregistrement en cours…"
-              : applyBlocked ? "Corrigez les places ou le minimum pour appliquer au poste." : applySummary(applyValues)}
+              ? t("saving")
+              : applyBlocked ? t("places.fix") : applySummary(applyValues)}
           </p>
         </div>
 
         <fieldset>
-          <legend className="text-xs font-medium text-gray-700 mb-1">Horaires</legend>
+          <legend className="text-xs font-medium text-gray-700 mb-1">{t("times.title")}</legend>
           <div className="flex items-end gap-2">
             <div className="w-20">
-              <label htmlFor={`${id}-start`} className="block text-xs text-gray-600 mb-1">Début</label>
+              <label htmlFor={`${id}-start`} className="block text-xs text-gray-600 mb-1">{t("times.start")}</label>
               <input id={`${id}-start`} type="text" inputMode="numeric" value={startTime} onChange={e => setStartTime(e.target.value)} onBlur={e => setStartTime(normalizeTime(e.target.value))} aria-invalid={moveError ? true : undefined} aria-describedby={`${id}-move-hint`} className={field} />
             </div>
             <div className="w-20">
-              <label htmlFor={`${id}-end`} className="block text-xs text-gray-600 mb-1">Fin</label>
+              <label htmlFor={`${id}-end`} className="block text-xs text-gray-600 mb-1">{t("times.end")}</label>
               <input id={`${id}-end`} type="text" inputMode="numeric" value={endTime} onChange={e => setEndTime(e.target.value)} onBlur={e => setEndTime(normalizeTime(e.target.value))} aria-invalid={moveError ? true : undefined} aria-describedby={`${id}-move-hint`} className={field} />
             </div>
             <button type="button" onClick={saveMove} aria-disabled={!moved || !!moveError || busy !== null} aria-describedby={`${id}-move-hint`} className={`${action} text-blue-700 hover:bg-blue-50 ${!moved || moveError || busy ? "opacity-50" : ""}`}>
-              {busy === "move" ? "Décalage…" : "Décaler"}
+              {busy === "move" ? t("times.moving") : t("times.move")}
             </button>
           </div>
           <p id={`${id}-move-hint`} className={`text-xs mt-1 ${moveError ? "text-red-700" : "text-gray-600"}`}>
-            {moveError ?? (!moved ? "Modifiez le début ou la fin, puis Décaler." : shift.registrationCount > 0 ? "Les inscrits recevront un email si les horaires changent." : "HH:MM ; une fin plus petite que le début passe minuit.")}
+            {moveError ?? (!moved ? t("times.hint") : shift.registrationCount > 0 ? t("times.emailHint") : t("times.format"))}
           </p>
         </fieldset>
 
         <div>
-          <label htmlFor={`${id}-status`} className="block text-xs font-medium text-gray-700 mb-1">Inscriptions</label>
+          <label htmlFor={`${id}-status`} className="block text-xs font-medium text-gray-700 mb-1">{t("status.title")}</label>
           <select
             id={`${id}-status`}
             value={status}
@@ -437,29 +439,29 @@ export default function ShiftPopover({
               if (e.target.value === "cancelled" && shift.registrationCount > 0 && onCancelShift) { onCancelShift(shift.id); return }
               setStatus(e.target.value)
               void onPatch(shift.id, { status: e.target.value })
-              announce(e.target.value === "closed" ? "Inscriptions fermées." : e.target.value === "open" ? "Inscriptions rouvertes." : e.target.value === "cancelled" ? "Créneau annulé." : "Statut enregistré.")
+              announce(e.target.value === "closed" ? t("status.closedDone") : e.target.value === "open" ? t("status.reopened") : e.target.value === "cancelled" ? t("status.cancelledDone") : t("status.saved"))
             }}
             className={`${field} ${busy ? "opacity-50" : ""}`}
           >
-            <option value="open">Ouvertes</option>
-            <option value="full">Complet</option>
-            <option value="closed">Fermées</option>
-            <option value="cancelled">Créneau annulé</option>
+            <option value="open">{t("status.open")}</option>
+            <option value="full">{t("status.full")}</option>
+            <option value="closed">{t("status.closed")}</option>
+            <option value="cancelled">{t("status.cancelled")}</option>
           </select>
           {shift.registrationCount > 0 && onCancelShift && (
-            <p id={`${id}-status-hint`} className="text-xs text-gray-600 mt-1">Créneau annulé{"\u00a0"}: une confirmation sera demandée.</p>
+            <p id={`${id}-status-hint`} className="text-xs text-gray-600 mt-1">{t("status.cancelHint")}</p>
           )}
         </div>
 
         {shift.registrationCount > 0 && (
           <p className="text-xs text-orange-800">
-            {shift.registrationCount} inscription{shift.registrationCount > 1 ? "s" : ""} existante{shift.registrationCount > 1 ? "s" : ""}
+            {t("registered", { count: shift.registrationCount })}
           </p>
         )}
 
         <div className="grid grid-cols-2 gap-1 pt-1 border-t border-gray-100">
           <button type="button" onClick={duplicate} aria-disabled={busy !== null} className={`${action} text-gray-800 hover:bg-gray-50 ${busy ? "opacity-50" : ""}`}>
-            {busy === "duplicate" ? "Duplication…" : "Dupliquer"}
+            {busy === "duplicate" ? t("duplicating") : t("duplicate")}
           </button>
           <Link
             href={registrationsHref}
@@ -467,7 +469,7 @@ export default function ShiftPopover({
             className={`${action} text-center text-blue-700 hover:bg-blue-50 ${busy ? "opacity-50" : ""}`}
             onNavigate={followRegistrations}
           >
-            {busy === "navigate" ? "Enregistrement…" : "Voir les inscriptions"}
+            {busy === "navigate" ? t("status.saving") : t("seeRegistrations")}
           </Link>
           <button
             type="button"
@@ -475,7 +477,7 @@ export default function ShiftPopover({
             aria-disabled={busy !== null}
             className={`${action} col-span-2 text-red-700 hover:bg-red-50 ${busy ? "opacity-50" : ""}`}
           >
-            Supprimer le créneau
+            {t("remove")}
           </button>
         </div>
       </div>

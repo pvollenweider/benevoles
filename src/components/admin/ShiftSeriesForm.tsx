@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { requestJson } from "@/lib/use-submit"
@@ -47,6 +48,7 @@ type Props = {
  * several shifts at once, previewed before they're created. Same generator as the API.
  */
 export default function ShiftSeriesForm({ panelId, eventId, dates, existingShifts, onCreated, onClose, sectors = null }: Props) {
+  const t = useTranslations("shiftSeries")
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [roleName, setRoleName] = useState("")
@@ -92,9 +94,9 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
   const minimumProblem = minVolunteersProblem(minimumValue, Number(capacity))
   const minimumInvalid = attempted && minimumProblem !== null
   const mismatchInvalid = attempted && !!sector.mismatch
-  const mismatchText = sector.message ? `${sector.message}${mismatchInvalid ? " Choisissez ce secteur, ou un autre nom de poste." : ""}` : null
+  const mismatchText = sector.message ? `${sector.message}${mismatchInvalid ? t("chooseSector") : ""}` : null
   // Where the shifts go, under the summary, and part of the create button's description.
-  const sectorLine = sector.shown ? `Secteur : « ${sector.sectorName ?? NO_SECTOR_LABEL} ».` : null
+  const sectorLine = sector.shown ? t("sector", { name: sector.sectorName ?? NO_SECTOR_LABEL }) : null
   const sectorLineId = `${id}-sector-line`
 
   function switchToPosteSector() {
@@ -139,7 +141,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
         displayOrder: resolveNewShiftDisplayOrder(existingShifts, sentRole, 0),
         ...(sector.send ? { sectorId: sector.sectorId } : {}),
       }),
-    }), "Erreur lors de la création.")
+    }), t("createFailed"))
     setSaving(false)
     if (!outcome.ok) {
       setError(outcome.error)
@@ -163,11 +165,11 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
     <section id={panelId} aria-labelledby={`${id}-title`} className="bg-white rounded-2xl border border-blue-200 p-5 space-y-4">
       <div>
         <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">
-          Créer une série de créneaux
+          {t("title")}
         </h2>
         <p className="text-xs text-gray-600 mt-0.5">
-          Un poste, une plage horaire et une durée : les créneaux sont créés d&apos;un coup, puis modifiables un par un.
-          <span aria-hidden="true">{" "}Les champs marqués d&apos;un astérisque (*) sont obligatoires.</span>
+          {t("intro")}
+          <span aria-hidden="true">{" "}{t("required")}</span>
         </p>
       </div>
 
@@ -181,13 +183,13 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor={`${id}-role`} className={labelClass(missing.roleName)}>Poste <span aria-hidden="true">*</span></label>
+          <label htmlFor={`${id}-role`} className={labelClass(missing.roleName)}>{t("fields.poste")} <span aria-hidden="true">*</span></label>
           <input
             id={fieldId("roleName")} type="text" list={`${id}-roles`} value={roleName} required
             aria-invalid={invalid("roleName") || mismatchInvalid || undefined}
             aria-describedby={describedBy("roleName", ...(poste ? [hintId] : []), ...(newPosteHint ? [newPosteHintId] : []))}
             onChange={(e) => { setRoleName(e.target.value); sector.followPoste(e.target.value); setHintQuiet(false) }}
-            placeholder="ex. Buvette" className={fieldClass(missing.roleName || !!sector.mismatch)}
+            placeholder={t("fields.posteExample")} className={fieldClass(missing.roleName || !!sector.mismatch)}
           />
           {fieldMessage("roleName")}
           <PosteHint id={hintId} poste={poste} message={mismatchText} invalid={mismatchInvalid} quiet={hintQuiet} />
@@ -200,29 +202,29 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
           <datalist id={`${id}-roles`}>{sector.suggestions.map((r) => <option key={r} value={r} />)}</datalist>
         </div>
         <div>
-          <label htmlFor={`${id}-label`} className="block text-xs font-medium text-gray-600 mb-1">Libellé</label>
-          <input id={`${id}-label`} type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={poste ?? (roleName || "ex. Bar principal")} className="input" />
+          <label htmlFor={`${id}-label`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.label")}</label>
+          <input id={`${id}-label`} type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={poste ?? (roleName || t("fields.labelExample"))} className="input" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           {/* No asterisk on the read-only date of a one-day event: there is nothing to fill in. */}
-          <label htmlFor={fieldId("date")} className={labelClass(missing.date)}>Date{dates.length === 1 ? "" : <> <span aria-hidden="true">*</span></>}</label>
+          <label htmlFor={fieldId("date")} className={labelClass(missing.date)}>{t("fields.date")}{dates.length === 1 ? "" : <> <span aria-hidden="true">*</span></>}</label>
           {dates.length === 1 ? (
             <input id={fieldId("date")} type="text" readOnly value={fmtDate(dates[0])} className="input bg-gray-50 text-gray-700" />
           ) : (
             <select id={fieldId("date")} value={date} required aria-invalid={invalid("date") || undefined} aria-describedby={describedBy("date")} onChange={(e) => setDate(e.target.value)} className={fieldClass(missing.date)}>
-              <option value="">— choisir —</option>
+              <option value="">{t("fields.choose")}</option>
               {dates.map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}
             </select>
           )}
           {fieldMessage("date")}
         </div>
         <div>
-          <label htmlFor={`${id}-start`} className={labelClass(missing.startTime)}>Début <span aria-hidden="true">*</span></label>
+          <label htmlFor={`${id}-start`} className={labelClass(missing.startTime)}>{t("fields.start")} <span aria-hidden="true">*</span></label>
           <input
-            id={fieldId("startTime")} type="text" inputMode="numeric" placeholder="HH:MM" value={startTime} required
+            id={fieldId("startTime")} type="text" inputMode="numeric" placeholder={t("fields.time")} value={startTime} required
             aria-invalid={invalid("startTime") || undefined}
             aria-describedby={describedBy("startTime")}
             onChange={(e) => setStartTime(e.target.value)}
@@ -232,9 +234,9 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
           {fieldMessage("startTime")}
         </div>
         <div>
-          <label htmlFor={`${id}-end`} className={labelClass(missing.endTime)}>Fin <span aria-hidden="true">*</span></label>
+          <label htmlFor={`${id}-end`} className={labelClass(missing.endTime)}>{t("fields.end")} <span aria-hidden="true">*</span></label>
           <input
-            id={fieldId("endTime")} type="text" inputMode="numeric" placeholder="HH:MM" value={endTime} required
+            id={fieldId("endTime")} type="text" inputMode="numeric" placeholder={t("fields.time")} value={endTime} required
             aria-invalid={invalid("endTime") || undefined}
             aria-describedby={describedBy("endTime", `${id}-end-hint`)}
             onChange={(e) => setEndTime(e.target.value)}
@@ -242,60 +244,60 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
             className={fieldClass(missing.endTime)}
           />
           {fieldMessage("endTime")}
-          <p id={`${id}-end-hint`} className="text-[11px] text-gray-600 mt-1">Une fin plus petite que le début passe minuit (22:00 à 02:00).</p>
+          <p id={`${id}-end-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.midnightHint")}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label htmlFor={`${id}-slot`} className="block text-xs font-medium text-gray-600 mb-1">Durée d&apos;un créneau <span aria-hidden="true">*</span></label>
+          <label htmlFor={`${id}-slot`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.slot")} <span aria-hidden="true">*</span></label>
           <select id={`${id}-slot`} required value={SLOT_OPTIONS.includes(slotMinutes) ? slotMinutes : "custom"} onChange={(e) => { if (e.target.value !== "custom") setSlotMinutes(Number(e.target.value)) }} className="input">
             {SLOT_OPTIONS.map((m) => <option key={m} value={m}>{fmtDuration(m)}</option>)}
-            {!SLOT_OPTIONS.includes(slotMinutes) && <option value="custom">{slotMinutes} min</option>}
+            {!SLOT_OPTIONS.includes(slotMinutes) && <option value="custom">{t("fields.minutes", { count: slotMinutes })}</option>}
           </select>
         </div>
         <div>
-          <label htmlFor={`${id}-slot-min`} className="block text-xs font-medium text-gray-600 mb-1">Durée personnalisée (minutes)</label>
+          <label htmlFor={`${id}-slot-min`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.custom")}</label>
           <input
             id={`${id}-slot-min`} type="number" min={SERIES_MIN_SLOT_MINUTES} step={5} value={slotMinutes}
             aria-describedby={`${id}-slot-min-hint`}
             aria-invalid={slotMinutes < SERIES_MIN_SLOT_MINUTES ? true : undefined}
             onChange={(e) => setSlotMinutes(Number(e.target.value))} className="input"
           />
-          <p id={`${id}-slot-min-hint`} className="text-[11px] text-gray-600 mt-1">Même valeur que la durée choisie à gauche.</p>
+          <p id={`${id}-slot-min-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.customHint")}</p>
         </div>
         <div>
-          <label htmlFor={`${id}-break`} className="block text-xs font-medium text-gray-600 mb-1">Pause entre deux créneaux (min)</label>
+          <label htmlFor={`${id}-break`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.pause")}</label>
           <input id={`${id}-break`} type="number" min={0} max={SERIES_MAX_BREAK_MINUTES} step={5} value={breakMinutes} onChange={(e) => setBreakMinutes(Number(e.target.value))} className="input" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
         <div>
-          <label htmlFor={`${id}-capacity`} className="block text-xs font-medium text-gray-600 mb-1">Places par créneau <span aria-hidden="true">*</span></label>
+          <label htmlFor={`${id}-capacity`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.places")} <span aria-hidden="true">*</span></label>
           <input id={`${id}-capacity`} type="number" min={1} required value={capacity} aria-invalid={capacity < 1 ? true : undefined} aria-describedby={minimumInvalid ? `${id}-minimum-error` : undefined} onChange={(e) => setCapacity(Number(e.target.value))} className="input" />
         </div>
         <div>
-          <label htmlFor={`${id}-minimum`} className={`block text-xs font-medium mb-1 ${minimumInvalid ? "text-red-700" : "text-gray-600"}`}>Minimum par créneau (optionnel)</label>
+          <label htmlFor={`${id}-minimum`} className={`block text-xs font-medium mb-1 ${minimumInvalid ? "text-red-700" : "text-gray-600"}`}>{t("fields.minimum")}</label>
           <input
-            id={`${id}-minimum`} type="number" min={1} max={capacity || undefined} inputMode="numeric" placeholder="ex. 2" value={minimum}
+            id={`${id}-minimum`} type="number" min={1} max={capacity || undefined} inputMode="numeric" placeholder={t("fields.minimumExample")} value={minimum}
             aria-invalid={minimumInvalid || undefined}
             aria-describedby={minimumInvalid ? `${id}-minimum-error ${id}-minimum-hint` : `${id}-minimum-hint`}
             onChange={(e) => setMinimum(e.target.value)} className={`input ${minimumInvalid ? "!border-red-600" : ""}`}
           />
           {minimumInvalid && <p id={`${id}-minimum-error`} className="text-xs text-red-700 mt-1">{minimumProblem}</p>}
-          <p id={`${id}-minimum-hint`} className="text-[11px] text-gray-600 mt-1">Sous ce nombre de personnes, un créneau ne peut pas tourner. Vide : toutes les places.</p>
+          <p id={`${id}-minimum-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.minimumHint")}</p>
         </div>
         <div className="flex items-center gap-2 min-h-11">
           <input id={`${id}-waitlist`} type="checkbox" checked={waitlistEnabled} onChange={(e) => setWaitlistEnabled(e.target.checked)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-          <label htmlFor={`${id}-waitlist`} className="text-xs font-medium text-gray-600 select-none">Activer la liste d&apos;attente</label>
+          <label htmlFor={`${id}-waitlist`} className="text-xs font-medium text-gray-600 select-none">{t("fields.waitlist")}</label>
         </div>
         <div className="min-h-11">
           <div className="flex items-center gap-2">
             <input id={`${id}-approval`} type="checkbox" checked={requiresApproval} onChange={(e) => setRequiresApproval(e.target.checked)} aria-describedby={`${id}-approval-hint`} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-            <label htmlFor={`${id}-approval`} className="text-xs font-medium text-gray-600 select-none">Sur validation (chaque inscription est une demande à accepter ou refuser)</label>
+            <label htmlFor={`${id}-approval`} className="text-xs font-medium text-gray-600 select-none">{t("fields.onRequest")}</label>
           </div>
-          <p id={`${id}-approval-hint`} className="text-xs text-gray-600 mt-1 ml-6">Pour un poste sensible (conduite, caisse, sécurité). Une demande garde sa place jusqu&apos;à votre décision.</p>
+          <p id={`${id}-approval-hint`} className="text-xs text-gray-600 mt-1 ml-6">{t("fields.onRequestHint")}</p>
         </div>
       </div>
 
@@ -304,19 +306,19 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
       <div className="rounded-xl bg-gray-50 border border-gray-200 p-3 text-sm">
         <p id={summaryId} aria-live="polite" aria-atomic="true" className={!complete ? "text-gray-600" : problem ? "text-red-700" : "font-medium text-gray-800"}>
           {!complete
-            ? "Renseignez le poste, la date et les heures pour voir les créneaux."
-            : problem ?? `Aperçu : ${describeSeries(slots)}, ${capacity} personne${capacity > 1 ? "s" : ""} par créneau${minimumValue != null && !minimumProblem ? `, ${minimumValue} au minimum` : ""}.`}
+            ? t("fillIn")
+            : problem ?? t("summary", { slots: describeSeries(slots), count: capacity, minimum: minimumValue != null && !minimumProblem ? t("summaryMinimum", { count: minimumValue }) : "" })}
         </p>
         {/* Not live: the summary above is read at each keystroke, the sector would only repeat. */}
         {sectorLine && <p id={sectorLineId} className="mt-1 text-gray-700">{sectorLine}</p>}
         {slots.length > 0 && (
           <>
-            <ol aria-label="Créneaux qui seront créés" className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-gray-700 tabular-nums">
+            <ol aria-label={t("preview")} className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-gray-700 tabular-nums">
               {slots.map((s, i) => (
                 <li key={i}>
                   <span aria-hidden="true">{fmtRange(s.startTime, s.endTime)}</span>
                   <span className="sr-only">{spokenTimeRange(s.startTime, s.endTime)}</span>
-                  {s.date !== date && <span className="text-xs text-gray-600"> (lendemain)</span>}
+                  {s.date !== date && <span className="text-xs text-gray-600"> {t("nextDay")}</span>}
                 </li>
               ))}
             </ol>
@@ -329,17 +331,17 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
       {attempted && !complete && (
         <p className="text-xs text-red-700">{missingFieldsSummary(missingFields)}</p>
       )}
-      {mismatchInvalid && <p className="text-xs text-red-700">À corriger : le secteur du poste.</p>}
+      {mismatchInvalid && <p className="text-xs text-red-700">{t("fixSector")}</p>}
 
       <div className="flex gap-3">
         <button
           type="button" onClick={handleCreate} aria-disabled={saving || undefined} aria-describedby={sectorLine ? `${summaryId} ${sectorLineId}` : summaryId}
           className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {saving ? "Création…" : slots.length > 0 ? `Créer ${slots.length} créneau${slots.length > 1 ? "x" : ""}` : "Créer les créneaux"}
+          {saving ? t("creating") : slots.length > 0 ? t("create", { count: slots.length }) : t("createNone")}
         </button>
         <button type="button" onClick={onClose} className="text-gray-600 px-3 py-2 text-sm hover:text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          Annuler
+          {t("cancel")}
         </button>
       </div>
     </section>

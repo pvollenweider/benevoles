@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useState, useId, useRef, useEffect } from "react"
 import { removeLeaderRecap } from "@/lib/action-recap"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
@@ -34,17 +35,19 @@ export type RegisteredVolunteer = {
 }
 
 function InactiveBadge() {
+  const t = useTranslations("sectorLeaders")
   return (
     <span className="text-xs font-medium rounded-full px-2 py-0.5 bg-gray-100 text-gray-600">
-      <span className="sr-only">, </span>Créneaux tous annulés
+      {t.rich("allCancelled", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
     </span>
   )
 }
 
 function DeletedPosteHint({ id }: { id: string }) {
+  const t = useTranslations("sectorLeaders")
   return (
     <p id={id} className="text-xs text-gray-600 -mt-1 mb-2">
-      Ce poste a été supprimé, ou tous ses créneaux annulés. Ses responsables ne sont pas repris si vous dupliquez l&apos;événement ; un nouveau créneau de ce poste leur rend leur poste.
+      {t("posteGone")}
     </p>
   )
 }
@@ -68,6 +71,7 @@ export default function SectorLeadersManager({
    */
   sectors?: { list: LeaderSectorOption[]; canAdd: boolean }
 }) {
+  const t = useTranslations("sectorLeaders")
   const [leaders, setLeaders] = useState(initialLeaders)
   const [announcement, setAnnouncement] = useState("")
   const [showForm, setShowForm] = useState(false)
@@ -142,10 +146,10 @@ export default function SectorLeadersManager({
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault()
-    if (sectorMode && !sectorId) { fail("Choisissez le secteur.", "sector", sectorSelectRef.current); return }
-    if (!sectorMode && !roleName.trim()) { fail("Indiquez le poste.", "role", roleInputRef.current); return }
-    if (!name.trim()) { fail("Indiquez le nom.", "name", document.getElementById(nameId)); return }
-    if (!looksLikeEmail(email.trim())) { fail("Indiquez une adresse email complète.", "email", document.getElementById(emailId)); return }
+    if (sectorMode && !sectorId) { fail(t("errors.sector"), "sector", sectorSelectRef.current); return }
+    if (!sectorMode && !roleName.trim()) { fail(t("errors.poste"), "role", roleInputRef.current); return }
+    if (!name.trim()) { fail(t("errors.name"), "name", document.getElementById(nameId)); return }
+    if (!looksLikeEmail(email.trim())) { fail(t("errors.email"), "email", document.getElementById(emailId)); return }
     const outcome = await submit<SectorLeaderRow>(() => fetch(`/api/admin/events/${eventId}/sector-leaders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -155,7 +159,7 @@ export default function SectorLeadersManager({
     }), { silent: true })
     if (!outcome.ok) {
       // A refused sector (archived meanwhile, organisation unavailable) points to the sector field.
-      if (sectorMode && (outcome.status === 403 || outcome.status === 404 || (outcome.status === 409 && !outcome.error.startsWith("Cette personne")))) {
+      if (sectorMode && (outcome.status === 403 || outcome.status === 404 || (outcome.status === 409 && !outcome.error.startsWith(t("errors.thisPerson"))))) {
         fail(outcome.error, "sector", sectorSelectRef.current)
         return
       }
@@ -185,7 +189,7 @@ export default function SectorLeadersManager({
       const res = await fetch(`/api/admin/events/${eventId}/sector-leaders/${leader.id}`, { method: "DELETE" })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setOutcome({ kind: "error", text: typeof data?.error === "string" ? data.error : "Le retrait n'a pas abouti. Réessayez." })
+        setOutcome({ kind: "error", text: typeof data?.error === "string" ? data.error : t("remove.failed") })
         return
       }
       setLeaders((prev) => prev.filter((l) => l.id !== leader.id))
@@ -193,7 +197,7 @@ export default function SectorLeadersManager({
         ? leaderRemovedAnnouncement(leader.name, sectorById.get(leader.sectorId)?.name ?? "", "sector")
         : leaderRemovedAnnouncement(leader.name, leader.roleName ?? "") })
     } catch {
-      setOutcome({ kind: "error", text: "Connexion impossible : le retrait n'a pas été fait. Réessayez." })
+      setOutcome({ kind: "error", text: t("remove.offline") })
     } finally {
       setRemoving(false)
       setPendingRemove(null)
@@ -228,11 +232,11 @@ export default function SectorLeadersManager({
         </div>
         <button
           onClick={() => handleRemove(leader)}
-          aria-label={`Retirer ${leader.name} des responsables ${of}`}
+          aria-label={t("remove.person", { name: leader.name, of })}
           aria-describedby={describedBy}
           className="text-xs text-red-600 px-3 py-1.5 rounded-full hover:bg-red-50 transition-colors flex-shrink-0"
         >
-          Retirer
+          {t("remove.button")}
         </button>
       </li>
     )
@@ -255,7 +259,7 @@ export default function SectorLeadersManager({
 
       <div className={`flex items-center justify-between${sectors ? " flex-wrap gap-2" : ""}`}>
         <p className="text-sm text-gray-500">
-          {leaders.length === 0 ? "Aucun responsable pour l'instant." : `${leaders.length} responsable${leaders.length > 1 ? "s" : ""}${ofDeletedPoste > 0 ? `, dont ${ofDeletedPoste} sur un poste aux créneaux tous annulés` : ""}${ofArchivedSector > 0 ? `${ofDeletedPoste > 0 ? " et" : ", dont"} ${ofArchivedSector} sur un secteur archivé` : ""}`}
+          {leaders.length === 0 ? t("none") : t(`count.${ofDeletedPoste > 0 ? (ofArchivedSector > 0 ? "both" : "deleted") : ofArchivedSector > 0 ? "archived" : "all"}`, { count: leaders.length, deleted: ofDeletedPoste, archived: ofArchivedSector })}
         </p>
         {!showForm && (
           <button
@@ -263,7 +267,7 @@ export default function SectorLeadersManager({
             onClick={() => setShowForm(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-700 transition-colors"
           >
-            + Ajouter un responsable
+            {t("add")}
           </button>
         )}
       </div>
@@ -272,9 +276,9 @@ export default function SectorLeadersManager({
         <form onSubmit={handleAdd} noValidate className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
           {offerScope && (
             <fieldset>
-              <legend className="block text-sm text-gray-700 mb-1">Responsable de</legend>
+              <legend className="block text-sm text-gray-700 mb-1">{t("scope.title")}</legend>
               <div className="flex flex-wrap gap-x-4">
-                {([["sector", "Tout un secteur"], ["poste", "Un poste précis"]] as const).map(([value, label]) => (
+                {([["sector", t("scope.sector")], ["poste", t("scope.poste")]] as const).map(([value, label]) => (
                   <label key={value} className="inline-flex items-center gap-2 min-h-11 text-sm text-gray-800">
                     <input
                       ref={value === scopeKind ? scopeRadioRef : undefined}
@@ -294,13 +298,13 @@ export default function SectorLeadersManager({
           {sectors && !offerScope && (
             <p id={noScopeHintId} className="text-xs text-gray-600">
               {sectors.canAdd
-                ? `Pour confier tout un secteur à un responsable, créez d'abord un secteur dans « ${MANAGE_SECTORS_POSTES_LABEL} ».`
-                : "Confier tout un secteur à un responsable demande un événement qui utilise des secteurs."}
+                ? t("scope.createSector", { panel: MANAGE_SECTORS_POSTES_LABEL })
+                : t("scope.needsSectors")}
             </p>
           )}
           {registeredVolunteers.length > 0 && (
             <div>
-              <label htmlFor={pickId} className="block text-sm text-gray-700 mb-1">Depuis les inscrits (optionnel)</label>
+              <label htmlFor={pickId} className="block text-sm text-gray-700 mb-1">{t("fromRegistered.label")}</label>
               <select
                 id={pickId}
                 aria-describedby={pickHintId}
@@ -311,17 +315,17 @@ export default function SectorLeadersManager({
                 }}
                 className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm bg-white"
               >
-                <option value="">Choisir parmi les bénévoles inscrits…</option>
+                <option value="">{t("fromRegistered.choose")}</option>
                 {registeredVolunteers.map((v) => (
                   <option key={v.id} value={v.id}>{v.name} ({v.roleNames.join(", ")})</option>
                 ))}
               </select>
-              <p id={pickHintId} className="text-xs text-gray-600 mt-1">{sectorMode ? <>Remplit le nom et l&apos;email ci-dessous ; vous pouvez les modifier avant l&apos;ajout.</> : <>Remplit le nom, l&apos;email et le poste ci-dessous ; vous pouvez les modifier avant l&apos;ajout.</>}</p>
+              <p id={pickHintId} className="text-xs text-gray-600 mt-1">{sectorMode ? <>{t("fromRegistered.hintSector")}</> : <>{t("fromRegistered.hintPoste")}</>}</p>
             </div>
           )}
           {sectorMode ? (
           <div>
-            <label htmlFor={sectorFieldId} className="block text-sm text-gray-700 mb-1">Secteur <span aria-hidden="true">*</span></label>
+            <label htmlFor={sectorFieldId} className="block text-sm text-gray-700 mb-1">{t("fields.sector")} <span aria-hidden="true">*</span></label>
             <select
               ref={sectorSelectRef}
               id={sectorFieldId}
@@ -332,13 +336,13 @@ export default function SectorLeadersManager({
               required
               className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm bg-white"
             >
-              <option value="">Choisir un secteur…</option>
+              <option value="">{t("fields.chooseSector")}</option>
               {activeSectors.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
           ) : (
           <div>
-            <label htmlFor={roleId} className="block text-sm text-gray-700 mb-1">Poste <span aria-hidden="true">*</span></label>
+            <label htmlFor={roleId} className="block text-sm text-gray-700 mb-1">{t("fields.poste")} <span aria-hidden="true">*</span></label>
             <input
               ref={roleInputRef}
               id={roleId}
@@ -350,7 +354,7 @@ export default function SectorLeadersManager({
               onChange={(e) => setRoleName(e.target.value)}
               required
               maxLength={100}
-              placeholder="ex. Bar"
+              placeholder={t("fields.posteExample")}
               className="w-full border border-gray-500 rounded-lg px-3 py-1.5 text-sm"
             />
             <datalist id={`${roleId}-options`}>
@@ -359,7 +363,7 @@ export default function SectorLeadersManager({
           </div>
           )}
           <div>
-            <label htmlFor={nameId} className="block text-sm text-gray-700 mb-1">Nom <span aria-hidden="true">*</span></label>
+            <label htmlFor={nameId} className="block text-sm text-gray-700 mb-1">{t("fields.name")} <span aria-hidden="true">*</span></label>
             <input
               id={nameId}
               aria-invalid={isInvalid("name")}
@@ -373,7 +377,7 @@ export default function SectorLeadersManager({
             />
           </div>
           <div>
-            <label htmlFor={emailId} className="block text-sm text-gray-700 mb-1">Email <span aria-hidden="true">*</span></label>
+            <label htmlFor={emailId} className="block text-sm text-gray-700 mb-1">{t("fields.email")} <span aria-hidden="true">*</span></label>
             <input
               id={emailId}
               aria-invalid={isInvalid("email")}
@@ -388,14 +392,14 @@ export default function SectorLeadersManager({
           <FormStatus error={error} errorId={errorId} quiet={quiet} alertShown={alertShown} />
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={closeForm} className="text-sm text-gray-600 px-4 py-2 rounded-full hover:bg-gray-50 transition-colors">
-              Annuler
+              {t("cancel")}
             </button>
             <button
               type="submit"
               aria-disabled={saving || undefined}
               className="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-700 aria-disabled:opacity-80 aria-disabled:cursor-wait transition-colors"
             >
-              {saving ? "Envoi…" : "Ajouter et envoyer le lien"}
+              {saving ? t("sending") : t("send")}
             </button>
           </div>
         </form>
@@ -443,29 +447,29 @@ export default function SectorLeadersManager({
                     {groupName}
                     {archived && (
                       <span className="text-xs font-medium rounded-full px-2 py-0.5 bg-gray-100 text-gray-600">
-                        <span className="sr-only">, </span>Secteur archivé
+                        {t.rich("sectorArchived", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
                       </span>
                     )}
                   </h2>
                   {group.sector && (archived ? (
                     <p id={hintId} className="text-xs text-gray-600 mt-0.5">
-                      Ce secteur est archivé : ses responsables ne voient plus aucun poste et ne sont pas repris si vous dupliquez l&apos;événement. Rétablir le secteur puis y placer des postes leur rend leur accès.
+                      {t("sectorArchivedHint")}
                     </p>
                   ) : (
                     <p className="text-xs text-gray-600 mt-0.5 break-words">
-                      {group.sector.postes.length > 0 ? `Postes : ${group.sector.postes.join(", ")}` : "Aucun poste dans ce secteur pour l'instant."}
+                      {group.sector.postes.length > 0 ? t("postes", { names: group.sector.postes.join(", ") }) : t("noPoste")}
                     </p>
                   ))}
                 </div>
                 {group.sector && (
                   <div>
-                    <h3 id={`${headingId}-all`} className="text-xs font-medium text-gray-700 mb-1">Responsable de secteur</h3>
+                    <h3 id={`${headingId}-all`} className="text-xs font-medium text-gray-700 mb-1">{t("ofSector")}</h3>
                     {sectorLeadersHere.length > 0 ? (
                       <ul className="space-y-2" role="list" aria-labelledby={`${headingId}-all`}>
-                        {sectorLeadersHere.map((leader) => leaderItem(leader, `du secteur ${groupName}`, archived ? hintId : undefined))}
+                        {sectorLeadersHere.map((leader) => leaderItem(leader, t("ofSectorName", { name: groupName }), archived ? hintId : undefined))}
                       </ul>
                     ) : (
-                      <p className="text-xs text-gray-600">Personne pour tout le secteur.</p>
+                      <p className="text-xs text-gray-600">{t("nobody")}</p>
                     )}
                   </div>
                 )}
@@ -476,12 +480,12 @@ export default function SectorLeadersManager({
                   return (
                     <div key={j}>
                       <h3 id={posteHeadingId} className="text-xs font-medium text-gray-700 mb-1 flex flex-wrap items-center gap-2 break-words">
-                        <span>Responsable de poste<span aria-hidden="true"> · </span><span className="sr-only">, </span>{poste.roleName}</span>
+                        <span>{t("ofPoste")}<span aria-hidden="true"> · </span><span className="sr-only">, </span>{poste.roleName}</span>
                         {inactive && <InactiveBadge />}
                       </h3>
                       {inactive && <DeletedPosteHint id={posteHintId} />}
                       <ul className="space-y-2" role="list" aria-labelledby={posteHeadingId}>
-                        {poste.leaders.map((leader) => leaderItem(leader, `du poste ${poste.roleName}`, inactive ? posteHintId : undefined))}
+                        {poste.leaders.map((leader) => leaderItem(leader, t("ofPosteName", { name: poste.roleName }), inactive ? posteHintId : undefined))}
                       </ul>
                     </div>
                   )

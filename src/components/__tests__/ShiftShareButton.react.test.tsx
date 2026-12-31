@@ -3,10 +3,9 @@
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor, within } from "@/i18n/testing-render"
 
 import ShiftShareButton from "../admin/ShiftShareButton"
-import { COPIED } from "../admin/EventShareLink"
 
 // « Partager ce créneau » (#1386): the admin panel's labels, copy, share, checkbox and counter.
 
@@ -67,7 +66,7 @@ describe("ShiftShareButton", () => {
     setNavigator({ clipboard: { writeText } })
     const dialog = await openPanel(vi.fn().mockResolvedValue(new Response(JSON.stringify(LINK), { status: 201 })))
     fireEvent.click(within(dialog).getByRole("button", { name: "Copier le lien" }))
-    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent(COPIED))
+    await waitFor(() => expect(within(dialog).getByRole("status")).toHaveTextContent("Lien copié."))
     expect(writeText).toHaveBeenCalledWith(LINK.url)
   })
 

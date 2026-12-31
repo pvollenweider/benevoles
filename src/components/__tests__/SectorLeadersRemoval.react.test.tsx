@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react"
+import { render, screen, fireEvent, cleanup, waitFor } from "@/i18n/testing-render"
 import SectorLeadersManager from "../admin/SectorLeadersManager"
 
 // The outcome of removing a sector leader, in words a screen reader reads naturally (#574).

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { requestJson } from "@/lib/use-submit"
@@ -34,27 +35,10 @@ const LIVE_SUMMARY_DELAY_MS = 500
 
 type Field = "roleName" | "from" | "until" | "weekdays" | "monthWeeks" | "startTime" | "endTime" | "capacity"
 const REQUIRED: readonly Field[] = ["roleName", "from", "until", "weekdays", "monthWeeks", "startTime", "endTime", "capacity"]
-const FIELD_ERRORS: Record<Field, string> = {
-  roleName: "Indiquez le poste.",
-  from: "Choisissez la date de début.",
-  until: "Choisissez la date de fin.",
-  weekdays: "Choisissez au moins un jour de la semaine.",
-  monthWeeks: "Choisissez au moins une semaine du mois : 1er, 2e, 3e, 4e ou dernier.",
-  startTime: "Indiquez l'heure de début au format HH:MM (par exemple 14:00).",
-  endTime: "Indiquez l'heure de fin au format HH:MM (par exemple 18:00).",
-  capacity: "Indiquez au moins une personne par créneau.",
-}
-const FIELD_NOUNS: Record<Field, string> = {
-  roleName: "le poste", from: "la date de début", until: "la date de fin", weekdays: "les jours", monthWeeks: "les semaines du mois", startTime: "l'heure de début", endTime: "l'heure de fin", capacity: "le nombre de personnes",
-}
 
 /** The three rhythms of a rule (#1920): every week, every other week, some weeks of the month. */
 type Rhythm = "weekly" | "biweekly" | "monthly"
-const RHYTHMS: { value: Rhythm; label: string }[] = [
-  { value: "weekly", label: "Chaque semaine" },
-  { value: "biweekly", label: "Une semaine sur deux" },
-  { value: "monthly", label: "Certains jours du mois" },
-]
+const RHYTHMS: readonly Rhythm[] = ["weekly", "biweekly", "monthly"]
 
 /** Long weekday, never « ven. »: an abbreviation is read letter by letter by screen readers. */
 const fmtDay = (iso: string) =>
@@ -80,6 +64,7 @@ type Props = {
  * generator as the API (src/lib/shift-recurrence.ts).
  */
 export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, eventEnd, defaultHolidays, existingShifts, onCreated, onClose, sectors = null }: Props) {
+  const t = useTranslations("shiftRepeat")
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [roleName, setRoleName] = useState("")
@@ -155,10 +140,10 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   function addClosure() {
     if (!closureDraft) return
     if (closures.includes(closureDraft)) {
-      setClosureNote(`La fermeture du ${fmtDay(closureDraft)} est déjà dans la liste.`)
+      setClosureNote(t("closures.already", { date: fmtDay(closureDraft) }))
     } else {
       setClosures((prev) => [...prev, closureDraft].sort(compareCodeUnits))
-      setClosureNote(`Fermeture du ${fmtDay(closureDraft)} ajoutée.`)
+      setClosureNote(t("closures.added", { date: fmtDay(closureDraft) }))
     }
     setClosureDraft("")
     closureInputRef.current?.focus()
@@ -166,7 +151,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
 
   function removeClosure(date: string) {
     setClosures((prev) => prev.filter((d) => d !== date))
-    setClosureNote(`Fermeture du ${fmtDay(date)} retirée.`)
+    setClosureNote(t("closures.removed", { date: fmtDay(date) }))
     closureInputRef.current?.focus()
   }
 
@@ -216,7 +201,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
         waitlistEnabled, requiresApproval, displayOrder: resolveNewShiftDisplayOrder(existingShifts, sentRole, 0),
         ...(sector.send ? { sectorId: sector.sectorId } : {}),
       }),
-    }), "Erreur lors de la création.")
+    }), t("createFailed"))
     setSaving(false)
     if (!outcome.ok) { setError(outcome.error); return }
     onCreated(outcome.data.shifts.map((s) => ({ ...s, date: s.date.split("T")[0], registrationCount: 0 })), outcome.data.rule)
@@ -227,7 +212,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const flagged = (f: Field) => attempted && (missing[f] || issue?.field === f)
   const invalid = (f: Field) => attempted && missing[f]
   const errorIdOf = (f: Field) => `${fieldId(f)}-error`
-  const fieldMessage = (f: Field) => invalid(f) ? <p id={errorIdOf(f)} className="text-xs text-red-700 mt-1">{FIELD_ERRORS[f]}</p> : null
+  const fieldMessage = (f: Field) => invalid(f) ? <p id={errorIdOf(f)} className="text-xs text-red-700 mt-1">{t(`errors.${f}`)}</p> : null
   const describedBy = (f: Field, ...others: string[]) => [...others, ...(invalid(f) ? [errorIdOf(f)] : [])].join(" ") || undefined
   const fieldClass = (f: Field) => `input ${invalid(f) ? "!border-red-600" : ""}`
   const labelClass = (f: Field) => `block text-xs font-medium mb-1 ${invalid(f) ? "text-red-700" : "text-gray-600"}`
@@ -238,13 +223,18 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
   const skippedCount = preview?.skipped.length ?? 0
   const people = Number(capacity) || 0
   const mismatchInvalid = attempted && !!sector.mismatch
-  const mismatchText = sector.message ? `${sector.message}${mismatchInvalid ? " Choisissez ce secteur, ou un autre nom de poste." : ""}` : null
+  const mismatchText = sector.message ? `${sector.message}${mismatchInvalid ? t("chooseSector") : ""}` : null
   // Where the shifts go, in the summary the create button is described by.
-  const inSector = sector.shown ? `, dans « ${sector.sectorName ?? NO_SECTOR_LABEL} »` : ""
+  const inSector = sector.shown ? t("inSector", { sector: sector.sectorName ?? NO_SECTOR_LABEL }) : ""
 
   const summary = !complete
-    ? "Renseignez le poste, la période, les jours et les heures pour voir les dates."
-    : problem ?? `Aperçu : ${describeWeekdays(weekdays, everyWeeks, monthWeeks)} de ${startTime} à ${endTime}, ${days.length} date${days.length > 1 ? "s" : ""}, ${shiftCount} créneau${shiftCount > 1 ? "x" : ""}${slotChoice !== WHOLE_RANGE ? ` de ${fmtDuration(slotChoice)}` : ""}, ${people} personne${people > 1 ? "s" : ""} par créneau${skippedCount > 0 ? `, ${skippedCount} date${skippedCount > 1 ? "s" : ""} exclue${skippedCount > 1 ? "s" : ""}` : ""}${inSector}.`
+    ? t("fillIn")
+    : problem ?? t("preview.summary", {
+      days: describeWeekdays(weekdays, everyWeeks, monthWeeks), start: startTime, end: endTime, dates: days.length, count: shiftCount, people,
+      slot: slotChoice !== WHOLE_RANGE ? t("preview.slot", { duration: fmtDuration(slotChoice) }) : "",
+      excluded: skippedCount > 0 ? t("preview.without", { count: skippedCount }) : "",
+      sector: inSector,
+    })
 
   // The visible summary follows each keystroke; the announced one waits for a pause.
   useEffect(() => {
@@ -256,11 +246,11 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
     <section id={panelId} aria-labelledby={`${id}-title`} className="bg-white rounded-2xl border border-blue-200 p-5 space-y-4">
       <div>
         <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="font-semibold text-gray-800 focus:outline-none">
-          Répéter un créneau
+          {t("title")}
         </h2>
         <p className="text-xs text-gray-600 mt-0.5">
-          Pour une permanence qui revient (chaque mercredi après-midi, le 2e samedi du mois…) : décrivez-la une fois, toutes les dates de la période sont créées, jours fériés et fermetures exclus. Chaque date reste modifiable ensuite.
-          <span aria-hidden="true">{" "}Les champs marqués d&apos;un astérisque (*) sont obligatoires.</span>
+          {t("intro")}
+          <span aria-hidden="true">{" "}{t("required")}</span>
         </p>
       </div>
 
@@ -274,8 +264,8 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor={fieldId("roleName")} className={labelClass("roleName")}>Poste <span aria-hidden="true">*</span></label>
-          <input id={fieldId("roleName")} type="text" list={`${id}-roles`} value={roleName} required aria-invalid={invalid("roleName") || mismatchInvalid || undefined} aria-describedby={describedBy("roleName", ...(poste ? [hintId] : []), ...(newPosteHint ? [newPosteHintId] : []))} onChange={(e) => { setRoleName(e.target.value); sector.followPoste(e.target.value); setHintQuiet(false) }} placeholder="ex. Accueil" className={`${fieldClass("roleName")} ${mismatchInvalid ? "!border-red-600" : ""}`} />
+          <label htmlFor={fieldId("roleName")} className={labelClass("roleName")}>{t("fields.poste")} <span aria-hidden="true">*</span></label>
+          <input id={fieldId("roleName")} type="text" list={`${id}-roles`} value={roleName} required aria-invalid={invalid("roleName") || mismatchInvalid || undefined} aria-describedby={describedBy("roleName", ...(poste ? [hintId] : []), ...(newPosteHint ? [newPosteHintId] : []))} onChange={(e) => { setRoleName(e.target.value); sector.followPoste(e.target.value); setHintQuiet(false) }} placeholder={t("fields.posteExample")} className={`${fieldClass("roleName")} ${mismatchInvalid ? "!border-red-600" : ""}`} />
           {fieldMessage("roleName")}
           <PosteHint id={hintId} poste={poste} message={mismatchText} invalid={mismatchInvalid} quiet={hintQuiet} />
           {sector.mismatch && (
@@ -287,27 +277,27 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
           <datalist id={`${id}-roles`}>{sector.suggestions.map((r) => <option key={r} value={r} />)}</datalist>
         </div>
         <div>
-          <label htmlFor={`${id}-label`} className="block text-xs font-medium text-gray-600 mb-1">Libellé</label>
-          <input id={`${id}-label`} type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={poste ?? (roleName || "ex. Permanence du mercredi")} className="input" />
+          <label htmlFor={`${id}-label`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.label")}</label>
+          <input id={`${id}-label`} type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder={poste ?? (roleName || t("fields.labelExample"))} className="input" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor={fieldId("from")} className={labelClass("from")}>Du <span aria-hidden="true">*</span></label>
+          <label htmlFor={fieldId("from")} className={labelClass("from")}>{t("fields.from")} <span aria-hidden="true">*</span></label>
           <input id={fieldId("from")} type="date" min={eventStart} max={eventEnd} value={from} required aria-invalid={flagged("from") || undefined} aria-describedby={describedBy("from", ...(flagged("from") && issue?.field === "from" ? [problemId] : []))} onChange={(e) => setFrom(e.target.value)} className={fieldClass("from")} />
           {fieldMessage("from")}
         </div>
         <div>
-          <label htmlFor={fieldId("until")} className={labelClass("until")}>Au <span aria-hidden="true">*</span></label>
+          <label htmlFor={fieldId("until")} className={labelClass("until")}>{t("fields.until")} <span aria-hidden="true">*</span></label>
           <input id={fieldId("until")} type="date" min={eventStart} max={eventEnd} value={until} required aria-invalid={flagged("until") || undefined} aria-describedby={describedBy("until", `${id}-period-hint`, ...(flagged("until") && issue?.field === "until" ? [problemId] : []))} onChange={(e) => setUntil(e.target.value)} className={fieldClass("until")} />
           {fieldMessage("until")}
-          <p id={`${id}-period-hint`} className="text-[11px] text-gray-600 mt-1">Dans la période de l&apos;événement : pour une saison, allongez d&apos;abord les dates de l&apos;événement.</p>
+          <p id={`${id}-period-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.periodHint")}</p>
         </div>
       </div>
 
       <fieldset aria-describedby={invalid("weekdays") ? errorIdOf("weekdays") : undefined}>
-        <legend className={labelClass("weekdays")}>Jours <span aria-hidden="true">*</span><span className="sr-only"> (au moins un choix)</span></legend>
+        <legend className={labelClass("weekdays")}>{t("fields.days")} <span aria-hidden="true">*</span><span className="sr-only"> {t("fields.atLeastOne")}</span></legend>
         <div className="flex flex-wrap gap-2">
           {WEEKDAYS.map((w) => (
             <label key={w.value} htmlFor={`${id}-wd-${w.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
@@ -320,12 +310,12 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
       </fieldset>
 
       <fieldset>
-        <legend className="block text-xs font-medium text-gray-600 mb-1">Rythme</legend>
+        <legend className="block text-xs font-medium text-gray-600 mb-1">{t("fields.rhythm")}</legend>
         <div className="flex flex-wrap gap-x-4">
           {RHYTHMS.map((r) => (
-            <label key={r.value} htmlFor={`${id}-rhythm-${r.value}`} className="inline-flex items-center gap-2 min-h-11 text-sm text-gray-800">
-              <input id={`${id}-rhythm-${r.value}`} type="radio" name={`${id}-rhythm`} checked={rhythm === r.value} onChange={() => setRhythm(r.value)} className="h-4 w-4 border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-              {r.label}
+            <label key={r} htmlFor={`${id}-rhythm-${r}`} className="inline-flex items-center gap-2 min-h-11 text-sm text-gray-800">
+              <input id={`${id}-rhythm-${r}`} type="radio" name={`${id}-rhythm`} checked={rhythm === r} onChange={() => setRhythm(r)} className="h-4 w-4 border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
+              {t(`rhythms.${r}`)}
             </label>
           ))}
         </div>
@@ -333,70 +323,70 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
 
       {monthly && (
         <fieldset aria-describedby={[`${id}-mw-hint`, ...(invalid("monthWeeks") ? [errorIdOf("monthWeeks")] : [])].join(" ")}>
-          <legend className={labelClass("monthWeeks")}>Dans le mois <span aria-hidden="true">*</span><span className="sr-only"> (au moins un choix)</span></legend>
+          <legend className={labelClass("monthWeeks")}>{t("fields.monthWeeks")} <span aria-hidden="true">*</span><span className="sr-only"> {t("fields.atLeastOne")}</span></legend>
           <div className="flex flex-wrap gap-2">
             {MONTH_WEEKS.map((m) => (
               <label key={m.value} htmlFor={`${id}-mw-${m.value === -1 ? "last" : m.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
                 <input id={`${id}-mw-${m.value === -1 ? "last" : m.value}`} type="checkbox" checked={monthWeeksChoice.includes(m.value)} aria-invalid={invalid("monthWeeks") || undefined} aria-describedby={invalid("monthWeeks") ? errorIdOf("monthWeeks") : undefined} onChange={() => toggleMonthWeek(m.value)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-                {m.label}{" "}<span className="sr-only">du mois</span>
+                {m.label}{" "}<span className="sr-only">{t("fields.ofMonth")}</span>
               </label>
             ))}
           </div>
-          <p id={`${id}-mw-hint`} className="text-[11px] text-gray-600 mt-1">Dernier : le dernier du mois, qu&apos;il y en ait 4 ou 5.</p>
+          <p id={`${id}-mw-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.lastHint")}</p>
           {fieldMessage("monthWeeks")}
         </fieldset>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label htmlFor={fieldId("startTime")} className={labelClass("startTime")}>Début <span aria-hidden="true">*</span></label>
-          <input id={fieldId("startTime")} type="text" inputMode="numeric" placeholder="HH:MM" value={startTime} required aria-invalid={flagged("startTime") || undefined} aria-describedby={describedBy("startTime", timeHintId, ...(issue?.field === "startTime" && attempted ? [problemId] : []))} onChange={(e) => setStartTime(e.target.value)} onBlur={(e) => setStartTime(normalizeTime(e.target.value))} className={fieldClass("startTime")} />
+          <label htmlFor={fieldId("startTime")} className={labelClass("startTime")}>{t("fields.start")} <span aria-hidden="true">*</span></label>
+          <input id={fieldId("startTime")} type="text" inputMode="numeric" placeholder={t("fields.time")} value={startTime} required aria-invalid={flagged("startTime") || undefined} aria-describedby={describedBy("startTime", timeHintId, ...(issue?.field === "startTime" && attempted ? [problemId] : []))} onChange={(e) => setStartTime(e.target.value)} onBlur={(e) => setStartTime(normalizeTime(e.target.value))} className={fieldClass("startTime")} />
           {fieldMessage("startTime")}
         </div>
         <div>
-          <label htmlFor={fieldId("endTime")} className={labelClass("endTime")}>Fin <span aria-hidden="true">*</span></label>
-          <input id={fieldId("endTime")} type="text" inputMode="numeric" placeholder="HH:MM" value={endTime} required aria-invalid={invalid("endTime") || undefined} aria-describedby={describedBy("endTime", timeHintId)} onChange={(e) => setEndTime(e.target.value)} onBlur={(e) => setEndTime(normalizeTime(e.target.value))} className={fieldClass("endTime")} />
+          <label htmlFor={fieldId("endTime")} className={labelClass("endTime")}>{t("fields.end")} <span aria-hidden="true">*</span></label>
+          <input id={fieldId("endTime")} type="text" inputMode="numeric" placeholder={t("fields.time")} value={endTime} required aria-invalid={invalid("endTime") || undefined} aria-describedby={describedBy("endTime", timeHintId)} onChange={(e) => setEndTime(e.target.value)} onBlur={(e) => setEndTime(normalizeTime(e.target.value))} className={fieldClass("endTime")} />
           {fieldMessage("endTime")}
         </div>
-        <p id={timeHintId} className="sm:col-span-3 -mt-2 text-[11px] text-gray-600 sm:order-last">Format HH:MM, par exemple 14:00.</p>
+        <p id={timeHintId} className="sm:col-span-3 -mt-2 text-[11px] text-gray-600 sm:order-last">{t("fields.timeHint")}</p>
         <div>
-          <label htmlFor={`${id}-slot`} className="block text-xs font-medium text-gray-600 mb-1">Découpage</label>
+          <label htmlFor={`${id}-slot`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.slot")}</label>
           <select id={`${id}-slot`} value={slotChoice} onChange={(e) => setSlotChoice(Number(e.target.value))} className="input">
-            {SLOT_OPTIONS.map((m) => <option key={m} value={m}>{m === WHOLE_RANGE ? "Un créneau sur toute la plage" : `Créneaux de ${fmtDuration(m)}`}</option>)}
+            {SLOT_OPTIONS.map((m) => <option key={m} value={m}>{m === WHOLE_RANGE ? t("fields.slotWhole") : t("fields.slotOf", { duration: fmtDuration(m) })}</option>)}
           </select>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor={fieldId("capacity")} className={labelClass("capacity")}>Places par créneau <span aria-hidden="true">*</span></label>
+          <label htmlFor={fieldId("capacity")} className={labelClass("capacity")}>{t("fields.places")} <span aria-hidden="true">*</span></label>
           <input id={fieldId("capacity")} type="number" min={1} required value={capacity} aria-invalid={invalid("capacity") || undefined} aria-describedby={describedBy("capacity")} onChange={(e) => setCapacity(e.target.value === "" ? "" : Number(e.target.value))} className={fieldClass("capacity")} />
           {fieldMessage("capacity")}
         </div>
         <div>
-          <label htmlFor={`${id}-holidays`} className="block text-xs font-medium text-gray-600 mb-1">Jours fériés exclus</label>
+          <label htmlFor={`${id}-holidays`} className="block text-xs font-medium text-gray-600 mb-1">{t("fields.holidays")}</label>
           <select id={`${id}-holidays`} value={holidays} aria-describedby={`${id}-holidays-hint`} onChange={(e) => setHolidays(e.target.value as HolidayCalendar)} className="input">
             {HOLIDAY_CALENDARS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
-          <p id={`${id}-holidays-hint`} className="text-[11px] text-gray-600 mt-1">Les jours fériés propres à un canton ou à une région s&apos;ajoutent dans les fermetures.</p>
+          <p id={`${id}-holidays-hint`} className="text-[11px] text-gray-600 mt-1">{t("fields.holidaysHint")}</p>
         </div>
       </div>
 
       <div>
-        <label htmlFor={`${id}-closure`} className="block text-xs font-medium text-gray-600 mb-1">Fermetures (vacances, jours sans permanence)</label>
+        <label htmlFor={`${id}-closure`} className="block text-xs font-medium text-gray-600 mb-1">{t("closures.label")}</label>
         <div className="flex flex-wrap gap-2 items-center">
           <input ref={closureInputRef} id={`${id}-closure`} aria-invalid={(attempted && issue?.field === "closures") || undefined} aria-describedby={attempted && issue?.field === "closures" ? problemId : undefined} type="date" min={from || eventStart} max={until || eventEnd} value={closureDraft} onChange={(e) => setClosureDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addClosure() } }} className="input max-w-[12rem]" />
           <button type="button" onClick={addClosure} className="min-h-11 px-3 rounded-xl border border-gray-400 text-sm text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            Ajouter la date
+            {t("closures.add")}
           </button>
         </div>
         <p aria-live="polite" className="sr-only">{closureNote}</p>
         {closures.length > 0 && (
-          <ul aria-label="Fermetures" className="mt-2 flex flex-wrap gap-2">
+          <ul aria-label={t("closures.list")} className="mt-2 flex flex-wrap gap-2">
             {closures.map((d) => (
               <li key={d} className="inline-flex items-center gap-1 rounded-full bg-gray-100 pl-3 text-sm text-gray-800">
                 {fmtDay(d)}
-                <button type="button" onClick={() => removeClosure(d)} aria-label={`Retirer la fermeture du ${fmtDay(d)}`} className="min-h-11 min-w-11 rounded-full text-gray-700 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                <button type="button" onClick={() => removeClosure(d)} aria-label={t("closures.remove", { date: fmtDay(d) })} className="min-h-11 min-w-11 rounded-full text-gray-700 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
                   <span aria-hidden="true">×</span>
                 </button>
               </li>
@@ -408,11 +398,11 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2 min-h-11">
           <input id={`${id}-waitlist`} type="checkbox" checked={waitlistEnabled} onChange={(e) => setWaitlistEnabled(e.target.checked)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-          <label htmlFor={`${id}-waitlist`} className="text-xs font-medium text-gray-600 select-none">Activer la liste d&apos;attente</label>
+          <label htmlFor={`${id}-waitlist`} className="text-xs font-medium text-gray-600 select-none">{t("fields.waitlist")}</label>
         </div>
         <div className="flex items-center gap-2 min-h-11">
           <input id={`${id}-approval`} type="checkbox" checked={requiresApproval} onChange={(e) => setRequiresApproval(e.target.checked)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-          <label htmlFor={`${id}-approval`} className="text-xs font-medium text-gray-600 select-none">Sur validation (chaque inscription est une demande à accepter ou refuser)</label>
+          <label htmlFor={`${id}-approval`} className="text-xs font-medium text-gray-600 select-none">{t("fields.onRequest")}</label>
         </div>
       </div>
 
@@ -422,16 +412,16 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
         <p aria-live="polite" aria-atomic="true" className="sr-only">{liveSummary}</p>
         {days.length > 0 && (
           <div>
-            <p id={`${id}-created`} className="text-xs font-medium text-gray-700">Dates créées</p>
+            <p id={`${id}-created`} className="text-xs font-medium text-gray-700">{t("preview.created")}</p>
             <ul aria-labelledby={`${id}-created`} className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-gray-700">
               {days.slice(0, PREVIEW_DATES).map((d) => <li key={d}>{fmtDay(d)}</li>)}
             </ul>
-            {days.length > PREVIEW_DATES && <p className="text-xs text-gray-700 mt-1">… et {days.length - PREVIEW_DATES} autre{days.length - PREVIEW_DATES > 1 ? "s" : ""}, jusqu&apos;au {fmtDay(days[days.length - 1])}.</p>}
+            {days.length > PREVIEW_DATES && <p className="text-xs text-gray-700 mt-1">{t("preview.more", { count: days.length - PREVIEW_DATES, date: fmtDay(days[days.length - 1]) })}</p>}
           </div>
         )}
         {preview && preview.skipped.length > 0 && (
           <div>
-            <p id={`${id}-skipped`} className="text-xs font-medium text-gray-700">Dates exclues</p>
+            <p id={`${id}-skipped`} className="text-xs font-medium text-gray-700">{t("preview.excluded")}</p>
             <ul aria-labelledby={`${id}-skipped`} className="mt-1 space-y-0.5 text-gray-700">
               {preview.skipped.map((s) => <li key={s.date}>{fmtDay(s.date)} : {s.reason}</li>)}
             </ul>
@@ -444,16 +434,16 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
         <p id={problemId} role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{problem}</p>
       )}
       {attempted && !complete && (
-        <p className="text-xs text-red-700">À compléter : {missingFields.map((f) => FIELD_NOUNS[f]).join(", ")}.</p>
+        <p className="text-xs text-red-700">{t("missing", { fields: missingFields.map((f) => t(`nouns.${f}`)).join(", ") })}</p>
       )}
-      {mismatchInvalid && <p className="text-xs text-red-700">À corriger : le secteur du poste.</p>}
+      {mismatchInvalid && <p className="text-xs text-red-700">{t("fixSector")}</p>}
 
       <div className="flex gap-3 flex-wrap">
         <button type="button" onClick={handleCreate} aria-disabled={saving || undefined} aria-describedby={summaryId} className="min-h-11 bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 aria-disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          {saving ? "Création…" : shiftCount > 0 ? `Créer ${shiftCount} créneau${shiftCount > 1 ? "x" : ""}` : "Créer les créneaux"}
+          {saving ? t("creating") : shiftCount > 0 ? t("create", { count: shiftCount }) : t("createNone")}
         </button>
         <button type="button" onClick={onClose} className="min-h-11 text-gray-600 px-3 py-2 text-sm hover:text-gray-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-          Annuler
+          {t("cancel")}
         </button>
       </div>
     </section>

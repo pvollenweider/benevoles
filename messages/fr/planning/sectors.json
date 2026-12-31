@@ -1,0 +1,49 @@
+{
+  "nameNeeded": "Indiquez le nom du secteur.",
+  "saveFailed": "Le secteur n'a pas pu être enregistré.",
+  "order": {
+    "failed": "L'ordre des secteurs n'a pas pu être enregistré.",
+    "saved": "{name} : position {position} sur {count}, enregistré.",
+    "title": "Ordre des secteurs",
+    "alreadyFirst": "{name} est déjà en première position.",
+    "alreadyLast": "{name} est déjà en dernière position.",
+    "up": "Monter le secteur {name}",
+    "down": "Descendre le secteur {name}"
+  },
+  "rename": {
+    "failed": "Le secteur n'a pas pu être renommé.",
+    "saved": "Secteur « {name} » renommé en « {newName} ».",
+    "sector": "Renommer le secteur {name}",
+    "button": "Renommer",
+    "label": "Nouveau nom du secteur « {name} »",
+    "confirm": "Valider"
+  },
+  "archive": {
+    "failed": "Le secteur n'a pas pu être archivé.",
+    "done": "Secteur « {name} » archivé.",
+    "sector": "Archiver le secteur {name}",
+    "button": "Archiver",
+    "list": "Secteurs archivés ({count})",
+    "doneWithPostes": "Secteur « {name} » archivé ; {postes} {count, plural, one {passe} other {passent}} dans « {group} »."
+  },
+  "restore": {
+    "failed": "Le secteur n'a pas pu être rétabli.",
+    "done": "Secteur « {name} » rétabli, sans poste.",
+    "sector": "Rétablir le secteur {name}",
+    "button": "Rétablir"
+  },
+  "new": "Nouveau secteur",
+  "saving": "Enregistrement…",
+  "add": "Ajouter le secteur",
+  "title": "Secteurs",
+  "intro": "Un secteur regroupe plusieurs postes, par exemple « Parking » pour « Parking Nord » et « Parking Mairie ». Créez vos secteurs, puis ajoutez les postes dans chacun d'eux. La frise et le PDF les rangent par secteur. Les bénévoles ne voient pas les secteurs.",
+  "list": "Postes par secteur",
+  "orderHint": "Les flèches d'un secteur enregistrent l'ordre des secteurs tout de suite. Celles d'un poste le déplacent dans son secteur ; enregistrez ensuite l'ordre des postes. « Déplacer… » change le secteur d'un poste. Les bénévoles ne voient pas les secteurs.",
+  "cancel": "Annuler",
+  "noPoste": "Aucun poste pour l'instant.",
+  "addPoste": "Ajouter un poste dans « {name} »",
+  "select": "Secteur",
+  "filtering": "Mise à jour…",
+  "added": "Secteur « {name} » ajouté.",
+  "addedFirst": "Secteur « {name} » ajouté. Cet événement utilise maintenant des secteurs."
+}

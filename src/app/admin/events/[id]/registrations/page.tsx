@@ -32,6 +32,7 @@ import { adminSeriesView } from "@/lib/registration-series-admin"
 import { seriesRhythm } from "@/lib/registration-series-copy"
 import { REGISTRATION_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
 import { compareCodeUnits } from "@/lib/sort-order"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Inscriptions" }
@@ -122,6 +123,7 @@ export default async function RegistrationsPage({
     .digest("hex").slice(0, 12)
 
   return (
+    <ViewTexts views={["sectors"]}>
     <div className="space-y-6">
       <div>
         <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -244,5 +246,6 @@ export default async function RegistrationsPage({
 
       <RecentCancellations rows={cancellations} eventId={id} availability={event.availabilityEnabled || !!event.availabilityAdoptedAt} />
     </div>
+    </ViewTexts>
   )
 }

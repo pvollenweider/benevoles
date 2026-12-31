@@ -1,0 +1,31 @@
+{
+  "nameNeeded": "Indiquez le nom du lieu ({max} caractères au plus).",
+  "addFailed": "Le lieu n'a pas pu être ajouté. Réessayez.",
+  "added": "Lieu « {name} » ajouté.",
+  "changeFailed": "La modification n'a pas pu être enregistrée. Réessayez.",
+  "rename": {
+    "saved": "Lieu « {name} » renommé en « {newName} ».",
+    "label": "Nouveau nom du lieu « {name} »",
+    "confirm": "Valider",
+    "place": "Renommer le lieu {name}",
+    "button": "Renommer"
+  },
+  "archive": {
+    "done": "Lieu « {name} » archivé. Les créneaux qui l'ont le gardent et restent vérifiés ; il n'est plus proposé pour les autres.",
+    "place": "Archiver le lieu {name}",
+    "button": "Archiver",
+    "list": "Lieux archivés"
+  },
+  "restore": {
+    "done": "Lieu « {name} » rétabli.",
+    "place": "Rétablir le lieu {name}",
+    "button": "Rétablir"
+  },
+  "title": "Lieux des missions <span>bêta</span>",
+  "intro": "Les lieux où se passent les missions (une scène, un chapiteau, un dépôt), pour la marge de trajet de la protection des pauses et de la charge. Chaque créneau en reçoit un dans sa fiche. Les bénévoles ne voient pas ces lieux : ils lisent le lieu de rendez-vous de chaque créneau.",
+  "none": "Aucun lieu pour l'instant.",
+  "cancel": "Annuler",
+  "new": "Nouveau lieu",
+  "saving": "Enregistrement…",
+  "add": "Ajouter le lieu"
+}

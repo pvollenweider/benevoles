@@ -19,6 +19,7 @@ import { StaffingStateSuffix } from "@/components/admin/StaffingShiftLine"
 import SectorFilter from "@/components/admin/SectorFilter"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { SECTOR_FILTER_PARAM, documentsScopeAnnouncement, sectorFilterCaption, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Documents à imprimer" }
@@ -133,6 +134,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
   }
 
   return (
+    <ViewTexts views={["sectors", "shareLink"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-2xl font-bold text-gray-900 focus:outline-none">Documents à imprimer</h1>
@@ -322,5 +324,6 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
         </ul>
       </section>
     </div>
+    </ViewTexts>
   )
 }

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { requestJson } from "@/lib/use-submit"
@@ -59,6 +60,7 @@ export function RoleReserveForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
 
@@ -72,14 +74,14 @@ export function RoleReserveForm({
   async function saveReserve(role: string, nextAssignedOnly: boolean, tags: string[], nextQuestionId: string | null, nextAnswers: string[]) {
     if (busyRole) return
     if (!nextAssignedOnly && nextQuestionId && nextAnswers.length === 0) {
-      onActionError("Choisissez au moins une réponse acceptée pour la condition d'accès.")
+      onActionError(t("access.answerNeeded"))
       return
     }
     const tagsChanged = !nextAssignedOnly && tags.join("|") !== reservedTags.join("|")
     const conditionChanged = !nextAssignedOnly && (nextQuestionId !== reservedQuestionId || nextAnswers.join("|") !== reservedAnswers.join("|"))
     if (nextAssignedOnly === assignedOnly && (nextAssignedOnly || (!tagsChanged && !conditionChanged))) {
       onClose(role)
-      onAnnounce(`Poste « ${role} » : aucune modification.`)
+      onAnnounce(t("unchanged", { role }))
       return
     }
     onActionError(null)
@@ -89,7 +91,7 @@ export function RoleReserveForm({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    }), "Erreur lors de l'enregistrement.")
+    }), t("saveFailed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       onActionError(outcome.error)
@@ -98,7 +100,7 @@ export function RoleReserveForm({
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, assignedOnly: nextAssignedOnly, ...(nextAssignedOnly ? {} : { reservedTags: tags, reservedQuestionId: nextQuestionId, reservedAnswers: nextQuestionId ? nextAnswers : [] }) } : s))
     onClose(role)
     const typed = value.split(/[,;]/).map((t) => t.trim()).filter(Boolean).length
-    onAnnounce(accessAnnouncement(role, nextAssignedOnly, tags, nextAssignedOnly || tags.length === 0 ? 0 : Math.max(0, typed - tags.length), nextAssignedOnly || !nextQuestionId ? null : { label: questions.find((q) => q.id === nextQuestionId)?.label ?? "une question", answers: nextAnswers }))
+    onAnnounce(accessAnnouncement(role, nextAssignedOnly, tags, nextAssignedOnly || tags.length === 0 ? 0 : Math.max(0, typed - tags.length), nextAssignedOnly || !nextQuestionId ? null : { label: questions.find((q) => q.id === nextQuestionId)?.label ?? t("access.aQuestion"), answers: nextAnswers }))
   }
 
   return (
@@ -120,27 +122,27 @@ export function RoleReserveForm({
           aria-describedby={`assigned-only-help-${i}`}
           className="w-4 h-4 flex-shrink-0"
         />
-        <label htmlFor={`assigned-only-${i}`} className="text-xs font-medium text-gray-700">Poste « {role} » attribué par l&apos;organisation uniquement</label>
+        <label htmlFor={`assigned-only-${i}`} className="text-xs font-medium text-gray-700">{t("access.assignedOnly", { role })}</label>
       </div>
-      <p id={`assigned-only-help-${i}`} className="basis-full text-xs text-gray-600">{ASSIGNED_ONLY_HELP} Les étiquettes ne s&apos;appliquent pas tant que cette case est cochée.</p>
+      <p id={`assigned-only-help-${i}`} className="basis-full text-xs text-gray-600">{t("access.assignedOnlyHint", { help: ASSIGNED_ONLY_HELP })}</p>
       {/* The tags apply only to a role open to sign-up: unmounted, not just hidden, while the box is ticked. */}
       {!assignedOnlyValue && (
         <div className="flex-1 min-w-48">
-          <label htmlFor={`reserve-${i}`} className="block text-xs font-medium text-gray-700 mb-1">Étiquettes donnant accès au poste « {role} »</label>
+          <label htmlFor={`reserve-${i}`} className="block text-xs font-medium text-gray-700 mb-1">{t("access.tags", { role })}</label>
           <input
             id={`reserve-${i}`}
             type="text"
             value={value}
             onChange={(e) => onValueChange(e.target.value)}
             aria-describedby={`reserve-help-${i}`}
-            placeholder="ex. sécurité, secouriste"
+            placeholder={t("access.tagsExample")}
             className="input w-full py-1"
           />
         </div>
       )}
       {!assignedOnlyValue && (
         <div className="basis-full rounded-lg border border-blue-100 bg-white/70 p-2">
-          <label htmlFor={`reserve-question-${i}`} className="block text-xs font-medium text-gray-700 mb-1">Condition d&apos;accès (facultatif) : question dont la réponse réserve le poste « {role} »</label>
+          <label htmlFor={`reserve-question-${i}`} className="block text-xs font-medium text-gray-700 mb-1">{t("access.condition", { role })}</label>
           <select
             id={`reserve-question-${i}`}
             value={questionId}
@@ -148,12 +150,12 @@ export function RoleReserveForm({
             aria-describedby={`reserve-question-help-${i}`}
             className="input w-full py-1 text-sm"
           >
-            <option value="">Aucune condition</option>
+            <option value="">{t("access.noCondition")}</option>
             {questions.map((q) => <option key={q.id} value={q.id}>{q.label}</option>)}
           </select>
           {question && (
             <fieldset className="mt-2">
-              <legend className="text-xs font-medium text-gray-700">Réponses acceptées (au moins une)</legend>
+              <legend className="text-xs font-medium text-gray-700">{t("access.answers")}</legend>
               <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                 {choices.map((choice) => (
                   <label key={choice} className="flex min-h-6 items-center gap-1.5 text-xs text-gray-700">
@@ -170,26 +172,26 @@ export function RoleReserveForm({
             </fieldset>
           )}
           <p id={`reserve-question-help-${i}`} className="mt-1 text-xs text-gray-600">
-            Seules les questions à choix posées à tous les bénévoles sont proposées : le bénévole doit voir la question avant de choisir le poste. Le créneau affiche « Réponse requise : question, réponse » ; l&apos;inscription vérifie la réponse enregistrée, et vous pouvez toujours ajouter quelqu&apos;un à la main.
+            {t("access.conditionHint")}
           </p>
-          {questions.length === 0 && <p className="mt-1 text-xs text-gray-700">Aucune question à choix posée à tous les bénévoles pour l&apos;instant : créez-en une dans « Questions aux bénévoles ».</p>}
+          {questions.length === 0 && <p className="mt-1 text-xs text-gray-700">{t("access.noQuestion")}</p>}
         </div>
       )}
       <button type="submit" aria-disabled={isBusy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-        {isBusy ? "Enregistrement…" : "Enregistrer"}
+        {isBusy ? t("saving") : t("save")}
       </button>
       {/* From the saved setting, never the draft: the button does not come and go under the hand. */}
       {(reservedTags.length > 0 || assignedOnly || reservedQuestionId) && (
         <button type="button" onClick={() => { onQuestionIdChange?.(""); onAcceptedAnswersChange?.([]); void saveReserve(role, false, [], null, []) }} aria-disabled={isBusy || undefined} className={`text-xs text-gray-700 hover:text-gray-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-          Ouvrir à tous
+          {t("access.openToAll")}
         </button>
       )}
-      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">Annuler</button>
+      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">{t("cancel")}</button>
       {!assignedOnlyValue && (
         <>
-          <p id={`reserve-help-${i}`} className="basis-full text-xs text-gray-600">Séparées par des virgules, 10 au plus. Laissez vide pour ouvrir le poste à tous.</p>
+          <p id={`reserve-help-${i}`} className="basis-full text-xs text-gray-600">{t("access.tagsFormat")}</p>
           <p className="basis-full text-xs text-gray-600">
-            Seuls les membres portant l&apos;une de ces étiquettes peuvent le prendre, et seulement avec le lien d&apos;invitation reçu par email : sans ce lien, la page d&apos;inscription affiche le poste comme « Réservé ». Les étiquettes ne sont jamais montrées aux bénévoles. Vous pouvez toujours ajouter quelqu&apos;un à la main.
+            {t("access.tagsHint")}
           </p>
         </>
       )}
@@ -221,6 +223,7 @@ export function RoleLimitForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
   const limitInputRef = useRef<HTMLInputElement>(null)
@@ -235,7 +238,7 @@ export function RoleLimitForm({
       flushSync(() => onErrorChange(null))
       flushSync(() => {
         setErrorLive(live)
-        onErrorChange("Entrez un nombre entier de 1 à 100, ou laissez vide pour ne pas limiter.")
+        onErrorChange(t("limit.invalid"))
       })
       if (!live) limitInputRef.current?.focus()
       return
@@ -247,7 +250,7 @@ export function RoleLimitForm({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ maxPerVolunteer: value }),
-    }), "Erreur lors de l'enregistrement de la limite.")
+    }), t("limit.failed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       onActionError(outcome.error)
@@ -255,7 +258,7 @@ export function RoleLimitForm({
     }
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, maxPerVolunteer: value } : s))
     onClose(role)
-    onAnnounce(value === null ? `Poste « ${role} » : plus de limite par personne.` : `Poste « ${role} » : au plus ${value} créneau${value > 1 ? "x" : ""} par personne.`)
+    onAnnounce(value === null ? t("limit.removed", { role }) : t("limit.saved", { role, count: value }))
   }
 
   return (
@@ -267,7 +270,7 @@ export function RoleLimitForm({
       className="flex flex-wrap items-end gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
     >
       <div>
-        <label htmlFor={`limit-${i}`} className="block text-xs font-medium text-gray-700 mb-1">Nombre maximal de créneaux « {role} » par personne</label>
+        <label htmlFor={`limit-${i}`} className="block text-xs font-medium text-gray-700 mb-1">{t("limit.label", { role })}</label>
         <input
           ref={limitInputRef}
           id={`limit-${i}`}
@@ -284,17 +287,17 @@ export function RoleLimitForm({
         />
       </div>
       <button type="submit" aria-disabled={isBusy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-        {isBusy ? "Enregistrement…" : "Enregistrer"}
+        {isBusy ? t("saving") : t("save")}
       </button>
       {limit !== null && (
         <button type="button" onClick={() => void saveRoleLimit(role, null)} aria-disabled={isBusy || undefined} className={`text-xs text-gray-700 hover:text-gray-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-          Retirer la limite
+          {t("limit.remove")}
         </button>
       )}
-      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">Annuler</button>
+      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">{t("cancel")}</button>
       {error && <p id={`limit-error-${i}`} role={errorLive ? "alert" : undefined} className="basis-full text-xs text-red-700">{error}</p>}
       <p id={`limit-help-${i}`} className="basis-full text-xs text-gray-600">
-        Laissez vide pour ne pas limiter. Comptent les inscriptions confirmées, proposées et en liste d&apos;attente d&apos;une même personne sur ce poste. Les inscriptions existantes au-delà de la limite sont conservées ; vous pouvez dépasser la limite en ajoutant quelqu&apos;un à la main.
+        {t("limit.hint")}
       </p>
     </form>
   )
@@ -323,6 +326,7 @@ export function RoleOverlapForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
 
@@ -331,7 +335,7 @@ export function RoleOverlapForm({
     if (busyRole) return
     if (next === overlapAllowed) {
       onClose(role)
-      onAnnounce(`Poste « ${role} » : aucune modification.`)
+      onAnnounce(t("unchanged", { role }))
       return
     }
     onActionError(null)
@@ -340,7 +344,7 @@ export function RoleOverlapForm({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ overlapAllowed: next }),
-    }), "Erreur lors de l'enregistrement.")
+    }), t("saveFailed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       onActionError(outcome.error)
@@ -370,14 +374,14 @@ export function RoleOverlapForm({
           aria-describedby={`overlap-help-${i}`}
           className="w-4 h-4 flex-shrink-0"
         />
-        <label htmlFor={`overlap-${i}`} className="text-xs font-medium text-gray-700">Poste « {role} » cumulable avec un autre créneau</label>
+        <label htmlFor={`overlap-${i}`} className="text-xs font-medium text-gray-700">{t("overlap.label", { role })}</label>
       </div>
       <button type="submit" aria-disabled={isBusy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-        {isBusy ? "Enregistrement…" : "Enregistrer"}
+        {isBusy ? t("saving") : t("save")}
       </button>
-      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">Annuler</button>
+      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">{t("cancel")}</button>
       <p id={`overlap-help-${i}`} className="basis-full text-xs text-gray-600">
-        Une personne inscrite à un créneau de ce poste peut prendre en même temps un autre créneau, de ce poste ou d&apos;un autre, par exemple assurer les premiers secours tout en tenant la buvette ; le temps passé sur deux créneaux à la fois ne compte qu&apos;une fois dans ses heures. Sans cette option, une personne ne peut pas s&apos;inscrire à deux créneaux qui se chevauchent. Si vous la retirez, les inscriptions déjà faites sont conservées ; vous pouvez toujours ajouter quelqu&apos;un à la main.
+        {t("overlap.hint")}
       </p>
     </form>
   )
@@ -408,6 +412,7 @@ export function RoleMealForm({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
   const box = useRef<HTMLInputElement>(null)
@@ -418,7 +423,7 @@ export function RoleMealForm({
     if (busyRole) return
     if (next === null || (next && saved === "all") || (!next && saved === "none")) {
       onClose(role)
-      onAnnounce(`Poste « ${role} » : aucune modification.`)
+      onAnnounce(t("unchanged", { role }))
       return
     }
     onActionError(null)
@@ -427,7 +432,7 @@ export function RoleMealForm({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mealOnTheGo: next }),
-    }), "Erreur lors de l'enregistrement.")
+    }), t("saveFailed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       onActionError(outcome.error)
@@ -457,15 +462,15 @@ export function RoleMealForm({
           aria-describedby={[saved === "some" ? `meal-saved-${i}` : "", `meal-help-${i}`].filter(Boolean).join(" ")}
           className="w-4 h-4 flex-shrink-0"
         />
-        <label htmlFor={`meal-${i}`} className="text-xs font-medium text-gray-700">Poste « {role} » : repas sur le pouce possible sur ses créneaux</label>
+        <label htmlFor={`meal-${i}`} className="text-xs font-medium text-gray-700">{t("meal.label", { role })}</label>
       </div>
       <button type="submit" aria-disabled={isBusy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-        {isBusy ? "Enregistrement…" : "Enregistrer"}
+        {isBusy ? t("saving") : t("save")}
       </button>
-      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">Annuler</button>
-      {saved === "some" && <p id={`meal-saved-${i}`} className="basis-full text-xs text-gray-700">Pour l&apos;instant : sur certains créneaux seulement.</p>}
+      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">{t("cancel")}</button>
+      {saved === "some" && <p id={`meal-saved-${i}`} className="basis-full text-xs text-gray-700">{t("meal.mixed")}</p>}
       <p id={`meal-help-${i}`} className="basis-full text-xs text-gray-600">
-        Tous les créneaux du poste suivent : cochée, sur tous ; décochée, sur aucun. Chaque créneau peut ensuite être réglé dans sa fiche. Le repas peut se prendre pendant ces missions, qui restent comptées comme du travail. Retirer ce réglage est refusé s&apos;il privait quelqu&apos;un de sa pause repas.
+        {t("meal.hint")}
       </p>
     </form>
   )
@@ -489,6 +494,7 @@ export function RoleColorPicker({
   setShifts:        SetShifts
   onAnnounce:       (text: string) => void
 }) {
+  const t = useTranslations("posteSettings")
   // The picker stays open during the request, with focus on the picked swatch (aria-disabled, not
   // disabled), and closes once it succeeds, so that focus can go back to the colour button (#554).
   async function setRoleColor(role: string, colorKey: string | null) {
@@ -499,7 +505,7 @@ export function RoleColorPicker({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ colorKey }),
-    }), "Erreur lors du changement de couleur.")
+    }), t("color.failed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       onActionError(outcome.error)
@@ -508,14 +514,14 @@ export function RoleColorPicker({
     setShifts(prev => prev.map(s => s.roleName === role ? { ...s, colorKey } : s))
     onClose(role)
     const label = COLOR_OPTIONS.find(c => c.key === colorKey)?.label ?? "automatique"
-    onAnnounce(`Couleur du poste « ${role} » : ${label}.`)
+    onAnnounce(t("color.saved", { role, color: label }))
   }
 
   return (
     <div
       id={`color-picker-${index}`}
       role="group"
-      aria-label={`Couleur du poste « ${role} »`}
+      aria-label={t("color.title", { role })}
       // Escape waits for a running request, whose success closes the picker and moves focus itself.
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); if (!busy) onClose(role) } }}
       className="flex flex-wrap items-center gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
@@ -530,7 +536,7 @@ export function RoleColorPicker({
         className={`min-h-6 text-xs px-2 py-1 rounded-full aria-disabled:opacity-50 ${colorKey === null ? "border-2 border-blue-700 bg-white font-medium text-gray-900" : "border border-gray-200 text-gray-700 hover:bg-white"}`}
       >
         {colorKey === null && <span aria-hidden="true">✓ </span>}
-        Automatique
+        {t("color.automatic")}
       </button>
       {COLOR_OPTIONS.map(c => {
         const selected = colorKey === c.key
@@ -588,6 +594,7 @@ export function RoleSectorForm({
   /** The poste's place in the group it moves to, for the announcement. */
   placeAfter?:      (sectorId: string | null) => { index: number; total: number }
 }) {
+  const t = useTranslations("posteSettings")
   const i = index
   const isBusy = busyRole === role
   const [error, setError] = useState<string | null>(null)
@@ -604,7 +611,7 @@ export function RoleSectorForm({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sectorId: next }),
-    }), "Le poste n'a pas pu être déplacé.")
+    }), t("move.failed"))
     onBusyRoleChange(null)
     if (!outcome.ok) {
       setError(outcome.error)
@@ -624,7 +631,7 @@ export function RoleSectorForm({
       onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); if (!isBusy) onClose(role) } }}
       className="flex flex-wrap items-center gap-2 px-3 py-2.5 mt-1 rounded-xl border border-blue-100 bg-blue-50/50"
     >
-      <label htmlFor={`sector-${i}`} className="text-xs font-medium text-gray-700">Déplacer le poste « {role} » vers</label>
+      <label htmlFor={`sector-${i}`} className="text-xs font-medium text-gray-700">{t("move.label", { role })}</label>
       <select
         id={`sector-${i}`}
         value={value}
@@ -638,10 +645,10 @@ export function RoleSectorForm({
         <option value="">{NO_SECTOR_OPTION}</option>
       </select>
       <button type="submit" aria-disabled={isBusy || undefined} className={`text-xs text-blue-700 font-medium hover:text-blue-900 py-1.5 ${isBusy ? "opacity-60 cursor-wait" : ""}`}>
-        {isBusy ? "Déplacement…" : "Déplacer"}
+        {isBusy ? t("move.moving") : t("move.confirm")}
       </button>
-      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">Annuler</button>
-      <p id={hintId} className="basis-full text-xs text-gray-600">Tous les créneaux du poste suivent, sur tous les jours.</p>
+      <button type="button" onClick={() => onClose(role)} className="text-xs text-gray-600 hover:text-gray-900 py-1.5">{t("cancel")}</button>
+      <p id={hintId} className="basis-full text-xs text-gray-600">{t("move.hint")}</p>
       {error && <p id={errorId} role="alert" className="basis-full text-xs text-red-700">{error}</p>}
     </form>
   )

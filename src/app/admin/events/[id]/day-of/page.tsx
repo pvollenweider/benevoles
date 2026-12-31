@@ -21,6 +21,7 @@ import { statusBoxClass } from "@/lib/status-message"
 import SectorFilter from "@/components/admin/SectorFilter"
 import { loadSectorFilter } from "@/lib/sector-filter-data"
 import { CURRENT_SHIFT_WORDS, sectorFilterAnnouncement, sectorFilterValue, withSectorFilter } from "@/lib/sector-filter"
+import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
 
@@ -69,6 +70,7 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
   const frontDeskAccesses = owner ? await listEventFrontDeskAccesses(ctx.db, ctx.organizationId, id, now) : []
 
   return (
+    <ViewTexts views={["sectors"]}>
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Jour J</h1>
@@ -131,5 +133,6 @@ export default async function DayOfPage({ params, searchParams }: { params: Prom
         </ul>
       </nav>
     </div>
+    </ViewTexts>
   )
 }

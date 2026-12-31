@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import { isVolunteering } from "@/lib/event-kind"
 import { readEventTaskLists } from "@/lib/poste-tasks-server"
 import type { Metadata } from "next"
@@ -15,9 +16,12 @@ import { canAdoptBeta } from "@/lib/beta-access"
 import ViewTexts from "@/i18n/ViewTexts"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Créneaux" }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("shiftList"))("title") }
+}
 
 export default async function ShiftsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ wizard?: string }> }) {
+  const t = await getTranslations("shiftList")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db } = ctx
@@ -61,12 +65,12 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
   const mealOnTheGoShown = volunteering && (event.workloadProtectionEnabled || await canAdoptBeta(event.organizationId, "workloadProtection"))
 
   return (
-    <ViewTexts views={["mapPosition"]}>
+    <ViewTexts views={["mapPosition", "places", "posteSettings", "sectors", "shareLink", "shiftEditor", "shiftList", "shiftRepeat", "shiftSeries", "shiftTimeline"]}>
     <div className="space-y-6">
       {wizard && <WizardSteps current={2} eventId={id} />}
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">Créneaux</h1>
+          <h1 id="page-heading" tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{t("title")}</h1>
           <HelpLink route="/admin/events/[id]/shifts" />
         </div>
         {wizard && (
@@ -75,9 +79,9 @@ export default async function ShiftsPage({ params, searchParams }: { params: Pro
               href={`/admin/events/${id}/review`}
               className="inline-block bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              Continuer : vérification et publication
+              {t("toReview")}
             </Link>
-            {shiftCount === 0 && <p className="text-sm text-gray-700 mt-1">Aucun créneau pour l&apos;instant : la publication attendra.</p>}
+            {shiftCount === 0 && <p className="text-sm text-gray-700 mt-1">{t("noneYet")}</p>}
           </div>
         )}
       </div>

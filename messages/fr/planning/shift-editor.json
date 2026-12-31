@@ -1,0 +1,66 @@
+{
+  "chooseSector": " Choisissez ce secteur, ou un autre nom de poste.",
+  "saveFailed": "Erreur lors de la sauvegarde.",
+  "title": {
+    "edit": "Modifier le créneau",
+    "newPoste": "Nouveau poste : premier créneau",
+    "new": "Nouveau créneau"
+  },
+  "fields": {
+    "poste": "Poste",
+    "posteExample": "ex. Billetterie",
+    "sectorHint": "Secteur : {name}. Le secteur appartient au poste : pour le changer, utilisez « Déplacer… » dans « {panel} ».",
+    "label": "Libellé",
+    "labelExample": "ex. Entrée principale",
+    "date": "Date",
+    "choose": "— choisir —",
+    "start": "Début",
+    "time": "HH:MM",
+    "end": "Fin",
+    "places": "Places",
+    "minimum": "Minimum (optionnel)",
+    "minimumExample": "ex. 2",
+    "minimumHint": "Sous ce nombre de personnes, le créneau ne peut pas tourner. Vide : toutes les places.",
+    "description": "Description"
+  },
+  "practical": {
+    "title": "Infos pratiques pour les bénévoles",
+    "hint": "Lieu et consigne sont visibles sur la page d'inscription. La personne de contact et son téléphone ne sont envoyés qu'aux inscrits : email de confirmation, rappels, page « Mes inscriptions ».",
+    "meeting": "Lieu de rendez-vous",
+    "meetingExample": "ex. Entrée B, côté parking",
+    "meetingHint": "Vide : le lieu de l'événement est utilisé pour le lien « Voir sur la carte ».",
+    "contact": "Personne de contact",
+    "contactExample": "ex. Léa (responsable bar)",
+    "phone": "Téléphone du contact",
+    "phoneExample": "ex. 079 000 00 00",
+    "instructions": "Consigne pratique",
+    "instructionsExample": "ex. Venir 10 min avant, tenue noire, gilet fourni sur place.",
+    "characters": "{count}/{max} caractères"
+  },
+  "place": {
+    "label": "Lieu de la mission",
+    "archived": "{name} (archivé)",
+    "hint": "Pour la marge de trajet de la protection des pauses et de la charge. Les bénévoles lisent toujours le champ « Lieu de rendez-vous ».",
+    "create": " Créez les lieux dans « Lieux des missions », sur cette page."
+  },
+  "notes": "Notes internes (jamais montrées aux bénévoles)",
+  "age": {
+    "label": "Âge minimum (optionnel)",
+    "example": "ex. 18",
+    "hint": "Affiché en info sur le créneau public ; vérifié à l'inscription (date de naissance demandée si besoin)."
+  },
+  "options": {
+    "waitlist": "Activer la liste d'attente (si complet, les bénévoles peuvent s'y inscrire)",
+    "onRequest": "Sur validation (chaque inscription est une demande à accepter ou refuser)",
+    "onRequestHint": "Pour un poste sensible (conduite, caisse, sécurité). Une demande garde sa place jusqu'à votre décision ; les inscriptions déjà confirmées ne changent pas.",
+    "meal": "Repas sur le pouce possible",
+    "mealHint": "Le repas peut se prendre pendant cette mission. Pour la pause repas de l'événement, elle ne compte pas comme du temps pris ; elle reste comptée comme du travail."
+  },
+  "fixMinimum": "À corriger : le minimum.",
+  "fixSector": "À corriger : le secteur du poste.",
+  "saving": "Enregistrement en cours…",
+  "adding": "Ajout en cours…",
+  "save": "Enregistrer",
+  "add": "Ajouter",
+  "cancel": "Annuler"
+}

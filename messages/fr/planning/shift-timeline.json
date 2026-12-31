@@ -1,0 +1,78 @@
+{
+  "places": {
+    "problem": "Places et minimum non enregistrés : {problem}",
+    "title": "Places",
+    "minimum": "Minimum",
+    "noMinimum": "Aucun",
+    "notSaved": "{problem} Non enregistré.",
+    "minimumHint": "Facultatif : sous ce nombre de personnes, le créneau ne peut pas tourner. Vide : toutes les places.",
+    "tooFew": "Au moins {min} : {count, plural, one {{count} personne est déjà inscrite} other {{count} personnes sont déjà inscrites}}. Non enregistré en dessous.",
+    "fix": "Corrigez les places ou le minimum pour appliquer au poste."
+  },
+  "times": {
+    "savedNotified": "Horaires enregistrés, les inscrits sont prévenus.",
+    "saved": "Horaires enregistrés.",
+    "title": "Horaires",
+    "start": "Début",
+    "end": "Fin",
+    "moving": "Décalage…",
+    "move": "Décaler",
+    "hint": "Modifiez le début ou la fin, puis Décaler.",
+    "emailHint": "Les inscrits recevront un email si les horaires changent.",
+    "format": "HH:MM ; une fin plus petite que le début passe minuit.",
+    "notSaved": "Horaires non enregistrés.",
+    "updated": "Horaires mis à jour"
+  },
+  "duplicated": "Créneau dupliqué juste après celui-ci.",
+  "close": "Fermer et enregistrer",
+  "label": {
+    "title": "Libellé",
+    "hint": "Laisser vide si identique au poste. Libellé et places sont enregistrés à la fermeture (Échap ou « Fermer et enregistrer »)."
+  },
+  "apply": {
+    "title": "Appliquer au poste « {role} » :",
+    "applying": "Application…",
+    "confirm": "Confirmer",
+    "day": "Ce jour",
+    "event": "Tout l'événement",
+    "all": "Appliquer à tout le poste"
+  },
+  "cancel": "Annuler",
+  "saving": "Enregistrement en cours…",
+  "status": {
+    "title": "Inscriptions",
+    "closedDone": "Inscriptions fermées.",
+    "cancelledDone": "Créneau annulé.",
+    "saved": "Statut enregistré.",
+    "open": "Ouvertes",
+    "full": "Complet",
+    "closed": "Fermées",
+    "cancelled": "Créneau annulé",
+    "cancelHint": "Créneau annulé\u00a0: une confirmation sera demandée.",
+    "saving": "Enregistrement…",
+    "reopened": "Inscriptions rouvertes."
+  },
+  "registered": "{count} {count, plural, one {inscription existante} other {inscriptions existantes}}",
+  "duplicating": "Duplication…",
+  "duplicate": "Dupliquer",
+  "seeRegistrations": "Voir les inscriptions",
+  "remove": "Supprimer le créneau",
+  "notCreated": "Créneau non créé.",
+  "changeFailed": "Modification non enregistrée.",
+  "saved": "Enregistré",
+  "backToDraft": " L'événement est repassé en brouillon.",
+  "removed": "Créneau supprimé",
+  "duplicatedShort": "Créneau dupliqué",
+  "nothingApplied": "Rien n'a été appliqué.",
+  "of": "Planning du {date}",
+  "shows": "Spectacles",
+  "quiet": {
+    "label": "Ne pas prévenir les inscrits",
+    "hint": "Pour un créneau de test, ou si les personnes ont déjà été prévenues, par exemple par téléphone. Le bouton devient alors « Annuler sans prévenir ». Le choix est journalisé."
+  },
+  "cancelledQuietly": "Créneau annulé, sans prévenir les inscrits.",
+  "cancelledNotified": "Créneau annulé, les inscrits sont prévenus par email.",
+  "cancelFailed": "Annulation impossible.",
+  "removeFailed": "Suppression impossible.",
+  "duplicateFailed": "Duplication impossible."
+}
