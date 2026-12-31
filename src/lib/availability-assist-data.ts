@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { availabilityDates } from "./event-availability"
+import { frenchFit, outsideAnswer } from "./availability-answer"
 import {
   assessCandidate, fitDetail, judgeAvailabilityAcks, sameNameHints, shiftFit, shiftInterval, usesAvailability, availabilityAckChanges, availabilityAckKey,
-  FIT_LABELS,
   type AckGiven, type AckMissing, type AckVia, type AnswerForFit, type CandidateRow, type FitState, type HeldMission,
 } from "./availability-assist"
 import type { LogActor } from "./event-log"
@@ -169,7 +169,7 @@ export function availabilityAckBody(e: AvailabilityAckError, name: string, via: 
     ? `${name} a déclaré une absence ${n > 1 ? `pendant ${n} de ces créneaux` : "le jour de ce créneau"}`
     : `${name} a indiqué ne pas être disponible pendant ${n > 1 ? `${n} de ces créneaux` : "une partie de ce créneau"}`
   const error = `${lead} : cochez la confirmation pour ${words.confirm}. ${words.nothing}`
-  return { error, code: "availability" as const, outside: e.missing.map((m) => ({ ...m, label: FIT_LABELS[m.state] })) }
+  return { error, code: "availability" as const, outside: outsideAnswer(e.missing) }
 }
 
 /** An accepted acknowledgement: outside declared availability, or during a declared absence. */
@@ -215,14 +215,14 @@ export async function loadPersonFits(db: Db, eventId: string, volunteerId: strin
   const absentFits: PersonFit[] = shifts.flatMap((s) => {
     const day = isoDay(s.date)
     const absence = absenceOn(day, absences)
-    return absence ? [{ shiftId: s.id, state: "absent" as const, label: FIT_LABELS.absent, detail: absenceDetail(absence), ackKey: absenceAckKey({ volunteerId, shiftId: s.id, day, absence }) }] : []
+    return absence ? [{ shiftId: s.id, state: "absent" as const, label: frenchFit("states.absent"), detail: absenceDetail(frenchFit, absence), ackKey: absenceAckKey({ volunteerId, shiftId: s.id, day, absence }) }] : []
   })
   if (!gate.inUse) return { inUse: absentFits.length > 0, fits: shiftIds.flatMap((id) => absentFits.filter((f) => f.shiftId === id)) }
   const fits = shifts.filter((s) => !absentFits.some((f) => f.shiftId === s.id)).map((s) => {
     const interval = shiftInterval(s, gate.timeZone)
     const fit = shiftFit(interval, answer, gate.dates, gate.timeZone)
     const ackKey = fit.needsAck && answer ? availabilityAckKey({ eventId, volunteerId, shiftId: s.id, interval, requestId: answer.requestId, revision: answer.revision, timeZone: gate.timeZone }) : null
-    return { shiftId: s.id, state: fit.state, label: FIT_LABELS[fit.state], detail: fitDetail(fit), ackKey }
+    return { shiftId: s.id, state: fit.state, label: frenchFit(`states.${fit.state}`), detail: fitDetail(frenchFit, fit), ackKey }
   })
   // In the order asked.
   const all = [...absentFits, ...fits]
@@ -310,7 +310,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
   const ctx = { eventId, shift: target, eventDates: gate.dates, timeZone: gate.timeZone, gate: workloadGate, mode: workloadModeOf(event, orgTimeZone(event.organization)) }
   const listed = people.filter((p) => !onShift.has(p.id))
   // Two people listed under the same name are told apart (their email, seen on the member's page).
-  const hints = sameNameHints(listed)
+  const hints = sameNameHints(frenchFit, listed)
   const rows = listed.map((p) => {
     const a = answerOf.get(p.id)
     return assessCandidate(ctx, {

@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useState } from "react"
 import { useTranslations } from "next-intl"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
-import { ackLabel, ACK_BUTTONS, type AckVerb, type FitState } from "@/lib/availability-assist"
+import { ackLabel, type AckVerb, type FitState } from "@/lib/availability-assist"
 import { de } from "@/lib/french-elision"
 import type { PersonFit } from "@/lib/availability-assist-data"
 
@@ -149,6 +149,7 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
   state: ReturnType<typeof useAvailabilityAck>
 }) {
   const t = useTranslations("registrationDecisions")
+  const tFit = useTranslations("availabilityFit")
   const many = people.length > 1
   return (
     <div className="mt-4 space-y-3">
@@ -191,7 +192,7 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
                     aria-describedby={[error && errorId, fitId].filter(Boolean).join(" ")}
                     className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                   />
-                  <span>{ackLabel(many ? p.fullName : p.firstName, ACK_BUTTONS[verb], fit.state)}</span>
+                  <span>{ackLabel(tFit, many ? p.fullName : p.firstName, verb, fit.state)}</span>
                 </label>
                 {error && (
                   <p id={errorId} className="text-sm text-red-700">

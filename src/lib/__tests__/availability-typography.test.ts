@@ -1,17 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import ts from "typescript"
 import {
-  availabilityOffConfirmText, linkStateText, organiserDeadlineSentence,
-  remindHintText, sendResultText, zoneLabel, AVAILABILITY_OPTION_HINT,
-  COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR,
+  linkStateText, organiserDeadlineSentence,
+  remindHintText, sendResultText, zoneLabel,
 } from "../event-availability-text"
 import { applySubmission, availabilitySubmissionSchema, checkAnswerSet, resolveDay, submissionIssue } from "../event-availability"
 import { renderAvailabilityRequest } from "../notifications/templates/availability"
+
+const collection = textsOf("availabilityCollection")
+const overview = textsOf("eventAvailability")
 
 /**
  * French typography of the dated availability's words (#1146, independent review): a no-break space
@@ -28,18 +31,18 @@ const bad = (texts: readonly string[]) => texts.filter((t) => ORDINARY_SPACE_BEF
 describe("no-break spaces in the dated availability's words", () => {
   it("covers the server's sentences, the organisers' page and the email", () => {
     const tz = "Europe/Zurich"
-    const texts: string[] = [AVAILABILITY_OPTION_HINT, COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR, LINK_NOT_FOUND_ERROR]
-    for (const open of [true, false]) texts.push(organiserDeadlineSentence("2099-07-01T21:59:00Z", open, tz))
-    texts.push(organiserDeadlineSentence(null, true, tz))
-    texts.push(zoneLabel(tz), zoneLabel("Europe/Paris"))
-    texts.push(availabilityOffConfirmText(1), availabilityOffConfirmText(3))
+    const texts: string[] = [textsOf("eventSettings")("availability.optionHint"), collection("refused.closed"), collection("refused.deadlinePassed"), collection("refused.linkNotFound")]
+    for (const open of [true, false]) texts.push(organiserDeadlineSentence(collection, "2099-07-01T21:59:00Z", open, tz))
+    texts.push(organiserDeadlineSentence(collection, null, true, tz))
+    texts.push(zoneLabel(collection, tz), zoneLabel(collection, "Europe/Paris"))
+    texts.push(collection("refused.turnOff", { count: 1 }), collection("refused.turnOff", { count: 3 }))
     for (const reminder of [true, false]) {
-      texts.push(sendResultText({ asked: 4, emailsQueued: 0, recentlySkipped: 3, withoutEmail: 1 }, reminder), sendResultText({ asked: 2, emailsQueued: 2, recentlySkipped: 0, withoutEmail: 0 }, reminder))
+      texts.push(sendResultText(overview, { asked: 4, emailsQueued: 0, recentlySkipped: 3, withoutEmail: 1 }, reminder), sendResultText(overview, { asked: 2, emailsQueued: 2, recentlySkipped: 0, withoutEmail: 0 }, reminder))
     }
-    texts.push(remindHintText(0, 0), remindHintText(2, 3), remindHintText(1, 1))
+    texts.push(remindHintText(overview, 0, 0), remindHintText(overview, 2, 3), remindHintText(overview, 1, 1))
     const when = () => "vendredi 30 octobre à 23h51"
     for (const [email, hasLink, sentAt, lastRemindedAt] of [[null, false, null, null], ["a@x.org", false, null, null], ["a@x.org", true, "x", null], ["a@x.org", true, "x", "y"], ["a@x.org", true, null, null]] as const) {
-      for (const enabled of [true, false]) texts.push(linkStateText({ email, hasLink, sentAt, lastRemindedAt }, enabled, when))
+      for (const enabled of [true, false]) texts.push(linkStateText(overview, { email, hasLink, sentAt, lastRemindedAt }, enabled, when))
     }
     const dates = ["2099-07-10", "2099-07-11"]
     for (const voice of ["tu", "vous"] as const) {

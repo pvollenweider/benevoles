@@ -1,0 +1,72 @@
+{
+  "states": {
+    "full": "Disponible sur tout le créneau",
+    "partial": "Disponible sur une partie du créneau",
+    "unknown": "Sans réponse pour ces heures",
+    "outside": "Pas disponible à ces heures",
+    "absent": "Absence déclarée ce jour-là"
+  },
+  "groups": {
+    "full": "Disponibles sur tout le créneau",
+    "partial": "Disponibles sur une partie du créneau",
+    "unknown": "Sans réponse pour ces heures",
+    "outside": "Pas disponibles à ces heures",
+    "absent": "Absence déclarée ce jour-là"
+  },
+  "detail": {
+    "free": "libre {duration} sur {total}",
+    "outside": "pas disponible {duration}",
+    "unknown": "sans réponse {duration}",
+    "ranges": "Plages indiquées\u00a0: {ranges}",
+    "range": "de {start} à {end}",
+    "rangeNextDay": "de {start} à {end} le lendemain"
+  },
+  "absence": {
+    "day": "Absence déclarée le {day}",
+    "span": "Absence déclarée du {from} au {until}"
+  },
+  "ack": {
+    "add": {
+      "outside": "Ajouter quand même\u00a0: je sais {that} n'a pas indiqué être disponible à ces heures",
+      "absent": "Ajouter quand même\u00a0: je sais {that} a déclaré une absence ce jour-là"
+    },
+    "accept": {
+      "outside": "Accepter quand même\u00a0: je sais {that} n'a pas indiqué être disponible à ces heures",
+      "absent": "Accepter quand même\u00a0: je sais {that} a déclaré une absence ce jour-là"
+    },
+    "restore": {
+      "outside": "Rétablir quand même\u00a0: je sais {that} n'a pas indiqué être disponible à ces heures",
+      "absent": "Rétablir quand même\u00a0: je sais {that} a déclaré une absence ce jour-là"
+    },
+    "approve": {
+      "outside": "Valider quand même\u00a0: je sais {that} n'a pas indiqué être disponible à ces heures",
+      "absent": "Valider quand même\u00a0: je sais {that} a déclaré une absence ce jour-là"
+    },
+    "keep": {
+      "outside": "Garder ce brouillon\u00a0: je sais {that} n'a pas indiqué être disponible à ces heures",
+      "absent": "Garder ce brouillon\u00a0: je sais {that} a déclaré une absence ce jour-là"
+    }
+  },
+  "spread": "Dans chaque groupe\u00a0: d'abord les personnes qui peuvent être ajoutées, puis celles qui ont le moins d'heures déjà prévues sur l'événement, puis par nom. Ces heures ne comptent que cet événement.",
+  "committed": {
+    "list": "Déjà prévu sur l'événement\u00a0: {list}",
+    "none": "Aucune mission sur l'événement pour l'instant",
+    "confirmed": "{minutes, plural, =60 {{duration} confirmée} other {{duration} confirmées}}",
+    "pending": "{duration} en attente de validation",
+    "draft": "{minutes, plural, =60 {{committed}\u00a0; {duration} en brouillon, pas encore publiée} other {{committed}\u00a0; {duration} en brouillon, pas encore publiées}}"
+  },
+  "sameName": {
+    "noEmail": "sans email",
+    "record": "{hint}, fiche {number} sur {total}"
+  },
+  "asked": {
+    "outside": "Disponibilités indiquées\u00a0: {outside}. Une confirmation est demandée.",
+    "absent": "Absence déclarée ce jour-là\u00a0: {absent}. Une confirmation est demandée.",
+    "both": "Disponibilités indiquées\u00a0: {outside}. Absence déclarée ce jour-là\u00a0: {absent}. Une confirmation est demandée."
+  },
+  "review": {
+    "merge": "À revoir\u00a0: deux fiches fusionnées avaient répondu différemment.",
+    "published": "À revoir\u00a0: disponibilités modifiées après la publication des affectations.",
+    "other": "À revoir."
+  }
+}

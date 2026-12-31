@@ -1,0 +1,53 @@
+{
+  "taken": "{count, plural, =0 {aucune place sur {capacity} n'est prise} one {{count} place sur {capacity} est prise} other {{count} places sur {capacity} sont prises}}",
+  "after": "Il y aura {count, plural, one {{count} personne} other {{count} personnes}} pour {capacity, plural, one {{capacity} place} other {{capacity} places}}.",
+  "reason": {
+    "full": "Ce créneau est complet\u00a0: {taken}.",
+    "marked": "Ce créneau est marqué complet\u00a0: {taken}.",
+    "fullClosed": "Ce créneau est complet\u00a0: {taken}. Ses inscriptions sont aussi fermées.",
+    "markedClosed": "Ce créneau est marqué complet\u00a0: {taken}. Ses inscriptions sont aussi fermées.",
+    "closed": "Les inscriptions à ce créneau sont fermées\u00a0: {taken}."
+  },
+  "line": {
+    "full": "{shift}\u00a0: complet, {taken}. {after}",
+    "marked": "{shift}\u00a0: marqué complet, {taken}. {after}",
+    "fullClosed": "{shift}\u00a0: complet, inscriptions fermées, {taken}. {after}",
+    "markedClosed": "{shift}\u00a0: marqué complet, inscriptions fermées, {taken}. {after}",
+    "closed": "{shift}\u00a0: inscriptions fermées, {taken}. {after}"
+  },
+  "title": {
+    "one": {
+      "full": "Créneau complet",
+      "closed": "Créneau fermé",
+      "both": "Créneau complet ou fermé"
+    },
+    "many": {
+      "full": "{count} créneaux complets",
+      "closed": "{count} créneaux fermés",
+      "both": "{count} créneaux complets ou fermés"
+    }
+  },
+  "chosen": {
+    "full": "{count} créneaux choisis sont complets.",
+    "closed": "{count} créneaux choisis sont fermés.",
+    "both": "{count} créneaux choisis sont complets ou fermés."
+  },
+  "ask": {
+    "manual_add": "Ajouter {name} quand même\u00a0?",
+    "accept": "Accepter la demande de {name} quand même\u00a0?",
+    "restore": "Rétablir l'inscription de {name} quand même\u00a0?",
+    "register": "Inscrire {name} quand même\u00a0?"
+  },
+  "confirm": {
+    "manual_add": "Ajouter quand même",
+    "accept": "Accepter quand même",
+    "restore": "Rétablir quand même",
+    "register": "Inscrire quand même"
+  },
+  "refused": {
+    "one": "{reason} Confirmez pour ajouter quand même\u00a0: rien n'a été ajouté.",
+    "many": "{count} créneaux choisis sont complets ou fermés. Confirmez pour ajouter quand même\u00a0: rien n'a été ajouté.",
+    "cancelled": "Ce créneau est annulé\u00a0: rien n'a été fait. Rouvrez d'abord le créneau.",
+    "cancelledNamed": "Le créneau « {label} » est annulé\u00a0: rien n'a été fait. Rouvrez d'abord le créneau."
+  }
+}

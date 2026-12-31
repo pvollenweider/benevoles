@@ -17,7 +17,7 @@ import { fmtRange, resolveNewShiftDisplayOrder } from "@/lib/gantt-utils"
 import { fmtLongDate as fmtDate, normalizeTime } from "@/lib/shifts-admin"
 import { isValidClock } from "@/lib/shift-time"
 import { spokenTimeRange } from "@/lib/spoken-time"
-import { SHIFT_FIELD_ERRORS, missingFieldsSummary, type ShiftField } from "@/lib/shift-editor-form"
+import { missingFieldsSummary, type ShiftField } from "@/lib/shift-editor-form"
 import { fmtDuration } from "@/lib/signup-recap"
 import { describeSeries, generateShiftSeries, seriesProblem, SERIES_MAX_BREAK_MINUTES, SERIES_MIN_SLOT_MINUTES, type SeriesSlot } from "@/lib/shift-series"
 import { minVolunteersProblem, parseMinVolunteers } from "@/lib/staffing"
@@ -49,6 +49,7 @@ type Props = {
  */
 export default function ShiftSeriesForm({ panelId, eventId, dates, existingShifts, onCreated, onClose, sectors = null }: Props) {
   const t = useTranslations("shiftSeries")
+  const tFields = useTranslations("shiftFields")
   const id = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [roleName, setRoleName] = useState("")
@@ -156,7 +157,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
   /** aria-invalid and the message of a required field, once a submit found it missing. */
   const invalid = (f: SeriesField) => attempted && missing[f]
   const errorIdOf = (f: SeriesField) => `${fieldId(f)}-error`
-  const fieldMessage = (f: SeriesField) => invalid(f) ? <p id={errorIdOf(f)} className="text-xs text-red-700 mt-1">{SHIFT_FIELD_ERRORS[f]}</p> : null
+  const fieldMessage = (f: SeriesField) => invalid(f) ? <p id={errorIdOf(f)} className="text-xs text-red-700 mt-1">{tFields(`errors.${f}`)}</p> : null
   const describedBy = (f: SeriesField, ...others: string[]) => [...others, ...(invalid(f) ? [errorIdOf(f)] : [])].join(" ") || undefined
   const summaryId = `${id}-summary`
   const errorId = `${id}-error`
@@ -329,7 +330,7 @@ export default function ShiftSeriesForm({ panelId, eventId, dates, existingShift
       {error && <p id={errorId} role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{error}</p>}
       {/* Visible reminder, not live: each field says its error when focus reaches it. */}
       {attempted && !complete && (
-        <p className="text-xs text-red-700">{missingFieldsSummary(missingFields)}</p>
+        <p className="text-xs text-red-700">{missingFieldsSummary(tFields, missingFields)}</p>
       )}
       {mismatchInvalid && <p className="text-xs text-red-700">{t("fixSector")}</p>}
 

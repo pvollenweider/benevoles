@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { dayLabel } from "./action-recap"
 import { fmtHour } from "./registrations-list"
+
+type FieldTexts = ReturnType<typeof useTranslations<"shiftFields">>
 
 /**
  * Wording and checks of the shift editor (#554), apart from the component so they can be tested:
@@ -14,21 +17,7 @@ export type ShiftField = "roleName" | "date" | "startTime" | "endTime" | "capaci
 /** The required fields, in the order of the form (the first missing one gets focus). */
 export const SHIFT_REQUIRED_FIELDS: readonly ShiftField[] = ["roleName", "date", "startTime", "endTime", "capacity"]
 
-export const SHIFT_FIELD_ERRORS: Record<ShiftField, string> = {
-  roleName:  "Indiquez le poste.",
-  date:      "Choisissez la date.",
-  startTime: "Indiquez l'heure de début.",
-  endTime:   "Indiquez l'heure de fin.",
-  capacity:  "Indiquez le nombre de places.",
-}
 
-const FIELD_NOUNS: Record<ShiftField, string> = {
-  roleName:  "le poste",
-  date:      "la date",
-  startTime: "l'heure de début",
-  endTime:   "l'heure de fin",
-  capacity:  "le nombre de places",
-}
 
 type RequiredValues = Record<ShiftField, string | number | null | undefined>
 
@@ -38,11 +27,11 @@ export function missingShiftFields(form: RequiredValues): ShiftField[] {
 }
 
 /** « À remplir : le poste, la date et l'heure de fin. » An empty string when nothing is missing. */
-export function missingFieldsSummary(fields: readonly ShiftField[]): string {
+export function missingFieldsSummary(t: FieldTexts, fields: readonly ShiftField[]): string {
   if (fields.length === 0) return ""
-  const nouns = fields.map((f) => FIELD_NOUNS[f])
-  const list = nouns.length === 1 ? nouns[0] : `${nouns.slice(0, -1).join(", ")} et ${nouns[nouns.length - 1]}`
-  return `À remplir : ${list}.`
+  const names = fields.map((f) => t(`names.${f}`))
+  const last = names.pop()!
+  return names.length === 0 ? t("missing", { field: last }) : t("missingMany", { fields: names.join(", "), last })
 }
 
 /**
@@ -51,12 +40,12 @@ export function missingFieldsSummary(fields: readonly ShiftField[]): string {
  * (2026-07-04) or the ISO date-time the API returns.
  */
 export function shiftSavedMessage(
+  t: ReturnType<typeof useTranslations<"shiftList">>,
   kind: "added" | "edited",
   s: { roleName: string; label?: string | null; date: string; startTime: string; endTime: string },
 ): string {
   const day = dayLabel(s.date.slice(0, 10))
   const label = s.label?.trim()
   const name = label && label !== s.roleName ? `${s.roleName}, ${label}` : s.roleName
-  const verb = kind === "added" ? "ajouté" : "modifié"
-  return `Créneau ${verb} : ${name}, ${day.charAt(0).toLowerCase()}${day.slice(1)}, de ${fmtHour(s.startTime)} à ${fmtHour(s.endTime)}.`
+  return t(`saved.${kind}`, { name, day: `${day.charAt(0).toLowerCase()}${day.slice(1)}`, start: fmtHour(s.startTime), end: fmtHour(s.endTime) })
 }

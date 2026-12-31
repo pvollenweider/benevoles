@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchFit } from "./availability-answer"
 import { absenceDetail, absenceOn, judgeAvailabilityAcks, shiftInterval, type AbsenceForAck, type AckGiven, type AnswerForFit } from "./availability-assist"
 import { nextDate } from "./event-availability"
 import type { Interval } from "./interval-union"
@@ -309,7 +310,7 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       // adds the person by hand, where the absence is acknowledged explicitly.
       const absence = absenceOn(day(shift.date), person.absences ?? [])
       if (absence) {
-        const what = `${absenceDetail(absence).replace("Absence déclarée", "a déclaré une absence")}`
+        const what = `${absenceDetail(frenchFit, absence).replace("Absence déclarée", "a déclaré une absence")}`
         problems.push({ ...at, code: "absent", message: `${who} ${what} : retirez l'affectation ${shiftWords(shift)}, ou ajoutez la personne à la main en le confirmant.`, short: capFirst(`${what.replace(/^a déclaré/, "A déclaré")} : retirez l'affectation ${shiftWords(shift)}, ou ajoutez la personne à la main en le confirmant.`) })
         continue
       }

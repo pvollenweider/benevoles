@@ -74,5 +74,22 @@
   "cancelledNotified": "Créneau annulé, les inscrits sont prévenus par email.",
   "cancelFailed": "Annulation impossible.",
   "removeFailed": "Suppression impossible.",
-  "duplicateFailed": "Duplication impossible."
+  "duplicateFailed": "Duplication impossible.",
+  "applying": {
+    "summary": {
+      "kept": "Applique {capacity, plural, one {{capacity} place} other {{capacity} places}}. Chaque créneau garde son minimum et son libellé. Jamais moins de places que d'inscrits sur un créneau.",
+      "none": "Applique {capacity, plural, one {{capacity} place} other {{capacity} places}} et aucun minimum. Chaque créneau garde son libellé. Jamais moins de places que d'inscrits sur un créneau.",
+      "set": "Applique {capacity, plural, one {{capacity} place} other {{capacity} places}} et un minimum de {minimum}. Chaque créneau garde son libellé. Jamais moins de places que d'inscrits sur un créneau.",
+      "keptLabel": "Applique {capacity, plural, one {{capacity} place} other {{capacity} places}} et le libellé « {label} ». Chaque créneau garde son minimum. Jamais moins de places que d'inscrits sur un créneau.",
+      "noneLabel": "Applique {capacity, plural, one {{capacity} place} other {{capacity} places}}, aucun minimum et le libellé « {label} ». Jamais moins de places que d'inscrits sur un créneau.",
+      "setLabel": "Applique {capacity, plural, one {{capacity} place} other {{capacity} places}}, un minimum de {minimum} et le libellé « {label} ». Jamais moins de places que d'inscrits sur un créneau."
+    },
+    "confirm": "Appliquer à {count, plural, one {{count} créneau} other {{count} créneaux}} sur {days, plural, one {{days} jour} other {{days} jours}} ?",
+    "done": {
+      "day": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} du poste « {role} » ce jour.",
+      "days": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} du poste « {role} » sur {days} jours.",
+      "event": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} du poste « {role} »."
+    },
+    "keptHigher": "{count, plural, one {{count} créneau garde plus de places : déjà plus d'inscrits.} other {{count} créneaux gardent plus de places : déjà plus d'inscrits.}}"
+  }
 }

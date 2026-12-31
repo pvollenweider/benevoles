@@ -5,7 +5,7 @@ import { isValidTimeZone, orgTimeZone } from "./time-zone"
 import { answerChanged, answersEditable, correctionUntil, newlyOutside, withReviewReason, REVIEW_PUBLISHED, type Mission } from "./availability-correction"
 import type { AnswerForFit } from "./availability-assist"
 import { COMMITTED_STATUSES, LIVE_STATUSES } from "./registration-capacity"
-import { COLLECTION_CLOSED_ERROR, DEADLINE_PASSED_ERROR } from "./event-availability-text"
+import { frenchCollection } from "./availability-answer"
 import type { Tx } from "./registration-capacity"
 import { linkToken } from "./token-vault"
 import { generateToken } from "./utils"
@@ -106,12 +106,12 @@ export async function saveAvailabilityAnswers(tx: Tx, input: { eventId: string; 
     const holder = await tx.availabilityRequest.findFirst({ where: { eventId, volunteerId, tokenHash: input.tokenHash }, select: { id: true } })
     if (!holder) return NOT_FOUND
   }
-  if (!event.availabilityEnabled) return { ok: false, status: 409, error: COLLECTION_CLOSED_ERROR, refusal: { code: "collection_closed" } }
+  if (!event.availabilityEnabled) return { ok: false, status: 409, error: frenchCollection("refused.closed"), refusal: { code: "collection_closed" } }
   // A mission given by a publication (#1146, lot C): the person may correct after the deadline,
   // until the event's last shift ends; read under the person's lock, as the publication writes it.
   const published = by === "volunteer" ? await publishedMissionWindow(tx, eventId, volunteerId) : null
   if (by === "volunteer" && !answersEditable({ deadline: event.availabilityDeadline, published: !!published?.published, until: published?.until ?? null, now }).open) {
-    return { ok: false, status: 409, error: DEADLINE_PASSED_ERROR, refusal: { code: "deadline_passed" } }
+    return { ok: false, status: 409, error: frenchCollection("refused.deadlinePassed"), refusal: { code: "deadline_passed" } }
   }
   const timeZone = event.availabilityTimeZone
   if (!timeZone || !isValidTimeZone(timeZone)) return { ok: false, status: 409, error: "Le fuseau horaire des disponibilités de cet événement est inconnu." }

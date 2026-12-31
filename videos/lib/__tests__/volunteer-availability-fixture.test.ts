@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
+import { textsOf } from "../../../src/i18n/testing"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
@@ -20,6 +21,8 @@ import { VA_EXPECTED, VA_TYPED, VOLUNTEER_AVAILABILITY_OWNER_EMAIL } from "../re
 import {
   VA_BETA_OPEN, VA_DEADLINE, VA_EVENT, VA_ORG, VA_OWNER, VA_PERSON_EMAIL, VA_TIME_ZONE, VA_VOLUNTEER, vaDeadline, vaFirstDay,
 } from "../../../scripts/seed-video-volunteer-availability"
+
+const collection = textsOf("availabilityCollection")
 
 /**
  * The VOLUNTEER_EVENT_AVAILABILITY take judged before it is filmed: the seeded event
@@ -99,7 +102,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
     // What src/lib/event-availability-server.ts availabilityRequestPayload puts in the email.
     const data: AvailabilityRequestData = {
       firstName: VA_VOLUNTEER.firstName, organizationName: VA_ORG.name, eventTitle: VA_EVENT.title,
-      datesLabel: eventDatesLabel(new Date(first), new Date(addDays(first, 2))), deadlineLabel: formatMoment(deadline, VA_TIME_ZONE),
+      datesLabel: eventDatesLabel(collection, new Date(first), new Date(addDays(first, 2))), deadlineLabel: formatMoment(deadline, VA_TIME_ZONE),
       orgSlug: VA_ORG.slug, token: "x".repeat(43), reminder: false,
     }
     const mail = renderAvailabilityRequest({ kind: "availability_request", recipient: { email: VA_VOLUNTEER.email, name: fullNameOf(VA_VOLUNTEER.firstName) }, organizationId: VA_ORG.id, dedupeKey: "k", data })

@@ -65,7 +65,9 @@
       "logged": "L'action est journalisée\u00a0: vous la retrouverez dans le journal de l'événement.",
       "stop": "Arrêter et désactiver les liens",
       "keep": "Continuer à recueillir"
-    }
+    },
+    "option": "Recueillir les disponibilités pour cet événement",
+    "optionHint": "Chaque membre à qui vous le demandez reçoit un lien personnel pour indiquer, date par date, les heures où il est libre ou «\u00a0pas disponible\u00a0». Les inscriptions restent ouvertes comme d'habitude\u00a0; vous seuls voyez les réponses."
   },
   "swaps": {
     "turnedOn": "Demandes d'échange autorisées. Vous pouvez aussi faire valider chaque échange.",

@@ -13,7 +13,7 @@ import { resolveNewShiftDisplayOrder, isCompleteTime, endAfterStartChange } from
 import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX } from "@/lib/shift-info"
 import { SHIFT_DESCRIPTION_MAX, SHIFT_INTERNAL_NOTES_MAX, SHIFT_LABEL_MAX, SHIFT_LOCATION_DETAILS_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { fmtLongDate as fmtDate, normalizeTime } from "@/lib/shifts-admin"
-import { SHIFT_FIELD_ERRORS, missingFieldsSummary, missingShiftFields, type ShiftField } from "@/lib/shift-editor-form"
+import { missingFieldsSummary, missingShiftFields, type ShiftField } from "@/lib/shift-editor-form"
 import { minVolunteersProblem, parseMinVolunteers } from "@/lib/staffing"
 import PosteHint from "./PosteHint"
 import { newPosteSectorHint, posteSectorOf } from "@/lib/poste-sector"
@@ -64,6 +64,7 @@ export default function ShiftEditor({
   places?: { id: string; name: string; displayOrder: number; archivedAt: string | null }[] | null
 }) {
   const t = useTranslations("shiftEditor")
+  const tFields = useTranslations("shiftFields")
   const singleDay = dates.length === 1
   const [form, setForm] = useState<ShiftFormValues>({ ...emptyShift, ...initial })
   const [saving, setSaving]       = useState(false)
@@ -83,7 +84,7 @@ export default function ShiftEditor({
         "aria-describedby": invalid.has(f) ? errorId : undefined,
       },
       border: invalid.has(f) ? "!border-red-600" : "",
-      message: invalid.has(f) ? <p id={errorId} className="text-xs text-red-700 mt-1">{SHIFT_FIELD_ERRORS[f]}</p> : null,
+      message: invalid.has(f) ? <p id={errorId} className="text-xs text-red-700 mt-1">{tFields(`errors.${f}`)}</p> : null,
     }
   }
   const roleField = fieldError("roleName")
@@ -476,7 +477,7 @@ export default function ShiftEditor({
       {error && <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">{error}</div>}
       {/* Visible reminder, not live: each field already says its error when focus reaches it. */}
       {missing.length > 0 && (
-        <p className="text-xs text-red-700">{missingFieldsSummary(missing)}</p>
+        <p className="text-xs text-red-700">{missingFieldsSummary(tFields, missing)}</p>
       )}
       {minimumInvalid && <p className="text-xs text-red-700">{t("fixMinimum")}</p>}
       {mismatchInvalid && <p className="text-xs text-red-700">{t("fixSector")}</p>}

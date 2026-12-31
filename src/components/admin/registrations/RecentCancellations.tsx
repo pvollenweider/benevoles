@@ -11,7 +11,7 @@ import ConfirmActionModal from "../ConfirmActionModal"
 import { restoreRecap } from "@/lib/action-recap"
 import type { RecentCancellation } from "@/lib/registration-restore"
 import { AvailabilityAckFields, useAvailabilityAck } from "../AvailabilityAck"
-import { OVERRIDE_CONFIRM_LABEL, shiftOverrideOf, shiftOverrideWarning, type ShiftOverrideBody } from "@/lib/shift-override"
+import { shiftOverrideOf, shiftOverrideWarning, type ShiftOverrideBody } from "@/lib/shift-override"
 
 /**
  * « Annulations récentes » (#809): a place or a request cancelled by mistake, or from a personal
@@ -25,6 +25,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
   availability?: boolean
 }) {
   const t = useTranslations("registrationDecisions")
+  const tOverride = useTranslations("shiftOverride")
   const tConfirm = useTranslations("registrationConfirmations")
   const router = useRouter()
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -79,7 +80,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
     if (toConfirm) {
       setError(null)
       setOverride(toConfirm)
-      setLateWarning({ text: t("confirmAgain", { reason: shiftOverrideWarning(toConfirm), action: OVERRIDE_CONFIRM_LABEL.restore }) })
+      setLateWarning({ text: t("confirmAgain", { reason: shiftOverrideWarning(tOverride, toConfirm), action: tOverride("confirm.restore") }) })
       return
     }
     if (!res.ok) { setError(data?.error ?? t("restore.failed")); return }
@@ -131,7 +132,7 @@ export default function RecentCancellations({ rows, eventId = "", availability =
         <ConfirmActionModal
           recap={{
             ...restoreRecap(tConfirm, { name: target.volunteerName, shift: target.shift, hasEmail: target.hasEmail, previousStatus: target.previousStatus }),
-            ...(override ? { warning: shiftOverrideWarning(override), confirmLabel: OVERRIDE_CONFIRM_LABEL.restore } : {}),
+            ...(override ? { warning: shiftOverrideWarning(tOverride, override), confirmLabel: tOverride("confirm.restore") } : {}),
           }}
           lateWarning={lateWarning}
           busy={busy}

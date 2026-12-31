@@ -49,6 +49,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, protection des pauses et de la charge** (#1981) : les libellés, aides, repères, résumés et messages d'erreur des limites sont aussi dans un fichier à part, sans changement à l'écran. <!-- interne -->
 - **Catalogue de textes, « Jour J », séries et mots entre équipes** (#1981) : les présences, les annonces, les séries et leurs passations, « Ajouter un besoin » et les mots entre équipes ont leurs phrases dans un fichier à part, sans changement à l'écran. <!-- interne -->
 - **Catalogue de textes, proposition d'affectations** (#1981) : les états, les raisons, les erreurs du formulaire et l'historique d'une proposition ont leurs phrases dans le fichier de la page, sans changement à l'écran. <!-- interne -->
+- **Catalogue de textes, disponibilités et créneaux** (#1981) : les disponibilités d'une personne pour un créneau, la confirmation d'un ajout sur un créneau complet ou fermé, « Appliquer au poste » et les champs d'un créneau ont leurs phrases dans le catalogue, sans changement à l'écran. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 
 ### Corrigé

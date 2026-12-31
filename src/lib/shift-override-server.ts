@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { OCCUPYING_STATUSES } from "./registration-capacity"
-import { guardShiftPlacement, shiftOverrideBody, type OverrideVia, type ShiftOverrideNeed } from "./shift-override"
+import { guardShiftPlacement, type OverrideVia, type ShiftOverrideNeed } from "./shift-override"
+import { shiftOverrideBody } from "./shift-override-answer"
 
 /**
  * The full or closed shift check (AUTHZ-15), server only; the rules are in src/lib/shift-override.ts.

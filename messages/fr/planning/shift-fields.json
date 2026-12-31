@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "roleName": "Indiquez le poste.",
+    "date": "Choisissez la date.",
+    "startTime": "Indiquez l'heure de début.",
+    "endTime": "Indiquez l'heure de fin.",
+    "capacity": "Indiquez le nombre de places."
+  },
+  "names": {
+    "roleName": "le poste",
+    "date": "la date",
+    "startTime": "l'heure de début",
+    "endTime": "l'heure de fin",
+    "capacity": "le nombre de places"
+  },
+  "missing": "À remplir : {field}.",
+  "missingMany": "À remplir : {fields} et {last}."
+}

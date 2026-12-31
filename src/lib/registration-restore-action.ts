@@ -15,7 +15,8 @@ import { generateToken } from "./utils"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, workloadRefusalBody, WorkloadRefusalError } from "./workload-guard"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftOverrideError } from "./shift-override-server"
-import { overrideLogValue, type ShiftOverrideBody, type ShiftOverrideNeed } from "./shift-override"
+import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
+import { overrideLogValue } from "./shift-override-answer"
 
 /**
  * « Rétablir » (#809): puts a cancelled place or request back, as it was. Server only. The

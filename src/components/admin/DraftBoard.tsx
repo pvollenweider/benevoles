@@ -622,6 +622,7 @@ function liveDraft(board: DraftBoardData, id: string | undefined): { locked: boo
 
 function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: string; target: DraftTarget; live: { locked: boolean; revision: number } | null; canLock: boolean; onClose: (removed: boolean, text: string | null) => void }) {
   const t = useTranslations("draftBoard")
+  const tFit = useTranslations("availabilityFit")
   const router = useRouter()
   const { row, item, date } = target
   const draft = item.draft!
@@ -737,7 +738,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
                 aria-invalid={ackError || undefined}
                 aria-describedby={[ackError && "draft-ack-error", item.fitLabel && "draft-fit"].filter(Boolean).join(" ") || undefined}
                 className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" />
-              <span>{ackLabel(who, "Garder")}</span>
+              <span>{ackLabel(tFit, who, "keep")}</span>
             </label>
           )}
           {needsAck && ackError && <p id="draft-ack-error" className="text-red-700">{t("draft.ackMissing")}</p>}
@@ -783,6 +784,7 @@ type OptionState = { option: DraftOption; added: boolean; acked: boolean; ackErr
 
 function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: CellTarget; onClose: () => void }) {
   const t = useTranslations("draftBoard")
+  const tFit = useTranslations("availabilityFit")
   const { row, date } = target
   const who = personName(row)
   const [items, setItems] = useState<OptionState[] | null>(null)
@@ -888,7 +890,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
                                     aria-invalid={it.ackError || undefined}
                                     aria-describedby={[it.ackError && `option-ack-error-${o.shiftId}`, o.fitLabel && `option-fit-${o.shiftId}`].filter(Boolean).join(" ") || undefined}
                                     className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" />
-                                  <span>{ackLabel(who)}</span>
+                                  <span>{ackLabel(tFit, who)}</span>
                                 </label>
                                 {it.ackError && <p id={`option-ack-error-${o.shiftId}`} className="text-xs text-red-700">{t("options.ackMissing")}</p>}
                               </div>

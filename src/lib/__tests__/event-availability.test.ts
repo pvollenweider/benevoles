@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, expect, it } from "vitest"
 import {
-  ANSWER_STATE_LABELS,
   answerState,
   applySubmission,
   availabilityDates,
@@ -186,7 +186,7 @@ describe("answerState", () => {
   it("is « Aucune date disponible » when every date is « pas disponible »", () => {
     const days = wholeEventUnavailable(dates).map((d) => ({ date: d.date, rangeCount: d.ranges.length }))
     expect(answerState(dates, days)).toBe("unavailable")
-    expect(ANSWER_STATE_LABELS.unavailable).toBe("Aucune date disponible")
+    expect(textsOf("eventAvailability")("answers.unavailable")).toBe("Aucune date disponible")
   })
   it("leaves a date added to the event later unknown", () => {
     const answered = wholeEventUnavailable(dates).map((d) => ({ date: d.date, rangeCount: 0 }))

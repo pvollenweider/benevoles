@@ -18,7 +18,7 @@ import OrganiserAvailabilityEditor from "@/components/admin/OrganiserAvailabilit
 import type { SaveOutcome } from "@/components/AvailabilityEditor"
 import { type AnswerState, type DayAnswerInput } from "@/lib/event-availability"
 import { datesCountText } from "@/lib/availability-editor"
-import { answerStateLabel, linkStateText, remindHintText, sendResultIsWarning, sendResultText, type SendResult } from "@/lib/event-availability-text"
+import { linkStateText, remindHintText, sendResultIsWarning, sendResultText, type SendResult } from "@/lib/event-availability-text"
 import type { AvailabilityOverview, AvailabilityOverviewRow } from "@/lib/event-availability-server"
 import { reviewReasonTexts } from "@/lib/availability-correction"
 import { flushSync } from "react-dom"
@@ -51,8 +51,8 @@ function lastAnswerText(t: Texts, r: AvailabilityOverviewRow, timeZone: string):
   return r.answeredAt ? t(r.answeredBy === "admin" ? "answered.byOrganisation" : "answered.byPerson", { moment: when(r.answeredAt, timeZone) }) : t("answered.never")
 }
 
-function linkText(r: AvailabilityOverviewRow, enabled: boolean, timeZone: string): string {
-  return linkStateText({ email: r.email, hasLink: r.hasLink, sentAt: r.sentAt, lastRemindedAt: r.lastRemindedAt }, enabled, (iso) => when(iso, timeZone))
+function linkText(t: Texts, r: AvailabilityOverviewRow, enabled: boolean, timeZone: string): string {
+  return linkStateText(t, { email: r.email, hasLink: r.hasLink, sentAt: r.sentAt, lastRemindedAt: r.lastRemindedAt }, enabled, (iso) => when(iso, timeZone))
 }
 
 /**
@@ -74,6 +74,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
   allTags: string[]
 }) {
   const t = useTranslations("eventAvailability")
+  const tFit = useTranslations("availabilityFit")
   const router = useRouter()
   const [filter, setFilter] = useState<Filter>("all")
   const [sticky, setSticky] = useState<Set<string>>(new Set())
@@ -130,13 +131,13 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
     if (!outcome.ok) { setReminding({ busy: false, error: outcome.error }); return }
     setReminding(null)
     setWarning(sendResultIsWarning(outcome.data))
-    announce(setStatus, sendResultText(outcome.data, true))
+    announce(setStatus, sendResultText(t, outcome.data, true))
     router.refresh()
   }
 
   const filters: { id: Filter; label: string; value: number }[] = [
     { id: "all", label: t("all"), value: overview.rows.length },
-    ...(["none", "partial", "complete", "unavailable"] as const).map((s) => ({ id: s, label: answerStateLabel(s), value: overview.counts[s] })),
+    ...(["none", "partial", "complete", "unavailable"] as const).map((s) => ({ id: s, label: t(`answers.${s}`), value: overview.counts[s] })),
   ]
 
   /** « Voir et corriger » and « Marquer comme vu » of a person, in the table (t) or the phone list (m). */
@@ -196,7 +197,7 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
         </button>
       </div>
       {sendBlocked && <p id="availability-send-blocked" className="text-sm text-gray-700">{sendBlocked}</p>}
-      <p id="availability-remind-hint" className="text-sm text-gray-700" data-availability-remind-hint="1">{remindHintText(remindable, withoutLink)}</p>
+      <p id="availability-remind-hint" className="text-sm text-gray-700" data-availability-remind-hint="1">{remindHintText(t, remindable, withoutLink)}</p>
       <p role="status" className={!status ? "sr-only" : warning ? "text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2" : "text-sm text-gray-800"} data-availability-send-result={status ? (warning ? "warning" : "ok") : undefined}>{status}</p>
 
       {overview.rows.length === 0 ? (
@@ -208,11 +209,11 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
             {rows.map((r) => (
               <li key={r.volunteerId} className="px-4 py-3 space-y-1 text-sm" data-availability-row={r.volunteerId}>
                 <p className="font-medium text-gray-900">{r.firstName} {r.lastName}</p>
-                {reviewReasonTexts(r.reviewReason).map((text) => <p key={text} className="text-xs text-amber-800">{text}</p>)}
+                {reviewReasonTexts(tFit, r.reviewReason).map((text) => <p key={text} className="text-xs text-amber-800">{text}</p>)}
                 <OutsideMissions missions={r.outsideMissions} />
-                <p><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{answerStateLabel(r.state)}</span> <span className="text-gray-800">{datesCountText(r.answeredDates, overview.dates.length)}</span></p>
+                <p><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{t(`answers.${r.state}`)}</span> <span className="text-gray-800">{datesCountText(r.answeredDates, overview.dates.length)}</span></p>
                 <p className="text-gray-700">{t("answered.last", { answer: lastAnswerText(t, r, overview.timeZone) })}</p>
-                <p className="text-gray-700">{linkText(r, enabled, overview.timeZone)}</p>
+                <p className="text-gray-700">{linkText(t, r, enabled, overview.timeZone)}</p>
                 {rowActions(r, "m")}
               </li>
             ))}
@@ -237,12 +238,12 @@ export default function AvailabilityManager({ eventId, enabled, open, deadlineSe
                   <tr key={r.volunteerId} data-availability-row={r.volunteerId}>
                     <th scope="row" className="text-left px-4 py-2 font-medium text-gray-900">
                       {r.firstName} {r.lastName}
-                      {reviewReasonTexts(r.reviewReason).map((text) => <span key={text} className="block text-xs font-normal text-amber-800">{text}</span>)}
+                      {reviewReasonTexts(tFit, r.reviewReason).map((text) => <span key={text} className="block text-xs font-normal text-amber-800">{text}</span>)}
                     </th>
-                    <td className="px-4 py-2"><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{answerStateLabel(r.state)}</span></td>
+                    <td className="px-4 py-2"><span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATE_BADGE[r.state]}`}>{t(`answers.${r.state}`)}</span></td>
                     <td className="px-4 py-2 text-gray-800 whitespace-nowrap">{datesCountText(r.answeredDates, overview.dates.length)}</td>
                     <td className="px-4 py-2 text-gray-800">{lastAnswerText(t, r, overview.timeZone)}</td>
-                    <td className="px-4 py-2 text-gray-800">{linkText(r, enabled, overview.timeZone)}</td>
+                    <td className="px-4 py-2 text-gray-800">{linkText(t, r, enabled, overview.timeZone)}</td>
                     <td className="px-4 py-2"><OutsideMissions missions={r.outsideMissions} />{rowActions(r, "t")}</td>
                   </tr>
                 ))}
@@ -338,7 +339,7 @@ function AskModal({ eventId, members, allTags, askedIds, onClose, onDone }: { ev
     const outcome = await requestJson<SendResult>(() => fetch(`/api/admin/events/${eventId}/availability`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ volunteerIds: [...selected] }) }), t("ask.failed"))
     setBusy(false)
     if (!outcome.ok) { announce(setError, t("ask.failedKept", { error: outcome.error })); return }
-    onDone(sendResultText(outcome.data), sendResultIsWarning(outcome.data))
+    onDone(sendResultText(t, outcome.data), sendResultIsWarning(outcome.data))
   }
 
   return (

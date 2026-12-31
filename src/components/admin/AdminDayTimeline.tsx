@@ -416,7 +416,7 @@ export default function AdminDayTimeline({ eventId, date, shifts, eventShifts = 
     }
     const counted = posteApplyCount(targets)
     const result: ApplyResult = { shifts: outcomeData?.shifts ?? counted.shifts, days: outcomeData?.days ?? counted.days, keptHigher: outcomeData?.keptHigher ?? 0 }
-    if (selectedRef.current !== shiftId) showToast(applyResultMessage(roleName, scope, result))
+    if (selectedRef.current !== shiftId) showToast(applyResultMessage(t, roleName, scope, result))
     return result
   }
 

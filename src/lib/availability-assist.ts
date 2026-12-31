@@ -1,17 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { nextDate } from "./event-availability"
 import { judgeDutyChange, type WorkloadGate } from "./workload-guard"
 import { dutyInterval, localParts, serviceDayOf, workloadFindingMessage, WORKLOAD_BIRTHDATE_REQUIRED, WORKLOAD_POLICY_INCOMPLETE, type DutyShift, type WorkloadPerson } from "./workload-policy"
 import { newWorkloadNotices, type WorkloadMode } from "./workload-view"
 import { mergeIntervals, unionLength, type Interval } from "./interval-union"
 import { localDateTimeToUtc } from "./time-zone"
-import { fmtDay, fmtDuration } from "./signup-recap"
-import { reviewReasonTexts } from "./event-availability-text"
+import { fmtDuration } from "./signup-recap"
+import { reviewReasons } from "./event-availability-text"
 import { que } from "./french-elision"
 import { isoDay as dayKey } from "./iso-day"
 import { dayLabel } from "./spoken-time"
+
+/** The words of a person's availability for a shift (messages/fr/planning/availability-fit.json). */
+export type FitTexts = ReturnType<typeof useTranslations<"availabilityFit">>
 
 /**
  * Assisted manual assignment (#1146, lot B): what an organiser sees before adding a person to a
@@ -42,13 +46,6 @@ const MIN = 60_000
  */
 export type FitState = "full" | "partial" | "unknown" | "outside" | "absent"
 
-export const FIT_LABELS: Record<FitState, string> = {
-  full: "Disponible sur tout le créneau",
-  partial: "Disponible sur une partie du créneau",
-  unknown: "Sans réponse pour ces heures",
-  outside: "Pas disponible à ces heures",
-  absent: "Absence déclarée ce jour-là",
-}
 
 /** A person's stored answer, as read from AvailabilityRequest / Day / Range. */
 export type AnswerForFit = {
@@ -68,7 +65,7 @@ export type ShiftFit = {
   /** The ranges that share time with the shift, in time order, with the date each belongs to. */
   ranges: { date: string; startTime: string; endTime: string }[]
   /** For « absent » (#1923): the absence's days, said instead of the availability. */
-  absenceNote?: string
+  absence?: AbsenceForAck
 }
 
 const prevDate = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
@@ -132,19 +129,19 @@ export function shiftFit(interval: Interval, answer: AnswerForFit | null, eventD
 }
 
 /** « de 09:00 à 12:00 », « de 20:00 à 03:00 le lendemain »: words, no arrow read aloud. */
-export function spokenRange(r: { startTime: string; endTime: string }): string {
-  return `de ${r.startTime} à ${r.endTime}${r.endTime < r.startTime ? " le lendemain" : ""}`
+export function spokenRange(t: FitTexts, r: { startTime: string; endTime: string }): string {
+  return t(r.endTime < r.startTime ? "detail.rangeNextDay" : "detail.range", { start: r.startTime, end: r.endTime })
 }
 
 /** The fit in a short line under its state: what is free, refused or unknown, and the ranges given. */
-export function fitDetail(fit: ShiftFit): string {
-  if (fit.state === "absent" && fit.absenceNote) return `${fit.absenceNote}.`
+export function fitDetail(t: FitTexts, fit: ShiftFit): string {
+  if (fit.state === "absent" && fit.absence) return `${absenceDetail(t, fit.absence)}.`
   const parts: string[] = []
-  if (fit.state === "partial") parts.push(`libre ${fmtDuration(fit.coveredMinutes)} sur ${fmtDuration(fit.totalMinutes)}`)
-  if (fit.state !== "outside" && fit.outsideMinutes > 0) parts.push(`pas disponible ${fmtDuration(fit.outsideMinutes)}`)
-  if (fit.state !== "unknown" && fit.unknownMinutes > 0) parts.push(`sans réponse ${fmtDuration(fit.unknownMinutes)}`)
-  const ranges = fit.ranges.length > 0 ? `Plages indiquées : ${fit.ranges.map(spokenRange).join(", ")}` : ""
-  const head = parts.length > 0 ? parts.join(", ") : ""
+  if (fit.state === "partial") parts.push(t("detail.free", { duration: fmtDuration(fit.coveredMinutes), total: fmtDuration(fit.totalMinutes) }))
+  if (fit.state !== "outside" && fit.outsideMinutes > 0) parts.push(t("detail.outside", { duration: fmtDuration(fit.outsideMinutes) }))
+  if (fit.state !== "unknown" && fit.unknownMinutes > 0) parts.push(t("detail.unknown", { duration: fmtDuration(fit.unknownMinutes) }))
+  const ranges = fit.ranges.length > 0 ? t("detail.ranges", { ranges: fit.ranges.map((r) => spokenRange(t, r)).join(", ") }) : ""
+  const head = parts.join(", ")
   const sentence = [head && head.charAt(0).toUpperCase() + head.slice(1), ranges].filter(Boolean).join(". ")
   return sentence ? `${sentence}.` : ""
 }
@@ -159,32 +156,19 @@ export function availabilityAckKey(p: { eventId: string; volunteerId: string; sh
 }
 
 /** The action an acknowledgement allows: its box starts with it, so the box names what it unlocks. */
-export type AckAction = "Ajouter" | "Accepter" | "Rétablir" | "Valider" | "Garder"
+export type AckAction = "add" | AckVerb | "keep"
 
 /** What an organiser's confirmation dialog does, and the word its button and its box start with. */
 export type AckVerb = "accept" | "restore" | "approve"
-export const ACK_BUTTONS: Record<AckVerb, AckAction> = { accept: "Accepter", restore: "Rétablir", approve: "Valider" }
 
-const ACK_LEADS: Record<AckAction, string> = {
-  Ajouter: "Ajouter quand même",
-  Accepter: "Accepter quand même",
-  Rétablir: "Rétablir quand même",
-  Valider: "Valider quand même",
-  // A draft reviewed again (#1146, lot C): the box keeps the draft, it publishes nothing.
-  Garder: "Garder ce brouillon",
-}
 
 /**
  * What the organiser must tick, said about the person: no « tu », no blame, « qu'Aline » elided.
  * `action`: what the box allows (the button it goes with).
  */
-export const ackLabel = (firstName: string, action: AckAction = "Ajouter", state?: FitState) =>
-  state === "absent"
-    ? `${ACK_LEADS[action]} : je sais ${que(firstName)} a déclaré une absence ce jour-là`
-    : `${ACK_LEADS[action]} : je sais ${que(firstName)} n'a pas indiqué être disponible à ces heures`
+export const ackLabel = (t: FitTexts, firstName: string, action: AckAction = "add", state?: FitState) =>
+  t(`ack.${action}.${state === "absent" ? "absent" : "outside"}`, { that: que(firstName) })
 
-/** The server's refusal when an acknowledgement is missing or stale. */
-export const AVAILABILITY_ACK_REQUIRED = "Cette personne a indiqué ne pas être disponible pendant une partie de ce créneau : cochez la confirmation pour l'ajouter quand même."
 
 // ── Candidates for one shift ──────────────────────────────────────────────────────────────────
 
@@ -234,7 +218,9 @@ export type CandidateRow = {
   ackKey: string | null
   minutes: { confirmed: number; pending: number; draft: number; committed: number; sameDay: number }
   /** « le samedi 4 juillet » or « la journée de service du samedi 4 juillet »: what `sameDay` counts. */
-  sameDayLabel: string
+  /** That day (« 2031-03-11 »): a service day under a protection policy, else the shift's date. */
+  shiftDay: string
+  serviceDay: boolean
   backToBack: string[]
   overlaps: string[]
   /** False when the event's workload protection would refuse the addition. */
@@ -243,12 +229,11 @@ export type CandidateRow = {
   workload: string[]
   reviewNeeded: boolean
   /** Why the answer needs another look, in words (a merge, a change after a publication). */
-  reviewTexts: string[]
+  reviewReasons: string[]
   /** A pending draft on this shift already exists: no second « Ajouter en brouillon ». */
   draftOnShift: boolean
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + s.slice(1)
 
 /** Everything shown about one person for the shift. */
 export function assessCandidate(ctx: AssistContext, c: CandidateInput): CandidateRow {
@@ -256,7 +241,7 @@ export function assessCandidate(ctx: AssistContext, c: CandidateInput): Candidat
   const answered = shiftFit(interval, c.answer, ctx.eventDates, ctx.timeZone)
   // A declared absence (#1923) is said instead, with its own acknowledgement: one box per shift.
   const absence = absenceOn(dayKey(ctx.shift.date), c.absences ?? [])
-  const fit: ShiftFit = absence ? { ...answered, state: "absent", needsAck: true, absenceNote: absenceDetail(absence) } : answered
+  const fit: ShiftFit = absence ? { ...answered, state: "absent", needsAck: true, absence } : answered
   const ackKey = absence
     ? absenceAckKey({ volunteerId: c.volunteerId, shiftId: ctx.shift.id, day: dayKey(ctx.shift.date), absence })
     : fit.needsAck && c.answer
@@ -273,7 +258,6 @@ export function assessCandidate(ctx: AssistContext, c: CandidateInput): Candidat
   const dayOf = (i: Interval, s: DutyShift) => (policy ? serviceDayOf(i.start, policy) : dayKey(s.date))
   const shiftDay = dayOf(interval, ctx.shift)
   const sameDay = Math.round(unionLength(withInterval.filter((x) => x.h.kind !== "draft" && dayOf(x.i, x.h) === shiftDay).map((x) => x.i)) / MIN)
-  const sameDayLabel = policy ? `la journée de service du ${lowerFirst(fmtDay(shiftDay))}` : `le ${lowerFirst(fmtDay(shiftDay))}`
 
   const touching = withInterval.filter((x) => x.h.kind !== "draft")
   const backToBack = touching.filter((x) => x.i.end === interval.start || x.i.start === interval.end).map((x) => x.h.name)
@@ -299,13 +283,14 @@ export function assessCandidate(ctx: AssistContext, c: CandidateInput): Candidat
     fit,
     ackKey,
     minutes: { confirmed: minutesOf(["confirmed"]), pending: minutesOf(["pending"]), draft: minutesOf(["draft"]), committed: minutesOf(["confirmed", "pending"]), sameDay },
-    sameDayLabel,
+    shiftDay,
+    serviceDay: !!policy,
     backToBack,
     overlaps,
     eligible: verdict.ok,
     workload,
     reviewNeeded: !!c.reviewReason,
-    reviewTexts: reviewReasonTexts(c.reviewReason),
+    reviewReasons: reviewReasons(c.reviewReason),
     draftOnShift: !!c.draftOnShift,
   }
 }
@@ -319,9 +304,6 @@ const FIT_ORDER: Record<FitState, number> = { full: 0, partial: 1, unknown: 2, o
 const byName = (a: CandidateRow, b: CandidateRow) =>
   a.lastName.localeCompare(b.lastName, "fr") || a.firstName.localeCompare(b.firstName, "fr") || (a.volunteerId < b.volunteerId ? -1 : a.volunteerId > b.volunteerId ? 1 : 0)
 
-/** The sentence that explains « Pour répartir la charge », shown above the list. */
-export const SPREAD_SORT_EXPLANATION =
-  "Dans chaque groupe : d'abord les personnes qui peuvent être ajoutées, puis celles qui ont le moins d'heures déjà prévues sur l'événement, puis par nom. Ces heures ne comptent que cet événement."
 
 /**
  * Inside a group of the same availability: « Pour répartir la charge » (the default) puts the rows
@@ -336,23 +318,15 @@ export function sortCandidates(rows: readonly CandidateRow[], sort: AssistSort):
     Number(b.eligible) - Number(a.eligible) || FIT_ORDER[a.fit.state] - FIT_ORDER[b.fit.state] || a.minutes.committed - b.minutes.committed || byName(a, b))
 }
 
-/** The groups of the per-shift list, best availability first; each heading says its count. */
-export const FIT_GROUP_LABELS: Record<FitState, string> = {
-  full: "Disponibles sur tout le créneau",
-  partial: "Disponibles sur une partie du créneau",
-  unknown: "Sans réponse pour ces heures",
-  outside: "Pas disponibles à ces heures",
-  absent: "Absence déclarée ce jour-là",
-}
 
-export type CandidateGroup = { state: FitState; label: string; rows: CandidateRow[] }
+export type CandidateGroup = { state: FitState; rows: CandidateRow[] }
 
 /** The rows by availability (full, partial, unknown, outside), each sorted; empty groups left out. */
 export function groupCandidates(rows: readonly CandidateRow[], sort: AssistSort): CandidateGroup[] {
   const sorted = sortCandidates(rows, sort)
   return (Object.keys(FIT_ORDER) as FitState[])
     .sort((a, b) => FIT_ORDER[a] - FIT_ORDER[b])
-    .map((state) => ({ state, label: FIT_GROUP_LABELS[state], rows: sorted.filter((r) => r.fit.state === state) }))
+    .map((state) => ({ state, rows: sorted.filter((r) => r.fit.state === state) }))
     .filter((g) => g.rows.length > 0)
 }
 
@@ -362,13 +336,13 @@ export function filterCandidates(rows: readonly CandidateRow[], fullOnly: boolea
 }
 
 /** « 6 h confirmées, 2 h en attente », or « Aucune mission sur l'événement ». */
-export function committedHoursText(m: CandidateRow["minutes"]): string {
+export function committedHoursText(t: FitTexts, m: CandidateRow["minutes"]): string {
   const parts: string[] = []
-  if (m.confirmed > 0) parts.push(`${fmtDuration(m.confirmed)} confirmée${m.confirmed === 60 ? "" : "s"}`)
-  if (m.pending > 0) parts.push(`${fmtDuration(m.pending)} en attente de validation`)
-  const base = parts.length > 0 ? `Déjà prévu sur l'événement : ${parts.join(", ")}` : "Aucune mission sur l'événement pour l'instant"
+  if (m.confirmed > 0) parts.push(t("committed.confirmed", { minutes: m.confirmed, duration: fmtDuration(m.confirmed) }))
+  if (m.pending > 0) parts.push(t("committed.pending", { duration: fmtDuration(m.pending) }))
+  const committed = parts.length > 0 ? t("committed.list", { list: parts.join(", ") }) : t("committed.none")
   // Drafts (#1146, lot C) apart: prepared, not published, never counted as committed.
-  return m.draft > 0 ? `${base} ; ${fmtDuration(m.draft)} en brouillon, pas encore publiée${m.draft === 60 ? "" : "s"}` : base
+  return m.draft > 0 ? t("committed.draft", { committed, minutes: m.draft, duration: fmtDuration(m.draft) }) : committed
 }
 
 // ── The server's check ────────────────────────────────────────────────────────────────────────
@@ -381,7 +355,7 @@ export function usesAvailability(e: { availabilityEnabled: boolean; availability
 export type AckShift = Pick<DutyShift, "id" | "date" | "startTime" | "endTime"> & { name: string }
 
 /** A shift added outside declared availability: without its acknowledgement, or with it. */
-export type AckMissing = { volunteerId: string; shiftId: string; name: string; key: string; state: FitState; detail: string }
+export type AckMissing = { volunteerId: string; shiftId: string; name: string; key: string; state: FitState; said: ShiftFit | AbsenceForAck }
 /**
  * An acknowledgement the server accepted, with the evidence it judged on (server-derived, never
  * the client's): the answer's identity and revision, the shift's real interval and zone, and the
@@ -423,7 +397,7 @@ export function judgeAvailabilityAcks(p: { eventId: string; volunteerId: string;
         volunteerId: p.volunteerId, shiftId: s.id, key, requestId: p.answer.requestId, revision: p.answer.revision, interval, timeZone: p.timeZone,
         state: fit.state, totalMinutes: fit.totalMinutes, coveredMinutes: fit.coveredMinutes, outsideMinutes: fit.outsideMinutes, unknownMinutes: fit.unknownMinutes,
       })
-    } else missing.push({ volunteerId: p.volunteerId, shiftId: s.id, name: s.name, key, state: fit.state, detail: fitDetail(fit) })
+    } else missing.push({ volunteerId: p.volunteerId, shiftId: s.id, name: s.name, key, state: fit.state, said: fit })
   }
   return { missing, acknowledged }
 }
@@ -490,9 +464,9 @@ export function absenceOn(day: string, absences: readonly AbsenceForAck[]): Abse
 }
 
 /** « Absence déclarée du mardi 3 mars au vendredi 6 mars », « … le mardi 3 mars ». */
-export function absenceDetail(a: AbsenceForAck): string {
+export function absenceDetail(t: FitTexts, a: AbsenceForAck): string {
   const day = (d: string) => { const l = dayLabel(d); return `${l.charAt(0).toLowerCase()}${l.slice(1)}` }
-  return a.fromDay === a.untilDay ? `Absence déclarée le ${day(a.fromDay)}` : `Absence déclarée du ${day(a.fromDay)} au ${day(a.untilDay)}`
+  return a.fromDay === a.untilDay ? t("absence.day", { day: day(a.fromDay) }) : t("absence.span", { from: day(a.fromDay), until: day(a.untilDay) })
 }
 
 /** An absence acknowledgement the server accepted, with its evidence (never a reason: none is asked). */
@@ -509,7 +483,7 @@ export function judgeAbsenceAcks(p: { volunteerId: string; shifts: readonly Pick
     if (!absence) continue
     const key = absenceAckKey({ volunteerId: p.volunteerId, shiftId: s.id, day, absence })
     if (given.has(key)) acknowledged.push({ kind: "absence", volunteerId: p.volunteerId, shiftId: s.id, key, day, absence })
-    else missing.push({ volunteerId: p.volunteerId, shiftId: s.id, name: s.name, key, state: "absent", detail: absenceDetail(absence) })
+    else missing.push({ volunteerId: p.volunteerId, shiftId: s.id, name: s.name, key, state: "absent", said: absence })
   }
   return { missing, acknowledged }
 }
@@ -535,7 +509,7 @@ const nameKey = (firstName: string, lastName: string) => `${firstName} ${lastNam
  * « sans email »; then « fiche 1 sur 2 », « fiche 2 sur 2 » in a stable order when even that is shared.
  * Nothing for a name listed once.
  */
-export function sameNameHints(people: readonly { id: string; firstName: string; lastName: string; email: string | null }[]): Map<string, string> {
+export function sameNameHints(t: FitTexts, people: readonly { id: string; firstName: string; lastName: string; email: string | null }[]): Map<string, string> {
   const groups = new Map<string, (typeof people)[number][]>()
   for (const p of people) groups.set(nameKey(p.firstName, p.lastName), [...(groups.get(nameKey(p.firstName, p.lastName)) ?? []), p])
   const hints = new Map<string, string>()
@@ -543,14 +517,14 @@ export function sameNameHints(people: readonly { id: string; firstName: string; 
     if (group.length < 2) continue
     const byHint = new Map<string, (typeof people)[number][]>()
     for (const p of group) {
-      const hint = p.email?.trim() || "sans email"
+      const hint = p.email?.trim() || t("sameName.noEmail")
       byHint.set(hint.toLowerCase(), [...(byHint.get(hint.toLowerCase()) ?? []), p])
     }
     for (const same of byHint.values()) {
       const sorted = [...same].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       sorted.forEach((p, i) => {
-        const hint = p.email?.trim() || "sans email"
-        hints.set(p.id, sorted.length > 1 ? `${hint}, fiche ${i + 1} sur ${sorted.length}` : hint)
+        const hint = p.email?.trim() || t("sameName.noEmail")
+        hints.set(p.id, sorted.length > 1 ? t("sameName.record", { hint, number: String(i + 1), total: String(sorted.length) }) : hint)
       })
     }
   }
@@ -561,12 +535,8 @@ export function sameNameHints(people: readonly { id: string; firstName: string; 
  * What the add form says once the fit is read, when a confirmation is needed: availabilities under
  * « Disponibilités indiquées », a declared absence (#1923) named as such, never as an availability.
  */
-export function addFormAckAnnouncement(items: readonly { shiftName: string; label: string; absent: boolean }[]): string {
-  const fit = items.filter((i) => !i.absent).map((i) => `${i.shiftName}, ${i.label.toLowerCase()}`)
-  const away = items.filter((i) => i.absent).map((i) => i.shiftName)
-  const parts = [
-    ...(fit.length > 0 ? [`Disponibilités indiquées\u00a0: ${fit.join("\u00a0; ")}`] : []),
-    ...(away.length > 0 ? [`Absence déclarée ce jour-là\u00a0: ${away.join("\u00a0; ")}`] : []),
-  ]
-  return `${parts.join(". ")}. Une confirmation est demandée.`
+export function addFormAckAnnouncement(t: FitTexts, items: readonly { shiftName: string; label: string; absent: boolean }[]): string {
+  const outside = items.filter((i) => !i.absent).map((i) => `${i.shiftName}, ${i.label.toLowerCase()}`).join("\u00a0; ")
+  const absent = items.filter((i) => i.absent).map((i) => i.shiftName).join("\u00a0; ")
+  return t(outside && absent ? "asked.both" : absent ? "asked.absent" : "asked.outside", { outside, absent })
 }

@@ -76,8 +76,8 @@ const partial = { ...run, status: "interrupted", outcome: "partial", stopReason:
 
 // --- « Affecter selon les disponibilités » ---
 const candidate = (id: string, state: string, over: object = {}) => ({
-  volunteerId: id, firstName: "Alix", lastName: "Roy", sameNameHint: null, fit: { state, totalMinutes: 60, coveredMinutes: 0, outsideMinutes: 60, unknownMinutes: 0, needsAck: true, ranges: [] }, ackKey: `${id}|k`, minutes: { confirmed: 60, pending: 0, draft: 0, committed: 60, sameDay: 60 }, sameDayLabel: "mot",
-  backToBack: ["mot"], overlaps: ["mot"], eligible: true, workload: ["mot"], reviewNeeded: false, reviewTexts: ["mot"], draftOnShift: false, ...over,
+  volunteerId: id, firstName: "Alix", lastName: "Roy", sameNameHint: null, fit: { state, totalMinutes: 60, coveredMinutes: 0, outsideMinutes: 60, unknownMinutes: 0, needsAck: true, ranges: [] }, ackKey: `${id}|k`, minutes: { confirmed: 60, pending: 0, draft: 0, committed: 60, sameDay: 60 }, shiftDay: "2031-07-11", serviceDay: false,
+  backToBack: ["mot"], overlaps: ["mot"], eligible: true, workload: ["mot"], reviewNeeded: false, reviewReasons: ["merge"], draftOnShift: false, ...over,
 }) as unknown as CandidateRow
 const assist = (rows: CandidateRow[]) => <ShiftAssistPanel key="s" eventId="e1" shift={{ id: "s1", name: "Bar" }} rows={rows} />
 

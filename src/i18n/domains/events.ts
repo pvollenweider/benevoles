@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import assistantProposal from "../../../messages/fr/events/assistant-proposal.json"
+import availabilityCollection from "../../../messages/fr/events/availability-collection.json"
 import documents from "../../../messages/fr/events/documents.json"
 import duplicateEvent from "../../../messages/fr/events/duplicate-event.json"
 import eventActions from "../../../messages/fr/events/event-actions.json"
@@ -27,6 +28,7 @@ import workloadProtection from "../../../messages/fr/events/workload-protection.
 /** The views of messages/fr/events/, one file each. */
 export const eventsViews = {
   assistantProposal,
+  availabilityCollection,
   documents,
   duplicateEvent,
   eventActions,

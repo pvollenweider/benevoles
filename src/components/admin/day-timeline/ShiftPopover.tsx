@@ -218,7 +218,7 @@ export default function ShiftPopover({
     // On failure the parent says why; focus stays where it is (on « Confirmer » for the event).
     if (result === false) return
     if (scope === "event") { focusNextRef.current = "event"; setConfirming(false) }
-    announce(applyResultMessage(shift.roleName, scope, result))
+    announce(applyResultMessage(t, shift.roleName, scope, result))
   }
 
   function cancelConfirm() {
@@ -357,7 +357,7 @@ export default function ShiftPopover({
                     if (e.key === "Escape") { e.stopPropagation(); cancelConfirm() }
                   }}
                 >
-                  <p id={`${id}-confirm-question`} className="text-sm text-gray-800">{confirmQuestion(eventCount)}</p>
+                  <p id={`${id}-confirm-question`} className="text-sm text-gray-800">{confirmQuestion(t, eventCount)}</p>
                   <div className="flex gap-2">
                     <button
                       ref={confirmRef}
@@ -402,7 +402,7 @@ export default function ShiftPopover({
           <p id={`${id}-apply-hint`} className="text-xs mt-1 text-gray-600">
             {busy === "apply-day" || busy === "apply-event"
               ? t("saving")
-              : applyBlocked ? t("places.fix") : applySummary(applyValues)}
+              : applyBlocked ? t("places.fix") : applySummary(t, applyValues)}
           </p>
         </div>
 

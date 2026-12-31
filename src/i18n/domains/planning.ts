@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import availabilityFit from "../../../messages/fr/planning/availability-fit.json"
 import draftBoard from "../../../messages/fr/planning/draft-board.json"
 import places from "../../../messages/fr/planning/places.json"
 import planningConfirmations from "../../../messages/fr/planning/planning-confirmations.json"
@@ -11,6 +12,7 @@ import sectors from "../../../messages/fr/planning/sectors.json"
 import shareLink from "../../../messages/fr/planning/share-link.json"
 import shiftAssist from "../../../messages/fr/planning/shift-assist.json"
 import shiftEditor from "../../../messages/fr/planning/shift-editor.json"
+import shiftFields from "../../../messages/fr/planning/shift-fields.json"
 import shiftList from "../../../messages/fr/planning/shift-list.json"
 import shiftRepeat from "../../../messages/fr/planning/shift-repeat.json"
 import shiftSeries from "../../../messages/fr/planning/shift-series.json"
@@ -19,6 +21,7 @@ import staffing from "../../../messages/fr/planning/staffing.json"
 
 /** The views of messages/fr/planning/, one file each. */
 export const planningViews = {
+  availabilityFit,
   draftBoard,
   places,
   planningConfirmations,
@@ -29,6 +32,7 @@ export const planningViews = {
   shareLink,
   shiftAssist,
   shiftEditor,
+  shiftFields,
   shiftList,
   shiftRepeat,
   shiftSeries,
