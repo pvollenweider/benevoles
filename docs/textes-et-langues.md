@@ -1,6 +1,6 @@
 # Textes et langues
 
-L'application est en français seulement. Ses textes passent peu à peu dans un catalogue, zone par zone, pour accepter plus tard d'autres langues et d'autres types d'événements (#648). Ordre : pages et emails des bénévoles, écrans d'organisation, puis pages publiques.
+L'application est en français seulement. Ses textes sont dans un catalogue, pour accepter plus tard d'autres langues et d'autres types d'événements (#648). Aucun texte affiché n'est écrit dans le code. Restent à convertir : quelques modules partagés, les contenus prêts à l'emploi, puis le site public (`src/i18n/hard-coded-texts.mjs`).
 
 ## Où sont les textes
 
@@ -8,7 +8,7 @@ L'application est en français seulement. Ses textes passent peu à peu dans un 
 - Domaines des personnes qui s'inscrivent : `public` (événement, association, pied de page), `signup` (formulaire, confirmation, liste d'attente), `personal` (pages du lien personnel), `emails`, et `shared` (textes communs à plusieurs pages et emails ; `shared/common.json` pour les plus courants).
 - Domaines des écrans d'organisation et d'administration : `account`, `communication`, `events`, `members`, `operator`, `planning`, `registrations`, `settings`, `workspace`.
 - Une nouvelle vue s'ajoute à l'index de son domaine (`src/i18n/domains/events.ts`) ; un test trouve un fichier oublié ou une clé écrite deux fois. Ne pas réordonner ni reformater un fichier sans rapport avec le changement : c'est ce qui crée les conflits entre branches. Rien de généré n'entre dans Git.
-- `src/i18n/converted.mjs` : les fichiers déjà convertis. ESLint y refuse un texte écrit en dur.
+- `src/i18n/hard-coded-texts.mjs` : ESLint refuse un texte écrit en dur dans tout `src/`, sauf dans les fichiers listés ici avec leur raison : `screens` (à convertir), `readyMade` (contenus à récrire par langue), `publicSite` (plus tard), `onPurpose` (pour de bon). Un test échoue si un fichier converti reste dans la liste.
 - `src/i18n/locales.ts` : la langue d'une page et la liste des pages converties (`TRANSLATED_PATHS`).
 
 Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans React) pour les emails. Les deux se mettent à jour ensemble.
@@ -30,7 +30,7 @@ Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans Reac
 2. Page serveur : `getTranslations`. Composant client : `useTranslations`, avec un `NextIntlClientProvider` qui ne reçoit que les textes de la page.
 3. Convertir aussi les parties communes que la page montre (pied de page, avis).
 4. Mettre `lang={frenchLang(locale)}` sur les textes écrits par l'association (événement, poste, lieu, convention). Les noms de personnes et d'associations n'en ont pas besoin.
-5. Ajouter le chemin à `TRANSLATED_PATHS` et les fichiers à `CONVERTED_FILES`.
+5. Ajouter le chemin à `TRANSLATED_PATHS` et retirer les fichiers de `src/i18n/hard-coded-texts.mjs`.
 6. Vérifier en fausse langue : chaque état de la page dans un test Vitest (modèle : `src/i18n/__tests__/email-pages.react.test.tsx`), la vraie page dans un test E2E (`e2e/helpers/pseudo-locale.ts`), un email dans un test Vitest (modèle : `src/i18n/__tests__/registration-emails.test.ts`).
 
 Un composant partagé avec des pages pas encore converties n'appelle pas `useTranslations`, qui y échouerait : il reçoit ses textes, et lit le français du catalogue par défaut (modèles : `orgUnavailableCopy`, le pied de page, `PushSubscribeButton`). Le lien « En savoir plus » (`DocMoreLink`) reçoit son texte entier entre ses balises. Autre solution, pour un grand composant : l'écran pas encore converti l'entoure d'un `NextIntlClientProvider` en français (modèle : `OrganiserAvailabilityEditor`).

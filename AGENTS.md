@@ -18,6 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Textes de l'interface
 
+- Aucun texte affiché n'est écrit dans le code : il va dans `messages/fr/` et se lit avec `t()` (ou `frenchAnswers()` côté serveur). ESLint le vérifie dans tout `src/`. Ne jamais ajouter un fichier à `src/i18n/hard-coded-texts.mjs` ni désactiver la règle pour faire passer le contrôle ; un fichier converti quitte cette liste dans le même changement.
 - Un fichier de textes par langue et par vue, dans un dossier par domaine (`messages/fr/events/event-form.json`). Ne jamais regrouper une langue dans un seul fichier, ni commiter un fichier généré ; pas de reformatage, de clés réordonnées ou de fichier de textes modifié sans rapport avec le changement. Règles complètes : `docs/textes-et-langues.md`.
 
 ## Interface et accessibilité

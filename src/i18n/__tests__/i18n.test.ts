@@ -4,12 +4,13 @@
 import { afterEach, describe, it, expect, vi } from "vitest"
 import { createTranslator } from "use-intl/core"
 import { parse } from "@formatjs/icu-messageformat-parser"
-import { Linter } from "eslint"
+import { existsSync } from "node:fs"
+import { ESLint, Linter } from "eslint"
 import { availableLocales, browserLanguages, frenchLang, isTranslatedPath, pickLocale, resolveLocale } from "../locales"
 import { messagesFor } from "../messages"
 import { dayInSentence, deadlineParts, instantParts, shiftHours } from "../format"
 import organiserForm from "../../../messages/fr/personal/availability-form-organiser.json"
-import { NO_HARD_CODED_TEXT } from "../converted.mjs"
+import { NO_HARD_CODED_TEXT, TEXTS_IN_CODE } from "../hard-coded-texts.mjs"
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -105,8 +106,26 @@ describe("dates and times in a sentence", () => {
   })
 })
 
-describe("the lint rule of the converted files", () => {
+describe("the lint rule against texts written in the code", () => {
   const lint = (code: string) => new Linter().verify(code, [{ files: ["**/*.jsx"], languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }, rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] } }], "a.jsx").length
   it.each(["<p>Date</p>", '<a aria-label="Date" />', 'const a = "Réessaie"', "const a = `${b} à ${c}`", '<p>{"Bonjour"}</p>', '<p>{a ? "Bonjour" : b}</p>', '<p>{a && "Réessaie"}</p>', "<p>{`Bonjour ${a}`}</p>", '<button aria-label={"Fermer"} />', '<a aria-label="Réessaie" />'])("refuses %s", (code) => expect(lint(code)).toBe(1))
   it.each(['<p className="text-sm">{t("date")} · 🎉</p>', '<p className={a ? "mb-3" : "sr-only"}>{t(a ? "submitting" : "submit")}</p>', 'const a = "min-h-11"', "const a = `/my/${b}`"])("accepts %s", (code) => expect(lint(code)).toBe(0))
+
+  const ofProject = new ESLint({ ruleFilter: ({ ruleId }) => ruleId === "no-restricted-syntax" })
+  const texts = (r: ESLint.LintResult) => r.messages.filter((m) => m.ruleId === "no-restricted-syntax").length
+  it("covers a new file wherever it is, tests aside", async () => {
+    const count = async (filePath: string) => texts((await ofProject.lintText('export const a = "Réessaie"\n', { filePath }))[0])
+    for (const file of ["src/components/public/New.tsx", "src/lib/new.ts", "src/app/api/new/[id]/route.ts"]) expect(await count(file), file).toBe(1)
+    expect(await count("src/lib/__tests__/new.test.ts")).toBe(0)
+    expect(await count("src/app/doc/[slug]/page.tsx")).toBe(0)
+  }, 60_000)
+  it("excepts only files that still hold a text, each once: one whose texts have moved leaves the list", async () => {
+    const listed = Object.values(TEXTS_IN_CODE).flat()
+    expect(listed.filter((file, i) => listed.indexOf(file) !== i)).toEqual([])
+    expect(listed.filter((file) => !existsSync(file)), "gone").toEqual([])
+    const everywhere = new ESLint({ overrideConfig: [{ files: ["src/**/*.ts", "src/**/*.tsx"], rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] } }], ruleFilter: ({ ruleId }) => ruleId === "no-restricted-syntax" })
+    const results = await everywhere.lintFiles(listed)
+    expect(results.length).toBe(listed.length)
+    expect(results.filter((r) => texts(r) === 0).map((r) => r.filePath), "converted: remove from TEXTS_IN_CODE").toEqual([])
+  }, 60_000)
 })

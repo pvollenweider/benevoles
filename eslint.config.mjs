@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import { CONVERTED_FILES, NO_HARD_CODED_TEXT } from "./src/i18n/converted.mjs";
+import { NO_HARD_CODED_TEXT, TEXTS_IN_CODE } from "./src/i18n/hard-coded-texts.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -32,8 +32,9 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Texts of the converted files come from the catalogue (#648).
-    files: CONVERTED_FILES,
+    // Texts come from the catalogue (#1981), but in the files listed with their reason.
+    files: ["src/**/*.ts", "src/**/*.tsx"],
+    ignores: ["**/__tests__/**", "**/__integration__/**", "**/*.test.*", ...Object.values(TEXTS_IN_CODE).flat().map((file) => file.replace(/[\\[\]]/g, "\\$&"))],
     rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] },
   },
   {

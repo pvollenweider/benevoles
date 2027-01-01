@@ -240,7 +240,13 @@ Toutes les routes répondent en erreur avec `{ error: string, details?: … }` :
 
 ## Textes de l'interface
 
-Les textes passent zone par zone dans un catalogue (`messages/fr/`). Dans un fichier déjà converti, ESLint refuse un texte écrit en dur. Un fichier de textes par langue et par vue, dans un dossier par domaine (`messages/fr/events/event-form.json`). Ne jamais regrouper une langue dans un seul fichier, ni commiter un fichier généré ; pas de reformatage, de clés réordonnées ou de fichier de textes modifié sans rapport avec le changement. Règles et marche à suivre : [docs/textes-et-langues.md](docs/textes-et-langues.md).
+**Aucun texte affiché n'est écrit dans le code.** Écran, email, message d'erreur, nom lu par un lecteur d'écran, document à imprimer : la phrase va dans le catalogue (`messages/fr/`) et le code la lit avec `t("…")`, ou avec `frenchAnswers(…)` pour une réponse du serveur. ESLint refuse un texte en dur dans tout `src/`.
+
+Des fichiers plus anciens en contiennent encore : ils sont listés, avec leur raison, dans `src/i18n/hard-coded-texts.mjs`. Cette liste ne fait que raccourcir : on n'y ajoute pas un fichier pour faire passer le contrôle, et on ne désactive pas la règle sur une ligne. Seule exception, `onPurpose` : ce que personne ne lit à l'écran (journal du serveur, valeur enregistrée, connecteur des assistants). Une phrase modifiée dans un fichier listé passe dans le catalogue si c'est possible dans le même changement.
+
+ESLint ne voit pas tout : une phrase sans accent ni guillemet, rangée dans une constante, lui échappe. La règle vaut quand même.
+
+Un fichier de textes par langue et par vue, dans un dossier par domaine (`messages/fr/events/event-form.json`). Ne jamais regrouper une langue dans un seul fichier, ni commiter un fichier généré ; pas de reformatage, de clés réordonnées ou de fichier de textes modifié sans rapport avec le changement. Règles et marche à suivre : [docs/textes-et-langues.md](docs/textes-et-langues.md).
 
 ## Paramètres et limites par organisation
 
