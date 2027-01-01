@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   const status = await secondFactorStatus(step.account.id)
   // Enrolling needs a password checked minutes ago: whoever holds an old session can't enrol.
   if (!status.enrolled && !passwordRecentEnough(step.authAt, now)) {
-    return NextResponse.json({ error: SIGN_IN_AGAIN_ERROR, code: "SIGN_IN_AGAIN" }, { status: 401 })
+    return NextResponse.json({ error: SIGN_IN_AGAIN_ERROR(), code: "SIGN_IN_AGAIN" }, { status: 401 })
   }
   if (!status.enrolled && !("code" in parsed.data)) return NextResponse.json({ error: secondFactorAnswer("invalidCode") }, { status: 400 })
 

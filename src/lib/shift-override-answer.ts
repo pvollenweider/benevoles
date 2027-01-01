@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { createTranslator } from "use-intl/core"
-import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { viewTexts } from "@/i18n/spoken-texts"
 import shiftOverride from "../../messages/fr/registrations/shift-override.json"
+import shiftOverrideEnglish from "../../messages/en/registrations/shift-override.json"
 import { overrideStateSentence, type OverrideTexts, type ShiftOverrideBody, type ShiftOverrideNeed, type ShiftWords } from "./shift-override"
 
-/** What the routes answer and log about a full, closed or cancelled shift, in French until a request carries its language (#1981). */
-const french = createTranslator({ locale: DEFAULT_LOCALE, messages: { shiftOverride }, namespace: "shiftOverride" }) as unknown as OverrideTexts
+/** What the routes answer and log about a full, closed or cancelled shift, in the reader's language. */
+const french = viewTexts("shiftOverride", { fr: shiftOverride, en: shiftOverrideEnglish }) as unknown as OverrideTexts
 
 /** The refusal on a cancelled shift: the organiser reopens it first. */
 export const cancelledShiftMessage = (label?: string): string => (label ? french("refused.cancelledNamed", { label }) : french("refused.cancelled"))

@@ -11,7 +11,9 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
 import { endAbsence, saveAbsence } from "@/lib/volunteer-absence-server"
 import { refused, refusedResponse } from "@/lib/route-replies"
+import { readerTexts } from "@/i18n/current"
 import frAbsence from "../../../../../../../messages/fr/personal/absence.json"
+import enAbsence from "../../../../../../../messages/en/personal/absence.json"
 
 /**
  * The person's long absences from the organisation-wide page (#1923): POST declares one or
@@ -52,7 +54,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     now: new Date(),
   })
   if (out.kind === "not_found") return refusedResponse("absenceNotFound", 404)
-  if (out.kind === "invalid") return NextResponse.json({ error: frAbsence.refused[out.error], code: out.error }, { status: 422 })
+  if (out.kind === "invalid") return NextResponse.json({ error: readerTexts({ fr: frAbsence, en: enAbsence }).refused[out.error], code: out.error }, { status: 422 })
   return NextResponse.json({ absence: out.absence, cancelledIds: out.cancelledIds, kept: out.kept })
 }
 

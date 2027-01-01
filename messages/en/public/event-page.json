@@ -1,0 +1,97 @@
+{
+  "loading": "Loading…",
+  "notFound": "Event not found.",
+  "newTab": "(opens in a new tab)",
+  "header": {
+    "back": "Back",
+    "session": "<hidden>Session open for </hidden>{name}",
+    "quitSession": "Leave this session",
+    "meetingPoint": "Meeting point",
+    "map": "See on the map<hidden> (OpenStreetMap, opens in a new tab)</hidden>",
+    "pages": "Event pages"
+  },
+  "window": {
+    "notYet": "Sign-ups open on {moment}. You can already look at the schedule.",
+    "ended": "Sign-ups are over. If you already have shifts, your personal link still works.",
+    "closed": "Sign-ups are closed for now. If you already have shifts, your personal link still works.",
+    "notPublished": "This event is not taking sign-ups.",
+    "until": "Sign-ups are open until {moment}.",
+    "rolling": "Shifts open {weeks, plural, one {# week} other {# weeks}} ahead: the next ones, from {day}, will open day by day."
+  },
+  "reservedRoles": "Roles marked “{reserved}” are only for certain members. If you are one of them, sign up with the personal link you got by email.",
+  "closeError": "Close the error message",
+  "overlapAllowed": "This shift is at the same time as “{shift}”. That is allowed.",
+  "roleLimit": "No more than {max, plural, one {# “{role}” shift} other {# “{role}” shifts}} per person: this shift was not added.",
+  "shared": {
+    "heading": "We need people for this shift.",
+    "afterClose": "Sign-ups for the event are closed, but this shift stays open as long as there is a place left and it has not started.",
+    "unavailable": "This shift is full or has already started. Here are the other shifts of the event."
+  },
+  "proposed": {
+    "offer": "This shift is offered to you: {shift}.",
+    "waitlist": "No free place left on this shift: {shift}. You can join its waiting list.",
+    "selected": "Shift chosen: {shift}. Continue to confirm your sign-up.",
+    "selected_waitlist": "Waiting list chosen: {shift}. Continue to confirm your place on the waiting list.",
+    "held": "You are already signed up for this shift: {shift}.",
+    "unavailable": "The shift you were offered is no longer available. Other shifts may still be open below.",
+    "take": "I'll take this shift",
+    "join": "Join the waiting list"
+  },
+  "group": {
+    "line": "{count, plural, one {“{name}” link: only its role is shown.} other {“{name}” link: only its # roles are shown.}}",
+    "all": "All the roles of the event are shown.",
+    "only": "Only the roles of the “{name}” link are shown.",
+    "backToGroup": "Back to the “{name}” roles",
+    "showAll": "See all roles",
+    "unknown": "This group link no longer exists: all the roles of the event are shown.",
+    "empty": "The roles of the “{name}” link are no longer in the schedule: all the roles of the event are shown."
+  },
+  "view": {
+    "label": "How shifts are shown",
+    "frise": "Timeline",
+    "liste": "List",
+    "rotate": "To see the day as a timeline, turn your phone or tap “{frise}”.",
+    "scroll": "Scroll to see all the times",
+    "guide": "How to read the schedule and choose your shifts: <link>Learn more <hidden>about reading the schedule (opens in a new tab)</hidden></link>"
+  },
+  "roster": {
+    "switch": "See who is signed up",
+    "explain": "{word, select, membre {First name and initial of the people signed up who agreed to show them; the others are counted, without their name.} other {First name and initial of the confirmed volunteers who agreed to show them; the others are counted, without their name.}}",
+    "loading": "Loading…",
+    "loaded": "The people signed up are now shown on the shifts.",
+    "failed": "We can't show who is signed up right now. Turn “{switch}” off and on again to retry.",
+    "unavailable": "Who is signed up is not available for this event."
+  },
+  "monthShown": "{month}: {count, plural, one {# date shown} other {# dates shown}}.",
+  "noDate": "No more dates to come.",
+  "noShift": {
+    "ended": "All the shifts are over.",
+    "full": "All the shifts are full.",
+    "groupEnded": "All the shifts for these roles are over.",
+    "groupFull": "All the shifts for these roles are full.",
+    "thanks": "Thank you for your interest!"
+  },
+  "chosenShifts": "Chosen shifts",
+  "continue": "{count, plural, one {Continue (# new shift)} other {Continue (# new shifts)}}",
+  "lostLink": {
+    "summary": "I lost my personal link",
+    "guide": "Learn more <hidden>about a lost personal link (opens in a new tab)</hidden>"
+  },
+  "decline": {
+    "question": "Can't take part this time?",
+    "button": "I'm not available for this event",
+    "title": "Confirm that you're not available?",
+    "text": "You won't get any more reminders for this event. You can still sign up later with this same link.",
+    "keep": "No, cancel",
+    "confirm": "Confirm",
+    "sending": "Sending…",
+    "failed": "Your answer could not be sent. Please try again.",
+    "done": "You said you're not available for this event. You can change your mind and sign up at any time with this link."
+  },
+  "notStarted": {
+    "lead": "This page has not finished loading.",
+    "text": "You can't choose shifts yet. If this message stays, your browser is probably too old for this site: update your phone or your browser, open this page on another device, or ask the team to sign you up.",
+    "guide": "Supported browsers"
+  },
+  "moment": "{day} at {time}"
+}

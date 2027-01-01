@@ -6,7 +6,7 @@ import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, within } from "@/i18n/testing-render"
 
 import MissionBriefCard from "../MissionBriefCard"
-import { EMERGENCY_NOTE } from "@/lib/shift-info"
+import { emergencyNote } from "@/lib/shift-info"
 
 // « Avant ta mission » (#560) at the top of the personal page.
 describe("MissionBriefCard", () => {
@@ -29,7 +29,7 @@ describe("MissionBriefCard", () => {
     expect(within(section).getByText(/vendredi 6 juin, 18:00/)).toBeInTheDocument()
     expect(within(section).getByRole("link", { name: /Voir sur la carte/ })).toHaveAttribute("href", expect.stringContaining("openstreetmap"))
     expect(within(section).getByRole("link", { name: "079 111 11 11, appeler Coordination" })).toHaveAttribute("href", "tel:0791111111")
-    expect(within(section).getByText(EMERGENCY_NOTE)).toBeInTheDocument()
+    expect(within(section).getByText(emergencyNote())).toBeInTheDocument()
     expect(within(section).getByRole("heading", { level: 3, name: "Infos de l'événement" })).toBeInTheDocument()
     expect(within(section).getByRole("link", { name: "Accès" })).toHaveAttribute("href", "https://org.example/fete/acces")
     expect(within(section).getByRole("link", { name: "Contacter l'équipe" })).toHaveAttribute("href", expect.stringMatching(/^mailto:orga@example\.org\?subject=/))
@@ -39,7 +39,7 @@ describe("MissionBriefCard", () => {
     render(<MissionBriefCard shift={{ ...shift, contactName: "Léa", contactPhone: "079 000 00 00" }} event={{}} eventTitle="Fête" contactEmail={null} />)
     expect(screen.getAllByRole("term").map((t) => t.textContent)).toEqual(["Quand", "Contact pour ce créneau"])
     expect(screen.getByRole("link", { name: "079 000 00 00, appeler Léa" })).toBeInTheDocument()
-    expect(screen.queryByText(EMERGENCY_NOTE)).toBeNull()
+    expect(screen.queryByText(emergencyNote())).toBeNull()
   })
 
   it("names the sector leaders, never with contact details", () => {

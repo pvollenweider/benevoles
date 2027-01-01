@@ -1,0 +1,116 @@
+{
+  "gives": "<span>{name}</span>: gives {shift}, {when}",
+  "receives": ", receives {shift}, {when}",
+  "offline": "The connection failed: nothing was done. Try again.",
+  "otherPerson": "the other volunteer",
+  "done": "Swap approved and made between {names}. They are told by email.",
+  "refused": "Swap refused between {names}. They are told by email.",
+  "failed": "The swap could not be dealt with.",
+  "title": "Shift swaps <span>beta</span>",
+  "intro": "Two confirmed volunteers on the same role, or on two roles of the same sector, can swap their shifts. A swap that touches a shift needing approval, or every swap if the event asks for it, waits here for your agreement: nothing changes before then.",
+  "toApprove": "To approve",
+  "noneToApprove": "No swap is waiting for your approval.",
+  "deadline": "To approve before {date}.",
+  "approveOf": "Approve the swap<span>, {first} and {second}</span>",
+  "refuseOf": "Refuse<span>, {first} and {second}</span>",
+  "pending": "In progress",
+  "nonePending": "No swap request in progress.",
+  "ended": "Recently ended ({count})",
+  "confirm": {
+    "approve": "Approve this swap?",
+    "refuse": "Refuse this swap?",
+    "approveHint": "All the sign-up rules are checked again, then the two shifts are swapped.",
+    "refuseHint": "Both people keep their shift.",
+    "gives": "{name} gives {shift}, {when}.",
+    "logged": "The action is logged: you will find it in the event's log.",
+    "approveButton": "Approve the swap",
+    "refuseButton": "Refuse the swap"
+  },
+  "told": "Both people are told by email.",
+  "series": {
+    "title": "Series handovers",
+    "intro": "A volunteer who comes to all the dates of a shift can hand over their series to someone else. When the event asks for swaps to be approved, or a date needs approval, the accepted handover waits here for your agreement, for two weeks at most: nothing changes before then.",
+    "noneToApprove": "No handover is waiting for your approval.",
+    "approveOf": "Approve the handover<span>{names}</span>",
+    "pending": "Waiting for an answer",
+    "nonePending": "No offer is waiting for someone's answer.",
+    "ended": "Recently ended ({count})",
+    "approve": "Approve the handover",
+    "refuse": "Refuse the handover",
+    "refuseOf": "Refuse<span>{names}</span>",
+    "confirmApprove": "Approve this handover?",
+    "confirmRefuse": "Refuse this handover?",
+    "line": "{holder} to {recipient}, {poste}"
+  },
+  "state": {
+    "open": "Waiting for an offer",
+    "offered": "Offer waiting for an answer",
+    "approval": "To approve",
+    "applied": "Swap made",
+    "withdrawn": "Withdrawn by a volunteer",
+    "refused": "Refused by the organisation",
+    "expired": "Expired",
+    "impossible": "No longer possible",
+    "cancelled": "Cancelled (swaps turned off)"
+  },
+  "both": "{first} and {second}",
+  "handover": {
+    "lead": "{holder} hands over their series to {to}",
+    "slot": {
+      "full": "{role}, on {weekday}, from {start} to {end}",
+      "hours": "{role}, from {start} to {end}",
+      "weekday": "{role}, on {weekday}"
+    },
+    "names": ", {holder} to {to}, {slot}",
+    "noDate": "No date would go to {to} any more: approving will not work.",
+    "dates": {
+      "one": "1 date would go to {to}, on {first}.",
+      "many": "{count} dates would go to {to}, from {first} to {last}, then the shift's following dates."
+    },
+    "kept": {
+      "one": "Note: {day} stays with {holder}, its cancellation deadline passed while waiting.",
+      "many": "Note: these dates stay with {holder}, their cancellation deadline passed while waiting: {days}."
+    },
+    "deadline": "To decide by {day} at the latest, otherwise the handover does not take place.",
+    "open": "{holder} has offered their series to {email}. Waiting for an answer until {day}.",
+    "approve": "{holder} hands over their {count, plural, one {{count} date} other {{count} dates}} to {to}. All the sign-up rules are checked again, then the handover is made.",
+    "refuse": "{holder} keeps their {count, plural, one {{count} date} other {{count} dates}}, {to} does not take them over.",
+    "why": {
+      "nothing_ahead": "there is no date left to hand over",
+      "full": "one of the shifts is full",
+      "overlap": "one of the dates overlaps another shift of {who}",
+      "role_limit": "{who} has reached the number of shifts allowed for this role",
+      "workload": "these dates would go over the event's workload rules for {who}",
+      "minimum_age": "{who} is below the role's minimum age",
+      "reserved": "this role is reserved for people other than {who}",
+      "closed": "the dates or their hours have changed since the agreement: the person must accept again",
+      "assigned_only": "this role is assigned by the organisation only",
+      "already_on_shift": "{who} is already on one of these dates",
+      "already_series": "{who} already comes to all the dates of this shift",
+      "member_gone": "one of the two members no longer exists",
+      "absent": "{who} said they are away on one of these dates",
+      "other": "a sign-up rule prevents it"
+    },
+    "thePerson": "the person",
+    "answer": {
+      "offline": "The connection failed: nothing was done. Try again.",
+      "applied": "Handover approved: {to} takes over the series of {holder}. Both people are told by email.",
+      "declined": "Handover refused: {holder} keeps their series. Both people are told by email.",
+      "refused": "The handover could not be made: {why}. Both people are told by email.",
+      "session": "Your session has expired: sign in again, then try again. Nothing was done.",
+      "gone": "This handover has already been dealt with, or it has ended.",
+      "failed": "The handover could not be dealt with. Try again."
+    },
+    "ended": {
+      "applied": "Done",
+      "withdrawn": "Withdrawn by the person holding the series",
+      "expiredApproval": "Expired without a decision from the organisation",
+      "expired": "Expired without an answer",
+      "refusedByOrganisation": "Refused by the organisation",
+      "refused": "Refused by the person",
+      "impossibleWhy": "Not possible: {why}",
+      "impossible": "Not possible",
+      "other": "Ended"
+    }
+  }
+}

@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { createSector } from "@/lib/sector-adoption"
 import { sectorName, SECTOR_NAME_MAX } from "@/lib/sectors"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * The sectors of an event (#1147). GET lists them, archived ones included, with the event's

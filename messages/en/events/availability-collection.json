@@ -1,0 +1,23 @@
+{
+  "zone": {
+    "zurich": "Swiss time (Europe/Zurich)",
+    "other": "time zone {zone}"
+  },
+  "deadline": {
+    "none": "No deadline: people can answer as long as availability is being collected.",
+    "open": "People can answer until {when}.",
+    "passed": "Deadline passed ({when}): people can no longer change their answers. You can still correct them, or reopen with a new deadline."
+  },
+  "dates": {
+    "one": "on {day}",
+    "span": "from {from} to {until}"
+  },
+  "refused": {
+    "notAdoptable": "This beta feature is not available for your organisation.",
+    "turnOff": "{count, plural, =1 {The link sent to 1 person will stop working. The answers already given are kept.} other {The links sent to {count} people will stop working. The answers already given are kept.}}",
+    "deadlinePassed": "The deadline has passed: answers can no longer be changed from this link.",
+    "closed": "This event no longer collects availability.",
+    "linkNotFound": "Link not found or no longer valid."
+  },
+  "moment": "{day} at {time}"
+}

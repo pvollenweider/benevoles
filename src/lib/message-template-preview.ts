@@ -10,15 +10,14 @@
  * the previews and hands them to the dialog.
  */
 
-import library from "@/i18n/ready-made/fr/message-library.json"
+import { readerTexts } from "@/i18n/current"
+import english from "@/i18n/ready-made/en/message-library.json"
+import french from "@/i18n/ready-made/fr/message-library.json"
 import { PLACEHOLDER_PART, renderVariables } from "./message-template"
-import { LIBRARY_TEMPLATES, type LibraryTemplate } from "./message-template-library"
+import { libraryTemplates, type LibraryTemplate } from "./message-template-library"
 import { renderTargetedMessage } from "./notifications/templates/targeted-message"
 import { BASE_URL } from "./notifications/templates/shared"
 import { trimEndChars } from "./trim-chars"
-
-/** Sample data, in the words of the library's language. */
-const { samples } = library
 
 /** The rendered HTML with each `[à compléter : …]` visibly marked (inline style: the email iframe has no CSS). */
 export function highlightPlaceholders(html: string): string {
@@ -30,6 +29,7 @@ export function highlightPlaceholders(html: string): string {
  * one (it signs the email); the rest is sample data, clearly labelled as such in the dialog.
  */
 export function renderLibraryPreview(template: LibraryTemplate, organizationName: string, previewBaseUrl = BASE_URL): { subject: string; html: string; text: string } {
+  const { samples } = readerTexts({ fr: french, en: english })
   const variables = {
     prénom: samples.firstName,
     événement: samples.event,
@@ -65,7 +65,7 @@ export type LibraryPreviews = Record<string, { subject: string; html: string }>
 
 /** The preview of every library template, by id. */
 export function renderLibraryPreviews(organizationName: string, previewBaseUrl?: string): LibraryPreviews {
-  return Object.fromEntries(LIBRARY_TEMPLATES.map((template) => {
+  return Object.fromEntries(libraryTemplates().map((template) => {
     const { subject, html } = renderLibraryPreview(template, organizationName, previewBaseUrl)
     return [template.id, { subject, html }]
   }))

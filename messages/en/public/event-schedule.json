@@ -1,0 +1,104 @@
+{
+  "day": {
+    "timeline": "Schedule for {day}",
+    "timelineNoDay": "Schedule for the day",
+    "shifts": "Shifts on {day}",
+    "shows": "Shows on {day}",
+    "sectorShifts": "{sector} shifts, {day}",
+    "noSector": "Other roles",
+    "show": "Show: <own>{name}</own>, {hours}"
+  },
+  "months": {
+    "choose": "Choose the month",
+    "dates": "{count, plural, one {# date} other {# dates}}",
+    "previous": "Previous month",
+    "previousNamed": "Previous month: {month}",
+    "next": "Next month",
+    "nextNamed": "Next month: {month}"
+  },
+  "word": {
+    "full": "Full",
+    "closed": "Closed",
+    "ended": "Over",
+    "reserved": "Reserved",
+    "waiting": "Waiting"
+  },
+  "held": {
+    "active": "Your shift",
+    "requested": "Request sent",
+    "waiting": "On the waiting list",
+    "offered": "Place offered"
+  },
+  "note": {
+    "minAge": "Minimum age {age}",
+    "minAgeShort": "{age}+",
+    "approval": "Needs approval",
+    "approvalInName": "needs approval",
+    "answer": "Answer needed: {question}, {answers}",
+    "or": " or ",
+    "places": "{free, plural, one {# free place} other {# free places}} out of {capacity}",
+    "limit": "Limit of {max, plural, one {# shift} other {# shifts}} per person reached",
+    "limitInName": "limit of {max, plural, one {# shift} other {# shifts}} per person reached",
+    "limitShort": "Limit reached",
+    "fullQueue": "Full · waiting list"
+  },
+  "bar": {
+    "nextDayShown": "{range} +1 (ends the next day)",
+    "nextDay": "{range}, ends the next day",
+    "held": "{time}, {role}: {status, select, active {sign-up confirmed} requested {request sent, waiting for approval} waiting {on the waiting list} other {place offered, to accept on your “My sign-ups” page}}",
+    "reserved": "{word}, {role} {time}: only for certain members",
+    "unavailable": "{word}, {role} {time}{notes}",
+    "conflict": "{time} {count}, {role}{notes}: overlaps a shift you have already chosen",
+    "conflictFull": "{word}, {role} {time}{notes}: overlaps a shift you have already chosen",
+    "locked": "{time} {count}, {role}{notes}{places}: sign-ups closed",
+    "leaveQueue": "{word} {count}, {role} {time}: remove from the waiting list{notes}",
+    "joinQueue": "{time} {count}, {role}{notes}: join the waiting list{limit}",
+    "select": "{time} {count}, {role}{notes}: select{places}{limit}",
+    "deselect": "{time} {count}, {role}{notes}: deselect{places}{limit}"
+  },
+  "list": {
+    "nextDay": "{range} (ends the next day)",
+    "selected": "Selected",
+    "selectedQueue": "Waiting, selected for the waiting list",
+    "conflict": "Overlaps a chosen shift",
+    "reserved": "only for certain members",
+    "locked": "Sign-ups closed · {places}",
+    "limit": "{limit} · {places}"
+  },
+  "details": {
+    "button": "Details",
+    "buttonNamed": "Details: {shift}",
+    "place": "Place: {place}.",
+    "meetingPoint": "Meeting point",
+    "below": "Details below the schedule.",
+    "prompt": "Point at a shift or move to it to see its details here. On a phone, tapping a shift selects it: the “List” view shows the details without selecting.",
+    "promptRoster": "Point at a shift or move to it to see its details and who is signed up here. On a phone, tapping a shift selects it: the “List” view shows the details and all the names without selecting.",
+    "promptRosterOnly": "Tap, hover over or move to a shift with the keyboard to see who is signed up. The List view shows all the names.",
+    "promptShort": "Point at a shift or move to it to see its name, times and places here. The “List” view shows them all in full."
+  },
+  "keys": {
+    "spoken": "Left and right arrows: shifts of the same role. Up and down arrows: next role. Home and End: ends of the row. Enter or Space selects an available shift.",
+    "shown": "← →: same role · ↑ ↓: next role · Tab: leave the schedule"
+  },
+  "roster": {
+    "names": "{own, select, true {With you} other {On this shift}}: {names}",
+    "namesAndOthers": "{own, select, true {With you} other {On this shift}}: {names} and {word, select, membre {{count, plural, one {# other member} other {# other members}}} other {{count, plural, one {# other volunteer} other {# other volunteers}}}}",
+    "others": "{own, select, true {With you} other {On this shift}}: {word, select, membre {{count, plural, one {# other member} other {# other members}}} other {{count, plural, one {# other volunteer} other {# other volunteers}}}}, no name shown",
+    "nobody": "{own, select, true {With you} other {On this shift}}: nobody else for now",
+    "lastName": "{names} and {last}",
+    "spokenName": "{name}, initial {initial}"
+  },
+  "row": {
+    "full": "Full · waiting list if a place opens up",
+    "approval": "Needs approval · your request has to be accepted",
+    "closedOnline": "Can no longer be cancelled online: <link>your “My sign-ups” page</link> says who to tell.",
+    "closedOnlineNewTab": "Can no longer be cancelled online: <link>your “My sign-ups” page <hidden>(opens in a new tab)</hidden></link> says who to tell.",
+    "remove": "Remove {shift} from your selection",
+    "withdraw": {
+      "active": "Cancel the {shift} shift, {day}, {time}",
+      "requested": "Withdraw my request for the {shift} shift, {day}, {time}",
+      "waiting": "Leave the waiting list for the {shift} shift, {day}, {time}",
+      "offered": "Turn down the place offered on the {shift} shift, {day}, {time}"
+    }
+  }
+}

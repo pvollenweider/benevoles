@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "countedFrom": "Each time is counted back from the first session of the day."
+  },
+  "manual": {
+    "intro": "Sends a message of your own to everyone signed up, on top of the automatic reminders. Useful for last-minute information, a meeting place or anything urgent.",
+    "send": "📧 Send the reminder ({count} {count, plural, one {participant} other {participants}})",
+    "confirmDetail": "Each participant signed up will receive their own email (<strong>{count} {count, plural, one {recipient} other {recipients}}</strong>). Each email contains that person's sessions, followed by the reminder message set for the event.",
+    "empty": "⚠ The reminder message is empty. The email will only contain the list of sessions.<br></br><link>Add a message</link>"
+  },
+  "auto": {
+    "timing": {
+      "about": "about {hours} h before the first session of the day",
+      "between": "{min} to {max} h before the first session of the day"
+    },
+    "everyone": "Each participant signed up receives these emails without you doing anything. Someone signed up for several sessions on the same day receives one email per reminder, listing all their sessions that day.",
+    "noShift": {
+      "note": "No session of this event starts later: no more automatic reminders will be sent."
+    },
+    "orgOff": {
+      "note": "Participants receive no reminder before their sessions. You can turn them back on in the organisation's email settings."
+    }
+  },
+  "preview": {
+    "scheduled": "Next reminder: {day} at {time}, for {people} {people, plural, one {person} other {people}} ({count} {count, plural, one {session} other {sessions}}).",
+    "queued": "A reminder is on its way to {people} {people, plural, one {person} other {people}} ({count} {count, plural, one {session} other {sessions}}).",
+    "no-upcoming-reminder": "Nothing to send for now: no upcoming session can still receive these reminders."
+  }
+}

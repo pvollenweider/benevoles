@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { duplicateOptionsSchema } from "@/lib/event-duplicate-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -19,7 +19,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { shiftViewSetting } from "@/lib/shift-view"
 import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * Duplicates an event as a draft (#378): title, new start date (every date moves by the same

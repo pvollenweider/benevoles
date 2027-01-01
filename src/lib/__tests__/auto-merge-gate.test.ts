@@ -182,8 +182,13 @@ describe("where an automatic merge may write", () => {
       const text = readFileSync(path.join(root, rel), "utf8")
       expect(text, rel).not.toMatch(/process\.env|\bfetch\s*\(|from\s+["'](?:@\/lib\/(?:prisma|db|auth|env|token|session)|next\/|@prisma|server-only|node:)/)
       for (const spec of importSpecifiers(text)) {
-        if (spec.startsWith("./")) visit(`src/lib/${spec.slice(2)}.ts`)
+        // The names of the languages; that file also reads one variable, for the tests.
+        if (rel.startsWith("src/i18n/") && spec === "./locales") continue
+        if (spec.startsWith("./")) visit(`${path.dirname(rel)}/${spec.slice(2)}.ts`)
         else if (spec.startsWith("@/lib/")) visit(`src/lib/${spec.slice("@/lib/".length)}.ts`)
+        // Decided for #1981: which language to write in, and a clock in it. Pure, and never merged by this path themselves.
+        else if (spec === "@/i18n/current" || spec === "@/i18n/clock") visit(`src/i18n/${spec.slice("@/i18n/".length)}.ts`)
+        else if (rel.startsWith("src/i18n/")) throw new Error(`${rel} imports « ${spec} »`)
         else if (spec !== "nanoid") throw new Error(`${rel} imports « ${spec} »: the graph of a listed module imports nothing outside src/lib but nanoid (random identifiers, no network): decide before adding it`)
       }
     }

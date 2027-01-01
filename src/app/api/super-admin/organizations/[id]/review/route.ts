@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -11,8 +11,8 @@ import { approveOrganization } from "@/lib/org-approval-server"
 import { refuseOrganization } from "@/lib/org-refusal-server"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("operatorAnswers")
+const common = serverTexts("commonAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /**
  * Review of a space awaiting validation (#810, part 4c), from its super admin page, never from a

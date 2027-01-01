@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
+import { viewTexts } from "@/i18n/spoken-texts"
 import { dateText } from "@/lib/dates"
 import fs from "node:fs"
-import type { useTranslations } from "next-intl"
-import { createTranslator } from "use-intl/core"
-import { DEFAULT_LOCALE } from "@/i18n/locales"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { siteName } from "@/lib/site"
 import { escapeHtml } from "@/lib/html-escape"
 import { deadlineMoment } from "@/lib/cancel-deadline"
 import maintenance from "../../messages/fr/public/maintenance.json"
+import maintenanceEnglish from "../../messages/en/public/maintenance.json"
 
 /** One file of texts, not the whole catalogue: the proxy loads this module. */
-const t = createTranslator({ locale: DEFAULT_LOCALE, messages: { maintenance }, namespace: "maintenance" }) as unknown as ReturnType<typeof useTranslations<"maintenance">>
+const t = viewTexts("maintenance", { fr: maintenance, en: maintenanceEnglish })
 
 /**
  * Maintenance mode (#1533): the platform is frozen for a database restore or a move to another
@@ -124,7 +124,7 @@ export const MAINTENANCE_HEADING = t("heading")
 /** « 07:30 » for the card's slot when the return time is known and ahead, else a vaguer line. */
 function sceneSlot(state: Maintenance, now: number, timeZone: string): string {
   if (!state.until || state.until.getTime() <= now) return t("picture.fewMinutes")
-  const time = dateText(state.until, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const time = dateText(state.until, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" })
   return t("picture.until", { time })
 }
 

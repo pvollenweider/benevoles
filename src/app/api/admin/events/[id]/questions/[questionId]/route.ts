@@ -6,7 +6,7 @@ import { questionChangeProblem } from "@/lib/question-rules"
 import { parentEditProblem } from "@/lib/question-rules"
 import { questionAnswerConditionProblem, questionAnswerConditionDeletionProblem } from "@/lib/question-rules"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -21,7 +21,7 @@ import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-da
 import { SCOPE_EVENT, detachedScope, scopeProblem } from "@/lib/question-scope"
 import { answerConditionDependents } from "@/lib/role-answer"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 type Params = { params: Promise<{ id: string; questionId: string }> }
 

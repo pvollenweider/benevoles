@@ -1,0 +1,121 @@
+{
+  "hello": "Hello,",
+  "helloName": "Hello {name},",
+  "shiftName": "{role} · {label}",
+  "when": "{day} · {start}–{end}",
+  "newSignup": {
+    "subject": "New sign-up — {event}",
+    "text": "<strong>{name}</strong> ({email}) has just signed up for <strong>{event}</strong>.",
+    "line": "<strong>{shift}</strong> · {when}",
+    "preview": "{name} · {count, plural, one {{count} shift} other {{count} shifts}}"
+  },
+  "withdrawal": {
+    "subject": "Cancellation — {event}",
+    "subjectLate": "Last-minute cancellation — {event}",
+    "late": "Last-minute cancellation: the shift starts in less than 24 hours.",
+    "lateAt": "Last-minute cancellation: the shift starts on {startsAt}.",
+    "text": "<strong>{name}</strong> has cancelled <strong>{shift}</strong> ({when}) for <strong>{event}</strong>.",
+    "preview": "{name} has cancelled {shift}.",
+    "previewLate": "Last minute: {name} has cancelled {shift}.",
+    "taken": "The next person on the waiting list has automatically taken the place.",
+    "missing": "{count, plural, one {{count} place is} other {{count} places are}} now free on this shift.",
+    "full": "This shift has no free place.",
+    "message": "Message left:",
+    "quote": "“{message}”",
+    "replace": "To find someone: the members who are free at that time, and a message to those you choose.",
+    "replaceButton": "Find a replacement",
+    "restore": "A mistake, or a cancellation the person did not make? As long as the place is free and the shift has not started, you can restore the sign-up:",
+    "restoreLink": "Restore the sign-up",
+    "see": "See the sign-up",
+    "seeText": "See the sign-up:",
+    "staffing": "Staffing overview",
+    "staffingText": "Staffing overview:"
+  },
+  "withdrawals": {
+    "subject": "{count} cancellations — {event}",
+    "intro": "<strong>{count} cancellations</strong> for <strong>{event}</strong>:",
+    "preview": "{count} cancellations for {event}.",
+    "line": "<strong>{name}</strong>, {shift} ({when}): {spot}",
+    "message": "Message: “{message}”",
+    "taken": "place taken from the waiting list",
+    "missing": "{count, plural, one {{count} place free} other {{count} places free}}",
+    "full": "no free place",
+    "toFillText": "Find a replacement:",
+    "toFill": "Find a replacement, among the members free at that time:",
+    "shift": "{shift} ({when})",
+    "shiftUrl": "{shift} ({when}): {url}",
+    "restoreText": "A mistake? As long as the place is free and the shift has not started, you can restore a sign-up:",
+    "restore": "A mistake? As long as the place is free and the shift has not started, you can <link>restore a sign-up</link>."
+  },
+  "answers": {
+    "subject": "{count, plural, one {Answer changed} other {Answers changed}} — {event}",
+    "subjectMany": "{count} volunteers have changed their answers — {event}",
+    "one": "<strong>{name}</strong> has changed {count, plural, one {their answer} other {their answers}} to the questions of <strong>{event}</strong>:",
+    "many": "<strong>{count} volunteers</strong> have changed their answers to the questions of <strong>{event}</strong>:",
+    "person": "{name}:",
+    "change": "“{question}”: {from} → {to}",
+    "value": "“{answer}”",
+    "none": "no answer",
+    "footer": "The updated answers are in the list of sign-ups, the attendance sheet and the summary of answers.",
+    "summary": "Summary of answers",
+    "summaryText": "Summary of answers:"
+  },
+  "availability": {
+    "subjectOutside": "{count, plural, one {Shift outside availability} other {Shifts outside availability}} — {event}",
+    "subject": "{count, plural, one {Availability corrected} other {{count} volunteers have corrected their availability}} — {event}",
+    "intro": "After the assignments of {event} were published:",
+    "outside": "{name} has corrected their availability. {count, plural, one {Shift now} other {Shifts now}} outside their availability: {missions}.",
+    "inside": "{name} has corrected their availability; their shifts still fit.",
+    "footer": "Nobody was moved or removed. Check the assignments concerned and contact the people if needed.",
+    "seeText": "Assignments of the event:",
+    "see": "See the assignments"
+  },
+  "swap": {
+    "subject": "Shift swap to approve: {event}",
+    "intro": "Two volunteers of {event} have agreed to swap their shifts. The swap is waiting for your approval before {deadline}; nothing changes until then.",
+    "line": "{name} gives {gives} and receives {receives}.",
+    "decideText": "Approve or refuse the swap:",
+    "decide": "Approve or refuse the swap"
+  },
+  "minimum": {
+    "subject": "People needed {day}: {shift} — {event}",
+    "subjectMany": "{count} shifts below their minimum — {event}",
+    "intro": "{count, plural, one {One shift is still below its minimum} other {{count} shifts are still below their minimum}} number of people for <strong>{event}</strong>:",
+    "preview": "{count, plural, one {One shift is still below its minimum} other {{count} shifts are still below their minimum}} number of people for {event}.",
+    "when": "{day}, {start}–{end}",
+    "line": "<strong>{shift}</strong>, {when}: {people}",
+    "people": "{active, plural, =0 {no confirmed sign-up} one {{active} confirmed sign-up} other {{active} confirmed sign-ups}} for a minimum of {minimum}",
+    "peopleAsked": "{active, plural, =0 {no confirmed sign-up} one {{active} confirmed sign-up} other {{active} confirmed sign-ups}} for a minimum of {minimum}, {requested, plural, one {{requested} request} other {{requested} requests}} to deal with",
+    "more": "And {count, plural, one {{count} other shift} other {{count} other shifts}}, to see on the page.",
+    "see": "Where are people needed?",
+    "next": "On this page, you can look for volunteers, offer the shifts to your members or deal with the requests.",
+    "once": "Each shift is reported only once, unless it reaches its minimum and then drops below it again. To change or stop this alert: the event's “Settings” tab, “Information” page."
+  },
+  "addresses": {
+    "subject": "{count, plural, one {{count} address} other {{count} addresses}} to check",
+    "preview": "{count, plural, one {{count} address} other {{count} addresses}} to check.",
+    "intro": "{count, plural, one {{count} member has} other {{count} members have}} an important message (confirmation, waiting list offer or reminder) that did not arrive in the last 24 hours: the receiving server permanently refused the address.",
+    "see": "See the addresses to check",
+    "seeText": "See the addresses to check:"
+  },
+  "unreachable": {
+    "subject": "To contact before their shift: {name}",
+    "subjectMany": "{count} volunteers to contact before their shift",
+    "intro": "An important email could not be delivered to {name}: the receiving server refuses their address. This person has a shift soon and does not receive our reminders.",
+    "introMany": "An important email could not be delivered to {count} volunteers: the receiving server refuses their address. These people have a shift soon and do not receive our reminders.",
+    "next": "Next shift: {shift}, {when} ({event})",
+    "phone": "Phone: {phone}",
+    "noPhone": "No phone number on their record.",
+    "closing": "The safest thing is to contact this person another way before their shift, then correct their address in Members.",
+    "closingMany": "The safest thing is to contact these people another way before their shift, then correct their address in Members."
+  },
+  "milestone": {
+    "when": "{days, plural, =0 {today} =1 {tomorrow} other {in {days} days}}",
+    "subject": "Milestone due {when}: {title}",
+    "intro": "You are looking after the milestone <strong>“{title}”</strong> of <strong>{event}</strong>. It is due on {day}, {when}.",
+    "preview": "Milestone “{title}”: due {when}.",
+    "next": "Once it is done, tick it in the Milestones section of the event page: the team sees that it is done, and it will not be shown as late on the dashboard.",
+    "open": "Open the event",
+    "openText": "Open the event:"
+  }
+}

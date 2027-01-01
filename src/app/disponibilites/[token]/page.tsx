@@ -148,7 +148,7 @@ export default function MyAvailabilityPage() {
         if (fresh && fresh.open === false) { showClosed(fresh as View, true); return { ok: true } }
       }
       if (res.status === 429) return { ok: false, error: t("refused.rate_limited") }
-      return { ok: false, error: refusalText(t, locale, data), at: data.at }
+      return { ok: false, error: refusalText(t, data), at: data.at }
     }
     if ((data as View).open === false) { showClosed(data as View, false); return { ok: true } }
     setView((v) => (v ? { ...v, ...(data as View) } : (data as View)))
@@ -219,7 +219,7 @@ export default function MyAvailabilityPage() {
         <div className="max-w-lg mx-auto space-y-4">
           <div className="space-y-1">
             <h1 ref={titleRef} tabIndex={-1} className="text-xl font-bold text-gray-900 outline-none">{t.rich("title", { eventTitle: view.event.title, event: (chunks) => <French locale={locale}>{chunks}</French> })}</h1>
-            <p className="text-sm text-gray-700">{view.event.organizationName} · <French locale={locale}>{view.event.datesLabel.charAt(0).toUpperCase() + view.event.datesLabel.slice(1)}</French></p>
+            <p className="text-sm text-gray-700">{view.event.organizationName} · {view.event.datesLabel.charAt(0).toUpperCase() + view.event.datesLabel.slice(1)}</p>
           </div>
           <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2 text-sm text-gray-800">
             {view.open && <p>{t("intro", { team })}</p>}

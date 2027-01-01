@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -12,7 +12,7 @@ import { configuredAppUrl } from "@/lib/urls"
 import { superAdminOrgCookie } from "@/lib/super-admin-org-cookie"
 import { logOperator, organizationTarget } from "@/lib/operator-log"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * Picks the organization a super admin works in (superAdminOrgCookie), then opens `next` when it is a

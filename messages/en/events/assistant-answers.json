@@ -1,0 +1,56 @@
+{
+  "gone": "This proposal has already been applied, rejected or revised by the assistant, or has expired. Reload the page.",
+  "moved": "The event has changed since this proposal: nothing was applied. Ask the assistant to make it again from the current state.",
+  "operations": {
+    "ref": "A local key (ref): letters, digits, hyphens, 32 characters at most.",
+    "none": "No operation.",
+    "tooMany": "{max} operations at most per proposal: split it.",
+    "operation": "operation",
+    "problem": "{field}: {message}",
+    "refTaken": "The local key “{ref}” is already used in this proposal."
+  },
+  "event": {
+    "eventNotFound": "Event not found",
+    "notFound": "Event not found in your organisation.",
+    "anonymised": "This event is anonymised: it can no longer change.",
+    "over": "This event is over: it can no longer change.",
+    "title": "The title is required.",
+    "localTime": "Local date and time, in the format YYYY-MM-DDTHH:MM.",
+    "separate": "create_event creates a new event: use propose_new_event, without eventId.",
+    "first": "The first operation creates the event: create_event.",
+    "once": "Only one create_event per proposal.",
+    "firstOnce": "create_event comes first, only once.",
+    "nothingToEdit": "A new event has no shift or sector to edit yet: create them (create_shift, create_sector).",
+    "noSectorYet": "A new event has no sector yet: create it with create_sector and refer to it by sectorRef.",
+    "noOrganisation": "Organisation not found.",
+    "past": "These dates are in the past: a new event ends today or later."
+  },
+  "question": {
+    "invalid": "Invalid question.",
+    "oneParent": "An existing question (parentId) or one created here (parentRef), not both.",
+    "parentBefore": "The local key “{ref}” must be created by a create_question operation placed before.",
+    "limit": "{max} questions at most per event.",
+    "limitWithOthers": "{max} questions at most per event (it already has {count})."
+  },
+  "sector": {
+    "name": "The sector name is required, {max} characters at most.",
+    "off": "Sectors are not turned on for this event: the organiser turns them on first in the event's settings.",
+    "nameTaken": "A sector is already called “{name}” in this event.",
+    "notFound": "Sector not found in this event (see list_sectors).",
+    "archivedRestore": "This sector is archived: the organiser restores it first.",
+    "archived": "This sector is archived.",
+    "renamedTwice": "This sector is already renamed in this proposal.",
+    "oneSector": "An existing sector (sectorId) or one created here (sectorRef), not both.",
+    "before": "The local key “{ref}” must be created by a create_sector operation placed before.",
+    "ofPoste": "The role “{role}” already exists in another sector: a new shift for this role stays in its sector. Leave out the sector."
+  },
+  "shift": {
+    "label": "The shift label is required.",
+    "role": "The role name is required.",
+    "notFound": "Shift not found in this event (see list_shifts).",
+    "editedTwice": "This shift is already edited by another operation of this proposal.",
+    "cancelled": "This shift is cancelled.",
+    "nothing": "Nothing to change on this shift.",
+    "held": "{count, plural, one {{count} person already has} other {{count} people already have}} this shift: the places cannot go below that number."
+  }
+}

@@ -3,7 +3,7 @@
 
 import { memberWriteRefusal } from "@/lib/member-record-answer"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, diffFields, logOrgEvent } from "@/lib/org-log"
 import { z } from "zod"
@@ -20,9 +20,9 @@ import { emailRemovalRefused } from "@/lib/member-email-removal"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import type { Tx } from "@/lib/registration-capacity"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
-const EMAIL_TAKEN = say("emailTakenByOther")
+const EMAIL_TAKEN = () => say("emailTakenByOther")
 
 const patchSchema = z.object({
   firstName: z.string().min(1).max(MEMBER_NAME_MAX).optional(),
@@ -77,7 +77,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   // the usual case; the catch covers a concurrent write taking the address in between.
   if (newEmail && newEmail !== before.email) {
     const taken = await db.volunteer.findFirst({ where: { email: newEmail, NOT: { id } } })
-    if (taken) return NextResponse.json({ error: EMAIL_TAKEN }, { status: 409 })
+    if (taken) return NextResponse.json({ error: EMAIL_TAKEN() }, { status: 409 })
   }
 
   // An edit that carries an address goes through a transaction with the member's row locked, so
@@ -119,7 +119,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       renewal = outcome.renewed
     }
   } catch (e) {
-    if (isUniqueViolation(e)) return NextResponse.json({ error: EMAIL_TAKEN }, { status: 409 })
+    if (isUniqueViolation(e)) return NextResponse.json({ error: EMAIL_TAKEN() }, { status: 409 })
     throw e
   }
   if (renewal) deliverAfterResponse(renewal.outboxIds)

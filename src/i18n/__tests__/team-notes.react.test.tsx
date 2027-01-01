@@ -60,12 +60,12 @@ describe("« Les mots de l'équipe », outside the catalogue", () => {
 describe("« Les mots de l'équipe » in another language", () => {
   const french = (c: HTMLElement) => [...c.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)
 
-  it("marks the postes, and the server's sentence only when the card has none of its own", async () => {
+  it("marks the postes, never the server's sentence", async () => {
     answers(page("Marc"), 429, { error: "Trop de tentatives." })
     const { container } = show("de")
     const field = await send()
     await waitFor(() => expect(field).toBeInvalid())
-    expect(french(container)).toEqual(["Bar", "Trop de tentatives.", "Accueil"])
+    expect(french(container)).toEqual(["Bar", "Accueil"])
     cleanup()
     answers(page("Marc"), 409, { error: "Le serveur.", code: "closed" })
     const again = show("de").container

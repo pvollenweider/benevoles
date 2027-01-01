@@ -1,0 +1,10 @@
+{
+  "orgTitle": "Our activities",
+  "orgInvite": "Sign up for our activities",
+  "places": "{count, plural, one {{count} place available} other {{count} places available}}",
+  "eventLead": "{event}, {dates}, with {organisation}.",
+  "signUp": "Choose your sessions and sign up online, no account needed.",
+  "dates": "See you {dates}.",
+  "orgDescription": "{organisation}: choose your activities and sign up online, no account needed.",
+  "seeShifts": "See the sessions"
+}

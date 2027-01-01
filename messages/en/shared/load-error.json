@@ -1,0 +1,7 @@
+{
+  "title": "The page could not load",
+  "network": "The connection was interrupted, often because the service is being updated: just reload the page.",
+  "unexpected": "Something unexpected went wrong. Reloading the page may be enough; if the problem continues, start again from the home page.",
+  "reload": "Reload the page",
+  "home": "Back to the home page"
+}

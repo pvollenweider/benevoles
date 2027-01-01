@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
@@ -44,7 +45,7 @@ const RHYTHMS: readonly Rhythm[] = ["weekly", "biweekly", "monthly"]
 
 /** Long weekday, never « ven. »: an abbreviation is read letter by letter by screen readers. */
 const fmtDay = (iso: string) =>
-  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
 type Props = {
   panelId?: string
@@ -139,7 +140,7 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
 
   function toggleMonthWeek(m: MonthWeek) {
     // Kept in calendar order, « dernier » last, as the preview says them.
-    const order = MONTH_WEEKS.map((x) => x.value)
+    const order = MONTH_WEEKS
     setMonthWeeksChoice((prev) => prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m].sort((a, b) => order.indexOf(a) - order.indexOf(b)))
   }
 
@@ -306,9 +307,9 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
         <legend className={labelClass("weekdays")}>{t("fields.days")} <span aria-hidden="true">*</span><span className="sr-only"> {t("fields.atLeastOne")}</span></legend>
         <div className="flex flex-wrap gap-2">
           {WEEKDAYS.map((w) => (
-            <label key={w.value} htmlFor={`${id}-wd-${w.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
-              <input id={`${id}-wd-${w.value}`} type="checkbox" checked={weekdays.includes(w.value)} aria-invalid={invalid("weekdays") || undefined} aria-describedby={invalid("weekdays") ? errorIdOf("weekdays") : undefined} onChange={() => toggleWeekday(w.value)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-              {tRhythm("day", { day: String(w.value) })}
+            <label key={w} htmlFor={`${id}-wd-${w}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
+              <input id={`${id}-wd-${w}`} type="checkbox" checked={weekdays.includes(w)} aria-invalid={invalid("weekdays") || undefined} aria-describedby={invalid("weekdays") ? errorIdOf("weekdays") : undefined} onChange={() => toggleWeekday(w)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
+              {tRhythm("day", { day: String(w) })}
             </label>
           ))}
         </div>
@@ -332,9 +333,9 @@ export default function ShiftRecurrenceForm({ panelId, eventId, eventStart, even
           <legend className={labelClass("monthWeeks")}>{t("fields.monthWeeks")} <span aria-hidden="true">*</span><span className="sr-only"> {t("fields.atLeastOne")}</span></legend>
           <div className="flex flex-wrap gap-2">
             {MONTH_WEEKS.map((m) => (
-              <label key={m.value} htmlFor={`${id}-mw-${m.value === -1 ? "last" : m.value}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
-                <input id={`${id}-mw-${m.value === -1 ? "last" : m.value}`} type="checkbox" checked={monthWeeksChoice.includes(m.value)} aria-invalid={invalid("monthWeeks") || undefined} aria-describedby={invalid("monthWeeks") ? errorIdOf("monthWeeks") : undefined} onChange={() => toggleMonthWeek(m.value)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-                {t("fields.monthWeek", { position: String(m.value) })}{" "}<span className="sr-only">{t("fields.ofMonth")}</span>
+              <label key={m} htmlFor={`${id}-mw-${m === -1 ? "last" : m}`} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-gray-300 text-sm text-gray-800 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 cursor-pointer">
+                <input id={`${id}-mw-${m === -1 ? "last" : m}`} type="checkbox" checked={monthWeeksChoice.includes(m)} aria-invalid={invalid("monthWeeks") || undefined} aria-describedby={invalid("monthWeeks") ? errorIdOf("monthWeeks") : undefined} onChange={() => toggleMonthWeek(m)} className="h-4 w-4 rounded border-gray-500 text-blue-600 focus:ring-2 focus:ring-blue-500" />
+                {t("fields.monthWeek", { position: String(m) })}{" "}<span className="sr-only">{t("fields.ofMonth")}</span>
               </label>
             ))}
           </div>

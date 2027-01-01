@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { answerSummary } from "../question-answer-summary"
-import { EMERGENCY_NOTE } from "../shift-info"
+import { emergencyNote } from "../shift-info"
 import { weekCountsHidden, weekCountsToggleHref, weekDaysTogether, weekDaysToggleHref, weekJoinedOffered, weekPaperA3, weekPaperToggleHref } from "../print-sheets"
 import { ATTENDANCE_SPARE_LINES, emailWithBreaks, ganttOf, isSheetView, mergeTouchingShifts, phoneDays, renderSheet, roleTimelineAddsInfo, SHEET_VIEWS, staffingLine, volunteersOf, type SheetData, type SheetShift } from "../print-sheets"
 
@@ -148,7 +148,7 @@ describe("print sheets", () => {
     expect(alicePage).toContain("Alice Martin")
     expect(alicePage).toContain("Contact pour ce créneau : Léa")
     expect(alicePage.split("Contact le jour J : Coordination, 079 111 11 11").length - 1).toBe(1)
-    expect(alicePage.split(EMERGENCY_NOTE).length - 1).toBe(1)
+    expect(alicePage.split(emergencyNote()).length - 1).toBe(1)
     // The shift's own contact, which differs from the day-of contact of the other shifts, stays
     // next to its own row instead of being dropped.
     const ownContactRow = alicePage.split("<tr>").find((row) => row.includes("Contact pour ce créneau : Léa"))!
@@ -323,7 +323,7 @@ describe("individual sheet without timeline or cards (#1444)", () => {
     const html = renderSheet("individual", { ...data, shifts })
     const page = pageOf(html, "Alice Martin")
     expect(page.split("Contact le jour J : Coordination, 079 111 11 11").length - 1).toBe(1)
-    expect(page.split(EMERGENCY_NOTE).length - 1).toBe(1)
+    expect(page.split(emergencyNote()).length - 1).toBe(1)
   })
 
   it("names each role's leader once", () => {
@@ -456,7 +456,7 @@ describe("phone list (#1431)", () => {
       shift({ id: "a", roleName: role, label: role, startTime: "10:00", endTime: "12:00", registrations: [alice] }),
       shift({ id: "b", roleName: role, label: role, startTime: "12:00", endTime: "14:00", registrations: [alice] }),
     ] })
-    expect(html).toContain('<ul class="shifts" role="list"><li><span class="shift-time mono">10:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>14:00<span class="sr-only"> : </span></span><span class="shift-role">Restauration légère - gardien entrée Gymnase</span></li></ul>')
+    expect(html).toContain('<ul class="shifts" role="list"><li><span class="shift-time mono">10:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>14:00<span class="sr-only"> : </span></span><span class="shift-role">Restauration légère - gardien entrée Gymnase</span></li></ul>')
     expect((html.match(/Restauration légère - gardien entrée Gymnase/g) ?? []).length).toBe(1)
     // CSS subgrid: the role wraps inside its own column, never back under the time.
     expect(html).toMatch(/\.phones-table \.shifts \{[^}]*display: grid;[^}]*grid-template-columns: max-content minmax\(0, 1fr\)/)
@@ -469,7 +469,7 @@ describe("phone list (#1431)", () => {
     const html = renderSheet("phones", { ...data, shifts: [
       shift({ id: "night", startTime: "22:00", endTime: "02:00", registrations: [alice] }),
     ] })
-    expect(html).toContain('22:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>02:00<span class="sr-only"> le lendemain</span><span class="sr-only"> : </span></span>')
+    expect(html).toContain('22:00<span aria-hidden="true">–</span><span class="sr-only"> à </span>02:00<span class="sr-only"> le lendemain</span><span class="sr-only"> : </span></span>')
     expect(html).toContain('<span class="next-day" aria-hidden="true">(fin le lendemain)</span>')
   })
 

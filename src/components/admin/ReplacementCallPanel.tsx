@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
@@ -62,7 +63,7 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
       ? t("outcome.placesSeveral", { count: shift?.placesLeft ?? 0 })
       : t("outcome.placeOne")
   const lastCall = shift?.lastCall
-    ? t("already", { date: dateText(new Date(shift.lastCall), "fr", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })
+    ? t("already", { date: dateText(new Date(shift.lastCall), currentLocale(), { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })
     : ""
   const hint = !shift ? t("shift.needed")
     : waitlist ? t("waitlist")
@@ -70,7 +71,7 @@ export default function ReplacementCallPanel({ eventId, shifts, poolSize, initia
     : t("willReceiveHint", { count })
 
   // Voiced once the choice settles, with the shift's name so two like results are both heard.
-  const spoken = shift ? `${shift.label}, ${shift.day}, ${shift.hours} : ${hint} ${lastCall}` : ""
+  const spoken = shift ? `${shift.label}, ${shift.day}, ${shift.hours}${colon()}${hint} ${lastCall}` : ""
   const [announced, setAnnounced] = useState("")
   useEffect(() => {
     const t = setTimeout(() => setAnnounced(spoken), 500)

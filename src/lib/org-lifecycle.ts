@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import texts from "../../messages/fr/public/org-unavailable.json"
+import french from "../../messages/fr/public/org-unavailable.json"
+import { readerTexts } from "@/i18n/current"
+import english from "../../messages/en/public/org-unavailable.json"
 
 /**
  * Whether an organisation's links still open anything: the personal links of its volunteers, its
@@ -50,8 +52,9 @@ type Audience = "volunteer" | "leader"
 type UnavailableKey = "title" | `${Audience}.${"text" | "contactIntro" | "contactOutro"}`
 export type OrgUnavailableCopy = { title: string; text: string; contactIntro: string; contactOutro: string }
 
-/** The catalogue in French, for the pages not converted yet (no translator there, #648). */
-const french = (key: UnavailableKey): string => {
+/** Where no translator is at hand. */
+const inReaderLanguage = (key: UnavailableKey): string => {
+  const texts = readerTexts({ fr: french, en: english })
   if (key === "title") return texts.title
   const [audience, part] = key.split(".") as [Audience, "text" | "contactIntro" | "contactOutro"]
   return texts[audience][part]
@@ -65,7 +68,7 @@ const french = (key: UnavailableKey): string => {
  * request on (privacy policy, section 6). Volunteers are addressed with « tu », sector leaders with « vous » (PRODUCT.md).
  * A converted page passes `t` of the `orgUnavailable` texts.
  */
-export function orgUnavailableCopy(audience: Audience, t: (key: UnavailableKey) => string = french): OrgUnavailableCopy {
+export function orgUnavailableCopy(audience: Audience, t: (key: UnavailableKey) => string = inReaderLanguage): OrgUnavailableCopy {
   return {
     title: t("title"),
     text: t(`${audience}.text`),

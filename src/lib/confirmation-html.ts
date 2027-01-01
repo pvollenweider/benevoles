@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import { renderMarkdownWithVariables } from "./markdown"
 import { confirmationVariables } from "./message-variables"
 import { dayLabel } from "./spoken-time"
@@ -19,7 +20,7 @@ export function confirmationHtml(
   if (!message?.trim()) return null
   return renderMarkdownWithVariables(message, confirmationVariables(firstName, firstShift && {
     label: firstShift.label,
-    day: firstShift.date ? dayLabel(firstShift.date.toISOString().slice(0, 10)).toLocaleLowerCase("fr") : undefined,
+    day: firstShift.date ? insideSentence(dayLabel(firstShift.date.toISOString().slice(0, 10))) : undefined,
     startTime: firstShift.startTime,
   }))
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { clockText } from "@/i18n/clock"
 import type { useTranslations } from "next-intl"
 import { toMin } from "./gantt-utils"
 import type { ProblemSentence } from "./workload-policy"
@@ -21,7 +22,7 @@ export function problemText(t: ProtectionTexts, { key, label, who, values }: Pro
 export function serviceDayExamples(t: ProtectionTexts, serviceDayStart: string): string[] {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(serviceDayStart)) return []
   const start = toMin(serviceDayStart)
-  const label = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return mm === 0 ? `${h} h` : `${h} h ${String(mm).padStart(2, "0")}` }
+  const label = (m: number) => clockText(Math.floor(m / 60), m % 60, { spaced: true })
   const hour = label(start)
   return start === 0
     ? [t("example.day", { hour }), t("example.midnight")]

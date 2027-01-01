@@ -1,0 +1,35 @@
+{
+  "audience": {
+    "noteGone": "The activity “{poste}” has no session left: choose the recipients.",
+    "all": "Everyone signed up",
+    "sector": "The participants of a sector",
+    "poste": "The participants of an activity",
+    "shift": "The participants of a session",
+    "invited": "The people invited without a confirmed session",
+    "noShift": "(no session)",
+    "posteField": "Activity",
+    "shiftField": "Session",
+    "draftGone": {
+      "shift": "The session chosen by the assistant no longer exists in this event: choose who to write to.",
+      "role": "The activity chosen by the assistant no longer exists in this event: choose who to write to."
+    }
+  },
+  "draft": {
+    "note": "Your note to the activity “{poste}” is copied below: review the subject, the message and the recipients before sending. Nothing has been sent."
+  },
+  "push": {
+    "hint": "For urgent information. Only participants who have turned on notifications receive it; the email goes to everyone. The notification shows the subject and the first line of the message.{devices}"
+  },
+  "preview": {
+    "first": "As the first person on the list will receive it; each person sees their own sessions."
+  },
+  "page": {
+    "write": "Write to participants",
+    "invited": "To send the invitation link again to members invited without a confirmed session, use “Remind the … without a session” in <link>the invitations</link>.",
+    "intro": "One email, to the people it is useful to: everyone signed up, an activity, a session, the waiting list, or the members invited who do not have a confirmed session yet (they receive their invitation link). Each person receives it once, with the sessions concerned and the link to their sign-ups.",
+    "introSectors": "One email, to the people it is useful to: everyone signed up, a sector, an activity, a session, the waiting list, or the members invited who do not have a confirmed session yet (they receive their invitation link). Each person receives it once, with the sessions concerned and the link to their sign-ups."
+  },
+  "noteSubject": {
+    "poste": "Information for the activity “{role}”"
+  }
+}

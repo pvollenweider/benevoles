@@ -9,6 +9,7 @@
  * and the confirmation of the created shift. Times are the organisation's wall-clock times (#344).
  */
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { addMinutes, clockTime } from "./gantt-utils"
@@ -78,7 +79,7 @@ export function nextDay(day: string): string {
 
 /** « samedi 12 décembre », from a "YYYY-MM-DD" day. */
 export function needDayName(day: string): string {
-  return dateText(new Date(`${day.slice(0, 10)}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(`${day.slice(0, 10)}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 export type NeedDayChoice = { date: string; label: string }

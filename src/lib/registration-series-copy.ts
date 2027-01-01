@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import type { Rhythm } from "./rhythm-texts"
 
@@ -22,7 +23,7 @@ export function seriesTitle(rhythm: Rhythm, p: SeriesPattern, roleName: string):
 
 /** A calendar day stored at UTC midnight, « mardi 11 mars ». */
 export function seriesDay(day: Date | string): string {
-  return dateText(new Date(day), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(day), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 export type PreviewCounts = {
@@ -36,7 +37,7 @@ export type PreviewCounts = {
 export function seriesUntil(day: Date | string, now: Date = new Date()): string {
   const d = new Date(day)
   const sameYear = d.getUTCFullYear() === now.getUTCFullYear()
-  return dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", ...(sameYear ? {} : { year: "numeric" }) })
+  return dateText(d, currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", ...(sameYear ? {} : { year: "numeric" }) })
 }
 
 /** What the personal page receives for each live series (src/lib/registration-series-page.ts). */

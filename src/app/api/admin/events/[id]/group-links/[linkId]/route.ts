@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { eventKindOf } from "@/lib/event-kind"
@@ -12,8 +12,8 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { checkRoles, groupLinkLogValues, groupLinkPatch, liveRoleNames, nameTaken, toAdminGroupLink } from "@/lib/group-links-data"
 import { groupLinkStats } from "@/lib/group-links"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 // One share link per group (#947): rename it, change its roles or option, delete it. The code (and
 // so the URL and the printed QR codes) never changes. Deleting keeps the registrations it brought;

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { clockText } from "@/i18n/clock"
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { fold } from "./text-fold"
 
@@ -35,13 +37,13 @@ type ListRegistration = {
 
 /** Short date, e.g. "sam. 1er juin". */
 export function fmtShortDate(iso: string): string {
-  return dateText(new Date(iso + "T00:00:00Z"), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+  return dateText(new Date(iso + "T00:00:00Z"), currentLocale(), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 }
 
 /** "10:00" → "10h", "10:30" → "10h30"; legacy "25:30" → "1h30" (modulo 24). */
 export function fmtHour(t: string): string {
   const [h, m] = clockTime(t).split(":")
-  return m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`
+  return clockText(Number(h), Number(m))
 }
 
 /** Rows matching the search text (name or email), role filter and shift filter. */

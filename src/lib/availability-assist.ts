@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence, semicolon } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { nextDate } from "./event-availability"
 import { judgeDutyChange, type WorkloadGate } from "./workload-guard"
@@ -466,7 +467,7 @@ export function absenceOn(day: string, absences: readonly AbsenceForAck[]): Abse
 
 /** « Absence déclarée du mardi 3 mars au vendredi 6 mars », « … le mardi 3 mars ». */
 export function absenceDetail(t: FitTexts, a: AbsenceForAck): string {
-  const day = (d: string) => { const l = dayLabel(d); return `${l.charAt(0).toLowerCase()}${l.slice(1)}` }
+  const day = (d: string) => insideSentence(dayLabel(d))
   return a.fromDay === a.untilDay ? t("absence.day", { day: day(a.fromDay) }) : t("absence.span", { from: day(a.fromDay), until: day(a.untilDay) })
 }
 
@@ -537,7 +538,7 @@ export function sameNameHints(t: FitTexts, people: readonly { id: string; firstN
  * « Disponibilités indiquées », a declared absence (#1923) named as such, never as an availability.
  */
 export function addFormAckAnnouncement(t: FitTexts, items: readonly { shiftName: string; label: string; absent: boolean }[]): string {
-  const outside = items.filter((i) => !i.absent).map((i) => `${i.shiftName}, ${i.label.toLowerCase()}`).join("\u00a0; ")
-  const absent = items.filter((i) => i.absent).map((i) => i.shiftName).join("\u00a0; ")
+  const outside = items.filter((i) => !i.absent).map((i) => `${i.shiftName}, ${i.label.toLowerCase()}`).join(semicolon())
+  const absent = items.filter((i) => i.absent).map((i) => i.shiftName).join(semicolon())
   return t(outside && absent ? "asked.both" : absent ? "asked.absent" : "asked.outside", { outside, absent })
 }

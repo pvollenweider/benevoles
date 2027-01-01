@@ -1,0 +1,61 @@
+{
+  "place": {
+    "name": "Enter the name of the place ({max} characters at most)."
+  },
+  "poste": {
+    "listChanged": "The list of roles has changed: reload the page.",
+    "questionAnswers": "The question and its answers go together.",
+    "dayOnly": "A day only applies to the places, the minimum and the label.",
+    "oneAtATime": "The sector and the meal on the go are saved on their own, one change at a time.",
+    "notFound": "Role not found",
+    "noShiftThatDay": "No shift of this role that day.",
+    "nameTaken": "The role “{name}” already exists: two roles cannot be merged by renaming one."
+  },
+  "tasks": {
+    "anonymised": "This event is anonymised: its tasks can no longer be changed.",
+    "ticked": "A task has just been ticked, its text can no longer change. Check the list, then save.",
+    "changed": "The list has changed in the meantime. Here it is up to date, with what you added: check it, then save."
+  },
+  "leader": {
+    "choose": "Enter a role or a sector.",
+    "posteAlready": "This person is already in charge of this role",
+    "sectorAlready": "This person is already leader of this sector",
+    "noSectors": "This event does not use sectors: choose a role.",
+    "archived": "This sector is archived: restore it before naming a leader for it.",
+    "missing": "Enter the role or the sector.",
+    "posteUnknown": "This role does not exist in this event.",
+    "closed": "Sector leaders are not available for this organisation: its space is not active."
+  },
+  "sector": {
+    "name": "Enter the name of the sector ({max} characters at most).",
+    "mode": "Say whether or not to turn sectors on.",
+    "public": "Say whether or not to group the shifts by sector.",
+    "stillUsed": "This sector still groups {count, plural, one {1 role: confirm that it moves} other {{count} roles: confirm that they move}} to “Other roles”.",
+    "everyOnce": "Give each sector of the event once.",
+    "none": "This event does not use sectors: first create a sector.",
+    "closed": "Sectors are not available for this organisation: its space is not active.",
+    "notEnabled": "First turn on “Organise roles by sectors” in the event's information.",
+    "locked": "This event has used sectors since the first one was saved: this can no longer be turned off.",
+    "notFound": "Sector not found.",
+    "archived": "This sector is archived: restore it before putting a role in it.",
+    "nothingToGroup": "First create a sector in “Manage roles”: there is nothing to group yet.",
+    "nameTaken": "A sector already has this name in this event."
+  },
+  "shift": {
+    "notFoundDot": "Shift not found.",
+    "cancelAlone": "Cancel the shift without any other change at the same time.",
+    "notFound": "Shift not found",
+    "roleRequired": "The role name is required.",
+    "labelRequired": "The shift label is required.",
+    "outsidePeriod": "Some shifts fall outside the new dates ({days}): move or cancel them first.",
+    "outsideEvent": "The shift must fall during the event, between its start date and its end date.",
+    "sameTime": "The end time must be different from the start time.",
+    "noPublicLink": "This role is assigned by the organisation only: it has no public link."
+  },
+  "rota": {
+    "notFound": "Repeating shift not found",
+    "noDate": "No date of this repeating shift from that day.",
+    "withPeople": "{count, plural, one {1 date already has} other {{count} dates already have}} people signed up.",
+    "newSignups": "People have signed up for this repeating shift in the meantime: reload the page and start again."
+  }
+}

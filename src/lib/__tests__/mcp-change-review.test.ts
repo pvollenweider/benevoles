@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { appliedSentence } from "@/lib/mcp-applied-sentence"
 import { proposalExpiry, proposalMoment, proposalReview, proposalSummary } from "@/lib/mcp-change-review"
 
 /** The review of event changes an MCP assistant proposed (#1742, lot 5a), computed by the server. */
 
-const t = frenchAnswers("assistantReview")
-const screen = frenchAnswers("assistantProposal")
+const t = serverTexts("assistantReview")
+const screen = serverTexts("assistantProposal")
 const shift = { id: "sh-1", roleName: "Buvette", label: "Service du soir", date: new Date("2026-12-19T00:00:00Z"), startTime: "17:00", endTime: "21:00", capacity: 4, minVolunteers: null, waitlistEnabled: false, requiresApproval: false, instructions: null, sectorName: null }
 
 describe("proposalReview", () => {
@@ -110,7 +110,7 @@ describe("for an « Activité »", () => {
     { op: "create_question", label: "Niveau ?", type: "text", displayScope: "event" },
   ] as Parameters<typeof proposalReview>[1]
   it("speaks of activities, and of postes for volunteering", () => {
-    const said = (kind: "activite" | "benevolat") => { const r = proposalReview(frenchAnswers("assistantReview", kind), operations, [], [], {}); return [r.created[0].sector, ...r.questions.map((q) => q.details.at(-1))] }
+    const said = (kind: "activite" | "benevolat") => { const r = proposalReview(serverTexts("assistantReview", kind), operations, [], [], {}); return [r.created[0].sector, ...r.questions.map((q) => q.details.at(-1))] }
     expect(said("activite")).toEqual(["celui de l'activité", "activité : Yoga", "posée à : toutes les personnes"])
     expect(said("benevolat")).toEqual(["celui du poste", "poste : Yoga", "posée à : tous les bénévoles"])
   })

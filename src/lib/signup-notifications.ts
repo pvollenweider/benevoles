@@ -9,15 +9,15 @@
  * Server-only: the helpers read the organization's admins and sector leaders through Prisma.
  */
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { sendAdminNotification, sendConfirmationEmail } from "./notification-helpers"
 import type { NotificationPayload } from "./notifications"
 import { collectNotifications } from "./notifications/outbox"
 import { notifySectorLeadersOfSignup } from "./sector-leaders"
 import { pickShiftInfo, type ShiftInfo } from "./shift-info"
 import { type CancelDeadlineSetting } from "./cancel-deadline"
-import { frenchCancelDeadline } from "./cancel-deadline-answer"
+import { cancelDeadlineTexts } from "./cancel-deadline-answer"
 import { cancelPolicySentence } from "./cancel-deadline-text"
-import { formatNumericCalendarDay, formatCalendarDay } from "./utils"
 import { prisma } from "./prisma"
 import { absenceRanges } from "./volunteer-absence-db"
 import { absenceDayKey } from "./volunteer-absence"
@@ -80,7 +80,7 @@ export async function buildSignupNotifications(
     .map((s) => ({
       label: s.label,
       roleName: s.roleName,
-      date: formatNumericCalendarDay(s.date),
+      ...spoken({ date: ["numericDay", s.date] }),
       startTime: s.startTime,
       endTime: s.endTime,
       ...pickShiftInfo(s, event),
@@ -104,7 +104,7 @@ export async function buildSignupNotifications(
       editToken,
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
-      cancelNotice: cancelPolicySentence(frenchCancelDeadline, event, event.organization.name),
+      cancelNotice: cancelPolicySentence(cancelDeadlineTexts, event, event.organization.name),
       absence: absence("held", activeRegs),
       volunteerId,
       organizationId: event.organizationId,
@@ -135,7 +135,7 @@ export async function buildSignupNotifications(
     shifts: shifts.map((s) => ({
       label: s.label,
       roleName: s.roleName,
-      date: formatNumericCalendarDay(s.date),
+      ...spoken({ date: ["numericDay", s.date] }),
       startTime: s.startTime,
       endTime: s.endTime,
     })),
@@ -165,7 +165,7 @@ export async function buildSignupNotifications(
         volunteerName: `${firstName} ${lastName}`,
         eventTitle: event.title,
         shiftLabel: shift.label,
-        shiftDate: formatCalendarDay(shift.date),
+        ...spoken({ shiftDate: ["day", shift.date] }),
         shiftStart: shift.startTime,
         shiftEnd: shift.endTime,
         waitingPosition: wr.waitingPosition ?? 1,

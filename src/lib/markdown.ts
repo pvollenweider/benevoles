@@ -23,6 +23,7 @@
  * constructs (expression(), javascript: urls, etc.) from any style attribute an admin typed
  * directly, the same way it already does for href.
  */
+import { isFrench } from "@/i18n/current"
 import { normalizeVariables, splitVariables } from "./message-variables"
 import { marked, Renderer, type Tokens } from "marked"
 import DOMPurify from "isomorphic-dompurify"
@@ -195,4 +196,6 @@ function renderWith(text: string, renderer: Renderer): string {
 }
 
 /** The variables of the confirmation message, as the organiser types them. */
-export const CONFIRMATION_VARIABLES = { firstName: "{prénom}", shift: "{créneau}", date: "{date}", time: "{heure}" }
+export const confirmationVariableNames = () => (isFrench()
+  ? { firstName: "{prénom}", shift: "{créneau}", date: "{date}", time: "{heure}" }
+  : { firstName: "{first name}", shift: "{shift}", date: "{date}", time: "{time}" })

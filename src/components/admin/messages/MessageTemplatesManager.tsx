@@ -3,13 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import FormStatus from "@/components/FormStatus"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
 import ModalShell from "@/components/admin/ModalShell"
 import { useSubmit } from "@/lib/use-submit"
-import { splitPlaceholders, TEMPLATE_LIMIT, TEMPLATE_NAME_MAX, unknownVariables, VARIABLES } from "@/lib/message-template"
+import { splitPlaceholders, TEMPLATE_LIMIT, TEMPLATE_NAME_MAX, exampleVariable, shownVariable, unknownVariables, VARIABLES, type VariableName } from "@/lib/message-template"
 import { categoryName, OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "@/lib/message-template-category"
 import { libraryByCategory, type LibraryTemplate } from "@/lib/message-template-library"
 import type { LibraryPreviews } from "@/lib/message-template-preview"
@@ -261,9 +262,9 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
             {bodyUnknown.length > 0 && <p id={`${id}-body-unknown`} className="text-xs text-red-700 mt-1">{bodyUnknown.join(" ")}</p>}
           </div>
           <div id={`${id}-vars`} className="text-xs text-gray-700">
-            <p className="font-medium">{t.rich("variables.intro", { example: `{${Object.keys(VARIABLES)[0]}}`, code: (chunks) => <code>{chunks}</code> })}</p>
+            <p className="font-medium">{t.rich("variables.intro", { example: exampleVariable(), code: (chunks) => <code>{chunks}</code> })}</p>
             <ul role="list" className="mt-1 space-y-0.5">
-              {Object.entries(VARIABLES).map(([k, v]) => <li key={k}><code>{`{${k}}`}</code> : {tVariables(`names.${v}`)}</li>)}
+              {(Object.keys(VARIABLES) as VariableName[]).map((k) => <li key={k}><code>{shownVariable(k)}</code>{colon()}{tVariables(`names.${VARIABLES[k]}`)}</li>)}
             </ul>
             <p className="mt-1">{t.rich("variables.braces", { open: "{{", close: "}}", code: (chunks) => <code>{chunks}</code> })}</p>
             <p className="mt-1">{t.rich("variables.toFill", { code: (chunks) => <code>{chunks}</code> })}</p>

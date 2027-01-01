@@ -9,8 +9,7 @@ import { registrantWordOf } from "@/lib/registrant-word"
 import { teamNameOf } from "@/lib/team-name"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
-import { useLocale, useMessages, useTranslations } from "next-intl"
-import { frenchLang } from "@/i18n/locales"
+import { useMessages, useTranslations } from "next-intl"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
 import { registrationState } from "@/lib/registration-window"
 import { eventAccent } from "@/lib/event-accent"
@@ -238,7 +237,6 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 }) {
   const t = useTranslations("eventPage")
   const tCommon = useTranslations("common")
-  const locale = useLocale()
   const tSchedule = useTranslations("eventSchedule")
   const tForm = useTranslations("signupForm")
   const tFields = useTranslations("signupFields")
@@ -1850,7 +1848,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   // Focused when it appears: the submit button lost the focus while the request ran.
                   <div id="signup-failure" ref={failureRef} tabIndex={-1} role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-800 space-y-1 focus:outline-none">
                     <p className="font-semibold">{failure.title}</p>
-                    <p lang={failure.french ? frenchLang(locale) : undefined}>{failure.message}</p>
+                    <p>{failure.message}</p>
                     <p className="text-red-700">{failure.hint}</p>
                     {(failure.kind === "conflict" || failure.kind === "duplicate") && (
                       <button type="button" onClick={() => { setFailure(null); stepFocus.current = "select"; setStep("select") }} className="mt-1 text-sm font-medium text-red-800 underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">

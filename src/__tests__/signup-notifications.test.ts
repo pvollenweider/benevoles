@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { saySpokenFields } from "@/lib/notifications/spoken-fields"
 
 // The real helpers (confirmation, admin notification, sector leaders) run; only what they read is mocked.
 const m = vi.hoisted(() => ({
@@ -119,7 +120,7 @@ describe("buildSignupNotifications", () => {
 
     const confirmation = out.find((p) => p.kind === "registration_confirmation")!
     expect(confirmation.recipient).toEqual({ email: "ana@example.org", name: "Ana Rossi" })
-    expect(confirmation.data).toEqual({
+    expect(saySpokenFields(confirmation.data)).toEqual({
       volunteerName: "Ana Rossi",
       eventTitle: "Fête du village",
       eventId: "ev1",
@@ -167,7 +168,7 @@ describe("buildSignupNotifications", () => {
     const admin = out.filter((p) => p.kind === "admin_notification")
     expect(admin).toHaveLength(1)
     expect(admin[0].recipient).toEqual({ email: "admin@example.org", name: "Admin Org" })
-    expect(admin[0].data).toEqual({
+    expect(saySpokenFields(admin[0].data)).toEqual({
       eventTitle: "Fête du village",
       volunteerName: "Ana Rossi",
       volunteerEmail: "ana@example.org",
@@ -220,7 +221,7 @@ describe("buildSignupNotifications", () => {
 
     const waitlist = out.filter((p) => p.kind === "waitlist_confirmation")
     expect(waitlist).toHaveLength(2)
-    expect(waitlist[0].data).toEqual({
+    expect(saySpokenFields(waitlist[0].data)).toEqual({
       volunteerName: "Ana Rossi",
       eventTitle: "Fête du village",
       shiftLabel: "Créneau s1",

@@ -1,0 +1,16 @@
+{
+  "names": {
+    "poste": "Activity chosen (recipients “The participants of an activity” or “of a session”)",
+    "shift": "Session chosen (recipients “The participants of a session”)"
+  },
+  "problems": {
+    "poste": "{variable} can only be used with the recipients “The participants of an activity” or “The participants of a session”.",
+    "shift": "{variable} can only be used with the recipients “The participants of a session”."
+  },
+  "audiences": {
+    "event": "Everyone signed up",
+    "role": "The participants of an activity",
+    "shift": "The participants of a session",
+    "invited_without_shift": "The people invited without a confirmed session"
+  }
+}

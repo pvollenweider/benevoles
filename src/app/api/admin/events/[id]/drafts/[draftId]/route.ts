@@ -3,12 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError } from "@/lib/api-error"
 import { discardDraft, reviewDraft } from "@/lib/draft-assignments-server"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 const reviewSchema = z.object({ revision: z.number().int().min(1), ackKey: z.string().max(400).nullish() })
 

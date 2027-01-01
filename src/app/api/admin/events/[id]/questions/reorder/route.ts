@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { normalisedOrder } from "@/lib/question-follow-up"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("eventAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("eventAnswers")
 
 const schema = z.object({ ids: z.array(z.string()).min(1).max(20) })
 

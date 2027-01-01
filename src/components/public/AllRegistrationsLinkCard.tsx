@@ -4,8 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTeamName } from "@/components/public/TeamNameContext"
-import { useLocale, useTranslations } from "next-intl"
-import { frenchLang } from "@/i18n/locales"
+import { useTranslations } from "next-intl"
 import { replyText } from "@/i18n/reply"
 import { useState } from "react"
 import { requireTokenPath } from "@/lib/token-path"
@@ -18,26 +17,21 @@ import { requireTokenPath } from "@/lib/token-path"
 export default function AllRegistrationsLinkCard({ token }: { token: string }) {
   const t = useTranslations("myPage.allLink")
   const tReplies = useTranslations("replies")
-  const ownLang = frenchLang(useLocale())
   const team = useTeamName()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  /** The answer is a sentence of the server the page has no text for: French. */
-  const [frenchAnswer, setFrenchAnswer] = useState(false)
 
   async function send() {
     if (busy) return
     setBusy(true)
     setMessage(null)
     setFailed(false)
-    setFrenchAnswer(false)
     try {
       const res = await fetch(requireTokenPath("/api/public/registrations", token, "/org-link"), { method: "POST" })
       const data = await res.json().catch(() => ({}))
       setFailed(!res.ok)
       const answer = replyText(data, tReplies)
-      setFrenchAnswer(!!answer?.french)
       setMessage(answer?.text ?? t(res.ok ? "sent" : "failed"))
     } catch {
       setFailed(true)
@@ -62,7 +56,7 @@ export default function AllRegistrationsLinkCard({ token }: { token: string }) {
       >
         {busy ? t("sending") : t("send")}
       </button>
-      <p role="status" aria-live="polite" lang={message && frenchAnswer ? ownLang : undefined} className={`text-sm ${failed ? "text-red-700" : "text-gray-700"}`}>{message}</p>
+      <p role="status" aria-live="polite" className={`text-sm ${failed ? "text-red-700" : "text-gray-700"}`}>{message}</p>
     </section>
   )
 }

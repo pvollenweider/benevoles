@@ -1,0 +1,138 @@
+{
+  "rules": {
+    "savedNext": "Reminders saved. {next}",
+    "saved": "Reminders saved.",
+    "title": "When automatic reminders are sent",
+    "question": "When should this event's reminders be sent?",
+    "usual": "Usual times: 2 days before, the day before and on the day",
+    "own": "This event's own times",
+    "ownHint": "These times replace the three usual reminders for this event, including the organisation's settings.",
+    "one": "Reminder {number}",
+    "delay": "Time before",
+    "unit": "Unit",
+    "hours": "hours",
+    "days": "days",
+    "active": "On",
+    "remove": "Remove reminder {number}",
+    "limits": "A day counts as 24 hours. Between {minHours} and {maxHours} hours, or between {minDays} and {maxDays} days.",
+    "countedFrom": "Each time is counted back from the first shift of the day.",
+    "max": "Three reminders at most.",
+    "add": "Add a reminder",
+    "saving": "Saving…",
+    "save": "Save the reminders",
+    "next": "Next reminder",
+    "saveFirst": "Save to update the next reminder.",
+    "removed": "Reminder {number} removed. {count} {count, plural, one {reminder} other {reminders}} left.",
+    "wholeNumber": "Reminder {number}: enter a whole number.",
+    "refused": {
+      "tooMany": "An event cannot have more than {max} reminders.",
+      "unit": "Reminder {number}: unknown unit: “{unit}”.",
+      "hours": "Reminder {number}: a reminder in hours must be between {min} and {max} hours.",
+      "days": "Reminder {number}: a reminder in days must be between {min} and {max} days.",
+      "same": "Reminders {first} and {number} are set for the same time: {hours} hours before.",
+      "empty": "Add at least one reminder, or choose the usual times.",
+      "foreign": "Reminder {number}: this reminder does not belong to this event."
+    },
+    "logged": {
+      "none": "(none)",
+      "off": "{delay} (off)"
+    }
+  },
+  "manual": {
+    "failed": "The reminder could not be started.",
+    "title": "One-off reminder",
+    "intro": "Sends a message of your own to all the volunteers signed up, on top of the automatic reminders. Useful for last-minute information, a meeting place or anything urgent.",
+    "configure": "<link>Write the message</link> in the event's settings.",
+    "send": "📧 Send the reminder ({count} {count, plural, one {volunteer} other {volunteers}})",
+    "last": "Last sent {when}",
+    "confirm": "Send the reminder?",
+    "confirmDetail": "Each volunteer signed up will receive their own email (<strong>{count} {count, plural, one {recipient} other {recipients}}</strong>). Each email contains that person's shifts, followed by the reminder message set for the event.",
+    "empty": "⚠ The reminder message is empty. The email will only contain the list of shifts.<br></br><link>Add a message</link>",
+    "close": "Close",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "retry": "Try again",
+    "sendButton": "Send",
+    "sendingStatus": "Sending…",
+    "ago": {
+      "now": "just now",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago",
+      "days": "{count} d ago"
+    }
+  },
+  "queued": "{count, plural, one {{count} reminder on its way} other {{count} reminders on their way}}",
+  "kinds": {
+    "j2": "2 days before",
+    "j1": "The day before",
+    "dd": "On the day"
+  },
+  "and": "{first} and {last}",
+  "delay": {
+    "days": "{count} {count, plural, one {day} other {days}}",
+    "hours": "{count} {count, plural, one {hour} other {hours}}"
+  },
+  "before": {
+    "days": "{count} {count, plural, one {day} other {days}} before",
+    "hours": "{count} {count, plural, one {hour} other {hours}} before"
+  },
+  "auto": {
+    "timing": {
+      "about": "about {hours} h before the first shift of the day",
+      "between": "{min} to {max} h before the first shift of the day"
+    },
+    "links": {
+      "event": "The event's automatic reminders",
+      "rules": "The event's reminder times",
+      "settings": "The organisation's email settings"
+    },
+    "draft": "They are only sent while the event is published.",
+    "everyone": "Each volunteer signed up receives these emails without you doing anything. Someone signed up for several shifts on the same day receives one email per reminder, listing all their shifts that day.",
+    "noShift": {
+      "title": "No automatic reminder to come",
+      "note": "No shift of this event starts later: no more automatic reminders will be sent."
+    },
+    "eventOff": {
+      "title": "Automatic reminders turned off for this event",
+      "rules": "No automatic reminder is sent for this event, whatever the organisation's settings and the times chosen. Tick the event's Automatic reminders box to turn them back on.",
+      "usual": "No reminder is sent for this event 2 days before, the day before or on the day, whatever the organisation's settings. Tick the event's Automatic reminders box to turn them back on."
+    },
+    "rulesOff": {
+      "title": "Automatic reminders turned off for this event",
+      "note": "All this event's reminders are turned off: no automatic email will be sent. Turn on at least one reminder to bring them back."
+    },
+    "rules": {
+      "title": "Automatic reminders at your own times",
+      "item": "Reminder {delay}",
+      "note": "These times replace the three usual reminders and the organisation's settings for this event.",
+      "off": "{count, plural, one {{count} reminder is turned off} other {{count} reminders are turned off}} for this event."
+    },
+    "orgOff": {
+      "title": "No automatic reminders: turned off for the organisation",
+      "note": "Volunteers receive no reminder before their shifts. You can turn them back on in the organisation's email settings."
+    },
+    "on": {
+      "title": "Automatic reminders turned on"
+    },
+    "partlyOff": {
+      "title": "Some automatic reminders turned off for the organisation",
+      "note": "Turned off for the organisation: {count, plural, one {{kinds}} other {{kinds}}}."
+    }
+  },
+  "preview": {
+    "scheduled": "Next reminder: {day} at {time}, for {people} {people, plural, one {person} other {people}} ({count} {count, plural, one {shift} other {shifts}}).",
+    "queued": "A reminder is on its way to {people} {people, plural, one {person} other {people}} ({count} {count, plural, one {shift} other {shifts}}).",
+    "org": {
+      "inactive": "The organisation is deactivated: no email will be sent.",
+      "pending": "The space is still waiting for approval: no email will be sent for now.",
+      "reason": "The organisation cannot send emails ({reason}).",
+      "blocked": "The organisation cannot send emails."
+    },
+    "event-off": "Automatic reminders are turned off for this event: no reminder will be sent.",
+    "event-unpublished": "The event is not published: reminders will only be sent once it is.",
+    "no-enabled-rule": "All this event's reminders are turned off: no email will be sent.",
+    "no-rules": "This event uses the usual times: choose its own times to see the next reminder.",
+    "no-upcoming-reminder": "Nothing to send for now: no upcoming shift can still receive these reminders.",
+    "none": "No reminder to come."
+  }
+}

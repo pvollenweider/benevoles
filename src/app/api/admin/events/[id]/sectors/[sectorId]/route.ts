@@ -3,15 +3,15 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { updateSector } from "@/lib/sector-adoption"
 import { sectorName, SECTOR_NAME_MAX } from "@/lib/sectors"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * One sector (#1147): rename, archive, restore. Never deleted. Archiving a sector that still groups
@@ -23,7 +23,7 @@ const patchSchema = z.object({
   name: z.string().optional(),
   archived: z.boolean().optional(),
   detachPostes: z.boolean().optional(),
-}).refine((d) => d.name !== undefined || d.archived !== undefined, { message: common("nothingToChange") })
+}).refine((d) => d.name !== undefined || d.archived !== undefined, { error: () => common("nothingToChange") })
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string; sectorId: string }> }) {
   const guard = await requireOrgSession()

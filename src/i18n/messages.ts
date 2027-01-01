@@ -17,7 +17,8 @@ import { sharedActivity, sharedViews } from "./domains/shared"
 import { signupActivity, signupViews } from "./domains/signup"
 import { workspaceViews } from "./domains/workspace"
 import { withChanges, type Changes } from "./changes"
-import { PSEUDO_LOCALE, type AppLocale } from "./locales"
+import * as english from "./english"
+import { ENGLISH, PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
 /** The organisers' and the operator's screens: one file per view, in a folder per domain, with one index per domain. */
@@ -37,6 +38,8 @@ export type Messages = typeof fr
 export const activityChanges: Changes<Messages> = { ...communicationActivity, ...emailsActivity, ...eventsActivity, ...personalActivity, ...planningActivity, ...publicActivity, ...registrationsActivity, ...sharedActivity, ...signupActivity }
 const frenchTexts: Record<EventKind, Messages> = { benevolat: fr, activite: withChanges(fr, activityChanges) }
 
+const englishTexts: Record<EventKind, Messages> = { benevolat: english.texts, activite: withChanges(english.texts, english.activityChanges) }
+
 /** The texts of a page or an email, in its language and for the kind of its event. */
 export const messagesFor = (locale: AppLocale, kind: EventKind = "benevolat"): Messages =>
-  locale === PSEUDO_LOCALE ? pseudoMessages(frenchTexts[kind]) : frenchTexts[kind]
+  locale === ENGLISH ? englishTexts[kind] : locale === PSEUDO_LOCALE ? pseudoMessages(frenchTexts[kind]) : frenchTexts[kind]

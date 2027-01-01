@@ -1,0 +1,104 @@
+{
+  "titles": {
+    "loading": "Offer to take over a shift",
+    "waiting": "Handover waiting for approval",
+    "applied": "All done: the shift is yours",
+    "refused_by_you": "Offer turned down",
+    "gone": "This offer is over",
+    "too_many": "Too many attempts",
+    "offline": "Page not available right now",
+    "offer": "Offer from {name}"
+  },
+  "state": {
+    "loading": "Loading the offer…",
+    "waiting": "You have accepted the offer. The handover still has to be approved; until then, nothing changes. You will get the answer by email.",
+    "applied": "Every date of the shift is yours. Your personal link, to see and manage your sign-ups, is in the email we sent you. No email? Look in your spam folder.",
+    "gone": "It may have been withdrawn, turned down or already accepted, or the time to answer is over. If you were expecting this shift, reply to the email you got or write to the person who offered it to you.",
+    "offline": "The page could not be loaded: check your internet connection, then try again. Your link still works.",
+    "refused_by_you": "Nobody is signed up for you, and the person who made the offer is told by email.",
+    "too_many": "This link was opened too many times in a short while. Wait a few minutes, then try again."
+  },
+  "retry": {
+    "action": "Try again",
+    "sending": "Trying again…",
+    "failed": "The offer still can't be loaded. Please try again in a few minutes."
+  },
+  "home": "Go to the home page",
+  "offer": {
+    "title": "{name} is asking you to take over a shift",
+    "slot": "{role}, from {start} to {end}",
+    "deadline": "You can answer until {day}.",
+    "approval": "Every handover has to be approved before it happens.",
+    "dates": "{count, plural, =1 {The date that would become yours} other {The # dates that would become yours}}",
+    "kept": "{count, plural, =1 {{days} stays with {name}: it is too close to be cancelled.} other {These dates stay with {name}, too close to be cancelled: {days}.}}",
+    "dropped": "{count, plural, =1 {{days} is not included: it is not a confirmed place (waiting list or open request).} other {These dates are not included, they are not confirmed places (waiting list or open request): {days}.}}",
+    "mark": {
+      "new": "new date",
+      "removed": "no longer included"
+    }
+  },
+  "form": {
+    "title": "Before you answer",
+    "answer": "Your answer",
+    "intro": "This information is asked for every sign-up for this shift. All the fields are required, except those marked “optional”.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "birthDate": "Date of birth",
+    "minAge": "Minimum age for {role}: {age}.",
+    "error": "<label>Error:</label> <message></message>",
+    "errors": "To correct",
+    "preview": "See what will happen",
+    "checking": "Checking…"
+  },
+  "convention": {
+    "accept": "<label>I have read and accept the</label> <button>volunteer agreement</button>",
+    "title": "Volunteer agreement",
+    "confirm": "I have read and accept it"
+  },
+  "outcome": {
+    "title": "What will happen",
+    "changed": "The dates have changed: read them again before you accept.",
+    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and no more dates will be added for {name}. The following dates of the shift will be added for you.",
+    "approval": "The handover will have to be approved before it happens; until then, nothing changes.",
+    "now": "The handover happens as soon as you accept.",
+    "accept": "Accept",
+    "accepting": "Accepting…",
+    "edit": "Change my answers"
+  },
+  "refuse": {
+    "action": "Turn down the offer",
+    "question": "Turn down the offer? {name} will be told by email.",
+    "questionUnnamed": "Turn down the offer? The person will be told by email.",
+    "cancel": "Cancel",
+    "confirm": "Yes, turn it down",
+    "sending": "Sending…"
+  },
+  "failed": "Your request did not go through: check your internet connection, then try again. Your answers are kept.",
+  "tooMany": "Too many attempts in a short time. Wait a few minutes, then try again. Your answers are kept.",
+  "profile": {
+    "firstName": "Enter your first name.",
+    "lastName": "Enter your last name.",
+    "nameTooLong": "{max} characters at most.",
+    "phone": "Enter your phone number: it is required for this activity.",
+    "phoneTooLong": "{max} characters at most.",
+    "birthDate": "Enter your date of birth: this shift has a minimum age.",
+    "birthDateInvalid": "This date of birth is not valid.",
+    "convention": "Tick the box to accept the agreement."
+  },
+  "refused": {
+    "nothing_ahead": "There is no confirmed date left to take over in this series.",
+    "full": "One of the shifts is full: the place can't become yours.",
+    "overlap": "One of the dates overlaps a shift you are already signed up for.",
+    "role_limit": "You already have the maximum number of shifts for this role.",
+    "workload": "With these dates, your schedule would be too heavy or short of breaks.",
+    "minimum_age": "This role has a minimum age that you have not reached yet, according to your date of birth.",
+    "reserved": "This role is only for other people.",
+    "closed": "One of the shifts is closed or cancelled.",
+    "assigned_only": "This role is given out directly, without online sign-up.",
+    "already_on_shift": "You are already signed up for one of these dates.",
+    "already_series": "You are already signed up for every date of this shift.",
+    "member_gone": "This offer is no longer possible.",
+    "absent": "You told us you're away on one of these dates. Shorten your absence on your personal page if you can come after all."
+  }
+}

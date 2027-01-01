@@ -3,7 +3,8 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
-import { describeWeekdays, recurrenceDays } from "../../../src/lib/shift-recurrence"
+import { rhythmText } from "../../../src/lib/rhythm-answer"
+import { recurrenceDays } from "../../../src/lib/shift-recurrence"
 import { surnameOf } from "../fixture-names"
 import { REGULAR_PERSON_EMAIL, regularFixture, regularSeason } from "../regular-volunteer-fixture"
 import { estimateSentences, sentenceFor } from "../sentence-timing"
@@ -54,7 +55,7 @@ describe("the regular slot of the story", () => {
   })
 
   test("the rhythm is the product's own wording, and the people are the invented cast", () => {
-    expect(regularFixture.rhythm).toBe(describeWeekdays([4], 1, [2]))
+    expect(regularFixture.rhythm).toBe(rhythmText({ weekdays: [4], everyWeeks: 1, monthWeeks: [2] }))
     for (const person of Object.values(regularFixture.people)) {
       expect(person.email).toMatch(REGULAR_PERSON_EMAIL)
       expect(surnameOf(person.firstName)).toBeTruthy()

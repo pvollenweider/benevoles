@@ -20,7 +20,7 @@ export type PersonalLimitsTexts = { field: Record<PersonalField, string>; hours:
  * personal page: « heures » and « minutes », empty = the event's limit, which is said under each
  * (« Événement : 8 h au plus »). Errors under their field with `aria-invalid`.
  */
-export default function PersonalLimitsFields({ idPrefix, form, onChange, errors, event, texts, errorLang }: {
+export default function PersonalLimitsFields({ idPrefix, form, onChange, errors, event, texts }: {
   idPrefix: string
   form: PersonalFormState
   onChange: (next: PersonalFormState) => void
@@ -29,8 +29,6 @@ export default function PersonalLimitsFields({ idPrefix, form, onChange, errors,
   event: Record<PersonalField, number>
   /** From the catalogue: the volunteer's or the organisers'. */
   texts: PersonalLimitsTexts
-  /** The language of the server's errors, when the page has another one. */
-  errorLang?: string
 }) {
   const set = (f: PersonalField, part: keyof DurationInput, v: string) => onChange({ ...form, [f]: { ...form[f], [part]: v } })
   return (
@@ -62,7 +60,7 @@ export default function PersonalLimitsFields({ idPrefix, form, onChange, errors,
               ))}
             </div>
             <p id={helpId} className="mt-1 text-xs text-gray-600">{texts.event(fmtDuration(event[f]), isMinimumField(f))}</p>
-            {error && <p id={errorId} lang={errorLang} className="mt-1 text-sm text-red-700">{error}</p>}
+            {error && <p id={errorId} className="mt-1 text-sm text-red-700">{error}</p>}
           </fieldset>
         )
       })}

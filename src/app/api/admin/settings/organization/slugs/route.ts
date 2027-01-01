@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 
-const say = frenchAnswers("settingsAnswers")
+const say = serverTexts("settingsAnswers")
 
 export async function GET() {
   const guard = await requireOrgSession()

@@ -16,7 +16,7 @@ import {
   wholeEventUnavailable,
   type ResolvedDay,
 } from "../event-availability"
-import { frenchAvailability, refusedDaysSentence, submissionAnswer } from "../availability-answer"
+import { availabilityAnswerTexts, refusedDaysSentence, submissionAnswer } from "../availability-answer"
 
 const TZ = "Europe/Zurich"
 const day = (s: string) => new Date(`${s}T00:00:00Z`)
@@ -231,8 +231,8 @@ describe("submissionAnswer", () => {
     expect(issue({ days: [] }).error).not.toMatch(/\b(Indiquez|saisissez|vous)\b/)
   })
   it("says a date that does not exist", () => {
-    expect(issue({ days: [{ date: "2026-02-30", ranges: [] }] })).toEqual({ error: frenchAvailability("submission.date"), at: { date: "2026-02-30" } })
-    expect(frenchAvailability("submission.date")).toMatch(/^Date invalide/)
+    expect(issue({ days: [{ date: "2026-02-30", ranges: [] }] })).toEqual({ error: availabilityAnswerTexts("submission.date"), at: { date: "2026-02-30" } })
+    expect(availabilityAnswerTexts("submission.date")).toMatch(/^Date invalide/)
   })
   it("never shows a library message", () => {
     expect(issue(null).error).toBe("Les disponibilités envoyées ne sont pas lisibles : recharger la page puis recommencer.")

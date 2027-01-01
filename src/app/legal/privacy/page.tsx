@@ -171,6 +171,11 @@ export default function PrivacyPage() {
         déposé.
       </p>
       <p>
+        Quand une association propose ses pages en plusieurs langues, le cookie <code>locale</code> garde
+        pendant un an la langue que vous avez choisie. Il ne contient rien d&apos;autre et n&apos;est
+        déposé que si vous changez de langue.
+      </p>
+      <p>
         L&apos;interface publique (formulaires bénévoles) utilise le <code>localStorage</code> du
         navigateur pour mémoriser temporairement une session locale (sans compte), ainsi que le prénom,
         le nom, l&apos;email et le téléphone de la dernière inscription, pour ne pas les ressaisir sur un

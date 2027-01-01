@@ -1,0 +1,45 @@
+{
+  "config": {
+    "twiceSelected": "A shift or a person appears twice in the selection.",
+    "reserveTwice": "A reserve is requested twice on the same shift.",
+    "reserveOutside": "A reserve is requested on a shift that is not in the selection.",
+    "nightTwice": "A late-night addition appears twice.",
+    "categoryKey": "Two rotation categories have the same key.",
+    "categoryName": "Two rotation categories have the same name.",
+    "categoryShift": "A shift is in two rotation categories.",
+    "preferencesTwice": "A person's preferences appear twice.",
+    "preferencesOutside": "Some preferences concern a person who is not in the selection.",
+    "preferAndAvoid": "A role cannot be both preferred and to avoid for the same person."
+  },
+  "preflight": {
+    "invalid_input": "The data of this proposal is not valid: reload the page.",
+    "policy_missing": "Complete and turn on the break and workload protection before generating a proposal. A missing setting is never taken to mean “no limit”.",
+    "no_people": "Choose at least one person for the proposal.",
+    "no_needs": "The chosen needs are already covered. No proposal to generate.",
+    "no_availability": "None of the chosen people gave availability that covers a whole shift to fill. Collect or complete the availability before generating a proposal.",
+    "nobody_eligible": "None of the chosen people meets the conditions of the shifts to fill (age, tag, shifts already planned, break and workload limits)."
+  },
+  "partial": "Availability is filled in for {answered, plural, one {{answered} person} other {{answered} people}} out of {people}. You can generate a partial proposal; hours without an answer are never treated as available.",
+  "choicesGone": "The choices of this proposal can no longer be used: prepare a new proposal.",
+  "notFound": "Proposal not found.",
+  "unfinished": "This proposal is not finished: wait until it ends or prepare a new proposal.",
+  "keyReused": "This proposal was already started with other choices: reload the page.",
+  "busyHere": "Several proposals from your organisation are already waiting to be worked out: try again in a minute.",
+  "busy": "Too many proposals are waiting on the service: try again in a minute.",
+  "active": "A proposal is already running for this event: wait until it ends or stop it.",
+  "protectionOff": "The break and workload protection is no longer complete and turned on: nothing was written to the drafts.",
+  "noResult": "This proposal has no result to write.",
+  "written": "This proposal is already written to the drafts.",
+  "targets": {
+    "twice": "A person appears twice.",
+    "minutes": "A target must be a number of minutes between 0 and 30 days.",
+    "changed": "Some hour targets have changed since the page was opened: reload it.",
+    "memberGone": "Someone is not an active member of the organisation.",
+    "missing": "Set an hour target for each person chosen (0 for no target): {count} {count, plural, one {does} other {do}} not have one."
+  },
+  "eventNotFound": "Event not found.",
+  "noAvailability": "This event does not collect availability.",
+  "shiftGone": "A chosen shift no longer exists or is cancelled: reload the page.",
+  "personGone": "A chosen person is no longer an active member of the organisation: reload the page.",
+  "closed": "Proposed assignments are not open for this organisation."
+}

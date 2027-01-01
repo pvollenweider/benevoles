@@ -1,0 +1,121 @@
+{
+  "titleAny": "Merge a member",
+  "title": "Merge {firstName} {lastName}",
+  "backToMember": "Back to the record",
+  "ownersOnly": "Merging is for owners only",
+  "askOwner": "Ask an owner of the organisation to merge these two records.",
+  "search": {
+    "failed": "The search failed. Try again.",
+    "offline": "Connection lost: the search did not finish. Try again.",
+    "title": "Choose the record to absorb",
+    "intro": "You are about to merge the record of <strong>{firstName} {lastName}</strong> with another, confirmed to be the same person. The record chosen below will be absorbed and deactivated; you keep {firstName} {lastName}.",
+    "region": "Search for a member by name or email",
+    "label": "Name or email",
+    "button": "Search",
+    "none": "No other member found.",
+    "choose": "Merge with this record<span> ({firstName} {lastName})</span>",
+    "results": "{count, plural, =0 {No other member found} one {{count} result found} other {{count} results found}}.",
+    "inactive": " (inactive)"
+  },
+  "preview": {
+    "updating": "Updating the preview…",
+    "failed": "Could not make the preview.",
+    "said": "Preview of the merge with {firstName} {lastName}.",
+    "updated": "Preview updated.",
+    "heading": "Preview of the merge with {firstName} {lastName}",
+    "retry": "Try the preview again"
+  },
+  "offline": "Connection lost. Try again.",
+  "result": {
+    "said": "Merge done: the record of {firstName} {lastName} was absorbed into that of {firstName2} {lastName2}.",
+    "title": "Merge done",
+    "moved": "{count} {count, plural, one {sign-up moved} other {sign-ups moved}}, {invites} {invites, plural, one {invitation moved} other {invitations moved}}.",
+    "links": "Links sent to the address that was kept: {count} {count, plural, one {sent} other {sent}}, {failed} failed.",
+    "back": "Back to the record of {firstName} {lastName}"
+  },
+  "confirm": {
+    "offline": "Connection lost: the merge may not have been received. Reload the record to check before trying again.",
+    "open": "Merge the two records",
+    "notUpdated": "The preview could not be updated: try again before confirming.",
+    "wait": "Wait for the preview to update before confirming.",
+    "left": "{count} {count, plural, one {choice left} other {choices left}} before you can confirm.",
+    "title": "Confirm the merge",
+    "text": "Merge {firstName} {lastName} into {firstName2} {lastName2}? This cannot be undone: the absorbed record will be deactivated and emptied, and the personal links that were moved will be regenerated.",
+    "busy": "Merging…"
+  },
+  "fields": {
+    "title": "Profile fields to keep",
+    "same": "Both records have the same values for these fields.",
+    "keep": "Keep “{value}” ({firstName} {lastName})",
+    "take": "Take “{value}” ({firstName} {lastName})",
+    "empty": "(empty)"
+  },
+  "notes": {
+    "title": "Internal notes",
+    "keep": "Keep the notes of {firstName} {lastName}",
+    "take": "Take the notes of {firstName} {lastName}",
+    "both": "Put both notes one after the other"
+  },
+  "moved": {
+    "title": "What will be moved",
+    "caption": "Number of rows concerned by the merge, by type",
+    "data": "Data",
+    "count": "Number",
+    "invites": "Invitations",
+    "answers": "Answers to questions",
+    "push": "Browser notification subscriptions (deleted, never moved)",
+    "deliveries": "Delivery results moved to the address that is kept",
+    "leaders": "Sector leaders to check by hand (the email is not moved automatically)",
+    "registrations": "Sign-ups {status}"
+  },
+  "conflicts": {
+    "title": "Points to check",
+    "overlap": "The shifts “{first}” and “{second}” now overlap for this person. Check this after the merge.",
+    "roleLimit": "The role “{roleName}” goes over its limit ({count} shifts for a limit of {limit}). Check this after the merge.",
+    "minAge": "The shift “{shiftLabel}” asks for a minimum age of {minAge}. Check this after the merge.",
+    "reservedTag": "The shift “{shiftLabel}” is reserved for members with a particular tag, which this record does not have after the merge. Check this after the merge.",
+    "reservedAnswer": "The shift “{shiftLabel}” is reserved for one answer to a question, which this record does not have after the merge. Check this after the merge.",
+    "keepAnswer": "Keep the current answer",
+    "takeAnswer": "Take the answer of the absorbed record",
+    "takeInvite": "Take the invitation of the absorbed record",
+    "sameShiftRank": "Both records were signed up for the shift “{shiftLabel}”: the sign-up that is furthest along is kept, the other is cancelled.",
+    "sameShift": "Both records were signed up for the shift “{shiftLabel}”: one of the two sign-ups was kept (equivalent statuses), the other is cancelled.",
+    "question": "The two records gave different answers to the same question. Which answer should be kept?",
+    "questionRequired": "The two records gave different answers to the same question. Which answer should be kept? (required)",
+    "inviteUsed": "Both records were invited to the same event (the invitation already used is kept)",
+    "invite": "Both records were invited to the same event: which invitation should be kept?",
+    "inviteRequired": "Both records were invited to the same event: which invitation should be kept? (required)",
+    "keepInvite": "Keep the current invitation"
+  },
+  "links": {
+    "label": "Send the new personal links to the address that is kept",
+    "hint": "An email goes to the address of {firstName} {lastName} with the links of the sign-ups and invitations that were moved."
+  },
+  "summary": {
+    "title": "Summary before you confirm",
+    "text": "The record of {firstName} {lastName} will be deactivated and emptied of its personal information. This cannot be undone. The personal links that were moved will be regenerated: the old links will stop working."
+  },
+  "cancel": "Cancel",
+  "names": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "birthDate": "Date of birth",
+    "availabilityNote": "Availability note"
+  },
+  "statuses": {
+    "active": "confirmed",
+    "waiting": "waiting list",
+    "offered": "offer pending",
+    "requested": "request pending",
+    "cancelled": "cancelled",
+    "refused": "refused",
+    "deleted": "deleted"
+  },
+  "failure": {
+    "what": "Merge",
+    "notApplied": "The merge could not be done. Nothing was changed.",
+    "unknown": "Merge: server error. Reload the record to check whether the merge took place before trying again."
+  }
+}

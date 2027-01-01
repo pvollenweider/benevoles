@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { spokenShift } from "../../spoken-time"
-import { frenchTimes } from "../../spoken-time-answer"
+import { timesTexts } from "../../spoken-time-answer"
 import type { NotificationPayload } from "../types"
 import type { SwapShiftPart } from "./shift-swaps"
 import { BASE_URL, btn, wrap, type RenderedEmail } from "./shared"
@@ -16,7 +16,7 @@ export function renderShiftSwapApprovalNeeded(p: NotificationPayload): RenderedE
   const say = of("organiserEmails")
   const values = { event: d.eventTitle, deadline: d.deadline }
   const [hello, intro] = [say("hello"), say("swap.intro", values)]
-  const line = (name: string, gives: SwapShiftPart, receives: SwapShiftPart) => say("swap.line", { name, gives: spokenShift(frenchTimes, gives), receives: spokenShift(frenchTimes, receives) })
+  const line = (name: string, gives: SwapShiftPart, receives: SwapShiftPart) => say("swap.line", { name, gives: spokenShift(timesTexts, gives), receives: spokenShift(timesTexts, receives) })
   const lines = [line(d.requester.name, d.requester.shift, d.counterpart.shift), line(d.counterpart.name, d.counterpart.shift, d.requester.shift)]
   const text = [hello.text, ``, intro.text, ``, ...lines.map((l) => `- ${l.text}`), ``, say("swap.decideText").text, url].join("\n")
   const html = wrap(`

@@ -110,13 +110,13 @@ describe("« Mes limites » and the tasks, outside the catalogue", () => {
 })
 
 describe("in another language", () => {
-  it("the tasks: marks what the association wrote and the server's refusal", async () => {
+  it("the tasks: marks what the association wrote, not the server's refusal", async () => {
     serve(myTasks, 409, { error: "Cette tâche a été retirée de la liste.", code: "no_task" })
     const c = show(tasks, "de")
     fireEvent.click(await screen.findByRole("checkbox"))
     const alert = () => [...c.querySelectorAll('[role="alert"]')].find((e) => e.textContent)
     await waitFor(() => expect(alert()).toHaveTextContent("Cette tâche a été retirée de la liste."))
-    expect(alert()).toHaveAttribute("lang", "fr")
+    expect(alert()).not.toHaveAttribute("lang")
     expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveAttribute("lang", "fr")
     expect(screen.getByRole("heading", { level: 2 }).closest("[lang]")?.getAttribute("lang")).not.toBe("fr")
   })
@@ -139,34 +139,34 @@ describe("in another language", () => {
     expect(c.querySelector('form [lang], [role="alert"] [lang]')).toBeNull()
   })
 
-  it("« Mes limites »: marks the server's refusal and its problems", async () => {
+  it("« Mes limites »: says the server's refusal and its problems, already in the page's language", async () => {
     serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long." }] })
     const c = show(limits, "de")
     await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
     fireEvent.submit(c.querySelector("form")!)
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("À corriger."))
-    expect(screen.getByText("À corriger.")).toHaveAttribute("lang", "fr")
-    expect(screen.getByText("Trop long.")).toHaveAttribute("lang", "fr")
+    expect(screen.getByText("À corriger.")).not.toHaveAttribute("lang")
+    expect(screen.getByText("Trop long.")).not.toHaveAttribute("lang")
   })
 
-  it.each([["personal link", panel(null)], ["all registrations", all]])("%s: marks the server's sentence, not the card's own", async (_name, ui) => {
+  it.each([["personal link", panel(null)], ["all registrations", all]])("%s: marks neither the server's sentence nor the card's own", async (_name, ui) => {
     answer(200, { message: "Demande enregistrée : tu vas recevoir ce lien." })
     const c = show(ui, "de")
     fireEvent.click(c.querySelector("button")!)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("tu vas recevoir"))
-    expect(screen.getByRole("status")).toHaveAttribute("lang", "fr")
+    expect(screen.getByRole("status")).not.toHaveAttribute("lang")
     answer(500, {})
     fireEvent.click(c.querySelector("button")!)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Réessaie plus tard."))
     expect(screen.getByRole("status")).not.toHaveAttribute("lang")
   })
 
-  it("« Mes disponibilités »: marks the server's refusal", async () => {
+  it("« Mes disponibilités »: says the server's refusal, unmarked", async () => {
     answer(429, { error: "Trop de tentatives." })
     const c = show(availability, "de")
     fireEvent.click(screen.getByRole("checkbox", { name: "Soir" }))
     fireEvent.submit(c.querySelector("form")!)
-    expect(await screen.findByRole("alert")).toHaveAttribute("lang", "fr")
+    expect(await screen.findByRole("alert")).not.toHaveAttribute("lang")
   })
 })
 

@@ -3,12 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { setTeamCalendar } from "@/lib/team-calendar-server"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
 const Body = z.object({ action: z.enum(["create", "stop"]) })
 

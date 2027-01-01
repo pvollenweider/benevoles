@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
@@ -164,7 +165,7 @@ export default function ShiftSwapsPanel({ eventId, requests, timeZone, availabil
           <ul role="list" className="divide-y divide-gray-100 border-t border-gray-100">
             {ended.map((r) => (
               <li key={r.requestId} className="space-y-1 px-4 py-3">
-                <p className="text-xs font-medium text-gray-700">{isState(r.status) && t(`state.${r.status}`)}{r.endMessage ? ` : ${r.endMessage}` : ""}</p>
+                <p className="text-xs font-medium text-gray-700">{isState(r.status) && t(`state.${r.status}`)}{r.endMessage ? `${colon()}${r.endMessage}` : ""}</p>
                 <Person name={r.requester.name} gives={r.requester.shift} receives={r.counterpart?.shift} />
                 {r.counterpart && <Person name={r.counterpart.name} gives={r.counterpart.shift} receives={r.requester.shift} />}
               </li>

@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { reorderSectors } from "@/lib/sector-adoption"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /** The order of an event's active sectors (#1147): every active sector once, in the new order. */
 const schema = z.object({ sectorIds: z.array(z.string().min(1)).max(200) })

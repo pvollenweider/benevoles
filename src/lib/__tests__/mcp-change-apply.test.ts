@@ -85,14 +85,14 @@ describe("applyProposal", () => {
 
   it("refuses a proposal already applied, rejected, revised or expired: nothing is written", async () => {
     const { db } = fakeDb(null)
-    await expect(applyProposal(db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_GONE })
+    await expect(applyProposal(db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_GONE() })
     expect(m.createShift).not.toHaveBeenCalled()
     expect(m.lockEvent).not.toHaveBeenCalled()
   })
 
   it("undoes everything when the event moved since the review: starting state or checks", async () => {
     m.check.mockResolvedValueOnce({ ok: true, operations: OPS, baseline: { ...BASELINE, shifts: { "sh-1": { ...BASELINE.shifts["sh-1"], committed: 4 } } }, preview: {} })
-    await expect(applyProposal(fakeDb().db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED })
+    await expect(applyProposal(fakeDb().db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED() })
     m.check.mockResolvedValueOnce({ ok: false, problems: [{ index: 2, message: "4 personnes tiennent déjà ce créneau" }] })
     await expect(applyProposal(fakeDb().db, INPUT)).rejects.toMatchObject({ status: 409, details: ["4 personnes tiennent déjà ce créneau"] })
     expect(m.createSector).not.toHaveBeenCalled()
@@ -147,7 +147,7 @@ describe("applyProposal, sign-up questions (lot 5c)", () => {
   it("undoes everything when the event's questions changed since the review", async () => {
     m.check.mockResolvedValueOnce({ ok: true, operations: Q_OPS, baseline: { ...Q_BASELINE, questions: ["q-1", "q-2", "q-3"] }, preview: {} })
     const { db, tx } = fakeDb({ id: "p-1", operations: Q_OPS, baseline: Q_BASELINE, clientName: "Claude" })
-    await expect(applyProposal(db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED })
+    await expect(applyProposal(db, INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED() })
     expect(tx.eventQuestion.create).not.toHaveBeenCalled()
   })
 })
@@ -192,7 +192,7 @@ describe("applyProposal, a new event (lot 5b)", () => {
   it("refuses when the organisation's default for sectors changed since the review", async () => {
     m.check.mockResolvedValueOnce({ ok: true, operations: NEW_OPS, baseline: { ...NEW_BASELINE, newEvent: { sectorsEnabled: false } }, preview: {} })
     const { db } = fakeDb({ id: "p-1", operations: NEW_OPS, baseline: NEW_BASELINE, clientName: "Claude" })
-    await expect(applyProposal(db, NEW_INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED })
+    await expect(applyProposal(db, NEW_INPUT)).rejects.toMatchObject({ status: 409, message: PROPOSAL_MOVED() })
     expect(m.createEvent).not.toHaveBeenCalled()
   })
 })

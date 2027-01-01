@@ -1,0 +1,8 @@
+{
+  "waiting": "Waiting list",
+  "waitingAt": "Waiting list · position {position}",
+  "offered": "A place is offered to you",
+  "requested": "Request sent · waiting for an answer",
+  "offerDeadline": "Confirm before {day} at {time}, or the place goes to the next person.",
+  "outsideVolunteering": "These hours are not counted as volunteering."
+}

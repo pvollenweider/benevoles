@@ -1,0 +1,76 @@
+{
+  "templates": {
+    "festival": {
+      "name": "Festival over several days",
+      "description": "Three evenings: ticketing, refreshments and welcome desk every evening, set-up on the first day, take-down on the last.",
+      "defaultTitle": "Festival"
+    },
+    "buvette": {
+      "name": "Refreshment stand",
+      "description": "One day: set-up, bar and till in three-hour shifts, tidying up.",
+      "defaultTitle": "Refreshment stand"
+    },
+    "sport": {
+      "name": "Sports event",
+      "description": "A morning race: bibs, marshals along the course, refreshments, finish line and tidying up.",
+      "defaultTitle": "Fun run"
+    },
+    "fete": {
+      "name": "Village fête",
+      "description": "Two days: set-up, refreshments and grill on Saturday evening, refreshments and activities on Sunday, take-down.",
+      "defaultTitle": "Village fête"
+    },
+    "chantier": {
+      "name": "Set-up, running, take-down",
+      "description": "Three days: a set-up team, four-hour shifts while the event runs, a take-down team.",
+      "defaultTitle": "Event"
+    },
+    "epicerie": {
+      "name": "Cooperative grocery shop",
+      "description": "A shop run by its members: till and welcome on Tuesday and Thursday evenings and Saturday mornings, stocking the shelves on Saturday, receiving deliveries on Wednesday.",
+      "defaultTitle": "Cooperative grocery shop"
+    },
+    "distribution": {
+      "name": "Food distribution",
+      "description": "Every week: sorting the food on Friday afternoon, transport and distribution on Saturday morning.",
+      "defaultTitle": "Food distribution"
+    },
+    "permanence": {
+      "name": "Drop-in welcome desk",
+      "description": "A welcome desk open on Monday, Wednesday and Friday afternoons, two people each time.",
+      "defaultTitle": "Drop-in welcome desk"
+    },
+    "repair": {
+      "name": "Repair café",
+      "description": "Every other Saturday: welcoming visitors and repairs, from 14:00 to 17:00.",
+      "defaultTitle": "Repair café"
+    }
+  },
+  "roles": {
+    "setup": "Set-up",
+    "tickets": "Ticketing",
+    "refreshments": "Refreshments",
+    "info": "Welcome & info",
+    "takedown": "Take-down",
+    "preparation": "Preparation",
+    "bar": "Bar",
+    "till": "Till",
+    "tidying": "Tidying up",
+    "bibs": "Registration & bibs",
+    "marshals": "Course marshals",
+    "supplies": "Refreshment point",
+    "finish": "Finish & results",
+    "grill": "Grill",
+    "children": "Children's activities",
+    "running": "Event running",
+    "tillAndWelcome": "Till and welcome",
+    "shelves": "Stocking shelves",
+    "deliveries": "Receiving deliveries",
+    "sorting": "Food sorting",
+    "transport": "Transport",
+    "driver": "Driver",
+    "distribution": "Distribution",
+    "welcome": "Welcome desk",
+    "repair": "Repairs"
+  }
+}

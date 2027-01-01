@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { useTranslations } from "next-intl"
 import { leaderRoleNamesOf } from "./leader-scope"
 import type { OrgScopedPrisma } from "./prisma-org"
@@ -13,7 +13,7 @@ import { loadOrganizationsWithNewAddressesToVerify } from "./delivery-summary-da
 import { daysAgo, RETENTION_DAYS } from "./retention"
 import { isMilestoneOverdue } from "./milestones"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /** The workload facts of one event (#465, #1171): who is counted, and in which mode. */
 function workloadAttention(e: { registrations: { volunteerId: string; status: string; shift: { id: string; date: Date; startTime: string; endTime: string; mealOnTheGo: boolean; placeId: string | null } }[]; organization: { timeZone: string | null }; kind: string; workloadProtectionEnabled: boolean; workloadPolicy: unknown; startDate: Date; endDate: Date }) {

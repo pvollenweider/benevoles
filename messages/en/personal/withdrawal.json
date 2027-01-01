@@ -1,0 +1,80 @@
+{
+  "keep": "No, keep it",
+  "understood": "I understand",
+  "sending": "Sending…",
+  "hours": "from {start} to {end}",
+  "hoursNextDay": "from {start} to {end} the next day",
+  "active": {
+    "button": "Cancel",
+    "name": "Cancel the {shift} shift, {day}, {time}",
+    "nameForEvent": "Cancel the {shift} shift, {day}, {time}, at {event}",
+    "title": "Cancel this shift?",
+    "text": "Do you want to cancel the <strong>{shift}</strong> shift on {day}, {time}?",
+    "textOnDay": "Do you want to cancel the <strong>{shift}</strong> shift on {day}, {time}? Only this date is cancelled: the series goes on.",
+    "textForEvent": "Do you want to cancel the <strong>{shift}</strong> shift on {day}, {time}, at {event}?",
+    "confirm": "Yes, cancel it",
+    "done": "Shift cancelled: {shift}, {day}, {time}.",
+    "doneForEvent": "Shift cancelled: {shift}, {day}, {time}, at {event}."
+  },
+  "requested": {
+    "button": "Withdraw my request",
+    "name": "Withdraw my request for the {shift} shift, {day}, {time}",
+    "nameForEvent": "Withdraw my request for the {shift} shift, {day}, {time}, at {event}",
+    "title": "Withdraw your request?",
+    "text": "You withdraw your request for the <strong>{shift}</strong> shift on {day}, {time}: the place held for you becomes free.",
+    "textOnDay": "You withdraw your request for the <strong>{shift}</strong> shift on {day}, {time}: the place held for you becomes free. Only this date is cancelled: the series goes on.",
+    "textForEvent": "You withdraw your request for the <strong>{shift}</strong> shift on {day}, {time}, at {event}: the place held for you becomes free.",
+    "confirm": "Yes, withdraw it",
+    "done": "Request withdrawn: {shift}, {day}, {time}.",
+    "doneForEvent": "Request withdrawn: {shift}, {day}, {time}, at {event}."
+  },
+  "waiting": {
+    "button": "Leave the waiting list",
+    "name": "Leave the waiting list for the {shift} shift, {day}, {time}",
+    "nameForEvent": "Leave the waiting list for the {shift} shift, {day}, {time}, at {event}",
+    "title": "Leave the waiting list?",
+    "text": "You won't get a message any more if a place opens up on the <strong>{shift}</strong> shift on {day}, {time}.",
+    "textOnDay": "You won't get a message any more if a place opens up on the <strong>{shift}</strong> shift on {day}, {time}. Only this date is cancelled: the series goes on.",
+    "textForEvent": "You won't get a message any more if a place opens up on the <strong>{shift}</strong> shift on {day}, {time}, at {event}.",
+    "confirm": "Yes, leave it",
+    "done": "You left the waiting list: {shift}, {day}, {time}.",
+    "doneForEvent": "You left the waiting list: {shift}, {day}, {time}, at {event}."
+  },
+  "offered": {
+    "button": "Turn down the place",
+    "name": "Turn down the place offered on the {shift} shift, {day}, {time}",
+    "nameForEvent": "Turn down the place offered on the {shift} shift, {day}, {time}, at {event}",
+    "title": "Turn down the place?",
+    "text": "The place offered on the <strong>{shift}</strong> shift on {day}, {time}, goes to the next person, and you leave the waiting list.",
+    "textOnDay": "The place offered on the <strong>{shift}</strong> shift on {day}, {time}, goes to the next person, and you leave the waiting list. Only this date is cancelled: the series goes on.",
+    "textForEvent": "The place offered on the <strong>{shift}</strong> shift on {day}, {time}, at {event} goes to the next person, and you leave the waiting list.",
+    "confirm": "Yes, turn it down",
+    "done": "Place turned down: {shift}, {day}, {time}. It goes to the next person.",
+    "doneForEvent": "Place turned down: {shift}, {day}, {time}, at {event}. It goes to the next person."
+  },
+  "message": {
+    "label": "A word for {team}? (optional)",
+    "hint": "Seen by {team} and the people in charge of the role. No need to give a reason. {length}/{max} characters."
+  },
+  "until": "You can cancel by yourself until {day} at {time}.",
+  "closed": {
+    "ended": "This shift is over.",
+    "started": "This shift has started: it can no longer be cancelled online.",
+    "deadline": "It is too late to cancel this shift by yourself."
+  },
+  "contacts": {
+    "intro": "If you can't come, tell someone directly:",
+    "line": "{label}: <value>{text}</value>",
+    "email": "Email: <value>{text}</value>"
+  },
+  "failure": {
+    "network": "The connection failed: the shift may not have been cancelled. Reload the page to check.",
+    "notFound": "This shift was already cancelled or no longer exists. Reload the page to see your current sign-ups.",
+    "tooMany": "Too many attempts: nothing was cancelled. Please try again in an hour.",
+    "other": "It did not go through: nothing was cancelled. Please try again in a while.",
+    "closed": "This shift can no longer be cancelled online: nothing was cancelled. Tell the team directly.",
+    "ended": "This shift is over: nothing was cancelled.",
+    "started": "This shift has already started: nothing was cancelled. Tell the team or the person in charge of the role directly.",
+    "deadline": "It is too late to cancel this shift by yourself: nothing was cancelled. Tell the team or the person in charge of the role directly."
+  }
+}

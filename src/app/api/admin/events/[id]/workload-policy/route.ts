@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { loadWorkloadPolicyState, setWorkloadPolicy } from "@/lib/workload-policy-data"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * « Protection des pauses et de la charge » (#1171), the event's policy: GET reads it with the

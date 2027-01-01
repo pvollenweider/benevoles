@@ -1,0 +1,12 @@
+{
+  "next": {
+    "title": "Your next session",
+    "none": "No confirmed session coming up for now."
+  },
+  "empty": {
+    "title": "No sessions coming up"
+  },
+  "list": {
+    "title": "All your upcoming sessions"
+  }
+}

@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { signupLanguage } from "@/lib/recipient-language"
+import { cancelSetting, spoken } from "@/lib/notifications/spoken-fields"
+import { currentLocale } from "@/i18n/current"
 import { birthDateSchema } from "@/lib/civil-date-schema"
-import { frenchRefusal, refused } from "@/lib/signup-refusal-answer"
-import { dateText } from "@/lib/dates"
+import { refusalTexts, refused } from "@/lib/signup-refusal-answer"
 import { shiftOpensOn } from "@/lib/registration-window"
 import { PUBLIC_ORG_WHERE } from "@/lib/org-approval"
 import { ORG_HEADER } from "@/lib/org-subdomain"
@@ -11,12 +13,10 @@ import { NextResponse } from "next/server"
 
 import { prisma } from "@/lib/prisma"
 import type { Event, EventGroupLink, EventQuestion, Organization, Registration, Shift, ShiftShareLink } from "@/generated/prisma/client"
-import { formatCalendarDay, generateToken } from "@/lib/utils"
+import { generateToken } from "@/lib/utils"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { buildSignupNotifications, type CreatedRegistration } from "@/lib/signup-notifications"
 import { groupsConfirmation, queueAddedShiftsConfirmation } from "@/lib/notifications/added-shifts-confirmation"
-import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
-import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { logEvent } from "@/lib/event-log"
 import { reportError } from "@/lib/report-error"
@@ -76,8 +76,7 @@ import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { promoteNextInWaitlist } from "@/lib/waitlist"
 import { orgBaseUrl } from "@/lib/urls"
 import { hashToken } from "@/lib/token-hash"
-import { frenchTimes } from "@/lib/spoken-time-answer"
-import { confirmationDeadlineLabel, emailConfirmationAnswer, noticeConfirmationSummary, pendingConfirmationSummary } from "@/lib/signup-confirmation"
+import { emailConfirmationAnswer, noticeConfirmationSummary, pendingConfirmationSummary } from "@/lib/signup-confirmation"
 import { SIGNUP_ATTEMPTS, uniqueViolationStep } from "@/lib/signup-retry"
 import { createPendingSeries, createSeriesAtSignup, seriesConfirmPayload, seriesSlots, SIGNUP_SERIES_MAX } from "@/lib/registration-series-signup"
 import { findPendingSignupConfirmation, newSignupConfirmationToken, pendingSignupConfirmationShiftIds, replacePendingSignupConfirmation } from "@/lib/signup-confirmation-server"
@@ -88,7 +87,7 @@ import { answerChanges, answersEditState, type AnswerChange } from "@/lib/answer
 import { recordAnswerChanges, writeAnswerChanges } from "@/lib/answer-change-save"
 import { contactChanges, type ContactChange, type SignupUpdates } from "@/lib/signup-updates"
 import { reproducibleFrom } from "@/lib/workload-guard"
-import { frenchWorkload, workloadRefusalBody } from "@/lib/workload-answer"
+import { workloadTexts, workloadRefusalBody } from "@/lib/workload-answer"
 import {
   AssignedOnlyError, DuplicateError, OverlapError, SignupRefusalError, SignupWorkloadError, StaleProofError,
   judgeSignupWorkload, lockSignupShifts, planSignupPlacements,
@@ -311,7 +310,7 @@ export async function POST(req: Request) {
     const address = signupAddressLimitKey(eventId, email, getClientIp(req))
     const addressLimit = await rateLimit(address, "signup-email-confirm-address", SIGNUP_ADDRESS_LIMIT.max, SIGNUP_ADDRESS_LIMIT.windowMs)
     if (!addressLimit.ok) {
-      return tooManyRequestsResponse(frenchRefusal({ code: "tooManyAddress" }), {
+      return tooManyRequestsResponse(refusalTexts({ code: "tooManyAddress" }), {
         refusal: { code: "tooManyAddress" },
         headers: { "Retry-After": String(addressLimit.retryAfter) },
       })
@@ -366,7 +365,7 @@ export async function POST(req: Request) {
     })
     return refuse(refused(403, { code: "conditions", conditions }, {
       reservedAnswerShiftIds: answerProblems.map((p) => p.shiftId),
-      questionErrors: answerProblems.map((p, i) => ({ questionId: p.condition.questionId, message: frenchRefusal({ code: "conditions", conditions: [conditions[i]] }) })),
+      questionErrors: answerProblems.map((p, i) => ({ questionId: p.condition.questionId, message: refusalTexts({ code: "conditions", conditions: [conditions[i]] }) })),
     }))
   }
 
@@ -572,9 +571,9 @@ export async function POST(req: Request) {
             charterAcceptedHash: charterHash, charterAcceptedAt,
           })
           const confirmUrl = `${orgBaseUrl(event.organization.slug)}/confirmation/${encodeURIComponent(token)}`
-          const expiresAtLabel = confirmationDeadlineLabel(frenchTimes, expiresAt, timeZone) ?? dateText(expiresAt, "fr", { timeZone, dateStyle: "short", timeStyle: "short" })
           const outboxIds = await enqueueNotifications([{
             kind: "signup_email_confirmation",
+            locale: currentLocale(),
             organizationId: event.organizationId,
             volunteerId,
             dedupeKey: `signup_email_confirmation:${confirmation.id}`,
@@ -584,11 +583,11 @@ export async function POST(req: Request) {
               eventTitle: event.title,
               orgSlug: event.organization.slug,
               confirmUrl,
-              expiresAt: expiresAtLabel,
+              ...spoken({ expiresAt: ["moment", expiresAt, timeZone] }),
               shifts: placements.map((p) => ({
                 label: p.shift.label,
                 roleName: p.shift.roleName,
-                date: formatCalendarDay(p.shift.date),
+                ...spoken({ date: ["day", p.shift.date] }),
                 startTime: p.shift.startTime,
                 endTime: p.shift.endTime,
                 waitlist: p.placement.status === "waiting",
@@ -648,7 +647,7 @@ export async function POST(req: Request) {
               eventTitle: event.title,
               orgSlug: event.organization.slug,
               confirmationMessage: event.confirmationMessage ?? undefined,
-              cancelNotice: cancelPolicySentence(frenchCancelDeadline, event, event.organization.name),
+              ...spoken({ cancelNotice: ["cancelPolicy", cancelSetting(event), event.organization.name] }),
               eventId,
             },
             registrationIds: activeCreated.map((r) => r.id),
@@ -697,7 +696,7 @@ export async function POST(req: Request) {
             where: { id: volunteerId },
             // Keep the profile's existing birthDate if this submission didn't provide one (most
             // registrations aren't age-gated), rather than clearing it.
-            data: { firstName, lastName, phone, ...(birthDateValue ? { birthDate: birthDateValue } : {}) },
+            data: { firstName, lastName, phone, ...(birthDateValue ? { birthDate: birthDateValue } : {}), ...signupLanguage(event.organizationId) },
           })
         }
         const writes = planAnswerWrites(questions.map((q) => q.id), answerCheck.values, createdNow || (ownsEmail && !matchErased))
@@ -790,7 +789,7 @@ export async function POST(req: Request) {
 async function prepareSignupPreflight(req: Request): Promise<SignupPreflightResult> {
   const rl = await rateLimit(getClientIp(req), "registrations", 20, 60 * 60 * 1000)
   if (!rl.ok) {
-    return tooManyRequestsResponse(frenchRefusal({ code: "tooMany" }), {
+    return tooManyRequestsResponse(refusalTexts({ code: "tooMany" }), {
       refusal: { code: "tooMany" },
       headers: { "Retry-After": String(rl.retryAfter) },
     })
@@ -1195,9 +1194,9 @@ function signupWorkloadBody(e: SignupWorkloadError) {
   // and only from public inputs): never a person's own limits, nor an age read from their record.
   const publicFinding = (f: WorkloadFinding) => f.scope !== "personal" && (f.scope !== "minor" || e.typedBirthDate)
   if (v.reason === "findings" && !e.proven && !v.findings.every((f) => publicFinding(f) && reproducibleFrom(f, e.submitted, v.policy, { birthDate: e.person?.birthDate }))) {
-    return { error: frenchWorkload("refusal.private"), code: "workload" as const, workload: [] as string[], refusal: { code: "workload", reason: "private" } satisfies WorkloadRefusal }
+    return { error: workloadTexts("refusal.private"), code: "workload" as const, workload: [] as string[], refusal: { code: "workload", reason: "private" } satisfies WorkloadRefusal }
   }
-  return { ...workloadRefusalBody(v, frenchWorkload("refusal.signup")), refusal: workloadRefusalOf(v) }
+  return { ...workloadRefusalBody(v, workloadTexts("refusal.signup")), refusal: workloadRefusalOf(v) }
 }
 
 /**
@@ -1223,6 +1222,7 @@ async function alreadyRegistered(volunteerId: string, eventId: string) {
     const name = `${reg.volunteer.firstName} ${reg.volunteer.lastName}`
     const result = await sendNotification({
       kind: "registration_link_resend",
+      locale: currentLocale(),
       recipient: { email: reg.volunteer.email, name },
       volunteerId,
       organizationId: reg.event.organizationId,

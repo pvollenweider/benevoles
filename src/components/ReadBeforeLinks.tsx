@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import type { ReadBeforePage } from "@/lib/shift-info"
 
 /**
@@ -14,7 +15,7 @@ export default function ReadBeforeLinks({ pages, label, className = "" }: { page
   if (pages.length === 0) return null
   const link = (p: ReadBeforePage) => (
     <a href={p.url} className="py-1 inline-block text-sm text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 break-words">
-      {label ? `${label} : ${p.title}` : p.title}
+      {label ? `${label}${colon()}${p.title}` : p.title}
     </a>
   )
   if (pages.length === 1) return <p className={className}>{link(pages[0])}</p>

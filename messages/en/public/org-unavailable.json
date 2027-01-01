@@ -1,0 +1,13 @@
+{
+  "title": "Page not available",
+  "volunteer": {
+    "text": "This page is not available: this link no longer opens your sign-ups.",
+    "contactIntro": "If you have a question about your personal data, write to",
+    "contactOutro": ": we will help you pass on your request."
+  },
+  "leader": {
+    "text": "This organisation's pages are not available: this link no longer opens the list of volunteers.",
+    "contactIntro": "If you have a question about your personal data, write to",
+    "contactOutro": ": we will help you pass on your request to the organisation."
+  }
+}

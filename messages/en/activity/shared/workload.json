@@ -1,0 +1,32 @@
+{
+  "warning": {
+    "daily": "{day}: {duration} of sessions in the day."
+  },
+  "finding": {
+    "continuous": "Day of {day}: {duration} of sessions in a row, from {start} to {end}, without a real break. {limitSentence}",
+    "idle": "Day of {day}: these two sessions leave {duration} between them, from {start} to {end}. The limit for this event is {limit}{meal, select, yes {, meal break included} other {}}.",
+    "places": "Day of {day}: two sessions at the same time in two different places, “{first}” and “{second}”, from {start} to {end}. Nobody can be in two places at once.",
+    "travel": "Day of {day}: only {duration} between a session at “{first}” that ends at {firstEnd} and a session at “{second}” that starts at {secondStart}. This event asks for {limit} between two different places.",
+    "travelNone": "Day of {day}: no time between a session at “{first}” that ends at {firstEnd} and a session at “{second}” that starts at {secondStart}. This event asks for {limit} between two different places.",
+    "meal": "Day of {day}: no meal break of {limit} between {start} and {end} (at most {duration} without a session in that time). This event asks for {limit} for a meal in that time, or a session where you can eat on the go.",
+    "mealNone": "Day of {day}: no meal break of {limit} between {start} and {end} (no time without a session in that period). This event asks for {limit} for a meal in that time, or a session where you can eat on the go.",
+    "rest": "Day of {day}: only {duration} of rest before the next day, from {start} to {end}. {limitSentence}",
+    "daily": "Day of {day}: {duration} of sessions. {limitSentence}",
+    "event": "Over the whole event: {duration} of sessions. {limitSentence}",
+    "offday": "From {from} to {to}: only {count, plural, =1 {# day} other {# days}} without a session. {ask}",
+    "offdayWindow": "From {from} to {to}: only {count, plural, =1 {# day} other {# days}} without a session over {window, plural, =1 {# day} other {# days}} in a row. {ask}",
+    "offdayNone": "From {from} to {to}: {days, plural, =1 {# day} other {# days}} in a row, all with a session. {ask}"
+  },
+  "dailyLimit": {
+    "event": "The limit for this event is {limit} per day.",
+    "minor": "The limit for this event for people under 18 is {limit} per day.",
+    "personal": "Your personal limit is {limit} per day.",
+    "member": "This person's own limit is {limit} per day."
+  },
+  "offdayAsk": "This event asks for at least {count, plural, =1 {# day} other {# days}} without a session.",
+  "offdayAskWindow": "This event asks for at least {count, plural, =1 {# day} other {# days}} without a session over {window, plural, =1 {# day} other {# days}}.",
+  "refusal": {
+    "signup": "With these sessions, your schedule would be too heavy or short of breaks.",
+    "offer": "With this session, your schedule would be too heavy or short of breaks."
+  }
+}

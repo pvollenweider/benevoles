@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
@@ -41,7 +42,7 @@ function Group({ id, title, count, hint, children }: { id: string; title: string
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id={id} className="text-base font-semibold text-gray-900">
           {title}
-          <span className="sr-only"> : </span>
+          <span className="sr-only">{colon()}</span>
           <span className="ml-2 inline-block align-middle rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 tabular-nums">{count}</span>
         </h2>
         {hint && <p className="text-sm text-gray-600 basis-full">{hint}</p>}

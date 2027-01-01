@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import type { AttentionItem } from "@/lib/attention"
@@ -43,7 +44,7 @@ export default function AttentionList({ items }: { items: AttentionItem[] }) {
                     {item.severity === "high" && <span aria-hidden="true">⚠ </span>}
                     {t(`attention.severity.${item.severity}`)}
                   </span>
-                  <span className="sr-only"> : </span>
+                  <span className="sr-only">{colon()}</span>
                   {item.eventTitle}
                 </p>
                 <p className="text-sm text-gray-900 mt-1">{item.message}</p>
@@ -62,7 +63,7 @@ export default function AttentionList({ items }: { items: AttentionItem[] }) {
                 className="inline-block py-1 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 flex-shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 {item.action}
-                <span className="sr-only"> : {item.eventTitle}</span>
+                <span className="sr-only">{colon()}{item.eventTitle}</span>
               </Link>
               )}
             </li>

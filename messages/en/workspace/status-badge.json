@@ -1,0 +1,14 @@
+{
+  "draft": "Draft",
+  "published": "Published",
+  "archived": "Archived",
+  "open": "Open",
+  "full": "Full",
+  "closed": "Closed",
+  "cancelled": "Cancelled",
+  "offered": "Place offered",
+  "requested": "Request to deal with",
+  "unconfirmed": "Waiting for email confirmation",
+  "refused": "Refused",
+  "waiting": "Waiting list"
+}

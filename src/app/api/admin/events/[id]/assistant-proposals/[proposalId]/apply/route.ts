@@ -3,14 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { applyProposal, ProposalApplyError } from "@/lib/mcp-change-apply"
 import { ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * Applies event changes an MCP assistant proposed (#1742, lot 5a): the organiser confirms the

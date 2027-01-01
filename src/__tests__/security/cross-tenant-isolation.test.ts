@@ -1520,6 +1520,15 @@ describe("Shifts — cross-tenant isolation", () => {
     expect(updateMany).toHaveBeenCalledWith({ where: { id: "adm-a", organizationId: ORG_A }, data: { calendarFeedNonce: null } })
   })
 
+  it("PATCH /api/admin/account/language writes only the session's own account in its own organisation (#1981)", async () => {
+    const { PATCH } = await import("@/app/api/admin/account/language/route")
+    const updateMany = vi.fn().mockResolvedValue({ count: 1 })
+    requireOrgSessionMock.mockResolvedValue({ db: mockScopedDb({ adminUser: { updateMany } }), organizationId: ORG_A, session: { user: { ...SESSION_A.user, id: "adm-a" } } })
+    const res = await PATCH(makeRequest("/api/admin/account/language", "PATCH", { language: "en", id: "adm-b", adminUserId: "adm-b", organizationId: "org-b" }))
+    expect(res.status).toBe(200)
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: "adm-a", organizationId: ORG_A }, data: { language: "en" } })
+  })
+
   it("GET /api/admin/members/export-hours reads members through the scoped client only (#557)", async () => {
     const { GET } = await import("@/app/api/admin/members/export-hours/route")
     const db = setupGuard({ volunteer: { findMany: vi.fn().mockResolvedValue([]) } })

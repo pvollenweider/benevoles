@@ -9,7 +9,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 // Reads the Organization row for its name and time zone, not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
-import { frenchMembersExport } from "@/lib/members-export-answer"
+import { membersExportTexts } from "@/lib/members-export-answer"
 
 /** The whole activity log of the organization as CSV (#384), oldest entry first. */
 export async function GET() {
@@ -29,7 +29,7 @@ export async function GET() {
   entries.reverse()
 
   const now = new Date()
-  return new NextResponse(activityCsv(frenchMembersExport, entries, orgTimeZone(org)), {
+  return new NextResponse(activityCsv(membersExportTexts, entries, orgTimeZone(org)), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${exportFileName(`${org?.name ?? "organisation"}-journal`, now, "csv")}"`,

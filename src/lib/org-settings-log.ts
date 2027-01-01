@@ -21,6 +21,7 @@ export const LOGGED_ORGANIZATION_SETTINGS = {
   eventKindDefault: true,
   sectorsDefault: true,
   shiftSwapsDefault: true,
+  languages: true,
   volunteerHourRateCents: true,
   volunteerHourRateCurrency: true,
   workloadPolicyDefault: true,

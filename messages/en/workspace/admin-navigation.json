@@ -1,0 +1,44 @@
+{
+  "label": "Administration navigation",
+  "menu": "Menu",
+  "home": "Admin",
+  "links": {
+    "dashboard": "Dashboard",
+    "events": "Events",
+    "members": "Members",
+    "settings": "Settings"
+  },
+  "help": "Help<span> (opens in a new tab)</span>",
+  "search": {
+    "label": "Global search",
+    "open": "Search",
+    "keys": "Ctrl+K or ⌘K",
+    "field": "Search for a volunteer, an event or a role",
+    "placeholder": "Search",
+    "submit": "Search"
+  },
+  "account": {
+    "label": "Account menu",
+    "mine": "My account",
+    "signOut": "Sign out",
+    "language": "Language <other>(Langue)</other>"
+  },
+  "operator": {
+    "button": "Super Admin",
+    "label": "Super admin menu",
+    "badge": "Super admin",
+    "waiting": "{count, plural, one {{count} space waiting} other {{count} spaces waiting}}",
+    "organizationsWaiting": "Organisations ({count} waiting)",
+    "links": {
+      "organizations": "Organisations",
+      "stats": "Statistics",
+      "blocklist": "Sign-ups and blocking",
+      "beta": "Beta features",
+      "journal": "Operator log",
+      "inactivity": "Organisations soon inactive",
+      "health": "Service health",
+      "productUpdates": "Admin messages",
+      "videoFeedback": "Video feedback"
+    }
+  }
+}

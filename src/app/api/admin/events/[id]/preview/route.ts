@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
-import { dateText } from "@/lib/dates"
-import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
-import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
+import { cancelSetting, spoken } from "@/lib/notifications/spoken-fields"
+import { currentLocale } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -15,8 +14,8 @@ import { pickShiftInfo } from "@/lib/shift-info"
 import { pagesToReadBeforeShift } from "@/lib/event-page-postes"
 import { orgBaseUrl } from "@/lib/urls"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("eventAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * Preview of an event as a volunteer (#370), whatever its status (draft included): the same data
@@ -76,6 +75,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .map((p) => ({ title: p.title, url: `${orgBaseUrl(event.organization.slug)}/${event.slug}/${p.slug}` }))
   const email = render({
     kind: "registration_confirmation",
+    locale: currentLocale(),
     recipient: { email: "apercu@exemple.ch", name: volunteerName },
     eventKind: event.kind,
     data: {
@@ -85,7 +85,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       shifts: confirmedShifts.map((s, i) => ({
         label: s.label,
         roleName: s.roleName,
-        date: dateText(s.date, "fr", { timeZone: "UTC" }),
+        ...spoken({ date: ["numericDay", s.date] }),
         startTime: s.startTime,
         endTime: s.endTime,
         ...pickShiftInfo(s, event),
@@ -94,7 +94,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       editToken: "apercu",
       orgSlug: event.organization.slug,
       confirmationMessage: event.confirmationMessage ?? undefined,
-      cancelNotice: cancelPolicySentence(frenchCancelDeadline, event, event.organization.name),
+      ...spoken({ cancelNotice: ["cancelPolicy", cancelSetting(event), event.organization.name] }),
     },
   })
 

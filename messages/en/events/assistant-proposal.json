@@ -1,0 +1,102 @@
+{
+  "gone": {
+    "title": "Proposal not found",
+    "text": "This proposal is no longer waiting for review: it was applied, rejected, or deleted after 30 days. <link>The event log</link> keeps a record of it.",
+    "newEventText": "This proposal is no longer waiting for review: it was applied, rejected, or deleted after 30 days."
+  },
+  "backToEvent": "Back to the event",
+  "backToEvents": "Back to the events",
+  "creating": "Creating…",
+  "applying": "Applying…",
+  "createFailed": "The event could not be created. Try again.",
+  "applyFailed": "The changes could not be applied. Try again.",
+  "rejectFailed": "The proposal could not be rejected. Try again.",
+  "title": {
+    "created": "Event created, proposed by {clientName}",
+    "newEvent": "Event proposed by {clientName}",
+    "applied": "Changes applied, proposed by {clientName}",
+    "changes": "Changes proposed by {clientName}"
+  },
+  "subject": {
+    "newEvent": "New event proposed: “{eventTitle}”",
+    "changes": "Changes proposed for “{eventTitle}”"
+  },
+  "intro": {
+    "created": "The event is created as a draft. The details below keep the proposal in view until you leave the page.",
+    "applied": "These changes are applied. The list below keeps them in view until you leave the page.",
+    "newEvent": "Proposed on {moment}. No event has been created yet. An assistant wrote the title, texts, labels, instructions and questions: read them through.",
+    "changes": "Proposed on {moment}. Nothing has changed yet. An assistant wrote the labels, instructions and questions: read them through."
+  },
+  "newEvent": "New event",
+  "draftNote": "Created as a draft: it is not published until you publish it.",
+  "sectors": {
+    "title": "Sectors",
+    "added": "New sector: {name}",
+    "renamed": "Sector renamed: {from} becomes {to}"
+  },
+  "added": {
+    "title": "Shifts added ({count})",
+    "caption": "{count} shifts added by the proposal",
+    "role": "Role",
+    "day": "Day",
+    "hours": "Time",
+    "label": "Label",
+    "places": "Places",
+    "minimum": "Minimum",
+    "sector": "Sector",
+    "options": "Options"
+  },
+  "changed": {
+    "title": "Shifts changed ({count})",
+    "to": "{from}, becomes {to}",
+    "people": "{count} {count, plural, one {person signed up: their time changes} other {people signed up: their times change}}."
+  },
+  "questions": "Sign-up questions added ({count})",
+  "decision": "Decision",
+  "openEvent": "Open the event",
+  "seeEvents": "See the events",
+  "seeShifts": "See the shifts",
+  "blocked": {
+    "newEvent": "This proposal can no longer be applied. Ask the assistant to make it again, or reject it.",
+    "changes": "This proposal can no longer be applied: the event has changed since. Ask the assistant to make it again, or reject it.",
+    "other": "This proposal is no longer valid. {message}"
+  },
+  "notify": {
+    "label": "Tell by email the people signed up whose time changes",
+    "hint": "They receive the “shift changed” message with the new time, as when you change a shift yourself."
+  },
+  "create": {
+    "busy": "Creating…",
+    "button": "Create the event as a draft"
+  },
+  "apply": {
+    "busy": "Applying…",
+    "button": "Apply the changes"
+  },
+  "reject": {
+    "button": "Reject",
+    "title": "Reject this event?",
+    "keep": "Keep the proposal",
+    "busy": "Rejecting…",
+    "event": "Reject the event",
+    "changes": "Reject the changes",
+    "changesTitle": "Reject these changes?",
+    "eventText": "No event is created. The proposal from {clientName} is deleted.",
+    "changesText": "The event does not change. The proposal from {clientName} is deleted."
+  },
+  "none": "none",
+  "pageTitle": "Proposed changes",
+  "pageTitleNewEvent": "Event proposal",
+  "done": {
+    "created": "{count, plural, one {{count} shift added} other {{count} shifts added}}",
+    "edited": "{count, plural, one {{count} shift changed} other {{count} shifts changed}}",
+    "sectors": "{count, plural, one {{count} sector created} other {{count} sectors created}}",
+    "sectorsChanged": "{count, plural, one {{count} sector created or renamed} other {{count} sectors created or renamed}}",
+    "questions": "{count, plural, one {{count} sign-up question added} other {{count} sign-up questions added}}",
+    "changes": "Changes applied: {changes}.",
+    "nothing": "Changes applied: nothing to change.",
+    "mails": "{count, plural, one {{count} email is on its way} other {{count} emails are on their way}} to the people whose time changes.",
+    "event": "Event created as a draft. It is not published: read it through, then publish it when it is ready.",
+    "eventWith": "Event created as a draft: {changes}. It is not published: read it through, then publish it when it is ready."
+  }
+}

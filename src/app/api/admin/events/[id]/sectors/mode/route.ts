@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { setSectorsEnabled } from "@/lib/sector-adoption"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * « Organiser les postes par secteurs » (#1147), the event's option, under the event's row lock

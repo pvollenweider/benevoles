@@ -1,0 +1,9 @@
+{
+  "account": "Admin",
+  "pending": {
+    "title": "Space waiting for approval",
+    "text": "Your space is waiting for approval. You can prepare everything now; publishing your events and emailing your volunteers will be possible as soon as it is active. You will receive an email."
+  },
+  "skip": "Skip to content",
+  "help": "Help: {section} <span>(opens in a new tab)</span>"
+}

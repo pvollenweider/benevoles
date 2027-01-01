@@ -1,0 +1,45 @@
+{
+  "offline": "The connection failed: nothing was done. Try again.",
+  "confirmAgain": "{reason} Choose “{action}” to confirm.",
+  "decide": {
+    "failed": "The decision could not be saved.",
+    "message": "Message to the person (optional)",
+    "messageHint": "Added to the email as it is. Without a message, the email gives no reason."
+  },
+  "restore": {
+    "failed": "The sign-up could not be restored.",
+    "title": "Recent cancellations",
+    "hint": "A place or a request cancelled by mistake, or from a personal link used by someone else, can be restored until the shift starts. On a full or closed shift, you are asked to confirm.",
+    "none": "No cancellation to restore on an upcoming shift.",
+    "button": "Restore <span>the sign-up of {name}, {shift}</span>",
+    "newLink": "Someone else used the link: send a new link",
+    "done": "Sign-up of {name} restored.",
+    "doneNewLink": "Sign-up of {name} restored, with a new personal link.",
+    "linksReplacedEmail": "All this person's personal links for the event are replaced: the old one no longer opens anything. The new one goes with the email.",
+    "linksReplacedNoEmail": "All this person's personal links for the event are replaced: the old one no longer opens anything. This person has no address: they will not receive the new link.",
+    "wasRequest": "{name} (request)"
+  },
+  "ack": {
+    "needed": {
+      "accept": "{people}. You need to confirm before accepting the request.",
+      "restore": "{people}. You need to confirm before restoring the sign-up.",
+      "approve": "{people}. You need to confirm before approving the swap."
+    },
+    "tickAbsent": {
+      "accept": "{changed}Tick this box to accept the request even though they said they are away: nothing has been done yet.",
+      "restore": "{changed}Tick this box to restore the sign-up even though they said they are away: nothing has been done yet.",
+      "approve": "{changed}Tick this box to approve the swap even though they said they are away: nothing has been done yet."
+    },
+    "tickUnavailable": {
+      "accept": "{changed}Tick this box to accept the request despite their availability: nothing has been done yet.",
+      "restore": "{changed}Tick this box to restore the sign-up despite their availability: nothing has been done yet.",
+      "approve": "{changed}Tick this box to approve the swap despite their availability: nothing has been done yet."
+    },
+    "checking": "Checking availability and absences{of}…",
+    "unchecked": "Availability and absences{of} not checked: they will be when you confirm.",
+    "said": "Availability given: <span>{availability}.</span>{detail}",
+    "saidBy": "Availability given by {name} for the shift received: <span>{availability}.</span>{detail}",
+    "absenceChanged": "The absence {of} has changed in the meantime. ",
+    "availabilityChanged": "The availability {of} has changed in the meantime. "
+  }
+}

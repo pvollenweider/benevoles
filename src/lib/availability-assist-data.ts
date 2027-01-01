@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { availabilityDates } from "./event-availability"
-import { frenchAvailability, frenchFit, outsideAnswer } from "./availability-answer"
+import { availabilityAnswerTexts, fitTexts, outsideAnswer } from "./availability-answer"
 import {
   assessCandidate, fitDetail, judgeAvailabilityAcks, sameNameHints, shiftFit, shiftInterval, usesAvailability, availabilityAckChanges, availabilityAckKey,
   type AckGiven, type AckMissing, type AckVia, type AnswerForFit, type CandidateRow, type FitState, type HeldMission,
@@ -15,7 +15,7 @@ import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
 import { workloadModeOf } from "./workload-view"
-import { frenchWorkload } from "./workload-answer"
+import { workloadTexts } from "./workload-answer"
 
 /**
  * Reads of the assisted manual assignment (#1146, lot B), server only; the rules are in
@@ -155,7 +155,7 @@ export async function logAvailabilityAcks(tx: Db, p: { eventId: string; actor: L
 /** The refusal's body: the first shift said, every one listed for the form. */
 export function availabilityAckBody(e: AvailabilityAckError, name: string, via: AckVia = "manual_add") {
   const absentOnly = e.missing.every((m) => m.state === "absent")
-  const error = frenchAvailability(absentOnly ? "ack.absent" : "ack.outside", { name, count: e.missing.length, via })
+  const error = availabilityAnswerTexts(absentOnly ? "ack.absent" : "ack.outside", { name, count: e.missing.length, via })
   return { error, code: "availability" as const, outside: outsideAnswer(e.missing) }
 }
 
@@ -202,14 +202,14 @@ export async function loadPersonFits(db: Db, eventId: string, volunteerId: strin
   const absentFits: PersonFit[] = shifts.flatMap((s) => {
     const day = isoDay(s.date)
     const absence = absenceOn(day, absences)
-    return absence ? [{ shiftId: s.id, state: "absent" as const, label: frenchFit("states.absent"), detail: absenceDetail(frenchFit, absence), ackKey: absenceAckKey({ volunteerId, shiftId: s.id, day, absence }) }] : []
+    return absence ? [{ shiftId: s.id, state: "absent" as const, label: fitTexts("states.absent"), detail: absenceDetail(fitTexts, absence), ackKey: absenceAckKey({ volunteerId, shiftId: s.id, day, absence }) }] : []
   })
   if (!gate.inUse) return { inUse: absentFits.length > 0, fits: shiftIds.flatMap((id) => absentFits.filter((f) => f.shiftId === id)) }
   const fits = shifts.filter((s) => !absentFits.some((f) => f.shiftId === s.id)).map((s) => {
     const interval = shiftInterval(s, gate.timeZone)
     const fit = shiftFit(interval, answer, gate.dates, gate.timeZone)
     const ackKey = fit.needsAck && answer ? availabilityAckKey({ eventId, volunteerId, shiftId: s.id, interval, requestId: answer.requestId, revision: answer.revision, timeZone: gate.timeZone }) : null
-    return { shiftId: s.id, state: fit.state, label: frenchFit(`states.${fit.state}`), detail: fitDetail(frenchFit, fit), ackKey }
+    return { shiftId: s.id, state: fit.state, label: fitTexts(`states.${fit.state}`), detail: fitDetail(fitTexts, fit), ackKey }
   })
   // In the order asked.
   const all = [...absentFits, ...fits]
@@ -297,7 +297,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
   const ctx = { eventId, shift: target, eventDates: gate.dates, timeZone: gate.timeZone, gate: workloadGate, mode: workloadModeOf(event, orgTimeZone(event.organization)) }
   const listed = people.filter((p) => !onShift.has(p.id))
   // Two people listed under the same name are told apart (their email, seen on the member's page).
-  const hints = sameNameHints(frenchFit, listed)
+  const hints = sameNameHints(fitTexts, listed)
   const rows = listed.map((p) => {
     const a = answerOf.get(p.id)
     return assessCandidate(ctx, {
@@ -309,7 +309,7 @@ export async function loadShiftAssist(db: Db, eventId: string, shiftId: string |
       sameNameHint: hints.get(p.id) ?? null,
       draftOnShift: draftOnShift.has(p.id),
       absences: absencesOf.get(p.id) ?? [],
-    }, frenchWorkload)
+    }, workloadTexts)
   })
   const shift = shifts.find((s) => s.id === chosenRow.id)!
   return { ...base, shift, rows, alreadyOnShift: onShift.size }

@@ -1,0 +1,35 @@
+{
+  "title": "The organisation's calendar",
+  "intro": "All the organisation's events in your calendar (Google Calendar, Apple Calendar, Outlook): one entry per event and per day, with the number of places taken. It updates itself and holds no volunteer data.",
+  "creating": "Creating…",
+  "create": "Create the calendar address",
+  "subscribe": "Subscribe with this device's calendar",
+  "subscribeHint": "For iPhone, iPad, Mac, Outlook or Thunderbird. On an Android phone, use Google Calendar instead, below.",
+  "online": {
+    "title": "Google Calendar or another online calendar",
+    "text": "On a computer, open Google Calendar in your browser, choose “Other calendars”, then “From URL”, and paste this address. The calendar then appears on your phone too.",
+    "address": "Calendar address: <span>{https}</span>",
+    "keep": "Keep this address to yourself: anyone who knows it can see your events and how full they are.",
+    "copy": "Copy the calendar address"
+  },
+  "renew": {
+    "warning": "The current address will stop working: calendars already subscribed will have to subscribe to the new one.",
+    "confirm": "Confirm: new address",
+    "open": "New address"
+  },
+  "stop": {
+    "warning": "The address will stop working and the subscribed calendars will no longer receive the events.",
+    "confirm": "Confirm: stop the calendar",
+    "open": "Stop the calendar"
+  },
+  "busy": "One moment…",
+  "cancel": "Cancel",
+  "done": {
+    "create": "Calendar address created.",
+    "renew": "New address created: the old one no longer works.",
+    "stop": "Calendar stopped: its address no longer works.",
+    "copied": "Address copied."
+  },
+  "failed": "That did not work. Try again in a moment.",
+  "copyFailed": "Copying did not work: the address is selected, copy it with your device's menu or shortcut."
+}

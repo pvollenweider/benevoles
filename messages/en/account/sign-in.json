@@ -1,0 +1,67 @@
+{
+  "login": {
+    "emailMissing": "Enter your email.",
+    "passwordMissing": "Enter your password.",
+    "wrong": "Wrong email or password.",
+    "offline": "Could not sign in. Check your network and try again.",
+    "title": "Organiser space",
+    "intro": "Sign in to manage your events.",
+    "password": "Password",
+    "busy": "Signing in…",
+    "submit": "Sign in",
+    "noScript": "JavaScript is needed to sign in.",
+    "forgotten": "Forgotten password?",
+    "reactivate": "Space deactivated because it was not used? Reactivate it",
+    "askSpace": "No space yet? Ask for one"
+  },
+  "email": "Email",
+  "emailIncomplete": "Enter your full email address.",
+  "forgotten": {
+    "title": "Forgotten password",
+    "intro": "Enter your email to receive a reset link.",
+    "submit": "Send the link",
+    "done": {
+      "title": "Request saved",
+      "text": "If this address belongs to an account, you will receive a link valid for 1 hour.",
+      "hint": "Nothing received? Look in your spam folder. The last link you received stays valid. After several requests, wait an hour before asking again."
+    }
+  },
+  "back": "Back to sign-in",
+  "sending": "Sending…",
+  "reset": {
+    "missingLink": "The link is missing or not valid.",
+    "done": "Password updated",
+    "doneText": "You can now sign in.",
+    "submit": "Update the password",
+    "intro": "Choose a secure password."
+  },
+  "newLink": "Ask for a new link",
+  "password": {
+    "missing": "Choose a password.",
+    "mismatch": "The passwords do not match.",
+    "new": "New password",
+    "confirm": "Confirm the password"
+  },
+  "saving": "Saving…",
+  "loading": "Loading…",
+  "invite": {
+    "expired": "This link is no longer valid.",
+    "invalidSentence": "This link is not valid.",
+    "checking": "Checking the link…",
+    "invalid": "Link not valid",
+    "done": "Password created",
+    "doneText": "Your account is active. You can sign in.",
+    "submit": "Create my password",
+    "title": "Welcome",
+    "intro": "Create your password to activate your account.",
+    "pageTitle": "Activate your account"
+  },
+  "reactivate": {
+    "title": "Reactivate my space",
+    "intro": "Was your space deactivated because it was not being used? Enter the address of your organiser account to receive a link that reactivates it.",
+    "sent": "Request sent",
+    "sentText": "If this address is that of an organiser of a space deactivated because it was not being used, you will receive a link valid for {hours} hours.",
+    "byTeam": "A space deactivated by the service team cannot be reactivated this way: write to them.",
+    "submit": "Receive the link"
+  }
+}

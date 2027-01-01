@@ -8,6 +8,7 @@
  * Pure, and safe in a client component (no database client imported here).
  */
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { AVAILABILITY_PERIODS, type AvailabilityPeriod } from "./availability"
@@ -349,7 +350,7 @@ export function shiftName(s: { roleName: string; label: string }): string {
 
 /** « samedi 14 juin » (Shift.date is a UTC midnight). */
 export function shiftDay(date: DateLike, weekday: "long" | "short" = "long"): string {
-  return dateText(new Date(`${isoDay(date)}T00:00:00Z`), "fr", { timeZone: "UTC", weekday, day: "numeric", month: weekday === "long" ? "long" : "short" })
+  return dateText(new Date(`${isoDay(date)}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday, day: "numeric", month: weekday === "long" ? "long" : "short" })
 }
 
 /** « de 22:00 à 02:00 le lendemain ». */

@@ -21,6 +21,7 @@ export type RegistrationState =
   | { open: true; closesAt: Date | null }
   | { open: false; reason: "not_published" | "closed" | "not_yet" | "ended"; opensAt: Date | null; closesAt: Date | null }
 
+import { currentLocale } from "@/i18n/current"
 import type { MomentTexts } from "./cancel-deadline"
 import { dateText } from "@/lib/dates"
 import { fmtHour } from "./registrations-list"
@@ -43,7 +44,7 @@ export function acceptsRegistrations(e: RegistrationWindow, now: Date = new Date
 
 /** « samedi 1er juin à 18h » (« à 23h59 ») in the organisation's time zone, hours written as elsewhere in the app. */
 export function formatMoment(t: MomentTexts, d: Date, timeZone: string): string {
-  const day = dateText(d, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
+  const day = dateText(d, currentLocale(), { timeZone, weekday: "long", day: "numeric", month: "long" })
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d)
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00"
   return t("moment", { day, time: fmtHour(`${get("hour")}:${get("minute")}`) })
@@ -116,5 +117,5 @@ export function shiftOpensOn(shiftDay: Date | string, openWeeksAhead: number): s
 
 /** « samedi 6 juin » from a day key, as the public page writes days. */
 export function formatDay(day: string): string {
-  return dateText(new Date(`${day}T12:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(`${day}T12:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }

@@ -1,0 +1,77 @@
+{
+  "downloads": "(downloads a file)",
+  "newTab": "(opens in a new tab)",
+  "title": "Documents to print",
+  "intro": "Documents that are readable in black and white, to print or save as PDF from the browser. Documents open in a new tab; the archive is downloaded. Members' planned hours are not in any of these documents.",
+  "sectorHint": "The chosen sector also applies to the documents, the badges and the summary below, but not to the event archive, which is always complete.",
+  "toShow": "To display or hand to volunteers",
+  "week": {
+    "title": "Week schedule (CSV)",
+    "hint": "The same table for a spreadsheet: one row per time, one column per day, with first names and the number of people signed up."
+  },
+  "organisersOnly": "For organisers only",
+  "phones": "These documents, except the summary of answers, contain phone numbers: do not display or hand them out.",
+  "full": {
+    "title": "Full export",
+    "hint": "The schedule as a timeline per day, the summary per role and the list of volunteers with their contact details, in colour."
+  },
+  "badges": {
+    "title": "Badges",
+    "hint": "One badge per volunteer signed up (first name, last name, role, shifts), ten per A4 sheet to cut out. No photo or QR code. The band is the colour of the role, or of the event if the role has none.",
+    "poste": "Role",
+    "allPostes": "All roles",
+    "volunteer": "Volunteer (reprint)",
+    "allVolunteers": "All the volunteers of the chosen role",
+    "colour": "Colour of the band",
+    "colourPoste": "Colour of the role (or of the event if it has none)",
+    "colourEvent": "Colour of the event",
+    "blackWhite": "Black and white",
+    "content": "Content of the badge",
+    "surname": "Last name",
+    "shifts": "Shifts",
+    "open": "Open the badges<span> (opens in a new tab)</span>",
+    "volunteerHint": "To reprint one person's badge. If a role is chosen, only their shifts for that role are on the badge; leave “All roles” for their full badge.",
+    "volunteerHintSector": "To reprint one person's badge. If a role is chosen, only their shifts for that role are on the badge; leave “All roles” for their full badge in this sector."
+  },
+  "summary": {
+    "title": "Event summary",
+    "sector": "{sector}. The figures only cover these roles.",
+    "provisional": "Provisional summary: the event is not over yet ({date}). The figures may still change.",
+    "volunteers": "Volunteers",
+    "people": "<strong>{count}</strong> {count, plural, one {volunteer} other {different volunteers}} with a confirmed shift, including <strong>{first}</strong> for the first time and <strong>{returning}</strong> returning.",
+    "attendance": "Attendance",
+    "recorded": "Attendance recorded for <strong>{recorded}</strong> of <strong>{count}</strong> {count, plural, one {confirmed shift} other {confirmed shifts}}.",
+    "noneRecorded": " No attendance was recorded for this event: the figures below do not mean people were absent, attendance was simply not taken.",
+    "partlyRecorded": " {count, plural, one {{count} confirmed shift has} other {{count} confirmed shifts have}} no attendance recorded: attendance was only partly taken.",
+    "allRecorded": " Attendance was recorded for every confirmed shift.",
+    "hours": "Hours",
+    "plannedHours": "<strong>{planned}</strong> planned, of which <strong>{attested}</strong> certified (attendance recorded).",
+    "filling": "Places filled",
+    "filled": "<strong>{count}</strong> {count, plural, one {place filled} other {places filled}} out of <strong>{capacity}</strong>, {scope}.",
+    "byPoste": "Places filled per role",
+    "poste": "Role",
+    "taken": "Places filled",
+    "ofPlaces": "{count} out of {capacity}",
+    "incomplete": "Shifts that stayed incomplete ({count})",
+    "belowMinimum": "Of which <strong>{count}</strong> below {count, plural, one {its} other {their}} minimum, the number of people a shift needs to run.",
+    "endedEarly": "{count} {count, plural, one {shift left before the end is not counted} other {shifts left before the end are not counted}} in the certified hours.",
+    "value": "Estimated value (voluntary contribution in kind): <strong>{planned}</strong> for the planned hours, of which <strong>{attested}</strong> for the certified hours. At the rate of {rate} in the Settings. This is your association's estimate, not an official value.",
+    "valueSetOn": "Estimated value (voluntary contribution in kind): <strong>{planned}</strong> for the planned hours, of which <strong>{attested}</strong> for the certified hours. At the rate of {rate}, set on {date} in the Settings. This is your association's estimate, not an official value.",
+    "thesePostes": "for these roles",
+    "allPostes": "all roles together",
+    "shift": "{shift}, {date}: <span>{active} out of {capacity}</span><state></state>, {missing} missing"
+  },
+  "archive": {
+    "title": "Archive",
+    "name": "Event archive (JSON)",
+    "hint": "All the event's data in one downloaded file: settings, shifts, sign-ups, pages, leaders, milestones and log. For your records, or to move to another tool."
+  },
+  "qr": {
+    "title": "QR code",
+    "png": "Download PNG",
+    "svg": "Download SVG",
+    "print": "Print",
+    "alt": "QR code to {url}",
+    "scan": "Scan to sign up"
+  }
+}

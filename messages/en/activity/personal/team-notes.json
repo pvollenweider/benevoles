@@ -1,0 +1,11 @@
+{
+  "intro": "Practical information to share between the teams of the same activity. Everyone confirmed for the activity and the organisers can read these notes.",
+  "later": "You can leave a note as soon as your session starts.",
+  "labelFor": "Leave a note for the team <sr>of the {role} activity</sr>",
+  "submitFor": "Leave this note<sr>, {role} activity</sr>",
+  "sendingFor": "Sending…<sr>, {role} activity</sr>",
+  "delete": "Delete <sr>your note, {when}, {role} activity</sr>",
+  "error": {
+    "closed": "You can no longer leave a note for this activity."
+  }
+}

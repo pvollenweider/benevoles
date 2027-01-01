@@ -1,0 +1,60 @@
+{
+  "title": "Swap a session",
+  "intro": "Can't come any more? Offer to swap your session with someone signed up for the same activity. Nothing changes until the swap is made.",
+  "introSectors": "Can't come any more? Offer to swap your session with someone signed up for an activity you can do. Nothing changes until the swap is made.",
+  "guide": "How it works: <link>Learn more <hidden>about swapping sessions (opens in a new tab)</hidden></link>",
+  "someShift": "one of your sessions",
+  "confirm": {
+    "no": "No, keep my session"
+  },
+  "publish": {
+    "action": "I'd like to swap this session"
+  },
+  "offers": {
+    "title": "Swaps offered by other people",
+    "terms": "If the person accepts before {until}, the swap is made: you get this session instead of yours."
+  },
+  "next": {
+    "open": "People signed up for another session of this activity can offer you theirs, until {until}. Your session does not change until then.",
+    "offeredToYou": "Look at both sessions again, then accept or decline before {until}. Your sessions stay the same until then.",
+    "offeredByYou": "Your sessions stay the same until the answer arrives, by {until} at the latest.",
+    "applied": "Here is your new session: it is also under “All my sessions”.",
+    "notDone": "The swap did not take place. You keep your session.",
+    "notDoneWhy": "<reason></reason> You keep your session.",
+    "expired": "The time to complete the swap is over. You keep your session.",
+    "impossible": "The swap can no longer be made. You keep your session.",
+    "impossibleWhy": "The swap can no longer be made: <reason></reason>. You keep your session.",
+    "cancelled": "Swaps are turned off for this event. You keep your session."
+  },
+  "done": {
+    "publish": "Request published: people signed up for the same activity can offer you a swap.",
+    "appliedShift": "Swap made: your session is now {shift}.",
+    "decline": "Offer declined: you keep your session.",
+    "withdraw_offer": "Offer withdrawn: you keep your session.",
+    "withdraw": "Request withdrawn: you keep your session."
+  },
+  "error": {
+    "choice": "Choose the session you are giving.",
+    "revision": "The offer has changed: look at both sessions again before you confirm."
+  },
+  "reason": {
+    "overlap": "This swap creates a clash between two sessions.",
+    "role_limit": "This swap goes over the number of sessions allowed per person for this activity.",
+    "conditions": "This swap does not meet the sign-up conditions of one of the two sessions.",
+    "already_on_shift": "One of the two people is already signed up for the other session.",
+    "shift_cancelled": "One of the two sessions was cancelled.",
+    "shift_changed": "One of the two sessions has changed (time, place, activity or conditions).",
+    "option_off": "Session swaps are turned off for this event.",
+    "assigned_only": "This activity is given out directly: it can't be swapped.",
+    "other_poste": "These two sessions are not for the same activity: they can't be swapped.",
+    "other_sector": "Sessions can't be swapped between these two activities.",
+    "sector_changed": "The activities have been rearranged: this swap is no longer possible.",
+    "not_possible": "This swap is not possible with these two sessions.",
+    "cannot": "These two sessions can't be swapped.",
+    "workload_daily": "This swap can't be made: it would go over the maximum time in sessions per day.",
+    "workload_event": "This swap can't be made: it would go over the maximum time in sessions for the event.",
+    "workload_idle": "This swap can't be made: the wait between two sessions would go over the event's limit.",
+    "workload_offday": "This swap can't be made: there would be fewer days without a session than the event asks for.",
+    "workload_places": "This swap can't be made: two sessions would be at the same time in two different places."
+  }
+}

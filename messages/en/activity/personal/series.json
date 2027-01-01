@@ -1,0 +1,22 @@
+{
+  "state": {
+    "gone": "No longer in your sessions"
+  },
+  "reason": {
+    "overlap": "you already have a session at that time",
+    "role_limit": "maximum number of sessions reached for this activity",
+    "minimum_age": "this activity has a minimum age",
+    "reserved": "reserved activity",
+    "assigned_only": "session given out directly, without online sign-up"
+  },
+  "offer": {
+    "mine": "{count} already in your sessions",
+    "backToEnd": "Go back to the end of the sessions"
+  },
+  "arrival": {
+    "inPlace": "Your series is already set up: you will find it in your sessions."
+  },
+  "stopped": {
+    "kept": "{count, plural, =1 {# date stays} other {# dates stay}} in your sessions."
+  }
+}

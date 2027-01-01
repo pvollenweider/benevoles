@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 // AdminUser and AdminEventAccess are written across the account/grant boundary here: the event
 // and the account were both checked against the caller's organisation first. AdminUser is not
@@ -25,19 +26,11 @@ import { canInviteAdmins } from "@/lib/org-approval"
 import { findAdminEmailHolder } from "@/lib/admin-invitation-server"
 import { isNeverActivated, NEVER_ACTIVATED_WHERE } from "@/lib/admin-invitation"
 import { FRONT_DESK_ROLE, ORGANIZER_ROLE, OWNER_ROLE } from "@/lib/permissions"
-import {
-  FRONT_DESK_ACCOUNT_DEACTIVATED,
-  FRONT_DESK_ALREADY_ADMIN,
-  FRONT_DESK_INVITES_PER_DAY,
-  formatFrontDeskDay,
-  frontDeskAccessEnd,
-  frontDeskInviteDedupeKey,
-  listEventFrontDeskAccesses,
-} from "@/lib/front-desk-access"
+import { FRONT_DESK_ACCOUNT_DEACTIVATED, FRONT_DESK_ALREADY_ADMIN, FRONT_DESK_INVITES_PER_DAY, frontDeskAccessEnd, frontDeskInviteDedupeKey, listEventFrontDeskAccesses } from "@/lib/front-desk-access"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("registrationAnswers")
-const settings = frenchAnswers("settingsAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("registrationAnswers")
+const settings = serverTexts("settingsAnswers")
 
 export const dynamic = "force-dynamic"
 
@@ -62,13 +55,6 @@ const NOT_APPLIED = () => NextResponse.json(
 )
 
 const generateToken = () => randomBytes(32).toString("hex")
-
-/** « le 14 juin 2026 » or « du 12 au 14 juin 2026 », in the event's stored calendar days. */
-function eventDatesLabel(startDate: Date, endDate: Date): string {
-  return formatFrontDeskDay(startDate) === formatFrontDeskDay(endDate)
-    ? say("frontDesk.day", { day: formatFrontDeskDay(startDate) })
-    : say("frontDesk.days", { start: formatFrontDeskDay(startDate), end: formatFrontDeskDay(endDate) })
-}
 
 type InviteDb = {
   event: {
@@ -141,7 +127,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // An owner or an organiser of the caller's own team is already an administrator, and the owner
     // knows them: the refusal can be open, unlike the same holder in another organisation.
     if (sameOrganization && (holder.role === OWNER_ROLE || holder.role === ORGANIZER_ROLE)) {
-      return NextResponse.json({ error: FRONT_DESK_ALREADY_ADMIN }, { status: 409 })
+      return NextResponse.json({ error: FRONT_DESK_ALREADY_ADMIN() }, { status: 409 })
     }
     // Any other account (another organisation's, a super admin's) is not the caller's business:
     // the same answer as a sent invitation, and no write, email or log for that address.
@@ -154,7 +140,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // A front-desk account activated and later deactivated has no setup link left: it is not a
     // pending invitation, and re-inviting it silently would reset its password. The owner may know.
     if (!holder.isActive && !isNeverActivated(holder)) {
-      return NextResponse.json({ error: FRONT_DESK_ACCOUNT_DEACTIVATED }, { status: 409 })
+      return NextResponse.json({ error: FRONT_DESK_ACCOUNT_DEACTIVATED() }, { status: 409 })
     }
   }
 
@@ -181,8 +167,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       adminName,
       organizationName,
       eventTitle: event.title,
-      eventDates: eventDatesLabel(event.startDate, event.endDate),
-      untilLabel: formatFrontDeskDay(event.endDate),
+      ...spoken({ eventDates: ["frontDeskDates", event.startDate, event.endDate], untilLabel: ["frontDeskDay", event.endDate] }),
       inviterName,
       inviteUrl,
     },

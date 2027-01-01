@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
@@ -10,7 +10,7 @@ import { looksAutomated, signupSchema, SIGNUP_ACCEPTED_MESSAGE, signupClosedMess
 import { contactEmail } from "@/lib/site"
 import { createSignupRequest, signupBlocked } from "@/lib/signup-server"
 
-const say = frenchAnswers("accountAnswers")
+const say = serverTexts("accountAnswers")
 
 /**
  * Self-service sign-up form (#810, part 4b): stores the request and emails a confirmation link.

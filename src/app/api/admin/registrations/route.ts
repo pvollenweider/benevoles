@@ -4,7 +4,7 @@
 import { birthDateSchema } from "@/lib/civil-date-schema"
 import { memberWriteRefusal } from "@/lib/member-record-answer"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -22,7 +22,7 @@ import { queueAddedByOrganizer } from "@/lib/notifications/added-by-organizer"
 import { MANUAL_ADD_MAX_SHIFTS, manualAddNotice } from "@/lib/manual-add-notice"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 import { checkDutyChange, judgeDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, withPlaceNames, WorkloadRefusalError } from "@/lib/workload-guard"
-import { frenchWorkloadAnswers, workloadRefusalBody } from "@/lib/workload-answer"
+import { workloadAnswerTexts, workloadRefusalBody } from "@/lib/workload-answer"
 import { lockShifts } from "@/lib/registration-capacity"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "@/lib/availability-assist-data"
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "@/lib/shift-override-server"
@@ -33,11 +33,11 @@ import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX } from "@/lib/text-limits"
 import { SIGNUP_COMMENT_MAX, SIGNUP_ID_MAX } from "@/lib/signup-limits"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 /** The organiser's refusal (#1171): who, and the first limit the addition would break. */
 function manualAddWorkloadBody(e: WorkloadRefusalError, name: string, shiftCount: number) {
-  return { ...workloadRefusalBody(e.verdict, frenchWorkloadAnswers("lead.add", { count: shiftCount, name })), reason: e.verdict.reason }
+  return { ...workloadRefusalBody(e.verdict, workloadAnswerTexts("lead.add", { count: shiftCount, name })), reason: e.verdict.reason }
 }
 
 
@@ -82,10 +82,10 @@ const schema = z.object({
   /** Places held outside volunteering (#1929), for every shift of this submit. */
   outsideVolunteering: z.boolean().optional(),
 }).refine((d) => d.volunteerId || (d.firstName?.trim() && d.lastName?.trim()), {
-  message: say("add.names"),
+  error: () => say("add.names"),
   path: ["firstName"],
 }).refine((d) => d.shiftId || (d.shiftIds?.length ?? 0) > 0, {
-  message: say("add.shift"),
+  error: () => say("add.shift"),
   path: ["shiftIds"],
 })
 

@@ -3,13 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useTranslations } from "next-intl"
+import { dateLanguage } from "@/lib/dates"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ModalShell from "./ModalShell"
 import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, recipientCountFailure, recipientCountOutcome, type Audience, type RecipientCountOutcome } from "@/lib/targeted-message"
-import { sendProblems, hasUnfilledPlaceholder, VARIABLES } from "@/lib/message-template"
+import { sendProblems, hasUnfilledPlaceholder, shownVariables } from "@/lib/message-template"
 import { categoryName, filterTemplates, groupTemplatesByCategory, TEMPLATE_SEARCH_THRESHOLD } from "@/lib/message-template-category"
 import { announce } from "@/lib/announce"
 import type { NoteMessage } from "@/lib/team-notes"
@@ -53,6 +54,7 @@ type DryRun = { recipients: number; pushDevices?: number; waitlistOnly?: number;
  */
 export default function TargetedMessageForm({ eventId, roles, shifts, sectors = [], initialAudience, templates = [], timeZone = "Europe/Zurich", canSchedule = true, draft, note }: Props) {
   const t = useTranslations("writeMessage")
+  const locale = useLocale()
   const tMessage = useTranslations("targetedMessage")
   const tVariables = useTranslations("messageVariables")
   const nameOfCategory = (category: string) => categoryName(tVariables, category)
@@ -510,7 +512,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
         <label htmlFor={`${id}-message`} className={`block text-sm font-medium mb-1 ${attempted && messageMissing ? "text-red-700" : "text-gray-800"}`}>{t("body.label")}<RequiredMark /></label>
         <textarea id={`${id}-message`} rows={6} value={message} maxLength={MESSAGE_BODY_MAX} required aria-invalid={messageProblems.length > 0 || (attempted && messageMissing) ? true : undefined} aria-describedby={`${id}-message-hint${messageProblems.length > 0 ? ` ${id}-message-problems` : ""}`} onChange={(e) => setMessage(e.target.value)} className={inputClass(messageMissing, messageProblems.length > 0)} />
         <p id={`${id}-message-hint`} className="text-xs text-gray-600 mt-1">
-          {t("body.hint", { count: message.length, max: String(MESSAGE_BODY_MAX), variables: Object.keys(VARIABLES).map((k) => `{${k}}`).join(", ") })}
+          {t("body.hint", { count: message.length, max: String(MESSAGE_BODY_MAX), variables: shownVariables().join(", ") })}
         </p>
         {messageProblems.length > 0 && (
           <ul id={`${id}-message-problems`} role="list" className="text-xs text-red-700 mt-1 space-y-0.5">
@@ -546,7 +548,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
                 <div>
                   <label htmlFor={`${id}-date`} className={`block text-xs font-medium mb-1 ${dateProblem ? "text-red-700" : "text-gray-600"}`}>{t("when.date")}<RequiredMark /></label>
                   <input
-                    id={`${id}-date`} type="date" lang="fr-FR" value={date} required min={localNow(new Date(), timeZone).date}
+                    id={`${id}-date`} type="date" lang={dateLanguage(locale)} value={date} required min={localNow(new Date(), timeZone).date}
                     onChange={(e) => { setDate(e.target.value); setServerWhen(null) }}
                     aria-invalid={dateProblem ? true : undefined}
                     aria-describedby={`${id}-when-hint${dateProblem ? ` ${id}-date-error` : ""}`}
@@ -557,7 +559,7 @@ export default function TargetedMessageForm({ eventId, roles, shifts, sectors = 
                 <div>
                   <label htmlFor={`${id}-time`} className={`block text-xs font-medium mb-1 ${timeProblem ? "text-red-700" : "text-gray-600"}`}>{t("when.time", { zone: timeZone })}<RequiredMark /></label>
                   <input
-                    id={`${id}-time`} type="time" lang="fr-FR" value={time} required
+                    id={`${id}-time`} type="time" lang={dateLanguage(locale)} value={time} required
                     onChange={(e) => { setTime(e.target.value); setServerWhen(null) }}
                     aria-invalid={timeProblem ? true : undefined}
                     aria-describedby={`${id}-when-hint${timeProblem ? ` ${id}-time-error` : ""}`}

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 
@@ -22,9 +23,9 @@ function formatDateRange(startISO: string, endISO: string) {
   const end = new Date(endISO)
   const opts = { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" } as const
   if (startISO.slice(0, 10) === endISO.slice(0, 10)) {
-    return dateText(start, "fr", opts)
+    return dateText(start, currentLocale(), opts)
   }
-  return `${dateText(start, "fr", opts)} → ${dateText(end, "fr", opts)}`
+  return `${dateText(start, currentLocale(), opts)} → ${dateText(end, currentLocale(), opts)}`
 }
 
 const PRINT_STYLE = `

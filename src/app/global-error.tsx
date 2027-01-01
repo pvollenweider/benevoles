@@ -3,14 +3,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { captureClientException } from "@/lib/sentry-client-loader"
 import { isNetworkFailure, shouldAutoReload } from "@/lib/global-error-recovery"
 // Nothing of the application is mounted here, the provider of the texts included: read from their file.
-import texts from "../../messages/fr/shared/load-error.json"
+import { currentLocale, readerTexts } from "@/i18n/current"
+import english from "../../messages/en/shared/load-error.json"
+import french from "../../messages/fr/shared/load-error.json"
 
 // The root layout (globals.css, fonts) is not loaded here: every style is inline, following the
-// colours and type of DESIGN.md. The page is French, neutral enough for organisers and volunteers,
+// colours and type of DESIGN.md. The page keeps the language of the one it replaces, neutral enough for organisers and volunteers,
 // and offers no technical detail (#1442).
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
 
@@ -33,6 +35,9 @@ type GlobalErrorProps = {
 
 export default function GlobalError({ error, reload = reloadPage }: GlobalErrorProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
+
+  const [locale] = useState(() => currentLocale())
+  const texts = readerTexts({ fr: french, en: english }, locale)
 
   const network = isNetworkFailure(error)
 
@@ -64,7 +69,7 @@ export default function GlobalError({ error, reload = reloadPage }: GlobalErrorP
   }, [error, reload])
 
   return (
-    <html lang="fr">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,

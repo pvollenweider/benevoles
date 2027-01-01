@@ -6,7 +6,7 @@ import {
   ABSENCE_MAX_DAYS, absenceLastDay, absenceLengthDays, absencesOverlap,
   checkAbsenceRange, dayInAbsences, isDayKey, todayInZone,
 } from "../volunteer-absence"
-import { frenchAbsences } from "../member-absence-answer"
+import { absencesTexts } from "../member-absence-answer"
 
 describe("isDayKey", () => {
   it("takes real calendar days only", () => {
@@ -52,7 +52,7 @@ describe("checkAbsenceRange", () => {
   })
 
   it("has a French message for every refusal", () => {
-    for (const error of ["invalid", "past", "order", "too_long", "overlap"] as const) expect(frenchAbsences(`refused.${error}`)).toMatch(/\.$/)
+    for (const error of ["invalid", "past", "order", "too_long", "overlap"] as const) expect(absencesTexts(`refused.${error}`)).toMatch(/\.$/)
   })
 })
 

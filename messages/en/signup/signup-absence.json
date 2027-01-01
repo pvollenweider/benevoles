@@ -1,0 +1,11 @@
+{
+  "day": "on {day}",
+  "span": "from {from} to {until}",
+  "oneDay": "on {from}",
+  "held": "{days} {count, plural, =1 {falls} other {fall}} during your absence {span}.",
+  "waiting": "{days} (waiting list) {count, plural, =1 {falls} other {fall}} during your absence {span}.",
+  "heldAdvice": "{facts} If you can't come, take yourself off or tell {team}.",
+  "waitingAdvice": "{facts} As long as you are away, no place will be offered to you on {count, plural, =1 {this shift} other {these shifts}}.",
+  "backEarlier": "If you are back sooner, change the dates of your absence under “Your absences” on the page with all your sign-ups with {organizationName}.",
+  "backEarlierUnnamed": "If you are back sooner, change the dates of your absence under “Your absences” on the page with all your sign-ups with this association."
+}

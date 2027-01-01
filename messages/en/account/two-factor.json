@@ -1,0 +1,63 @@
+{
+  "recovery": {
+    "missing": "Enter one of your recovery codes.",
+    "label": "Recovery code",
+    "hint": "16 characters, with or without hyphens.",
+    "intro": "Enter one of your recovery codes. Each code works only once.",
+    "use": "Use a recovery code"
+  },
+  "code": {
+    "missing": "Enter the 6-digit code.",
+    "wrongLength": "The code has 6 digits.",
+    "label": "6-digit code shown by the app",
+    "hint": "The code changes every 30 seconds.",
+    "intro": "Enter the 6-digit code shown by your authenticator app.",
+    "use": "Use the code from the app instead"
+  },
+  "enrol": {
+    "done": "Two-step verification turned on.",
+    "title": "Turn on two-step verification",
+    "submit": "Turn on",
+    "intro": "Your super admin account gives access to all the organisations. As well as your password, a 6-digit code from your phone will be asked for each time you sign in.",
+    "install": "Install an authenticator app on your phone, for example Aegis, Google Authenticator or Microsoft Authenticator. A password manager that produces these codes works too.",
+    "scan": "Scan this QR code with the app.",
+    "qr": "QR code to scan with your authenticator app",
+    "key": "No camera, or using this very phone? Enter this key in the app:",
+    "keyHint": "Letters A to Z and digits 2 to 7. Spaces do not count.",
+    "keyCopied": "Key copied.",
+    "keyNotCopied": "Could not copy. Select the key and copy it.",
+    "copyKey": "Copy the key",
+    "openApp": "Open in this device's app",
+    "typeCode": "Enter the code the app shows for this account."
+  },
+  "title": "Two-step verification",
+  "checking": "Checking…",
+  "submit": "Confirm",
+  "noScript": "JavaScript is needed to continue.",
+  "signInAgain": "Sign in again",
+  "codes": {
+    "noted": "I have written down my codes, continue",
+    "copied": "Codes copied.",
+    "notCopied": "Could not copy. Select the codes and copy them.",
+    "title": "Your recovery codes",
+    "intro": "Each code lets you sign in once if you lose your phone. Write them down now in a safe place: they will not be shown again.",
+    "copy": "Copy the codes",
+    "download": "Download the codes (text file)",
+    "file": {
+      "title": "Two-step verification recovery codes, {site}",
+      "account": "Account: {email}",
+      "created": "Created on {date}. Each code works only once."
+    }
+  },
+  "signOut": "Sign out",
+  "signInAgainText": "For security reasons, sign in again with your password before continuing.",
+  "offline": "Could not check the code. Check your connection and try again.",
+  "answers": {
+    "invalidCode": "The code is wrong or has already been used. Check that the time on your phone is right, then enter the next code.",
+    "enrolmentExpired": "This QR code has expired. Show a new one, delete the old entry for this site in your app, then scan the new code.",
+    "alreadyEnrolled": "Two-step verification is already on for this account. Reload the page.",
+    "tooManyAttempts": "Too many wrong codes. Try again in fifteen minutes.",
+    "unavailable": "Two-step verification cannot be turned on: the server's encryption key (TOKEN_ENCRYPTION_KEY) is not configured.",
+    "sessionNotUpdated": "The code is right, but the session could not be updated. Reload the page and try again."
+  }
+}

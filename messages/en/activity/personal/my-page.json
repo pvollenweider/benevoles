@@ -1,0 +1,25 @@
+{
+  "page": {
+    "shifts": "All my sessions",
+    "shiftsGuide": "Cancel or change a session: <link>Learn more <hidden>about cancelling a session (opens in a new tab)</hidden></link>",
+    "requested": "This session needs approval: your request will be accepted or declined, and you will get the answer by email. The place is held for you until then.",
+    "go": {
+      "signUp": "Sign up for other sessions"
+    }
+  },
+  "availability": {
+    "text": "Useful if we need to offer you another session. You always choose your sessions yourself."
+  },
+  "tasks": {
+    "title": "Tasks for my sessions",
+    "intro": "The list is shared by the whole team on the session. What you tick is saved straight away."
+  },
+  "limits": {
+    "text": "You can ask for less than the event does, without giving a reason: no session can then take you over your limits. Leave a field empty to keep the event's own limit.",
+    "field": {
+      "maxDailyMinutes": "Longest time per day",
+      "minRestMinutes": "Minimum rest between two days"
+    },
+    "notRespected": "Your current schedule goes over these limits: nothing was saved. Some sessions have to be removed or moved first."
+  }
+}

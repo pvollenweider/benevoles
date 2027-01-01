@@ -41,7 +41,7 @@ function SuccessContent() {
   const tStep = useTranslations("waitlistSteps")
   const { footer, push } = useMessages()
   const format = useFormatter()
-  // What the server or the association wrote, in French.
+  // What the association wrote, in French.
   const locale = useLocale()
   const french = frenchLang(locale)
   const tAbsence = useTranslations("signupAbsence")

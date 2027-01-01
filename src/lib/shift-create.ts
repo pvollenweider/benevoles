@@ -9,7 +9,7 @@
 
 import { clockSchema } from "@/lib/shift-time-schema"
 import { civilDateSchema } from "@/lib/civil-date-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { z } from "zod"
 import { placeChoiceProblem } from "@/lib/places"
 import { isDayInPeriod } from "@/lib/civil-date"
@@ -22,19 +22,19 @@ import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX
 import { minVolunteersProblem } from "@/lib/staffing"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
-import { frenchShiftProblem } from "./shift-problem-answer"
-import { frenchPlaces } from "./places-answer"
+import { shiftProblemTexts } from "./shift-problem-answer"
+import { placesTexts } from "./places-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
 
 export const shiftCreateSchema = z.object({
   eventId: z.string(),
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: say("shift.roleRequired") }),
-  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: say("shift.labelRequired") }),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { error: () => say("shift.roleRequired") }),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { error: () => say("shift.labelRequired") }),
   description: cappedText(SHIFT_DESCRIPTION_MAX, "shiftDescription").optional(),
   date: civilDateSchema,
   startTime: clockSchema,
@@ -63,10 +63,10 @@ export const shiftCreateSchema = z.object({
    * own sector, and a different one is refused (409). Absent: as before, the poste's sector or none.
    */
   sectorId: z.string().min(1).nullable().optional(),
-}).refine((d) => d.startTime !== d.endTime, { message: say("shift.sameTime"), path: ["endTime"] }).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
+}).refine((d) => d.startTime !== d.endTime, { error: () => say("shift.sameTime"), path: ["endTime"] }).refine(isCoordinatePair, { error: () => common("coordinatePair"), path: ["longitude"] })
   .superRefine((d, ctx) => {
     const problem = minVolunteersProblem(d.minVolunteers, d.capacity)
-    if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem), path: ["minVolunteers"] })
+    if (problem) ctx.addIssue({ code: "custom", message: shiftProblemTexts(problem), path: ["minVolunteers"] })
   })
 
 export type ShiftCreateInput = z.infer<typeof shiftCreateSchema>
@@ -80,7 +80,7 @@ export async function shiftCreateProblem(db: Db, organizationId: string, data: S
   if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return { ok: false, status: 400, error: say("shift.outsideEvent") }
   if (data.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: data.eventId }, select: { id: true, name: true, archivedAt: true } }), data.placeId, null)
-    if (placeProblem) return { ok: false, status: 400, error: frenchPlaces(`refused.${placeProblem}`), field: "placeId" }
+    if (placeProblem) return { ok: false, status: 400, error: placesTexts(`refused.${placeProblem}`), field: "placeId" }
   }
   return null
 }

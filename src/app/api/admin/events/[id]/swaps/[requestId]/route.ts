@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { replySentence } from "@/lib/route-replies"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { decideSwap } from "@/lib/shift-swap-server"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * An organiser approves or refuses a shift swap waiting for validation (#1174), bound to the

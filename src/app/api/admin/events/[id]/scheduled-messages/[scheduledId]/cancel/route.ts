@@ -1,16 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { inLanguage } from "@/i18n/language-scope"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
-import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
+import { targetedMessageAnswerTexts } from "@/lib/targeted-message-answer"
 import { formatScheduledFor } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/scheduled-messages/[scheduledId]/cancel (#1019): cancels a scheduled
@@ -46,7 +48,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     entityId: id,
     changes: {
       subject: { from: scheduled.subject, to: null },
-      scheduledFor: { from: `${formatScheduledFor(frenchTargetedMessage, scheduled.scheduledFor, timeZone, new Date())} (${timeZone})`, to: null },
+      scheduledFor: { from: inLanguage(DEFAULT_LOCALE, () => `${formatScheduledFor(targetedMessageAnswerTexts, scheduled.scheduledFor, timeZone, new Date())} (${timeZone})`), to: null },
     },
   })
   return NextResponse.json({ cancelled: true })

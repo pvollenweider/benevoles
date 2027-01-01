@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { auth } from "@/auth"
 import { canPublish } from "@/lib/org-approval"
 import { prisma } from "@/lib/prisma"
 import { etagMatches, logoCacheControl, logoEtag } from "@/lib/org-logo"
 import { isOrgAccountRole } from "@/lib/permissions"
 
-const say = frenchAnswers("volunteerAnswers")
+const say = serverTexts("volunteerAnswers")
 
 /**
  * GET /api/public/organizations/[id]/logo?v=<version> (#300): the organization's logo, from the

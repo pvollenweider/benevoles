@@ -25,7 +25,7 @@
  */
 
 import { RETENTION_DAYS } from "./retention"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { memberDeletionEligibility, type MemberDeletionEligibility } from "./member-deletion"
 import {
@@ -37,8 +37,8 @@ import { deactivateMemberRecord } from "./member-deactivation-transaction"
 import { cancelOutboxForDeletedMember, openPendingOutbox, type OpenedPendingOutbox } from "./outbox-deletion-cancel"
 import type { LogActor } from "./event-log"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("memberAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("memberAnswers")
 
 /** The org-scoped client's transaction, and the delegates the shared write needs. */
 type OrgTx = Parameters<Parameters<OrgScopedPrisma["$transaction"]>[0]>[0]

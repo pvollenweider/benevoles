@@ -1,0 +1,57 @@
+{
+  "search": "Search for a participant or an activity",
+  "noMatch": "No participant or activity matches “{search}”.",
+  "now": {
+    "noMatch": "No result for sessions in progress.",
+    "none": "No session in progress."
+  },
+  "next": {
+    "noMatch": "No result for upcoming sessions.",
+    "none": "No session starts in the next few hours."
+  },
+  "later": "{count} more {count, plural, one {session} other {sessions}} later today.",
+  "earlier": {
+    "count": "{count} {count, plural, one {session over} other {sessions over}}",
+    "noMatch": "No result among the sessions that are over."
+  },
+  "notes": {
+    "email": "Send by email <span>your note, {when}, activity {poste}</span>",
+    "sure": "Delete this note? Participants will no longer see it.",
+    "delete": "Delete <span>the note from {author}, {when}, activity {poste}</span>",
+    "deleteOwn": "Delete <span>your note, {when}, activity {poste}</span>",
+    "intro": "What the participants of an activity leave each other from one session to the next, and what you write to them. A note is erased after {days} days."
+  },
+  "note": {
+    "poste": "Activity",
+    "choose": "Choose an activity",
+    "open": "Write a note to an activity",
+    "shown": "Note shown to the team of the activity “{role}”.",
+    "errors": {
+      "no_choice": "Choose the activity.",
+      "no_poste": "This activity has no upcoming or recent session left. Choose another one."
+    }
+  },
+  "write": "Write to participants",
+  "contact": {
+    "named": "Session contact: {name}",
+    "unnamed": "Session contact",
+    "callNamed": "Call {name}, session contact, on {phone}",
+    "call": "Call the session contact on {phone}"
+  },
+  "notToday": {
+    "oneDay": "The event takes place on {date}. This page is for use during the event: the sessions in progress, those of the next few hours, and attendance.",
+    "severalDays": "The event takes place from {start} to {end}. This page is for use during the event: the sessions in progress, those of the next few hours, and attendance."
+  },
+  "tasks": {
+    "intro": "One list per session, shared by the whole team, without names. An empty box does not mean the task was not done: it may not have been ticked.",
+    "earlier": "Sessions over in the last 7 days ({count})"
+  },
+  "found": {
+    "some": "{shifts, plural, one {{shifts} session} other {{shifts} sessions}}, {count, plural, one {{count} person shown.} other {{count} people shown.}}"
+  },
+  "needCreated": {
+    "head": "New session: {name}, {hours}. {count, plural, one {{count} person missing.} other {{count} people missing.}}",
+    "tomorrow": "It is for tomorrow, {day}: it will be shown on this page tomorrow. Until then, it is on the “Sessions” page.",
+    "later": "{count, plural, one {It starts in more than 3 hours: it is counted in “{count} more session later today”, not listed.} other {It starts in more than 3 hours: it is counted in “{count} more sessions later today”, not listed.}}"
+  }
+}

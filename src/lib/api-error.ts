@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { firstIssueMessage } from "./shift-time-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import type { z } from "zod"
 
 import type { SignupRefusalReason } from "./signup-refusal"
 import { TOO_LONG_MESSAGE } from "./text-limits"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * One error shape for every API route (#320): `{ error: string, details?: unknown }`.
- * `error` is always a human-readable French message the client can show as is; `details`
+ * `error` is always a sentence in the reader's language, which the client can show as is; `details`
  * carries structured data when useful (field errors of a validation failure).
  */
 
@@ -26,7 +26,7 @@ export function invalidFieldsMessage(error: z.ZodError): string {
 /**
  * 400 for a failed zod parse. Zod's default messages are English, so the generic message names
  * the fields; `useIssueMessage` returns the first issue's own message instead, for schemas that
- * define French messages (shift times).
+ * define their own messages (shift times).
  */
 export function validationError(error: z.ZodError, opts: { useIssueMessage?: boolean } = {}) {
   // A text over its cap (text-limits.ts) names the field and the cap, whatever the route's mode.

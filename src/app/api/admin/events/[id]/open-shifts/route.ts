@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { inLanguage } from "@/i18n/language-scope"
+import { previewLanguage } from "@/lib/recipient-language"
 import { after, NextResponse } from "next/server"
 import { randomBytes } from "crypto"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
@@ -29,12 +32,12 @@ import {
   OPEN_SHIFTS_MAX_RECIPIENTS, OPEN_SHIFTS_MAX_SHIFTS, OPEN_SHIFTS_NOTE_MAX,
 } from "@/lib/open-shifts"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 const bodySchema = z.object({
-  shiftIds: z.array(z.string().min(1)).min(1, say("openShifts.shift")).max(OPEN_SHIFTS_MAX_SHIFTS),
-  volunteerIds: z.array(z.string().min(1)).min(1, say("openShifts.person")).max(OPEN_SHIFTS_MAX_RECIPIENTS, say("openShifts.max", { max: OPEN_SHIFTS_MAX_RECIPIENTS })),
+  shiftIds: z.array(z.string().min(1)).min(1, { error: () => say("openShifts.shift") }).max(OPEN_SHIFTS_MAX_SHIFTS),
+  volunteerIds: z.array(z.string().min(1)).min(1, { error: () => say("openShifts.person") }).max(OPEN_SHIFTS_MAX_RECIPIENTS, { error: () => say("openShifts.max", { max: OPEN_SHIFTS_MAX_RECIPIENTS }) }),
   note: z.string().trim().max(OPEN_SHIFTS_NOTE_MAX).optional(),
   /** Members who answered « pas disponible » (#558) were shown on request. */
   includeDeclined: z.boolean().optional(),
@@ -103,7 +106,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const publicUrl = eventPublicUrl(event.organization.slug, event.slug)
   const orgBase = orgBaseUrl(event.organization.slug)
-  const history = openShiftsHistory(shifts, note)
+  const { audienceLabel } = openShiftsHistory(shifts, note)
+  // Kept in the history and in the event's log: always in French.
+  const history = inLanguage(DEFAULT_LOCALE, () => openShiftsHistory(shifts, note))
   const byId = new Map(shifts.map((s) => [s.id, s]))
 
   type Target = { volunteerId: string; firstName: string; email: string; offer: typeof shifts; link: "invitation" | "new_invitation" | "event" }
@@ -142,13 +147,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         : { signupUrl: linkWithToken(publicUrl, "apercu"), declineUrl: linkWithToken(publicUrl, "apercu", { decline: "1" }) }),
       shiftDeclineUrls: Object.fromEntries(first.offer.map((s) => [s.id, `${orgBaseUrl(event.organization.slug)}${shiftDeclinePagePath(sampleSecret, "apercu", s.id)}`])),
     }
-    const preview = render(payloadFor(first, "preview", sample))
+    const email = payloadFor(first, "preview", sample)
+    const preview = render({ ...email, locale: await previewLanguage(email) })
     return NextResponse.json({
       recipients: targets.length,
       skipped,
       noLongerOpen,
       newInvitations: targets.filter((t) => t.link === "new_invitation").length,
-      audience: history.audienceLabel,
+      audience: audienceLabel,
       previewName: first.firstName,
       preview: { subject: preview.subject, html: preview.html },
       // Devices of these recipients, shown before sending whatever the option (#1304).
@@ -268,7 +274,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     skipped,
     noLongerOpen,
     newInvitations: createdInvites.length,
-    audience: history.audienceLabel,
+    audience: audienceLabel,
     pushRequested: !!push,
     pushDevices,
   })

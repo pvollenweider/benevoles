@@ -5,11 +5,11 @@ import {
   selfCancelDeadline, selfCancelState, shiftEndsAt, shiftStartsAt,
 } from "../cancel-deadline"
 import frShiftInfo from "../../../messages/fr/shared/shift-info.json"
-import { frenchCancelDeadline } from "../cancel-deadline-answer"
+import { cancelDeadlineTexts } from "../cancel-deadline-answer"
 import { cancelDeadlineLabel, cancelPolicySentence, cancelRefusedError, reminderCancelNotice } from "../cancel-deadline-text"
 import { cancelDeadlineSchema } from "../cancel-deadline-schema"
 import { z } from "zod"
-import { frenchTimes } from "../spoken-time-answer"
+import { timesTexts } from "../spoken-time-answer"
 
 // Volunteer self-cancellation (#946): until the shift starts by default, an optional earlier
 // deadline for a confirmed place, computed per shift in the organisation's zone.
@@ -115,31 +115,31 @@ describe("isLateWithdrawal", () => {
 
 describe("words", () => {
   it("labels the deadline", () => {
-    expect(cancelDeadlineLabel(frenchCancelDeadline, {})).toBeNull()
-    expect(cancelDeadlineLabel(frenchCancelDeadline, { cancelDeadlineDays: 1 })).toBe("1 jour")
-    expect(cancelDeadlineLabel(frenchCancelDeadline, { cancelDeadlineDays: 2, cancelDeadlineHours: 1 })).toBe("2 jours et 1 heure")
-    expect(cancelDeadlineLabel(frenchCancelDeadline, { cancelDeadlineHours: 12 })).toBe("12 heures")
+    expect(cancelDeadlineLabel(cancelDeadlineTexts, {})).toBeNull()
+    expect(cancelDeadlineLabel(cancelDeadlineTexts, { cancelDeadlineDays: 1 })).toBe("1 jour")
+    expect(cancelDeadlineLabel(cancelDeadlineTexts, { cancelDeadlineDays: 2, cancelDeadlineHours: 1 })).toBe("2 jours et 1 heure")
+    expect(cancelDeadlineLabel(cancelDeadlineTexts, { cancelDeadlineHours: 12 })).toBe("12 heures")
     expect(hasEarlierDeadline({ cancelDeadlineDays: 0, cancelDeadlineHours: null })).toBe(false)
   })
 
   it("states the policy only when an earlier deadline is set", () => {
-    expect(cancelPolicySentence(frenchCancelDeadline, {})).toBeNull()
-    expect(cancelPolicySentence(frenchCancelDeadline, { cancelDeadlineDays: 2 }, "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'à 2 jours avant le début de chaque créneau. Passé ce délai, préviens Les Amis du Parc.")
+    expect(cancelPolicySentence(cancelDeadlineTexts, {})).toBeNull()
+    expect(cancelPolicySentence(cancelDeadlineTexts, { cancelDeadlineDays: 2 }, "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'à 2 jours avant le début de chaque créneau. Passé ce délai, préviens Les Amis du Parc.")
   })
 
   it("says the date in the organisation's zone", () => {
-    expect(deadlineMoment(frenchTimes, at("2026-07-02T08:00:00Z"), ZH)).toBe("jeudi 2 juillet à 10:00")
+    expect(deadlineMoment(timesTexts, at("2026-07-02T08:00:00Z"), ZH)).toBe("jeudi 2 juillet à 10:00")
   })
 
   it("explains why the server refused", () => {
-    expect(cancelRefusedError(frenchCancelDeadline, "deadline")).toContain("rien n'a été annulé")
-    expect(cancelRefusedError(frenchCancelDeadline, "started")).toContain("a déjà commencé")
+    expect(cancelRefusedError(cancelDeadlineTexts, "deadline")).toContain("rien n'a été annulé")
+    expect(cancelRefusedError(cancelDeadlineTexts, "started")).toContain("a déjà commencé")
   })
 
   it("words the reminder: the date while ahead, the contacts once past, nothing by default", () => {
-    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, shift, {}, ZH, at("2026-07-02T06:00:00Z"))).toBeNull()
-    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, shift, { cancelDeadlineDays: 1 }, ZH, at("2026-07-02T08:00:00Z"), "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'au vendredi 3 juillet à 10:00. Passé ce délai, préviens Les Amis du Parc.")
-    expect(reminderCancelNotice(frenchCancelDeadline, frenchTimes, shift, { cancelDeadlineDays: 2 }, ZH, at("2026-07-03T08:00:00Z"))).toContain("est passé")
+    expect(reminderCancelNotice(cancelDeadlineTexts, timesTexts, shift, {}, ZH, at("2026-07-02T06:00:00Z"))).toBeNull()
+    expect(reminderCancelNotice(cancelDeadlineTexts, timesTexts, shift, { cancelDeadlineDays: 1 }, ZH, at("2026-07-02T08:00:00Z"), "Les Amis du Parc")).toBe("Tu peux annuler toi-même jusqu'au vendredi 3 juillet à 10:00. Passé ce délai, préviens Les Amis du Parc.")
+    expect(reminderCancelNotice(cancelDeadlineTexts, timesTexts, shift, { cancelDeadlineDays: 2 }, ZH, at("2026-07-03T08:00:00Z"))).toContain("est passé")
   })
 })
 

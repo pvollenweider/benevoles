@@ -141,22 +141,22 @@ describe("charterAcceptanceLabel (#569)", () => {
   const acceptedAt = new Date("2026-10-05T12:32:00Z")
 
   it("words the date and hour in the organization's time zone, and says the text is current", () => {
-    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "abc", currentHash: "abc", timeZone: "Europe/Zurich" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "abc", currentHashes: ["abc"], timeZone: "Europe/Zurich" }))
       .toBe("Convention acceptée le 5 octobre 2026 à 14h32 (version en vigueur)")
   })
 
   it("does not depend on the viewer's zone: the same instant reads differently in another organization's zone", () => {
-    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "abc", currentHash: "abc", timeZone: "America/New_York" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "abc", currentHashes: ["abc"], timeZone: "America/New_York" }))
       .toBe("Convention acceptée le 5 octobre 2026 à 8h32 (version en vigueur)")
   })
 
   it("tells an older text apart by the start of its hash", () => {
-    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "3fa9c1e2deadbeef", currentHash: "abc", timeZone: "Europe/Zurich" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt, hash: "3fa9c1e2deadbeef", currentHashes: ["abc"], timeZone: "Europe/Zurich" }))
       .toBe("Convention acceptée le 5 octobre 2026 à 14h32 (version précédente, empreinte 3fa9c1e2)")
   })
 
   it("crosses midnight with the zone, not the server", () => {
-    expect(charterAcceptanceLabel(tReg, { acceptedAt: new Date("2026-10-05T22:30:00Z"), hash: null, currentHash: "abc", timeZone: "Europe/Zurich" }))
+    expect(charterAcceptanceLabel(tReg, { acceptedAt: new Date("2026-10-05T22:30:00Z"), hash: null, currentHashes: ["abc"], timeZone: "Europe/Zurich" }))
       .toBe("Convention acceptée le 6 octobre 2026 à 0h30")
   })
 })
@@ -199,7 +199,7 @@ describe("several shifts in the add form (#918)", () => {
 
   it("announces one or several shifts", () => {
     expect(manualAddManyAnnouncement(tReg, "Chloé Roy", [a])).toMatch(/^Inscription de Chloé Roy ajoutée : Bar, /)
-    expect(manualAddManyAnnouncement(tReg, "Chloé Roy", [a, c])).toMatch(/^Inscriptions de Chloé Roy ajoutées sur 2 créneaux : Bar, .+, de 10h à 12h ; Bar, .+, de 14h à 16h\.$/)
+    expect(manualAddManyAnnouncement(tReg, "Chloé Roy", [a, c])).toMatch(/^Inscriptions de Chloé Roy ajoutées sur 2 créneaux : Bar, .+, de 10h à 12h\u00a0; Bar, .+, de 14h à 16h\.$/)
   })
 
   it("flags a chosen shift overlapping another chosen one, not itself", () => {

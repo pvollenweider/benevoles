@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { JWT } from "next-auth/jwt"
 import { prisma } from "./prisma"
 import { isRateLimited, releaseHit, reserveHit, type RateLimitStore } from "./rate-limit"
@@ -11,7 +11,7 @@ import { sessionHardExpiry } from "./session-lifetime"
 import { reportError } from "./report-error"
 import { normalizeEmail } from "./email-address"
 
-const say = frenchAnswers("accountAnswers")
+const say = serverTexts("accountAnswers")
 
 /**
  * Re-reads the admin behind a session token on every server-side auth() call, so a JWT issued
@@ -28,7 +28,7 @@ export async function refreshAdminToken(token: JWT): Promise<JWT | null> {
   const [admin, revoked] = await Promise.all([
     prisma.adminUser.findUnique({
       where: { id: token.sub },
-      select: { isActive: true, role: true, organizationId: true, sessionVersion: true, email: true, name: true, organization: { select: { active: true, suspendedAt: true } } },
+      select: { isActive: true, role: true, organizationId: true, sessionVersion: true, email: true, name: true, language: true, organization: { select: { active: true, suspendedAt: true } } },
     }),
     prisma.revokedSession.findUnique({ where: { sid: token.sid }, select: { sid: true } }),
   ])
@@ -41,6 +41,7 @@ export async function refreshAdminToken(token: JWT): Promise<JWT | null> {
   if (!organizationAllowsSignIn(admin)) return null
   token.role = admin.role
   token.organizationId = admin.organizationId
+  token.language = admin.language
   // Also follow an email or name change (super-admin profile), instead of showing the values
   // from sign-in until the session ends.
   token.email = admin.email
@@ -180,4 +181,4 @@ export async function beginPasswordCheck(ip: string, adminId: string, using?: Ra
   return { allowed: true, succeeded: giveBack }
 }
 
-export const PASSWORD_CHECK_BLOCKED = say("password.blocked")
+export const PASSWORD_CHECK_BLOCKED = () => say("password.blocked")

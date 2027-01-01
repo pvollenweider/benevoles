@@ -1,0 +1,76 @@
+{
+  "page": {
+    "views": {
+      "offered": {
+        "tab": "Place offered",
+        "title": "A place has opened up"
+      },
+      "expired": {
+        "tab": "Link expired",
+        "title": "Link expired",
+        "text": "The time to take this place is over: it is now offered to the next person."
+      },
+      "active": {
+        "tab": "Place already confirmed",
+        "title": "Place already confirmed",
+        "text": "This place is already yours: there is nothing else to do."
+      },
+      "requested": {
+        "tab": "Request already sent",
+        "title": "Request already sent",
+        "text": "You will get the answer by email. The place is held for you until then."
+      },
+      "invalid": {
+        "tab": "This link no longer works",
+        "title": "This link no longer works",
+        "text": "The time may be over, or an answer has already been given for this place."
+      },
+      "unavailable": {
+        "tab": "Page not available",
+        "title": "Page not available"
+      },
+      "confirmed": {
+        "tab": "Place confirmed",
+        "title": "Your place is confirmed!",
+        "text": "You are now signed up. A confirmation email is on its way. See you very soon!"
+      },
+      "requestSent": {
+        "tab": "Request sent",
+        "title": "Request sent",
+        "text": "This shift needs approval: the place is held for you until you get the answer by email."
+      },
+      "gone": {
+        "tab": "Place no longer available",
+        "title": "Place no longer available"
+      }
+    },
+    "intro": "For <event>{eventTitle}</event>: it's yours if you take it.",
+    "shift": "Shift",
+    "date": "Date",
+    "time": "Time",
+    "deadline": "Confirm before {day} at {time}, or the place goes to the next person.",
+    "approval": "This shift needs approval: by taking the place, you send a request. You will get the answer by email.",
+    "submit": "Take the place",
+    "submitting": "Confirming…",
+    "decline": "Can't come any more? You can turn down the place from your “My sign-ups” page.",
+    "home": "Back to the home page",
+    "mySignup": "Open my sign-up"
+  },
+  "errors": {
+    "network": "Your answer could not be sent. Check your connection and try again.",
+    "offer_gone": "This link no longer works: the answer has already been given, or the time is over.",
+    "offer_expired": "This link has expired. The place was offered to someone else.",
+    "rate_limited": "Too many attempts in a short time. Please try again in a while."
+  },
+  "email": {
+    "subject": "🎉 A place has opened up — {eventTitle}",
+    "hello": "Hello {firstName}!",
+    "textIntro": "Good news: a place has opened up for “{shiftLabel}” ({shiftDate} · {start}–{end})!",
+    "htmlIntro": "Good news: a place has opened up for <strong>{shiftLabel}</strong> at <strong>{eventTitle}</strong>!",
+    "textConfirm": "Confirm that you're coming before {expiresAt}:",
+    "textAfter": "After that, the place will be offered to the next person.",
+    "button": "Confirm that I'm coming",
+    "htmlExpires": "This link expires on <strong>{expiresAt}</strong>. After that, the place will be offered to someone else.",
+    "preheader": "A place has opened up! Confirm before {expiresAt}."
+  }
+}

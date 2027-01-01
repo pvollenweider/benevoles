@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { requireSuperAdmin } from "@/lib/auth-guard"
@@ -11,8 +11,8 @@ import { isPostponeMonths, postponedUntil } from "@/lib/org-inactivity"
 import { prisma } from "@/lib/prisma"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("operatorAnswers")
+const common = serverTexts("commonAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /**
  * The operator's hand on the periodic check of inactive organisations (#811): postpone it by 3,

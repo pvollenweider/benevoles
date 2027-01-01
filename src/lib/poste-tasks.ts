@@ -13,6 +13,7 @@
  * Pure and client-safe (no Prisma): poste-tasks-server.ts loads, these functions decide.
  */
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { shiftEndsAt, shiftStartsAt } from "./cancel-deadline"
 
@@ -138,7 +139,7 @@ export type ShiftTasksView = {
   tasks: ShiftTaskView[]
 }
 
-const dayFormat = (d: Date) => dateText(d, "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+const dayFormat = (d: Date) => dateText(d, currentLocale(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
 
 /** « Bar, samedi 4 juillet, 18:00 à 22:00 », numbered when two shifts would read the same. */
 export function shiftTaskHeadings(shifts: readonly ShiftTasksView[], hours: (values: { start: string; end: string }) => string): Map<string, string> {

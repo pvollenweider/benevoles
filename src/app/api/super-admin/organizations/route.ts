@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { inviteLink } from "@/lib/invite-link"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import bcrypt from "bcryptjs"
@@ -14,7 +14,7 @@ import { configuredAppUrl } from "@/lib/urls"
 import { initialReplyToEmail } from "@/lib/org-reply-to"
 import { uniqueOrgSlug } from "@/lib/org-slug-server"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 const createOrgSchema = z.object({
   name: z.string().min(1).max(100),

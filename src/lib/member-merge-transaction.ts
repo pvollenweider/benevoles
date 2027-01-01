@@ -39,9 +39,9 @@ import { mergeProposalData } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
 import { compareCodeUnits } from "./sort-order"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 export class MergeConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {

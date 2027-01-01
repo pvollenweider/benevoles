@@ -1,0 +1,36 @@
+{
+  "created": {
+    "repeat": "{count, plural, one {{count} session created} other {{count} sessions created}} for the repeating session.",
+    "series": "{count, plural, one {{count} session created} other {{count} sessions created}}."
+  },
+  "removed": "Session deleted.",
+  "posteRemoved": "Activity “{role}” deleted.",
+  "display": {
+    "title": "View of the sessions"
+  },
+  "add": {
+    "repeat": "Repeat a session",
+    "one": "+ Add a session"
+  },
+  "none": "No session. Click “+ Add a session”, or “Create a series” for several sessions at once.",
+  "mouseHint": "With the mouse, drag along an activity's row to add a session, or drag the edges of a session to change its times. With the keyboard, use “+ Add a session” or open a session to edit it.",
+  "table": {
+    "title": "List of sessions",
+    "poste": "Activity"
+  },
+  "stackable": "Can be combined with another session",
+  "edit": "Edit <span>the session {name}</span>",
+  "remove": "Delete <span>the session {name}</span>",
+  "title": "Sessions",
+  "noneYet": "No session for now: publication will have to wait.",
+  "unpublished": "This was the last session: the event is a draft again, its sign-up page can no longer be reached.",
+  "legend": {
+    "places": "On each session, “2/4 signed up” counts the confirmed sign-ups out of the session's places, followed by the places still free or “Full”; the minimum age, if there is one, comes first. The limit of sessions per person and reserved access are set on the activity, in “{panel}”.",
+    "overlapsPerPoste": "Combining with another session is also set on the activity.",
+    "minimum": "A session with a minimum number of people shows “below the minimum (2)” until it has it, with a dotted outline, then “minimum reached” until it is full."
+  },
+  "saved": {
+    "added": "Session added: {name}, {day}, from {start} to {end}.",
+    "edited": "Session changed: {name}, {day}, from {start} to {end}."
+  }
+}

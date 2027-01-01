@@ -12,6 +12,7 @@
  * does.
  */
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { prisma } from "./prisma"
 import { parseNotificationSettings } from "./notification-settings"
 import type { NotificationPayload } from "./notifications"
@@ -19,11 +20,8 @@ import { collectNotifications, enqueueNotifications } from "./notifications/outb
 import { digestDelayMs, queueDigestItem } from "./notifications/digest"
 import { linkToken } from "./token-vault"
 import { leadersCoveringRole } from "./leader-scope-data"
-import { deadlineMoment } from "./cancel-deadline"
 import { APP_TIME_ZONE, localDateTimeToUtc } from "./time-zone"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
-import { formatNumericCalendarDay } from "./utils"
-import { frenchTimes } from "./spoken-time-answer"
 
 export type WithdrawalNotificationInput = {
   registrationId: string
@@ -66,13 +64,16 @@ export async function buildWithdrawalNotifications(
     shiftId: shift.id,
     shiftLabel: shift.label,
     roleName: shift.roleName,
-    shiftDate: formatNumericCalendarDay(shift.date),
     startTime: shift.startTime,
     endTime: shift.endTime,
     placesMissing: input.placesMissing,
     waitlistTookSpot: input.waitlistTookSpot,
     message: input.message,
-    ...(input.late ? { late: true, startsAt: deadlineMoment(frenchTimes, startInstant(shift, input.timeZone), input.timeZone ?? APP_TIME_ZONE) } : {}),
+    ...(input.late ? { late: true } : {}),
+    ...spoken({
+      shiftDate: ["numericDay", shift.date],
+      ...(input.late ? { startsAt: ["moment", startInstant(shift, input.timeZone), input.timeZone ?? APP_TIME_ZONE] as const } : {}),
+    }),
   }
 
   // The organisation's administrators only: never a front-desk account (#1142).

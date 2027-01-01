@@ -12,7 +12,7 @@ const pseudo = textsOf("replies", "fr-x-pseudo" as "fr")
 
 describe("what a route answers in words", () => {
   it.each(Object.keys(frReplies) as ReplyCode[])("%s: the page says the route's sentence, from its own catalogue", (code) => {
-    expect(replyText(refused(code), fr)).toEqual({ text: replySentence(code), french: false })
+    expect(replyText(refused(code), fr)).toEqual({ text: replySentence(code) })
     expect(replyText(refused(code), pseudo)!.text).toMatch(/^\[.*\]$/)
   })
 
@@ -25,8 +25,8 @@ describe("what a route answers in words", () => {
   })
 
   it("shows the server's sentence, marked as French, for a code the page does not know", () => {
-    expect(replyText({ error: "Phrase du serveur.", reply: "later" }, pseudo)).toEqual({ text: "Phrase du serveur.", french: true })
-    expect(replyText({ error: "Phrase du serveur." }, pseudo)).toEqual({ text: "Phrase du serveur.", french: true })
+    expect(replyText({ error: "Phrase du serveur.", reply: "later" }, pseudo)).toEqual({ text: "Phrase du serveur." })
+    expect(replyText({ error: "Phrase du serveur." }, pseudo)).toEqual({ text: "Phrase du serveur." })
   })
 
   it("says nothing for an answer without words", () => {

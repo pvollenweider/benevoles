@@ -1,0 +1,9 @@
+{
+  "deadline": {
+    "correction": "The deadline has passed, but since you have been given sessions, you can still correct your availability until {day} at {time}."
+  },
+  "correctionNotice": "You can correct your availability. This does not change or cancel your sessions. If there is a problem, tell {team} too.",
+  "saved": {
+    "correction": "Saved. If your availability has changed, the team is told; your sessions stay the same. You can close this page."
+  }
+}

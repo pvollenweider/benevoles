@@ -16,7 +16,7 @@
  * imported from src/lib modules reachable by client components (see CLAUDE.md).
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { LogActor } from "./event-log"
 import { env } from "./env"
@@ -44,8 +44,8 @@ import { scrubPeopleFromRuns } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
-const say = frenchAnswers("memberAnswers")
-const common = frenchAnswers("commonAnswers")
+const say = serverTexts("memberAnswers")
+const common = serverTexts("commonAnswers")
 
 export class MemberErasureConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {

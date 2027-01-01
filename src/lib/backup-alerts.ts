@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { frenchHealth } from "./health-answer"
 import { JOBS, type JobName } from "./job-runs"
 import { assessJob, assessRestoreTest, type JobRunFacts } from "./health-view"
 import { siteName } from "./site"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /**
  * F-04: automatic alerts for the backups. The nightly cleanup runs after both backup CronJobs

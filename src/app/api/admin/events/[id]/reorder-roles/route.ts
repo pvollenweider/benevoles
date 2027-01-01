@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { orderMatchesLive } from "@/lib/reorder-check"
@@ -29,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // old position among the new ones. One transaction, in sequence, never half applied.
   const live = await db.shift.findMany({ where: { eventId: id }, select: { roleName: true }, distinct: ["roleName"] })
   if (!orderMatchesLive(roleOrder, live.map((s) => s.roleName), "covers")) {
-    return NextResponse.json({ error: frenchAnswers("planningAnswers", eventKindOf(owned.kind))("poste.listChanged") }, { status: 409 })
+    return NextResponse.json({ error: serverTexts("planningAnswers", eventKindOf(owned.kind))("poste.listChanged") }, { status: 409 })
   }
   await db.$transaction(roleOrder.map((roleName, index) => db.shift.updateMany({ where: { eventId: id, roleName, event: { organizationId } }, data: { displayOrder: index * 100 } })))
 

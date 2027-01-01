@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { hasLevel } from "@/lib/permissions"
@@ -10,7 +10,7 @@ import { hasLevel } from "@/lib/permissions"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 
-const say = frenchAnswers("accountAnswers")
+const say = serverTexts("accountAnswers")
 
 /**
  * Withdraws an assistant's access (#1742, lot 2): deletes the grant, its codes and tokens, so the

@@ -11,6 +11,7 @@
  * day it starts; continuity is measured on absolute time, across midnight. Parallel shifts (#986)
  * count their common time once. Pure.
  */
+import { clockText } from "@/i18n/clock"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
 import { unionLength } from "./interval-union"
@@ -89,8 +90,7 @@ export function workloadWarnings(shifts: WorkloadShift[], timeZone: string, limi
 /** « 17 h 30 », from the « 17:30 » of a shift. */
 export const clockOf = (t: string) => {
   const [h, m] = t.split(":")
-  const hour = ((Number.parseInt(h, 10) % 24) + 24) % 24
-  return m === "00" ? `${hour} h` : `${hour} h ${m}`
+  return clockText(Number.parseInt(h, 10), Number(m), { spaced: true })
 }
 
 /** Registrations grouped per volunteer, for the organiser's views: volunteer id → warnings. */

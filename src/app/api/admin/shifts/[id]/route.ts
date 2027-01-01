@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NOTIFIED_COMMITTED_STATUSES } from "@/lib/registration-capacity"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -13,7 +13,7 @@ import { ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { SHIFT_BEFORE_UPDATE_INCLUDE, shiftUpdateProblem, shiftUpdateSchema as schema, updateShiftInTx, type ShiftBeforeUpdate } from "@/lib/shift-update"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 /** A field sent unchanged (the timeline sends the label with every edit). */
 function sameValue(next: unknown, stored: unknown): boolean {

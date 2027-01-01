@@ -1,0 +1,56 @@
+{
+  "title": "Duplicate the event",
+  "intro": "Start from “{title}” for a new edition: choose the dates and what comes along. Sign-ups are never copied.",
+  "error": "The copy could not be created. Try again.",
+  "done": "Copy created, opening the event.",
+  "offline": "Could not connect. Check your network and try again.",
+  "form": {
+    "title": "Title of the copy",
+    "titleMissing": "Enter a title.",
+    "start": "First day of the copy",
+    "startHint": "All the dates (end, shifts, shows) move by the same number of days. The original starts on {day}.",
+    "startMissing": "Enter a date.",
+    "copied": "What is copied",
+    "summary": "What you are about to create",
+    "creating": "Creating…",
+    "create": "Create the copy",
+    "after": "The copy then opens, as a draft."
+  },
+  "choice": {
+    "shifts": {
+      "label": "The shifts",
+      "hint": "{count} {count, plural, one {shift} other {shifts}}, with their roles, times, places, waiting lists and practical information. Open again, without sign-ups."
+    },
+    "settings": {
+      "label": "The messages and sign-up settings",
+      "hint": "Public instructions, confirmation message, reminders, phone required, contact on the day, programme of shows."
+    },
+    "pages": {
+      "label": "The custom pages",
+      "hint": "{count, plural, =0 {No page on the original event.} one {{count} page.} other {{count} pages.}}"
+    },
+    "leaders": {
+      "label": "The sector leaders",
+      "follow": "{count} {count, plural, one {leader} other {leaders}}: each receives an email straight away with their link for the copy.",
+      "othersInactive": "{count, plural, one {1 other, of a role or sector that is no longer active, is not copied.} other {{count} others, of roles or sectors that are no longer active, are not copied.}}",
+      "othersCancelled": "{count, plural, one {1 other, of a role whose shifts are all cancelled, is not copied.} other {{count} others, of roles whose shifts are all cancelled, are not copied.}}",
+      "noneInactive": "{count, plural, one {No leader copied: 1 leader, of a role or sector that is no longer active, is not copied.} other {No leader copied: {count} leaders, of roles or sectors that are no longer active, are not copied.}}",
+      "noneCancelled": "{count, plural, one {No leader copied: 1 leader, of a role whose shifts are all cancelled, is not copied.} other {No leader copied: {count} leaders, of roles whose shifts are all cancelled, are not copied.}}",
+      "none": "No leader on the original event."
+    }
+  },
+  "summary": {
+    "shifts": "{count} {count, plural, one {shift copied} other {shifts copied}}, open again and without sign-ups.",
+    "noShift": "No shift: the copy starts empty.",
+    "moved": "All the dates moved by {offset} {count, plural, one {day} other {days}}.",
+    "sameDates": "Same dates as the original.",
+    "pages": "{count} {count, plural, one {custom page copied} other {custom pages copied}}.",
+    "leaders": "{count} {count, plural, one {sector leader copied} other {sector leaders copied}}: each receives an email with their link for the copy.",
+    "noLeaderActive": "No leader copied: their role or sector is no longer active.",
+    "noLeaderCancelled": "No sector leader copied: all the shifts of their role are cancelled.",
+    "settings": "Messages and sign-up settings copied.",
+    "settingsReset": "Messages and sign-up settings reset.",
+    "never": "Sign-ups and milestones are never copied. The copy is a draft.",
+    "updated": "Summary updated: {lines}"
+  }
+}

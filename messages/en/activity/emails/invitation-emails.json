@@ -1,0 +1,22 @@
+{
+  "member": {
+    "subject": "[{organizationName}] Invitation: {eventTitle}",
+    "lead": "Here is an invitation from {organizationName}: <strong>{eventTitle}</strong>.",
+    "signUp": "See the available sessions and sign up here:",
+    "button": "See the sessions and sign up",
+    "bye": "See you very soon!",
+    "preheader": "An invitation from {organizationName}: sign up in one click."
+  },
+  "openShifts": {
+    "subject": "{eventTitle}: there are places left",
+    "lead": "{count, plural, one {There are places left on one {eventTitle} session, and we thought of you. If it suits you, sign up with the link below.} other {There are places left on a few {eventTitle} sessions, and we thought of you. If one of them suits you, sign up with the link below.}}",
+    "shifts": "{count, plural, one {The session with places left:} other {The sessions with places left:}}",
+    "take": "I'll take this session",
+    "takeOne": "I'll take this session ({shift})",
+    "takeText": "I'll take this session: {url}",
+    "allText": "All the sessions: {url}",
+    "all": "See all the sessions",
+    "choose": "Choose my session",
+    "thanks": "See you soon!"
+  }
+}

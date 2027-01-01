@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { retryOutboxRow } from "@/lib/outbox-data"
@@ -10,7 +10,7 @@ import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import { logOrgEvent } from "@/lib/org-log"
 import { adminActor } from "@/lib/event-log"
 
-const say = frenchAnswers("settingsAnswers")
+const say = serverTexts("settingsAnswers")
 
 /** Re-queues a permanently failed notification of the organization (#382) and delivers it after the response. */
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {

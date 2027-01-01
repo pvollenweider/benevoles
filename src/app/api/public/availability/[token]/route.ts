@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
@@ -15,13 +15,13 @@ import { logEvent } from "@/lib/event-log"
 import { availabilitySubmissionSchema } from "@/lib/event-availability"
 import { saveAvailabilityAnswers } from "@/lib/event-availability-data"
 import { availabilityLinkView, resolveAvailabilityLink } from "@/lib/event-availability-server"
-import { frenchCollection, submissionAnswer } from "@/lib/availability-answer"
+import { collectionTexts, submissionAnswer } from "@/lib/availability-answer"
 import { queueAvailabilityChangeNotifications } from "@/lib/availability-change-notifications"
 import { randomUUID } from "node:crypto"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import { reportError } from "@/lib/report-error"
 
-const replies = frenchAnswers("replies")
+const replies = serverTexts("replies")
 
 /**
  * The link « Indiquer mes disponibilités » (#1146): GET reads the person's own answer, PUT saves the
@@ -40,7 +40,7 @@ const tooMany = () => json({ error: replies("tooMany") }, 429)
  * link, and nothing about the link. No address here (the organisation's reply address is shown only
  * behind a valid link); the email that carried the link can be answered.
  */
-const notFound = (site: { name: string } | null) => json({ error: frenchCollection("refused.linkNotFound"), code: "not_found", ...(site ? { organizationName: site.name } : {}) }, 404)
+const notFound = (site: { name: string } | null) => json({ error: collectionTexts("refused.linkNotFound"), code: "not_found", ...(site ? { organizationName: site.name } : {}) }, 404)
 
 async function open(req: Request, token: string, use: "availabilityLink" | "availabilityAnswer") {
   // The site's organisation (#541): the header comes from the proxy alone.

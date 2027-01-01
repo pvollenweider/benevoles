@@ -3,16 +3,16 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { workloadProtectionOffered, WORKLOAD_NOT_OFFERED } from "@/lib/workload-policy-data"
 import { placeName, placeNameTaken, PLACE_NAME_MAX } from "@/lib/places"
-import { frenchPlaces } from "@/lib/places-answer"
+import { placesTexts } from "@/lib/places-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * One place (#1171, lot 2): rename, archive, restore. Never deleted. An archived place stays on
@@ -25,7 +25,7 @@ const PLACE_SELECT = { id: true, name: true, displayOrder: true, archivedAt: tru
 const patchSchema = z.object({
   name: z.string().optional(),
   archived: z.boolean().optional(),
-}).refine((d) => d.name !== undefined || d.archived !== undefined, { message: common("nothingToChange") })
+}).refine((d) => d.name !== undefined || d.archived !== undefined, { error: () => common("nothingToChange") })
 
 const isUniqueViolation = (e: unknown) => (e as { code?: string } | null)?.code === "P2002"
 
@@ -42,15 +42,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, workloadProtectionEnabled: true } })
   if (!event) return notFoundResponse()
-  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED }, { status: 403 })
+  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED() }, { status: 403 })
   const places = await db.eventPlace.findMany({ where: { eventId: id }, select: PLACE_SELECT })
   const place = places.find((p) => p.id === placeId)
-  if (!place) return notFoundResponse(frenchPlaces("refused.notFound"))
+  if (!place) return notFoundResponse(placesTexts("refused.notFound"))
 
   const nextName = name ?? place.name
   const archived = parsed.data.archived ?? !!place.archivedAt
   if (!archived && (name !== undefined || place.archivedAt) && placeNameTaken(places, nextName, place.id)) {
-    return NextResponse.json({ error: frenchPlaces("refused.nameTaken"), field: "name" }, { status: 409 })
+    return NextResponse.json({ error: placesTexts("refused.nameTaken"), field: "name" }, { status: 409 })
   }
   let saved
   try {
@@ -60,7 +60,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       select: PLACE_SELECT,
     })
   } catch (e) {
-    if (isUniqueViolation(e)) return NextResponse.json({ error: frenchPlaces("refused.nameTaken"), field: "name" }, { status: 409 })
+    if (isUniqueViolation(e)) return NextResponse.json({ error: placesTexts("refused.nameTaken"), field: "name" }, { status: 409 })
     throw e
   }
 

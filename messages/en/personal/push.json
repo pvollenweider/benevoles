@@ -1,0 +1,17 @@
+{
+  "button": "Get push reminders",
+  "loading": "Turning on…",
+  "subscribed": "Push reminders are on",
+  "denied": "Notifications are blocked in your browser settings.",
+  "unavailable": "Push reminders are not available right now.",
+  "failed": "Reminders could not be turned on. Please try again in a moment.",
+  "install": {
+    "title": "Get reminders on iPhone or iPad",
+    "intro": "First, add this page to your home screen:",
+    "steps": {
+      "share": "Tap the Share button: a square with an arrow pointing up. If you can't see it, tap the “…” button (three dots) first.",
+      "add": "Choose “Add to Home Screen”, then “Add”.",
+      "open": "Open the page with the new icon, then tap “Get push reminders”."
+    }
+  }
+}

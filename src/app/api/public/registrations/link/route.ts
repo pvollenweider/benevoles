@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { currentLocale } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 import { z } from "zod"
@@ -22,7 +23,7 @@ import { refusedResponse } from "@/lib/route-replies"
  * or the per-address cap (src/lib/notifications/send-limits.ts) sends nothing, silently. The
  * personal link is not replaced by a request, so the last one received keeps working.
  */
-const SENT = frenchAnswers("linkRequest")("sent")
+const SENT = serverTexts("linkRequest")("sent")
 
 // Stricter than the form's own check, which says itself that an address is incomplete: what is
 // refused here is mostly an accent before the @.
@@ -75,6 +76,7 @@ async function handle(req: Request): Promise<Response> {
       if (link) {
         await sendOrgLinkNow({
           kind: "org_personal_link",
+          locale: currentLocale(),
           volunteer: { id: reg.volunteerId, ...reg.volunteer },
           organization: { id: reg.event.organization.id, name: reg.event.organization.name, slug: reg.event.organization.slug },
           link,

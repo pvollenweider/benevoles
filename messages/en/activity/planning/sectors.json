@@ -1,0 +1,52 @@
+{
+  "archive": {
+    "doneWithPostes": "Sector “{name}” archived; {count, plural, one {{count} activity moves} other {{count} activities move}} to “Other activities”."
+  },
+  "restore": {
+    "done": "Sector “{name}” restored, without any activity."
+  },
+  "intro": "A sector groups several activities, for example “Car park” for “North car park” and “Town hall car park”. Create your sectors, then add the activities in each of them. The timeline and the PDF arrange them by sector. Participants do not see the sectors.",
+  "list": "Activities by sector",
+  "orderHint": "The arrows of a sector save the order of the sectors straight away. Those of an activity move it within its sector; then save the order of the activities. “Move…” changes an activity's sector. Participants do not see the sectors.",
+  "noPoste": "No activity for now.",
+  "addPoste": "Add an activity in “{name}”",
+  "others": "Other activities",
+  "othersOption": "Other activities (no sector)",
+  "postes": "{count, plural, one {{count} activity} other {{count} activities}}",
+  "manage": {
+    "postes": "Manage activities",
+    "sectors": "Manage sectors and activities"
+  },
+  "notices": {
+    "existingPostes": "Your existing activities stay in “Other activities”. Use “Move…” to put them in your sectors."
+  },
+  "option": {
+    "label": "Organise activities by sectors",
+    "hint": "A sector groups several activities, for example “Car park” for “North car park” and “Town hall car park”. Sectors are for the organisation: participants do not see them, unless you choose to group the sessions by sector on the sign-up page.",
+    "groupLabel": "Group the sessions by sector on the sign-up page",
+    "groupHint": "Participants then see the names of your sectors, as headings above their activities. Turned off, the sign-up page stays without sectors."
+  },
+  "filter": {
+    "caption": {
+      "others": "Sector: Other activities"
+    },
+    "documents": {
+      "others": "Documents limited to “Other activities”."
+    },
+    "found": {
+      "registrations": {
+        "others": "{count, plural, =0 {No sign-up} one {{count} sign-up} other {{count} sign-ups}} in “Other activities”."
+      },
+      "shifts": {
+        "all": "{count, plural, =0 {No session} one {{count} session} other {{count} sessions}}, all sectors.",
+        "sector": "{count, plural, =0 {No session} one {{count} session} other {{count} sessions}} in the sector “{sector}”.",
+        "others": "{count, plural, =0 {No session} one {{count} session} other {{count} sessions}} in “Other activities”."
+      },
+      "currentShifts": {
+        "all": "{count, plural, =0 {No current or upcoming session} one {{count} current or upcoming session} other {{count} current or upcoming sessions}}, all sectors.",
+        "sector": "{count, plural, =0 {No current or upcoming session} one {{count} current or upcoming session} other {{count} current or upcoming sessions}} in the sector “{sector}”.",
+        "others": "{count, plural, =0 {No current or upcoming session} one {{count} current or upcoming session} other {{count} current or upcoming sessions}} in “Other activities”."
+      }
+    }
+  }
+}

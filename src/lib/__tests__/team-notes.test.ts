@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchTimes } from "../spoken-time-answer"
+import { timesTexts } from "../spoken-time-answer"
 import { describe, expect, it } from "vitest"
 import { cleanTeamNote, groupTeamNotes, newestNotes, noteMessage, noteMessageHref, TEAM_NOTE_MAX, teamNoteProblem, teamNoteRoles, teamNoteWhen, type TeamNoteShift } from "@/lib/team-notes"
 import { textsOf } from "@/i18n/testing"
@@ -52,7 +52,7 @@ describe("the text of a note", () => {
 it("groups the organisers' notes by poste and dates them in the organisation's zone", () => {
   const n = (id: string, roleName: string) => ({ id, roleName, text: "x", author: "Léa", createdAt: "2027-01-05T13:05:00Z", byOrganisation: false })
   expect(groupTeamNotes([n("1", "Bar"), n("2", "Accueil"), n("3", "Bar")]).map((g) => [g.roleName, g.notes.map((x) => x.id)])).toEqual([["Bar", ["1", "3"]], ["Accueil", ["2"]]])
-  expect(teamNoteWhen(frenchTimes, "2027-01-05T13:05:00Z", TZ)).toBe("mardi 5 janvier à 14h05")
+  expect(teamNoteWhen(timesTexts, "2027-01-05T13:05:00Z", TZ)).toBe("mardi 5 janvier à 14h05")
 })
 
 it("says how the note is signed, or that the first name is not shown", () => {

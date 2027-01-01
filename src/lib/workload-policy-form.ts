@@ -7,6 +7,8 @@
  * Empty stays empty: a missing value is « à compléter », never « sans limite » nor zero, except an
  * empty « heures » next to typed minutes (« 0 h 30 »).
  */
+import { insideSentence } from "@/i18n/current"
+import { clockText } from "@/i18n/clock"
 import { problemText, type ProtectionTexts } from "./workload-policy-texts"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import {
@@ -127,7 +129,7 @@ export function mealDayOptions(horizon: EventHorizon): { date: string; label: st
   const out: { date: string; label: string }[] = []
   for (let i = 0; i < Math.min(horizonDays(horizon), 62); i++) {
     const date = new Date(Date.parse(`${horizon.firstDay}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10)
-    out.push({ date, label: lowerFirstLabel(fmtDay(date)) })
+    out.push({ date, label: insideSentence(fmtDay(date)) })
   }
   return out
 }
@@ -150,7 +152,7 @@ export function benchmarkAnnouncement(t: ProtectionTexts, b: WorkloadBenchmark):
   return t("filled.all", { fields: parts.join(", ") })
 }
 
-const lowerFirstLabel = (s: string) => s.charAt(0).toLocaleLowerCase("fr-FR") + s.slice(1)
+const lowerFirstLabel = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export { WORKLOAD_BENCHMARKS }
 
@@ -226,7 +228,7 @@ export function problemsByField(t: ProtectionTexts, problems: PolicyProblem[]): 
 
 const clock = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number)
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`
+  return clockText(h, m, { spaced: true })
 }
 
 /** What will be enforced, in plain words, once every value is valid; empty otherwise. */
@@ -283,6 +285,6 @@ export function offDayExample(t: ProtectionTexts, form: PolicyFormState, horizon
   if (!/^\d{1,3}$/.test(typed)) return null
   const period = Number(typed)
   const days = horizonDays(horizon)
-  const said = { days, period, from: lowerFirstLabel(fmtDay(horizon.firstDay)), until: lowerFirstLabel(fmtDay(horizon.lastDay)) }
+  const said = { days, period, from: insideSentence(fmtDay(horizon.firstDay)), until: insideSentence(fmtDay(horizon.lastDay)) }
   return t(period > days ? "example.tooLong" : "example.checked", said)
 }

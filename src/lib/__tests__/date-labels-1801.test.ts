@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { answerDay } from "../shift-declines"
 import { shiftDeclineUnavailableMessage } from "../shift-decline-answer"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { defaultPeriod } from "../volunteer-hours"
 import { recurrenceIssue, RECURRENCE_MAX_DAYS, type RecurrenceInput } from "../shift-recurrence"
 import { buildIcs, type IcsShift } from "../ics"
@@ -42,7 +42,7 @@ describe("the downloaded calendar file", () => {
       registrationId: "reg-1", eventTitle: "Fête", roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "18:00", endTime: "23:00",
       url: "https://org.benevol.app/my/tok", details: ["x".repeat(2000)],
     }
-    const ics = buildIcs([shift], { timeZone: "Europe/Zurich", now: new Date("2026-06-01T00:00:00Z"), note: frenchAnswers("volunteerAnswers")("calendar.downloadNote") }).replace(/\r\n /g, "")
+    const ics = buildIcs([shift], { timeZone: "Europe/Zurich", now: new Date("2026-06-01T00:00:00Z"), note: serverTexts("volunteerAnswers")("calendar.downloadNote") }).replace(/\r\n /g, "")
     const description = ics.split("\r\n").find((l) => l.startsWith("DESCRIPTION:"))!
     // The fixed note closes the description whole (commas escaped as ICS asks).
     expect(description.endsWith("Si un horaire change\\, tu recevras un email : télécharge à nouveau le fichier.")).toBe(true)

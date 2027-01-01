@@ -1,0 +1,44 @@
+{
+  "assistantsBeta": "AI assistants are in beta: join the beta in Settings to turn them on.",
+  "templateLimit": "{max} templates at most: delete one before creating another.",
+  "templateNotFound": "Template not found",
+  "emailRetry": "This email cannot be sent again: it was not found, has not failed, or was replaced by a more recent sending of the same email.",
+  "testEmail": {
+    "noAddress": "Your account has no email address.",
+    "tooMany": "Five test emails per hour at most. Try again later.",
+    "event": "Test email — {organisation}",
+    "subject": "Test email",
+    "message": "This email checks sending from {organisation}.\n\nIf you reply to it, the reply goes to: {replyTo}.\n\nNothing else to do.",
+    "yourOrganisation": "your organisation",
+    "defaultReply": "the platform's default address"
+  },
+  "name": "Invalid name (2–100 characters).",
+  "slug": {
+    "invalid": "Invalid address name (2–40 characters, lower-case letters/numbers/hyphens, no hyphen at the start or end).",
+    "taken": "Another organisation already uses this address name.",
+    "reserved": "This address name is reserved.",
+    "missing": "The address name is missing.",
+    "reservedByService": "This address is reserved by the service. Choose another one."
+  },
+  "charter": "Invalid value for the volunteer agreement.",
+  "word": "Choose “volunteer” or “member”.",
+  "eventKind": "Choose “Volunteering” or “Activity”.",
+  "protected": "Say whether new events start protected.",
+  "title": "Invalid title (2–100 characters, or empty for “Volunteers”).",
+  "timeZone": "Unknown time zone.",
+  "alreadyInTeam": "This address is already in your team, or its invitation is still valid.",
+  "beta": {
+    "choice": "Say whether to turn the beta features on or off.",
+    "nothingOpen": "No beta feature is open for testing at the moment."
+  },
+  "lastOwner": "The organisation must keep at least one active owner. Make someone else an owner first.",
+  "invitePending": "Your space is waiting for approval. You can invite other organisers once it is approved; you will receive an email.",
+  "removeSelf": "You cannot remove yourself.",
+  "template": {
+    "name": "The name is required.",
+    "subject": "The subject is required.",
+    "body": "The message is required.",
+    "category": "Choose a category from the list."
+  },
+  "languages": "English is in beta: it is not open to your organisation for now."
+}

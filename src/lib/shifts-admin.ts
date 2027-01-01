@@ -7,6 +7,7 @@
  * component so it can be tested on its own.
  */
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 
 type ShiftLike = {
@@ -58,7 +59,7 @@ export function normalizeTime(val: string): string {
 
 /** "samedi 1er juin". */
 export function fmtLongDate(iso: string): string {
-  return dateText(new Date(iso + "T00:00:00Z"), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(iso + "T00:00:00Z"), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 const active = <S extends ShiftLike>(shifts: S[]) => shifts.filter((s) => s.status !== "cancelled")

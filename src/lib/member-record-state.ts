@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { RETENTION_DAYS } from "./retention"
@@ -126,5 +127,5 @@ export function activityTitle(t: Texts, subject: string): string {
 
 /** "2026-11-14" → "14 novembre 2026" (a local calendar day, no time zone shift). */
 export function formatRecordDay(iso: string): string {
-  return dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  return dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 }

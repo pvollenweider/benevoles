@@ -1,0 +1,58 @@
+{
+  "loggedOrg": "The action is logged: you will find it in the organisation's activity log.",
+  "noEmail": "No email is sent.",
+  "deactivateMember": {
+    "title": "Deactivate {name}?",
+    "kept": "They disappear from the list of active members and from the filters; their past sign-ups stay.",
+    "undo": "No email is sent. A deactivated member can be reactivated from their record (tick “Include inactive” to find it).",
+    "confirm": "Deactivate"
+  },
+  "deleteMember": {
+    "title": "Delete {name}?",
+    "final": "This cannot be undone: the record cannot be recovered afterwards.",
+    "gone": "These go with it: their invitations, their answers to the events' questions, their notification subscriptions, their email delivery records and the possible duplicates dismissed for them.",
+    "confirm": "Delete"
+  },
+  "deactivateMembers": {
+    "title": "{count, plural, one {Deactivate {count} member?} other {Deactivate {count} members?}}",
+    "lead": "{count, plural, one {This record will be deactivated.} other {{count} records will be deactivated.}}",
+    "kept": "{count, plural, one {They disappear from the list of active members and from the filters; their past sign-ups stay.} other {They disappear from the list of active members and from the filters; their past sign-ups stay.}}",
+    "undo": "{count, plural, one {No email is sent. You can reactivate them by showing inactive members.} other {No email is sent. You can reactivate them by showing inactive members.}}",
+    "confirm": "Deactivate"
+  },
+  "deleteMembers": {
+    "title": "{count, plural, one {Delete {count} member?} other {Delete {count} members?}}",
+    "all": "{count, plural, one {This record will be deleted permanently.} other {{count} records will be deleted permanently.}}",
+    "none": "{count, plural, one {This record will not be deleted: this member has sign-ups.} other {No record will be deleted: the {count} selected members have sign-ups.}}",
+    "some": "{goes, plural, one {{goes} record will be deleted permanently.} other {{goes} records will be deleted permanently.}} {stays, plural, one {{stays} member has sign-ups and will be kept.} other {{stays} members have sign-ups and will be kept.}}",
+    "final": "This cannot be undone: the records cannot be recovered afterwards.",
+    "withRegistrations": "Members who have sign-ups will not be deleted: their sign-ups must stay in the events' history.",
+    "gone": "These go with each record: the person's invitations, their answers to the events' questions, their notification subscriptions, their email delivery records and the possible duplicates dismissed for them.",
+    "confirm": "Delete"
+  },
+  "eraseMember": {
+    "title": "Erase the personal data of {name}?",
+    "lead": "This cannot be undone: nothing can be recovered.",
+    "upcoming": "{count, plural, one {{count} upcoming sign-up still counts in the numbers. Remove it first if the person is not coming.} other {{count} upcoming sign-ups still count in the numbers. Remove them first if the person is not coming.}}",
+    "erased": "Erased:",
+    "kept": "Kept:",
+    "identity": "first and last name: the record will be called “Erased volunteer” and deactivated",
+    "contact": "email and phone number",
+    "birthDate": "date of birth",
+    "notes": "notes, tags and availability",
+    "comments": "comments and phone numbers left with their sign-ups; their personal links will stop working",
+    "invites": "{count, plural, one {{count} invitation (and its “not available” answer, if any)} other {{count} invitations (and their “not available” answers, if any)}}",
+    "declines": "{count, plural, one {{count} “I can't make it” answer for a shift} other {{count} “I can't make it” answers for shifts}}",
+    "answers": "{count, plural, one {{count} answer to the events' questions} other {{count} answers to the events' questions}}",
+    "push": "{count, plural, one {{count} notification subscription} other {{count} notification subscriptions}}",
+    "leaders": "{count, plural, one {{count} appointment as sector leader} other {{count} appointments as sector leader}}",
+    "merged": "{count, plural, one {{count} old record merged into theirs} other {{count} old records merged into theirs}}",
+    "emails": "pending or sent emails about them, and delivery records",
+    "registrations": "{count, plural, one {{count} sign-up (shift, status, attendance), without identity, so that the numbers, hours and history stay right} other {{count} sign-ups (shift, status, attendance), without identity, so that the numbers, hours and history stay right}}",
+    "noRegistration": "no sign-up to keep",
+    "journals": "the activity logs, where they appear as “Erased volunteer”",
+    "certificates": "Volunteering certificates and exports of hours will no longer name them.",
+    "journal": "The organisation's activity log will show that data was erased, without saying whose.",
+    "confirm": "Erase the data"
+  }
+}

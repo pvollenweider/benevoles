@@ -167,7 +167,7 @@ export default function SignupEmailConfirmation({ token, state: initial, details
           {t("deadline", details.deadline)}
         </p>
       )}
-      {error && <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-800 my-4">{"code" in error ? t(`errors.${error.code}`) : <French locale={locale}>{error.french}</French>}</p>}
+      {error && <p role="alert" className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-800 my-4">{"code" in error ? t(`errors.${error.code}`) : error.said}</p>}
       <button type="button" onClick={() => void confirm()} aria-disabled={busy || undefined} className={BUTTON}>
         {t(busy ? "submitting" : "submit")}
       </button>

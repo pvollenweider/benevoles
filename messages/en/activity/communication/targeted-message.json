@@ -1,0 +1,13 @@
+{
+  "audience": {
+    "event": "everyone signed up",
+    "others": "the participants of the “Other activities”",
+    "sector": "the participants of the “{sector}” sector",
+    "role": "the participants of the activity “{poste}”",
+    "shift": "the participants of the session {shift}",
+    "invited": "the people invited without a confirmed session"
+  },
+  "skip": {
+    "shiftGone": "the chosen session was deleted or cancelled"
+  }
+}

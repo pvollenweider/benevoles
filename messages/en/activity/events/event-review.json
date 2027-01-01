@@ -1,0 +1,37 @@
+{
+  "published": "The event is published: participants can sign up.",
+  "preview": {
+    "title": "See what participants will see",
+    "text": "<link>Preview as a participant</link>: the sign-up page as they will see it, and the confirmation email they would receive, without saving anything."
+  },
+  "point": {
+    "shifts": "{shifts} {shifts, plural, one {session} other {sessions}}, {roles} {roles, plural, one {activity} other {activities}}, {capacity} {capacity, plural, one {place} other {places}}",
+    "noShift": "No session",
+    "noShiftHint": "Participants would have nothing to choose.",
+    "leadersHint": "One person per activity who receives the sign-ups of their team.",
+    "practical": {
+      "ok": "Place and contact given for every session",
+      "neither": "{count} {count, plural, one {session} other {sessions}} without a place or a contact",
+      "noContact": "{count} {count, plural, one {session} other {sessions}} without a contact",
+      "noPlace": "{count} {count, plural, one {session} other {sessions}} without a meeting place",
+      "either": "{count} {count, plural, one {session} other {sessions}} missing a place or a contact",
+      "hint": "The place and the person to contact are in the confirmation email, the reminders and the participants' “My sign-ups” page.",
+      "contactHint": "The place and the person to contact are in the confirmation email, the reminders and the participants' “My sign-ups” page. A contact on the day, in the event's settings, is used for all the sessions without a contact."
+    },
+    "registration": {
+      "closedHint": "Participants see the schedule but cannot sign up.",
+      "closedDraftHint": "Once the event is published, participants will see the schedule without being able to sign up."
+    },
+    "reminders": {
+      "orgOffHint": "Participants receive no reminder before their sessions."
+    },
+    "coverage": {
+      "action": "See the incomplete sessions",
+      "full": "{active} {active, plural, one {place filled} other {places filled}} out of {capacity}, no incomplete session",
+      "incomplete": "{active} {active, plural, one {place filled} other {places filled}} out of {capacity}, {incomplete} {incomplete, plural, one {incomplete session} other {incomplete sessions}}"
+    }
+  },
+  "roster": {
+    "on": "“Who is signed up” is on: tell your participants."
+  }
+}

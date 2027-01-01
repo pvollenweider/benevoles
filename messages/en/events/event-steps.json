@@ -1,0 +1,29 @@
+{
+  "stage": {
+    "draft": "Draft",
+    "ready": "Ready to publish",
+    "published": "Published",
+    "finished": "Finished",
+    "archived": "Archived"
+  },
+  "needs": {
+    "shifts": "No shift: <link>add at least one shift</link> to be able to publish.",
+    "confirmation": "Optional: the sign-up page has no confirmation message. <link>Add a confirmation message</link>",
+    "invite": "No member invited for now: <link>invite members</link>, each receives their link by email.",
+    "inviteMore": "{count} {count, plural, one {member invited} other {members invited}}. <link>Invite more members</link>",
+    "archive": "The event is over: archive it to close it (“Archive it” in “To deal with”, or “More actions” at the top, then Archive)."
+  },
+  "means": {
+    "draft": "Volunteers cannot see it, nobody can sign up.",
+    "noReminder": "No reminder is sent.",
+    "ready": "Volunteers still cannot see it: publish to open sign-ups.",
+    "listed": "Visible on the organisation's public page, sign-ups open.",
+    "unlisted": "Only reachable with its link (unlisted), sign-ups open.",
+    "remindersOn": "Reminders are sent before each shift.",
+    "remindersOff": "Reminders are turned off.",
+    "finished": "Volunteers can still see it until it is archived.",
+    "deleteLater": "It can only be permanently deleted once archived.",
+    "archived": "Volunteers cannot see it, sign-ups closed, no reminder.",
+    "delete": "It can be permanently deleted, at the bottom of its settings."
+  }
+}

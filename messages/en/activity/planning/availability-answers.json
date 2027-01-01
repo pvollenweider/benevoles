@@ -1,0 +1,6 @@
+{
+  "ack": {
+    "absent": "{name} said they are away {count, plural, =1 {on the day of this session} other {during {count} of these sessions}}: tick the confirmation to {via, select, accept {accept their request} restore {restore their sign-up} swap {approve the swap} publish {publish the assignment} other {add them}} anyway. {via, select, accept {The request was not accepted.} restore {Nothing was restored.} swap {The swap was not made.} publish {Nothing was published.} other {Nothing was added.}}",
+    "outside": "{name} said they are not available during {count, plural, =1 {part of this session} other {{count} of these sessions}}: tick the confirmation to {via, select, accept {accept their request} restore {restore their sign-up} swap {approve the swap} publish {publish the assignment} other {add them}} anyway. {via, select, accept {The request was not accepted.} restore {Nothing was restored.} swap {The swap was not made.} publish {Nothing was published.} other {Nothing was added.}}"
+  }
+}

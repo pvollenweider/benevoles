@@ -29,7 +29,7 @@ const asQuestions = (rows: MyAnswerRow[]): Question[] => rows.map((r) => ({ id: 
 
 /**
  * The answers the server refused, in this page's words: `refusal` gives each problem in the order of
- * `questionErrors`; without it (an older server), the server's own sentence, in French.
+ * `questionErrors`; without it (an older server), the server's own sentence.
  */
 function refusedBy(body: { questionErrors?: unknown; refusal?: { answers?: { question: string; problem: AnswerProblem }[] } }, say: (question: string, problem: AnswerProblem) => string): { questionId: string; message: string }[] {
   if (!Array.isArray(body.questionErrors)) return []
@@ -71,6 +71,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
   const t = useTranslations("myAnswers")
   const tReplies = useTranslations("replies")
   const tErrors = useTranslations("signupErrors")
+  const tBrief = useTranslations("missionBrief")
   /** On what the association wrote: the questions and their choices. */
   const ownLang = frenchLang(useLocale())
   const [rows, setRows] = useState(initialRows)
@@ -83,8 +84,6 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
   const [failure, setFailure] = useState("")
-  /** The failure is the server's sentence (« Trop de tentatives »), in French. */
-  const [frenchFailure, setFrenchFailure] = useState(false)
   // Focus to move once React has committed the render it goes with; `after` runs once it moved.
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; after?: () => void } | null>(null)
   useLayoutEffect(() => {
@@ -111,8 +110,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
     setFocusRequest({ candidates: [() => document.getElementById(EDIT_BUTTON_ID)], after })
   }
 
-  function fail(text: string, french = false) {
-    setFrenchFailure(french)
+  function fail(text: string) {
     announce(setFailure, text)
   }
 
@@ -174,7 +172,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
     // Rate limit, link or organisation no longer available: the server says why. Network, server
     // error: the card's own sentence. The typed answers stay.
     const said = [403, 404, 429].includes(statusCode) ? replyText(body, tReplies) : null
-    if (said) fail(said.text, said.french)
+    if (said) fail(said.text)
     else fail(t("failed"))
   }
 
@@ -186,7 +184,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
       </p>
       {contactEmail && (
         <p>
-          {t.rich("contact", { team, link: (chunks) => <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{chunks}</a> })}
+          {t.rich("contact", { team, link: (chunks) => <a href={orgContactHref(contactEmail, tBrief("mailSubject", { event: eventTitle }))} className={linkCls}>{chunks}</a> })}
         </p>
       )}
     </div>
@@ -205,7 +203,7 @@ export default function MyAnswersCard({ rows: initialRows, kept = [], edit: init
           <p id={FORM_TITLE_ID} className="sr-only">{t("edit")}</p>
           <SignupQuestions questions={asQuestions(rows)} answers={answers} onChange={(id, v) => { if (!saving) setAnswers((a) => ({ ...a, [id]: v })) }} errors={errors} clearable />
           {/* Always mounted, so a second identical failure is voiced again (announce). */}
-          <p role="alert" lang={failure && frenchFailure ? ownLang : undefined} className={failure ? "text-sm text-red-700" : "sr-only"}>{failure}</p>
+          <p role="alert" className={failure ? "text-sm text-red-700" : "sr-only"}>{failure}</p>
           <div className="flex flex-wrap gap-2">
             <button
               id={`${FORM_ID}-submit`}

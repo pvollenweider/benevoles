@@ -19,7 +19,7 @@ describe("ReadBeforeLinks (#1324)", () => {
 
   it("puts the whole sentence in the link, so it reads out of its context", () => {
     render(<ReadBeforeLinks pages={[caisse]} label="À lire avant ton créneau" />)
-    const link = screen.getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })
+    const link = screen.getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })
     expect(link).toHaveAttribute("href", caisse.url)
     expect(link).not.toHaveAttribute("target")
     expect(screen.queryByRole("list")).not.toBeInTheDocument()
@@ -28,7 +28,7 @@ describe("ReadBeforeLinks (#1324)", () => {
   it("lists several pages, one link each", () => {
     render(<ReadBeforeLinks pages={[caisse, parking]} label="À lire avant ton créneau" />)
     expect(screen.getAllByRole("listitem")).toHaveLength(2)
-    expect(screen.getByRole("link", { name: "À lire avant ton créneau : Plan du parking" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "À lire avant ton créneau : Plan du parking" })).toBeInTheDocument()
   })
 
   it("uses the page's title alone under a heading that already names the block (leaders)", () => {

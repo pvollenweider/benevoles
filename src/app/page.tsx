@@ -1,5 +1,7 @@
+import { eventMessages } from "@/i18n/event-messages"
+import { eventKindOf } from "@/lib/event-kind"
 import { registrantWordOf } from "@/lib/registrant-word"
-import { orgHomeInvite, orgHomeTitle, placesLeft } from "@/lib/share-sentences"
+import { orgHomeInvite, orgHomeTitle, orgHomeWords, placesLeft } from "@/lib/share-sentences"
 import Link from "next/link"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
@@ -35,8 +37,6 @@ import HomeSignupVideo from "@/components/public/HomeSignupVideo"
 
 export const dynamic = "force-dynamic"
 
-const DEFAULT_TITLE = orgHomeTitle("benevole")
-
 // The browser bar takes the hero's colour on the apex home only: organisation pages have their
 // own header colour.
 export async function generateViewport(): Promise<Viewport> {
@@ -71,8 +71,9 @@ export default async function HomePage() {
 
   let orgSlug = rawOrgSlug
   let orgName: string | null = null
-  let orgTitle = DEFAULT_TITLE
+  let orgTitle = orgHomeTitle("benevole")
   let orgInvite = orgHomeInvite()
+  let orgKind: string | null = null
   let orgLogo: OrgLogo | null = null
   if (rawOrgSlug) {
     const resolved = await resolveOrgSlug(rawOrgSlug)
@@ -85,6 +86,7 @@ export default async function HomePage() {
       orgName = resolved.org.name
       orgTitle = resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord), resolved.org.eventKindDefault)
       orgInvite = orgHomeInvite(resolved.org.eventKindDefault)
+      orgKind = resolved.org.eventKindDefault
       // The organization's logo (#300): its metadata only, the image comes from its own URL.
       const logo = await prisma.organizationLogo.findUnique({ where: { organizationId: resolved.org.id }, ...ORG_LOGO_SELECT })
       orgLogo = orgLogoOf(resolved.org.id, logo)
@@ -109,6 +111,8 @@ export default async function HomePage() {
     },
     orderBy: { startDate: "asc" },
   })
+
+  const { footer } = await eventMessages(eventKindOf(orgKind))
 
   const enriched = events.map((event) => {
     // Roles assigned by the organisation only (#1145) are not counted: no total reveals them.
@@ -138,8 +142,8 @@ export default async function HomePage() {
       <div className="max-w-2xl mx-auto px-4 py-8">
         {enriched.length === 0 ? (
           <div className="text-center py-16 text-gray-500">
-            <p className="text-lg">Aucun événement en cours.</p>
-            <p className="text-sm mt-2">Revenez bientôt !</p>
+            <p className="text-lg">{orgHomeWords("noEvent")}</p>
+            <p className="text-sm mt-2">{orgHomeWords("comeBack")}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -166,11 +170,11 @@ export default async function HomePage() {
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                        Complet
+                        {orgHomeWords("full")}
                       </span>
                     )}
                   </div>
-                  <span className="text-blue-600 text-sm font-medium">Voir les créneaux →</span>
+                  <span className="text-blue-600 text-sm font-medium">{orgHomeWords("seeShifts", event.kind)} →</span>
                 </div>
               </Link>
             ))}
@@ -179,7 +183,7 @@ export default async function HomePage() {
       </div>
     </main>
     {/* After </main>: a footer inside main loses its contentinfo role. */}
-    <div className="px-4"><PublicFooter site={orgPageFooterSite()} /></div>
+    <div className="px-4"><PublicFooter site={orgPageFooterSite()} texts={footer} /></div>
     </>
   )
 }

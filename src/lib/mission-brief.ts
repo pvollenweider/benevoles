@@ -49,9 +49,9 @@ export type MissionBrief = {
 
 const clean = (v: string | null | undefined) => (v ?? "").trim()
 
-/** The « Contacter … » mail link, the event named in the subject. */
-export function orgContactHref(email: string, eventTitle: string): string {
-  return `mailto:${email}?subject=${encodeURIComponent(`Question sur mon inscription : ${eventTitle}`)}`
+/** The « Contacter … » mail link, the event named in the subject (`missionBrief.mailSubject`). */
+export function orgContactHref(email: string, subject: string): string {
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}`
 }
 
 /**

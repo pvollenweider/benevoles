@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // The account and its grant are written together; both were checked against the caller's event
@@ -15,12 +16,12 @@ import { enqueueNotifications, deliverAfterResponse } from "@/lib/notifications/
 import { hashToken } from "@/lib/token-hash"
 import { apexBaseUrl } from "@/lib/urls"
 import { NEVER_ACTIVATED_WHERE } from "@/lib/admin-invitation"
-import { FRONT_DESK_INVITES_PER_DAY, formatFrontDeskDay, frontDeskInviteDedupeKey, isGrantLive } from "@/lib/front-desk-access"
+import { FRONT_DESK_INVITES_PER_DAY, frontDeskInviteDedupeKey, isGrantLive } from "@/lib/front-desk-access"
 import { rateLimit } from "@/lib/rate-limit"
 import { orgTimeZone } from "@/lib/time-zone"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("registrationAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("registrationAnswers")
 
 export const dynamic = "force-dynamic"
 
@@ -86,9 +87,6 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const setupTokenExpiresAt = new Date(now.getTime() + SETUP_TOKEN_MS)
   const inviteUrl = `${apexBaseUrl()}/admin/accept-invite?token=${setupToken}`
   const organizationName = access.event.organization?.name ?? ""
-  const eventDates = formatFrontDeskDay(access.event.startDate) === formatFrontDeskDay(access.event.endDate)
-    ? say("frontDesk.day", { day: formatFrontDeskDay(access.event.startDate) })
-    : say("frontDesk.days", { start: formatFrontDeskDay(access.event.startDate), end: formatFrontDeskDay(access.event.endDate) })
 
   const outboxIds = await prisma.$transaction(async (tx) => {
     // Conditional on the never-activated state in the write itself (#1142): if the person
@@ -110,8 +108,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         adminName: access.adminUser!.name,
         organizationName,
         eventTitle: access.event!.title,
-        eventDates,
-        untilLabel: formatFrontDeskDay(access.event!.endDate),
+        ...spoken({ eventDates: ["frontDeskDates", access.event!.startDate, access.event!.endDate], untilLabel: ["frontDeskDay", access.event!.endDate] }),
         inviterName: guard.session.user?.name?.trim() || say("frontDesk.inviter"),
         inviteUrl,
       },

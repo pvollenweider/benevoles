@@ -9,6 +9,7 @@
  * sending, never sent raw. Pure.
  */
 import type { useTranslations } from "next-intl"
+import { isFrench } from "@/i18n/current"
 
 /** The sentences of messages/fr/communication/message-variables.json. */
 type VariableTexts = ReturnType<typeof useTranslations<"messageVariables">>
@@ -25,10 +26,33 @@ export const VARIABLES = {
 } as const
 export type VariableName = keyof typeof VARIABLES
 
+/**
+ * The same variables in English. Both are understood whatever the language of the screen: an
+ * association can have templates and organisers in two languages.
+ */
+const ENGLISH_VARIABLES: Record<string, VariableName> = {
+  "first name": "prénom",
+  event: "événement",
+  role: "poste",
+  shift: "créneau",
+  activity: "poste",
+  session: "créneau",
+}
+const ENGLISH_NAMES: Record<VariableName, string> = { prénom: "first name", événement: "event", poste: "role", créneau: "shift" }
+
+/** The variables as the screen shows them, in its language: « {prénom} » or « {first name} ». */
+export const shownVariable = (name: VariableName): string => `{${isFrench() ? name : ENGLISH_NAMES[name]}}`
+/** The one shown as an example. */
+export const exampleVariable = (): string => shownVariable("prénom")
+export const shownVariables = (): string[] => (Object.keys(VARIABLES) as VariableName[]).map(shownVariable)
+
 export type VariableContext = { prénom: string; événement: string; poste?: string; créneau?: string }
 
 const TOKEN = /\{\{|\}\}|\{([^{}\n]{1,30})\}/g
-const norm = (v: string) => v.trim().toLocaleLowerCase("fr")
+const norm = (v: string) => {
+  const name = v.trim().toLocaleLowerCase("fr")
+  return Object.hasOwn(ENGLISH_VARIABLES, name) ? ENGLISH_VARIABLES[name] : name
+}
 
 /** Names of the variables used in a text, as written (trimmed). */
 export function variablesIn(text: string): string[] {
@@ -37,10 +61,10 @@ export function variablesIn(text: string): string[] {
   return out
 }
 
-const isKnown = (variable: string) => norm(variable) in VARIABLES
+const isKnown = (variable: string) => Object.hasOwn(VARIABLES, norm(variable))
 
 const unknownText = (t: VariableTexts, variable: string) =>
-  t("problems.unknown", { variable: `{${variable}}`, possible: Object.keys(VARIABLES).map((k) => `{${k}}`).join(", ") })
+  t("problems.unknown", { variable: `{${variable}}`, possible: shownVariables().join(", ") })
 
 /** What is wrong with the variables of a text for this audience; empty when it can be sent. */
 export function templateProblems(t: VariableTexts, text: string, audienceKind: string): string[] {
@@ -48,8 +72,8 @@ export function templateProblems(t: VariableTexts, text: string, audienceKind: s
   for (const v of new Set(variablesIn(text))) {
     const name = norm(v)
     if (!isKnown(v)) problems.push(unknownText(t, v))
-    else if (name === "poste" && audienceKind !== "role" && audienceKind !== "shift") problems.push(t("problems.poste", { variable: "{poste}" }))
-    else if (name === "créneau" && audienceKind !== "shift") problems.push(t("problems.shift", { variable: "{créneau}" }))
+    else if (name === "poste" && audienceKind !== "role" && audienceKind !== "shift") problems.push(t("problems.poste", { variable: shownVariable("poste") }))
+    else if (name === "créneau" && audienceKind !== "shift") problems.push(t("problems.shift", { variable: shownVariable("créneau") }))
   }
   return problems
 }
@@ -60,7 +84,7 @@ export function unknownVariables(t: VariableTexts, text: string): string[] {
 }
 
 /** A library placeholder the organiser has not replaced yet (#1414). */
-const PLACEHOLDER = /\[\s*à\s+compléter/i
+const PLACEHOLDER = /\[\s*(?:à\s+compléter|to\s+fill\s+in)/i
 
 export function hasUnfilledPlaceholder(text: string): boolean {
   return PLACEHOLDER.test(text)
@@ -90,7 +114,7 @@ export function renderVariables(text: string, ctx: VariableContext): string {
 }
 
 /** A fact the organiser still has to fill in, in a library template (#1414). */
-export const PLACEHOLDER_PART = /\[à compléter[^\]]*\]/g
+export const PLACEHOLDER_PART = /\[(?:à compléter|to fill in)[^\]]*\]/g
 
 /** Text split around the `[à compléter : …]` parts, for a React renderer that marks them. */
 export type PlaceholderPart = { text: string; placeholder: boolean }

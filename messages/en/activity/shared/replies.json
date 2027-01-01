@@ -1,0 +1,11 @@
+{
+  "noShiftToAdd": "No confirmed session to add.",
+  "tasksClosed": "You can no longer tick the tasks of this session.",
+  "seriesNotRepeated": "This session does not repeat, or is no longer one of your sessions.",
+  "seriesEnd": "Choose an end date between the first date and the end of the repeated sessions.",
+  "seriesExists": "You are already signed up for every date of this session.",
+  "handoverOwnAddress": "This is your own address: enter the address of the person taking over the session.",
+  "swapUnavailable": "Session swaps are not available for this event.",
+  "swapBusy": "This session is already part of another swap request: withdraw that one first.",
+  "swapOfferNotPossible": "This swap is not possible with this session. Offer another one of yours."
+}

@@ -1,0 +1,13 @@
+{
+  "views": {
+    "confirmed": {
+      "next": "You will get an email with the link to your “My sign-ups” page, where you can manage your sessions."
+    }
+  },
+  "counts": {
+    "waiting": "{count, plural, one {# session on the waiting list.} other {# sessions on the waiting list.}}"
+  },
+  "errors": {
+    "reserved_answer": "This activity is only for people who gave a certain answer to a sign-up question. Change your answer or choose another session, then make a new request."
+  }
+}

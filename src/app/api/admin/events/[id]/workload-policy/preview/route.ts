@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { previewWorkloadPolicy, workloadProtectionOffered, WORKLOAD_NOT_OFFERED } from "@/lib/workload-policy-data"
 import { rateLimit } from "@/lib/rate-limit"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * « Aperçu avant activation » of the workload protection (#1171): the proposed values judged on
@@ -25,7 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!parsed.success) return NextResponse.json({ error: say("workload.values") }, { status: 400 })
   const event = await guard.db.event.findFirst({ where: { id }, select: { id: true, workloadProtectionEnabled: true } })
   if (!event) return notFoundResponse()
-  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED }, { status: 403 })
+  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED() }, { status: 403 })
   // Each preview scans the event's commitments: bounded per organisation.
   const rl = await rateLimit(`org:${guard.organizationId}`, "workload-preview", 120, 60 * 60 * 1000)
   if (!rl.ok) return tooManyRequestsResponse(say("workload.tooManyPreviews"))

@@ -1,0 +1,23 @@
+{
+  "baselineHint": "The log only records the actions made since it was set up. For sessions and sign-ups that already exist, generate an initial state so that the log is not empty.",
+  "replays": {
+    "none": "Nothing to replay for now: no session or sign-up has several entries in the log."
+  },
+  "types": {
+    "Shift": "Session",
+    "ShiftShareLink": "Session link",
+    "ShiftSwap": "Session swap"
+  },
+  "history": {
+    "Shift": "Session history",
+    "ShiftShareLink": "Session link history",
+    "ShiftSwap": "Session swap history"
+  },
+  "actors": {
+    "volunteer": "Participant"
+  },
+  "actions": {
+    "shift": "Sessions",
+    "shiftshare": "Session links"
+  }
+}

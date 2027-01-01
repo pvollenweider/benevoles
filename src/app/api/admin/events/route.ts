@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { civilDateSchema } from "@/lib/civil-date-schema"
 import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
@@ -23,7 +23,7 @@ import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { createEventRecord } from "@/lib/event-create"
 import { adminActor, logEvent } from "@/lib/event-log"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "title").min(1),
@@ -56,7 +56,7 @@ const schema = z.object({
   ...dayContactSchema,
   /** Volunteer self-cancellation deadline (#946): days and hours before each shift, null = until the start. */
   ...cancelDeadlineSchema,
-}).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] }).refine((d) => isOrderedPeriod(d.startDate, d.endDate), { message: common("date.order"), path: ["endDate"] })
+}).refine(isCoordinatePair, { error: () => common("coordinatePair"), path: ["longitude"] }).refine((d) => isOrderedPeriod(d.startDate, d.endDate), { error: () => common("date.order"), path: ["endDate"] })
 
 export async function GET() {
   const guard = await requireOrgSession()

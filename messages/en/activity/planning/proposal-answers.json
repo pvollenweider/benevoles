@@ -1,0 +1,14 @@
+{
+  "config": {
+    "twiceSelected": "A session or a person appears twice in the selection.",
+    "reserveTwice": "A reserve is requested twice on the same session.",
+    "reserveOutside": "A reserve is requested on a session that is not in the selection.",
+    "categoryShift": "A session is in two rotation categories.",
+    "preferAndAvoid": "An activity cannot be both preferred and to avoid for the same person."
+  },
+  "preflight": {
+    "no_availability": "None of the chosen people gave availability that covers a whole session to fill. Collect or complete the availability before generating a proposal.",
+    "nobody_eligible": "None of the chosen people meets the conditions of the sessions to fill (age, tag, sessions already planned, break and workload limits)."
+  },
+  "shiftGone": "A chosen session no longer exists or is cancelled: reload the page."
+}

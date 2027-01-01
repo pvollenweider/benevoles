@@ -6,7 +6,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
-import French from "@/i18n/French"
 import { frenchLang } from "@/i18n/locales"
 import { refusalOf, type Refusal } from "@/i18n/refusal"
 import { type WaitlistOfferPageState, type WaitlistOfferView as View } from "@/lib/waitlist-offer"
@@ -28,7 +27,7 @@ export type WaitlistOfferDetails = {
   requiresApproval: boolean
 }
 
-/** The server's refusals this page has its own text for; any other comes in French, and says so. */
+/** The server's refusals this page has its own text for; any other is the server's sentence. */
 type ErrorCode = "offer_gone" | "offer_expired" | "rate_limited" | "network"
 const ERROR_CODES: readonly ErrorCode[] = ["offer_gone", "offer_expired", "rate_limited"]
 
@@ -50,7 +49,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
   const fr = frenchLang(locale)
   const [view, setView] = useState<View>(state)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<Refusal<ErrorCode> | { said: string } | null>(null)
+  const [error, setError] = useState<Refusal<ErrorCode> | null>(null)
   const [goneMessage, setGoneMessage] = useState<Refusal<ErrorCode> | null>(null)
   const [contactAddress, setContactAddress] = useState(contact)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -93,7 +92,7 @@ export default function WaitlistOfferConfirm({ token, state, details, contact = 
     }
   }
 
-  const refusalText = (r: Refusal<ErrorCode> | { said: string }) => ("said" in r ? r.said : "code" in r ? tError(r.code) : <French locale={locale}>{r.french}</French>)
+  const refusalText = (r: Refusal<ErrorCode>) => ("code" in r ? tError(r.code) : r.said)
 
   const heading = (
     <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 mb-2 outline-none break-words">

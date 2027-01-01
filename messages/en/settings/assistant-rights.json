@@ -1,0 +1,15 @@
+{
+  "scopes": {
+    "read:events": "See your events, their shifts and how full they are",
+    "read:registrations": "See the sign-ups: first name, last name, shift and status",
+    "read:contacts": "See the volunteers' names, emails and phone numbers",
+    "read:answers": "See the volunteers' answers to questions and their comments, with their names",
+    "draft:messages": "Prepare draft messages, which you review and send yourself",
+    "propose:changes": "Suggest events and changes to shifts, sectors and questions, which you review and apply yourself"
+  },
+  "refused": {
+    "client": "The request does not say which assistant is making it.",
+    "unknown": "This assistant could not be identified. It was not given access.",
+    "address": "This assistant's return address is not the one it declared. It was not given access."
+  }
+}

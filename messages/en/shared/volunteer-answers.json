@@ -1,0 +1,48 @@
+{
+  "eventNotFound": "Event not found",
+  "orgNotFound": "Organisation not found",
+  "linkNotFound": "Link not found.",
+  "logoNotFound": "Logo not found",
+  "confirmation": {
+    "unreadable": "This link no longer works. Open the last email you received.",
+    "invalid": "This link is not valid. Make a new request from the event page.",
+    "expired": "This link has expired. Make a new request from the event page.",
+    "replaced": "A newer request has replaced this one. Open the last email you received.",
+    "cancelled": "This request was cancelled. Make a new request from the event page.",
+    "full": "The places in this request are no longer available. Make a new request from the event page."
+  },
+  "calendar": {
+    "unavailable": "Calendar not available.",
+    "notFound": "Calendar not found.",
+    "gone": "This calendar is no longer available: the personal link it came from was replaced or deleted.",
+    "name": "My shifts — {organization}",
+    "feedNote": "This calendar updates itself: a changed time, a cancelled shift or a new one shows up the next time your calendar app refreshes.",
+    "downloadNote": "If a time changes, you will get an email: download the file again."
+  },
+  "video": {
+    "tooMany": "Too many answers.",
+    "invalid": "Invalid answer.",
+    "unknown": "Unknown video.",
+    "updated": "This video has been updated."
+  },
+  "notRecorded": {
+    "duplicate": "you are already signed up or on the waiting list for “{shift}”",
+    "duplicateUnnamed": "you are already signed up or on the waiting list for one of these shifts",
+    "overlap": "the “{shift}” shift overlaps your “{held}” shift",
+    "roleLimit": "this request would go over the limit of {max, plural, one {{max} shift} other {{max} shifts}} for the “{role}” role",
+    "workload": "with these shifts, your schedule would be too heavy or short of breaks"
+  },
+  "withdrawn": {
+    "requested": "Your sign-up request was withdrawn",
+    "waiting": "You left the waiting list",
+    "offered": "You turned down the place you were offered",
+    "other": "Your sign-up was cancelled",
+    "moment": "on {day} at {time}"
+  },
+  "alreadyDeclined": "You already said on {day} that you can't take this shift.",
+  "spaceUnavailable": "This page is not available.",
+  "calendarFile": {
+    "title": "Calendar",
+    "unavailable": "File not available"
+  }
+}

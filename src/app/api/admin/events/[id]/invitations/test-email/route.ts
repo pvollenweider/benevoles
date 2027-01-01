@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { sendMemberInvite } from "@/lib/notification-helpers"
 import { rateLimit } from "@/lib/rate-limit"
 import { INVITE_TEST_LIMIT, INVITE_TEST_RATE_ERROR, INVITE_TEST_WINDOW_MS, inviteTestFailure } from "@/lib/invite-test-email"
 import { z } from "zod"
-import { formatCalendarDay } from "@/lib/utils"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 const schema = z.object({
   email: z.string().email(),
@@ -41,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!event) return notFoundResponse(common("eventUnknownDot"))
 
   const rl = await rateLimit(`org:${organizationId}`, "invitation-test", INVITE_TEST_LIMIT, INVITE_TEST_WINDOW_MS)
-  if (!rl.ok) return tooManyRequestsResponse(INVITE_TEST_RATE_ERROR)
+  if (!rl.ok) return tooManyRequestsResponse(INVITE_TEST_RATE_ERROR())
 
   const result = await sendMemberInvite({
     to: parsed.data.email,
@@ -50,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     registrantWord: event.organization.registrantWord,
     eventKind: event.kind,
     eventTitle: event.title,
-    eventDate: formatCalendarDay(event.startDate),
+    eventDate: event.startDate,
     eventLocation: event.location,
     orgSlug: event.organization.slug,
     eventSlug: event.slug,

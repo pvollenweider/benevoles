@@ -1,0 +1,79 @@
+{
+  "filter": {
+    "none": "Nobody invited matches this filter.",
+    "label": "Filter the people invited by status",
+    "all": "Invited",
+    "registered": "Signed up",
+    "not_available": "Not available",
+    "no_answer": "No answer",
+    "noneShowAll": "Nobody invited matches this filter. <button>See everyone</button>.",
+    "shown": "{filter}: {count} {count, plural, one {person shown} other {people shown}}."
+  },
+  "test": {
+    "address": "Enter a full email address.",
+    "failed": "The test email could not be sent.",
+    "title": "Test the email",
+    "label": "Send a sample invitation email to:",
+    "example": "your@email.com",
+    "send": "Send the test",
+    "sent": "Sent.",
+    "failedShort": "Could not send."
+  },
+  "remind": {
+    "failed": "The reminders could not be started.",
+    "one": "Remind the person without a shift",
+    "nobody": "Remind those without a shift",
+    "several": "Remind the {count} without a shift"
+  },
+  "invite": {
+    "open": "+ Invite members",
+    "failed": "The invitations could not be sent.",
+    "failedKept": "{error} Your selection is kept.",
+    "title": "Invite members",
+    "searchLabel": "Search for a member",
+    "search": "Search…",
+    "byTag": "Filter by tag",
+    "allTags": "All tags",
+    "hideInvited": "Hide those already invited",
+    "counts": "{count} {count, plural, one {member shown} other {members shown}} · {selected} {selected, plural, one {selected} other {selected}}",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "nobody": "No member to invite",
+    "one": "Invite {firstName} {lastName}",
+    "noEmail": "no email",
+    "message": "Message (optional)",
+    "messageHint": "A few words to go with the invitation, added to the email",
+    "cancel": "Cancel",
+    "send": "Send {count} {count, plural, one {invitation} other {invitations}}"
+  },
+  "write": {
+    "one": "Write to the person without a shift",
+    "several": "Write to the {count} without a shift"
+  },
+  "sending": "Sending…",
+  "sendingStatus": "Sending…",
+  "none": "No invitation sent for this event.",
+  "table": {
+    "member": "Member",
+    "tags": "Tags",
+    "invitedOn": "Invited on",
+    "status": "Status",
+    "noEmail": "⚠ no email",
+    "confirmed": "Taking part, confirmed"
+  },
+  "title": "Invitations",
+  "results": {
+    "invited": "{count, plural, one {{count} invited} other {{count} invited}}",
+    "already": "{count, plural, one {{count} already invited} other {{count} already invited}}",
+    "queued": "{count, plural, one {{count} email on its way} other {{count} emails on their way}}",
+    "noEmail": "{count} without an email",
+    "recent": "{count, plural, one {{count} invitation not sent again: the previous one left less than 5 minutes ago, or is still waiting its turn.} other {{count} invitations not sent again: the previous ones left less than 5 minutes ago, or are still waiting their turn.}}",
+    "reminded": "{count, plural, =0 {Nobody was reminded.} one {{count} reminder on its way.} other {{count} reminders on their way.}}",
+    "recentlyReminded": "{count, plural, one {{count} person invited or reminded less than 48 hours ago is not reminded again.} other {{count} people invited or reminded less than 48 hours ago are not reminded again.}}",
+    "notAvailable": "{count, plural, one {{count} person who is not available was not reminded.} other {{count} people who are not available were not reminded.}}"
+  },
+  "remindHint": {
+    "nobody": "{count, plural, one {The person without a shift was invited or reminded less than 48 hours ago: you can remind them after that.} other {The {count} people without a shift were invited or reminded less than 48 hours ago: you can remind them after that.}}",
+    "some": "{count, plural, one {{count} person invited or reminded less than 48 hours ago will not be reminded this time.} other {{count} people invited or reminded less than 48 hours ago will not be reminded this time.}}"
+  }
+}

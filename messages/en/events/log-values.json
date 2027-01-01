@@ -1,0 +1,36 @@
+{
+  "condition": "If the answer to “{question}” is {answers}",
+  "answer": "“{answer}”",
+  "or": " or ",
+  "scope": {
+    "everyone": "all volunteers",
+    "nobody": "no role"
+  },
+  "notice": {
+    "sent": "planned, grouped with whatever else is added in the next few minutes",
+    "no_email": "not sent: no email address",
+    "self": "not sent: signed themselves up",
+    "past": "not sent: shift already started"
+  },
+  "override": {
+    "full": "full, {taken} of {places}",
+    "marked": "marked full, {taken} of {places}",
+    "fullClosed": "full, sign-ups closed, {taken} of {places}",
+    "markedClosed": "marked full, sign-ups closed, {taken} of {places}",
+    "closed": "sign-ups closed, {taken} of {places}"
+  },
+  "workload": {
+    "none": "(none)",
+    "summary": "day from {dayStart}, {continuous} without a {pause}-min break, {daily}/day, {event} in total, rest {rest}, wait {gap}",
+    "daysOff": "{days} day(s) without a shift out of {period}",
+    "noDaysOff": "no rule for days without a shift",
+    "minors": "under 18 {daily}/day, {continuous} without a {pause}-min break, rest {rest}",
+    "noMinors": "no rule for under-18s",
+    "travel": "{minutes} min between two places",
+    "noTravel": "no travel rule",
+    "meal": "meal {minutes} min ({windows}, {days})",
+    "noMeal": "no meal rule",
+    "everyDay": "every day",
+    "someDays": "{count} day(s)"
+  }
+}

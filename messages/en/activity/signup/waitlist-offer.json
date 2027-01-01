@@ -1,0 +1,11 @@
+{
+  "page": {
+    "views": {
+      "requestSent": {
+        "text": "This session needs approval: the place is held for you until you get the answer by email."
+      }
+    },
+    "shift": "Session",
+    "approval": "This session needs approval: by taking the place, you send a request. You will get the answer by email."
+  }
+}

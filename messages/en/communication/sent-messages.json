@@ -1,0 +1,90 @@
+{
+  "history": {
+    "title": "Messages sent",
+    "none": "No message sent for this event.",
+    "scheduled": "Scheduled",
+    "scheduledFor": "for <time>{date}</time>",
+    "audience": "{audience}, {count} {count, plural, one {person} other {people}}",
+    "tooOld": "These emails failed more than 30 days ago: they can no longer be sent again.",
+    "someTooOld": "{count} that failed more than 30 days ago can no longer be sent again.",
+    "push": "Notification",
+    "text": "See the text sent<span>: “{subject}”</span>",
+    "kept": "Messages are kept for 12 months. The recipients are not listed, only their number. Automatic emails (confirmations, reminders) are not shown here."
+  },
+  "sentLabel": "Sent",
+  "byline": "on <time>{date}</time>, by {author}",
+  "delivery": "Delivery",
+  "scheduled": {
+    "failed": "The scheduled message could not be cancelled.",
+    "cancelled": "Scheduled message “{subject}” cancelled.",
+    "title": "Scheduled messages",
+    "none": "No message scheduled for this event.",
+    "for": "Scheduled for",
+    "when": "<time>{date}</time> <span>({zone})</span>, by {author}",
+    "audience": "{audience}, worked out again when it is sent",
+    "state": "Status",
+    "text": "See the text<span>: “{subject}”</span>",
+    "cancel": "Cancel it<span>: “{subject}”</span>",
+    "confirm": "Cancel this scheduled message?",
+    "confirmDetail": "“{subject}” will not be sent on {date} ({zone}), to {audience}. It will still be listed, as cancelled.",
+    "keep": "Keep it",
+    "cancelling": "Cancelling…",
+    "cancelButton": "Cancel the message"
+  },
+  "drafts": {
+    "failed": "The draft could not be deleted. Try again.",
+    "deleted": "Draft “{subject}” deleted.",
+    "already": "This draft had already been sent or deleted.",
+    "title": "Drafts prepared by an assistant",
+    "intro": "Nothing has been sent: review each draft before sending it. The text was written by an AI assistant and may contain mistakes. A draft that is not sent is deleted after 30 days.",
+    "preparedBy": "Prepared by",
+    "author": "{name}, on {date}",
+    "for": "For",
+    "deletedOn": "Deleted on",
+    "expires": "{date}, if it is not sent",
+    "text": "See the text<span>: “{subject}”</span>",
+    "opened": "Opened in the form below.",
+    "open": "Open in the form<span>: “{subject}”</span>",
+    "delete": "Delete<span> the draft “{subject}”</span>",
+    "confirm": "Delete this draft?",
+    "confirmDetail": "The draft “{subject}” prepared by {name} will be deleted. It was not sent to anyone.",
+    "keep": "Keep the draft",
+    "deleting": "Deleting…",
+    "deleteButton": "Delete the draft"
+  },
+  "batches": {
+    "title": "Group messages",
+    "intro": "Each message to several people from this event, and what became of it. The recipients are not listed, only their number.",
+    "none": "No group message for this event.",
+    "message": "See the message<span>: {name}</span>",
+    "limit": "Only the {count} most recent are shown. ",
+    "kept": "Group messages are kept for three years, without the addresses or the text of the emails. In “Emails sent”, an email that has left stays visible until the nightly clean-up, a failed one for 30 days.",
+    "emails": "See the emails of this message<span>: {name}</span>",
+    "emailsFailed": "See the emails of this message ({count} failed)<span>: {name}</span>",
+    "when": "{date} at {time}",
+    "name": "{kind} on {date} at {time}"
+  },
+  "resend": {
+    "failed": "Could not send the failed emails again.",
+    "nothing": "Nothing to send again: these emails are already waiting to be sent.",
+    "done": "{count} {count, plural, one {email is} other {emails are}} waiting to be sent again. Reload the page to see the new delivery status.",
+    "busy": "Sending again…",
+    "queued": "Waiting to be sent again",
+    "button": "{count, plural, one {Send the failed email again} other {Send the {count} failed emails again}}",
+    "message": ": message “{subject}”"
+  },
+  "to": "To",
+  "outcome": {
+    "sent": "{count, plural, one {{count} sent} other {{count} sent}}",
+    "failed": "{count} failed",
+    "pending": "{count} pending",
+    "none": "Nothing sent"
+  },
+  "pushResult": {
+    "noDevice": "Notification asked for, but no device is subscribed.",
+    "sent": "{count, plural, one {{count} sent} other {{count} sent}}",
+    "failed": "{count} failed",
+    "pending": "{count} on the way",
+    "text": "{count, plural, one {{count} device} other {{count} devices}}: notification {result}"
+  }
+}

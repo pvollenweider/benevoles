@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"
 import { promoteNextInWaitlist } from "./waitlist"
@@ -21,8 +21,8 @@ import { compareCodeUnits } from "./sort-order"
 import { retryOnConflict } from "./db-conflict"
 import { eventKindOf } from "@/lib/event-kind"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * Admin actions on registrations, shared by the single-row routes and the bulk route (#292), so
@@ -312,7 +312,7 @@ function attendanceData(transition: AttendanceTransition, now: Date, adminId: st
 /** One poste (`roleName`) or, since #1169, one sector (`sectorId`) of the event: exactly one. */
 export type LeaderInput = { roleName?: string | null; sectorId?: string | null; name: string; email: string }
 
-export const SECTOR_LEADER_ARCHIVED_ERROR = say("leader.archived")
+export const SECTOR_LEADER_ARCHIVED_ERROR = () => say("leader.archived")
 
 type AddLeaderResult =
   | { status: "created"; leader: { id: string; eventId: string; roleName: string | null; sectorId: string | null; name: string; email: string; createdAt: Date } }
@@ -331,7 +331,7 @@ export async function addSectorLeader(
   ctx: { organizationId: string; actor: LogActor; event: { id: string; title: string; kind: string; organization: { slug: string } } },
   input: LeaderInput,
 ): Promise<AddLeaderResult> {
-  const inKind = frenchAnswers("planningAnswers", eventKindOf(ctx.event.kind))
+  const inKind = serverTexts("planningAnswers", eventKindOf(ctx.event.kind))
   const sectorId = input.sectorId ?? null
   const roleName = sectorId ? null : (input.roleName ?? null)
   if (!sectorId && !roleName) return { status: "refused", httpStatus: 409, error: inKind("leader.missing") }
@@ -356,7 +356,7 @@ export async function addSectorLeader(
       if (!event.sectorsAdoptedAt) return { refused: { httpStatus: 409 as const, error: inKind("leader.noSectors") } }
       const sector = await lockSector(tx, ctx.event.id, sectorId)
       if (!sector) return { refused: { httpStatus: 404 as const, error: say("sector.notFound") } }
-      if (sector.archivedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_ARCHIVED_ERROR } }
+      if (sector.archivedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_ARCHIVED_ERROR() } }
       sectorName = sector.name
     }
     const leader = await tx.sectorLeader.create({

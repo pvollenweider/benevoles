@@ -1,0 +1,35 @@
+{
+  "title": "Notes from the team",
+  "intro": "Practical information to share between the teams of the same role. Everyone confirmed for the role and the organisers can read these notes.",
+  "empty": "No note for now.",
+  "you": "You",
+  "unnamed": "Someone from the team",
+  "later": "You can leave a note as soon as your shift starts.",
+  "label": "Leave a note for the team",
+  "labelFor": "Leave a note for the team <sr>of the {role} role</sr>",
+  "hint": {
+    "signed": "Your note will be signed “{name}”, then deleted after {days} days. {length}/{max} characters.",
+    "unsigned": "Your first name will not be shown to the other {word, select, membre {members} other {volunteers}}; the organisers will see your name. The note will be deleted after {days} days. {length}/{max} characters."
+  },
+  "submit": "Leave this note",
+  "submitFor": "Leave this note<sr>, {role} role</sr>",
+  "sending": "Sending…",
+  "sendingFor": "Sending…<sr>, {role} role</sr>",
+  "posted": "Your note is saved.",
+  "delete": "Delete <sr>your note, {when}, {role} role</sr>",
+  "confirm": {
+    "question": "Delete this note for everyone?",
+    "yes": "Yes, delete it",
+    "no": "No, keep this note"
+  },
+  "deleting": "Deleting…",
+  "deleted": "Your note is deleted.",
+  "error": {
+    "empty": "Write your note first.",
+    "too_long": "Your note is too long: {max} characters at most.",
+    "closed": "You can no longer leave a note for this role.",
+    "gone": "This note no longer exists.",
+    "notPosted": "Your note could not be saved. It is still in the field: try again.",
+    "notDeleted": "This note could not be deleted. Please try again."
+  }
+}

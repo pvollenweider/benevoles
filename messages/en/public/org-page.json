@@ -1,0 +1,47 @@
+{
+  "title": "All my sign-ups",
+  "pageTitle": "All my sign-ups – {organization}",
+  "next": {
+    "title": "Your next shift",
+    "none": "No confirmed shift coming up for now."
+  },
+  "empty": {
+    "title": "No shifts coming up",
+    "text": "You have no upcoming sign-ups with {organization}. This link will keep working for your next ones.",
+    "events": "See the events"
+  },
+  "list": {
+    "title": "All your upcoming shifts",
+    "away": "Going away for a while? <link>Tell us when you're away</link>"
+  },
+  "view": "See the event<more>: {event}, {day}, {time}</more>",
+  "status": {
+    "active": "Confirmed",
+    "waiting": "Waiting list",
+    "waitingAt": "Waiting list, position {position}",
+    "offered": "Place offered",
+    "requested": "Request waiting for approval"
+  },
+  "statusInList": {
+    "waiting": "waiting list",
+    "waitingAt": "waiting list, position {position}",
+    "offered": "place offered",
+    "requested": "request waiting for approval"
+  },
+  "link": {
+    "title": "Your personal link",
+    "scope": "With this personal link you can see, change and cancel all your sign-ups with {organization}.",
+    "renew": "Renew my link",
+    "renewing": "Renewing…",
+    "renewed": "Your link has been renewed: an email with the new link is on its way. The old link no longer works.",
+    "old": "The old link no longer works. This page is still shown, but its actions are turned off: open the email we just sent to get back to your sign-ups.",
+    "failed": "Your link could not be renewed. Please try again later.",
+    "offline": "No connection. Check your network and try again."
+  },
+  "home": "Back to the home page",
+  "invalid": {
+    "title": "This link does not work",
+    "text": "This link is not valid or has been replaced by a new one.",
+    "home": "Back to the home page"
+  }
+}

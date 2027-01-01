@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { toMin, toMinEnd } from "./gantt-utils"
 import { localDateTimeToUtc } from "./time-zone"
@@ -117,8 +118,8 @@ export type MomentTexts = (key: "moment", values: { day: string; time: string })
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */
 export function deadlineMoment(t: MomentTexts, at: Date, timeZone: string): string {
   return t("moment", {
-    day: dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" }),
-    time: dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" }),
+    day: dateText(at, currentLocale(), { timeZone, weekday: "long", day: "numeric", month: "long" }),
+    time: dateText(at, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" }),
   })
 }
 

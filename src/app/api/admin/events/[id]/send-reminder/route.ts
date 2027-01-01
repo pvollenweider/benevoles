@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { eventKindOf } from "@/lib/event-kind"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -11,9 +12,8 @@ import type { NotificationPayload } from "@/lib/notifications/types"
 import { lockSameEmails } from "@/lib/invitation-outbox"
 import { OUTSTANDING_OUTBOX_STATUSES, RESEND_GUARD_MS, SEND_TRANSACTION_OPTIONS, manualReminderDedupeKey, manualReminderKeyPrefix, sendCutoff } from "@/lib/invitation-sending"
 import { registrationToken } from "@/lib/token-vault"
-import { formatCalendarDay } from "@/lib/utils"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/send-reminder
@@ -48,7 +48,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   })
 
   if (regs.length === 0) {
-    return NextResponse.json({ error: frenchAnswers("messageAnswers", eventKindOf(event.kind))("reminder.nobody") }, { status: 400 })
+    return NextResponse.json({ error: serverTexts("messageAnswers", eventKindOf(event.kind))("reminder.nobody") }, { status: 400 })
   }
 
   // Group registrations by volunteer (one email per person, even if
@@ -107,7 +107,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
           customMessage: event.reminderMessage ?? "",
           shifts: bundle.shifts.map((s) => ({
             label: s.label,
-            date: formatCalendarDay(s.date),
+            ...spoken({ date: ["day", s.date] }),
             startTime: s.startTime,
             endTime: s.endTime,
             roleName: s.roleName,

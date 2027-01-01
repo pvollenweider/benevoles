@@ -1,0 +1,65 @@
+{
+  "names": "{first} and {last}",
+  "milestones": {
+    "late": "{count} {count, plural, one {milestone is late} other {milestones are late}}: {list}.",
+    "one": "“{title}”",
+    "owned": "“{title}” (looked after by {owner})",
+    "more": "{list} and {rest} {rest, plural, one {other} other {others}}",
+    "action": "See the milestones"
+  },
+  "drafts": {
+    "message": "{by} {several, select, yes {have} other {has}} prepared {count} {count, plural, one {draft message} other {draft messages}}. Nothing is sent until you {count, plural, one {review and send it} other {review and send them}}.",
+    "action": "{count, plural, one {Review the draft} other {Review the drafts}}"
+  },
+  "changes": {
+    "message": "{by} {several, select, yes {suggest} other {suggests}} changes to this event. Nothing changes until you {count, plural, one {review and apply them} other {review and apply them}}.",
+    "action": "{count, plural, one {Review the proposal} other {Review the proposals}}"
+  },
+  "newEvent": {
+    "title": "{title} (suggested)",
+    "message": "{by} suggests creating this event. It does not exist yet: review the proposal, then create it as a draft or reject it.",
+    "action": "Review the event"
+  },
+  "addresses": {
+    "title": "Members",
+    "message": "{count} {count, plural, one {member has} other {members have}} an address to check: an important message (confirmation, waiting list offer or reminder) was permanently refused by the receiving server.",
+    "action": "See the members concerned"
+  },
+  "underfilled": {
+    "message": "{count, plural, one {{count} shift in the next {days} days is not full} other {{count} shifts in the next {days} days are not full}}{below, plural, =0 {} one {, {below} of them below its minimum} other {, {below} of them below their minimum}} ({free} {free, plural, one {free place} other {free places}}).",
+    "action": "See the shifts"
+  },
+  "offers": "{count, plural, one {{count} place offered from the waiting list expires in the next {hours} hours without an answer.} other {{count} places offered from the waiting list expire in the next {hours} hours without an answer.}}",
+  "requests": {
+    "message": "{count} {count, plural, one {sign-up request is waiting} other {sign-up requests are waiting}} for your decision on shifts that need approval.",
+    "action": "Deal with them"
+  },
+  "workload": {
+    "incomplete": "Break and workload protection is incomplete: no sign-up is accepted until it is completed.",
+    "complete": "Complete it",
+    "policy": "The schedule of {count} {count, plural, one {volunteer} other {volunteers}} goes over the event's break and workload limits, for example after a cancellation.",
+    "high": "{count} {count, plural, one {volunteer has} other {volunteers have}} a heavy workload: more than {daily} h in the day, or more than {continuous} h in a row without a real break."
+  },
+  "invites": {
+    "message": "{count, plural, one {{count} person invited more than {days} days ago has no confirmed shift yet.} other {{count} people invited more than {days} days ago have no confirmed shift yet.}}",
+    "action": "Write to them"
+  },
+  "leaders": {
+    "message": "{count} {count, plural, one {role has} other {roles have}} nobody in charge: {list}.",
+    "action": "Choose someone"
+  },
+  "starting": {
+    "message": "{days, plural, =0 {The event starts today.} one {The event starts in {days} day.} other {The event starts in {days} days.}}",
+    "action": "Open the event"
+  },
+  "registrations": "See the sign-ups",
+  "endedGroup": {
+    "title": "{count} events",
+    "message": "Ended more than {days} days ago and still published.",
+    "action": "Archive them"
+  },
+  "ended": {
+    "message": "The event is over but still published.",
+    "action": "Archive it"
+  }
+}

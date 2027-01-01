@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
@@ -14,7 +15,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFilterCaption } from "@/lib/sector-filter"
 import { PRINT_BUTTON_SCRIPT_TAG } from "@/lib/inline-scripts"
-import { frenchStaffingState } from "@/lib/staffing-answer"
+import { staffingStateTexts } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
 import { sectorTexts } from "@/lib/sectors-answer"
 import { exportTexts } from "@/lib/event-export-answer"
@@ -107,7 +108,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const totalCapacity = event.shifts.reduce((n, s) => n + s.capacity, 0)
   const totalFilled = event.shifts.reduce((n, s) => n + s.registrations.filter((r) => r.status === "active").length, 0)
   const statsHtml = totalCapacity > 0
-    ? `<p class="event-stats"><span aria-hidden="true">${say("filled", { filled: totalFilled, capacity: totalCapacity })}</span><span class="sr-only">${placesInWords(frenchStaffingState, totalFilled, totalCapacity)}</span></p>`
+    ? `<p class="event-stats"><span aria-hidden="true">${say("filled", { filled: totalFilled, capacity: totalCapacity })}</span><span class="sr-only">${placesInWords(staffingStateTexts, totalFilled, totalCapacity)}</span></p>`
     : ""
 
   const volMap = new Map<string, VolData>()
@@ -131,10 +132,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     <td>${esc(v.phone ?? "")}</td>
   </tr>`).join("")
 
-  const ts = dateText(new Date(), "fr", { dateStyle: "short", timeStyle: "short", timeZone: orgTimeZone(event.organization) })
+  const ts = dateText(new Date(), currentLocale(), { dateStyle: "short", timeStyle: "short", timeZone: orgTimeZone(event.organization) })
 
   const html = `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${currentLocale()}">
 <head>
   <meta charset="UTF-8">
   <title>${say("title", { event: esc(event.title) })}${caption ? ` – ${esc(caption)}` : ""}</title>

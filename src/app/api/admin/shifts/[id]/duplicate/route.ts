@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { slotAfter } from "@/lib/shift-quick-edit"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf } from "@/lib/role-settings"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * POST /api/admin/shifts/[id]/duplicate (#398): a copy of the shift right after it, same length,

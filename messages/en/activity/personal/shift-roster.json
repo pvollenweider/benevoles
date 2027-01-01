@@ -1,0 +1,10 @@
+{
+  "none": "No confirmed session for now.",
+  "othersAfterNames": "and {count, plural, =1 {# other person} other {# other people}}",
+  "othersAlone": "{count, plural, =1 {# other person} other {# other people}}, no name shown",
+  "seeOthers": "See who is signed up for the other sessions",
+  "widen": "Invited people can't see it yet.",
+  "done": {
+    "widen": "Saved: invited people can see your name too."
+  }
+}

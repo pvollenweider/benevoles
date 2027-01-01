@@ -1,0 +1,14 @@
+{
+  "remind": {
+    "one": "Remind the person without a session",
+    "nobody": "Remind those without a session",
+    "several": "Remind the {count} without a session"
+  },
+  "write": {
+    "one": "Write to the person without a session",
+    "several": "Write to the {count} without a session"
+  },
+  "remindHint": {
+    "nobody": "{count, plural, one {The person without a session was invited or reminded less than 48 hours ago: you can remind them after that.} other {The {count} people without a session were invited or reminded less than 48 hours ago: you can remind them after that.}}"
+  }
+}

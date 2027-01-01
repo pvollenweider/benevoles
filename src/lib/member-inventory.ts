@@ -176,6 +176,7 @@ export const VOLUNTEER_FIELDS_ON_ERASURE: Record<string, "clear" | "keep"> = {
   lastName: "clear",
   email: "clear",
   phone: "clear",
+  language: "clear",
   tags: "clear",
   active: "clear",
   notes: "clear",

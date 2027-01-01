@@ -6,6 +6,7 @@
  * stat cards, the last message sent and the next automatic reminder. Pure: no Prisma, no clock.
  */
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { shiftInstants } from "./ics"
@@ -96,6 +97,6 @@ export function nextReminderLabel(t: ReturnType<typeof useTranslations<"eventHom
 
 /** « « Infos parking », le 3 octobre, à 25 personnes. » */
 export function lastMessageSentence(t: ReturnType<typeof useTranslations<"eventHome">>, m: { subject: string; createdAt: Date; recipientCount: number }, timeZone: string): string {
-  const day = dateText(m.createdAt, "fr", { timeZone, day: "numeric", month: "long" })
+  const day = dateText(m.createdAt, currentLocale(), { timeZone, day: "numeric", month: "long" })
   return t("messages.sent", { subject: m.subject, day, count: m.recipientCount })
 }

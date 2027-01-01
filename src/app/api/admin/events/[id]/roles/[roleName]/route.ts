@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { answerConditionSettingProblem } from "@/lib/question-rules"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { deletePosteNotes, renamePosteNotes } from "@/lib/team-notes-server"
 import { lockPosteTasks, renamePosteTasks, retirePosteTasks } from "@/lib/poste-tasks-server"
 import { NextResponse } from "next/server"
@@ -31,11 +31,11 @@ import { scheduleEditRefusalBody } from "@/lib/workload-answer"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { tooLong } from "@/lib/text-limit-answer"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
-import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+import { shiftProblemTexts } from "@/lib/shift-problem-answer"
 import { eventKindOf } from "@/lib/event-kind"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 /** What the three functions below need: the scoped client, or a transaction of it. */
 type RoleNamesDb = Pick<OrgScopedPrisma, "eventGroupLink" | "eventPage" | "eventQuestion">
@@ -99,7 +99,7 @@ async function updateQuestionScopes(
 const COLOR_KEYS = COLOR_OPTIONS.map((c) => c.key) as [string, ...string[]]
 
 const updateSchema = z.object({
-  name: z.string().trim().min(1).max(SHIFT_ROLE_NAME_MAX, { message: tooLong("roleName", SHIFT_ROLE_NAME_MAX) }).optional(),
+  name: z.string().trim().min(1).max(SHIFT_ROLE_NAME_MAX, { error: () => tooLong("roleName", SHIFT_ROLE_NAME_MAX) }).optional(),
   colorKey: z.enum(COLOR_KEYS).nullable().optional(),
   /** Applied to every live shift of the role (#398), never below the people confirmed on a shift. */
   capacity: shiftCapacitySchema.optional(),
@@ -125,21 +125,21 @@ const updateSchema = z.object({
    */
   mealOnTheGo: z.boolean().optional(),
   /** Label copied onto the live shifts, with the places and minimum (#1017). */
-  label: z.string().trim().min(1).max(SHIFT_LABEL_MAX, { message: tooLong("shiftLabel", SHIFT_LABEL_MAX) }).optional(),
+  label: z.string().trim().min(1).max(SHIFT_LABEL_MAX, { error: () => tooLong("shiftLabel", SHIFT_LABEL_MAX) }).optional(),
   /** Day the places, minimum and label apply to (#1017, « ce jour »); absent: the whole event. */
   date: z.string().refine(isCivilDate).optional(),
-}).refine((d) => d.name !== undefined || d.colorKey !== undefined || d.capacity !== undefined || d.minVolunteers !== undefined || d.label !== undefined || d.maxPerVolunteer !== undefined || d.reservedTags !== undefined || d.reservedQuestionId !== undefined || d.reservedAnswers !== undefined || d.overlapAllowed !== undefined || d.assignedOnly !== undefined || d.sectorId !== undefined || d.mealOnTheGo !== undefined, { message: common("nothingToChange") })
+}).refine((d) => d.name !== undefined || d.colorKey !== undefined || d.capacity !== undefined || d.minVolunteers !== undefined || d.label !== undefined || d.maxPerVolunteer !== undefined || d.reservedTags !== undefined || d.reservedQuestionId !== undefined || d.reservedAnswers !== undefined || d.overlapAllowed !== undefined || d.assignedOnly !== undefined || d.sectorId !== undefined || d.mealOnTheGo !== undefined, { error: () => common("nothingToChange") })
   // The question and its accepted answers are one setting: send both, or neither.
-  .refine((d) => (d.reservedQuestionId === undefined) === (d.reservedAnswers === undefined), { message: say("poste.questionAnswers") })
+  .refine((d) => (d.reservedQuestionId === undefined) === (d.reservedAnswers === undefined), { error: () => say("poste.questionAnswers") })
   // A day only narrows the places, minimum and label: the poste's own settings are event-wide.
-  .refine((d) => d.date === undefined || (d.name === undefined && d.colorKey === undefined && d.maxPerVolunteer === undefined && d.reservedTags === undefined && d.reservedQuestionId === undefined && d.reservedAnswers === undefined && d.overlapAllowed === undefined && d.assignedOnly === undefined && d.sectorId === undefined && d.mealOnTheGo === undefined), { message: say("poste.dayOnly") })
+  .refine((d) => d.date === undefined || (d.name === undefined && d.colorKey === undefined && d.maxPerVolunteer === undefined && d.reservedTags === undefined && d.reservedQuestionId === undefined && d.reservedAnswers === undefined && d.overlapAllowed === undefined && d.assignedOnly === undefined && d.sectorId === undefined && d.mealOnTheGo === undefined), { error: () => say("poste.dayOnly") })
   // The meal and the sector are written under their own check (the workload of the people holding
   // the shifts, the sector's row lock), so each is sent alone (#1821): a refusal of one never leaves
   // another setting of the same request applied. The screens send them alone.
   .refine((d) => {
     const settings = [d.name, d.colorKey, d.capacity, d.minVolunteers, d.label, d.maxPerVolunteer, d.reservedTags, d.reservedQuestionId, d.overlapAllowed, d.assignedOnly, d.sectorId, d.mealOnTheGo].filter((v) => v !== undefined).length
     return (d.sectorId === undefined && d.mealOnTheGo === undefined) || settings === 1
-  }, { message: say("poste.oneAtATime") })
+  }, { error: () => say("poste.oneAtATime") })
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string; roleName: string }> }) {
   const guard = await requireOrgSession()
@@ -163,7 +163,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const owned = await db.event.findFirst({ where: { id }, select: { id: true, kind: true } })
   if (!owned) return notFoundResponse()
   const kind = eventKindOf(owned.kind)
-  const inKind = frenchAnswers("planningAnswers", kind)
+  const inKind = serverTexts("planningAnswers", kind)
 
   // eventId is already org-verified above; `event: { organizationId }` here is defense-in-depth
   // on top of that, matching reorder-roles/route.ts's own pattern for the same raw-prisma calls.
@@ -189,7 +189,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const minPlan = capacity !== undefined || minVolunteers !== undefined
     ? roleMinimumPlan(live.map((s) => ({ id: s.id, capacity: capacityAfter.get(s.id) ?? s.capacity, minVolunteers: s.minVolunteers })), minVolunteers)
     : { updates: [], problem: null }
-  if (minPlan.problem) return NextResponse.json({ error: frenchShiftProblem(minPlan.problem, kind) }, { status: 400 })
+  if (minPlan.problem) return NextResponse.json({ error: shiftProblemTexts(minPlan.problem, kind) }, { status: 400 })
 
   // Every other refusal before any write (#1821): a request refused for its name or its question
   // condition used to leave its earlier sections applied.
@@ -454,7 +454,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const owned = await db.event.findFirst({ where: { id }, select: { id: true, kind: true } })
   if (!owned) return notFoundResponse()
   const kind = eventKindOf(owned.kind)
-  const inKind = frenchAnswers("planningAnswers", kind)
+  const inKind = serverTexts("planningAnswers", kind)
 
   // eventId is already org-verified above; `event: { organizationId }` here is defense-in-depth
   // on top of that, matching reorder-roles/route.ts's own pattern for the same raw-prisma calls.

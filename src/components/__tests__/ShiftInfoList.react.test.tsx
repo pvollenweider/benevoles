@@ -6,7 +6,7 @@ import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup } from "@/i18n/testing-render"
 
 import ShiftInfoList from "../ShiftInfoList"
-import { EMERGENCY_NOTE } from "@/lib/shift-info"
+import { emergencyNote } from "@/lib/shift-info"
 
 // Practical info per shift (#397), as shown on the personal page and the sign-up recap.
 describe("ShiftInfoList", () => {
@@ -31,14 +31,14 @@ describe("ShiftInfoList", () => {
     render(<ShiftInfoList info={{ dayContactName: "Coordination", dayContactPhone: "+41 79 111 11 11" }} />)
     expect(screen.getAllByRole("term").map((t) => t.textContent)).toEqual(["Contact le jour J :"])
     expect(screen.getByRole("link", { name: "+41 79 111 11 11, appeler Coordination" })).toHaveAttribute("href", "tel:+41791111111")
-    expect(screen.getByText(EMERGENCY_NOTE)).toBeInTheDocument()
+    expect(screen.getByText(emergencyNote())).toBeInTheDocument()
   })
 
   it("prefers the shift's contact and then says nothing about emergencies", () => {
     render(<ShiftInfoList info={{ contactName: "Léa", contactPhone: "079 000 00 00", dayContactName: "Coordination", dayContactPhone: "079 111 11 11" }} />)
     expect(screen.getByRole("link", { name: "079 000 00 00, appeler Léa" })).toBeInTheDocument()
     expect(screen.queryByText(/Coordination/)).toBeNull()
-    expect(screen.queryByText(EMERGENCY_NOTE)).toBeNull()
+    expect(screen.queryByText(emergencyNote())).toBeNull()
   })
 
   // Sector leaders (#560): named, never with an email or a phone.

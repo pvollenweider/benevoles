@@ -1,0 +1,51 @@
+{
+  "publish": {
+    "requestFailed": "The request could not be sent. Try again.",
+    "requestSent": "Request sent.",
+    "requested": "Request sent",
+    "request": "Ask for publication",
+    "busy": "(in progress)",
+    "published": "Event published.",
+    "unpublished": "Event unpublished: it is a draft again.",
+    "failed": "The status could not be changed. Try again.",
+    "unpublishQuestion": "Unpublish?",
+    "unpublishWhat": "The sign-up page closes and the event becomes a draft again. The sign-ups already made are kept.",
+    "unpublishing": "Unpublishing…",
+    "unpublish": "Unpublish",
+    "publish": "Publish"
+  },
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "archive": {
+    "done": "Event archived.",
+    "failed": "The event could not be archived. Try again.",
+    "questionNamed": "Archive “{eventTitle}”?",
+    "question": "Archive this event?",
+    "what": "The public will no longer see it. You can then delete it permanently from its settings.",
+    "archiving": "Archiving…",
+    "archiveIt": "Archive it",
+    "archive": "Archive",
+    "doneNamed": "Event archived: {eventTitle}."
+  },
+  "proposalRejected": "Changes rejected. The event has not changed.",
+  "visibility": {
+    "listed": "Published",
+    "unlisted": "Published, unlisted",
+    "archived": "Archived",
+    "draft": "Draft",
+    "unlistedHint": "Only reachable with the direct link. This does not protect the event with a password: anyone who has the link can open it."
+  },
+  "kind": {
+    "title": "Type of event",
+    "choices": {
+      "benevolat": {
+        "label": "Volunteering",
+        "hint": "People come to help: a festival, a refreshment stand, a regular opening."
+      },
+      "activite": {
+        "label": "Activity",
+        "hint": "People come to take part: a class, a workshop, an outing. The automatic texts do not mention volunteers."
+      }
+    }
+  }
+}

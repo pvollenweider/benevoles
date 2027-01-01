@@ -1,0 +1,27 @@
+{
+  "network": "Could not save. Check your connection and try again.",
+  "generic": "Something went wrong.",
+  "connection": "The connection failed. Check your connection and try again.",
+  "maybeDone": "The connection was lost: the action may have gone through. Reload the page to check before trying again.",
+  "bulk": {
+    "check": "The action may have gone through. Reload the list to check, or try again: rows already done are skipped.",
+    "network": {
+      "title": "Connection lost",
+      "message": "{what}: the request may not have been received."
+    },
+    "refused": {
+      "title": "{what}: refused",
+      "message": "The request was refused.",
+      "hint": "Nothing was changed."
+    },
+    "tooMany": {
+      "title": "Too many requests",
+      "message": "Too many requests in a short time.",
+      "hint": "Wait a minute, then try again."
+    },
+    "server": {
+      "title": "{what}: server error",
+      "message": "Something went wrong on our side."
+    }
+  }
+}

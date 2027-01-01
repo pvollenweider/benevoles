@@ -14,6 +14,7 @@
  * and the confirmation page can format its labels without a database.
  */
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { LIVE_STATUSES } from "./registration-capacity"
 
@@ -101,7 +102,7 @@ export function shiftDeclineState(input: {
  */
 export function answerDay(declinedAt: DateLike, timeZone: string): string {
   const d = declinedAt instanceof Date ? declinedAt : new Date(declinedAt)
-  return dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  return dateText(d, currentLocale(), { timeZone, day: "numeric", month: "long", year: "numeric" })
 }
 
 /** « Bar (Soir) », as the email and the admin list name a shift. */
@@ -112,7 +113,7 @@ export function shiftDeclineShiftName(s: { roleName: string; label: string }): s
 /** « samedi 4 juillet », from Shift.date (UTC midnight) or "YYYY-MM-DD". */
 export function shiftDeclineDay(date: DateLike): string {
   const day = typeof date === "string" ? date.slice(0, 10) : date.toISOString().slice(0, 10)
-  return dateText(new Date(`${day}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(new Date(`${day}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 const PAGE_SEGMENT: Record<ShiftDeclineSecret, string> = { invitation: "invitation", registration: "inscription" }

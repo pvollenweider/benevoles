@@ -4,6 +4,7 @@
 // Autosave status of the event edit form (#616): texts for each state and the announce policy.
 // Pure so the Vitest below exercises it without rendering the form.
 
+import { clockText } from "@/i18n/clock"
 import { TOO_LONG_MESSAGE } from "./text-limits"
 import type { useTranslations } from "next-intl"
 
@@ -18,9 +19,7 @@ export type SaveState =
 
 /** « 14h32 », « 9h » (no minutes when round), matching `fmtHour` elsewhere in the admin. */
 export function formatSavedAt(date: Date): string {
-  const h = date.getHours()
-  const m = date.getMinutes()
-  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
+  return clockText(date.getHours(), date.getMinutes())
 }
 
 /** The small visible line, always one text for the current state. */

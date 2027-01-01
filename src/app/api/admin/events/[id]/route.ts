@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { civilDateSchema, shiftsOutsidePeriodError } from "@/lib/civil-date-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { MINIMUM_ALERT_MAX_DAYS, MINIMUM_ALERT_MIN_DAYS } from "@/lib/minimum-alert"
 import { SERIES_REMINDER_CHOICES } from "@/lib/series-reminders"
 import { canPublish } from "@/lib/org-approval"
@@ -31,8 +31,8 @@ import { dayContactSchema } from "@/lib/day-contact"
 import { cancelDeadlineSchema } from "@/lib/cancel-deadline-schema"
 import { eventDatesRefusalBody, eventDatesWorkloadCheck, type PersonFindings } from "@/lib/workload-policy-data"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("eventAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("eventAnswers")
 
 /** Raised inside the date change's transaction to roll it back (#1171, days-off rule). */
 /** New dates that leave live shifts outside the period (#1786); the message names the days. */
@@ -88,7 +88,7 @@ const schema = z.object({
   ...dayContactSchema,
   /** Volunteer self-cancellation deadline (#946): days and hours before each shift, null = until the start. */
   ...cancelDeadlineSchema,
-}).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
+}).refine(isCoordinatePair, { error: () => common("coordinatePair"), path: ["longitude"] })
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireOrgSession()

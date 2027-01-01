@@ -1,0 +1,22 @@
+{
+  "nav": "Useful links",
+  "newTab": "(opens in a new tab)",
+  "onGitHub": "on GitHub (opens in a new tab)",
+  "sourceCode": "Source code",
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "accessibility": "Accessibility",
+    "operator": "Who runs this site"
+  },
+  "event": {
+    "help": "Help",
+    "guide": "Volunteer guide",
+    "guidePage": "benevole",
+    "organisers": "Organiser area",
+    "legal": "Legal information",
+    "poweredBy": "Powered by {name}",
+    "code": ", source code on GitHub (opens in a new tab)"
+  },
+  "languageChanged": "The page is now in English."
+}

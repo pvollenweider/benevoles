@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { canPublish } from "@/lib/org-approval"
@@ -11,7 +11,7 @@ import { reportError } from "@/lib/report-error"
 import { plainLabel } from "@/lib/signup"
 import { trimEndChars } from "@/lib/trim-chars"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * « Demander la publication » (#810): in a space awaiting validation, the publish button asks the

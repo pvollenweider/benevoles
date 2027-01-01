@@ -1,0 +1,19 @@
+{
+  "notFound": "Reminder not found.",
+  "alreadySent": "Reminder already sent.",
+  "cancelled": "Reminder cancelled.",
+  "failedForGood": "Reminder permanently failed.",
+  "eventOff": "Reminders turned off for this event.",
+  "ruleOff": "Reminder turned off for this event.",
+  "ruleSwitchedOff": "Reminder turned off.",
+  "ruleRemoved": "Reminder deleted.",
+  "nobodyLeft": "No confirmed sign-up left that day.",
+  "started": "The shift has started.",
+  "seriesQuiet": "Date of a series: no reminder asked for.",
+  "delayInvalid": "Invalid reminder time.",
+  "setTooLate": "Reminder set up after its time.",
+  "confirmedTooLate": "Sign-up confirmed after the reminder's time.",
+  "noEmail": "No email address.",
+  "sendFailed": "Could not be sent.",
+  "sendCancelled": "Sending cancelled."
+}

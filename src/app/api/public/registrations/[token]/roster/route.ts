@@ -15,7 +15,9 @@ import { rosterDisplayName } from "@/lib/shift-roster-text"
 import { logRosterChange, setPersonalRosterChoice, storedRosterChoice } from "@/lib/roster-consent-write"
 import { loadShiftRoster } from "@/lib/roster-read"
 import { refused } from "@/lib/route-replies"
+import { readerTexts } from "@/i18n/current"
 import frShiftRoster from "../../../../../../../messages/fr/personal/shift-roster.json"
+import enShiftRoster from "../../../../../../../messages/en/personal/shift-roster.json"
 
 /**
  * The shift roster of a personal link (#1068), read by the personal page (the holder's own shifts)
@@ -110,8 +112,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
   // Hiding is always possible, whatever the event's state: withdrawing never waits on a deadline.
   // Showing needs the roster open and a choice the rules allow (never a known minor).
   if (visible) {
-    if (!eligible(h, now)) return json({ error: frShiftRoster.error.closed, code: "closed" }, 409)
-    if (isKnownMinor(h.volunteer.birthDate, h.event.startDate)) return json({ error: frShiftRoster.error.minor, code: "minor" }, 409)
+    if (!eligible(h, now)) return json({ error: readerTexts({ fr: frShiftRoster, en: enShiftRoster }).error.closed, code: "closed" }, 409)
+    if (isKnownMinor(h.volunteer.birthDate, h.event.startDate)) return json({ error: readerTexts({ fr: frShiftRoster, en: enShiftRoster }).error.minor, code: "minor" }, 409)
   }
   // Conditional on the record not being erased (#516): the volunteer row is locked meanwhile.
   const change = await prisma.$transaction(async (tx) => {

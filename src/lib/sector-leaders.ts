@@ -6,12 +6,12 @@
  * one sector (#1169); when a volunteer signs up for a shift of a poste, every leader whose scope
  * covers it gets an email (once per address) pointing back to their read-only roster.
  */
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { prisma } from "./prisma"
 import { sendNotification, type Send } from "./notifications"
 import { reportError } from "./report-error"
 import { linkToken } from "./token-vault"
 import { leadersCoveringRole } from "./leader-scope-data"
-import { formatNumericCalendarDay } from "./utils"
 
 export async function notifySectorLeadersOfSignup(params: {
   eventId: string
@@ -39,7 +39,7 @@ export async function notifySectorLeadersOfSignup(params: {
           eventTitle: params.eventTitle,
           volunteerName: params.volunteerName,
           shiftLabel: params.shift.label,
-          shiftDate: formatNumericCalendarDay(params.shift.date),
+          ...spoken({ shiftDate: ["numericDay", params.shift.date] }),
           startTime: params.shift.startTime,
           endTime: params.shift.endTime,
           orgSlug: params.orgSlug,

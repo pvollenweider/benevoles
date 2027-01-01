@@ -1,0 +1,24 @@
+{
+  "availability": {
+    "fit": "Choose a person and at least one session."
+  },
+  "previewNoShift": "No session of this event selected.",
+  "questions": {
+    "locked": {
+      "min": "A participant answered {answer}: the minimum cannot be more than {answer}.",
+      "max": "A participant answered {answer}: the maximum cannot be less than {answer}.",
+      "choices": "Participants have chosen {choices}: these choices cannot be removed."
+    }
+  },
+  "publishNoShift": "An event without a session cannot be published: add at least one session, then publish.",
+  "condition": {
+    "scope": "The chosen question must be asked to all participants, not only to some activities or as a follow-up question.",
+    "keep": {
+      "type": "{count, plural, one {The activity {roles} depends} other {The activities {roles} depend}} on this question: it must stay a question with choices.",
+      "followUp": "{count, plural, one {The activity {roles} depends} other {The activities {roles} depend}} on this question: it cannot become a follow-up question.",
+      "scope": "{count, plural, one {The activity {roles} depends} other {The activities {roles} depend}} on this question: it must still be asked to all participants.",
+      "deletion": "{count, plural, one {The activity {roles} depends} other {The activities {roles} depend}} on this question: first remove {count, plural, one {its} other {their}} access condition.",
+      "choice": "The activity “{role}” depends on the answer “{answer}”: it cannot be removed from the choices."
+    }
+  }
+}

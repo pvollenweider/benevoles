@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { rateLimit } from "@/lib/rate-limit"
 import { analyseImport, readImportForm } from "@/lib/member-import-server"
 import { parseOnDuplicate } from "@/lib/member-import-plan"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /** Analyses a member file without writing anything (#464). The import then needs its hashes. */
 export async function POST(req: Request) {

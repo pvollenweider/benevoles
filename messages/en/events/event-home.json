@@ -1,0 +1,87 @@
+{
+  "staffing": {
+    "title": "Where are people needed?",
+    "fill": "See the shifts to fill ({count})",
+    "see": "See the details of the shifts",
+    "add": "Add shifts",
+    "waiting": "{count} {count, plural, one {person} other {people}} on the waiting list."
+  },
+  "proposals": {
+    "title": "Changes proposed by an assistant",
+    "intro": "Nothing has changed yet: read each proposal through before applying it.",
+    "by": "Proposed by {clientName}, on {moment}",
+    "expires": "Deleted on {expires} if it is not applied.",
+    "review": "Review the changes<span> proposed by {clientName} on {moment}</span>"
+  },
+  "todo": {
+    "title": "To deal with",
+    "none": "Nothing to deal with for now: no request waiting, no offered place about to expire, no late milestone.",
+    "urgent": "Urgent:"
+  },
+  "next": {
+    "title": "Next steps",
+    "review": "Check before publishing",
+    "reviewWhat": ": the same list, the volunteer preview and publication.",
+    "todo": "To do",
+    "means": "In practice"
+  },
+  "milestones": {
+    "title": "Milestones",
+    "about": "the milestones",
+    "form": {
+      "edit": "Edit the milestone “{title}”",
+      "new": "New milestone",
+      "title": "Title",
+      "titleExample": "e.g. Close sign-ups",
+      "due": "Due date",
+      "owner": "Who looks after it <span>(optional)</span>",
+      "nobody": "Nobody",
+      "savingStatus": "Saving…",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "adding": "Adding…",
+      "save": "Save",
+      "add": "Add",
+      "problems": {
+        "titleNeeded": "Enter the milestone title.",
+        "titleTooLong": "The milestone title must not be longer than {max} characters.",
+        "dueNeeded": "Enter the due date."
+      },
+      "disabledAccount": "{name} (account disabled)"
+    },
+    "added": "Milestone “{title}” added.",
+    "saved": "Milestone “{title}” saved.",
+    "updateFailed": "The milestone “{title}” could not be updated.",
+    "deleteFailed": "The milestone “{title}” could not be deleted.",
+    "deleted": "Milestone “{title}” deleted.",
+    "none": "No milestone for now.",
+    "late": "(late)",
+    "edit": "Edit<span> the milestone “{title}”</span>",
+    "delete": "Delete<span> the milestone “{title}”</span>",
+    "add": "+ Add a milestone",
+    "markedDone": "Milestone “{title}” marked as done.",
+    "markedToDo": "Milestone “{title}” marked as to do.",
+    "owner": "Looked after by: {name}",
+    "ownerInactive": "Looked after by: {name} (account disabled)"
+  },
+  "messages": {
+    "title": "Messages",
+    "last": "Last message:",
+    "none": "no message sent for now.",
+    "reminder": "<span>Next automatic reminder: </span>{label}, on {day}, for the people signed up.",
+    "open": "Open messages",
+    "openWhat": ": write to volunteers, reminders and messages sent.",
+    "afterPublication": "They are only sent once the event is published.",
+    "sent": "“{subject}”, on {day}, to {count} {count, plural, one {person} other {people}}.",
+    "kinds": {
+      "j2": "Reminder 2 days before",
+      "j1": "Reminder the day before",
+      "dd": "Reminder on the day"
+    },
+    "before": {
+      "days": "{count} {count, plural, one {day} other {days}} before",
+      "hours": "{count} {count, plural, one {hour} other {hours}} before"
+    }
+  },
+  "places": "{confirmed} {confirmed, plural, one {person confirmed} other {people confirmed}}{unconfirmed, plural, =0 {} one {, {unconfirmed} place waiting for email confirmation} other {, {unconfirmed} places waiting for email confirmation}}{requested, plural, =0 {} one {, {requested} request to deal with} other {, {requested} requests to deal with}}, {left, plural, =0 {no place left} one {{left} place still free} other {{left} places still free}}."
+}

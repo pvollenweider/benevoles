@@ -1,0 +1,7 @@
+{
+  "label": "GPS coordinates or map link",
+  "example": "e.g. 46.1806, 6.1228 or an OpenStreetMap / Google Maps link",
+  "hint": "Paste a map link or a latitude, longitude pair.",
+  "check": "Check on the map<span> (OpenStreetMap, opens in a new tab)</span>",
+  "unknown": "Coordinates not recognised: enter “latitude, longitude” (e.g. 46.1806, 6.1228) or paste a map link. The previous value is kept."
+}

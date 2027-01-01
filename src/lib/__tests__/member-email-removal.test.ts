@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { emailRemovalRefused } from "../member-email-removal"
 
 describe("emailRemovalRefused (#1587)", () => {
@@ -26,6 +26,6 @@ describe("emailRemovalRefused (#1587)", () => {
   it("tells the organiser what to do", () => {
     const sentence = "Vous pouvez corriger cette adresse email, mais pas la supprimer ici. Renseignez une adresse pour enregistrer."
     expect(textsOf("memberForm")("emailKept")).toBe(sentence)
-    expect(frenchAnswers("memberAnswers")("emailRemoval")).toBe(sentence)
+    expect(serverTexts("memberAnswers")("emailRemoval")).toBe(sentence)
   })
 })

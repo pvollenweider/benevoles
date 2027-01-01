@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { eventKindOf } from "./event-kind"
 import type { RegistrantWord } from "./registrant-word"
 
@@ -9,7 +9,7 @@ import type { RegistrantWord } from "./registrant-word"
  * The sentences of an organisation's page and of a shared link (#564, #773), on the server: they
  * follow the organisation's word (#1919) and the kind of the event (#2049), an activity looking for nobody.
  */
-const say = (kind?: string | null) => frenchAnswers("sharePreview", eventKindOf(kind))
+const say = (kind?: string | null) => serverTexts("sharePreview", eventKindOf(kind))
 
 /** The title of the organisation's page, unless it has its own. `kind`: the organisation's default kind of event. */
 export const orgHomeTitle = (word: RegistrantWord, kind?: string | null) => say(kind)("orgTitle", { word })
@@ -19,6 +19,9 @@ export const orgHomeInvite = (kind?: string | null) => say(kind)("orgInvite")
 
 /** The places left in an event of that page. */
 export const placesLeft = (count: number, kind?: string | null) => say(kind)("places", { count })
+
+/** What else that page says around its events. */
+export const orgHomeWords = (key: "noEvent" | "comeBack" | "full" | "seeShifts", kind?: string | null) => say(kind)(key)
 
 /** The first sentence of a shared event. « Cherche des membres » would read as a membership drive: « cherche du monde ». */
 export const eventLead = (e: { organizationName: string; title: string; dates: string; word: RegistrantWord; kind?: string | null }) =>

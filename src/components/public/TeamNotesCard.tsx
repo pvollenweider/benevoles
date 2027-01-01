@@ -58,9 +58,6 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
   const [busy, setBusy] = useState<string | null>(null)
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
-  /** The last sentence of the server the card has no text for: French, and marked so where it is shown. */
-  const [serverText, setServerText] = useState<string | null>(null)
-  const langOf = (text: string) => (text && text === serverText ? ownLang : undefined)
   // Only the latest answer lands: an older read never brings back a note deleted since.
   const seq = useRef(0)
 
@@ -96,11 +93,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
       }
       if (res.status >= 500) return { error: null }
       const refusal = refusalOf(answer, [...REFUSALS, "none"], "none")
-      if ("french" in refusal) {
-        const said = replyText(answer, tReplies) ?? { text: refusal.french, french: true }
-        if (said.french) setServerText(said.text)
-        return { error: said.text }
-      }
+      if ("said" in refusal) return { error: replyText(answer, tReplies)?.text ?? refusal.said }
       return { error: refusal.code === "none" ? null : errorText(refusal.code) }
     } catch {
       return { error: null }
@@ -170,7 +163,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
     // the box (« contents ») and the focus with it.
     <div id={REGION_ID} tabIndex={-1} className={data?.available || status || error ? "scroll-mt-4 focus:outline-none" : "contents"}>
       <p role="status" className={status && status !== t("sending") && status !== t("deleting") ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
-      <p role="alert" lang={langOf(error)} className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
+      <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {data?.available && (
         <section aria-labelledby={TITLE_ID} className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
           <div>
@@ -247,7 +240,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                       aria-describedby={`${fieldError ? `team-note-error-${shiftId} ` : ""}team-note-hint-${shiftId}`}
                       className="block w-full min-w-0 rounded-lg border border-gray-500 px-3 py-2 text-base text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     />
-                    <p id={`team-note-error-${shiftId}`} role="alert" lang={langOf(fieldError ?? "")} className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>
+                    <p id={`team-note-error-${shiftId}`} role="alert" className={fieldError ? "text-sm text-red-800" : "sr-only"}>{fieldError ?? ""}</p>
                     <p id={`team-note-hint-${shiftId}`} className="text-xs text-gray-700">{data.signedAs ? t("hint.signed", { name: data.signedAs, ...limits(draft) }) : t("hint.unsigned", { word, ...limits(draft) })}</p>
                     <button type="submit" aria-disabled={busy !== null || undefined} className={PRIMARY}>{submitText(busy === shiftId, data.roles.length > 1 ? role.roleName : null)}</button>
                   </form>

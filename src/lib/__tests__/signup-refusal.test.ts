@@ -7,10 +7,10 @@ import {
   answersRefusal, busySignupRefusal, duplicateSignupRefusal, fullShift, minimumAgeRefusal, notOpenYetRefusal, overlapWithExisting, pastShiftRefusal,
   registrationWindowRefusal, requiredPhoneRefusal, reservedRoleRefusal, selectionOverlapRefusal, shiftShareStartedRefusal, staleLinkRefusal, unreadableFieldRefusal, type SignupRefusal,
 } from "../signup-eligibility"
-import { frenchRefusal, refusedAnswerMessages } from "../signup-refusal-answer"
+import { refusalTexts, refusedAnswerMessages } from "../signup-refusal-answer"
 import { orgTimeZone } from "../time-zone"
 import type { SignupRefusalReason } from "../signup-refusal"
-import { frenchWorkload } from "../workload-answer"
+import { workloadTexts } from "../workload-answer"
 
 // #648, #1981: a refusal goes out as a code with its values, and as the French sentence the page
 // says from that code: one text, read by one function.
@@ -63,7 +63,7 @@ describe("the page says what the server refused", () => {
     [1, 0, 2, "Au plus 1 créneau « Loge » par personne : tu en as choisi 2, retires-en 1."],
     [2, 1, 2, "Au plus 2 créneaux « Loge » par personne : tu en as déjà 1, tu peux en ajouter 1."],
   ])("a role limit: %i at most, %i held, %i asked", (max, held, asked, sentence) => {
-    expect(frenchRefusal({ code: "roleLimit", role: "Loge", max, held, asked })).toBe(sentence)
+    expect(refusalTexts({ code: "roleLimit", role: "Loge", max, held, asked })).toBe(sentence)
   })
 
   it.each([
@@ -74,7 +74,7 @@ describe("the page says what the server refused", () => {
     ["invalidShifts", "Un ou plusieurs créneaux sont invalides ou fermés. Recharge la page."],
     ["charter", "Coche « J'ai lu et j'accepte la convention des bénévoles », puis confirme à nouveau. Si la case n'apparaît pas, recharge la page."],
   ] as const)("the sign-up route's own refusal: %s", (code, sentence) => {
-    expect(frenchRefusal({ code })).toBe(sentence)
+    expect(refusalTexts({ code })).toBe(sentence)
   })
 })
 
@@ -116,21 +116,16 @@ describe("what goes out with the sentence", () => {
 describe("describeSignupFailure", () => {
   const describe_ = (body: object, status = 409) => describeSignupFailure({ status, body }, t, tPage, tWorkload)
 
-  it("says the code's text, not marked as French", () => {
+  it("says the code's text", () => {
     expect(describe_({ error: "Autre phrase.", refusal: { code: "busy" }, busy: true })).toMatchObject({ kind: "busy", message: busySignupRefusal().body.error })
-    expect(describe_({ error: "Autre phrase.", refusal: { code: "busy" } }).french).toBeUndefined()
   })
 
   it("says a workload refusal with the page's text", () => {
-    expect(describe_({ error: "Autre phrase.", code: "workload", refusal: { code: "workload", reason: "private" } }).message).toBe(frenchWorkload("refusal.private"))
+    expect(describe_({ error: "Autre phrase.", code: "workload", refusal: { code: "workload", reason: "private" } }).message).toBe(workloadTexts("refusal.private"))
   })
 
-  it("falls back to the server's sentence, marked as French, for an unknown or absent code", () => {
-    for (const refusal of [undefined, { code: "plus-tard" } as unknown as SignupRefusalReason]) expect(describe_({ error: "Une phrase.", refusal })).toMatchObject({ kind: "conflict", message: "Une phrase.", french: true })
+  it("falls back to the server's sentence for an unknown or absent code", () => {
+    for (const refusal of [undefined, { code: "plus-tard" } as unknown as SignupRefusalReason]) expect(describe_({ error: "Une phrase.", refusal })).toMatchObject({ kind: "conflict", message: "Une phrase." })
   })
 
-  it("a text of the page is never marked as French", () => {
-    expect(describe_({}).french).toBeUndefined()
-    expect(describeSignupFailure({ network: true }, t, tPage, tWorkload).french).toBeUndefined()
-  })
 })

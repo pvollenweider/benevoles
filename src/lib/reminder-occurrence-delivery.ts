@@ -11,7 +11,8 @@
  * imports this module, the outbox imports this module, never the other way round.
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { cancelSetting, spoken } from "@/lib/notifications/spoken-fields"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
 import {
@@ -24,16 +25,12 @@ import { reminderPlaceActiveAt, reminderRuleAppliedAt, reminderRuleDueAt, remind
 import { pickShiftInfo, withDayContact, withSectorLeaders } from "./shift-info"
 import { registrationToken } from "./token-vault"
 import { hasEarlierDeadline, selfCancelDeadline } from "./cancel-deadline"
-import { frenchCancelDeadline } from "./cancel-deadline-answer"
-import { reminderCancelNotice } from "./cancel-deadline-text"
 import type { NotificationPayload } from "./notifications/types"
-import { formatCalendarDay } from "./utils"
 import { dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
-import { frenchTimes } from "@/lib/spoken-time-answer"
 
 // Why a reminder was not sent, in the organisers' email history. Stored: always in French.
-const why = frenchAnswers("reminderOutcomes")
-const push = frenchAnswers("pushMessages")
+const why = frenchTexts("reminderOutcomes")
+const push = serverTexts("pushMessages")
 
 /** The rules that can stand for « the day before » (#1933). */
 export const activeRuleSelect = { id: true, unit: true, value: true, enabled: true, archivedAt: true } as const
@@ -134,7 +131,7 @@ export function buildCustomReminderPayload(input: {
   const shifts = group.registrations.map((r) => ({
     label: r.shift.label,
     roleName: r.shift.roleName,
-    date: formatCalendarDay(r.shift.date),
+    ...spoken({ date: ["day", r.shift.date] }),
     startTime: r.shift.startTime,
     endTime: r.shift.endTime,
     ...withSectorLeaders(withDayContact(pickShiftInfo(r.shift, event), event), r.shift.roleName, event.sectorLeaders),
@@ -158,7 +155,7 @@ export function buildCustomReminderPayload(input: {
       editToken: registrationToken.reveal(first),
       hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / 3_600_000)),
       ruleHours: reminderRuleHours(rule) ?? 0,
-      cancelNotice: reminderCancelNotice(frenchCancelDeadline, frenchTimes, first.shift, event, timeZone, now, event.organization.name),
+      ...spoken({ cancelNotice: ["cancelReminder", { date: first.shift.date, startTime: first.shift.startTime, endTime: first.shift.endTime }, cancelSetting(event), timeZone, now, event.organization.name] }),
       cancelClosed: hasEarlierDeadline(event) && now >= selfCancelDeadline(first.shift, event, timeZone),
     },
   }

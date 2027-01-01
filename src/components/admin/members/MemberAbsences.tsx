@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -320,7 +321,7 @@ export default function MemberAbsences({ memberId, memberName, today, initialAbs
                       aria-disabled={busy || undefined}
                       className={`inline-flex items-center justify-center min-h-10 text-sm font-medium text-red-700 border border-red-300 rounded-lg px-3 py-1.5 hover:bg-red-50 aria-disabled:opacity-60 ${dangerFocus}`}
                     >
-                      {tAbsence(started ? "end.button.started" : "end.button.upcoming")}<span className="sr-only"> : {label}</span>
+                      {tAbsence(started ? "end.button.started" : "end.button.upcoming")}<span className="sr-only">{colon()}{label}</span>
                     </button>
                   </div>
                 )}

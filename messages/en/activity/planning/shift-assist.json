@@ -1,0 +1,19 @@
+{
+  "intro": "Choose a session: each person appears with the availability they gave, the hours already planned and the workload limits. You decide who to add; nobody is added without your click.",
+  "noShift": "No session for now. <link>Create sessions</link>",
+  "shift": {
+    "field": "Session",
+    "choose": "Choose a session…"
+  },
+  "scope": {
+    "all": "All the active members of the organisation{already, plural, =0 {} one {; {already} already in this session, not listed} other {; {already} already in this session, not listed}}.",
+    "event": "The people asked for their availability or already planned on the event{already, plural, =0 {} one {; {already} already in this session, not listed} other {; {already} already in this session, not listed}}."
+  },
+  "shown": {
+    "free": "{count, plural, =0 {Nobody shown} one {{count} person shown, available for the whole session} other {{count} people shown, available for the whole session}}."
+  },
+  "fullOnly": "Available for the whole session only",
+  "nobody": "Nobody to suggest for this session.",
+  "nobodyFree": "Nobody is available for the whole session: untick “Available for the whole session only” to see everyone.",
+  "alreadyDrafted": "A draft already exists for this session: publish it or remove it in <link>Draft assignments</link>."
+}

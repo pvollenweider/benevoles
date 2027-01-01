@@ -1,0 +1,184 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { fmtRange } from "@/lib/gantt-utils"
+import { recipientLanguage, signupLanguage } from "@/lib/recipient-language"
+import { saySpokenFields, spoken } from "@/lib/notifications/spoken-fields"
+import { render } from "@/lib/notifications/templates"
+import { notFoundTitle } from "@/lib/not-found-links"
+import { orgHomeTitle, orgHomeWords } from "@/lib/share-sentences"
+import { buildVolunteerCharter, DEFAULT_VOLUNTEER_CHARTER, isCustomizedCharter, resolveCharterText } from "@/lib/volunteer-charter"
+import { libraryTemplates } from "@/lib/message-template-library"
+import { dateText } from "@/lib/dates"
+import { frenchTexts, serverTexts } from "../answers"
+import { clockText, shortDuration } from "../clock"
+import { colon, currentLocale, insideSentence, readerTexts, semicolon } from "../current"
+import { offersLanguageLine } from "../language-choice"
+import { inLanguage } from "../language-scope"
+import { keepOfferedLanguages } from "../offered-languages"
+import { pageLanguages } from "../page-languages"
+
+vi.mock("@/lib/prisma", () => ({ prisma: {} }))
+
+const english = <T>(write: () => T) => inLanguage("en", write)
+const day = new Date("2031-07-04T00:00:00Z")
+
+afterEach(() => keepOfferedLanguages([]))
+
+describe("the language to write in", () => {
+  it("is French outside of a request, and the one asked for inside", async () => {
+    expect(currentLocale()).toBe("fr")
+    expect(english(currentLocale)).toBe("en")
+    expect(await english(async () => { await Promise.resolve(); return currentLocale() })).toBe("en")
+    expect(currentLocale()).toBe("fr")
+  })
+
+  it("gives hours, lengths and punctuation their form", () => {
+    expect([clockText(9, 0), clockText(9, 30), clockText(9, 0, { pad: true }), clockText(9, 30, { spaced: true })]).toEqual(["9h", "9h30", "09h", "9 h 30"])
+    expect(english(() => [clockText(9, 0), clockText(9, 30, { spaced: true }), clockText(25, 30)])).toEqual(["09:00", "09:30", "01:30"])
+    expect([clockText(24, 0), clockText(24, 0, { bound: true })]).toEqual(["0h", "24h"])
+    expect([shortDuration(3, 30), english(() => shortDuration(3, 30))]).toEqual(["3h30", "3 h 30"])
+    expect([colon(), semicolon()]).toEqual(["\u00a0: ", "\u00a0; "])
+    expect(english(() => [colon(), semicolon()])).toEqual([": ", "; "])
+    expect([insideSentence("Samedi"), english(() => insideSentence("Saturday"))]).toEqual(["samedi", "Saturday"])
+    expect(english(() => fmtRange("22:00", "02:00"))).toMatch(/\(next day\)$/)
+  })
+
+  it("answers in it, except the sentences kept in the database", () => {
+    const say = serverTexts("commonAnswers")
+    const kept = frenchTexts("commonAnswers")
+    expect(say("invalidRequest")).toBe(kept("invalidRequest"))
+    expect(english(() => say("invalidRequest"))).not.toBe(kept("invalidRequest"))
+    expect(english(() => kept("invalidRequest"))).toBe(kept("invalidRequest"))
+  })
+
+  it("writes the home of an association and the page not found", () => {
+    expect(english(() => [orgHomeWords("seeShifts"), orgHomeWords("seeShifts", "activite")])).toEqual(["See the shifts", "See the sessions"])
+    expect(english(() => orgHomeTitle("benevole"))).not.toBe(orgHomeTitle("benevole"))
+    expect(english(notFoundTitle)).not.toBe(notFoundTitle())
+  })
+
+  it("gives the ready-made content in it", () => {
+    expect(readerTexts({ fr: 1, en: 2 })).toBe(1)
+    expect(english(() => readerTexts({ fr: 1, en: 2 }))).toBe(2)
+    expect(english(libraryTemplates).map((t) => t.id)).toEqual(libraryTemplates().map((t) => t.id))
+  })
+})
+
+describe("the default agreement", () => {
+  const own = english(() => buildVolunteerCharter({}))
+  it("is a default in both languages, never taken for the association's own text", () => {
+    expect(own).not.toBe(DEFAULT_VOLUNTEER_CHARTER)
+    expect([isCustomizedCharter(own), isCustomizedCharter(DEFAULT_VOLUNTEER_CHARTER), isCustomizedCharter("Our own rules.")]).toEqual([false, false, true])
+  })
+  it("follows the reader, while the association's own text stays as written", () => {
+    expect(resolveCharterText(DEFAULT_VOLUNTEER_CHARTER, true, "en")).toBe(own)
+    expect(resolveCharterText(null, true, "en")).toBe(own)
+    expect(resolveCharterText("Nos règles.", true, "en")).toBe("Nos règles.")
+  })
+})
+
+describe("the language of an email", () => {
+  const rows = { organiser: null as null | { language: string | null }, volunteer: null as null | { language: string | null } }
+  const adminUser = { findFirst: vi.fn(async () => rows.organiser) }
+  const volunteer = { findFirst: vi.fn(async () => rows.volunteer) }
+  const db = { adminUser, volunteer } as unknown as Parameters<typeof recipientLanguage>[2]
+  const to = { organizationId: "org-a", recipient: { email: "Ana@example.org" } }
+
+  afterEach(() => { rows.organiser = rows.volunteer = null; vi.clearAllMocks() })
+
+  it("is the one its sender asks for, without reading anything", async () => {
+    expect(await recipientLanguage({ ...to, locale: "en" }, [], db)).toBe("en")
+    expect(volunteer.findFirst).not.toHaveBeenCalled()
+  })
+  it("is French where the association offers nothing else, whatever was kept", async () => {
+    rows.volunteer = { language: "en" }
+    expect(await recipientLanguage(to, [], db)).toBe("fr")
+    expect(await recipientLanguage({ recipient: to.recipient }, ["en"], db)).toBe("fr")
+    expect(volunteer.findFirst).not.toHaveBeenCalled()
+  })
+  it("is the volunteer's, read in the association of the email only", async () => {
+    rows.volunteer = { language: "en" }
+    expect(await recipientLanguage({ ...to, volunteerId: "v1" }, ["en"], db)).toBe("en")
+    expect(volunteer.findFirst).toHaveBeenCalledWith({ where: { id: "v1", organizationId: "org-a" }, select: { language: true } })
+    expect(adminUser.findFirst).not.toHaveBeenCalled()
+  })
+  it("is the organiser's account before the volunteer of the same address", async () => {
+    rows.organiser = { language: null }
+    rows.volunteer = { language: "en" }
+    expect(await recipientLanguage(to, ["en"], db)).toBe("fr")
+    rows.organiser = null
+    expect(await recipientLanguage(to, ["en"], db)).toBe("en")
+  })
+  it("is kept at sign-up only where there is a choice", () => {
+    expect(signupLanguage("org-a")).toEqual({})
+    keepOfferedLanguages([{ id: "org-a", slug: "a", languages: ["en"] }])
+    expect(signupLanguage("org-a")).toEqual({ language: "fr" })
+    expect(english(() => signupLanguage("org-a"))).toEqual({ language: "en" })
+    expect(english(() => signupLanguage("org-b"))).toEqual({})
+  })
+
+  it("writes again the dates its caller wrote in French, after a stay in the queue as well", () => {
+    const data = JSON.parse(JSON.stringify({ title: "Fête", shifts: [{ name: "Bar", ...spoken({ date: ["day", day], until: null }) }] }))
+    expect(data.shifts[0]).toMatchObject({ date: "vendredi 4 juillet", until: null })
+    expect(english(() => saySpokenFields(data))).toEqual({ title: "Fête", shifts: [{ name: "Bar", date: english(() => dateText(day, "en", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })), until: null }] })
+    // Queued by a version that writes something this one does not know: the French words stay.
+    expect(english(() => saySpokenFields({ date: "vendredi 4 juillet", $say: { date: ["constructor", day] } }))).toEqual({ date: "vendredi 4 juillet" })
+  })
+
+  it("is the one of the whole email, whoever sends it", () => {
+    const offer = (locale?: string) => render({ kind: "waitlist_offered", locale, recipient: { email: "a@example.org" }, data: {
+      volunteerName: "Julie Martin", eventTitle: "Fête & Cie", shiftLabel: "Bar", shiftStart: "09:00", shiftEnd: "12:30", confirmUrl: "https://a.example/x",
+      ...spoken({ shiftDate: ["day", day], expiresAt: ["moment", new Date("2031-07-01T16:00:00Z"), "Europe/Zurich"] }),
+    } })
+    const en = offer("en")
+    expect(en.html).toContain('<html lang="en">')
+    expect(en.text).toContain("Friday")
+    expect(en.text.replaceAll("Fête", "")).not.toMatch(/[éèàùê«»]|vendredi|juillet/)
+    // An organiser reading in English sends a volunteer without a language: French, whole.
+    expect(english(() => offer())).toEqual(offer())
+  })
+})
+
+describe("the language of a page, chosen by the proxy", () => {
+  const ask = (over: Partial<Parameters<typeof pageLanguages>[0]>) => pageLanguages({ pathname: "/fete", orgSlug: "a", acceptLanguage: "en-GB,en;q=0.9", ...over })
+  const french = { language: "fr", languages: ["fr"] }
+  const both = { language: "en", languages: ["fr", "en"] }
+  const offer = () => keepOfferedLanguages([{ id: "org-a", slug: "a", languages: ["en"] }])
+
+  it("is French until the association offers another", () => {
+    expect(ask({})).toEqual(french)
+    offer()
+    expect(ask({})).toEqual(both)
+    expect(ask({ orgSlug: "b" })).toEqual(french)
+  })
+  it("is the choice kept on the browser before the browser's own", () => {
+    offer()
+    expect(ask({ chosen: "fr" })).toEqual({ ...both, language: "fr" })
+    expect(ask({ chosen: "auto" })).toEqual(both)
+    expect(ask({ chosen: "en", acceptLanguage: "fr-CH" })).toEqual(both)
+  })
+  it("is an organiser's own on their screens, in their association's languages", () => {
+    offer()
+    const admin = { pathname: "/admin/events", orgSlug: null, acceptLanguage: "fr-CH" }
+    expect(ask({ ...admin, user: { role: "organizer", organizationId: "org-a", language: "en" } })).toEqual(both)
+    expect(ask({ ...admin, user: { role: "organizer", organizationId: "org-b", language: "en" } })).toEqual(french)
+    // Their account says nothing of the pages they open as a volunteer.
+    expect(ask({ acceptLanguage: "fr-CH", user: { role: "organizer", organizationId: "org-a", language: "en" } })).toEqual({ ...both, language: "fr" })
+  })
+  it("is French on the public site and for the operator", () => {
+    offer()
+    expect(ask({ pathname: "/doc/admin", orgSlug: null })).toEqual(french)
+    expect(ask({ pathname: "/admin/events", orgSlug: null, user: { role: "super_admin", organizationId: "org-a" } })).toEqual(french)
+  })
+})
+
+describe("the line that offers a language", () => {
+  it("shows for a browser set to none of the page's languages, until one is chosen", () => {
+    expect(offersLanguageLine(["fr", "en"], null, "de-CH,de;q=0.9")).toBe(true)
+    expect(offersLanguageLine(["fr", "en"], "en", "de-CH")).toBe(false)
+    for (const browser of ["fr-CH", "en-GB,en;q=0.9", "de,en;q=0.5", null]) expect(offersLanguageLine(["fr", "en"], null, browser), String(browser)).toBe(false)
+    expect(offersLanguageLine(["fr"], null, "de")).toBe(false)
+  })
+})

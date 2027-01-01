@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { memberWriteRefusal } from "./member-record-answer"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { clearShiftDeclines } from "./shift-decline-clear"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"
@@ -14,14 +14,14 @@ import { cancelledFrom, planRestore, type RestoredStatus } from "./registration-
 import { localDateTimeToUtc, orgTimeZone } from "./time-zone"
 import { generateToken } from "./utils"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, WorkloadRefusalError } from "./workload-guard"
-import { frenchWorkloadAnswers, workloadRefusalBody } from "./workload-answer"
+import { workloadAnswerTexts, workloadRefusalBody } from "./workload-answer"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftOverrideError } from "./shift-override-server"
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
 import { overrideLogValue } from "./log-values"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("registrationAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * « Rétablir » (#809): puts a cancelled place or request back, as it was. Server only. The
@@ -35,7 +35,7 @@ export type RestoreResult =
   | { ok: false; httpStatus: 409; error: string; code: "availability"; outside: ReturnType<typeof availabilityAckBody>["outside"] }
   | ({ ok: false; httpStatus: 409 } & ShiftOverrideBody)
 
-export const ALREADY_LIVE = say("restore.alreadyLive")
+export const ALREADY_LIVE = () => say("restore.alreadyLive")
 
 export type RestoreOptions = {
   /**
@@ -182,10 +182,10 @@ export async function restoreRegistration(db: OrgScopedPrisma, actor: LogActor, 
     if (e instanceof ShiftOverrideError) return { ok: false, httpStatus: 409, ...e.body() }
     if (e instanceof AvailabilityAckError) return { ok: false, httpStatus: 409, ...availabilityAckBody(e, name, "restore") }
     if (e instanceof WorkloadRefusalError) {
-      return { ok: false, httpStatus: 409, ...workloadRefusalBody(e.verdict, frenchWorkloadAnswers("lead.restore", { name })) }
+      return { ok: false, httpStatus: 409, ...workloadRefusalBody(e.verdict, workloadAnswerTexts("lead.restore", { name })) }
     }
     // A newer live registration of the same person on this shift (Registration_shift_volunteer_live_key, #264).
-    if (isUniqueViolation(e)) return { ok: false, httpStatus: 409, error: ALREADY_LIVE }
+    if (isUniqueViolation(e)) return { ok: false, httpStatus: 409, error: ALREADY_LIVE() }
     throw e
   }
   if (!outcome.ok) return { ok: false, httpStatus: 409, error: outcome.error }

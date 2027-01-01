@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -11,8 +11,8 @@ import { beginSecondFactorAttempt, regenerateRecoveryCodes } from "@/lib/second-
 import { secondFactorAnswer } from "@/lib/second-factor-answer"
 import { getClientIp } from "@/lib/rate-limit"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("operatorAnswers")
+const common = serverTexts("commonAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /**
  * New recovery codes for the signed-in super admin (pentest F6), with a current code of the app:

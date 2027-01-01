@@ -8,10 +8,12 @@
  * pulls in next-auth (via requireOrgSession), which fails to resolve in vitest's plain node
  * environment.
  */
+import { clockText } from "@/i18n/clock"
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { clockTime, ganttColumnWidths, normalizeName, toMin, toMinEnd } from "@/lib/gantt-utils"
 import { dayAxis, dayBands, shouldSplitDay } from "@/lib/day-sheet-bands"
-import { frenchStaffingState } from "@/lib/staffing-answer"
+import { staffingStateTexts } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
 import { groupedRoleOrder, groupRolesBySector, type SectorGroup, type SectorLike } from "@/lib/sectors"
 import type { EventKind } from "@/lib/event-kind"
@@ -52,11 +54,11 @@ export type PdfSectors = { sectors: SectorLike[]; sectorOf: Record<string, strin
 function fmtSlot(mins: number) {
   const h = Math.floor(mins / 60) % 24
   const m = mins % 60
-  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
+  return clockText(h, m)
 }
 
 function fmtDate(d: Date) {
-  return dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  return dateText(d, currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 }
 
 function esc(s: string) {
@@ -177,7 +179,7 @@ export function buildDayParts(
     const fmtBound = (mins: number) => {
       const h = Math.floor(mins / 60)
       const m = mins % 60
-      return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
+      return clockText(h, m, { bound: true })
     }
     const bandCaption = (day: string, band: { startMin: number; endMin: number; nextDay: boolean }) =>
       band.nextDay
@@ -189,7 +191,7 @@ export function buildDayParts(
       `<span class="sr-only">${say("hours", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)) })}</span>`
     const overviewCell = (s: ShiftRow) => {
       const filled = s.registrations.length
-      return `<span class="sr-only">${say("cell", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)), places: placesInWords(frenchStaffingState, filled, s.capacity) })}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
+      return `<span class="sr-only">${say("cell", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)), places: placesInWords(staffingStateTexts, filled, s.capacity) })}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
     }
     const bandCell = (s: ShiftRow) => {
       const filled = s.registrations.length
@@ -198,7 +200,7 @@ export function buildDayParts(
       // A partial shift carries its count after the names, on its own line: the dense note says
       // the counts are in the timeline, and the overview alone is not printed with the names.
       if (filled >= s.capacity) return timeSpan(s) + names
-      return `${timeSpan(s)}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span>`
+      return `${timeSpan(s)}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(staffingStateTexts, filled, s.capacity)}</span>`
     }
 
     const tableFor = (startMin: number, endMin: number, tableShifts: ShiftRow[], caption: string, cellOf: (s: ShiftRow) => string, kind: "overview" | "band"): string => {

@@ -1,0 +1,39 @@
+{
+  "audience": {
+    "event": "all the volunteers signed up",
+    "others": "the volunteers of the “Other roles”",
+    "sector": "the volunteers of the “{sector}” sector",
+    "role": "the volunteers of the role “{poste}”",
+    "shift": "the volunteers of the shift {shift}",
+    "waitlist": "the people on the waiting list",
+    "invited": "the people invited without a confirmed shift",
+    "gone": "to choose: the assistant's selection no longer exists"
+  },
+  "when": "{day} at {time}",
+  "problem": {
+    "dateMissing": "Enter the sending date.",
+    "timeMissing": "Enter the sending time.",
+    "datePast": "This date is in the past: choose today or a later day.",
+    "timePast": "This time is in the past: choose a time after {time} ({zone} time).",
+    "tooFar": "Schedule the message at most {days} days ahead."
+  },
+  "state": {
+    "scheduled": "Scheduled, not sent yet",
+    "sending": "Being sent",
+    "sent": "Sent",
+    "cancelled": "Cancelled",
+    "cancelledOn": "Cancelled on {date}",
+    "cancelledBy": "Cancelled by {name}",
+    "cancelledOnBy": "Cancelled on {date} by {name}",
+    "skipped": "Not sent: {reason}",
+    "unknownReason": "unknown reason"
+  },
+  "skip": {
+    "archived": "the event is archived",
+    "shiftGone": "the chosen shift was deleted or cancelled",
+    "sectorGone": "the chosen sector was archived",
+    "nobody": "nobody to write to in this selection when it was due",
+    "unreadable": "the recipients could not be read",
+    "toCorrect": "text to correct ({problems})"
+  }
+}

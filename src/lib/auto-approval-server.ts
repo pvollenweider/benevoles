@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 import { isHostedService } from "@/lib/site"
@@ -35,8 +35,8 @@ import {
 import { trimEndChars } from "./trim-chars"
 import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_UNTIL_REFUSED } from "@/lib/auto-approval-answer"
 
-const say = frenchAnswers("operatorAlerts")
-const common = frenchAnswers("commonAnswers")
+const say = frenchTexts("operatorAlerts")
+const common = serverTexts("commonAnswers")
 
 /**
  * Server side of « Validation automatique des nouveaux espaces » (#1371): the setting row, the

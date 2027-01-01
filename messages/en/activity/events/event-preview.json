@@ -1,0 +1,10 @@
+{
+  "title": "Participant preview",
+  "banner": {
+    "published": "<strong>Preview</strong>: the page as participants will see it. Nothing is saved or sent.",
+    "draft": "<strong>Preview</strong>: the page as participants will see it, although the event is not published yet. Nothing is saved or sent."
+  },
+  "result": {
+    "full": "{count, plural, one {{count} session already full} other {{count} sessions already full}}: the participant would be put on the waiting list and receive a different email."
+  }
+}

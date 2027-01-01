@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 import { dayKey } from "@/lib/registration-series"
@@ -190,6 +191,7 @@ export async function seriesConfirmPayload(tx: Pick<Tx, "shift">, input: {
   const name = `${input.volunteer.firstName} ${input.volunteer.lastName}`
   return {
     kind: "series_confirm",
+    locale: currentLocale(),
     recipient: { email: input.volunteer.email, name },
     volunteerId: input.volunteer.id,
     organizationId: input.organizationId,

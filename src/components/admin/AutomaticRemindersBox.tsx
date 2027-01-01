@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import Link from "next/link"
 import type { RemindersSummary } from "@/lib/automatic-reminders"
 
@@ -12,7 +13,7 @@ export default function AutomaticRemindersBox({ summary }: { summary: RemindersS
       {summary.sent.length > 0 && (
         <ul className="text-xs text-gray-700 space-y-0.5 list-disc pl-4">
           {summary.sent.map((s) => (
-            <li key={s.key}><strong>{s.label}</strong>{s.timing ? ` : ${s.timing}` : ""}</li>
+            <li key={s.key}><strong>{s.label}</strong>{s.timing ? `${colon()}${s.timing}` : ""}</li>
           ))}
         </ul>
       )}

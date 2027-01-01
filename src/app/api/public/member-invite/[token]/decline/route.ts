@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { headers } from "next/headers"
@@ -13,7 +13,7 @@ import { resolveOrgSlug } from "@/lib/resolve-org"
 import { linkToken } from "@/lib/token-vault"
 import { logEvent } from "@/lib/event-log"
 
-const replies = frenchAnswers("replies")
+const replies = serverTexts("replies")
 
 /** One answer for every refusal: an unknown, revoked or foreign invitation looks the same (#541). */
 const invalid = () => notFoundResponse(replies("linkGone"))

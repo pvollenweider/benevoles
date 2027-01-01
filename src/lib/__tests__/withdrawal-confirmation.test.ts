@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
+import { saySpokenFields } from "@/lib/notifications/spoken-fields"
 
 /**
  * #1190: the volunteer's withdrawal confirmation is grouped per volunteer and event, like the
@@ -33,7 +34,7 @@ describe("withdrawalConfirmationParts", () => {
     ["waiting", "Tu as quitté la liste d'attente"],
     ["offered", "Tu as refusé la place qui t'était proposée"],
   ])("says what was done for a %s registration, when, and on which shift", (status, what) => {
-    expect(withdrawalConfirmationParts(input({ previousStatus: status }), now)).toEqual({
+    expect(saySpokenFields(withdrawalConfirmationParts(input({ previousStatus: status }), now))).toEqual({
       base: { volunteerName: "Chloé Roy", eventTitle: "Fête" },
       item: { what, when: "le 9 octobre à 14:05", shift: { roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00" } },
     })

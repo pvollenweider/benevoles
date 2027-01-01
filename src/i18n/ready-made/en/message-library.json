@@ -1,0 +1,519 @@
+{
+  "samples": {
+    "volunteerName": "Emma Martin",
+    "firstName": "Emma",
+    "event": "Neighbourhood party",
+    "role": "Refreshments",
+    "shift": "Refreshments · Sat 20 June, 18:00–22:00",
+    "shiftDate": "Sat 20 June"
+  },
+  "templates": {
+    "poste-a-completer": {
+      "name": "Role to fill",
+      "subject": "We still need people for {role}",
+      "body": [
+        "We still need [to fill in: number] people for {role}, mostly [to fill in: day and times].",
+        "Could you take one more shift? Open “Manage my sign-ups” at the bottom of this message, then “Sign up for other shifts”.",
+        "Know someone who might like it? Send them the link to the sign-up page: [to fill in: link to the sign-up page]. Don't forward this message: it contains your personal link.",
+        "Thank you, it makes things easier for the whole team!"
+      ]
+    },
+    "fais-tourner-l-info": {
+      "name": "Spread the word",
+      "subject": "Know someone who would like to help?",
+      "body": [
+        "We still need [to fill in: number] volunteers, mostly for [to fill in: roles or days].",
+        "If someone around you feels like lending a hand, send them the link to the sign-up page: [to fill in: link to the sign-up page].",
+        "They sign up online, without creating an account.",
+        "Thank you for spreading the word!"
+      ]
+    },
+    "invite-pas-encore-inscrit": {
+      "name": "Invited but not signed up yet",
+      "subject": "Choose your shifts",
+      "body": [
+        "You have been invited to help at {event}, but you haven't chosen a shift yet.",
+        "The “Choose my shifts” button at the bottom of this message takes you there, with no account to create.",
+        "Sign-ups close on [to fill in: date].",
+        "A question before you start? Write to [to fill in: contact]."
+      ]
+    },
+    "renfort-montage-demontage": {
+      "name": "Extra hands for set-up or take-down",
+      "subject": "Extra hands for the [to fill in: set-up, take-down or both]",
+      "body": [
+        "We are looking for [to fill in: number] people for the [to fill in: set-up, take-down or both] of {event}.",
+        "- when: [to fill in: dates and times],",
+        "- where: [to fill in: exact place],",
+        "- what: [to fill in: putting up tents, setting out tables, loading the van…].",
+        "Wear clothes that can get dirty and bring [to fill in: closed shoes, gloves…].",
+        "Are you free? Reply to [to fill in: contact]."
+      ]
+    },
+    "bienvenue-equipe": {
+      "name": "Welcome to the team",
+      "subject": "Welcome to the team!",
+      "body": [
+        "It's great to have you on the team for {event}!",
+        "The essentials to get started:",
+        "- where to meet: [to fill in: date, time and place],",
+        "- your contact person: [to fill in: first name and phone number].",
+        "Your shifts are listed at the bottom of this message.",
+        "A question, however small? Write to [to fill in: contact]."
+      ]
+    },
+    "premiere-fois": {
+      "name": "First time with us?",
+      "subject": "First time with us? Here is how it works",
+      "body": [
+        "Is this your first time at {event}? Here is what happens:",
+        "1. you arrive at [to fill in: time, or how long before your shift] at [to fill in: volunteer welcome point];",
+        "2. we welcome you and show you your role;",
+        "3. [to fill in: first name or role] stays nearby for your questions.",
+        "You don't need to know the role beforehand: we explain everything on site.",
+        "Just bring [to fill in: clothing, water bottle, meal…]."
+      ]
+    },
+    "session-accueil-formation": {
+      "name": "Welcome or training session",
+      "subject": "Preparation session for {role}",
+      "body": [
+        "Before you start as part of {role}, we are meeting for [to fill in: a welcome session, a training…].",
+        "- when: [to fill in: date] at [to fill in: time], [to fill in: how long],",
+        "- where: [to fill in: exact place or video link],",
+        "- what: [to fill in: instructions, how the role works, tour…].",
+        "It is [to fill in: required or recommended]. Let us know if you are coming: [to fill in: contact]."
+      ]
+    },
+    "groupe-discussion-equipe": {
+      "name": "Team chat group",
+      "subject": "Join the team's group",
+      "body": [
+        "For last-minute news, we have a group on [to fill in: WhatsApp, Signal…] for {event}.",
+        "To join: [to fill in: invitation link].",
+        "You can mute the notifications whenever you like, nobody will mind."
+      ]
+    },
+    "besoins-particuliers-accessibilite": {
+      "name": "Particular needs or accessibility",
+      "subject": "A particular need? Tell us",
+      "body": [
+        "Do you have a particular need for {event}? Accessibility, food, breaks, times, equipment: tell us.",
+        "Write to [to fill in: contact] before [to fill in: date], so that we have time to get ready.",
+        "No need to explain why: just tell us what would help you."
+      ]
+    },
+    "infos-pratiques-generales": {
+      "name": "General practical information",
+      "subject": "Where to meet, meals, equipment: the essentials",
+      "body": [
+        "Here are the essentials for {event}:",
+        "- where to meet: [to fill in: exact place, and at what time for your shift],",
+        "- contact on site: [to fill in: first name and phone number],",
+        "- meal: [to fill in: provided or bring your own],",
+        "- to bring: [to fill in: water bottle, clothing, equipment…].",
+        "Keep this message at hand on the day."
+      ]
+    },
+    "point-de-rendez-vous": {
+      "name": "Meeting point and volunteer welcome",
+      "subject": "Where to find us",
+      "body": [
+        "The volunteers' meeting point is at [to fill in: exact place, entrance, tent…].",
+        "Be there [to fill in: for example 15 minutes before your shift starts] and ask for [to fill in: first name or “the volunteer desk”].",
+        "Can't find it? Call [to fill in: number]."
+      ]
+    },
+    "parking-acces": {
+      "name": "Parking and access",
+      "subject": "Where to park",
+      "body": [
+        "To park: [to fill in: name and address of the car park], [to fill in: time] away on foot.",
+        "Access: [to fill in: entrance, street, gate code…].",
+        "If it is full: [to fill in: where else to park].",
+        "Allow [to fill in: 10 minutes] more to arrive in good time for your shift."
+      ]
+    },
+    "transports-covoiturage": {
+      "name": "Public transport or car sharing",
+      "subject": "Coming without a car",
+      "body": [
+        "To come to {event} without a car:",
+        "- by public transport: [to fill in: line, stop, walking time],",
+        "- last departure in the evening: [to fill in: time and stop],",
+        "- car sharing: [to fill in: group or contact].",
+        "Free seats in your car? Write to [to fill in: contact], it will help someone out."
+      ]
+    },
+    "repas-boissons": {
+      "name": "Food and drinks",
+      "subject": "Food and drinks",
+      "body": [
+        "Food and drinks during {event}:",
+        "- meal: [to fill in: provided or bring your own, times and place],",
+        "- drinks: [to fill in: water, coffee…, where],",
+        "- allergy or special diet: tell [to fill in: contact] before [to fill in: date].",
+        "Bring a water bottle: you can fill it at [to fill in: place]."
+      ]
+    },
+    "reunion-preparation": {
+      "name": "Preparation meeting",
+      "subject": "Preparation meeting on [to fill in: date]",
+      "body": [
+        "We are meeting to prepare {event}:",
+        "- when: [to fill in: date] at [to fill in: time], [to fill in: how long],",
+        "- where: [to fill in: address or video link].",
+        "We will go over [to fill in: schedule, roles, questions…].",
+        "Let us know if you are coming: [to fill in: contact]. Not free? No problem: [to fill in: how to get the information afterwards]."
+      ]
+    },
+    "bracelet-accreditation": {
+      "name": "Wristband or pass to collect",
+      "subject": "Your volunteer wristband is ready to collect",
+      "body": [
+        "Your [to fill in: wristband, badge or pass] for {event} can be collected at [to fill in: exact place], [to fill in: days and times].",
+        "Bring [to fill in: an ID, nothing in particular…].",
+        "Keep it on you during your shift: [to fill in: what it is for, for example access to the volunteers' area].",
+        "Can't come at these times? Write to [to fill in: contact]."
+      ]
+    },
+    "tenue-sombre-plateau": {
+      "name": "Dark clothes for the stage",
+      "subject": "Dark clothes for {role}",
+      "body": [
+        "For {role}, please wear dark clothes, so that you blend in near [to fill in: the stage, the set…]:",
+        "- black or very dark top and bottoms, without logo or writing,",
+        "- dark closed shoes,",
+        "- no shiny or dangling jewellery.",
+        "Missing something? Tell [to fill in: contact] before [to fill in: date]."
+      ]
+    },
+    "chaussures-securite": {
+      "name": "Safety shoes",
+      "subject": "Safety shoes required for {role}",
+      "body": [
+        "For {role}, safety shoes are required for [to fill in: tasks, for example set-up or heavy lifting].",
+        "Without them, we cannot give you these tasks: it is to protect your feet.",
+        "Don't have any? Tell [to fill in: contact] before [to fill in: date]: [to fill in: shoes to borrow, sizes available…]."
+      ]
+    },
+    "tenue-fournie": {
+      "name": "Outfit provided, to collect",
+      "subject": "Your volunteer outfit is waiting for you",
+      "body": [
+        "For {event}, your volunteer outfit is provided.",
+        "1. Give us your size before [to fill in: date]: [to fill in: form or contact].",
+        "2. Collect it at [to fill in: place], [to fill in: days and times].",
+        "3. [to fill in: Keep it as a souvenir, or give it back after your last shift at a given place]."
+      ]
+    },
+    "materiel-a-apporter": {
+      "name": "Things to bring",
+      "subject": "What to bring for {role}",
+      "body": [
+        "For {role}, please bring:",
+        "- [to fill in: item 1],",
+        "- [to fill in: item 2],",
+        "- [to fill in: item 3].",
+        "On site, we provide [to fill in: equipment provided]. Put your name on your things.",
+        "Missing something? Tell [to fill in: contact] before [to fill in: date]."
+      ]
+    },
+    "bar-cuisine-hygiene": {
+      "name": "Bar or kitchen: hygiene",
+      "subject": "Hygiene for {role}",
+      "body": [
+        "In {role}, we handle [to fill in: food, drinks]: a few hygiene rules apply to everyone.",
+        "- wash your hands when you arrive, after each break and each time you go to the toilet,",
+        "- hair tied back, no jewellery on hands or wrists,",
+        "- fever, vomiting or diarrhoea? Don't come, and tell [to fill in: contact].",
+        "Soap and water: [to fill in: where]."
+      ]
+    },
+    "poste-de-nuit": {
+      "name": "Night shift",
+      "subject": "Your night shift",
+      "body": [
+        "Your shift, {shift}, is at night. To stay warm and in good shape:",
+        "- bring [to fill in: warm jacket, hat, head torch…],",
+        "- get some sleep beforehand if you can,",
+        "- on site: [to fill in: coffee, soup, rest area, and where to find them].",
+        "Feeling tired? Tell [to fill in: person in charge], and we will arrange a break or someone to take over."
+      ]
+    },
+    "autorisation-parentale": {
+      "name": "Parental consent for minors",
+      "subject": "Parental consent for under-18s",
+      "body": [
+        "Are you under 18? We need a consent form signed by a parent, or by the person with parental responsibility, for {event}.",
+        "1. Get the form: [to fill in: link or where to collect it].",
+        "2. Have it signed.",
+        "3. Return it before [to fill in: date] to [to fill in: person or address].",
+        "Without this document, we cannot let you start your shift.",
+        "Are you 18 or over? This message is not for you."
+      ]
+    },
+    "droit-a-image": {
+      "name": "Photos and videos",
+      "subject": "Photos and videos: you choose",
+      "body": [
+        "During {event}, [to fill in: a photographer, the team] will take photos and videos for [to fill in: website, social media, press…].",
+        "Would you rather not appear in them? Tell [to fill in: contact], or on the day at [to fill in: volunteer desk or photographer].",
+        "It is your right, and you don't have to give a reason."
+      ]
+    },
+    "prevention-harcelement": {
+      "name": "Preventing harassment",
+      "subject": "Respect and harassment: who to talk to",
+      "body": [
+        "At {event}, there is no place for harassment, hurtful words or unwanted gestures, among volunteers or with the public.",
+        "If you experience or see something that makes you uncomfortable, talk to [to fill in: trusted person and contact], right away or later.",
+        "We listen to you, we take you seriously, and we decide with you what to do next."
+      ]
+    },
+    "pas-alcool-service": {
+      "name": "No alcohol during your shift",
+      "subject": "No alcohol during your shift",
+      "body": [
+        "During your shift at {event}, it's no alcohol, for everyone.",
+        "We need to stay clear-headed for the team and the public.",
+        "Water and soft drinks: [to fill in: where]."
+      ]
+    },
+    "planning-pret": {
+      "name": "The schedule is ready",
+      "subject": "Your schedule is ready",
+      "body": [
+        "Here we are, the schedule for {event} is ready! Your shifts are just below.",
+        "Take a minute to check that they still suit you.",
+        "A time doesn't suit you? Tell us before [to fill in: date]: [to fill in: contact]."
+      ]
+    },
+    "verifie-creneaux-telephone": {
+      "name": "Check your shifts and your phone number",
+      "subject": "Your shifts and your number: a quick check",
+      "body": [
+        "Before {event}, take two minutes to check your shifts: they are just below.",
+        "And your phone number: it's the one we call on the day if something unexpected happens. Has it changed? Send the new one to [to fill in: contact]."
+      ]
+    },
+    "empechement-prevenir": {
+      "name": "Can't come any more? Let us know",
+      "subject": "Can't come any more? Let us know",
+      "body": [
+        "Things come up. If you can't come to a shift any more, cancel it yourself with “Manage my sign-ups” at the bottom of this message: your place becomes free for someone else.",
+        "Too late to cancel online? Tell [to fill in: first name and phone number].",
+        "The sooner you tell us, the easier it is to find someone."
+      ]
+    },
+    "correctif-message-precedent": {
+      "name": "Correction: mistake in the last message",
+      "subject": "Correction: [to fill in: subject of the corrected message]",
+      "body": [
+        "Oops, there was a mistake in our message of [to fill in: date] about [to fill in: subject].",
+        "The right information: [to fill in: corrected information].",
+        "The rest of the message doesn't change. Sorry for the confusion!"
+      ]
+    },
+    "alerte-meteo-pluie": {
+      "name": "Weather alert: rain",
+      "subject": "Rain forecast: bring your raincoat!",
+      "body": [
+        "Rain is forecast for {event}, [to fill in: which day, at what time].",
+        "[to fill in: Don't worry, everything is going ahead! Or what changes].",
+        "Remember to bring:",
+        "- a raincoat or a waterproof jacket,",
+        "- shoes that don't mind the mud,",
+        "- a change of clothes if you are staying long.",
+        "To get dry: [to fill in: tent, shelter…]."
+      ]
+    },
+    "alerte-meteo-chaleur": {
+      "name": "Weather alert: heat",
+      "subject": "Very hot weather forecast: remember to drink",
+      "body": [
+        "Very hot weather is forecast for {event}, [to fill in: which day, at what time]. To keep it pleasant:",
+        "- drink often, even if you are not thirsty: there is water for you at [to fill in: where],",
+        "- cap or hat, sunscreen, light clothes,",
+        "- a break in the shade whenever you need one: [to fill in: shaded area].",
+        "Feeling unwell, or someone near you doesn't look right? Tell [to fill in: person in charge or first-aid post] straight away."
+      ]
+    },
+    "alerte-meteo-vent-orage": {
+      "name": "Weather alert: wind or storm",
+      "subject": "Strong wind or storm forecast: what to do",
+      "body": [
+        "Strong wind or a storm is forecast during {event}, [to fill in: which day, at what time].",
+        "[to fill in: what goes ahead, what changes].",
+        "If there are gusts or a storm:",
+        "- take shelter at [to fill in: safe place],",
+        "- keep away from tents, light structures and trees,",
+        "- follow the instructions of [to fill in: person in charge],",
+        "- wait for their go-ahead before putting anything back up.",
+        "We will write to you if anything changes."
+      ]
+    },
+    "changement-lieu-rendez-vous": {
+      "name": "Meeting point changed",
+      "subject": "New meeting point",
+      "body": [
+        "Please note, the meeting point has moved!",
+        "New place: [to fill in: exact place].",
+        "The time is still that of your shift.",
+        "To get there: [to fill in: map link or directions]. Remember to tell the people you share a car with."
+      ]
+    },
+    "annulation": {
+      "name": "Cancellation",
+      "subject": "Cancellation",
+      "body": [
+        "We have bad news: we have to cancel {event}.",
+        "The reason: [to fill in: reason in one sentence].",
+        "On your side: [to fill in: nothing to do, or what needs doing, for example returning your wristband].",
+        "Thank you for the time you had planned to give us, it means a lot.",
+        "[to fill in: we will keep you posted, or see you on …]."
+      ]
+    },
+    "consignes-securite": {
+      "name": "Safety instructions",
+      "subject": "Safety instructions",
+      "body": [
+        "So that everyone has a good time at {event}, here are the instructions to follow:",
+        "- when you arrive, find the emergency exits and the first-aid post ([to fill in: where]),",
+        "- never block an exit or a fire extinguisher,",
+        "- a danger or someone in trouble? Tell [to fill in: person in charge and phone number],",
+        "- life-threatening emergency: first call [to fill in: 144 in Switzerland, 15 or 112 in France]."
+      ]
+    },
+    "responsable-de-poste": {
+      "name": "Person in charge of your role",
+      "subject": "Who to contact for {role}",
+      "body": [
+        "For {role}, your contact person is [to fill in: first and last name].",
+        "Their number: [to fill in: phone number].",
+        "Go and see them when you arrive, and call them for a question, a problem or a break."
+      ]
+    },
+    "remplacement-urgent": {
+      "name": "Urgent replacement",
+      "subject": "Who can help out at {shift}?",
+      "body": [
+        "Someone has dropped out of the shift {shift}, and we need one more person [to fill in: from what time to what time].",
+        "Could you stay a little longer or come earlier? Write quickly to [to fill in: contact or phone number].",
+        "Even one hour helps.",
+        "Not possible for you? No problem, just ignore this message."
+      ]
+    },
+    "malade-reste-chez-toi": {
+      "name": "Are you ill? Stay at home",
+      "subject": "Ill? Stay at home",
+      "body": [
+        "If you are ill on the day of your shift, stay at home: your health comes first, and the team won't catch anything.",
+        "Let us know as soon as you can: [to fill in: phone number or contact], or cancel yourself with “Manage my sign-ups” if there is still time.",
+        "No need to apologise. Get well soon!"
+      ]
+    },
+    "competence-recherchee": {
+      "name": "Skill needed",
+      "subject": "We are looking for someone who can [to fill in: skill]",
+      "body": [
+        "For {event}, we are looking for someone who can [to fill in: skill, for example drive a van, speak German, repair a sound system].",
+        "The task: [to fill in: what, when, where, how long].",
+        "Do you have this skill, or know someone who does? Write to [to fill in: contact]."
+      ]
+    },
+    "pret-materiel-vehicule": {
+      "name": "Borrowing equipment or a vehicle",
+      "subject": "Could you lend us [to fill in: equipment]?",
+      "body": [
+        "For {event}, we would like to borrow [to fill in: equipment or vehicle].",
+        "We would need it from [to fill in: date and time] to [to fill in: date and time].",
+        "[to fill in: who collects it, and who insures it against damage].",
+        "Can you help? Write to [to fill in: contact]."
+      ]
+    },
+    "merci": {
+      "name": "Thank you!",
+      "subject": "Thank you!",
+      "body": [
+        "Thank you for your time and your good spirits during {event}!",
+        "Thanks to you and the whole team, [to fill in: a figure or a moment, for example 400 meals served].",
+        "Now we tidy up, take a breath, and keep the good memories."
+      ]
+    },
+    "merci-equipe-poste": {
+      "name": "Thank you to a role's team",
+      "subject": "Thank you to the {role} team!",
+      "body": [
+        "Thank you to the whole {role} team!",
+        "[to fill in: what went well, for example the welcome desk held out despite the queue].",
+        "None of this without you. We hope to see you again soon."
+      ]
+    },
+    "soiree-benevoles": {
+      "name": "Volunteers' evening",
+      "subject": "Volunteers' evening on [to fill in: date]",
+      "body": [
+        "To celebrate {event}, we are organising an evening just for the volunteers!",
+        "- when: [to fill in: date] at [to fill in: time],",
+        "- where: [to fill in: address],",
+        "- what: [to fill in: meal, music…].",
+        "Tell us if you are coming before [to fill in: date]: [to fill in: contact], so that we plan enough for everyone."
+      ]
+    },
+    "ton-avis-compte": {
+      "name": "Your opinion matters",
+      "subject": "Your opinion in [to fill in: number] minutes",
+      "body": [
+        "How was {event} for you? What worked, what didn't, what you would change: we want to know everything.",
+        "The questionnaire is here: [to fill in: link] ([to fill in: anonymous or not]).",
+        "It stays open until [to fill in: date]."
+      ]
+    },
+    "photos": {
+      "name": "Photos",
+      "subject": "The photos are online!",
+      "body": [
+        "The photos of {event} are online: [to fill in: album link].",
+        "[to fill in: you can share them, or please keep them within the team].",
+        "A photo you would rather not appear in? Write to [to fill in: contact] to have it removed."
+      ]
+    },
+    "materiel-badge-a-rendre": {
+      "name": "Equipment or badge to return",
+      "subject": "To return: [to fill in: badge, radio, outfit…]",
+      "body": [
+        "Thank you again for {event}! There is one last thing: returning your [to fill in: badge, radio, keys, outfit…].",
+        "Where and when: [to fill in: place, days and times].",
+        "Can't come by? Write to [to fill in: contact], we will find a solution."
+      ]
+    },
+    "rendez-vous-an-prochain": {
+      "name": "See you next year",
+      "subject": "See you next year!",
+      "body": [
+        "Thank you for this edition of {event}!",
+        "The next one is planned for [to fill in: dates]: note them down already.",
+        "We will let you know as soon as sign-ups open."
+      ]
+    },
+    "planning-mois-ouvert": {
+      "name": "The month's schedule is open",
+      "subject": "The schedule for [to fill in: month] is open",
+      "body": [
+        "The schedule for [to fill in: month] is open: you can choose your shifts.",
+        "Open “Manage my sign-ups” at the bottom of this message, then “Sign up for other shifts”.",
+        "The most urgent shifts: [to fill in: days or times]."
+      ]
+    },
+    "permanence-non-couverte": {
+      "name": "Nobody for this week's shift",
+      "subject": "Help needed for the shift on [to fill in: day]",
+      "body": [
+        "The shift on [to fill in: day and times] at [to fill in: place] still has nobody.",
+        "Without a volunteer, [to fill in: what happens, for example the shop stays closed].",
+        "Can you take it? Sign up with “Manage my sign-ups” at the bottom of this message, or write to [to fill in: contact]."
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react"
@@ -27,7 +28,7 @@ type Props = {
   generatedAt: string
 }
 
-const fmtDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const fmtDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 /**
  * The form (period, free text, planned-hours checkbox) and the certificate itself, on one page
@@ -197,7 +198,7 @@ export default function CertificateView({ memberId, memberName, organizationName
             {/* list-disc keeps the browser's default list markers, so the implicit "list" role isn't stripped (Tailwind's preflight only removes it when list-style is none): no role="list" needed. */}
             <ul className="text-sm text-amber-900 mt-1 space-y-0.5 list-disc list-inside">
               {unattested.map((e) => (
-                <li key={e.registrationId}>{e.eventTitle} : {e.roleName}{e.label && e.label !== e.roleName ? ` (${e.label})` : ""}, {fmtDay(e.localDate)}</li>
+                <li key={e.registrationId}>{e.eventTitle}{colon()}{e.roleName}{e.label && e.label !== e.roleName ? ` (${e.label})` : ""}, {fmtDay(e.localDate)}</li>
               ))}
             </ul>
           </div>

@@ -57,10 +57,10 @@ export function refusalText(reason: HandoverRefusal, t: HandoverTexts): string {
   return t(t.has(`refused.${reason}`) ? `refused.${reason}` : "refused.member_gone")
 }
 
-/** What to correct in a field or an answer; `french` when only the server's sentence can say it. */
-export function profileErrorText(e: HandoverProfileError, t: HandoverTexts, tErrors: SignupErrorTexts): { text: string; french: boolean } {
-  if ("questionId" in e) return { text: answerProblemText(e.question, e.problem, tErrors), french: false }
-  return e.code && t.has(`profile.${e.code}`) ? { text: t(`profile.${e.code}`, { max: String(e.max) }), french: false } : { text: e.message, french: true }
+/** What to correct in a field or an answer: the page's sentence, or the server's for a code it does not know. */
+export function profileErrorText(e: HandoverProfileError, t: HandoverTexts, tErrors: SignupErrorTexts): { text: string } {
+  if ("questionId" in e) return { text: answerProblemText(e.question, e.problem, tErrors) }
+  return e.code && t.has(`profile.${e.code}`) ? { text: t(`profile.${e.code}`, { max: String(e.max) }) } : { text: e.message }
 }
 
 /** The dates after a change: each marked when it is new or no longer passes (never color alone). */

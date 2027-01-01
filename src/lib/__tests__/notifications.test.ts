@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { render } from "../notifications/templates"
-import { EMERGENCY_NOTE } from "../shift-info"
+import { emergencyNote } from "../shift-info"
 
 describe("notification templates — render()", () => {
   it("renders a registration confirmation with editToken in the link", () => {
@@ -249,8 +249,8 @@ describe("notification templates — shift practical info", () => {
       })
       expect(out.text).toContain("Contact le jour J : Coordination, 079 111 11 11")
       expect(out.html).toContain('Contact le jour J : Coordination, <a href="tel:0791111111">079 111 11 11</a>')
-      expect(out.text.split(EMERGENCY_NOTE).length - 1).toBe(1)
-      expect(out.html.split(EMERGENCY_NOTE).length - 1).toBe(1)
+      expect(out.text.split(emergencyNote()).length - 1).toBe(1)
+      expect(out.html.split(emergencyNote()).length - 1).toBe(1)
       expect(out.html).toContain("font-weight:600")
     }
   })

@@ -1,0 +1,29 @@
+{
+  "views": {
+    "open": {
+      "text": "You ticked “I can help out”. Could you help in this session?"
+    },
+    "pending": {
+      "tab": "You have already answered for this session",
+      "title": "You have already answered for this session"
+    },
+    "closed": {
+      "tab": "This session is no longer available",
+      "title": "This session is no longer available"
+    },
+    "gone": {
+      "text": "The session may be over. To see your sign-ups, open the link in your confirmation email."
+    }
+  },
+  "refusals": {
+    "reserved": "This activity is only for certain people.",
+    "minimum_age": "This activity has a minimum age. If you have reached it, tell the team: your date of birth may be missing.",
+    "overlap": "You already have another session at that time.",
+    "role_limit": "You already have the maximum number of sessions for this activity.",
+    "workload": "With this session, you would have too many hours or not enough breaks.",
+    "incomplete": "Something is missing for this activity, such as your phone number or an answer to a question. The team can fill it in with you."
+  },
+  "details": {
+    "role": "Activity"
+  }
+}

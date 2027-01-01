@@ -3,5 +3,6 @@
   "see": "Infos pratiques : <link>voir « Avant ta mission »</link>.",
   "when": "Quand",
   "pages": "Infos de l'événement",
-  "contact": "Contacter {team}"
+  "contact": "Contacter {team}",
+  "mailSubject": "Question sur mon inscription : {event}"
 }

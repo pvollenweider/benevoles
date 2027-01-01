@@ -1,0 +1,34 @@
+{
+  "sectors": {
+    "label": "Sectors",
+    "description": "Group several roles under the same coordination."
+  },
+  "sectorLeaders": {
+    "label": "Sector leaders",
+    "description": "Put one person in charge of all the roles of a sector, in read-only mode."
+  },
+  "shiftSwaps": {
+    "label": "Shift swaps",
+    "description": "Let two volunteers signed up for the same role swap their shifts."
+  },
+  "workloadProtection": {
+    "label": "Break and workload protection",
+    "description": "Refuse any assignment that goes over the limits set for the event: work in a row, workload, rest or waiting time."
+  },
+  "availability": {
+    "label": "Dated availability",
+    "description": "Ask each member for their free times, date by date, with a personal link, and see who has answered."
+  },
+  "assignmentProposals": {
+    "label": "Suggested assignments",
+    "description": "Suggest who takes which shift, as a draft, based on availability, the event's rules and each person's target hours; nothing is published without you."
+  },
+  "aiAssistants": {
+    "label": "AI assistants",
+    "description": "Allow an AI assistant, such as Claude, to read the organisation's events, shifts and sign-ups, without being able to change anything."
+  },
+  "languages": {
+    "label": "English",
+    "description": "Offer your pages, your emails and the organiser area in English; each person chooses their language."
+  }
+}

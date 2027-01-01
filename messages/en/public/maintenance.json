@@ -1,0 +1,20 @@
+{
+  "title": "Maintenance in progress",
+  "heading": "We're repainting the shifts.",
+  "text": "The service is down for a moment while we do some maintenance. Your sign-ups and your data are safe.",
+  "api": "The service is under maintenance. Please try again later.",
+  "moment": "{day} at {time}",
+  "back": "Back at: {moment}.",
+  "soon": "Please try again in a few minutes.",
+  "picture": {
+    "name": "Repainting the schedule",
+    "badge": "Work in progress",
+    "slot": "Shift",
+    "fewMinutes": "A few minutes",
+    "until": "Until {time}",
+    "poste": "Role",
+    "painting": "Painting",
+    "places": "Places",
+    "full": "Technical team is full"
+  }
+}

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import { dayLabel, spokenTimeRange, type TimeTexts } from "./spoken-time"
 import type { SwapShiftView } from "./shift-swap-view"
 
@@ -15,7 +16,7 @@ export const SWAPS_SECTION_ID = "echanges"
 /** « samedi 4 juillet, de 10h à 12h »: a shift's day and hours, in words. */
 export function swapWhen(t: TimeTexts, s: Pick<SwapShiftView, "date" | "startTime" | "endTime">): string {
   const day = dayLabel(s.date)
-  return `${day.charAt(0).toLowerCase()}${day.slice(1)}, ${spokenTimeRange(t, s.startTime, s.endTime)}`
+  return `${insideSentence(day)}, ${spokenTimeRange(t, s.startTime, s.endTime)}`
 }
 
 /** « Bar, Soir » or « Bar »: the poste and the shift's own label when it differs. */

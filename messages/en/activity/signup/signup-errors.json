@@ -1,0 +1,45 @@
+{
+  "form": {
+    "birthDateShifts": "Date of birth required for at least one of the sessions you chose.",
+    "tooYoung": "The minimum age for the “{shift}” session is {age}.",
+    "tooYoungMany": "These sessions have a minimum age: {shifts}.",
+    "answerCondition": "This activity is only for people who answer {answers} to “{question}”."
+  },
+  "failure": {
+    "retry": "Check your connection, then confirm again: this will not sign you up twice for the same sessions. Check your emails too, including your spam folder.",
+    "duplicate": {
+      "message": "This address is already signed up for one of these sessions. The link to manage your sign-ups is in your emails.",
+      "hint": "To choose other sessions, go back to the schedule; what you filled in is kept."
+    },
+    "workload": {
+      "message": "With these sessions, your schedule would be too heavy or short of breaks.",
+      "hint": "Go back to the schedule to remove or change a session; what you filled in is kept."
+    },
+    "conflict": {
+      "message": "A session you chose is no longer available."
+    },
+    "forbidden": {
+      "title": "You can't sign up for these sessions",
+      "message": "These sessions are not open to you."
+    }
+  },
+  "refusal": {
+    "duplicate": "This address already has a sign-up or a place on the waiting list for one of these sessions. If it is yours, the link to manage your sign-ups is in your confirmation email, and we are trying to send it to you again (three times an hour at most). Check your inbox and your spam folder.",
+    "invalidShifts": "One or more sessions are not valid or are closed. Reload the page.",
+    "shiftFull": "The “{shift}” session is full. Reload the page.",
+    "shiftEnded": "The “{shift}” session is over. Reload the page.",
+    "shiftStarted": "The “{shift}” session has already started. Reload the page.",
+    "shiftNotOpenYet": "The “{shift}” session is not open for sign-ups yet: it opens on {day}. Reload the page.",
+    "overlap": "The “{first}” and “{second}” sessions overlap.",
+    "overlapHeld": "This session overlaps one you are already signed up for ({shift}).",
+    "overlapHeldUnnamed": "This session overlaps one you are already signed up for.",
+    "reservedRole": "The “{role}” activity is only for invited people: use the personal link you got by email.",
+    "reservedRoleInvited": "The “{role}” activity is only for certain people, and your invitation does not cover it.",
+    "conditionGone": "This activity depends on the answer to a question that is no longer available.",
+    "roleLimit": {
+      "reached": "You already have {held, plural, one {# “{role}” session} other {# “{role}” sessions}}, the maximum for this activity.",
+      "asked": "No more than {max, plural, one {# “{role}” session} other {# “{role}” sessions}} per person: you chose {asked}, remove {extra}.",
+      "held": "No more than {max, plural, one {# “{role}” session} other {# “{role}” sessions}} per person: you already have {held}, you can add {left}."
+    }
+  }
+}

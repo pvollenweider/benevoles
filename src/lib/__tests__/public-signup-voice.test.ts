@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { registrationState } from "../registration-window"
-import { frenchRefusal, refusedAnswerMessages } from "../signup-refusal-answer"
+import { refusalTexts, refusedAnswerMessages } from "../signup-refusal-answer"
 import { describeSignupFailure } from "../form-errors"
 import { EMPTY_SIGNUP_FORM, validateSignup } from "../public-signup"
 import { checkAnswers } from "../event-questions"
@@ -38,7 +38,7 @@ const states = [
 
 describe("public sign-up copy uses « tu », without inclusive writing", () => {
   it("registration window messages", () => {
-    const closed = states.map((s) => s.open ? null : frenchRefusal({ code: "window", reason: s.reason, opensAt: s.opensAt?.toISOString() ?? null, timeZone: TZ }))
+    const closed = states.map((s) => s.open ? null : refusalTexts({ code: "window", reason: s.reason, opensAt: s.opensAt?.toISOString() ?? null, timeZone: TZ }))
     expectTu(closed)
     expect(closed[0]).toBe("Les inscriptions sont fermées pour le moment. Si tu as déjà des créneaux, ton lien personnel reste valable.")
   })
@@ -49,8 +49,8 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
       { max: 2, held: 0, asked: 3 },
       { max: 2, held: 1, asked: 2 },
     ]
-    expectTu(breaches.map((b) => frenchRefusal({ code: "roleLimit", role: "Loge", ...b })))
-    expectTu([true, false].map((invited) => frenchRefusal({ code: "reservedRole", role: "Sécurité", invited })))
+    expectTu(breaches.map((b) => refusalTexts({ code: "roleLimit", role: "Loge", ...b })))
+    expectTu([true, false].map((invited) => refusalTexts({ code: "reservedRole", role: "Sécurité", invited })))
   })
 
   it("waitlist steps", () => {
@@ -78,7 +78,7 @@ describe("public sign-up copy uses « tu », without inclusive writing", () => {
 
   it("the sign-up route's own refusals", () => {
     const codes = ["tooManyAddress", "tooMany", "unreadable", "notFound", "invalidShifts", "charter"] as const
-    expectTu([...codes.map((code) => frenchRefusal({ code })), duplicateSignupRefusal().body.error])
+    expectTu([...codes.map((code) => refusalTexts({ code })), duplicateSignupRefusal().body.error])
   })
 
   it("the event page", () => {

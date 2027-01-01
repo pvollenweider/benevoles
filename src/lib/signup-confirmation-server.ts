@@ -7,6 +7,7 @@
  * the registrations and queues the usual emails.
  */
 
+import { signupLanguage } from "@/lib/recipient-language"
 import { eventKindOf, type EventKind } from "./event-kind"
 import { instantParts } from "@/i18n/format"
 import { randomBytes } from "node:crypto"
@@ -372,6 +373,7 @@ export async function confirmSignupConfirmation(token: string, now: Date = new D
           lastName: current.lastName,
           ...(phone ? { phone } : {}),
           ...(current.birthDate ? { birthDate: current.birthDate } : {}),
+          ...signupLanguage(current.event.organizationId),
         },
       })
       // Custom answers (#483), kept from the request.

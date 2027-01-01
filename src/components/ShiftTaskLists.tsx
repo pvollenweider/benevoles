@@ -39,7 +39,7 @@ export type TaskTexts = {
     earlier: (count: number) => string
   }
   /** The page's own sentence for a refusal of the server (src/i18n/reply.ts); « Jour J » shows the server's. */
-  refused?: (answer: { reply?: unknown; error?: unknown }) => { text: string; french: boolean } | null
+  refused?: (answer: { reply?: unknown; error?: unknown }) => { text: string } | null
 }
 
 const LINK = "min-h-11 rounded text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -72,7 +72,6 @@ export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, r
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
-  const [frenchError, setFrenchError] = useState(false)
   // Once a list has been shown, the region keeps its box: it takes the focus of a list that goes.
   const [everShown, setEverShown] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -151,12 +150,11 @@ export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, r
     mark(shift.shiftId, task.id, !done)
     setStatus("")
     if (res?.status === 403 && forbidden.current) { forbidden.current(); return }
-    const said = answer && res && res.status < 500 ? (texts.refused ? texts.refused(answer) : typeof answer.error === "string" ? { text: answer.error, french: true } : null) : null
+    const said = answer && res && res.status < 500 ? (texts.refused ? texts.refused(answer) : typeof answer.error === "string" ? { text: answer.error } : null) : null
     const reason = said?.text || null
     if (res?.status === 409 && reason) {
       // Retired task, or window over: the list is read again and the row may go with it.
       await load()
-      setFrenchError(!!said?.french)
       setFocusRequest({ candidates: [byId(headingId(shift.shiftId)), byId(titleId), byId(regionId)], after: () => announce(setError, reason) })
       return
     }
@@ -184,7 +182,7 @@ export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, r
     return (
       <div key={s.shiftId} className="space-y-1 border-t border-gray-100 pt-3">
         <h3 id={headingId(s.shiftId)} lang={ownLang} tabIndex={-1} className="break-words text-sm font-semibold text-gray-900 focus:outline-none">{heading}</h3>
-        {s.state === "before" && <p className="text-sm text-gray-700">{texts.opens(<time dateTime={s.opensAt} lang={ownLang}>{teamNoteWhen(texts.moment, s.opensAt, timeZone)}</time>)}</p>}
+        {s.state === "before" && <p className="text-sm text-gray-700">{texts.opens(<time dateTime={s.opensAt}>{teamNoteWhen(texts.moment, s.opensAt, timeZone)}</time>)}</p>}
         {s.state === "open" && texts.team && <p className="text-sm text-gray-700">{left === 0 ? texts.team.allTicked : texts.team.unticked(left, s.tasks.length)}</p>}
         <ul role="list" aria-labelledby={headingId(s.shiftId)} className={s.state === "before" ? "list-disc space-y-1 pl-5" : undefined}>
           {s.tasks.map((t) => {
@@ -219,7 +217,7 @@ export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, r
     // Without a box while there is nothing to show: an empty one would widen the page's spacing.
     <div id={regionId} tabIndex={-1} className={shown || error || everShown ? "scroll-mt-4 focus:outline-none" : "contents"}>
       <p role="status" className="sr-only">{status}</p>
-      <p role="alert" lang={error && frenchError ? ownLang : undefined} className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
+      <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       {shown && (
         <section aria-labelledby={titleId} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
           <div>

@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { eventKindOf } from "@/lib/event-kind"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -17,8 +17,8 @@ import { followUpProblem, normalisedShowIf } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
 import { SCOPE_EVENT, scopeProblem } from "@/lib/question-scope"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("eventAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("eventAnswers")
 
 const select = { id: true, label: true, type: true, options: true, required: true, minValue: true, maxValue: true, roleName: true, parentId: true, showIfValues: true, displayScope: true, displayRoleNames: true, position: true, _count: { select: { answers: true } } } as const
 

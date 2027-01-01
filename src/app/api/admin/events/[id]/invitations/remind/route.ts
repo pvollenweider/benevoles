@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { memberInvitePayload } from "@/lib/notification-helpers"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -12,9 +12,8 @@ import { linkToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { REMIND_COOLDOWN_MS, SEND_TRANSACTION_OPTIONS, emailedWithin, inviteEmailDedupeKey, sendCutoff } from "@/lib/invitation-sending"
 import { lockSameEmails, outstandingInviteEmails } from "@/lib/invitation-outbox"
-import { formatCalendarDay } from "@/lib/utils"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 const schema = z.object({
   message: z.string().max(500).optional(),
@@ -83,7 +82,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     candidates.push(invite)
   }
 
-  const eventDate = formatCalendarDay(event.startDate)
   const cutoff = sendCutoff(now, REMIND_COOLDOWN_MS)
   const { outboxIds, claimed } = candidates.length === 0
     ? { outboxIds: [] as string[], claimed: 0 }
@@ -112,7 +110,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           registrantWord: event.organization.registrantWord,
           eventKind: event.kind,
           eventTitle: event.title,
-          eventDate,
+          eventDate: event.startDate,
           eventLocation: event.location,
           orgSlug: event.organization.slug,
           eventSlug: event.slug,

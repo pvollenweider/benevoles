@@ -1,0 +1,108 @@
+{
+  "access": {
+    "assignedOnly": "Activity “{role}” assigned by the organisation only",
+    "assignedOnlyHint": "The activity is not on the sign-up page, in group links or on the embedded page, and nobody can sign up for it, even with an invitation link. You add people by hand; they see it on their “My sign-ups” page. Sign-ups already made are kept. Tags do not apply while this box is ticked.",
+    "tags": "Tags that give access to the activity “{role}”",
+    "condition": "Access condition (optional): question whose answer reserves the activity “{role}”",
+    "conditionHint": "Only choice questions asked to all participants are offered: participants must see the question before choosing the activity. The session shows “Answer required: question, answer”; the sign-up checks the saved answer, and you can always add someone by hand.",
+    "noQuestion": "No choice question asked to all participants for now: create one in “Questions to participants”.",
+    "tagsFormat": "Separated by commas, 10 at most. Leave empty to open the activity to everyone.",
+    "tagsHint": "Only members with one of these tags can take it, and only with the invitation link received by email: without this link, the sign-up page shows the activity as “Reserved”. Tags are never shown to participants. You can always add someone by hand.",
+    "ofOrganisation": "Access: by the organisation only, activity “{role}”",
+    "ofAnswers": "Access: reserved for the answers {answers} to “{question}”, activity “{role}”",
+    "ofAll": "Access: everyone, activity “{role}”",
+    "ofTags": "Access: {tags}, activity “{role}” reserved"
+  },
+  "unchanged": "Activity “{role}”: no change.",
+  "limit": {
+    "removed": "Activity “{role}”: no limit per person any more.",
+    "saved": "Activity “{role}”: at most {count} {count, plural, one {session} other {sessions}} per person.",
+    "label": "Maximum number of “{role}” sessions per person",
+    "hint": "Leave empty for no limit. A person's confirmed, offered and waiting-list sign-ups for this activity all count. Existing sign-ups beyond the limit are kept; you can go over the limit by adding someone by hand.",
+    "none": "Limit: none, activity “{role}”",
+    "of": "Limit: {count} {count, plural, one {session} other {sessions}} per person, activity “{role}”"
+  },
+  "overlap": {
+    "label": "Activity “{role}” can be combined with another session",
+    "hint": "Someone signed up for a session of this activity can take another session at the same time, for this activity or another one. Without this option, nobody can sign up for two overlapping sessions. If you remove it, the sign-ups already made are kept; you can always add someone by hand.",
+    "yes": "Combine: yes, activity “{role}” can be combined with another session",
+    "no": "Combine: no, activity “{role}” cannot be combined with another session",
+    "allowed": "All the sessions of this event can overlap (<link>Event settings: overlapping sessions</link>)."
+  },
+  "meal": {
+    "label": "Activity “{role}”: meal on the go possible on its sessions",
+    "mixed": "For now: on some sessions only.",
+    "hint": "All the sessions of the activity follow: ticked, on all of them; unticked, on none. Each session can then be set in its details. The meal can be taken during these sessions, which still count as work. Removing this setting is refused if it would deprive someone of their meal break.",
+    "button": {
+      "some": "Meal: on some sessions"
+    },
+    "name": {
+      "all": "Meal: on the go, activity “{role}”, possible on all its sessions",
+      "some": "Meal: on some sessions, activity “{role}”, meal on the go possible",
+      "none": "Meal: no, activity “{role}” without a meal on the go"
+    },
+    "on": "Activity “{role}”: meal on the go possible on all its sessions.",
+    "off": "Activity “{role}”: meal on the go removed from all its sessions."
+  },
+  "color": {
+    "saved": "Colour of the activity “{role}”: {color}.",
+    "title": "Colour of the activity “{role}”",
+    "change": "Change the colour of the activity {role}"
+  },
+  "move": {
+    "failed": "The activity could not be moved.",
+    "label": "Move the activity “{role}” to",
+    "hint": "All the sessions of the activity follow, on every day.",
+    "poste": "Move the activity “{role}”",
+    "others": "Other activities (no sector)"
+  },
+  "order": {
+    "saved": "Order of the activities saved.",
+    "titleIn": "Order of the activities, {name}",
+    "title": "Order of the activities",
+    "up": "Move the activity {role} up",
+    "down": "Move the activity {role} down"
+  },
+  "rename": {
+    "failed": "The activity could not be renamed.",
+    "saved": "Activity “{oldName}” renamed to “{newName}”.",
+    "label": "New name of the activity “{role}”",
+    "poste": "Rename the activity {role}"
+  },
+  "remove": {
+    "failed": "The activity could not be deleted.",
+    "poste": "Delete the activity {role}"
+  },
+  "tasks": {
+    "of": "Tasks: {count, plural, =0 {none} other {{count}}}, activity “{role}”",
+    "saved": "Tasks of the activity “{role}” saved.",
+    "title": "Tasks of the activity “{role}”",
+    "hint": "{max} tasks at most, {length} characters each. Confirmed participants tick them for their session, from 30 minutes before the start to 7 days after the end.",
+    "problems": {
+      "tooMany": "An activity has {max} tasks at most."
+    }
+  },
+  "title": "Activities",
+  "intro": "Change the order with the Move up and Move down arrows or by drag and drop, then save the order. You can also rename an activity, {tasks}limit the number of sessions per person, reserve an activity for some members or for the organisation{overlaps} or delete it (with all its sessions).",
+  "introOverlaps": ", let it be combined with another session",
+  "said": {
+    "assigned": "Activity “{role}”: assigned by the organisation only.",
+    "answers": "Activity “{role}”: reserved for people who answer {answers} to “{question}”.",
+    "all": "Activity “{role}”: open to everyone.",
+    "tags": "Activity “{role}”: reserved for members with the tag {tags}.",
+    "overlapOn": "Activity “{role}”: can be combined with another session.",
+    "overlapOff": "Activity “{role}”: can no longer be combined with another session.",
+    "sector": {
+      "plain": "Activity “{role}” moved to the sector “{sector}”.",
+      "first": "Activity “{role}” moved to the sector “{sector}”, in first position (1 of {total}).",
+      "last": "Activity “{role}” moved to the sector “{sector}”, in last position ({total} of {total}).",
+      "middle": "Activity “{role}” moved to the sector “{sector}”, in position {position} of {total}."
+    },
+    "noSector": {
+      "plain": "Activity “{role}” moved to “Other activities”, without a sector.",
+      "first": "Activity “{role}” moved to “Other activities”, without a sector, in first position (1 of {total}).",
+      "last": "Activity “{role}” moved to “Other activities”, without a sector, in last position ({total} of {total}).",
+      "middle": "Activity “{role}” moved to “Other activities”, without a sector, in position {position} of {total}."
+    }
+  }
+}

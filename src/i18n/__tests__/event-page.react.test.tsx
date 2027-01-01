@@ -256,9 +256,10 @@ describe("the sign-up form, outside the catalogue", () => {
       expect(left()).toEqual([])
     })
 
-    it("an unknown code, on a page in another language: the server's sentence, marked as French", async () => {
+    it("an unknown code, on a page in another language: the server's sentence, already in that language", async () => {
       const alert = await refused({ error: "Une phrase en français.", refusal: { code: "later" } }, 409, "de")
-      expect(alert.querySelector('[lang="fr"]')!.textContent).toBe("Une phrase en français.")
+      expect(alert.textContent).toContain("Une phrase en français.")
+      expect(alert.querySelector("[lang]")).toBeNull()
     })
   })
 

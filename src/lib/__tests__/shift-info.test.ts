@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { EMERGENCY_NOTE, emergencyNoteFor, hasShiftInfo, onSiteContact, pickShiftInfo, shiftInfoLines, shiftInfoText, telHref, withDayContact, withSectorLeaders } from "../shift-info"
+import { emergencyNote, emergencyNoteFor, hasShiftInfo, onSiteContact, pickShiftInfo, shiftInfoLines, shiftInfoText, telHref, withDayContact, withSectorLeaders } from "../shift-info"
 
 describe("shiftInfoLines", () => {
   it("returns nothing for a shift without info, blanks included", () => {
@@ -70,7 +70,7 @@ describe("onSiteContact and withDayContact", () => {
   it("labels the line and adds the emergency note once, only for the day-of contact", () => {
     expect(shiftInfoText(withDayContact({ instructions: "Gilet fourni" }, event))).toEqual(["Contact le jour J : Coordination, 079 111 11 11", "À savoir : Gilet fourni"])
     const dayShift = withDayContact({}, event)
-    expect(emergencyNoteFor([{ contactName: "Léa" }, dayShift, dayShift])).toBe(EMERGENCY_NOTE)
+    expect(emergencyNoteFor([{ contactName: "Léa" }, dayShift, dayShift])).toBe(emergencyNote())
     expect(emergencyNoteFor([{ contactName: "Léa", dayContactName: "Coordination" }])).toBeNull()
     expect(emergencyNoteFor([])).toBeNull()
   })

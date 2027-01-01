@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -10,7 +10,7 @@ import { loadVideoCatalog } from "@/lib/video-catalog-load"
 import { checkFeedbackTarget, feedbackDay, feedbackLanguage, FEEDBACK_RATE_LIMIT } from "@/lib/video-feedback"
 import { feedbackBodySchema } from "@/lib/video-feedback-schema"
 
-const say = frenchAnswers("volunteerAnswers")
+const say = serverTexts("volunteerAnswers")
 
 /**
  * « Cette vidéo vous a-t-elle été utile ? » (#646). Public and unauthenticated: the video library

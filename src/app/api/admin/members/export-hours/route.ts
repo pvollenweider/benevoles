@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { exportFileName, memberHoursCsv } from "@/lib/data-export"
 import { orgTimeZone } from "@/lib/time-zone"
@@ -11,9 +11,9 @@ import { defaultPeriod, memberHourTotals, volunteerHourEntries, type Period } fr
 // Reads the Organization row for its name, time zone and hourly rate (#867), not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
-import { frenchMembersExport } from "@/lib/members-export-answer"
+import { membersExportTexts } from "@/lib/members-export-answer"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
 
   // With the organisation's hourly rate (#867), the estimated value of those hours; without one,
   // the file is unchanged.
-  const csv = memberHoursCsv(frenchMembersExport, rows, hourRateOf(org))
+  const csv = memberHoursCsv(membersExportTexts, rows, hourRateOf(org))
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

@@ -1,0 +1,19 @@
+{
+  "place": "Place",
+  "meetingPoint": "Meeting point",
+  "map": "See on the map",
+  "mapInEmail": "See on the map (OpenStreetMap)",
+  "mapNewTab": ", {place} (OpenStreetMap, opens in a new tab)",
+  "call": "{phone}, call",
+  "callNamed": "{phone}, call {name}",
+  "contact": "Contact for this shift",
+  "dayContact": "Contact on the day",
+  "leader": "Person in charge of the role",
+  "leaders": "People in charge of the role",
+  "instructions": "Good to know",
+  "meal": "Meal",
+  "mealOnTheGo": "you can eat on the go during this shift",
+  "readBefore": "To read before your shift",
+  "colon": ": ",
+  "emergency": "In an emergency, call the official emergency numbers: this contact does not replace them."
+}

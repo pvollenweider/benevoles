@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { eventKindOf, type EventKind } from "./event-kind"
 import { prisma } from "./prisma"
@@ -20,8 +20,8 @@ import { needsSwapApproval, swapDeadline, SWAP_LIVE_STATUSES, type SwapEndReason
 import { buildVolunteerSwapView, shiftView, type SwapShiftView, type ViewRegistration, type ViewRequest, type ViewShift, type VolunteerSwapView } from "./shift-swap-view"
 import { swapRefusalMessage } from "./shift-swap-refusal"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("registrationAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * Reads and settings of shift swaps (#1174), server only: the event option and its organisation
@@ -45,10 +45,10 @@ export type SwapOptionResult =
 
 /** Asked before switching swaps off while requests are under way. */
 export function swapsOffConfirmText(openCount: number, kind: EventKind): string {
-  return frenchAnswers("registrationAnswers", kind)("swap.offConfirm", { count: openCount })
+  return serverTexts("registrationAnswers", kind)("swap.offConfirm", { count: openCount })
 }
 
-export const SWAPS_NOT_ADOPTABLE = say("swap.notAdoptable")
+export const SWAPS_NOT_ADOPTABLE = () => say("swap.notAdoptable")
 
 /**
  * « Autoriser les demandes d'échange de créneaux » and « Valider chaque échange », under a row lock
@@ -67,7 +67,7 @@ export async function setShiftSwapsOption(db: OrgScopedPrisma, organizationId: s
     const enabled = wanted.enabled ?? event.shiftSwapsEnabled
     const approval = wanted.approval ?? event.shiftSwapsApproval
     if (enabled && !event.shiftSwapsEnabled && !(await canAdoptBeta(organizationId, "shiftSwaps", tx))) {
-      return { ok: false as const, status: 403 as const, error: SWAPS_NOT_ADOPTABLE }
+      return { ok: false as const, status: 403 as const, error: SWAPS_NOT_ADOPTABLE() }
     }
     // Live requests would be cancelled and their people emailed: only once the organiser saw how
     // many, counted now under the lock (a request may have come since the page loaded).
@@ -189,7 +189,7 @@ export async function loadOrganiserSwaps(db: OrgScopedPrisma, eventId: string): 
     db.volunteer.findMany({ where: { id: { in: people } }, select: { id: true, firstName: true, lastName: true } }),
   ])
   const shiftById = new Map(shifts.map((s) => [s.id, s as ViewShift]))
-  const erased = frenchAnswers("registrationAnswers", eventKindOf(event.kind))("swap.erased")
+  const erased = serverTexts("registrationAnswers", eventKindOf(event.kind))("swap.erased")
   const nameOf = (id: string) => {
     const v = volunteers.find((x) => x.id === id)
     return v ? `${v.firstName} ${v.lastName}`.trim() || erased : erased

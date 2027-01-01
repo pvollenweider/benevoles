@@ -16,7 +16,7 @@ import volunteerEmails from "../../../messages/fr/emails/volunteer-emails.json"
 import { formatMoment } from "../../../src/lib/registration-window"
 import { addDays } from "../../../src/lib/shift-series"
 import { dayLabel } from "../../../src/lib/spoken-time"
-import { frenchTimes } from "../../../src/lib/spoken-time-answer"
+import { timesTexts } from "../../../src/lib/spoken-time-answer"
 import { fullNameOf } from "../fixture-names"
 import { VA_EXPECTED, VA_TYPED, VOLUNTEER_AVAILABILITY_OWNER_EMAIL } from "../record-volunteer-event-availability"
 import {
@@ -76,8 +76,8 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
       expect(dates.map((d) => dayLabel(d).split(" ")[0]), today).toEqual(["Vendredi", "Samedi", "Dimanche"])
       expect(first >= addDays(today, 14), today).toBe(true)
       const deadline = vaDeadline(first)
-      expect(formatMoment(frenchTimes, deadline, VA_TIME_ZONE), today).toBe(`${lower(dayLabel(addDays(first, -VA_DEADLINE.daysBefore)))} à 20h`)
-      expect(formatMoment(frenchTimes, deadline, VA_TIME_ZONE).startsWith("vendredi "), today).toBe(true)
+      expect(formatMoment(timesTexts, deadline, VA_TIME_ZONE), today).toBe(`${lower(dayLabel(addDays(first, -VA_DEADLINE.daysBefore)))} à 20h`)
+      expect(formatMoment(timesTexts, deadline, VA_TIME_ZONE).startsWith("vendredi "), today).toBe(true)
       // Open during the take (« jusque-là, tu peux répondre ou changer tes réponses »).
       expect(answersOpen(deadline, new Date(`${today}T12:00:00Z`)), today).toBe(true)
     }
@@ -91,7 +91,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
     expect(VA_EXPECTED.organizationName).toBe(VA_ORG.name)
     expect(norm(page("intro", { team: VA_ORG.name }))).toBe(VA_EXPECTED.intro)
     expect(VA_EXPECTED.intro).toContain("Pas besoin de compte. Tes réponses restent entre toi et Association des Lanternes de Combe-Aurel.")
-    expect(norm(page("deadline.open", deadlineParts(deadline, VA_TIME_ZONE)))).toBe(`${VA_EXPECTED.deadlineLead}${formatMoment(frenchTimes, deadline, VA_TIME_ZONE)}.`)
+    expect(norm(page("deadline.open", deadlineParts(deadline, VA_TIME_ZONE)))).toBe(`${VA_EXPECTED.deadlineLead}${formatMoment(timesTexts, deadline, VA_TIME_ZONE)}.`)
     expect(page("state.none")).toBe(VA_EXPECTED.notAnswered)
     expect(page("state.complete")).toBe(VA_EXPECTED.answered)
     expect(page("save")).toBe(VA_EXPECTED.save)
@@ -103,7 +103,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
     // What src/lib/event-availability-server.ts availabilityRequestPayload puts in the email.
     const data: AvailabilityRequestData = {
       firstName: VA_VOLUNTEER.firstName, organizationName: VA_ORG.name, eventTitle: VA_EVENT.title,
-      datesLabel: eventDatesLabel(collection, new Date(first), new Date(addDays(first, 2))), deadlineLabel: formatMoment(frenchTimes, deadline, VA_TIME_ZONE),
+      datesLabel: eventDatesLabel(collection, new Date(first), new Date(addDays(first, 2))), deadlineLabel: formatMoment(timesTexts, deadline, VA_TIME_ZONE),
       orgSlug: VA_ORG.slug, token: "x".repeat(43), reminder: false,
     }
     const mail = renderAvailabilityRequest({ kind: "availability_request", recipient: { email: VA_VOLUNTEER.email, name: fullNameOf(VA_VOLUNTEER.firstName) }, organizationId: VA_ORG.id, dedupeKey: "k", data })
@@ -111,7 +111,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
     expect(mail.subject).toBe(`[${VA_EXPECTED.organizationName}] Tes disponibilités pour ${VA_EXPECTED.eventTitle}`)
     const text = norm(mail.text)
     expect(text).toContain(`Bonjour ${VA_TYPED.firstName},`)
-    expect(text).toContain(`${VA_EXPECTED.emailDeadlineLead}${formatMoment(frenchTimes, deadline, VA_TIME_ZONE)}.`)
+    expect(text).toContain(`${VA_EXPECTED.emailDeadlineLead}${formatMoment(timesTexts, deadline, VA_TIME_ZONE)}.`)
     expect(text).toContain("Ce lien personnel permet de voir et modifier tes disponibilités.")
     expect(volunteerEmails.availability.button).toBe(VA_EXPECTED.linkLabel)
     expect(mail.html).toContain(`>${VA_EXPECTED.linkLabel}</a>`)
@@ -155,7 +155,7 @@ describe("VOLUNTEER_EVENT_AVAILABILITY fixture", () => {
 
   test("the saved confirmation says until when the same link can change the answers", () => {
     const deadline = vaDeadline(vaFirstDay(TODAY))
-    expect(norm(page("saved.until", deadlineParts(deadline, VA_TIME_ZONE)))).toBe(`${VA_EXPECTED.savedLead}${formatMoment(frenchTimes, deadline, VA_TIME_ZONE)}.`)
+    expect(norm(page("saved.until", deadlineParts(deadline, VA_TIME_ZONE)))).toBe(`${VA_EXPECTED.savedLead}${formatMoment(timesTexts, deadline, VA_TIME_ZONE)}.`)
   })
 
   test("the narration says what the take types and shows", () => {

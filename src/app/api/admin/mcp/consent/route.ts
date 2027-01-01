@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { checkAuthorizeRequest } from "@/lib/mcp-authorize"
 import { mcpEndpoints } from "@/lib/mcp-http"
@@ -15,8 +15,8 @@ import { prisma } from "@/lib/prisma"
 import { MCP_LIMITS } from "@/lib/mcp-rate-limits"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
 /**
  * The organiser's answer on the consent screen of the MCP connector (#1742, lot 2). Everything is

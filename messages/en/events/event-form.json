@@ -1,0 +1,192 @@
+{
+  "defaultConfirmation": "Thank you for signing up! See you soon.",
+  "saved": "Changes saved.",
+  "datesNotSaved": "Dates not saved.",
+  "openWeeksNotSaved": "Weeks ahead: {openWeeksProblem}",
+  "createFailed": "The event could not be created.",
+  "createOffline": "Network error: the event was not created. Try again.",
+  "retry": "Try again",
+  "title": "Title",
+  "description": "Description",
+  "place": "Place",
+  "placeHint": "Volunteers will have a “See on the map” link (OpenStreetMap) on the sign-up page, in the emails and on their “My sign-ups” page; shifts without their own place use it too.",
+  "startDate": "Start date",
+  "endDate": "End date",
+  "seeWorkload": "See the break and workload protection",
+  "shows": {
+    "title": "Shows",
+    "add": "+ Add",
+    "name": "Name of the show",
+    "date": "Date",
+    "start": "Start",
+    "end": "End",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "edit": "Edit the show {name}",
+    "delete": "Delete the show {name}",
+    "none": "No show set up.",
+    "addOne": "Add"
+  },
+  "instructions": {
+    "label": "Public instructions",
+    "placeholder": "Text shown to volunteers at the top of the page"
+  },
+  "contact": {
+    "title": "Contact on the day",
+    "hint": "Optional. The person volunteers call on site when their shift has no contact. Only confirmed volunteers see it (“My sign-ups” page, reminders, printed individual schedule), never the public page. A shift's own contact, if there is one, comes first.",
+    "name": "Name",
+    "nameExample": "e.g. Léa (coordination)",
+    "phone": "Phone",
+    "phoneExample": "e.g. 079 000 00 00"
+  },
+  "phone": {
+    "label": "Phone required to sign up",
+    "hint": "Volunteers will have to give a number to sign up with the public form."
+  },
+  "emailConfirmation": {
+    "label": "Confirm the email address before signing up",
+    "hint": "A volunteer who signs up from the public page without their personal link receives an email and must click “Confirm my sign-up”. Their places are held for 24 hours at most, never past the start of their first shift."
+  },
+  "cancellation": {
+    "title": "Cancellation by the volunteer",
+    "hint": "Until when a confirmed volunteer can cancel their shift themselves, from their personal link. After that, they see who to contact instead of the cancel button. You can always remove someone yourself.",
+    "untilStart": "Until the shift starts",
+    "earlier": "Earlier: some time before each shift starts",
+    "days": "Days",
+    "hours": "Hours",
+    "zone": "Before each shift starts, in the organisation's time zone ({timeZone}). Only for confirmed places: someone on the waiting list or waiting for approval can withdraw until the shift starts.",
+    "errors": {
+      "days": "A whole number of days, from 0 to {max}. This time is not saved until it is corrected.",
+      "hours": "A whole number of hours, from 0 to {max}. Beyond that, use days. This time is not saved until it is corrected.",
+      "total": "Enter at least one day or one hour, or choose “Until the shift starts”. This time is not saved until it is corrected.",
+      "create": "The cancellation time is not valid: correct it before creating the event."
+    }
+  },
+  "confirmation": {
+    "label": "Confirmation message",
+    "hint": "Supports **bold**, lists (- item) and links [text](url). Variables: {firstName}, and for the person's first shift: {shift}, {date}, {time}."
+  },
+  "reminder": {
+    "label": "Reminder message <span>(sent by hand before the event)</span>",
+    "placeholder": "What to wear, meeting point, access, parking…"
+  },
+  "reminders": {
+    "label": "Automatic reminders",
+    "hint": "Volunteers receive the reminders 2 days before, the day before and on the day of their shifts. Reminders turned off in “Email settings” are not sent."
+  },
+  "seriesReminders": {
+    "label": "Reminders for the dates of a series",
+    "none": "No reminder per date",
+    "eve": "A reminder the day before each date",
+    "month": "A summary every month",
+    "off": "No effect while automatic reminders are turned off for this event.",
+    "warning": "<strong>Note:</strong> {warning}",
+    "warningSpoken": "Note: {warning}",
+    "hint": "For people signed up to a series (coming every Tuesday, for example): no email before each date, a reminder the day before each date, or a single email around the 25th with the next month's dates. Each person can change this choice on their page. A one-off sign-up keeps the usual reminders.",
+    "eveGap": {
+      "rules": "for sign-ups to a series, no reminder will be sent with this choice: this event does not send a reminder the day before. To have it sent, add a time between 12 and 36 hours before the shift in the Messages tab, Reminders section.",
+      "organisation": "for sign-ups to a series, no reminder will be sent with this choice: this event does not send a reminder the day before. To have it sent, turn the day-before reminder back on in Settings, then Emails, or give the event a time between 12 and 36 hours before the shift (Messages tab, Reminders section)."
+    }
+  },
+  "minimumAlert": {
+    "label": "Alert below the minimum",
+    "hint": "An email to the organisers when a shift does not have its minimum of confirmed sign-ups yet. Only for open shifts where you entered a minimum. Volunteers receive nothing."
+  },
+  "visibility": "Visibility",
+  "status": {
+    "label": "Status",
+    "draft": "Draft (not visible)",
+    "published": "Published (visible)",
+    "archived": "Archived",
+    "needsShift": "An event can only be published with at least one shift."
+  },
+  "signups": {
+    "title": "Sign-ups",
+    "hint": "Separate from publication: a published event stays visible even when its sign-ups are closed. You can always add volunteers yourself, and personal links stay valid.",
+    "open": "Sign-ups open",
+    "opensAt": "Scheduled opening (optional)",
+    "closesAt": "Scheduled closing (optional)",
+    "zone": "Times in the organisation's time zone ({timeZone}). The “Sign-ups open” box must be ticked for a scheduled opening to take effect."
+  },
+  "overlaps": {
+    "title": "Overlapping shifts",
+    "hint": "Without this option, nobody can sign up for two shifts at the same time, unless one of the two roles can be combined with others.",
+    "disallow": "Stop allowing overlaps",
+    "allow": "Allow overlaps…",
+    "warning": "<strong>Note:</strong> Overlaps are no longer checked for this event. Overlapping sign-ups are flagged in the list of sign-ups.",
+    "kept": "Existing overlapping sign-ups are kept.",
+    "stateOn": "Overlaps: allowed",
+    "stateOff": "Overlaps: not allowed",
+    "turnedOn": "Overlaps: allowed.",
+    "turnedOff": "Overlaps: not allowed.",
+    "ask": {
+      "title": "Allow overlapping shifts?",
+      "warning": "No sign-up will be refused any more because two shifts overlap: sign-ups by volunteers, people added by the organisation and shift swaps. Someone may be expected in two places at the same time: remember to keep an eye on the schedule. The break and workload protection, if it is on, keeps its own rules.",
+      "confirm": "Allow",
+      "cancel": "Cancel"
+    }
+  },
+  "creation": {
+    "note": "The event is created as a draft: the shifts come next, publication at the end.",
+    "creating": "Creating…",
+    "create": "Create the event",
+    "back": "Back"
+  },
+  "view": {
+    "label": "Default view of the shifts",
+    "hint": "Automatic: the timeline on a large screen, and on a phone when it stays readable there; otherwise the list. Always the list for regular openings over 28 days or more. Timeline: on a phone, it sometimes has to be scrolled sideways. Each visitor can change the view, and their choice is kept.",
+    "auto": "Automatic",
+    "frise": "Timeline",
+    "liste": "List"
+  },
+  "colour": {
+    "label": "Colour of the sign-up page",
+    "hint": "A colour from the palette behind the title of the sign-up page (the text stays readable). Without a colour, the header stays white.",
+    "none": "None<span> (white header)</span>",
+    "preview": "Preview of the header",
+    "sampleTitle": "Event title"
+  },
+  "openWeeks": {
+    "label": "Open the shifts week by week",
+    "hint": "For something long (a season, a year): the sign-up page only shows the shifts of the coming weeks, and the next ones open each day. You always see all the shifts.",
+    "count": "Weeks ahead",
+    "range": "Between {min} and {max} whole weeks.",
+    "today": "Today, the shifts up to {day} are open for sign-up."
+  },
+  "changeRefused": "Change refused.",
+  "statusKept": {
+    "draft": "{error} The status was set back to “Draft”.",
+    "published": "{error} The status was set back to “Published”.",
+    "archived": "{error} The status was set back to “Archived”."
+  },
+  "teamNotes": {
+    "label": "Notes between teams",
+    "hint": "The volunteers of a role leave each other a short note from one shift to the next, from “My sign-ups”. Everyone confirmed for the role can read them, up to {access} days after their shift. You see them in Event day, where you can write one or delete them; they are erased after {kept} days. Nobody is told by email."
+  },
+  "roster": {
+    "label": "Show volunteers who is signed up",
+    "hint": "Confirmed volunteers and invited members see the first name and initial of those who agree to it.",
+    "reminder": "Tell your volunteers, including the people already signed up: their confirmed place is counted even if their name stays hidden.",
+    "topic": "“Who is signed up”"
+  },
+  "replacements": {
+    "label": "Calls for replacements",
+    "hint": "On “My sign-ups”, volunteers can tick “I can step in”. When a place becomes free, you write to them from “Find volunteers”; the first person to answer comes first."
+  },
+  "autosave": {
+    "saving": "Saving…",
+    "saved": "Changes saved at {time}.",
+    "notSaved": "Changes not saved.",
+    "failed": {
+      "network": "Could not connect: the changes were not saved.",
+      "server": "The changes were not saved."
+    },
+    "refusedBecause": "{reason} The changes are not saved until this value is corrected.",
+    "refused": "A value is refused: check the fields you have just changed. The changes are not saved until this value is corrected."
+  },
+  "listed": {
+    "label": "Show this event on the organisation's public page",
+    "help": "If this option is off, people who have its link can still open the event, but it is not on the organisation's public page, in its public list or in the sitemap."
+  },
+  "windowOrder": "Sign-ups must close after they open."
+}

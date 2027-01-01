@@ -1,0 +1,23 @@
+{
+  "optional": "(optional)",
+  "oneOrMore": "(one or more choices)",
+  "several": "(you can choose several)",
+  "yes": "Yes",
+  "no": "No",
+  "noAnswer": "No answer",
+  "number": {
+    "atLeast": "A whole number, {min} or more.",
+    "atMost": "A whole number, {max} at most.",
+    "between": "A whole number, from {min} to {max}."
+  },
+  "visibility": {
+    "title": "Visibility",
+    "lead": "On the schedule, others see me as:",
+    "spokenName": "{name}, initial {initial}",
+    "namePlaceholder": "My first name and last initial",
+    "anonymous": "{word, select, membre {Anonymous member} other {Anonymous volunteer}}",
+    "changeAnytime": "You can change your mind whenever you like.",
+    "guide": "Learn more <hidden>about “Who is signed up” (opens in a new tab)</hidden>",
+    "minor": "{word, select, membre {The names of members under 18 are never shown to other members.} other {The names of volunteers under 18 are never shown to other volunteers.}}"
+  }
+}

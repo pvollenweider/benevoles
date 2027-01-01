@@ -1,0 +1,27 @@
+{
+  "backToEvents": "← Events",
+  "title": "My account",
+  "password": {
+    "title": "Password",
+    "hint": "Changing your password signs you out of your other sessions (other browsers or devices).",
+    "error": "Something went wrong.",
+    "offline": "Could not save. Check your connection and try again.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm the new password",
+    "mismatch": "The two passwords do not match.",
+    "saving": "Saving…",
+    "change": "Change the password",
+    "changed": "Password changed."
+  },
+  "language": {
+    "title": "Language",
+    "label": "Language of the organiser area and of your emails",
+    "auto": "Automatic (browser language)",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Language saved.",
+    "failed": "The language could not be saved. Try again.",
+    "offline": "Could not save. Check your connection and try again."
+  }
+}

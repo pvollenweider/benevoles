@@ -17,5 +17,6 @@
     "legal": "Informations légales",
     "poweredBy": "Propulsé par {name}",
     "code": ", code source sur GitHub (ouvre dans un nouvel onglet)"
-  }
+  },
+  "languageChanged": "La page est maintenant en français."
 }

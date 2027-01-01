@@ -116,7 +116,7 @@ describe("decideRequest", () => {
 
   it("a request already settled, or withdrawn at the same moment, is decided once only", async () => {
     const settled = db(request("active"))
-    expect(await decideRequest(settled.db as never, actor, "reg-1", { decision: "refuse" })).toEqual({ ok: false, httpStatus: 409, error: ALREADY_SETTLED })
+    expect(await decideRequest(settled.db as never, actor, "reg-1", { decision: "refuse" })).toEqual({ ok: false, httpStatus: 409, error: ALREADY_SETTLED() })
     expect(settled.updateMany).not.toHaveBeenCalled()
 
     const raced = db(request(), 0)
@@ -178,7 +178,7 @@ describe("decideRequest on an event collecting availability", () => {
 
   it("a request settled meanwhile writes no acknowledgement", async () => {
     const d = db(pending(), 0, inUse())
-    expect(await decideRequest(d.db as never, actor, "reg-1", { decision: "accept", availabilityAck: [key] })).toMatchObject({ ok: false, httpStatus: 409, error: ALREADY_SETTLED })
+    expect(await decideRequest(d.db as never, actor, "reg-1", { decision: "accept", availabilityAck: [key] })).toMatchObject({ ok: false, httpStatus: 409, error: ALREADY_SETTLED() })
     expect(d.availability.eventLog.create).not.toHaveBeenCalled()
   })
 

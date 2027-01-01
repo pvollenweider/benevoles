@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { contactEmail } from "./site"
 import { ORG_UNAVAILABLE_CODE, ORG_UNAVAILABLE_STATUS } from "./org-lifecycle"
 
-const say = frenchAnswers("volunteerAnswers")
+const say = serverTexts("volunteerAnswers")
 
 /**
  * What a link of a deactivated or suspended organisation answers (src/lib/org-lifecycle.ts): a

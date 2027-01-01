@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /** What a super admin's change of an organisation's state does, or why it is refused. On the server only. */
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { SUSPENSION_REASON_MAX, SUSPENSION_REASON_MIN, type OrgState } from "./org-suspension"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 export type SuspensionRequest = { active?: boolean; suspended?: boolean; suspensionReason?: string }
 

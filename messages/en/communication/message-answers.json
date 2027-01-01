@@ -1,0 +1,66 @@
+{
+  "nobodyToInvite": "No valid member to invite",
+  "testInvitation": {
+    "name": "First name Last name",
+    "note": "[This is a test email — the links are not real]",
+    "tooMany": "Five test emails per hour at most. Try again later.",
+    "pending": "Your space is waiting for approval: the test email can only go to an organiser of the space who has confirmed their address.",
+    "inactive": "Your space is deactivated: no email is sent.",
+    "held": "Your space has reached its sending limit. Try again later.",
+    "failed": "The email could not be sent."
+  },
+  "shiftUnknown": "Shift not found in this event.",
+  "nobodySelected": "Nobody to write to in this selection.",
+  "tooManySent": "Too many messages sent this hour. Try again later.",
+  "messageNotFound": "Message not found",
+  "openShifts": {
+    "shift": "Choose at least one shift.",
+    "max": "{max} people at most per message.",
+    "person": "Tick at least one person.",
+    "closed": "Sign-ups are not open for this event: the people contacted could not sign up. Open them before writing.",
+    "full": "These shifts have become full or closed since the page was opened. Reload it.",
+    "nobody": "None of the people ticked can be offered these shifts.",
+    "missing": "Shift missing.",
+    "gone": "This shift no longer needs filling. Reload the page."
+  },
+  "reminder": {
+    "delay": "Reminder {index}: enter a whole number and its unit.",
+    "mode": "Say whether to keep the usual reminder times or set the event's own.",
+    "nobody": "No volunteer signed up",
+    "justSent": "This reminder was already started less than 5 minutes ago. It is not sent again, so that nobody receives it twice.",
+    "stillSending": "The previous reminder has not fully left yet: some of its emails are waiting their turn. It is not sent again, so that nobody receives it twice. You can start another one once these emails have left."
+  },
+  "call": {
+    "off": "Calls for replacements are not turned on for this event.",
+    "unpublished": "The event is not published: nobody could take the place.",
+    "full": "This shift has become full or closed since the page was opened. Reload it.",
+    "started": "This shift has already started.",
+    "waitlist": "There are people on the waiting list for this shift: the place goes to them first.",
+    "held": "The places left on this shift are held by a request or an offer in progress.",
+    "nobody": "Nobody can receive this call for now.",
+    "audience": "the people who can step in ({name})",
+    "offered": "Shift offered: {shift}",
+    "offeredWithNote": "{note}\n\nShift offered: {shift}"
+  },
+  "scheduled": {
+    "archived": "This event is archived: no message can be scheduled for it.",
+    "tooMany": "Too many messages sent or scheduled this hour. Try again later.",
+    "notFound": "Scheduled message not found",
+    "tooLate": "Too late: this message has already left or was already cancelled."
+  },
+  "sectorUnknown": "Sector not found in this event.",
+  "draftGone": "This draft has already been sent, scheduled or deleted. Reload the page.",
+  "form": {
+    "subject": "The subject is required.",
+    "message": "The message is required.",
+    "date": "The sending date is required.",
+    "time": "The sending time is required."
+  },
+  "groupLink": {
+    "name": "Give the link a name, for example the club's name.",
+    "nameTooLong": "The name has {max} characters at most.",
+    "roles": "Choose at least one role.",
+    "nameTaken": "Another link of this event already has this name: choose another one."
+  },
+  "replacementSubject": "Can you step in?"
+}

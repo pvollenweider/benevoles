@@ -1,0 +1,126 @@
+{
+  "markers": {
+    "event_archived": "event archived",
+    "not_in_use": "availability not collected",
+    "drafts_changed": "drafts changed",
+    "shift_cancelled": "shift cancelled",
+    "shift_ended": "shift over",
+    "shift_changed": "shift changed",
+    "availability_changed": "availability changed",
+    "person_gone": "no longer an active member",
+    "already_on_shift": "already signed up",
+    "overlap": "overlap",
+    "capacity": "places",
+    "reserved": "reserved role",
+    "min_age": "minimum age",
+    "birthdate_missing": "date of birth unknown",
+    "role_limit": "role limit",
+    "ack_missing": "confirmation to give",
+    "absent": "declared away",
+    "workload": "breaks and workload"
+  },
+  "blocks": "Blocks publication: {problem}",
+  "problems": {
+    "person_gone": {
+      "named": "{name} is no longer an active member of the organisation: remove their draft assignments.",
+      "short": "No longer an active member of the organisation: remove their draft assignments.",
+      "unnamed": "Someone is no longer an active member of the organisation: remove their draft assignments."
+    },
+    "shift_cancelled": {
+      "named": "{name}: the shift {shift} is cancelled.",
+      "short": "The shift {shift} is cancelled."
+    },
+    "shift_unknown": {
+      "named": "{name}: the shift is cancelled.",
+      "short": "The shift is cancelled."
+    },
+    "shift_ended": {
+      "named": "{name}: {shift} is already over. Add the person by hand if this is a correction after the event.",
+      "short": "{shift} is already over. Add the person by hand if this is a correction after the event."
+    },
+    "shift_changed": {
+      "named": "{name}: {shift} has changed since the draft. Review this assignment.",
+      "short": "{shift} has changed since the draft. Review this assignment."
+    },
+    "availability_changed": {
+      "named": "{name}: their availability has changed since the draft. Review this assignment.",
+      "short": "Their availability has changed since the draft. Review this assignment."
+    },
+    "absent_day": {
+      "named": "{name} said they are away on {from}: remove the assignment {shift}, or add the person by hand and confirm it.",
+      "short": "Declared away on {from}: remove the assignment {shift}, or add the person by hand and confirm it."
+    },
+    "absent_span": {
+      "named": "{name} said they are away from {from} to {until}: remove the assignment {shift}, or add the person by hand and confirm it.",
+      "short": "Declared away from {from} to {until}: remove the assignment {shift}, or add the person by hand and confirm it."
+    },
+    "already_on_shift": {
+      "named": "{name} is already signed up for {shift}.",
+      "short": "Already signed up for {shift}."
+    },
+    "birthdate_missing": {
+      "named": "{name}: {shift} requires people to be at least {age}, and their date of birth is not known.",
+      "short": "{shift} requires people to be at least {age}, and their date of birth is not known."
+    },
+    "min_age": {
+      "named": "{name} is below the minimum age of {age} for {shift}.",
+      "short": "Below the minimum age of {age} for {shift}."
+    },
+    "reserved_tags": {
+      "named": "{name}: the role “{role}” is reserved for {tags} members.",
+      "short": "The role “{role}” is reserved for {tags} members."
+    },
+    "reserved_answer": {
+      "named": "{name}: the role “{role}” is reserved for people who gave a certain answer to a sign-up question.",
+      "short": "The role “{role}” is reserved for people who gave a certain answer to a sign-up question."
+    },
+    "overlap_held": {
+      "named": "{name}: {shift} overlaps {other}, already planned.",
+      "short": "{shift} overlaps {other}, already planned."
+    },
+    "overlap_draft": {
+      "named": "{name}: {shift} overlaps {other}, two assignments to publish.",
+      "short": "{shift} overlaps {other}, two assignments to publish."
+    },
+    "role_limit": {
+      "named": "{name}: at most {max, plural, one {{max} shift} other {{max} shifts}} of “{role}” per person, {held, plural, one {{held} already planned} other {{held} already planned}} and {asked} to publish.",
+      "short": "At most {max, plural, one {{max} shift} other {{max} shifts}} of “{role}” per person, {held, plural, one {{held} already planned} other {{held} already planned}} and {asked} to publish."
+    },
+    "ack_missing": {
+      "named": "{name} said they are not available during {shift}: confirm this assignment in the draft to publish it.",
+      "short": "Said they are not available during {shift}: confirm this assignment in the draft to publish it."
+    },
+    "capacity": "{shift}: {capacity, plural, one {{capacity} place} other {{capacity} places}}, {occupied, plural, one {{occupied} already taken} other {{occupied} already taken}} and {added, plural, one {{added} assignment} other {{added} assignments}} to publish. Remove {over} or add places.",
+    "capacityNamed": "{shift}: {capacity, plural, one {{capacity} place} other {{capacity} places}}, {occupied, plural, one {{occupied} already taken} other {{occupied} already taken}} and {added, plural, one {{added} assignment} other {{added} assignments}} to publish ({names}). Remove {over} or add places."
+  },
+  "tag": "“{tag}”",
+  "tagOr": "{first} or {second}",
+  "refusal": "Nothing was published: {count, plural, one {{count} point} other {{count} points}} to sort out.",
+  "changed": "The drafts have changed since the page was opened: reload it before publishing. Nothing was published.",
+  "keyReused": "This publication was already made with other assignments: reload the page. Nothing was published.",
+  "notFound": "Event, shift or person not found.",
+  "draftGone": "This draft has changed or no longer exists: reload the page.",
+  "staleAck": "This person's availability or the times of the shift have changed: read them again before confirming.",
+  "eventArchived": "This event is archived.",
+  "shiftCancelled": "This shift is cancelled.",
+  "shiftCancelledDiscard": "This shift is cancelled: remove this draft.",
+  "memberGone": "This person is no longer an active member of the organisation.",
+  "alreadyOnShift": "This person is already signed up for this shift.",
+  "draftExists": "This person already has a draft assignment on this shift.",
+  "nothingChosen": "Choose at least one assignment to publish.",
+  "chosenTwice": "An assignment appears twice in the selection.",
+  "noAvailability": "This event does not collect availability.",
+  "tooMany": "At most {max} draft assignments per event: publish or remove some first.",
+  "tooManyAtOnce": "At most {max} assignments per publication.",
+  "workload": "{name}: with these assignments, their schedule would no longer respect this event's break and workload limits.",
+  "board": {
+    "noAnswer": "No answer",
+    "unavailable": "Not available",
+    "reviewOutside": "To review: currently outside their corrected availability.",
+    "reviewShift": "To review: the shift has changed since the draft.",
+    "reviewAvailability": "To review: their availability for these hours has changed since the draft.",
+    "workload": "With all their drafts, this schedule would no longer respect the break and workload limits:",
+    "free": "Free {ranges}",
+    "problem": "{name}: {problem}"
+  }
+}

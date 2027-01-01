@@ -5,8 +5,7 @@
 
 import { useTeamName } from "@/components/public/TeamNameContext"
 import { useEffect, useRef, useState } from "react"
-import { useLocale, useTranslations } from "next-intl"
-import { frenchLang } from "@/i18n/locales"
+import { useTranslations } from "next-intl"
 import { replyText } from "@/i18n/reply"
 import { flushSync } from "react-dom"
 import { announce } from "@/lib/announce"
@@ -33,7 +32,6 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   const t = useTranslations("myPage.limits")
   const tReplies = useTranslations("replies")
   const tWorkload = useTranslations("workload")
-  const ownLang = frenchLang(useLocale())
   const team = useTeamName()
   const texts: PersonalLimitsTexts = {
     field: {
@@ -51,10 +49,6 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
   const [form, setForm] = useState<PersonalFormState>(() => personalFormFrom(null))
   const [errors, setErrors] = useState<Map<string, string>>(new Map())
   const [error, setError] = useState("")
-  /** The failure is a sentence of the server: French. */
-  const [frenchFailure, setFrenchFailure] = useState(false)
-  /** So are the errors under the fields. */
-  const [frenchProblems, setFrenchProblems] = useState(false)
   const [findings, setFindings] = useState<string[]>([])
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState(false)
@@ -105,8 +99,6 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
       const first = problems.find((p) => p.field.startsWith("personal"))
       if (first) document.getElementById(personalInputId(ID, first.field))?.focus()
       const reply = facts.length === 0 && said === undefined ? replyText(data, tReplies) : null
-      setFrenchFailure(!!reply?.french)
-      setFrenchProblems(!known)
       // The reasons arrive with the sentence they explain: one announcement, in the same alert.
       announce((text) => { setError(text); setFindings(text ? reasons : []) }, reply?.text ?? said ?? t(facts.length > 0 ? "notRespected" : res ? "failed" : "offline"))
       return
@@ -143,7 +135,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
         </div>
       )}
       <form noValidate onSubmit={(e) => { e.preventDefault(); void send("PUT") }} className="space-y-3">
-        <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={state.event} texts={texts} errorLang={frenchProblems ? ownLang : undefined} />
+        <PersonalLimitsFields idPrefix={ID} form={form} onChange={(next) => { setForm(next); setErrors(new Map()) }} errors={errors} event={state.event} texts={texts} />
         <div className="flex flex-wrap gap-2">
           <button ref={saveRef} type="submit" aria-disabled={busy || undefined} className={`min-h-11 sm:min-h-6 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 ${busy ? "opacity-50" : ""} ${focusRing}`}>
             {busy ? t("saving") : t("save")}
@@ -154,7 +146,7 @@ export default function MyWorkloadLimits({ token }: { token: string }) {
         </div>
       </form>
       <div role="alert" className={error ? "space-y-3" : "sr-only"}>
-        {error && <p lang={frenchFailure ? ownLang : undefined} className="text-sm text-red-700">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
         {findings.length > 0 && (
           <ul role="list" className="list-disc pl-5 space-y-0.5">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
         )}

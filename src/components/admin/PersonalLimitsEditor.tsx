@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -132,7 +133,7 @@ export default function PersonalLimitsEditor({ eventId, event }: { eventId: stri
   const whoError = errors.get("who")
   const layerLines = (title: string, limits: PersonalLimits | null) => limits && (
     <li>
-      <span className="font-medium">{title} :</span>
+      <span className="font-medium">{title}{colon().trimEnd()}</span>
       <ul role="list" className="list-disc pl-5">{personalLimitsLines(t, limits).map((l) => <li key={l}>{l}</li>)}</ul>
     </li>
   )

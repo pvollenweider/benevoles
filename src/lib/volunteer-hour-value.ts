@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 
 /**
@@ -91,15 +92,15 @@ export function hoursValuation(
   return { plannedCents: valueCents(minutes.plannedMinutes, rate.cents), attestedCents: valueCents(minutes.attestedMinutes, rate.cents) }
 }
 
-/** « 1 234,50 CHF », « 1 234,50 € »: the app's French number format, with the currency. */
+/** « 1 234,50 CHF », « 1 234,50 € »: the number format of the current language, with the currency. */
 export function formatMoney(cents: number, currency: HourRateCurrency): string {
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100)
+  return new Intl.NumberFormat(isFrench() ? "fr-FR" : "en-GB", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100)
 }
 
 /** The rate as typed back into the settings field: « 25 » or « 25,50 ». */
 export function hourRateFieldValue(cents: number | null | undefined): string {
   if (cents == null) return ""
-  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2).replace(".", ",")
+  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2).replace(".", isFrench() ? "," : ".")
 }
 
 /** « 25,00 CHF de l'heure ». */

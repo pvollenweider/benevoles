@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { eventKindOf } from "@/lib/event-kind"
@@ -19,8 +19,8 @@ import {
   toAdminGroupLink,
 } from "@/lib/group-links-data"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 // Share links per group (#947): list and create. An event's links are its organisation's business,
 // like its pages or milestones: organiser level (src/lib/permissions.ts).

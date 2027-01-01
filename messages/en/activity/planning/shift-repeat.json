@@ -1,0 +1,47 @@
+{
+  "closures": {
+    "label": "Closures (holidays, days without a session)"
+  },
+  "createFailed": "The sessions could not be created.",
+  "chooseSector": " Choose this sector, or another activity name.",
+  "fillIn": "Fill in the activity, period, days and times to see the dates.",
+  "title": "Repeat a session",
+  "intro": "For a session that comes back (every Wednesday afternoon, the 2nd Saturday of the month…): describe it once, all the dates of the period are created, without public holidays and closures. Each date can still be changed afterwards.",
+  "fields": {
+    "poste": "Activity",
+    "slotWhole": "One session for the whole time span",
+    "slotOf": "Sessions of {duration}",
+    "places": "Places per session"
+  },
+  "preview": {
+    "summary": "Preview: {days} from {start} to {end}, {dates} {dates, plural, one {date} other {dates}}, {count} {count, plural, one {session} other {sessions}}{slot}, {people} {people, plural, one {person} other {people}} per session{excluded}{sector}."
+  },
+  "fixSector": "To correct: the activity's sector.",
+  "create": "Create {count} {count, plural, one {session} other {sessions}}",
+  "createNone": "Create the sessions",
+  "rules": {
+    "title": "Repeating sessions"
+  },
+  "change": {
+    "oneAtLeast": "Enter at least one person per session.",
+    "severalSlots": "This repeating session has several sessions per day: its times are changed session by session.",
+    "unchanged": "Earlier dates and cancelled sessions do not change. Participants signed up are told about a change of time.",
+    "told": " {count, plural, one {{count} participant was told} other {{count} participants were told}} about the change of time.",
+    "done": "Repeating session {label} changed on {count} {count, plural, one {date} other {dates}}.{told}"
+  },
+  "stop": {
+    "failed": "The repeating session could not be stopped.",
+    "withPeople": "{count} {count, plural, one {date already has} other {dates already have}} people signed up. Stopping them cancels these sessions and tells each person by email:",
+    "confirm": "Stop the repeating session",
+    "told": " {count, plural, one {{count} participant was told} other {{count} participants were told}}.",
+    "done": "Repeating session {label} stopped from {date}: {removed} {removed, plural, one {session deleted} other {sessions deleted}}, {cancelled} {cancelled, plural, one {cancelled} other {cancelled}}.{told}"
+  },
+  "errors": {
+    "roleName": "Enter the activity.",
+    "capacity": "Enter at least one person per session."
+  },
+  "nouns": {
+    "roleName": "the activity"
+  },
+  "inOthers": ", in “Other activities”"
+}

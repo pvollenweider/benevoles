@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { isFrench } from "@/i18n/current"
+import { useHasLanguages } from "@/components/LanguageSwitch"
 import { signOutOfAdmin } from "./sign-out"
 
 // The signed-in user's menu in the top bar: their account page and sign-out, behind their name
@@ -16,6 +18,7 @@ import { signOutOfAdmin } from "./sign-out"
 export default function UserMenu({ userName, isSuperAdmin }: { userName: string; isSuperAdmin: boolean }) {
   const t = useTranslations("adminNavigation")
   const pathname = usePathname()
+  const hasLanguages = useHasLanguages()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -108,6 +111,17 @@ export default function UserMenu({ userName, isSuperAdmin }: { userName: string;
           >
             {t("account.mine")}
           </Link>
+          {/* Also named in the other language: whoever reads the wrong one must find it. */}
+          {!isSuperAdmin && hasLanguages && (
+            <Link
+              href="/admin/account#language"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 focus-visible:bg-gray-100"
+            >
+              {t.rich("account.language", { other: (chunks) => <span lang={isFrench() ? "en" : "fr"}>{chunks}</span> })}
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

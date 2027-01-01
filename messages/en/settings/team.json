@@ -1,0 +1,44 @@
+{
+  "invite": {
+    "nameMissing": "Enter the person's name (at least 2 characters).",
+    "emailMissing": "Enter a full email address.",
+    "sent": "If {email} can join the team, this address receives an invitation by email, with an activation link valid for 7 days.",
+    "open": "Invite",
+    "title": "Invite an organiser",
+    "name": "Name",
+    "email": "Email",
+    "sending": "Sending…",
+    "send": "Send the invitation"
+  },
+  "removed": "Organiser removed from the team.",
+  "demoted": "Your role: organiser. You no longer manage the team or the organisation's settings.",
+  "title": "Organisers ({count})",
+  "docTopic": "the organising team",
+  "ownersOnly": "Your role: organiser. Only owners can invite or remove organisers, or change their role.",
+  "pendingSpace": "Your space is waiting for approval. You can invite other organisers once it is approved; you will receive an email.",
+  "role": {
+    "title": "Role",
+    "line": "Role: {role}",
+    "of": "Role of {name}",
+    "demoteWarning": "You will no longer be an owner: only another owner can give you this role back.",
+    "help": {
+      "admin": "All rights, including managing the organising team and the organisation's settings.",
+      "organizer": "Events, shifts, sign-ups, members and messages; not the team or the organisation's settings."
+    },
+    "changed": "{name}: {role}.",
+    "apply": "Apply <span>the role of {name}</span>",
+    "applying": "Saving… <span>the role of {name}</span>"
+  },
+  "cancel": "Cancel",
+  "pending": "Pending",
+  "you": "You",
+  "remove": {
+    "named": "Remove {name}",
+    "busy": "Removing…",
+    "button": "Remove"
+  },
+  "roleNames": {
+    "admin": "Owner",
+    "organizer": "Organiser"
+  }
+}

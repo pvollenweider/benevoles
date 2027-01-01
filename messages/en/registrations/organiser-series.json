@@ -1,0 +1,67 @@
+{
+  "title": "Series",
+  "intro": "The people signed up for all the dates of a repeating shift. Their new dates are added automatically.",
+  "none": "No series yet.",
+  "stop": {
+    "button": "Stop the series<span>{name}</span>",
+    "failed": "The series could not be stopped. Try again.",
+    "title": "Stop the series of {name}?",
+    "cancel": "Cancel"
+  },
+  "closed": "The event's sign-ups are closed: no new series for now.",
+  "add": {
+    "title": "Sign someone up for all the dates ({count} {count, plural, =1 {possible} other {possible}})",
+    "hint": "The people already signed up for one date of a repeating shift. For anyone else, add them to one date first.",
+    "firstOnly": "Only the first people are listed.",
+    "counting": "Working out the dates…",
+    "toEnd": "Until the end, on {date}.",
+    "otherEnd": "Choose another end date",
+    "lastDate": "Last date",
+    "range": "Between {from} and {until}.",
+    "backToEnd": "Go back to the end of the shifts",
+    "notNow": "Not now",
+    "later": "The following dates will be added when they open; an email tells the person which ones.",
+    "failed": "The series could not be saved. Try again.",
+    "countFailed": "The dates could not be worked out. Close this panel, open it again and try again.",
+    "outside": "Choose a date between {from} and {until}."
+  },
+  "sending": "Sending…",
+  "said": {
+    "series": "{person}, {rhythm}, {role} {start}–{end}, until {day}, {count, plural, =1 {{count} upcoming date} other {{count} upcoming dates}}",
+    "offer": "{person}, {rhythm}, {role} {start}–{end}, from {day}",
+    "slot": ": {person}, {rhythm}, {role} {start}–{end}",
+    "action": "Sign up {rhythm}",
+    "offerTitle": "Sign up {rhythm}: {person}",
+    "commit": "We sign {person} up {rhythm} from {start} to {end} ({role}), until {day}. Each date follows the usual rules, with no approval needed. An email lists the dates for them.",
+    "preview": {
+      "none": "No date open for now.",
+      "line": "{count, plural, one {{count} date} other {{count} dates}}: {parts}.",
+      "free": "{count} with a free place",
+      "waiting": "{count} on the waiting list",
+      "full": "{count, plural, one {{count} full} other {{count} full}}",
+      "mine": "{count} where the person is already signed up",
+      "later": "The dates from {day} are not open yet: they will be dealt with when they open."
+    },
+    "created": {
+      "closed": "Series set up for {person}. The event's sign-ups are closed: the dates will be added when they open again.",
+      "line": "Series set up for {person}: {parts}.",
+      "added": "{count, plural, =1 {{count} date added} other {{count} dates added}}",
+      "waiting": "{count} on the waiting list",
+      "refused": "{count} without a place"
+    },
+    "stopping": {
+      "noMore": "No more dates will be added for {person}.",
+      "stay": "{count, plural, one {{count} upcoming date stays in their shifts.} other {{count} upcoming dates stay in their shifts.}}",
+      "removed": "{count, plural, =1 {{count} upcoming date will be removed.} other {{count} upcoming dates will be removed.}}",
+      "removedKept": "{count, plural, =1 {{count} upcoming date will be removed} other {{count} upcoming dates will be removed}}, {kept, plural, one {{kept} sign-up on a waiting list or as a request will stay} other {{kept} sign-ups on a waiting list or as requests will stay}}.",
+      "removeAhead": "{count, plural, =1 {Also remove their upcoming date (the person is told by email)} other {Also remove their {count} upcoming dates (the person is told by email)}}",
+      "confirmRemove": "{count, plural, one {Stop and remove {count} date} other {Stop and remove {count} dates}}",
+      "confirm": "Stop the series"
+    },
+    "stopped": {
+      "removed": "{count, plural, one {Series stopped for {person}: {count} date removed.} other {Series stopped for {person}: {count} dates removed.}}",
+      "kept": "{count, plural, one {Series stopped for {person}. {count} upcoming date stays.} other {Series stopped for {person}. {count} upcoming dates stay.}}",
+      "plain": "Series stopped for {person}."
+    }
+  }
+}

@@ -4,6 +4,7 @@
 import Link from "next/link"
 import { APP_VERSION } from "@/lib/app-version"
 import GitHubMark from "./GitHubMark"
+import LanguageSwitch from "./LanguageSwitch"
 import { INSTANCE_OPERATOR_PATH, isHostedService, siteName, supportUrl } from "@/lib/site"
 import { apexHomeHref, apexHref } from "@/lib/apex-links"
 import french from "../../messages/fr/public/footer.json"
@@ -34,7 +35,7 @@ function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLi
   return links.map((l) => (l.external ? l : { ...l, href: apexHref(l.href, apexBase) }))
 }
 
-/** The texts of the `legal`, `event` and `embed` variants, in the catalogue: the pages not converted yet read them in French (#648). */
+/** The texts of the `legal`, `event` and `embed` variants, in the catalogue; the site's own pages, in French, take the default. */
 export type FooterTexts = typeof french
 
 /** The hosted service's legal pages, or the instance's operator page elsewhere (#760). */
@@ -183,6 +184,7 @@ export default function PublicFooter({ variant = "event", site, texts = french }
           </div>
         ))}
       </nav>
+      {variant === "event" && <LanguageSwitch changed={texts.languageChanged} className="mt-6" />}
       {variant === "event" && (
         <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
           {/* The whole phrase is the link: its name never starts like the code link's (« benevol.app v… »). */}
@@ -212,6 +214,7 @@ function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hos
           ))}
         </ul>
       </nav>
+      <LanguageSwitch changed={texts.languageChanged} className="mt-2 justify-center" />
     </footer>
   )
 }

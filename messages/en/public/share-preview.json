@@ -1,0 +1,13 @@
+{
+  "orgTitle": "{word, select, membre {Our events} other {Volunteers}}",
+  "orgInvite": "Sign up to help at our events",
+  "places": "{count, plural, one {{count} place to fill} other {{count} places to fill}}",
+  "eventLead": "{word, select, membre {{organisation} is looking for people for {event}, {dates}.} other {{organisation} is looking for volunteers for {event}, {dates}.}}",
+  "signUp": "Choose your shifts and sign up online, no account needed.",
+  "dates": "{word, select, membre {We need people {dates}.} other {Volunteers needed {dates}.}}",
+  "orgDescription": "{word, select, membre {{organisation} is looking for people: choose your shifts and sign up online, no account needed.} other {{organisation} is looking for volunteers: choose your shifts and sign up online, no account needed.}}",
+  "noEvent": "No event at the moment.",
+  "comeBack": "Come back soon!",
+  "full": "Full",
+  "seeShifts": "See the shifts"
+}

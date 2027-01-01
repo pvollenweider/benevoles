@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import bcrypt from "bcryptjs"
 import { prisma } from "@/lib/prisma"
@@ -10,10 +10,10 @@ import { passwordErrors } from "@/lib/password-answer"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
-const INVALID_ERROR = say("password.link")
+const INVALID_ERROR = () => say("password.link")
 
 export async function POST(req: Request) {
   const rl = await rateLimit(getClientIp(req), "reset-password", 10, 60 * 60 * 1000)
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   const admin = await prisma.adminUser.findUnique({ where: { passwordResetTokenHash: tokenHash } })
 
   if (!admin || !admin.passwordResetExpiresAt || admin.passwordResetExpiresAt < new Date()) {
-    return NextResponse.json({ error: INVALID_ERROR }, { status: 400 })
+    return NextResponse.json({ error: INVALID_ERROR() }, { status: 400 })
   }
 
   const passwordHash = await bcrypt.hash(password, 12)
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     },
   })
   if (count === 0) {
-    return NextResponse.json({ error: INVALID_ERROR }, { status: 400 })
+    return NextResponse.json({ error: INVALID_ERROR() }, { status: 400 })
   }
 
   return NextResponse.json({ ok: true })

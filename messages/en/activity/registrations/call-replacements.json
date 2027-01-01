@@ -1,0 +1,25 @@
+{
+  "already": "A call was already sent for this session on {date}.",
+  "shift": {
+    "needed": "Choose a session.",
+    "title": "Session to fill",
+    "choose": "Choose a session"
+  },
+  "waitlist": "There are people on the waiting list for this session: the place goes to them first, no call is sent.",
+  "nobodyFits": "None of the people who can step in can take this session.",
+  "preview": {
+    "back": "Back to choosing the session"
+  },
+  "sent": {
+    "again": "Call for another session"
+  },
+  "nobody": "Nobody has ticked “I can step in” yet. Participants signed up for this event find this box on their “My sign-ups” page.",
+  "reasons": {
+    "already": "already signed up for this session, or waiting",
+    "reserved": "activity reserved for others",
+    "overlap": "another session at the same time",
+    "role_limit": "already has the maximum number of sessions for this activity",
+    "incomplete": "their phone number or an answer needed for this activity is missing",
+    "declined": "answered “I can't make it” for this session"
+  }
+}

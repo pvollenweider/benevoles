@@ -1,0 +1,13 @@
+{
+  "intro": {
+    "event": "Subscribe your calendar app to your confirmed sessions: it updates itself when a time changes, or when a session is cancelled or added (after a few hours, sometimes a day, depending on the app).",
+    "organization": "Subscribe your calendar app to all your confirmed sessions with {organization}. It updates itself when a session changes, is cancelled or is added. Depending on the app, this takes a few hours, sometimes a day.",
+    "duplicate": "Already subscribed to the calendar of a single event? Remove that old subscription from your calendar app, or some sessions may show up twice."
+  },
+  "online": {
+    "private": "This address only shows your confirmed sessions, and nobody can change them with it. Keep it to yourself."
+  },
+  "file": {
+    "hint": "Open this file with your calendar app to add your sessions once. It does not update itself: the subscription above does."
+  }
+}

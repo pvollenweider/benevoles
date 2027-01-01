@@ -6,10 +6,10 @@ import availability from "../../../messages/fr/personal/availability.json"
 import availabilityAnswers from "../../../messages/fr/planning/availability-answers.json"
 import { AvailabilityAckError, availabilityAckBody } from "@/lib/availability-assist-data"
 import { refusedDaysSentence } from "@/lib/availability-answer"
-import { frenchDrafts } from "@/lib/draft-answer"
+import { draftsTexts } from "@/lib/draft-answer"
 import { applySubmission } from "@/lib/event-availability"
-import { frenchProposals } from "@/lib/proposal-answer"
-import { frenchWorkloadAnswers } from "@/lib/workload-answer"
+import { proposalsTexts } from "@/lib/proposal-answer"
+import { workloadAnswerTexts } from "@/lib/workload-answer"
 
 // What the server answers about assignments, proposals, availability and workload (#1981).
 const values = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
@@ -47,16 +47,16 @@ describe("the acknowledgement asked before placing someone unavailable", () => {
 
 describe("counts and names in the other answers", () => {
   it("agrees with the number", () => {
-    expect(frenchDrafts("refusal", { count: 1 })).toBe("Rien n'a été publié\u00a0: 1 point à régler.")
-    expect(frenchDrafts("refusal", { count: 3 })).toBe("Rien n'a été publié\u00a0: 3 points à régler.")
-    expect(frenchProposals("targets.missing", { count: 1 })).toMatch(/: 1 n'en a pas\.$/)
-    expect(frenchProposals("targets.missing", { count: 2 })).toMatch(/: 2 n'en ont pas\.$/)
+    expect(draftsTexts("refusal", { count: 1 })).toBe("Rien n'a été publié\u00a0: 1 point à régler.")
+    expect(draftsTexts("refusal", { count: 3 })).toBe("Rien n'a été publié\u00a0: 3 points à régler.")
+    expect(proposalsTexts("targets.missing", { count: 1 })).toMatch(/: 1 n'en a pas\.$/)
+    expect(proposalsTexts("targets.missing", { count: 2 })).toMatch(/: 2 n'en ont pas\.$/)
   })
 
   it("names the only person concerned, else says how many", () => {
-    expect(frenchWorkloadAnswers("policy", { count: 1, name: "Ana <b>" })).toMatch(/par le programme de Ana <b>\. /)
-    expect(frenchWorkloadAnswers("dates", { count: 4, name: "Ana" })).toMatch(/le programme de 4 personnes ne respecterait plus/)
-    expect(frenchWorkloadAnswers("lead.add", { count: 1, name: "Léo" })).toMatch(/^Ajout impossible : avec ce créneau, le programme de Léo /)
-    expect(frenchWorkloadAnswers("lead.add", { count: 2, name: "Léo" })).toMatch(/^Ajout impossible : avec ces créneaux, /)
+    expect(workloadAnswerTexts("policy", { count: 1, name: "Ana <b>" })).toMatch(/par le programme de Ana <b>\. /)
+    expect(workloadAnswerTexts("dates", { count: 4, name: "Ana" })).toMatch(/le programme de 4 personnes ne respecterait plus/)
+    expect(workloadAnswerTexts("lead.add", { count: 1, name: "Léo" })).toMatch(/^Ajout impossible : avec ce créneau, le programme de Léo /)
+    expect(workloadAnswerTexts("lead.add", { count: 2, name: "Léo" })).toMatch(/^Ajout impossible : avec ces créneaux, /)
   })
 })

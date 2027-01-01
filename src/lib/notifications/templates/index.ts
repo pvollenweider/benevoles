@@ -8,7 +8,10 @@
  * administration); `render()` picks the template of a kind.
  */
 
+import { inLanguage } from "@/i18n/language-scope"
+import { DEFAULT_LOCALE, isLocale } from "@/i18n/locales"
 import type { NotificationPayload } from "../types"
+import { saySpokenFields } from "../spoken-fields"
 import { withOrgLogo, type RenderedEmail } from "./shared"
 import { emailLogoHtml, type OrgLogo } from "../../org-logo"
 import { renderConfirmation, renderRegistrationRequested, renderRegistrationRefused, renderShiftModified, renderShiftCancelled, renderRegistrationLinkResend, renderRegistrationRemoved, renderRegistrationWithdrawn, renderRegistrationRestored, renderRegistrationAddedByOrganizer, renderSignupEmailConfirmation } from "./registration"
@@ -40,7 +43,9 @@ export type { RenderedEmail } from "./shared"
 export type EmailBrand = { organizationName: string; logo: OrgLogo | null; baseUrl: string }
 
 export function render(payload: NotificationPayload, brand?: EmailBrand | null): RenderedEmail {
-  const email = renderKind(payload)
+  const locale = isLocale(payload.locale) ? payload.locale : DEFAULT_LOCALE
+  // Everything the template calls writes in this language, whoever asked for the email (#1981).
+  const email = inLanguage(locale, () => renderKind({ ...payload, locale, data: saySpokenFields(payload.data) }))
   if (!brand?.logo) return email
   return { ...email, html: withOrgLogo(email.html, emailLogoHtml(brand.logo, brand.baseUrl, brand.organizationName)) }
 }

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useId, useMemo, useState } from "react"
@@ -35,7 +36,7 @@ export type RosterStaffing = {
   capacity: number; minVolunteers: number; active: number; state: StaffingState
 }
 
-const longDay = (key: string) => dateText(new Date(`${key}T00:00:00Z`), "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+const longDay = (key: string) => dateText(new Date(`${key}T00:00:00Z`), currentLocale(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
 
 /** « · » between parts, read as a comma. */
 function Dot() {

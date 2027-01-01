@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, insideSentence } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { startTransition, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -53,7 +54,6 @@ const ids = {
 /** The day view's list of shifts still missing people (the capacity links land there). */
 const COVERAGE_ID = "day-coverage"
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 const personName = (r: Pick<BoardRow, "firstName" | "lastName">) => `${r.firstName} ${r.lastName}`.trim()
 
 /** « Bar · Soir » read « Bar, Soir »: the middle dot is shown, never spoken. */
@@ -227,7 +227,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
   function personLink(volunteerId: string, date: string | null) {
     const row = rowsById.get(volunteerId)
     if (!row) return null
-    const text = date ? `${personName(row)}, ${lowerFirst(dayLabel(date))}` : personName(row)
+    const text = date ? `${personName(row)}, ${insideSentence(dayLabel(date))}` : personName(row)
     const sameDay = !date || date === day
     const layout: Layout = view === "day" || !sameDay ? "day" : "grid"
     const href = date ? `${query({ day: date, ...(view === "day" ? { view: "day" } : {}) })}#${ids.cell(layout, row.volunteerId, date)}` : `#${ids.row("grid", row.volunteerId)}`
@@ -294,7 +294,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
             <h3 className="text-sm font-semibold text-gray-900">{t("review.title", { count: summary.toReview.length })}</h3>
             <p className="text-sm text-gray-700">{t("review.text")}</p>
             <ul role="list" className="mt-1 space-y-1 text-sm text-gray-800">
-              {summary.toReview.map((m) => <li key={`${m.volunteerId}-${m.date}-${m.name}-${m.time}`}>{personLink(m.volunteerId, m.date)} : <ShiftName name={m.name} />, {m.time}</li>)}
+              {summary.toReview.map((m) => <li key={`${m.volunteerId}-${m.date}-${m.name}-${m.time}`}>{personLink(m.volunteerId, m.date)}{colon()}<ShiftName name={m.name} />, {m.time}</li>)}
             </ul>
           </div>
         )}
@@ -306,7 +306,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
                 const link = problemLink(p)
                 return (
                   <li key={`${problemKey(p)}-${i}`}>
-                    {link}{link ? " : " : ""}{link && p.volunteerId ? (p.short ?? p.message) : p.message}
+                    {link}{link ? colon() : ""}{link && p.volunteerId ? (p.short ?? p.message) : p.message}
                     {p.details && p.details.length > 1 && <ul role="list" className="mt-0.5 list-disc pl-5">{p.details.slice(1).map((d) => <li key={d}>{d}</li>)}</ul>}
                   </li>
                 )
@@ -388,7 +388,7 @@ export default function DraftBoard({ eventId, board, day, view: initialView, sco
                         {summary.coverage.map((c) => (
                           <td key={c.date} className="px-3 py-1.5">
                             {c.missing === 0 ? <span className="text-gray-700">{t("coverage.places", { count: 0 })}</span> : (
-                              <a href={`${query({ day: c.date, view: "day" })}#${COVERAGE_ID}`} className={linkClass}>{t.rich("coverage.missing", { missing: t("coverage.places", { count: c.missing }), day: lowerFirst(dayLabel(c.date)), span: (chunks) => <span className="sr-only">{chunks}</span> })}</a>
+                              <a href={`${query({ day: c.date, view: "day" })}#${COVERAGE_ID}`} className={linkClass}>{t.rich("coverage.missing", { missing: t("coverage.places", { count: c.missing }), day: insideSentence(dayLabel(c.date)), span: (chunks) => <span className="sr-only">{chunks}</span> })}</a>
                             )}
                           </td>
                         ))}
@@ -484,7 +484,7 @@ function DayCoverageList({ coverage }: { coverage: DayCoverage }) {
       <h4 className="font-semibold text-gray-900">{t("coverage.dayTitle")}</h4>
       {coverage.shifts.length === 0 ? <p className="text-gray-700">{t("coverage.dayNone")}</p> : (
         <ul role="list" className="mt-1 space-y-0.5 text-gray-800">
-          {coverage.shifts.map((s) => <li key={s.shiftId} className="break-words"><ShiftName name={s.name} />, {s.time} : {t("coverage.places", { count: s.missing }).toLowerCase()}</li>)}
+          {coverage.shifts.map((s) => <li key={s.shiftId} className="break-words"><ShiftName name={s.name} />, {s.time}{colon()}{t("coverage.places", { count: s.missing }).toLowerCase()}</li>)}
         </ul>
       )}
     </div>
@@ -539,7 +539,7 @@ const shownKind = (item: BoardItem) => (item.draft?.source === "proposal" ? "pro
 function CellContent({ eventId, row, cell, layout, onDraft, onAdd }: { eventId: string; row: BoardRow; cell: BoardRow["cells"][number]; layout: Layout; onDraft: (item: BoardItem) => void; onAdd: () => void }) {
   const t = useTranslations("draftBoard")
   const who = `${personName(row)}${row.sameNameHint ? ` (${row.sameNameHint})` : ""}`
-  const date = lowerFirst(dayLabel(cell.date))
+  const date = insideSentence(dayLabel(cell.date))
   return (
     <div className="space-y-1">
       <p className="text-xs text-gray-700">{cell.availability}</p>
@@ -552,7 +552,7 @@ function CellContent({ eventId, row, cell, layout, onDraft, onAdd }: { eventId: 
                 // the person and the date (sr-only), then everything the item shows.
                 <button id={ids.draft(layout, item.draft.id)} type="button" onClick={() => onDraft(item)}
                   className={`block w-full rounded-md border border-gray-500 bg-white px-2 py-1 text-left text-xs text-gray-900 hover:border-blue-600 hover:bg-blue-50 ${focusRing}`}>
-                  <span className="sr-only">{who}, {date} : </span>
+                  <span className="sr-only">{who}, {date}{colon()}</span>
                   <ItemLines item={item} />
                 </button>
               ) : (
@@ -650,7 +650,7 @@ function DraftDialog({ eventId, target, live, canLock, onClose }: { eventId: str
   }
   const [error, setError] = useState<string | null>(null)
   const who = personName(row)
-  const day = lowerFirst(dayLabel(date))
+  const day = insideSentence(dayLabel(date))
   // The person in the title (independent review, P2 #12), as in the name of the draft's button.
   const title = t("draft.title", { day, time: item.time, ofName: de(who), shift: spokenName(item.name) })
   const canReview = draft.stale || needsAck
@@ -794,7 +794,7 @@ function OptionsDialog({ eventId, target, onClose }: { eventId: string; target: 
   const [loadError, setLoadError] = useState<string | null>(null)
   const [status, setStatus] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
-  const day = lowerFirst(dayLabel(date))
+  const day = insideSentence(dayLabel(date))
   // Read by the loading effect, which the texts must not start again.
   const texts = useEffectEvent(() => ({ loading: t("options.loading"), failed: t("options.loadFailed") }))
   const countText = useEffectEvent((count: number) => t("options.count", { count, day }))

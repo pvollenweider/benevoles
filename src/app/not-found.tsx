@@ -4,7 +4,7 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import NotFoundPage from "@/components/public/NotFoundPage"
-import { NOT_FOUND_TITLE, notFoundLinks, type NotFoundOrg } from "@/lib/not-found-links"
+import { notFoundTitle, notFoundLinks, type NotFoundOrg } from "@/lib/not-found-links"
 import { ORG_HEADER } from "@/lib/org-subdomain"
 import { resolveOrgSlug } from "@/lib/resolve-org"
 import { apexBaseUrl } from "@/lib/urls"
@@ -12,8 +12,8 @@ import { apexBaseUrl } from "@/lib/urls"
 // Absolute: a title template added to the root layout must not double the site name. No robots
 // here (#935): Next.js already writes `<meta name="robots" content="noindex">` on every 404, and
 // a second tag of ours made two robots metas; without `nofollow`, links are followed anyway.
-export const metadata: Metadata = {
-  title: { absolute: NOT_FOUND_TITLE },
+export function generateMetadata(): Metadata {
+  return { title: { absolute: notFoundTitle() } }
 }
 
 /** The organization of the host (or `?org=`), or null: the 404 page must render even if it can't be read. */

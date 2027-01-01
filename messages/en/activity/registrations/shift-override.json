@@ -1,0 +1,31 @@
+{
+  "reason": {
+    "full": "This session is full: {taken}.",
+    "marked": "This session is marked full: {taken}.",
+    "fullClosed": "This session is full: {taken}. Its sign-ups are closed too.",
+    "markedClosed": "This session is marked full: {taken}. Its sign-ups are closed too.",
+    "closed": "Sign-ups for this session are closed: {taken}."
+  },
+  "title": {
+    "one": {
+      "full": "Session full",
+      "closed": "Session closed",
+      "both": "Session full or closed"
+    },
+    "many": {
+      "full": "{count} sessions full",
+      "closed": "{count} sessions closed",
+      "both": "{count} sessions full or closed"
+    }
+  },
+  "chosen": {
+    "full": "{count} of the chosen sessions are full.",
+    "closed": "{count} of the chosen sessions are closed.",
+    "both": "{count} of the chosen sessions are full or closed."
+  },
+  "refused": {
+    "many": "{count} of the chosen sessions are full or closed. Confirm to add anyway: nothing was added.",
+    "cancelled": "This session is cancelled: nothing was done. Reopen the session first.",
+    "cancelledNamed": "The session “{label}” is cancelled: nothing was done. Reopen the session first."
+  }
+}

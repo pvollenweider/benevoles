@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { sectorsSwitchDecision, firstSectorDecision } from "@/lib/sector-decisions"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { eventKindOf, type EventKind } from "./event-kind"
 import { canAdoptBeta } from "@/lib/beta-access"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
@@ -16,10 +16,10 @@ import { recomputeSwapsIn } from "@/lib/shift-swap-server"
 import { SYSTEM_ACTOR, type LogActor } from "@/lib/event-log"
 import { shiftFieldTexts } from "@/lib/shift-problem-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 /** The answers that name what the event calls its postes (#2049). */
-const inWordsOf = (event: { kind: string }) => frenchAnswers("planningAnswers", eventKindOf(event.kind))
+const inWordsOf = (event: { kind: string }) => serverTexts("planningAnswers", eventKindOf(event.kind))
 
 /**
  * Writes of the sectors (#1147), server only. Every change of the event's sector mode goes through

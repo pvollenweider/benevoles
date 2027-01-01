@@ -188,7 +188,7 @@ describe("restoreRegistration (#809)", () => {
 
   it("409 when the person signed up again on the shift since", async () => {
     const { db } = makeDb({ updateError: Object.assign(new Error("unique"), { code: "P2002" }) })
-    expect(await restoreRegistration(db, actor, "r1", before)).toEqual({ ok: false, httpStatus: 409, error: ALREADY_LIVE })
+    expect(await restoreRegistration(db, actor, "r1", before)).toEqual({ ok: false, httpStatus: 409, error: ALREADY_LIVE() })
     expect(logEvent).not.toHaveBeenCalled()
   })
 

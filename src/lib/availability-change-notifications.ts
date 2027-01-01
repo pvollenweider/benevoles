@@ -7,7 +7,7 @@ import type { AvailabilityChangeItem } from "./notifications/templates/availabil
 import { spokenShift } from "./spoken-time"
 import type { Mission } from "./availability-correction"
 import { isoDay as day } from "./iso-day"
-import { frenchTimes } from "./spoken-time-answer"
+import { timesTexts } from "./spoken-time-answer"
 
 /**
  * The organisers' email when a person with a published mission corrects their availability
@@ -21,13 +21,16 @@ export const AVAILABILITY_CHANGE_DIGEST_DELAY_MS = 10 * 60 * 1000
 
 export const availabilityChangeGroupKey = (eventId: string, email: string) => `availability_changed:${eventId}:${email.toLowerCase()}`
 
+const uniqueMissions = (missions: NonNullable<AvailabilityChangeItem["missions"]>) => [...new Map(missions.map((m) => [JSON.stringify(m), m])).values()]
+
 /** A person's changes in a row: one line, the missions outside both kept. */
 export function mergeAvailabilityChangeItems(previous: AvailabilityChangeItem, next: AvailabilityChangeItem): AvailabilityChangeItem {
-  return { volunteerName: next.volunteerName, outside: [...new Set([...previous.outside, ...next.outside])] }
+  return { volunteerName: next.volunteerName, outside: [...new Set([...previous.outside, ...next.outside])], missions: uniqueMissions([...(previous.missions ?? []), ...(next.missions ?? [])]) }
 }
 
 export function availabilityChangeItem(volunteerName: string, outside: readonly Mission[]): AvailabilityChangeItem {
-  return { volunteerName, outside: outside.map((m) => spokenShift(frenchTimes, { roleName: m.name, label: null, date: day(m.date), startTime: m.startTime, endTime: m.endTime })) }
+  const missions = outside.map((m) => ({ roleName: m.name, date: day(m.date), startTime: m.startTime, endTime: m.endTime }))
+  return { volunteerName, outside: missions.map((m) => spokenShift(timesTexts, m)), missions }
 }
 
 export async function queueAvailabilityChangeNotifications(input: {

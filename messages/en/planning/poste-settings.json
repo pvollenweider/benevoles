@@ -1,0 +1,178 @@
+{
+  "access": {
+    "answerNeeded": "Choose at least one accepted answer for the access condition.",
+    "aQuestion": "a question",
+    "assignedOnly": "Role “{role}” assigned by the organisation only",
+    "assignedOnlyHint": "The role is not on the sign-up page, in group links or on the embedded page, and nobody can sign up for it, even with an invitation link. You add people by hand; they see it on their “My sign-ups” page. Sign-ups already made are kept. Tags do not apply while this box is ticked.",
+    "tags": "Tags that give access to the role “{role}”",
+    "tagsExample": "e.g. security, first aider",
+    "condition": "Access condition (optional): question whose answer reserves the role “{role}”",
+    "noCondition": "No condition",
+    "answers": "Accepted answers (at least one)",
+    "conditionHint": "Only choice questions asked to all volunteers are offered: volunteers must see the question before choosing the role. The shift shows “Answer required: question, answer”; the sign-up checks the saved answer, and you can always add someone by hand.",
+    "noQuestion": "No choice question asked to all volunteers for now: create one in “Questions to volunteers”.",
+    "openToAll": "Open to everyone",
+    "tagsFormat": "Separated by commas, 10 at most. Leave empty to open the role to everyone.",
+    "tagsHint": "Only members with one of these tags can take it, and only with the invitation link received by email: without this link, the sign-up page shows the role as “Reserved”. Tags are never shown to volunteers. You can always add someone by hand.",
+    "ofOrganisation": "Access: by the organisation only, role “{role}”",
+    "ofAnswers": "Access: reserved for the answers {answers} to “{question}”, role “{role}”",
+    "ofAll": "Access: everyone, role “{role}”",
+    "ofTags": "Access: {tags}, role “{role}” reserved",
+    "organisation": "Access: by the organisation",
+    "answer": "Access: answer",
+    "all": "Access: everyone",
+    "tagged": "Access: {tags}"
+  },
+  "unchanged": "Role “{role}”: no change.",
+  "saveFailed": "It could not be saved.",
+  "saving": "Saving…",
+  "save": "Save",
+  "cancel": "Cancel",
+  "limit": {
+    "invalid": "Enter a whole number from 1 to 100, or leave empty for no limit.",
+    "failed": "The limit could not be saved.",
+    "removed": "Role “{role}”: no limit per person any more.",
+    "saved": "Role “{role}”: at most {count} {count, plural, one {shift} other {shifts}} per person.",
+    "label": "Maximum number of “{role}” shifts per person",
+    "remove": "Remove the limit",
+    "hint": "Leave empty for no limit. A person's confirmed, offered and waiting-list sign-ups for this role all count. Existing sign-ups beyond the limit are kept; you can go over the limit by adding someone by hand.",
+    "none": "Limit: none, role “{role}”",
+    "of": "Limit: {count} {count, plural, one {shift} other {shifts}} per person, role “{role}”",
+    "button": "Limit",
+    "buttonOf": "Limit: {count}"
+  },
+  "overlap": {
+    "label": "Role “{role}” can be combined with another shift",
+    "hint": "Someone signed up for a shift of this role can take another shift at the same time, for this role or another one, for example covering first aid while running the refreshment stand; the time spent on two shifts at once only counts once in their hours. Without this option, nobody can sign up for two overlapping shifts. If you remove it, the sign-ups already made are kept; you can always add someone by hand.",
+    "yes": "Combine: yes, role “{role}” can be combined with another shift",
+    "no": "Combine: no, role “{role}” cannot be combined with another shift",
+    "allowed": "All the shifts of this event can overlap (<link>Event settings: overlapping shifts</link>).",
+    "buttonYes": "Combine: yes",
+    "buttonNo": "Combine: no"
+  },
+  "meal": {
+    "label": "Role “{role}”: meal on the go possible on its shifts",
+    "mixed": "For now: on some shifts only.",
+    "hint": "All the shifts of the role follow: ticked, on all of them; unticked, on none. Each shift can then be set in its details. The meal can be taken during these shifts, which still count as work. Removing this setting is refused if it would deprive someone of their meal break.",
+    "button": {
+      "all": "Meal: on the go",
+      "some": "Meal: on some shifts",
+      "none": "Meal: no"
+    },
+    "name": {
+      "all": "Meal: on the go, role “{role}”, possible on all its shifts",
+      "some": "Meal: on some shifts, role “{role}”, meal on the go possible",
+      "none": "Meal: no, role “{role}” without a meal on the go"
+    },
+    "on": "Role “{role}”: meal on the go possible on all its shifts.",
+    "off": "Role “{role}”: meal on the go removed from all its shifts."
+  },
+  "color": {
+    "failed": "The colour could not be changed.",
+    "saved": "Colour of the role “{role}”: {color}.",
+    "title": "Colour of the role “{role}”",
+    "automatic": "Automatic",
+    "change": "Change the colour of the role {role}",
+    "noneInSentence": "automatic"
+  },
+  "move": {
+    "failed": "The role could not be moved.",
+    "label": "Move the role “{role}” to",
+    "moving": "Moving…",
+    "confirm": "Move",
+    "hint": "All the shifts of the role follow, on every day.",
+    "poste": "Move the role “{role}”",
+    "button": "Move…",
+    "others": "Other roles (no sector)"
+  },
+  "order": {
+    "failed": "The order could not be saved.",
+    "saved": "Order of the roles saved.",
+    "titleIn": "Order of the roles, {name}",
+    "title": "Order of the roles",
+    "save": "Save the order",
+    "up": "Move the role {role} up",
+    "down": "Move the role {role} down",
+    "moved": {
+      "first": "{role} moved to first position.",
+      "last": "{role} moved to last position.",
+      "middle": "{role} moved to position {position} of {count}."
+    },
+    "boundary": {
+      "up": "{role} is already in first position.",
+      "down": "{role} is already in last position."
+    }
+  },
+  "rename": {
+    "failed": "The role could not be renamed.",
+    "saved": "Role “{oldName}” renamed to “{newName}”.",
+    "label": "New name of the role “{role}”",
+    "confirm": "Confirm",
+    "poste": "Rename the role {role}",
+    "button": "Rename"
+  },
+  "remove": {
+    "failed": "The role could not be deleted.",
+    "poste": "Delete the role {role}",
+    "button": "Delete"
+  },
+  "tasks": {
+    "of": "Tasks: {count, plural, =0 {none} other {{count}}}, role “{role}”",
+    "button": "Tasks",
+    "buttonOf": "Tasks: {count}",
+    "empty": "Write the task.",
+    "moved": "Task “{label}” in position {position} of {count}.",
+    "removed": "Task “{label}” removed. Save to confirm.",
+    "failed": "The tasks could not be saved.",
+    "saved": "Tasks of the role “{role}” saved.",
+    "unsaved": "Some changes are not saved. Save or cancel.",
+    "title": "Tasks of the role “{role}”",
+    "hint": "{max} tasks at most, {length} characters each. Confirmed volunteers tick them for their shift, from 30 minutes before the start to 7 days after the end.",
+    "unnamed": "task {number}",
+    "checked": "Already ticked: to change the text, remove it and add a new task.",
+    "label": "Task {number} of {count}",
+    "up": "Move the task “{name}” up",
+    "down": "Move the task “{name}” down",
+    "remove": "Remove the task “{name}”",
+    "new": "New task",
+    "add": "Add the task",
+    "full": "Maximum of {max} tasks reached.",
+    "added": "Task added, {number} of {max}.",
+    "problems": {
+      "tooMany": "A role has {max} tasks at most.",
+      "empty": "Write the task or remove the line.",
+      "tooLong": "A task has {max} characters at most.",
+      "duplicate": "“{label}” is already in the list."
+    }
+  },
+  "title": "Roles",
+  "close": "Close",
+  "up": "Move up",
+  "down": "Move down",
+  "takeOut": "Remove",
+  "intro": "Change the order with the Move up and Move down arrows or by drag and drop, then save the order. You can also rename a role, {tasks}limit the number of shifts per person, reserve a role for some members or for the organisation{overlaps} or delete it (with all its shifts).",
+  "introTasks": "give it a list of tasks, ",
+  "introOverlaps": ", let it be combined with another shift",
+  "said": {
+    "assigned": "Role “{role}”: assigned by the organisation only.",
+    "answers": "Role “{role}”: reserved for people who answer {answers} to “{question}”.",
+    "all": "Role “{role}”: open to everyone.",
+    "tags": "Role “{role}”: reserved for members with the tag {tags}.",
+    "dropped": "{count, plural, one {{count} tag ignored (duplicates, or 10 at most).} other {{count} tags ignored (duplicates, or 10 at most).}}",
+    "or": " or ",
+    "overlapOn": "Role “{role}”: can be combined with another shift.",
+    "overlapOff": "Role “{role}”: can no longer be combined with another shift.",
+    "sector": {
+      "plain": "Role “{role}” moved to the sector “{sector}”.",
+      "first": "Role “{role}” moved to the sector “{sector}”, in first position (1 of {total}).",
+      "last": "Role “{role}” moved to the sector “{sector}”, in last position ({total} of {total}).",
+      "middle": "Role “{role}” moved to the sector “{sector}”, in position {position} of {total}."
+    },
+    "noSector": {
+      "plain": "Role “{role}” moved to “Other roles”, without a sector.",
+      "first": "Role “{role}” moved to “Other roles”, without a sector, in first position (1 of {total}).",
+      "last": "Role “{role}” moved to “Other roles”, without a sector, in last position ({total} of {total}).",
+      "middle": "Role “{role}” moved to “Other roles”, without a sector, in position {position} of {total}."
+    }
+  }
+}

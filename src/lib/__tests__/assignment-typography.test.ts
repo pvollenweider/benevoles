@@ -43,7 +43,7 @@ const person = (id: string, extra: Partial<BoardPerson> = {}): BoardPerson => ({
 
 describe("no-break spaces in the assignment screens' words", () => {
   it("covers the texts the modules produce", () => {
-    const texts: string[] = [fit("spread"), DRAFTS_CHANGED_TEXT, PUBLICATION_KEY_REUSED_TEXT, ...(["full", "partial", "unknown", "outside", "absent"] as const).flatMap((s) => [fit(`states.${s}`), fit(`groups.${s}`)])]
+    const texts: string[] = [fit("spread"), DRAFTS_CHANGED_TEXT(), PUBLICATION_KEY_REUSED_TEXT(), ...(["full", "partial", "unknown", "outside", "absent"] as const).flatMap((s) => [fit(`states.${s}`), fit(`groups.${s}`)])]
     for (const a of ["add", "accept", "restore", "approve", "keep"] as AckAction[]) texts.push(ackLabel(fit, "Aline", a), ackLabel(fit, "Lucas", a))
     for (const code of Object.keys(draftAnswers.markers) as DraftProblemCode[]) texts.push(blockingMarker(code, "benevolat"))
     texts.push(committedHoursText(fit, { confirmed: 120, pending: 60, draft: 60, committed: 180, sameDay: 0 }), committedHoursText(fit, { confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }))

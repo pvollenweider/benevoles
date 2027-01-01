@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { currentLocale } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -14,7 +15,7 @@ import { icsShiftsFor } from "@/lib/calendar-feed"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { replySentence } from "@/lib/route-replies"
 
-const say = frenchAnswers("volunteerAnswers")
+const say = serverTexts("volunteerAnswers")
 
 /**
  * GET /api/public/registrations/[token]/calendar (#480): the volunteer's confirmed shifts of the
@@ -24,7 +25,7 @@ const say = frenchAnswers("volunteerAnswers")
  */
 /** Errors as a small page, not JSON: the link has a download attribute, a JSON body would be saved as a file. */
 function errorPage(message: string, status: number) {
-  const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Calendrier</title><body style="font-family:system-ui;padding:2rem"><h1 style="font-size:1.2rem">Fichier indisponible</h1><p>${message}</p></body></html>`
+  const html = `<!doctype html><html lang="${currentLocale()}"><meta charset="utf-8"><title>${say("calendarFile.title")}</title><body style="font-family:system-ui;padding:2rem"><h1 style="font-size:1.2rem">${say("calendarFile.unavailable")}</h1><p>${message}</p></body></html>`
   return new NextResponse(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } })
 }
 

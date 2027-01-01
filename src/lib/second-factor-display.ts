@@ -6,6 +6,7 @@
  */
 
 /** Codes in a set (same as RECOVERY_CODE_COUNT on the server, which can't be imported here). */
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 
@@ -33,5 +34,5 @@ export function codeDigits(input: string): string {
 
 /** A French date with the ordinal for the first of the month: « 1er novembre 2026 ». */
 export function frenchLongDate(date: Date, timeZone?: string): string {
-  return dateText(date, "fr", { day: "numeric", month: "long", year: "numeric", timeZone })
+  return dateText(date, currentLocale(), { day: "numeric", month: "long", year: "numeric", timeZone })
 }

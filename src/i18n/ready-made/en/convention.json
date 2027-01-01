@@ -1,0 +1,30 @@
+{
+  "body": [
+    "Thank you for offering to help!",
+    "",
+    "Here is what you and the association organising the event (“we”) agree on.",
+    "",
+    "1. What you commit to",
+    "",
+    "You give your time freely, without pay.",
+    "",
+    "- You choose your shifts according to when you are free.",
+    "- If you can no longer come, you let us know as soon as possible.",
+    "- You follow the safety instructions.",
+    "- You respect everyone you meet, whatever their origin, gender, sexual orientation or identity.",
+    "",
+    "2. What we commit to",
+    "",
+    "- We give you the information and equipment you need.",
+    "- We make sure that the atmosphere is respectful and kind.",
+    "- We give you a volunteering certificate if you ask for one.",
+    "",
+    "3. Insurance",
+    "",
+    "{insurance}"
+  ],
+  "insurance": {
+    "provided": "Our liability insurance covers damage caused to other people or their property during the volunteering activities. It does not always cover accidents you might have yourself: check that your own insurance covers them, and ask us if you are unsure.",
+    "notProvided": "We do not provide liability insurance for these activities. Before you come, check that your own insurance covers the damage you could cause to other people or their property, as well as your own accidents. If you are unsure, ask us."
+  }
+}

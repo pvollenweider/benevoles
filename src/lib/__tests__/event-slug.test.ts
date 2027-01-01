@@ -36,7 +36,7 @@ describe("reserved event slugs", () => {
     ["a title made of spaces", "   "],
     ["an empty title", ""],
   ])("refuse %s, which gives no address", (_name, title) => {
-    expect(eventSlugFromTitle(title)).toEqual({ error: EMPTY_EVENT_SLUG_ERROR })
+    expect(eventSlugFromTitle(title)).toEqual({ error: EMPTY_EVENT_SLUG_ERROR() })
   })
 
   it("accept any other title, a longer slug included", () => {

@@ -1,0 +1,32 @@
+{
+  "turnedOn": "Agreement turned back on. Save to apply it.",
+  "turnedOff": "Agreement turned off. Save to apply it.",
+  "kept": "Your own text was not changed.",
+  "adapted": "The text of the agreement was adapted to this choice.",
+  "insurance": {
+    "updated": "Insurance paragraph updated. Save to apply it.",
+    "label": "Liability insurance provided by the organisation",
+    "on": "Your liability insurance covers damage caused to others.",
+    "off": "The agreement asks each volunteer to check their own insurance.",
+    "custom": "You have written your own agreement: this choice did not change it. Check that its insurance paragraph matches.",
+    "update": "Update the insurance paragraph",
+    "replaced": "This paragraph will be replaced:",
+    "appended": "This paragraph will be added at the end of the text:",
+    "by": "with:",
+    "replace": "Replace the paragraph",
+    "append": "Add the paragraph"
+  },
+  "saved": "Saved",
+  "error": "Something went wrong.",
+  "title": "Volunteer agreement",
+  "docTopic": "the volunteer agreement",
+  "ask": "Ask volunteers to accept an agreement",
+  "asked": "Volunteers read and accept this text when they sign up.",
+  "notAsked": "No agreement is asked for when people sign up.",
+  "offNotice": "Volunteers will sign up without an agreement. The text about insurance, if there is one, will not be shown either.",
+  "cancel": "Cancel",
+  "resetDone": "Default agreement restored. Save to apply it.",
+  "reset": "Restore the default agreement",
+  "saving": "Saving…",
+  "save": "Save"
+}

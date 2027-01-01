@@ -1,0 +1,8 @@
+{
+  "custom": "{count, plural, one {Reminder: your “{shift}” session on {day} is coming up.} other {Reminder: your {count} sessions on {day} are coming up.}}",
+  "usual": {
+    "reminder_j2": "{count, plural, one {Reminder: your “{shift}” session starts in 2 days.} other {Reminder: your {count} sessions start in 2 days.}}",
+    "reminder_j1": "{count, plural, one {Reminder: your “{shift}” session starts tomorrow.} other {Reminder: your {count} sessions start tomorrow.}}",
+    "reminder_dd": "{count, plural, one {Reminder: your “{shift}” session starts today.} other {Reminder: your {count} sessions start today.}}"
+  }
+}

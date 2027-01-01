@@ -1,0 +1,47 @@
+{
+  "newSignup": {
+    "preview": "{name} · {count, plural, one {{count} session} other {{count} sessions}}"
+  },
+  "withdrawal": {
+    "late": "Last-minute cancellation: the session starts in less than 24 hours.",
+    "lateAt": "Last-minute cancellation: the session starts on {startsAt}.",
+    "missing": "{count, plural, one {{count} place is} other {{count} places are}} now free in this session.",
+    "full": "This session has no free place.",
+    "restore": "A mistake, or a cancellation the person did not make? As long as the place is free and the session has not started, you can restore the sign-up:"
+  },
+  "withdrawals": {
+    "restoreText": "A mistake? As long as the place is free and the session has not started, you can restore a sign-up:",
+    "restore": "A mistake? As long as the place is free and the session has not started, you can <link>restore a sign-up</link>."
+  },
+  "answers": {
+    "subjectMany": "{count} participants have changed their answers — {event}",
+    "many": "<strong>{count} participants</strong> have changed their answers to the questions of <strong>{event}</strong>:"
+  },
+  "availability": {
+    "subjectOutside": "{count, plural, one {Session outside availability} other {Sessions outside availability}} — {event}",
+    "subject": "{count, plural, one {Availability corrected} other {{count} participants have corrected their availability}} — {event}",
+    "outside": "{name} has corrected their availability. {count, plural, one {Session now} other {Sessions now}} outside their availability: {missions}.",
+    "inside": "{name} has corrected their availability; their sessions still fit."
+  },
+  "swap": {
+    "subject": "Session swap to approve: {event}",
+    "intro": "Two participants of {event} have agreed to swap their sessions. The swap is waiting for your approval before {deadline}; nothing changes until then."
+  },
+  "minimum": {
+    "subjectMany": "{count} sessions below their minimum — {event}",
+    "intro": "{count, plural, one {One session is still below its minimum} other {{count} sessions are still below their minimum}} number of people for <strong>{event}</strong>:",
+    "preview": "{count, plural, one {One session is still below its minimum} other {{count} sessions are still below their minimum}} number of people for {event}.",
+    "more": "And {count, plural, one {{count} other session} other {{count} other sessions}}, to see on the page.",
+    "next": "On this page, you can look for participants, offer the sessions to your members or deal with the requests.",
+    "once": "Each session is reported only once, unless it reaches its minimum and then drops below it again. To change or stop this alert: the event's “Settings” tab, “Information” page."
+  },
+  "unreachable": {
+    "subject": "To contact before their session: {name}",
+    "subjectMany": "{count} participants to contact before their session",
+    "intro": "An important email could not be delivered to {name}: the receiving server refuses their address. This person has a session soon and does not receive our reminders.",
+    "introMany": "An important email could not be delivered to {count} participants: the receiving server refuses their address. These people have a session soon and do not receive our reminders.",
+    "next": "Next session: {shift}, {when} ({event})",
+    "closing": "The safest thing is to contact this person another way before their session, then correct their address in Members.",
+    "closingMany": "The safest thing is to contact these people another way before their session, then correct their address in Members."
+  }
+}

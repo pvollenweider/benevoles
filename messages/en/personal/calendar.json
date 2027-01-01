@@ -1,0 +1,26 @@
+{
+  "title": "My calendar",
+  "intro": {
+    "event": "Subscribe your calendar app to your confirmed shifts: it updates itself when a time changes, or when a shift is cancelled or added (after a few hours, sometimes a day, depending on the app).",
+    "organization": "Subscribe your calendar app to all your confirmed shifts with {organization}. It updates itself when a shift changes, is cancelled or is added. Depending on the app, this takes a few hours, sometimes a day.",
+    "duplicate": "Already subscribed to the calendar of a single event? Remove that old subscription from your calendar app, or some shifts may show up twice."
+  },
+  "device": {
+    "link": "Subscribe with this device's calendar",
+    "hint": "For iPhone, iPad, Mac, Outlook or Thunderbird. On an Android phone, use Google Calendar instead, below."
+  },
+  "online": {
+    "title": "Google Calendar or another online calendar",
+    "steps": "On a computer, open Google Calendar in your browser, choose “Other calendars”, then “From URL”, and paste this address. The calendar then shows up on your phone too.",
+    "address": "Subscription address: <url>{address}</url>",
+    "private": "This address only shows your confirmed shifts, and nobody can change them with it. Keep it to yourself.",
+    "copy": "Copy the subscription address",
+    "copied": "Address copied.",
+    "copyFailed": "It could not be copied: press and hold the address to copy it, or select it."
+  },
+  "file": {
+    "link": "Download my whole schedule (calendar file)",
+    "hint": "Open this file with your calendar app to add your shifts once. It does not update itself: the subscription above does."
+  },
+  "renewed": "Your calendar subscription no longer updates: subscribe again from the new link, then remove the old subscription from your calendar app."
+}

@@ -1,0 +1,31 @@
+{
+  "allCancelled": "<span>, </span>All sessions cancelled",
+  "posteGone": "This activity was deleted, or all its sessions cancelled. The people in charge of it are not copied if you duplicate the event; a new session of this activity gives them their activity back.",
+  "errors": {
+    "poste": "Enter the activity."
+  },
+  "scope": {
+    "poste": "One particular activity",
+    "createSector": "To give a whole sector to a leader, first create a sector in “Manage sectors and activities”."
+  },
+  "fromRegistered": {
+    "choose": "Choose among the participants signed up…",
+    "hintPoste": "Fills in the name, email and activity below; you can change them before adding."
+  },
+  "fields": {
+    "poste": "Activity"
+  },
+  "sectorArchivedHint": "This sector is archived: its leaders no longer see any activity and are not copied if you duplicate the event. Restoring the sector, then putting activities in it, gives them their access back.",
+  "postes": "Activities: {names}",
+  "noPoste": "No activity in this sector for now.",
+  "ofPoste": "In charge of an activity",
+  "ofPosteName": "of the activity {name}",
+  "title": "Activity and sector leaders",
+  "introSectors": "One or more participants in charge of an activity, or of all the activities of a sector: they receive a personal link to see who is signed up (name, email, phone), without admin access to the rest of the event.",
+  "intro": "One or more participants in charge of an activity: they receive a personal link to see who is signed up (name, email, phone), without admin access to the rest of the event.",
+  "count": {
+    "deleted": "{count} {count, plural, one {leader} other {leaders}}, including {deleted} on an activity whose sessions are all cancelled",
+    "both": "{count} {count, plural, one {leader} other {leaders}}, including {deleted} on an activity whose sessions are all cancelled and {archived} on an archived sector"
+  },
+  "others": "Other activities"
+}

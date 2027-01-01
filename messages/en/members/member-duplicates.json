@@ -1,0 +1,29 @@
+{
+  "failed": "That did not work. Try again.",
+  "dismissed": "Pair dismissed: {nameA} and {nameB}.",
+  "offline": "Connection lost. Try again.",
+  "back": "Back to members",
+  "title": "Possible duplicates",
+  "intro": "Records that may be duplicates, found by a similar name, phone number, email address or date of birth. These are only suggestions: nothing is merged or changed here, and the same name is not always the same person.",
+  "onlyThis": "Only the pairs of this member. <button>See all pairs</button>",
+  "none": "No possible duplicates for now.",
+  "findOther": "Look for another record to merge",
+  "pair": "{nameA} and {nameB}",
+  "compare": "Compare and merge<span> {nameA} and {nameB}</span>",
+  "ownersOnly": "Only an owner of the organisation can merge these records.",
+  "inactive": "{firstName} {lastName} (inactive)",
+  "noneFor": "No duplicate suggested for {name}.",
+  "searchMember": "Look for {name} in the members",
+  "thisMember": "this member",
+  "dismiss": "Dismiss<span> the pair {nameA} and {nameB}</span>",
+  "dismissing": "Dismissing…<span> the pair {nameA} and {nameB}</span>",
+  "reasons": {
+    "name": "Same first and last name, after tidying up: two people can have the same name.",
+    "phone": "Same phone number, after tidying up.",
+    "phoneShared": "Number possibly shared: a common number (family, switchboard) does not mean the same person.",
+    "email": "Email addresses very close to each other: it may be a typing mistake.",
+    "emailShared": "Address possibly shared: a common address does not mean the same person.",
+    "addressToVerify": "One of the two records has an address to check, close to the other: they may be duplicates.",
+    "birthDate": "Same date of birth."
+  }
+}

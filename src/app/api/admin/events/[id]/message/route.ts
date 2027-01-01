@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { previewLanguage } from "@/lib/recipient-language"
 import { messageSchema } from "@/lib/targeted-message-schema"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit } from "@/lib/rate-limit"
@@ -24,8 +25,8 @@ import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft
 import { eventKindOf } from "@/lib/event-kind"
 import { messageVariableTexts } from "@/lib/message-variables-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/message (#396): a subject and a message to the volunteers of the
@@ -54,12 +55,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!shift) return NextResponse.json({ error: say("shiftUnknown") }, { status: 400 })
   }
   if (audience.kind === "sector" && !(await sectorAudienceAvailable(db, id, audience.sectorId))) {
-    return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
+    return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND() }, { status: 400 })
   }
 
-  const { recipients, label, declinedExcluded, sectorGone, vars, payloadFor: buildPayload } = await buildTargetedMessage(db, event, audience, subject, message)
+  const { recipients, label, storedLabel, declinedExcluded, sectorGone, vars, payloadFor: buildPayload } = await buildTargetedMessage(db, event, audience, subject, message)
   // Archived between the check above and this read: the same refusal, never another audience.
-  if (sectorGone) return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
+  if (sectorGone) return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND() }, { status: 400 })
   type Target = (typeof recipients)[number]
 
   // Template variables (#482): refused before anything is sent when unknown or out of place, then
@@ -70,7 +71,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   if (dryRun) {
     const preview = recipients[0]
-      ? render({ ...payloadFor(recipients[0], "preview"), data: { ...payloadFor(recipients[0], "preview").data, editToken: recipients[0].editToken ? "apercu" : undefined, signupUrl: recipients[0].signupUrl ? eventPublicUrl(event.organization.slug, event.slug) : undefined } })
+      ? render({ ...payloadFor(recipients[0], "preview"), locale: await previewLanguage(payloadFor(recipients[0], "preview")), data: { ...payloadFor(recipients[0], "preview").data, editToken: recipients[0].editToken ? "apercu" : undefined, signupUrl: recipients[0].signupUrl ? eventPublicUrl(event.organization.slug, event.slug) : undefined } })
       : null
     // Warn only, never block (#599, owner decision 2026-10-04): how many of these recipients have
     // an address to verify, so the confirmation step can say so before sending anyway.
@@ -115,7 +116,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
           subject,
           message,
-          audienceLabel: label,
+          audienceLabel: storedLabel,
           recipientCount: recipients.length,
           pushRequested: !!push,
           pushDevices,
@@ -127,7 +128,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return enqueueBatch(recipients.map((r) => payloadFor(r, batchId)), tx, { organizationId, targetedMessageId: history.id, batch: { kind: "targeted_message", eventId: id, actorId: guard.session.user?.id ?? null } })
     }, BULK_SEND_TRANSACTION)
   } catch (error) {
-    if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE }, { status: 409 })
+    if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE() }, { status: 409 })
     throw error
   }
   deliverAfterResponse(outboxIds)
@@ -152,7 +153,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     entityType: "Event",
     entityId: id,
     changes: {
-      audience: { from: null, to: label },
+      audience: { from: null, to: storedLabel },
       recipients: { from: null, to: recipients.length },
       subject: { from: null, to: subject },
     },

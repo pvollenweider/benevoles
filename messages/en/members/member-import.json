@@ -1,0 +1,61 @@
+{
+  "chooseFirst": "Choose a CSV or Excel file.",
+  "analysing": "Checking…",
+  "analyseFailed": "Could not check the file.",
+  "importing": "Importing…",
+  "importFailed": "The import failed.",
+  "title": "Import members",
+  "done": "Import finished: <strong>{created}</strong> {created, plural, one {created} other {created}}, <strong>{updated}</strong> updated, <strong>{skipped}</strong> {skipped, plural, one {skipped} other {skipped}} ({count} {count, plural, one {row read} other {rows read}}).",
+  "errors": {
+    "caption": "{count} {count, plural, one {row not imported} other {rows not imported}}",
+    "reason": "Reason"
+  },
+  "close": "Close",
+  "plan": {
+    "intro": "The file has been checked, nothing is saved yet.",
+    "newTags": "Tags added:",
+    "knownTags": "Existing tags used again:",
+    "columns": "Columns recognised:",
+    "column": "{column}: column “{name}”",
+    "errors": "Rows with errors, not imported ({count})",
+    "members": "Members in the file ({count})",
+    "columnMissing": "{column}: missing",
+    "summary": "{create} to create, {update} to update, {skip, plural, one {{skip} already there, skipped} other {{skip} already there, skipped}}, {error, plural, one {{error} row with an error} other {{error} rows with errors}}."
+  },
+  "table": {
+    "line": "Row",
+    "name": "Name",
+    "email": "Email",
+    "tags": "Tags",
+    "action": "Action",
+    "lineNumber": "Row {line}"
+  },
+  "back": "Back",
+  "import": "Import {count} {count, plural, one {member} other {members}}",
+  "nothing": "Nothing to import in this file.",
+  "file": {
+    "label": "Choose a CSV or Excel file",
+    "none": "No file chosen",
+    "hint": "Expected columns: first name, last name, email, phone, tags. Common variants are recognised. 2 MB and 5000 rows at most. You will see what will be created or updated before you confirm."
+  },
+  "existing": {
+    "title": "If an email already exists",
+    "skip": "Skip",
+    "update": "Update"
+  },
+  "cancel": "Cancel",
+  "analyse": "Check the file",
+  "none": "none",
+  "actions": {
+    "create": "Create",
+    "update": "Update",
+    "skip": "Skip (already there)"
+  },
+  "columns": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "tags": "Tags"
+  }
+}

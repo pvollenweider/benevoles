@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { useTranslations } from "next-intl"
-import words from "@/i18n/ready-made/fr/event-templates.json"
+import { readerTexts } from "@/i18n/current"
+import english from "@/i18n/ready-made/en/event-templates.json"
+import french from "@/i18n/ready-made/fr/event-templates.json"
 import { addDays } from "./shift-series"
-import { describeWeekdays, generateRecurrence, recurrenceProblem, type HolidayCalendar, type Weekday } from "./shift-recurrence"
+import { rhythmText } from "./rhythm-answer"
+import { generateRecurrence, recurrenceProblem, type HolidayCalendar, type Weekday } from "./shift-recurrence"
 import { toMin, toMinEnd } from "./gantt-utils"
 
 /**
@@ -58,15 +61,13 @@ export type EventTemplate = {
  */
 export const RECURRING_TEMPLATE_DAYS = 364
 
-const { roles } = words
-
 const span = (roleName: string, day: number, slots: [string, string][], capacity: number, label?: string): TemplateShift[] =>
   slots.map(([startTime, endTime]) => ({ roleName, label, day, startTime, endTime, capacity }))
 
-export const EVENT_TEMPLATES: EventTemplate[] = [
+const templatesIn = ({ templates, roles }: typeof french): EventTemplate[] => [
   {
     id: "festival",
-    ...words.templates.festival,
+    ...templates.festival,
     days: 3,
     shifts: [
       ...span(roles.setup, 0, [["09:00", "13:00"], ["13:00", "17:00"]], 6),
@@ -80,7 +81,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   },
   {
     id: "buvette",
-    ...words.templates.buvette,
+    ...templates.buvette,
     days: 1,
     shifts: [
       ...span(roles.preparation, 0, [["08:00", "10:00"]], 3),
@@ -91,7 +92,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   },
   {
     id: "sport",
-    ...words.templates.sport,
+    ...templates.sport,
     days: 1,
     shifts: [
       ...span(roles.bibs, 0, [["07:00", "10:00"]], 4),
@@ -103,7 +104,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   },
   {
     id: "fete",
-    ...words.templates.fete,
+    ...templates.fete,
     days: 2,
     shifts: [
       ...span(roles.setup, 0, [["09:00", "12:00"]], 6),
@@ -116,7 +117,7 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
   },
   {
     id: "chantier",
-    ...words.templates.chantier,
+    ...templates.chantier,
     days: 3,
     shifts: [
       ...span(roles.setup, 0, [["08:00", "12:00"], ["13:00", "17:00"]], 8),
@@ -124,13 +125,10 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
       ...span(roles.takedown, 2, [["08:00", "12:00"], ["13:00", "16:00"]], 8),
     ],
   },
-]
-
-/** Regular activities (#866): a quarter of weekly permanences the organizer adjusts. */
-EVENT_TEMPLATES.push(
+  // Regular activities (#866): a quarter of weekly permanences the organizer adjusts.
   {
     id: "epicerie",
-    ...words.templates.epicerie,
+    ...templates.epicerie,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [
@@ -142,7 +140,7 @@ EVENT_TEMPLATES.push(
   },
   {
     id: "distribution",
-    ...words.templates.distribution,
+    ...templates.distribution,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [
@@ -153,14 +151,14 @@ EVENT_TEMPLATES.push(
   },
   {
     id: "permanence",
-    ...words.templates.permanence,
+    ...templates.permanence,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [{ roleName: roles.welcome, weekdays: [1, 3, 5], startTime: "14:00", endTime: "17:00", capacity: 2 }],
   },
   {
     id: "repair",
-    ...words.templates.repair,
+    ...templates.repair,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [
@@ -168,18 +166,24 @@ EVENT_TEMPLATES.push(
       { roleName: roles.repair, weekdays: [6], everyWeeks: 2, startTime: "14:00", endTime: "17:00", capacity: 4 },
     ],
   },
-)
+]
+
+const FRENCH = templatesIn(french)
+const IN_ENGLISH = templatesIn(english)
+
+/** The templates, in the reader's language: an event takes the words its organiser read. */
+export const eventTemplates = (): EventTemplate[] => readerTexts({ fr: FRENCH, en: IN_ENGLISH })
 
 /** The two starting points of the new-event page (#1918). Never stored: they only choose what is proposed. */
 export type EventStart = "one_off" | "regular"
 
 /** The templates proposed for a starting point: recurring permanences are the regular ones. */
 export function templatesFor(start: EventStart): EventTemplate[] {
-  return EVENT_TEMPLATES.filter((t) => Boolean(t.recurrences?.length) === (start === "regular"))
+  return eventTemplates().filter((t) => Boolean(t.recurrences?.length) === (start === "regular"))
 }
 
 export function findTemplate(id: string): EventTemplate | undefined {
-  return EVENT_TEMPLATES.find((t) => t.id === id)
+  return eventTemplates().find((t) => t.id === id)
 }
 
 type TemplateShiftRow = { roleName: string; label: string; date: string; startTime: string; endTime: string; capacity: number; minVolunteers?: number; displayOrder: number; waitlistEnabled: boolean }
@@ -241,7 +245,7 @@ export function templateToEvent(template: EventTemplate, input: { title: string;
 
 /** « Caisse et accueil : chaque mardi et jeudi, de 17:00 à 19:30, 2 personnes » for a recurring template (#866). */
 export function templateRhythm(t: ReturnType<typeof useTranslations<"newEvent">>, template: EventTemplate): string[] {
-  return (template.recurrences ?? []).map((r) => t("draft.rhythm", { role: r.label ?? r.roleName, days: describeWeekdays(r.weekdays, r.everyWeeks ?? 1), start: r.startTime, end: r.endTime, count: r.capacity }))
+  return (template.recurrences ?? []).map((r) => t("draft.rhythm", { role: r.label ?? r.roleName, days: rhythmText({ weekdays: r.weekdays, everyWeeks: r.everyWeeks ?? 1, monthWeeks: [] }), start: r.startTime, end: r.endTime, count: r.capacity }))
 }
 
 /** Shifts a template creates; for a recurring one, from its start date (holidays not counted). */

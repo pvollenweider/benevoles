@@ -4,12 +4,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import Link from "next/link"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useEffect, useLayoutEffect, useState } from "react"
 import DocMoreLink from "@/components/DocMoreLink"
 import LinkRequestForm from "@/components/LinkRequestForm"
 import SeriesStop, { seriesStopKeepId, seriesStopTriggerId, type StopResult } from "@/components/public/SeriesStop"
-import { frenchLang } from "@/i18n/locales"
 import { replyText } from "@/i18n/reply"
 import { announce } from "@/lib/announce"
 import { titleWithSiteName } from "@/lib/document-title"
@@ -36,7 +35,6 @@ export default function LinkNotWorking({ token, refusal, loadFailed = false, sto
   const t = useTranslations("series")
   const rhythm = useRhythm()
   const tLink = useTranslations("linkRequest.notWorking")
-  const locale = useLocale()
   const reason = replyText(refusal, useTranslations("replies"))
   // The tab opened as « Mes inscriptions » (the route's layout).
   useEffect(() => { document.title = titleWithSiteName(tLink("title")) }, [tLink])
@@ -84,7 +82,7 @@ export default function LinkNotWorking({ token, refusal, loadFailed = false, sto
       <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10 wrap-anywhere">
         <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
           <h1 id={TITLE_ID} tabIndex={-1} className="text-lg font-semibold text-gray-900 mb-2 focus:outline-none">{tLink("title")}</h1>
-          <p lang={reason?.french ? frenchLang(locale) : undefined} className="text-sm text-gray-700 mb-4">{reason?.text ?? tLink(loadFailed ? "loadFailed" : "invalid")}</p>
+          <p className="text-sm text-gray-700 mb-4">{reason?.text ?? tLink(loadFailed ? "loadFailed" : "invalid")}</p>
           <LinkRequestForm />
           <p className="mt-4 text-sm"><DocMoreLink href={docHref(SECTION_DOC_LINKS.benevole.brokenLink)}>{tLink.rich("guide", { hidden: (chunks) => <span className="sr-only">{chunks}</span> })}</DocMoreLink></p>
           {activities.map((s) => (

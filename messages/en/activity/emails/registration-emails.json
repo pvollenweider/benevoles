@@ -1,0 +1,55 @@
+{
+  "confirmed": {
+    "shifts": "Your sessions:",
+    "thanks": "See you very soon!",
+    "preheader": "{count, plural, one {# session confirmed} other {# sessions confirmed}} — we can't wait to see you!"
+  },
+  "requested": {
+    "lead": "We have received your request for <strong>{eventTitle}</strong>. {count, plural, one {This session} other {These sessions}} <strong>{count, plural, one {needs} other {need}} approval</strong>: you are not signed up yet."
+  },
+  "refused": {
+    "lead": "Thank you for your request for the <quoted>{shiftLabel}</quoted> session at <strong>{eventTitle}</strong>. We couldn't accept it this time.",
+    "others": "Other sessions may be open:",
+    "thanks": "Thank you for your interest!"
+  },
+  "removed": {
+    "lead": "Your sign-up for {count, plural, one {this session} other {these sessions}} at <strong>{eventTitle}</strong> was cancelled by {team}:",
+    "open": "Other sessions may still be open:",
+    "thanks": "Hope to see you another time!",
+    "preheaderOne": "Session cancelled: {what}.",
+    "preheaderMany": "{count} sessions cancelled for {eventTitle}."
+  },
+  "restored": {
+    "unwantedPage": "Don't want this session any more? Cancel it from your “My sign-ups” page, or reply to this email.",
+    "unwantedLink": "Don't want this session any more? Cancel it with your personal link, or reply to this email."
+  },
+  "added": {
+    "lead": "You have been signed up for {eventTitle}{count, plural, one {} other {, for # sessions,}} by {who}:",
+    "absence": "{count, plural, one {You told us you're away that day. If you can't come, cancel this session or reply to this email.} other {You told us you're away on the dates marked. If you can't come, cancel these sessions or reply to this email.}}",
+    "unwantedPage": "{count, plural, one {This session doesn't} other {One of these sessions doesn't}} suit you? Cancel it from your “My sign-ups” page, or reply to this email.",
+    "unwantedLink": "{count, plural, one {This session doesn't} other {One of these sessions doesn't}} suit you? Cancel it with your personal link, or reply to this email.",
+    "preheaderMany": "Signed up for {count} sessions: {eventTitle}."
+  },
+  "moved": {
+    "lead": "Just so you know: the time of the <quoted>{shiftLabel}</quoted> session at <strong>{eventTitle}</strong> has changed."
+  },
+  "cancelled": {
+    "subject": "Session cancelled — {eventTitle}",
+    "lead": "Unfortunately, the <quoted>{shiftLabel}</quoted> session on {date} at <strong>{eventTitle}</strong> has been cancelled.",
+    "others": "Other sessions may be available, have a look here:",
+    "button": "See the available sessions",
+    "preheader": "We're sorry — other sessions may still be available."
+  },
+  "notRecorded": {
+    "ifYouLink": "If it was you, use your personal link to see your sign-ups and choose other sessions:",
+    "ifYou": "If it was you, choose other sessions on the event page."
+  },
+  "confirmAddress": {
+    "lead": "We have received your request for <strong>{eventTitle}</strong>. Open this link and click “Confirm my sign-up”: that click is what records your sessions.",
+    "shifts": "Your sessions:",
+    "full": "Full sessions don't hold anything until you confirm: you will join the waiting list at that point."
+  },
+  "waitlisted": {
+    "leadText": "You're on the waiting list for the “{shiftLabel}” session ({when})."
+  }
+}

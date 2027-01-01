@@ -307,7 +307,7 @@ describe("MyRegistrationPage — pages to read before a shift (#1324)", () => {
 
   it("shows the link after the <dl> of a shift card", async () => {
     await renderPage([{ ...bar, shift: { ...bar.shift, readBefore: [page] } }])
-    const link = screen.getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })
+    const link = screen.getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })
     expect(link).toHaveAttribute("href", page.url)
     expect(link.closest("dl")).toBeNull()
     expect(link).toHaveClass("text-blue-700", "underline", "py-1")
@@ -322,7 +322,7 @@ describe("MyRegistrationPage — pages to read before a shift (#1324)", () => {
     )
     const brief = screen.getByRole("region", { name: "Avant ta mission" })
     expect(screen.getByRole("link", { name: "voir « Avant ta mission »" }).closest("p")).toHaveTextContent(/^Infos pratiques : voir « Avant ta mission »\.$/)
-    expect(within(brief).getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })).toHaveAttribute("href", page.url)
+    expect(within(brief).getByRole("link", { name: "À lire avant ton créneau : Tenir la caisse" })).toHaveAttribute("href", page.url)
     // Once as « À lire avant ton créneau », not again under « Infos de l'événement ».
     expect(within(brief).getAllByRole("link", { name: /Tenir la caisse/ })).toHaveLength(1)
     expect(within(brief).getByRole("link", { name: "Accès" })).toBeInTheDocument()

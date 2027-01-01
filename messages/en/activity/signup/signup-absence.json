@@ -1,0 +1,3 @@
+{
+  "waitingAdvice": "{facts} As long as you are away, no place will be offered to you on {count, plural, =1 {this session} other {these sessions}}."
+}

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { spoken } from "@/lib/notifications/spoken-fields"
+import { serverTexts } from "@/i18n/answers"
 import { clearShiftDeclines } from "./shift-decline-clear"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
@@ -25,8 +26,10 @@ import {
 } from "./shift-swaps"
 import { swapRefusalMessage } from "./shift-swap-refusal"
 import { refused, type ReplyCode } from "./route-replies"
+import { readerTexts } from "@/i18n/current"
 import frShiftSwaps from "../../messages/fr/personal/shift-swaps.json"
-import { deadlineMoment, selfCancelDeadline } from "./cancel-deadline"
+import enShiftSwaps from "../../messages/en/personal/shift-swaps.json"
+import { selfCancelDeadline } from "./cancel-deadline"
 import { rosterDisplayName } from "./shift-roster-text"
 import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVerdict } from "./workload-guard"
 import { AvailabilityAckError, checkAvailabilityAcksFor, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
@@ -34,9 +37,8 @@ import { outsideAnswer } from "./availability-answer"
 import type { AnyAckGiven } from "./availability-assist-data"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 import { isRetryableConflict, retryOnConflict } from "./db-conflict"
-import { frenchTimes } from "./spoken-time-answer"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 /** The swap code of a workload refusal (#1171): the first rule broken, never whose plan. */
 function workloadSwapCode(v: Exclude<WorkloadVerdict, { ok: true }>): SwapRefusalCode {
@@ -101,7 +103,7 @@ const refusal = (httpStatus: 403 | 404 | 409, reply: ReplyCode, more?: { status?
 const notFound = () => refusal(404, "swapNotFound")
 const busy = () => refusal(409, "swapBusy", { code: "busy" })
 /** The proposal moved on: the card has its own text for it (messages/fr/personal/shift-swaps.json). */
-const newTerms = (status: string): SwapResult => ({ ok: false, httpStatus: 409, error: frShiftSwaps.error.revision, status: status as SwapStatus, code: "revision" })
+const newTerms = (status: string): SwapResult => ({ ok: false, httpStatus: 409, error: readerTexts({ fr: frShiftSwaps, en: enShiftSwaps }).error.revision, status: status as SwapStatus, code: "revision" })
 
 /** The answer to an action the request's current state does not allow (replayed link, double click). */
 export function swapStateReply(status: string): ReplyCode {
@@ -332,7 +334,7 @@ function offeredPayload(event: LoadedEvent, req: LockedRequest, mine: LoadedRegi
       volunteerName: nameOf(mine), eventTitle: event.title, orgSlug: event.organization.slug,
       otherName: rosterDisplayName(theirs.volunteer.firstName, theirs.volunteer.lastName),
       gives: shiftPart(mine.shift), receives: shiftPart(theirs.shift),
-      deadline: deadlineMoment(frenchTimes, deadline, orgTimeZone(event.organization)), editToken,
+      ...spoken({ deadline: ["moment", deadline, orgTimeZone(event.organization)] }), editToken,
     },
   }
 }
@@ -349,7 +351,7 @@ function approvalPayload(event: LoadedEvent, req: LockedRequest, admin: { email:
       eventId: event.id, eventTitle: event.title,
       requester: { name: nameOf(mine), shift: shiftPart(mine.shift) },
       counterpart: { name: nameOf(theirs), shift: shiftPart(theirs.shift) },
-      deadline: deadlineMoment(frenchTimes, deadline, orgTimeZone(event.organization)),
+      ...spoken({ deadline: ["moment", deadline, orgTimeZone(event.organization)] }),
     },
   }
 }
@@ -368,7 +370,7 @@ function endedPayload(event: LoadedEvent, req: LockedRequest, person: LoadedRegi
     dedupeKey: `shift_swap_ended:${req.id}:${req.revision}:${person.volunteerId}:${outcome}`,
     data: {
       volunteerName: nameOf(person), eventTitle: event.title, orgSlug: event.organization.slug,
-      outcome, reason: reason ? swapRefusalMessage(reason, event.kind) : null, kept: shiftPart(person.shift), editToken,
+      outcome, ...spoken({ reason: reason ? ["swapRefusal", reason, event.kind] : null }), kept: shiftPart(person.shift), editToken,
     },
   }
 }

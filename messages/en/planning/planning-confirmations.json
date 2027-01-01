@@ -1,0 +1,55 @@
+{
+  "logged": "The action is logged: you will find it in the event's log.",
+  "nobody": "Nobody is signed up: no email.",
+  "lastShift": "If this was the last shift of a published event, the event becomes a draft again.",
+  "when": "{when}.",
+  "registeredTold": "{count, plural, one {{count} volunteer signed up: their sign-up is cancelled and they are told by email.} other {{count} volunteers signed up: their sign-ups are cancelled and they are told by email.}}",
+  "deleteShift": {
+    "title": "Delete the shift “{name}”?",
+    "confirm": "Delete"
+  },
+  "cancelShift": {
+    "title": "Cancel the shift “{name}”?",
+    "leadTold": "{count, plural, one {{count} person is signed up. They will receive a cancellation email.} other {{count} people are signed up. They will receive a cancellation email.}}",
+    "leadSilent": "{count, plural, one {{count} person is signed up. They will not receive an email: remember to tell them another way.} other {{count} people are signed up. They will not receive an email: remember to tell them another way.}}",
+    "cancelled": "{count, plural, one {Their sign-up is cancelled, and so are the requests waiting. The shift disappears from the schedule.} other {Their sign-ups are cancelled, and so are the requests waiting. The shift disappears from the schedule.}}",
+    "confirm": "Cancel the shift",
+    "confirmSilent": "Cancel without telling people",
+    "keep": "Keep the shift"
+  },
+  "removeLeader": {
+    "title": "Remove {name} as person in charge of “{role}”?",
+    "titleSector": "Remove {name} as leader of the sector “{role}”?",
+    "link": "Their leader's link stops working straight away.",
+    "tag": "No email is sent. If the person is no longer in charge of any role, their “responsable” tag is removed.",
+    "tagSector": "No email is sent. If the person is no longer in charge of any role or sector, their “responsable” tag is removed.",
+    "confirm": "Remove"
+  },
+  "deletePoste": {
+    "title": "Delete the role “{role}”?",
+    "shifts": "{count, plural, one {{count} shift deleted.} other {{count} shifts deleted.}}",
+    "lastShifts": "If these were the last shifts of a published event, the event becomes a draft again.",
+    "confirm": "Delete"
+  },
+  "posteOrder": {
+    "title": "The order of the roles is not saved",
+    "lead": "If you close now, the new order is lost. To keep it, go back to the roles and choose “Save the order”.",
+    "confirm": "Close without saving",
+    "cancel": "Back to the roles"
+  },
+  "archiveSector": {
+    "title": "Archive the sector “{name}”?",
+    "postes": "{count, plural, one {{count} role moves to “Other roles”: it keeps its shifts and sign-ups.} other {{count} roles move to “Other roles”: they keep their shifts and sign-ups.}}",
+    "undo": "You can restore the sector, but its roles do not go back to it by themselves.",
+    "unseen": "Volunteers see no change.",
+    "confirm": "Archive the sector"
+  },
+  "anotherProposal": {
+    "title": "{count, plural, one {Replace {count} proposed draft?} other {Replace {count} proposed drafts?}}",
+    "lead": "{count, plural, one {If another arrangement is found, it replaces the unlocked proposed draft among these shifts. Otherwise, nothing changes.} other {If another arrangement is found, it replaces the {count} unlocked proposed drafts among these shifts. Otherwise, nothing changes.}}",
+    "previous": "Proposal {ordinal} can still be read in Previous proposals.",
+    "kept": "Locked and manual drafts do not change.",
+    "private": "Nothing is published and nobody is told.",
+    "confirm": "Replace and propose"
+  }
+}

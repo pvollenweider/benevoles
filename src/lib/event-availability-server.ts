@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
-import { frenchAvailability, frenchCollection } from "./availability-answer"
+import { spoken } from "@/lib/notifications/spoken-fields"
+import { serverTexts } from "@/i18n/answers"
+import { availabilityAnswerTexts, collectionTexts } from "./availability-answer"
 import { prisma } from "./prisma"
 import { canAdoptBeta } from "./beta-access"
 import { availabilityDates, answerState, type AnswerState } from "./event-availability"
@@ -16,8 +17,7 @@ import {
   eventDatesLabel,
   type SendResult,
 } from "./event-availability-text"
-import { formatMoment, localInputToUtc, utcToLocalInput } from "./registration-window"
-import { frenchTimes } from "./spoken-time-answer"
+import { localInputToUtc, utcToLocalInput } from "./registration-window"
 import { localDateTimeToUtc, orgTimeZone } from "./time-zone"
 import { hashToken } from "./token-hash"
 import { linkToken } from "./token-vault"
@@ -30,7 +30,7 @@ import { AVAILABILITY_LINK_REVOKED_REASON } from "./outbox-address-changed-reaso
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { Tx } from "./registration-capacity"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * The dated availability around the answers (#1146, lot A, owner decisions of 2026-10-29): the
@@ -106,20 +106,20 @@ export async function setAvailabilityOption(db: OrgScopedPrisma, organizationId:
     const timeZone = event.availabilityTimeZone ?? orgTimeZone({ timeZone: event.timeZone })
     const enabled = wanted.enabled ?? event.availabilityEnabled
     if (enabled && !event.availabilityEnabled && !event.availabilityAdoptedAt && !(await canAdoptBeta(organizationId, "availability", tx))) {
-      return { ok: false as const, status: 403 as const, error: frenchCollection("refused.notAdoptable") }
+      return { ok: false as const, status: 403 as const, error: collectionTexts("refused.notAdoptable") }
     }
     let deadline = event.availabilityDeadline
     if (wanted.deadline !== undefined) {
       if (wanted.deadline === null || wanted.deadline.trim() === "") deadline = null
       else {
         deadline = localInputToUtc(wanted.deadline, timeZone, localDateTimeToUtc)
-        if (!deadline) return { ok: false as const, status: 400 as const, error: frenchAvailability("deadlineInvalid") }
+        if (!deadline) return { ok: false as const, status: 400 as const, error: availabilityAnswerTexts("deadlineInvalid") }
       }
     }
     const turningOff = !enabled && event.availabilityEnabled
     if (turningOff && !wanted.confirm) {
       const liveLinks = await tx.availabilityRequest.count({ where: { eventId, tokenHash: { not: null } } })
-      if (liveLinks > 0) return { ok: false as const, status: 409 as const, error: frenchCollection("refused.turnOff", { count: liveLinks }), liveLinks }
+      if (liveLinks > 0) return { ok: false as const, status: 409 as const, error: collectionTexts("refused.turnOff", { count: liveLinks }), liveLinks }
     }
     const changes: Record<string, { from: unknown; to: unknown }> = {}
     if (enabled !== event.availabilityEnabled) changes.availabilityEnabled = { from: event.availabilityEnabled, to: enabled }
@@ -160,8 +160,10 @@ export function availabilityRequestPayload(event: EventForSend, volunteer: { id:
     firstName: volunteer.firstName,
     organizationName: event.organization.name,
     eventTitle: event.title,
-    datesLabel: eventDatesLabel(frenchCollection, event.startDate, event.endDate),
-    deadlineLabel: event.availabilityDeadline ? formatMoment(frenchTimes, event.availabilityDeadline, timeZone) : null,
+    ...spoken({
+      datesLabel: ["eventDates", event.startDate, event.endDate],
+      deadlineLabel: event.availabilityDeadline ? ["shortMoment", event.availabilityDeadline, timeZone] : null,
+    }),
     orgSlug: event.organization.slug,
     token,
     reminder,
@@ -194,8 +196,8 @@ export async function sendAvailabilityRequests(db: OrgScopedPrisma, eventId: str
     })
     if (!event) return { ok: false as const, status: 404 as const, error: common("notFound") }
     await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR SHARE`
-    if (!event.availabilityEnabled) return { ok: false as const, status: 409 as const, error: frenchAvailability("turnOnFirst") }
-    if (!answersOpen(event.availabilityDeadline, now)) return { ok: false as const, status: 409 as const, error: frenchAvailability("reopenFirst") }
+    if (!event.availabilityEnabled) return { ok: false as const, status: 409 as const, error: availabilityAnswerTexts("turnOnFirst") }
+    if (!answersOpen(event.availabilityDeadline, now)) return { ok: false as const, status: 409 as const, error: availabilityAnswerTexts("reopenFirst") }
 
     let targetIds: string[]
     if (input.reminder) {
@@ -205,14 +207,14 @@ export async function sendAvailabilityRequests(db: OrgScopedPrisma, eventId: str
       targetIds = pending.map((r) => r.volunteerId)
     } else {
       targetIds = [...new Set(input.volunteerIds ?? [])]
-      if (targetIds.length === 0) return { ok: false as const, status: 400 as const, error: frenchAvailability("nobodyChosen") }
+      if (targetIds.length === 0) return { ok: false as const, status: 400 as const, error: availabilityAnswerTexts("nobodyChosen") }
     }
     const members = targetIds.length === 0 ? [] : await tx.volunteer.findMany({
       where: { id: { in: targetIds }, organizationId: event.organizationId, active: true, erasedAt: null, mergedIntoId: null },
       select: { id: true, firstName: true, lastName: true, email: true },
       orderBy: { id: "asc" },
     })
-    if (!input.reminder && members.length === 0) return { ok: false as const, status: 400 as const, error: frenchAvailability("noMember") }
+    if (!input.reminder && members.length === 0) return { ok: false as const, status: 400 as const, error: availabilityAnswerTexts("noMember") }
     if (members.length > 0) await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ANY(${members.map((m) => m.id)}::text[]) ORDER BY id FOR UPDATE`
 
     const existing = await tx.availabilityRequest.findMany({
@@ -307,7 +309,7 @@ export async function availabilityLinkView(request: ResolvedLink, now: Date = ne
   const mission = await publishedMissionWindow(prisma, request.eventId, request.volunteerId)
   const window = answersEditable({ deadline: e.availabilityDeadline, published: mission.published, until: mission.until, now })
   return {
-    event: { title: e.title, organizationName: e.organization.name, datesLabel: eventDatesLabel(frenchCollection, e.startDate, e.endDate) },
+    event: { title: e.title, organizationName: e.organization.name, datesLabel: eventDatesLabel(collectionTexts, e.startDate, e.endDate) },
     timeZone: e.availabilityTimeZone ?? orgTimeZone(e.organization),
     dates,
     deadline: e.availabilityDeadline?.toISOString() ?? null,

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import convention from "@/i18n/ready-made/fr/convention.json"
+import { currentLocale, readerTexts } from "@/i18n/current"
+import { ENGLISH, DEFAULT_LOCALE, type AppLocale } from "@/i18n/locales"
+import english from "@/i18n/ready-made/en/convention.json"
+import french from "@/i18n/ready-made/fr/convention.json"
 import { volunteeringOnly } from "./event-kind"
 
 // Imported by a client component (OrgCharterForm): no Prisma, no Node built-ins here.
@@ -13,8 +16,13 @@ import { volunteeringOnly } from "./event-kind"
  * says what the association provides and what to check, never who is liable by law, and names no
  * national scheme. Whether the volunteer's own accidents are covered depends on the policy.
  */
-export const INSURANCE_CLAUSE_WITH_ORG_RC = convention.insurance.provided
-export const INSURANCE_CLAUSE_WITHOUT_ORG_RC = convention.insurance.notProvided
+export const INSURANCE_CLAUSE_WITH_ORG_RC = french.insurance.provided
+export const INSURANCE_CLAUSE_WITHOUT_ORG_RC = french.insurance.notProvided
+
+const conventionIn = (locale: AppLocale) => readerTexts({ fr: french, en: english }, locale)
+
+/** The languages the default text is written in. */
+const WRITTEN_IN: readonly AppLocale[] = [DEFAULT_LOCALE, ENGLISH]
 
 /** The paragraphs of the formal default text (until 2026-12), kept verbatim. */
 export const FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC =
@@ -28,8 +36,9 @@ export const LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC =
 export const LEGACY_INSURANCE_CLAUSE_WITHOUT_ORG_RC =
   "La personne bénévole est responsable de sa propre couverture accidents (LAA ou assurance personnelle équivalente). Elle reste responsable auprès des tiers de tout dommage qu'elle causerait personnellement."
 
-export function insuranceClause(hasOrgInsurance: boolean): string {
-  return hasOrgInsurance ? INSURANCE_CLAUSE_WITH_ORG_RC : INSURANCE_CLAUSE_WITHOUT_ORG_RC
+export function insuranceClause(hasOrgInsurance: boolean, locale: AppLocale = currentLocale()): string {
+  const { provided, notProvided } = conventionIn(locale).insurance
+  return hasOrgInsurance ? provided : notProvided
 }
 
 /**
@@ -37,8 +46,8 @@ export function insuranceClause(hasOrgInsurance: boolean): string {
  * the association's name: the accepted text is hashed (#569), so a name in it would make a new
  * version of the convention at every renaming. No-break spaces keep « » and ! on their word's line.
  */
-function charterBody(closing: string): string {
-  return convention.body.join("\n").replace("{insurance}", () => closing)
+function charterBody(closing: string, locale: AppLocale): string {
+  return conventionIn(locale).body.join("\n").replace("{insurance}", () => closing)
 }
 
 /** The formal body used until 2026-12, only to recognise a saved default text. Never edit it. */
@@ -73,11 +82,12 @@ ${closing}`
 const FORMAL_ACCIDENT_BULLET = "- À disposer d'une couverture accidents personnelle adéquate (LAA ou assurance équivalente)."
 const LEGACY_ACCIDENT_BULLET = "- À s'assurer d'une couverture accidents personnelle adéquate (LAA)."
 
-export function buildVolunteerCharter({ hasOrgInsurance = true }: { hasOrgInsurance?: boolean } = {}): string {
-  return charterBody(insuranceClause(hasOrgInsurance))
+/** The default text, in the reader's language. */
+export function buildVolunteerCharter({ hasOrgInsurance = true }: { hasOrgInsurance?: boolean } = {}, locale: AppLocale = currentLocale()): string {
+  return charterBody(insuranceClause(hasOrgInsurance, locale), locale)
 }
 
-export const DEFAULT_VOLUNTEER_CHARTER = buildVolunteerCharter()
+export const DEFAULT_VOLUNTEER_CHARTER = buildVolunteerCharter({}, DEFAULT_LOCALE)
 
 /**
  * The former default texts, kept verbatim, oldest first. An organization that saved one without
@@ -107,8 +117,9 @@ function normalize(text: string): string {
  */
 export function matchDefaultCharter(text: string): { hasOrgInsurance: boolean; legacy: boolean } | null {
   const t = normalize(text)
-  if (t === normalize(buildVolunteerCharter({ hasOrgInsurance: true }))) return { hasOrgInsurance: true, legacy: false }
-  if (t === normalize(buildVolunteerCharter({ hasOrgInsurance: false }))) return { hasOrgInsurance: false, legacy: false }
+  for (const locale of WRITTEN_IN) for (const hasOrgInsurance of [true, false]) {
+    if (t === normalize(buildVolunteerCharter({ hasOrgInsurance }, locale))) return { hasOrgInsurance, legacy: false }
+  }
   for (const former of LEGACY_DEFAULT_CHARTERS) {
     if (t === normalize(former.withOrgInsurance)) return { hasOrgInsurance: true, legacy: true }
     if (t === normalize(former.withoutOrgInsurance)) return { hasOrgInsurance: false, legacy: true }
@@ -133,6 +144,8 @@ export function charterTextAfterToggle(text: string, hasOrgInsurance: boolean): 
 const ALL_INSURANCE_CLAUSES = [
   INSURANCE_CLAUSE_WITH_ORG_RC,
   INSURANCE_CLAUSE_WITHOUT_ORG_RC,
+  english.insurance.provided,
+  english.insurance.notProvided,
   FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC,
   FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC,
   LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC,
@@ -175,10 +188,18 @@ export function planInsuranceParagraphUpdate(text: string, hasOrgInsurance: bool
  * text when it saved one, the default for its insurance choice otherwise. Shared by the public page
  * (EventPageClient), the sign-up route, which hashes this same text as proof of what was accepted,
  * and the registrations page, which tells the current version apart from older ones.
+ * The default is written in the reader's language, and so is a saved text that is still word for word
+ * the current default; a text of the organisation's own stays in the language it was written in.
  */
-export function resolveCharterText(organizationCharter: string | null | undefined, hasOrgInsurance: boolean): string {
-  return organizationCharter ?? buildVolunteerCharter({ hasOrgInsurance })
+export function resolveCharterText(organizationCharter: string | null | undefined, hasOrgInsurance: boolean, locale: AppLocale = currentLocale()): string {
+  if (organizationCharter == null) return buildVolunteerCharter({ hasOrgInsurance }, locale)
+  const saved = matchDefaultCharter(organizationCharter)
+  return saved && !saved.legacy ? buildVolunteerCharter(saved, locale) : organizationCharter
 }
+
+/** The current text in every language a volunteer may have read it in: each has its own hash. */
+export const charterTextsInUse = (organizationCharter: string | null | undefined, hasOrgInsurance: boolean): string[] =>
+  [...new Set(WRITTEN_IN.map((locale) => resolveCharterText(organizationCharter, hasOrgInsurance, locale)))]
 
 /**
  * Whether a public sign-up asks the volunteer to accept the volunteer convention (#1468): the one

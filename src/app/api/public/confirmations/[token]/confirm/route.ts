@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { orgUnavailableResponse } from "@/lib/org-lifecycle-response"
 import { confirmSignupConfirmation } from "@/lib/signup-confirmation-server"
 
-const page = frenchAnswers("signupConfirmation")
-const say = frenchAnswers("volunteerAnswers")
+const page = serverTexts("signupConfirmation")
+const say = serverTexts("volunteerAnswers")
 
 /**
  * The « Confirmer mon inscription » button of the email (#1253). POST only: the email's link opens

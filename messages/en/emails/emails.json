@@ -1,0 +1,16 @@
+{
+  "hello": "Hello {firstName}!",
+  "bonjour": "Hello {firstName},",
+  "helloComma": "Hello {firstName},",
+  "shift": "{name}, {day}, {hours}",
+  "rangeNextDay": "{range} (ends the next day)",
+  "hoursNextDay": "from {start} to {end} the next day",
+  "absence": "<strong>Please note: </strong>{notice}",
+  "mySignups": "My sign-ups",
+  "manage": "Manage my sign-ups",
+  "seeShifts": "See the shifts",
+  "yourPage": "Your “My sign-ups” page:",
+  "yourLink": "Your personal link to manage your sign-ups:",
+  "named": "“{name}”",
+  "orgScope": "This personal link opens all your sign-ups with {organizationName}."
+}

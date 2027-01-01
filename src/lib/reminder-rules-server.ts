@@ -12,7 +12,7 @@
  * before delivery (`reminder-occurrence-delivery.ts`).
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
 import { groupRemindersByDay, type GroupableRegistration, type ReminderGroup } from "./reminder-groups"
@@ -34,7 +34,7 @@ import {
   reminderRuleProblemText,
   validateReminderRules,
 } from "./reminder-rules"
-import { frenchReminders } from "./reminders-answer"
+import { remindersTexts } from "./reminders-answer"
 import { enqueueNotifications } from "./notifications/outbox"
 import { reportError } from "./report-error"
 import { dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
@@ -47,7 +47,7 @@ import {
 } from "./reminder-occurrence-delivery"
 
 // Why a reminder was not sent, in the organisers' email history. Stored: always in French.
-const why = frenchAnswers("reminderOutcomes")
+const why = frenchTexts("reminderOutcomes")
 
 export type CustomReminderRun = {
   events: number
@@ -349,7 +349,7 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
       // Defensive: a row written outside the future admin API must not send a nonsensical delay.
       const validation = validateReminderRules(rules)
       if (!validation.ok) {
-        reportError("reminders.custom.invalid_rule")(new Error(`Event ${event.id}: ${reminderRuleProblemText(frenchReminders, validation.problem)}`))
+        reportError("reminders.custom.invalid_rule")(new Error(`Event ${event.id}: ${reminderRuleProblemText(remindersTexts, validation.problem)}`))
         continue
       }
       run.rules += validation.rules.length

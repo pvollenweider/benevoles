@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { hashToken } from "@/lib/token-hash"
-import { frenchWorkload } from "@/lib/workload-answer"
+import { workloadTexts } from "@/lib/workload-answer"
 import { activePolicy, buildPolicy, type WorkloadFinding, type WorkloadPolicyValues } from "@/lib/workload-policy"
 import { SIGNUP_ADDRESS_LIMIT } from "@/lib/signup-limits"
 
@@ -571,7 +571,7 @@ describe("POST /api/public/registrations — workload protection branches (#1703
 
     const res = await POST(makeRequest())
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ error: frenchWorkload("refusal.private"), code: "workload", workload: [], refusal: { code: "workload", reason: "private" } })
+    expect(await res.json()).toEqual({ error: workloadTexts("refusal.private"), code: "workload", workload: [], refusal: { code: "workload", reason: "private" } })
   })
 
   it("names a field it cannot read in the person's words, never the schema's", async () => {
@@ -592,9 +592,9 @@ describe("POST /api/public/registrations — workload protection branches (#1703
     const res = await POST(makeRequest())
     expect(res.status).toBe(409)
     expect(await res.json()).toEqual({
-      error: frenchWorkload("incomplete"),
+      error: workloadTexts("incomplete"),
       code: "workload",
-      workload: [frenchWorkload("incomplete")],
+      workload: [workloadTexts("incomplete")],
       refusal: { code: "workload", reason: "incomplete" },
     })
   })

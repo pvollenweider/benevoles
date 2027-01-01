@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
@@ -31,7 +32,7 @@ const linkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 // Shift.date is stored as UTC midnight of the shift's day.
-const shiftDay = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+const shiftDay = (d: Date) => dateText(d, currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
 function Group({ id, title, count, more, children }: { id: string; title: string; count: number; more: boolean; children: React.ReactNode }) {
   const t = useTranslations("adminSearch")
@@ -132,7 +133,7 @@ export default async function SearchPage({ searchParams }: Search) {
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <Link href={registrationsHref(r.event.id, r.volunteer)} className={linkClass}>
                       {r.volunteer.firstName} {r.volunteer.lastName}
-                      <span className="sr-only"> : {r.event.title}</span>
+                      <span className="sr-only">{colon()}{r.event.title}</span>
                     </Link>
                     {r.status !== "active" && <StatusBadge status={r.status} />}
                   </div>
@@ -164,7 +165,7 @@ export default async function SearchPage({ searchParams }: Search) {
                 <li key={s.id} className="px-4 py-3 text-sm space-y-1">
                   <Link href={shiftHref(s.event.id, s.id)} className={linkClass}>
                     {s.roleName} {s.label}
-                    <span className="sr-only"> : {s.event.title}, {shiftDay(s.date)}, {clockTime(s.startTime)}</span>
+                    <span className="sr-only">{colon()}{s.event.title}, {shiftDay(s.date)}, {clockTime(s.startTime)}</span>
                   </Link>
                   <p className="text-gray-600">
                     {s.event.title} · {shiftDay(s.date)}, {clockTime(s.startTime)}–{clockTime(s.endTime)}

@@ -6,7 +6,8 @@
  * (never stored — see event-log.ts). A missing join (removed admin, RGPD-purged volunteer)
  * falls back to a generic label per actorType, not an error.
  */
-import { frenchAnswers } from "@/i18n/answers"
+import { currentLocale, isFrench } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import type { EventLog as EventLogRow } from "@/generated/prisma/client"
@@ -14,10 +15,10 @@ import { fmtRange } from "./gantt-utils"
 import { APP_TIME_ZONE } from "./time-zone"
 import { textForCode } from "./text-for-code"
 
-const names = frenchAnswers("logNames")
+const names = serverTexts("logNames")
 
 // A shift's day is stored at midnight UTC: read in UTC, whatever the zone of the server (#1581).
-const shiftDateFmt = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "2-digit", month: "2-digit" })
+const shiftDateFmt = (d: Date) => dateText(d, currentLocale(), { timeZone: "UTC", day: "2-digit", month: "2-digit" })
 
 export interface EventLogEntry {
   id: string
@@ -129,7 +130,7 @@ function formatShiftLabel(s: { roleName: string; label: string; date: Date; star
   const name = s.roleName === s.label ? s.label : `${s.roleName} · ${s.label}`
   const dateLabel = shiftDateFmt(s.date)
   const range = fmtRange(s.startTime, s.endTime)
-  return { compact: `${name} · ${dateLabel} ${range}`, prose: `${name} du ${dateLabel}, ${range}` }
+  return { compact: `${name} · ${dateLabel} ${range}`, prose: `${name} ${isFrench() ? "du" : "on"} ${dateLabel}, ${range}` }
 }
 
 const SHIFT_SELECT = { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } as const
@@ -274,7 +275,7 @@ export async function listStoryCandidates(eventId: string, timeZone: string = AP
   if (candidates.length === 0) return []
 
   const actorLabelById = await buildActorLabelMap(candidates)
-  const dateTimeFmt = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+  const dateTimeFmt = (d: Date) => dateText(d, currentLocale(), { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
   return candidates
     .slice(0, 100)

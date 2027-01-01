@@ -7,8 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { useLocale, useMessages, useTranslations } from "next-intl"
-import { frenchLang } from "@/i18n/locales"
+import { useMessages, useTranslations } from "next-intl"
 import OrgPageFooter from "@/components/OrgPageFooter"
 import DialogShell from "@/components/DialogShell"
 import SignupQuestions, { type Answers } from "@/components/public/SignupQuestions"
@@ -83,7 +82,6 @@ export default function HandoverPage() {
   const tErrors = useTranslations("signupErrors")
   const tCommon = useTranslations("common")
   const { footer } = useMessages()
-  const ownLang = frenchLang(useLocale())
   const params = useParams()
   const token = params.token as string
   const url = tokenPath("/api/public/passation", token)
@@ -314,7 +312,7 @@ export default function HandoverPage() {
     const e = errorOf(id)
     return e && (
       <p id={`${id}-error`} className="text-xs text-red-700 mt-1">
-        {t.rich("form.error", { label: (chunks) => <span className="font-medium">{chunks}</span>, message: () => <span lang={e.french ? ownLang : undefined}>{e.text}</span> })}
+        {t.rich("form.error", { label: (chunks) => <span className="font-medium">{chunks}</span>, message: () => e.text })}
       </p>
     )
   }
@@ -447,7 +445,7 @@ export default function HandoverPage() {
                       const id = e.key
                       return (
                         <li key={id}>
-                          <a href={`#${id}`} onClick={(ev) => { ev.preventDefault(); focusField(id) }} lang={e.french ? ownLang : undefined} className="inline-block py-0.5 text-red-900 underline underline-offset-2">
+                          <a href={`#${id}`} onClick={(ev) => { ev.preventDefault(); focusField(id) }} className="inline-block py-0.5 text-red-900 underline underline-offset-2">
                             {e.text}
                           </a>
                         </li>

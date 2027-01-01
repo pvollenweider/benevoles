@@ -1,0 +1,13 @@
+{
+  "cannotComeQuestion": "Can't this person come at all?",
+  "cannotCome": "This person can't come at all",
+  "allSet": "All the dates are set to “Not available”. Nothing is saved yet: press “{save}”.",
+  "offline": "The connection failed: nothing was saved. Check your connection, then try again.",
+  "chooseDate": "Choose at least one date: “Available at certain times” or “Not available”.",
+  "missing": {
+    "start": "Enter the start time on {day}.",
+    "end": "Enter the end time on {day}.",
+    "startOf": "Enter the start of time slot {number} on {day}.",
+    "endOf": "Enter the end of time slot {number} on {day}."
+  }
+}

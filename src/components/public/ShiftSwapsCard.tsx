@@ -56,8 +56,8 @@ const REFUSALS = ["revision", "failed"] as const
 
 const srOnly = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>
 
-/** What is always in French, the association's words and the dates: marked in another language. */
-function French({ children }: { children: ReactNode }) {
+/** The association's own words, marked on a page in another language. */
+function Own({ children }: { children: ReactNode }) {
   const lang = frenchLang(useLocale())
   return lang ? <span lang={lang}>{children}</span> : <>{children}</>
 }
@@ -65,7 +65,7 @@ function French({ children }: { children: ReactNode }) {
 /** « Bar, Soir, samedi 4 juillet, de 10h à 12h », and the place when it is asked for. */
 function Shift({ shift, place = false }: { shift: SwapShiftView; place?: boolean }) {
   const tCommon = useTranslations("common")
-  return <French>{swapMission(shift)}, {swapWhen(tCommon, shift)}{place && shift.locationDetails ? `, ${shift.locationDetails}` : ""}</French>
+  return <><Own>{swapMission(shift)}</Own>, {swapWhen(tCommon, shift)}{place && shift.locationDetails ? <>, <Own>{shift.locationDetails}</Own></> : null}</>
 }
 
 /** The other person of a request, printed « Jean D. » and said « Jean, initiale D ». */
@@ -89,17 +89,15 @@ function StateText({ m, timeZone }: { m: MySwap; timeZone: string }) {
   const t = useTranslations("shiftSwaps")
   const tCommon = useTranslations("common")
   const until = deadlineMoment(tCommon, new Date(m.deadline), timeZone)
-  const own = m.endReason && t.has(`reason.${m.endReason}`) ? t(`reason.${m.endReason}`) : null
-  const why = own ?? m.endMessage
-  const reason = (text: string) => (own ? text : <French>{text}</French>)
+  const why = m.endReason && t.has(`reason.${m.endReason}`) ? t(`reason.${m.endReason}`) : m.endMessage
   switch (m.status) {
     case "open": return <>{t("next.open", { until })}</>
     case "offered": return <>{t(m.side === "requester" ? "next.offeredToYou" : "next.offeredByYou", { until })}</>
     case "approval": return <>{t("next.approval", { until })}</>
     case "withdrawn":
-    case "refused": return <>{why ? t.rich("next.notDoneWhy", { reason: () => reason(why) }) : t("next.notDone")}</>
+    case "refused": return <>{why ? t.rich("next.notDoneWhy", { reason: () => why }) : t("next.notDone")}</>
     // The reason is a sentence of its own: it continues this one.
-    case "impossible": return <>{why ? t.rich("next.impossibleWhy", { reason: () => reason(why.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")) }) : t("next.impossible")}</>
+    case "impossible": return <>{why ? t.rich("next.impossibleWhy", { reason: () => why.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "") }) : t("next.impossible")}</>
     default: return <>{t(`next.${m.status}`)}</>
   }
 }
@@ -109,7 +107,7 @@ function ShiftText({ shift }: { shift: SwapShiftView }) {
   const tCommon = useTranslations("common")
   return (
     <>
-      <French><span className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</French>
+      <span className="font-medium text-gray-900"><Own>{swapMission(shift)}</Own></span>, {swapWhen(tCommon, shift)}
       <ShiftInfoList info={{ locationDetails: shift.locationDetails, instructions: shift.instructions }} className="mt-1 text-xs text-gray-700" />
     </>
   )
@@ -120,7 +118,7 @@ function OwnShift({ shift }: { shift: SwapShiftView | null | undefined }) {
   const t = useTranslations("shiftSwaps")
   const tCommon = useTranslations("common")
   if (!shift) return <>{t("someShift")}</>
-  return <French><span className="font-medium">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</French>
+  return <><span className="font-medium"><Own>{swapMission(shift)}</Own></span>, {swapWhen(tCommon, shift)}</>
 }
 
 /** « Tu cèdes » and « Tu reçois », stacked at every width. */
@@ -173,8 +171,6 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
   const [choiceErrors, setChoiceErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
-  /** The failure is a sentence of the server the card has no text for: French. */
-  const [frenchFailure, setFrenchFailure] = useState(false)
   // The failure of an action on one request, shown under its heading (where focus goes).
   const [itemErrors, setItemErrors] = useState<Record<string, string>>({})
   const seq = useRef(0)
@@ -218,7 +214,6 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
     setBusy(opts.key)
     setError("")
     setItemErrors({})
-    setFrenchFailure(false)
     // Voiced while the request runs; replaced by the result. Set at once: a frame later, it could
     // land after a request that failed immediately, and stay.
     setStatus(t("sending"))
@@ -251,10 +246,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
       // the refreshed item takes focus first, then says why nothing was done, under its heading.
       const refusal = refusalOf(data, REFUSALS, "failed")
       const reason = data.reply ? null : swapReasonText(data.code, t)
-      const said = !("french" in refusal) ? { text: t(`error.${refusal.code}`), french: false }
-        : reason !== null ? { text: reason, french: false } : replyText(data, tReplies) ?? { text: refusal.french, french: true }
-      const message = said.text
-      setFrenchFailure(said.french)
+      const message = !("said" in refusal) ? t(`error.${refusal.code}`) : reason ?? replyText(data, tReplies)?.text ?? refusal.said
       setStatus("")
       setFocusRequest({ candidates, after: () => (liveItem ? announce((text) => setItemErrors({ [requestId!]: text }), message) : announce(setError, message)) })
       return
@@ -291,7 +283,7 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
   return (
     <div id={REGION_ID} className="scroll-mt-4">
       <p role="status" className={status && status !== t("sending") ? "mb-2 text-sm text-green-800" : "sr-only"}>{status}</p>
-      <p role="alert" lang={error && frenchFailure ? ownLang : undefined} className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
+      <p role="alert" className={error ? "mb-2 text-sm text-red-800" : "sr-only"}>{error}</p>
       <span id={FALLBACK_ID} tabIndex={-1} className="sr-only focus:outline-none">{t("title")}</span>
       {shown && view && (
     <section aria-labelledby={TITLE_ID} className="bg-white rounded-xl border border-gray-200 p-4 space-y-4" data-swaps-card="1">
@@ -308,12 +300,12 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
           <ul role="list" className="mt-2 space-y-3">
             {live.map((m) => {
               const deadlineId = `swap-${m.requestId}-deadline`
-              const suffix = <span lang={ownLang} className="sr-only">, {swapMission(m.gives)}, {swapWhen(tCommon, m.gives)}</span>
+              const suffix = <span className="sr-only">, <Own>{swapMission(m.gives)}</Own>, {swapWhen(tCommon, m.gives)}</span>
               const open = confirming === m.requestId
               return (
                 <li key={m.requestId} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                   <ItemHeading m={m} />
-                  <p id={`swap-${m.requestId}-error`} lang={itemErrors[m.requestId] && frenchFailure ? ownLang : undefined} className={itemErrors[m.requestId] ? "mt-1 text-sm text-red-800" : "sr-only"}>{itemErrors[m.requestId] ?? ""}</p>
+                  <p id={`swap-${m.requestId}-error`} className={itemErrors[m.requestId] ? "mt-1 text-sm text-red-800" : "sr-only"}>{itemErrors[m.requestId] ?? ""}</p>
                   <GiveReceive gives={m.gives} receives={m.receives} />
                   <p id={deadlineId} className="mt-2 text-xs text-gray-700"><StateText m={m} timeZone={timeZone} /></p>
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -375,10 +367,10 @@ export default function ShiftSwapsCard({ token, timeZone, onShiftsChanged, refre
               const shift = p.shift
               return (
                 <li key={p.registrationId} className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p lang={ownLang} className="min-w-0 break-words text-sm text-gray-800"><span className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</p>
+                  <p className="min-w-0 break-words text-sm text-gray-800"><span lang={ownLang} className="font-medium text-gray-900">{swapMission(shift)}</span>, {swapWhen(tCommon, shift)}</p>
                   <button type="button" className={`${SECONDARY} sm:shrink-0`} aria-disabled={isBusy || undefined}
                     onClick={() => act("publish", { registrationId: p.registrationId }, { key: `publish-${p.registrationId}` })}>
-                    {t("publish.action")}<span lang={ownLang} className="sr-only">, {swapMission(shift)}, {swapWhen(tCommon, shift)}</span>
+                    {t("publish.action")}<span className="sr-only">, <Own>{swapMission(shift)}</Own>, {swapWhen(tCommon, shift)}</span>
                   </button>
                 </li>
               )

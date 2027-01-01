@@ -1,0 +1,24 @@
+{
+  "shiftUnknown": "Session not found in this event.",
+  "openShifts": {
+    "shift": "Choose at least one session.",
+    "full": "These sessions have become full or closed since the page was opened. Reload it.",
+    "nobody": "None of the people ticked can be offered these sessions.",
+    "missing": "Session missing.",
+    "gone": "This session no longer needs filling. Reload the page."
+  },
+  "reminder": {
+    "nobody": "No participant signed up"
+  },
+  "call": {
+    "full": "This session has become full or closed since the page was opened. Reload it.",
+    "started": "This session has already started.",
+    "waitlist": "There are people on the waiting list for this session: the place goes to them first.",
+    "held": "The places left in this session are held by a request or an offer in progress.",
+    "offered": "Session offered: {shift}",
+    "offeredWithNote": "{note}\n\nSession offered: {shift}"
+  },
+  "groupLink": {
+    "roles": "Choose at least one activity."
+  }
+}

@@ -3,7 +3,7 @@
 
 import { decideBetaOptIn } from "@/lib/beta-decisions"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
@@ -13,7 +13,7 @@ import { readOpenBetaCapabilities } from "@/lib/beta-access"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * « Essayer les fonctions avancées en bêta » (#1168): an owner joins or leaves the beta for the

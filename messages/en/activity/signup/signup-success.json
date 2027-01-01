@@ -1,0 +1,16 @@
+{
+  "received": {
+    "text": "Your request is recorded. Check your emails, including your spam folder: that is where you will find what happens next."
+  },
+  "confirmByEmail": {
+    "text": "We have sent you an email to confirm your sign-up. Open it and click “Confirm my sign-up”: that click is what records your sessions.",
+    "waitlistBeside": "Full sessions don't hold anything until you confirm: you will join the waiting list at that point.",
+    "waitlistOnly": "No place is held for now: the sessions you chose are full, and you will join the waiting list when you confirm."
+  },
+  "request": {
+    "all": "{count, plural, one {This session needs approval} other {# sessions need approval}}: you are not signed up yet. The place is held for you until you get the answer by email.",
+    "some": "{count, plural, one {One of your sessions needs approval} other {# of your sessions need approval}}: you are not signed up for it yet. The place is held for you until you get the answer by email."
+  },
+  "waitlisted": "{count, plural, one {One of your sessions is full: for that session you are on the waiting list, your place is not confirmed yet.} other {# of your sessions are full: for those sessions you are on the waiting list, your places are not confirmed yet.}} If a place opens up, you will get an email and have {hours} hours to take it.",
+  "thanks": "You are signed up. A confirmation email is on its way."
+}

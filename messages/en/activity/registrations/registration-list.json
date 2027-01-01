@@ -1,0 +1,46 @@
+{
+  "undo": {
+    "pending": "{count, plural, one {{count} participant will be removed from their session} other {{count} participants will be removed from their sessions}} <span>in {seconds} s</span>. The countdown waits while you are on this bar."
+  },
+  "filters": {
+    "search": "Search for a participant",
+    "byPoste": "Filter by activity",
+    "allPostes": "All activities",
+    "byShift": "Filter by session",
+    "allShifts": "All sessions"
+  },
+  "write": {
+    "shift": "Write to this session",
+    "poste": "Write to this activity",
+    "all": "Write to participants",
+    "others": "Write to the “Other activities”"
+  },
+  "whoIsFree": "See who is available for this session",
+  "table": {
+    "volunteer": "Participant",
+    "shift": "Session"
+  },
+  "row": {
+    "leader": "In charge<span> of the activity {poste}</span>",
+    "overlaps": "Overlaps another session<span>: {overlapsWith}</span>"
+  },
+  "bulk": {
+    "remove": "Remove from their session ({count})"
+  },
+  "leader": {
+    "poste": "Activity",
+    "severalPostes": "{name} is signed up for several activities: choose the one this person will be in charge of."
+  },
+  "select": {
+    "all": "All sessions"
+  },
+  "said": {
+    "cancelled": "{count, plural, one {{count} participant removed} other {{count} participants removed}}.",
+    "cancelledFailed": "{count, plural, one {{count} participant removed} other {{count} participants removed}}, {failed, plural, one {{failed} failed} other {{failed} failed}}.",
+    "held": "{count, plural, one {{count} participant will be removed in {seconds} seconds. “Undo the removal” to keep them.} other {{count} participants will be removed in {seconds} seconds. “Undo the removal” to keep them.}}",
+    "undone": "{count, plural, one {Removal undone: the participant is still signed up, no email sent.} other {Removal undone: the {count} participants are still signed up, no email sent.}}",
+    "addedMany": "Sign-ups of {person} added for {count} sessions: {shifts}.",
+    "resent": "{count, plural, one {Link sent again to {count} participant} other {Link sent again to {count} participants}}.",
+    "resentFailed": "{count, plural, one {Link sent again to {count} participant} other {Link sent again to {count} participants}}, {failed, plural, one {{failed} failed} other {{failed} failed}}."
+  }
+}

@@ -14,7 +14,7 @@ vi.mock("@/lib/workload-policy-data", async (orig) => ({ ...(await orig<typeof i
 describe("publishBlocker", () => {
   it("blocks without a live shift, allows otherwise", async () => {
     const db = { shift: { count: vi.fn().mockResolvedValue(0) } }
-    expect(await publishBlocker(db, "e")).toBe(PUBLISH_WITHOUT_SHIFT_ERROR)
+    expect(await publishBlocker(db, "e")).toBe(PUBLISH_WITHOUT_SHIFT_ERROR())
     expect(db.shift.count).toHaveBeenCalledWith({ where: { eventId: "e", status: { not: "cancelled" } } })
     db.shift.count.mockResolvedValue(2)
     expect(await publishBlocker(db, "e")).toBeNull()
@@ -68,7 +68,7 @@ describe("PATCH /api/admin/events/[id] — publication rule", () => {
     const { PATCH } = await import("@/app/api/admin/events/[id]/route")
     const res = await PATCH(patch({ publicStatus: "published" }), params)
     expect(res.status).toBe(409)
-    expect((await res.json()).error).toBe(PUBLISH_WITHOUT_SHIFT_ERROR)
+    expect((await res.json()).error).toBe(PUBLISH_WITHOUT_SHIFT_ERROR())
     expect(update).not.toHaveBeenCalled()
   })
 

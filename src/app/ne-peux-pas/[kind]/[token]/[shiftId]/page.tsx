@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import type { Metadata } from "next"
 import { cache } from "react"
@@ -97,7 +98,7 @@ export default async function ShiftDeclinePage({ params }: { params: ParamsPromi
           shiftName={shift ? shiftDeclineShiftName(shift) : undefined}
           shiftDay={shift ? shiftDeclineDay(shift.date) : undefined}
           shiftHours={shift ? tCommon(nextDay ? "timeRangeNextDay" : "timeRange", hours) : undefined}
-          declinedOn={target?.declinedAt ? dateText(target.declinedAt, "fr", { timeZone: target.timeZone, day: "numeric", month: "long", year: "numeric" }) : undefined}
+          declinedOn={target?.declinedAt ? dateText(target.declinedAt, currentLocale(), { timeZone: target.timeZone, day: "numeric", month: "long", year: "numeric" }) : undefined}
         />
       </NextIntlClientProvider>
     </EmailLinkPage>

@@ -1,0 +1,15 @@
+{
+  "form": {
+    "otherPostes": "Other activities",
+    "noPoste": "This event has no activity yet. Create sessions, then come back here.",
+    "gonePostes": "Activities that no longer exist: untick them to remove the link.",
+    "forPostes": "For the participants of these activities",
+    "forPostesHint": "Participants who have a confirmed place for a ticked activity receive the link to this page: confirmation email, reminders and My sign-ups page. No activity ticked: no link sent.",
+    "publicPostes": "This page is public: everyone can read its title and content, not only the participants of the ticked activities."
+  },
+  "postes": {
+    "one": "For the activity {name}",
+    "several": "For {count} activities: {names}",
+    "deleted": "{name} (activity deleted)"
+  }
+}

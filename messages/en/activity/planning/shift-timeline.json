@@ -1,0 +1,45 @@
+{
+  "places": {
+    "minimumHint": "Optional: below this number of people, the session cannot run. Empty: all the places.",
+    "fix": "Correct the places or the minimum to apply them to the activity."
+  },
+  "duplicated": "Session duplicated just after this one.",
+  "label": {
+    "hint": "Leave empty if it is the same as the activity. The label and places are saved on closing (Escape or “Close and save”)."
+  },
+  "apply": {
+    "title": "Apply to the activity “{role}”:",
+    "all": "Apply to the whole activity"
+  },
+  "status": {
+    "cancelledDone": "Session cancelled.",
+    "cancelled": "Session cancelled",
+    "cancelHint": "Session cancelled: you will be asked to confirm."
+  },
+  "remove": "Delete the session",
+  "notCreated": "Session not created.",
+  "removed": "Session deleted",
+  "duplicatedShort": "Session duplicated",
+  "quiet": {
+    "hint": "For a test session, or if the people have already been told, by phone for example. The button then becomes “Cancel without telling people”. The choice is logged."
+  },
+  "cancelledQuietly": "Session cancelled, without telling the people signed up.",
+  "cancelledNotified": "Session cancelled, the people signed up are told by email.",
+  "applying": {
+    "summary": {
+      "kept": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}}. Each session keeps its minimum and its label. Never fewer places than people signed up for a session.",
+      "none": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}} and no minimum. Each session keeps its label. Never fewer places than people signed up for a session.",
+      "set": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}} and a minimum of {minimum}. Each session keeps its label. Never fewer places than people signed up for a session.",
+      "keptLabel": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}} and the label “{label}”. Each session keeps its minimum. Never fewer places than people signed up for a session.",
+      "noneLabel": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}}, no minimum and the label “{label}”. Never fewer places than people signed up for a session.",
+      "setLabel": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}}, a minimum of {minimum} and the label “{label}”. Never fewer places than people signed up for a session."
+    },
+    "confirm": "Apply to {count, plural, one {{count} session} other {{count} sessions}} over {days, plural, one {{days} day} other {{days} days}}?",
+    "done": {
+      "day": "Applied to {count, plural, one {{count} session} other {{count} sessions}} of the activity “{role}” that day.",
+      "days": "Applied to {count, plural, one {{count} session} other {{count} sessions}} of the activity “{role}” over {days} days.",
+      "event": "Applied to {count, plural, one {{count} session} other {{count} sessions}} of the activity “{role}”."
+    },
+    "keptHigher": "{count, plural, one {{count} session keeps more places: more people are already signed up.} other {{count} sessions keep more places: more people are already signed up.}}"
+  }
+}

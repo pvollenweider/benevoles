@@ -1,0 +1,37 @@
+{
+  "poste": {
+    "listChanged": "The list of activities has changed: reload the page.",
+    "notFound": "Activity not found",
+    "noShiftThatDay": "No session of this activity that day.",
+    "nameTaken": "The activity “{name}” already exists: two activities cannot be merged by renaming one."
+  },
+  "leader": {
+    "choose": "Enter an activity or a sector.",
+    "posteAlready": "This person is already in charge of this activity",
+    "noSectors": "This event does not use sectors: choose an activity.",
+    "missing": "Enter the activity or the sector.",
+    "posteUnknown": "This activity does not exist in this event."
+  },
+  "sector": {
+    "public": "Say whether or not to group the sessions by sector.",
+    "stillUsed": "This sector still groups {count, plural, one {1 activity: confirm that it moves} other {{count} activities: confirm that they move}} to “Other activities”.",
+    "notEnabled": "First turn on “Organise activities by sectors” in the event's information.",
+    "archived": "This sector is archived: restore it before putting an activity in it.",
+    "nothingToGroup": "First create a sector in “Manage activities”: there is nothing to group yet."
+  },
+  "shift": {
+    "notFoundDot": "Session not found.",
+    "cancelAlone": "Cancel the session without any other change at the same time.",
+    "notFound": "Session not found",
+    "roleRequired": "The activity name is required.",
+    "labelRequired": "The session label is required.",
+    "outsidePeriod": "Some sessions fall outside the new dates ({days}): move or cancel them first.",
+    "outsideEvent": "The session must fall during the event, between its start date and its end date.",
+    "noPublicLink": "This activity is assigned by the organisation only: it has no public link."
+  },
+  "rota": {
+    "notFound": "Repeating session not found",
+    "noDate": "No date of this repeating session from that day.",
+    "newSignups": "People have signed up for this repeating session in the meantime: reload the page and start again."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "toShow": "To display or hand to participants",
+  "full": {
+    "hint": "The schedule as a timeline per day, the summary per activity and the list of participants with their contact details, in colour."
+  },
+  "badges": {
+    "hint": "One badge per participant signed up (first name, last name, activity, sessions), ten per A4 sheet to cut out. No photo or QR code. The band is the colour of the activity, or of the event if the activity has none.",
+    "poste": "Activity",
+    "allPostes": "All activities",
+    "volunteer": "Participant (reprint)",
+    "allVolunteers": "All the participants of the chosen activity",
+    "colourPoste": "Colour of the activity (or of the event if it has none)",
+    "shifts": "Sessions",
+    "volunteerHint": "To reprint one person's badge. If an activity is chosen, only their sessions for that activity are on the badge; leave “All activities” for their full badge.",
+    "volunteerHintSector": "To reprint one person's badge. If an activity is chosen, only their sessions for that activity are on the badge; leave “All activities” for their full badge in this sector."
+  },
+  "summary": {
+    "sector": "{sector}. The figures only cover these activities.",
+    "volunteers": "Participants",
+    "people": "<strong>{count}</strong> {count, plural, one {participant} other {different participants}} with a confirmed session, including <strong>{first}</strong> for the first time and <strong>{returning}</strong> returning.",
+    "recorded": "Attendance recorded for <strong>{recorded}</strong> of <strong>{count}</strong> {count, plural, one {confirmed session} other {confirmed sessions}}.",
+    "partlyRecorded": " {count, plural, one {{count} confirmed session has} other {{count} confirmed sessions have}} no attendance recorded: attendance was only partly taken.",
+    "allRecorded": " Attendance was recorded for every confirmed session.",
+    "byPoste": "Places filled per activity",
+    "poste": "Activity",
+    "incomplete": "Sessions that stayed incomplete ({count})",
+    "belowMinimum": "Of which <strong>{count}</strong> below {count, plural, one {its} other {their}} minimum, the number of people a session needs to run.",
+    "endedEarly": "{count} {count, plural, one {session left before the end is not counted} other {sessions left before the end are not counted}} in the certified hours.",
+    "thesePostes": "for these activities",
+    "allPostes": "all activities together"
+  },
+  "archive": {
+    "hint": "All the event's data in one downloaded file: settings, sessions, sign-ups, pages, leaders, milestones and log. For your records, or to move to another tool."
+  }
+}

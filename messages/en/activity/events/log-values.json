@@ -1,0 +1,13 @@
+{
+  "scope": {
+    "everyone": "all participants",
+    "nobody": "no activity"
+  },
+  "notice": {
+    "past": "not sent: session already started"
+  },
+  "workload": {
+    "daysOff": "{days} day(s) without a session out of {period}",
+    "noDaysOff": "no rule for days without a session"
+  }
+}

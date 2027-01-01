@@ -1,0 +1,36 @@
+{
+  "nameNeeded": "Enter the name of the place ({max} characters at most).",
+  "addFailed": "The place could not be added. Try again.",
+  "added": "Place “{name}” added.",
+  "changeFailed": "The change could not be saved. Try again.",
+  "rename": {
+    "saved": "Place “{name}” renamed to “{newName}”.",
+    "label": "New name of the place “{name}”",
+    "confirm": "Confirm",
+    "place": "Rename the place {name}",
+    "button": "Rename"
+  },
+  "archive": {
+    "done": "Place “{name}” archived. The shifts that have it keep it and are still checked; it is no longer offered for the others.",
+    "place": "Archive the place {name}",
+    "button": "Archive",
+    "list": "Archived places"
+  },
+  "restore": {
+    "done": "Place “{name}” restored.",
+    "place": "Restore the place {name}",
+    "button": "Restore"
+  },
+  "title": "Places of the shifts <span>beta</span>",
+  "intro": "The places where the shifts happen (a stage, a marquee, a store), for the travel margin of the break and workload protection. Each shift is given one in its details. Volunteers do not see these places: they read the meeting place of each shift.",
+  "none": "No place for now.",
+  "cancel": "Cancel",
+  "new": "New place",
+  "saving": "Saving…",
+  "add": "Add the place",
+  "refused": {
+    "nameTaken": "A place already has this name in this event.",
+    "notFound": "Place not found.",
+    "archived": "This place is archived: restore it before giving it to a shift."
+  }
+}

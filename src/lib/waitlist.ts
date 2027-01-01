@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { dateText } from "@/lib/dates"
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { absentOn } from "@/lib/volunteer-absence-db"
 import { prisma } from "./prisma"
 import { acceptsRegistrations } from "./registration-window"
@@ -15,7 +15,6 @@ import { shiftStartsAt } from "./cancel-deadline"
 import { waitlistOfferExpiry } from "./waitlist-offer"
 import { committedDuty, judgeDutyChange, readWorkloadGate, readWorkloadPerson } from "./workload-guard"
 import { answerValuesMatch, reservedAnswerConditions } from "./role-answer"
-import { formatCalendarDay } from "./utils"
 
 /** Waiting people looked at for one freed spot, at most (a shift's waitlist is small). */
 const PROMOTION_CANDIDATES = 50
@@ -123,9 +122,6 @@ export async function promoteNextInWaitlist(shiftId: string, causedByLogId?: str
     })
     const orgSlug = next.event.organization.slug
     const confirmUrl = `${orgBaseUrl(orgSlug)}/waitlist/${registrationToken.reveal(next)}/confirm`
-    const expiresAtLabel = dateText(expiresAt, "fr", {
-      weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: orgTimeZone(next.event.organization),
-    })
 
     // Stored in the same transaction as the offer (#352): an offer is never left without its
     // email, which is the only way the volunteer learns about it before it expires. Delivered
@@ -140,11 +136,10 @@ export async function promoteNextInWaitlist(shiftId: string, causedByLogId?: str
         volunteerName: next.volunteer.firstName,
         eventTitle: next.event.title,
         shiftLabel: next.shift.label,
-        shiftDate: formatCalendarDay(next.shift.date),
+        ...spoken({ shiftDate: ["day", next.shift.date], expiresAt: ["date", expiresAt, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: orgTimeZone(next.event.organization) }] }),
         shiftStart: next.shift.startTime,
         shiftEnd: next.shift.endTime,
         confirmUrl,
-        expiresAt: expiresAtLabel,
       },
     }], tx)
     return { next, outboxIds }

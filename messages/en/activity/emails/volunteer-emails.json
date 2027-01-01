@@ -1,0 +1,32 @@
+{
+  "replacement": {
+    "button": "See the session and answer",
+    "buttonText": "See the session and answer: {url}"
+  },
+  "absence": {
+    "series": "While you're away, sessions you come to on every date don't add any new date; they start again by themselves afterwards."
+  },
+  "allSignups": {
+    "cancel": "You can cancel a session there, within the same time limits as on the page of each event."
+  },
+  "swap": {
+    "keep": "You keep your session:",
+    "done": {
+      "lead": "Your session swap for {eventTitle} is done. Here is your new session."
+    },
+    "ended": {
+      "preheader": "{what} You keep your session.",
+      "cancelled": "Session swaps were turned off by {team} for this event."
+    },
+    "offer": {
+      "lead": "{who} would like to swap sessions with you for {eventTitle}.",
+      "leadUnknown": "Someone else would like to swap sessions with you for {eventTitle}."
+    }
+  },
+  "targeted": {
+    "shiftsFor": "Your sessions concerned, for {eventTitle}:",
+    "shifts": "Your sessions concerned:",
+    "choose": "Choose your sessions: {url}",
+    "chooseButton": "Choose my sessions"
+  }
+}

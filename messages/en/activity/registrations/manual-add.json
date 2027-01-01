@@ -1,0 +1,36 @@
+{
+  "aShift": "session",
+  "fit": {
+    "shift": " (session {number})",
+    "tickAbsent": "{changed}Tick this box to add this person to this session even though they said they are away: nothing has been added yet.",
+    "tickUnavailable": "{changed}Tick this box to add this person to this session despite their availability: nothing has been added yet."
+  },
+  "search": {
+    "chosen": "{firstName} {lastName} chosen for this sign-up. Choose the session."
+  },
+  "fields": {
+    "shift": "Session",
+    "chooseShift": "Select a session…",
+    "shiftNeeded": "Select a session.",
+    "shiftNumber": "Session {number} (optional)",
+    "removeShift": "Remove<span> session {number}</span>",
+    "anotherShift": "+ Add another session",
+    "outsideHint": "For a job, an internship or civic service: the place counts in the session, but these hours do not count as volunteering and are not on the certificate. The box applies to all the sessions added with this form.",
+    "shiftRemoved": "Session {number}{shift} removed.{renumbered}",
+    "renumbered": " The following sessions are renumbered."
+  },
+  "limits": {
+    "refused": "Adding will be refused: {count, plural, one {with this session} other {with these sessions}}, this person's schedule would no longer respect the event's break and workload limits.",
+    "choose": "Choose another session or another person.",
+    "will": "{count, plural, one {If you add this session} other {If you add these sessions}}, this person will have:"
+  },
+  "notice": {
+    "send": "A confirmation email will go to {email} in about ten minutes, with all the sessions added for this person by then.",
+    "past": "No confirmation email: this session has already started."
+  },
+  "conflict": {
+    "same": "This participant is already signed up for this session.",
+    "hours": "This participant is already signed up for another session at that time.",
+    "chosen": "This session overlaps another session chosen in this form."
+  }
+}

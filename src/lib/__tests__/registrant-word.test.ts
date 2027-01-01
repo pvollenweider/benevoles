@@ -4,7 +4,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { registrantWordOf } from "../registrant-word"
 import { orgHomeDescription, orgHomeInvite, orgHomeTitle, placesLeft, wantedOn } from "../share-sentences"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { REGISTRANT_WORDS } from "../statuses"
 import { textsOf } from "@/i18n/testing"
 import { rosterSentence } from "../shift-roster-sentence"
@@ -70,7 +70,7 @@ describe("an activity, shared or listed", () => {
     expect(eventShareDescription({ ...yoga, registrantWord, description: "Pour bien commencer." })).toBe("Pour bien commencer. Rendez-vous le 1er juin 2026.")
     expect(orgHomeDescription("Le Club", registrantWord, "activite")).toBe("Le Club : choisissez vos activités et inscrivez-vous en ligne, sans créer de compte.")
     expect(orgHomeTitle(registrantWord, "activite")).toBe("Nos activités")
-    expect(embedFrameTitle(frenchAnswers("groupLinks", "activite"), "Yoga", registrantWord)).toBe("Inscription – Yoga")
+    expect(embedFrameTitle(serverTexts("groupLinks", "activite"), "Yoga", registrantWord)).toBe("Inscription – Yoga")
   })
 
   it("invites and counts its places in its own words", () => {
@@ -82,7 +82,7 @@ describe("an activity, shared or listed", () => {
 })
 
 describe("member invitation email", () => {
-  const data: MemberInviteEmailData = { to: "m@example.org", memberName: "Mia", organizationName: "Le Club", registrantWord: "membre", eventKind: "benevolat", eventTitle: "Fête", eventDate: "lundi 1er juin", eventLocation: null, orgSlug: "club", eventSlug: "fete", message: null, token: "t" }
+  const data: MemberInviteEmailData = { to: "m@example.org", memberName: "Mia", organizationName: "Le Club", registrantWord: "membre", eventKind: "benevolat", eventTitle: "Fête", eventDate: new Date("2026-06-01T00:00:00Z"), eventLocation: null, orgSlug: "club", eventSlug: "fete", message: null, token: "t" }
   const all = (d: MemberInviteEmailData) => { const m = renderMemberInvite(memberInvitePayload(d)); return `${m.subject}\n${m.text}\n${m.html}` }
 
   it("follows the word set when the email was created", () => {

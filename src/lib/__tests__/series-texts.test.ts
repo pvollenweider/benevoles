@@ -10,7 +10,7 @@ import {
 } from "../series-texts"
 import { rhythmIn } from "../rhythm-texts"
 import { frenchRhythm } from "../rhythm-answer"
-import { describeWeekdays, type MonthWeek, type Weekday } from "../shift-recurrence"
+import { rhythmText } from "../rhythm-answer"
 
 // The sentences of a series of dates on « Mes inscriptions » (#1921, #648), chosen in the catalogue.
 
@@ -129,7 +129,7 @@ describe("the series card", () => {
 })
 
 describe("the rhythm of a regular activity", () => {
-  const written = (p: SeriesPattern) => describeWeekdays(p.weekdays as Weekday[], p.everyWeeks === 2 ? 2 : 1, p.monthWeeks as MonthWeek[])
+  const written = (p: SeriesPattern) => rhythmText(p)
   /** Every subset of `items`. */
   const subsets = (items: number[]) => Array.from({ length: 2 ** items.length }, (_, mask) => items.filter((_, i) => mask & (1 << i)))
 

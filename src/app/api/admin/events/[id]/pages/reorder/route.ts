@@ -3,12 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { orderMatchesLive } from "@/lib/reorder-check"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 // Page ids only, bounded: the event's whole list, each one a scoped update below.
 const schema = z.object({ pageIds: z.array(z.string().min(1).max(64)).max(200) })

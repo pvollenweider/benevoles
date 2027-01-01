@@ -80,6 +80,7 @@ Modules `src/lib/` à connaître :
 | `reminder-rules*.ts` | Délais de rappel automatiques propres à un événement (#1139) |
 | `bounce-mailbox.ts`, `address-alert*.ts` | Rejets différés lus par IMAP (#602) et alerte d'adresse refusée avant un créneau proche (#1476) |
 | `mcp-*.ts` | Connecteur MCP : serveur public de documentation, serveur organisateur, OAuth, brouillons de messages et propositions de changements (#1742) |
+| `recipient-language.ts`, `offered-languages-data.ts` | Langue d'un email, langues proposées par chaque organisation (#1981, [textes-et-langues.md](textes-et-langues.md)) |
 | `beta-capabilities.ts` | Fonctions en bêta : ouverture par l'opérateur, adhésion de l'organisation, option par événement (#1168) |
 | `front-desk-access.ts` | Droit d'accès accueil d'un compte à un événement (#1142) |
 | `second-factor-*.ts`, `session-lifetime.ts` | Second facteur du super admin, durée et révocation des sessions admin |

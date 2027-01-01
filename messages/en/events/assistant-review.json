@@ -1,0 +1,75 @@
+{
+  "day": {
+    "range": "from {start} to {end}",
+    "moment": "{day} at {time}"
+  },
+  "hours": {
+    "same": "{start}–{end}",
+    "nextDay": "{start}–{end} (the next day)",
+    "when": "{day}, {hours}",
+    "shift": "{shift}, {day}, {hours}"
+  },
+  "yes": "yes",
+  "no": "no",
+  "event": {
+    "location": "Place",
+    "description": "Description",
+    "instructions": "Practical information",
+    "opens": "Sign-ups open",
+    "closes": "Sign-ups close",
+    "phone": "Phone required",
+    "cancel": "Cancellation by the volunteer",
+    "cancelDays": "{count, plural, one {up to {count} day before the shift} other {up to {count} days before the shift}}",
+    "cancelHours": "{count, plural, one {up to {count} hour before the shift} other {up to {count} hours before the shift}}",
+    "cancelDaysAndHours": "up to {days, plural, one {{days} day} other {{days} days}} and {hours, plural, one {{hours} hour} other {{hours} hours}} before the shift"
+  },
+  "shift": {
+    "label": "Label",
+    "capacity": "Places",
+    "minVolunteers": "Minimum",
+    "waitlistEnabled": "Waiting list",
+    "requiresApproval": "Needs approval",
+    "instructions": "Instructions",
+    "schedule": "Time",
+    "noMinimum": "none",
+    "nothing": "none",
+    "sectorOfPoste": "the one of the role"
+  },
+  "options": {
+    "waitlist": "waiting list",
+    "approval": "needs approval",
+    "instructions": "instructions: {instructions}"
+  },
+  "question": {
+    "type": {
+      "text": "Short text",
+      "yesno": "Yes / no",
+      "single": "Single choice",
+      "multiple": "Multiple choice",
+      "number": "Number"
+    },
+    "required": "required",
+    "optional": "optional",
+    "choices": "choices: {choices}",
+    "from": "number from {min}",
+    "between": "number from {min} to {max}",
+    "choice": "“{choice}”",
+    "or": " or ",
+    "onlyIf": "only if the answer to “{question}” is {choices}",
+    "unknown": "a question that cannot be found",
+    "everyone": "asked to: all volunteers",
+    "nobody": "asked to: no role",
+    "roles": "asked to: {roles}",
+    "role": "role: {role}"
+  },
+  "summary": {
+    "event": "new event “{title}”",
+    "created": "{count, plural, one {{count} shift added} other {{count} shifts added}}",
+    "edited": "{count, plural, one {{count} shift changed} other {{count} shifts changed}}",
+    "alsoEdited": "{count, plural, one {{count} changed} other {{count} changed}}",
+    "sectorsCreated": "{count, plural, one {{count} sector created} other {{count} sectors created}}",
+    "sectorsRenamed": "{count, plural, one {{count} sector renamed} other {{count} sectors renamed}}",
+    "questions": "{count, plural, one {{count} sign-up question added} other {{count} sign-up questions added}}",
+    "none": "No change."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "noneInSector": "No session in this sector.",
+  "addShifts": "<link>Add sessions</link> to see where people are needed.",
+  "empty": {
+    "title": "Activities with nobody",
+    "hint": "Nobody is signed up for any session of these activities.",
+    "see": ": see its sessions",
+    "count": "{shifts} {shifts, plural, one {session} other {sessions}} · <strong>{count} {count, plural, one {place} other {places}}</strong> to fill"
+  },
+  "toFill": {
+    "title": "Sessions to fill",
+    "hintMinimum": "First those that do not have their minimum (without a minimum, a session needs all its places), from the emptiest to the nearest to full, then those that have reached their minimum. Sessions closed to sign-ups are not counted.",
+    "hint": "From the emptiest to the nearest to full. Sessions closed to sign-ups are not counted.",
+    "find": "Find participants<span> for {name}, {date}, {time}</span>",
+    "findSeveral": "Find participants for several sessions"
+  },
+  "waitlist": {
+    "hint": "Full sessions where participants are waiting for a place: one more place, or another session to offer them."
+  },
+  "leaders": {
+    "title": "Activities without a sector leader",
+    "hint": "Optional: a leader receives the sign-ups for their activity and sees their team list."
+  },
+  "full": {
+    "title": "Full sessions"
+  },
+  "shifts": " · {count} {count, plural, one {session} other {sessions}}",
+  "headline": {
+    "none": "No session for now.",
+    "complete": "All the sessions are full.",
+    "missing": "{count, plural, one {{count} person is} other {{count} people are}} still needed out of {capacity, plural, one {{capacity} place} other {{capacity} places}} ({shifts, plural, one {{shifts} session} other {{shifts} sessions}}).",
+    "belowMinimum": "{count, plural, one {1 session is below its minimum.} other {{count} sessions are below their minimum.}}"
+  }
+}

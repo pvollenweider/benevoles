@@ -7,7 +7,7 @@
  * 17 December 2026). Always on the site's own host, where the organiser signs in.
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { ProposalPreview } from "@/lib/mcp-change-proposals"
 import { proposalSummary } from "@/lib/mcp-change-review"
 import { trimEndChars } from "./trim-chars"
@@ -45,7 +45,7 @@ export function proposedReply(base: string, eventId: string | null, r: { proposa
     revision: r.revision,
     expiresAt: r.expiresAt.toISOString(),
     preview: r.preview,
-    summary: proposalSummary(frenchAnswers("assistantReview"), r.preview),
+    summary: proposalSummary(serverTexts("assistantReview"), r.preview),
     eventTitle: r.eventTitle,
     reviewUrl,
     next: reviewNext(eventId === null ? "new_event" : "changes", r.eventTitle, reviewUrl),

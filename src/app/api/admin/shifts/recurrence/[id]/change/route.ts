@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { clockSchema } from "@/lib/shift-time-schema"
 import { civilDateSchema } from "@/lib/civil-date-schema"
-import { frenchAnswers } from "@/i18n/answers"
-import { dateText } from "@/lib/dates"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
@@ -22,9 +22,9 @@ import { moveSeriesWithRule } from "@/lib/registration-series-rule"
 import { endSwapsIn } from "@/lib/shift-swap-server"
 import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import { scheduleEditRefusalBody } from "@/lib/workload-answer"
-import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+import { shiftProblemTexts } from "@/lib/shift-problem-answer"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 const schema = z.object({
   from: civilDateSchema,
@@ -33,8 +33,6 @@ const schema = z.object({
   capacity: shiftCapacitySchema.optional(),
   notifyVolunteers: z.boolean().optional(),
 })
-
-const fmtDate = (d: Date) => dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 
 /**
  * Changes a recurring permanence from a date on (#866): capacity, or hours when each day has a
@@ -57,7 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const plan = planChange(rule, shifts, from, change)
   if (plan.problem) {
-    return NextResponse.json({ error: frenchShiftProblem(plan.problem), tooSmall: plan.tooSmall.map((s) => ({ date: s.date, startTime: s.startTime, committed: s.committed })) }, { status: 400 })
+    return NextResponse.json({ error: shiftProblemTexts(plan.problem), tooSmall: plan.tooSmall.map((s) => ({ date: s.date, startTime: s.startTime, committed: s.committed })) }, { status: 400 })
   }
 
   const data: Record<string, unknown> = {}
@@ -115,8 +113,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
                 eventTitle: rule.event.title,
                 orgSlug: rule.event.organization.slug,
                 shiftLabel: shift.label,
-                oldDate: fmtDate(shift.date),
-                newDate: fmtDate(shift.date),
+                ...spoken({ oldDate: ["day", shift.date], newDate: ["day", shift.date] }),
                 oldStart: shift.startTime,
                 newStart: change.startTime ?? shift.startTime,
                 oldEnd: shift.endTime,

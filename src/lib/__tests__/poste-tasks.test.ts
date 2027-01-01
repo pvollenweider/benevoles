@@ -7,7 +7,7 @@ import {
   mergeTaskDraft, planTaskList, repeatedTaskLabels, shiftTaskHeadings, taskDraftChanged, taskListProblem, taskOnShift, taskWindow,
   type ShiftTasksView, type StoredTask,
 } from "../poste-tasks"
-import { frenchPosteSettings } from "../poste-settings-answer"
+import { posteSettingsTexts } from "../poste-settings-answer"
 import { taskListProblemText } from "../poste-task-text"
 
 const stored = (id: string, label: string, position: number, ticked = false): StoredTask => ({ id, label, position, ticked })
@@ -24,7 +24,7 @@ describe("a poste's list of tasks (#1928)", () => {
     expect(taskListProblem(["x".repeat(100)])).toBeNull()
     expect(taskListProblem(["x".repeat(101)])).toMatchObject({ index: 0 })
     expect(taskListProblem(Array.from({ length: 11 }, (_, i) => `T${i}`))).toMatchObject({ index: 10 })
-    const said = (labels: string[]) => taskListProblemText(frenchPosteSettings, taskListProblem(labels)!)
+    const said = (labels: string[]) => taskListProblemText(posteSettingsTexts, taskListProblem(labels)!)
     expect(said(["Fermer", "fermer"])).toBe("« fermer » est déjà dans la liste.")
     expect(said([" "])).toBe("Écrivez la tâche ou retirez la ligne.")
     expect(said(["x".repeat(101)])).toBe("Une tâche fait 100 caractères au plus.")

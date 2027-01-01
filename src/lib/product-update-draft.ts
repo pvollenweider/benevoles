@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { findRelease, formatReleaseDate, releaseMarkdown, repositoryLinks, type ChangelogRelease } from "@/lib/changelog"
 import { linkSourcesToRoutes } from "@/lib/doc-pages"
 
-const say = frenchAnswers("operatorAlerts")
+const say = frenchTexts("operatorAlerts")
 
 /**
  * A product update email started from a released version of CHANGELOG.md (#762), so the email,

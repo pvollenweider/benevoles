@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createHash } from "node:crypto"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { memoryStore, postgresStore, type RateLimitStore } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import type { NotificationKind } from "./types"
 import { siteName } from "@/lib/site"
 import { textForCode } from "@/lib/text-for-code"
 
-const say = frenchAnswers("operatorAlerts")
+const say = frenchTexts("operatorAlerts")
 
 /**
  * Sending limits (#810, phase 1): every email, whatever its recipient (a member of the

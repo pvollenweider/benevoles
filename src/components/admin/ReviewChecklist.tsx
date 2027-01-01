@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import type { ReviewCheck } from "@/lib/event-wizard"
@@ -21,7 +22,7 @@ export default function ReviewChecklist({ checks }: { checks: ReviewCheck[] }) {
         <li key={c.id} className="px-4 py-3 text-sm flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
             <p className="text-gray-900">
-              <span className="sr-only">{`${t(c.ok ? "check.ok" : c.required ? "check.required" : c.warn ? "check.warn" : "check.optional")} : `}</span>
+              <span className="sr-only">{`${t(c.ok ? "check.ok" : c.required ? "check.required" : c.warn ? "check.warn" : "check.optional")}${colon()}`}</span>
               <span aria-hidden="true" className={`inline-block w-5 ${c.ok ? "text-green-800" : c.required ? "text-red-700" : c.warn ? "text-amber-800" : "text-gray-500"}`}>{c.ok ? "✓" : c.required ? "!" : c.warn ? "?" : "–"}</span>
               {c.label}
             </p>
@@ -30,7 +31,7 @@ export default function ReviewChecklist({ checks }: { checks: ReviewCheck[] }) {
           {c.href && (
             <Link href={c.href} aria-describedby={!c.ok && c.hint ? `${c.id}-hint` : undefined} className={linkClass}>
               {c.action ?? (c.ok ? t("check.edit") : c.required ? t("check.complete") : t("check.add"))}
-              <span className="sr-only"> : {c.label}</span>
+              <span className="sr-only">{colon()}{c.label}</span>
             </Link>
           )}
         </li>

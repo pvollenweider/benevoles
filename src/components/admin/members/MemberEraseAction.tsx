@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
@@ -25,7 +26,7 @@ type Props = {
 }
 
 const formatDay = (iso: string, timeZone: string) =>
-  dateText(new Date(iso), "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(iso), currentLocale(), { timeZone, day: "numeric", month: "long", year: "numeric" })
 
 /**
  * The member page's « Effacer les données personnelles » action (#516): a confirmation listing what

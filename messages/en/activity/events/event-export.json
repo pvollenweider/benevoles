@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "byPoste": "Summary per activity",
+    "volunteers": "List of participants"
+  },
+  "columns": {
+    "poste": "Activity",
+    "volunteers": "Participants"
+  },
+  "denseDay": "Busy day: the summary per activity is not repeated for this day; the names and numbers are in the timeline, in 6-hour sections."
+}

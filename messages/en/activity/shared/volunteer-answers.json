@@ -1,0 +1,13 @@
+{
+  "calendar": {
+    "name": "My sessions — {organization}",
+    "feedNote": "This calendar updates itself: a changed time, a cancelled session or a new one shows up the next time your calendar app refreshes."
+  },
+  "notRecorded": {
+    "duplicateUnnamed": "you are already signed up or on the waiting list for one of these sessions",
+    "overlap": "the “{shift}” session overlaps your “{held}” session",
+    "roleLimit": "this request would go over the limit of {max, plural, one {{max} session} other {{max} sessions}} for the “{role}” activity",
+    "workload": "with these sessions, your schedule would be too heavy or short of breaks"
+  },
+  "alreadyDeclined": "You already said on {day} that you can't take this session."
+}

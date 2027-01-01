@@ -1,0 +1,58 @@
+{
+  "logged": "The action is logged: you will find it in the event's log.",
+  "noAddress": "No email: this person has no address.",
+  "bulkCancel": {
+    "title": "{count, plural, one {Remove {count} volunteer from their shift?} other {Remove {count} volunteers from their shifts?}}",
+    "cancelled": "{count, plural, one {{count} sign-up cancelled. The places are free straight away.} other {{count} sign-ups cancelled. The places are free straight away.}}",
+    "emails": "{count, plural, one {{count} cancellation email sent, one per person, with the link to their other shifts if they have any left.} other {{count} cancellation emails sent, one per person, with the link to their other shifts if they have any left.}}",
+    "noEmails": "No email: nobody has an address.",
+    "withoutAddress": "{count, plural, one {{count} person without an address receives nothing.} other {{count} people without an address receive nothing.}}",
+    "unconfirmed": "{count, plural, one {{count} sign-up waiting for email confirmation will be removed, without an email: the person has not confirmed anything.} other {{count} sign-ups waiting for email confirmation will be removed, without an email: nobody has confirmed anything.}}",
+    "kept": "{count, plural, one {{count} selected sign-up is on the waiting list, has a place on offer or is a request: it stays as it is, without an email.} other {{count} selected sign-ups are on the waiting list, have a place on offer or are requests: they stay as they are, without an email.}}",
+    "waitlist": "{count, plural, one {{count} freed place will be offered to the waiting list.} other {{count} freed places will be offered to the waiting list.}}",
+    "noWaitlist": "No waiting list on these shifts.",
+    "undo": "You will have 10 seconds to undo: nothing is sent or saved before then. Leaving the page confirms the removal.",
+    "confirm": "Remove"
+  },
+  "bulkLeader": {
+    "title": "{count, plural, one {Put {count} volunteer in charge of their role?} other {Put {count} volunteers in charge of their roles?}}",
+    "named": "{count, plural, one {{count} person put in charge, for the role they are signed up for.} other {{count} people put in charge, each for the role they are signed up for.}}",
+    "emails": "{count, plural, one {{count} email sent with the link for the person in charge.} other {{count} emails sent with the link for the person in charge.}}",
+    "skipped": "{count, plural, one {{count} person skipped: no email address.} other {{count} people skipped: no email address.}}",
+    "confirm": "Put in charge"
+  },
+  "bulkResend": {
+    "title": "{count, plural, one {Send {count} volunteer their personal link again?} other {Send {count} volunteers their personal link again?}}",
+    "emails": "{count, plural, one {{count} email sent: a single email per person, even if several of their sign-ups are selected.} other {{count} emails sent: a single email per person, even if several of their sign-ups are selected.}}",
+    "nothingElse": "Nothing else changes.",
+    "confirm": "Send again"
+  },
+  "remind": {
+    "title": "{count, plural, one {Remind {count} invited member without a confirmed shift?} other {Remind {count} invited members without a confirmed shift?}}",
+    "emails": "{count, plural, one {{count} reminder email leaves in the next few minutes.} other {{count} reminder emails leave in the next few minutes.}}",
+    "registered": "Members already signed up receive nothing.",
+    "declined": "{count, plural, one {{count} member who said they are not available receives nothing either.} other {{count} members who said they are not available receive nothing either.}}",
+    "recent": "{count, plural, one {{count} member invited or reminded less than 48 hours ago receives nothing this time.} other {{count} members invited or reminded less than 48 hours ago receive nothing this time.}}",
+    "confirm": "Remind"
+  },
+  "acceptRequest": {
+    "title": "Accept the request of {name}?",
+    "becomes": "The request of {name} for “{shift}” becomes a confirmed sign-up.",
+    "email": "A confirmation email is sent to them, with their personal link.",
+    "confirm": "Accept"
+  },
+  "refuseRequest": {
+    "title": "Refuse the request of {name}?",
+    "refused": "The request for “{shift}” is refused and the place is freed.",
+    "email": "A polite email tells them, without a reason unless you write a message below.",
+    "waitlist": "The freed place will be offered to the waiting list.",
+    "confirm": "Refuse"
+  },
+  "restore": {
+    "title": "Restore the sign-up of {name}?",
+    "request": "The request of {name} for “{shift}” comes back, waiting for your answer.",
+    "place": "{name} gets their place back on “{shift}”.",
+    "email": "An email tells them, with their personal link.",
+    "confirm": "Restore"
+  }
+}

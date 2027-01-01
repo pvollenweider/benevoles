@@ -1,0 +1,29 @@
+{
+  "otherPerson": "the other participant",
+  "title": "Session swaps <span>beta</span>",
+  "intro": "Two confirmed participants on the same activity, or on two activities of the same sector, can swap their sessions. A swap that touches a session needing approval, or every swap if the event asks for it, waits here for your agreement: nothing changes before then.",
+  "confirm": {
+    "approveHint": "All the sign-up rules are checked again, then the two sessions are swapped.",
+    "refuseHint": "Both people keep their session."
+  },
+  "series": {
+    "intro": "A participant who comes to all the dates of a session can hand over their series to someone else. When the event asks for swaps to be approved, or a date needs approval, the accepted handover waits here for your agreement, for two weeks at most: nothing changes before then."
+  },
+  "state": {
+    "withdrawn": "Withdrawn by a participant"
+  },
+  "handover": {
+    "dates": {
+      "many": "{count} dates would go to {to}, from {first} to {last}, then the session's following dates."
+    },
+    "why": {
+      "full": "one of the sessions is full",
+      "overlap": "one of the dates overlaps another session of {who}",
+      "role_limit": "{who} has reached the number of sessions allowed for this activity",
+      "minimum_age": "{who} is below the activity's minimum age",
+      "reserved": "this activity is reserved for people other than {who}",
+      "assigned_only": "this activity is assigned by the organisation only",
+      "already_series": "{who} already comes to all the dates of this session"
+    }
+  }
+}

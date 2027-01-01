@@ -1,0 +1,9 @@
+{
+  "poste": "activity “{role}”",
+  "empty": {
+    "gone": "This participant no longer has an active sign-up for this event.",
+    "notOnPoste": "{name} is not signed up for any session of the activity “{role}”. Choose “All activities” to print their badge.",
+    "poste": "No participant signed up for the activity “{role}”.",
+    "none": "No participant signed up."
+  }
+}

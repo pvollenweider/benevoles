@@ -1,0 +1,117 @@
+{
+  "title": "Event information",
+  "continue": "Continue: roles and shifts",
+  "deletion": {
+    "title": "Permanent deletion",
+    "ownerOnly": "Only an owner of the organisation can permanently delete this event.",
+    "archiveFirst": "Archive this event to be able to delete it: “More actions” button, at the top, then Archive.",
+    "titleMissing": "Enter the exact title of the event to confirm.",
+    "failed": "The deletion failed. Try again.",
+    "offline": "The deletion failed. Check your connection and try again.",
+    "intro": "This event is archived. You can delete it permanently, with its shifts, sign-ups and invitations.",
+    "open": "Delete the event…",
+    "question": "Permanently delete this event?",
+    "irreversible": "This cannot be undone",
+    "what": "“{title}” and everything attached to it will be permanently erased:",
+    "kept": "The members of your list and the organisation are kept. <strong>Volunteers are not told</strong>: the link to manage their sign-ups will stop working. To tell them, first cancel the shifts from the shifts page.",
+    "backup": {
+      "title": "Save a copy before deleting",
+      "text": "Open the PDF export (schedule, summary per role, list of volunteers), then save it from your browser's print window.",
+      "open": "Open the PDF export<span> (opens in a new tab)</span>"
+    },
+    "typeTitle": "To confirm, enter the title of the event: <strong>{title}</strong>",
+    "titleMatches": "The title matches. You can delete.",
+    "titleHint": "Capitals and accents do not matter.",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "delete": "Delete permanently",
+    "shifts": "{count, plural, one {# shift} other {# shifts}}",
+    "registrations": "{count, plural, one {# sign-up} other {# sign-ups}} (waiting lists included)",
+    "invitations": "{count, plural, one {# invitation} other {# invitations}}"
+  },
+  "availability": {
+    "turnedOn": "Collection of availability turned on. Ask for it from the Availability page.",
+    "turnedOff": "Collection of availability turned off.",
+    "turnOffWhat": "The links already sent will stop working. The answers already given are kept.",
+    "saveFailed": "The setting could not be saved. Try again.",
+    "saveOffline": "The setting could not be saved. Check your connection, then try again.",
+    "stopped": "Collection stopped: the links sent no longer work, the answers are kept.",
+    "stopOffline": "The connection failed: nothing was done. Try again.",
+    "deadline": {
+      "missing": "Enter a date and a time, or choose “No deadline”.",
+      "saveFailed": "The deadline could not be saved. Try again.",
+      "saved": "Deadline saved.",
+      "savedPast": "Deadline saved: it has already passed, people can no longer answer.",
+      "savedNone": "No deadline: people can answer as long as availability is being collected.",
+      "offline": "The connection failed: nothing was saved. Try again.",
+      "label": "Deadline for answers (optional)",
+      "zone": "In {zone}. {deadline}",
+      "save": "Save the deadline",
+      "without": "No deadline",
+      "none": "No deadline is set."
+    },
+    "title": "Dated availability <span>beta</span>",
+    "seeAnswers": "See the answers and ask for availability",
+    "past": {
+      "question": "Save a deadline that has already passed?",
+      "what": "This deadline has already passed: as soon as it is saved, people will no longer be able to answer or change their answers from their link.",
+      "after": "You can still correct their answers yourself, or choose a new deadline later to reopen collection.",
+      "save": "Save anyway",
+      "change": "Change the date"
+    },
+    "stop": {
+      "question": "Stop collecting availability?",
+      "after": "If you turn collection on again later, you will find these answers, but new links will have to be sent.",
+      "logged": "The action is logged: you will find it in the event's log.",
+      "stop": "Stop and turn off the links",
+      "keep": "Keep collecting"
+    },
+    "option": "Collect availability for this event",
+    "optionHint": "Each member you ask receives a personal link to say, date by date, the hours when they are free or “not available”. Sign-ups stay open as usual; only you see the answers."
+  },
+  "swaps": {
+    "turnedOn": "Swap requests allowed. You can also have each swap approved.",
+    "turnedOff": "Swaps turned off: volunteers can no longer ask for one.",
+    "approvalOn": "Each swap will wait for your approval.",
+    "approvalOff": "Only swaps that touch a shift needing approval will wait for your agreement.",
+    "saveFailed": "The setting could not be saved. Try again.",
+    "saveOffline": "The setting could not be saved. Check your connection, then try again.",
+    "stopped": "Swaps turned off: the current requests are cancelled and the people told.",
+    "stopOffline": "The connection failed: nothing was done. Try again.",
+    "title": "Shift swaps <span>beta</span>",
+    "see": "See the swaps in Sign-ups",
+    "stop": {
+      "question": "Turn off shift swaps?",
+      "done": "Swaps already made stay.",
+      "logged": "The action is logged: you will find it in the event's log.",
+      "stop": "Turn off and cancel the requests",
+      "keep": "Keep swaps"
+    },
+    "option": "Allow shift swap requests",
+    "optionHint": "Two confirmed volunteers on the same role, or on two roles of the same sector if the event groups its roles by sectors, can swap their shifts from their “My sign-ups” page. A swap that touches a shift that “needs approval” always waits for your agreement.",
+    "approval": "Approve each swap",
+    "approvalHint": "Each swap waits for your agreement, even between two ordinary shifts. You approve it on the Sign-ups page."
+  },
+  "sectors": {
+    "turnedOn": "Sectors turned on: create them in Shifts, “Manage roles”.",
+    "turnedOff": "Sectors turned off: the event keeps its roles and shifts, without sectors.",
+    "saveFailed": "The setting could not be saved. Try again.",
+    "saveOffline": "The setting could not be saved. Check your connection, then try again.",
+    "title": "Sectors",
+    "organise": "Organise the sectors in Shifts",
+    "canTurnOff": "As long as no sector is saved, you can turn this option off.",
+    "cannotTurnOff": "Once the first sector is saved, this can no longer be turned off.",
+    "grouping": {
+      "on": "Grouping turned on: the sign-up page shows your sectors.",
+      "off": "Grouping turned off: the sign-up page stays without sectors."
+    }
+  },
+  "kind": {
+    "same": "This event is already “{saved}”.",
+    "saved": "Type saved: “{kind}”.",
+    "saveFailed": "The type could not be saved. Try again.",
+    "offline": "The connection failed. Check it, then try again.",
+    "legend": "Why people sign up",
+    "save": "Save the type"
+  }
+}

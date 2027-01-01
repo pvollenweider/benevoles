@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
@@ -10,14 +10,10 @@ import { signupClosedMessage } from "@/lib/signup"
 import { contactEmail } from "@/lib/site"
 import { confirmSignupRequest } from "@/lib/signup-server"
 
-const say = frenchAnswers("accountAnswers")
+const say = serverTexts("accountAnswers")
 
-const MESSAGES = {
-  unknown: say("signup.unknown"),
-  expired: say("signup.expired"),
-  used: say("signup.used"),
-  taken: say("signup.taken"),
-} as const
+type Reason = "unknown" | "expired" | "used" | "taken"
+const refusal = (reason: Reason) => NextResponse.json({ error: say(`signup.${reason}`), code: reason }, { status: reason === "unknown" ? 404 : 409 })
 
 /**
  * The « Confirmer » button of the confirmation page (#810, part 4b), never the link itself: mail
@@ -32,9 +28,9 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => null) as { token?: unknown } | null
   const token = typeof body?.token === "string" ? body.token : ""
-  if (!token) return NextResponse.json({ error: MESSAGES.unknown, code: "unknown" }, { status: 400 })
+  if (!token) return NextResponse.json({ error: say("signup.unknown"), code: "unknown" }, { status: 400 })
 
   const result = await confirmSignupRequest(token, new Date(), getExactClientIp(req))
-  if (!result.ok) return NextResponse.json({ error: MESSAGES[result.reason], code: result.reason }, { status: result.reason === "unknown" ? 404 : 409 })
+  if (!result.ok) return refusal(result.reason)
   return NextResponse.json({ ok: true, inviteUrl: result.inviteUrl })
 }

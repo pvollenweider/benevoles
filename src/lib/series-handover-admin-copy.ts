@@ -6,6 +6,7 @@
  * safe in the browser. Hours are written « de 18:00 à 22:00 » (a dash is read inconsistently).
  */
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "./dates"
 import { clockTime } from "./gantt-utils"
@@ -30,7 +31,7 @@ export function handoverLead(t: Texts, h: H): string {
 /** « Bar, le mardi, de 18:00 à 22:00 », the weekday from the first date when there is one. */
 export function handoverSlot(t: Texts, h: H): string {
   const hours = h.startTime && h.endTime ? { start: clockTime(h.startTime), end: clockTime(h.endTime) } : null
-  const weekday = h.transfer[0] ? dateText(new Date(`${h.transfer[0]}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long" }) : ""
+  const weekday = h.transfer[0] ? dateText(new Date(`${h.transfer[0]}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long" }) : ""
   if (hours) return weekday ? t("handover.slot.full", { role: h.roleName, weekday, ...hours }) : t("handover.slot.hours", { role: h.roleName, ...hours })
   return weekday ? t("handover.slot.weekday", { role: h.roleName, weekday }) : h.roleName
 }

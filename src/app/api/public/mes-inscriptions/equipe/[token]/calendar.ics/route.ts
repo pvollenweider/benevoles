@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -13,9 +13,9 @@ import { buildTeamCalendar, teamCalendarEntries, TEAM_CALENDAR_PAST_DAYS } from 
 import { localToday } from "@/lib/volunteer-hours"
 import { TOKEN_MISS_RETRY_AFTER, recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
-const volunteerAnswers = frenchAnswers("volunteerAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
+const volunteerAnswers = serverTexts("volunteerAnswers")
 
 /**
  * GET /api/public/mes-inscriptions/equipe/<token>/calendar.ics (#1938): the organisers' calendar

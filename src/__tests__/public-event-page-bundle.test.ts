@@ -55,16 +55,16 @@ describe("the public event page's client modules", () => {
     expect(zod).toEqual([])
   })
 
-  it("never imports a JSON file such as package.json, only a few labels of the catalogue (#648) and two small ready-made files", () => {
+  it("never imports a JSON file such as package.json, only a few labels of the catalogue (#648) and two small ready-made files in each language", () => {
     const json = [...graph.packages.keys()].filter((spec) => spec.endsWith(".json"))
     const names = [...new Set(json.map((spec) => spec.replace(/^(\.\.\/)+/, "")))].sort()
     const size = (files: string[]) => files.reduce((bytes, name) => bytes + statSync(path.join(root, name)).size, 0)
-    const labels = ["messages/fr/public/footer.json", "messages/fr/shared/shift-info.json"]
+    const labels = ["messages/en/shared/shift-info.json", "messages/fr/public/footer.json", "messages/fr/shared/shift-info.json"]
     // The default convention, shown before signing up, and the words that give a poste its colour.
-    const readyMade = ["@/i18n/ready-made/fr/convention.json", "@/i18n/ready-made/fr/postes.json"]
+    const readyMade = ["en", "fr"].flatMap((l) => [`@/i18n/ready-made/${l}/convention.json`, `@/i18n/ready-made/${l}/postes.json`])
     expect(names).toEqual([...readyMade, ...labels])
     expect(size(labels)).toBeLessThan(2500)
-    expect(size(readyMade.map((name) => name.replace("@/", "src/")))).toBeLessThan(9000)
+    for (const language of ["en", "fr"]) expect(size(readyMade.filter((name) => name.includes(`/${language}/`)).map((name) => name.replace("@/", "src/"))), language).toBeLessThan(9000)
   })
 
   it("never imports Prisma", () => {

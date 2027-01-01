@@ -1,0 +1,80 @@
+{
+  "aShift": "shift",
+  "fit": {
+    "checking": "Checking availability…",
+    "shift": " (shift {number})",
+    "said": "Availability given: {availability}.{detail}",
+    "tickAbsent": "{changed}Tick this box to add this person to this shift even though they said they are away: nothing has been added yet.",
+    "tickUnavailable": "{changed}Tick this box to add this person to this shift despite their availability: nothing has been added yet.",
+    "absenceChanged": "The absence has changed in the meantime: read it again, then tick again. ",
+    "availabilityChanged": "Their availability has changed in the meantime: read it again, then tick again. "
+  },
+  "search": {
+    "failed": "The search failed. Try again.",
+    "offline": "Connection lost: the search did not finish. Try again.",
+    "chosen": "{firstName} {lastName} chosen for this sign-up. Choose the shift.",
+    "removed": "Person removed. Search for a member or fill in the fields.",
+    "title": "Existing member",
+    "hint": "Search the list of members by name or email, or fill in the fields below for a new person.",
+    "label": "Name or email",
+    "searching": "Searching…",
+    "button": "Search",
+    "found": "Members found",
+    "choose": "Choose<span> {firstName} {lastName}</span>",
+    "tooMany": "{count} members found, the first {max} shown: make your search more precise.",
+    "none": "No member found.",
+    "noneSaid": "No member found. Fill in the fields for a new person.",
+    "count": "{count, plural, one {{count} member found.} other {{count} members found.}}"
+  },
+  "failed": "Error.",
+  "changed": "The form has changed: confirm again.",
+  "title": "Add a sign-up by hand",
+  "member": {
+    "chosen": "Member chosen",
+    "general": "Usually available: {availability}",
+    "change": "Choose someone else",
+    "inactive": "{name} (inactive record)"
+  },
+  "fields": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "birthDate": "Date of birth",
+    "birthDateHint": "Needed if the person does not have one yet: this event protects under-18s. A date already saved is not replaced.",
+    "shift": "Shift",
+    "chooseShift": "Select a shift…",
+    "shiftNeeded": "Select a shift.",
+    "shiftNumber": "Shift {number} (optional)",
+    "removeShift": "Remove<span> shift {number}</span>",
+    "anotherShift": "+ Add another shift",
+    "outsideHint": "For a job, an internship or civic service: the place counts in the shift, but these hours do not count as volunteering and are not on the certificate. The box applies to all the shifts added with this form.",
+    "note": "Note",
+    "noteExample": "e.g. Signed up by phone",
+    "shiftRemoved": "Shift {number}{shift} removed.{renumbered}",
+    "renumbered": " The following shifts are renumbered."
+  },
+  "limits": {
+    "refused": "Adding will be refused: {count, plural, one {with this shift} other {with these shifts}}, this person's schedule would no longer respect the event's break and workload limits.",
+    "choose": "Choose another shift or another person.",
+    "will": "{count, plural, one {If you add this shift} other {If you add these shifts}}, this person will have:",
+    "possible": "You can still add them.",
+    "logged": "This is logged, with your confirmation."
+  },
+  "adding": "Adding…",
+  "addAnyway": "Add despite the limit",
+  "add": "Add",
+  "cancel": "Cancel",
+  "thisPerson": "this person",
+  "notice": {
+    "send": "A confirmation email will go to {email} in about ten minutes, with all the shifts added for this person by then.",
+    "no_email": "No confirmation email: this person has no email address.",
+    "self": "No confirmation email: you are signing yourself up.",
+    "past": "No confirmation email: this shift has already started."
+  },
+  "conflict": {
+    "same": "This volunteer is already signed up for this shift.",
+    "hours": "This volunteer is already signed up for another shift at that time.",
+    "chosen": "This shift overlaps another shift chosen in this form."
+  }
+}

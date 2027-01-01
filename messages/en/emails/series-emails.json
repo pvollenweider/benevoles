@@ -1,0 +1,110 @@
+{
+  "hello": "Hello,",
+  "seeDates": "See my dates",
+  "seeDatesLink": "See my dates:",
+  "mySignupsLink": "My sign-ups:",
+  "line": "{day}: {state}",
+  "lineHours": "{day} ({hours}): {state}",
+  "state": {
+    "registered": "place confirmed",
+    "waiting": "on the waiting list",
+    "requested": "request sent, waiting for an answer",
+    "refused": "no place: {reason}",
+    "expected": "not open yet, added as soon as it opens (place not guaranteed)"
+  },
+  "recap": {
+    "subject": "{title}: {count, plural, =1 {# new date} other {# new dates}} — {eventTitle}",
+    "lead": "{count, plural, =1 {A new date in your series} other {# new dates in your series}} <strong>“{title}”</strong> ({hours}) for <strong>{eventTitle}</strong>:",
+    "stop": "To stop coming, use “{stop}” on your page.",
+    "calendar": "On your page, the “My calendar” card helps you add your dates to your calendar (phone, Google or Outlook).",
+    "preheader": "{title}: {count, plural, =1 {# new date} other {# new dates}}."
+  },
+  "reminder": {
+    "none": "No reminder before each date: they are on your page, and you can add them to your calendar. If you'd rather have a reminder the day before or a summary every month, choose it on your page.",
+    "eve": "You get a reminder by email the day before each date. You can change this on your page.",
+    "eveUnavailable": "You chose a reminder the day before, but this event doesn't send any. So that you don't forget your dates, add them to your calendar from your page.",
+    "monthly": "Around the 25th of each month, you get an email with your dates for the next month, and no reminder before each date. You can change this on your page."
+  },
+  "confirm": {
+    "subject": "Please confirm: come {rhythm} — {eventTitle}",
+    "subjectSeveral": "Please confirm: come regularly — {eventTitle}",
+    "lead": "When you signed up for {eventTitle}, you asked to come {rhythm}.",
+    "leadSeveral": "When you signed up for {eventTitle}, you asked to come back regularly.",
+    "slot": "{rhythm} from {start} to {end} ({role}), until {day}.",
+    "button": "Confirm: come {rhythm}",
+    "buttonSlot": "Confirm: come {rhythm} ({role}, {hours})",
+    "buttonLink": "{button}:",
+    "note": "For now, only the date you chose on the form counts. The button opens your page: check the dates, then confirm.",
+    "noteSeveral": "For now, only the dates you chose on the form count. Each button opens your page: check the dates, then confirm.",
+    "ignore": "Not you, or changed your mind? Ignore this email: nothing else will be booked.",
+    "preheader": "{lead} Confirm from your page."
+  },
+  "digest": {
+    "subject": "Your shifts in {month} — {eventTitle}",
+    "lead": "Here are your dates in {month} for {eventTitle} ({count, plural, =1 {# date} other {# dates}}).",
+    "section": "<strong>{title}</strong> ({hours})",
+    "sectionText": "{title} ({hours}):",
+    "after": "You get this summary every month instead of a reminder before each date. If a date changes or is cancelled, you get a separate email. You can change this on your page."
+  },
+  "handover": {
+    "someone": "The person you asked",
+    "dates": "{count, plural, =1 {The date:} other {The # dates:}}",
+    "more": "and {count, plural, =1 {# more} other {# more}}",
+    "offer": {
+      "subject": "{holder} is asking you to take over a shift: {eventTitle}",
+      "lead": "{holder} is signed up for every date of the {role} shift ({hours}) at {eventTitle}, with {organizationName}, and is asking if you would take it over.",
+      "dates": "{count, plural, =1 {The date that would become yours:} other {The # confirmed dates that would become yours:}}",
+      "how": "Open the offer to see the details and accept. Nothing changes until you accept; the following dates will then be added, as for anyone signed up for every date.",
+      "button": "See the offer",
+      "buttonLink": "See the offer:",
+      "expiry": "The link works until {day}.",
+      "ignore": "Don't want to, or don't know this person? Ignore this email, or say no with the link: nobody will be signed up for you."
+    },
+    "done": {
+      "recipientSubject": "You have taken over the {role} shift: {eventTitle}",
+      "recipientLead": "All done: you are signed up for every date of the {role} shift ({hours}) at {eventTitle}, with {organizationName}, in place of {holder}.",
+      "recipientAfter": "The following dates will be added, as for anyone signed up for every date. Your personal page shows your shifts, and you can cancel one there.",
+      "holderSubject": "{recipient} has taken over your shift: {eventTitle}",
+      "holderLead": "{recipient} has agreed to take over your {role} shift ({hours}) at {eventTitle}. You are no longer signed up for these dates, and no more dates will be added for you.",
+      "holderKept": "Too close to be cancelled, these dates stay yours: {days}."
+    },
+    "pending": {
+      "subject": "Handover waiting for approval: {eventTitle}",
+      "recipientLead": "You have agreed to take over the {role} shift ({hours}) at {eventTitle}, with {organizationName}, in place of {holder}.",
+      "recipientWait": "The handover still has to be approved by {team}. Until then, nothing changes: the dates still belong to {holder}.",
+      "holderLead": "{recipient} has agreed to take over your {role} shift ({hours}) at {eventTitle}.",
+      "holderWait": "The handover still has to be approved by {team}. Until then, nothing changes: you are still signed up for these dates.",
+      "after": "You will get an email as soon as there is a decision."
+    },
+    "ended": {
+      "subject": "Handover cancelled: {eventTitle}",
+      "lead": "{outcome} {now}",
+      "recipientNow": "You are not signed up for the {role} shift ({hours}) at {eventTitle}.",
+      "holderNow": "You are still signed up for every date of the {role} shift ({hours}) at {eventTitle}.",
+      "holderAfter": "To offer the shift to someone else, open your personal page.",
+      "recipient": {
+        "withdrawn": "{holder} has withdrawn the offer: the link you received no longer works.",
+        "refused": "You turned down the offer.",
+        "expired": "The time to answer is over.",
+        "approval_expired": "The handover was not approved in time: it did not take place.",
+        "declined": "The handover was not approved by {team}.",
+        "impossible": "The handover could not take place."
+      },
+      "holder": {
+        "withdrawn": "You withdrew your offer.",
+        "refused": "{recipient} said no to taking over your shift.",
+        "expired": "{recipient} did not answer in time.",
+        "approval_expired": "The handover was not approved in time: it did not take place.",
+        "declined": "The handover was not approved by {team}.",
+        "impossible": "The handover could not take place."
+      }
+    },
+    "approval": {
+      "subject": "Handover to approve: {eventTitle}",
+      "lead": "{recipient} has agreed to take over the {role} shift ({hours}) from {holder}, on every date, for {eventTitle}.",
+      "wait": "The handover is waiting for your approval; nothing changes until then. All the rules of the roles are checked again when you approve.",
+      "button": "Approve or decline the handover",
+      "buttonLink": "Approve or decline the handover:"
+    }
+  }
+}

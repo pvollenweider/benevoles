@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { fmtDay, fmtDuration } from "./signup-recap"
 import { clockOf, WORKLOAD_LIMITS } from "./workload"
@@ -16,8 +17,7 @@ import type { WorkloadFact } from "./workload-view"
 export type WorkloadTexts = ReturnType<typeof useTranslations<"workload">>
 
 const inSentence = (day: string) => {
-  const label = fmtDay(day)
-  return label.charAt(0).toLowerCase() + label.slice(1)
+  return insideSentence(fmtDay(day))
 }
 
 export function workloadFactText(fact: WorkloadFact, t: WorkloadTexts, reader: "person" | "organiser" = "person"): string {

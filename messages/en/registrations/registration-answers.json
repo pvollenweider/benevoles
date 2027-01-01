@@ -1,0 +1,63 @@
+{
+  "frontDesk": {
+    "notAdded": "The access could not be added. Nothing was changed. Try again.",
+    "day": "on {day}",
+    "days": "from {start} to {end}",
+    "inviter": "An owner of the organisation",
+    "notRevoked": "The access could not be removed. Nothing was changed. Try again.",
+    "inactive": "This access is no longer active.",
+    "activated": "This account is already active.",
+    "alreadyAdmin": "This person is already in your organisation's administration team: they do not need front desk access.",
+    "deactivated": "This front desk account was deactivated."
+  },
+  "handover": "Say whether to approve or refuse the handover.",
+  "notFound": "Sign-up not found",
+  "series": {
+    "choose": "Choose the sign-up the series starts from.",
+    "gone": "This sign-up no longer exists or does not belong to a repeating shift.",
+    "lastDate": "Choose a last date within the shift's period.",
+    "already": "This person already comes to this shift as a series.",
+    "stopBody": "Say whether to remove the upcoming dates too.",
+    "stopped": "This series is already stopped or no longer exists."
+  },
+  "swap": {
+    "decision": "Say whether to approve or refuse the swap.",
+    "mode": "Say whether to turn shift swaps on or off.",
+    "offConfirm": "{count, plural, one {1 swap request in progress will be cancelled} other {{count} swap requests in progress will be cancelled}} and the volunteers concerned told by email.",
+    "notAdoptable": "Shift swaps cannot be turned on for this organisation.",
+    "erased": "Erased volunteer",
+    "outside": "{count, plural, one {One of the two people said they are not available during part of the shift they would receive} other {Both people said they are not available during part of the shift they would receive}}: tick the confirmation to approve the swap anyway. The swap was not made."
+  },
+  "tasks": {
+    "closed": "The tasks of this shift can no longer be ticked.",
+    "retired": "This task was removed."
+  },
+  "noteGone": "This note no longer exists.",
+  "add": {
+    "names": "A new person needs a first name and a last name.",
+    "shift": "Choose at least one shift.",
+    "shiftNotFound": "Shift not found",
+    "memberGone": "This member no longer exists. Search for them again.",
+    "memberJustCreated": "A member with this email has just been created: search for them in the list and add them.",
+    "alreadyOne": "This person is already signed up for one of these shifts: nothing was added.",
+    "already": "This person is already signed up for this shift."
+  },
+  "noPlace": "This sign-up does not take a place: nothing to remove.",
+  "inactive": "This sign-up is no longer active.",
+  "noEmail": "No email saved for this volunteer.",
+  "restore": {
+    "notCancelled": "This sign-up is not cancelled.",
+    "notRestorable": "Only a confirmed place or a request that was cancelled can be restored.",
+    "shiftCancelled": "This shift is cancelled: nothing was done. Reopen the shift first.",
+    "started": "This shift has already started.",
+    "otherSignup": "This person has another current sign-up for this shift.",
+    "alreadyLive": "This person already has a current sign-up for this shift.",
+    "cancelledBy": {
+      "volunteer": "Cancelled by the person on {day} at {time}",
+      "admin": "Cancelled by the organisation on {day} at {time}",
+      "other": "Cancelled on {day} at {time}"
+    }
+  },
+  "alreadySettled": "This request has already been dealt with or cancelled. Reload the page.",
+  "roleLimit": "{name} already has {held, plural, one {{held} shift} other {{held} shifts}} of “{role}”, for a maximum of {max} per person."
+}

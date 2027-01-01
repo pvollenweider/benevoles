@@ -1,0 +1,75 @@
+{
+  "travel": {
+    "places": "Choose the places in Sessions"
+  },
+  "meal": {
+    "hint": "Time to eat, in the periods you choose, for each person with a session that touches a period."
+  },
+  "benchmarks": {
+    "hint": "The reference points come from employment law for employees, the meal break is a suggestion for events: none of this is binding for participants. Each button only fills in the fields mentioned, which you can change."
+  },
+  "labels": {
+    "maxDailyMinutes": "Longest time in sessions per service day",
+    "maxEventMinutes": "Longest time in sessions over the whole event",
+    "maxIdleGapMinutes": "Longest wait between two sessions of the same day",
+    "offDay": "Days without a session",
+    "offDayMin": "Minimum days without a session"
+  },
+  "help": {
+    "maxContinuousMinutes": "Sessions that follow each other without a real break, including a “standby” session.",
+    "maxDailyMinutes": "All the sessions of a service day, all activities together.",
+    "maxEventMinutes": "All the person's sessions on the event.",
+    "minRestMinutes": "Between the last session of a service day and the first of the next one.",
+    "maxIdleGapMinutes": "Time without a session between two sessions of the same service day.",
+    "serviceDayStart": "The time at which a service day starts. A night session before this time counts in the day before.",
+    "offDay": "A service day with any session at all counts as worked, including a standby or night session. Each full period of days in a row within the event's dates is checked.",
+    "meal": "When a session touches a period, the person must have at least the length of the meal without a session in it. A session where a meal on the go is possible does not take this time away, but counts as work. A wait between two sessions that contains this meal can go over the longest wait by the length of the meal, once per period.",
+    "travel": "At least this margin between two sessions in different places of the event. Two sessions at the same time in two different places (on an activity that can be combined, for example) are always refused; with 0, this is the only check. The place is chosen on each session; travel for a session without a place is not checked.",
+    "minors": "The age is the one on the day of each session, from the date of birth. This event will ask for the date of birth at sign-up and when someone is added by hand. Each value is at least as strict as the event's.",
+    "notCovered": "Only covers the sessions of this event: those of other events are not known here."
+  },
+  "notes": {
+    "noPlaces": "This event has no place yet: create them in “Places of the sessions”, on the Sessions page.",
+    "withoutPlace": "{count, plural, one {{count} session has no place: its travel is not checked.} other {{count} sessions have no place: their travel is not checked.}}"
+  },
+  "benchmark": {
+    "break": {
+      "text": "A break of at least 20 min before 6 hours of sessions in a row."
+    },
+    "offDay": {
+      "text": "1 day without a session out of 7 service days in a row.",
+      "action": "Use 1 day without a session out of 7"
+    },
+    "travel": {
+      "text": "15 min between two sessions in different places."
+    }
+  },
+  "filled": {
+    "offDay": "days without a session: rule applied, {days} day out of {window} service days"
+  },
+  "summaryLines": {
+    "continuous": "Nobody does more than {duration} of sessions in a row without a break of at least {breakTime}.",
+    "totals": "At most {daily} of sessions per service day, and {event} over the whole event.",
+    "rest": "At least {duration} of rest between the last session of a service day and the first of the next one.",
+    "noIdle": "No wait between two sessions of the same service day: they must follow each other.",
+    "idle": "At most {duration} of waiting between two sessions of the same service day.",
+    "noOffDay": "No day without a session required.",
+    "offDay": "At least {count} {count, plural, one {day} other {days}} without a session in any period of {window} service days in a row.",
+    "mealEveryDay": "At least {duration} for a meal without a session in each period that a session touches ({windows}), every day; a session where a meal on the go is possible does not take this time away.",
+    "mealSomeDays": "At least {duration} for a meal without a session in each period that a session touches ({windows}), {count} {count, plural, one {chosen day} other {chosen days}}; a session where a meal on the go is possible does not take this time away.",
+    "travelZero": "Never two sessions at the same time in two different places, with no margin required between them; travel for a session without a place is not checked.",
+    "travel": "At least {duration} between two sessions in different places, and never two places at once; travel for a session without a place is not checked.",
+    "minors": "Under 18: at most {daily} per service day, a break of at least {breakTime} before {continuous} of sessions in a row, and {rest} of rest between two days.",
+    "standby": "A “standby” session counts as work, never as a break.",
+    "refused": "Any sign-up, adding, swap or change of time that would go over these limits is refused, for participants and organisers alike."
+  },
+  "example": {
+    "tooLong": "According to the event's dates when the page was loaded, it has {days} service {days, plural, one {day} other {days}} ({days, plural, =1 {{from}} other {from {from} to {until}}}): a period of {period} days never fits in it, the rule would check nothing. Choose {days} days or fewer to require days without a session.",
+    "midnight": "A session that starts at 1:00 counts in the day that starts at midnight, not in the day before.",
+    "night": "A session that starts at {night} counts in the service day before: the wait since an evening session is a wait, not a rest.",
+    "rest": "Between a session that ends before {hour} and a session that starts at {hour} or later, the rest between two days is what counts."
+  },
+  "problems": {
+    "offDayTooMany": "The number of days without a session must be smaller than the period: otherwise nobody could have a session."
+  }
+}

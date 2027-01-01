@@ -25,7 +25,7 @@ import { openPayload } from "@/lib/notifications/outbox"
 import { getOrgClient } from "@/lib/prisma-org"
 import { generateToken } from "@/lib/utils"
 import { registrationToken } from "@/lib/token-vault"
-import { frenchWorkload } from "@/lib/workload-answer"
+import { workloadTexts } from "@/lib/workload-answer"
 import { buildPolicy, type WorkloadPolicyValues } from "@/lib/workload-policy"
 import { lockWorkloadExclusive } from "@/lib/workload-guard"
 import { setWorkloadPolicy } from "@/lib/workload-policy-data"
@@ -145,7 +145,7 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       expect(res.status).toBe(201)
       const body = await res.json()
       expect(body).toEqual(firstBody)
-      expect(JSON.stringify(body)).not.toContain(frenchWorkload("refusal.private"))
+      expect(JSON.stringify(body)).not.toContain(workloadTexts("refusal.private"))
       expect(await prisma.registration.count({ where: { shiftId: night.id } })).toBe(0)
       const notice = (await prisma.notificationOutbox.findMany({ where: { organizationId: orgId } }))
         .map((r) => openPayload(r.payload))
@@ -217,7 +217,7 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       const s = await shift(e.id, "2031-07-04", "10:00", "11:00")
       const res = await add({ eventId: e.id, shiftId: s.id, volunteerId: (await person()).id })
       expect(res.status).toBe(409)
-      expect((await res.json()).error).toBe(frenchWorkload("incomplete"))
+      expect((await res.json()).error).toBe(workloadTexts("incomplete"))
     })
 
     it("counts an explicit standby as work", async () => {
@@ -677,7 +677,7 @@ describe.skipIf(!url)("workload protection on Postgres (#1171)", () => {
       const unknown = await person("Noe")
       const refused = await add({ eventId: e.id, shiftId: five.id, volunteerId: unknown.id })
       expect(refused.status).toBe(409)
-      expect((await refused.json()).workload).toEqual([frenchWorkload("refusal.birthdate")])
+      expect((await refused.json()).workload).toEqual([workloadTexts("refusal.birthdate")])
       expect((await add({ eventId: e.id, shiftId: five.id, volunteerId: unknown.id, birthDate: "1995-05-05" })).status).toBe(201)
       expect((await prisma.volunteer.findUniqueOrThrow({ where: { id: unknown.id } })).birthDate?.toISOString().slice(0, 10)).toBe("1995-05-05")
     })

@@ -1,0 +1,99 @@
+{
+  "title": "Your absences",
+  "intro": "Going away for a while? Give us your dates: your sign-ups for that time are cancelled in one go.",
+  "introSeries": "Going away for a while? Give us your dates: your sign-ups for that time are cancelled in one go, and your regular sign-ups add no new date while you're away.",
+  "guide": "Learn more <hidden>about absences (opens in a new tab)</hidden>",
+  "open": "Add an absence",
+  "openAnother": "Add another absence",
+  "range": {
+    "ongoing": "Now, until {until}",
+    "one": "On {from}",
+    "span": "From {from} to {until}"
+  },
+  "byTeam": "Recorded by {team}.",
+  "change": "Change the dates<hidden>: {range}</hidden>",
+  "error": "Error: {message}",
+  "offline": "No connection. Check your network and try again.",
+  "form": {
+    "hint": "Both days included. No need to give a reason.",
+    "dates": "Dates of the absence",
+    "from": "From",
+    "until": "To",
+    "started": "The absence has started: only its end can change.",
+    "preview": "See what will be cancelled",
+    "close": "Close",
+    "length": {
+      "ongoing": "{days, plural, =1 {# day} other {# days}}, now, until {until}.",
+      "one": "{days, plural, =1 {# day} other {# days}}, on {from}.",
+      "span": "{days, plural, =1 {# day} other {# days}}, from {from} to {until}."
+    },
+    "long": "More than two months: check the year."
+  },
+  "refused": {
+    "from": "Enter the first day.",
+    "until": "Enter the last day.",
+    "invalid": "Enter a first day and a last day.",
+    "past": "The first day can't be in the past.",
+    "order": "The last day must be the same as the first day or after it.",
+    "too_long": "An absence can last one year at most.",
+    "overlap": "Another absence already covers some of these dates: change that one instead.",
+    "failed": "The absence could not be saved. Please try again later."
+  },
+  "preview": {
+    "new": {
+      "ongoing": "New absence: now, until {until}",
+      "one": "New absence: on {from}",
+      "span": "New absence: from {from} to {until}"
+    },
+    "changed": {
+      "ongoing": "New dates: now, until {until}",
+      "one": "New dates: on {from}",
+      "span": "New dates: from {from} to {until}"
+    },
+    "effects": "During these days, no place from a waiting list is offered to you.",
+    "effectsSeries": "During these days, your regular sign-ups add no new date and no place from a waiting list is offered to you.",
+    "title": "{count, plural, =0 {Nothing to cancel on these dates} other {Sign-ups that will be cancelled (#)}}",
+    "empty": "No sign-up on these dates. The absence is still recorded: your regular sign-ups will not add any date during that time.",
+    "keep": "These stay: too late to cancel",
+    "keepContact": "Tell {team} about these dates.",
+    "warning": "{count, plural, =1 {This date will be cancelled, and a message will tell {team}. Someone else may take the place: it does not come back if you delete the absence later.} other {These # dates will be cancelled, and a message will tell {team}. Other people may take the places: they do not come back if you delete the absence later.}}",
+    "confirm": "Confirm the absence",
+    "back": "Change the dates",
+    "saving": "Saving…",
+    "progress": "{count, plural, =0 {Saving the absence…} =1 {Saving the absence: # sign-up to cancel…} other {Saving the absence: # sign-ups to cancel…}}"
+  },
+  "saved": {
+    "new": {
+      "one": "Absence recorded on {from}.",
+      "span": "Absence recorded from {from} to {until}."
+    },
+    "changed": {
+      "one": "Absence changed: on {from}.",
+      "span": "Absence changed: from {from} to {until}."
+    },
+    "cancelled": "{count, plural, =0 {No sign-up to cancel on these dates.} =1 {# date cancelled: a message tells {team}.} other {# dates cancelled: a message tells {team}.}}",
+    "kept": "{count, plural, =1 {# date stays: it is too late to cancel, tell {team}.} other {# dates stay: it is too late to cancel, tell {team}.}}",
+    "contact": "Email: <link>{email}</link>"
+  },
+  "end": {
+    "keep": "No, keep it",
+    "sending": "Sending…",
+    "failed": "The absence could not be changed. Please try again later.",
+    "ongoing": {
+      "button": "End the absence",
+      "named": "End the absence<hidden>: {range}</hidden>",
+      "title": "End this absence today?",
+      "text": "It ends today. The dates already cancelled do not come back.",
+      "textSeries": "It ends today. The dates already cancelled do not come back; your regular sign-ups can add dates again in that time.",
+      "done": "Absence ended."
+    },
+    "coming": {
+      "button": "Delete the absence",
+      "named": "Delete the absence<hidden>: {range}</hidden>",
+      "title": "Delete this absence?",
+      "text": "It is removed. The dates already cancelled do not come back.",
+      "textSeries": "It is removed. The dates already cancelled do not come back; your regular sign-ups can add dates again in that time.",
+      "done": "Absence deleted."
+    }
+  }
+}

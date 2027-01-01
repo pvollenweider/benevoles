@@ -1,0 +1,76 @@
+{
+  "opened": "Add a need. Step 1 of 2: the need.",
+  "closed": "Adding a need closed.",
+  "volunteers": {
+    "failed": "The list of volunteers could not be loaded.",
+    "offline": "The list of volunteers could not be loaded. Check your connection, then try again.",
+    "loading": "Preparing the list of volunteers…"
+  },
+  "shift": {
+    "unsure": "The shift may have been created. We are checking the board.",
+    "uncheckable": "The shift may have been created. The board could not be checked. Check your connection, then check the board.",
+    "onBoard": "The shift is shown on the board.",
+    "notOnBoard": "No matching new shift is on the board. You can try again.",
+    "failed": "The shift could not be added.",
+    "adding": "Adding…",
+    "add": "Add the shift",
+    "checkLink": "The shift may have been created. To check, open the “<link>Shifts</link>” page."
+  },
+  "step1Done": "Step 1 done: the shift is added. Step 2 of 2: tell the volunteers.",
+  "check": {
+    "checking": "Checking…",
+    "button": "Check the board"
+  },
+  "open": "Add a need",
+  "openHint": "One more shift, right now, then the volunteers to tell.",
+  "title": "Add a need",
+  "step1": "Step 1 of 2: the need",
+  "fields": {
+    "poste": "Role",
+    "posteExample": "e.g. Refreshments",
+    "posteNeeded": "Enter the role for this need.",
+    "posteHint": "An existing role keeps its settings, its sector and its order. A new name creates a role.",
+    "day": "Day",
+    "dayOnly": "Day: {day}",
+    "start": "Start",
+    "time": "HH:MM",
+    "startNeeded": "Enter the start time (HH:MM).",
+    "end": "End",
+    "endSame": "The end must be different from the start.",
+    "endNeeded": "Enter the end time (HH:MM).",
+    "places": "Places",
+    "placesNeeded": "Enter at least one place.",
+    "meeting": "Meeting place (optional)",
+    "meetingExample": "e.g. Refreshments, south entrance",
+    "startHint": "The start is set to the current time, rounded down to the quarter hour."
+  },
+  "cancel": "Cancel",
+  "step2": "Step 2 of 2: tell people",
+  "added": "<strong>{shift}</strong> added, {count} {count, plural, one {place} other {places}}.",
+  "sent": "{count} {count, plural, one {person told} other {people told}} by email.",
+  "push": " Notification also sent to {count} {count, plural, one {device} other {devices}}.",
+  "noPush": " No device subscribed: no notification.",
+  "assignedOnly": "This role is assigned by the organisation only: it is never offered to volunteers by email.",
+  "byHand": "Add someone by hand from the sign-ups",
+  "registrations": "Open the sign-ups",
+  "retry": "Try again",
+  "finish": "Finish",
+  "stays": "The shift stays on the board, even if you send nothing.",
+  "shiftLine": "{shift}, {tomorrow}from {start} to {end}{nextDay}",
+  "tomorrow": "tomorrow {day}, ",
+  "nextDay": " the next day",
+  "step2Done": "Step 2 done: email sent to {count} {count, plural, one {person} other {people}}.{push}",
+  "step2Push": " Notification to {count} {count, plural, one {device} other {devices}}.",
+  "days": {
+    "today": "Today, {day}",
+    "tomorrow": "Tomorrow, {day}"
+  },
+  "over": "This shift is already over. Check the date and times.",
+  "blocked": {
+    "not_yet": "Sign-ups are not open yet: they open on {date}. Nobody can be told by email until then.",
+    "ended": "Sign-ups are closed: they closed on {date}. Nobody can be told by email unless they are opened again.",
+    "closed": "Sign-ups are closed: the event's “Sign-ups open” box is not ticked. Nobody can be told by email until you tick it.",
+    "unpublished": "The event is not published: sign-ups are not open, so nobody can be told by email."
+  },
+  "moment": "{day} at {time}"
+}

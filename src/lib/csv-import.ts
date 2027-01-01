@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { parse } from "csv-parse/sync"
 import ExcelJS from "exceljs"
 import { isValidEmailAddress, normalizeEmail } from "./email-address"
 import { tooLong } from "./text-limit-answer"
 import { MEMBER_NAME_MAX, MEMBER_PHONE_MAX, MEMBER_TAG_MAX, MEMBER_TAGS_MAX } from "./text-limits"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 export type ParsedMemberRow = {
   /** Line in the file (the header is line 1), for the preview and error messages. */

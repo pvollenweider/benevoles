@@ -1,0 +1,103 @@
+{
+  "places": {
+    "problem": "Places and minimum not saved: {problem}",
+    "title": "Places",
+    "minimum": "Minimum",
+    "noMinimum": "None",
+    "notSaved": "{problem} Not saved.",
+    "minimumHint": "Optional: below this number of people, the shift cannot run. Empty: all the places.",
+    "tooFew": "At least {min}: {count, plural, one {{count} person is already signed up} other {{count} people are already signed up}}. Not saved below that.",
+    "fix": "Correct the places or the minimum to apply them to the role."
+  },
+  "times": {
+    "savedNotified": "Times saved, the people signed up are told.",
+    "saved": "Times saved.",
+    "title": "Times",
+    "start": "Start",
+    "end": "End",
+    "moving": "Moving…",
+    "move": "Move",
+    "hint": "Change the start or the end, then Move.",
+    "emailHint": "The people signed up will receive an email if the times change.",
+    "format": "HH:MM; an end earlier than the start goes past midnight.",
+    "notSaved": "Times not saved.",
+    "updated": "Times updated"
+  },
+  "duplicated": "Shift duplicated just after this one.",
+  "close": "Close and save",
+  "label": {
+    "title": "Label",
+    "hint": "Leave empty if it is the same as the role. The label and places are saved on closing (Escape or “Close and save”)."
+  },
+  "apply": {
+    "title": "Apply to the role “{role}”:",
+    "applying": "Applying…",
+    "confirm": "Confirm",
+    "day": "This day",
+    "event": "The whole event",
+    "all": "Apply to the whole role"
+  },
+  "cancel": "Cancel",
+  "saving": "Saving…",
+  "status": {
+    "title": "Sign-ups",
+    "closedDone": "Sign-ups closed.",
+    "cancelledDone": "Shift cancelled.",
+    "saved": "Status saved.",
+    "open": "Open",
+    "full": "Full",
+    "closed": "Closed",
+    "cancelled": "Shift cancelled",
+    "cancelHint": "Shift cancelled: you will be asked to confirm.",
+    "saving": "Saving…",
+    "reopened": "Sign-ups open again."
+  },
+  "registered": "{count} {count, plural, one {existing sign-up} other {existing sign-ups}}",
+  "duplicating": "Duplicating…",
+  "duplicate": "Duplicate",
+  "seeRegistrations": "See the sign-ups",
+  "remove": "Delete the shift",
+  "notCreated": "Shift not created.",
+  "changeFailed": "Change not saved.",
+  "saved": "Saved",
+  "backToDraft": " The event is a draft again.",
+  "removed": "Shift deleted",
+  "duplicatedShort": "Shift duplicated",
+  "nothingApplied": "Nothing was applied.",
+  "of": "Schedule of {date}",
+  "shows": "Shows",
+  "quiet": {
+    "label": "Do not tell the people signed up",
+    "hint": "For a test shift, or if the people have already been told, by phone for example. The button then becomes “Cancel without telling people”. The choice is logged."
+  },
+  "cancelledQuietly": "Shift cancelled, without telling the people signed up.",
+  "cancelledNotified": "Shift cancelled, the people signed up are told by email.",
+  "cancelFailed": "It could not be cancelled.",
+  "removeFailed": "It could not be deleted.",
+  "duplicateFailed": "It could not be duplicated.",
+  "applying": {
+    "summary": {
+      "kept": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}}. Each shift keeps its minimum and its label. Never fewer places than people signed up for a shift.",
+      "none": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}} and no minimum. Each shift keeps its label. Never fewer places than people signed up for a shift.",
+      "set": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}} and a minimum of {minimum}. Each shift keeps its label. Never fewer places than people signed up for a shift.",
+      "keptLabel": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}} and the label “{label}”. Each shift keeps its minimum. Never fewer places than people signed up for a shift.",
+      "noneLabel": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}}, no minimum and the label “{label}”. Never fewer places than people signed up for a shift.",
+      "setLabel": "Applies {capacity, plural, one {{capacity} place} other {{capacity} places}}, a minimum of {minimum} and the label “{label}”. Never fewer places than people signed up for a shift."
+    },
+    "confirm": "Apply to {count, plural, one {{count} shift} other {{count} shifts}} over {days, plural, one {{days} day} other {{days} days}}?",
+    "done": {
+      "day": "Applied to {count, plural, one {{count} shift} other {{count} shifts}} of the role “{role}” that day.",
+      "days": "Applied to {count, plural, one {{count} shift} other {{count} shifts}} of the role “{role}” over {days} days.",
+      "event": "Applied to {count, plural, one {{count} shift} other {{count} shifts}} of the role “{role}”."
+    },
+    "keptHigher": "{count, plural, one {{count} shift keeps more places: more people are already signed up.} other {{count} shifts keep more places: more people are already signed up.}}"
+  },
+  "bar": {
+    "registered": "{count}/{capacity} {count, plural, one {signed up} other {signed up}}",
+    "free": "{count, plural, one {{count} free} other {{count} free}}",
+    "full": "Full",
+    "minimumAge": "minimum age {age}",
+    "minimumAgeShort": "{age} or over",
+    "edit": "edit"
+  }
+}

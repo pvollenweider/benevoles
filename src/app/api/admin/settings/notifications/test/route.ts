@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
@@ -11,7 +11,7 @@ import { rateLimit } from "@/lib/rate-limit"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 
-const say = frenchAnswers("settingsAnswers")
+const say = serverTexts("settingsAnswers")
 
 /**
  * Sends a test email to the admin who asks (#381): the same template as a message to

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dayInSentence } from "@/i18n/format"
-import { draftTexts, frenchDrafts } from "./draft-answer"
+import { draftTexts, draftsTexts } from "./draft-answer"
 import type { EventKind } from "./event-kind"
 import { absenceOn, judgeAvailabilityAcks, shiftInterval, type AbsenceForAck, type AckGiven, type AnswerForFit } from "./availability-assist"
 import { nextDate } from "./event-availability"
@@ -19,7 +19,7 @@ import { spokenShift } from "./spoken-time"
 import { shiftsTooYoungFor } from "./utils"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
-import { frenchTimes } from "./spoken-time-answer"
+import { timesTexts } from "./spoken-time-answer"
 
 /**
  * Draft assignments and their publication (#1146, lot C; Codex design of 2026-10-30): the rules,
@@ -222,7 +222,7 @@ const nameOf = (p: Pick<BatchPerson, "firstName" | "lastName">) => `${p.firstNam
 /** « Bar, Soir, samedi… » → itself; « le créneau… » → « Le créneau… ». */
 const capFirst = (t: string) => t.charAt(0).toLocaleUpperCase("fr-FR") + t.slice(1)
 /** « Bar, Soir, samedi 11 juillet, de 18h à 23h ». */
-export const shiftWords = (s: Pick<BatchShift, "roleName" | "label" | "date" | "startTime" | "endTime">) => spokenShift(frenchTimes, { roleName: s.roleName, label: s.label, date: day(s.date), startTime: s.startTime, endTime: s.endTime })
+export const shiftWords = (s: Pick<BatchShift, "roleName" | "label" | "date" | "startTime" | "endTime">) => spokenShift(timesTexts, { roleName: s.roleName, label: s.label, date: day(s.date), startTime: s.startTime, endTime: s.endTime })
 
 export type BatchVerdict = {
   /** Every hard refusal, the workload protection aside (the server adds its verdicts). */
@@ -376,14 +376,14 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
 
 /** The refusal's lead sentence: how many problems, and that nothing was published (the list follows, never repeated here). */
 export function publicationRefusalText(problems: readonly DraftProblem[]): string {
-  return frenchDrafts("refusal", { count: problems.length })
+  return draftsTexts("refusal", { count: problems.length })
 }
 
 /** When the selection sent no longer matches the drafts (edited, discarded or published meanwhile). */
-export const DRAFTS_CHANGED_TEXT = frenchDrafts("changed")
+export const DRAFTS_CHANGED_TEXT = () => draftsTexts("changed")
 
 /** The same idempotency key sent again for another selection. */
-export const PUBLICATION_KEY_REUSED_TEXT = frenchDrafts("keyReused")
+export const PUBLICATION_KEY_REUSED_TEXT = () => draftsTexts("keyReused")
 
 /** The canonical form of a selection, hashed by the server to tell a retry from another request. */
 export function selectionCanonical(drafts: readonly { id: string; revision: number }[]): string {

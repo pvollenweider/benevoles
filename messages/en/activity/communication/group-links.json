@@ -1,0 +1,27 @@
+{
+  "intro": "One link and one QR code per club or team: the page shows only its activities, and you see how many sign-ups each link has brought.",
+  "postes": "Activities: {postes}",
+  "noPoste": "No activity",
+  "fullHidden": " · full sessions hidden",
+  "nothingShown": "None of its activities are on the sign-up page: the link shows the whole event.",
+  "showsAll": "The link shows the whole event: edit it to choose its activities.",
+  "needPostes": "First add activities to the schedule to create a group link.",
+  "form": {
+    "postes": "Activities shown",
+    "tickOne": "Tick at least one activity.",
+    "hideFull": "Hide full sessions",
+    "hideFullHint": "Participants only see the sessions that still have places.",
+    "rolesNeeded": "Choose at least one activity."
+  },
+  "embed": {
+    "intro": "Show the sign-up on your association's website: participants choose their sessions and sign up without leaving your site.",
+    "postes": "Activities shown",
+    "frameName": "Sign-up – {title}"
+  },
+  "page": {
+    "later": "The link will work once the event is published. Until then, <link>preview the page as a participant</link>."
+  },
+  "stats": {
+    "counts": "{people, plural, one {{people} person signed up} other {{people} people signed up}}, {shifts, plural, one {{shifts} session} other {{shifts} sessions}}"
+  }
+}

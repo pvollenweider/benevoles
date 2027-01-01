@@ -1,0 +1,222 @@
+{
+  "backToEvents": "← Events",
+  "title": "Settings",
+  "links": {
+    "emails": "Emails",
+    "templates": "Message templates",
+    "activity": "Activity log",
+    "assistants": "AI assistants"
+  },
+  "readOnly": {
+    "title": "Organisation",
+    "text": "Your role: organiser. These settings are for the organisation's owners only.",
+    "logo": "Logo",
+    "logoSet": "set",
+    "publicTitle": "Public title",
+    "address": "Address",
+    "charter": "Volunteer agreement",
+    "word": "Word for the people who sign up",
+    "wordValue": "{word, select, membre {member} other {volunteer}}",
+    "roster": "Who is signed up, new events",
+    "on": "on",
+    "off": "off",
+    "rate": "Hourly rate for valuing volunteer work",
+    "swaps": "Shift swaps, new events",
+    "workload": "Break and workload protection, new events",
+    "workloadOn": "on",
+    "workloadOff": "limits copied, off",
+    "sectors": "Sectors, new events",
+    "beta": "Taking part in the beta",
+    "none": "none",
+    "noWorkload": "none",
+    "charterStatus": {
+      "custom": "your own text",
+      "default": "default text",
+      "none": "none"
+    },
+    "languages": "Languages offered"
+  },
+  "name": {
+    "label": "Name",
+    "tooShort": "The name must have at least 2 characters.",
+    "saved": "Name updated.",
+    "title": "Name of the organisation",
+    "hint": "2 to 100 characters. Shown in the administration, in emails and above the title of the public page."
+  },
+  "timeZone": {
+    "title": "Time zone",
+    "saved": "Time zone saved: {zone}.",
+    "label": "Time zone of your events",
+    "default": "Default ({zone})",
+    "hint": "Shift times are read in this zone: email reminders, deadline of the places offered from the waiting list, event log and PDF export. Changing it moves the reminders of existing shifts, without changing the times shown.",
+    "byDefault": "{zone} (default)"
+  },
+  "kind": {
+    "title": "Type of new events",
+    "hint": "Your existing events do not change: each keeps its type. This choice also adapts the default texts of your public page."
+  },
+  "error": "Something went wrong.",
+  "address": {
+    "changed": "Address name changed. Going to the new address…",
+    "error": "Error.",
+    "removed": "Old address name “{oldSlug}” deleted.",
+    "removeOffline": "Could not delete. Check your connection.",
+    "title": "Address of your space",
+    "slug": "Address name",
+    "placeholder": "your-address-name",
+    "change": "Change",
+    "current": "Address of your space:",
+    "rule": "2 to 40 characters: lower-case letters, numbers and hyphens, with no hyphen at the start or end.",
+    "confirmText": "You have published events. The old address name will keep redirecting, but shared links will show the new address. Confirm?",
+    "confirm": "Confirm",
+    "old": "Old address names (they redirect to the current one)",
+    "oldWarning": "Careful: deleting an old address name breaks the existing links to your published events.",
+    "removeNamed": "Delete the old address name {slug}",
+    "removing": "Deleting…",
+    "remove": "Delete",
+    "removeFailed": "Could not delete “{slug}”: {error}"
+  },
+  "offline": "Could not save. Check your connection and try again.",
+  "unchanged": "No change.",
+  "saving": "Saving…",
+  "cancel": "Cancel",
+  "logo": {
+    "sending": "Sending the logo.",
+    "sendFailed": "The logo could not be saved. Try again.",
+    "saved": "Logo saved. It now appears on your public pages and your documents.",
+    "sendOffline": "Could not send the logo. Check your connection and try again.",
+    "removeFailed": "The logo could not be removed. Try again.",
+    "removed": "Logo removed. The organisation's name is still shown.",
+    "removeOffline": "Could not remove the logo. Check your connection and try again.",
+    "title": "The organisation's logo",
+    "hint": "Shown at the top of the organisation's public page and of your events, on printed sheets, badges, certificates and in emails. The organisation's name is always written next to it.",
+    "current": "Current logo",
+    "none": "No logo yet.",
+    "replace": "Replace with another image",
+    "choose": "Choose an image",
+    "noneChosen": "No image chosen",
+    "preview": "Preview of the chosen image",
+    "previewHint": "Preview before sending. The saved image will be reduced to 512 pixels at most on its longest side.",
+    "uploading": "Sending…",
+    "save": "Save the logo",
+    "remove": "Remove the logo",
+    "fileHint": "PNG or JPEG, 2 MB at most. The logo is reduced to 512 pixels at most on its longest side. It is shown and printed on a white background, often in black and white: a dark version on a light or transparent background works best.",
+    "errors": {
+      "empty": "Choose a PNG or JPEG image.",
+      "tooLarge": "This file is larger than 2 MB. Reduce the image or save it as JPEG, then try again.",
+      "svg": "SVG images are not accepted. Save your logo as PNG or JPEG, then try again.",
+      "format": "This file is not a PNG or JPEG image. Save your logo in one of these formats, then try again.",
+      "unreadable": "This image is damaged or cannot be read. Save it again as PNG or JPEG, then try again.",
+      "tooManyPixels": "This image is too large (more than 24 million pixels). Reduce it, then try again.",
+      "tooSmall": "This image is too small: at least {min} pixels on each side."
+    }
+  },
+  "workload": {
+    "savedOn": "Saved: new events will start protected, with these limits.",
+    "savedOff": "Saved: new events will receive these limits, with protection turned off.",
+    "removed": "Values removed: new events will start without protection.",
+    "title": "Break and workload protection <span>beta</span>",
+    "intro": "The limits each new event receives, copied when it is created: existing events do not change. Each event then keeps its own.",
+    "enable": "Turn on protection for new events",
+    "suggested": "Filled in with the existing warning settings: {labels}.",
+    "suggest": "Use the existing warning settings",
+    "suggestHint": "These are the thresholds of the “Heavy workload” alerts; they are neither legal limits nor recommendations.",
+    "remove": "Remove these values"
+  },
+  "saveFailed": "The setting could not be saved. Try again.",
+  "saveOffline": "The setting could not be saved. Check your connection, then try again.",
+  "save": "Save",
+  "rate": {
+    "saveFailed": "The rate could not be saved. Try again.",
+    "saved": "Hourly rate saved: {rate}.",
+    "removed": "Hourly rate removed: hours are no longer given a value.",
+    "title": "Value of volunteer work",
+    "intro": "To estimate the value of volunteer work (contribution in kind), for example for a grant application: an event's summary and the export of hours per volunteer then multiply the hours by this rate. Enter the rate your association has chosen; it is not an official value.",
+    "label": "Hourly rate (optional)",
+    "hint": "For example 28.50. Leave empty to give the hours no value.",
+    "currency": "Currency",
+    "choose": "Choose",
+    "currencyHint": "Required if you enter a rate.",
+    "savedOn": "Rate saved on {date}: {rate}.",
+    "errors": {
+      "format": "Enter a positive amount, for example 28.50.",
+      "currency": "Choose the currency of the hourly rate.",
+      "zero": "The hourly rate must be more than zero. Leave the field empty to give the hours no value.",
+      "tooHigh": "The hourly rate cannot be more than {max} per hour."
+    }
+  },
+  "publicTitle": {
+    "tooShort": "The title must have at least 2 characters, or stay empty to use “{title}”.",
+    "saved": "Title saved.",
+    "reset": "Title restored.",
+    "title": "Title of the public page",
+    "label": "Title shown at the top of your events page",
+    "hint": "It replaces “{title}” on the organisation's public page. Leave empty to use “{title}”. It is not the organisation's name, which is still shown above it.",
+    "restore": "Restore “{title}”"
+  },
+  "saved": "Setting saved.",
+  "word": {
+    "title": "Volunteers or members",
+    "legend": "What to call the people who sign up",
+    "hint": "This word appears on the pages they see and in their emails. Your own screens, the PDFs and the certificate of hours keep “volunteer”, and the volunteer agreement keeps its name.",
+    "choices": {
+      "benevole": {
+        "label": "Volunteer (default)",
+        "example": "Example: “Anonymous volunteer”."
+      },
+      "membre": {
+        "label": "Member",
+        "example": "Example: “Anonymous member”."
+      }
+    }
+  },
+  "beta": {
+    "joined": "Your organisation is taking part in the beta.",
+    "left": "Your organisation is no longer taking part in the beta: what your events already use keeps working.",
+    "title": "Beta features",
+    "intro": "Features we are still working on, which you can try before they are released to everyone.",
+    "list": "What the beta lets you try:",
+    "none": "No beta feature is open for testing at the moment.",
+    "contact": "A comment, a problem? Write to us at <link>{contact}</link>.",
+    "switch": "Try the advanced beta features",
+    "state": {
+      "out": "Your organisation is not taking part in the beta.",
+      "in": "Your organisation is taking part in the beta.",
+      "since": "Your organisation has been taking part in the beta since {date}.",
+      "by": "Your organisation is taking part in the beta (turned on by {name}).",
+      "sinceBy": "Your organisation has been taking part in the beta since {date} (turned on by {name})."
+    },
+    "hint": {
+      "in": "To stop turning on new beta features, turn off the switch. What your events already use keeps working, and nothing is deleted. You can come back to the beta later.",
+      "nothing": "You will be able to take part again as soon as a feature is open for testing.",
+      "out": "Your existing events do not change: each feature is then chosen in the event's settings. Nothing is sent to your volunteers."
+    },
+    "readOnly": {
+      "no": "no",
+      "yes": "yes",
+      "since": "yes, since {date}"
+    }
+  },
+  "sectors": {
+    "title": "Sectors",
+    "label": "Organise roles by sector for new events",
+    "hint": "What the option starts as in each new event; your existing events do not change.",
+    "unavailable": " No effect for now: sectors are not available for this organisation."
+  },
+  "swaps": {
+    "title": "Shift swaps <span>beta</span>",
+    "label": "Allow shift swap requests for new events",
+    "hint": "What the option starts as in each new event; your existing events do not change. Beta feature."
+  },
+  "roster": {
+    "title": "Who is signed up",
+    "label": "By default, show volunteers who is signed up",
+    "hint": "Applies to events created from now on; existing events keep their current value.",
+    "topic": "“Who is signed up”"
+  },
+  "languages": {
+    "title": "Languages <span>beta</span>",
+    "label": "Offer English too",
+    "hint": "Your public pages, your emails and the organiser area then exist in both languages: the browser's language is shown first, and each person can change it. The texts you write (titles, descriptions, messages) are not translated. Beta feature."
+  }
+}

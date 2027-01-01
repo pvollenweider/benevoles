@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
-import { dateText } from "@/lib/dates"
+import { spoken } from "@/lib/notifications/spoken-fields"
+import { currentLocale } from "@/i18n/current"
+import { frenchTexts } from "@/i18n/answers"
+import { dateText, type DateTextOptions } from "@/lib/dates"
 import { randomBytes } from "crypto"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
@@ -39,12 +41,13 @@ export type ProcedureCounts = { first: number; second: number; last: number; dea
 
 type Tx = Prisma.TransactionClient
 
-const say = frenchAnswers("operatorAlerts")
+const say = frenchTexts("operatorAlerts")
 
 const APP_URL = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "")
 
-const day = (d: Date, timeZone: string, weekday = false) =>
-  dateText(d, "fr", { timeZone, ...(weekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", year: "numeric" })
+const dayOptions = (timeZone: string, weekday = false): DateTextOptions => ({ timeZone, ...(weekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", year: "numeric" })
+const day = (d: Date, timeZone: string, weekday = false) => dateText(d, currentLocale(), dayOptions(timeZone, weekday))
+const dayLater = (d: Date, timeZone: string, weekday = false) => ["date", d, dayOptions(timeZone, weekday)] as const
 
 const STEP_SELECT = { id: true, step: true, queuedAt: true, confirmedAt: true, recipients: true, recipientHashes: true, plannedAt: true } as const
 
@@ -221,12 +224,12 @@ async function queueStep(facts: Facts, key: StepKey, plannedAt: Date, now: Date,
   const admins = await adminsOf(prisma, o.id)
   const previousPlanned = previous?.plannedAt ?? null
   const changed = previousPlanned !== null && day(deadlineDay(previousPlanned), timeZone) !== day(deadlineDay(plannedAt), timeZone)
-  const data = {
-    lastActivity: facts.lastActivityAt ? day(facts.lastActivityAt, timeZone) : null,
-    deactivationOn: day(deadlineDay(plannedAt), timeZone, true),
-    previousSentOn: previous?.confirmedAt ? day(previous.confirmedAt, timeZone) : null,
-    previousDeactivationOn: changed && previousPlanned ? day(deadlineDay(previousPlanned), timeZone, true) : null,
-  }
+  const data = spoken({
+    lastActivity: facts.lastActivityAt ? dayLater(facts.lastActivityAt, timeZone) : null,
+    deactivationOn: dayLater(deadlineDay(plannedAt), timeZone, true),
+    previousSentOn: previous?.confirmedAt ? dayLater(previous.confirmedAt, timeZone) : null,
+    previousDeactivationOn: changed && previousPlanned ? dayLater(deadlineDay(previousPlanned), timeZone, true) : null,
+  })
 
   const outboxIds = await prisma.$transaction(async (tx) => {
     // Once per organisation and step (unique): a second run at the same time fails here.
@@ -282,12 +285,12 @@ async function topUpCurrentStep(organizationId: string, now: Date): Promise<void
       data: { recipients: { increment: missing.length }, recipientHashes: { push: missing.map((a) => hashOf(a.email)) } },
     })
     if (count === 0) return [] // changed meanwhile: the next night looks again
-    const queued = await queueCopies(tx, facts.org, { id: current.id, step: current.step as StepKey }, missing, {
-      lastActivity: facts.lastActivityAt ? day(facts.lastActivityAt, timeZone) : null,
-      deactivationOn: day(deadlineDay(plannedAt), timeZone, true),
-      previousSentOn: previous?.confirmedAt ? day(previous.confirmedAt, timeZone) : null,
+    const queued = await queueCopies(tx, facts.org, { id: current.id, step: current.step as StepKey }, missing, spoken({
+      lastActivity: facts.lastActivityAt ? dayLater(facts.lastActivityAt, timeZone) : null,
+      deactivationOn: dayLater(deadlineDay(plannedAt), timeZone, true),
+      previousSentOn: previous?.confirmedAt ? dayLater(previous.confirmedAt, timeZone) : null,
       previousDeactivationOn: null,
-    }, plannedAt)
+    }), plannedAt)
     await tx.orgLog.create({
       data: {
         organizationId, actorType: "system", action: "organization.inactivity_email_queued", entityType: "Organization", entityId: organizationId,

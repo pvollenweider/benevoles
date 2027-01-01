@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
@@ -47,7 +48,7 @@ export const staffingLinkClass =
   "font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 
 // Shift.date is a UTC midnight.
-const day = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+const day = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
 /** Filled share as a bar. Decorative: the figures next to it carry the meaning. */
 export function Meter({ active, capacity, className = "" }: { active: number; capacity: number; className?: string }) {

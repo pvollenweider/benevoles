@@ -1,0 +1,70 @@
+{
+  "tabs": {
+    "pending": "Confirm your sign-up",
+    "confirmed": "Sign-up confirmed",
+    "expired": "Link expired",
+    "replaced": "Request replaced",
+    "cancelled": "Request cancelled",
+    "invalid": "This link no longer works",
+    "unavailable": "Page not available"
+  },
+  "views": {
+    "pending": {
+      "title": "Confirm your sign-up",
+      "text": "Your request for <event>{eventTitle}</event> has reached {organization}. One more click to confirm your places."
+    },
+    "confirmed": {
+      "title": "Sign-up confirmed",
+      "text": "Your address is confirmed for <event>{eventTitle}</event>.",
+      "textNoEvent": "Your address is confirmed for this event.",
+      "next": "You will get an email with the link to your “My sign-ups” page, where you can manage your shifts."
+    },
+    "expired": {
+      "title": "This link has expired",
+      "text": "The places we were holding for you are available again. You can make a new request from the event page: the places that are still free will be held again while you confirm."
+    },
+    "replaced": {
+      "title": "This request has been replaced",
+      "text": "A newer request for the same address has taken its place. Open the last email you received to confirm."
+    },
+    "cancelled": {
+      "title": "This request was cancelled",
+      "text": "Make a new request from the event page if you want to sign up."
+    },
+    "invalid": {
+      "title": "This link no longer works",
+      "text": "Make a new request from the event page if you want to sign up."
+    },
+    "unavailable": {
+      "title": "Page not available",
+      "text": "This page is not available: a sign-up can no longer be confirmed with this link."
+    }
+  },
+  "counts": {
+    "active": "{count, plural, one {# place confirmed.} other {# places confirmed.}}",
+    "requested": "{count, plural, one {# request sent.} other {# requests sent.}}",
+    "waiting": "{count, plural, one {# shift on the waiting list.} other {# shifts on the waiting list.}}",
+    "none": "This request no longer holds a place."
+  },
+  "shift": {
+    "waitlist": "Waiting list, to be confirmed",
+    "approval": "Needs approval once you have confirmed",
+    "held": "Place held for you"
+  },
+  "identity": {
+    "intro": "When you confirm, these details are saved with your sign-up:",
+    "name": "Name: {name}",
+    "phone": "Phone: {phone}",
+    "notYou": "Didn't make this request? You don't need to do anything: the places will become free by themselves."
+  },
+  "deadline": "Your places are held until {day} at {time}. After that, they will be available to others again.",
+  "submit": "Confirm my sign-up",
+  "submitting": "Confirming…",
+  "backToEvent": "Back to the event",
+  "errors": {
+    "network": "The connection failed: nothing was confirmed. Check your connection and try again.",
+    "failed": "Your sign-up could not be confirmed. Please try again in a moment.",
+    "rate_limited": "Too many attempts in a short time. Please try again in a while.",
+    "reserved_answer": "This role is only for people who gave a certain answer to a sign-up question. Change your answer or choose another shift, then make a new request."
+  }
+}
