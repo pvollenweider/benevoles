@@ -34,14 +34,14 @@ test("disabling an org blocks public access; deletion requires disabled + typed 
   await page.goto("/super-admin/organizations")
   const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: slug, exact: true }) })
   await expect(row).toContainText("Aucun événement")
-  await expect(row).toContainText(/Lien d'activation valable jusqu'au \d{1,2} \S+/)
+  await expect(row).toContainText(/Lien d'activation valable jusqu'au (?:1er|\d{1,2}) \S+/)
 
   // Public page reachable while active.
   const beforeRes = await page.request.get(`/api/public/${slug}?org=${orgSlug}`)
   // No event exists for this org, so this 404s on the event lookup, not the
   // org lookup — the point here is just that the org itself resolves.
   expect(beforeRes.status()).toBe(404)
-  expect((await beforeRes.json()).error).toBe("Événement non trouvé")
+  expect((await beforeRes.json()).error).toBe("Événement introuvable")
 
   // Deleting an active org must be rejected.
   const deleteWhileActive = await page.request.delete(`/api/super-admin/organizations/${orgId}`, {

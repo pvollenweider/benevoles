@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   if (problem) return NextResponse.json({ error: frenchShiftProblem(problem) }, { status: 400 })
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return notFoundResponse(common("eventUnknown"))
+  if (!owned) return notFoundResponse(common("eventNotFound"))
   if (!isDayInPeriod(parsed.data.date, owned.startDate, owned.endDate)) return NextResponse.json({ error: say("shift.outsideEvent") }, { status: 400 })
 
   const slots = generateShiftSeries({ date, startTime, endTime, slotMinutes, breakMinutes })

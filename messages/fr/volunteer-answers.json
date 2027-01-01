@@ -1,5 +1,5 @@
 {
-  "eventNotFound": "Événement non trouvé",
+  "eventNotFound": "Événement introuvable",
   "orgNotFound": "Organisation introuvable",
   "linkNotFound": "Lien introuvable.",
   "logoNotFound": "Logo introuvable",
@@ -17,7 +17,7 @@
     "gone": "Ce calendrier n'est plus disponible : le lien personnel qui le donnait a été remplacé ou supprimé.",
     "name": "Mes créneaux — {organization}",
     "feedNote": "Ce calendrier se met à jour tout seul : un horaire modifié, un créneau annulé ou ajouté y apparaît après la prochaine actualisation de ton agenda.",
-    "downloadNote": "Si un horaire change, vous recevrez un email : téléchargez à nouveau le fichier."
+    "downloadNote": "Si un horaire change, tu recevras un email : télécharge à nouveau le fichier."
   },
   "video": {
     "tooMany": "Trop de réponses.",

@@ -45,7 +45,7 @@ describe("the downloaded calendar file", () => {
     const ics = buildIcs([shift], { timeZone: "Europe/Zurich", now: new Date("2026-06-01T00:00:00Z"), note: frenchAnswers("volunteerAnswers")("calendar.downloadNote") }).replace(/\r\n /g, "")
     const description = ics.split("\r\n").find((l) => l.startsWith("DESCRIPTION:"))!
     // The fixed note closes the description whole (commas escaped as ICS asks).
-    expect(description.endsWith("Si un horaire change\\, vous recevrez un email : téléchargez à nouveau le fichier.")).toBe(true)
+    expect(description.endsWith("Si un horaire change\\, tu recevras un email : télécharge à nouveau le fichier.")).toBe(true)
     expect(description).not.toContain("/my/tok")
     expect(description).toContain("…")
   })

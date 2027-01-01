@@ -76,7 +76,7 @@ export async function POST(req: Request) {
   const everyWeeks = monthWeeks.length > 0 ? 1 : everyWeeksAsked
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return notFoundResponse(common("eventUnknown"))
+  if (!owned) return notFoundResponse(common("eventNotFound"))
 
   const input: RecurrenceInput = {
     from, until, weekdays: [...new Set(weekdays)].sort(compareNumbers) as RecurrenceInput["weekdays"], everyWeeks, monthWeeks,

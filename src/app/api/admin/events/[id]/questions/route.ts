@@ -28,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { id } = await params
   const event = await guard.db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return notFoundResponse(common("eventUnknown"))
+  if (!event) return notFoundResponse(common("eventNotFound"))
   const questions = await guard.db.eventQuestion.findMany({ where: { eventId: id, archivedAt: null }, orderBy: { position: "asc" }, select })
   return NextResponse.json(questions)
 }
@@ -39,7 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { db } = guard
   const { id } = await params
   const event = await db.event.findFirst({ where: { id }, select: { id: true } })
-  if (!event) return notFoundResponse(common("eventUnknown"))
+  if (!event) return notFoundResponse(common("eventNotFound"))
 
   const parsed = questionSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })

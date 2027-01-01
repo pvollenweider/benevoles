@@ -159,5 +159,5 @@
     "followUp": "Sa question de suivi « {label} » est retirée aussi.",
     "followUpAnswered": "Sa question de suivi « {label} » est retirée aussi ; ses {count, plural, one {{count} réponse restent} other {{count} réponses restent}} dans les exports."
   },
-  "moved": "{count, plural, =0 {« {label} » est} =1 {« {label} » et sa question de suivi sont} other {« {label} » et ses questions de suivi sont}} maintenant en position {position} sur {total}."
+  "moved": "{count, plural, =0 {« {label} » est maintenant en position {position} sur {total}.} one {« {label} » est maintenant en position {position} sur {total}, avec sa question de suivi.} other {« {label} » est maintenant en position {position} sur {total}, avec ses questions de suivi.}}"
 }

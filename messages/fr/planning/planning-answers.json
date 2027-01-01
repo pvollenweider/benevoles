@@ -30,7 +30,7 @@
     "name": "Indiquez le nom du secteur ({max} caractères au plus).",
     "mode": "Indiquez s'il faut activer ou non les secteurs.",
     "public": "Indiquez s'il faut regrouper ou non les créneaux par secteur.",
-    "stillUsed": "Ce secteur regroupe encore {count, plural, one {1 poste} other {{count} postes}} : confirmez qu'ils passent dans « Autres postes ».",
+    "stillUsed": "Ce secteur regroupe encore {count, plural, one {1 poste : confirmez qu''il passe} other {{count} postes : confirmez qu''ils passent}} dans « Autres postes ».",
     "everyOnce": "Indiquez chaque secteur de l'événement une fois.",
     "none": "Cet événement n'utilise pas de secteurs : créez d'abord un secteur.",
     "closed": "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif.",

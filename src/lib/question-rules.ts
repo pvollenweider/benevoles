@@ -43,13 +43,13 @@ export function questionAnswerConditionProblem(
 ): string | null {
   if (dependents.length === 0) return null
   if (!(ANSWER_CONDITION_TYPES as readonly string[]).includes(after.type)) {
-    return say("condition.keep.type", { roles: names(dependents) })
+    return say("condition.keep.type", { roles: names(dependents), count: dependents.length })
   }
   if (after.parentId) {
-    return say("condition.keep.followUp", { roles: names(dependents) })
+    return say("condition.keep.followUp", { roles: names(dependents), count: dependents.length })
   }
   if ((after.displayScope ?? "event") !== "event") {
-    return say("condition.keep.scope", { roles: names(dependents) })
+    return say("condition.keep.scope", { roles: names(dependents), count: dependents.length })
   }
   const choices = answerConditionChoices(after)
   for (const dependent of dependents) {
@@ -64,7 +64,7 @@ export function questionAnswerConditionProblem(
 /** Why a question can't be deleted while postes depend on it, or null when it can. */
 export function questionAnswerConditionDeletionProblem(dependents: AnswerConditionDependent[]): string | null {
   if (dependents.length === 0) return null
-  return say("condition.keep.deletion", { roles: names(dependents) })
+  return say("condition.keep.deletion", { roles: names(dependents), count: dependents.length })
 }
 
 /**

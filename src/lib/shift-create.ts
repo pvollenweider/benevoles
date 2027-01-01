@@ -76,7 +76,7 @@ export type WriteProblem = { ok: false; status: number; error: string; field?: s
 /** The checks made before a new shift is written: the event is the organisation's, the day is in it, the place is active. */
 export async function shiftCreateProblem(db: Db, organizationId: string, data: ShiftCreateInput): Promise<WriteProblem | null> {
   const owned = await db.event.findFirst({ where: { id: data.eventId, organizationId }, select: { id: true, startDate: true, endDate: true } })
-  if (!owned) return { ok: false, status: 404, error: common("eventUnknown") }
+  if (!owned) return { ok: false, status: 404, error: common("eventNotFound") }
   if (!isDayInPeriod(data.date, owned.startDate, owned.endDate)) return { ok: false, status: 400, error: say("shift.outsideEvent") }
   if (data.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: data.eventId }, select: { id: true, name: true, archivedAt: true } }), data.placeId, null)

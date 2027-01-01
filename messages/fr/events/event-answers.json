@@ -84,10 +84,10 @@
     "answers": "Choisissez au moins une réponse acceptée.",
     "notAChoice": "La réponse « {answer} » ne fait pas partie des choix de la question.",
     "keep": {
-      "type": "Le poste {roles} dépend de cette question : elle doit rester une question à choix.",
-      "followUp": "Le poste {roles} dépend de cette question : elle ne peut pas devenir une question de suivi.",
-      "scope": "Le poste {roles} dépend de cette question : elle doit rester posée à tous les bénévoles.",
-      "deletion": "Le poste {roles} dépend de cette question : retirez d'abord sa condition d'accès.",
+      "type": "{count, plural, one {Le poste {roles} dépend} other {Les postes {roles} dépendent}} de cette question : elle doit rester une question à choix.",
+      "followUp": "{count, plural, one {Le poste {roles} dépend} other {Les postes {roles} dépendent}} de cette question : elle ne peut pas devenir une question de suivi.",
+      "scope": "{count, plural, one {Le poste {roles} dépend} other {Les postes {roles} dépendent}} de cette question : elle doit rester posée à tous les bénévoles.",
+      "deletion": "{count, plural, one {Le poste {roles} dépend} other {Les postes {roles} dépendent}} de cette question : retirez d''abord {count, plural, one {sa} other {leur}} condition d'accès.",
       "choice": "Le poste « {role} » dépend de la réponse « {answer} » : elle ne peut pas être retirée des choix."
     }
   },
