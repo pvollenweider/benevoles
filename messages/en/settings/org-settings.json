@@ -200,13 +200,13 @@
   "sectors": {
     "title": "Sectors",
     "label": "Organise roles by sector for new events",
-    "hint": "What the option starts as in each new event; your existing events do not change.",
+    "hint": "The starting value of this option in each new event; your existing events do not change.",
     "unavailable": " No effect for now: sectors are not available for this organisation."
   },
   "swaps": {
     "title": "Shift swaps <span>beta</span>",
     "label": "Allow shift swap requests for new events",
-    "hint": "What the option starts as in each new event; your existing events do not change. Beta feature."
+    "hint": "The starting value of this option in each new event; your existing events do not change. Beta feature."
   },
   "roster": {
     "title": "Who is signed up",

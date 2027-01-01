@@ -5,7 +5,7 @@
   },
   "hours": {
     "same": "{start}–{end}",
-    "nextDay": "{start}–{end} (the next day)",
+    "nextDay": "{start}–{end} (ends the next day)",
     "when": "{day}, {hours}",
     "shift": "{shift}, {day}, {hours}"
   },

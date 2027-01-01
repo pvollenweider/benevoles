@@ -6,7 +6,7 @@
     "late": "Last-minute cancellation: the session starts in less than 24 hours.",
     "lateAt": "Last-minute cancellation: the session starts on {startsAt}.",
     "missing": "{count, plural, one {{count} place is} other {{count} places are}} now free in this session.",
-    "full": "This session has no free place.",
+    "full": "This session is not short of anyone.",
     "restore": "A mistake, or a cancellation the person did not make? As long as the place is free and the session has not started, you can restore the sign-up:"
   },
   "withdrawals": {
@@ -32,7 +32,7 @@
     "intro": "{count, plural, one {One session is still below its minimum} other {{count} sessions are still below their minimum}} number of people for <strong>{event}</strong>:",
     "preview": "{count, plural, one {One session is still below its minimum} other {{count} sessions are still below their minimum}} number of people for {event}.",
     "more": "And {count, plural, one {{count} other session} other {{count} other sessions}}, to see on the page.",
-    "next": "On this page, you can look for participants, offer the sessions to your members or deal with the requests.",
+    "next": "On this page, you can offer the free places, write to your members or deal with the requests.",
     "once": "Each session is reported only once, unless it reaches its minimum and then drops below it again. To change or stop this alert: the event's “Settings” tab, “Information” page."
   },
   "unreachable": {

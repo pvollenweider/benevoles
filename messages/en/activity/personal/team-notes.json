@@ -7,5 +7,8 @@
   "delete": "Delete <sr>your note, {when}, {role} activity</sr>",
   "error": {
     "closed": "You can no longer leave a note for this activity."
+  },
+  "hint": {
+    "unsigned": "Your first name will not be shown to the other participants; the organisers will see your name. The note will be deleted after {days} days. {length}/{max} characters."
   }
 }

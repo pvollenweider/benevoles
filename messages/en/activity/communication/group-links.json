@@ -19,7 +19,7 @@
     "frameName": "Sign-up – {title}"
   },
   "page": {
-    "later": "The link will work once the event is published. Until then, <link>preview the page as a participant</link>."
+    "later": "The link will work once the event is published. Until then, <link>preview the sign-up page</link>."
   },
   "stats": {
     "counts": "{people, plural, one {{people} person signed up} other {{people} people signed up}}, {shifts, plural, one {{shifts} session} other {{shifts} sessions}}"

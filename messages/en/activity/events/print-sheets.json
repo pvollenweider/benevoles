@@ -8,7 +8,7 @@
       "description": "One page per activity: its sessions, its participants, its leader. To give to each leader."
     },
     "individual": {
-      "description": "One page per participant: their contacts, then their sessions each day with their team mates. To hand out on arrival."
+      "description": "One page per participant: their contacts, then their sessions each day with the other participants. To hand out on arrival."
     },
     "attendance": {
       "description": "Per session, a box to tick per participant and empty lines for people who turn up unexpectedly."

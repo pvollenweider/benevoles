@@ -22,7 +22,7 @@
     "button": "Restore"
   },
   "title": "Places of the shifts <span>beta</span>",
-  "intro": "The places where the shifts happen (a stage, a marquee, a store), for the travel margin of the break and workload protection. Each shift is given one in its details. Volunteers do not see these places: they read the meeting place of each shift.",
+  "intro": "The places where the shifts happen (a stage, a marquee, a depot), for the travel margin of the break and workload protection. Each shift is given one in its details. Volunteers do not see these places: they read the meeting place of each shift.",
   "none": "No place for now.",
   "cancel": "Cancel",
   "new": "New place",

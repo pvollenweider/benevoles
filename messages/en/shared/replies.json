@@ -28,7 +28,7 @@
   "signupsClosed": "Sign-ups are closed for this event.",
   "seriesNotRepeated": "This shift does not repeat, or is no longer one of your shifts.",
   "seriesEnd": "Choose an end date between the first date and the end of the repeated shifts.",
-  "seriesExists": "You are already signed up for every date of this shift.",
+  "seriesExists": "You already come to this shift on a regular basis.",
   "seriesStopped": "This series was not found or has already been stopped.",
   "seriesGone": "This series was not found or has been stopped.",
   "swapTooMany": "Too many swap requests today. Please try again tomorrow.",

@@ -48,7 +48,7 @@
     "hint": "Without this option, nobody can sign up for two sessions at the same time, unless one of the two activities can be combined with others.",
     "ask": {
       "title": "Allow overlapping sessions?",
-      "warning": "No sign-up will be refused any more because two sessions overlap: sign-ups by participants, people added by the organisation and session swaps. Someone may be expected in two places at the same time: remember to keep an eye on the schedule. The break and workload protection, if it is on, keeps its own rules."
+      "warning": "No sign-up will be refused any more because two sessions overlap: sign-ups by participants, people added by the organisation and session swaps. Someone may be expected in two places at the same time: remember to keep an eye on the schedule."
     }
   },
   "creation": {

@@ -15,7 +15,7 @@
     "intro": "The list is shared by the whole team on the session. What you tick is saved straight away."
   },
   "limits": {
-    "text": "You can ask for less than the event does, without giving a reason: no session can then take you over your limits. Leave a field empty to keep the event's own limit.",
+    "text": "You can set stricter limits than the event's, without giving a reason: no session can then take you over your limits. Leave a field empty to keep the event's own limit.",
     "field": {
       "maxDailyMinutes": "Longest time per day",
       "minRestMinutes": "Minimum rest between two days"

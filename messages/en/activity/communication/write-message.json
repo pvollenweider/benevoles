@@ -26,8 +26,8 @@
   "page": {
     "write": "Write to participants",
     "invited": "To send the invitation link again to members invited without a confirmed session, use “Remind the … without a session” in <link>the invitations</link>.",
-    "intro": "One email, to the people it is useful to: everyone signed up, an activity, a session, the waiting list, or the members invited who do not have a confirmed session yet (they receive their invitation link). Each person receives it once, with the sessions concerned and the link to their sign-ups.",
-    "introSectors": "One email, to the people it is useful to: everyone signed up, a sector, an activity, a session, the waiting list, or the members invited who do not have a confirmed session yet (they receive their invitation link). Each person receives it once, with the sessions concerned and the link to their sign-ups."
+    "intro": "One email, to the people who need it: everyone signed up, an activity, a session, the waiting list, or the members invited who do not have a confirmed session yet (they receive their invitation link). Each person receives it once, with the sessions concerned and the link to their sign-ups.",
+    "introSectors": "One email, to the people who need it: everyone signed up, a sector, an activity, a session, the waiting list, or the members invited who do not have a confirmed session yet (they receive their invitation link). Each person receives it once, with the sessions concerned and the link to their sign-ups."
   },
   "noteSubject": {
     "poste": "Information for the activity “{role}”"

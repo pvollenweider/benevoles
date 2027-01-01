@@ -14,7 +14,7 @@
     "intro": "This information is asked for every sign-up for this session. All the fields are required, except those marked “optional”."
   },
   "outcome": {
-    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and no more dates will be added for {name}. The following dates will be added for you."
+    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and {name}''s sign-up for every date ends. The following dates will be added for you."
   },
   "profile": {
     "birthDate": "Enter your date of birth: this session has a minimum age."

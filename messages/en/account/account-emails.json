@@ -62,7 +62,7 @@
     "created": "Your address is confirmed and your {site} space has been created.",
     "linkText": "First step: choose your password with this link, valid for {days} days. If you have already done it, move on to the next step.",
     "link": "First step: choose your password with the button below, valid for {days} days. If you have already done it, move on to the next step.",
-    "waiting": "We make a quick check of every new space. In the meantime, you can prepare everything: events, roles, shifts, members and pages. Publishing and emailing your volunteers open as soon as your space is approved; we will let you know by email.",
+    "waiting": "We make a quick check of every new space. In the meantime, you can prepare everything: events, roles, shifts, members and pages. You can publish and email your volunteers as soon as your space is approved; we will let you know by email.",
     "docsText": "To get started:",
     "docs": "To get started",
     "doc": "{title}: {url}",

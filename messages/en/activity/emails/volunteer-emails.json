@@ -4,7 +4,7 @@
     "buttonText": "See the session and answer: {url}"
   },
   "absence": {
-    "series": "While you're away, sessions you come to on every date don't add any new date; they start again by themselves afterwards."
+    "series": "While you're away, your sign-ups for every date of a session get no new dates; they start again by themselves afterwards."
   },
   "allSignups": {
     "cancel": "You can cancel a session there, within the same time limits as on the page of each event."

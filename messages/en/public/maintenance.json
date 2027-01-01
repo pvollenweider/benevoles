@@ -4,7 +4,7 @@
   "text": "The service is down for a moment while we do some maintenance. Your sign-ups and your data are safe.",
   "api": "The service is under maintenance. Please try again later.",
   "moment": "{day} at {time}",
-  "back": "Back at: {moment}.",
+  "back": "Expected back: {moment}.",
   "soon": "Please try again in a few minutes.",
   "picture": {
     "name": "Repainting the schedule",

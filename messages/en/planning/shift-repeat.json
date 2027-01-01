@@ -38,7 +38,7 @@
     "slotOf": "Shifts of {duration}",
     "places": "Places per shift",
     "holidays": "Public holidays left out",
-    "holidaysHint": "Public holidays of a canton or region are added in the closures.",
+    "holidaysHint": "Add the public holidays of a canton or region in the closures.",
     "waitlist": "Turn on the waiting list",
     "onRequest": "Needs approval (each sign-up is a request to accept or refuse)",
     "monthWeek": "{position, select, 1 {1st} 2 {2nd} 3 {3rd} 4 {4th} other {last}}"

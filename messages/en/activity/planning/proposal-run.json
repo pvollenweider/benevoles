@@ -3,7 +3,8 @@
   "targets": {
     "caption": "People to include, their answer, their hour target and the activities they prefer or that should be avoided",
     "preferNamed": "Preferred activity <span>{who}</span>",
-    "avoidNamed": "Activity to avoid <span>{who}</span>"
+    "avoidNamed": "Activity to avoid <span>{who}</span>",
+    "intro": "The target is the number of hours wanted for each person at the event (0 for no target): the proposal compares each person's hours with their own target, without aiming for equality. The values of a person who is not included are kept but not used."
   },
   "rotation": {
     "categoryHint": "<span>Rotation category</span>: activities with the same name count together; empty, the activity is alone in its own (80 characters at most).",
@@ -44,7 +45,7 @@
     "lead": "{count, plural, one {{count} assignment will be written} other {{count} assignments will be written}} to the drafts, after another check; the unlocked proposed drafts for these dates and activities will be replaced. Locked and manual drafts do not change."
   },
   "load": {
-    "activities": "{count, plural, =0 {No session} one {{count} activity{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}} other {{count} activities{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}}}"
+    "activities": "{count, plural, =0 {No activity} one {{count} activity{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}} other {{count} activities{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}}}"
   },
   "words": {
     "about": {
@@ -59,7 +60,7 @@
     "gap": {
       "places": {
         "min": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the session's minimum.",
-        "both": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the session's minimum and {reserve} in the reserve."
+        "both": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the session's minimum, {reserve} of them in the reserve."
       },
       "nobody": "Nobody is available for this whole session.",
       "blocked": "Among the {count, plural, one {{count} person available} other {{count} people available}} for the whole session, {list}.",

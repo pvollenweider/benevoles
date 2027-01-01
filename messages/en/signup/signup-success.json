@@ -17,7 +17,7 @@
     "waitlistOnly": "No place is held for now: the shifts you chose are full, and you will join the waiting list when you confirm."
   },
   "request": {
-    "all": "{count, plural, one {This shift needs approval} other {# shifts need approval}}: you are not signed up yet. The place is held for you until you get the answer by email.",
+    "all": "{count, plural, one {This shift needs approval: your sign-up is not confirmed yet. The place is held for you until you get the answer by email.} other {# shifts need approval: your sign-ups are not confirmed yet. The places are held for you until you get the answers by email.}}",
     "some": "{count, plural, one {One of your shifts needs approval: it isn't confirmed yet. The place is held for you until you get the answer by email.} other {# of your shifts need approval: they aren't confirmed yet. The places are held for you until you get the answers by email.}}"
   },
   "waitlisted": "{count, plural, one {One of your shifts is full: for that shift you are on the waiting list, your place is not confirmed yet.} other {# of your shifts are full: for those shifts you are on the waiting list, your places are not confirmed yet.}} If a place opens up, you will get an email and have {hours} hours to take it.",

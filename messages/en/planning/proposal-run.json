@@ -213,7 +213,7 @@
         "plain": "{count, plural, one {{count} empty place} other {{count} empty places}}.",
         "min": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the shift's minimum.",
         "reserve": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {reserve} in the reserve.",
-        "both": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the shift's minimum and {reserve} in the reserve."
+        "both": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the shift's minimum, {reserve} of them in the reserve."
       },
       "nobody": "Nobody is available for this whole shift.",
       "excluded": "Among the chosen people, {list}.",

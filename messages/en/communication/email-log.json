@@ -3,8 +3,8 @@
     "failed": "{count, plural, one {{count} email has permanently failed: send it again or check it.} other {{count} emails have permanently failed: send them again or check them.}}",
     "waiting": "{count, plural, one {{count} email on its way.} other {{count} emails on their way.}}",
     "cancelled": "{count, plural, one {{count} email cancelled (organisation deactivated), never sent.} other {{count} emails cancelled (organisation deactivated), never sent.}}",
-    "cancelledRest": "{count, plural, one {{count} email cancelled (organisation deactivated), never sent; the others have left.} other {{count} emails cancelled (organisation deactivated), never sent; the others have left.}}",
-    "allSent": "All recent emails have left."
+    "cancelledRest": "{count, plural, one {{count} email cancelled (organisation deactivated), never sent; the others were sent.} other {{count} emails cancelled (organisation deactivated), never sent; the others were sent.}}",
+    "allSent": "All recent emails were sent."
   },
   "states": {
     "pending": "Waiting to be sent",

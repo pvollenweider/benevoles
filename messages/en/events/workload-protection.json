@@ -192,7 +192,7 @@
   "filled": {
     "all": "Filled in: {fields}. The other fields have not changed.",
     "limit": "{field} {duration}",
-    "offDay": "days without a shift: rule applied, {days} day out of {window} service days",
+    "offDay": "days without a shift: rule applied, {days, plural, one {# day} other {# days}} out of {window} service days",
     "minors": "under 18: rule applied, {daily} per day, a break of {breakTime} before {continuous} in a row, {rest} of rest",
     "travel": "travel between two places: rule applied, margin of {duration}",
     "meal": "meal break: rule applied, {duration} between {windows}, {days, select, all {every day} other {some days}}",
@@ -225,7 +225,7 @@
     "tooLong": "According to the event's dates when the page was loaded, it has {days} service {days, plural, one {day} other {days}} ({days, plural, =1 {{from}} other {from {from} to {until}}}): a period of {period} days never fits in it, the rule would check nothing. Choose {days} days or fewer to require days without a shift.",
     "checked": "According to the event's dates when the page was loaded, it has {days} service {days, plural, one {day} other {days}} ({days, plural, =1 {{from}} other {from {from} to {until}}}): each period of {period} days in a row is checked.",
     "day": "A service day runs from {hour} to {hour} the next day.",
-    "midnight": "A shift that starts at 1:00 counts in the day that starts at midnight, not in the day before.",
+    "midnight": "A shift that starts at 01:00 counts in the day that starts at midnight, not in the day before.",
     "night": "A shift that starts at {night} counts in the service day before: the wait since an evening shift is a wait, not a rest.",
     "rest": "Between a shift that ends before {hour} and a shift that starts at {hour} or later, the rest between two days is what counts."
   },

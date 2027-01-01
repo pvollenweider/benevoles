@@ -138,8 +138,8 @@
     "templates": "Messages you send often can become templates, to choose in “Start from a template”: <link>manage the message templates</link>.",
     "invited": "To send the invitation link again to members invited without a confirmed shift, use “Remind the … without a shift” in <link>the invitations</link>.",
     "reminders": "Reminders",
-    "intro": "One email, to the people it is useful to: everyone signed up, a role, a shift, the waiting list, or the members invited who do not have a confirmed shift yet (they receive their invitation link). Each person receives it once, with the shifts concerned and the link to their sign-ups.",
-    "introSectors": "One email, to the people it is useful to: everyone signed up, a sector, a role, a shift, the waiting list, or the members invited who do not have a confirmed shift yet (they receive their invitation link). Each person receives it once, with the shifts concerned and the link to their sign-ups."
+    "intro": "One email, to the people who need it: everyone signed up, a role, a shift, the waiting list, or the members invited who do not have a confirmed shift yet (they receive their invitation link). Each person receives it once, with the shifts concerned and the link to their sign-ups.",
+    "introSectors": "One email, to the people who need it: everyone signed up, a sector, a role, a shift, the waiting list, or the members invited who do not have a confirmed shift yet (they receive their invitation link). Each person receives it once, with the shifts concerned and the link to their sign-ups."
   },
   "addressesToVerify": "{count} {count, plural, one {recipient has an address to check (an earlier message to them was permanently refused)} other {recipients have an address to check (an earlier message to them was permanently refused)}}.",
   "noteSubject": {

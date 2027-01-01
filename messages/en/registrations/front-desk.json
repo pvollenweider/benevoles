@@ -18,7 +18,7 @@
   },
   "revoke": {
     "done": "{name}: access removed.",
-    "title": "Remove the access of {name}?",
+    "title": "Remove {name}''s access?",
     "titleShort": "Remove this access?",
     "effect": "{name} will no longer be able to open the attendance page of this event, even if it is already open.",
     "account": "Their account is kept; their session stays open, but access to this event is closed.",

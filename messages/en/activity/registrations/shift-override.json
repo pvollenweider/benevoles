@@ -19,12 +19,12 @@
     }
   },
   "chosen": {
-    "full": "{count} of the chosen sessions are full.",
-    "closed": "{count} of the chosen sessions are closed.",
-    "both": "{count} of the chosen sessions are full or closed."
+    "full": "{count, plural, one {# of the chosen sessions is} other {# of the chosen sessions are}} full.",
+    "closed": "{count, plural, one {# of the chosen sessions is} other {# of the chosen sessions are}} closed.",
+    "both": "{count, plural, one {# of the chosen sessions is} other {# of the chosen sessions are}} full or closed."
   },
   "refused": {
-    "many": "{count} of the chosen sessions are full or closed. Confirm to add anyway: nothing was added.",
+    "many": "{count, plural, one {# of the chosen sessions is} other {# of the chosen sessions are}} full or closed. Confirm to add anyway: nothing was added.",
     "cancelled": "This session is cancelled: nothing was done. Reopen the session first.",
     "cancelledNamed": "The session “{label}” is cancelled: nothing was done. Reopen the session first."
   }

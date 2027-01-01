@@ -59,7 +59,7 @@
   "outcome": {
     "title": "What will happen",
     "changed": "The dates have changed: read them again before you accept.",
-    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and no more dates will be added for {name}. The following dates of the shift will be added for you.",
+    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and {name}''s sign-up for every date ends. The following dates of the shift will be added for you.",
     "approval": "The handover will have to be approved before it happens; until then, nothing changes.",
     "now": "The handover happens as soon as you accept.",
     "accept": "Accept",

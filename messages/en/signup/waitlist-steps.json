@@ -1,5 +1,5 @@
 {
-  "notConfirmed": "You are not signed up yet: the shift is full.",
+  "notConfirmed": "Your sign-up is not confirmed yet: the shift is full.",
   "order": "First come, first served: the first person on the waiting list is the first to be told.",
   "offer": "As soon as a place opens up, you get an email with a link to take it. You have {hours} hours from that email, and never past the start of the shift.",
   "accept": "To accept, click the link in that email (or “Take the place” on your “My sign-ups” page), then the “Take the place” button on the page that opens: the place is yours, and you get a confirmation.",

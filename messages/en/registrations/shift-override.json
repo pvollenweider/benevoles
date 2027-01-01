@@ -28,9 +28,9 @@
     }
   },
   "chosen": {
-    "full": "{count} of the chosen shifts are full.",
-    "closed": "{count} of the chosen shifts are closed.",
-    "both": "{count} of the chosen shifts are full or closed."
+    "full": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} full.",
+    "closed": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} closed.",
+    "both": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} full or closed."
   },
   "ask": {
     "manual_add": "Add {name} anyway?",
@@ -46,7 +46,7 @@
   },
   "refused": {
     "one": "{reason} Confirm to add anyway: nothing was added.",
-    "many": "{count} of the chosen shifts are full or closed. Confirm to add anyway: nothing was added.",
+    "many": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} full or closed. Confirm to add anyway: nothing was added.",
     "cancelled": "This shift is cancelled: nothing was done. Reopen the shift first.",
     "cancelledNamed": "The shift “{label}” is cancelled: nothing was done. Reopen the shift first."
   }

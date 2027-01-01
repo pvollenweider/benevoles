@@ -34,7 +34,7 @@
     "leadChanged": "The dates of your absence were changed by {team}: it is now {range}.",
     "cancelled": "{count, plural, =0 {You had no sign-up to cancel on these dates.} one {This sign-up was cancelled:} other {These # sign-ups were cancelled:}}",
     "kept": "{count, plural, one {This one stays, it is too late to cancel it.} other {These ones stay, it is too late to cancel them.}} If you can't come, tell {team}:",
-    "series": "While you're away, shifts you come to on every date don't add any new date; they start again by themselves afterwards.",
+    "series": "While you're away, your sign-ups for every date of a shift get no new dates; they start again by themselves afterwards.",
     "page": "My sign-ups:",
     "wrong": "Something wrong? Reply to this email to tell {team}."
   },

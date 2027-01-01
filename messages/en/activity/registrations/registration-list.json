@@ -10,10 +10,10 @@
     "allShifts": "All sessions"
   },
   "write": {
-    "shift": "Write to this session",
-    "poste": "Write to this activity",
+    "shift": "Write to the people in this session",
+    "poste": "Write to the people in this activity",
     "all": "Write to participants",
-    "others": "Write to the “Other activities”"
+    "others": "Write to the people in “Other activities”"
   },
   "whoIsFree": "See who is available for this session",
   "table": {

@@ -89,7 +89,7 @@
     "draft": "They are only sent while the event is published.",
     "everyone": "Each volunteer signed up receives these emails without you doing anything. Someone signed up for several shifts on the same day receives one email per reminder, listing all their shifts that day.",
     "noShift": {
-      "title": "No automatic reminder to come",
+      "title": "No upcoming automatic reminder",
       "note": "No shift of this event starts later: no more automatic reminders will be sent."
     },
     "eventOff": {
@@ -133,6 +133,6 @@
     "no-enabled-rule": "All this event's reminders are turned off: no email will be sent.",
     "no-rules": "This event uses the usual times: choose its own times to see the next reminder.",
     "no-upcoming-reminder": "Nothing to send for now: no upcoming shift can still receive these reminders.",
-    "none": "No reminder to come."
+    "none": "No upcoming reminder."
   }
 }

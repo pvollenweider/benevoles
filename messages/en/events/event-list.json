@@ -27,12 +27,12 @@
   "toArchive": {
     "title": "Finished events to archive",
     "info": "Info",
-    "count": "{count} events",
+    "count": "{count, plural, one {# event} other {# events}}",
     "why": "Over for more than {days} days and still published."
   },
   "archive": {
     "failed": "Could not archive: {titles}. Try again.",
-    "open": "Archive them…<span>: {count} finished events</span>",
+    "open": "Archive them…<span>: {count, plural, one {# finished event} other {# finished events}}</span>",
     "question": "Archive these finished events?",
     "what": "The public will no longer see them. You can still look at the sign-ups, and unarchive them whenever you want.",
     "events": "Events to archive",

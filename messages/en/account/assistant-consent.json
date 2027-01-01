@@ -17,7 +17,7 @@
   "actsAs": "It will act on your behalf, {name}.",
   "canDo": "What it will be able to do",
   "already": "(already allowed)",
-  "alreadyText": "What is marked “already allowed” was given to it before: it keeps it. To take it away, first click “Remove access” in the AI assistant settings (link below), then allow it again.",
+  "alreadyText": "What is marked “already allowed” was given before, and the assistant keeps it. To take it back, first click “Remove access” in the AI assistant settings (link below), then allow the assistant again.",
   "withheld": "It also asked for the volunteers' contact details or answers: your organisation does not allow them, so it will not get them.",
   "cannot": "It will not be able to send or delete anything, or change your settings.",
   "provider": "What the assistant reads goes to that assistant's provider. Allow only an assistant your organisation has chosen to use.",

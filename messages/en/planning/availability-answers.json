@@ -10,7 +10,7 @@
     "overlap_night": "Two times overlap: {firstDay} {first}, and {secondDay} {second}. Shorten one of them."
   },
   "submission": {
-    "time": "One of the times is not valid: it must be between 0:00 and 23:59.",
+    "time": "One of the times is not valid: it must be between 00:00 and 23:59.",
     "tooManyRanges": "At most {max} times per date.",
     "noDate": "At least one date is needed.",
     "tooManyDates": "At most {max} dates.",

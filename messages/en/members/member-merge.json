@@ -72,7 +72,7 @@
     "title": "Points to check",
     "overlap": "The shifts “{first}” and “{second}” now overlap for this person. Check this after the merge.",
     "roleLimit": "The role “{roleName}” goes over its limit ({count} shifts for a limit of {limit}). Check this after the merge.",
-    "minAge": "The shift “{shiftLabel}” asks for a minimum age of {minAge}. Check this after the merge.",
+    "minAge": "The shift “{shiftLabel}” has a minimum age of {minAge} years. Check this after the merge.",
     "reservedTag": "The shift “{shiftLabel}” is reserved for members with a particular tag, which this record does not have after the merge. Check this after the merge.",
     "reservedAnswer": "The shift “{shiftLabel}” is reserved for one answer to a question, which this record does not have after the merge. Check this after the merge.",
     "keepAnswer": "Keep the current answer",

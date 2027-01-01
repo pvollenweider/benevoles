@@ -1,7 +1,7 @@
 {
   "views": {
     "open": {
-      "text": "You ticked “I can help out”. Could you help in this session?"
+      "text": "You ticked “I can step in”. Could you help in this session?"
     },
     "pending": {
       "tab": "You have already answered for this session",

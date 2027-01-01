@@ -29,7 +29,7 @@
     "failed": "Your request could not be saved. Try again in a moment.",
     "unknown": "This confirmation link is not valid. Make a new request from the sign-up page.",
     "expired": "This confirmation link has expired (24 hours). Make a new request from the sign-up page.",
-    "used": "This request is already confirmed. If you have not chosen your password yet, use the link in the welcome email, valid for 7 days. Once you have a password, “Forgotten password” on the sign-in page sends you a new one if you need it.",
+    "used": "This request is already confirmed. If you have not chosen your password yet, use the link in the welcome email, valid for 7 days. Once you have a password, “Forgotten password?” on the sign-in page lets you choose a new one if you need to.",
     "taken": "An account already exists with this address. Sign in, or use “Forgotten password”.",
     "tooMany": "Too many tries. Try again in an hour."
   },

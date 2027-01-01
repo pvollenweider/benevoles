@@ -22,7 +22,7 @@
     "button": "Check the board"
   },
   "open": "Add a need",
-  "openHint": "One more shift, right now, then the volunteers to tell.",
+  "openHint": "Add a shift right now, then choose which volunteers to tell.",
   "title": "Add a need",
   "step1": "Step 1 of 2: the need",
   "fields": {

@@ -3,7 +3,7 @@
     "open": {
       "tab": "A place to take",
       "title": "A place has opened up",
-      "text": "You ticked “I can help out”. Could you help on this shift?"
+      "text": "You ticked “I can step in”. Could you help on this shift?"
     },
     "active": {
       "tab": "This place is already yours",
@@ -56,7 +56,7 @@
     "stopped": {
       "tab": "You won't get these messages any more",
       "title": "You won't get these messages any more",
-      "text": "It's off for this event. Your sign-ups don't change. If you change your mind, tick “I can help out” again on your “My sign-ups” page."
+      "text": "It's off for this event. Your sign-ups don't change. If you change your mind, tick “I can step in” again on your “My sign-ups” page."
     }
   },
   "refusals": {

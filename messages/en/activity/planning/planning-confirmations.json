@@ -27,7 +27,7 @@
   "archiveSector": {
     "postes": "{count, plural, one {{count} activity moves to “Other activities”: it keeps its sessions and sign-ups.} other {{count} activities move to “Other activities”: they keep their sessions and sign-ups.}}",
     "undo": "You can restore the sector, but its activities do not go back to it by themselves.",
-    "unseen": "Participants see no change."
+    "unseen": "Nothing changes on the sign-up page."
   },
   "anotherProposal": {
     "lead": "{count, plural, one {If another arrangement is found, it replaces the unlocked proposed draft among these sessions. Otherwise, nothing changes.} other {If another arrangement is found, it replaces the {count} unlocked proposed drafts among these sessions. Otherwise, nothing changes.}}"

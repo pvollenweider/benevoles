@@ -44,7 +44,7 @@
     "none": "No assistant has access to the organisation.",
     "removed": "Access removed for {client}.",
     "removing": "Removing…",
-    "remove": "Remove the access<span> of {client} ({host}), allowed by {grantedBy}</span>",
+    "remove": "Remove access<span> given to {client} ({host}), allowed by {grantedBy}</span>",
     "used": "Allowed by {grantedBy} on {date}, last used on {used}.",
     "unused": "Allowed by {grantedBy} on {date}, not used yet."
   }

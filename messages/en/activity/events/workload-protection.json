@@ -45,7 +45,7 @@
     }
   },
   "filled": {
-    "offDay": "days without a session: rule applied, {days} day out of {window} service days"
+    "offDay": "days without a session: rule applied, {days, plural, one {# day} other {# days}} out of {window} service days"
   },
   "summaryLines": {
     "continuous": "Nobody does more than {duration} of sessions in a row without a break of at least {breakTime}.",
@@ -65,7 +65,7 @@
   },
   "example": {
     "tooLong": "According to the event's dates when the page was loaded, it has {days} service {days, plural, one {day} other {days}} ({days, plural, =1 {{from}} other {from {from} to {until}}}): a period of {period} days never fits in it, the rule would check nothing. Choose {days} days or fewer to require days without a session.",
-    "midnight": "A session that starts at 1:00 counts in the day that starts at midnight, not in the day before.",
+    "midnight": "A session that starts at 01:00 counts in the day that starts at midnight, not in the day before.",
     "night": "A session that starts at {night} counts in the service day before: the wait since an evening session is a wait, not a rest.",
     "rest": "Between a session that ends before {hour} and a session that starts at {hour} or later, the rest between two days is what counts."
   },
