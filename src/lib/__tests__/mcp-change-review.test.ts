@@ -85,6 +85,24 @@ describe("a new event (lot 5b)", () => {
   })
 })
 
+describe("what the assistant wrote", () => {
+  it("is shown as written, braces, quotes and angle brackets included", () => {
+    const odd = `L'{été} "<b>'{x}'</b>"`
+    const r = proposalReview(t, [
+      { op: "create_shift", roleName: odd, label: odd, date: "2026-12-19", startTime: "10:00", endTime: "12:00", capacity: 2, instructions: odd },
+      { op: "update_shift", shiftId: "sh-1", set: { instructions: odd } },
+      { op: "create_question", ref: "q", label: odd, type: "single", options: ["{a}", "<b>", "c"] },
+      { op: "create_question", label: "Suite", type: "text", parentRef: "q", showIfValues: ["{a}", "<b>"] },
+    ] as Parameters<typeof proposalReview>[1], [{ ...shift, roleName: odd }], [], {})
+    expect(r.created[0].options).toEqual([`consignes : ${odd}`])
+    expect(r.edited[0].heading).toBe(`${odd} · Service du soir, samedi 19 décembre, 17:00–21:00`)
+    expect(r.edited[0].changes).toEqual([{ field: "Consignes", from: "aucune", to: odd }])
+    expect(r.questions[0]).toEqual({ label: odd, details: ["Choix unique", "facultative", "choix : {a}, <b>, c"] })
+    expect(r.questions[1].details).toEqual(["Texte court", "facultative", `seulement si « {a} » ou « <b> » à « ${odd} »`])
+    expect(proposalSummary(t, { eventCreated: { title: odd, startDate: "2027-07-03", endDate: "2027-07-03" }, sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 0, shiftsEdited: 0, rescheduledWithPeople: [] })).toBe(`Nouvel événement « ${odd} ».`)
+  })
+})
+
 describe("for an « Activité »", () => {
   const operations = [
     { op: "create_shift", roleName: "Yoga", label: "x", date: "2026-12-19", startTime: "10:00", endTime: "12:00", capacity: 2 },
