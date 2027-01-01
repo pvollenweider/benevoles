@@ -27,7 +27,7 @@ let event: PublicEvent
 let openBefore: string[] = []
 
 async function ownerPage(browser: Browser): Promise<Page> {
-  const page = await browser.newPage()
+  const page = await (await browser.newContext({ locale: "fr-CH" })).newPage()
   await page.goto("/admin/login")
   await page.getByLabel("Email").fill(ORG_ADMIN_EMAIL)
   await page.getByLabel("Mot de passe").fill(ORG_ADMIN_PASSWORD)
@@ -104,7 +104,8 @@ test.describe("a browser set to English", () => {
     await page.getByRole("button", { name: "Confirm my sign-up" }).click()
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign-up request received")
     const mail = await waitForMessage(`to:"${email}"`)
-    const text = await getMessageText(mail.ID)
+    // Without the addresses, which are in French.
+    const text = (await getMessageText(mail.ID)).replace(/https?:\S+/g, "")
     expect(text).toContain("Alice")
     expect(text).not.toMatch(/inscription|créneau|bénévole|Bonjour/)
   })
