@@ -45,6 +45,7 @@ const NEVER_SHOWN: Record<string, string> = {
 
 /** The same on the organisers' screens of one event, domain by domain as they get their words (#1981). */
 const ORGANISER_NEVER_SHOWN: Record<string, string> = {
+  "messageVariables.audiences.": "the message library, in the settings: common to all events",
   "places.": "places of the missions, for the workload limits, hidden for an activity",
   "shiftEditor.place.": "places of the missions, hidden for an activity",
   "shiftEditor.options.mealHint": "« Repas sur le pouce », hidden for an activity",

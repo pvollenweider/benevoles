@@ -24,5 +24,11 @@
     "after": "Après",
     "series": "Activités régulières",
     "other": "Autres"
+  },
+  "audiences": {
+    "event": "Tous les bénévoles inscrits",
+    "role": "Les bénévoles d'un poste",
+    "shift": "Les bénévoles d'un créneau",
+    "invited_without_shift": "Les invités sans créneau confirmé"
   }
 }

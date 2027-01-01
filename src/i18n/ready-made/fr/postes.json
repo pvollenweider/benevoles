@@ -1,0 +1,330 @@
+{
+  "examples": [
+    "Buvette",
+    "Accueil",
+    "Caisse",
+    "Billetterie",
+    "Bar",
+    "Montage",
+    "Démontage & rangement",
+    "Installation",
+    "Rangement",
+    "Cuisine",
+    "Sécurité",
+    "Premiers secours",
+    "Parking",
+    "Ravitaillement",
+    "Signaleurs",
+    "Animation enfants",
+    "Maquillage",
+    "Plonge",
+    "Stand",
+    "Transport",
+    "Photos"
+  ],
+  "families": {
+    "accueil": {
+      "keywords": [
+        "accueil",
+        "acceuil",
+        "acueil",
+        "info",
+        "billetterie",
+        "billet",
+        "caisse",
+        "inscription",
+        "enregistrement",
+        "ticket",
+        "jeton",
+        "controle",
+        "guichet",
+        "permanence",
+        "pointage"
+      ],
+      "weakKeywords": [
+        "reception",
+        "entree"
+      ]
+    },
+    "boissons": {
+      "keywords": [
+        "buvette",
+        "bar",
+        "barman",
+        "barmaid",
+        "boisson",
+        "vin",
+        "vin chaud",
+        "cafe",
+        "comptoir",
+        "biere",
+        "soda",
+        "jus",
+        "the",
+        "limonade",
+        "sirop",
+        "cocktail",
+        "aperitif",
+        "champagne",
+        "cidre"
+      ],
+      "weakKeywords": []
+    },
+    "restauration": {
+      "keywords": [
+        "cuisine",
+        "cuisinier",
+        "restauration",
+        "resto",
+        "repas",
+        "grill",
+        "barbecue",
+        "frites",
+        "crepe",
+        "galette",
+        "gateau",
+        "patisserie",
+        "snack",
+        "sandwich",
+        "soupe",
+        "cantine",
+        "burger",
+        "hamburger",
+        "pizza",
+        "dessert",
+        "boulangerie",
+        "traiteur",
+        "food truck",
+        "friterie",
+        "cuisson",
+        "precuisson",
+        "gaufre",
+        "cookie",
+        "pop corn",
+        "popcorn",
+        "collation",
+        "gouter",
+        "tartiflette",
+        "hot dog",
+        "pates",
+        "churros",
+        "barbe a papa",
+        "sucre sale",
+        "gourmandise",
+        "friandise",
+        "bonbon"
+      ],
+      "weakKeywords": [
+        "service"
+      ]
+    },
+    "installation": {
+      "keywords": [
+        "montage",
+        "installation",
+        "mise en place",
+        "decoration",
+        "balisage",
+        "construction",
+        "amenagement",
+        "chapiteau",
+        "barnum",
+        "marquage",
+        "signaletique"
+      ],
+      "weakKeywords": [
+        "preparation"
+      ]
+    },
+    "demontage": {
+      "keywords": [
+        "demontage",
+        "desinstallation",
+        "rangement",
+        "nettoyage",
+        "menage",
+        "plonge",
+        "vaisselle",
+        "poubelle",
+        "debarrassage",
+        "proprete",
+        "balayage",
+        "dechet",
+        "recyclage"
+      ],
+      "weakKeywords": []
+    },
+    "securite": {
+      "keywords": [
+        "securite",
+        "secu",
+        "surete",
+        "surveillance",
+        "gardiennage",
+        "parking",
+        "circulation",
+        "controle des acces",
+        "controle d acces",
+        "service d ordre",
+        "service de securite",
+        "vigile",
+        "filtrage",
+        "rondier"
+      ],
+      "weakKeywords": []
+    },
+    "secours": {
+      "keywords": [
+        "secours",
+        "premiers secours",
+        "premier secours",
+        "premiers soins",
+        "premier soin",
+        "infirmerie",
+        "soin",
+        "soins",
+        "poste de secours",
+        "service de secours",
+        "secouriste",
+        "secourisme",
+        "samu",
+        "ambulance",
+        "urgence",
+        "croix rouge"
+      ],
+      "weakKeywords": []
+    },
+    "course": {
+      "keywords": [
+        "ravitaillement",
+        "ravaitaillement",
+        "signaleur",
+        "dossard",
+        "chrono",
+        "chronometrage",
+        "arrivee",
+        "parcours",
+        "juge",
+        "greffe",
+        "greffier",
+        "course",
+        "sport",
+        "marathon",
+        "trail",
+        "cyclisme",
+        "cycliste",
+        "echauffement",
+        "podium",
+        "recompense",
+        "classement",
+        "ligne d arrivee"
+      ],
+      "weakKeywords": []
+    },
+    "animation": {
+      "keywords": [
+        "animation",
+        "animateur",
+        "animatrice",
+        "enfant",
+        "maquillage",
+        "atelier",
+        "jeu",
+        "jeux",
+        "structure gonflable",
+        "chateau gonflable",
+        "loge",
+        "clown",
+        "conte",
+        "ludotheque",
+        "garde d enfants",
+        "espace enfants",
+        "initiation",
+        "loisirs creatifs",
+        "mascotte",
+        "pere noel",
+        "mere noel",
+        "lutin",
+        "parade"
+      ],
+      "weakKeywords": []
+    },
+    "vente": {
+      "keywords": [
+        "vente",
+        "vendeur",
+        "vendeuse",
+        "boutique",
+        "tombola",
+        "emballage",
+        "paquet cadeau",
+        "brocante",
+        "braderie",
+        "foire",
+        "marche",
+        "souvenir",
+        "loterie",
+        "lotterie",
+        "cadeau",
+        "merchandising",
+        "merch"
+      ],
+      "weakKeywords": [
+        "stand"
+      ]
+    },
+    "logistique": {
+      "keywords": [
+        "transport",
+        "logistique",
+        "chargement",
+        "dechargement",
+        "livraison",
+        "courses",
+        "chauffeur",
+        "navette",
+        "camion",
+        "manutention",
+        "materiel",
+        "stock",
+        "approvisionnement",
+        "vehicule",
+        "bus",
+        "conduite",
+        "ramassage",
+        "mise en rayon",
+        "etiquetage",
+        "packaging",
+        "intendance"
+      ],
+      "weakKeywords": [
+        "distribution"
+      ]
+    },
+    "image": {
+      "keywords": [
+        "photo",
+        "video",
+        "son",
+        "sono",
+        "sonorisation",
+        "musique",
+        "musicien",
+        "reportage",
+        "communication",
+        "audiovisuel",
+        "lumiere",
+        "eclairage",
+        "regie",
+        "regisseur",
+        "micro",
+        "media",
+        "photographe",
+        "videaste",
+        "cadreur",
+        "ingenieur du son"
+      ],
+      "weakKeywords": []
+    }
+  }
+}

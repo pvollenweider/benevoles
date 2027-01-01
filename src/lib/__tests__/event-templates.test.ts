@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import { EVENT_TEMPLATES, findTemplate, templateRhythm, templateShiftCount, templateSummary, templateToEvent } from "../event-templates"
 import { isValidClock } from "../shift-time"
@@ -86,6 +87,6 @@ describe("templateSummary", () => {
     expect(draft.recurrences[3].shifts.map((s) => s.date)).not.toContain("2027-07-14")
     expect(templateShiftCount(epicerie)).toBe(0)
     expect(templateShiftCount(epicerie, "2026-09-01")).toBe(104 + 52 + 52 + 52)
-    expect(templateRhythm(findTemplate("repair")!)[0]).toBe("Accueil : un samedi sur deux, de 13:30 à 17:30, 1 personne")
+    expect(templateRhythm(textsOf("newEvent"), findTemplate("repair")!)[0]).toBe("Accueil : un samedi sur deux, de 13:30 à 17:30, 1 personne")
   })
 })

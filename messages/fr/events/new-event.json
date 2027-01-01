@@ -44,6 +44,7 @@
     "year": "Un an à partir de cette date ; la période se modifie ensuite avec l'événement.",
     "weeks": "{count} semaines à partir de cette date ; la période se modifie ensuite avec l'événement.",
     "firstDayMissing": "Champ obligatoire manquant : premier jour.",
-    "dateMissing": "Champ obligatoire manquant : date."
+    "dateMissing": "Champ obligatoire manquant : date.",
+    "rhythm": "{role} : {days}, de {start} à {end}, {count, plural, one {{count} personne} other {{count} personnes}}"
   }
 }

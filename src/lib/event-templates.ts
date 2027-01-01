@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
+import words from "@/i18n/ready-made/fr/event-templates.json"
 import { addDays } from "./shift-series"
 import { describeWeekdays, generateRecurrence, recurrenceProblem, type HolidayCalendar, type Weekday } from "./shift-recurrence"
 import { toMin, toMinEnd } from "./gantt-utils"
 
 /**
  * Event templates (#395): a pre-filled draft (days, roles, shifts) the organizer then edits.
- * Nothing more than that: no template system, the list lives here.
+ * Nothing more than that: no template system, the list lives here and its
+ * words in src/i18n/ready-made, one file per language.
  */
 
 export type TemplateShift = {
@@ -55,78 +58,70 @@ export type EventTemplate = {
  */
 export const RECURRING_TEMPLATE_DAYS = 364
 
+const { roles } = words
+
 const span = (roleName: string, day: number, slots: [string, string][], capacity: number, label?: string): TemplateShift[] =>
   slots.map(([startTime, endTime]) => ({ roleName, label, day, startTime, endTime, capacity }))
 
 export const EVENT_TEMPLATES: EventTemplate[] = [
   {
     id: "festival",
-    name: "Festival sur plusieurs jours",
-    description: "Trois soirées : billetterie, buvette et accueil chaque soir, montage le premier jour, démontage le dernier.",
-    defaultTitle: "Festival",
+    ...words.templates.festival,
     days: 3,
     shifts: [
-      ...span("Montage", 0, [["09:00", "13:00"], ["13:00", "17:00"]], 6),
+      ...span(roles.setup, 0, [["09:00", "13:00"], ["13:00", "17:00"]], 6),
       ...[0, 1, 2].flatMap((day) => [
-        ...span("Billetterie", day, [["17:00", "21:00"], ["21:00", "01:00"]], 3),
-        ...span("Buvette", day, [["18:00", "22:00"], ["22:00", "02:00"]], 4),
-        ...span("Accueil & info", day, [["17:00", "21:00"]], 2),
+        ...span(roles.tickets, day, [["17:00", "21:00"], ["21:00", "01:00"]], 3),
+        ...span(roles.refreshments, day, [["18:00", "22:00"], ["22:00", "02:00"]], 4),
+        ...span(roles.info, day, [["17:00", "21:00"]], 2),
       ]),
-      ...span("Démontage", 2, [["23:00", "02:00"]], 6),
+      ...span(roles.takedown, 2, [["23:00", "02:00"]], 6),
     ],
   },
   {
     id: "buvette",
-    name: "Buvette",
-    description: "Une journée : mise en place, bar et caisse par créneaux de trois heures, rangement.",
-    defaultTitle: "Buvette",
+    ...words.templates.buvette,
     days: 1,
     shifts: [
-      ...span("Mise en place", 0, [["08:00", "10:00"]], 3),
-      ...span("Bar", 0, [["10:00", "13:00"], ["13:00", "16:00"], ["16:00", "19:00"], ["19:00", "22:00"]], 3),
-      ...span("Caisse", 0, [["10:00", "13:00"], ["13:00", "16:00"], ["16:00", "19:00"], ["19:00", "22:00"]], 1),
-      ...span("Rangement", 0, [["22:00", "23:30"]], 3),
+      ...span(roles.preparation, 0, [["08:00", "10:00"]], 3),
+      ...span(roles.bar, 0, [["10:00", "13:00"], ["13:00", "16:00"], ["16:00", "19:00"], ["19:00", "22:00"]], 3),
+      ...span(roles.till, 0, [["10:00", "13:00"], ["13:00", "16:00"], ["16:00", "19:00"], ["19:00", "22:00"]], 1),
+      ...span(roles.tidying, 0, [["22:00", "23:30"]], 3),
     ],
   },
   {
     id: "sport",
-    name: "Manifestation sportive",
-    description: "Une matinée de course : dossards, signaleurs sur le parcours, ravitaillement, arrivée et rangement.",
-    defaultTitle: "Course populaire",
+    ...words.templates.sport,
     days: 1,
     shifts: [
-      ...span("Inscriptions & dossards", 0, [["07:00", "10:00"]], 4),
-      ...span("Signaleurs de parcours", 0, [["08:30", "12:30"]], 8),
-      ...span("Ravitaillement", 0, [["09:00", "13:00"]], 6),
-      ...span("Arrivée & résultats", 0, [["10:00", "14:00"]], 3),
-      ...span("Rangement", 0, [["13:00", "15:00"]], 4),
+      ...span(roles.bibs, 0, [["07:00", "10:00"]], 4),
+      ...span(roles.marshals, 0, [["08:30", "12:30"]], 8),
+      ...span(roles.supplies, 0, [["09:00", "13:00"]], 6),
+      ...span(roles.finish, 0, [["10:00", "14:00"]], 3),
+      ...span(roles.tidying, 0, [["13:00", "15:00"]], 4),
     ],
   },
   {
     id: "fete",
-    name: "Fête de village",
-    description: "Deux jours : montage, buvette et grillades le samedi soir, buvette et animation le dimanche, démontage.",
-    defaultTitle: "Fête de village",
+    ...words.templates.fete,
     days: 2,
     shifts: [
-      ...span("Montage", 0, [["09:00", "12:00"]], 6),
-      ...span("Buvette", 0, [["17:00", "20:00"], ["20:00", "23:00"], ["23:00", "02:00"]], 4),
-      ...span("Grillades", 0, [["18:00", "22:00"]], 3),
-      ...span("Buvette", 1, [["11:00", "14:00"], ["14:00", "17:00"], ["17:00", "20:00"]], 4),
-      ...span("Animation enfants", 1, [["14:00", "17:00"]], 3),
-      ...span("Démontage", 1, [["20:00", "22:00"]], 6),
+      ...span(roles.setup, 0, [["09:00", "12:00"]], 6),
+      ...span(roles.refreshments, 0, [["17:00", "20:00"], ["20:00", "23:00"], ["23:00", "02:00"]], 4),
+      ...span(roles.grill, 0, [["18:00", "22:00"]], 3),
+      ...span(roles.refreshments, 1, [["11:00", "14:00"], ["14:00", "17:00"], ["17:00", "20:00"]], 4),
+      ...span(roles.children, 1, [["14:00", "17:00"]], 3),
+      ...span(roles.takedown, 1, [["20:00", "22:00"]], 6),
     ],
   },
   {
     id: "chantier",
-    name: "Montage, exploitation, démontage",
-    description: "Trois jours : une équipe de montage, l'exploitation par créneaux de quatre heures, une équipe de démontage.",
-    defaultTitle: "Événement",
+    ...words.templates.chantier,
     days: 3,
     shifts: [
-      ...span("Montage", 0, [["08:00", "12:00"], ["13:00", "17:00"]], 8),
-      ...span("Exploitation", 1, [["09:00", "13:00"], ["13:00", "17:00"], ["17:00", "21:00"]], 4),
-      ...span("Démontage", 2, [["08:00", "12:00"], ["13:00", "16:00"]], 8),
+      ...span(roles.setup, 0, [["08:00", "12:00"], ["13:00", "17:00"]], 8),
+      ...span(roles.running, 1, [["09:00", "13:00"], ["13:00", "17:00"], ["17:00", "21:00"]], 4),
+      ...span(roles.takedown, 2, [["08:00", "12:00"], ["13:00", "16:00"]], 8),
     ],
   },
 ]
@@ -135,50 +130,42 @@ export const EVENT_TEMPLATES: EventTemplate[] = [
 EVENT_TEMPLATES.push(
   {
     id: "epicerie",
-    name: "Épicerie participative",
-    description: "Une épicerie tenue par ses membres : caisse et accueil le mardi et le jeudi soir et le samedi matin, mise en rayon le samedi, réception des livraisons le mercredi.",
-    defaultTitle: "Épicerie participative",
+    ...words.templates.epicerie,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [
-      { roleName: "Caisse et accueil", weekdays: [2, 4], startTime: "17:00", endTime: "19:30", capacity: 2 },
-      { roleName: "Caisse et accueil", weekdays: [6], startTime: "09:00", endTime: "12:00", capacity: 2 },
-      { roleName: "Mise en rayon", weekdays: [6], startTime: "08:00", endTime: "09:00", capacity: 2 },
-      { roleName: "Réception des livraisons", weekdays: [3], startTime: "18:00", endTime: "19:30", capacity: 2 },
+      { roleName: roles.tillAndWelcome, weekdays: [2, 4], startTime: "17:00", endTime: "19:30", capacity: 2 },
+      { roleName: roles.tillAndWelcome, weekdays: [6], startTime: "09:00", endTime: "12:00", capacity: 2 },
+      { roleName: roles.shelves, weekdays: [6], startTime: "08:00", endTime: "09:00", capacity: 2 },
+      { roleName: roles.deliveries, weekdays: [3], startTime: "18:00", endTime: "19:30", capacity: 2 },
     ],
   },
   {
     id: "distribution",
-    name: "Distribution alimentaire",
-    description: "Chaque semaine : le tri des denrées le vendredi après-midi, le transport et la distribution le samedi matin.",
-    defaultTitle: "Distribution alimentaire",
+    ...words.templates.distribution,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [
-      { roleName: "Tri des denrées", weekdays: [5], startTime: "14:00", endTime: "17:00", capacity: 4 },
-      { roleName: "Transport", label: "Chauffeur", weekdays: [6], startTime: "08:00", endTime: "09:00", capacity: 1 },
-      { roleName: "Distribution", weekdays: [6], startTime: "09:00", endTime: "12:00", capacity: 6 },
+      { roleName: roles.sorting, weekdays: [5], startTime: "14:00", endTime: "17:00", capacity: 4 },
+      { roleName: roles.transport, label: roles.driver, weekdays: [6], startTime: "08:00", endTime: "09:00", capacity: 1 },
+      { roleName: roles.distribution, weekdays: [6], startTime: "09:00", endTime: "12:00", capacity: 6 },
     ],
   },
   {
     id: "permanence",
-    name: "Permanence d'accueil",
-    description: "Un accueil ouvert le lundi, le mercredi et le vendredi après-midi, deux personnes à chaque fois.",
-    defaultTitle: "Permanence d'accueil",
+    ...words.templates.permanence,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
-    recurrences: [{ roleName: "Accueil", weekdays: [1, 3, 5], startTime: "14:00", endTime: "17:00", capacity: 2 }],
+    recurrences: [{ roleName: roles.welcome, weekdays: [1, 3, 5], startTime: "14:00", endTime: "17:00", capacity: 2 }],
   },
   {
     id: "repair",
-    name: "Repair café",
-    description: "Un samedi sur deux : l'accueil des visiteurs et les réparateurs, de 14 h à 17 h.",
-    defaultTitle: "Repair café",
+    ...words.templates.repair,
     days: RECURRING_TEMPLATE_DAYS,
     shifts: [],
     recurrences: [
-      { roleName: "Accueil", weekdays: [6], everyWeeks: 2, startTime: "13:30", endTime: "17:30", capacity: 1 },
-      { roleName: "Réparation", weekdays: [6], everyWeeks: 2, startTime: "14:00", endTime: "17:00", capacity: 4 },
+      { roleName: roles.welcome, weekdays: [6], everyWeeks: 2, startTime: "13:30", endTime: "17:30", capacity: 1 },
+      { roleName: roles.repair, weekdays: [6], everyWeeks: 2, startTime: "14:00", endTime: "17:00", capacity: 4 },
     ],
   },
 )
@@ -252,14 +239,9 @@ export function templateToEvent(template: EventTemplate, input: { title: string;
   }
 }
 
-/** « de 14:00 à 18:00 »: an en dash range is often read « 14 heures 18 heures ». */
-function timeRange(startTime: string, endTime: string): string {
-  return `de ${startTime} à ${endTime}`
-}
-
 /** « Caisse et accueil : chaque mardi et jeudi, de 17:00 à 19:30, 2 personnes » for a recurring template (#866). */
-export function templateRhythm(template: EventTemplate): string[] {
-  return (template.recurrences ?? []).map((r) => `${r.label ?? r.roleName} : ${describeWeekdays(r.weekdays, r.everyWeeks ?? 1)}, ${timeRange(r.startTime, r.endTime)}, ${r.capacity} personne${r.capacity > 1 ? "s" : ""}`)
+export function templateRhythm(t: ReturnType<typeof useTranslations<"newEvent">>, template: EventTemplate): string[] {
+  return (template.recurrences ?? []).map((r) => t("draft.rhythm", { role: r.label ?? r.roleName, days: describeWeekdays(r.weekdays, r.everyWeeks ?? 1), start: r.startTime, end: r.endTime, count: r.capacity }))
 }
 
 /** Shifts a template creates; for a recurring one, from its start date (holidays not counted). */

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import postes from "@/i18n/ready-made/fr/postes.json"
 import { posteCategory } from "./poste-categories"
 
 /**
@@ -8,29 +9,7 @@ import { posteCategory } from "./poste-categories"
  * from organisations, at least one per family of `poste-categories.ts`; the family gives their
  * default colour even when they are not in this list.
  */
-export const KNOWN_ROLES = [
-  "Buvette",
-  "Accueil",
-  "Caisse",
-  "Billetterie",
-  "Bar",
-  "Montage",
-  "Démontage & rangement",
-  "Installation",
-  "Rangement",
-  "Cuisine",
-  "Sécurité",
-  "Premiers secours",
-  "Parking",
-  "Ravitaillement",
-  "Signaleurs",
-  "Animation enfants",
-  "Maquillage",
-  "Plonge",
-  "Stand",
-  "Transport",
-  "Photos",
-]
+export const KNOWN_ROLES: readonly string[] = postes.examples
 
 // ── Curated color picker (#219) ───────────────────────────────────────────────
 // Every option here reuses a bar/accent pair already defined below — all already checked for

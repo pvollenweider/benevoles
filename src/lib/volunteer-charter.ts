@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import convention from "@/i18n/ready-made/fr/convention.json"
 import { volunteeringOnly } from "./event-kind"
 
 // Imported by a client component (OrgCharterForm): no Prisma, no Node built-ins here.
@@ -12,10 +13,8 @@ import { volunteeringOnly } from "./event-kind"
  * says what the association provides and what to check, never who is liable by law, and names no
  * national scheme. Whether the volunteer's own accidents are covered depends on the policy.
  */
-export const INSURANCE_CLAUSE_WITH_ORG_RC =
-  "Notre assurance responsabilité civile couvre les dommages causés à d'autres personnes ou à leurs biens pendant les activités bénévoles. Elle ne couvre pas toujours les accidents dont tu serais toi-même victime\u00a0: vérifie que ta propre assurance les prend en charge, et pose-nous la question si tu as un doute."
-export const INSURANCE_CLAUSE_WITHOUT_ORG_RC =
-  "Nous ne fournissons pas d'assurance responsabilité civile pour ces activités. Avant de venir, vérifie que ta propre assurance couvre les dommages que tu pourrais causer à d'autres personnes ou à leurs biens, ainsi que tes propres accidents. Si tu as un doute, pose-nous la question."
+export const INSURANCE_CLAUSE_WITH_ORG_RC = convention.insurance.provided
+export const INSURANCE_CLAUSE_WITHOUT_ORG_RC = convention.insurance.notProvided
 
 /** The paragraphs of the formal default text (until 2026-12), kept verbatim. */
 export const FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC =
@@ -39,28 +38,7 @@ export function insuranceClause(hasOrgInsurance: boolean): string {
  * version of the convention at every renaming. No-break spaces keep « » and ! on their word's line.
  */
 function charterBody(closing: string): string {
-  return `Merci de proposer ton aide\u00a0!
-
-Voici sur quoi on se met d'accord entre toi et l'association qui organise l'événement («\u00a0nous\u00a0»).
-
-1. Ton engagement
-
-Tu donnes de ton temps librement, sans salaire.
-
-- Tu choisis tes créneaux selon tes disponibilités.
-- Si tu ne peux plus venir, tu nous préviens dès que possible.
-- Tu suis les consignes de sécurité.
-- Tu respectes toutes les personnes que tu rencontres, quels que soient leur origine, leur genre, leur orientation sexuelle ou leur identité.
-
-2. Notre engagement
-
-- Nous te donnons les informations et le matériel dont tu as besoin.
-- Nous veillons à ce que l'ambiance soit respectueuse et bienveillante.
-- Nous te remettons une attestation de bénévolat si tu la demandes.
-
-3. Les assurances
-
-${closing}`
+  return convention.body.join("\n").replace("{insurance}", () => closing)
 }
 
 /** The formal body used until 2026-12, only to recognise a saved default text. Never edit it. */

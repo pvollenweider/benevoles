@@ -55,11 +55,16 @@ describe("the public event page's client modules", () => {
     expect(zod).toEqual([])
   })
 
-  it("never imports a JSON file such as package.json, only a few labels of the catalogue (#648)", () => {
+  it("never imports a JSON file such as package.json, only a few labels of the catalogue (#648) and two small ready-made files", () => {
     const json = [...graph.packages.keys()].filter((spec) => spec.endsWith(".json"))
     const names = [...new Set(json.map((spec) => spec.replace(/^(\.\.\/)+/, "")))].sort()
-    expect(names).toEqual(["messages/fr/public/footer.json", "messages/fr/shared/shift-info.json"])
-    expect(names.reduce((bytes, name) => bytes + statSync(path.join(root, name)).size, 0)).toBeLessThan(2500)
+    const size = (files: string[]) => files.reduce((bytes, name) => bytes + statSync(path.join(root, name)).size, 0)
+    const labels = ["messages/fr/public/footer.json", "messages/fr/shared/shift-info.json"]
+    // The default convention, shown before signing up, and the words that give a poste its colour.
+    const readyMade = ["@/i18n/ready-made/fr/convention.json", "@/i18n/ready-made/fr/postes.json"]
+    expect(names).toEqual([...readyMade, ...labels])
+    expect(size(labels)).toBeLessThan(2500)
+    expect(size(readyMade.map((name) => name.replace("@/", "src/")))).toBeLessThan(9000)
   })
 
   it("never imports Prisma", () => {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import postes from "@/i18n/ready-made/fr/postes.json"
 import type { ColorKey } from "./roles"
 
 /**
@@ -30,152 +31,26 @@ import type { ColorKey } from "./roles"
  * Logistique (not Course et sport via « course »).
  */
 
-type PosteCategoryDefinition = {
-  key: string
-  label: string
-  colorKey: ColorKey
-  keywords: readonly string[]
-  /** Action words: only used when no strong keyword matches anywhere in the name. */
-  weakKeywords: readonly string[]
-}
+/** The words of each family are in src/i18n/ready-made, one file per language. */
+const FAMILIES = [
+  { key: "accueil", colorKey: "blue" },
+  { key: "boissons", colorKey: "amber" },
+  { key: "restauration", colorKey: "orange" },
+  { key: "installation", colorKey: "teal" },
+  { key: "demontage", colorKey: "stone" },
+  { key: "securite", colorKey: "yellow" },
+  { key: "secours", colorKey: "red" },
+  { key: "course", colorKey: "emerald" },
+  { key: "animation", colorKey: "pink" },
+  { key: "vente", colorKey: "rose" },
+  { key: "logistique", colorKey: "cyan" },
+  { key: "image", colorKey: "violet" },
+] as const satisfies readonly { key: keyof typeof postes.families; colorKey: ColorKey }[]
 
-export const POSTE_CATEGORIES = [
-  {
-    key: "accueil",
-    label: "Accueil et caisse",
-    colorKey: "blue",
-    keywords: [
-      "accueil", "acceuil", "acueil", "info", "billetterie", "billet", "caisse", "inscription",
-      "enregistrement", "ticket", "jeton", "controle", "guichet", "permanence", "pointage",
-    ],
-    weakKeywords: ["reception", "entree"],
-  },
-  {
-    key: "boissons",
-    label: "Boissons",
-    colorKey: "amber",
-    keywords: [
-      "buvette", "bar", "barman", "barmaid", "boisson", "vin", "vin chaud", "cafe", "comptoir",
-      "biere", "soda", "jus", "the", "limonade", "sirop", "cocktail", "aperitif", "champagne", "cidre",
-    ],
-    weakKeywords: [],
-  },
-  {
-    key: "restauration",
-    label: "Restauration",
-    colorKey: "orange",
-    keywords: [
-      "cuisine", "cuisinier", "restauration", "resto", "repas", "grill", "barbecue", "frites",
-      "crepe", "galette", "gateau", "patisserie", "snack", "sandwich", "soupe", "cantine",
-      "burger", "hamburger", "pizza", "dessert", "boulangerie", "traiteur", "food truck",
-      "friterie", "cuisson", "precuisson", "gaufre", "cookie", "pop corn", "popcorn", "collation",
-      "gouter", "tartiflette", "hot dog", "pates", "churros", "barbe a papa", "sucre sale",
-      "gourmandise", "friandise", "bonbon",
-    ],
-    weakKeywords: ["service"],
-  },
-  {
-    key: "installation",
-    label: "Installation",
-    colorKey: "teal",
-    keywords: [
-      "montage", "installation", "mise en place", "decoration", "balisage", "construction",
-      "amenagement", "chapiteau", "barnum", "marquage", "signaletique",
-    ],
-    weakKeywords: ["preparation"],
-  },
-  {
-    key: "demontage",
-    label: "Démontage et nettoyage",
-    colorKey: "stone",
-    keywords: [
-      "demontage", "desinstallation", "rangement", "nettoyage", "menage", "plonge", "vaisselle",
-      "poubelle", "debarrassage", "proprete", "balayage", "dechet", "recyclage",
-    ],
-    weakKeywords: [],
-  },
-  {
-    key: "securite",
-    label: "Sécurité",
-    colorKey: "yellow",
-    keywords: [
-      "securite", "secu", "surete", "surveillance", "gardiennage", "parking", "circulation",
-      "controle des acces", "controle d acces", "service d ordre", "service de securite", "vigile",
-      "filtrage", "rondier",
-    ],
-    weakKeywords: [],
-  },
-  {
-    key: "secours",
-    label: "Secours",
-    colorKey: "red",
-    keywords: [
-      "secours", "premiers secours", "premier secours", "premiers soins", "premier soin",
-      "infirmerie", "soin", "soins", "poste de secours", "service de secours", "secouriste",
-      "secourisme", "samu", "ambulance", "urgence", "croix rouge",
-    ],
-    weakKeywords: [],
-  },
-  {
-    key: "course",
-    label: "Course et sport",
-    colorKey: "emerald",
-    keywords: [
-      "ravitaillement", "ravaitaillement", "signaleur", "dossard", "chrono", "chronometrage",
-      "arrivee", "parcours", "juge", "greffe", "greffier", "course", "sport", "marathon", "trail",
-      "cyclisme", "cycliste", "echauffement", "podium", "recompense", "classement",
-      "ligne d arrivee",
-    ],
-    weakKeywords: [],
-  },
-  {
-    key: "animation",
-    label: "Animation et enfants",
-    colorKey: "pink",
-    keywords: [
-      "animation", "animateur", "animatrice", "enfant", "maquillage", "atelier", "jeu", "jeux",
-      "structure gonflable", "chateau gonflable", "loge", "clown", "conte", "ludotheque",
-      "garde d enfants", "espace enfants", "initiation", "loisirs creatifs", "mascotte",
-      "pere noel", "mere noel", "lutin", "parade",
-    ],
-    weakKeywords: [],
-  },
-  {
-    key: "vente",
-    label: "Vente et stands",
-    colorKey: "rose",
-    keywords: [
-      "vente", "vendeur", "vendeuse", "boutique", "tombola", "emballage", "paquet cadeau",
-      "brocante", "braderie", "foire", "marche", "souvenir", "loterie", "lotterie", "cadeau",
-      "merchandising", "merch",
-    ],
-    weakKeywords: ["stand"],
-  },
-  {
-    key: "logistique",
-    label: "Logistique",
-    colorKey: "cyan",
-    keywords: [
-      "transport", "logistique", "chargement", "dechargement", "livraison", "courses", "chauffeur",
-      "navette", "camion", "manutention", "materiel", "stock", "approvisionnement", "vehicule", "bus",
-      "conduite", "ramassage", "mise en rayon", "etiquetage", "packaging", "intendance",
-    ],
-    weakKeywords: ["distribution"],
-  },
-  {
-    key: "image",
-    label: "Image et son",
-    colorKey: "violet",
-    keywords: [
-      "photo", "video", "son", "sono", "sonorisation", "musique", "musicien", "reportage",
-      "communication", "audiovisuel", "lumiere", "eclairage", "regie", "regisseur", "micro", "media",
-      "photographe", "videaste", "cadreur", "ingenieur du son",
-    ],
-    weakKeywords: [],
-  },
-] as const satisfies readonly PosteCategoryDefinition[]
+/** `weakKeywords`: action words, only used when no strong keyword matches anywhere in the name. */
+export type PosteCategory = (typeof FAMILIES)[number] & { keywords: readonly string[]; weakKeywords: readonly string[] }
 
-export type PosteCategory = (typeof POSTE_CATEGORIES)[number]
+export const POSTE_CATEGORIES: readonly PosteCategory[] = FAMILIES.map((family) => ({ ...family, ...postes.families[family.key] }))
 
 type NameWord = { text: string; start: number }
 

@@ -1,0 +1,76 @@
+{
+  "templates": {
+    "festival": {
+      "name": "Festival sur plusieurs jours",
+      "description": "Trois soirées : billetterie, buvette et accueil chaque soir, montage le premier jour, démontage le dernier.",
+      "defaultTitle": "Festival"
+    },
+    "buvette": {
+      "name": "Buvette",
+      "description": "Une journée : mise en place, bar et caisse par créneaux de trois heures, rangement.",
+      "defaultTitle": "Buvette"
+    },
+    "sport": {
+      "name": "Manifestation sportive",
+      "description": "Une matinée de course : dossards, signaleurs sur le parcours, ravitaillement, arrivée et rangement.",
+      "defaultTitle": "Course populaire"
+    },
+    "fete": {
+      "name": "Fête de village",
+      "description": "Deux jours : montage, buvette et grillades le samedi soir, buvette et animation le dimanche, démontage.",
+      "defaultTitle": "Fête de village"
+    },
+    "chantier": {
+      "name": "Montage, exploitation, démontage",
+      "description": "Trois jours : une équipe de montage, l'exploitation par créneaux de quatre heures, une équipe de démontage.",
+      "defaultTitle": "Événement"
+    },
+    "epicerie": {
+      "name": "Épicerie participative",
+      "description": "Une épicerie tenue par ses membres : caisse et accueil le mardi et le jeudi soir et le samedi matin, mise en rayon le samedi, réception des livraisons le mercredi.",
+      "defaultTitle": "Épicerie participative"
+    },
+    "distribution": {
+      "name": "Distribution alimentaire",
+      "description": "Chaque semaine : le tri des denrées le vendredi après-midi, le transport et la distribution le samedi matin.",
+      "defaultTitle": "Distribution alimentaire"
+    },
+    "permanence": {
+      "name": "Permanence d'accueil",
+      "description": "Un accueil ouvert le lundi, le mercredi et le vendredi après-midi, deux personnes à chaque fois.",
+      "defaultTitle": "Permanence d'accueil"
+    },
+    "repair": {
+      "name": "Repair café",
+      "description": "Un samedi sur deux : l'accueil des visiteurs et les réparateurs, de 14 h à 17 h.",
+      "defaultTitle": "Repair café"
+    }
+  },
+  "roles": {
+    "setup": "Montage",
+    "tickets": "Billetterie",
+    "refreshments": "Buvette",
+    "info": "Accueil & info",
+    "takedown": "Démontage",
+    "preparation": "Mise en place",
+    "bar": "Bar",
+    "till": "Caisse",
+    "tidying": "Rangement",
+    "bibs": "Inscriptions & dossards",
+    "marshals": "Signaleurs de parcours",
+    "supplies": "Ravitaillement",
+    "finish": "Arrivée & résultats",
+    "grill": "Grillades",
+    "children": "Animation enfants",
+    "running": "Exploitation",
+    "tillAndWelcome": "Caisse et accueil",
+    "shelves": "Mise en rayon",
+    "deliveries": "Réception des livraisons",
+    "sorting": "Tri des denrées",
+    "transport": "Transport",
+    "driver": "Chauffeur",
+    "distribution": "Distribution",
+    "welcome": "Accueil",
+    "repair": "Réparation"
+  }
+}
