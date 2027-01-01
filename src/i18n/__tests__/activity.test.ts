@@ -59,6 +59,8 @@ const ORGANISER_NEVER_SHOWN: Record<string, string> = {
   "registrationList.bulk.": "« Hors bénévolat », hidden for an activity",
   "registrationList.actions.": "« Hors bénévolat », hidden for an activity",
   "registrationList.said.outside": "« Hors bénévolat », hidden for an activity",
+  "assistantAnswers.": "said to the assistant too, which has one vocabulary for every event",
+  "assistantReview.event.cancel": "the page of an event that does not exist yet",
   "attendanceExport.outside": "« Hors bénévolat », hidden for an activity",
   "printSheets.attendance.outside": "« Hors bénévolat », hidden for an activity",
   "documents.summary.value": "the estimated value of the volunteer hours, hidden for an activity",

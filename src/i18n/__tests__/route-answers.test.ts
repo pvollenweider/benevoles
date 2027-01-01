@@ -12,7 +12,7 @@ import { frenchAnswers } from "../answers"
 import { activityChanges, messagesFor, type Messages } from "../messages"
 
 // What the routes answer organisers, the operator and the people who sign up (#1981).
-const VIEWS = ["accountAnswers", "commonAnswers", "eventAnswers", "memberAnswers", "messageAnswers", "operatorAnswers", "planningAnswers", "registrationAnswers", "settingsAnswers", "volunteerAnswers"] as const satisfies readonly (keyof Messages)[]
+const VIEWS = ["accountAnswers", "assistantAnswers", "commonAnswers", "eventAnswers", "memberAnswers", "messageAnswers", "operatorAnswers", "planningAnswers", "registrationAnswers", "settingsAnswers", "volunteerAnswers"] as const satisfies readonly (keyof Messages)[]
 
 type Texts = { [key: string]: string | Texts }
 const flat = (texts: Texts, at = ""): [string, string][] =>

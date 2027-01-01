@@ -1,0 +1,75 @@
+{
+  "day": {
+    "range": "du {start} au {end}",
+    "moment": "{day} à {time}"
+  },
+  "hours": {
+    "same": "{start}–{end}",
+    "nextDay": "{start}–{end} (jusqu'au lendemain)",
+    "when": "{day}, {hours}",
+    "shift": "{shift}, {day}, {hours}"
+  },
+  "yes": "oui",
+  "no": "non",
+  "event": {
+    "location": "Lieu",
+    "description": "Description",
+    "instructions": "Informations pratiques",
+    "opens": "Ouverture des inscriptions",
+    "closes": "Fermeture des inscriptions",
+    "phone": "Téléphone obligatoire",
+    "cancel": "Annulation par le bénévole",
+    "cancelDays": "{count, plural, one {jusqu'à {count} jour avant le créneau} other {jusqu'à {count} jours avant le créneau}}",
+    "cancelHours": "{count, plural, one {jusqu'à {count} heure avant le créneau} other {jusqu'à {count} heures avant le créneau}}",
+    "cancelDaysAndHours": "jusqu'à {days, plural, one {{days} jour} other {{days} jours}} et {hours, plural, one {{hours} heure} other {{hours} heures}} avant le créneau"
+  },
+  "shift": {
+    "label": "Libellé",
+    "capacity": "Places",
+    "minVolunteers": "Minimum",
+    "waitlistEnabled": "Liste d'attente",
+    "requiresApproval": "Inscription à valider",
+    "instructions": "Consignes",
+    "schedule": "Horaire",
+    "noMinimum": "aucun",
+    "nothing": "aucune",
+    "sectorOfPoste": "celui du poste"
+  },
+  "options": {
+    "waitlist": "liste d'attente",
+    "approval": "inscription à valider",
+    "instructions": "consignes : {instructions}"
+  },
+  "question": {
+    "type": {
+      "text": "Texte court",
+      "yesno": "Oui / non",
+      "single": "Choix unique",
+      "multiple": "Choix multiple",
+      "number": "Nombre"
+    },
+    "required": "obligatoire",
+    "optional": "facultative",
+    "choices": "choix : {choices}",
+    "from": "nombre à partir de {min}",
+    "between": "nombre de {min} à {max}",
+    "choice": "« {choice} »",
+    "or": " ou ",
+    "onlyIf": "seulement si {choices} à « {question} »",
+    "unknown": "une question introuvable",
+    "everyone": "posée à : tous les bénévoles",
+    "nobody": "posée à : aucun poste",
+    "roles": "posée à : {roles}",
+    "role": "poste : {role}"
+  },
+  "summary": {
+    "event": "nouvel événement « {title} »",
+    "created": "{count, plural, one {{count} créneau ajouté} other {{count} créneaux ajoutés}}",
+    "edited": "{count, plural, one {{count} créneau modifié} other {{count} créneaux modifiés}}",
+    "alsoEdited": "{count, plural, one {{count} modifié} other {{count} modifiés}}",
+    "sectorsCreated": "{count, plural, one {{count} secteur créé} other {{count} secteurs créés}}",
+    "sectorsRenamed": "{count, plural, one {{count} secteur renommé} other {{count} secteurs renommés}}",
+    "questions": "{count, plural, one {{count} question d'inscription ajoutée} other {{count} questions d'inscription ajoutées}}",
+    "none": "Aucun changement."
+  }
+}

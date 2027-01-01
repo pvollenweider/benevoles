@@ -21,6 +21,7 @@ import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 import { compareCodeUnits } from "./sort-order"
 
 const say = frenchAnswers("planningAnswers")
+const refused = frenchAnswers("assistantAnswers")
 
 /**
  * Applying event changes an MCP assistant proposed (#1742, lot 5a), by an organiser in the
@@ -49,8 +50,8 @@ export class ProposalApplyError extends Error {
   }
 }
 
-export const PROPOSAL_GONE = "Cette proposition a déjà été appliquée, rejetée, révisée par l'assistant ou a expiré. Rechargez la page."
-export const PROPOSAL_MOVED = "L'événement a changé depuis cette proposition : rien n'a été appliqué. Demandez à l'assistant de la refaire à partir de l'état actuel."
+export const PROPOSAL_GONE = refused("gone")
+export const PROPOSAL_MOVED = refused("moved")
 
 type Logged = { action: "event.created" | "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted" | "question.created"; entityType: "Shift" | "Sector" | "Event" | "EventQuestion"; entityId: string; changes?: LogChanges }
 
@@ -77,7 +78,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
       const consumed = await tx.mcpChangeProposal.deleteMany({ where })
       if (consumed.count !== 1) throw new ProposalApplyError(409, PROPOSAL_GONE)
 
-      if (input.eventId !== null && !(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, "Événement introuvable")
+      if (input.eventId !== null && !(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, refused("event.eventNotFound"))
       const operations = row.operations as ProposalOperation[]
       const edited = [...new Set(operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : [])))].sort(compareCodeUnits)
       if (edited.length > 0) await lockShifts(tx, edited)

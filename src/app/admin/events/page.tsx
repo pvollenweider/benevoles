@@ -83,6 +83,7 @@ function EventRow({ event }: { event: EventRowData }) {
 
 export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ deleted?: string; proposition?: string }> }) {
   const t = await getTranslations("eventList")
+  const tProposal = await getTranslations("assistantReview")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -116,8 +117,8 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const archived = enriched.filter((e) => e.publicStatus === "archived")
   const toArchive = archivableEvents(enriched, new Date(), orgTimeZone(org))
   const proposals = pendingNew.map((p) => ({
-    id: p.id, clientName: p.clientName, summary: proposalSummary(p.preview as ProposalPreview),
-    moment: proposalMoment(p.createdAt, orgTimeZone(org)), expires: proposalExpiry(p.expiresAt, orgTimeZone(org)),
+    id: p.id, clientName: p.clientName, summary: proposalSummary(tProposal, p.preview as ProposalPreview),
+    moment: proposalMoment(tProposal, p.createdAt, orgTimeZone(org)), expires: proposalExpiry(p.expiresAt, orgTimeZone(org)),
   }))
 
   return (

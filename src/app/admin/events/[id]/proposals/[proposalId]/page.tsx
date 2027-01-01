@@ -27,6 +27,7 @@ const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:
  */
 export default async function ProposalReviewPage({ params }: { params: Promise<{ id: string; proposalId: string }> }) {
   const t = await getTranslations("assistantProposal")
+  const tReview = await getTranslations("assistantReview")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -69,6 +70,7 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
     asksQuestions ? db.eventQuestion.findMany({ where: { eventId: id, archivedAt: null }, select: { id: true, label: true } }) : Promise.resolve([]),
   ])
   const review = proposalReview(
+    tReview,
     operations,
     shifts.map((s) => ({ ...s, sectorName: s.sector?.name ?? null })),
     sectors,
@@ -85,7 +87,7 @@ export default async function ProposalReviewPage({ params }: { params: Promise<{
       revision={proposal.revision}
       digest={proposal.digest}
       clientName={proposal.clientName}
-      moment={proposalMoment(proposal.createdAt, orgTimeZone(event.organization))}
+      moment={proposalMoment(tReview, proposal.createdAt, orgTimeZone(event.organization))}
       review={review}
       blocked={blocked}
     />

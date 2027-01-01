@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const m = vi.hoisted(() => ({ defaults: vi.fn() }))
 vi.mock("@/lib/event-create", () => ({ newEventDefaults: m.defaults }))
 
+import { frenchAnswers } from "@/i18n/answers"
 import { checkProposal, questionBaseline, sameBaseline } from "@/lib/mcp-change-proposals"
 import { proposalReview, proposalSummary } from "@/lib/mcp-change-review"
 
@@ -112,7 +113,7 @@ describe("create_question on a new event", () => {
 
 describe("review of the questions", () => {
   it("shows each question with its type, choices, condition and poste, and counts them in the summary", () => {
-    const review = proposalReview([
+    const review = proposalReview(frenchAnswers("assistantReview"), [
       { op: "create_question", ref: "benevole", label: "Déjà bénévole ?", type: "yesno", required: true },
       { op: "create_question", label: "Où ?", type: "text", parentRef: "benevole", showIfValues: ["Oui"] },
       { op: "create_question", label: "Taille", type: "single", options: ["S", "M"], parentId: "q-1", showIfValues: ["S"] },
@@ -124,6 +125,6 @@ describe("review of the questions", () => {
       { label: "Taille", details: ["Choix unique", "facultative", "choix : S, M", "seulement si « S » à « Votre taille »"] },
       { label: "Combien ?", details: ["Nombre", "facultative", "nombre de 0 à 4", "poste : Bar"] },
     ])
-    expect(proposalSummary({ sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 1, shiftsEdited: 0, questionsCreated: 2, rescheduledWithPeople: [] })).toBe("1 créneau ajouté, 2 questions d'inscription ajoutées.")
+    expect(proposalSummary(frenchAnswers("assistantReview"), { sectorsCreated: 0, sectorsRenamed: 0, shiftsCreated: 1, shiftsEdited: 0, questionsCreated: 2, rescheduledWithPeople: [] })).toBe("1 créneau ajouté, 2 questions d'inscription ajoutées.")
   })
 })

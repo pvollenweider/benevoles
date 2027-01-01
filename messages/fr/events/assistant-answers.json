@@ -1,0 +1,56 @@
+{
+  "gone": "Cette proposition a déjà été appliquée, rejetée, révisée par l'assistant ou a expiré. Rechargez la page.",
+  "moved": "L'événement a changé depuis cette proposition : rien n'a été appliqué. Demandez à l'assistant de la refaire à partir de l'état actuel.",
+  "operations": {
+    "ref": "Une clé locale (ref) : lettres, chiffres, tirets, 32 caractères au plus.",
+    "none": "Aucune opération.",
+    "tooMany": "{max} opérations au plus par proposition : découpez-la.",
+    "operation": "opération",
+    "problem": "{field} : {message}",
+    "refTaken": "La clé locale « {ref} » est déjà utilisée dans cette proposition."
+  },
+  "event": {
+    "eventNotFound": "Événement introuvable",
+    "notFound": "Événement introuvable dans votre organisation.",
+    "anonymised": "Cet événement est anonymisé : il ne peut plus changer.",
+    "over": "Cet événement est terminé : il ne peut plus changer.",
+    "title": "Le titre est obligatoire.",
+    "localTime": "Date et heure locales, au format AAAA-MM-JJTHH:MM.",
+    "separate": "create_event crée un nouvel événement : utilisez propose_new_event, sans eventId.",
+    "first": "La première opération crée l'événement : create_event.",
+    "once": "Un seul create_event par proposition.",
+    "firstOnce": "create_event vient en premier, une seule fois.",
+    "nothingToEdit": "Un nouvel événement n'a encore ni créneau ni secteur à modifier : créez-les (create_shift, create_sector).",
+    "noSectorYet": "Un nouvel événement n'a pas encore de secteur : créez-le avec create_sector et nommez-le par sectorRef.",
+    "noOrganisation": "Organisation introuvable.",
+    "past": "Ces dates sont passées : un nouvel événement se termine aujourd'hui ou plus tard."
+  },
+  "question": {
+    "invalid": "Question invalide.",
+    "oneParent": "Une question existante (parentId) ou créée ici (parentRef), pas les deux.",
+    "parentBefore": "La clé locale « {ref} » doit être créée par une opération create_question placée avant.",
+    "limit": "{max} questions au plus par événement.",
+    "limitWithOthers": "{max} questions au plus par événement (il en a déjà {count})."
+  },
+  "sector": {
+    "name": "Le nom du secteur est obligatoire, {max} caractères au plus.",
+    "off": "Les secteurs ne sont pas activés pour cet événement : l'organisateur les active d'abord dans les paramètres de l'événement.",
+    "nameTaken": "Un secteur s'appelle déjà « {name} » dans cet événement.",
+    "notFound": "Secteur introuvable dans cet événement (voir list_sectors).",
+    "archivedRestore": "Ce secteur est archivé : l'organisateur le rétablit d'abord.",
+    "archived": "Ce secteur est archivé.",
+    "renamedTwice": "Ce secteur est déjà renommé dans cette proposition.",
+    "oneSector": "Un secteur existant (sectorId) ou créé ici (sectorRef), pas les deux.",
+    "before": "La clé locale « {ref} » doit être créée par une opération create_sector placée avant.",
+    "ofPoste": "Le poste « {role} » existe déjà dans un autre secteur : un nouveau créneau de ce poste reste dans son secteur. Omettez le secteur."
+  },
+  "shift": {
+    "label": "Le libellé du créneau est obligatoire.",
+    "role": "Le nom du poste est obligatoire.",
+    "notFound": "Créneau introuvable dans cet événement (voir list_shifts).",
+    "editedTwice": "Ce créneau est déjà modifié par une autre opération de cette proposition.",
+    "cancelled": "Ce créneau est annulé.",
+    "nothing": "Rien à modifier sur ce créneau.",
+    "held": "{count, plural, one {{count} personne tient} other {{count} personnes tiennent}} déjà ce créneau : les places ne peuvent pas descendre sous ce nombre."
+  }
+}

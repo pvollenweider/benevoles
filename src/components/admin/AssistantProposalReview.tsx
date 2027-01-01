@@ -70,7 +70,7 @@ export default function AssistantProposalReview({ eventId, eventTitle, proposalI
     announce(setStatus, "")
     if (res?.ok) {
       flushSync(() => {
-        setApplied(appliedSentence(data))
+        setApplied(appliedSentence(t, data))
         if (typeof data?.eventId === "string") setCreatedId(data.eventId)
       })
       appliedRef.current?.focus()
