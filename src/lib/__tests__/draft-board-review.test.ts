@@ -39,7 +39,7 @@ const draftOf = (id: string, s: BoardShift, p: BoardPerson, extra: Partial<Board
   id, revision: 1, shiftId: s.id, volunteerId: p.id, source: "manual", shiftTerms: draftShiftTerms(s), availabilityStamp: draftAvailabilityStamp(p.answer, s, TZ), ackKey: null, ...extra,
 })
 const input = (people: BoardPerson[], shifts: BoardShift[], drafts: BoardDraft[], extra: Partial<BoardInput> = {}): BoardInput => ({
-  eventId: EVENT, organizationId: "org", timeZone: TZ, availability: AV, now: NOW, gate: { kind: "off" },
+  eventId: EVENT, kind: "benevolat", organizationId: "org", timeZone: TZ, availability: AV, now: NOW, gate: { kind: "off" },
   shifts: new Map(shifts.map((s) => [s.id, s])), people, drafts, reserved: new Map(), limits: new Map(), ...extra,
 })
 
@@ -187,10 +187,10 @@ describe("coverage, markers, order and counts", () => {
   it("names a person no longer active in the refusal, and gives each person's problem without their name", () => {
     const s = shift("s1", "2031-07-11", "10:00", "14:00")
     const gone: BatchPerson = { ...person("v-g", "Emma", "Johansson"), active: false }
-    const verdict = judgeDraftBatch({ eventId: EVENT, organizationId: "org", timeZone: TZ, availability: AV, now: NOW, drafts: [draftOf("d1", s, gone as BoardPerson)], shifts: new Map([["s1", s]]), people: new Map([["v-g", gone]]), reserved: new Map(), limits: new Map() })
+    const verdict = judgeDraftBatch({ kind: "benevolat", eventId: EVENT, organizationId: "org", timeZone: TZ, availability: AV, now: NOW, drafts: [draftOf("d1", s, gone as BoardPerson)], shifts: new Map([["s1", s]]), people: new Map([["v-g", gone]]), reserved: new Map(), limits: new Map() })
     expect(verdict.problems[0].message).toBe(`Emma Johansson n'est plus membre actif de l'organisation${N}: retirez ses affectations en brouillon.`)
     expect(verdict.problems[0].short).toBe(`N'est plus membre actif de l'organisation${N}: retirez ses affectations en brouillon.`)
-    const unknown = judgeDraftBatch({ eventId: EVENT, organizationId: "org", timeZone: TZ, availability: AV, now: NOW, drafts: [draftOf("d1", s, gone as BoardPerson)], shifts: new Map([["s1", s]]), people: new Map(), reserved: new Map(), limits: new Map() })
+    const unknown = judgeDraftBatch({ kind: "benevolat", eventId: EVENT, organizationId: "org", timeZone: TZ, availability: AV, now: NOW, drafts: [draftOf("d1", s, gone as BoardPerson)], shifts: new Map([["s1", s]]), people: new Map(), reserved: new Map(), limits: new Map() })
     expect(unknown.problems[0].message).toMatch(/^Une personne n'est plus membre actif/)
   })
 })

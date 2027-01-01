@@ -3,8 +3,9 @@
 
 import { describe, it, expect } from "vitest"
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser"
-import activityChanges from "../../../messages/fr/activity.json"
-import { messagesFor, organiserViews } from "../messages"
+import { globSync } from "node:fs"
+import { planningActivity, planningViews } from "../domains/planning"
+import { activityChanges, messagesFor, organiserViews } from "../messages"
 
 /** « Activité » (#2049): a course or a workshop, whose texts never speak of volunteering. */
 
@@ -33,13 +34,33 @@ const NEVER_SHOWN: Record<string, string> = {
   "cancelDeadline.refused.": "answer of the API: the pages say withdrawal.failure instead",
 }
 
-/** The organisers' screens speak of volunteers for every kind of event, for now (#1981). */
+/** The same on the organisers' screens of one event, domain by domain as they get their words (#1981). */
+const ORGANISER_NEVER_SHOWN: Record<string, string> = {
+  "places.": "places of the missions, for the workload limits, hidden for an activity",
+  "shiftEditor.place.": "places of the missions, hidden for an activity",
+  "shiftEditor.options.mealHint": "« Repas sur le pouce », hidden for an activity",
+  "posteSettings.meal.": "« Repas sur le pouce », hidden for an activity",
+  "posteSettings.tasks.": "tasks, hidden for an activity",
+  "workloadAnswers.": "workload limits, hidden for an activity",
+  "proposalAnswers.preflight.nobody_eligible": "a proposal needs the workload protection, which an activity does not have",
+  "proposalAnswers.config.preferAndAvoid": "the form refuses it first, in the event's words",
+  "planningAnswers.shift.roleRequired": "the form refuses it first, in the event's words",
+  "planningAnswers.leader.choose": "a request the form never sends",
+}
+const organiserDomains = { planning: [planningViews, planningActivity] } as const
+const ofOneEvent = Object.assign({}, ...Object.values(organiserDomains).map(([views]) => views)) as object
+const ORGANISER_WORDS = /bénévol|volontaire|mission|(?<!\p{L})postes?(?!\p{L})/iu
+/** The words of a sentence, without the names of its values: « {poste} ». */
+const words = (text: string) => text.replace(/\{\w+/g, "")
+
 const forOrganisers = (key: string) => key.split(".")[0] in organiserViews
 
 const people = (texts: [string, string][]) => new Map(texts.filter(([key]) => !forOrganisers(key)))
 const usual = people(flat(messagesFor("fr")))
 const activity = people(flat(messagesFor("fr", "activite")))
 const changes = flat(activityChanges)
+const allUsual = new Map(flat(messagesFor("fr")))
+const allActivity = new Map(flat(messagesFor("fr", "activite")))
 
 const values = (elements: MessageFormatElement[]): string[] => elements.flatMap((e) => {
   if (e.type === TYPE.literal || e.type === TYPE.pound) return []
@@ -65,25 +86,52 @@ describe("the texts of an activity", () => {
     expect(shown.filter(([, text]) => /\{word, select|(?<!\p{L})membres?(?!\p{L})/u.test(text)).map(([key]) => key)).toEqual([])
   })
   it("replace existing texts only, each by another one", () => {
-    expect(changes.filter(([key, text]) => !usual.has(key) || usual.get(key) === text)).toEqual([])
-    expect([...activity.keys()]).toEqual([...usual.keys()])
+    expect(changes.filter(([key, text]) => !allUsual.has(key) || allUsual.get(key) === text)).toEqual([])
+    expect([...allActivity.keys()]).toEqual([...allUsual.keys()])
   })
   it("use the values and tags the page already gives", () => {
     // Given with the pages of an activity: « Préviens directement {association} ».
     const added: Record<string, string[]> = { "withdrawal.failure.started": ["team"], "withdrawal.failure.deadline": ["team"], "invitationEmails.member.lead": ["organizationName"] }
     for (const [key, text] of changes) {
-      const known = names(usual.get(key)!)
+      const known = names(allUsual.get(key)!)
       expect([...names(text)].filter((name) => !known.has(name)), key).toEqual(added[key] ?? [])
     }
   })
   it("keep every other text, and leave volunteering untouched", () => {
     const changed = new Set(changes.map(([key]) => key))
-    expect([...activity].filter(([key, text]) => !changed.has(key) && text !== usual.get(key))).toEqual([])
-    for (const [key, text] of changes) expect(activity.get(key), key).toBe(text)
+    expect([...allActivity].filter(([key, text]) => !changed.has(key) && text !== allUsual.get(key))).toEqual([])
+    for (const [key, text] of changes) expect(allActivity.get(key), key).toBe(text)
     expect(messagesFor("fr", "benevolat")).toBe(messagesFor("fr"))
     expect(usual.get("registrationEmails.confirmed.thanks")).toContain("Un grand M E R C I")
   })
   it("are marked whole in the pseudo-language", () => {
     expect(messagesFor("fr-x-pseudo", "activite").signupFields.visibility.anonymous).toBe("[Personne anonyme]")
+  })
+})
+
+describe("the organisers' screens of an activity", () => {
+  it("never speak of volunteers, missions or postes, except in what an activity never shows", () => {
+    const exceptions = Object.keys(ORGANISER_NEVER_SHOWN)
+    const wrong = [...allActivity].filter(([key, text]) => key.split(".")[0] in ofOneEvent && ORGANISER_WORDS.test(words(text))).map(([key]) => key)
+    expect(wrong.filter((key) => !exceptions.some((e) => key.startsWith(e)))).toEqual([])
+    expect(exceptions.filter((e) => !wrong.some((key) => key.startsWith(e)))).toEqual([])
+  })
+  it("agree with « activité » and « personne »", () => {
+    const masculine = /(?:\b(?:un|du|au|ce|cet|aucun|tout) (?:activité|personne)\b)|activité(?: «\u00a0\{\w+\}\u00a0»)? est (?:réservé|attribué|archivé|créé)(?!e)|activités (?:réservé|souhaité|concerné)s/iu
+    expect("L'activité «\u00a0{role}\u00a0» est réservé aux membres").toMatch(masculine)
+    expect(changes.filter(([, text]) => masculine.test(text))).toEqual([])
+  })
+  it("have one file per view, all in the index of their domain", () => {
+    expect([...new Set(globSync("messages/fr/activity/*/*.json").map((f) => f.split("/")[3]))]).toEqual(Object.keys(organiserDomains))
+    for (const [domain, [, given]] of Object.entries(organiserDomains)) {
+      const files = globSync(`messages/fr/activity/${domain}/*.json`).map((f) => f.split("/")[4].replace(".json", "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()))
+      expect(Object.keys(given).toSorted(), domain).toEqual(files.toSorted())
+    }
+  })
+  it("call the people and the postes by the event's words", () => {
+    const planning = messagesFor("fr", "activite")
+    expect(planning.sectors.manage.postes).toBe("Gérer les activités")
+    expect(messagesFor("fr").sectors.manage.postes).toBe("Gérer les postes")
+    expect(planning.shiftEditor.title.newPoste).toContain("Nouvelle activité")
   })
 })

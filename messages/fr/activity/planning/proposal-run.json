@@ -1,0 +1,64 @@
+{
+  "intro": "Choisissez les dates, les activités et les personnes\u00a0: une répartition est proposée selon les disponibilités, les règles de l'événement et l'objectif d'heures de chacun, puis écrite dans les affectations en brouillon. Rien n'est publié\u00a0: vous comparez, verrouillez ou corrigez les brouillons, puis vous publiez vous-même.",
+  "targets": {
+    "intro": "L'objectif est le nombre d'heures voulu pour chaque personne sur l'événement (0 pour aucun objectif) : la proposition compare les heures de chacun à son propre objectif, sans chercher l'égalité. Les valeurs d'une personne non incluse sont gardées mais ne servent pas.",
+    "caption": "Personnes à inclure, leur réponse, leur objectif d'heures et leurs activités souhaitées ou à éviter",
+    "preferNamed": "Activité souhaitée <span>{who}</span>",
+    "avoidNamed": "Activité à éviter <span>{who}</span>"
+  },
+  "rotation": {
+    "categoryHint": "<span>Catégorie de rotation</span> : les activités au même nom comptent ensemble ; vide, l'activité est seule dans la sienne (80 caractères au plus).",
+    "nightHint": "<span>Ajout de nuit</span> : un créneau court après une soirée, réparti entre les personnes.",
+    "region": "Rotation, nuit et réserve par activité",
+    "caption": "Catégorie de rotation, ajout de nuit et réserve de chaque activité"
+  },
+  "checks": {
+    "text": "La proposition ne place une personne que sur un créneau couvert entièrement par ses disponibilités, et respecte les places, l'âge, les activités réservées, les chevauchements et les limites par activité. Les inscriptions et les brouillons manuels ou verrouillés restent tels quels."
+  },
+  "scope": {
+    "postes": "Activités (au moins une)",
+    "allPostes": "Tout cocher<span> : activités</span>",
+    "noPoste": "Tout décocher<span> : activités</span>"
+  },
+  "columns": {
+    "prefer": "Activité souhaitée",
+    "avoid": "Activité à éviter",
+    "poste": "Activité"
+  },
+  "load": {
+    "activities": "{count, plural, =0 {Aucune activité} one {{count} activité{nights, plural, =0 {} one {, {nights} ajout de nuit} other {, {nights} ajouts de nuit}}} other {{count} activités{nights, plural, =0 {} one {, {nights} ajout de nuit} other {, {nights} ajouts de nuit}}}}"
+  },
+  "words": {
+    "why": {
+      "preferred": "Activité souhaitée.",
+      "avoided": "Activité à éviter\u00a0: aucune autre personne ne convenait mieux selon les critères de la proposition."
+    },
+    "gap": {
+      "overlap": "{count, plural, one {{count} a un autre créneau proposé à la même heure} other {{count} ont un autre créneau proposé à la même heure}}",
+      "role_limit": "{count, plural, one {{count} atteindrait la limite de cette activité} other {{count} atteindraient la limite de cette activité}}",
+      "people": {
+        "role_limit": "{count, plural, one {{count} a déjà atteint la limite de cette activité} other {{count} ont déjà atteint la limite de cette activité}}",
+        "overlap": "{count, plural, one {{count} a un créneau à la même heure} other {{count} ont un créneau à la même heure}}"
+      },
+      "rules": {
+        "idle": "l'attente maximale entre deux créneaux",
+        "offday": "les jours sans créneau"
+      }
+    },
+    "form": {
+      "postes": "Choisissez au moins une activité.",
+      "noShift": "Aucun créneau à pourvoir pour ces dates et ces activités.",
+      "bothWays": "Une activité ne peut pas être à la fois souhaitée et à éviter.",
+      "bothWaysOf": "{name} : une activité ne peut pas être à la fois souhaitée et à éviter."
+    },
+    "recap": {
+      "categories": "catégorie sur {count, plural, one {{count} activité} other {{count} activités}}",
+      "nights": "ajout de nuit sur {count, plural, one {{count} activité} other {{count} activités}}",
+      "reserves": "réserve sur {count, plural, one {{count} activité} other {{count} activités}}"
+    },
+    "drops": {
+      "role_limit": "limite de l'activité",
+      "reserved": "activité réservée"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "intro": "Préparez les affectations personne par personne et jour par jour. Un brouillon ne prend aucune place et n'envoie rien : personne ne le voit avant que vous publiiez. La publication se fait tout d'un coup, ou pas du tout si un point bloque.",
+  "hours": {
+    "none": "Aucun créneau"
+  },
+  "publish": {
+    "doneText": "{count, plural, one {{count} affectation publiée} other {{count} affectations publiées}} pour {people, plural, one {{people} personne} other {{people} personnes}}. Chaque personne avec une adresse email reçoit un seul email avec ses créneaux.",
+    "hint": "Chaque personne avec une adresse email reçoit un seul email avec tous ses créneaux. Les places ne sont prises qu'à la publication.",
+    "confirmLead": "{count, plural, one {{count} affectation} other {{count} affectations}} pour {people, plural, one {{people} personne} other {{people} personnes}}\u00a0: chaque personne avec une adresse email reçoit un seul email avec ses créneaux."
+  },
+  "review": {
+    "title": "{count, plural, one {1 créneau à revoir} other {{count} créneaux à revoir}} après une correction des disponibilités",
+    "text": "Ces créneaux sont actuellement en dehors des disponibilités corrigées. Personne n'a été déplacé ni désinscrit."
+  }
+}

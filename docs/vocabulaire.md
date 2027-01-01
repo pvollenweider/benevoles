@@ -19,7 +19,7 @@ Un événement de type **Activité** (un cours, un atelier, une sortie, #2049) n
 - **« personne »** ou **« personne inscrite »** à la place de « bénévole » ou de « membre » ;
 - **« créneau »**, qui ne change pas.
 
-Les phrases sont dans `messages/fr/activity.json`. Les écrans d'organisation gardent « poste » et « bénévole ». « Un grand M E R C I » reste réservé au bénévolat.
+Les phrases sont dans `messages/fr/activity.json` (pages et emails des personnes) et `messages/fr/activity/` (écrans d'organisation d'un événement). Sur ces écrans, « mission » devient « créneau » et « responsable de poste » devient « responsable d'activité ». Le planning est fait ; les inscriptions, les messages et les autres pages de l'événement suivent. Les écrans communs à tous les événements (tableau de bord, membres, paramètres) gardent « poste » et « bénévole ». « Un grand M E R C I » reste réservé au bénévolat.
 
 ## La convention des bénévoles
 

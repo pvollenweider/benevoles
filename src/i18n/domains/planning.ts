@@ -1,6 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import availabilityFitActivity from "../../../messages/fr/activity/planning/availability-fit.json"
+import draftAnswersActivity from "../../../messages/fr/activity/planning/draft-answers.json"
+import draftBoardActivity from "../../../messages/fr/activity/planning/draft-board.json"
+import planningAnswersActivity from "../../../messages/fr/activity/planning/planning-answers.json"
+import planningConfirmationsActivity from "../../../messages/fr/activity/planning/planning-confirmations.json"
+import posteSettingsActivity from "../../../messages/fr/activity/planning/poste-settings.json"
+import proposalRunActivity from "../../../messages/fr/activity/planning/proposal-run.json"
+import sectorLeadersActivity from "../../../messages/fr/activity/planning/sector-leaders.json"
+import sectorsActivity from "../../../messages/fr/activity/planning/sectors.json"
+import shiftEditorActivity from "../../../messages/fr/activity/planning/shift-editor.json"
+import shiftFieldsActivity from "../../../messages/fr/activity/planning/shift-fields.json"
+import shiftListActivity from "../../../messages/fr/activity/planning/shift-list.json"
+import shiftRepeatActivity from "../../../messages/fr/activity/planning/shift-repeat.json"
+import shiftSeriesActivity from "../../../messages/fr/activity/planning/shift-series.json"
+import shiftTimelineActivity from "../../../messages/fr/activity/planning/shift-timeline.json"
+import staffingActivity from "../../../messages/fr/activity/planning/staffing.json"
 import availabilityAnswers from "../../../messages/fr/planning/availability-answers.json"
 import availabilityFit from "../../../messages/fr/planning/availability-fit.json"
 import draftAnswers from "../../../messages/fr/planning/draft-answers.json"
@@ -50,4 +66,24 @@ export const planningViews = {
   staffing,
   staffingState,
   workloadAnswers,
+}
+
+/** What differs for an « Activité »: messages/fr/activity/planning/, one file per view with such texts. */
+export const planningActivity = {
+  availabilityFit: availabilityFitActivity,
+  draftAnswers: draftAnswersActivity,
+  draftBoard: draftBoardActivity,
+  planningAnswers: planningAnswersActivity,
+  planningConfirmations: planningConfirmationsActivity,
+  posteSettings: posteSettingsActivity,
+  proposalRun: proposalRunActivity,
+  sectorLeaders: sectorLeadersActivity,
+  sectors: sectorsActivity,
+  shiftEditor: shiftEditorActivity,
+  shiftFields: shiftFieldsActivity,
+  shiftList: shiftListActivity,
+  shiftRepeat: shiftRepeatActivity,
+  shiftSeries: shiftSeriesActivity,
+  shiftTimeline: shiftTimelineActivity,
+  staffing: staffingActivity,
 }

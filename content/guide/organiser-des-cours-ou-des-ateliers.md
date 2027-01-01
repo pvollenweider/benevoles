@@ -24,14 +24,20 @@ Si vous organisez surtout des cours, un propriétaire peut choisir **Activité**
 
 ## Préparer un cours
 
-Vos écrans gardent leurs mots habituels : créez un **poste** par cours (« Yoga doux »), puis un **créneau** par séance, avec son jour, ses heures et ses places.
+Sur le planning, créez une **activité** par cours (« Yoga doux »), puis un **créneau** par séance, avec son jour, ses heures et ses places.
 
 1. Créez l'événement, avec les dates de la période (une saison, un trimestre).
-2. Ajoutez les postes, puis leurs créneaux. Pour un cours qui revient chaque semaine, créez une [permanence récurrente](permanences-recurrentes.md).
+2. Ajoutez les activités, puis leurs créneaux. Pour un cours qui revient chaque semaine, créez une [permanence récurrente](permanences-recurrentes.md).
 3. Indiquez le nombre de places, et activez la [liste d'attente](liste-d-attente.md) si vous attendez du monde.
 4. Publiez, puis [partagez le lien](partager-le-lien.md).
 
 Les personnes choisissent leurs séances sans créer de compte. Pour une permanence récurrente, le formulaire peut aussi leur proposer toutes les dates.
+
+## Les mots de vos écrans
+
+Sur le planning d'une activité, un **poste** s'appelle une **activité**, et un **bénévole** une **personne inscrite**. Les boutons suivent : « Gérer les postes » devient « Gérer les activités ». Les autres guides utilisent les mots du bénévolat : les mêmes boutons sont au même endroit.
+
+Les écrans communs à tous vos événements (tableau de bord, membres, paramètres) gardent « bénévole » et « poste ».
 
 ## Ce qui n'existe pas pour une activité
 

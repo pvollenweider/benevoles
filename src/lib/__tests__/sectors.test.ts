@@ -53,6 +53,7 @@ describe("the event option", () => {
     expect(firstSectorDecision(ON, true)).toEqual({ ok: true, adopt: true })
     expect(firstSectorDecision(ON, false)).toEqual({ ok: false, status: 403, error: "Les secteurs ne sont pas disponibles pour cette organisation : son espace n'est pas actif." })
     expect(firstSectorDecision(OFF, true)).toEqual({ ok: false, status: 409, error: "Activez d'abord « Organiser les postes par secteurs » dans les informations de l'événement." })
+    expect(firstSectorDecision({ ...OFF, kind: "activite" }, true)).toMatchObject({ error: expect.stringContaining("Organiser les activités par secteurs") })
     expect(firstSectorDecision(ADOPTED, false)).toEqual({ ok: true, adopt: false })
   })
 })

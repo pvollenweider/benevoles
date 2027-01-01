@@ -1,0 +1,11 @@
+{
+  "chooseSector": " Choisissez ce secteur, ou un autre nom d'activité.",
+  "intro": "Une activité, une plage horaire et une durée : les créneaux sont créés d'un coup, puis modifiables un par un.",
+  "fields": {
+    "poste": "Activité",
+    "onRequestHint": "Pour une activité où vous choisissez qui participe (niveau, âge, matériel). Une demande garde sa place jusqu'à votre décision."
+  },
+  "fillIn": "Renseignez l'activité, la date et les heures pour voir les créneaux.",
+  "fixSector": "À corriger : le secteur de l'activité.",
+  "others": "Secteur : « Autres activités »."
+}

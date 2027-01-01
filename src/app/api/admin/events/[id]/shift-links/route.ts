@@ -9,6 +9,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { roleAssignedOnly } from "@/lib/role-assignment"
 import { ensureShiftShareLink, loadAdminShiftLink, shiftShareLinkLogValues } from "@/lib/shift-share-links-data"
+import { eventKindOf } from "@/lib/event-kind"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("planningAnswers")
@@ -18,7 +19,7 @@ const say = frenchAnswers("planningAnswers")
 // click or a double submit creates nothing and logs nothing. Same level as « Chercher des
 // bénévoles » and the rest of the event's planning: organiser (src/lib/permissions.ts).
 
-const eventSelect = { id: true, slug: true, organization: { select: { slug: true } } } as const
+const eventSelect = { id: true, kind: true, slug: true, organization: { select: { slug: true } } } as const
 
 const input = z.object({ shiftId: z.string().min(1).max(64) })
 
@@ -48,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     select: { roleName: true, assignedOnly: true },
   })
   if (roleAssignedOnly(roleShifts, shift.roleName)) {
-    return NextResponse.json({ error: say("shift.noPublicLink") }, { status: 400 })
+    return NextResponse.json({ error: frenchAnswers("planningAnswers", eventKindOf(event.kind))("shift.noPublicLink") }, { status: 400 })
   }
 
   const { link, created } = await ensureShiftShareLink(db, event, shift.id, guard.session.user?.id ?? null)

@@ -1,0 +1,20 @@
+{
+  "registeredTold": "{count, plural, one {{count} personne inscrite : son inscription est annulée et elle est prévenue par email.} other {{count} personnes inscrites : leurs inscriptions sont annulées et elles sont prévenues par email.}}",
+  "removeLeader": {
+    "tag": "Aucun email n'est envoyé. Si la personne n'est plus responsable d'aucune activité, son tag « responsable » lui est retiré.",
+    "tagSector": "Aucun email n'est envoyé. Si la personne n'est plus responsable d'aucune activité ni d'aucun secteur, son tag « responsable » lui est retiré."
+  },
+  "deletePoste": {
+    "title": "Supprimer l'activité « {role} » ?"
+  },
+  "posteOrder": {
+    "title": "L'ordre des activités n'est pas enregistré",
+    "lead": "Si vous fermez maintenant, le nouvel ordre est perdu. Pour le garder, revenez aux activités et choisissez « Enregistrer l'ordre ».",
+    "cancel": "Revenir aux activités"
+  },
+  "archiveSector": {
+    "postes": "{count, plural, one {{count} activité passe dans « Autres activités » : elle garde ses créneaux et ses inscriptions.} other {{count} activités passent dans « Autres activités » : elles gardent leurs créneaux et leurs inscriptions.}}",
+    "undo": "Vous pourrez rétablir le secteur, mais ses activités n'y reviennent pas toutes seules.",
+    "unseen": "Rien ne change sur la page d'inscription."
+  }
+}

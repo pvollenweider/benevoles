@@ -45,7 +45,7 @@ describe("no-break spaces in the assignment screens' words", () => {
   it("covers the texts the modules produce", () => {
     const texts: string[] = [fit("spread"), DRAFTS_CHANGED_TEXT, PUBLICATION_KEY_REUSED_TEXT, ...(["full", "partial", "unknown", "outside", "absent"] as const).flatMap((s) => [fit(`states.${s}`), fit(`groups.${s}`)])]
     for (const a of ["add", "accept", "restore", "approve", "keep"] as AckAction[]) texts.push(ackLabel(fit, "Aline", a), ackLabel(fit, "Lucas", a))
-    for (const code of Object.keys(draftAnswers.markers) as DraftProblemCode[]) texts.push(blockingMarker(code))
+    for (const code of Object.keys(draftAnswers.markers) as DraftProblemCode[]) texts.push(blockingMarker(code, "benevolat"))
     texts.push(committedHoursText(fit, { confirmed: 120, pending: 60, draft: 60, committed: 180, sameDay: 0 }), committedHoursText(fit, { confirmed: 0, pending: 0, draft: 0, committed: 0, sameDay: 0 }))
     texts.push(fitDetail(fit, shiftFit(shiftInterval({ id: "s", date: new Date("2031-07-11T00:00:00Z"), startTime: "10:00", endTime: "14:00" }, TZ), answer, DATES, TZ)))
     texts.push(availabilityWords(answer, "2031-07-11").text, ...reviewReasonTexts(fit, "published,merge,other"))
@@ -59,7 +59,7 @@ describe("no-break spaces in the assignment screens' words", () => {
     const people = new Map<string, BatchPerson>([["p", person("p")], ["q", person("q", { active: false })], ["k", person("k", { birthDate: new Date("2020-01-01"), tags: [] })]])
     const draft = (id: string, shiftId: string, volunteerId: string, stamp = "none") => ({ id, shiftId, volunteerId, shiftTerms: draftShiftTerms(shifts.get(shiftId)!), availabilityStamp: stamp, ackKey: null })
     const verdict = judgeDraftBatch({
-      eventId: "e", organizationId: "org", timeZone: TZ, availability: { timeZone: TZ, dates: DATES }, now: new Date("2031-07-01T00:00:00Z"),
+      kind: "benevolat", eventId: "e", organizationId: "org", timeZone: TZ, availability: { timeZone: TZ, dates: DATES }, now: new Date("2031-07-01T00:00:00Z"),
       drafts: [draft("1", "a", "p"), draft("2", "b", "p"), draft("3", "c", "p"), draft("4", "d", "k", "a2:r:x"), draft("5", "e", "k", "r:2"), draft("6", "a", "q"), draft("7", "a", "k", "r:2"), { ...draft("8", "e", "p", "r:2"), shiftTerms: "old" }],
       shifts, people, reserved: new Map([["Caisse", ["Trésorerie"]]]), limits: new Map([["Bar", 0]]),
     })
@@ -67,7 +67,7 @@ describe("no-break spaces in the assignment screens' words", () => {
     expect(verdict.problems.length).toBeGreaterThan(5)
 
     const board = buildBoard({
-      eventId: "e", organizationId: "org", timeZone: TZ, availability: { timeZone: TZ, dates: DATES }, now: new Date("2031-07-01T00:00:00Z"), gate: { kind: "off" },
+      kind: "benevolat", eventId: "e", organizationId: "org", timeZone: TZ, availability: { timeZone: TZ, dates: DATES }, now: new Date("2031-07-01T00:00:00Z"), gate: { kind: "off" },
       shifts: new Map([["a", shift("a")]]), people: [person("p", { held: [{ id: "r1", status: "active", shift: shift("a") }] })], drafts: [], reserved: new Map(), limits: new Map(),
     })
     for (const r of board.rows) for (const c of r.cells) for (const i of c.items) texts.push(i.review ?? "", i.fitLabel ?? "", i.fitDetail)

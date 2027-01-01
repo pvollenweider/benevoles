@@ -33,7 +33,7 @@ const draft = (id: string, s: BoardShift, p: BoardPerson, extra: Partial<BoardDr
   id, revision: 1, shiftId: s.id, volunteerId: p.id, source: "manual", shiftTerms: draftShiftTerms(s), availabilityStamp: availabilityStamp(p.answer), ackKey: null, ...extra,
 })
 const input = (people: BoardPerson[], shifts: BoardShift[], drafts: BoardDraft[], extra: Partial<BoardInput> = {}): BoardInput => ({
-  eventId: EVENT, organizationId: "org", timeZone: TZ, availability: AV, now: NOW, gate: { kind: "off" },
+  eventId: EVENT, kind: "benevolat", organizationId: "org", timeZone: TZ, availability: AV, now: NOW, gate: { kind: "off" },
   shifts: new Map(shifts.map((s) => [s.id, s])), people, drafts, reserved: new Map(), limits: new Map(), ...extra,
 })
 

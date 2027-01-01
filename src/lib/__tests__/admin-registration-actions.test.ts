@@ -158,7 +158,7 @@ describe("resendManagementLinks (#1844)", () => {
 })
 
 describe("addSectorLeader", () => {
-  const ctx = { organizationId: "org-a", actor, event: { id: "e1", title: "F", organization: { slug: "a" } } }
+  const ctx = { organizationId: "org-a", actor, event: { id: "e1", title: "F", kind: "benevolat", organization: { slug: "a" } } }
 
   it("reports an existing leader without creating or emailing", async () => {
     const create = vi.fn()

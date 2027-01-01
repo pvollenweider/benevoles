@@ -14,7 +14,8 @@ import { dayAxis, dayBands, shouldSplitDay } from "@/lib/day-sheet-bands"
 import { frenchStaffingState } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
 import { groupedRoleOrder, groupRolesBySector, type SectorGroup, type SectorLike } from "@/lib/sectors"
-import { frenchSectors } from "@/lib/sectors-answer"
+import type { EventKind } from "@/lib/event-kind"
+import { sectorTexts } from "@/lib/sectors-answer"
 import { frenchExport as say } from "@/lib/event-export-answer"
 
 // Re-exported for the printable sheets, which import it from here (#923); the implementation now
@@ -37,7 +38,7 @@ export type ShowEntry = { name: string; date: string; startTime: string; endTime
  * Grouping by sector (#1147), for an event that adopted sectors: the sectors and each poste's
  * sector (read over the whole event). Absent: the tables are exactly as before.
  */
-export type PdfSectors = { sectors: SectorLike[]; sectorOf: Record<string, string | null> }
+export type PdfSectors = { sectors: SectorLike[]; sectorOf: Record<string, string | null>; kind: EventKind }
 
 // `mins` is minutes since the export's day-relative start and can exceed 1440 — both a raw slot
 // position on the axis when the day's shifts run past midnight, and a shift's own endTime read as
@@ -288,7 +289,7 @@ export function buildDayParts(
         ? sectorGroups.map((g) => {
             const roles = g.roles.filter((r) => present.has(r))
             if (roles.length === 0) return ""
-            return `<tbody class="sector-group">${sectorHeaderRow(g, columns)}${roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`
+            return `<tbody class="sector-group">${sectorHeaderRow(g, columns, bySector!.kind)}${roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`
           }).join("") + (showRow ? `<tbody>${showRow}</tbody>` : "")
         : `<tbody>${roleOrder.filter((r) => present.has(r)).map((r) => roleRows.get(r) ?? "").join("")}${showRow}</tbody>`
 
@@ -437,7 +438,7 @@ export function buildDayParts(
 
   const ganttColumns = 1 + (hasAnyLabel ? 1 : 0) + slots.length
   const ganttBody = sectorGroups
-    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, ganttColumns)}${g.roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`).join("")
+    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, ganttColumns, bySector!.kind)}${g.roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`).join("")
       + (showRow ? `<tbody>${showRow}</tbody>` : "")
     : `<tbody>${roleOrder.map((r) => roleRows.get(r) ?? "").join("")}${showRow}</tbody>`
 
@@ -494,7 +495,7 @@ export function buildDayParts(
   })
   const recapColumns = 6 + (hasAnyLabel ? 1 : 0) + (showWaitlist ? 1 : 0)
   const recapBody = sectorGroups
-    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, recapColumns)}${g.roles.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`).join("")
+    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, recapColumns, bySector!.kind)}${g.roles.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`).join("")
     : `<tbody>${roleOrder.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`
 
   const waitlistHeader = showWaitlist ? `<th scope="col" class="waitlist-th">${say("columns.waitlist")}</th>` : ""
@@ -519,8 +520,8 @@ export function buildDayParts(
 }
 
 /** The first row of a sector's body (#1147): its name across every column, heading the group. */
-function sectorHeaderRow(g: SectorGroup, columns: number): string {
-  const name = g.name === null ? esc(frenchSectors("others")) : say("sector", { name: esc(g.name) })
+function sectorHeaderRow(g: SectorGroup, columns: number, kind: EventKind): string {
+  const name = g.name === null ? esc(sectorTexts(kind)("others")) : say("sector", { name: esc(g.name) })
   return `<tr class="sector-row"><th scope="rowgroup" colspan="${columns}" class="sector-cell">${name}</th></tr>`
 }
 

@@ -10,6 +10,7 @@ import { z } from "zod"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { canAdoptBeta } from "@/lib/beta-access"
+import { eventKindOf } from "@/lib/event-kind"
 
 const say = frenchAnswers("planningAnswers")
 
@@ -51,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const event = await db.event.findFirst({
     where: { id: eventId },
-    select: { title: true, organization: { select: { slug: true } } },
+    select: { title: true, kind: true, organization: { select: { slug: true } } },
   })
   if (!event) return notFoundResponse()
 
@@ -67,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     { organizationId: guard.organizationId, actor: adminActor(guard.session), event: { id: eventId, ...event } },
     parsed.data,
   )
-  if (result.status === "exists") return NextResponse.json({ error: parsed.data.sectorId ? say("leader.sectorAlready") : say("leader.posteAlready") }, { status: 409 })
+  if (result.status === "exists") return NextResponse.json({ error: parsed.data.sectorId ? say("leader.sectorAlready") : frenchAnswers("planningAnswers", eventKindOf(event.kind))("leader.posteAlready") }, { status: 409 })
   if (result.status === "refused") return NextResponse.json({ error: result.error, field: "scope" }, { status: result.httpStatus })
 
   return NextResponse.json(result.leader, { status: 201 })

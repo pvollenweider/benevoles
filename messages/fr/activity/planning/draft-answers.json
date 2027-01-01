@@ -1,0 +1,16 @@
+{
+  "markers": {
+    "reserved": "activité réservée",
+    "role_limit": "limite de l'activité"
+  },
+  "problems": {
+    "reserved_tags": {
+      "named": "{name}\u00a0: l'activité «\u00a0{role}\u00a0» est réservée aux membres {tags}.",
+      "short": "L'activité «\u00a0{role}\u00a0» est réservée aux membres {tags}."
+    },
+    "reserved_answer": {
+      "named": "{name}\u00a0: l'activité «\u00a0{role}\u00a0» est réservée à une réponse à une question de l'inscription.",
+      "short": "L'activité «\u00a0{role}\u00a0» est réservée à une réponse à une question de l'inscription."
+    }
+  }
+}

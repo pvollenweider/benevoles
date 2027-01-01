@@ -30,7 +30,8 @@ export type SectorsTexts = ReturnType<typeof useTranslations<"sectors">>
 
 export const SECTOR_NAME_MAX = 60
 
-export type SectorsEventState = { sectorsEnabled: boolean; sectorsAdoptedAt: Date | string | null }
+/** `kind`: read where a refusal is said in the event's words (#2049). */
+export type SectorsEventState = { sectorsEnabled: boolean; sectorsAdoptedAt: Date | string | null; kind?: string }
 
 /** Whether the event uses sectors: a sector was saved once. The admin views group by sector from then on. */
 export const sectorsAdopted = (event: SectorsEventState | null | undefined): boolean => !!event?.sectorsAdoptedAt

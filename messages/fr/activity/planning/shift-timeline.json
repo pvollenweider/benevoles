@@ -1,0 +1,19 @@
+{
+  "places": {
+    "fix": "Corrigez les places ou le minimum pour appliquer à l'activité."
+  },
+  "label": {
+    "hint": "Laisser vide si identique à l'activité. Libellé et places sont enregistrés à la fermeture (Échap ou « Fermer et enregistrer »)."
+  },
+  "apply": {
+    "title": "Appliquer à l'activité « {role} » :",
+    "all": "Appliquer à toute l'activité"
+  },
+  "applying": {
+    "done": {
+      "day": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} de l'activité « {role} » ce jour.",
+      "days": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} de l'activité « {role} » sur {days} jours.",
+      "event": "Appliqué à {count, plural, one {{count} créneau} other {{count} créneaux}} de l'activité « {role} »."
+    }
+  }
+}

@@ -54,10 +54,11 @@ import { communicationViews } from "./domains/communication"
 import { eventsViews } from "./domains/events"
 import { membersViews } from "./domains/members"
 import { operatorViews } from "./domains/operator"
-import { planningViews } from "./domains/planning"
+import { planningActivity, planningViews } from "./domains/planning"
 import { registrationsViews } from "./domains/registrations"
 import { settingsViews } from "./domains/settings"
 import { workspaceViews } from "./domains/workspace"
+import { withChanges, type Changes } from "./changes"
 import { PSEUDO_LOCALE, type AppLocale } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
@@ -119,19 +120,8 @@ const fr = {
 }
 export type Messages = typeof fr
 
-type Changes<T> = { [K in keyof T]?: T[K] extends string ? string : Changes<T[K]> }
-
-/** The catalogue with a few texts replaced; everything else is the very same text. */
-function withChanges<T extends object>(texts: T, changes: Changes<T>): T {
-  const changed = Object.entries(changes).map(([key, change]) => {
-    const text = texts[key as keyof T]
-    return [key, typeof text === "string" ? change : withChanges(text as object, change as object)]
-  })
-  return { ...texts, ...Object.fromEntries(changed) }
-}
-
-/** An « Activité » (#2049): messages/fr/activity.json holds only what differs from « Bénévolat ». */
-const activityChanges: Changes<Messages> = frActivity
+/** An « Activité » (#2049): messages/fr/activity.json and messages/fr/activity/ hold only what differs from « Bénévolat ». */
+export const activityChanges: Changes<Messages> = { ...frActivity, ...planningActivity }
 const frenchTexts: Record<EventKind, Messages> = { benevolat: fr, activite: withChanges(fr, activityChanges) }
 
 /** The texts of a page or an email, in its language and for the kind of its event. */

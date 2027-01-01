@@ -1,0 +1,11 @@
+{
+  "posteRemoved": "Activité « {role} » supprimée.",
+  "mouseHint": "À la souris, faites glisser sur la ligne d'une activité pour ajouter un créneau, ou les bords d'un créneau pour changer ses horaires. Au clavier, utilisez « + Ajouter un créneau » ou ouvrez un créneau pour le modifier.",
+  "table": {
+    "poste": "Activité"
+  },
+  "legend": {
+    "places": "Sur chaque créneau, « 2/4 inscrits » compte les inscriptions confirmées sur les places du créneau, suivies des places encore libres ou de « Complet » ; l'âge minimum, s'il y en a un, vient en premier. La limite de créneaux par personne et l'accès réservé se règlent sur l'activité, dans «{panel} ».",
+    "overlapsPerPoste": "Le cumul avec un autre créneau se règle aussi sur l'activité."
+  }
+}

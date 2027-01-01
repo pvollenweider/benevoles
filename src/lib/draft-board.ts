@@ -17,6 +17,7 @@ import { compareCodeUnits } from "./sort-order"
 import { BOOKED_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
 import { frenchTimes } from "./spoken-time-answer"
 import { frenchDrafts } from "./draft-answer"
+import type { EventKind } from "./event-kind"
 
 /**
  * The review screen of draft assignments (#1146, lot C), « Affectations en brouillon »: one row per
@@ -38,6 +39,7 @@ export type BoardPerson = BatchPerson & { email: string | null; sameNameHint: st
 
 export type BoardInput = {
   eventId: string
+  kind: EventKind
   organizationId: string
   /** The organisation's zone (when a shift ends). */
   timeZone: string
@@ -171,11 +173,11 @@ export function buildBoard(input: BoardInput): Board {
   const { availability } = input
   const pending = input.drafts
   const verdict = judgeDraftBatch({
-    eventId: input.eventId, organizationId: input.organizationId, timeZone: input.timeZone, availability, now: input.now,
+    eventId: input.eventId, kind: input.kind, organizationId: input.organizationId, timeZone: input.timeZone, availability, now: input.now,
     drafts: pending, shifts: input.shifts, people: new Map(input.people.map((p) => [p.id, p])), reserved: input.reserved, answerConditions: input.answerConditions, limits: input.limits, overlapsAllowed: input.overlapsAllowed,
   })
   type Found = { message: string; marker: string }
-  const add = (map: Map<string, Found[]>, key: string, p: DraftProblem) => map.set(key, [...(map.get(key) ?? []), { message: p.message, marker: blockingMarker(p.code) }])
+  const add = (map: Map<string, Found[]>, key: string, p: DraftProblem) => map.set(key, [...(map.get(key) ?? []), { message: p.message, marker: blockingMarker(p.code, input.kind) }])
   const problemsOfDraft = new Map<string, Found[]>()
   const problemsOfPerson = new Map<string, Found[]>()
   const problemsOfShift = new Map<string, Found[]>()
@@ -253,7 +255,7 @@ export function buildBoard(input: BoardInput): Board {
       if (!w.ok) {
         const body = workloadRefusalBody(w, frenchDrafts("board.workload"))
         findings.push(...body.workload)
-        markers.push(blockingMarker("workload"))
+        markers.push(blockingMarker("workload", input.kind))
         summaryProblems.push({ code: "workload", volunteerId: person.id, message: frenchDrafts("board.problem", { name: `${person.firstName} ${person.lastName}`, problem: body.workload[0] }), short: body.workload[0], details: body.workload, anchor: `row-${person.id}`, date: null })
       }
     }

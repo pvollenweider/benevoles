@@ -1,0 +1,20 @@
+{
+  "chooseSector": " Choisissez ce secteur, ou un autre nom d'activité.",
+  "title": {
+    "newPoste": "Nouvelle activité : premier créneau"
+  },
+  "fields": {
+    "poste": "Activité",
+    "sectorHint": "Secteur : {name}. Le secteur appartient à l'activité : pour le changer, utilisez « Déplacer… » dans « Gérer les secteurs et activités ».",
+    "othersHint": "Secteur : Autres activités. Le secteur appartient à l'activité : pour le changer, utilisez « Déplacer… » dans « Gérer les secteurs et activités »."
+  },
+  "practical": {
+    "title": "Infos pratiques pour les personnes inscrites"
+  },
+  "notes": "Notes internes (jamais montrées aux personnes inscrites)",
+  "options": {
+    "waitlist": "Activer la liste d'attente (si complet, on peut s'y inscrire)",
+    "onRequestHint": "Pour une activité où vous choisissez qui participe (niveau, âge, matériel). Une demande garde sa place jusqu'à votre décision ; les inscriptions déjà confirmées ne changent pas."
+  },
+  "fixSector": "À corriger : le secteur de l'activité."
+}

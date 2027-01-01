@@ -1,0 +1,38 @@
+{
+  "errors": {
+    "roleName": "Indiquez l'activité."
+  },
+  "names": {
+    "roleName": "l'activité"
+  },
+  "problems": {
+    "minimumOnShifts": "Sur {count, plural, one {{count} créneau} other {{count} créneaux}} de l'activité, le minimum dépasserait les places : baissez d'abord le minimum."
+  },
+  "poste": {
+    "settings": "Les paramètres de l'activité «\u00a0{poste}\u00a0» s'appliquent (couleur, limite, accès, chevauchement).",
+    "isIn": {
+      "sector": "L'activité « {poste} » est dans le secteur « {sector} ».",
+      "others": "L'activité « {poste} » est dans « Autres activités »."
+    },
+    "use": {
+      "sector": "Utiliser cette activité dans « {sector} »",
+      "others": "Utiliser cette activité dans « Autres activités »"
+    },
+    "conflict": {
+      "sector": "L'activité « {poste} » est dans le secteur « {sector} » : choisissez ce secteur, ou un autre nom pour créer une nouvelle activité.",
+      "others": "L'activité « {poste} » est dans « Autres activités » : choisissez ce secteur, ou un autre nom pour créer une nouvelle activité."
+    },
+    "follows": {
+      "sector": "Secteur de l'activité : « {sector} ». {settings}",
+      "others": "Secteur de l'activité : « Autres activités ». {settings}"
+    },
+    "created": {
+      "sector": "L'activité sera créée dans « {sector} » avec son premier créneau.",
+      "others": "L'activité sera créée dans « Autres activités » avec son premier créneau."
+    },
+    "createdMany": {
+      "sector": "L'activité sera créée dans « {sector} » avec ses créneaux.",
+      "others": "L'activité sera créée dans « Autres activités » avec ses créneaux."
+    }
+  }
+}

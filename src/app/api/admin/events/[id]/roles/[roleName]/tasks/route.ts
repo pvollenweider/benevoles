@@ -4,6 +4,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { frenchAnswers } from "@/i18n/answers"
+import { eventKindOf } from "@/lib/event-kind"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -31,14 +32,14 @@ export async function PUT(req: Request, ctx: Ctx) {
   const guard = await requireOrgSession()
   if (guard instanceof NextResponse) return guard
   const { id: eventId, roleName } = await ctx.params
-  const event = await guard.db.event.findFirst({ where: { id: eventId }, select: { id: true } })
+  const event = await guard.db.event.findFirst({ where: { id: eventId }, select: { id: true, kind: true } })
   if (!event) return notFoundResponse()
   const parsed = putSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return validationError(parsed.error)
   const problem = taskListProblem(parsed.data.tasks.map((t) => t.label))
   if (problem) return NextResponse.json({ index: problem.index, error: taskListProblemText(frenchPosteSettings, problem) }, { status: 400 })
   const result = await savePosteTasks(event.id, roleName, parsed.data.tasks, parsed.data.known, new Date())
-  if (result.status === "no_poste") return notFoundResponse(say("poste.notFound"))
+  if (result.status === "no_poste") return notFoundResponse(frenchAnswers("planningAnswers", eventKindOf(event.kind))("poste.notFound"))
   if (result.status === "anonymised") return NextResponse.json({ error: say("tasks.anonymised") }, { status: 409 })
   if (result.status !== "saved") {
     const error = result.status === "ticked"

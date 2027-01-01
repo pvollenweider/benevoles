@@ -136,7 +136,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   for (const leader of plan.leaders) {
     await addSectorLeader(
       db,
-      { organizationId, actor: adminActor(session), event: { id: newEvent.id, title: newEvent.title, organization: source.organization } },
+      { organizationId, actor: adminActor(session), event: { id: newEvent.id, title: newEvent.title, kind: newEvent.kind, organization: source.organization } },
       leader,
     )
   }

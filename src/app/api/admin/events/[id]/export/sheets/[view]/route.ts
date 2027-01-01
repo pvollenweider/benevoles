@@ -3,7 +3,7 @@
 
 import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
-import { volunteeringOnly } from "@/lib/event-kind"
+import { eventKindOf, volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -15,7 +15,7 @@ import { withDayContact, withSectorLeaders } from "@/lib/shift-info"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFilterCaption } from "@/lib/sector-filter"
-import { frenchSectors } from "@/lib/sectors-answer"
+import { sectorTexts } from "@/lib/sectors-answer"
 
 const say = frenchAnswers("eventAnswers")
 
@@ -68,7 +68,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     printedAt: dateText(new Date(), "fr", { dateStyle: "short", timeStyle: "short", timeZone }),
     leaders: event.sectorLeaders,
     answers: forAnswers ? answerSummary(forAnswers.questions, forAnswers.registrations) : undefined,
-    sectorCaption: sectorFilterCaption(frenchSectors, sector.filter),
+    sectorCaption: sectorFilterCaption(sectorTexts(eventKindOf(event.kind)), sector.filter),
     // The week sheet (#1507) can hide its counts for a poster: `?inscrits=masquer`, toggled by a link.
     hideCounts: view === "week" && weekCountsHidden(req.url),
     countsToggleHref: view === "week" ? weekCountsToggleHref(req.url) : null,

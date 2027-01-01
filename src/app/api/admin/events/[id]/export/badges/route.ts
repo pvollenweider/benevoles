@@ -8,7 +8,8 @@ import { badgeOptionsFrom, renderBadges } from "@/lib/print-badges"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFilterCaption } from "@/lib/sector-filter"
-import { frenchSectors } from "@/lib/sectors-answer"
+import { sectorTexts } from "@/lib/sectors-answer"
+import { eventKindOf } from "@/lib/event-kind"
 
 /**
  * GET /api/admin/events/[id]/export/badges (#190): printable badges of the event's active
@@ -26,6 +27,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where: { id },
     select: {
       title: true,
+      kind: true,
       accentColorKey: true,
       organization: { select: { name: true, logo: ORG_LOGO_SELECT } },
       shifts: {
@@ -53,7 +55,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, colorKey: s.colorKey,
       registrations: s.registrations.map((r) => ({ id: r.volunteer.id, firstName: r.volunteer.firstName, lastName: r.volunteer.lastName, email: r.volunteer.email, phone: null })),
     })),
-    sectorCaption: sectorFilterCaption(frenchSectors, sector.filter),
+    sectorCaption: sectorFilterCaption(sectorTexts(eventKindOf(event.kind)), sector.filter),
   }, badgeOptionsFrom(new URL(req.url).searchParams))
 
   return new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } })

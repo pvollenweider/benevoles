@@ -52,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const event = await db.event.findFirst({
     where: { id: eventId },
-    select: { id: true, title: true, organization: { select: { slug: true, timeZone: true } } },
+    select: { id: true, title: true, kind: true, organization: { select: { slug: true, timeZone: true } } },
   })
   if (!event) return notFoundResponse()
 
