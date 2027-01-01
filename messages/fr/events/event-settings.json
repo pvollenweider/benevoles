@@ -113,5 +113,15 @@
     "offline": "La connexion a échoué. Vérifiez-la, puis réessayez.",
     "legend": "Pourquoi les personnes s'inscrivent",
     "save": "Enregistrer le type"
+  },
+  "language": {
+    "title": "Langue de la page d'inscription <span>bêta</span>",
+    "label": "Langue affichée d'abord",
+    "auto": "Automatique (langue du navigateur)",
+    "hint": "Chaque personne peut toujours changer de langue, et son choix passe avant ce réglage. Les textes que vous écrivez ne sont pas traduits.",
+    "save": "Enregistrer la langue",
+    "saved": "Langue enregistrée.",
+    "failed": "La langue n'a pas pu être enregistrée. Réessayez.",
+    "offline": "La connexion a échoué. Vérifiez-la, puis réessayez."
   }
 }

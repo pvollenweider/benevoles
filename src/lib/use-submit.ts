@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 /**
  * The submit logic every admin form repeats (#380): one request at a time (a ref, so the guard
@@ -89,6 +89,17 @@ export function useSubmit() {
   }, [])
 
   useEffect(() => cancelRefill, [cancelRefill])
+
+  // The page just changed language (#1981): what was said in the other one goes, and the next send
+  // says it again in the new one.
+  const locale = useLocale()
+  const [saidIn, setSaidIn] = useState(locale)
+  if (saidIn !== locale) {
+    setSaidIn(locale)
+    setError(null)
+    setInvalidField(null)
+    setStatus("")
+  }
 
   /**
    * Shows an error, with a field and an element to focus when it has one. When the focus moves to

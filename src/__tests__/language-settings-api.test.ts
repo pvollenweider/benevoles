@@ -69,7 +69,21 @@ describe("PATCH /api/admin/settings/organization, languages (#1981, beta)", () =
     m.languages = ["en"]
     expect((await patch(["en"])).status).toBe(200)
     expect((await patch([])).status).toBe(200)
-    expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ data: { languages: [] } }))
+    expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ data: { languages: [], defaultLanguage: null } }))
+  })
+  it("keeps a default among the languages offered after the save, French as nothing", async () => {
+    m.adopt.mockResolvedValue(true)
+    const save = async (body: object) => (await (await import("@/app/api/admin/settings/organization/route")).PATCH(request("/api/admin/settings/organization", body))).status
+    expect(await save({ defaultLanguage: "en" })).toBe(400)
+    expect(await save({ languages: [], defaultLanguage: "en" })).toBe(400)
+    expect(await save({ languages: ["en"], defaultLanguage: ["en"] })).toBe(400)
+    expect(m.update).not.toHaveBeenCalled()
+    expect(await save({ languages: ["en"], defaultLanguage: "en" })).toBe(200)
+    expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ data: { languages: ["en"], defaultLanguage: "en" } }))
+    m.languages = ["en"]
+    expect(await save({ defaultLanguage: "fr" })).toBe(200)
+    expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ data: { defaultLanguage: null } }))
+    expect(m.reload).toHaveBeenCalledTimes(2)
   })
   it("refuses what is not a list of languages it knows", async () => {
     m.adopt.mockResolvedValue(true)

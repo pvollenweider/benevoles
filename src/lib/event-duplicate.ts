@@ -98,6 +98,8 @@ export type DuplicableEvent = {
   confirmationMessage: string | null
   reminderMessage: string | null
   remindersEnabled: boolean
+  /** Fixed language of the public page (#1981), null for the reader's browser. */
+  language?: string | null
   requirePhone: boolean
   /** Confirmation by email of public sign-ups (#1253): copied with the settings only. */
   requireEmailConfirmation?: boolean
@@ -318,6 +320,7 @@ export function duplicatePlan(source: DuplicableEvent, options: DuplicateOptions
       confirmationMessage: copy.settings ? source.confirmationMessage : null,
       reminderMessage: copy.settings ? source.reminderMessage : null,
       remindersEnabled: copy.settings ? source.remindersEnabled : true,
+      language: copy.settings ? source.language ?? null : null,
       requirePhone: copy.settings ? source.requirePhone : false,
       requireEmailConfirmation: copy.settings ? source.requireEmailConfirmation ?? false : false,
       // The rolling window (#1922) is a setting of the activity, carried with the others.

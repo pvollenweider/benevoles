@@ -16,6 +16,8 @@ import { newEventShiftSwapsEnabled } from "@/lib/shift-swap-data"
 import { newEventSectorsEnabled } from "@/lib/sector-adoption"
 import { newEventWorkload } from "@/lib/workload-policy-data"
 import { orgTimeZone } from "@/lib/time-zone"
+import { loadOfferedLanguages } from "@/lib/offered-languages-data"
+import { reportError } from "@/lib/report-error"
 import { shiftViewSetting } from "@/lib/shift-view"
 import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
 
@@ -140,6 +142,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       leader,
     )
   }
+
+  // A copy with a fixed language (#1981): known by the pages at once.
+  if (newEvent.language) await loadOfferedLanguages().catch(reportError("offered-languages"))
 
   await logEvent({ eventId: newEvent.id, actor: adminActor(session), action: "event.created", entityType: "Event", entityId: newEvent.id, changes: { title: { from: null, to: newEvent.title }, duplicatedFrom: { from: null, to: source.id } } })
   return NextResponse.json(newEvent, { status: 201 })

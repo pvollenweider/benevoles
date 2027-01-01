@@ -1,9 +1,8 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
-import { cookies, headers } from "next/headers"
+import { headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
-import { LANGUAGES_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
-import { offersLanguageLine } from "@/i18n/language-choice"
+import { LANGUAGES_HEADER, LANGUAGE_OFFER_HEADER } from "@/i18n/locales"
 import { EnglishSiteProvider } from "@/components/EnglishSite"
 import { englishSiteOpen } from "@/i18n/english-site"
 import { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
@@ -35,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const h = await headers()
   // Set by the proxy for every page (src/proxy.ts); French only where it did not run.
   const offered = (h.get(LANGUAGES_HEADER) ?? current).split(",")
-  const offer = offersLanguageLine(offered, (await cookies()).get(LOCALE_COOKIE)?.value, h.get("accept-language"))
+  const offer = h.get(LANGUAGE_OFFER_HEADER) === "1"
   const changed = (await getTranslations("footer"))("languageChanged")
   return (
     <html lang={current} className="h-full" suppressHydrationWarning>

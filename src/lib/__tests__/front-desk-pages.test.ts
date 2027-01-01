@@ -57,7 +57,7 @@ describe("frontDeskRedirect", () => {
 
   it("that redirect is inside handle(), after the canonical-host redirects and the origin check, and built like the role redirects next to it", () => {
     const proxy = fs.readFileSync(path.join(__dirname, "..", "..", "proxy.ts"), "utf-8")
-    const handle = proxy.slice(proxy.indexOf("function handle(req: NextAuthRequest): Response {"), proxy.indexOf("// Typed with the event"))
+    const handle = proxy.slice(proxy.indexOf("function handle(req: NextAuthRequest): Promise<Response> {"), proxy.indexOf("// Typed with the event"))
     const rule = handle.indexOf("isFrontDeskRole(req.auth?.user?.role)")
     expect(rule).toBeGreaterThan(-1)
     for (const earlier of ["if (apexTarget) return", "if (orgHostTarget) return", "if (refused) return"]) {

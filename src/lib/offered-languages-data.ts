@@ -12,7 +12,7 @@ export const LANGUAGES_MAX_AGE_MS = 60_000
 
 /** The associations that offer a language besides French, read for the proxy. Few rows: a beta option. */
 export async function loadOfferedLanguages(db: Pick<typeof prisma, "organization"> = prisma): Promise<void> {
-  keepOfferedLanguages(await db.organization.findMany({ where: { active: true, languages: { isEmpty: false } }, select: { id: true, slug: true, languages: true } }))
+  keepOfferedLanguages(await db.organization.findMany({ where: { active: true, languages: { isEmpty: false } }, select: { id: true, slug: true, languages: true, defaultLanguage: true, events: { where: { language: { not: null } }, select: { slug: true, language: true } } } }))
 }
 
 /** Loads the list, then again in the background once it is a minute old and a page needs it. */

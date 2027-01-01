@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
-import { AUTOMATIC, LANGUAGE_NAMES } from "@/i18n/language-choice"
+import { AUTOMATIC, LANGUAGE_NAMES, forgetLanguage } from "@/i18n/language-choice"
 import { announce } from "@/lib/announce"
 
 /**
@@ -35,6 +35,8 @@ export default function AccountLanguageForm({ initialLanguage, offered }: { init
         body: JSON.stringify({ language: value === AUTOMATIC ? null : value }),
       })
       if (res.ok) {
+        // « Automatique » undoes a choice made on this browser as well, on the sign-in page for instance.
+        if (value === AUTOMATIC) forgetLanguage()
         // Said once the page has come back, so in the new language.
         setSaved(true)
         startTransition(() => router.refresh())

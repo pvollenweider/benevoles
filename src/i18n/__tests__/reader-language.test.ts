@@ -14,7 +14,6 @@ import { dateText } from "@/lib/dates"
 import { frenchTexts, serverTexts } from "../answers"
 import { clockText, shortDuration } from "../clock"
 import { colon, currentLocale, insideSentence, readerTexts, semicolon } from "../current"
-import { offersLanguageLine } from "../language-choice"
 import { inLanguage } from "../language-scope"
 import { keepOfferedLanguages } from "../offered-languages"
 import { organiserLanguage, pageLanguages } from "../page-languages"
@@ -89,27 +88,27 @@ describe("the language of an email", () => {
   afterEach(() => { rows.organiser = rows.volunteer = null; vi.clearAllMocks() })
 
   it("is the one its sender asks for, without reading anything", async () => {
-    expect(await recipientLanguage({ ...to, locale: "en" }, [], db)).toBe("en")
+    expect(await recipientLanguage({ ...to, locale: "en" }, undefined, db)).toBe("en")
     expect(volunteer.findFirst).not.toHaveBeenCalled()
   })
   it("is French where the association offers nothing else, whatever was kept", async () => {
     rows.volunteer = { language: "en" }
-    expect(await recipientLanguage(to, [], db)).toBe("fr")
-    expect(await recipientLanguage({ recipient: to.recipient }, ["en"], db)).toBe("fr")
+    expect(await recipientLanguage(to, { languages: [] }, db)).toBe("fr")
+    expect(await recipientLanguage({ recipient: to.recipient }, { languages: ["en"] }, db)).toBe("fr")
     expect(volunteer.findFirst).not.toHaveBeenCalled()
   })
   it("is the volunteer's, read in the association of the email only", async () => {
     rows.volunteer = { language: "en" }
-    expect(await recipientLanguage({ ...to, volunteerId: "v1" }, ["en"], db)).toBe("en")
+    expect(await recipientLanguage({ ...to, volunteerId: "v1" }, { languages: ["en"] }, db)).toBe("en")
     expect(volunteer.findFirst).toHaveBeenCalledWith({ where: { id: "v1", organizationId: "org-a" }, select: { language: true } })
     expect(adminUser.findFirst).not.toHaveBeenCalled()
   })
   it("is the organiser's account before the volunteer of the same address", async () => {
     rows.organiser = { language: null }
     rows.volunteer = { language: "en" }
-    expect(await recipientLanguage(to, ["en"], db)).toBe("fr")
+    expect(await recipientLanguage(to, { languages: ["en"] }, db)).toBe("fr")
     rows.organiser = null
-    expect(await recipientLanguage(to, ["en"], db)).toBe("en")
+    expect(await recipientLanguage(to, { languages: ["en"] }, db)).toBe("en")
   })
   it("is kept at sign-up only where there is a choice", () => {
     expect(signupLanguage("org-a")).toEqual({})
@@ -142,7 +141,10 @@ describe("the language of an email", () => {
 })
 
 describe("the language of a page, chosen by the proxy", () => {
-  const ask = (over: Partial<Parameters<typeof pageLanguages>[0]>) => pageLanguages({ pathname: "/fete", orgSlug: "a", acceptLanguage: "en-GB,en;q=0.9", ...over })
+  const ask = (over: Partial<Parameters<typeof pageLanguages>[0]>) => {
+    const { language, languages } = pageLanguages({ pathname: "/fete", orgSlug: "a", acceptLanguage: "en-GB,en;q=0.9", ...over })
+    return { language, languages }
+  }
   const french = { language: "fr", languages: ["fr"] }
   const both = { language: "en", languages: ["fr", "en"] }
   const offer = () => keepOfferedLanguages([{ id: "org-a", slug: "a", languages: ["en"] }])
@@ -164,8 +166,8 @@ describe("the language of a page, chosen by the proxy", () => {
     const admin = { pathname: "/admin/events", orgSlug: null, acceptLanguage: "fr-CH" }
     expect(ask({ ...admin, user: { role: "organizer", organizationId: "org-a", language: "en" } })).toEqual(both)
     expect(ask({ ...admin, user: { role: "organizer", organizationId: "org-b", language: "en" } })).toEqual(french)
-    // The account first, then the browser's languages, then French: a choice kept for the volunteers' pages changes nothing.
-    const organiser = (language: string | null, acceptLanguage: string) => ask({ ...admin, acceptLanguage, chosen: language === "fr" ? "en" : "fr", user: { role: "organizer", organizationId: "org-a", language } }).language
+    // The account first, then the browser's languages, then French: a choice kept on this browser never wins over the account.
+    const organiser = (language: string | null, acceptLanguage: string) => ask({ ...admin, acceptLanguage, chosen: language && (language === "fr" ? "en" : "fr") || undefined, user: { role: "organizer", organizationId: "org-a", language } }).language
     expect([organiser("en", "fr-CH"), organiser("fr", "en-GB"), organiser(null, "en-GB"), organiser(null, "fr-CH"), organiser(null, "de-CH")]).toEqual(["en", "fr", "en", "fr", "fr"])
     // What the layout compares with the page's own: the same rule, from the account as it is now.
     expect(organiserLanguage({ role: "organizer", organizationId: "org-a", language: "en" }, "fr-CH")).toBe("en")
@@ -206,10 +208,67 @@ describe("the language of a page, chosen by the proxy", () => {
 })
 
 describe("the line that offers a language", () => {
-  it("shows for a browser set to none of the page's languages, until one is chosen", () => {
-    expect(offersLanguageLine(["fr", "en"], null, "de-CH,de;q=0.9")).toBe(true)
-    expect(offersLanguageLine(["fr", "en"], "en", "de-CH")).toBe(false)
-    for (const browser of ["fr-CH", "en-GB,en;q=0.9", "de,en;q=0.5", null]) expect(offersLanguageLine(["fr", "en"], null, browser), String(browser)).toBe(false)
-    expect(offersLanguageLine(["fr"], null, "de")).toBe(false)
+  const shown = (over: Partial<Parameters<typeof pageLanguages>[0]>) => pageLanguages({ pathname: "/fete", orgSlug: "a", acceptLanguage: "de-CH,de;q=0.9", ...over }).offer
+  const offer = (events: { slug: string; language: string }[] = []) => keepOfferedLanguages([{ id: "org-a", slug: "a", languages: ["en"], events }])
+  it("shows while the page is not in the browser's language, until one is chosen", () => {
+    expect(shown({})).toBe(false)
+    offer()
+    expect(shown({})).toBe(true)
+    expect(shown({ chosen: "en" })).toBe(false)
+    for (const acceptLanguage of ["fr-CH", "en-GB,en;q=0.9", "de,en;q=0.5", null]) expect(shown({ acceptLanguage }), String(acceptLanguage)).toBe(false)
+  })
+  it("shows on an event in a fixed language, for a browser that asks for the other one", () => {
+    offer([{ slug: "fete", language: "en" }])
+    expect([shown({ acceptLanguage: "fr-CH" }), shown({ acceptLanguage: "en-GB" }), shown({ acceptLanguage: "fr-CH", framed: true })]).toEqual([true, false, false])
+  })
+  it("stays away from an organiser whose account has a language", () => {
+    offer()
+    const admin = (language: string | null) => shown({ pathname: "/admin/events", orgSlug: null, user: { role: "organizer", organizationId: "org-a", language } })
+    expect([admin("en"), admin(null)]).toEqual([false, true])
+  })
+})
+
+describe("the default of an association and the language of an event", () => {
+  const ask = (over: Partial<Parameters<typeof pageLanguages>[0]>) => pageLanguages({ pathname: "/fete", orgSlug: "a", acceptLanguage: "de-CH", ...over }).language
+  const keep = (over: object) => keepOfferedLanguages([{ id: "org-a", slug: "a", languages: ["en"], ...over }])
+
+  it("uses the default only when the browser asks for none of the languages", () => {
+    keep({ defaultLanguage: "en" })
+    expect([ask({}), ask({ acceptLanguage: null }), ask({ acceptLanguage: "fr-CH" }), ask({ chosen: "fr" })]).toEqual(["en", "en", "fr", "fr"])
+    expect(ask({ pathname: "/admin/events", orgSlug: null, user: { role: "organizer", organizationId: "org-a" } })).toBe("en")
+    keep({ languages: [], defaultLanguage: "en" })
+    expect(ask({})).toBe("fr")
+  })
+  it("puts the event's language before the browser's, on its pages and its API only", () => {
+    keep({ events: [{ slug: "fete", language: "en" }] })
+    for (const pathname of ["/fete", "/fete/acces", "/api/public/fete"]) expect(ask({ pathname, acceptLanguage: "fr-CH" }), pathname).toBe("en")
+    expect([ask({ pathname: "/", acceptLanguage: "fr-CH" }), ask({ pathname: "/marche", acceptLanguage: "fr-CH" }), ask({ orgSlug: "b", acceptLanguage: "fr-CH" })]).toEqual(["fr", "fr", "fr"])
+    expect(ask({ chosen: "fr", acceptLanguage: "en-GB" })).toBe("fr")
+    keep({ events: [{ slug: "fete", language: "fr" }] })
+    expect(ask({ acceptLanguage: "en-GB" })).toBe("fr")
+  })
+  it("puts the language known behind a personal link before the browser's, after the choice made here", () => {
+    keep({})
+    const mine = { pathname: "/my/abc", known: "en", acceptLanguage: "fr-CH" }
+    expect([ask(mine), ask({ ...mine, chosen: "fr" }), ask({ ...mine, known: null })]).toEqual(["en", "fr", "fr"])
+  })
+  it("answers a form in the language of its page, and no page listens to that", () => {
+    keep({})
+    expect(ask({ pathname: "/api/public/registrations", page: "en", acceptLanguage: "fr-CH" })).toBe("en")
+    expect(ask({ pathname: "/api/public/registrations", page: "fr", chosen: "en" })).toBe("fr")
+    expect(ask({ pathname: "/api/public/registrations", page: "xx", acceptLanguage: "en" })).toBe("en")
+    expect(ask({ page: "en", acceptLanguage: "fr-CH" })).toBe("fr")
+  })
+  it("keeps the choice of the sign-in page after it, while the account says nothing", () => {
+    keep({})
+    const admin = { pathname: "/admin/events", orgSlug: null, chosen: "en", acceptLanguage: "fr-CH" }
+    expect([ask({ ...admin, user: { role: "organizer", organizationId: "org-a", language: null } }), ask({ ...admin, user: { role: "organizer", organizationId: "org-a", language: "fr" } })]).toEqual(["en", "fr"])
+    expect(organiserLanguage({ role: "organizer", organizationId: "org-a", language: null }, "fr-CH", "en")).toBe("en")
+  })
+  it("writes to somebody whose language is unknown in the association's default", async () => {
+    const nobody = { adminUser: { findFirst: async () => null }, volunteer: { findFirst: async () => null } } as unknown as Parameters<typeof recipientLanguage>[2]
+    const to = { organizationId: "org-a", recipient: { email: "ana@example.org" } }
+    expect(await recipientLanguage(to, { languages: ["en"], defaultLanguage: "en" }, nobody)).toBe("en")
+    expect(await recipientLanguage(to, { languages: [], defaultLanguage: "en" }, nobody)).toBe("fr")
   })
 })

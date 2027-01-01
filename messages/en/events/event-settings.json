@@ -113,5 +113,15 @@
     "offline": "The connection failed. Check it, then try again.",
     "legend": "Why people sign up",
     "save": "Save the type"
+  },
+  "language": {
+    "title": "Language of the sign-up page <span>beta</span>",
+    "label": "Language shown first",
+    "auto": "Automatic (the browser's language)",
+    "hint": "Everyone can still change the language, and their choice comes before this setting. The texts you write are not translated.",
+    "save": "Save the language",
+    "saved": "Language saved.",
+    "failed": "The language could not be saved. Try again.",
+    "offline": "The connection failed. Check it, then try again."
   }
 }

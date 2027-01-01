@@ -217,6 +217,10 @@
   "languages": {
     "title": "Languages <span>beta</span>",
     "label": "Offer English too",
-    "hint": "Your public pages, your emails and the organiser area then exist in both languages: the browser's language is shown first, and each person can change it. The texts you write (titles, descriptions, messages) are not translated. Beta feature."
+    "hint": "Your public pages, your emails and the organiser area then exist in both languages: the browser's language is shown first, and each person can change it. The texts you write (titles, descriptions, messages) are not translated. Beta feature.",
+    "default": {
+      "label": "Default language",
+      "hint": "For people whose browser asks for neither French nor English, and for emails when the person's language is not known."
+    }
   }
 }

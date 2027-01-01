@@ -78,10 +78,12 @@ L'interrupteur **Essayer les fonctions avancées en bêta**, désactivé par dé
 
 Section **Langues**, réservée aux propriétaires et visible tant que votre organisation peut utiliser cette fonction (voir [Fonctions bêta](#fonctions-beta)), ou tant que l'anglais est proposé. Cochez **Proposer aussi l'anglais**, puis **Enregistrer** : la page de votre organisation, celles de vos événements, les pages personnelles des bénévoles, les emails et l'espace d'organisation existent alors en français et en anglais.
 
-- **Pour les bénévoles** : la page s'affiche dans la langue de leur navigateur, et un lien **English** ou **Français** en bas de page permet d'en changer, sans perdre les créneaux choisis ni le formulaire commencé. Leurs emails suivent la langue utilisée à l'inscription.
+- **Pour les bénévoles** : la page s'affiche dans la langue de leur navigateur, et un lien **English** ou **Français** en bas de page permet d'en changer, sans perdre les créneaux choisis ni le formulaire commencé. Leurs emails et leur page personnelle suivent la langue utilisée à l'inscription ; en changer sur la page personnelle change aussi celle des emails suivants.
+- **Langue par défaut** : pour les personnes dont le navigateur ne demande ni le français ni l'anglais, et pour les emails quand la langue de la personne n'est pas connue. C'est le français, sauf si vous choisissez **English**.
+- **Pour un événement** : dans ses informations, la carte **Langue de la page d'inscription** fixe la langue affichée d'abord, par exemple pour un événement dont toute la page est écrite en anglais. Avec **Automatique**, la page suit le navigateur. Le choix de la personne passe toujours avant.
 - **Pour votre équipe** : chaque organisateur choisit sa langue dans **Mon compte** (voir [Se connecter](se-connecter.md)).
 - **Ce que vous écrivez n'est pas traduit** : titres, descriptions, postes, consignes et messages s'affichent tels quels dans les deux langues. La convention par défaut existe en anglais ; si vous avez écrit la vôtre, elle reste comme vous l'avez écrite.
-- Une page intégrée dans votre site suit la langue du navigateur, sans lien pour en changer.
+- Une page intégrée dans votre site suit la langue fixée pour l'événement, sinon celle du navigateur, sans lien pour en changer.
 
 La documentation reste en français. Décochez la case pour revenir au français partout.
 

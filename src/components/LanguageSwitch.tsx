@@ -5,7 +5,7 @@
 import { useRouter } from "next/navigation"
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react"
 import { pageLanguageIs } from "@/i18n/current"
-import { LANGUAGE_NAMES, keepLanguage } from "@/i18n/language-choice"
+import { LANGUAGE_NAMES, chooseLanguage } from "@/i18n/language-choice"
 
 /**
  * The languages of the page being shown (#1981), given by the root layout: the browser cannot read
@@ -56,7 +56,7 @@ function OtherLanguages({ changed, className = "", current, others }: { changed:
           aria-disabled={pending || undefined}
           onClick={() => {
             if (pending) return
-            keepLanguage(language)
+            chooseLanguage(language)
             setAsked(language)
             startTransition(() => router.refresh())
           }}
@@ -71,12 +71,12 @@ function OtherLanguages({ changed, className = "", current, others }: { changed:
 }
 
 /**
- * One line above a volunteers' page, for a browser set to none of its languages: the choice, each
+ * One line above a volunteers' page that is not in the browser's language: the choice, each
  * language in its own name. It goes once a language is chosen; the change is then said from here, in
  * the new language, as the line itself is gone. Before the link that skips to the content: whoever
  * cannot read the page cannot read that link either.
  */
-export function LanguageOffer(props: { /** Nothing chosen yet, by a browser set to neither language. */ shown: boolean; /** « La page est maintenant en français. », in the page's language. */ changed: string }) {
+export function LanguageOffer(props: { /** Nothing chosen yet, and the page is not in the browser's language (src/i18n/page-languages.ts). */ shown: boolean; /** « La page est maintenant en français. », in the page's language. */ changed: string }) {
   const { current, offered } = useContext(Languages)
   const names = offered.filter((l) => l in LANGUAGE_NAMES)
   return names.length < 2 ? null : <OfferedLanguages {...props} current={current} names={names} />
@@ -100,7 +100,7 @@ function OfferedLanguages({ shown, changed, current, names }: { shown: boolean; 
                   aria-disabled={pending || undefined}
                   onClick={() => {
                     if (pending) return
-                    keepLanguage(language)
+                    chooseLanguage(language)
                     setAsked(language)
                     // This line is about to go: the keyboard moves on to the page rather than to nowhere.
                     const next = document.querySelector("main") ?? document.body

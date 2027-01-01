@@ -64,22 +64,23 @@ function createTransport() {
  * Name, reply-to and logo (#300) of an organization, looked up per send; the outbox worker sends a
  * handful per run. The logo's metadata only, never its bytes: the email links to its image.
  */
-async function orgEmailContext(organizationId: string): Promise<{ name: string | null; replyTo: string | null; brand: EmailBrand | null; languages: string[] }> {
+async function orgEmailContext(organizationId: string): Promise<{ name: string | null; replyTo: string | null; brand: EmailBrand | null; languages: string[]; defaultLanguage: string | null }> {
   try {
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
-      select: { name: true, slug: true, active: true, replyToEmail: true, languages: true, logo: ORG_LOGO_SELECT },
+      select: { name: true, slug: true, active: true, replyToEmail: true, languages: true, defaultLanguage: true, logo: ORG_LOGO_SELECT },
     })
-    if (!org) return { name: null, replyTo: null, brand: null, languages: [] }
+    if (!org) return { name: null, replyTo: null, brand: null, languages: [], defaultLanguage: null }
     const logo = org.active ? orgLogoOf(organizationId, org.logo) : null
     return {
       name: org.name,
       replyTo: org.replyToEmail?.trim() || null,
       brand: logo ? { organizationName: org.name, logo, baseUrl: orgBaseUrl(org.slug) } : null,
       languages: org.languages,
+      defaultLanguage: org.defaultLanguage,
     }
   } catch {
-    return { name: null, replyTo: null, brand: null, languages: [] }
+    return { name: null, replyTo: null, brand: null, languages: [], defaultLanguage: null }
   }
 }
 
@@ -100,7 +101,7 @@ export const emailChannel: { send: Send } = {
     // Every email can name the association (templates/shared.ts, teamName), rows queued earlier too.
     const named = org?.name && !prepared.data.organizationName ? { ...prepared, data: { ...prepared.data, organizationName: org.name } } : prepared
     // A failed look-up never holds an email back: it leaves in French.
-    const locale = await recipientLanguage(payload, org?.languages ?? []).catch(() => undefined)
+    const locale = await recipientLanguage(payload, org ?? undefined).catch(() => undefined)
     const { subject, html, text } = render({ ...named, locale }, org?.brand)
     const from = env.EMAIL_FROM ?? `${siteName()} <notifications@${siteDomain()}>`
     // The organization's own reply-to when it set one (#381), else the platform's.

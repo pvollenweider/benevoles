@@ -4,8 +4,9 @@
 /**
  * Which language a page is shown in (#648). Pure: read by the request configuration and its tests.
  *
- * Order: the language the organisation imposes, the person's own choice, the browser's languages in
- * their order of preference, French. A language that is not available is skipped at every level.
+ * Order: the language the organisation imposes, the person's own choice, the one known from the event
+ * or from their personal link, the browser's languages in their order of preference, the
+ * association's default, French. A language that is not available is skipped at every level.
  */
 export const DEFAULT_LOCALE = "fr"
 export const ENGLISH = "en"
@@ -19,6 +20,10 @@ export const isLocale = (tag: unknown): tag is AppLocale => tag === DEFAULT_LOCA
 export const LANGUAGE_HEADER = "x-language"
 /** The languages of the page, « fr,en », set by the proxy too: what the language switch offers. */
 export const LANGUAGES_HEADER = "x-languages"
+/** Set by the proxy when the page is not in the browser's language: the choice is then shown above it. */
+export const LANGUAGE_OFFER_HEADER = "x-language-offer"
+/** The language of the page a request comes from, sent by the forms whose address names no event. */
+export const PAGE_LANGUAGE_HEADER = "x-page-language"
 /** The person's own choice, kept for a year; « auto » goes back to the browser's. */
 export const LOCALE_COOKIE = "locale"
 
@@ -73,12 +78,12 @@ function match<L extends string>(tag: string | null | undefined, available: read
   return available.find((l) => l === wanted) ?? available.find((l) => l === wanted.split("-")[0])
 }
 
-/** The first available language among the imposed, the chosen and the browser's ones, or null. */
+/** The first available language, in the order above, or null. */
 export function pickLocale<L extends string>(
-  from: { imposed?: string | null; chosen?: string | null; acceptLanguage?: string | null },
+  from: { imposed?: string | null; chosen?: string | null; known?: string | null; acceptLanguage?: string | null; fallback?: string | null },
   available: readonly L[],
 ): L | null {
-  for (const tag of [from.imposed, from.chosen, ...browserLanguages(from.acceptLanguage)]) {
+  for (const tag of [from.imposed, from.chosen, from.known, ...browserLanguages(from.acceptLanguage), from.fallback]) {
     const found = match(tag, available)
     if (found) return found
   }

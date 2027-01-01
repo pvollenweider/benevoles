@@ -170,7 +170,7 @@ En savoir plus : [gérer les membres](../guide/gerer-les-membres.md), [doublons 
 - **Votre convention des bénévoles**, à accepter avant de s'inscrire, ou aucune si vous préférez, et des pages d'information pour chaque événement : accès, FAQ, règlement.
 - **Une page pour les bénévoles d'un poste** : rattachez une page d'information à un ou plusieurs postes ; les personnes qui ont une place confirmée reçoivent son lien avant leur créneau, dans la confirmation, les rappels et leur page Mes inscriptions, sans que la page cesse d'être publique.
 - **Votre fuseau horaire**, pour que rappels et horaires tombent juste.
-- **Vos pages en anglais aussi (bêta)** : une fois l'organisation dans la bêta, un propriétaire propose l'anglais dans les **Paramètres**. Les pages d'inscription, les pages personnelles, les emails et l'espace d'organisation existent alors dans les deux langues. Chaque personne voit celle de son navigateur et peut en changer ; ce que vous écrivez reste tel que vous l'avez écrit.
+- **Vos pages en anglais aussi (bêta)** : une fois l'organisation dans la bêta, un propriétaire propose l'anglais dans les **Paramètres**. Les pages d'inscription, les pages personnelles, les emails et l'espace d'organisation existent alors dans les deux langues. Chaque personne voit celle de son navigateur et peut en changer. Vous choisissez la langue par défaut, et au besoin celle d'un événement ; ce que vous écrivez reste tel que vous l'avez écrit.
 
 En savoir plus : [personnaliser l'organisation](../guide/personnaliser-l-organisation.md), [la convention des bénévoles](../guide/convention-des-benevoles.md), [langues](../guide/personnaliser-l-organisation.md#langues-beta).
 
