@@ -53,7 +53,7 @@ test("the framed weekly count clears all five names in a dense A3 cell", async (
     ...below, id: `day-${i}`, date: `2027-04-${18 + i}`, minVolunteers: null, registrations: [],
   }))
   await page.setContent(renderSheet("week", {
-    eventTitle: "Permanences", organizationName: "Association", printedAt: "17 avril 2027",
+    kind: "benevolat", eventTitle: "Permanences", organizationName: "Association", printedAt: "17 avril 2027",
     shifts: [below, shared, ...later], leaders: [], daysTogether: true, paperA3: true,
   }))
 
