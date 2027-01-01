@@ -84,11 +84,14 @@ export default function ContentShell({ children, layout = "article" }: { childre
           {/* « Se connecter » (#1668): in the page right after the brand, so Tab reaches it before the
               navigation when it sits on the brand's line (below `lg`, at the right, the navigation
               wrapped under it, as wide as the header); from `lg` it is drawn after the theme toggle.
-              One link, placed by `order`, so it is not in the page twice. */}
-          <SiteLoginButton className="order-2 ml-auto -my-3 lg:order-3 lg:ml-3" />
+              One link, placed by `order`, so it is not in the page twice. The link to the other
+              language stands beside it (#1981), as on the home: the navigation keeps its two lines. */}
+          <div className="order-2 ml-auto flex items-center gap-3 lg:order-3 lg:ml-3">
+            <SiteLanguageLink />
+            <SiteLoginButton className="-my-3" />
+          </div>
           <div className="order-3 flex w-full items-center gap-3 lg:order-2 lg:ml-auto lg:w-auto">
             <ContentNav audiences={audienceNav()} />
-            <SiteLanguageLink className="shrink-0" />
             <DocThemeToggle />
           </div>
         </div>
