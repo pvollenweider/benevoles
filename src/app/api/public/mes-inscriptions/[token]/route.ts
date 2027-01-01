@@ -62,6 +62,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ token
         select: {
           id: true,
           title: true,
+          kind: true,
           organizationId: true,
           cancelDeadlineDays: true,
           cancelDeadlineHours: true,

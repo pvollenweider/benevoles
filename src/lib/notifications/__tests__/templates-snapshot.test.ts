@@ -345,10 +345,47 @@ const cases: [string, NotificationPayload][] = [
       token: "lead-tok",
     },
   }],
+  ["sector_leader_new_signup (of a sector, #1169)", {
+    kind: "sector_leader_new_signup",
+    recipient,
+    data: {
+      sectorName: "Accueil",
+      leaderName: "Marc Dupont",
+      roleName: "Accueil",
+      eventTitle: "Festival du Rhône",
+      volunteerName: "Julie Martin",
+      shiftLabel: "Accueil matin",
+      shiftDate: "samedi 12 juillet",
+      startTime: "09:00",
+      endTime: "12:30",
+      orgSlug: "rhone",
+      token: "lead-tok",
+    },
+  }],
   ["sector_leader_withdrawal", {
     kind: "sector_leader_withdrawal",
     recipient,
     data: {
+      leaderName: "Marc Dupont",
+      roleName: "Accueil",
+      eventTitle: "Festival du Rhône",
+      volunteerName: "Julie Martin",
+      shiftLabel: "Accueil matin",
+      shiftDate: "samedi 12 juillet",
+      startTime: "09:00",
+      endTime: "12:30",
+      placesMissing: 1,
+      waitlistTookSpot: false,
+      message: tricky,
+      orgSlug: "rhone",
+      token: "lead-tok",
+    },
+  }],
+  ["sector_leader_withdrawal (of a sector, #1169)", {
+    kind: "sector_leader_withdrawal",
+    recipient,
+    data: {
+      sectorName: "Accueil",
       leaderName: "Marc Dupont",
       roleName: "Accueil",
       eventTitle: "Festival du Rhône",
@@ -1168,20 +1205,25 @@ describe("render — the emails of an activity", () => {
   const all = (payload: NotificationPayload) => { const { subject, text, html } = render(payload); return `${subject}\n${text}\n${html}` }
   const WORDED = ["member_invite", "manual_reminder", "open_shifts", "registration_confirmation", "registration_refused", "registration_removed", "reminder_dd", "reminder_j1", "reminder_j2", "reminder_rule"]
 
+  /** To the organisers and the leaders (#1981). */
+  const TEAM_WORDED = ["address_to_verify_alert", "answers_changed", "availability_changed", "minimum_alert", "sector_leader_answers_changed", "sector_leader_invite", "sector_leader_new_signup", "sector_leader_withdrawal", "shift_swap_approval_needed"]
+  const ALL_WORDED = [...WORDED, ...TEAM_WORDED]
+
   /** Files whose kind is only known at run time, and is never one of those. */
   const OTHER_KINDS: Record<string, string> = {
-    "src/lib/notifications/digest.ts": "summaries of changes: withdrawals, answers",
     "src/lib/org-link-send.ts": "the link to « Toutes mes inscriptions », about no event",
   }
 
   it("differ from volunteering for these kinds only", () => {
     const differs = cases.filter(([, payload]) => all(payload) !== all({ ...payload, eventKind: "activite" })).map(([, payload]) => payload.kind)
-    expect([...new Set(differs)].sort()).toEqual([...WORDED].sort())
+    expect([...new Set(differs)].sort()).toEqual([...ALL_WORDED].sort())
   })
 
   it("never speak of volunteering", () => {
-    for (const [name, payload] of cases.filter(([, p]) => WORDED.includes(p.kind))) {
-      expect(all({ ...payload, eventKind: "activite" }), name).not.toMatch(/bénévol|mission|(?<!\p{L})postes?(?!\p{L})|M E R C I|grosse bise|besoin de toi|du monde/iu)
+    for (const [name, payload] of cases.filter(([, p]) => ALL_WORDED.includes(p.kind))) {
+      expect(all({ ...payload, eventKind: "activite" }), name).not.toMatch(/bénévol|mission|(?<!\p{L})postes?(?!\p{L})|M E R C I|grosse bise|besoin de toi/iu)
+      // « Il manque du monde » is for the organisers only.
+      if (WORDED.includes(payload.kind)) expect(all({ ...payload, eventKind: "activite" }), name).not.toMatch(/du monde/iu)
     }
   })
 
@@ -1203,7 +1245,7 @@ describe("render — the emails of an activity", () => {
           if (kind && named.has("recipient") && named.has("data") && ts.isPropertyAssignment(kind)) {
             // A kind chosen at run time (`win.kind`, a constant) may be one of them.
             const value = ts.isAsExpression(kind.initializer) ? kind.initializer.expression : kind.initializer
-            if (!ts.isStringLiteralLike(value) || WORDED.includes(value.text)) {
+            if (!ts.isStringLiteralLike(value) || ALL_WORDED.includes(value.text)) {
               found++
               if (!named.has("eventKind")) missing.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`)
             }

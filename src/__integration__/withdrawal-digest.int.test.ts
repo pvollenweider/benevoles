@@ -21,7 +21,7 @@ describe.skipIf(!url)("withdrawal digest (#869)", () => {
   it("groups items, skips one repeated while pending, and starts a new row once the first is no longer pending", async () => {
     const t0 = new Date()
     const queue = (itemKey: string, at: Date) => queueDigestItem({
-      kind: "registration_cancelled", groupKey: `${tag}:evt:a@x.org`, recipient: { email: "a@x.org" }, organizationId: null,
+      kind: "registration_cancelled", groupKey: `${tag}:evt:a@x.org`, recipient: { email: "a@x.org" }, organizationId: null, eventKind: "benevolat",
       base: { eventId: "evt", eventTitle: "Fête" }, item: { volunteerName: itemKey }, itemKey, now: at, delayMs: 300_000,
     })
     await queue("r1", t0)
@@ -42,7 +42,7 @@ describe.skipIf(!url)("withdrawal digest (#869)", () => {
   it("never rewrites a row a delivery claimed after the read: the item starts a row of its own", async () => {
     const group = `${tag}:race:b@x.org`
     const queue = (itemKey: string) => queueDigestItem({
-      kind: "registration_cancelled", groupKey: group, recipient: { email: "b@x.org" }, organizationId: null,
+      kind: "registration_cancelled", groupKey: group, recipient: { email: "b@x.org" }, organizationId: null, eventKind: "benevolat",
       base: { eventId: "evt", eventTitle: "Fête" }, item: { volunteerName: itemKey }, itemKey, now: new Date(), delayMs: 300_000,
     })
     await queue("r1")

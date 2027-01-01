@@ -81,6 +81,12 @@ test("the organiser's planning speaks of activities, and a volunteering event's 
   await page.goto(`/admin/events/${course.eventId}/sector-leaders`)
   await expect(page.getByText(/responsables d'une activité/).first()).toBeVisible()
 
+  await page.goto(`/admin/events/${course.eventId}/registrations`)
+  await expect(page.getByLabel("Filtrer par activité")).toBeVisible()
+  await page.goto(`/admin/events/${course.eventId}/message`)
+  await expect(page.getByRole("radio", { name: "Toutes les personnes inscrites" })).toBeVisible()
+  await expect(page.getByText(/bénévole/)).toHaveCount(0)
+
   await page.goto(`/admin/events/${fair.eventId}/shifts`)
   await expect(page.getByRole("button", { name: "Gérer les postes" })).toBeVisible()
   await page.close()

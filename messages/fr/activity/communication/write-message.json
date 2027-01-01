@@ -1,0 +1,20 @@
+{
+  "audience": {
+    "all": "Toutes les personnes inscrites",
+    "sector": "Les personnes inscrites d'un secteur",
+    "poste": "Les personnes inscrites d'une activité",
+    "shift": "Les personnes inscrites d'un créneau",
+    "posteField": "Activité",
+    "draftGone": {
+      "role": "L'activité choisie par l'assistant n'existe plus dans cet événement : choisissez à qui écrire."
+    }
+  },
+  "push": {
+    "hint": "Pour une information urgente. Seules les personnes qui ont activé les notifications la reçoivent ; l'email part à toutes. La notification montre l'objet et la première ligne du message.{devices}"
+  },
+  "page": {
+    "write": "Écrire aux personnes inscrites",
+    "intro": "Un email, à qui c'est utile : tous les inscrits, une activité, un créneau, la liste d'attente, ou les membres invités qui n'ont pas encore de créneau confirmé (ils reçoivent leur lien d'invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions.",
+    "introSectors": "Un email, à qui c'est utile : tous les inscrits, un secteur, une activité, un créneau, la liste d'attente, ou les membres invités qui n'ont pas encore de créneau confirmé (ils reçoivent leur lien d'invitation). Chaque personne le reçoit une fois, avec ses créneaux concernés et le lien vers ses inscriptions."
+  }
+}

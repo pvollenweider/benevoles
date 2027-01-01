@@ -1,0 +1,6 @@
+{
+  "conflict": {
+    "same": "Cette personne est déjà inscrite à ce créneau.",
+    "hours": "Cette personne est déjà inscrite à un autre créneau pour cette plage horaire."
+  }
+}

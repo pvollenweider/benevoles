@@ -26,7 +26,7 @@ describe("notifySectorLeadersOfSignup", () => {
     findMany.mockResolvedValue([])
     await notifySectorLeadersOfSignup({
       eventId: "evt-1",
-      eventTitle: "Festival",
+      eventTitle: "Festival", eventKind: "benevolat",
       orgSlug: "org-a",
       volunteerName: "Bob L",
       shift: { roleName: "Bar", label: "Bar", date: new Date("2026-06-01"), startTime: "18:00", endTime: "22:00" },
@@ -41,7 +41,7 @@ describe("notifySectorLeadersOfSignup", () => {
     ])
     await notifySectorLeadersOfSignup({
       eventId: "evt-1",
-      eventTitle: "Festival",
+      eventTitle: "Festival", eventKind: "benevolat",
       orgSlug: "org-a",
       volunteerName: "Bob L",
       shift: { roleName: "Bar", label: "Bar", date: new Date("2026-06-01"), startTime: "18:00", endTime: "22:00" },
@@ -62,7 +62,7 @@ describe("notifySectorLeadersOfSignup", () => {
     await expect(
       notifySectorLeadersOfSignup({
         eventId: "evt-1",
-        eventTitle: "Festival",
+        eventTitle: "Festival", eventKind: "benevolat",
         orgSlug: "org-a",
         volunteerName: "Bob L",
         shift: { roleName: "Bar", label: "Bar", date: new Date("2026-06-01"), startTime: "18:00", endTime: "22:00" },

@@ -16,6 +16,7 @@ import { formatNumericCalendarDay } from "./utils"
 export async function notifySectorLeadersOfSignup(params: {
   eventId: string
   eventTitle: string
+  eventKind: string
   orgSlug: string
   volunteerName: string
   shift: { roleName: string; label: string; date: Date; startTime: string; endTime: string }
@@ -29,6 +30,7 @@ export async function notifySectorLeadersOfSignup(params: {
       send({
         kind: "sector_leader_new_signup",
         recipient: { email: leader.email, name: leader.name },
+        eventKind: params.eventKind,
         data: {
           leaderName: leader.name,
           // The poste of the shift: a sector leader's row has none (#1169), the email names the sector.

@@ -27,7 +27,7 @@ import { frenchTimes } from "./spoken-time-answer"
 
 export type WithdrawalNotificationInput = {
   registrationId: string
-  event: { id: string; title: string; organizationId: string; organization: { slug: string } }
+  event: { id: string; title: string; organizationId: string; kind: string; organization: { slug: string } }
   shift: { id: string; roleName: string; label: string; date: Date; startTime: string; endTime: string }
   volunteerName: string
   /** The volunteer's optional note, trimmed; never stored anywhere but this outbox payload. */
@@ -91,7 +91,7 @@ export async function buildWithdrawalNotifications(
       ? [{ email: fallbackEmail, name: "Admin" }]
       : []
   for (const r of adminRecipients) {
-    await outbox.send({ kind: "registration_cancelled", recipient: { email: r.email, name: r.name }, organizationId: event.organizationId, data: shiftData })
+    await outbox.send({ kind: "registration_cancelled", recipient: { email: r.email, name: r.name }, organizationId: event.organizationId, eventKind: event.kind, data: shiftData })
   }
 
   // The poste's leaders and its sector's (#1169), once per address.
@@ -101,6 +101,7 @@ export async function buildWithdrawalNotifications(
       kind: "sector_leader_withdrawal",
       recipient: { email: leader.email, name: leader.name },
       organizationId: event.organizationId,
+      eventKind: event.kind,
       data: {
         ...shiftData,
         leaderName: leader.name,
@@ -154,6 +155,7 @@ export async function queueWithdrawalNotifications(input: WithdrawalNotification
       groupKey: `${payload.kind}:${input.event.id}:${(payload.recipient.email ?? "").toLowerCase()}`,
       recipient: payload.recipient,
       organizationId: input.event.organizationId,
+      eventKind: input.event.kind,
       base,
       item,
       itemKey: input.registrationId,

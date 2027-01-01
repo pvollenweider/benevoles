@@ -92,7 +92,7 @@ describe.skipIf(!url)("sector leaders follow a poste rename (#1001)", () => {
     const shift = await prisma.shift.findUniqueOrThrow({ where: { id: shiftId } })
     const payloads = await buildWithdrawalNotifications({
       registrationId: "reg-1",
-      event: { id: eventId, title: "Fête", organizationId: orgId, organization: { slug: tag } },
+      event: { id: eventId, title: "Fête", organizationId: orgId, kind: "benevolat", organization: { slug: tag } },
       shift, volunteerName: "Julie Martin", message: null, waitlistTookSpot: false, placesMissing: 1,
     })
     const toLeaders = payloads.filter((p) => p.kind === "sector_leader_withdrawal").map((p) => p.recipient.email).sort()
@@ -102,7 +102,7 @@ describe.skipIf(!url)("sector leaders follow a poste rename (#1001)", () => {
   it("still sends an answer change of the poste's question to its leaders, not to the organisers", async () => {
     const q = await prisma.eventQuestion.findUniqueOrThrow({ where: { id: questionId } })
     await queueAnswerChangeNotifications({
-      event: { id: eventId, title: "Fête", organizationId: orgId }, volunteerId: "v1", volunteerName: "Julie Martin",
+      event: { id: eventId, title: "Fête", organizationId: orgId, kind: "benevolat" }, volunteerId: "v1", volunteerName: "Julie Martin",
       changes: [{ questionId: q.id, label: q.label, from: ["Oui"], to: ["Non"], roleName: q.roleName }], changeId: `${tag}-1`,
     })
     const rows = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId, dedupeKey: { contains: "answers_changed" } } })

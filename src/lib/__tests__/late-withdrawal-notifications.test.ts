@@ -31,7 +31,7 @@ import { renderWithdrawalAdminDigest, renderSectorLeaderWithdrawalDigest } from 
 
 const input = {
   registrationId: "r1",
-  event: { id: "e1", title: "Fête d'été", organizationId: "org-1", organization: { slug: "org" } },
+  event: { id: "e1", title: "Fête d'été", organizationId: "org-1", kind: "benevolat", organization: { slug: "org" } },
   shift: { id: "s1", roleName: "Bar", label: "Bar du soir", date: new Date("2026-07-04T00:00:00Z"), startTime: "18:00", endTime: "22:00" },
   volunteerName: "Chloé Roy",
   message: null,

@@ -161,7 +161,7 @@ describe("recipients and team lists leave the front-desk account out (#1142)", (
   it("availability changes: queued for the owner and the organiser only", async () => {
     queueDigestItem.mockResolvedValue(null)
     const { queueAvailabilityChangeNotifications } = await import("@/lib/availability-change-notifications")
-    await queueAvailabilityChangeNotifications({ event: { id: "evt-1", title: "Fête du village", organizationId: ORG }, volunteerId: "vol-1", volunteerName: "Nadia Rochat", outside: [], changeId: "c-1" })
+    await queueAvailabilityChangeNotifications({ event: { id: "evt-1", title: "Fête du village", organizationId: ORG, kind: "benevolat" }, volunteerId: "vol-1", volunteerName: "Nadia Rochat", outside: [], changeId: "c-1" })
     const recipients = queueDigestItem.mock.calls.map(([item]) => item.recipient.email)
     expect(recipients).toEqual([ELODIE.email, SAMI.email])
     expect(recipients).not.toContain(COLETTE.email)

@@ -16,7 +16,7 @@ import { render } from "@/lib/notifications/templates"
 const input = (over: Partial<WithdrawalConfirmationInput> = {}): WithdrawalConfirmationInput => ({
   registrationId: "r1",
   previousStatus: "active",
-  event: { id: "e1", title: "Fête", organizationId: "org-1" },
+  event: { id: "e1", title: "Fête", organizationId: "org-1", kind: "benevolat" },
   shift: { roleName: "Bar", label: "Bar", date: new Date("2026-07-04T00:00:00Z"), startTime: "10:00", endTime: "12:00" },
   volunteer: { id: "v1", firstName: "Chloé", lastName: "Roy", email: "chloe@example.com" },
   timeZone: "Europe/Zurich",
@@ -48,6 +48,7 @@ describe("queueWithdrawalConfirmation", () => {
     expect(await queueWithdrawalConfirmation(input(), now)).toEqual([])
     expect(queueDigestItem).toHaveBeenCalledWith({
       kind: "registration_withdrawn",
+      eventKind: "benevolat",
       groupKey: "registration_withdrawn:e1:v1",
       recipient: { email: "chloe@example.com", name: "Chloé Roy" },
       organizationId: "org-1",

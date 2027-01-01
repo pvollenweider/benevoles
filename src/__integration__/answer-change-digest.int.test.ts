@@ -28,7 +28,7 @@ describe.skipIf(!url)("answer change digest (#984)", () => {
 
   let seq = 0
   const change = (volunteerId: string, name: string, from: string | null, to: string | null, at: Date) => queueDigestItem({
-    kind: "answers_changed", groupKey: `${tag}:evt:a@x.org`, recipient: { email: "a@x.org" }, organizationId: null,
+    kind: "answers_changed", groupKey: `${tag}:evt:a@x.org`, recipient: { email: "a@x.org" }, organizationId: null, eventKind: "benevolat",
     base: { eventId: "evt", eventTitle: "Fête" },
     item: answerChangeItem(name, [{ questionId: "meal", label: "Repas ?", from: from ? [from] : [], to: to ? [to] : [] }]),
     itemKey: `change-${++seq}`,

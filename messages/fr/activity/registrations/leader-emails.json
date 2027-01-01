@@ -1,0 +1,22 @@
+{
+  "invite": {
+    "poste": "Vous avez été désigné·e responsable de l'activité <named>{role}</named> pour <strong>{event}</strong>.",
+    "linkPoste": "Ce lien personnel vous permet de consulter qui est inscrit sur cette activité (nom, email, téléphone) :",
+    "linkSector": "Ce lien personnel vous permet de consulter qui est inscrit sur les activités de ce secteur (nom, email, téléphone) :",
+    "previewPoste": "Consultez la liste des personnes inscrites sur « {role} ».",
+    "previewSector": "Consultez la liste des personnes inscrites sur les activités du secteur « {role} »."
+  },
+  "signup": {
+    "sector": "<strong>{name}</strong> vient de s'inscrire sur <named>{shift}</named> ({when}), une activité du secteur <named>{sector}</named>, dont vous êtes responsable pour <strong>{event}</strong>."
+  },
+  "withdrawal": {
+    "sector": "<strong>{name}</strong> se désiste de <named>{shift}</named> ({when}), une activité du secteur <named>{sector}</named>, dont vous êtes responsable pour <strong>{event}</strong>."
+  },
+  "answers": {
+    "one": "<strong>{name}</strong> a modifié {count, plural, one {sa réponse} other {ses réponses}} aux questions de l'activité <named>{role}</named>, dont vous êtes responsable pour <strong>{event}</strong> :",
+    "many": "<strong>{count} personnes</strong> ont modifié leurs réponses aux questions de l'activité <named>{role}</named>, dont vous êtes responsable pour <strong>{event}</strong> :",
+    "footer": "L'organisation vous transmet ces modifications parce que ces questions concernent votre activité.",
+    "seeText": "Les inscrits de votre activité :",
+    "see": "Voir les inscrits de l'activité"
+  }
+}

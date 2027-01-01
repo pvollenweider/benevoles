@@ -33,7 +33,7 @@ vi.mock("@/lib/notifications/outbox", () => ({
 import { buildWithdrawalNotifications } from "../withdrawal-notifications"
 import { COLETTE, ELODIE, SAMI, adminsMatching, teamOf } from "@/__tests__/helpers/front-desk-accounts"
 
-const event = { id: "e1", title: "Fête d'été", organizationId: "org-1", organization: { slug: "org" } }
+const event = { id: "e1", title: "Fête d'été", organizationId: "org-1", kind: "benevolat", organization: { slug: "org" } }
 const shift = { id: "s1", roleName: "Bar", label: "Bar du soir", date: new Date("2026-07-04"), startTime: "18:00", endTime: "22:00" }
 
 const baseInput = {

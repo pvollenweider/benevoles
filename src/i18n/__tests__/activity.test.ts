@@ -4,7 +4,9 @@
 import { describe, it, expect } from "vitest"
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser"
 import { globSync } from "node:fs"
+import { communicationActivity, communicationViews } from "../domains/communication"
 import { planningActivity, planningViews } from "../domains/planning"
+import { registrationsActivity, registrationsViews } from "../domains/registrations"
 import { activityChanges, messagesFor, organiserViews } from "../messages"
 
 /** « Activité » (#2049): a course or a workshop, whose texts never speak of volunteering. */
@@ -46,8 +48,20 @@ const ORGANISER_NEVER_SHOWN: Record<string, string> = {
   "proposalAnswers.config.preferAndAvoid": "the form refuses it first, in the event's words",
   "planningAnswers.shift.roleRequired": "the form refuses it first, in the event's words",
   "planningAnswers.leader.choose": "a request the form never sends",
+  "callReplacements.": "replacement calls, hidden for an activity",
+  "dayOf.note": "notes between teams, hidden for an activity",
+  "writeMessage.audience.noteGone": "a note between teams sent by email, hidden for an activity",
+  "writeMessage.draft.note": "a note between teams sent by email, hidden for an activity",
+  "writeMessage.noteSubject.poste": "a note between teams sent by email, hidden for an activity",
+  "manualAdd.fields.outsideHint": "« Hors bénévolat », hidden for an activity",
+  "registrationList.row.selectOutside": "« Hors bénévolat », hidden for an activity",
+  "registrationList.bulk.": "« Hors bénévolat », hidden for an activity",
+  "registrationList.actions.": "« Hors bénévolat », hidden for an activity",
+  "registrationList.said.outside": "« Hors bénévolat », hidden for an activity",
+  "emailLog.kinds.": "the organisation's own page, for all its events",
+  "sendBatches.kinds.": "the organisation's own page, for all its events",
 }
-const organiserDomains = { planning: [planningViews, planningActivity] } as const
+const organiserDomains = { communication: [communicationViews, communicationActivity], planning: [planningViews, planningActivity], registrations: [registrationsViews, registrationsActivity] } as const
 const ofOneEvent = Object.assign({}, ...Object.values(organiserDomains).map(([views]) => views)) as object
 const ORGANISER_WORDS = /bénévol|volontaire|mission|(?<!\p{L})postes?(?!\p{L})/iu
 /** The words of a sentence, without the names of its values: « {poste} ». */
@@ -122,7 +136,7 @@ describe("the organisers' screens of an activity", () => {
     expect(changes.filter(([, text]) => masculine.test(text))).toEqual([])
   })
   it("have one file per view, all in the index of their domain", () => {
-    expect([...new Set(globSync("messages/fr/activity/*/*.json").map((f) => f.split("/")[3]))]).toEqual(Object.keys(organiserDomains))
+    expect([...new Set(globSync("messages/fr/activity/*/*.json").map((f) => f.split("/")[3]))].toSorted()).toEqual(Object.keys(organiserDomains))
     for (const [domain, [, given]] of Object.entries(organiserDomains)) {
       const files = globSync(`messages/fr/activity/${domain}/*.json`).map((f) => f.split("/")[4].replace(".json", "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()))
       expect(Object.keys(given).toSorted(), domain).toEqual(files.toSorted())

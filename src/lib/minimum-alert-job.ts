@@ -63,7 +63,7 @@ async function alertEvent(eventId: string, now: Date, from: Date, to: Date): Pro
     const event = await tx.event.findUnique({
       where: { id: eventId },
       select: {
-        id: true, title: true, organizationId: true, minimumAlertDays: true, publicStatus: true,
+        id: true, title: true, kind: true, organizationId: true, minimumAlertDays: true, publicStatus: true,
         organization: { select: { timeZone: true } },
         shifts: {
           // A shift already alerted about is read wherever it was moved to, so its alert can be forgotten.
@@ -114,6 +114,7 @@ async function alertEvent(eventId: string, now: Date, from: Date, to: Date): Pro
       kind: "minimum_alert" as const,
       recipient: { email: a.email, name: a.name },
       organizationId: event.organizationId,
+      eventKind: event.kind,
       dedupeKey: `minimum_alert:${event.id}:${now.toISOString()}:${a.email.toLowerCase()}`,
       data: { eventId: event.id, eventTitle: event.title, items },
     })), tx, { organizationId: event.organizationId })

@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { eventKindOf } from "@/lib/event-kind"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { eventPublicUrl } from "@/lib/urls"
 import {
@@ -24,7 +25,7 @@ const say = frenchAnswers("messageAnswers")
 // Share links per group (#947): list and create. An event's links are its organisation's business,
 // like its pages or milestones: organiser level (src/lib/permissions.ts).
 
-const eventSelect = { id: true, slug: true, organization: { select: { slug: true } } } as const
+const eventSelect = { id: true, kind: true, slug: true, organization: { select: { slug: true } } } as const
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireOrgSession()
@@ -59,7 +60,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const live = await liveRoleNames(db, id)
-  const roles = checkRoles(parsed.data.roleNames, live)
+  const roles = checkRoles(parsed.data.roleNames, live, eventKindOf(event.kind))
   if (!roles.ok) return NextResponse.json({ error: roles.error, field: "roleNames" }, { status: 400 })
 
   const link = await createWithUniqueCode((code) =>

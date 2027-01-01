@@ -1,0 +1,7 @@
+{
+  "swap": {
+    "offConfirm": "{count, plural, one {1 demande d''échange en cours sera annulée} other {{count} demandes d''échange en cours seront annulées}} et les personnes concernées prévenues par email.",
+    "erased": "Personne effacée"
+  },
+  "noEmail": "Aucun email enregistré pour cette personne."
+}

@@ -279,7 +279,7 @@ async function cancelDuring(owner: AbsenceOwner, range: AbsenceRange, actor: Act
       include: {
         volunteer: { select: { firstName: true, lastName: true, email: true } },
         shift: { select: { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true, capacity: true } },
-        event: { select: { id: true, title: true, organizationId: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { slug: true, timeZone: true } } } },
+        event: { select: { id: true, title: true, organizationId: true, kind: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { slug: true, timeZone: true } } } },
       },
       orderBy: [{ shift: { date: "asc" } }, { shift: { startTime: "asc" } }],
     })

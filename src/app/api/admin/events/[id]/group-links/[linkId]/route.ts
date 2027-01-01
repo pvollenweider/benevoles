@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
+import { eventKindOf } from "@/lib/event-kind"
 import { adminActor, logEvent, type LogChanges } from "@/lib/event-log"
 import { eventPublicUrl } from "@/lib/urls"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
@@ -18,7 +19,7 @@ const say = frenchAnswers("messageAnswers")
 // so the URL and the printed QR codes) never changes. Deleting keeps the registrations it brought;
 // their reference is cleared by the foreign key (ON DELETE SET NULL).
 
-const eventSelect = { id: true, slug: true, organization: { select: { slug: true } } } as const
+const eventSelect = { id: true, kind: true, slug: true, organization: { select: { slug: true } } } as const
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string; linkId: string }> }) {
   const guard = await requireOrgSession()
@@ -45,7 +46,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const live = await liveRoleNames(db, id)
   let roleNames: string[] | undefined
   if (parsed.data.roleNames !== undefined) {
-    const roles = checkRoles(parsed.data.roleNames, live)
+    const roles = checkRoles(parsed.data.roleNames, live, eventKindOf(event.kind))
     if (!roles.ok) return NextResponse.json({ error: roles.error, field: "roleNames" }, { status: 400 })
     roleNames = roles.roleNames
   }

@@ -19,12 +19,12 @@ import type { Messages } from "@/i18n/messages"
 beforeEach(() => { findUnique.mockReset(); requestHeaders.value = new Headers() })
 
 describe("the kind of the event an admin page is about", () => {
-  it.each(["/admin/events/e1", "/admin/events/e1/shifts", "/admin/events/e1/availability/drafts?scope=all"])("is read for %s, and nothing more", async (path) => {
+  it.each(["/admin/events/e1", "/admin/events/e1/shifts", "/admin/events/e1/availability/drafts?scope=all", "/admin/front-desk/events/e1"])("is read for %s, and nothing more", async (path) => {
     findUnique.mockResolvedValue({ kind: "activite" })
     expect(await kindOfAdminPage(path)).toBe("activite")
     expect(findUnique).toHaveBeenCalledExactlyOnceWith({ where: { id: "e1" }, select: { kind: true } })
   })
-  it.each([null, "/admin/events", "/admin/events/new", "/admin/dashboard", "/admin/settings/activity"])("is the usual one, with no read, for %s", async (path) => {
+  it.each([null, "/admin/events", "/admin/events/new", "/admin/dashboard", "/admin/front-desk", "/admin/settings/activity"])("is the usual one, with no read, for %s", async (path) => {
     expect(await kindOfAdminPage(path)).toBe("benevolat")
     expect(findUnique).not.toHaveBeenCalled()
   })

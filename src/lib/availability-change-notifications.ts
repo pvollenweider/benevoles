@@ -31,7 +31,7 @@ export function availabilityChangeItem(volunteerName: string, outside: readonly 
 }
 
 export async function queueAvailabilityChangeNotifications(input: {
-  event: { id: string; title: string; organizationId: string }
+  event: { id: string; title: string; organizationId: string; kind: string }
   volunteerId: string
   volunteerName: string
   outside: readonly Mission[]
@@ -51,6 +51,7 @@ export async function queueAvailabilityChangeNotifications(input: {
       groupKey: availabilityChangeGroupKey(input.event.id, a.email),
       recipient: { email: a.email, name: a.name },
       organizationId: input.event.organizationId,
+      eventKind: input.event.kind,
       base: { eventId: input.event.id, eventTitle: input.event.title },
       item,
       itemKey: input.changeId,

@@ -21,7 +21,7 @@ export type WithdrawalConfirmationInput = {
   registrationId: string
   /** The status the registration had: what the line says was done. */
   previousStatus: string
-  event: { id: string; title: string; organizationId: string }
+  event: { id: string; title: string; organizationId: string; kind: string }
   shift: { roleName: string; label: string; date: Date; startTime: string; endTime: string }
   volunteer: { id: string; firstName: string; lastName: string; email: string }
   timeZone: string
@@ -68,6 +68,7 @@ export async function queueWithdrawalConfirmation(input: WithdrawalConfirmationI
     groupKey: withdrawalConfirmationGroupKey(input.event.id, input.volunteer.id),
     recipient: { email: input.volunteer.email, name: base.volunteerName },
     organizationId: input.event.organizationId,
+    eventKind: input.event.kind,
     volunteerId: input.volunteer.id,
     base,
     item,

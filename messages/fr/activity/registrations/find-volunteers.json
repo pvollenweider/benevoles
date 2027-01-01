@@ -1,0 +1,10 @@
+{
+  "title": "Proposer les places libres",
+  "assignedOnly": "{count, plural, one {1 créneau d''une activité attribuée par l''organisation n''est pas proposé ici} other {{count} créneaux d''activités attribuées par l''organisation ne sont pas proposés ici}} : ajoutez les personnes à la main depuis les <link>inscriptions</link>.",
+  "reasons": {
+    "reserved": "{shift} : activité réservée à d'autres tags, créneau pas proposé"
+  },
+  "leftOut": {
+    "reserved": "{count, plural, one {{count} membre} other {{count} membres}} sans l'étiquette des activités réservées"
+  }
+}

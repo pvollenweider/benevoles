@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
+import { eventKindOf } from "@/lib/event-kind"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { resendManagementLinks } from "@/lib/admin-registration-actions"
@@ -32,12 +33,12 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     where: { id },
     include: {
       volunteer: { select: { id: true, firstName: true, lastName: true, email: true } },
-      event: { select: { id: true, title: true, organizationId: true, organization: { select: { slug: true } } } },
+      event: { select: { id: true, title: true, kind: true, organizationId: true, organization: { select: { slug: true } } } },
     },
   })
 
   if (!registration.volunteer.email) {
-    return NextResponse.json({ error: say("noEmail") }, { status: 400 })
+    return NextResponse.json({ error: frenchAnswers("registrationAnswers", eventKindOf(registration.event.kind))("noEmail") }, { status: 400 })
   }
 
   // Through the outbox (#1844), like the bulk action: an email held by a sending limit waits

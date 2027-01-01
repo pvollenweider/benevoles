@@ -1,6 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import groupLinksActivity from "../../../messages/fr/activity/communication/group-links.json"
+import messageAnswersActivity from "../../../messages/fr/activity/communication/message-answers.json"
+import messageVariablesActivity from "../../../messages/fr/activity/communication/message-variables.json"
+import remindersActivity from "../../../messages/fr/activity/communication/reminders.json"
+import targetedMessageActivity from "../../../messages/fr/activity/communication/targeted-message.json"
+import writeMessageActivity from "../../../messages/fr/activity/communication/write-message.json"
 import emailLog from "../../../messages/fr/communication/email-log.json"
 import groupLinks from "../../../messages/fr/communication/group-links.json"
 import invitations from "../../../messages/fr/communication/invitations.json"
@@ -24,4 +30,14 @@ export const communicationViews = {
   sentMessages,
   targetedMessage,
   writeMessage,
+}
+
+/** What differs for an « Activité »: messages/fr/activity/communication/, one file per view with such texts. */
+export const communicationActivity = {
+  groupLinks: groupLinksActivity,
+  messageAnswers: messageAnswersActivity,
+  messageVariables: messageVariablesActivity,
+  reminders: remindersActivity,
+  targetedMessage: targetedMessageActivity,
+  writeMessage: writeMessageActivity,
 }

@@ -3,6 +3,7 @@
 
 import { leaderPageHeading } from "@/lib/leader-answer"
 import { frenchAnswers } from "@/i18n/answers"
+import { eventKindOf } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
@@ -12,7 +13,7 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { contactPhone, contactPhoneLines } from "@/lib/contact-phone"
 import { linkToken } from "@/lib/token-vault"
 import { shiftStaffingState } from "@/lib/staffing"
-import { leaderScopeOf, scopeRoleNames } from "@/lib/leader-scope"
+import { leaderScopeOf, scopeRoleNames, LEADER_READ_ROUTE, LEADER_READS_PER_HOUR } from "@/lib/leader-scope"
 import { loadPosteSectors } from "@/lib/leader-scope-data"
 import { sectorsAdopted } from "@/lib/sectors"
 import { pagesForPostes } from "@/lib/event-page-postes"
@@ -28,14 +29,14 @@ const say = frenchAnswers("volunteerAnswers")
 // limited to its postes: counts and totals never include another poste (B05), a poste moved out of
 // the sector is gone on the next request (B02). Never internal notes nor question answers.
 export async function GET(req: Request, { params }: { params: Promise<{ token: string }> }) {
-  const rl = await rateLimit(getClientIp(req), "leader-token-read", 30, 60 * 60 * 1000)
+  const rl = await rateLimit(getClientIp(req), LEADER_READ_ROUTE, LEADER_READS_PER_HOUR, 60 * 60 * 1000)
   if (!rl.ok) return tooManyRequestsResponse()
 
   const { token } = await params
 
   const leader = await prisma.sectorLeader.findUnique({
     where: linkToken.where(token),
-    include: { event: { select: { id: true, title: true, slug: true, publicStatus: true, sectorsEnabled: true, sectorsAdoptedAt: true, organization: { select: { ...ORG_LIFECYCLE_SELECT, slug: true } } } } },
+    include: { event: { select: { id: true, title: true, slug: true, kind: true, publicStatus: true, sectorsEnabled: true, sectorsAdoptedAt: true, organization: { select: { ...ORG_LIFECYCLE_SELECT, slug: true } } } } },
   })
   if (!leader) return notFoundResponse(say("linkNotFound"))
   // No roster at all while the organisation is deactivated or suspended.
@@ -91,7 +92,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   return NextResponse.json({
     event: { title: leader.event.title, slug: leader.event.slug },
     scope: { kind: scope.kind, name: scopeName },
-    heading: leaderPageHeading(scopeName, scope.kind, sectorsAdopted(leader.event)),
+    heading: leaderPageHeading(scopeName, scope.kind, sectorsAdopted(leader.event), eventKindOf(leader.event.kind)),
     // The scope's name, kept for a page loaded before #1169.
     roleName: scopeName,
     postes: roles,

@@ -37,6 +37,7 @@ export type WithdrawableRegistration = {
     id: string
     title: string
     organizationId: string
+    kind: string
     cancelDeadlineDays: number | null
     cancelDeadlineHours: number | null
     organization: { slug: string; timeZone: string | null }

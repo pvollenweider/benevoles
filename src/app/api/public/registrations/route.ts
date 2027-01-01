@@ -168,7 +168,7 @@ type SignupOutcome = {
 
 type SignupAfterCommitInput = {
   outcome: SignupOutcome
-  event: { id: string; title: string; organizationId: string; confirmationMessage: string | null }
+  event: { id: string; title: string; organizationId: string; kind: string; confirmationMessage: string | null }
   eventId: string
   organizationId: string
   firstName: string
@@ -1015,7 +1015,7 @@ async function signupAfterCommit({
   // The answers changed from the personal link (#1013): logged and told as from the personal page.
   if (updates && updates.answers.length > 0) {
     await recordAnswerChanges({
-      event: { id: event.id, title: event.title, organizationId: event.organizationId },
+      event: { id: event.id, title: event.title, organizationId: event.organizationId, kind: event.kind },
       volunteerId,
       volunteerName: `${firstName} ${lastName}`,
       changes: updates.answers,

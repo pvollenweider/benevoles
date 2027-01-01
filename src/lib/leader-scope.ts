@@ -126,3 +126,7 @@ export function leaderInviteScope(row: { roleName: string | null; sector?: { nam
 export function dayKey(date: Date | string): string {
   return (typeof date === "string" ? date : date.toISOString()).slice(0, 10)
 }
+
+/** Reads of a leader's page, counted by its API per connection. */
+export const LEADER_READ_ROUTE = "leader-token-read"
+export const LEADER_READS_PER_HOUR = 30

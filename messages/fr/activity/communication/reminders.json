@@ -1,0 +1,13 @@
+{
+  "manual": {
+    "intro": "Envoie un message libre à toutes les personnes inscrites, en plus des rappels automatiques. Utile pour transmettre des infos de dernière minute, un point de rendez-vous, ou toute communication urgente.",
+    "send": "📧 Envoyer le rappel ({count} {count, plural, one {personne} other {personnes}})",
+    "confirmDetail": "Un email individuel sera envoyé à chaque personne inscrite (<strong>{count} {count, plural, one {destinataire} other {destinataires}}</strong>). Chaque email contient le récapitulatif personnel des créneaux de la personne, suivi du message de rappel configuré sur l'événement."
+  },
+  "auto": {
+    "everyone": "Chaque personne inscrite reçoit ces emails sans action de votre part. Inscrite à plusieurs créneaux le même jour, elle reçoit un seul email par rappel, qui liste tous ses créneaux de ce jour-là.",
+    "orgOff": {
+      "note": "Les personnes inscrites ne reçoivent aucun rappel avant leurs créneaux. Vous pouvez les réactiver dans les paramètres des emails de l'organisation."
+    }
+  }
+}

@@ -343,6 +343,7 @@ function approvalPayload(event: LoadedEvent, req: LockedRequest, admin: { email:
     kind: "shift_swap_approval_needed",
     recipient: { email: admin.email, name: admin.name ?? undefined },
     organizationId: event.organizationId,
+    eventKind: event.kind,
     dedupeKey: `shift_swap_approval_needed:${req.id}:${req.revision}:${admin.email.toLowerCase()}`,
     data: {
       eventId: event.id, eventTitle: event.title,
