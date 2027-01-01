@@ -13,7 +13,7 @@
   "confirmByEmail": {
     "text": "We have sent you an email to confirm your sign-up. Open it and click “Confirm my sign-up”: that click is what records your shifts.",
     "deadline": "Your places are held until {day} at {time}. After that, they will be available to others again.",
-    "waitlistBeside": "Full shifts don't hold anything until you confirm: you will join the waiting list at that point.",
+    "waitlistBeside": "Some shifts are already full? You'll join their waiting list as soon as you confirm, not before.",
     "waitlistOnly": "No place is held for now: the shifts you chose are full, and you will join the waiting list when you confirm."
   },
   "request": {

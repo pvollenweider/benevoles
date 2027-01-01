@@ -3,7 +3,7 @@
     "note": "Your name and phone number come from your sign-up for this event. If you change them here, they will be updated for all your sessions.",
     "noteWithAnswers": "Your name, phone number and answers come from your sign-up for this event. If you change them here, they will be updated for all your sessions."
   },
-  "consent": "I agree that the association organising this event may use my data to organise my participation in this activity and the next ones.",
+  "consent": "I agree that the association organising this event may use my data to organise my participation in this activity and future ones.",
   "workloadBlocked": "With these sessions, your schedule would be too heavy or short of breaks: remove or change a session.",
   "recap": {
     "yours": "Your sessions",

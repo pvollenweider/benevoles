@@ -31,7 +31,7 @@
     "close": "Close",
     "confirm": "I have read and accept it"
   },
-  "consent": "{word, select, membre {I agree that the association organising this event may use my data to organise my participation in this event and the next ones.} other {I agree that the association organising this event may use my data to manage its volunteers, for this event and the next ones.}}",
+  "consent": "{word, select, membre {I agree that the association organising this event may use my data to organise my participation in this event and future ones.} other {I agree that the association organising this event may use my data to manage its volunteers, for this event and future ones.}}",
   "privacy": "My rights and how long my data is kept<hidden> (opens in a new tab)</hidden>",
   "workloadBlocked": "With these shifts, your schedule would be too heavy or short of breaks: remove or change a shift.",
   "backToSchedule": "Back to the schedule",

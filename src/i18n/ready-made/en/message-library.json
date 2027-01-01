@@ -275,7 +275,7 @@
       "name": "No alcohol during your shift",
       "subject": "No alcohol during your shift",
       "body": [
-        "During your shift at {event}, it's no alcohol, for everyone.",
+        "During your shift at {event}, it's zero alcohol, for everyone.",
         "We need to stay clear-headed for the team and the public.",
         "Water and soft drinks: [to fill in: where]."
       ]
@@ -284,7 +284,7 @@
       "name": "The schedule is ready",
       "subject": "Your schedule is ready",
       "body": [
-        "Here we are, the schedule for {event} is ready! Your shifts are just below.",
+        "The schedule for {event} is out! Your shifts are just below.",
         "Take a minute to check that they still suit you.",
         "A time doesn't suit you? Tell us before [to fill in: date]: [to fill in: contact]."
       ]
@@ -447,7 +447,7 @@
       "body": [
         "Thank you to the whole {role} team!",
         "[to fill in: what went well, for example the welcome desk held out despite the queue].",
-        "None of this without you. We hope to see you again soon."
+        "We couldn't have done it without you. Hope to see you again soon!"
       ]
     },
     "soiree-benevoles": {

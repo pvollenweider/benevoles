@@ -108,7 +108,7 @@
     "toApprove": "{shift} (needs approval)",
     "button": "Confirm my sign-up",
     "held": "Your places are held until <strong>{expiresAt}</strong>. After that, they will be available to others again.",
-    "full": "Full shifts don't hold anything until you confirm: you will join the waiting list at that point.",
+    "full": "Some shifts are already full? You'll join their waiting list as soon as you confirm, not before.",
     "preheader": "One email to confirm your sign-up — places held until {expiresAt}."
   },
   "waitlisted": {

@@ -12,6 +12,7 @@ import { buildVolunteerCharter, DEFAULT_VOLUNTEER_CHARTER, isCustomizedCharter, 
 import { libraryTemplates } from "@/lib/message-template-library"
 import { dateText } from "@/lib/dates"
 import { frenchTexts, serverTexts } from "../answers"
+import { textsOf } from "../testing"
 import { clockText, shortDuration } from "../clock"
 import { colon, currentLocale, insideSentence, readerTexts, semicolon } from "../current"
 import { inLanguage } from "../language-scope"
@@ -137,6 +138,12 @@ describe("the language of an email", () => {
     expect(en.text.replaceAll("Fête", "")).not.toMatch(/[éèàùê«»]|vendredi|juillet/)
     // An organiser reading in English sends a volunteer without a language: French, whole.
     expect(english(() => offer())).toEqual(offer())
+  })
+})
+
+describe("the reminder of the day in English", () => {
+  it.each([[0, "very soon"], [1, "in 1 hour "], [2, "in 2 hours "]])("with %i hours left, says « %s »", (hours, words) => {
+    expect(textsOf("reminderEmails", "en")("today.text", { hours, eventTitle: "Fête" })).toContain(words)
   })
 })
 

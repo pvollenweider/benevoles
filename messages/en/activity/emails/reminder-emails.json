@@ -15,9 +15,9 @@
     "preheaderMany": "{count} sessions tomorrow"
   },
   "today": {
-    "textMany": "It's today! See you {hours, plural, =0 {very soon} other {in #h}} for the first of your {count} sessions at {eventTitle}:",
-    "htmlMany": "See you <strong>{hours, plural, =0 {very soon} other {in #h}}</strong> for the first of your <strong>{count} sessions</strong> at <strong>{eventTitle}</strong>:",
-    "preheaderMany": "{count} sessions today, see you {hours, plural, =0 {very soon} other {in #h}}"
+    "textMany": "It's today! See you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}} for the first of your {count} sessions at {eventTitle}:",
+    "htmlMany": "See you <strong>{hours, plural, =0 {very soon} one {in # hour} other {in # hours}}</strong> for the first of your <strong>{count} sessions</strong> at <strong>{eventTitle}</strong>:",
+    "preheaderMany": "{count} sessions today, see you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}}"
   },
   "rule": {
     "text": "A quick reminder about your {eventTitle} session:",
