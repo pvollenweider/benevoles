@@ -49,6 +49,8 @@ import eventSettings from "../../../messages/fr/events/event-settings.json"
 import eventSteps from "../../../messages/fr/events/event-steps.json"
 import eventWizard from "../../../messages/fr/events/event-wizard.json"
 import infoPages from "../../../messages/fr/events/info-pages.json"
+import logNames from "../../../messages/fr/events/log-names.json"
+import logValues from "../../../messages/fr/events/log-values.json"
 import mapPosition from "../../../messages/fr/events/map-position.json"
 import newEvent from "../../../messages/fr/events/new-event.json"
 import printBadges from "../../../messages/fr/events/print-badges.json"
@@ -83,6 +85,8 @@ export const eventsViews = {
   eventSteps,
   eventWizard,
   infoPages,
+  logNames,
+  logValues,
   mapPosition,
   newEvent,
   printBadges,

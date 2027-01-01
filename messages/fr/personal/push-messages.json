@@ -1,0 +1,8 @@
+{
+  "custom": "{count, plural, one {Rappel : ton créneau « {shift} » du {day} arrive.} other {Rappel : tes {count} créneaux du {day} arrivent.}}",
+  "usual": {
+    "reminder_j2": "{count, plural, one {Rappel : votre créneau \"{shift}\" commence dans 2 jours.} other {Rappel : vos {count} créneaux commencent dans 2 jours.}}",
+    "reminder_j1": "{count, plural, one {Rappel : votre créneau \"{shift}\" commence demain.} other {Rappel : vos {count} créneaux commencent demain.}}",
+    "reminder_dd": "{count, plural, one {Rappel : votre créneau \"{shift}\" commence aujourd'hui.} other {Rappel : vos {count} créneaux commencent aujourd'hui.}}"
+  }
+}

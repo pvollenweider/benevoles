@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { ImapFlow, type SearchObject } from "imapflow"
 import type { PrismaClient } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
@@ -40,6 +41,8 @@ export type BounceScanCounts = {
 export type BounceScanResult = BounceScanCounts & { processedFolder: string }
 
 export const MAX_BOUNCES_PER_RUN = 200
+
+const say = frenchAnswers("operatorAlerts")
 
 const ZERO_COUNTS: BounceScanCounts = { scanned: 0, flagged: 0, alreadyKnown: 0, ignoredTemporary: 0, ignored: 0, uncorrelated: 0, errors: 0 }
 
@@ -556,7 +559,7 @@ export async function processDeferredBounces(deps: ProcessDeferredBouncesDeps = 
     else report(e)
     result = { ...ZERO_COUNTS, errors: 1, processedFolder: config.processedFolder }
     // No raw error text: it may name a server or an address, and tells the operator nothing useful.
-    error = "Lecture de la boîte des rejets impossible."
+    error = say("jobs.bounceMailbox")
   }
 
   const recent = recentUncorrelated(previous?.summary, now)

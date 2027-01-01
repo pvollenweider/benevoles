@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { render } from "@/lib/notifications/templates"
 import { ORG_EMAIL_SCOPE_SENTENCE } from "@/lib/org-personal-page"
-import { REPLACEMENT_CALL_SUBJECT } from "@/lib/replacement-send"
+import { REPLACEMENT_CALL_SUBJECT } from "@/lib/replacement-send-server"
 import { emailTextsOutside, textsOf } from "../testing"
 
 /** Every state of the other emails to volunteers (#648), as [name, kind, data]. */

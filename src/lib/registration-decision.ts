@@ -19,7 +19,8 @@ import { frenchWorkloadAnswers, workloadRefusalBody } from "./workload-answer"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "./shift-override-server"
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
-import { cancelledShiftMessage, overrideLogValue } from "./shift-override-answer"
+import { overrideLogValue } from "./log-values"
+import { cancelledShiftMessage } from "./shift-override-answer"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("registrationAnswers")

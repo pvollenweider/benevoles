@@ -7,7 +7,8 @@ import AdminsManager from "@/components/admin/AdminsManager"
 import OrgNameForm from "@/components/admin/OrgNameForm"
 import OrgLogoForm from "@/components/admin/OrgLogoForm"
 import { ORG_LOGO_SELECT, orgLogoOf } from "@/lib/org-logo"
-import { orgHomeTitle, registrantForms, registrantWordOf } from "@/lib/registrant-word"
+import { registrantWordOf } from "@/lib/registrant-word"
+import { orgHomeTitle } from "@/lib/share-sentences"
 import OrgRegistrantWordForm from "@/components/admin/OrgRegistrantWordForm"
 import OrgEventKindDefaultForm from "@/components/admin/OrgEventKindDefaultForm"
 import { eventKindOf } from "@/lib/event-kind"
@@ -145,7 +146,7 @@ export default async function AdminsSettingsPage() {
             <dt className="text-gray-600">{t("readOnly.address")}</dt><dd className="text-gray-900 break-all">{org.slug}.{baseDomain}</dd>
             <dt className="text-gray-600">{t("timeZone.title")}</dt><dd className="text-gray-900">{org.timeZone || APP_TIME_ZONE}</dd>
             <dt className="text-gray-600">{t("readOnly.charter")}</dt><dd className="text-gray-900">{t(`readOnly.charterStatus.${charterStatus(org.volunteerCharter, org.volunteerConventionEnabled)}`)}</dd>
-            <dt className="text-gray-600">{t("readOnly.word")}</dt><dd className="text-gray-900">{registrantForms(registrantWordOf(org.registrantWord)).one}</dd>
+            <dt className="text-gray-600">{t("readOnly.word")}</dt><dd className="text-gray-900">{t("readOnly.wordValue", { word: registrantWordOf(org.registrantWord) })}</dd>
             <dt className="text-gray-600">{t("kind.title")}</dt><dd className="text-gray-900">{tActions(`kind.choices.${eventKindOf(org.eventKindDefault)}.label`)}</dd>
             <dt className="text-gray-600">{t("readOnly.roster")}</dt><dd className="text-gray-900">{org.shiftRosterDefault ? t("readOnly.on") : t("readOnly.off")}</dd>
             <dt className="text-gray-600">{t("readOnly.rate")}</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(tShared, hourRate) : t("readOnly.none")}</dd>

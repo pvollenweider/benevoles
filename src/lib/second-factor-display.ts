@@ -6,6 +6,7 @@
  */
 
 /** Codes in a set (same as RECOVERY_CODE_COUNT on the server, which can't be imported here). */
+import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 
 export const RECOVERY_CODE_COUNT_SHOWN = 10
@@ -13,12 +14,12 @@ export const RECOVERY_CODE_COUNT_SHOWN = 10
 export const RECOVERY_CODES_FILE_NAME = "benevol-codes-de-secours.txt"
 
 /** The downloaded file: what it is, for which account and site, when, then one code per line. */
-export function recoveryCodesFile(codes: string[], about: { site: string; email: string; createdAt: Date }): string {
+export function recoveryCodesFile(t: ReturnType<typeof useTranslations<"twoFactor">>, codes: string[], about: { site: string; email: string; createdAt: Date }): string {
   const date = frenchLongDate(about.createdAt)
   return [
-    `Codes de secours de la double authentification, ${about.site}`,
-    `Compte : ${about.email}`,
-    `Créés le ${date}. Chaque code ne sert qu'une fois.`,
+    t("codes.file.title", { site: about.site }),
+    t("codes.file.account", { email: about.email }),
+    t("codes.file.created", { date }),
     "",
     ...codes,
     "",

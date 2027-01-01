@@ -1,3 +1,4 @@
+import { frenchTimes } from "../spoken-time-answer"
 import { describe, it, expect } from "vitest"
 import { lastLinkEmailMoment, LINK_REQUEST_LIMIT, PERSONAL_LINK_DOC_LINKS, showsLostLinkEntry } from "../personal-link"
 import frMyPage from "../../../messages/fr/personal/my-page.json"
@@ -9,9 +10,9 @@ import { renderDocUnit } from "../public-content"
 // The personal link explained (#376).
 describe("personal link copy", () => {
   it("dates the last email in the organization's time zone, nothing when unknown", () => {
-    expect(lastLinkEmailMoment("2026-07-04T08:30:00Z", "Europe/Zurich")).toBe("samedi 4 juillet à 10:30")
-    expect(lastLinkEmailMoment(null, "Europe/Zurich")).toBeNull()
-    expect(lastLinkEmailMoment("nope", "Europe/Zurich")).toBeNull()
+    expect(lastLinkEmailMoment(frenchTimes, "2026-07-04T08:30:00Z", "Europe/Zurich")).toBe("samedi 4 juillet à 10:30")
+    expect(lastLinkEmailMoment(frenchTimes, null, "Europe/Zurich")).toBeNull()
+    expect(lastLinkEmailMoment(frenchTimes, "nope", "Europe/Zurich")).toBeNull()
   })
 
   it("never confirms whether an address is registered, and says the link is private", () => {

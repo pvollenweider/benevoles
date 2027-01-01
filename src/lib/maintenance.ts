@@ -3,9 +3,17 @@
 
 import { dateText } from "@/lib/dates"
 import fs from "node:fs"
+import type { useTranslations } from "next-intl"
+import { createTranslator } from "use-intl/core"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
 import { siteName } from "@/lib/site"
 import { escapeHtml } from "@/lib/html-escape"
+import { deadlineMoment } from "@/lib/cancel-deadline"
+import maintenance from "../../messages/fr/public/maintenance.json"
+
+/** One file of texts, not the whole catalogue: the proxy loads this module. */
+const t = createTranslator({ locale: DEFAULT_LOCALE, messages: { maintenance }, namespace: "maintenance" }) as unknown as ReturnType<typeof useTranslations<"maintenance">>
 
 /**
  * Maintenance mode (#1533): the platform is frozen for a database restore or a move to another
@@ -101,26 +109,23 @@ export function retryAfterSeconds(state: Maintenance, now: number): number {
   return Math.min(RETRY_AFTER_MAX_S, Math.max(RETRY_AFTER_MIN_S, seconds))
 }
 
-export const MAINTENANCE_TITLE = "Maintenance en cours"
-export const MAINTENANCE_TEXT = "Le service est momentanément indisponible pour une opération de maintenance. Vos inscriptions et vos données sont conservées."
-export const MAINTENANCE_API_ERROR = "Le service est en maintenance. Réessayez plus tard."
+export const MAINTENANCE_TITLE = t("title")
+export const MAINTENANCE_TEXT = t("text")
+export const MAINTENANCE_API_ERROR = t("api")
 
 /** « lundi 14 décembre à 07:00 », in the instance's time zone. */
 export function maintenanceReturnLabel(until: Date, timeZone: string = APP_TIME_ZONE): string {
-  const day = dateText(until, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = dateText(until, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `${day} à ${time}`
+  return deadlineMoment(t, until, timeZone)
 }
 
-
 /** The playful heading of the page; the status is said in words just above and below it. */
-export const MAINTENANCE_HEADING = "On repeint les créneaux."
+export const MAINTENANCE_HEADING = t("heading")
 
 /** « 07:30 » for the card's slot when the return time is known and ahead, else a vaguer line. */
 function sceneSlot(state: Maintenance, now: number, timeZone: string): string {
-  if (!state.until || state.until.getTime() <= now) return "Quelques minutes"
+  if (!state.until || state.until.getTime() <= now) return t("picture.fewMinutes")
   const time = dateText(state.until, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `Jusqu'à ${time}`
+  return t("picture.until", { time })
 }
 
 /**
@@ -134,11 +139,11 @@ function maintenanceScene(slot: string): string {
   return `<div class="scene" aria-hidden="true">
 <div class="tape"></div>
 <div class="card">
-<div class="head"><span class="name">Repeindre le planning</span><span class="badge">En travaux</span></div>
+<div class="head"><span class="name">${t("picture.name")}</span><span class="badge">${t("picture.badge")}</span></div>
 <dl>
-<dt>Créneau</dt><dd>${escapeHtml(slot)}</dd>
-<dt>Poste</dt><dd>Peinture</dd>
-<dt>Places</dt><dd>Équipe technique au complet</dd>
+<dt>${t("picture.slot")}</dt><dd>${escapeHtml(slot)}</dd>
+<dt>${t("picture.poste")}</dt><dd>${t("picture.painting")}</dd>
+<dt>${t("picture.places")}</dt><dd>${t("picture.full")}</dd>
 </dl>
 <div class="paint"><span class="coat"></span><svg class="roller" viewBox="0 0 64 64" width="56" height="56"><rect x="25" y="2" width="10" height="16" rx="3" class="grip"/><path d="M30 18v10h26v22h-6" class="handle"/><rect x="6" y="42" width="44" height="16" rx="5" class="drum"/></svg></div>
 </div>
@@ -152,8 +157,8 @@ function maintenanceScene(slot: string): string {
  */
 export function maintenancePage(state: Maintenance, now: number, name: string = siteName(), timeZone: string = APP_TIME_ZONE): string {
   const back = state.until && state.until.getTime() > now
-    ? `<p>Retour prévu : ${escapeHtml(maintenanceReturnLabel(state.until, timeZone))}.</p>`
-    : "<p>Réessayez dans quelques minutes.</p>"
+    ? `<p>${escapeHtml(t("back", { moment: maintenanceReturnLabel(state.until, timeZone) }))}</p>`
+    : `<p>${t("soon")}</p>`
   const message = state.message ? `<p>${escapeHtml(state.message)}</p>` : ""
   return `<!doctype html>
 <html lang="fr">

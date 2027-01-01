@@ -22,17 +22,6 @@ import { trimEndChars } from "./trim-chars"
 export const MCP_SCOPES = ["read:events", "read:registrations", "read:contacts", "read:answers", "draft:messages", "propose:changes"] as const
 export type McpScope = (typeof MCP_SCOPES)[number]
 
-export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
-  "read:events": "Voir vos événements, leurs créneaux et leur remplissage",
-  "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
-  // These two also give the person's first and last name, even without read:registrations: the
-  // label says so (audit E4).
-  "read:contacts": "Voir le nom, l'email et le téléphone des bénévoles",
-  "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles, avec leur nom",
-  "draft:messages": "Préparer des brouillons de messages, que vous relisez et envoyez vous-même",
-  "propose:changes": "Proposer des événements et des changements de créneaux, de secteurs et de questions, que vous relisez et appliquez vous-même",
-}
-
 /** The scopes that reach volunteers' personal data: usable only while the owner allows it (Organization.mcpPersonalDataAllowed). */
 export const MCP_PERSONAL_SCOPES: readonly McpScope[] = ["read:contacts", "read:answers"]
 

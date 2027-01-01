@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { manualAddNotice, manualAddNoticeLog } from "../manual-add-notice"
+import { manualAddNoticeLog } from "../log-values"
+import { manualAddNotice } from "../manual-add-notice"
 import { manualAddNoticeSentence } from "../manual-add-text"
 import { textsOf } from "@/i18n/testing"
 

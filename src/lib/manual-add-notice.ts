@@ -26,16 +26,6 @@ export function manualAddNotice(input: {
   return { send: true, email }
 }
 
-/** How the event log records the outcome, in the organizers' words. */
-export function manualAddNoticeLog(notice: ManualAddNotice): string {
-  if (notice.send) return "prévu, regroupé avec les autres ajouts des prochaines minutes"
-  switch (notice.reason) {
-    case "no_email": return "non envoyé : sans adresse email"
-    case "self": return "non envoyé : inscription de soi-même"
-    case "past": return "non envoyé : créneau déjà commencé"
-  }
-}
-
 /**
  * Shifts at most in one manual addition (#918): a person's whole programme, not a bulk import.
  * One value for the form's submit and for the availability read that goes with it.

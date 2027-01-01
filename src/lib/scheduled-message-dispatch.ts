@@ -99,7 +99,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
   }
 
   const parsedAudience = audienceSchema.safeParse(sm.audience)
-  if (!parsedAudience.success) return skip("destinataires illisibles")
+  if (!parsedAudience.success) return skip(frenchTargetedMessage("skip.unreadable"))
   const audience = parsedAudience.data
   if (event.publicStatus === "archived") return skip(skipReason(frenchTargetedMessage, { eventStatus: event.publicStatus, audience, shiftAvailable: true, recipients: 1 })!)
 
@@ -107,7 +107,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
   const shiftAvailable = audience.kind !== "shift" ||
     !!(await db.shift.findFirst({ where: { id: audience.shiftId, eventId: event.id, status: { not: "cancelled" } }, select: { id: true } }))
   const problems = sendProblems(messageVariableTexts(eventKindOf(event.kind)), `${sm.subject}\n${sm.message}`, audience.kind)
-  if (problems.length > 0) return skip(`texte à corriger (${problems.join(" ")})`)
+  if (problems.length > 0) return skip(frenchTargetedMessage("skip.toCorrect", { problems: problems.join(" ") }))
 
   const build = await buildTargetedMessage(db, event, audience, sm.subject, sm.message)
   const reason = skipReason(frenchTargetedMessage, { eventStatus: event.publicStatus, audience, shiftAvailable, recipients: build.recipients.length, sectorGone: build.sectorGone })

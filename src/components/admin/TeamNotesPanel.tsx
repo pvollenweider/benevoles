@@ -30,6 +30,7 @@ export default function TeamNotesPanel({ eventId, orgName, initialNotes, timeZon
   postes?: string[] | null
 }) {
   const t = useTranslations("dayOf")
+  const tTasks = useTranslations("dayOf.tasks")
   const [notes, setNotes] = useState(initialNotes)
   const [confirming, setConfirming] = useState<string | null>(null)
   // Another « Secteur », or a fresh page: its notes. The text being written stays in the form.
@@ -106,7 +107,7 @@ export default function TeamNotesPanel({ eventId, orgName, initialNotes, timeZon
           <h3 className="break-words text-sm font-semibold text-gray-900">{g.roleName}</h3>
           <ul role="list" className="space-y-2">
             {g.notes.map((note) => {
-              const when = teamNoteWhen(note.createdAt, timeZone)
+              const when = teamNoteWhen(tTasks, note.createdAt, timeZone)
               const open = confirming === note.id
               return (
                 <li key={note.id} className="rounded-xl border border-gray-200 bg-white p-3">

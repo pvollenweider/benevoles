@@ -21,6 +21,7 @@ export type RegistrationState =
   | { open: true; closesAt: Date | null }
   | { open: false; reason: "not_published" | "closed" | "not_yet" | "ended"; opensAt: Date | null; closesAt: Date | null }
 
+import type { MomentTexts } from "./cancel-deadline"
 import { dateText } from "@/lib/dates"
 import { fmtHour } from "./registrations-list"
 
@@ -41,11 +42,11 @@ export function acceptsRegistrations(e: RegistrationWindow, now: Date = new Date
 }
 
 /** « samedi 1er juin à 18h » (« à 23h59 ») in the organisation's time zone, hours written as elsewhere in the app. */
-export function formatMoment(d: Date, timeZone: string): string {
+export function formatMoment(t: MomentTexts, d: Date, timeZone: string): string {
   const day = dateText(d, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d)
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00"
-  return `${day} à ${fmtHour(`${get("hour")}:${get("minute")}`)}`
+  return t("moment", { day, time: fmtHour(`${get("hour")}:${get("minute")}`) })
 }
 
 /** A schedule is in order when it closes after it opens (either may be absent). */

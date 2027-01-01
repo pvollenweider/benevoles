@@ -6,8 +6,12 @@
  * stored — see org-log.ts). Simpler than event-log-read.ts on purpose: a flat filtered list, no
  * causal chain, no narrative/replay modes.
  */
+import { frenchAnswers } from "@/i18n/answers"
 import { prisma } from "./prisma"
 import { AUTOMATIC_APPROVAL_LABEL } from "./org-approval"
+import { textForCode } from "./text-for-code"
+
+const names = frenchAnswers("logNames")
 
 export interface OrgLogEntry {
   id: string
@@ -27,22 +31,6 @@ export interface OrgLogFilters {
   action?: string
   cursor?: string
   limit?: number
-}
-
-const GENERIC_LABEL: Record<string, string> = {
-  admin: "Admin (compte supprimé)",
-  system: "Système",
-  // A member acting from their own link (an absence, #1923).
-  volunteer: "Un membre",
-}
-
-const ENTITY_TYPE_LABEL: Record<string, string> = {
-  Member: "Membre",
-  AdminUser: "Compte organisateur",
-}
-
-export function entityTypeLabel(entityType: string): string {
-  return ENTITY_TYPE_LABEL[entityType] ?? entityType
 }
 
 /**
@@ -87,7 +75,7 @@ export async function listOrgLogs(organizationId: string, filters: OrgLogFilters
     actorId: row.actorId,
     actorLabel: automaticApprovalEntry(row)
       ? AUTOMATIC_APPROVAL_LABEL
-      : (row.actorType === "admin" && row.actorId && adminNames.get(row.actorId)) || GENERIC_LABEL[row.actorType] || row.actorType,
+      : (row.actorType === "admin" && row.actorId && adminNames.get(row.actorId)) || textForCode(names, "orgActors", row.actorType) || row.actorType,
     action: row.action,
     entityType: row.entityType,
     entityId: row.entityId,

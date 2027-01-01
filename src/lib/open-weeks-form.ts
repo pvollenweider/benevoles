@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { useTranslations } from "next-intl"
 import { formatDay, openHorizonDay, OPEN_WEEKS_MAX, OPEN_WEEKS_MIN } from "./registration-window"
 
 /**
  * « Ouvrir les créneaux au fil des semaines » in the event form (#1922): the box, the number of
  * weeks as typed, what gets saved and what the form says. Pure, client-safe.
  */
+
+type Texts = ReturnType<typeof useTranslations<"eventForm">>
 
 export type OpenWeeksForm = { on: boolean; weeks: string }
 
@@ -28,15 +31,13 @@ export function openWeeksPayload(f: OpenWeeksForm): number | null | undefined {
   return n >= OPEN_WEEKS_MIN && n <= OPEN_WEEKS_MAX ? n : undefined
 }
 
-export const OPEN_WEEKS_ERROR = `Entre ${OPEN_WEEKS_MIN} et ${OPEN_WEEKS_MAX} semaines entières.`
-
-export function openWeeksError(f: OpenWeeksForm): string | null {
-  return f.on && openWeeksPayload(f) === undefined ? OPEN_WEEKS_ERROR : null
+export function openWeeksError(t: Texts, f: OpenWeeksForm): string | null {
+  return openWeeksPayload(f) === undefined ? t("openWeeks.range", { min: String(OPEN_WEEKS_MIN), max: String(OPEN_WEEKS_MAX) }) : null
 }
 
 /** « Aujourd'hui, les créneaux jusqu'au lundi 13 avril sont ouverts. », or null while invalid. */
-export function openWeeksHint(f: OpenWeeksForm, now: Date, timeZone: string): string | null {
+export function openWeeksHint(t: Texts, f: OpenWeeksForm, now: Date, timeZone: string): string | null {
   const weeks = openWeeksPayload(f)
   if (weeks == null) return null
-  return `Aujourd'hui, les créneaux jusqu'au ${formatDay(openHorizonDay(now, weeks, timeZone)!)} sont ouverts aux inscriptions.`
+  return t("openWeeks.today", { day: formatDay(openHorizonDay(now, weeks, timeZone)!) })
 }

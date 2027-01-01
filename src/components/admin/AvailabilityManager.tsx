@@ -36,7 +36,7 @@ const STATE_BADGE: Record<AnswerState, string> = {
   unavailable: "bg-gray-100 text-gray-700",
 }
 
-const when = (iso: string, timeZone: string) => formatMoment(new Date(iso), timeZone)
+const when = (t: Texts, iso: string, timeZone: string) => formatMoment(t, new Date(iso), timeZone)
 
 const editButtonId = (volunteerId: string, at: "t" | "m") => `availability-edit-${at}-${volunteerId}`
 
@@ -46,11 +46,11 @@ function visibleEditButton(volunteerId: string): HTMLElement | null {
 }
 
 function lastAnswerText(t: Texts, r: AvailabilityOverviewRow, timeZone: string): string {
-  return r.answeredAt ? t(r.answeredBy === "admin" ? "answered.byOrganisation" : "answered.byPerson", { moment: when(r.answeredAt, timeZone) }) : t("answered.never")
+  return r.answeredAt ? t(r.answeredBy === "admin" ? "answered.byOrganisation" : "answered.byPerson", { moment: when(t, r.answeredAt, timeZone) }) : t("answered.never")
 }
 
 function linkText(t: Texts, r: AvailabilityOverviewRow, enabled: boolean, timeZone: string): string {
-  return linkStateText(t, { email: r.email, hasLink: r.hasLink, sentAt: r.sentAt, lastRemindedAt: r.lastRemindedAt }, enabled, (iso) => when(iso, timeZone))
+  return linkStateText(t, { email: r.email, hasLink: r.hasLink, sentAt: r.sentAt, lastRemindedAt: r.lastRemindedAt }, enabled, (iso) => when(t, iso, timeZone))
 }
 
 /**

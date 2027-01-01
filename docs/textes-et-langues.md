@@ -1,6 +1,6 @@
 # Textes et langues
 
-L'application est en français seulement. Ses textes sont dans un catalogue, pour accepter plus tard d'autres langues et d'autres types d'événements (#648). Aucun texte affiché n'est écrit dans le code. Restent à convertir : quelques modules partagés, les contenus prêts à l'emploi, puis le site public (`src/i18n/hard-coded-texts.mjs`).
+L'application est en français seulement. Ses textes sont dans un catalogue, pour accepter plus tard d'autres langues et d'autres types d'événements (#648). Aucun texte affiché n'est écrit dans le code. Restent à convertir : les contenus prêts à l'emploi, puis le site public (`src/i18n/hard-coded-texts.mjs`).
 
 ## Où sont les textes
 
@@ -8,7 +8,7 @@ L'application est en français seulement. Ses textes sont dans un catalogue, pou
 - Domaines des personnes qui s'inscrivent : `public` (événement, association, pied de page), `signup` (formulaire, confirmation, liste d'attente), `personal` (pages du lien personnel), `emails`, et `shared` (textes communs à plusieurs pages et emails ; `shared/common.json` pour les plus courants).
 - Domaines des écrans d'organisation et d'administration : `account`, `communication`, `events`, `members`, `operator`, `planning`, `registrations`, `settings`, `workspace`.
 - Une nouvelle vue s'ajoute à l'index de son domaine (`src/i18n/domains/events.ts`) ; un test trouve un fichier oublié ou une clé écrite deux fois. Ne pas réordonner ni reformater un fichier sans rapport avec le changement : c'est ce qui crée les conflits entre branches. Rien de généré n'entre dans Git.
-- `src/i18n/hard-coded-texts.mjs` : ESLint refuse un texte écrit en dur dans tout `src/`, sauf dans les fichiers listés ici avec leur raison : `screens` (à convertir), `readyMade` (contenus à récrire par langue), `publicSite` (plus tard), `onPurpose` (pour de bon). Un test échoue si un fichier converti reste dans la liste.
+- `src/i18n/hard-coded-texts.mjs` : ESLint refuse un texte écrit en dur dans tout `src/`, sauf dans les fichiers listés ici avec leur raison : `readyMade` (contenus à récrire par langue), `publicSite` (plus tard), `onPurpose` (pour de bon). Un test échoue si un fichier converti reste dans la liste.
 - `src/i18n/locales.ts` : la langue d'une page et la liste des pages converties (`TRANSLATED_PATHS`).
 
 Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans React) pour les emails. Les deux se mettent à jour ensemble.

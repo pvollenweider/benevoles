@@ -8,6 +8,7 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailable, isFocusDropped, type FocusCandidate } from "@/lib/focus-return"
 import { repeatedTaskLabels, shiftTaskHeadings, type ShiftTasksView, type ShiftTaskView } from "@/lib/poste-tasks"
 import { teamNoteWhen } from "@/lib/team-notes"
+import type { MomentTexts } from "@/lib/cancel-deadline"
 
 /**
  * The tasks of the postes to tick, one list per shift (#1928): on the personal page (`mine`) and on
@@ -21,6 +22,10 @@ export type TaskTexts = {
   intro: string
   /** « Tu pourras cocher à partir du … », around the date. */
   opens: (time: ReactNode) => ReactNode
+  /** That date: « mardi 5 janvier à 14h05 ». */
+  moment: MomentTexts
+  /** A shift's hours in its heading: « 18:00 à 22:00 ». */
+  hours: (values: { start: string; end: string }) => string
   saved: string
   /** A box not saved, back to what it was; `reason` is the server's sentence, when it gave one. */
   failed: (task: string, wanted: boolean, reason: string | null) => string
@@ -168,7 +173,7 @@ export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, r
     else { setStatus(""); announce(setError, texts.team?.refreshFailed ?? "") }
   }
 
-  const headings = shiftTaskHeadings(shifts)
+  const headings = shiftTaskHeadings(shifts, texts.hours)
   const repeated = repeatedTaskLabels(shifts)
   const recent = shifts.filter((s) => voice === "mine" || !s.earlier)
   const earlier = shifts.filter((s) => voice === "team" && s.earlier)
@@ -179,7 +184,7 @@ export default function ShiftTaskLists({ url, voice, texts, ownLang, timeZone, r
     return (
       <div key={s.shiftId} className="space-y-1 border-t border-gray-100 pt-3">
         <h3 id={headingId(s.shiftId)} lang={ownLang} tabIndex={-1} className="break-words text-sm font-semibold text-gray-900 focus:outline-none">{heading}</h3>
-        {s.state === "before" && <p className="text-sm text-gray-700">{texts.opens(<time dateTime={s.opensAt} lang={ownLang}>{teamNoteWhen(s.opensAt, timeZone)}</time>)}</p>}
+        {s.state === "before" && <p className="text-sm text-gray-700">{texts.opens(<time dateTime={s.opensAt} lang={ownLang}>{teamNoteWhen(texts.moment, s.opensAt, timeZone)}</time>)}</p>}
         {s.state === "open" && texts.team && <p className="text-sm text-gray-700">{left === 0 ? texts.team.allTicked : texts.team.unticked(left, s.tasks.length)}</p>}
         <ul role="list" aria-labelledby={headingId(s.shiftId)} className={s.state === "before" ? "list-disc space-y-1 pl-5" : undefined}>
           {s.tasks.map((t) => {

@@ -1,0 +1,25 @@
+{
+  "actors": {
+    "admin": "Admin (compte supprimé)",
+    "volunteer": "Bénévole (compte supprimé)",
+    "system": "Système"
+  },
+  "orgActors": {
+    "admin": "Admin (compte supprimé)",
+    "system": "Système",
+    "volunteer": "Un membre"
+  },
+  "entities": {
+    "Shift": "Créneau",
+    "Registration": "Inscription",
+    "Event": "Événement",
+    "MemberInvite": "Invitation",
+    "EventPage": "Page",
+    "SectorLeader": "Responsable de secteur",
+    "EventMilestone": "Jalon"
+  },
+  "unnamed": "{entity} ({id}…)",
+  "registration": "Inscription — {shift}",
+  "event": "L'événement",
+  "story": "{actor} · {moment} ({count} étapes)"
+}

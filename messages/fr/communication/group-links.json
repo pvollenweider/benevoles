@@ -59,7 +59,8 @@
     "copied": "Code copié.",
     "copyFailed": "Copie impossible : le code est sélectionné, copiez-le.",
     "frameTitle": "Aperçu : {title}",
-    "frameTitleLink": "Aperçu : {title}, lien « {name} »"
+    "frameTitleLink": "Aperçu : {title}, lien « {name} »",
+    "frameName": "{word, select, membre {Inscription – {title}} other {Inscription bénévoles – {title}}}"
   },
   "page": {
     "title": "Liens à partager",

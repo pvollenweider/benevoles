@@ -36,7 +36,7 @@ export function zoneLabel(t: CollectionTexts, timeZone: string): string {
 /** The deadline in words, for the organisers. */
 export function organiserDeadlineSentence(t: CollectionTexts, deadline: Date | string | null, open: boolean, timeZone: string): string {
   if (!deadline) return t("deadline.none")
-  return t(open ? "deadline.open" : "deadline.passed", { when: formatMoment(new Date(deadline), timeZone) })
+  return t(open ? "deadline.open" : "deadline.passed", { when: formatMoment(t, new Date(deadline), timeZone) })
 }
 
 

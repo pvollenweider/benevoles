@@ -12,6 +12,7 @@
  * before delivery (`reminder-occurrence-delivery.ts`).
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
 import { groupRemindersByDay, type GroupableRegistration, type ReminderGroup } from "./reminder-groups"
@@ -36,7 +37,7 @@ import {
 import { frenchReminders } from "./reminders-answer"
 import { enqueueNotifications } from "./notifications/outbox"
 import { reportError } from "./report-error"
-import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
+import { dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
 import {
   buildCustomReminderPayload,
   customReminderEventSelect,
@@ -44,6 +45,9 @@ import {
   activeRuleSelect,
   type CustomReminderGroup,
 } from "./reminder-occurrence-delivery"
+
+// Why a reminder was not sent, in the organisers' email history. Stored: always in French.
+const why = frenchAnswers("reminderOutcomes")
 
 export type CustomReminderRun = {
   events: number
@@ -284,7 +288,7 @@ export async function reconcileCustomReminderOccurrences(): Promise<number> {
       // reopen it; neither is built here, so the simplest safe rule is: never automatically.
       const { count } = await prisma.reminderOccurrence.updateMany({
         where: { id: occurrence.id, status: "queued" },
-        data: { status: "failed", lastError: row.lastError ?? "Envoi en échec." },
+        data: { status: "failed", lastError: row.lastError ?? why("sendFailed") },
       })
       changed += count
     } else if (row.status === "cancelled") {
@@ -292,7 +296,7 @@ export async function reconcileCustomReminderOccurrences(): Promise<number> {
       // rule/event or a shift that has started all stay harmless on the next run.
       const { count } = await prisma.reminderOccurrence.updateMany({
         where: { id: occurrence.id, status: "queued" },
-        data: { status: "cancelled", lastError: row.lastError ?? "Envoi annulé." },
+        data: { status: "cancelled", lastError: row.lastError ?? why("sendCancelled") },
       })
       changed += count
     } else if (occurrence.rule.archivedAt && row.status !== "sending") {
@@ -302,7 +306,7 @@ export async function reconcileCustomReminderOccurrences(): Promise<number> {
       // the archived rule and cancels the occurrence.
       const { count } = await prisma.reminderOccurrence.updateMany({
         where: { id: occurrence.id, status: "queued" },
-        data: { status: "cancelled", lastError: "Rappel supprimé." },
+        data: { status: "cancelled", lastError: why("ruleRemoved") },
       })
       changed += count
     }
@@ -345,7 +349,7 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
       // Defensive: a row written outside the future admin API must not send a nonsensical delay.
       const validation = validateReminderRules(rules)
       if (!validation.ok) {
-        reportError("reminders.custom.invalid_rule")(new Error(`Événement ${event.id} : ${reminderRuleProblemText(frenchReminders, validation.problem)}`))
+        reportError("reminders.custom.invalid_rule")(new Error(`Event ${event.id}: ${reminderRuleProblemText(frenchReminders, validation.problem)}`))
         continue
       }
       run.rules += validation.rules.length
@@ -461,11 +465,11 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
 
             const freshEvent = await tx.event.findUnique({ where: { id: event.id }, select: customReminderEventSelect })
             if (!freshEvent || freshEvent.publicStatus !== "published" || !freshEvent.remindersEnabled) {
-              return cancel("Rappels coupés pour cet événement.")
+              return cancel(why("eventOff"))
             }
             const freshRule = await tx.eventReminderRule.findUnique({ where: { id: trigger.rule.id } })
             if (!freshRule || freshRule.archivedAt || !freshRule.enabled || freshRule.eventId !== freshEvent.id) {
-              return cancel("Rappel désactivé pour cet événement.")
+              return cancel(why("ruleOff"))
             }
             const freshRegistrations = await tx.registration.findMany({
               where: {
@@ -481,18 +485,18 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
               freshRegistrations as (typeof freshRegistrations[number] & GroupableRegistration)[],
               () => freshZone,
             ).find((g) => g.localDay === trigger.group.localDay) as CustomReminderGroup | undefined
-            if (!group) return cancel("Plus aucune inscription confirmée ce jour-là.")
-            if (group.earliestStart.getTime() <= now.getTime()) return cancel("Le créneau a commencé.")
+            if (!group) return cancel(why("nobodyLeft"))
+            if (group.earliestStart.getTime() <= now.getTime()) return cancel(why("started"))
             // Read again under the lock (#1933): a choice saved since the trigger list wins.
             const policy = dayReminderPolicy(group.registrations, freshEvent.seriesReminderDefault)
             if (policy !== "all") {
               const activeRules = policy === "eve"
                 ? await tx.eventReminderRule.findMany({ where: { eventId: freshEvent.id, archivedAt: null, enabled: true }, select: activeRuleSelect })
                 : []
-              if (!seriesRuleFilter(freshEvent.seriesReminderDefault, activeRules)(group, freshRule)) return cancel(SERIES_QUIET_REASON)
+              if (!seriesRuleFilter(freshEvent.seriesReminderDefault, activeRules)(group, freshRule)) return cancel(why("seriesQuiet"))
             }
             const hours = reminderRuleHours(freshRule)
-            if (hours === null) return cancel("Délai de rappel invalide.")
+            if (hours === null) return cancel(why("delayInvalid"))
             const dueAt = reminderRuleDueAt(group.earliestStart, hours)
             if (dueAt.getTime() > now.getTime()) {
               await tx.reminderOccurrence.update({
@@ -501,9 +505,9 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
               })
               return "deferred" as const
             }
-            if (!reminderRuleAppliedAt(freshRule, dueAt)) return cancel("Rappel mis en place après son heure.")
+            if (!reminderRuleAppliedAt(freshRule, dueAt)) return cancel(why("setTooLate"))
             if (!group.registrations.some((r) => reminderPlaceActiveAt(r).getTime() <= dueAt.getTime())) {
-              return cancel("Inscription confirmée après l'heure du rappel.")
+              return cancel(why("confirmedTooLate"))
             }
             const payload = buildCustomReminderPayload({
               occurrenceId: occurrence.id,
@@ -513,9 +517,9 @@ export async function queueCustomRuleReminders(now: Date): Promise<CustomReminde
               now,
               timeZone: freshZone,
             })
-            if (!payload.recipient.email?.trim()) return cancel("Aucune adresse email.")
+            if (!payload.recipient.email?.trim()) return cancel(why("noEmail"))
             const ids = await enqueueNotifications([{ ...payload, dedupeKey: `reminder-rule:${occurrence.id}` }], tx)
-            if (ids.length === 0) return cancel("Aucune adresse email.")
+            if (ids.length === 0) return cancel(why("noEmail"))
             await tx.reminderOccurrence.update({
               where: { id: occurrence.id },
               data: { status: "queued", outboxId: ids[0], dueAt, lastError: null },

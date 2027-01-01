@@ -150,14 +150,6 @@ export function visibleQuestions<T extends Question>(questions: T[], answers: Ra
   return formOrder(questions).filter((q) => !q.parentId || (ids.has(q.parentId) && followUpApplies(q, rawValues(answers[q.parentId]))))
 }
 
-/**
- * « Si « Oui » à « Tu manges avec nous ? » », or with several answers « Si « Oui » ou « Peut-être » à … »,
- * as the event log and an assistant's proposal write it; the screens use question-text.ts.
- */
-export function conditionText(showIfValues: string[], parentLabel: string): string {
-  return `Si ${showIfValues.map((v) => `« ${v} »`).join(" ou ")} à « ${parentLabel} »`
-}
-
 /** Raw answers as posted: text, "Oui"/"Non", one option, a list of options, or a number. */
 export type RawAnswers = Record<string, unknown>
 

@@ -9,7 +9,8 @@ import { redirect } from "next/navigation"
 import McpAssistantsPanel, { type AssistantGrantView } from "@/components/admin/McpAssistantsPanel"
 import { getOrgContext } from "@/lib/auth-guard"
 import { canAdoptBeta, readOpenBetaCapabilities } from "@/lib/beta-access"
-import { MCP_SCOPE_LABELS, mcpSwitchOffer } from "@/lib/mcp-oauth"
+import { mcpScopeLabel } from "@/lib/mcp-scope-label"
+import { mcpSwitchOffer } from "@/lib/mcp-oauth"
 import { listMcpGrants, mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { hasLevel } from "@/lib/permissions"
 // Reads the Organization row for its switch and time zone, not a tenant-scoped model.
@@ -68,7 +69,7 @@ export default async function AssistantsSettingsPage() {
     id: g.id,
     clientName: g.clientName,
     clientHost: (() => { try { return new URL(g.clientId).hostname } catch { return g.clientId } })(),
-    rights: g.scopes.map((s) => MCP_SCOPE_LABELS[s]),
+    rights: g.scopes.map(mcpScopeLabel),
     grantedBy: g.adminUserName,
     mine: false,
     createdLabel: day(g.createdAt),

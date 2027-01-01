@@ -6,11 +6,15 @@
  * (never stored — see event-log.ts). A missing join (removed admin, RGPD-purged volunteer)
  * falls back to a generic label per actorType, not an error.
  */
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
 import type { EventLog as EventLogRow } from "@/generated/prisma/client"
 import { fmtRange } from "./gantt-utils"
 import { APP_TIME_ZONE } from "./time-zone"
+import { textForCode } from "./text-for-code"
+
+const names = frenchAnswers("logNames")
 
 // A shift's day is stored at midnight UTC: read in UTC, whatever the zone of the server (#1581).
 const shiftDateFmt = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "2-digit", month: "2-digit" })
@@ -47,12 +51,6 @@ export interface EventLogFilters {
   until?: Date
   cursor?: string
   limit?: number
-}
-
-const GENERIC_LABEL: Record<string, string> = {
-  admin: "Admin (compte supprimé)",
-  volunteer: "Bénévole (compte supprimé)",
-  system: "Système",
 }
 
 export const LOG_LIMIT_DEFAULT = 50
@@ -224,30 +222,21 @@ export async function listReplayCandidates(eventId: string): Promise<ReplayCandi
     }
   }
 
+  const unnamed = (g: { entityType: string; entityId: string }) => names("unnamed", { entity: textForCode(names, "entities", g.entityType) ?? g.entityType, id: g.entityId.slice(0, 8) })
   return groups.map((g) => {
     let label: string
     if (g.entityType === "Shift") {
-      label = shiftLabelById.get(g.entityId)?.compact ?? `Créneau (${g.entityId.slice(0, 8)}…)`
+      label = shiftLabelById.get(g.entityId)?.compact ?? unnamed(g)
     } else if (g.entityType === "Registration") {
       const shift = registrationShiftLabel.get(g.entityId)
-      label = shift ? `Inscription — ${shift.compact}` : `Inscription (${g.entityId.slice(0, 8)}…)`
+      label = shift ? names("registration", { shift: shift.compact }) : unnamed(g)
     } else if (g.entityType === "Event") {
-      label = "L'événement"
+      label = names("event")
     } else {
-      label = `${ENTITY_TYPE_LABEL[g.entityType] ?? g.entityType} (${g.entityId.slice(0, 8)}…)`
+      label = unnamed(g)
     }
     return { entityType: g.entityType, entityId: g.entityId, label, count: g._count.id }
   })
-}
-
-const ENTITY_TYPE_LABEL: Record<string, string> = {
-  Shift: "Créneau",
-  Registration: "Inscription",
-  Event: "Événement",
-  MemberInvite: "Invitation",
-  EventPage: "Page",
-  SectorLeader: "Responsable de secteur",
-  EventMilestone: "Jalon",
 }
 
 export interface StoryCandidate {
@@ -291,7 +280,7 @@ export async function listStoryCandidates(eventId: string, timeZone: string = AP
     .slice(0, 100)
     .map((c) => ({
       logId: c.id,
-      label: `${actorLabelById.get(c.id) ?? c.actorType} · ${dateTimeFmt(c.createdAt)} (${(chainSize.get(c.id) ?? 0) + 1} étapes)`,
+      label: names("story", { actor: actorLabelById.get(c.id) ?? c.actorType, moment: dateTimeFmt(c.createdAt), count: String((chainSize.get(c.id) ?? 0) + 1) }),
       entryCount: (chainSize.get(c.id) ?? 0) + 1,
     }))
 }
@@ -349,7 +338,7 @@ async function buildActorLabelMap(rows: { id: string; actorType: string; actorId
 
   return new Map(
     rows.map((row) => {
-      let actorLabel = GENERIC_LABEL[row.actorType] ?? row.actorType
+      let actorLabel = textForCode(names, "actors", row.actorType) ?? row.actorType
       if (row.actorType === "admin" && row.actorId && adminNames.has(row.actorId)) {
         actorLabel = adminNames.get(row.actorId)!
       } else if (row.actorType === "volunteer" && row.actorId && volunteerNames.has(row.actorId)) {

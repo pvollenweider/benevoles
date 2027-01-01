@@ -10,7 +10,7 @@ import { canBeParent, numberBounds, parentChoices, parseWholeNumber } from "./ev
 /** What the API answers, in the words of the event's kind (#2049). */
 const answers = (kind: EventKind) => frenchAnswers("eventAnswers", kind)
 
-const quoted = (values: string[]) => values.map((v) => `« ${v} »`).join(", ")
+const quoted = (values: string[]) => values.map((answer) => frenchAnswers("eventAnswers")("condition.quoted", { answer })).join(", ")
 const names = (dependents: AnswerConditionDependent[]) => quoted(dependents.map((d) => d.roleName))
 
 /** What the admin API refuses when a poste's condition is not a choice question asked to everyone. */

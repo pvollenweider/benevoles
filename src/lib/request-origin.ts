@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import refusals from "../../messages/fr/workspace/request-refusals.json"
+
 /**
  * Cross-site request forgery check of the state-changing APIs (#1048), applied by src/proxy.ts to
  * every POST, PUT, PATCH and DELETE under /api/admin/, /api/super-admin/ and the public
@@ -43,8 +45,8 @@ export type OriginCheckInput = {
 
 export type OriginCheckFailure = { status: 403 | 415; error: string }
 
-export const ORIGIN_REFUSED = "Requête refusée : elle ne vient pas d'une page de ce site."
-export const CONTENT_TYPE_REFUSED = "Type de contenu non pris en charge : envoyez du JSON."
+export const ORIGIN_REFUSED = refusals.origin
+export const CONTENT_TYPE_REFUSED = refusals.contentType
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"])
 

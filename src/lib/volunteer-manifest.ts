@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { MetadataRoute } from "next"
+import texts from "../../messages/fr/personal/app-manifest.json"
 
 /**
  * Web app manifest of the volunteer's personal page « Mes inscriptions » (#593): on iPhone it lets
@@ -38,9 +39,9 @@ const SURFACE_PAGE = "#f9fafb"
 
 export function volunteerManifest(): MetadataRoute.Manifest {
   return {
-    name: "Mes inscriptions",
-    short_name: "Mes inscriptions",
-    description: "Tes créneaux, tes rappels et tes informations pratiques.",
+    name: texts.name,
+    short_name: texts.name,
+    description: texts.description,
     lang: "fr",
     dir: "ltr",
     scope: VOLUNTEER_APP_SCOPE,

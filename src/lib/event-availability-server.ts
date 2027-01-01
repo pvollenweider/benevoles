@@ -17,6 +17,7 @@ import {
   type SendResult,
 } from "./event-availability-text"
 import { formatMoment, localInputToUtc, utcToLocalInput } from "./registration-window"
+import { frenchTimes } from "./spoken-time-answer"
 import { localDateTimeToUtc, orgTimeZone } from "./time-zone"
 import { hashToken } from "./token-hash"
 import { linkToken } from "./token-vault"
@@ -160,7 +161,7 @@ export function availabilityRequestPayload(event: EventForSend, volunteer: { id:
     organizationName: event.organization.name,
     eventTitle: event.title,
     datesLabel: eventDatesLabel(frenchCollection, event.startDate, event.endDate),
-    deadlineLabel: event.availabilityDeadline ? formatMoment(event.availabilityDeadline, timeZone) : null,
+    deadlineLabel: event.availabilityDeadline ? formatMoment(frenchTimes, event.availabilityDeadline, timeZone) : null,
     orgSlug: event.organization.slug,
     token,
     reminder,

@@ -4,22 +4,22 @@
     "assign": "Pour placer des personnes sur un créneau selon leurs réponses : <link>Affecter selon les disponibilités</link>",
     "draft": "Pour préparer tout le planning et le publier d'un coup : <link>Affectations en brouillon</link>"
   },
-  "busy": "Une action est en cours\u00a0: attendez sa réponse.",
+  "busy": "Une action est en cours : attendez sa réponse.",
   "seen": "Disponibilités {of} marquées comme vues.",
-  "stopped": "La collecte est arrêtée\u00a0: réactivez-la dans Informations pour envoyer des demandes.",
-  "closed": "La date limite est passée\u00a0: choisissez une nouvelle date limite dans Informations pour rouvrir la collecte.",
+  "stopped": "La collecte est arrêtée : réactivez-la dans Informations pour envoyer des demandes.",
+  "closed": "La date limite est passée : choisissez une nouvelle date limite dans Informations pour rouvrir la collecte.",
   "shown": "{count} {count, plural, one {personne affichée} other {personnes affichées}}.",
   "remind": {
     "failed": "La relance n'a pas pu être envoyée.",
     "open": "Relancer les personnes sans réponse",
-    "title": "Relancer les personnes sans réponse\u00a0?",
+    "title": "Relancer les personnes sans réponse ?",
     "lead": "{count} {count, plural, one {personne sans réponse recevra} other {personnes sans réponse recevront}} de nouveau son lien par email, sauf celles contactées il y a moins de 48 h.",
-    "sameLink": "Le lien reste le même\u00a0: les réponses déjà commencées ne sont pas perdues.",
+    "sameLink": "Le lien reste le même : les réponses déjà commencées ne sont pas perdues.",
     "send": "Relancer"
   },
   "all": "Toutes",
   "changeDate": "Changer la date limite dans Informations",
-  "stoppedNotice": "La collecte est arrêtée\u00a0: les liens envoyés ne fonctionnent plus. Les réponses ci-dessous sont gardées et restent modifiables par l'organisation.",
+  "stoppedNotice": "La collecte est arrêtée : les liens envoyés ne fonctionnent plus. Les réponses ci-dessous sont gardées et restent modifiables par l'organisation.",
   "states": "Personnes sollicitées, par état de réponse",
   "ask": {
     "title": "Demander leurs disponibilités",
@@ -27,7 +27,7 @@
     "choose": "Choisissez au moins une personne dans la liste.",
     "failed": "Les demandes n'ont pas pu être envoyées.",
     "failedKept": "{error} Votre sélection est conservée.",
-    "intro": "Chaque personne choisie reçoit par email son lien «\u00a0Indiquer mes disponibilités\u00a0». Une personne déjà sollicitée reçoit le même lien.",
+    "intro": "Chaque personne choisie reçoit par email son lien « Indiquer mes disponibilités ». Une personne déjà sollicitée reçoit le même lien.",
     "search": "Rechercher un membre",
     "searchHint": "Rechercher…",
     "tag": "Étiquette",
@@ -37,12 +37,12 @@
     "selectAll": "Sélectionner les {count} membres affichés",
     "clear": "Effacer la sélection",
     "none": "Aucun membre à afficher.",
-    "noEmail": "Pas d'adresse email\u00a0: vous saisirez ses réponses",
+    "noEmail": "Pas d'adresse email : vous saisirez ses réponses",
     "already": " · déjà sollicité",
     "sending": "Envoi…",
     "send": "Envoyer {count} {count, plural, one {demande} other {demandes}}"
   },
-  "nobody": "Personne n'a encore été sollicité. Choisissez des membres avec «\u00a0Demander leurs disponibilités\u00a0».",
+  "nobody": "Personne n'a encore été sollicité. Choisissez des membres avec « Demander leurs disponibilités ».",
   "people": "Personnes sollicitées",
   "caption": "Personnes sollicitées et état de leur réponse",
   "name": "Nom",
@@ -57,7 +57,7 @@
     "loadFailed": "Les disponibilités n'ont pas pu être chargées. Fermez puis réessayez.",
     "failed": "La correction n'a pas pu être enregistrée. Réessayez.",
     "title": "Disponibilités {of}",
-    "intro": "Votre correction remplace la réponse de ces dates\u00a0; elle est enregistrée «\u00a0par l'organisation\u00a0», même après la date limite.",
+    "intro": "Votre correction remplace la réponse de ces dates ; elle est enregistrée « par l'organisation », même après la date limite.",
     "loading": "Chargement…",
     "save": "Enregistrer la correction",
     "saved": "Correction enregistrée."
@@ -66,12 +66,12 @@
     "byOrganisation": "{moment}, par l'organisation",
     "byPerson": "{moment}, par la personne",
     "never": "aucune",
-    "last": "Dernière réponse\u00a0: {answer}"
+    "last": "Dernière réponse : {answer}"
   },
   "edit": "Voir et corriger<span> les disponibilités {of}</span>",
-  "markSeen": "Marquer comme vu<span>\u00a0: disponibilités {of}</span>",
-  "savingOf": "Enregistrement…<span>\u00a0: disponibilités {of}</span>",
-  "outside": "{count, plural, one {Mission actuellement} other {Missions actuellement}} en dehors de ses disponibilités\u00a0:",
+  "markSeen": "Marquer comme vu<span> : disponibilités {of}</span>",
+  "savingOf": "Enregistrement…<span> : disponibilités {of}</span>",
+  "outside": "{count, plural, one {Mission actuellement} other {Missions actuellement}} en dehors de ses disponibilités :",
   "answers": {
     "none": "Sans réponse",
     "partial": "Réponse partielle",
@@ -81,14 +81,14 @@
   "sent": {
     "asked": "{count, plural, one {{count} demande envoyée} other {{count} demandes envoyées}}.",
     "reminded": "{count, plural, one {{count} relance envoyée} other {{count} relances envoyées}}.",
-    "noneAsked": "Attention\u00a0: aucun email envoyé.",
-    "noneReminded": "Attention\u00a0: aucune relance envoyée.",
+    "noneAsked": "Attention : aucun email envoyé.",
+    "noneReminded": "Attention : aucune relance envoyée.",
     "skippedAsked": "{count, plural, one {{count} personne déjà contactée il y a moins de 5 minutes, laissée de côté.} other {{count} personnes déjà contactées il y a moins de 5 minutes, laissées de côté.}}",
     "skippedReminded": "{count, plural, one {{count} personne déjà contactée il y a moins de 48 h, laissée de côté.} other {{count} personnes déjà contactées il y a moins de 48 h, laissées de côté.}}",
-    "withoutEmail": "{count} sans adresse email\u00a0: vous pouvez saisir leurs réponses vous-même."
+    "withoutEmail": "{count} sans adresse email : vous pouvez saisir leurs réponses vous-même."
   },
   "links": {
-    "noEmail": "Pas d'adresse email\u00a0: réponses à saisir par l'organisation",
+    "noEmail": "Pas d'adresse email : réponses à saisir par l'organisation",
     "revoked": "Lien désactivé, à demander de nouveau",
     "stopped": "Lien désactivé (collecte arrêtée)",
     "resent": "Lien renvoyé le {when}",
@@ -98,7 +98,8 @@
   "toRemind": {
     "nobody": "Personne à relancer avec son lien actuel.",
     "people": "{count, plural, one {{count} personne sans réponse} other {{count} personnes sans réponse}}. Une personne contactée il y a moins de 48 h n'est pas relancée.",
-    "withoutLink": "{count, plural, one {{count} personne sans réponse n'a plus de lien valable\u00a0: demandez de nouveau.} other {{count} personnes sans réponse n'ont plus de lien valable\u00a0: demandez de nouveau.}}"
+    "withoutLink": "{count, plural, one {{count} personne sans réponse n'a plus de lien valable : demandez de nouveau.} other {{count} personnes sans réponse n'ont plus de lien valable : demandez de nouveau.}}"
   },
-  "datesCount": "{count, plural, one {{count} date} other {{count} dates}} sur {total}"
+  "datesCount": "{count, plural, one {{count} date} other {{count} dates}} sur {total}",
+  "moment": "{day} à {time}"
 }

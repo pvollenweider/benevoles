@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { addDays } from "./shift-series"
-import { describeWeekdays, generateRecurrence, recurrenceProblem, timeRange, type HolidayCalendar, type Weekday } from "./shift-recurrence"
+import { describeWeekdays, generateRecurrence, recurrenceProblem, type HolidayCalendar, type Weekday } from "./shift-recurrence"
 import { toMin, toMinEnd } from "./gantt-utils"
 
 /**
@@ -250,6 +250,11 @@ export function templateToEvent(template: EventTemplate, input: { title: string;
       waitlistEnabled: s.waitlistEnabled ?? false,
     })),
   }
+}
+
+/** « de 14:00 à 18:00 »: an en dash range is often read « 14 heures 18 heures ». */
+function timeRange(startTime: string, endTime: string): string {
+  return `de ${startTime} à ${endTime}`
 }
 
 /** « Caisse et accueil : chaque mardi et jeudi, de 17:00 à 19:30, 2 personnes » for a recurring template (#866). */

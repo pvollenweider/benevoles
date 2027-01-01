@@ -13,7 +13,8 @@
   },
   "embed": {
     "intro": "Affichez l'inscription sur le site de votre association : on choisit ses créneaux et on s'inscrit sans quitter votre site.",
-    "postes": "Activités affichées"
+    "postes": "Activités affichées",
+    "frameName": "Inscription – {title}"
   },
   "page": {
     "later": "Le lien fonctionnera une fois l'événement publié. En attendant, <link>prévisualisez la page d'inscription</link>."

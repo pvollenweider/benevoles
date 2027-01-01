@@ -4,9 +4,9 @@
     "other": "fuseau horaire {zone}"
   },
   "deadline": {
-    "none": "Pas de date limite\u00a0: les personnes peuvent répondre tant que la collecte est active.",
+    "none": "Pas de date limite : les personnes peuvent répondre tant que la collecte est active.",
     "open": "Les personnes peuvent répondre jusqu'au {when}.",
-    "passed": "Date limite passée ({when})\u00a0: les personnes ne peuvent plus changer leurs réponses. Vous pouvez encore les corriger, ou rouvrir la collecte avec une nouvelle date limite."
+    "passed": "Date limite passée ({when}) : les personnes ne peuvent plus changer leurs réponses. Vous pouvez encore les corriger, ou rouvrir la collecte avec une nouvelle date limite."
   },
   "dates": {
     "one": "le {day}",
@@ -15,8 +15,9 @@
   "refused": {
     "notAdoptable": "Cette fonction bêta n'est pas disponible pour votre organisation.",
     "turnOff": "{count, plural, =1 {Le lien envoyé à 1 personne cessera de fonctionner. Les réponses déjà données sont gardées.} other {Les liens envoyés à {count} personnes cesseront de fonctionner. Les réponses déjà données sont gardées.}}",
-    "deadlinePassed": "La date limite est passée\u00a0: les réponses ne peuvent plus être changées depuis ce lien.",
+    "deadlinePassed": "La date limite est passée : les réponses ne peuvent plus être changées depuis ce lien.",
     "closed": "Cet événement ne recueille plus les disponibilités.",
     "linkNotFound": "Lien introuvable ou plus valable."
-  }
+  },
+  "moment": "{day} à {time}"
 }

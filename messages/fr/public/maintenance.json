@@ -1,0 +1,20 @@
+{
+  "title": "Maintenance en cours",
+  "heading": "On repeint les créneaux.",
+  "text": "Le service est momentanément indisponible pour une opération de maintenance. Vos inscriptions et vos données sont conservées.",
+  "api": "Le service est en maintenance. Réessayez plus tard.",
+  "moment": "{day} à {time}",
+  "back": "Retour prévu : {moment}.",
+  "soon": "Réessayez dans quelques minutes.",
+  "picture": {
+    "name": "Repeindre le planning",
+    "badge": "En travaux",
+    "slot": "Créneau",
+    "fewMinutes": "Quelques minutes",
+    "until": "Jusqu'à {time}",
+    "poste": "Poste",
+    "painting": "Peinture",
+    "places": "Places",
+    "full": "Équipe technique au complet"
+  }
+}

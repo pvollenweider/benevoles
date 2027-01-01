@@ -70,7 +70,8 @@
       "tick": "Impossible d''enregistrer « {task} ». La case reste décochée. {reason}",
       "untick": "Impossible d''enregistrer « {task} ». La case reste cochée. {reason}"
     },
-    "retry": "Réessaie."
+    "retry": "Réessaie.",
+    "hours": "{start} à {end}"
   },
   "limits": {
     "title": "Mes limites",

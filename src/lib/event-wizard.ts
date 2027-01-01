@@ -123,7 +123,7 @@ function registrationCheck(t: Texts, r: NonNullable<ReviewFacts["registration"]>
   // A draft is read as if it were published: what volunteers will meet once it is.
   const state = registrationState({ publicStatus: "published", registrationsOpen: r.registrationsOpen, registrationOpensAt: r.opensAt, registrationClosesAt: r.closesAt }, r.now)
   const common = { id: "registration", required: false, href: `${base}/edit#event-registrations-open`, action: t("check.edit") }
-  const moment = (d: Date) => ({ moment: formatMoment(d, r.timeZone) })
+  const moment = (d: Date) => ({ moment: formatMoment(t, d, r.timeZone) })
   if (state.open) {
     const label = state.closesAt
       ? t(published ? "point.registration.openUntil" : "point.registration.willOpenUntil", moment(state.closesAt))

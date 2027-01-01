@@ -4,7 +4,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 const gate = vi.hoisted(() => ({ adopt: true }))
 vi.mock("@/lib/beta-access", () => ({ canAdoptBeta: async () => gate.adopt }))
 
-import { eventDatesRefusalBody, newEventWorkload, parseWorkloadDefault, policySummary } from "../workload-policy-data"
+import { policySummary } from "../log-values"
+import { eventDatesRefusalBody, newEventWorkload, parseWorkloadDefault } from "../workload-policy-data"
 import { buildPolicy } from "../workload-policy"
 
 // #1171: the organisation's default seeds new events only, copied, while the capability can be adopted.

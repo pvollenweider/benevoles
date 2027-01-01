@@ -16,6 +16,7 @@
     "address": "Adresse",
     "charter": "Convention des bénévoles",
     "word": "Mot pour les personnes inscrites",
+    "wordValue": "{word, select, membre {membre} other {bénévole}}",
     "roster": "Qui est inscrit, nouveaux événements",
     "on": "activé",
     "off": "désactivé",
@@ -156,7 +157,7 @@
   "word": {
     "title": "Bénévoles ou membres",
     "legend": "Comment appeler les personnes qui s'inscrivent",
-    "hint": "Ce mot apparaît sur les pages qu'elles voient et dans leurs emails. Vos écrans, les PDF et l'attestation d'heures gardent «\u00a0bénévole\u00a0», et la convention des bénévoles garde son nom.",
+    "hint": "Ce mot apparaît sur les pages qu'elles voient et dans leurs emails. Vos écrans, les PDF et l'attestation d'heures gardent « bénévole », et la convention des bénévoles garde son nom.",
     "choices": {
       "benevole": {
         "label": "Bénévole (par défaut)",

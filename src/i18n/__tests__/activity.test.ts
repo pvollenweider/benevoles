@@ -39,6 +39,7 @@ const NEVER_SHOWN: Record<string, string> = {
   "series.outsideVolunteering": "volunteer hours, hidden for an activity",
   "orgUnavailable.leader.": "page of the leaders, not of the people who sign up",
   "seriesEmails.handover.approval.": "email to the organisers",
+  "maintenance.picture.": "the picture of the whole service's page, whatever the event",
   "cancelDeadline.refused.": "answer of the API: the pages say withdrawal.failure instead",
 }
 
@@ -50,6 +51,9 @@ const ORGANISER_NEVER_SHOWN: Record<string, string> = {
   "posteSettings.meal.": "« Repas sur le pouce », hidden for an activity",
   "posteSettings.tasks.": "tasks, hidden for an activity",
   "workloadAnswers.": "workload limits, hidden for an activity",
+  "logNames.actors.volunteer": "the log has one vocabulary for every event",
+  "logValues.scope.": "kept in the log, word for word since before activities",
+  "logValues.workload.": "workload limits, hidden for an activity",
   "proposalAnswers.preflight.nobody_eligible": "a proposal needs the workload protection, which an activity does not have",
   "proposalAnswers.config.preferAndAvoid": "the form refuses it first, in the event's words",
   "planningAnswers.shift.roleRequired": "the form refuses it first, in the event's words",

@@ -13,7 +13,8 @@ import { checkAuthorizeRequest, single, type AuthorizeParams } from "@/lib/mcp-a
 import { clientPublisher } from "@/lib/mcp-client-metadata"
 import { siteName } from "@/lib/site"
 import { mcpEndpoints } from "@/lib/mcp-http"
-import { MCP_SCOPE_LABELS, consentScopes, keptScopes, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
+import { mcpScopeLabel } from "@/lib/mcp-scope-label"
+import { consentScopes, keptScopes, scopesAllowedByOrganisation } from "@/lib/mcp-oauth"
 import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { hasLevel, isFrontDeskRole, isOwnerRole } from "@/lib/permissions"
 // Reads the Organization row of the session (not a tenant-scoped model).
@@ -129,7 +130,7 @@ export default async function AuthorizeAssistantPage({ searchParams }: { searchP
         <div>
           <h3 className="text-sm font-semibold text-gray-900">{t("canDo")}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-800">
-            {scopes.map((s) => <li key={s}>{MCP_SCOPE_LABELS[s]}{kept.includes(s) && <span className="text-gray-600"> {t("already")}</span>}</li>)}
+            {scopes.map((s) => <li key={s}>{mcpScopeLabel(s)}{kept.includes(s) && <span className="text-gray-600"> {t("already")}</span>}</li>)}
           </ul>
           {kept.length > 0 && (
             <p className="mt-2 text-sm text-gray-600">{t("alreadyText")}</p>

@@ -6,7 +6,7 @@ vi.mock("../prisma", () => ({
   prisma: { orgLog: { findMany }, adminUser: { findMany: adminFindMany } },
 }))
 
-import { listOrgLogs, entityTypeLabel } from "../org-log-read"
+import { listOrgLogs } from "../org-log-read"
 
 describe("listOrgLogs", () => {
   beforeEach(() => vi.clearAllMocks())
@@ -76,16 +76,5 @@ describe("listOrgLogs", () => {
     const { entries, nextCursor } = await listOrgLogs("org-a", { limit: 2 })
     expect(entries).toHaveLength(2)
     expect(nextCursor).toBe("log-1")
-  })
-})
-
-describe("entityTypeLabel", () => {
-  it("labels known entity types in French", () => {
-    expect(entityTypeLabel("Member")).toBe("Membre")
-    expect(entityTypeLabel("AdminUser")).toBe("Compte organisateur")
-  })
-
-  it("falls back to the raw entityType for anything unmapped", () => {
-    expect(entityTypeLabel("Widget")).toBe("Widget")
   })
 })

@@ -48,6 +48,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
   const word = useRegistrantWord()
   const t = useTranslations("teamNotes")
   const tReplies = useTranslations("replies")
+  const tCommon = useTranslations("common")
   /** On the postes, which the association named. */
   const ownLang = frenchLang(useLocale())
   const [data, setData] = useState<TeamNotesData | null>(null)
@@ -188,7 +189,7 @@ export default function TeamNotesCard({ token, timeZone, refreshKey = 0 }: {
                 {role.notes.length > 0 && (
                   <ul role="list" className="space-y-3">
                     {role.notes.map((note) => {
-                      const when = teamNoteWhen(note.createdAt, timeZone)
+                      const when = teamNoteWhen(tCommon, note.createdAt, timeZone)
                       const open = confirming === note.id
                       return (
                         <li key={note.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3">

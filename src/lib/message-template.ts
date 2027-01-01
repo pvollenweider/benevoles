@@ -9,8 +9,6 @@
  * sending, never sent raw. Pure.
  */
 import type { useTranslations } from "next-intl"
-import { z } from "zod"
-import { OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "./message-template-category"
 
 /** The sentences of messages/fr/communication/message-variables.json. */
 type VariableTexts = ReturnType<typeof useTranslations<"messageVariables">>
@@ -90,17 +88,6 @@ export function renderVariables(text: string, ctx: VariableContext): string {
     return value ?? match
   })
 }
-
-export const templateSchema = z.object({
-  name: z.string().trim().min(1, "Le nom est obligatoire.").max(TEMPLATE_NAME_MAX),
-  subject: z.string().trim().min(1, "L'objet est obligatoire.").max(120),
-  body: z.string().trim().min(1, "Le message est obligatoire.").max(2000),
-  /**
-   * Library category (#1414): one of the known categories, « Autres » for a template written by
-   * hand or a client that omits it. Older rows may still hold another value; writes are restricted.
-   */
-  category: z.enum(TEMPLATE_CATEGORIES, { error: "Choisissez une catégorie dans la liste." }).default(OTHER_CATEGORY),
-})
 
 /** A fact the organiser still has to fill in, in a library template (#1414). */
 export const PLACEHOLDER_PART = /\[à compléter[^\]]*\]/g

@@ -52,7 +52,7 @@ const RecoveryCodesPanel = forwardRef<HTMLHeadingElement, Props>(function Recove
   }
 
   function download() {
-    const blob = new Blob([recoveryCodesFile(codes, { site: window.location.host, email, createdAt: new Date() })], { type: "text/plain;charset=utf-8" })
+    const blob = new Blob([recoveryCodesFile(t, codes, { site: window.location.host, email, createdAt: new Date() })], { type: "text/plain;charset=utf-8" })
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url

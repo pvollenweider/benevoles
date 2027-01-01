@@ -1,4 +1,5 @@
-import { orgHomeInvite, orgHomeTitle, placesLeft, registrantWordOf } from "@/lib/registrant-word"
+import { registrantWordOf } from "@/lib/registrant-word"
+import { orgHomeInvite, orgHomeTitle, placesLeft } from "@/lib/share-sentences"
 import Link from "next/link"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"

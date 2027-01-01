@@ -80,7 +80,7 @@ test("only the embeddable sign-up may be framed, every other route family refuse
 
 /** The association's page: some text, then the snippet the admin panel gives. */
 function associationPage(src: string, autoResize: boolean) {
-  const snippet = embedSnippet({ url: src, eventTitle: "Intégration E2E", frameId: embedFrameId(event.slug), height: 700, autoResize })
+  const snippet = embedSnippet({ url: src, frameTitle: "Inscription bénévoles – Intégration E2E", frameId: embedFrameId(event.slug), height: 700, autoResize })
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Association</title></head>
 <body><h1>Site de l'association</h1><p>Inscrivez-vous ci-dessous.</p>${snippet}</body></html>`
 }

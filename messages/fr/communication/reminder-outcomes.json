@@ -1,0 +1,19 @@
+{
+  "notFound": "Rappel introuvable.",
+  "alreadySent": "Rappel déjà envoyé.",
+  "cancelled": "Rappel annulé.",
+  "failedForGood": "Rappel en échec définitif.",
+  "eventOff": "Rappels coupés pour cet événement.",
+  "ruleOff": "Rappel désactivé pour cet événement.",
+  "ruleSwitchedOff": "Rappel désactivé.",
+  "ruleRemoved": "Rappel supprimé.",
+  "nobodyLeft": "Plus aucune inscription confirmée ce jour-là.",
+  "started": "Le créneau a commencé.",
+  "seriesQuiet": "Date d'une série : pas de rappel demandé.",
+  "delayInvalid": "Délai de rappel invalide.",
+  "setTooLate": "Rappel mis en place après son heure.",
+  "confirmedTooLate": "Inscription confirmée après l'heure du rappel.",
+  "noEmail": "Aucune adresse email.",
+  "sendFailed": "Envoi en échec.",
+  "sendCancelled": "Envoi annulé."
+}

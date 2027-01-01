@@ -1,0 +1,36 @@
+{
+  "condition": "Si {answers} à « {question} »",
+  "answer": "« {answer} »",
+  "or": " ou ",
+  "scope": {
+    "everyone": "tous les bénévoles",
+    "nobody": "aucun poste"
+  },
+  "notice": {
+    "sent": "prévu, regroupé avec les autres ajouts des prochaines minutes",
+    "no_email": "non envoyé : sans adresse email",
+    "self": "non envoyé : inscription de soi-même",
+    "past": "non envoyé : créneau déjà commencé"
+  },
+  "override": {
+    "full": "complet, {taken} sur {places}",
+    "marked": "marqué complet, {taken} sur {places}",
+    "fullClosed": "complet, inscriptions fermées, {taken} sur {places}",
+    "markedClosed": "marqué complet, inscriptions fermées, {taken} sur {places}",
+    "closed": "inscriptions fermées, {taken} sur {places}"
+  },
+  "workload": {
+    "none": "(aucune)",
+    "summary": "journée dès {dayStart}, {continuous} sans pause de {pause} min, {daily}/journée, {event} au total, repos {rest}, attente {gap}",
+    "daysOff": "{days} jour(s) sans mission sur {period}",
+    "noDaysOff": "sans règle de jours sans mission",
+    "minors": "moins de 18 ans {daily}/journée, {continuous} sans pause de {pause} min, repos {rest}",
+    "noMinors": "sans règle pour les moins de 18 ans",
+    "travel": "{minutes} min entre deux lieux",
+    "noTravel": "sans règle de trajet",
+    "meal": "repas {minutes} min ({windows}, {days})",
+    "noMeal": "sans règle de repas",
+    "everyDay": "tous les jours",
+    "someDays": "{count} jour(s)"
+  }
+}

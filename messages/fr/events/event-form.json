@@ -149,7 +149,9 @@
   "openWeeks": {
     "label": "Ouvrir les créneaux au fil des semaines",
     "hint": "Pour une activité longue (une saison, une année) : la page d'inscription ne montre que les créneaux des prochaines semaines, et la suite s'ouvre chaque jour. Vous voyez toujours tous les créneaux.",
-    "count": "Semaines à l'avance"
+    "count": "Semaines à l'avance",
+    "range": "Entre {min} et {max} semaines entières.",
+    "today": "Aujourd'hui, les créneaux jusqu'au {day} sont ouverts aux inscriptions."
   },
   "changeRefused": "Modification refusée.",
   "statusKept": {

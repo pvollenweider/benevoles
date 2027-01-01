@@ -127,6 +127,3 @@ export function eveReminderGap(rules: readonly RuleLike[], organisationJ1: boole
   if (!eventUsesCustomReminderRules(rules)) return organisationJ1 ? null : "organisation"
   return eveRuleId(activeRuleHours(rules)) === null ? "rules" : null
 }
-
-/** Why an occurrence is dropped, in the admin's email history. */
-export const SERIES_QUIET_REASON = "Date d'une série : pas de rappel demandé."

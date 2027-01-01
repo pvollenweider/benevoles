@@ -1,0 +1,9 @@
+{
+  "orgTitle": "{word, select, membre {Nos événements} other {Bénévoles}}",
+  "orgInvite": "Inscrivez-vous pour aider lors de nos événements",
+  "places": "{count, plural, one {{count} place à pourvoir} other {{count} places à pourvoir}}",
+  "eventLead": "{word, select, membre {{organisation} cherche du monde pour {event}, {dates}.} other {{organisation} cherche des bénévoles pour {event}, {dates}.}}",
+  "signUp": "Choisissez vos créneaux et inscrivez-vous en ligne, sans créer de compte.",
+  "dates": "{word, select, membre {On cherche du monde {dates}.} other {Bénévoles recherchés {dates}.}}",
+  "orgDescription": "{word, select, membre {{organisation} cherche du monde : choisissez vos créneaux et inscrivez-vous en ligne, sans créer de compte.} other {{organisation} cherche des bénévoles : choisissez vos créneaux et inscrivez-vous en ligne, sans créer de compte.}}"
+}

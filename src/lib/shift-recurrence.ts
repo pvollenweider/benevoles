@@ -242,11 +242,6 @@ export function recurrenceProblem(input: RecurrenceInput, eventPeriod?: { start:
   return recurrenceIssue(input, eventPeriod)?.problem ?? null
 }
 
-/** « de 14:00 à 18:00 »: an en dash range is often read « 14 heures 18 heures ». */
-export function timeRange(startTime: string, endTime: string): string {
-  return `de ${startTime} à ${endTime}`
-}
-
 /** « chaque mercredi », « un samedi sur deux », « chaque mardi et jeudi » for the preview. */
 export function describeWeekdays(weekdays: Weekday[], everyWeeks: 1 | 2, monthWeeks?: readonly MonthWeek[]): string {
   const names = WEEKDAYS.filter((w) => weekdays.includes(w.value)).map((w) => w.label)

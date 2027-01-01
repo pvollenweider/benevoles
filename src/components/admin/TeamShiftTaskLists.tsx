@@ -16,6 +16,8 @@ export default function TeamShiftTaskLists(props: { url: string; timeZone: strin
       texts={{
         title: t("title"),
         intro: t("intro"),
+        moment: t,
+        hours: (values) => t("hours", values),
         opens: (time) => t.rich("opens", { time: () => time }),
         saved: t("saved"),
         failed: (task, wanted, reason) => t(wanted ? "failed.tick" : "failed.untick", { task, reason: reason ?? t("retry") }),

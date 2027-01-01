@@ -22,10 +22,3 @@ export function shiftOverrideBody(needs: (ShiftOverrideNeed & ShiftWords)[]): Sh
   return { error: shiftOverrideError(needs), code: "shift_override", shifts: needs }
 }
 
-/** What the event log keeps (« complet, 6 sur 5 »): the state confirmed, after the addition. Stored: always in French. */
-export function overrideLogValue(n: Pick<ShiftOverrideNeed, "closed" | "full" | "markedFull" | "occupied" | "capacity">): string {
-  const parts: string[] = []
-  if (n.full) parts.push(n.markedFull ? "marqué complet" : "complet")
-  if (n.closed) parts.push("inscriptions fermées")
-  return `${parts.join(", ")}, ${n.occupied + 1} sur ${n.capacity}`
-}

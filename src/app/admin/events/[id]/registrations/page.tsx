@@ -203,7 +203,7 @@ export default async function RegistrationsPage({
           // A provisional place (#1253): the organizer sees it apart from the confirmed rows, with
           // the deadline its email gave.
           confirmationDeadline: r.status === "unconfirmed" && r.signupConfirmation
-            ? confirmationDeadlineLabel(r.signupConfirmation.expiresAt, orgTimeZone(event.organization))
+            ? confirmationDeadlineLabel(tCommon, r.signupConfirmation.expiresAt, orgTimeZone(event.organization))
             : null,
           checkedInAt: r.checkedInAt?.toISOString() ?? null,
           attendanceStatus: r.attendanceStatus ?? null,

@@ -1,3 +1,4 @@
+import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
   EMBED_DEFAULT_HEIGHT,
@@ -90,7 +91,7 @@ describe("embedFrameId", () => {
 })
 
 describe("embedSnippet", () => {
-  const base = { url: "https://club.benevol.app/fete?embed=1", eventTitle: "Fête du village", frameId: "benevol-fete" }
+  const base = { url: "https://club.benevol.app/fete?embed=1", frameTitle: "Inscription bénévoles – Fête du village", frameId: "benevol-fete" }
 
   it("is an iframe with a fixed height by default, full width, lazy, named for screen readers", () => {
     const html = embedSnippet(base)
@@ -102,8 +103,8 @@ describe("embedSnippet", () => {
   })
 
   it("escapes the title and the address in their attributes", () => {
-    const html = embedSnippet({ ...base, eventTitle: `Fête "spéciale" <b> & co`, url: "https://x.test/a?embed=1&groupe=abcd2345" })
-    expect(html).toContain(`title="${embedFrameTitle("Fête &quot;spéciale&quot; &lt;b&gt; &amp; co")}"`)
+    const html = embedSnippet({ ...base, frameTitle: embedFrameTitle(textsOf("groupLinks"), `Fête "spéciale" <b> & co`), url: "https://x.test/a?embed=1&groupe=abcd2345" })
+    expect(html).toContain(`title="Inscription bénévoles – Fête &quot;spéciale&quot; &lt;b&gt; &amp; co"`)
     expect(html).toContain(`src="https://x.test/a?embed=1&amp;groupe=abcd2345"`)
   })
 

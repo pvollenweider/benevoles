@@ -32,6 +32,8 @@
     "archived": "l'événement est archivé",
     "shiftGone": "le créneau choisi a été supprimé ou annulé",
     "sectorGone": "le secteur choisi a été archivé",
-    "nobody": "personne à qui écrire dans cette sélection au moment de l'envoi"
+    "nobody": "personne à qui écrire dans cette sélection au moment de l'envoi",
+    "unreadable": "destinataires illisibles",
+    "toCorrect": "texte à corriger ({problems})"
   }
 }

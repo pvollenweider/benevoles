@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi } from "vitest"
-import { orgHomeInvite, orgHomeTitle, placesLeft, registrantForms, registrantWordOf, wantedOn } from "../registrant-word"
+import { registrantWordOf } from "../registrant-word"
+import { orgHomeDescription, orgHomeInvite, orgHomeTitle, placesLeft, wantedOn } from "../share-sentences"
+import { frenchAnswers } from "@/i18n/answers"
 import { REGISTRANT_WORDS } from "../statuses"
 import { textsOf } from "@/i18n/testing"
 import { rosterSentence } from "../shift-roster-sentence"
-import { eventShareDescription, orgHomeDescription } from "../event-share"
-import { embedFrameTitle, embedSnippet } from "../embed"
+import { eventShareDescription } from "../event-share"
+import { embedFrameTitle } from "../embed"
 import { memberInvitePayload, type MemberInviteEmailData } from "../notification-helpers"
 import { renderMemberInvite } from "../notifications/templates/member-invite"
 
@@ -20,11 +22,11 @@ const event = { title: "Fête", description: null, startDate: new Date("2026-06-
 
 /** Every sentence that follows the word. */
 const everySentence = (word: "benevole" | "membre") => [
-  registrantForms(word).one, registrantForms(word).many, orgHomeTitle(word), textsOf("signupForm")("consent", { word }), wantedOn(word, "le 1er juin"),
+  textsOf("orgSettings")("readOnly.wordValue", { word }), orgHomeTitle(word), textsOf("signupForm")("consent", { word }), wantedOn(word, "le 1er juin"),
   textsOf("signupFields")("visibility.anonymous", { word }), textsOf("signupFields")("visibility.minor", { word }), textsOf("eventPage")("roster.explain", { word }),
   textsOf("shiftRoster")("othersAlone", { count: 1, word }), textsOf("shiftRoster")("othersAfterNames", { count: 3, word }), rosterSentence({ names: ["Aline M."], othersCount: 2 }, "printed", false, word, textsOf("eventSchedule")),
   eventShareDescription({ ...event, registrantWord: word }), eventShareDescription({ ...event, description: "Une belle fête.", registrantWord: word }), orgHomeDescription("Le Club", word),
-  embedFrameTitle("Fête", word), embedSnippet({ url: "https://x.test/fete", eventTitle: "Fête", frameId: "f", word }),
+  embedFrameTitle(textsOf("groupLinks"), "Fête", word),
   textsOf("shiftSwaps")("offers.title", { word }), textsOf("teamNotes")("hint.unsigned", { word, days: "90", length: "0", max: "500" }),
 ]
 
@@ -51,7 +53,7 @@ describe("sentences that follow the word", () => {
     expect(textsOf("shiftRoster")("othersAlone", { count: 1, word: "benevole" })).toBe("1 autre bénévole, sans nom affiché")
     expect(eventShareDescription(event)).toContain("Le Club cherche des bénévoles pour Fête, ")
     expect(orgHomeDescription("Le Club")).toMatch(/^Le Club cherche des bénévoles : /)
-    expect(embedFrameTitle("Fête")).toBe("Inscription bénévoles – Fête")
+    expect(embedFrameTitle(textsOf("groupLinks"), "Fête")).toBe("Inscription bénévoles – Fête")
     expect(orgHomeTitle("benevole")).toBe("Bénévoles")
   })
 
@@ -68,8 +70,7 @@ describe("an activity, shared or listed", () => {
     expect(eventShareDescription({ ...yoga, registrantWord, description: "Pour bien commencer." })).toBe("Pour bien commencer. Rendez-vous le 1er juin 2026.")
     expect(orgHomeDescription("Le Club", registrantWord, "activite")).toBe("Le Club : choisissez vos activités et inscrivez-vous en ligne, sans créer de compte.")
     expect(orgHomeTitle(registrantWord, "activite")).toBe("Nos activités")
-    expect(embedFrameTitle("Yoga", registrantWord, "activite")).toBe("Inscription – Yoga")
-    expect(embedSnippet({ url: "https://x.test/yoga", eventTitle: "Yoga", frameId: "f", word: registrantWord, kind: "activite" })).toContain('title="Inscription – Yoga"')
+    expect(embedFrameTitle(frenchAnswers("groupLinks", "activite"), "Yoga", registrantWord)).toBe("Inscription – Yoga")
   })
 
   it("invites and counts its places in its own words", () => {

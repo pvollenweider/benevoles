@@ -141,8 +141,8 @@ export type ShiftTasksView = {
 const dayFormat = (d: Date) => dateText(d, "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
 
 /** « Bar, samedi 4 juillet, 18:00 à 22:00 », numbered when two shifts would read the same. */
-export function shiftTaskHeadings(shifts: readonly ShiftTasksView[]): Map<string, string> {
-  const base = shifts.map((s) => `${s.roleName}${s.label && s.label !== s.roleName ? ` (${s.label})` : ""}, ${dayFormat(new Date(`${s.date}T00:00:00Z`))}, ${s.startTime} à ${s.endTime}`)
+export function shiftTaskHeadings(shifts: readonly ShiftTasksView[], hours: (values: { start: string; end: string }) => string): Map<string, string> {
+  const base = shifts.map((s) => `${s.roleName}${s.label && s.label !== s.roleName ? ` (${s.label})` : ""}, ${dayFormat(new Date(`${s.date}T00:00:00Z`))}, ${hours({ start: s.startTime, end: s.endTime })}`)
   return new Map(shifts.map((s, i) => {
     const same = base.filter((b) => b === base[i]).length > 1
     return [s.shiftId, same ? `${base[i]} (${base.slice(0, i + 1).filter((b) => b === base[i]).length})` : base[i]]

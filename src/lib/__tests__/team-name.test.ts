@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchTimes } from "../spoken-time-answer"
 import { globSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
@@ -8,8 +9,8 @@ import { teamNameOf } from "../team-name"
 
 describe("teamNameOf", () => {
   it("is the association's own name, « l'équipe » when it is unknown", () => {
-    expect(teamNameOf(" Les Amis du Parc ")).toBe("Les Amis du Parc")
-    for (const none of [null, undefined, "", "  "]) expect(teamNameOf(none)).toBe("l'équipe")
+    expect(teamNameOf(" Les Amis du Parc ", "l'équipe")).toBe("Les Amis du Parc")
+    for (const none of [null, undefined, "", "  "]) expect(teamNameOf(none, frenchTimes("team"))).toBe("l'équipe")
   })
 })
 

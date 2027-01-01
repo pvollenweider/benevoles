@@ -12,8 +12,6 @@ import { findCandidates, type AbsenceRef, type EventShiftRef, type LiveRegistrat
 import { COMMITTED_STATUSES } from "./registration-capacity"
 import type { ShiftDeclineRef } from "./shift-declines"
 
-export const REPLACEMENT_CALL_SUBJECT = "Peux-tu dépanner ?"
-
 /** Why somebody is not written to; the view `callReplacements` has its words (group `reasons`). */
 export type LeftOutReason = "no_place" | "inactive" | "no_email" | "already" | "reserved" | "age" | "absent" | "overlap" | "role_limit" | "workload" | "incomplete" | "declined"
 

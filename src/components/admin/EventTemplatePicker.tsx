@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { useRouter } from "next/navigation"
 import { findTemplate, templateRhythm, templatesFor, templateShiftCount, templateSummary, type EventStart } from "@/lib/event-templates"
-import { OPEN_WEEKS_DEFAULT, openWeeksError, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
+import { OPEN_WEEKS_DEFAULT, openWeeksPayload, type OpenWeeksForm } from "@/lib/open-weeks-form"
 import OpenWeeksFields, { NewEventOpenWeeks, OPEN_WEEKS_COUNT_ID } from "@/components/admin/OpenWeeksFields"
 
 const STARTS: EventStart[] = ["one_off", "regular"]
@@ -62,7 +62,7 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
       document.getElementById(`${id}-date`)?.focus()
       return
     }
-    if (regular && openWeeksError(openWeeks)) {
+    if (regular && openWeeksPayload(openWeeks) === undefined) {
       document.getElementById(OPEN_WEEKS_COUNT_ID)?.focus()
       return
     }

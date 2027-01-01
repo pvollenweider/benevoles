@@ -33,5 +33,11 @@
   },
   "lastOwner": "L'organisation doit garder au moins un propriétaire actif. Nommez d'abord un autre propriétaire.",
   "invitePending": "Votre espace est en attente de validation. Vous pourrez inviter d'autres organisateurs une fois qu'il sera validé ; vous recevrez un email.",
-  "removeSelf": "Vous ne pouvez pas vous retirer vous-même."
+  "removeSelf": "Vous ne pouvez pas vous retirer vous-même.",
+  "template": {
+    "name": "Le nom est obligatoire.",
+    "subject": "L'objet est obligatoire.",
+    "body": "Le message est obligatoire.",
+    "category": "Choisissez une catégorie dans la liste."
+  }
 }

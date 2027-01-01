@@ -12,6 +12,7 @@ import ShiftTaskLists from "@/components/ShiftTaskLists"
 export default function MyShiftTaskLists(props: { url: string; timeZone: string; refreshKey?: number }) {
   const t = useTranslations("myPage.tasks")
   const tReplies = useTranslations("replies")
+  const tCommon = useTranslations("common")
   return (
     <ShiftTaskLists
       {...props}
@@ -20,6 +21,8 @@ export default function MyShiftTaskLists(props: { url: string; timeZone: string;
       texts={{
         title: t("title"),
         intro: t("intro"),
+        moment: tCommon,
+        hours: (values) => t("hours", values),
         opens: (time) => t.rich("opens", { time: () => time }),
         saved: t("saved"),
         failed: (task, wanted, reason) => t(wanted ? "failed.tick" : "failed.untick", { task, reason: reason ?? t("retry") }),

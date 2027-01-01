@@ -8,7 +8,7 @@
     "mode": "Indiquez s'il faut recueillir ou non les disponibilités."
   },
   "drafts": {
-    "revision": "Révision manquante\u00a0: rechargez la page.",
+    "revision": "Révision manquante : rechargez la page.",
     "options": "Choisissez une personne et une date."
   },
   "duplicateBody": "Corps de requête invalide.",
@@ -89,7 +89,8 @@
       "scope": "{count, plural, one {Le poste {roles} dépend} other {Les postes {roles} dépendent}} de cette question : elle doit rester posée à tous les bénévoles.",
       "deletion": "{count, plural, one {Le poste {roles} dépend} other {Les postes {roles} dépendent}} de cette question : retirez d''abord {count, plural, one {sa} other {leur}} condition d'accès.",
       "choice": "Le poste « {role} » dépend de la réponse « {answer} » : elle ne peut pas être retirée des choix."
-    }
+    },
+    "quoted": "« {answer} »"
   },
   "publicationPending": "Votre espace est en attente de validation : la publication sera possible dès qu'il sera activé. Vous recevrez un email.",
   "milestoneOwner": "Choisissez qui s'en occupe parmi les membres actifs de l'équipe.",

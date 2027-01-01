@@ -379,7 +379,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
       return
     }
     const openWeeks = newEventOpenWeeks ?? form.openWeeks
-    const openWeeksProblem = openWeeksError(openWeeks)
+    const openWeeksProblem = openWeeksError(t, openWeeks)
     if (openWeeksProblem) {
       setError(t("openWeeksNotSaved", { openWeeksProblem }))
       document.getElementById(OPEN_WEEKS_COUNT_ID)?.focus()

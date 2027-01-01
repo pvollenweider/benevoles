@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { hasUnfilledPlaceholder, placeholderProblems, renderVariables, sendProblems, TEMPLATE_LIMIT, templateProblems, templateSchema, variablesIn } from "../message-template"
+import { templateSchema } from "../message-template-schema"
+import { hasUnfilledPlaceholder, placeholderProblems, renderVariables, sendProblems, TEMPLATE_LIMIT, templateProblems, variablesIn } from "../message-template"
 import { OTHER_CATEGORY } from "../message-template-category"
 import { textsOf } from "@/i18n/testing"
 

@@ -5,6 +5,7 @@ import shiftInfoActivity from "../../../messages/fr/activity/shared/shift-info.j
 import volunteerAnswersActivity from "../../../messages/fr/activity/shared/volunteer-answers.json"
 import cancelDeadline from "../../../messages/fr/shared/cancel-deadline.json"
 import common from "../../../messages/fr/shared/common.json"
+import loadError from "../../../messages/fr/shared/load-error.json"
 import replies from "../../../messages/fr/shared/replies.json"
 import rhythm from "../../../messages/fr/shared/rhythm.json"
 import shiftInfo from "../../../messages/fr/shared/shift-info.json"
@@ -15,6 +16,7 @@ import workload from "../../../messages/fr/shared/workload.json"
 export const sharedViews = {
   cancelDeadline,
   common,
+  loadError,
   replies,
   rhythm,
   shiftInfo,
