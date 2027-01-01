@@ -11,7 +11,7 @@ import type { NotificationPayload } from "../notifications/types"
 const logo = { src: "/api/public/organizations/org-1/logo?v=0123456789abcdef", width: 512, height: 256 }
 
 describe("printed sheets and badges", () => {
-  const sheet: SheetData = { eventTitle: "Fête", organizationName: "Club du Rhône", printedAt: "01.07.26 10:00", shifts: [], leaders: [] }
+  const sheet: SheetData = { kind: "benevolat", eventTitle: "Fête", organizationName: "Club du Rhône", printedAt: "01.07.26 10:00", shifts: [], leaders: [] }
 
   it("puts the logo in the sheet header, decorative and grey, the name still written", () => {
     const html = renderSheet("phones", { ...sheet, logo })
@@ -22,6 +22,7 @@ describe("printed sheets and badges", () => {
   })
 
   const badges: BadgeData = {
+    kind: "benevolat",
     eventTitle: "Fête",
     organizationName: "Club du Rhône",
     shifts: [{ id: "s1", roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "18:00", endTime: "23:00", capacity: 2, registrations: [{ id: "v1", firstName: "Alice", lastName: "M", email: null, phone: null }] }],

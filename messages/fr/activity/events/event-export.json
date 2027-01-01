@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "byPoste": "Récap par activité",
+    "volunteers": "Liste des personnes inscrites"
+  },
+  "columns": {
+    "poste": "Activité",
+    "volunteers": "Personnes"
+  },
+  "denseDay": "Journée dense : le récapitulatif par activité de cette journée n'est pas repris ; les noms et les effectifs figurent dans la frise par tranches de 6 h."
+}

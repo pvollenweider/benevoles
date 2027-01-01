@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { slugify } from "@/lib/utils"
+import { eventKindOf } from "@/lib/event-kind"
 import { buildWeeks, weeklyCsv } from "@/lib/weekly-grid"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFileSuffix } from "@/lib/sector-filter"
@@ -24,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const event = await guard.db.event.findFirst({
     where: { id },
     select: {
-      title: true, slug: true,
+      title: true, slug: true, kind: true,
       shifts: {
         where: { status: { not: "cancelled" }, ...sector.shiftWhere },
         orderBy: [{ date: "asc" }, { startTime: "asc" }, { displayOrder: "asc" }],
@@ -41,7 +42,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     roleName: s.roleName, label: s.label, date: s.date.toISOString().slice(0, 10),
     startTime: s.startTime, endTime: s.endTime, capacity: s.capacity, minVolunteers: s.minVolunteers, displayOrder: s.displayOrder,
     registrations: s.registrations.map((r) => r.volunteer),
-  }))))
+  }))), eventKindOf(event.kind))
 
   return new NextResponse(csv, {
     status: 200,

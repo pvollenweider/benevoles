@@ -42,7 +42,7 @@ describe("attendanceCsv", () => {
     const csv = attendanceCsv([
       row({ checkedInAt: new Date("2026-07-04T08:05:00Z") }),
       row({ firstName: "Bob; \"B\"", lastName: "Durand", email: null, phone: null, label: "Bar soir", startTime: "18:00", endTime: "20:00" }),
-    ], "Europe/Zurich")
+    ], "Europe/Zurich", "benevolat")
     const lines = csv.split("\r\n")
     expect(lines[0]).toBe("﻿Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin;Hors bénévolat")
     expect(lines[1]).toBe("Alice;Martin;alice@example.org;079 000 00 00;Bar;;2026-07-04;10:00;12:00;oui;04.07.2026 10:05;;;")
@@ -55,7 +55,7 @@ describe("attendanceCsv", () => {
       row({ checkedInAt: new Date("2026-07-04T08:05:00Z"), answers: ["M"] } as Partial<AttendanceRow>),
       row({ firstName: "Lucas", lastName: "Favre", attendanceStatus: "absent", answers: ["L"] } as Partial<AttendanceRow>),
       row({ firstName: "Chloé", lastName: "Dubois", answers: [""] } as Partial<AttendanceRow>),
-    ], "Europe/Zurich", ["Taille"])
+    ], "Europe/Zurich", "benevolat", ["Taille"])
     const [header, present, absent, expected] = csv.replace("\ufeff", "").split("\r\n").map((l) => l.split(";"))
     // The eleven columns existing spreadsheets read, at the same positions.
     expect(header.slice(0, 11)).toEqual(["Prénom", "Nom", "Email", "Téléphone", "Poste", "Créneau", "Date", "Début", "Fin", "Présent", "Pointé le"])
@@ -68,7 +68,7 @@ describe("attendanceCsv", () => {
 
   it("a person who came and left before the end stays « oui » in « Présent » and keeps the arrival (they did come)", () => {
     const left = row({ firstName: "Chloé", lastName: "Dubois", checkedInAt: new Date("2026-07-04T08:05:00Z"), attendanceStatus: "left_early" })
-    const line = attendanceCsv([left], "Europe/Zurich").split("\r\n")[1].split(";")
+    const line = attendanceCsv([left], "Europe/Zurich", "benevolat").split("\r\n")[1].split(";")
     expect(line.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "oui", ""])
     expect(attendanceTotals([left])).toEqual({ registered: 1, present: 0, absent: 0, leftEarly: 1 })
   })
@@ -76,12 +76,12 @@ describe("attendanceCsv", () => {
   it("a row with both a check-in and « absent » (rolling deployment) is present: counted as such, « oui » in « Présent », nothing in « Absence notée »", () => {
     const mixed = row({ firstName: "Mathieu", lastName: "Bonvin", checkedInAt: new Date("2026-07-04T08:05:00Z"), attendanceStatus: "absent" })
     expect(attendanceTotals([mixed, row({ attendanceStatus: "absent" })])).toEqual({ registered: 2, present: 1, absent: 1, leftEarly: 0 })
-    const line = attendanceCsv([mixed], "Europe/Zurich").split("\r\n")[1].split(";")
+    const line = attendanceCsv([mixed], "Europe/Zurich", "benevolat").split("\r\n")[1].split(";")
     expect(line.slice(9)).toEqual(["oui", "04.07.2026 10:05", "", "", ""])
   })
 
   it("says « oui » in the last column for a place held outside volunteering, after the custom questions (#1929)", () => {
-    const csv = attendanceCsv([{ ...row({ outsideVolunteering: true }), answers: ["M"] }], "Europe/Zurich", ["Taille"])
+    const csv = attendanceCsv([{ ...row({ outsideVolunteering: true }), answers: ["M"] }], "Europe/Zurich", "benevolat", ["Taille"])
     const [header, line] = csv.replace("\ufeff", "").split("\r\n").map((l) => l.split(";"))
     expect(header.at(-1)).toBe("Hors bénévolat")
     expect(line.slice(-2)).toEqual(["M", "oui"])

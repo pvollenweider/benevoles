@@ -18,6 +18,7 @@ const shift = (over: Partial<SheetShift> & Pick<SheetShift, "id" | "roleName" | 
 })
 
 const sheet = (shifts: SheetShift[]): SheetData => ({
+  kind: "benevolat",
   eventTitle: "Fête d'été",
   organizationName: "Org",
   printedAt: "04.07.2026 08:00",

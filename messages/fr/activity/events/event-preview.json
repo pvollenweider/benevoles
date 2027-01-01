@@ -1,0 +1,10 @@
+{
+  "title": "Aperçu de l'inscription",
+  "banner": {
+    "published": "<strong>Aperçu</strong> : la page d'inscription telle qu'elle s'affichera. Rien n'est enregistré ni envoyé.",
+    "draft": "<strong>Aperçu</strong> : la page d'inscription telle qu'elle s'affichera, alors que l'événement n'est pas encore publié. Rien n'est enregistré ni envoyé."
+  },
+  "result": {
+    "full": "{count, plural, one {{count} créneau déjà complet} other {{count} créneaux déjà complets}} : la personne y serait placée en liste d'attente et recevrait un autre email."
+  }
+}

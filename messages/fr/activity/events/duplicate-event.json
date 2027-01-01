@@ -1,0 +1,17 @@
+{
+  "choice": {
+    "shifts": {
+      "hint": "{count} {count, plural, one {créneau} other {créneaux}}, avec leurs activités, horaires, places, listes d'attente et infos pratiques. Rouverts, sans inscriptions."
+    },
+    "leaders": {
+      "othersInactive": "{count, plural, one {1 autre, dont l''activité ou le secteur n''existe plus, n''est pas repris.} other {{count} autres, dont l''activité ou le secteur n''existe plus, ne sont pas repris.}}",
+      "othersCancelled": "{count, plural, one {1 autre, d'une activité aux créneaux tous annulés, n'est pas repris.} other {{count} autres, d'activités aux créneaux tous annulés, ne sont pas repris.}}",
+      "noneInactive": "{count, plural, one {Aucun responsable repris : 1 responsable, dont l''activité ou le secteur n''existe plus, n''est pas repris.} other {Aucun responsable repris : {count} responsables, dont l''activité ou le secteur n''existe plus, ne sont pas repris.}}",
+      "noneCancelled": "{count, plural, one {Aucun responsable repris : 1 responsable, d'une activité aux créneaux tous annulés, n'est pas repris.} other {Aucun responsable repris : {count} responsables, d'activités aux créneaux tous annulés, ne sont pas repris.}}"
+    }
+  },
+  "summary": {
+    "noLeaderActive": "Aucun responsable repris : leur activité ou leur secteur n'est plus actif.",
+    "noLeaderCancelled": "Aucun responsable de secteur repris : tous les créneaux de leur activité sont annulés."
+  }
+}

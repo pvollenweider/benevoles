@@ -6,7 +6,7 @@ vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: guard }))
 const logEvent = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/event-log", () => ({ logEvent, adminActor: () => ({ type: "admin", id: "adm" }) }))
 
-const q = { id: "q1", label: "Taille", type: "single", options: ["S", "M"], required: true, position: 0, _count: { answers: 0 } }
+const q = { id: "q1", label: "Taille", type: "single", options: ["S", "M"], required: true, position: 0, _count: { answers: 0 }, event: { kind: "benevolat" } }
 const db = (over: Record<string, unknown> = {}) => ({
   event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-1" }) },
   eventQuestion: {

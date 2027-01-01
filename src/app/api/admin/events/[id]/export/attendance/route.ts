@@ -12,7 +12,8 @@ import { slugify } from "@/lib/utils"
 import { answerText } from "@/lib/event-questions"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFileSuffix } from "@/lib/sector-filter"
-import { frenchAttendance } from "@/lib/attendance-export-answer"
+import { eventKindOf } from "@/lib/event-kind"
+import { attendanceTexts } from "@/lib/attendance-export-answer"
 
 /**
  * GET /api/admin/events/[id]/export/attendance (#399): the attendance sheet as CSV. `?secteur=`
@@ -47,6 +48,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!event) return notFoundResponse()
 
   const questions = (event.questions ?? []).filter((q) => !q.archivedAt || q.answers.length > 0)
+  const kind = eventKindOf(event.kind)
   const csv = attendanceCsv(
     event.registrations.map((r) => ({
       firstName: r.volunteer.firstName,
@@ -64,7 +66,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       answers: questions.map((q) => answerText(q.answers.find((a) => a.volunteerId === r.volunteerId)?.values)),
     })),
     orgTimeZone(event.organization),
-    questions.map((q) => (q.archivedAt ? frenchAttendance("retired", { question: q.label }) : q.label)),
+    kind,
+    questions.map((q) => (q.archivedAt ? attendanceTexts(kind)("retired", { question: q.label }) : q.label)),
   )
 
   return new NextResponse(csv, {

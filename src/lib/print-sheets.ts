@@ -7,7 +7,7 @@ import { emergencyNoteFor, readBeforePages, shiftInfoLines, shiftInfoText, type 
 import { buildDayParts, ganttColumnWidths, type ShiftRow } from "./pdf-export-gantt"
 import { clockTime, normalizeName, personName, toMin, toMinEnd } from "./gantt-utils"
 import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-bands"
-import { frenchQuestions } from "./question-answer"
+import { questionTexts } from "./question-answer"
 import { conditionLine, scopeLine, confirmedLine, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
 import { effectiveMinimum, shiftStaffingState } from "./staffing"
 import { frenchStaffingState } from "./staffing-answer"
@@ -15,7 +15,8 @@ import { placesInWords, staffingStateText } from "./staffing-text"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
 import { compareCodeUnits } from "./sort-order"
-import { frenchSheets as say } from "./print-sheets-answer"
+import type { EventKind } from "./event-kind"
+import { sheetTexts } from "./print-sheets-answer"
 
 /**
  * Printable sheets (#400): paper still matters on site. Seven views of one event, each a plain
@@ -64,7 +65,12 @@ export type SheetShift = ShiftInfo & {
   displayOrder?: number
   registrations: SheetVolunteer[]
 }
+/** The words every sheet shares, whatever the kind of the event. */
+const say = sheetTexts("benevolat")
+
 export type SheetData = {
+  /** The kind of the event (#2049): its words. */
+  kind: EventKind
   eventTitle: string
   organizationName: string
   /** The organization's logo (#300), beside the title; its name stays written in the header. */
@@ -277,9 +283,9 @@ const toRow = (s: SheetShift): ShiftRow => ({
  * one). The per-role sheet keeps this single timeline when it adds information (#1444); a dense
  * day there uses bandedDay, and the full export gets its split straight from buildDayParts.
  */
-export function ganttOf(shifts: SheetShift[]): string {
+export function ganttOf(shifts: SheetShift[], kind: EventKind): string {
   if (shifts.length === 0) return ""
-  const { gantt } = buildDayParts(new Date(`${shifts[0].date}T00:00:00Z`), shifts.map(toRow), [], false, undefined, { dense: false })
+  const { gantt } = buildDayParts(new Date(`${shifts[0].date}T00:00:00Z`), shifts.map(toRow), [], false, undefined, kind, { dense: false })
   return gantt.replace(/<h3 class="day-sub-title">[^<]*<\/h3>/, "")
 }
 
@@ -398,6 +404,7 @@ function bandLegend(dash: "dashNobody" | "dashOtherTime" = "dashNobody", showBel
 type TimelineGroup = { roleName: string; label: string; shifts: SheetShift[] }
 
 type TimelineOptions = {
+  kind: EventKind
   /** All the day's shifts: they set the role order, the Libellé column and the smart names. */
   allShifts: SheetShift[]
   /** The shifts drawn in this table (all for the overview, the band's own for a band). */
@@ -487,7 +494,7 @@ function timelineTable(o: TimelineOptions): string {
           ${colgroup}
           <thead>
             <tr>
-              <th scope="col" class="th-role">${say("columns.poste")}</th>
+              <th scope="col" class="th-role">${sheetTexts(o.kind)("columns.poste")}</th>
               ${o.hasLabel ? `<th scope="col" class="th-label">${say("columns.label")}</th>` : ""}
               ${slotHeaders}
             </tr>
@@ -515,16 +522,18 @@ function bandCell(s: SheetShift, smartName: (v: SheetVolunteer) => string): stri
   return `${time}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span>`
 }
 
-function bandedDay(shifts: SheetShift[], date: string): string {
+function bandedDay(shifts: SheetShift[], date: string, kind: EventKind): string {
   const dayLabel = fmtDay(date)
   const axis = dayAxis(shifts)
   const hasLabel = shifts.some((s) => s.label !== s.roleName)
   const smartName = smartNameOf(shifts)
   const overview = timelineTable({
+    kind,
     allShifts: shifts, rangeShifts: shifts, startMin: axis.startMin, endMin: axis.endMin, step: axis.step,
     caption: say("overview", { day: dayLabel }), tableClass: "overview-table", hasLabel, smartName, cell: overviewCell,
   })
   const bands = dayBands(shifts).map((band) => timelineTable({
+    kind,
     allShifts: shifts,
     rangeShifts: shifts.filter((s) => {
       const start = toMin(s.startTime)
@@ -564,11 +573,11 @@ export function minimumLegend(shifts: SheetShift[]): string {
 /** A second column of the detail table: its header and the text of a shift. */
 type DetailColumn = { title: string; of: (s: SheetShift) => string }
 
-function detailTable(shifts: SheetShift[], caption: string, second?: DetailColumn | null): string {
+function detailTable(shifts: SheetShift[], caption: string, kind: EventKind, second?: DetailColumn | null): string {
   return `
       <table class="detail">
         <caption class="sr-only">${caption}</caption>
-        <thead><tr><th scope="col" class="w-time">${say("columns.time")}</th>${second ? `<th scope="col" class="w-role">${second.title}</th>` : ""}<th scope="col">${say("columns.volunteers")}</th><th scope="col" class="num">${say("columns.filling")}</th></tr></thead>
+        <thead><tr><th scope="col" class="w-time">${say("columns.time")}</th>${second ? `<th scope="col" class="w-role">${second.title}</th>` : ""}<th scope="col">${sheetTexts(kind)("columns.volunteers")}</th><th scope="col" class="num">${say("columns.filling")}</th></tr></thead>
         <tbody>
           ${shifts.map((s) => `<tr>
             <td class="nowrap mono">${esc(fmtRange(s.startTime, s.endTime))}</td>
@@ -587,9 +596,9 @@ function sectionHead(title: string, stats: string): string {
 function dayView(d: SheetData): string {
   return groupBy([...d.shifts].sort(byDateTime), (s) => s.date).map(([date, shifts], i) => {
     const body = shouldSplitDay(shifts)
-      ? bandedDay(shifts, date)
-      : `${ganttOf(shifts)}
-      ${detailTable(shifts, say("dayDetail", { day: esc(fmtDay(date)) }), { title: say("columns.poste"), of: shiftName })}`
+      ? bandedDay(shifts, date, d.kind)
+      : `${ganttOf(shifts, d.kind)}
+      ${detailTable(shifts, say("dayDetail", { day: esc(fmtDay(date)) }), d.kind, { title: sheetTexts(d.kind)("columns.poste"), of: shiftName })}`
     return `
     <section class="block${i > 0 ? " page-before" : ""}">
       ${sectionHead(esc(cap(fmtDay(date))), staffingLine(shifts))}
@@ -611,14 +620,14 @@ function roleView(d: SheetData): string {
         // A single lane of identical labels adds nothing to the detail table (#1444): no timeline
         // then. When it stays, a dense day uses the day sheet's overview and 6-hour bands.
         const timeline = roleTimelineAddsInfo(dayShifts)
-          ? (shouldSplitDay(dayShifts) ? bandedDay(dayShifts, date) : ganttOf(dayShifts))
+          ? (shouldSplitDay(dayShifts) ? bandedDay(dayShifts, date, d.kind) : ganttOf(dayShifts, d.kind))
           : ""
         // « Créneau » repeats the role name unless a shift carries a label of its own.
         const ownLabels = dayShifts.some((s) => ownLabel(s) !== "")
         return `
       <h3>${esc(cap(fmtDay(date)))}</h3>
       ${timeline}
-      ${detailTable(dayShifts, say("roleDetail", { role: esc(role), day: esc(fmtDay(date)) }), ownLabels ? { title: say("columns.shift"), of: (s) => ownLabel(s) || role } : null)}`
+      ${detailTable(dayShifts, say("roleDetail", { role: esc(role), day: esc(fmtDay(date)) }), d.kind, ownLabels ? { title: say("columns.shift"), of: (s) => ownLabel(s) || role } : null)}`
       }).join("")}
     </section>`
   }).join("")
@@ -723,7 +732,7 @@ function individualTimeCell(s: MergedShift): string {
   return `<span class="nowrap mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> ${say("to")} </span>${esc(clockTime(s.endTime))}</span>${nextDay ? ` <span class="next-day" aria-hidden="true">${say("nextDay")}</span><span class="sr-only"> ${say("nextDaySpoken")}</span>` : ""}`
 }
 
-function individualDayTable(date: string, dayShifts: SheetShift[], info: VolunteerInfoLines, volunteer: SheetVolunteer): string {
+function individualDayTable(date: string, dayShifts: SheetShift[], info: VolunteerInfoLines, volunteer: SheetVolunteer, kind: EventKind): string {
   const merged = mergeTouchingShiftsWithVolunteers(dayShifts)
   const rows = merged.map((m) => {
     const otherNames = m.registrations
@@ -740,14 +749,14 @@ function individualDayTable(date: string, dayShifts: SheetShift[], info: Volunte
   return `
       <table class="detail individual-table">
         <caption>${esc(cap(fmtDay(date)))}</caption>
-        <thead><tr><th scope="col" class="w-time">${say("columns.time")}</th><th scope="col">${say("columns.poste")}</th><th scope="col">${say("individual.with")}</th></tr></thead>
+        <thead><tr><th scope="col" class="w-time">${say("columns.time")}</th><th scope="col">${sheetTexts(kind)("columns.poste")}</th><th scope="col">${say("individual.with")}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`
 }
 
 function individualView(d: SheetData): string {
   const rows = volunteersOf(d.shifts)
-  if (rows.length === 0) return `<p class="meta">${say("individual.none")}</p>`
+  if (rows.length === 0) return `<p class="meta">${sheetTexts(d.kind)("individual.none")}</p>`
   return rows.map(({ volunteer: v, shifts }, i) => {
     const info = volunteerInfoLines(shifts)
     const note = emergencyNoteFor(shifts)
@@ -763,7 +772,7 @@ function individualView(d: SheetData): string {
       ${contacts}
       ${infoBlock}
       ${slotsHeading}
-      ${groupBy(shifts, (s) => s.date).map(([date, dayShifts]) => individualDayTable(date, dayShifts, info, v)).join("")}
+      ${groupBy(shifts, (s) => s.date).map(([date, dayShifts]) => individualDayTable(date, dayShifts, info, v, d.kind)).join("")}
     </section>`
   }).join("")
 }
@@ -829,9 +838,9 @@ function weekView(d: SheetData): string {
       ${sectionHead(esc(title), hide ? say("shifts", { count: w.shifts.length }) : staffingLine(w.shifts))}
       ${hide ? "" : bandLegend("dashOtherTime", showBelowMinimum)}
       <table class="week-table${d.daysTogether ? " together" : ""}">
-        <caption class="sr-only">${say("week.caption", { title: esc(title) })}</caption>
+        <caption class="sr-only">${sheetTexts(d.kind)("week.caption", { title: esc(title) })}</caption>
         <colgroup><col class="w-row">${w.days.map(() => `<col>`).join("")}</colgroup>
-        <thead><tr><th scope="col">${say(roleCount > 1 ? "week.posteAndTime" : "columns.time")}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${d.daysTogether ? dayHeadShort(day) : esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">${sheetTexts(d.kind)(roleCount > 1 ? "week.posteAndTime" : "columns.time")}</th>${w.days.map((day, di) => `<th scope="col"${weekStarts.has(di) ? " data-week-start" : ""}><span aria-hidden="true">${d.daysTogether ? dayHeadShort(day) : esc(fmtDayShort(day))}</span><span class="sr-only">${esc(fmtDayLong(day))}</span></th>`).join("")}</tr></thead>
         ${w.groups.map((g) => `<tbody>
           ${g.rows.map((r) => `<tr>${weekRowHeader(g.roleName, r.label, r.startTime, r.endTime, roleCount)}${r.cells.map((c, ci) => markWeekStart(weekCellHtml(c, hide), weekStarts.has(ci))).join("")}</tr>`).join("")}
         </tbody>`).join("")}
@@ -884,9 +893,9 @@ function phonesView(d: SheetData): string {
   return `
     <p class="notice" role="note">${say("phones.notice")}</p>
     <table class="phones-table">
-      <caption class="sr-only">${say("phones.caption")}</caption>
+      <caption class="sr-only">${sheetTexts(d.kind)("phones.caption")}</caption>
       <colgroup><col class="w-vol">${days.map(() => `<col class="w-day">`).join("")}</colgroup>
-      <thead><tr><th scope="col">${say("phones.volunteer")}</th>${days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(day.label)}</span><span class="sr-only">${esc(day.full)}</span></th>`).join("")}</tr></thead>
+      <thead><tr><th scope="col">${sheetTexts(d.kind)("phones.volunteer")}</th>${days.map((day) => `<th scope="col"><span aria-hidden="true">${esc(day.label)}</span><span class="sr-only">${esc(day.full)}</span></th>`).join("")}</tr></thead>
       <tbody>
         ${rows.map(({ volunteer: v, shifts }) => {
           const byDay = new Map(groupBy(mergeTouchingShifts(shifts), (s) => s.date))
@@ -901,25 +910,27 @@ function phonesView(d: SheetData): string {
         }).join("")}
       </tbody>
     </table>
-    <p class="meta">${say("phones.total", { count: rows.length })}</p>`
+    <p class="meta">${sheetTexts(d.kind)("phones.total", { count: rows.length })}</p>`
 }
 
 /** The answers to the custom questions (#686): one table per question, counts only, no names. */
 function answersView(d: SheetData): string {
+  const say = sheetTexts(d.kind)
+  const questions = questionTexts(d.kind)
   const a = d.answers
   if (!a || a.questions.length === 0) return `<p class="meta">${say("answers.none")}</p>`
-  if (a.confirmedCount === 0) return `<p class="meta">${say("answers.noneConfirmed")}${a.waitingCount ? ` ${esc(waitingLine(frenchQuestions, a.waitingCount))}.` : ""}</p>`
+  if (a.confirmedCount === 0) return `<p class="meta">${say("answers.noneConfirmed")}${a.waitingCount ? ` ${esc(waitingLine(questions, a.waitingCount))}.` : ""}</p>`
   const waiting = a.waitingCount > 0
   return `
-    <p class="meta">${say(waiting ? "answers.introWaiting" : "answers.intro", { confirmed: `<strong>${esc(confirmedLine(frenchQuestions, a.confirmedCount))}</strong>`, waiting: esc(waitingLine(frenchQuestions, a.waitingCount)) })}</p>
+    <p class="meta">${say(waiting ? "answers.introWaiting" : "answers.intro", { confirmed: `<strong>${esc(confirmedLine(questions, a.confirmedCount))}</strong>`, waiting: esc(waitingLine(questions, a.waitingCount)) })}</p>
     ${a.questions.map((q) => `
     <section class="block${q.condition ? " follow-up" : ""}">
       <table class="detail answers">
-        <caption>${esc(q.label)}${q.condition ? `<span class="caption-note">${esc(conditionLine(frenchQuestions, q.condition, waiting))}</span>` : ""}${q.scope ? `<span class="caption-note">${esc(scopeLine(frenchQuestions, q.scope, waiting))}</span>` : ""}${q.type === "multiple" ? `<span class="caption-note">${esc(frenchQuestions("summary.multiple"))}</span>` : ""}${q.type === "number" ? `<span class="caption-note">${esc(numberNote(frenchQuestions, waiting))}</span>` : ""}</caption>
+        <caption>${esc(q.label)}${q.condition ? `<span class="caption-note">${esc(conditionLine(questions, q.condition, waiting))}</span>` : ""}${q.scope ? `<span class="caption-note">${esc(scopeLine(questions, q.scope, waiting))}</span>` : ""}${q.type === "multiple" ? `<span class="caption-note">${esc(questions("summary.multiple"))}</span>` : ""}${q.type === "number" ? `<span class="caption-note">${esc(numberNote(questions, waiting))}</span>` : ""}</caption>
         <thead><tr><th scope="col">${say("answers.answer")}</th><th scope="col" class="num">${say("answers.confirmed")}</th>${waiting ? `<th scope="col" class="num">${say("answers.waiting")}</th>` : ""}</tr></thead>
         <tbody>
           ${q.rows.map((r) => `<tr>
-            <th scope="row"${r.kind === "none" || r.kind === "removed" ? ` class="muted"` : r.kind === "total" ? ` class="total"` : ""}>${esc(rowLabel(frenchQuestions, r))}</th>
+            <th scope="row"${r.kind === "none" || r.kind === "removed" ? ` class="muted"` : r.kind === "total" ? ` class="total"` : ""}>${esc(rowLabel(questions, r))}</th>
             <td class="num mono">${r.confirmed}</td>${waiting ? `<td class="num mono">${r.waiting}</td>` : ""}
           </tr>`).join("")}
         </tbody>
@@ -936,7 +947,7 @@ const BUILDERS: Record<SheetView, (d: SheetData) => string> = {
  * the Gantt bars are white with a 2px ink outline and the light grey band is the only fill.
  */
 export function renderSheet(view: SheetView, d: SheetData): string {
-  const name = say(`views.${view}.name`)
+  const name = sheetTexts(d.kind)(`views.${view}.name`)
   const landscape = view === "day" || view === "role" || view === "week" || view === "phones"
   return `<!DOCTYPE html>
 <html lang="fr">

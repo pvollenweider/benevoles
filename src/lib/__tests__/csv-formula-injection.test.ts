@@ -123,7 +123,7 @@ describe("attendance export", () => {
   it("neutralises names, contact, shift labels, answers and question labels", () => {
     const csv = attendanceCsv(
       [{ ...base, firstName: "=1+1", lastName: "\t=x", email: "@x", phone: "+41 79 123 45 67", roleName: "-role", label: "=label", answers: ["=answer", "\r=1"] }],
-      "Europe/Zurich",
+      "Europe/Zurich", "benevolat",
       ["=Q1", "Taille ?"],
     )
     const [header, row] = parse(csv)
@@ -135,7 +135,7 @@ describe("attendance export", () => {
   })
 
   it("leaves an ordinary sheet as it was", () => {
-    const csv = attendanceCsv([{ ...base, checkedInAt: null, answers: ["M"] }], "Europe/Zurich", ["Taille"])
+    const csv = attendanceCsv([{ ...base, checkedInAt: null, answers: ["M"] }], "Europe/Zurich", "benevolat", ["Taille"])
     expect(csv).toBe("﻿Prénom;Nom;Email;Téléphone;Poste;Créneau;Date;Début;Fin;Présent;Pointé le;Absence notée;Parti avant la fin;Taille;Hors bénévolat\r\nAlice;Martin;a@x.ch;;Bar;;04.07.2026;10:00;12:00;non;;;;M;\r\n")
   })
 })
@@ -145,7 +145,7 @@ describe("attendance export, multi-line answers", () => {
     const csv = attendanceCsv([{
       firstName: "A", lastName: "B", email: null, phone: null, roleName: "Bar", label: "Bar",
       date: "04.07.2026", startTime: "10:00", endTime: "12:00", checkedInAt: null, outsideVolunteering: false, answers: ["\n=1+1"],
-    }], "Europe/Zurich", ["Q"])
+    }], "Europe/Zurich", "benevolat", ["Q"])
     const [, row] = parse(csv)
     expect(row.at(-2)).toBe("' =1+1")
   })

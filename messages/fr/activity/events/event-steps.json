@@ -1,0 +1,8 @@
+{
+  "means": {
+    "draft": "La page n'est pas visible, aucune inscription possible.",
+    "ready": "La page n'est toujours pas visible : publiez pour ouvrir les inscriptions.",
+    "finished": "La page reste visible tant que l'événement n'est pas archivé.",
+    "archived": "La page n'est plus visible, inscriptions fermées, aucun rappel."
+  }
+}

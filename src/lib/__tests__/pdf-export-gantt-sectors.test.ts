@@ -19,7 +19,7 @@ const bySector = {
 
 describe("buildDayParts by sector (#1147)", () => {
   it("draws each sector as its own body, its postes in order, « Autres postes » last, empty sectors left out", () => {
-    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false, bySector)
+    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false, bySector, "benevolat")
     for (const html of [gantt, recap]) {
       expect(html.match(/<tbody class="sector-group">/g)).toHaveLength(2)
       expect(html.indexOf("Secteur Parking")).toBeLessThan(html.indexOf("Parking Nord"))
@@ -32,7 +32,7 @@ describe("buildDayParts by sector (#1147)", () => {
   })
 
   it("names the last group « Autres activités » for an activity", () => {
-    for (const html of Object.values(buildDayParts(new Date("2026-07-10"), shifts, [], false, { ...bySector, kind: "activite" }))) {
+    for (const html of Object.values(buildDayParts(new Date("2026-07-10"), shifts, [], false, bySector, "activite"))) {
       expect(html).toContain(">Autres activités<")
       expect(html).not.toContain("Autres postes")
     }
@@ -40,13 +40,13 @@ describe("buildDayParts by sector (#1147)", () => {
 
   it("A07: a poste moved to another sector prints in its new group", () => {
     const moved = { ...bySector, sectorOf: { ...bySector.sectorOf, "Bar": "p" } }
-    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, moved)
+    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, moved, "benevolat")
     expect(gantt).not.toContain("Autres postes")
     expect(gantt.match(/<tbody class="sector-group">/g)).toHaveLength(1)
   })
 
   it("keeps the export of an event without sectors as before: one body, no sector row", () => {
-    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     expect(gantt).not.toContain("sector")
     expect(gantt.match(/<tbody>/g)).toHaveLength(1)
   })

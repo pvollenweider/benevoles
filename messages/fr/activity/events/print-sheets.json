@@ -1,0 +1,45 @@
+{
+  "views": {
+    "day": {
+      "description": "Pour chaque jour, la frise des activités avec les prénoms dans les créneaux, puis le détail avec les places libres."
+    },
+    "role": {
+      "name": "Planning par activité",
+      "description": "Une page par activité : ses créneaux, les personnes inscrites, son responsable. À donner à chaque responsable."
+    },
+    "individual": {
+      "description": "Une page par personne : ses contacts, puis ses créneaux de chaque jour avec les autres personnes inscrites. À remettre à l'arrivée."
+    },
+    "attendance": {
+      "description": "Par créneau, une case à cocher par personne et des lignes vides pour les arrivées imprévues."
+    },
+    "phones": {
+      "description": "Toutes les personnes par ordre alphabétique, une colonne par jour, avec téléphone, email et créneaux."
+    },
+    "answers": {
+      "description": "Par question posée à l'inscription, le nombre de réponses des personnes confirmées et en attente, sans nom ni coordonnées. Pour passer commande (t-shirts, repas)."
+    }
+  },
+  "columns": {
+    "poste": "Activité",
+    "volunteers": "Personnes"
+  },
+  "individual": {
+    "none": "Aucune personne inscrite."
+  },
+  "week": {
+    "caption": "{title} : personnes et places par horaire et par jour",
+    "posteAndTime": "Activité et horaire"
+  },
+  "phones": {
+    "caption": "Personnes, coordonnées et créneaux par jour",
+    "volunteer": "Personne",
+    "total": "{count, plural, one {{count} personne} other {{count} personnes}}."
+  },
+  "answers": {
+    "none": "Aucune question posée à l'inscription pour cet événement.",
+    "noneConfirmed": "Aucune personne confirmée pour l'instant.",
+    "intro": "Chaque personne compte une fois, quel que soit son nombre de créneaux : {confirmed}. Les inscriptions annulées ne comptent pas, ni les questions retirées.",
+    "introWaiting": "Chaque personne compte une fois, quel que soit son nombre de créneaux : {confirmed}, et {waiting}. Les inscriptions annulées ne comptent pas, ni les questions retirées."
+  }
+}

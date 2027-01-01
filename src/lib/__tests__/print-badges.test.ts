@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest"
 import { badgeOptionsFrom, badgesOf, DEFAULT_BADGE_OPTIONS, emptyMessage, PALETTE_HEX, renderBadges, reprintOptions, type BadgeData } from "../print-badges"
-import { frenchBadges } from "../print-badges-answer"
+import { badgeTexts } from "../print-badges-answer"
 import { COLOR_OPTIONS } from "../roles"
 
 const alice = { id: "v-alice", firstName: "Alice", lastName: "Martin", email: "a@x.ch", phone: null }
 const bob = { id: "v-bob", firstName: "Bob", lastName: "Durand", email: "b@x.ch", phone: null }
 const data: BadgeData = {
+  kind: "benevolat",
   eventTitle: "Fête",
   organizationName: "Org",
   accentColorKey: "teal",
@@ -82,7 +83,8 @@ describe("renderBadges", () => {
     const html = renderBadges(data, { ...DEFAULT_BADGE_OPTIONS, volunteer: "v-bob", role: "Accueil" })
     expect(html).toContain("Bob Durand n'est inscrit·e sur aucun créneau du poste « Accueil ». Choisissez « Tous les postes » pour imprimer son badge.")
     expect(html).toContain("poste « Accueil », Bob Durand")
-    expect(emptyMessage({ ...DEFAULT_BADGE_OPTIONS, role: "Bar" }, null)).toBe("Aucun bénévole inscrit pour le poste « Bar ».")
+    expect(emptyMessage({ ...DEFAULT_BADGE_OPTIONS, role: "Bar" }, null, "benevolat")).toBe("Aucun bénévole inscrit pour le poste « Bar ».")
+    expect(emptyMessage({ ...DEFAULT_BADGE_OPTIONS, role: "Yoga" }, null, "activite")).toBe("Aucune personne inscrite pour l'activité « Yoga ».")
   })
 
   it("splits the badges into sheets of ten, each its own list", () => {
@@ -111,13 +113,13 @@ describe("homonyms", () => {
   })
 
   it("tells them apart in the reprint list", () => {
-    expect(reprintOptions(frenchBadges, [{ ...lea1, post: "Bar" }, { ...lea2, post: "Accueil" }, { ...lea1, post: "Bar" }, { id: "v3", firstName: "Bob", lastName: "Durand", email: "b@x.ch" }])).toEqual([
+    expect(reprintOptions(badgeTexts("benevolat"), [{ ...lea1, post: "Bar" }, { ...lea2, post: "Accueil" }, { ...lea1, post: "Bar" }, { id: "v3", firstName: "Bob", lastName: "Durand", email: "b@x.ch" }])).toEqual([
       { id: "v3", label: "Bob Durand" },
       { id: "v2", label: "Léa Roy (sans email, Accueil)" },
       { id: "v1", label: "Léa Roy (sans email, Bar)" },
     ])
     // Same name, no email, same post: a number, so no two options read the same.
-    const labels = reprintOptions(frenchBadges, [{ ...lea1, post: "Bar" }, { ...lea2, post: "Bar" }]).map((o) => o.label)
+    const labels = reprintOptions(badgeTexts("benevolat"), [{ ...lea1, post: "Bar" }, { ...lea2, post: "Bar" }]).map((o) => o.label)
     expect(labels).toEqual(["Léa Roy (sans email, Bar) n° 1", "Léa Roy (sans email, Bar) n° 2"])
   })
 })

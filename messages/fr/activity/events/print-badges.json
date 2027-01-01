@@ -1,0 +1,9 @@
+{
+  "poste": "activité « {role} »",
+  "empty": {
+    "gone": "Cette personne n'a plus d'inscription active sur cet événement.",
+    "notOnPoste": "{name} n'est inscrit·e sur aucun créneau de l'activité « {role} ». Choisissez « Toutes les activités » pour imprimer son badge.",
+    "poste": "Aucune personne inscrite pour l'activité « {role} ».",
+    "none": "Aucune personne inscrite."
+  }
+}

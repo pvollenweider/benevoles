@@ -1,0 +1,19 @@
+{
+  "questions": {
+    "locked": {
+      "min": "Une personne a répondu {answer} : le minimum ne peut pas dépasser {answer}.",
+      "max": "Une personne a répondu {answer} : le maximum ne peut pas être inférieur à {answer}.",
+      "choices": "Des personnes ont choisi {choices} : ces choix ne peuvent pas être retirés."
+    }
+  },
+  "condition": {
+    "scope": "La question choisie doit être posée à toutes les personnes, pas à certaines activités ni en question de suivi.",
+    "keep": {
+      "type": "{count, plural, one {L'activité {roles} dépend} other {Les activités {roles} dépendent}} de cette question : elle doit rester une question à choix.",
+      "followUp": "{count, plural, one {L'activité {roles} dépend} other {Les activités {roles} dépendent}} de cette question : elle ne peut pas devenir une question de suivi.",
+      "scope": "{count, plural, one {L'activité {roles} dépend} other {Les activités {roles} dépendent}} de cette question : elle doit rester posée à toutes les personnes.",
+      "deletion": "{count, plural, one {L'activité {roles} dépend} other {Les activités {roles} dépendent}} de cette question : retirez d''abord {count, plural, one {sa} other {leur}} condition d'accès.",
+      "choice": "L'activité « {role} » dépend de la réponse « {answer} » : elle ne peut pas être retirée des choix."
+    }
+  }
+}

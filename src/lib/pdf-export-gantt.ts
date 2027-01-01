@@ -16,7 +16,7 @@ import { placesInWords } from "@/lib/staffing-text"
 import { groupedRoleOrder, groupRolesBySector, type SectorGroup, type SectorLike } from "@/lib/sectors"
 import type { EventKind } from "@/lib/event-kind"
 import { sectorTexts } from "@/lib/sectors-answer"
-import { frenchExport as say } from "@/lib/event-export-answer"
+import { exportTexts } from "@/lib/event-export-answer"
 
 // Re-exported for the printable sheets, which import it from here (#923); the implementation now
 // lives in gantt-utils so day-sheet-bands can use it without a circular import.
@@ -38,7 +38,10 @@ export type ShowEntry = { name: string; date: string; startTime: string; endTime
  * Grouping by sector (#1147), for an event that adopted sectors: the sectors and each poste's
  * sector (read over the whole event). Absent: the tables are exactly as before.
  */
-export type PdfSectors = { sectors: SectorLike[]; sectorOf: Record<string, string | null>; kind: EventKind }
+/** The words every kind of event shares. */
+const usual = exportTexts("benevolat")
+
+export type PdfSectors = { sectors: SectorLike[]; sectorOf: Record<string, string | null> }
 
 // `mins` is minutes since the export's day-relative start and can exceed 1440 — both a raw slot
 // position on the axis when the day's shifts run past midnight, and a shift's own endTime read as
@@ -70,9 +73,11 @@ export function buildDayParts(
   shifts: ShiftRow[],
   shows: ShowEntry[],
   showWaitlist: boolean,
-  bySector?: PdfSectors,
+  bySector: PdfSectors | undefined,
+  eventKind: EventKind,
   options: { dense?: boolean } = {},
 ): { gantt: string; recap: string } {
+  const say = exportTexts(eventKind)
   // toMinEnd (not a raw toMin) for every end time: an overnight shift's end (e.g. "02:00") is a
   // small raw minute value with no +1440 rollover, which used to drag dayStart toward 0 and
   // dayEnd toward the end of the day — reproducing a full 00:00–24:00 range whenever an
@@ -289,7 +294,7 @@ export function buildDayParts(
         ? sectorGroups.map((g) => {
             const roles = g.roles.filter((r) => present.has(r))
             if (roles.length === 0) return ""
-            return `<tbody class="sector-group">${sectorHeaderRow(g, columns, bySector!.kind)}${roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`
+            return `<tbody class="sector-group">${sectorHeaderRow(g, columns, eventKind)}${roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`
           }).join("") + (showRow ? `<tbody>${showRow}</tbody>` : "")
         : `<tbody>${roleOrder.filter((r) => present.has(r)).map((r) => roleRows.get(r) ?? "").join("")}${showRow}</tbody>`
 
@@ -438,7 +443,7 @@ export function buildDayParts(
 
   const ganttColumns = 1 + (hasAnyLabel ? 1 : 0) + slots.length
   const ganttBody = sectorGroups
-    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, ganttColumns, bySector!.kind)}${g.roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`).join("")
+    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, ganttColumns, eventKind)}${g.roles.map((r) => roleRows.get(r) ?? "").join("")}</tbody>`).join("")
       + (showRow ? `<tbody>${showRow}</tbody>` : "")
     : `<tbody>${roleOrder.map((r) => roleRows.get(r) ?? "").join("")}${showRow}</tbody>`
 
@@ -495,7 +500,7 @@ export function buildDayParts(
   })
   const recapColumns = 6 + (hasAnyLabel ? 1 : 0) + (showWaitlist ? 1 : 0)
   const recapBody = sectorGroups
-    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, recapColumns, bySector!.kind)}${g.roles.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`).join("")
+    ? sectorGroups.map((g) => `<tbody class="sector-group">${sectorHeaderRow(g, recapColumns, eventKind)}${g.roles.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`).join("")
     : `<tbody>${roleOrder.map((r) => recapByRole.get(r) ?? "").join("")}</tbody>`
 
   const waitlistHeader = showWaitlist ? `<th scope="col" class="waitlist-th">${say("columns.waitlist")}</th>` : ""
@@ -521,7 +526,7 @@ export function buildDayParts(
 
 /** The first row of a sector's body (#1147): its name across every column, heading the group. */
 function sectorHeaderRow(g: SectorGroup, columns: number, kind: EventKind): string {
-  const name = g.name === null ? esc(sectorTexts(kind)("others")) : say("sector", { name: esc(g.name) })
+  const name = g.name === null ? esc(sectorTexts(kind)("others")) : usual("sector", { name: esc(g.name) })
   return `<tr class="sector-row"><th scope="rowgroup" colspan="${columns}" class="sector-cell">${name}</th></tr>`
 }
 

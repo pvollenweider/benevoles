@@ -1,0 +1,26 @@
+{
+  "published": "L'événement est publié : les inscriptions sont ouvertes.",
+  "preview": {
+    "title": "Voir la page d'inscription",
+    "text": "<link>Prévisualiser l'inscription</link> : la page telle qu'elle s'affichera, et l'email de confirmation qui serait envoyé, sans rien enregistrer."
+  },
+  "point": {
+    "shifts": "{shifts} {shifts, plural, one {créneau} other {créneaux}}, {roles} {roles, plural, one {activité} other {activités}}, {capacity} {capacity, plural, one {place} other {places}}",
+    "noShiftHint": "Il n'y aurait rien à choisir sur la page d'inscription.",
+    "leadersHint": "Une personne par activité qui reçoit les inscriptions de son équipe.",
+    "practical": {
+      "hint": "Le lieu et la personne à contacter figurent dans l'email de confirmation, les rappels et la page « Mes inscriptions » des personnes inscrites.",
+      "contactHint": "Le lieu et la personne à contacter figurent dans l'email de confirmation, les rappels et la page « Mes inscriptions » des personnes inscrites. Un contact le jour J, dans les paramètres de l'événement, vaut pour tous les créneaux sans contact."
+    },
+    "registration": {
+      "closedHint": "La page montre le planning, mais on ne peut pas s'inscrire.",
+      "closedDraftHint": "Une fois l'événement publié, la page montrera le planning, sans inscription possible."
+    },
+    "reminders": {
+      "orgOffHint": "Les personnes inscrites ne reçoivent aucun rappel avant leurs créneaux."
+    }
+  },
+  "roster": {
+    "on": "« Qui est inscrit » est activé : prévenez les personnes inscrites."
+  }
+}

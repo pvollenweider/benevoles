@@ -5,7 +5,8 @@ import { NextResponse } from "next/server"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { slugify } from "@/lib/utils"
-import { frenchQuestions } from "@/lib/question-answer"
+import { eventKindOf } from "@/lib/event-kind"
+import { questionTexts } from "@/lib/question-answer"
 import { answerSummary, answerSummaryCsv, answerSummarySelectFor } from "@/lib/question-answer-summary"
 import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFileSuffix } from "@/lib/sector-filter"
@@ -21,10 +22,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const sector = await sectorFilterOfRequest(guard.db, id, req)
   if (!sector) return notFoundResponse()
 
-  const event = await guard.db.event.findFirst({ where: { id }, select: { title: true, slug: true, ...answerSummarySelectFor(sector.shiftWhere) } })
+  const event = await guard.db.event.findFirst({ where: { id }, select: { title: true, slug: true, kind: true, ...answerSummarySelectFor(sector.shiftWhere) } })
   if (!event) return notFoundResponse()
 
-  const csv = answerSummaryCsv(frenchQuestions, answerSummary(event.questions, event.registrations))
+  const csv = answerSummaryCsv(questionTexts(eventKindOf(event.kind)), answerSummary(event.questions, event.registrations))
   return new NextResponse(csv, {
     status: 200,
     headers: {

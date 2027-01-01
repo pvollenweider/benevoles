@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
+import { eventKindOf } from "@/lib/event-kind"
 import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
@@ -38,7 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (guard instanceof NextResponse) return guard
   const { db } = guard
   const { id } = await params
-  const event = await db.event.findFirst({ where: { id }, select: { id: true } })
+  const event = await db.event.findFirst({ where: { id }, select: { id: true, kind: true } })
   if (!event) return notFoundResponse(common("eventNotFound"))
 
   const parsed = questionSchema.safeParse(await req.json().catch(() => ({})))
@@ -47,12 +48,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // A poste of this very event only (#984, part 3): never another event's, nor another organisation's.
   const live = parsed.data.roleName || parsed.data.displayRoleNames?.length ? await liveRoleNames(db, id) : []
   const roleProblem = parsed.data.roleName ? questionRoleProblem(parsed.data.roleName, live) : null
-  if (roleProblem) return NextResponse.json({ ...refusalBody(roleProblem), field: "roleName" }, { status: 400 })
+  if (roleProblem) return NextResponse.json({ ...refusalBody(roleProblem, eventKindOf(event.kind)), field: "roleName" }, { status: 400 })
   // Who is asked (#1140): postes of this very event, at least one. A follow-up has no scope of its
   // own (it follows its parent's), so none is checked nor stored for it.
   if (!parsed.data.parentId && parsed.data.displayScope) {
     const problem = scopeProblem({ displayScope: parsed.data.displayScope, displayRoleNames: parsed.data.displayRoleNames ?? [] }, live)
-    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "displayScope" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem, eventKindOf(event.kind)), field: "displayScope" }, { status: 400 })
   }
 
   const active = await db.eventQuestion.count({ where: { eventId: id, archivedAt: null } })
@@ -66,7 +67,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     data.displayRoleNames = []
     const questions = await activeQuestions(db, id)
     const problem = followUpProblem({ selfId: null, parentId: data.parentId, showIfValues: data.showIfValues ?? [] }, questions)
-    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "parentId" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem, eventKindOf(event.kind)), field: "parentId" }, { status: 400 })
     const parent = questions.find((q) => q.id === data.parentId)!
     data.showIfValues = normalisedShowIf(parent, data.showIfValues ?? [])
     parentLabel = parent.label

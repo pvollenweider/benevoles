@@ -93,6 +93,25 @@ test("the organiser's planning speaks of activities, and a volunteering event's 
   await page.close()
 })
 
+test("no page of an activity speaks of volunteers or postes to its organiser", async ({ browser }) => {
+  test.slow()
+  const course = await createPublicEvent(browser, `Atelier ${Date.now()}`, [{ label: "Poterie", startTime: "18:00", endTime: "19:00" }])
+  const page = await makeActivity(browser, course.eventId)
+  const wrong = /bénévoles?(?!\p{L})|(?<!\p{L})postes?(?!\p{L})/iu
+  // Kept on purpose: the names of the guides, the variable {poste} of a message, and the choice between the two kinds.
+  const left = (text: string) => text.replace(/^(Aide\s:|Guide bénévole).*$/gm, "").replaceAll("{poste}", "").replace("Les textes automatiques ne parlent pas de bénévoles.", "")
+  for (const path of ["", "/shifts", "/staffing", "/sector-leaders", "/registrations", "/message", "/questions", "/print", "/edit", "/preview", "/log", "/qr", "/share", "/pages", "/invitations", "/duplicate", "/day-of"]) {
+    await page.goto(`/admin/events/${course.eventId}${path}`)
+    await expect(page.getByRole("main")).toBeVisible()
+    expect.soft(left(await page.getByRole("main").innerText()), path || "overview").not.toMatch(wrong)
+  }
+  for (const view of ["day", "role", "week", "individual", "attendance", "phones", "answers"]) {
+    await page.goto(`/api/admin/events/${course.eventId}/export/sheets/${view}`)
+    expect.soft(await page.locator("body").innerText(), view).not.toMatch(wrong)
+  }
+  await page.close()
+})
+
 test("the same event as volunteering keeps its words", async ({ page, browser }) => {
   const event = await createPublicEvent(browser, `Fête du parc ${Date.now()}`, [{ label: "Buvette", startTime: "10:00", endTime: "12:00" }])
   const token = await publicSignUp(page, event, [event.shifts[0].id])

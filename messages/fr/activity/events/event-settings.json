@@ -1,0 +1,17 @@
+{
+  "continue": "Continuer : activités et créneaux",
+  "deletion": {
+    "kept": "Les membres du pool et l'organisation sont conservés. <strong>Les personnes inscrites ne sont pas prévenues</strong> : leur lien de gestion d'inscription cessera de fonctionner. Pour les prévenir, annulez d'abord les créneaux depuis la page des créneaux.",
+    "backup": {
+      "text": "Ouvrez l'export PDF (planning, récapitulatif par activité, liste des personnes inscrites), puis enregistrez-le depuis la fenêtre d'impression de votre navigateur."
+    }
+  },
+  "swaps": {
+    "turnedOff": "Échanges désactivés : les personnes inscrites ne peuvent plus en demander.",
+    "optionHint": "Deux personnes confirmées à la même activité, ou à deux activités du même secteur si l'événement range ses activités par secteurs, peuvent échanger leurs créneaux depuis leur page « Mes inscriptions ». Un échange qui touche un créneau « sur validation » attend toujours votre accord."
+  },
+  "sectors": {
+    "turnedOn": "Secteurs activés : créez-les dans Créneaux, « Gérer les activités ».",
+    "turnedOff": "Secteurs désactivés : l'événement garde ses activités et ses créneaux, sans secteur."
+  }
+}

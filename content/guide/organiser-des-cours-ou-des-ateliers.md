@@ -35,7 +35,7 @@ Les personnes choisissent leurs séances sans créer de compte. Pour une permane
 
 ## Les mots de vos écrans
 
-Sur le planning, les inscriptions et les messages d'une activité, un **poste** s'appelle une **activité**, et un **bénévole** une **personne inscrite**. Les boutons suivent : « Gérer les postes » devient « Gérer les activités », et « Écrire aux bénévoles » devient « Écrire aux personnes inscrites ». Les autres guides utilisent les mots du bénévolat : les mêmes boutons sont au même endroit.
+Sur toutes les pages d'une activité, ses feuilles à imprimer et ses fichiers pour tableur, un **poste** s'appelle une **activité**, et un **bénévole** une **personne inscrite**. Les boutons suivent : « Gérer les postes » devient « Gérer les activités », et « Écrire aux bénévoles » devient « Écrire aux personnes inscrites ». Les autres guides utilisent les mots du bénévolat : les mêmes boutons sont au même endroit.
 
 Les écrans communs à tous vos événements (tableau de bord, membres, paramètres) gardent « bénévole » et « poste ».
 

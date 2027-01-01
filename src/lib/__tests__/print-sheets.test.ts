@@ -12,6 +12,7 @@ const shift = (over: Partial<SheetShift> & { id: string }): SheetShift => ({
   roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", capacity: 3, registrations: [], ...over,
 })
 const data: SheetData = {
+  kind: "benevolat",
   eventTitle: "Fête d'été",
   organizationName: "Org",
   printedAt: "04.07.2026 08:00",
@@ -51,12 +52,12 @@ describe("print sheets", () => {
   })
 
   it("builds the export's Gantt for one day, first names in the bars, without its own day title", () => {
-    const html = ganttOf(data.shifts.slice(0, 2))
+    const html = ganttOf(data.shifts.slice(0, 2), "benevolat")
     expect(html).toContain('class="gantt-table"')
     expect(html).toContain("shift-cell")
     expect(html).toContain("Alice")
     expect(html).not.toContain("day-sub-title")
-    expect(ganttOf([])).toBe("")
+    expect(ganttOf([], "benevolat")).toBe("")
   })
 
   it("day: per day a Gantt then a detail table, names and free spots, escaped", () => {

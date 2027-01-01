@@ -97,11 +97,11 @@ describe("number questions (#1015)", () => {
 
   it("bounds can't leave out an answer already given", () => {
     const before = { type: "number", options: [] }
-    expect(questionChangeProblem(before, { ...before, minValue: 0, maxValue: 5 }, ["2", "5"], 2)).toBeNull()
-    expect(questionChangeProblem(before, { ...before, minValue: 3, maxValue: null }, ["2", "5"], 2)).toBe("Un bénévole a répondu 2 : le minimum ne peut pas dépasser 2.")
-    expect(questionChangeProblem(before, { ...before, minValue: 0, maxValue: 4 }, ["2", "5"], 2)).toBe("Un bénévole a répondu 5 : le maximum ne peut pas être inférieur à 5.")
-    expect(questionChangeProblem(before, { ...before, minValue: 9, maxValue: 9 }, [], 0)).toBeNull()
-    expect(questionChangeProblem(before, { type: "text", options: [] }, ["2"], 1)).toMatch(/son type ne peut plus changer/)
+    expect(questionChangeProblem(before, { ...before, minValue: 0, maxValue: 5 }, ["2", "5"], 2, "benevolat")).toBeNull()
+    expect(questionChangeProblem(before, { ...before, minValue: 3, maxValue: null }, ["2", "5"], 2, "benevolat")).toBe("Un bénévole a répondu 2 : le minimum ne peut pas dépasser 2.")
+    expect(questionChangeProblem(before, { ...before, minValue: 0, maxValue: 4 }, ["2", "5"], 2, "benevolat")).toBe("Un bénévole a répondu 5 : le maximum ne peut pas être inférieur à 5.")
+    expect(questionChangeProblem(before, { ...before, minValue: 9, maxValue: 9 }, [], 0, "benevolat")).toBeNull()
+    expect(questionChangeProblem(before, { type: "text", options: [] }, ["2"], 1, "benevolat")).toMatch(/son type ne peut plus changer/)
   })
 })
 
@@ -126,10 +126,10 @@ describe("checkAnswers", () => {
 
 describe("questionChangeProblem and answerText", () => {
   it("protects existing answers", () => {
-    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "text", options: [] }, [], 0)).toBeNull()
-    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "multiple", options: ["S", "M"] }, ["S"], 3)).toMatch(/type ne peut plus changer/)
-    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "single", options: ["M", "L"] }, ["S", "M"], 3)).toMatch(/« S »/)
-    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "single", options: ["S", "M", "L"] }, ["S"], 3)).toBeNull()
+    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "text", options: [] }, [], 0, "benevolat")).toBeNull()
+    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "multiple", options: ["S", "M"] }, ["S"], 3, "benevolat")).toMatch(/type ne peut plus changer/)
+    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "single", options: ["M", "L"] }, ["S", "M"], 3, "benevolat")).toMatch(/« S »/)
+    expect(questionChangeProblem({ type: "single", options: ["S", "M"] }, { type: "single", options: ["S", "M", "L"] }, ["S"], 3, "benevolat")).toBeNull()
     expect(answerText(["Végétarien", "Sans gluten"])).toBe("Végétarien, Sans gluten")
     expect(answerText(undefined)).toBe("")
   })
@@ -139,7 +139,7 @@ describe("exports and lists (#483)", () => {
   it("adds one CSV column per question, empty when not answered", async () => {
     const { attendanceCsv } = await import("../attendance")
     const row = { firstName: "Léa", lastName: "M", email: "l@x.ch", phone: null, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "10:00", endTime: "12:00", checkedInAt: null, outsideVolunteering: true }
-    const csv = attendanceCsv([{ ...row, answers: ["M", ""] }], "Europe/Zurich", ["Taille", "Régime (question retirée)"])
+    const csv = attendanceCsv([{ ...row, answers: ["M", ""] }], "Europe/Zurich", "benevolat", ["Taille", "Régime (question retirée)"])
     const [header, line] = csv.replace(/^﻿/, "").trim().split("\r\n")
     expect(header.endsWith(";Taille;Régime (question retirée);Hors bénévolat")).toBe(true)
     expect(line.endsWith(";M;;oui")).toBe(true)

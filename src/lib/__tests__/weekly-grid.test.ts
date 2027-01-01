@@ -151,7 +151,7 @@ describe("weeklyCsv", () => {
       shift({ date: "2026-11-30", registrations: [hoa, anna] }),
       shift({ roleName: "Cuisine", label: "Cuisine", date: "2026-12-02", startTime: "12:00", endTime: "15:00", capacity: 2 }),
       shift({ date: "2026-12-08" }),
-    ]))
+    ]), "benevolat")
     expect(csv.startsWith("﻿")).toBe(true)
     const lines = csv.slice(1).split("\r\n")
     expect(lines).toEqual([
@@ -168,7 +168,7 @@ describe("weeklyCsv", () => {
   })
 
   it("neutralises a name a spreadsheet would read as a formula", () => {
-    const csv = weeklyCsv(buildWeeks([shift({ registrations: [{ firstName: "=HYPERLINK(1)", lastName: "X" }] })]))
+    const csv = weeklyCsv(buildWeeks([shift({ registrations: [{ firstName: "=HYPERLINK(1)", lastName: "X" }] })]), "benevolat")
     expect(csv).toContain("'=HYPERLINK(1) X. (1/3)")
   })
 
@@ -178,7 +178,7 @@ describe("weeklyCsv", () => {
       shift({ date: "2026-12-01", minVolunteers: 2, registrations: [anna, hoa] }),
       shift({ date: "2026-12-02", minVolunteers: 2, registrations: [anna, bilal, hoa] }),
       shift({ date: "2026-12-03", registrations: [anna] }),
-    ]))
+    ]), "benevolat")
     expect(csv).toContain("Accueil;09:00–12:00;Anna M. (1/3) · sous le minimum (2);Anna M., Hoa N. (2/3);Anna M., Bilal E., Hoa N. (3/3);Anna M. (1/3)\r\n")
   })
 
@@ -188,12 +188,12 @@ describe("weeklyCsv", () => {
       shift({ minVolunteers: 1, registrations: [anna, bilal, hoa] }),
       shift({ date: "2026-12-01", minVolunteers: 1, registrations: [anna] }),
       shift({ date: "2026-12-01", minVolunteers: 1, registrations: [hoa] }),
-    ]))
+    ]), "benevolat")
     expect(csv).toContain("(4/6) · dont un créneau sous le minimum (2);Anna M., Hoa N. (2/6)")
   })
 
   it("says so when there is no shift at all", () => {
-    expect(weeklyCsv([])).toBe("﻿Aucun créneau.\r\n")
+    expect(weeklyCsv([], "benevolat")).toBe("﻿Aucun créneau.\r\n")
   })
 
   it("leaves a day without a shift empty", () => {
