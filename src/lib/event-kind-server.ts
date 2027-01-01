@@ -3,7 +3,9 @@
 
 import { headers } from "next/headers"
 import { eventKindOf, type EventKind } from "./event-kind"
+import { LEADER_READ_ROUTE, LEADER_READS_PER_HOUR } from "./leader-scope"
 import { prisma } from "./prisma"
+import { getClientIp, isRateLimited } from "./rate-limit"
 import { resolveOrgSlug } from "./resolve-org"
 import { hashToken } from "./token-hash"
 import { isTokenShaped } from "./token-path"
@@ -39,6 +41,13 @@ export const kindOfAvailabilityLink = (token: string) =>
 /** `/passation/<token>` */
 export const kindOfHandoverLink = (token: string) =>
   kindOfLink(token, "handover", (tokenHash) => prisma.seriesHandover.findUnique({ where: { tokenHash }, select }))
+
+/** `/leader/<token>` */
+export async function kindOfLeaderLink(token: string): Promise<EventKind> {
+  // The page's API counts every read of a leader link; a connection over that limit reads nothing here either.
+  if (!isTokenShaped(token) || await isRateLimited(getClientIp(await pageClient()), LEADER_READ_ROUTE, LEADER_READS_PER_HOUR)) return eventKindOf(null)
+  return eventKindOf((await prisma.sectorLeader.findUnique({ where: { tokenHash: hashToken(token) }, select }))?.event.kind)
+}
 
 /** `/<event>/success`, on its organisation's site. */
 export async function kindOfPublicEvent(eventSlug: string): Promise<EventKind> {

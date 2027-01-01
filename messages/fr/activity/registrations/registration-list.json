@@ -1,0 +1,33 @@
+{
+  "undo": {
+    "pending": "{count, plural, one {{count} personne sera retirée de son créneau} other {{count} personnes seront retirées de leur créneau}} <span>dans {seconds} s</span>. Le compte à rebours attend tant que vous êtes sur cette barre."
+  },
+  "filters": {
+    "search": "Rechercher une personne",
+    "byPoste": "Filtrer par activité",
+    "allPostes": "Toutes les activités"
+  },
+  "write": {
+    "poste": "Écrire aux personnes de cette activité",
+    "all": "Écrire aux personnes inscrites",
+    "others": "Écrire aux personnes des « Autres activités »"
+  },
+  "table": {
+    "volunteer": "Personne"
+  },
+  "row": {
+    "leader": "Responsable<span> de l'activité {poste}</span>"
+  },
+  "leader": {
+    "poste": "Activité",
+    "severalPostes": "{name} a des inscriptions à plusieurs activités : choisissez celle dont cette personne sera responsable."
+  },
+  "said": {
+    "cancelled": "{count, plural, one {{count} personne retirée} other {{count} personnes retirées}}.",
+    "cancelledFailed": "{count, plural, one {{count} personne retirée} other {{count} personnes retirées}}, {failed, plural, one {{failed} échec} other {{failed} échecs}}.",
+    "held": "{count, plural, one {{count} personne sera retirée dans {seconds} secondes. « Annuler le retrait » pour la garder.} other {{count} personnes seront retirées dans {seconds} secondes. « Annuler le retrait » pour les garder.}}",
+    "undone": "{count, plural, one {Retrait annulé : la personne reste inscrite, aucun email envoyé.} other {Retrait annulé : les {count} personnes restent inscrites, aucun email envoyé.}}",
+    "resent": "{count, plural, one {Lien renvoyé à {count} personne} other {Lien renvoyé à {count} personnes}}.",
+    "resentFailed": "{count, plural, one {Lien renvoyé à {count} personne} other {Lien renvoyé à {count} personnes}}, {failed, plural, one {{failed} échec} other {{failed} échecs}}."
+  }
+}

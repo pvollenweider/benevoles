@@ -1,0 +1,18 @@
+{
+  "otherPerson": "l'autre personne",
+  "intro": "Deux personnes confirmées à la même activité, ou à deux activités du même secteur, peuvent échanger leurs créneaux. Un échange qui touche un créneau sur validation, ou tous si l'événement le demande, attend ici votre accord : rien ne change avant.",
+  "series": {
+    "intro": "Une personne qui vient à toutes les dates d'un créneau peut passer sa série à quelqu'un d'autre. Quand l'événement fait valider les échanges, ou qu'une date est sur validation, la passation acceptée attend ici votre accord, deux semaines au plus\u00a0: rien ne change avant."
+  },
+  "state": {
+    "withdrawn": "Retiré par une des deux personnes"
+  },
+  "handover": {
+    "why": {
+      "role_limit": "{who} a atteint le nombre de créneaux permis pour cette activité",
+      "minimum_age": "{who} n'a pas l'âge minimum pour cette activité",
+      "reserved": "cette activité est réservée à d'autres personnes que {who}",
+      "assigned_only": "cette activité est attribuée par l'organisation seulement"
+    }
+  }
+}

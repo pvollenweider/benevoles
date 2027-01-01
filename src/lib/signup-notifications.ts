@@ -145,6 +145,7 @@ export async function buildSignupNotifications(
     await notifySectorLeadersOfSignup({
       eventId: event.id,
       eventTitle: event.title,
+      eventKind: event.kind,
       orgSlug: event.organization.slug,
       volunteerName: `${firstName} ${lastName}`,
       shift,

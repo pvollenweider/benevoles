@@ -94,12 +94,16 @@ describe("leadersToNotify (#1169)", () => {
 
 describe("leader labels (owner decision 2026-10-26)", () => {
   it("without sectors, nothing renamed: « Responsable · Bar »", () => {
-    expect(leaderPageHeading("Bar", "poste", false)).toBe("Responsable · Bar")
+    expect(leaderPageHeading("Bar", "poste", false, "benevolat")).toBe("Responsable · Bar")
   })
 
   it("with sectors adopted, « Responsable de poste » and « Responsable de secteur »", () => {
-    expect(leaderPageHeading("Parking Nord", "poste", true)).toBe("Responsable de poste · Parking Nord")
-    expect(leaderPageHeading("Parking", "sector", true)).toBe("Responsable de secteur · Parking")
+    expect(leaderPageHeading("Parking Nord", "poste", true, "benevolat")).toBe("Responsable de poste · Parking Nord")
+    expect(leaderPageHeading("Parking", "sector", true, "benevolat")).toBe("Responsable de secteur · Parking")
+  })
+
+  it("in an activity, « Responsable d'activité »", () => {
+    expect(leaderPageHeading("Yoga", "poste", true, "activite")).toBe("Responsable d'activité · Yoga")
   })
 
   it("the emails name the poste, or the sector with its kind", () => {

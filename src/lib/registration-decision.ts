@@ -153,6 +153,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
         await notifySectorLeadersOfSignup({
           eventId: reg.eventId,
           eventTitle: reg.event.title,
+          eventKind: reg.event.kind,
           orgSlug: reg.event.organization.slug,
           volunteerName: name,
           shift: reg.shift,

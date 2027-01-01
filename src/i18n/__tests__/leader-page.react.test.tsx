@@ -24,6 +24,8 @@ const data = (kind: "poste" | "sector", people = [person("Roy", "active"), perso
   readBefore: [{ title: "Tenir la caisse", url: "https://asso.example/caisse" }], registrations: people,
   staffing: [{ ...shift, capacity: 4, minVolunteers: 2, active: 1, state: "below_minimum" }, { ...shift, date: "2031-07-05T00:00:00.000Z", capacity: 4, minVolunteers: 2, active: 2, state: "minimum_reached" }],
 })
+const kindOfLeaderLink = vi.hoisted(() => vi.fn(async () => "benevolat"))
+vi.mock("@/lib/event-kind-server", () => ({ kindOfLeaderLink }))
 const known = ["Fête", "Zed", "Bar", "Tri", "Soir", "Alix", "Roy", "Favre", "Zut", "Mère", "a@x.ch", "079 111 11 11", "Tenir la caisse", "vendredi 4 juillet", "samedi 5 juillet", "18h–20h", "benevol.app v"]
 const answers = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })))
 const open = () => render(<SectorLeaderPage />, { wrapper: textsIn("fr-x-pseudo" as AppLocale) })
@@ -51,9 +53,17 @@ describe("the leader's page", () => {
 
   it("gets its texts from its layout", async () => {
     answers(200, data("poste", []))
-    render(await SectorLeaderLayout({ children: <SectorLeaderPage /> }))
+    render(await SectorLeaderLayout({ children: <SectorLeaderPage />, params: Promise.resolve({ token: "t".repeat(16) }) }))
     expect(await screen.findByText("Personne n'est encore inscrit·e sur ce poste.")).toBeInTheDocument()
     expect(screen.getByText("Sous ce nombre de personnes, le créneau ne peut pas tourner.")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Guide bénévole" })).toBeInTheDocument()
+  })
+
+  it("speaks of activities for the leader of an activity", async () => {
+    kindOfLeaderLink.mockResolvedValueOnce("activite")
+    answers(200, data("poste", []))
+    render(await SectorLeaderLayout({ children: <SectorLeaderPage />, params: Promise.resolve({ token: "t".repeat(16) }) }))
+    expect(await screen.findByText("Personne n'est encore inscrit·e sur cette activité.")).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/poste(?!r)|mission/)
   })
 })

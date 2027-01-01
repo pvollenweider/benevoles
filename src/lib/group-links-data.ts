@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { frenchAnswers } from "@/i18n/answers"
+import type { EventKind } from "@/lib/event-kind"
 import { randomInt } from "node:crypto"
 import { z } from "zod"
 import { LIVE_STATUSES, isUniqueViolation } from "@/lib/registration-capacity"
@@ -66,10 +67,10 @@ export async function liveRoleNames(db: Db, eventId: string): Promise<string[]> 
  * The roles a link may keep: those ticked that exist on the planning. Returns the French refusal
  * when none is left (the form always offers live roles, so this is a stale form or a crafted call).
  */
-export function checkRoles(requested: string[], live: string[]): { ok: true; roleNames: string[] } | { ok: false; error: string } {
+export function checkRoles(requested: string[], live: string[], kind: EventKind): { ok: true; roleNames: string[] } | { ok: false; error: string } {
   const liveSet = new Set(live)
   const roleNames = cleanRoleNames(requested).filter((n) => liveSet.has(n))
-  if (roleNames.length === 0) return { ok: false, error: say("groupLink.roles") }
+  if (roleNames.length === 0) return { ok: false, error: frenchAnswers("messageAnswers", kind)("groupLink.roles") }
   return { ok: true, roleNames }
 }
 

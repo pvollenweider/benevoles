@@ -4,9 +4,10 @@
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale } from "next-intl/server"
 import { eventMessages } from "@/i18n/event-messages"
+import { kindOfLeaderLink } from "@/lib/event-kind-server"
 
-/** Only this page's texts reach the browser. A leader is on the team's side: the usual texts, whatever the event's kind (#2049). */
-export default async function SectorLeaderLayout({ children }: { children: React.ReactNode }) {
-  const { leaderPage, staffingState, footer, orgUnavailable } = await eventMessages("benevolat")
+/** Only the texts the page reads, for the kind of its event (#2049). */
+export default async function SectorLeaderLayout({ children, params }: { children: React.ReactNode; params: Promise<{ token: string }> }) {
+  const { leaderPage, staffingState, footer, orgUnavailable } = await eventMessages(await kindOfLeaderLink((await params).token))
   return <NextIntlClientProvider locale={await getLocale()} messages={{ leaderPage, staffingState, footer, orgUnavailable }}>{children}</NextIntlClientProvider>
 }

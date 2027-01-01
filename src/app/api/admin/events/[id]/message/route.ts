@@ -21,7 +21,8 @@ import { loadAddressStatuses } from "@/lib/delivery-outcomes-data"
 import { addressHash } from "@/lib/notifications/smtp-outcome"
 import { env } from "@/lib/env"
 import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
-import { frenchMessageVariables } from "@/lib/message-variables-answer"
+import { eventKindOf } from "@/lib/event-kind"
+import { messageVariableTexts } from "@/lib/message-variables-answer"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("messageAnswers")
@@ -44,7 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const event = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, slug: true, organizationId: true, organization: { select: { name: true, slug: true } } },
+    select: { id: true, title: true, slug: true, kind: true, organizationId: true, organization: { select: { name: true, slug: true } } },
   })
   if (!event) return notFoundResponse(common("eventNotFound"))
 
@@ -63,7 +64,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Template variables (#482): refused before anything is sent when unknown or out of place, then
   // replaced per recipient. The history keeps the text as written, variables included.
-  const problems = sendProblems(frenchMessageVariables, `${subject}\n${message}`, audience.kind)
+  const problems = sendProblems(messageVariableTexts(eventKindOf(event.kind)), `${subject}\n${message}`, audience.kind)
   if (problems.length > 0) return NextResponse.json({ error: problems.join(" ") }, { status: 400 })
   const payloadFor = (r: Target, batchId: string) => buildPayload(r, `message:${batchId}:${r.volunteerId}`)
 

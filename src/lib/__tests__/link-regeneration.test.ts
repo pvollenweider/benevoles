@@ -34,7 +34,7 @@ const orgB = "org-b"
 function regRow(overrides: Partial<{
   id: string; volunteerId: string; eventId: string; status: string
   editTokenHash: string; volunteer: { firstName: string; lastName: string; email: string | null }
-  event: { title: string; organizationId: string; organization: { slug: string } }
+  event: { title: string; organizationId: string; kind: string; organization: { slug: string } }
 }> = {}) {
   return {
     id: "reg-1",
@@ -43,19 +43,19 @@ function regRow(overrides: Partial<{
     status: "active",
     editTokenHash: hashToken("old-reg-token"),
     volunteer: { firstName: "Alice", lastName: "A", email: "alice@x.ch" },
-    event: { title: "Fête", organizationId: orgA, organization: { slug: "orga" } },
+    event: { title: "Fête", organizationId: orgA, kind: "benevolat", organization: { slug: "orga" } },
     ...overrides,
   }
 }
 
-function leaderRow(overrides: Partial<{ id: string; roleName: string; name: string; email: string; tokenHash: string; event: { title: string; organizationId: string; organization: { slug: string } } }> = {}) {
+function leaderRow(overrides: Partial<{ id: string; roleName: string; name: string; email: string; tokenHash: string; event: { title: string; organizationId: string; kind: string; organization: { slug: string } } }> = {}) {
   return {
     id: "ldr-1",
     roleName: "Buvette",
     name: "Bob",
     email: "bob@x.ch",
     tokenHash: hashToken("old-leader-token"),
-    event: { title: "Fête", organizationId: orgA, organization: { slug: "orga" } },
+    event: { title: "Fête", organizationId: orgA, kind: "benevolat", organization: { slug: "orga" } },
     ...overrides,
   }
 }

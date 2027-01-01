@@ -16,7 +16,7 @@ import { mergeAnswerChangeItems } from "../answer-changes"
 import { COLETTE, ELODIE, SAMI, adminsMatching, teamOf } from "@/__tests__/helpers/front-desk-accounts"
 
 const input = {
-  event: { id: "e1", title: "Fête", organizationId: "org-1" },
+  event: { id: "e1", title: "Fête", organizationId: "org-1", kind: "benevolat" },
   volunteerId: "v1",
   volunteerName: "Julie Martin",
   changes: [{ questionId: "meal", label: "Repas ?", from: ["Oui"], to: ["Non"] }],

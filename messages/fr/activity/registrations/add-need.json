@@ -1,0 +1,15 @@
+{
+  "volunteers": {
+    "failed": "La liste des personnes à prévenir n'a pas pu être chargée.",
+    "offline": "La liste des personnes à prévenir n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.",
+    "loading": "Préparation de la liste des personnes à prévenir…"
+  },
+  "step1Done": "Étape 1 terminée : le créneau est ajouté. Étape 2 sur 2 : prévenir les personnes.",
+  "openHint": "Un créneau de plus, tout de suite, puis les personnes à prévenir.",
+  "fields": {
+    "poste": "Activité",
+    "posteNeeded": "Indiquez l'activité.",
+    "posteHint": "Une activité existante garde ses réglages, son secteur et son ordre. Un nom nouveau crée une activité."
+  },
+  "assignedOnly": "Cette activité est attribuée par l'organisation uniquement : elle n'est jamais proposée par email."
+}

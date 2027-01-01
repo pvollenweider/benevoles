@@ -1,0 +1,9 @@
+{
+  "audience": {
+    "event": "toutes les personnes inscrites",
+    "others": "les personnes inscrites des « Autres activités »",
+    "sector": "les personnes inscrites du secteur « {sector} »",
+    "role": "les personnes inscrites de l'activité « {poste} »",
+    "shift": "les personnes inscrites du créneau {shift}"
+  }
+}

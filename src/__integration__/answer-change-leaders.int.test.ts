@@ -46,7 +46,7 @@ describe.skipIf(!url)("answer changes routed to sector leaders (#984, part 3)", 
       { questionId: "size", label: "Taille ?", from: ["M"], to: ["L"], roleName: null },
     ]
     const t0 = new Date()
-    await queueAnswerChangeNotifications({ event: { id: event.id, title: "Fête", organizationId: orgId }, volunteerId: "v1", volunteerName: "Julie Martin", changes, changeId: `${tag}-1` }, t0)
+    await queueAnswerChangeNotifications({ event: { id: event.id, title: "Fête", organizationId: orgId, kind: "benevolat" }, volunteerId: "v1", volunteerName: "Julie Martin", changes, changeId: `${tag}-1` }, t0)
 
     const rows = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId }, orderBy: { createdAt: "asc" } })
     expect(rows).toHaveLength(2)
@@ -59,7 +59,7 @@ describe.skipIf(!url)("answer changes routed to sector leaders (#984, part 3)", 
 
     // Julie changes the meal answer again before the email leaves: one line, the final value.
     await queueAnswerChangeNotifications({
-      event: { id: event.id, title: "Fête", organizationId: orgId }, volunteerId: "v1", volunteerName: "Julie Martin",
+      event: { id: event.id, title: "Fête", organizationId: orgId, kind: "benevolat" }, volunteerId: "v1", volunteerName: "Julie Martin",
       changes: [{ questionId: "meal", label: "Repas ?", from: ["Non"], to: ["Peut-être"], roleName: "Cuisine" }], changeId: `${tag}-2`,
     }, new Date(t0.getTime() + 60_000))
     const after = await prisma.notificationOutbox.findMany({ where: { organizationId: orgId } })

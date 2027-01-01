@@ -40,7 +40,7 @@ export async function writeAnswerChanges(tx: AnswersTx, input: { eventId: string
  * a failed email must not say otherwise. Nothing at all without a change.
  */
 export async function recordAnswerChanges(input: {
-  event: { id: string; title: string; organizationId: string }
+  event: { id: string; title: string; organizationId: string; kind: string }
   volunteerId: string
   volunteerName: string
   changes: AnswerChange[]

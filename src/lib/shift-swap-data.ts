@@ -3,6 +3,7 @@
 
 import { frenchAnswers } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
+import { eventKindOf, type EventKind } from "./event-kind"
 import { prisma } from "./prisma"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { canAdoptBeta } from "./beta-access"
@@ -43,8 +44,8 @@ export type SwapOptionResult =
   | { ok: false; status: 403 | 404 | 409; error: string; openCount?: number }
 
 /** Asked before switching swaps off while requests are under way. */
-export function swapsOffConfirmText(openCount: number): string {
-  return say("swap.offConfirm", { count: openCount })
+export function swapsOffConfirmText(openCount: number, kind: EventKind): string {
+  return frenchAnswers("registrationAnswers", kind)("swap.offConfirm", { count: openCount })
 }
 
 export const SWAPS_NOT_ADOPTABLE = say("swap.notAdoptable")
@@ -60,7 +61,7 @@ export const SWAPS_NOT_ADOPTABLE = say("swap.notAdoptable")
 export async function setShiftSwapsOption(db: OrgScopedPrisma, organizationId: string, eventId: string, wanted: { enabled?: boolean; approval?: boolean; confirm?: boolean }, actor: LogActor): Promise<SwapOptionResult> {
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
-    const rows = await tx.$queryRaw<{ id: string; shiftSwapsEnabled: boolean; shiftSwapsApproval: boolean }[]>`SELECT "id", "shiftSwapsEnabled", "shiftSwapsApproval" FROM "Event" WHERE "id" = ${eventId} AND "organizationId" = ${organizationId} FOR UPDATE`
+    const rows = await tx.$queryRaw<{ id: string; kind: string; shiftSwapsEnabled: boolean; shiftSwapsApproval: boolean }[]>`SELECT "id", "kind", "shiftSwapsEnabled", "shiftSwapsApproval" FROM "Event" WHERE "id" = ${eventId} AND "organizationId" = ${organizationId} FOR UPDATE`
     const event = rows[0]
     if (!event) return { ok: false as const, status: 404 as const, error: common("notFound") }
     const enabled = wanted.enabled ?? event.shiftSwapsEnabled
@@ -72,7 +73,7 @@ export async function setShiftSwapsOption(db: OrgScopedPrisma, organizationId: s
     // many, counted now under the lock (a request may have come since the page loaded).
     if (!enabled && event.shiftSwapsEnabled && !wanted.confirm) {
       const openCount = await tx.shiftSwapRequest.count({ where: { eventId, status: { in: [...SWAP_LIVE_STATUSES] } } })
-      if (openCount > 0) return { ok: false as const, status: 409 as const, error: swapsOffConfirmText(openCount), openCount }
+      if (openCount > 0) return { ok: false as const, status: 409 as const, error: swapsOffConfirmText(openCount, eventKindOf(event.kind)), openCount }
     }
     const changes: Record<string, { from: boolean; to: boolean }> = {}
     if (enabled !== event.shiftSwapsEnabled) changes.shiftSwapsEnabled = { from: event.shiftSwapsEnabled, to: enabled }
@@ -173,7 +174,7 @@ export type OrganiserSwap = {
 export async function loadOrganiserSwaps(db: OrgScopedPrisma, eventId: string): Promise<{ shiftSwapsEnabled: boolean; shiftSwapsApproval: boolean; requests: OrganiserSwap[] } | null> {
   const event = await db.event.findFirst({
     where: { id: eventId },
-    select: { shiftSwapsEnabled: true, shiftSwapsApproval: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { timeZone: true } } },
+    select: { kind: true, shiftSwapsEnabled: true, shiftSwapsApproval: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { timeZone: true } } },
   })
   if (!event) return null
   const [live, ended] = await Promise.all([
@@ -188,9 +189,10 @@ export async function loadOrganiserSwaps(db: OrgScopedPrisma, eventId: string): 
     db.volunteer.findMany({ where: { id: { in: people } }, select: { id: true, firstName: true, lastName: true } }),
   ])
   const shiftById = new Map(shifts.map((s) => [s.id, s as ViewShift]))
+  const erased = frenchAnswers("registrationAnswers", eventKindOf(event.kind))("swap.erased")
   const nameOf = (id: string) => {
     const v = volunteers.find((x) => x.id === id)
-    return v ? `${v.firstName} ${v.lastName}`.trim() || say("swap.erased") : say("swap.erased")
+    return v ? `${v.firstName} ${v.lastName}`.trim() || erased : erased
   }
   const timeZone = orgTimeZone(event.organization)
   const requests: OrganiserSwap[] = []

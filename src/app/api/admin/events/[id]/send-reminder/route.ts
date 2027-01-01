@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { frenchAnswers } from "@/i18n/answers"
+import { eventKindOf } from "@/lib/event-kind"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -47,7 +48,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   })
 
   if (regs.length === 0) {
-    return NextResponse.json({ error: say("reminder.nobody") }, { status: 400 })
+    return NextResponse.json({ error: frenchAnswers("messageAnswers", eventKindOf(event.kind))("reminder.nobody") }, { status: 400 })
   }
 
   // Group registrations by volunteer (one email per person, even if

@@ -50,12 +50,12 @@ import frWaitlistSteps from "../../messages/fr/waitlist-steps.json"
 import frWithdrawal from "../../messages/fr/withdrawal.json"
 import type { EventKind } from "@/lib/event-kind"
 import { accountViews } from "./domains/account"
-import { communicationViews } from "./domains/communication"
+import { communicationActivity, communicationViews } from "./domains/communication"
 import { eventsViews } from "./domains/events"
 import { membersViews } from "./domains/members"
 import { operatorViews } from "./domains/operator"
 import { planningActivity, planningViews } from "./domains/planning"
-import { registrationsViews } from "./domains/registrations"
+import { registrationsActivity, registrationsViews } from "./domains/registrations"
 import { settingsViews } from "./domains/settings"
 import { workspaceViews } from "./domains/workspace"
 import { withChanges, type Changes } from "./changes"
@@ -121,7 +121,7 @@ const fr = {
 export type Messages = typeof fr
 
 /** An « Activité » (#2049): messages/fr/activity.json and messages/fr/activity/ hold only what differs from « Bénévolat ». */
-export const activityChanges: Changes<Messages> = { ...frActivity, ...planningActivity }
+export const activityChanges: Changes<Messages> = { ...frActivity, ...communicationActivity, ...planningActivity, ...registrationsActivity }
 const frenchTexts: Record<EventKind, Messages> = { benevolat: fr, activite: withChanges(fr, activityChanges) }
 
 /** The texts of a page or an email, in its language and for the kind of its event. */

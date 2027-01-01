@@ -50,7 +50,7 @@ describe.skipIf(!url)("volunteer withdrawal confirmation digest (#1190)", () => 
   const withdrawal = (i: number, eventId = `${tag}-e1`): WithdrawalConfirmationInput => ({
     registrationId: `${tag}-r${i}`,
     previousStatus: i === 3 ? "waiting" : "active",
-    event: { id: eventId, title: "Fête", organizationId: orgId },
+    event: { id: eventId, title: "Fête", organizationId: orgId, kind: "benevolat" },
     shift: { roleName: "Bar", label: `Bar ${i}`, date: new Date("2030-07-04T00:00:00Z"), startTime: "10:00", endTime: "12:00" },
     volunteer: { id: volunteerId, firstName: "Chloé", lastName: "Roy", email: `${tag}@example.org` },
     timeZone: "Europe/Zurich",

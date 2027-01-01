@@ -1,0 +1,22 @@
+{
+  "answers": {
+    "subjectMany": "{count} personnes ont modifié leurs réponses — {event}",
+    "many": "<strong>{count} personnes</strong> ont modifié leurs réponses aux questions de <strong>{event}</strong> :"
+  },
+  "availability": {
+    "subjectOutside": "{count, plural, one {Créneau hors disponibilités} other {Créneaux hors disponibilités}} — {event}",
+    "subject": "{count, plural, one {Disponibilités corrigées} other {{count} personnes ont corrigé leurs disponibilités}} — {event}",
+    "outside": "{name} a corrigé ses disponibilités. {count, plural, one {Créneau désormais} other {Créneaux désormais}} hors de ses disponibilités\u00a0: {missions}.",
+    "inside": "{name} a corrigé ses disponibilités\u00a0; ses créneaux restent dans ses disponibilités."
+  },
+  "swap": {
+    "intro": "Deux personnes inscrites à {event} se sont mises d'accord pour échanger leurs créneaux. L'échange attend votre validation avant le {deadline} ; rien ne change d'ici là."
+  },
+  "minimum": {
+    "next": "Sur cette page, vous pouvez proposer les places libres, écrire à vos membres ou traiter les demandes."
+  },
+  "unreachable": {
+    "subjectMany": "{count} personnes à joindre avant leur créneau",
+    "introMany": "Un email important n'a pas pu être remis à {count} personnes : leur adresse est refusée par le serveur destinataire. Ces personnes ont un créneau bientôt et ne reçoivent pas nos rappels."
+  }
+}

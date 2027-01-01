@@ -46,7 +46,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
       volunteerId: true,
       eventId: true,
       volunteer: { select: { firstName: true, lastName: true } },
-      event: { select: { id: true, title: true, organizationId: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
+      event: { select: { id: true, title: true, organizationId: true, kind: true, cancelDeadlineDays: true, cancelDeadlineHours: true, organization: { select: { timeZone: true, ...ORG_LIFECYCLE_SELECT } } } },
     },
   })
   if (!registration) {
@@ -99,7 +99,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ token:
 
   // Logged per question, the organisers or the poste's leaders told by a grouped email (#998).
   await recordAnswerChanges({
-    event: { id: event.id, title: event.title, organizationId: event.organizationId },
+    event: { id: event.id, title: event.title, organizationId: event.organizationId, kind: event.kind },
     volunteerId,
     volunteerName: `${registration.volunteer.firstName} ${registration.volunteer.lastName}`,
     changes,

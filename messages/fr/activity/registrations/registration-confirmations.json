@@ -1,0 +1,12 @@
+{
+  "bulkCancel": {
+    "title": "{count, plural, one {Retirer {count} personne de son créneau ?} other {Retirer {count} personnes de leur créneau ?}}"
+  },
+  "bulkLeader": {
+    "title": "{count, plural, one {Rendre {count} personne responsable de son activité ?} other {Rendre {count} personnes responsables de leur activité ?}}",
+    "named": "{count, plural, one {{count} responsable de secteur désigné, chacun pour l'activité de son inscription.} other {{count} responsables de secteur désignés, chacun pour l'activité de son inscription.}}"
+  },
+  "bulkResend": {
+    "title": "{count, plural, one {Renvoyer son lien personnel à {count} personne ?} other {Renvoyer leur lien personnel à {count} personnes ?}}"
+  }
+}

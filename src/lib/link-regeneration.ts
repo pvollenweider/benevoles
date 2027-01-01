@@ -70,7 +70,7 @@ type LeaderRow = {
   sector?: { name: string } | null
   name: string
   email: string
-  event: { title: string; organizationId: string; organization: { slug: string } }
+  event: { title: string; kind: string; organizationId: string; organization: { slug: string } }
 }
 
 type InviteRow = {
@@ -103,7 +103,7 @@ const leaderSelect = {
   sector: { select: { name: true } },
   name: true,
   email: true,
-  event: { select: { title: true, organizationId: true, organization: { select: { slug: true } } } },
+  event: { select: { title: true, kind: true, organizationId: true, organization: { select: { slug: true } } } },
 } as const
 
 type AvailabilityRow = {
@@ -367,6 +367,7 @@ async function resendLeaderLinks(rows: LeaderRow[], newTokenById: Map<string, st
         kind: "sector_leader_invite",
         recipient: { email: l.email, name: l.name },
         organizationId: l.event.organizationId,
+        eventKind: l.event.kind,
         data: { leaderName: l.name, ...leaderInviteScope(l), eventTitle: l.event.title, orgSlug: l.event.organization.slug, token: newTokenById.get(l.id)! },
       })
       if (result.ok) sent++; else failed++

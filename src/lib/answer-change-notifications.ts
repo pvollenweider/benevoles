@@ -26,7 +26,7 @@ import {
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 
 export async function queueAnswerChangeNotifications(input: {
-  event: { id: string; title: string; organizationId: string }
+  event: { id: string; title: string; organizationId: string; kind: string }
   volunteerId: string
   volunteerName: string
   changes: AnswerChange[]
@@ -66,6 +66,7 @@ export async function queueAnswerChangeNotifications(input: {
       groupKey: row ? leaderAnswerChangeGroupKey(event.id, row.id) : answerChangeGroupKey(event.id, recipient.email),
       recipient: { email: recipient.email, name: recipient.name },
       organizationId: event.organizationId,
+      eventKind: event.kind,
       base: row
         ? { eventId: event.id, eventTitle: event.title, leaderName: row.name, roleName: row.roleName, orgSlug: org?.slug, token: linkToken.reveal(row) }
         : { eventId: event.id, eventTitle: event.title },

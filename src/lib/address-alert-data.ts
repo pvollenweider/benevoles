@@ -24,7 +24,7 @@ import {
   type AddressAlertMember,
 } from "./address-alert"
 
-export type OrgAddressAlert = { organizationId: string; members: (AddressAlertMember & { id: string })[] }
+export type OrgAddressAlert = { organizationId: string; members: (AddressAlertMember & { id: string; eventKind: string })[] }
 
 const HOUR = 60 * 60 * 1000
 
@@ -88,7 +88,7 @@ export async function loadAddressAlerts(since: Date, now: Date = new Date()): Pr
       },
       select: {
         volunteerId: true,
-        shift: { select: { date: true, startTime: true, endTime: true, roleName: true, label: true, event: { select: { title: true } } } },
+        shift: { select: { date: true, startTime: true, endTime: true, roleName: true, label: true, event: { select: { title: true, kind: true } } } },
       },
     })
     const history = await prisma.deliveryOutcome.findMany({
@@ -108,6 +108,7 @@ export async function loadAddressAlerts(since: Date, now: Date = new Date()): Pr
           roleName: r.shift.roleName,
           label: r.shift.label,
           eventTitle: r.shift.event.title,
+          eventKind: r.shift.event.kind,
         }))
       const next = nextShiftSoon(shifts, now) as (typeof shifts)[number] | null
       if (!next) continue
@@ -117,6 +118,7 @@ export async function loadAddressAlerts(since: Date, now: Date = new Date()): Pr
         name: `${v.firstName} ${v.lastName}`.trim(),
         phone: v.phone?.trim() || null,
         eventTitle: next.eventTitle,
+        eventKind: next.eventKind,
         shiftName: next.label && next.label !== next.roleName ? `${next.roleName} · ${next.label}` : next.roleName,
         when: alertWhenText(next, now, timeZone),
         refusals: refusalsText(history.filter((o) => o.volunteerId === v.id && o.addressHash === hash), timeZone),
@@ -164,6 +166,8 @@ async function enqueueAlertFor(alert: Awaited<ReturnType<typeof loadAddressAlert
       kind: "address_to_verify_alert" as const,
       recipient: { email: r.email, name: r.name },
       organizationId: alert.organizationId,
+      // One email may name several events: the words of an activity only when they all are.
+      eventKind: alert.members.every((m) => m.eventKind === "activite") ? "activite" : "benevolat",
       // A second guard behind the windows: the same people, the same day, one email.
       dedupeKey: addressAlertDedupeKey(alert.organizationId, dayKey, r.email, alert.members.map((m) => m.id)),
       data: {

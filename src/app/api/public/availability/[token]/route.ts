@@ -85,7 +85,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ token: s
     try {
       const person = await prisma.volunteer.findUnique({ where: { id: request.volunteerId }, select: { firstName: true, lastName: true } })
       deliverAfterResponse(await queueAvailabilityChangeNotifications({
-        event: { id: request.eventId, title: request.event.title, organizationId: request.event.organizationId },
+        event: { id: request.eventId, title: request.event.title, organizationId: request.event.organizationId, kind: request.event.kind },
         volunteerId: request.volunteerId,
         volunteerName: `${person?.firstName ?? ""} ${person?.lastName ?? ""}`.trim(),
         outside: result.afterPublication.newlyOutside,

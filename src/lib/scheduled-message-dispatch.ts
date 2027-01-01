@@ -14,7 +14,8 @@ import { logEvent, SYSTEM_ACTOR } from "./event-log"
 import { orgTimeZone } from "./time-zone"
 import { pushDeviceCount, sendTargetedPush } from "./push"
 import { reportError } from "./report-error"
-import { frenchMessageVariables } from "@/lib/message-variables-answer"
+import { eventKindOf } from "@/lib/event-kind"
+import { messageVariableTexts } from "@/lib/message-variables-answer"
 
 export type DispatchResult = { sent: number; skipped: number; failed: number }
 
@@ -80,7 +81,7 @@ export async function dispatchScheduledMessages(now: Date = new Date(), opts: Di
 async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["deferPush"]): Promise<"sent" | "skipped"> {
   const sm = await prisma.scheduledMessage.findUniqueOrThrow({
     where: { id },
-    include: { event: { select: { id: true, title: true, slug: true, organizationId: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true } } } } },
+    include: { event: { select: { id: true, title: true, slug: true, kind: true, organizationId: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true } } } } },
   })
   const { event } = sm
   const timeZone = orgTimeZone(event.organization)
@@ -105,7 +106,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
   const db = getOrgClient(sm.organizationId)
   const shiftAvailable = audience.kind !== "shift" ||
     !!(await db.shift.findFirst({ where: { id: audience.shiftId, eventId: event.id, status: { not: "cancelled" } }, select: { id: true } }))
-  const problems = sendProblems(frenchMessageVariables, `${sm.subject}\n${sm.message}`, audience.kind)
+  const problems = sendProblems(messageVariableTexts(eventKindOf(event.kind)), `${sm.subject}\n${sm.message}`, audience.kind)
   if (problems.length > 0) return skip(`texte à corriger (${problems.join(" ")})`)
 
   const build = await buildTargetedMessage(db, event, audience, sm.subject, sm.message)

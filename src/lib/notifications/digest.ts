@@ -25,6 +25,8 @@ export async function queueDigestItem<Item>(input: {
   /** The member the email is for (#598), when it goes to a volunteer: the address check before
    * delivery (src/lib/outbox-recipient-check.ts) and the member cleanups read it off the payload. */
   volunteerId?: string | null
+  /** The kind of the event the email is about (#2049): its words. */
+  eventKind: string
   base: Record<string, unknown>
   item: Item
   /** Stable per item: repeated while its email is pending (retry, double click), it is added once.
@@ -78,7 +80,7 @@ export async function queueDigestItem<Item>(input: {
         const { count } = await tx.notificationOutbox.updateMany({
           where: stillPending,
           data: {
-            payload: sealPayload({ kind: input.kind, recipient: input.recipient, ...member, organizationId: input.organizationId, data: { ...input.base, items: next } }),
+            payload: sealPayload({ kind: input.kind, recipient: input.recipient, ...member, organizationId: input.organizationId, eventKind: input.eventKind, data: { ...input.base, items: next } }),
             nextAttemptAt: sendAt,
           },
         })
@@ -88,7 +90,7 @@ export async function queueDigestItem<Item>(input: {
     // An item already sent in an earlier email keeps its key: queued again, it is skipped.
     await tx.notificationOutbox.createMany({
       data: [{
-        payload: sealPayload({ kind: input.kind, recipient: input.recipient, ...member, organizationId: input.organizationId, data: { ...input.base, items: [{ key: input.itemKey, value: input.item, ...(input.merge ? { mergeKey: input.merge.key } : {}) }] } }),
+        payload: sealPayload({ kind: input.kind, recipient: input.recipient, ...member, organizationId: input.organizationId, eventKind: input.eventKind, data: { ...input.base, items: [{ key: input.itemKey, value: input.item, ...(input.merge ? { mergeKey: input.merge.key } : {}) }] } }),
         dedupeKey: `${prefix}${input.itemKey}`,
         organizationId: input.organizationId,
         nextAttemptAt: sendAt,

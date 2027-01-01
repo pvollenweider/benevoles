@@ -1,0 +1,11 @@
+{
+  "people": "{count, plural, one {{count} personne inscrite} other {{count} personnes inscrites}}",
+  "peopleAllDays": "{count, plural, one {{count} personne inscrite} other {{count} personnes inscrites}}, tous les jours",
+  "peopleOnDay": "{count, plural, one {{count} personne inscrite} other {{count} personnes inscrites}}, {day}",
+  "readBefore": {
+    "hint": "{count, plural, one {Les personnes inscrites de vos activités reçoivent ce lien avec leur confirmation et leurs rappels.} other {Les personnes inscrites de vos activités reçoivent ces liens avec leur confirmation et leurs rappels.}}"
+  },
+  "noPoste": "Aucune activité n'est dans ce secteur pour l'instant.",
+  "nobodyYet": "Personne n'est encore inscrit·e sur cette activité.",
+  "headingPoste": "Responsable d'activité · {name}"
+}

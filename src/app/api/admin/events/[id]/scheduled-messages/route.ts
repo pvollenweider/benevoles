@@ -15,7 +15,8 @@ import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
 import { sendProblems } from "@/lib/message-template"
 import { formatScheduledFor, scheduledInstant, scheduleProblem } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
-import { frenchMessageVariables } from "@/lib/message-variables-answer"
+import { eventKindOf } from "@/lib/event-kind"
+import { messageVariableTexts } from "@/lib/message-variables-answer"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("messageAnswers")
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const event = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, slug: true, organizationId: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true } } },
+    select: { id: true, title: true, slug: true, kind: true, organizationId: true, publicStatus: true, organization: { select: { name: true, slug: true, timeZone: true } } },
   })
   if (!event) return notFoundResponse(common("eventNotFound"))
   if (event.publicStatus === "archived") return NextResponse.json({ error: say("scheduled.archived") }, { status: 400 })
@@ -56,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (audience.kind === "sector" && !(await sectorAudienceAvailable(db, id, audience.sectorId))) {
     return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
   }
-  const problems = sendProblems(frenchMessageVariables, `${subject}\n${message}`, audience.kind)
+  const problems = sendProblems(messageVariableTexts(eventKindOf(event.kind)), `${subject}\n${message}`, audience.kind)
   if (problems.length > 0) return NextResponse.json({ error: problems.join(" ") }, { status: 400 })
 
   // Shared with the immediate sends: a stuck button can't flood the queue for later either.

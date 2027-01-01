@@ -286,7 +286,7 @@ export async function resolveAvailabilityLink(token: string) {
     select: {
       id: true, eventId: true, volunteerId: true,
       volunteer: { select: { active: true, erasedAt: true, mergedIntoId: true, organizationId: true } },
-      event: { select: { title: true, startDate: true, endDate: true, organizationId: true, availabilityEnabled: true, availabilityDeadline: true, availabilityTimeZone: true, organization: { select: { name: true, slug: true, timeZone: true, active: true, suspendedAt: true, replyToEmail: true } } } },
+      event: { select: { title: true, startDate: true, endDate: true, organizationId: true, kind: true, availabilityEnabled: true, availabilityDeadline: true, availabilityTimeZone: true, organization: { select: { name: true, slug: true, timeZone: true, active: true, suspendedAt: true, replyToEmail: true } } } },
     },
   })
   if (!request) return null

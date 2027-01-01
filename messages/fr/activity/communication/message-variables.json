@@ -1,0 +1,10 @@
+{
+  "names": {
+    "poste": "Activité choisie (destinataires «\u00a0Les personnes inscrites d'une activité\u00a0» ou «\u00a0d'un créneau\u00a0»)",
+    "shift": "Créneau choisi (destinataires «\u00a0Les personnes inscrites d'un créneau\u00a0»)"
+  },
+  "problems": {
+    "poste": "{variable} ne s'utilise qu'avec les destinataires «\u00a0Les personnes inscrites d'une activité\u00a0» ou «\u00a0Les personnes inscrites d'un créneau\u00a0».",
+    "shift": "{variable} ne s'utilise qu'avec les destinataires «\u00a0Les personnes inscrites d'un créneau\u00a0»."
+  }
+}

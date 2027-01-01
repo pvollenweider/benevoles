@@ -1,0 +1,21 @@
+{
+  "intro": "Un lien et un QR code par club ou par équipe : la page n'affiche que ses activités, et vous voyez combien d'inscriptions chaque lien a apportées.",
+  "postes": "Activités : {postes}",
+  "noPoste": "Aucune activité",
+  "nothingShown": "Aucune de ses activités n'est sur la page d'inscription : le lien affiche tout l'événement.",
+  "showsAll": "Le lien affiche tout l'événement : modifiez-le pour choisir ses activités.",
+  "needPostes": "Ajoutez d'abord des activités au planning pour créer un lien par groupe.",
+  "form": {
+    "postes": "Activités affichées",
+    "tickOne": "Cochez au moins une activité.",
+    "hideFullHint": "La page ne montre que les créneaux où il reste de la place.",
+    "rolesNeeded": "Choisissez au moins une activité."
+  },
+  "embed": {
+    "intro": "Affichez l'inscription sur le site de votre association : on choisit ses créneaux et on s'inscrit sans quitter votre site.",
+    "postes": "Activités affichées"
+  },
+  "page": {
+    "later": "Le lien fonctionnera une fois l'événement publié. En attendant, <link>prévisualisez la page d'inscription</link>."
+  }
+}

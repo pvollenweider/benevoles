@@ -12,7 +12,8 @@ import { prisma } from "./prisma"
  * who may open the event.
  */
 export async function kindOfAdminPage(path: string | null): Promise<EventKind> {
-  const id = adminEventIdFromPath(path)
+  // The « Jour J » of a front-desk account has its own address, outside the event's pages.
+  const id = adminEventIdFromPath(path?.replace(/^\/admin\/front-desk\/events\//, "/admin/events/"))
   if (!id) return eventKindOf(null)
   // A failed read must not take the page's texts down: the usual ones, and the page's own reads report the outage.
   const event = await prisma.event.findUnique({ where: { id }, select: { kind: true } }).catch(() => null)
