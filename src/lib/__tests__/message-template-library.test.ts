@@ -1,12 +1,14 @@
 import { describe, it, expect } from "vitest"
 import { templateSchema } from "../message-template-schema"
 import { LIBRARY_CATEGORIES, TEMPLATE_CATEGORIES } from "../message-template-category"
-import { LIBRARY_AUDIENCE_LABELS, LIBRARY_TEMPLATES, libraryByCategory, type LibraryTemplate } from "../message-template-library"
+import { LIBRARY_TEMPLATES, libraryByCategory, type LibraryTemplate } from "../message-template-library"
 import { splitPlaceholders, templateProblems, variablesIn, VARIABLES } from "../message-template"
 import { renderLibraryPreview, renderLibraryPreviews } from "../message-template-preview"
+import { messagesFor } from "@/i18n/messages"
 import { textsOf } from "@/i18n/testing"
 
 const tVariables = textsOf("messageVariables")
+const { audiences } = messagesFor("fr").messageVariables
 
 // The ready-made library (#1414).
 const byId = (id: string): LibraryTemplate => {
@@ -47,7 +49,7 @@ describe("message template library", () => {
   })
 
   it("has a known audience for every template", () => {
-    for (const template of LIBRARY_TEMPLATES) expect(Object.keys(LIBRARY_AUDIENCE_LABELS)).toContain(template.audience)
+    for (const template of LIBRARY_TEMPLATES) expect(Object.keys(audiences)).toContain(template.audience)
     expect(LIBRARY_CATEGORIES.every((category) => (TEMPLATE_CATEGORIES as readonly string[]).includes(category))).toBe(true)
   })
 

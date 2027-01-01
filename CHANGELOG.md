@@ -71,6 +71,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Textes des bénévoles rangés en dossiers** (#1981) : les textes des pages et des emails des personnes qui s'inscrivent sont maintenant dans un dossier par domaine, comme ceux des écrans d'organisation, et ceux d'une « Activité » aussi. Aucune phrase ne change. Un test refuse un fichier de textes hors d'un dossier. <!-- interne -->
 - **Plus de texte écrit dans le code** (#1981) : le contrôle automatique vaut maintenant pour tout le code, nouveaux fichiers compris, et non plus pour une liste de fichiers convertis. Les fichiers qui gardent encore des textes sont listés avec leur raison. Le guide de contribution et le modèle de PR le disent. <!-- interne -->
 - **Catalogue de textes, modules partagés** (#1981) : le partage d'un événement, le cadre d'intégration, les droits des assistants, la maintenance, la page d'erreur, les rappels sur le téléphone, les alertes à l'opérateur et les valeurs des journaux prennent aussi leurs textes dans des fichiers à part, sans une phrase changée. Il ne reste dans le code que les contenus prêts à l'emploi et le site public. <!-- interne -->
+- **Contenus prêts à l'emploi dans des fichiers à part** (#1981) : les modèles de messages et d'événements, les exemples de postes et la convention par défaut ont un fichier par langue, sans un mot changé. Il ne reste dans le code que les textes du site public. <!-- interne -->
 
 ### Corrigé
 

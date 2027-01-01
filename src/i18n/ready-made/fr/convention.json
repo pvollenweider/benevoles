@@ -1,0 +1,30 @@
+{
+  "body": [
+    "Merci de proposer ton aide !",
+    "",
+    "Voici sur quoi on se met d'accord entre toi et l'association qui organise l'événement (« nous »).",
+    "",
+    "1. Ton engagement",
+    "",
+    "Tu donnes de ton temps librement, sans salaire.",
+    "",
+    "- Tu choisis tes créneaux selon tes disponibilités.",
+    "- Si tu ne peux plus venir, tu nous préviens dès que possible.",
+    "- Tu suis les consignes de sécurité.",
+    "- Tu respectes toutes les personnes que tu rencontres, quels que soient leur origine, leur genre, leur orientation sexuelle ou leur identité.",
+    "",
+    "2. Notre engagement",
+    "",
+    "- Nous te donnons les informations et le matériel dont tu as besoin.",
+    "- Nous veillons à ce que l'ambiance soit respectueuse et bienveillante.",
+    "- Nous te remettons une attestation de bénévolat si tu la demandes.",
+    "",
+    "3. Les assurances",
+    "",
+    "{insurance}"
+  ],
+  "insurance": {
+    "provided": "Notre assurance responsabilité civile couvre les dommages causés à d'autres personnes ou à leurs biens pendant les activités bénévoles. Elle ne couvre pas toujours les accidents dont tu serais toi-même victime : vérifie que ta propre assurance les prend en charge, et pose-nous la question si tu as un doute.",
+    "notProvided": "Nous ne fournissons pas d'assurance responsabilité civile pour ces activités. Avant de venir, vérifie que ta propre assurance couvre les dommages que tu pourrais causer à d'autres personnes ou à leurs biens, ainsi que tes propres accidents. Si tu as un doute, pose-nous la question."
+  }
+}

@@ -4,20 +4,10 @@
 /**
  * Every source file takes its texts from the catalogue (#1981): eslint.config.mjs refuses a text
  * written anywhere else in src/. These files still hold some, or keep them for good. Never add a file
- * to the first two lists: put its texts in messages/fr. A file whose texts have moved leaves its
+ * to the first list: put its texts in messages/fr. A file whose texts have moved leaves its
  * list in the same change; a test checks it.
  */
 export const TEXTS_IN_CODE = {
-  /** Ready-made content (templates, categories, default convention): to write again for each language. */
-  readyMade: [
-    "src/lib/event-templates.ts",
-    "src/lib/message-template-category.ts",
-    "src/lib/message-template-library.ts",
-    "src/lib/message-template-preview.ts",
-    "src/lib/poste-categories.ts",
-    "src/lib/roles.tsx",
-    "src/lib/volunteer-charter.ts",
-  ],
   /** The public site, its documentation, videos and sign-up: to convert later. */
   publicSite: [
     "src/app/accessibilite/page.tsx",
@@ -132,6 +122,7 @@ export const TEXTS_IN_CODE = {
     "src/lib/mcp-review-links.ts",
     "src/lib/member-erasure.ts",
     "src/lib/member-inventory.ts",
+    "src/lib/message-template-category.ts",
     "src/lib/message-template.ts",
     "src/lib/notifications/channels/email.ts",
     "src/lib/notifications/outbox.ts",
@@ -141,6 +132,7 @@ export const TEXTS_IN_CODE = {
     "src/lib/print-sheets.ts",
     "src/lib/registration-restore-action.ts",
     "src/lib/seed-credentials.ts",
+    "src/lib/volunteer-charter.ts",
   ],
 }
 

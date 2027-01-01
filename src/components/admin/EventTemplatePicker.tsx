@@ -144,7 +144,7 @@ export default function EventTemplatePicker({ children }: { children: React.Reac
             <h3 className="text-sm font-medium text-gray-800">{t("draft.created")}</h3>
             <ul className="mt-1 text-sm text-gray-700 space-y-0.5">
               {recurring
-                ? templateRhythm(template).map((line) => <li key={line}>{line}</li>)
+                ? templateRhythm(t, template).map((line) => <li key={line}>{line}</li>)
                 : templateSummary(template).map((r) => (
                   <li key={r.roleName}>
                     {t.rich("draft.role", { role: r.roleName, shifts: r.shiftCount, places: r.capacity, span: (chunks) => <span className="font-medium">{chunks}</span> })}

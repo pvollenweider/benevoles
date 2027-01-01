@@ -44,6 +44,11 @@ const CATEGORY_KEYS = {
   Autres: "other",
 } as const satisfies Record<TemplateCategory, string>
 
+export type CategoryKey = (typeof CATEGORY_KEYS)[TemplateCategory]
+
+/** The stored value of a category, by its key. */
+export const CATEGORY_CODES = Object.fromEntries(Object.entries(CATEGORY_KEYS).map(([code, key]) => [key, code])) as { [K in CategoryKey]: { [C in TemplateCategory]: (typeof CATEGORY_KEYS)[C] extends K ? C : never }[TemplateCategory] }
+
 /**
  * The name of a category on screen. The database holds the French one (migration
  * 20261122120000): it is the category's code, and an older value without a key is shown as it is.

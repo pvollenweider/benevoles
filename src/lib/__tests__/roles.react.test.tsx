@@ -7,7 +7,7 @@ import { RoleIcon } from "../roles"
 import { POSTE_CATEGORIES } from "../poste-categories"
 
 describe("RoleIcon", () => {
-  it.each(POSTE_CATEGORIES.map((category) => [category.label, category.keywords[0]]))(
+  it.each(POSTE_CATEGORIES.map((category) => [category.key, category.keywords[0]]))(
     "rend un SVG pour la famille %s (%s)",
     (_label, roleName) => {
       const { container } = render(<RoleIcon roleName={roleName} />)

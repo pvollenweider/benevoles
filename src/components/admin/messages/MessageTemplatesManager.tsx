@@ -11,7 +11,7 @@ import ModalShell from "@/components/admin/ModalShell"
 import { useSubmit } from "@/lib/use-submit"
 import { splitPlaceholders, TEMPLATE_LIMIT, TEMPLATE_NAME_MAX, unknownVariables, VARIABLES } from "@/lib/message-template"
 import { categoryName, OTHER_CATEGORY, TEMPLATE_CATEGORIES } from "@/lib/message-template-category"
-import { LIBRARY_AUDIENCE_LABELS, libraryByCategory, type LibraryTemplate } from "@/lib/message-template-library"
+import { libraryByCategory, type LibraryTemplate } from "@/lib/message-template-library"
 import type { LibraryPreviews } from "@/lib/message-template-preview"
 import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX } from "@/lib/targeted-message"
 import RequiredMark from "@/components/RequiredMark"
@@ -303,7 +303,7 @@ export default function MessageTemplatesManager({ initialTemplates, libraryPrevi
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0">
                               <h4 className="text-sm font-medium text-gray-900">{entry.name}</h4>
-                              <p className="text-xs text-gray-600">{LIBRARY_AUDIENCE_LABELS[entry.audience]}</p>
+                              <p className="text-xs text-gray-600">{tVariables(`audiences.${entry.audience}`)}</p>
                               <p className="text-xs text-gray-700 mt-1">{t("subjectLabel")} <PlaceholderText text={entry.subject} /></p>
                             </div>
                             {added ? (
