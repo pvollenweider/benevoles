@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import assistantProposalActivity from "../../../messages/fr/activity/events/assistant-proposal.json"
+import assistantReviewActivity from "../../../messages/fr/activity/events/assistant-review.json"
 import attendanceExportActivity from "../../../messages/fr/activity/events/attendance-export.json"
 import documentsActivity from "../../../messages/fr/activity/events/documents.json"
 import duplicateEventActivity from "../../../messages/fr/activity/events/duplicate-event.json"
@@ -24,7 +25,9 @@ import printBadgesActivity from "../../../messages/fr/activity/events/print-badg
 import printSheetsActivity from "../../../messages/fr/activity/events/print-sheets.json"
 import questionsActivity from "../../../messages/fr/activity/events/questions.json"
 import weekGridActivity from "../../../messages/fr/activity/events/week-grid.json"
+import assistantAnswers from "../../../messages/fr/events/assistant-answers.json"
 import assistantProposal from "../../../messages/fr/events/assistant-proposal.json"
+import assistantReview from "../../../messages/fr/events/assistant-review.json"
 import attendanceExport from "../../../messages/fr/events/attendance-export.json"
 import availabilityCollection from "../../../messages/fr/events/availability-collection.json"
 import documents from "../../../messages/fr/events/documents.json"
@@ -56,7 +59,9 @@ import workloadProtection from "../../../messages/fr/events/workload-protection.
 
 /** The views of messages/fr/events/, one file each. */
 export const eventsViews = {
+  assistantAnswers,
   assistantProposal,
+  assistantReview,
   attendanceExport,
   availabilityCollection,
   documents,
@@ -90,6 +95,7 @@ export const eventsViews = {
 /** What differs for an « Activité »: messages/fr/activity/events/, one file per view with such texts. */
 export const eventsActivity = {
   assistantProposal: assistantProposalActivity,
+  assistantReview: assistantReviewActivity,
   attendanceExport: attendanceExportActivity,
   documents: documentsActivity,
   duplicateEvent: duplicateEventActivity,

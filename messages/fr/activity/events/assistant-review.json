@@ -1,0 +1,10 @@
+{
+  "shift": {
+    "sectorOfPoste": "celui de l'activité"
+  },
+  "question": {
+    "everyone": "posée à : toutes les personnes",
+    "nobody": "posée à : aucune activité",
+    "role": "activité : {role}"
+  }
+}

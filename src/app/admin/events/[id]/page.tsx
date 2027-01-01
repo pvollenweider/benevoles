@@ -44,6 +44,7 @@ const h2Class = "text-base font-semibold text-gray-900"
  */
 export default async function AdminEventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ proposition?: string }> }) {
   const t = await getTranslations("eventHome")
+  const tProposal = await getTranslations("assistantReview")
   const tAttention = await getTranslations("attention")
   const tStaffing = await getTranslations("staffing")
   const tReview = await getTranslations("eventReview")
@@ -95,8 +96,8 @@ export default async function AdminEventPage({ params, searchParams }: { params:
     db.mcpChangeProposal.findMany({ where: { eventId: id, expiresAt: { gt: now } }, orderBy: { createdAt: "desc" }, select: { id: true, clientName: true, preview: true, createdAt: true, expiresAt: true } }),
   ])
   const proposals = pendingProposals.map((p) => ({
-    id: p.id, clientName: p.clientName, summary: proposalSummary(p.preview as ProposalPreview),
-    moment: proposalMoment(p.createdAt, timeZone), expires: proposalExpiry(p.expiresAt, timeZone),
+    id: p.id, clientName: p.clientName, summary: proposalSummary(tProposal, p.preview as ProposalPreview),
+    moment: proposalMoment(tProposal, p.createdAt, timeZone), expires: proposalExpiry(p.expiresAt, timeZone),
   }))
 
   const count = (status: string) => event.shifts.reduce((n, sh) => n + sh.registrations.filter((r) => r.status === status).length, 0)

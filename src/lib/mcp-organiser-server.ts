@@ -10,6 +10,7 @@ import type { McpAuth } from "@/lib/mcp-oauth-store"
 import { MCP_PAGE_LIMIT, McpToolError, getStaffing, isRealDay, itemsIn, listEvents, questionAnswers, listRegistrations, listSectors, listShifts, registrationComments, registrationContacts } from "@/lib/mcp-organiser-tools"
 import { createMcpDraft } from "@/lib/mcp-message-drafts"
 import { getOwnProposal, listOwnProposals, proposeEventChanges } from "@/lib/mcp-change-propose"
+import { frenchAnswers } from "@/i18n/answers"
 import { proposalSummary } from "@/lib/mcp-change-review"
 import { MCP_LIMITS } from "@/lib/mcp-rate-limits"
 import { MCP_PROPOSAL_MAX_OPERATIONS } from "@/lib/mcp-change-proposals"
@@ -239,7 +240,7 @@ Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : 
   }, async (args) => answer(async () => {
     const items = await listOwnProposals(auth, args)
     return {
-      items: items.map((p) => ({ ...p, summary: proposalSummary(p.preview), createdAt: p.createdAt.toISOString(), expiresAt: p.expiresAt.toISOString(), reviewUrl: proposalReviewUrl(apexBaseUrl(), p.eventId, p.proposalId) })),
+      items: items.map((p) => ({ ...p, summary: proposalSummary(frenchAnswers("assistantReview"), p.preview), createdAt: p.createdAt.toISOString(), expiresAt: p.expiresAt.toISOString(), reviewUrl: proposalReviewUrl(apexBaseUrl(), p.eventId, p.proposalId) })),
     }
   }))
 
@@ -250,7 +251,7 @@ Pas de modification ni d'annulation : l'événement n'a encore rien. Réponse : 
     annotations: readOnly,
   }, async (args) => answer(async () => {
     const p = await getOwnProposal(auth, args.proposalId)
-    return { ...p, summary: proposalSummary(p.preview), createdAt: p.createdAt.toISOString(), expiresAt: p.expiresAt.toISOString(), reviewUrl: proposalReviewUrl(apexBaseUrl(), p.eventId, p.proposalId) }
+    return { ...p, summary: proposalSummary(frenchAnswers("assistantReview"), p.preview), createdAt: p.createdAt.toISOString(), expiresAt: p.expiresAt.toISOString(), reviewUrl: proposalReviewUrl(apexBaseUrl(), p.eventId, p.proposalId) }
   }))
 
   return server

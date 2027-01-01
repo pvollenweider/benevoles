@@ -26,6 +26,7 @@ const linkClass = "font-medium text-blue-700 underline underline-offset-2 hover:
  */
 export default async function NewEventProposalPage({ params }: { params: Promise<{ proposalId: string }> }) {
   const t = await getTranslations("assistantProposal")
+  const tReview = await getTranslations("assistantReview")
   const ctx = await getOrgContext()
   if (!ctx) redirect("/admin/login")
   const { db, organizationId } = ctx
@@ -53,7 +54,7 @@ export default async function NewEventProposalPage({ params }: { params: Promise
   const operations = proposalOperationsSchema.parse(proposal.operations)
   const check = await checkProposal(db, organizationId, null, operations, now)
   const blocked = !check.ok ? check.problems.map((p) => p.message) : sameBaseline(check.baseline, proposal.baseline) ? null : []
-  const review = proposalReview(operations, [], [], {})
+  const review = proposalReview(tReview, operations, [], [], {})
 
   return (
     <ViewTexts views={["assistantProposal"]}>
@@ -64,7 +65,7 @@ export default async function NewEventProposalPage({ params }: { params: Promise
         revision={proposal.revision}
         digest={proposal.digest}
         clientName={proposal.clientName}
-        moment={proposalMoment(proposal.createdAt, orgTimeZone(org))}
+        moment={proposalMoment(tReview, proposal.createdAt, orgTimeZone(org))}
         review={review}
         blocked={blocked}
       />

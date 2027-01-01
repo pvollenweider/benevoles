@@ -3,9 +3,9 @@
 
 /**
  * A sign-up question proposed by an MCP assistant (#1742, lot 5c), read as the question editor
- * reads it. Apart from mcp-change-proposals.ts (node:crypto) so the review page's client component
- * can use it (src/lib/__tests__/client-node-imports.test.ts).
+ * reads it. On the server only.
  */
+import { frenchAnswers } from "@/i18n/answers"
 import { questionSchema, type QuestionInput } from "@/lib/event-questions-schema"
 import type { ProposalOperation } from "@/lib/mcp-change-proposals"
 
@@ -22,6 +22,6 @@ export function parsedQuestion(o: QuestionOperation): { ok: true; question: Ques
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- not question fields
   const { op, ref: _ref, parentRef, ...fields } = o
   const parsed = questionSchema.safeParse({ ...fields, ...(parentRef ? { parentId: questionRefId(parentRef) } : {}) })
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Question invalide." }
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? frenchAnswers("assistantAnswers")("question.invalid") }
   return { ok: true, question: parsed.data }
 }

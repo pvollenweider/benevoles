@@ -49,6 +49,7 @@ import { compareCodeUnits } from "./sort-order"
 import { frenchShiftProblem } from "./shift-problem-answer"
 
 const common = frenchAnswers("commonAnswers")
+const refused = frenchAnswers("assistantAnswers")
 const say = frenchAnswers("planningAnswers")
 const events = frenchAnswers("eventAnswers")
 
@@ -58,12 +59,12 @@ type Db = any
 export const MCP_PROPOSAL_MAX_OPERATIONS = 100
 
 const id = z.string().min(1).max(64)
-const ref = z.string().regex(/^[A-Za-z0-9_-]{1,32}$/, "Une clé locale (ref) : lettres, chiffres, tirets, 32 caractères au plus.")
+const ref = z.string().regex(/^[A-Za-z0-9_-]{1,32}$/, refused("operations.ref"))
 const minimum = z.number().int().min(1).max(1000).nullable()
 const instructions = z.string().max(SHIFT_INSTRUCTIONS_MAX).nullable()
 
 const shiftChanges = z.object({
-  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: refused("shift.label") }).optional(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),
   endTime: clockSchema.optional(),
@@ -74,11 +75,11 @@ const shiftChanges = z.object({
   instructions: instructions.optional(),
 }).strict()
 
-const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Date et heure locales, au format AAAA-MM-JJTHH:MM.")
+const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, refused("event.localTime"))
 
 /** The fields of a new event an assistant may fill (lot 5b): those of the event form, nothing about publication. */
 export const newEventFields = z.object({
-  title: cappedText(EVENT_TITLE_MAX, "title").refine(notBlank, { message: "Le titre est obligatoire." }),
+  title: cappedText(EVENT_TITLE_MAX, "title").refine(notBlank, { message: refused("event.title") }),
   startDate: civilDateSchema,
   endDate: civilDateSchema,
   location: cappedText(EVENT_LOCATION_MAX, "location").optional(),
@@ -99,8 +100,8 @@ export const proposalOperationSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("rename_sector"), sectorId: id, name: z.string() }).strict(),
   z.object({
     op: z.literal("create_shift"),
-    roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: "Le nom du poste est obligatoire." }),
-    label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: "Le libellé du créneau est obligatoire." }),
+    roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: refused("shift.role") }),
+    label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: refused("shift.label") }),
     date: civilDateSchema,
     startTime: clockSchema,
     endTime: clockSchema,
@@ -132,7 +133,7 @@ export const proposalOperationSchema = z.discriminatedUnion("op", [
   }).strict(),
 ])
 
-export const proposalOperationsSchema = z.array(proposalOperationSchema).min(1, "Aucune opération.").max(MCP_PROPOSAL_MAX_OPERATIONS, `${MCP_PROPOSAL_MAX_OPERATIONS} opérations au plus par proposition : découpez-la.`)
+export const proposalOperationsSchema = z.array(proposalOperationSchema).min(1, refused("operations.none")).max(MCP_PROPOSAL_MAX_OPERATIONS, refused("operations.tooMany", { max: MCP_PROPOSAL_MAX_OPERATIONS }))
 
 export type ProposalOperation = z.infer<typeof proposalOperationSchema>
 
@@ -206,20 +207,20 @@ const EDIT_FIELDS = ["label", "date", "startTime", "endTime", "capacity", "minVo
 export async function checkProposal(db: Db, organizationId: string, eventId: string | null, rawOperations: unknown, now: Date): Promise<CheckedProposal> {
   const parsed = proposalOperationsSchema.safeParse(rawOperations)
   if (!parsed.success) {
-    return { ok: false, problems: parsed.error.issues.slice(0, 20).map((i) => ({ index: typeof i.path[0] === "number" ? i.path[0] : null, message: `${i.path.slice(1).join(".") || "opération"} : ${i.message}` })) }
+    return { ok: false, problems: parsed.error.issues.slice(0, 20).map((i) => ({ index: typeof i.path[0] === "number" ? i.path[0] : null, message: refused("operations.problem", { field: i.path.slice(1).join(".") || refused("operations.operation"), message: i.message }) })) }
   }
   const operations = parsed.data
   if (eventId === null) return checkNewEvent(db, organizationId, operations, now)
   const misplaced = operations.findIndex((o) => o.op === "create_event")
-  if (misplaced >= 0) return { ok: false, problems: [{ index: misplaced, message: "create_event crée un nouvel événement : utilisez propose_new_event, sans eventId." }] }
+  if (misplaced >= 0) return { ok: false, problems: [{ index: misplaced, message: refused("event.separate") }] }
 
   const event = await db.event.findFirst({
     where: { id: eventId, organizationId },
     select: { id: true, startDate: true, endDate: true, personalDataAnonymizedAt: true, sectorsAdoptedAt: true, sectorsEnabled: true, organization: { select: { timeZone: true } } },
   })
-  if (!event) return { ok: false, problems: [{ index: null, message: "Événement introuvable dans votre organisation." }] }
-  if (event.personalDataAnonymizedAt) return { ok: false, problems: [{ index: null, message: "Cet événement est anonymisé : il ne peut plus changer." }] }
-  if (dayOf(event.endDate) < civilToday(now, orgTimeZone(event.organization))) return { ok: false, problems: [{ index: null, message: "Cet événement est terminé : il ne peut plus changer." }] }
+  if (!event) return { ok: false, problems: [{ index: null, message: refused("event.notFound") }] }
+  if (event.personalDataAnonymizedAt) return { ok: false, problems: [{ index: null, message: refused("event.anonymised") }] }
+  if (dayOf(event.endDate) < civilToday(now, orgTimeZone(event.organization))) return { ok: false, problems: [{ index: null, message: refused("event.over") }] }
 
   const sectors: { id: string; name: string; archivedAt: Date | null }[] = await db.sector.findMany({ where: { eventId }, select: { id: true, name: true, archivedAt: true } })
   const shiftIds = [...new Set(operations.flatMap((o) => (o.op === "update_shift" ? [o.shiftId] : [])))]
@@ -266,22 +267,22 @@ type QuestionCandidate = { id: string; label: string; type: string; options: str
  */
 async function checkNewEvent(db: Db, organizationId: string, operations: ProposalOperation[], now: Date): Promise<CheckedProposal> {
   const first = operations[0]
-  if (first.op !== "create_event") return { ok: false, problems: [{ index: 0, message: "La première opération crée l'événement : create_event." }] }
+  if (first.op !== "create_event") return { ok: false, problems: [{ index: 0, message: refused("event.first") }] }
   const problems: ProposalProblem[] = []
   operations.forEach((o, index) => {
     if (index === 0) return
-    if (o.op === "create_event") problems.push({ index, message: "Un seul create_event par proposition." })
-    else if (o.op === "update_shift" || o.op === "rename_sector") problems.push({ index, message: "Un nouvel événement n'a encore ni créneau ni secteur à modifier : créez-les (create_shift, create_sector)." })
-    else if (o.op === "create_shift" && o.sectorId) problems.push({ index, message: "Un nouvel événement n'a pas encore de secteur : créez-le avec create_sector et nommez-le par sectorRef." })
+    if (o.op === "create_event") problems.push({ index, message: refused("event.once") })
+    else if (o.op === "update_shift" || o.op === "rename_sector") problems.push({ index, message: refused("event.nothingToEdit") })
+    else if (o.op === "create_shift" && o.sectorId) problems.push({ index, message: refused("event.noSectorYet") })
   })
   if (problems.length > 0) return { ok: false, problems }
 
   const org: { timeZone: string | null } | null = await db.organization.findUnique({ where: { id: organizationId }, select: { timeZone: true } })
-  if (!org) return { ok: false, problems: [{ index: null, message: "Organisation introuvable." }] }
+  if (!org) return { ok: false, problems: [{ index: null, message: refused("event.noOrganisation") }] }
   const zone = orgTimeZone(org)
   const fail = (message: string): CheckedProposal => ({ ok: false, problems: [{ index: 0, message }] })
   if (!isOrderedPeriod(first.startDate, first.endDate)) return fail(common("date.order"))
-  if (first.endDate < civilToday(now, zone)) return fail("Ces dates sont passées : un nouvel événement se termine aujourd'hui ou plus tard.")
+  if (first.endDate < civilToday(now, zone)) return fail(refused("event.past"))
   const slugged = eventSlugFromTitle(first.title)
   if ("error" in slugged) return fail(slugged.error)
   const toInstant = (v: string | undefined) => (v ? localInputToUtc(v, zone, localDateTimeToUtc) : null)
@@ -316,15 +317,15 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
 
   operations.forEach((o, index) => {
     const fail = (message: string) => problems.push({ index, message })
-    if (o.op === "create_event") return fail("create_event vient en premier, une seule fois.")
+    if (o.op === "create_event") return fail(refused("event.firstOnce"))
     if (o.op === "create_question") {
-      if (o.parentId && o.parentRef) return fail("Une question existante (parentId) ou créée ici (parentRef), pas les deux.")
-      if (o.ref && questionRefs.has(o.ref)) return fail(`La clé locale « ${o.ref} » est déjà utilisée dans cette proposition.`)
-      if (o.parentRef && !questionRefs.has(o.parentRef)) return fail(`La clé locale « ${o.parentRef} » doit être créée par une opération create_question placée avant.`)
+      if (o.parentId && o.parentRef) return fail(refused("question.oneParent"))
+      if (o.ref && questionRefs.has(o.ref)) return fail(refused("operations.refTaken", { ref: o.ref }))
+      if (o.parentRef && !questionRefs.has(o.parentRef)) return fail(refused("question.parentBefore", { ref: o.parentRef }))
       const parsed = parsedQuestion(o)
       if (!parsed.ok) return fail(parsed.message)
       const q = parsed.question
-      if (candidates.length >= QUESTION_LIMIT) return fail(`${QUESTION_LIMIT} questions au plus par événement${ctx.questions.length ? ` (il en a déjà ${ctx.questions.length})` : ""}.`)
+      if (candidates.length >= QUESTION_LIMIT) return fail(ctx.questions.length ? refused("question.limitWithOthers", { max: QUESTION_LIMIT, count: ctx.questions.length }) : refused("question.limit", { max: QUESTION_LIMIT }))
       const roleProblem = questionRoleProblem(q.roleName, roles)
       if (roleProblem) return fail(refusalBody(roleProblem).error)
       if (!q.parentId && q.displayScope) {
@@ -342,22 +343,22 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     }
     if (o.op === "create_sector" || o.op === "rename_sector") {
       const name = sectorName(o.name)
-      if (!name) return fail(`Le nom du secteur est obligatoire, ${SECTOR_NAME_MAX} caractères au plus.`)
+      if (!name) return fail(refused("sector.name", { max: SECTOR_NAME_MAX }))
       if (o.op === "create_sector") {
-        if (!sectorsUsable) return fail("Les secteurs ne sont pas activés pour cet événement : l'organisateur les active d'abord dans les paramètres de l'événement.")
-        if (refs.has(o.ref)) return fail(`La clé locale « ${o.ref} » est déjà utilisée dans cette proposition.`)
-        if (sectorNameTaken(names, name)) return fail(`Un secteur s'appelle déjà « ${name} » dans cet événement.`)
+        if (!sectorsUsable) return fail(refused("sector.off"))
+        if (refs.has(o.ref)) return fail(refused("operations.refTaken", { ref: o.ref }))
+        if (sectorNameTaken(names, name)) return fail(refused("sector.nameTaken", { name }))
         refs.add(o.ref)
         names.push({ id: `ref:${o.ref}`, name, archivedAt: null, displayOrder: 0 })
         preview.sectorsCreated++
         return
       }
       const sector = sectors.find((s) => s.id === o.sectorId)
-      if (!sector) return fail("Secteur introuvable dans cet événement (voir list_sectors).")
-      if (sector.archivedAt) return fail("Ce secteur est archivé : l'organisateur le rétablit d'abord.")
-      if (baseline.sectors[sector.id]) return fail("Ce secteur est déjà renommé dans cette proposition.")
+      if (!sector) return fail(refused("sector.notFound"))
+      if (sector.archivedAt) return fail(refused("sector.archivedRestore"))
+      if (baseline.sectors[sector.id]) return fail(refused("sector.renamedTwice"))
       const others = names.filter((n) => n.id !== sector.id)
-      if (sectorNameTaken(others, name)) return fail(`Un secteur s'appelle déjà « ${name} » dans cet événement.`)
+      if (sectorNameTaken(others, name)) return fail(refused("sector.nameTaken", { name }))
       baseline.sectors[sector.id] = { name: sector.name, archived: false }
       const own = names.find((n) => n.id === sector.id)
       if (own) own.name = name
@@ -370,12 +371,12 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
       if (!isDayInPeriod(o.date, event.startDate, event.endDate)) return fail(say("shift.outsideEvent"))
       const min = minVolunteersProblem(o.minVolunteers ?? null, o.capacity)
       if (min) return fail(frenchShiftProblem(min))
-      if (o.sectorId && o.sectorRef) return fail("Un secteur existant (sectorId) ou créé ici (sectorRef), pas les deux.")
-      if (o.sectorRef && !refs.has(o.sectorRef)) return fail(`La clé locale « ${o.sectorRef} » doit être créée par une opération create_sector placée avant.`)
+      if (o.sectorId && o.sectorRef) return fail(refused("sector.oneSector"))
+      if (o.sectorRef && !refs.has(o.sectorRef)) return fail(refused("sector.before", { ref: o.sectorRef }))
       if (o.sectorId) {
         const sector = sectors.find((s) => s.id === o.sectorId)
-        if (!sector) return fail("Secteur introuvable dans cet événement (voir list_sectors).")
-        if (sector.archivedAt) return fail("Ce secteur est archivé.")
+        if (!sector) return fail(refused("sector.notFound"))
+        if (sector.archivedAt) return fail(refused("sector.archived"))
       }
       const key = posteKey(o.roleName)
       const exists = live.some((s) => posteKey(s.roleName) === key)
@@ -383,7 +384,7 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
       baseline.postes[key] = { sectorId: posteSector, exists }
       // A poste keeps its sector (#1147): a new shift of an existing poste cannot move it.
       if (exists && (o.sectorRef || (o.sectorId && o.sectorId !== posteSector))) {
-        return fail(`Le poste « ${o.roleName} » existe déjà dans un autre secteur : un nouveau créneau de ce poste reste dans son secteur. Omettez le secteur.`)
+        return fail(refused("sector.ofPoste", { role: o.roleName }))
       }
       preview.shiftsCreated++
       return
@@ -391,12 +392,12 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
 
     // update_shift
     const shift = byId.get(o.shiftId)
-    if (!shift) return fail("Créneau introuvable dans cet événement (voir list_shifts).")
-    if (seenShifts.has(o.shiftId)) return fail("Ce créneau est déjà modifié par une autre opération de cette proposition.")
+    if (!shift) return fail(refused("shift.notFound"))
+    if (seenShifts.has(o.shiftId)) return fail(refused("shift.editedTwice"))
     seenShifts.add(o.shiftId)
-    if (shift.status === "cancelled") return fail("Ce créneau est annulé.")
+    if (shift.status === "cancelled") return fail(refused("shift.cancelled"))
     const set = o.set
-    if (Object.keys(set).length === 0) return fail("Rien à modifier sur ce créneau.")
+    if (Object.keys(set).length === 0) return fail(refused("shift.nothing"))
     const date = set.date ?? dayOf(shift.date as Date)
     const start = set.startTime ?? (shift.startTime as string)
     const end = set.endTime ?? (shift.endTime as string)
@@ -406,7 +407,7 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     if (start === end) return fail(say("shift.sameTime"))
     const min = minVolunteersProblem(set.minVolunteers !== undefined ? set.minVolunteers : (shift.minVolunteers as number | null), capacity)
     if (min) return fail(frenchShiftProblem(min))
-    if (capacity < people) return fail(`${people} personne${people > 1 ? "s tiennent" : " tient"} déjà ce créneau : les places ne peuvent pas descendre sous ce nombre.`)
+    if (capacity < people) return fail(refused("shift.held", { count: people }))
     const fields: Record<string, unknown> = {}
     for (const f of EDIT_FIELDS) if (set[f] !== undefined) fields[f] = f === "date" ? dayOf(shift.date as Date) : (shift[f] ?? null)
     // Day and hours always recorded, so an edit of the label alone still notices moved hours.

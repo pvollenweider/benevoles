@@ -86,5 +86,17 @@
   },
   "none": "aucun",
   "pageTitle": "Changements proposés",
-  "pageTitleNewEvent": "Proposition d'événement"
+  "pageTitleNewEvent": "Proposition d'événement",
+  "done": {
+    "created": "{count, plural, one {{count} créneau ajouté} other {{count} créneaux ajoutés}}",
+    "edited": "{count, plural, one {{count} créneau modifié} other {{count} créneaux modifiés}}",
+    "sectors": "{count, plural, one {{count} secteur créé} other {{count} secteurs créés}}",
+    "sectorsChanged": "{count, plural, one {{count} secteur créé ou renommé} other {{count} secteurs créés ou renommés}}",
+    "questions": "{count, plural, one {{count} question d'inscription ajoutée} other {{count} questions d'inscription ajoutées}}",
+    "changes": "Changements appliqués : {changes}.",
+    "nothing": "Changements appliqués : rien à changer.",
+    "mails": "{count, plural, one {{count} email part} other {{count} emails partent}} vers les personnes dont l'horaire change.",
+    "event": "Événement créé en brouillon. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt.",
+    "eventWith": "Événement créé en brouillon : {changes}. Il n'est pas publié : relisez-le, puis publiez-le quand il est prêt."
+  }
 }
