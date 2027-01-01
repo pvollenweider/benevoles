@@ -34,7 +34,7 @@ test("disabling an org blocks public access; deletion requires disabled + typed 
   await page.goto("/super-admin/organizations")
   const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: slug, exact: true }) })
   await expect(row).toContainText("Aucun événement")
-  await expect(row).toContainText(/Lien d'activation valable jusqu'au \d{1,2} \S+/)
+  await expect(row).toContainText(/Lien d'activation valable jusqu'au (?:1er|\d{1,2}) \S+/)
 
   // Public page reachable while active.
   const beforeRes = await page.request.get(`/api/public/${slug}?org=${orgSlug}`)
