@@ -30,7 +30,7 @@
   "replays": {
     "none": "Nothing to replay for now: no shift or sign-up has several entries in the log.",
     "choose": "Choose an item to replay step by step:",
-    "entries": "{count} entries",
+    "entries": "{count, plural, one {# entry} other {# entries}}",
     "change": "Change item",
     "noHistory": "No history for this item.",
     "steps": "{element} · {count} {count, plural, one {step} other {steps}}",

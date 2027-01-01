@@ -158,7 +158,7 @@
   "word": {
     "title": "Volunteers or members",
     "legend": "What to call the people who sign up",
-    "hint": "This word appears on the pages they see and in their emails. Your own screens, the PDFs and the certificate of hours keep “volunteer”, and the volunteer agreement keeps its name.",
+    "hint": "This word appears on the pages they see and in their emails. Your own screens, the PDFs and the volunteering certificate keep “volunteer”, and the volunteer agreement keeps its name.",
     "choices": {
       "benevole": {
         "label": "Volunteer (default)",

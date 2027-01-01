@@ -197,6 +197,12 @@ export function resolveCharterText(organizationCharter: string | null | undefine
   return saved && !saved.legacy ? buildVolunteerCharter(saved, locale) : organizationCharter
 }
 
+/** Whether `resolveCharterText` writes this text in the reader's language. */
+export function isDefaultCharter(organizationCharter: string | null | undefined): boolean {
+  const saved = organizationCharter == null ? null : matchDefaultCharter(organizationCharter)
+  return organizationCharter == null || (!!saved && !saved.legacy)
+}
+
 /** The current text in every language a volunteer may have read it in: each has its own hash. */
 export const charterTextsInUse = (organizationCharter: string | null | undefined, hasOrgInsurance: boolean): string[] =>
   [...new Set(WRITTEN_IN.map((locale) => resolveCharterText(organizationCharter, hasOrgInsurance, locale)))]

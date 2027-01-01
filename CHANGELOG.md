@@ -77,6 +77,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Effacement des anciens événements** (#1981) : l'email d'annonce cite la page « Documents » par son nom actuel, pour télécharger les données avant leur effacement.
 - **Dates** : le premier jour du mois s'écrit « 1er juin », plus « 1 juin », sur les pages, dans les emails et dans les documents à imprimer.
 - **Accords et formulations** : la duplication écrit « décalées de -7 jours », l'archivage d'un secteur accorde sa phrase avec le nombre de postes, et le refus de modifier une question cite « les postes » quand plusieurs en dépendent. La note d'un calendrier téléchargé par un bénévole le tutoie, comme le reste de ses pages.
 - **Limite de créneaux pour une « Activité »** (#2049) : quand une demande d'inscription dépasse la limite par personne, l'email parle de « l'activité « Yoga » », et non plus du « poste ». Rien ne change pour le bénévolat.

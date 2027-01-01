@@ -2,7 +2,7 @@
   "assistantsBeta": "AI assistants are in beta: join the beta in Settings to turn them on.",
   "templateLimit": "{max} templates at most: delete one before creating another.",
   "templateNotFound": "Template not found",
-  "emailRetry": "This email cannot be sent again: it was not found, has not failed, or was replaced by a more recent sending of the same email.",
+  "emailRetry": "This email cannot be sent again: it was not found, has not failed, or the same email has been sent again since.",
   "testEmail": {
     "noAddress": "Your account has no email address.",
     "tooMany": "Five test emails per hour at most. Try again later.",

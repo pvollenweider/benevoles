@@ -11,15 +11,15 @@
   "deleted": "{name} deleted.",
   "deactivate": {
     "failed": "The member could not be deactivated. Try again.",
-    "stopped": "The deactivation stopped after {count} {count, plural, one {member} other {members}}. {message} The list will refresh.",
-    "stoppedOffline": "The deactivation stopped after {count} {count, plural, one {member} other {members}}. Could not connect: the list will refresh."
+    "stopped": "The deactivation stopped: {count, plural, one {# member was deactivated} other {# members were deactivated}}. {message} The list will refresh.",
+    "stoppedOffline": "The deactivation stopped: {count, plural, one {# member was deactivated} other {# members were deactivated}}. Could not connect: the list will refresh."
   },
   "deactivated": "{name} deactivated.",
   "offline": "Could not connect: nothing changed. Try again.",
   "delete": {
     "failed": "The member could not be deleted. Try again.",
-    "stopped": "The deletion stopped after {count} {count, plural, one {member} other {members}}. {message} The list will refresh.",
-    "stoppedOffline": "The deletion stopped after {count} {count, plural, one {member} other {members}}. Could not connect: the list will refresh."
+    "stopped": "The deletion stopped: {count, plural, one {# member was deleted} other {# members were deleted}}. {message} The list will refresh.",
+    "stoppedOffline": "The deletion stopped: {count, plural, one {# member was deleted} other {# members were deleted}}. Could not connect: the list will refresh."
   },
   "title": "Members",
   "count": "{count} {count, plural, one {member} other {members}}",

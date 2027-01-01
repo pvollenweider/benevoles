@@ -24,8 +24,8 @@
     }
   },
   "targeted": {
-    "shiftsFor": "Your sessions concerned, for {eventTitle}:",
-    "shifts": "Your sessions concerned:",
+    "shiftsFor": "This is about your sessions for {eventTitle}:",
+    "shifts": "This is about your sessions:",
     "choose": "Choose your sessions: {url}",
     "chooseButton": "Choose my sessions"
   }

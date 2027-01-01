@@ -86,8 +86,8 @@
   },
   "targeted": {
     "sentBy": "Message sent by <strong>{organizationName}</strong> about <strong>{eventTitle}</strong>.",
-    "shiftsFor": "Your shifts concerned, for {eventTitle}:",
-    "shifts": "Your shifts concerned:",
+    "shiftsFor": "This is about your shifts for {eventTitle}:",
+    "shifts": "This is about your shifts:",
     "manage": "Manage your sign-ups:",
     "choose": "Choose your shifts: {url}",
     "chooseButton": "Choose my shifts",

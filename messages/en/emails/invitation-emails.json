@@ -8,7 +8,7 @@
     "guideText": "How to sign up, step by step:",
     "declineText": "Can't take part this time? Say that I'm not available:",
     "declineHtml": "Can't take part this time? <link>Say that I'm not available</link>.",
-    "bye": "A big thank you in advance, lots of love and see you very soon!",
+    "bye": "A big thank you in advance, take care and see you very soon!",
     "team": "The {organizationName} team",
     "preheader": "{organizationName} invites you to join {word, select, membre {the team} other {the volunteer team}}: sign up in one click."
   },

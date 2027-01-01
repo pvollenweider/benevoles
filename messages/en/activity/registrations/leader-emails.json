@@ -10,7 +10,7 @@
     "sector": "<strong>{name}</strong> has just signed up for <named>{shift}</named> ({when}), an activity in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>."
   },
   "withdrawal": {
-    "sector": "<strong>{name}</strong> has cancelled <named>{shift}</named> ({when}), an activity in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>."
+    "sector": "<strong>{name}</strong> has withdrawn from <named>{shift}</named> ({when}), an activity in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>."
   },
   "withdrawals": {
     "intro": "<strong>{count} cancellations</strong> on the sessions you are in charge of for <strong>{event}</strong>:"

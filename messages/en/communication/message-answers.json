@@ -28,7 +28,7 @@
     "mode": "Say whether to keep the usual reminder times or set the event's own.",
     "nobody": "No volunteer signed up",
     "justSent": "This reminder was already started less than 5 minutes ago. It is not sent again, so that nobody receives it twice.",
-    "stillSending": "The previous reminder has not fully left yet: some of its emails are waiting their turn. It is not sent again, so that nobody receives it twice. You can start another one once these emails have left."
+    "stillSending": "The previous reminder is still being sent: some of its emails are waiting their turn. It is not sent again, so that nobody receives it twice. You can send another one once these emails have gone."
   },
   "call": {
     "off": "Calls for replacements are not turned on for this event.",

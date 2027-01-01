@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
 import { cookies, headers } from "next/headers"
-import { getLocale } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { LANGUAGES_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
 import { offersLanguageLine } from "@/i18n/language-choice"
 import { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
@@ -34,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Set by the proxy for every page (src/proxy.ts); French only where it did not run.
   const offered = (h.get(LANGUAGES_HEADER) ?? current).split(",")
   const offer = offersLanguageLine(offered, (await cookies()).get(LOCALE_COOKIE)?.value, h.get("accept-language"))
+  const changed = (await getTranslations("footer"))("languageChanged")
   return (
     <html lang={current} className="h-full" suppressHydrationWarning>
       <head>
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-full flex flex-col bg-gray-50 text-gray-900">
         {/* The footer site for the client pages (#1796): the browser cannot read the server's environment. */}
         <LanguagesProvider value={{ current, offered }}>
-          {offer && <LanguageOffer />}
+          <LanguageOffer shown={offer} changed={changed} />
           <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
         </LanguagesProvider>
       </body>

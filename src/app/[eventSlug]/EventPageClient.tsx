@@ -9,7 +9,9 @@ import { registrantWordOf } from "@/lib/registrant-word"
 import { teamNameOf } from "@/lib/team-name"
 import { hasShortShift, shiftDetailsById } from "@/lib/shift-details"
 import type { PublicSector } from "@/lib/sectors"
-import { useMessages, useTranslations } from "next-intl"
+import French from "@/i18n/French"
+import { frenchLang } from "@/i18n/locales"
+import { useLocale, useMessages, useTranslations } from "next-intl"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react"
 import { registrationState } from "@/lib/registration-window"
 import { eventAccent } from "@/lib/event-accent"
@@ -74,7 +76,7 @@ import { useMediaQuery } from "@/lib/use-media-query"
 import { heldKinds } from "@/lib/public-timeline"
 import PublicFooter, { type FooterSite } from "@/components/PublicFooter"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
-import { isVolunteerConventionAsked, resolveCharterText } from "@/lib/volunteer-charter"
+import { isVolunteerConventionAsked, isDefaultCharter, resolveCharterText } from "@/lib/volunteer-charter"
 import {
   ROSTER_NOTICE_VERSION, ROSTER_QUERY_PARAM, eventPageRosterViewer, signupRosterBox, type RosterVisibility, type ShiftRosterEntry,
 } from "@/lib/shift-roster"
@@ -235,6 +237,8 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   /** The footer's links to the site's pages and its name, from the server (src/lib/urls.ts, `orgPageFooterSite`). */
   footerSite?: FooterSite
 }) {
+  const locale = useLocale()
+  const ownLang = frenchLang(locale)
   const t = useTranslations("eventPage")
   const tCommon = useTranslations("common")
   const tSchedule = useTranslations("eventSchedule")
@@ -548,6 +552,25 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
   // Counts the refused sends: the message is a new element each time, so the same one is announced
   // again even when focus is already on the field (Enter pressed in it).
   const [refusals, setRefusals] = useState(0)
+  // The page just changed language: what was said in the other one goes, rather than stay as it was.
+  // The next send checks the form again and says it in the new language.
+  const [saidIn, setSaidIn] = useState(locale)
+  if (saidIn !== locale) {
+    setSaidIn(locale)
+    setError(null)
+    setFailure(null)
+    setNativeError(null)
+    setRefusedField(null)
+    setInvalidFields(new Set())
+    setInvalidCheckbox(null)
+    setQuestionErrors(new Map())
+    setAnswerShiftErrors(new Map())
+    setWithdrawError(null)
+    setLimitNotice("")
+    setActionNotice("")
+    setGroupNote("")
+    setMonthNote("")
+  }
   const fieldChanged = (id: string) => {
     setNativeError((n) => (n?.field === id ? null : n))
     setRefusedField((f) => (f === id ? null : f))
@@ -1160,15 +1183,15 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           {event.organizationLogo ? (
             <div className="flex items-center gap-2 mt-2">
               <OrgLogoImage logo={event.organizationLogo} organizationName={event.organizationName} nameShownBeside maxWidth={120} maxHeight={40} />
-              <p className={`min-w-0 break-words text-xs font-medium ${accent ? accent.soft : "text-gray-500"}`}>{event.organizationName}</p>
+              <p className={`min-w-0 break-words text-xs font-medium ${accent ? accent.soft : "text-gray-500"}`} lang={ownLang}>{event.organizationName}</p>
             </div>
           ) : (
-            <p className={`wrap-anywhere text-xs font-medium mt-2 ${accent ? accent.soft : "text-gray-500"}`}>{event.organizationName}</p>
+            <p className={`wrap-anywhere text-xs font-medium mt-2 ${accent ? accent.soft : "text-gray-500"}`} lang={ownLang}>{event.organizationName}</p>
           )}
-          <h1 id="event-title" ref={titleRef} tabIndex={-1} className={`text-xl font-bold focus:outline-none ${accent ? "" : "text-gray-900"}`}>{event.title}</h1>
+          <h1 id="event-title" ref={titleRef} tabIndex={-1} className={`text-xl font-bold focus:outline-none ${accent ? "" : "text-gray-900"}`} lang={ownLang}>{event.title}</h1>
           {(event.location || coordinatesOf(event)) && (
             <p className={`text-sm ${accent ? accent.soft : "text-gray-500"}`}>
-              <span aria-hidden="true">📍 </span>{event.location || t("header.meetingPoint")}
+              <span aria-hidden="true">📍 </span>{event.location ? <French locale={locale}>{event.location}</French> : t("header.meetingPoint")}
               {coordinatesOf(event) && (
                 <>
                   {" "}
@@ -1196,7 +1219,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           <p id="reserved-roles-msg" className="text-sm text-gray-700">{t("reservedRoles", { reserved: tSchedule("word.reserved") })}</p>
         )}
         {event.publicInstructions && (
-          <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
+          <div lang={ownLang} className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
             {event.publicInstructions}
           </div>
         )}
@@ -1217,7 +1240,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 {...(embed ? { target: "_blank", rel: "noopener" } : {})}
                 className="text-sm text-blue-600 border border-blue-200 px-3 py-1.5 rounded-full hover:bg-blue-50 transition-colors"
               >
-                {p.title}
+                <French locale={locale}>{p.title}</French>
                 {embed && <>{" "}<span className="sr-only">{t("newTab")}</span></>}
               </Link>
             ))}
@@ -1480,17 +1503,17 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                 <div className="sticky top-6 space-y-4">
                   {/* Event info card */}
                   <div className="bg-white rounded-2xl border border-gray-200 p-5">
-                    <p className="wrap-anywhere text-xs text-gray-500 font-semibold mb-1">{event.organizationName}</p>
-                    <p className="text-sm font-bold text-gray-900">{event.title}</p>
+                    <p className="wrap-anywhere text-xs text-gray-500 font-semibold mb-1" lang={ownLang}>{event.organizationName}</p>
+                    <p lang={ownLang} className="text-sm font-bold text-gray-900">{event.title}</p>
                     {event.description && (
-                      <p className="text-sm text-gray-500 mt-2 leading-relaxed line-clamp-4">{event.description}</p>
+                      <p lang={ownLang} className="text-sm text-gray-500 mt-2 leading-relaxed line-clamp-4">{event.description}</p>
                     )}
                     <div className="mt-3 pt-3 border-t border-gray-100 space-y-1.5 text-xs text-gray-500">
                       <div>
                         <span aria-hidden="true">📅 </span>{formatCalendarDay(event.startDate)}
                         {event.startDate !== event.endDate && ` – ${formatCalendarDay(event.endDate)}`}
                       </div>
-                      {event.location && <div><span aria-hidden="true">📍 </span>{event.location}</div>}
+                      {event.location && <div lang={ownLang}><span aria-hidden="true">📍 </span>{event.location}</div>}
                     </div>
                   </div>
 
@@ -1590,9 +1613,9 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
                   eventOverlapsAllowed={event.overlapsAllowed}
                 />
                 <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
-                  <p className="wrap-anywhere text-[11px] text-gray-500 font-medium">{event.organizationName}</p>
-                  <p className="text-sm font-semibold text-gray-800 mt-0.5">{event.title}</p>
-                  {event.location && <p className="text-xs text-gray-500 mt-1"><span aria-hidden="true">📍 </span>{event.location}</p>}
+                  <p className="wrap-anywhere text-[11px] text-gray-500 font-medium" lang={ownLang}>{event.organizationName}</p>
+                  <p lang={ownLang} className="text-sm font-semibold text-gray-800 mt-0.5">{event.title}</p>
+                  {event.location && <p lang={ownLang} className="text-xs text-gray-500 mt-1"><span aria-hidden="true">📍 </span>{event.location}</p>}
                 </div>
               </div>
             </div>
@@ -1883,7 +1906,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
           closeOnBackdrop={false}
           panelClassName="max-w-lg"
         >
-          <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+          <div lang={isDefaultCharter(event.volunteerCharter) ? undefined : ownLang} className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
             {resolveCharterText(event.volunteerCharter, event.hasOrgInsurance)}
           </div>
           <div className="pt-4 mt-4 border-t border-gray-100">

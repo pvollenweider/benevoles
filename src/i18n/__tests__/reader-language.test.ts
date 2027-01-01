@@ -167,6 +167,10 @@ describe("the language of a page, chosen by the proxy", () => {
     // Their account says nothing of the pages they open as a volunteer.
     expect(ask({ acceptLanguage: "fr-CH", user: { role: "organizer", organizationId: "org-a", language: "en" } })).toEqual({ ...both, language: "fr" })
   })
+  it("offers no change in another site's frame, where the browser would not keep it", () => {
+    offer()
+    expect(ask({ framed: true })).toEqual({ language: "en", languages: ["en"] })
+  })
   it("is French on the public site and for the operator", () => {
     offer()
     expect(ask({ pathname: "/doc/admin", orgSlug: null })).toEqual(french)

@@ -18,7 +18,7 @@
     "subject": "2 days to go — see you soon! {eventTitle}",
     "lead": "Only 2 days to go until <strong>{eventTitle}</strong>, we're looking forward to seeing you!",
     "shifts": "Your shifts on <strong>{date}</strong>:",
-    "bye": "Lots of love and see you very soon!"
+    "bye": "Take care and see you very soon!"
   },
   "tomorrow": {
     "subject": "Tomorrow is the big day — {eventTitle}!",
@@ -57,7 +57,7 @@
   "manual": {
     "subject": "Reminder — {eventTitle}",
     "shifts": "Your shifts for <strong>{eventTitle}</strong>:",
-    "bye": "A huge T H A N K  Y O U, lots of love and see you very soon!",
+    "bye": "A huge T H A N K  Y O U, take care and see you very soon!",
     "from": "Message sent by {organizationName} about {eventTitle}."
   }
 }

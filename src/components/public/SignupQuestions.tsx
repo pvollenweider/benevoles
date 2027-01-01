@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { Fragment } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import French from "@/i18n/French"
 import { NO, TEXT_ANSWER_MAX, YES, numberBounds, visibleQuestions, type Question } from "@/lib/event-questions"
 import RequiredMark from "@/components/RequiredMark"
 
@@ -30,6 +31,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
    */
   clearable?: boolean
 }) {
+  const locale = useLocale()
   const t = useTranslations("signupFields")
   if (questions.length === 0) return null
   // The « * » is decorative (#1003): a text field and a radio group say « obligatoire » through
@@ -68,7 +70,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
         if (q.type === "text") {
           return (
             <div key={q.id}>
-              <label htmlFor={fieldId} className="block text-sm font-medium text-gray-700 mb-1">{q.label}{star(q)}{optional(q)}</label>
+              <label htmlFor={fieldId} className="block text-sm font-medium text-gray-700 mb-1"><French locale={locale}>{q.label}</French>{star(q)}{optional(q)}</label>
               <input id={fieldId} type="text" maxLength={TEXT_ANSWER_MAX} required={q.required} value={(answers[q.id] as string) ?? ""} onChange={(e) => onChange(q.id, e.target.value)} {...aria} className={`w-full border rounded-xl px-3 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 ${bad ? "border-red-600" : "border-gray-500"}`} />
               {errorLine}
             </div>
@@ -81,7 +83,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
           const hintId = `${fieldId}-hint`
           return (
             <div key={q.id}>
-              <label htmlFor={fieldId} className="block text-sm font-medium text-gray-700 mb-1">{q.label}{star(q)}{optional(q)}</label>
+              <label htmlFor={fieldId} className="block text-sm font-medium text-gray-700 mb-1"><French locale={locale}>{q.label}</French>{star(q)}{optional(q)}</label>
               <input
                 id={fieldId}
                 type="text"
@@ -106,7 +108,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
         const current = answers[q.id]
         return (
           <fieldset key={q.id} className={bad ? "rounded-xl border border-red-600 p-2" : ""}>
-            <legend className="block text-sm font-medium text-gray-700 mb-1">{q.label}{star(q)}{optional(q)}{multiple && <>{" "}<span className="text-gray-500 font-normal">{t(q.required ? "oneOrMore" : "several")}</span></>}</legend>
+            <legend className="block text-sm font-medium text-gray-700 mb-1"><French locale={locale}>{q.label}</French>{star(q)}{optional(q)}{multiple && <>{" "}<span className="text-gray-500 font-normal">{t(q.required ? "oneOrMore" : "several")}</span></>}</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
               {[...choices, ...(withNone ? [""] : [])].map((c, i) => {
                 const checked = multiple ? Array.isArray(current) && current.includes(c) : c === "" ? !current : current === c
@@ -127,7 +129,7 @@ export default function SignupQuestions({ questions, answers, onChange, errors, 
                       }}
                       className="h-4 w-4 border-gray-500 text-blue-600"
                     />
-                    {c === "" ? t("noAnswer") : q.type === "yesno" ? t(c === YES ? "yes" : "no") : c}
+                    {c === "" ? t("noAnswer") : q.type === "yesno" ? t(c === YES ? "yes" : "no") : <French locale={locale}>{c}</French>}
                   </label>
                 )
               })}

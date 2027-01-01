@@ -154,7 +154,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const setupTokenExpiresAt = setupToken ? new Date(now.getTime() + SETUP_TOKEN_MS) : null
   const organizationName = event.organization?.name ?? org.name
   const inviteUrl = setupToken ? `${apexBaseUrl()}/admin/accept-invite?token=${setupToken}` : null
-  const inviterName = guard.session.user?.name?.trim() || say("frontDesk.inviter")
+  const inviterName = guard.session.user?.name?.trim() || null
 
   const payload = (adminName: string, adminId: string) => ({
     kind: "front_desk_invite" as const,

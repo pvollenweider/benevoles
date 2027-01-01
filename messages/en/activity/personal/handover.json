@@ -4,7 +4,7 @@
     "applied": "All done: the session is yours"
   },
   "state": {
-    "applied": "Every date of the session is yours. Your personal link, to see and manage your sign-ups, is in the email we sent you. No email? Look in your spam folder.",
+    "applied": "Every date is yours now. Your personal link, to see and manage your sign-ups, is in the email we sent you. No email? Look in your spam folder.",
     "gone": "It may have been withdrawn, turned down or already accepted, or the time to answer is over. If you were expecting this session, reply to the email you got or write to the person who offered it to you."
   },
   "offer": {
@@ -14,7 +14,7 @@
     "intro": "This information is asked for every sign-up for this session. All the fields are required, except those marked “optional”."
   },
   "outcome": {
-    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and no more dates will be added for {name}. The following dates of the session will be added for you."
+    "dates": "{count, plural, =1 {The date becomes} other {The # dates become}} yours, and no more dates will be added for {name}. The following dates will be added for you."
   },
   "profile": {
     "birthDate": "Enter your date of birth: this session has a minimum age."

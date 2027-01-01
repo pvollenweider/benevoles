@@ -25,7 +25,7 @@
     "poste": "Activity",
     "incomplete": "Sessions that stayed incomplete ({count})",
     "belowMinimum": "Of which <strong>{count}</strong> below {count, plural, one {its} other {their}} minimum, the number of people a session needs to run.",
-    "endedEarly": "{count} {count, plural, one {session left before the end is not counted} other {sessions left before the end are not counted}} in the certified hours.",
+    "endedEarly": "{count, plural, one {# person who left before the end is not counted} other {# people who left before the end are not counted}} in the certified hours.",
     "thesePostes": "for these activities",
     "allPostes": "all activities together"
   },

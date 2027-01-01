@@ -27,8 +27,8 @@
     "promptShort": "Point at a session or move to it to see its name, times and places here. The “List” view shows them all in full."
   },
   "keys": {
-    "spoken": "Left and right arrows: sessions of the same activity. Up and down arrows: next activity. Home and End: ends of the row. Enter or Space selects an available session.",
-    "shown": "← →: same activity · ↑ ↓: next activity · Tab: leave the schedule"
+    "spoken": "Left and right arrows: sessions of the same activity. Up and down arrows: the activity above or below. Home and End: ends of the row. Enter or Space selects an available session.",
+    "shown": "← →: same activity · ↑ ↓: activity above or below · Tab: leave the schedule"
   },
   "roster": {
     "names": "{own, select, true {With you} other {In this session}}: {names}",

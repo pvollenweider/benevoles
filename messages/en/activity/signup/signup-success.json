@@ -9,7 +9,7 @@
   },
   "request": {
     "all": "{count, plural, one {This session needs approval} other {# sessions need approval}}: you are not signed up yet. The place is held for you until you get the answer by email.",
-    "some": "{count, plural, one {One of your sessions needs approval} other {# of your sessions need approval}}: you are not signed up for it yet. The place is held for you until you get the answer by email."
+    "some": "{count, plural, one {One of your sessions needs approval: it isn't confirmed yet. The place is held for you until you get the answer by email.} other {# of your sessions need approval: they aren't confirmed yet. The places are held for you until you get the answers by email.}}"
   },
   "waitlisted": "{count, plural, one {One of your sessions is full: for that session you are on the waiting list, your place is not confirmed yet.} other {# of your sessions are full: for those sessions you are on the waiting list, your places are not confirmed yet.}} If a place opens up, you will get an email and have {hours} hours to take it.",
   "thanks": "You are signed up. A confirmation email is on its way."

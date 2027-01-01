@@ -77,8 +77,8 @@
     "promptShort": "Point at a shift or move to it to see its name, times and places here. The “List” view shows them all in full."
   },
   "keys": {
-    "spoken": "Left and right arrows: shifts of the same role. Up and down arrows: next role. Home and End: ends of the row. Enter or Space selects an available shift.",
-    "shown": "← →: same role · ↑ ↓: next role · Tab: leave the schedule"
+    "spoken": "Left and right arrows: shifts of the same role. Up and down arrows: the role above or below. Home and End: ends of the row. Enter or Space selects an available shift.",
+    "shown": "← →: same role · ↑ ↓: role above or below · Tab: leave the schedule"
   },
   "roster": {
     "names": "{own, select, true {With you} other {On this shift}}: {names}",

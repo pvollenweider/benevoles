@@ -3,7 +3,6 @@
     "notAdded": "The access could not be added. Nothing was changed. Try again.",
     "day": "on {day}",
     "days": "from {start} to {end}",
-    "inviter": "An owner of the organisation",
     "notRevoked": "The access could not be removed. Nothing was changed. Try again.",
     "inactive": "This access is no longer active.",
     "activated": "This account is already active.",

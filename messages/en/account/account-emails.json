@@ -11,6 +11,7 @@
     "preview": "Create your account in one click — link valid for 7 days."
   },
   "frontDesk": {
+    "inviter": "An owner of the organisation",
     "subject": "{organisation}: your front desk access for {event}",
     "text": "<strong>{inviter}</strong> invites you to have front desk access for <strong>{event}</strong>, {dates}, on {site}.",
     "allows": "With it, you can check people in on the day of the event and see the name and phone number of the volunteers expected.",
@@ -81,7 +82,7 @@
     "title": "Names will be erased from your events more than 3 years old",
     "intro": "So as not to keep volunteers' personal data forever, {site} anonymises events that ended more than 3 years ago. For {organisation}, the first erasure will take place on {day}. It concerns {events, plural, one {{events} event} other {{events} events}} and {registrations, plural, one {{registrations} sign-up} other {{registrations} sign-ups}}:",
     "event": "{title}, ended on {ended}",
-    "before": "If you need this data (certificates, reports for a funder), download it before {day}: open each event, then “Reports”, then “Event archive”.",
+    "before": "If you need this data (certificates, reports for a funder), download it before {day}: open each event, then “Documents”, then “Event archive (JSON)”.",
     "goneText": "What will be erased:",
     "gone": "What will be erased",
     "goneItems": {

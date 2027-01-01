@@ -58,7 +58,7 @@
       "button": "See the offer",
       "buttonLink": "See the offer:",
       "expiry": "The link works until {day}.",
-      "ignore": "Don't want to, or don't know this person? Ignore this email, or say no with the link: nobody will be signed up for you."
+      "ignore": "Don't want to, or don't know this person? Ignore this email, or decline with the link: you won't be signed up."
     },
     "done": {
       "recipientSubject": "You have taken over the {role} shift: {eventTitle}",

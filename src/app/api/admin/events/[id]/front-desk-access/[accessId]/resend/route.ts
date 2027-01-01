@@ -109,7 +109,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         organizationName,
         eventTitle: access.event!.title,
         ...spoken({ eventDates: ["frontDeskDates", access.event!.startDate, access.event!.endDate], untilLabel: ["frontDeskDay", access.event!.endDate] }),
-        inviterName: guard.session.user?.name?.trim() || say("frontDesk.inviter"),
+        inviterName: guard.session.user?.name?.trim() || null,
         inviteUrl,
       },
     }], tx)

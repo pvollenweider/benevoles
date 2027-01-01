@@ -54,7 +54,7 @@
     "ofPlaces": "{count} out of {capacity}",
     "incomplete": "Shifts that stayed incomplete ({count})",
     "belowMinimum": "Of which <strong>{count}</strong> below {count, plural, one {its} other {their}} minimum, the number of people a shift needs to run.",
-    "endedEarly": "{count} {count, plural, one {shift left before the end is not counted} other {shifts left before the end are not counted}} in the certified hours.",
+    "endedEarly": "{count, plural, one {# person who left before the end is not counted} other {# people who left before the end are not counted}} in the certified hours.",
     "value": "Estimated value (voluntary contribution in kind): <strong>{planned}</strong> for the planned hours, of which <strong>{attested}</strong> for the certified hours. At the rate of {rate} in the Settings. This is your association's estimate, not an official value.",
     "valueSetOn": "Estimated value (voluntary contribution in kind): <strong>{planned}</strong> for the planned hours, of which <strong>{attested}</strong> for the certified hours. At the rate of {rate}, set on {date} in the Settings. This is your association's estimate, not an official value.",
     "thesePostes": "for these roles",

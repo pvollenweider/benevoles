@@ -65,12 +65,24 @@ describe("the language switch", () => {
 
 describe("the line above a page, for a browser in another language", () => {
   it("gives each language in its own name and moves on to the page", () => {
-    render(<>{page("fr", ["fr", "en"], <LanguageOffer />)}<main>Fête</main></>)
+    render(<>{page("fr", ["fr", "en"], <LanguageOffer shown changed="La page est maintenant en français." />)}<main>Fête</main></>)
+    expect(screen.getByRole("navigation")).toHaveAccessibleName("Langue / Language")
     expect(screen.getAllByRole("button").map((b) => [b.textContent, b.getAttribute("lang")])).toEqual([["Français", "fr"], ["English", "en"]])
     fireEvent.click(screen.getByRole("button", { name: "English" }))
     expect(chosen()).toBe("en")
     expect(screen.getByRole("main")).toHaveFocus()
     expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("says the change in the new language once the line is gone", () => {
+    const offer = (shown: boolean, current: "fr" | "en", changed: string) => <>{page(current, ["fr", "en"], <LanguageOffer shown={shown} changed={changed} />)}<main>Fête</main></>
+    const { rerender } = render(offer(true, "fr", "La page est maintenant en français."))
+    fireEvent.click(screen.getByRole("button", { name: "English" }))
+    expect(screen.getByRole("status")).toHaveTextContent("")
+    rerender(offer(false, "en", "The page is now in English."))
+    expect(screen.queryByRole("navigation")).toBeNull()
+    expect(screen.getByRole("status")).toHaveTextContent("The page is now in English.")
+    expect(screen.getByRole("status")).toHaveAttribute("lang", "en")
   })
 })
 

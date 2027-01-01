@@ -5,7 +5,7 @@
 
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { AUTOMATIC, LANGUAGE_NAMES, keepLanguage } from "@/i18n/language-choice"
 import { announce } from "@/lib/announce"
 
@@ -20,6 +20,7 @@ export default function AccountLanguageForm({ initialLanguage, offered }: { init
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState("")
+  const [refreshing, startTransition] = useTransition()
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -35,9 +36,9 @@ export default function AccountLanguageForm({ initialLanguage, offered }: { init
       })
       if (res.ok) {
         keepLanguage(value)
-        // Said from the catalogue, so in the new language once the page comes back in it.
+        // Said once the page has come back, so in the new language.
         setSaved(true)
-        router.refresh()
+        startTransition(() => router.refresh())
       } else announce(setError, t("language.failed"))
     } catch {
       announce(setError, t("language.offline"))
@@ -46,7 +47,7 @@ export default function AccountLanguageForm({ initialLanguage, offered }: { init
   }
 
   return (
-    <section id="language" aria-labelledby="language-heading" className="bg-white rounded-2xl border border-gray-200 p-6 scroll-mt-4">
+    <section id="language" tabIndex={-1} aria-labelledby="language-heading" className="bg-white rounded-2xl border border-gray-200 p-6 scroll-mt-4 focus:outline-none">
       <h2 id="language-heading" className="text-sm font-semibold text-gray-900 mb-4">{t("language.title")}</h2>
       <form onSubmit={save} className="space-y-4">
         <div>
@@ -70,7 +71,7 @@ export default function AccountLanguageForm({ initialLanguage, offered }: { init
             {t("language.save")}
           </button>
           {saving && <span className="text-sm text-gray-700">{t("language.saving")}</span>}
-          <p role="status" className={saved ? "text-sm text-green-800" : "sr-only"}>{saved ? t("language.saved") : ""}</p>
+          <p role="status" className={saved && !refreshing ? "text-sm text-green-800" : "sr-only"}>{saved && !refreshing ? t("language.saved") : ""}</p>
         </div>
         <p role="alert" className={error ? "text-sm text-red-700" : "sr-only"}>{error}</p>
       </form>

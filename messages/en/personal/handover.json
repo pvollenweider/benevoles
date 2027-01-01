@@ -15,7 +15,7 @@
     "applied": "Every date of the shift is yours. Your personal link, to see and manage your sign-ups, is in the email we sent you. No email? Look in your spam folder.",
     "gone": "It may have been withdrawn, turned down or already accepted, or the time to answer is over. If you were expecting this shift, reply to the email you got or write to the person who offered it to you.",
     "offline": "The page could not be loaded: check your internet connection, then try again. Your link still works.",
-    "refused_by_you": "Nobody is signed up for you, and the person who made the offer is told by email.",
+    "refused_by_you": "You are not signed up for these dates, and the person who made the offer is told by email.",
     "too_many": "This link was opened too many times in a short while. Wait a few minutes, then try again."
   },
   "retry": {

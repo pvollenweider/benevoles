@@ -20,8 +20,8 @@
     "sector": "<strong>{name}</strong> has just signed up for <named>{shift}</named> ({when}), a role in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>."
   },
   "withdrawal": {
-    "poste": "<strong>{name}</strong> has cancelled <named>{shift}</named> ({when}), which you are in charge of for <strong>{event}</strong>.",
-    "sector": "<strong>{name}</strong> has cancelled <named>{shift}</named> ({when}), a role in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>.",
+    "poste": "<strong>{name}</strong> has withdrawn from <named>{shift}</named> ({when}), which you are in charge of for <strong>{event}</strong>.",
+    "sector": "<strong>{name}</strong> has withdrawn from <named>{shift}</named> ({when}), a role in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>.",
     "replace": "To replace this person: the organisers are told at the same time. If you know someone who is free, talk to them."
   },
   "withdrawals": {

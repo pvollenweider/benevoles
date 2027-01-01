@@ -8,6 +8,7 @@ import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server"
 import type { NextAuthRequest } from "next-auth"
+import { EMBED_PARAM, isEmbedMode } from "@/lib/embed"
 import { ORG_HEADER, withOrgHeader } from "@/lib/org-subdomain"
 import { apexRedirectUrl, orgHostApexRedirectUrl } from "@/lib/apex-redirect"
 import { apexBaseUrl, configuredAppUrl, isKnownHost } from "@/lib/urls"
@@ -116,6 +117,7 @@ function handle(req: NextAuthRequest): Response {
     user: req.auth?.user,
     chosen: req.cookies.get(LOCALE_COOKIE)?.value,
     acceptLanguage: req.headers.get("accept-language"),
+    framed: isEmbedMode(req.nextUrl.searchParams.getAll(EMBED_PARAM)),
   })
   requestHeaders.set(LANGUAGES_HEADER, languages.join(","))
   requestHeaders.set(LANGUAGE_HEADER, language)
