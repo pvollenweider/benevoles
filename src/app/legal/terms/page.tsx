@@ -3,6 +3,8 @@ import { pageAvailable, publicPage, publicPageMetadata } from "@/lib/doc-pages"
 import { publicPageJsonLd } from "@/lib/structured-data"
 import { loadDocLastmod } from "@/lib/doc-lastmod-load"
 import { apexBaseUrl } from "@/lib/urls"
+import EnglishLegalPage from "@/components/public/EnglishLegalPage"
+import { isFrench } from "@/i18n/current"
 import JsonLd from "@/components/public/JsonLd"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -16,6 +18,8 @@ export function generateMetadata(): Metadata {
 export default function TermsPage() {
   // The hosted service's own page (#760): absent on another instance, which has /legal/exploitant.
   if (!pageAvailable(publicPage("/legal/terms"))) notFound()
+  // In English (#1981): its own Markdown; the French text below prevails.
+  if (!isFrench()) return <EnglishLegalPage path="/legal/terms" />
   return (
     <>
       <JsonLd data={publicPageJsonLd("/legal/terms", apexBaseUrl(), [], loadDocLastmod())} />

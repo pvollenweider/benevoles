@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
+import type { ReactNode } from "react"
 import { APP_VERSION } from "@/lib/app-version"
 import GitHubMark from "./GitHubMark"
 import LanguageSwitch from "./LanguageSwitch"
-import { INSTANCE_OPERATOR_PATH, isHostedService, siteName, supportUrl } from "@/lib/site"
+import { INSTANCE_OPERATOR_PATH, isHostedService, siteName } from "@/lib/site"
 import { apexHomeHref, apexHref } from "@/lib/apex-links"
 import french from "../../messages/fr/public/footer.json"
 
@@ -16,11 +17,10 @@ import french from "../../messages/fr/public/footer.json"
 const linkClass =
   "inline-flex items-center min-h-6 max-w-full [overflow-wrap:anywhere] rounded underline underline-offset-2 decoration-gray-300 dark:decoration-gray-600 hover:decoration-current hover:text-gray-900 dark:hover:text-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
 
-const REPOSITORY_URL = "https://github.com/pvollenweider/benevoles"
-const STATUS_URL = "https://statut.benevol.app"
+export const REPOSITORY_URL = "https://github.com/pvollenweider/benevoles"
 
-type FooterLink = { href: string; label: string; external?: boolean; github?: boolean; newTab?: boolean }
-type FooterColumn = { id: string; title: string; links: readonly FooterLink[] }
+export type FooterLink = { href: string; label: string; external?: boolean; github?: boolean; newTab?: boolean }
+export type FooterColumn = { id: string; title: string; links: readonly FooterLink[] }
 
 /**
  * What an organisation's footer needs from the server: the site's address for the links to the
@@ -35,11 +35,11 @@ function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLi
   return links.map((l) => (l.external ? l : { ...l, href: apexHref(l.href, apexBase) }))
 }
 
-/** The texts of the `legal`, `event` and `embed` variants, in the catalogue; the site's own pages, in French, take the default. */
+/** The texts of the `legal`, `event` and `embed` variants, in the catalogue (`site`: src/components/public/SiteFooter.tsx). */
 export type FooterTexts = typeof french
 
 /** The hosted service's legal pages, or the instance's operator page elsewhere (#760). */
-function legalColumn(hosted: boolean = isHostedService(), texts: FooterTexts = french): FooterColumn {
+export function legalColumn(hosted: boolean, texts: FooterTexts): FooterColumn {
   return {
     id: "legal",
     title: texts.event.legal,
@@ -51,53 +51,6 @@ function legalColumn(hosted: boolean = isHostedService(), texts: FooterTexts = f
         ]
       : [{ href: INSTANCE_OPERATOR_PATH, label: texts.legal.operator }],
   }
-}
-
-/**
- * The instance's own pages: on the hosted service, for whom and at what price (« Pour qui ? » #872,
- * pricing #950); then help, the project (sign-in, code, support), legal. The project column
- * carries the instance's name, and the support link only when the instance has one (#760).
- */
-export function footerSiteColumns(name: string = siteName(), support: string | null = supportUrl(), hosted: boolean = isHostedService()): readonly FooterColumn[] {
-  return [
-    ...(hosted
-      ? [{
-          id: "discover",
-          title: "Découvrir",
-          links: [
-            { href: "/pour-qui", label: "Pour qui ?" },
-            { href: "/fonctionnalites/toutes", label: "Toutes les fonctionnalités" },
-            { href: "/tarifs", label: "Tarifs" },
-            { href: "/logiciel-libre-benevoles", label: "Logiciel libre" },
-            { href: "/manifeste", label: "Manifeste" },
-            { href: "/ressources", label: "Guides pratiques" },
-          ],
-        }]
-      : []),
-    {
-      id: "help",
-      title: "Aide",
-      links: [
-        { href: "/doc", label: "Documentation" },
-        { href: "/videos", label: "Tutoriels vidéo" },
-        { href: "/nouveautes", label: "Nouveautés" },
-        { href: "/blog", label: "Blog" },
-        // The hosted service's status page (#1387), served off its server so it answers in an outage.
-        ...(hosted ? [{ href: STATUS_URL, label: "État du service", external: true }] : []),
-      ],
-    },
-    {
-      id: "project",
-      title: name,
-      links: [
-        { href: "/admin/login", label: "Espace organisateur" },
-        { href: REPOSITORY_URL, label: `Code source v${APP_VERSION}`, external: true, github: true },
-        ...(hosted ? [{ href: "/citer", label: "Presse" }] : []),
-        ...(support ? [{ href: support, label: "Soutenir le projet", external: true }] : []),
-      ],
-    },
-    legalColumn(),
-  ]
 }
 
 /**
@@ -132,7 +85,7 @@ function FooterAnchor({ link, texts }: { link: FooterLink; texts: FooterTexts })
   }
   // A page of the site from an organisation's host is on another origin: a plain link.
   if (!link.external && /^https?:/.test(link.href)) return <a href={link.href} className={linkClass}>{link.label}</a>
-  if (!link.external) return <Link href={link.href} className={linkClass}>{link.label}</Link>
+  if (!link.external) return <SiteLink href={link.href} className={linkClass}>{link.label}</SiteLink>
   return (
     <a href={link.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-1.5`}>
       {link.github && <GitHubMark className="w-3.5 h-3.5" />}
@@ -163,12 +116,12 @@ function FooterAnchor({ link, texts }: { link: FooterLink; texts: FooterTexts })
  * src/components/public/site-container.ts), whose width it takes, so its edges line up with the
  * header and the content; `event` at `max-w-xl`, with `px-4` when the page has no container.
  */
-export default function PublicFooter({ variant = "event", site, texts = french }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** The texts of the `legal`, `event` and `embed` variants, in the page's language. */ texts?: FooterTexts }) {
+export default function PublicFooter({ variant = "event", site, texts = french, columns: given, language }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** In the page's language. */ texts?: FooterTexts; /** The `site` variant's columns and language link, given by SiteFooter: an event's page never loads them. */ columns?: readonly FooterColumn[]; language?: ReactNode }) {
   const apexBase = site?.apexBase ?? null
   const hosted = site?.hosted ?? isHostedService()
   if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} texts={texts} />
   if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} texts={texts} />
-  const columns = variant === "site" ? footerSiteColumns() : footerEventColumns(apexBase, hosted, texts)
+  const columns = given ?? footerEventColumns(apexBase, hosted, texts)
   const width = variant === "site" ? "w-full" : "max-w-xl"
   return (
     <footer className={`${width} mx-auto mt-12 pt-8 pb-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-300`}>
@@ -184,6 +137,7 @@ export default function PublicFooter({ variant = "event", site, texts = french }
           </div>
         ))}
       </nav>
+      {language}
       {variant === "event" && <LanguageSwitch changed={texts.languageChanged} className="mt-6" />}
       {variant === "event" && (
         <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">

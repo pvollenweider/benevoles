@@ -9,13 +9,21 @@ import { useSubmit } from "@/lib/use-submit"
 import FormStatus from "@/components/FormStatus"
 import HydrationNotice from "@/components/HydrationNotice"
 import { useHydrated } from "@/lib/use-hydrated"
-import { SIGNUP_NOT_STARTED, hydrationNoticeId } from "@/lib/hydration-notice"
-import { DESCRIPTION_LONG_MESSAGE, DESCRIPTION_SHORT_MESSAGE, SIGNUP_ACCEPTED_MESSAGE, SIGNUP_DESCRIPTION_MAX, SIGNUP_DESCRIPTION_MIN } from "@/lib/signup"
-import { cleanSourceDetail, SIGNUP_SOURCE_DETAIL_MAX, SIGNUP_SOURCES, SOURCE_DETAIL_LONG_MESSAGE } from "@/lib/signup-source"
+import { hydrationNoticeId, type HydrationNoticeTexts } from "@/lib/hydration-notice"
+import { descriptionLongMessage, descriptionShortMessage, signupAcceptedMessage, SIGNUP_DESCRIPTION_MAX, SIGNUP_DESCRIPTION_MIN } from "@/lib/signup"
+import { cleanSourceDetail, signupSourceChoices, SIGNUP_SOURCE_DETAIL_MAX, sourceDetailLongMessage } from "@/lib/signup-source"
+import { formRoute, siteRequest } from "@/lib/site-texts"
 import { looksLikeEmail } from "@/lib/email-format"
 
 const inputClass = "w-full rounded-xl border border-gray-500 bg-white px-3 py-3 text-base text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 dark:border-gray-400 dark:bg-gray-800 dark:text-gray-100"
 const labelClass = "block text-sm font-medium text-gray-900 dark:text-gray-100 mb-1"
+
+/** On the organiser's sign-up, in « vous » (PRODUCT.md). */
+export const signupNotStarted = (): HydrationNoticeTexts => ({
+  lead: siteRequest("notStarted.lead"),
+  text: siteRequest("notStarted.text"),
+  guide: siteRequest("notStarted.guide"),
+})
 
 type Field = "organizationName" | "description" | "contactName" | "email" | "sourceDetail"
 
@@ -51,20 +59,20 @@ export default function SignupForm({ open, closedMessage = "Les inscriptions son
   if (done) {
     return (
       <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-2">
-        <h2 ref={doneRef} tabIndex={-1} className="text-xl font-semibold text-gray-900 dark:text-gray-100 focus:outline-none">Vérifiez votre boîte email</h2>
-        <p className="text-base text-gray-700 dark:text-gray-300">{SIGNUP_ACCEPTED_MESSAGE}</p>
+        <h2 ref={doneRef} tabIndex={-1} className="text-xl font-semibold text-gray-900 dark:text-gray-100 focus:outline-none">{siteRequest("done.title")}</h2>
+        <p className="text-base text-gray-700 dark:text-gray-300">{signupAcceptedMessage()}</p>
       </div>
     )
   }
 
   function check(): { field: Field; message: string } | null {
-    if (values.organizationName.trim().length < 2) return { field: "organizationName", message: "Indiquez le nom de l'association (2 caractères au moins)." }
+    if (values.organizationName.trim().length < 2) return { field: "organizationName", message: siteRequest("organisation.short") }
     const description = values.description.trim().length
-    if (description < SIGNUP_DESCRIPTION_MIN) return { field: "description", message: DESCRIPTION_SHORT_MESSAGE }
-    if (description > SIGNUP_DESCRIPTION_MAX) return { field: "description", message: DESCRIPTION_LONG_MESSAGE }
-    if (values.contactName.trim().length < 2) return { field: "contactName", message: "Indiquez votre nom (2 caractères au moins)." }
-    if (!looksLikeEmail(values.email.trim())) return { field: "email", message: "Indiquez une adresse email valide, par exemple nom@exemple.org." }
-    if (values.source === "other" && cleanSourceDetail(values.sourceDetail).length > SIGNUP_SOURCE_DETAIL_MAX) return { field: "sourceDetail", message: SOURCE_DETAIL_LONG_MESSAGE }
+    if (description < SIGNUP_DESCRIPTION_MIN) return { field: "description", message: descriptionShortMessage() }
+    if (description > SIGNUP_DESCRIPTION_MAX) return { field: "description", message: descriptionLongMessage() }
+    if (values.contactName.trim().length < 2) return { field: "contactName", message: siteRequest("name.short") }
+    if (!looksLikeEmail(values.email.trim())) return { field: "email", message: siteRequest("email.invalid") }
+    if (values.source === "other" && cleanSourceDetail(values.sourceDetail).length > SIGNUP_SOURCE_DETAIL_MAX) return { field: "sourceDetail", message: sourceDetailLongMessage() }
     return null
   }
 
@@ -78,7 +86,7 @@ export default function SignupForm({ open, closedMessage = "Les inscriptions son
       fail(problem.message, problem.field, el)
       return
     }
-    const outcome = await submit(() => fetch("/api/public/signup", {
+    const outcome = await submit(() => fetch(formRoute("/api/public/signup"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // The precision goes only with « Autre » (the server drops it otherwise too).
@@ -86,7 +94,7 @@ export default function SignupForm({ open, closedMessage = "Les inscriptions son
     }), { silent: true })
     if (outcome.ok) { setDone(true); return }
     // The fields were checked above: what the server refuses (closed sign-up, server error) is general.
-    fail(outcome.error || "La demande n'a pas pu être envoyée.")
+    fail(outcome.error || siteRequest("failed"))
   }
 
   const describedBy = (field: Field, hint?: string) => [hint, isInvalid(field) ? `${id}-error` : null].filter(Boolean).join(" ") || undefined
@@ -94,58 +102,58 @@ export default function SignupForm({ open, closedMessage = "Les inscriptions son
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Before the first field (#1343): met before the effort of filling the form is spent. */}
-      <HydrationNotice texts={SIGNUP_NOT_STARTED} id={`${id}-not-started`} />
-      <p className="text-sm text-gray-700 dark:text-gray-300">Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».</p>
+      <HydrationNotice texts={signupNotStarted()} id={`${id}-not-started`} />
+      <p className="text-sm text-gray-700 dark:text-gray-300">{siteRequest("required")}</p>
       <div>
-        <label htmlFor={`${id}-org`} className={labelClass}>Nom de l&apos;association</label>
+        <label htmlFor={`${id}-org`} className={labelClass}>{siteRequest("organisation.label")}</label>
         <input id={`${id}-org`} ref={orgRef} value={values.organizationName} onChange={(e) => setValues({ ...values, organizationName: e.target.value })}
           required maxLength={100} autoComplete="organization" aria-invalid={isInvalid("organizationName")} aria-describedby={describedBy("organizationName")} className={inputClass} />
       </div>
       <div>
-        <label htmlFor={`${id}-description`} className={labelClass}>Votre association et votre besoin</label>
-        <p id={`${id}-description-hint`} className="text-sm text-gray-700 dark:text-gray-300 mb-1">En quelques phrases : ce que fait votre association et pour quel événement vous cherchez des bénévoles. Nous le lisons avant de valider votre espace. Entre {SIGNUP_DESCRIPTION_MIN} et {SIGNUP_DESCRIPTION_MAX} caractères.</p>
+        <label htmlFor={`${id}-description`} className={labelClass}>{siteRequest("description.label")}</label>
+        <p id={`${id}-description-hint`} className="text-sm text-gray-700 dark:text-gray-300 mb-1">{siteRequest("description.hint", { min: SIGNUP_DESCRIPTION_MIN, max: SIGNUP_DESCRIPTION_MAX })}</p>
         <textarea id={`${id}-description`} ref={descriptionRef} value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })}
           required rows={4} maxLength={SIGNUP_DESCRIPTION_MAX} aria-invalid={isInvalid("description")} aria-describedby={describedBy("description", `${id}-description-hint`)} className={inputClass} />
       </div>
       <div>
-        <label htmlFor={`${id}-name`} className={labelClass}>Votre nom</label>
+        <label htmlFor={`${id}-name`} className={labelClass}>{siteRequest("name.label")}</label>
         <input id={`${id}-name`} ref={nameRef} value={values.contactName} onChange={(e) => setValues({ ...values, contactName: e.target.value })}
           required maxLength={100} autoComplete="name" aria-invalid={isInvalid("contactName")} aria-describedby={describedBy("contactName")} className={inputClass} />
       </div>
       <div>
-        <label htmlFor={`${id}-email`} className={labelClass}>Votre adresse email</label>
-        <p id={`${id}-email-hint`} className="text-sm text-gray-700 dark:text-gray-300 mb-1">Un lien de confirmation y sera envoyé. Elle sera aussi votre identifiant de connexion.</p>
+        <label htmlFor={`${id}-email`} className={labelClass}>{siteRequest("email.label")}</label>
+        <p id={`${id}-email-hint`} className="text-sm text-gray-700 dark:text-gray-300 mb-1">{siteRequest("email.hint")}</p>
         <input id={`${id}-email`} ref={emailRef} type="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })}
           required maxLength={200} autoComplete="email" aria-invalid={isInvalid("email")} aria-describedby={describedBy("email", `${id}-email-hint`)} className={inputClass} />
       </div>
       <div>
-        <label htmlFor={`${id}-source`} className={labelClass}>Comment avez-vous connu {siteName} ? (facultatif)</label>
-        <p id={`${id}-source-hint`} className="text-sm text-gray-700 dark:text-gray-300 mb-1">Pour savoir comment les associations nous trouvent. Sans réponse, rien ne change.</p>
+        <label htmlFor={`${id}-source`} className={labelClass}>{siteRequest("source.label", { site: siteName })}</label>
+        <p id={`${id}-source-hint`} className="text-sm text-gray-700 dark:text-gray-300 mb-1">{siteRequest("source.hint")}</p>
         <select id={`${id}-source`} value={values.source} onChange={(e) => setValues({ ...values, source: e.target.value })}
           aria-describedby={`${id}-source-hint`} className={`${inputClass} dark:[color-scheme:dark]`}>
-          <option value="">Choisir une réponse</option>
-          {SIGNUP_SOURCES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          <option value="">{siteRequest("source.none")}</option>
+          {signupSourceChoices().map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
       </div>
       {values.source === "other" && (
         <div>
-          <label htmlFor={`${id}-source-detail`} className={labelClass}>Précisez comment vous nous avez connus (facultatif)</label>
+          <label htmlFor={`${id}-source-detail`} className={labelClass}>{siteRequest("source.detail")}</label>
           <input id={`${id}-source-detail`} ref={sourceDetailRef} value={values.sourceDetail} onChange={(e) => setValues({ ...values, sourceDetail: e.target.value })}
             maxLength={SIGNUP_SOURCE_DETAIL_MAX} autoComplete="off" aria-invalid={isInvalid("sourceDetail")} aria-describedby={describedBy("sourceDetail")} className={inputClass} />
         </div>
       )}
       {/* Honeypot: off screen and out of the tab order; people never see it, naive scripts fill it. */}
       <div aria-hidden="true" inert className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor={`${id}-website`}>Site web (laisser vide)</label>
+        <label htmlFor={`${id}-website`}>{siteRequest("trap")}</label>
         <input id={`${id}-website`} tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => setValues({ ...values, website: e.target.value })} />
       </div>
       <FormStatus error={error} errorId={`${id}-error`} quiet={quiet} alertShown={alertShown} />
       <button type="submit" aria-disabled={busy || undefined} aria-describedby={hydrationNoticeId(hydrated, `${id}-not-started`)}
         className={`rounded-xl bg-gray-900 px-5 py-3 text-base font-medium text-white hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white ${busy ? "cursor-wait opacity-80" : ""}`}>
-        {busy ? "Envoi…" : "Créer mon espace"}
+        {siteRequest(busy ? "sending" : "send")}
       </button>
       <p className="text-sm text-gray-700 dark:text-gray-300">
-        Vos données servent uniquement à créer et gérer votre espace ; voir la <Link href={privacyHref} className="underline underline-offset-2 text-blue-700 dark:text-blue-300">politique de confidentialité</Link>.
+        {siteRequest.rich("privacy", { policy: (chunks) => <Link href={privacyHref} className="underline underline-offset-2 text-blue-700 dark:text-blue-300">{chunks}</Link> })}
       </p>
     </form>
   )

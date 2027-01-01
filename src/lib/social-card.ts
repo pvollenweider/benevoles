@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
+import { frenchPathOf } from "@/i18n/site-paths"
 import { PUBLIC_PAGES } from "@/lib/doc-pages"
+import { pageIn } from "@/lib/english-pages"
+import { siteFrame } from "@/lib/site-texts"
 import { DOC_ROLE_INFO, docGroup, type DocUnit } from "@/lib/doc-units"
 
 /**
@@ -20,23 +24,25 @@ export type SocialCard = {
   footer: string
 }
 
-export const SOCIAL_CARD_FOOTER = "Gratuit, open source, hébergé en France"
+export const socialCardFooter = () => siteFrame("card.footer")
 
 function eyebrowOf(path: string): string {
-  if (path === "/doc") return "Aide"
-  if (path.startsWith("/doc/")) return "Documentation"
-  if (path.startsWith("/legal/") || path === "/accessibilite") return "Informations légales"
-  if (path === "/blog") return "Blog"
-  return "Présentation"
+  if (path === "/doc") return siteFrame("card.help")
+  if (path.startsWith("/doc/")) return siteFrame("card.documentation")
+  if (path.startsWith("/legal/") || path === "/accessibilite") return siteFrame("card.legal")
+  if (path === "/blog") return siteFrame("card.blog")
+  return siteFrame("card.overview")
 }
 
 /** The card of a page path (`/doc/admin`, `/doc/<unit>`...), or null when there is no such page. */
 export function socialCardFor(pagePath: string, units: readonly DocUnit[]): SocialCard | null {
-  const page = PUBLIC_PAGES.find((p) => p.path === pagePath)
-  if (page) {
-    const title = page.path === "/doc" ? "Toute la documentation" : page.title
+  const french = frenchPathOf(pagePath) ?? pagePath
+  const entry = PUBLIC_PAGES.find((p) => p.path === french)
+  if (entry) {
+    const page = pageIn(entry, currentLocale())
+    const title = french === "/doc" ? "Toute la documentation" : page.title
     // An audience page (#872) sits under « Pour qui ? », as its breadcrumb says.
-    return { eyebrow: page.audience ? "Pour qui ?" : eyebrowOf(page.path), title, detail: page.summary, footer: SOCIAL_CARD_FOOTER }
+    return { eyebrow: page.audience ? "Pour qui ?" : eyebrowOf(french), title, detail: page.summary, footer: socialCardFooter() }
   }
   const unit = pagePath.startsWith("/doc/") ? units.find((u) => `/doc/${u.slug}` === pagePath) : undefined
   if (!unit) return null

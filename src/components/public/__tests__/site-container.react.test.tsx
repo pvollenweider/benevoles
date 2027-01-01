@@ -15,6 +15,7 @@ import DocFrame, { DOC_PROSE_CLASS } from "../DocFrame"
 import FeaturesPage from "../FeaturesPage"
 import NotFoundPage from "../NotFoundPage"
 import PublicFooter from "@/components/PublicFooter"
+import SiteFooter from "@/components/public/SiteFooter"
 import LegalLayout from "@/app/legal/layout"
 import VideosLayout from "@/app/videos/layout"
 import { notFoundLinks } from "@/lib/not-found-links"
@@ -149,7 +150,7 @@ describe("site container (one width for every public page)", () => {
   // The site footer takes its container's width (its edges are the header's); the event footer
   // of an organisation's pages keeps its narrow column.
   it("lets the site footer fill the container and keeps the event footer narrow", () => {
-    render(<PublicFooter variant="site" />)
+    render(<SiteFooter />)
     const site = screen.getByRole("contentinfo")
     expect(site.className).toContain("w-full")
     expect(site.className).not.toMatch(/max-w-/)

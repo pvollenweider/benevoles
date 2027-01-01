@@ -4,6 +4,7 @@
 import { ImageResponse } from "next/og"
 import { SITE_NAME } from "@/lib/seo-metadata"
 import { cachedSocialCard } from "@/lib/social-card-cache"
+import { localHref, siteFrame } from "@/lib/site-texts"
 
 // The platform's social card (Open Graph and Twitter): the apex home's (src/lib/landing-seo.ts),
 // and the default of a published event's link preview (src/lib/event-share.ts, #564), always by
@@ -21,7 +22,7 @@ const BARS = [
 ]
 
 export function GET() {
-  return cachedSocialCard("/", () => new ImageResponse(
+  return cachedSocialCard(localHref("/"), () => new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#1e3a8a", padding: "72px 80px", color: "#ffffff" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 640 }}>
@@ -35,13 +36,13 @@ export function GET() {
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.02em" }}>
-              Vos bénévoles s’inscrivent sans compte.
+              {siteFrame("card.title")}
             </div>
             <div style={{ fontSize: 30, color: "#bfdbfe", marginTop: 28, lineHeight: 1.35 }}>
-              Postes, créneaux, rappels et feuilles du jour J, pour votre festival ou votre association.
+              {siteFrame("card.detail")}
             </div>
           </div>
-          <div style={{ fontSize: 24, color: "#bfdbfe" }}>Gratuit · Open source · Hébergé en France</div>
+          <div style={{ fontSize: 24, color: "#bfdbfe" }}>{siteFrame("card.footer")}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", marginLeft: 20, width: 380 }}>
           {BARS.map((b, i) => (

@@ -1,0 +1,77 @@
+{
+  "title": "Request a space",
+  "lead": "Your space is ready as soon as you have confirmed your address: you can start preparing your event straight away. Publishing it and sending invitations become possible after a short check of your request; you will get an email as soon as your space is activated. English is in beta: your space opens in French, and its owner can turn English on in the settings.",
+  "closed": "Requests are closed for the moment.",
+  "closedContact": "Requests are closed for the moment. Write to us at {contact} to ask for a space.",
+  "done": {
+    "title": "Check your inbox",
+    "text": "Thank you! If this address can receive a space, a confirmation email is on its way: open it to confirm your address. The link is valid for 24 hours."
+  },
+  "required": "All fields are required, except those marked “optional”.",
+  "organisation": {
+    "label": "Name of the association",
+    "short": "Enter the name of the association (at least 2 characters).",
+    "long": "The name of the association is too long (100 characters at most)."
+  },
+  "description": {
+    "label": "Your association and what you need",
+    "hint": "In a few sentences: what your association does and the event you need volunteers for. We read it before approving your space. Between {min} and {max} characters.",
+    "short": "Describe your association and what you need in a few sentences (at least {min} characters).",
+    "long": "The description is too long ({max} characters at most)."
+  },
+  "name": {
+    "label": "Your name",
+    "short": "Enter your name (at least 2 characters).",
+    "long": "Your name is too long (100 characters at most)."
+  },
+  "noLink": "Enter a name only, without a link or an address.",
+  "email": {
+    "label": "Your email address",
+    "hint": "We will send a confirmation link to it. You will also use it to sign in.",
+    "invalid": "Enter a valid email address, for example name@example.org."
+  },
+  "source": {
+    "label": "How did you hear about {site}? (optional)",
+    "hint": "It tells us how associations find us. Nothing changes if you leave it blank.",
+    "none": "Choose an answer",
+    "search": "Search engine",
+    "association": "Another association or a volunteer",
+    "social": "Social media",
+    "article": "Article or blog",
+    "event": "Fair or event",
+    "other": "Other",
+    "detail": "Tell us how you heard about us (optional)",
+    "detailLong": "This detail is too long ({max} characters at most).",
+    "unknown": "Choose one of the answers listed, or none."
+  },
+  "trap": "Website (leave blank)",
+  "failed": "Your request could not be sent.",
+  "send": "Create my space",
+  "sending": "Sending…",
+  "privacy": "Your data is used only to create and manage your space; see the <policy>privacy policy</policy>.",
+  "notStarted": {
+    "lead": "This page has not finished loading.",
+    "text": "The form cannot be sent yet. If this message stays, your browser is probably too old for this site: update your phone or your browser, or open this page on another device.",
+    "guide": "Supported browsers (in French)"
+  },
+  "confirm": {
+    "title": "Confirm your address",
+    "text": "Confirm to create the space. You will then choose your password.",
+    "textNamed": "Confirm to create the space for <name>{organisation}</name>. You will then choose your password.",
+    "send": "Confirm and create my space",
+    "sending": "Creating…",
+    "back": "Request page",
+    "unknown": {
+      "title": "This link is not valid",
+      "text": "This confirmation link is not valid. Make a new request from the request page."
+    },
+    "expired": {
+      "title": "This link has expired",
+      "text": "This confirmation link has expired: it was valid for 24 hours. Make a new request from the request page."
+    },
+    "used": {
+      "title": "Request already confirmed",
+      "text": "This request has already been confirmed. If you have not chosen your password yet, use the link in the welcome email, valid for 7 days. Once you have chosen a password, “Forgotten password?” on the sign-in page lets you choose a new one if needed."
+    }
+  }
+}

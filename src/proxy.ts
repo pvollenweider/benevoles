@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { LANGUAGES_HEADER, LANGUAGE_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
+import { englishSiteOpen } from "@/i18n/english-site"
 import { pageLanguages } from "@/i18n/page-languages"
+import { isEnglishSitePath } from "@/i18n/site-paths"
 import { isProbePath, probeAnswer } from "@/lib/probe-paths"
 import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
@@ -117,6 +119,7 @@ function handle(req: NextAuthRequest): Response {
     user: req.auth?.user,
     chosen: req.cookies.get(LOCALE_COOKIE)?.value,
     acceptLanguage: req.headers.get("accept-language"),
+    asked: req.nextUrl.searchParams.get("lang"),
     framed: isEmbedMode(req.nextUrl.searchParams.getAll(EMBED_PARAM)),
   })
   requestHeaders.set(LANGUAGES_HEADER, languages.join(","))
@@ -192,10 +195,14 @@ function handle(req: NextAuthRequest): Response {
   // --- A 404 rendered on the server (#935): what is known missing here is answered by the
   // not-found page itself, whose HTML carries the page; `notFound()` during a page's render only
   // sends an empty document that the browser fills in. See src/lib/server-not-found.ts. ---
-  const notFound = isServerNotFound(pathname, { hasOrg: requestHeaders.has(ORG_HEADER), docSlugExists, videoExists, blogPostExists, ressourceExists })
+  // The public site in English (#1981) answers once the operator opens it; before, only to them.
+  const englishSite = !requestHeaders.has(ORG_HEADER) && isEnglishSitePath(pathname)
+  const closedToAll = englishSite && !englishSiteOpen()
+  const notFound = (closedToAll && (req.auth?.user?.role !== "super_admin" || req.auth.secondFactor?.pending === true)) || isServerNotFound(pathname, { hasOrg: requestHeaders.has(ORG_HEADER), docSlugExists, videoExists, blogPostExists, ressourceExists })
   const response = notFound
     ? NextResponse.rewrite(new URL(NOT_FOUND_ROUTE, req.url), { request: { headers: requestHeaders } })
     : NextResponse.next({ request: { headers: requestHeaders } })
+  if (closedToAll) response.headers.set("X-Robots-Tag", "noindex")
   // Framing (#948) refused everywhere but the embeddable sign-up; scripts by nonce and hash only.
   for (const { key, value } of pageHeaders) response.headers.set(key, value)
   // The Markdown variant of a covered HTML page, announced in the response as in its metadata.

@@ -3,6 +3,8 @@ import { pageAvailable, publicPage, publicPageMetadata } from "@/lib/doc-pages"
 import { publicPageJsonLd } from "@/lib/structured-data"
 import { loadDocLastmod } from "@/lib/doc-lastmod-load"
 import { apexBaseUrl } from "@/lib/urls"
+import EnglishLegalPage from "@/components/public/EnglishLegalPage"
+import { isFrench } from "@/i18n/current"
 import JsonLd from "@/components/public/JsonLd"
 import Link from "next/link"
 import { IP_MAX_DAYS } from "@/lib/signup-blocklist"
@@ -22,6 +24,8 @@ export function generateMetadata(): Metadata {
 export default function PrivacyPage() {
   // The hosted service's own page (#760): absent on another instance, which has /legal/exploitant.
   if (!pageAvailable(publicPage("/legal/privacy"))) notFound()
+  // In English (#1981): its own Markdown; the French text below prevails.
+  if (!isFrench()) return <EnglishLegalPage path="/legal/privacy" />
   return (
     <>
       <JsonLd data={publicPageJsonLd("/legal/privacy", apexBaseUrl(), [], loadDocLastmod())} />

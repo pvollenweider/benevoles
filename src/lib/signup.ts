@@ -3,6 +3,7 @@
 
 import { z } from "zod"
 import { signupSourceFields } from "@/lib/signup-source"
+import { siteRequest } from "@/lib/site-texts"
 import { trimChars } from "@/lib/trim-chars"
 
 /**
@@ -29,22 +30,23 @@ export const SIGNUP_MIN_FILL_MS = 3000
  * to the operator and in the space, and must never become a way to pass a message or a link.
  */
 const LINKISH = /(https?:\/\/|www\.|@|[\r\n]|\.(com|net|org|ch|fr|io|ru|xyz|info|biz)\b)/i
-export const NO_LINK_MESSAGE = "Indiquez seulement un nom, sans lien ni adresse."
+/** The refusals, in the language of the form: read when they are said, never when the file loads. */
+export const noLinkMessage = () => siteRequest("noLink")
 
 /** « Votre association et votre besoin »: a few sentences, read by the operator before validating. */
 export const SIGNUP_DESCRIPTION_MIN = 20
 export const SIGNUP_DESCRIPTION_MAX = 1000
-export const DESCRIPTION_SHORT_MESSAGE = `Décrivez votre association et votre besoin en quelques phrases (${SIGNUP_DESCRIPTION_MIN} caractères au moins).`
-export const DESCRIPTION_LONG_MESSAGE = `La description est trop longue (${SIGNUP_DESCRIPTION_MAX} caractères au plus).`
+export const descriptionShortMessage = () => siteRequest("description.short", { min: SIGNUP_DESCRIPTION_MIN })
+export const descriptionLongMessage = () => siteRequest("description.long", { max: SIGNUP_DESCRIPTION_MAX })
 
 export const signupSchema = z.object({
-  organizationName: z.string().trim().min(2, "Indiquez le nom de l'association (2 caractères au moins).").max(100, "Le nom de l'association est trop long (100 caractères au plus).").refine((v) => !LINKISH.test(v), NO_LINK_MESSAGE),
-  contactName: z.string().trim().min(2, "Indiquez votre nom (2 caractères au moins).").max(100, "Votre nom est trop long (100 caractères au plus).").refine((v) => !LINKISH.test(v), NO_LINK_MESSAGE),
-  email: z.string().trim().toLowerCase().email("Indiquez une adresse email valide, par exemple nom@exemple.org.").max(200),
+  organizationName: z.string().trim().min(2, { error: () => siteRequest("organisation.short") }).max(100, { error: () => siteRequest("organisation.long") }).refine((v) => !LINKISH.test(v), { error: noLinkMessage }),
+  contactName: z.string().trim().min(2, { error: () => siteRequest("name.short") }).max(100, { error: () => siteRequest("name.long") }).refine((v) => !LINKISH.test(v), { error: noLinkMessage }),
+  email: z.string().trim().toLowerCase().email({ error: () => siteRequest("email.invalid") }).max(200),
   // Free text: links and line breaks allowed (a website helps the validation). It is never put in
   // an email, only shown as plain text in the super admin space, and shortened by plainLabel in
   // the operator alert.
-  description: z.string({ error: DESCRIPTION_SHORT_MESSAGE }).trim().min(SIGNUP_DESCRIPTION_MIN, DESCRIPTION_SHORT_MESSAGE).max(SIGNUP_DESCRIPTION_MAX, DESCRIPTION_LONG_MESSAGE),
+  description: z.string({ error: descriptionShortMessage }).trim().min(SIGNUP_DESCRIPTION_MIN, { error: descriptionShortMessage }).max(SIGNUP_DESCRIPTION_MAX, { error: descriptionLongMessage }),
   // « Comment avez-vous connu … ? » (#1094): optional, an empty choice changes nothing.
   ...signupSourceFields,
   /** Honeypot: hidden from people, filled by naive scripts. */
@@ -72,14 +74,11 @@ export function signupOpen(env: Record<string, string | undefined> = process.env
 }
 
 /** The one answer of the form, whatever happened (sent, already known, automated). */
-export const SIGNUP_ACCEPTED_MESSAGE =
-  "Merci ! Si cette adresse peut recevoir un espace, un email de confirmation vient de partir : ouvrez-le pour confirmer votre adresse. Le lien est valable 24 heures."
+export const signupAcceptedMessage = () => siteRequest("done.text")
 
 /** The answer when sign-up is closed (#760: the instance's contact address, if it has one). */
 export function signupClosedMessage(contact: string | null): string {
-  return contact
-    ? `Les inscriptions sont fermées pour le moment. Écrivez-nous à ${contact} pour demander un espace.`
-    : "Les inscriptions sont fermées pour le moment."
+  return contact ? siteRequest("closedContact", { contact }) : siteRequest("closed")
 }
 
 /** A request can be confirmed once, before it expires. */

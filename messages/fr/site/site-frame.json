@@ -1,0 +1,69 @@
+{
+  "skip": "Aller au contenu",
+  "nav": {
+    "label": "Présentation, guides et blog",
+    "audiences": "Pour qui ?",
+    "currentSection": ", rubrique actuelle",
+    "allAudiences": "Toutes les situations"
+  },
+  "login": {
+    "label": "Se connecter",
+    "to": "à l'espace organisateur"
+  },
+  "theme": {
+    "dark": "Thème sombre",
+    "darkOn": "Thème sombre activé.",
+    "lightOn": "Thème clair activé."
+  },
+  "footer": {
+    "discover": "Découvrir",
+    "audiences": "Pour qui ?",
+    "allFeatures": "Toutes les fonctionnalités",
+    "pricing": "Tarifs",
+    "freeSoftware": "Logiciel libre",
+    "manifesto": "Manifeste",
+    "practicalGuides": "Guides pratiques",
+    "help": "Aide",
+    "documentation": "Documentation",
+    "videos": "Tutoriels vidéo",
+    "news": "Nouveautés",
+    "blog": "Blog",
+    "status": "État du service",
+    "organisers": "Espace organisateur",
+    "code": "Code source v{version}",
+    "press": "Presse",
+    "support": "Soutenir le projet"
+  },
+  "steps": {
+    "number": "Étape {n} : ",
+    "nextLabel": "Ensuite : ",
+    "nextTitle": "Vous voyez où il manque du monde",
+    "nextText": "Il manque du monde ? On ajuste les créneaux ou on relance."
+  },
+  "content": {
+    "features": "Fonctionnalités",
+    "pricing": "Tarifs",
+    "onThisPage": "Sur cette page",
+    "byEmail": " par email ({address})",
+    "fullListLead": "Vous cherchez une fonction précise ?",
+    "fullList": "Toutes les fonctionnalités, une par ligne"
+  },
+  "video": "Voir la vidéo : <name>{title}</name> ({duration})",
+  "frenchOnly": " (en français)",
+  "data": {
+    "home": "Accueil",
+    "publisher": "Éditeur de {site}, logiciel libre de planning pour bénévoles.",
+    "publisherHosted": "Éditeur du logiciel libre de planning pour bénévoles proposé sur {domain}.",
+    "applicationHosted": "Logiciel libre de planning pour bénévoles proposé sur {domain}."
+  },
+  "card": {
+    "help": "Aide",
+    "documentation": "Documentation",
+    "legal": "Informations légales",
+    "blog": "Blog",
+    "overview": "Présentation",
+    "title": "Vos bénévoles s’inscrivent sans compte.",
+    "detail": "Postes, créneaux, rappels et feuilles du jour J, pour votre festival ou votre association.",
+    "footer": "Gratuit, open source, hébergé en France"
+  }
+}

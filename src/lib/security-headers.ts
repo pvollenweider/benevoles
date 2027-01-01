@@ -184,6 +184,7 @@ export const APP_TOP_LEVEL_SEGMENTS: readonly string[] = [
   "confirmation",
   "disponibilites",
   "doc",
+  "en",
   "fonctionnalites",
   "inscription",
   "leader",

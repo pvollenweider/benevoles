@@ -175,7 +175,9 @@ describe("no personal token in the proxy access log", () => {
       // what became of « Venir chaque mardi » on the result page (#1921): a count or a state, no secret
       "series",
       // the handover proposal withdrawn (#1923, lot 5d, `?handover=`), on an unlogged token route: an id, no secret
-      "handover"])
+      "handover",
+      // the language of the public site's form (#1981, `?lang=en`): no secret
+      "lang"])
     const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__") && !f.includes("__integration__"))
     const keys = new Set<string>()
     for (const f of files) {

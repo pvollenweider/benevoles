@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import { siteFrame } from "@/lib/site-texts"
 
 // The `dark` class lives on the content shell's own root ([data-theme-scope], see
 // src/components/public/ContentShell.tsx), never on <html>: leaving the features page or the
@@ -67,7 +68,7 @@ export default function DocThemeToggle() {
       // Private browsing / storage disabled — the choice just won't survive a reload.
     }
     window.dispatchEvent(new Event(EVENT))
-    setAnnouncement(next ? "Thème sombre activé." : "Thème clair activé.")
+    setAnnouncement(next ? siteFrame("theme.darkOn") : siteFrame("theme.lightOn"))
   }
 
   return (
@@ -77,7 +78,7 @@ export default function DocThemeToggle() {
         ref={button}
         type="button"
         onClick={toggle}
-        aria-label="Thème sombre"
+        aria-label={siteFrame("theme.dark")}
         aria-pressed={isDark}
         className="p-2 -m-2 rounded-full text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
       >

@@ -75,7 +75,7 @@ describe("links to the presentation pages from a shared source", () => {
 
 describe("the pricing page (#950)", () => {
   it("is linked from the home, the features page and the editorial page", () => {
-    expect(read("src/app/page.tsx")).toContain('href="/tarifs"')
+    expect(read("src/app/page.tsx")).toContain('localHref("/tarifs")')
     for (const source of ["content/pages/FEATURES.md", "content/pages/LOGICIEL-PLANNING-BENEVOLES.md"]) expect(linkSourcesToRoutes(read(source)), source).toContain("](/tarifs)")
   })
 

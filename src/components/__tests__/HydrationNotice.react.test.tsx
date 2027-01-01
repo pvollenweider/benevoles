@@ -10,7 +10,8 @@ import { inFrench } from "@/i18n/testing"
 import HydrationNotice from "@/components/HydrationNotice"
 import { FooterSiteProvider } from "@/components/OrgPageFooter"
 import SignupForm from "@/components/public/signup/SignupForm"
-import { HYDRATION_NOTICE_DOC_HREF, SIGNUP_NOT_STARTED, hydrationNoticeId } from "@/lib/hydration-notice"
+import { signupNotStarted } from "@/components/public/signup/SignupForm"
+import { HYDRATION_NOTICE_DOC_HREF, hydrationNoticeId } from "@/lib/hydration-notice"
 import fr from "../../../messages/fr/public/event-page.json"
 import { loadDocUnits } from "@/lib/doc-units"
 
@@ -21,19 +22,19 @@ afterEach(() => cleanup())
 
 describe("HydrationNotice (#1343)", () => {
   it("is in the server HTML, as a status hidden by its class", () => {
-    const html = renderToString(<HydrationNotice texts={SIGNUP_NOT_STARTED} id="n" />)
+    const html = renderToString(<HydrationNotice texts={signupNotStarted()} id="n" />)
     expect(html).toContain('role="status" class="hydration-notice')
-    expect(html).toContain(SIGNUP_NOT_STARTED.lead.replaceAll("'", "&#x27;"))
+    expect(html).toContain(signupNotStarted().lead.replaceAll("'", "&#x27;"))
     // With scripts turned off, the rule in <noscript> shows it at once.
     expect(html).toMatch(/<noscript><style>\.hydration-notice\{[^}]*visibility:visible/)
   })
 
   // The button's description is the text alone; the link, a plain <a> that needs no script, comes after it.
   it("links to the documentation page of that name, outside the described text", () => {
-    const html = renderToString(<HydrationNotice texts={SIGNUP_NOT_STARTED} id="n" />)
+    const html = renderToString(<HydrationNotice texts={signupNotStarted()} id="n" />)
     expect(html).toMatch(/<span id="n">.*<\/span> <a href="\/doc\/navigateurs-compatibles"[^>]*>Navigateurs compatibles<\/a>/)
     const unit = loadDocUnits().find((u) => `/doc/${u.slug}` === HYDRATION_NOTICE_DOC_HREF)
-    for (const texts of [SIGNUP_NOT_STARTED, onEvent]) expect(texts.guide).toBe(unit?.title)
+    for (const texts of [signupNotStarted(), onEvent]) expect(texts.guide).toBe(unit?.title)
     expect(unit?.roles).toEqual(["admin", "benevole"])
   })
 
@@ -53,11 +54,11 @@ describe("HydrationNotice (#1343)", () => {
   })
 
   it("speaks to the organiser in « vous » and to the volunteer in « tu »", () => {
-    expect(SIGNUP_NOT_STARTED.text).toContain("votre navigateur")
-    expect(SIGNUP_NOT_STARTED.text).not.toMatch(/\b(tu|ton)\b/i)
+    expect(signupNotStarted().text).toContain("votre navigateur")
+    expect(signupNotStarted().text).not.toMatch(/\b(tu|ton)\b/i)
     expect(onEvent.text).toContain("ton navigateur")
     expect(onEvent.text).toContain("demande à l'équipe de t'inscrire")
-    for (const { text } of [SIGNUP_NOT_STARTED, onEvent]) expect(text).not.toMatch(/javascript/i)
+    for (const { text } of [signupNotStarted(), onEvent]) expect(text).not.toMatch(/javascript/i)
   })
 
   it("gives the control its description only until the page has started", () => {
@@ -92,7 +93,7 @@ describe("SignupForm before the page has started (#1343)", () => {
 
   it("drops the notice and the description once started", () => {
     render(form)
-    expect(screen.queryByText(SIGNUP_NOT_STARTED.lead)).not.toBeInTheDocument()
+    expect(screen.queryByText(signupNotStarted().lead)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Créer mon espace" })).not.toHaveAttribute("aria-describedby")
   })
 

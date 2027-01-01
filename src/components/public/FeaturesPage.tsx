@@ -11,6 +11,7 @@ import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
 import { mailtoAddress } from "@/lib/features-page"
 import type { FeatureStill, RenderedFeaturePart, RenderedFeaturesPage, RenderedQuestion } from "@/lib/public-content"
 import type { FeatureAction } from "@/lib/features-page"
+import { siteFrame } from "@/lib/site-texts"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
 const balance = { textWrap: "balance" } as React.CSSProperties
@@ -57,7 +58,7 @@ export type FeaturesPageVariant = "features" | "essay"
 
 /** A link to the documentation (a guide page of the site), which gets a book before its words. */
 function isDocLink(href: string): boolean {
-  return href === "/doc" || href.startsWith("/doc/")
+  return /^(?:\/en)?\/doc(?:\/|$)/.test(href)
 }
 
 function ActionLinks({ actions, onDark = false }: { actions: FeatureAction[]; onDark?: boolean }) {
@@ -89,7 +90,7 @@ function ActionLinks({ actions, onDark = false }: { actions: FeatureAction[]; on
             )}
             {isDocLink(action.href) && <DocIcon className="mr-0" />}
             {action.label}
-            {address && <span className="sr-only"> par email ({address})</span>}
+            {address && <span className="sr-only">{siteFrame("content.byEmail", { address })}</span>}
             {primary && <span aria-hidden="true">→</span>}
           </a>
         )
@@ -99,11 +100,11 @@ function ActionLinks({ actions, onDark = false }: { actions: FeatureAction[]; on
 }
 
 /**
- * The « En savoir plus : … » lines of the Markdown, which point to the documentation, get the class
+ * The « En savoir plus : … » (“Find out more: …”) lines of the Markdown, which point to the documentation, get the class
  * that puts a book before the line (`doc-more`, src/app/globals.css).
  */
 function markDocMore(html: string): string {
-  return html.replace(/<p>(\s*En savoir plus\b)/g, '<p class="doc-more">$1')
+  return html.replace(/<p>(\s*(?:En savoir plus|Find out more)\b)/g, '<p class="doc-more">$1')
 }
 
 /** A block's HTML with its inline players where its video lines stand and its citations drawn by the page. */
@@ -189,7 +190,7 @@ function SectionList({ sections, sectionArt }: { sections: FeaturesSection[]; se
     run = []
   }
   sections.forEach((s, index) => {
-    if (s.id === "demarrer") {
+    if (s.id === "demarrer" || s.id === "getting-started") {
       flush()
       nodes.push(<StartBand key={s.id} section={s} />)
       return
@@ -249,7 +250,7 @@ function StartBand({ section }: { section: FeaturesSection }) {
 
 const STEP_PICTURES = [<PlanningIcon key="planning" />, <ShareIcon key="share" />, <PhoneIcon key="phone" />]
 
-export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", variant = "features", picture = null, sectionArt, fullList = null }: { page: RenderedFeaturesPage; eyebrow?: string; variant?: FeaturesPageVariant; picture?: React.ReactNode; /** A link under « Sur cette page » to the complete list (/fonctionnalites only): a sentence, its link text inside. */ fullList?: { lead: string; label: string; href: string } | null; sectionArt?: (sectionId: string) => React.ReactNode }) {
+export default function FeaturesPage({ page, eyebrow = siteFrame("content.features"), variant = "features", picture = null, sectionArt, fullList = null }: { page: RenderedFeaturesPage; eyebrow?: string; variant?: FeaturesPageVariant; picture?: React.ReactNode; /** A link under « Sur cette page » to the complete list (/fonctionnalites only): a sentence, its link text inside. */ fullList?: { lead: string; label: string; href: string } | null; sectionArt?: (sectionId: string) => React.ReactNode }) {
   if (variant === "essay") return <EssayPage page={page} eyebrow={eyebrow} />
   const { intro, sections } = page
   const heroStill = intro.stills[0]
@@ -289,7 +290,7 @@ export default function FeaturesPage({ page, eyebrow = "Fonctionnalités", varia
 
       <nav aria-labelledby="features-toc" className="border-y border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
         <div className={`${SITE_CONTAINER_CLASS} py-6`}>
-          <h2 id="features-toc" className="text-base font-semibold text-gray-900 dark:text-gray-100">Sur cette page</h2>
+          <h2 id="features-toc" className="text-base font-semibold text-gray-900 dark:text-gray-100">{siteFrame("content.onThisPage")}</h2>
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
             {sections.map((s) => (
               <li key={s.id}>

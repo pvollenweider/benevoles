@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import fs from "fs"
 import path from "path"
-import { LANDING_DESCRIPTION, LANDING_FAQ_SOURCE, LANDING_TITLE, jsonLdScript, landingJsonLd, landingMetadata } from "../landing-seo"
+import { landingDescription, LANDING_FAQ_SOURCE, landingTitle, jsonLdScript, landingJsonLd, landingMetadata } from "../landing-seo"
 import { renderFaqSource, renderFeaturesPage } from "../public-content"
 
 const BASE = "https://www.benevol.app"
@@ -15,9 +15,9 @@ const node = (type: string) => graph().find((n) => n["@type"] === type)!
 
 describe("landing metadata", () => {
   it("keeps the title and description within what search results show", () => {
-    expect(LANDING_TITLE.length).toBeLessThanOrEqual(60)
-    expect(LANDING_DESCRIPTION.length).toBeGreaterThanOrEqual(120)
-    expect(LANDING_DESCRIPTION.length).toBeLessThanOrEqual(160)
+    expect(landingTitle().length).toBeLessThanOrEqual(60)
+    expect(landingDescription().length).toBeGreaterThanOrEqual(120)
+    expect(landingDescription().length).toBeLessThanOrEqual(160)
   })
 
   it("is canonical on the apex, with a large social card and full indexing", () => {
@@ -28,7 +28,7 @@ describe("landing metadata", () => {
     expect(m.twitter).toMatchObject({ card: "summary_large_image" })
     expect(m.robots).toMatchObject({ index: true, follow: true, googleBot: { "max-image-preview": "large" } })
     // An absolute title: no template can append anything to it.
-    expect(m.title).toEqual({ absolute: LANDING_TITLE })
+    expect(m.title).toEqual({ absolute: landingTitle() })
   })
 })
 

@@ -3,6 +3,7 @@
 
 import type { Metadata, Viewport } from "next"
 
+import { isFrench } from "@/i18n/current"
 import { siteName } from "@/lib/site"
 import { trimEndChars } from "./trim-chars"
 
@@ -20,6 +21,7 @@ export const SITE_NAME = siteName()
 
 /** The site's locale for Open Graph: French, as written in Switzerland (the publisher's). */
 export const OG_LOCALE = "fr_CH"
+export const ogLocale = (): string => (isFrench() ? OG_LOCALE : "en_GB")
 
 /** Size and type of every social card. */
 export const SOCIAL_IMAGE = { width: 1200, height: 630, type: "image/png" } as const
@@ -79,7 +81,7 @@ export function seoMetadata(page: SeoPage): Metadata {
   const title = pageTitle(page.title)
   const description = page.description
   const image = { url: absoluteUrl(page.base, page.imagePath ?? socialImagePath(page.path)), ...SOCIAL_IMAGE, alt: page.imageAlt }
-  const common = { siteName: SITE_NAME, locale: OG_LOCALE, url, title, description, images: [image] }
+  const common = { siteName: SITE_NAME, locale: ogLocale(), url, title, description, images: [image] }
   return {
     title: { absolute: title },
     description,

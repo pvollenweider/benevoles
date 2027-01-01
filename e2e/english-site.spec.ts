@@ -1,0 +1,105 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { test, expect, type Page } from "@playwright/test"
+import { SITE_PATHS } from "../src/i18n/site-paths"
+import { seriousViolations } from "./helpers/axe"
+import { getMessageText, waitForMessage } from "./helpers/mailpit"
+import { signInSuperAdmin } from "./helpers/super-admin"
+
+/**
+ * The public site in English (#1981): closed to everyone but the super admin until they open it,
+ * then every page, the links between the two languages and the request for a space. Serial: the
+ * second test needs the site open, and the last step closes it again.
+ */
+test.describe.configure({ mode: "serial" })
+
+const language = (page: Page) => page.locator("html").getAttribute("lang")
+let admin: Page
+
+test.beforeAll(async ({ browser }) => {
+  admin = await (await browser.newContext({ locale: "fr-CH" })).newPage()
+  await signInSuperAdmin(admin)
+})
+test.afterAll(async () => {
+  await admin.request.put("/api/super-admin/english-site", { data: { open: false } })
+  await admin.context().close()
+})
+
+test("is closed to visitors, and shown to the super admin only", async ({ page }) => {
+  for (const path of ["/en", "/en/pricing"]) expect((await page.goto(path))!.status(), path).toBe(404)
+  await page.goto("/tarifs")
+  await expect(page.getByRole("link", { name: "English" })).toHaveCount(0)
+  expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/en/pricing")
+
+  const preview = (await admin.goto("/en/pricing"))!
+  expect([preview.status(), preview.headers()["x-robots-tag"]]).toEqual([200, "noindex"])
+  await admin.goto("/super-admin/beta")
+  await admin.getByRole("button", { name: "Ouvrir le site en anglais" }).click()
+  await expect(admin.getByRole("button", { name: "Fermer le site en anglais" })).toBeFocused()
+  expect.soft(await seriousViolations(admin), "switch").toEqual([])
+})
+
+test("has every page, readable on a phone and free of accessibility errors", async ({ browser }) => {
+  test.setTimeout(120_000)
+  // A browser in French: the address decides, nobody is redirected.
+  const page = await (await browser.newContext({ locale: "fr-CH" })).newPage()
+  for (const [french, path] of Object.entries(SITE_PATHS)) {
+    const answer = (await page.goto(path))!
+    expect([answer.status(), answer.headers()["x-robots-tag"]], path).toEqual([200, undefined])
+    expect(await language(page), path).toBe("en")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+    await expect(page.locator(`link[rel=alternate][hreflang=fr]`), path).toHaveAttribute("href", new RegExp(`${french === "/" ? "/?" : french}$`))
+    expect.soft(await seriousViolations(page), path).toEqual([])
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} ${width}`).toBeLessThanOrEqual(0)
+      await expect(page.getByRole("link", { name: "Français" }).first()).toBeInViewport()
+    }
+    await page.setViewportSize({ width: 1280, height: 800 })
+  }
+  await page.context().close()
+})
+
+test("leads from one language to the other, each page in its own", async ({ page }) => {
+  await page.goto("/tarifs")
+  await page.getByRole("banner").getByRole("link", { name: "English" }).click()
+  await expect(page).toHaveURL(/\/en\/pricing$/)
+  expect(await language(page)).toBe("en")
+  // A page of the same language, then one that exists in French only, from the same footer.
+  await page.getByRole("navigation", { name: "Useful links" }).getByRole("link", { name: "Accessibility" }).click()
+  await expect(page).toHaveURL(/\/en\/accessibility$/)
+  expect(await language(page)).toBe("en")
+  await page.getByRole("link", { name: "Documentation (in French)" }).click()
+  await expect(page).toHaveURL(/\/doc$/)
+  await expect.poll(() => language(page)).toBe("fr")
+  // From a page without an English version, the English home.
+  await page.goto("/blog")
+  await page.getByRole("banner").getByRole("link", { name: "English" }).click()
+  await expect(page).toHaveURL(/\/en$/)
+})
+
+test("takes a request for a space in English, its email included", async ({ page }) => {
+  const stamp = Date.now()
+  const email = `e2e-english-${stamp}@example.com`
+  await page.goto("/en/request-a-space")
+  await page.getByLabel("Name of the association").fill(`E2E English ${stamp}`)
+  await page.getByLabel("Your association and what you need").fill("An E2E test association, a fair with about twenty volunteers.")
+  await page.getByLabel("Your name").fill("Camille E2E")
+  await page.getByLabel("Your email address").fill("not an address")
+  await page.getByRole("button", { name: "Create my space" }).click()
+  await expect(page.getByLabel("Your email address")).toHaveAccessibleDescription(/Enter a valid email address/)
+  await page.getByLabel("Your email address").fill(email)
+  await page.waitForTimeout(3_500) // faster than a person is ignored (src/lib/signup.ts)
+  await page.getByRole("button", { name: "Create my space" }).click()
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible()
+
+  const text = await getMessageText((await waitForMessage(`to:${email}`)).ID)
+  expect(text).not.toMatch(/Bonjour|Confirmez|heures/)
+  const link = text.match(/\/en\/request-a-space\/confirm\?t=[^\s]+/)?.[0]
+  expect(link).toBeTruthy()
+  // The link works for whoever received it, even when the site is closed in between: not created here.
+  await page.goto(link!)
+  await expect(page.getByRole("button", { name: "Confirm and create my space" })).toBeVisible()
+  expect.soft(await seriousViolations(page), "confirm").toEqual([])
+})

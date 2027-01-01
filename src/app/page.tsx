@@ -12,6 +12,12 @@ import { resolveOrgSlug } from "@/lib/resolve-org"
 import Image from "next/image"
 import GitHubMark from "@/components/GitHubMark"
 import PublicFooter from "@/components/PublicFooter"
+import SiteFooter from "@/components/public/SiteFooter"
+import SiteLink from "@/components/public/SiteLink"
+import SiteLanguageLink from "@/components/public/SiteLanguageLink"
+import { siteHome } from "@/lib/home-texts"
+import { isFrench } from "@/i18n/current"
+import { localHref } from "@/lib/site-texts"
 import SiteLoginButton from "@/components/public/SiteLoginButton"
 import OrgLogoImage from "@/components/OrgLogoImage"
 import { ORG_LOGO_SELECT, orgLogoOf, type OrgLogo } from "@/lib/org-logo"
@@ -19,7 +25,7 @@ import { apexBaseUrl, orgBaseUrl, orgPageFooterSite } from "@/lib/urls"
 import { orgHomeMetadata } from "@/lib/event-share"
 import { orgHomeEventsWhere, orgHomeRobots } from "@/lib/event-visibility"
 import { publicShifts } from "@/lib/role-assignment"
-import { CONTACT_EMAIL, LANDING_FAQ_SOURCE, REPOSITORY_URL, jsonLdScript, landingJsonLd, landingMetadata } from "@/lib/landing-seo"
+import { CONTACT_EMAIL, landingFaqSource, REPOSITORY_URL, jsonLdScript, landingJsonLd, landingMetadata } from "@/lib/landing-seo"
 import { loadDocUnits } from "@/lib/doc-units"
 import { landingQuickstartLink, landingStartLinks, landingVolunteerGuideLink } from "@/lib/landing-start-guides"
 import LandingStartGuides from "@/components/public/LandingStartGuides"
@@ -197,41 +203,16 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 const STEP_ICONS = [<PlanningIcon key="planning" />, <ShareIcon key="share" />, <PhoneIcon key="phone" />]
 
-const STEPS = [
-  {
-    title: "Vous préparez le planning",
-    text: "Vous créez les postes, puis pour chacun les créneaux et le nombre de places. Pour aller plus vite, partez d'un modèle (festival, buvette, fête de village) ou dupliquez l'édition de l'an dernier, décalée à la bonne date.",
-  },
-  {
-    title: "Vous partagez un lien",
-    text: "La page d'inscription porte l'adresse de votre association. Envoyez le lien par email, postez-le sur les réseaux ou imprimez-le sur une affiche. Les membres de votre équipe, vous pouvez aussi les inviter directement.",
-  },
-  {
-    title: "Ils choisissent leurs créneaux",
-    text: "Ils s'inscrivent depuis leur téléphone, sans compte ni mot de passe. Un email confirme l'inscription, les rappels suivent, et chacun garde un lien personnel pour modifier ou annuler.",
-  },
-]
+/** Made on each reading: the texts follow the language of the page. */
+const steps = () => (["plan", "share", "choose"] as const).map((step) => ({ title: siteHome(`steps.${step}.title`), text: siteHome(`steps.${step}.text`) }))
 
-const BENEFITS = [
-  {
-    title: "Vous savez où il manque du monde",
-    text: "En haut du tableau de bord, il y a ce qui presse : les créneaux pas encore complets, les demandes à valider, les places de liste d'attente qui vont expirer. Chaque événement a aussi une page qui classe ses créneaux du plus dégarni au presque complet, et chaque ligne mène directement à l'écran où agir.",
-    image: "/doc-img/admin-staffing.png",
-    alt: "Page « Où manque-t-il du monde ? » : 29 places pourvues sur 44, puis la liste des créneaux à compléter, chacun avec sa barre de remplissage et le nombre de personnes qui manquent.",
-  },
-  {
-    title: "Les messages partent tout seuls",
-    text: "Chaque bénévole reçoit une confirmation quand il s'inscrit, puis un rappel deux jours avant, la veille et le jour même. Quand une place se libère, la personne suivante sur la liste d'attente est prévenue. Pour tout le reste, vous écrivez vous-même à tous les inscrits, à un poste ou à un créneau, et vous relisez l'aperçu avant l'envoi.",
-    image: "/doc-img/admin-message.png",
-    alt: "Page « Écrire aux bénévoles » : choix des destinataires (tous les inscrits, un poste, un créneau, la liste d'attente, les invités sans créneau) et modèles de message réutilisables.",
-  },
-  {
-    title: "Le jour J tient sur une feuille",
-    text: "Vous imprimez le planning par jour, par poste ou par bénévole, la feuille de présence à cocher et les badges à découper. Tout reste lisible en noir et blanc, et chaque document peut aussi s'enregistrer en PDF.",
-    image: "/doc-img/admin-print.png",
-    alt: "Page « Rapports » : export complet, archive de l'événement, plannings par jour, par poste et individuel, prêts à imprimer.",
-  },
-]
+const benefits = () =>
+  ([["staffing", "admin-staffing"], ["messages", "admin-message"], ["print", "admin-print"]] as const).map(([benefit, image]) => ({
+    title: siteHome(`benefits.${benefit}.title`),
+    text: siteHome(`benefits.${benefit}.text`),
+    image: `/doc-img/${image}.png`,
+    alt: siteHome(`benefits.${benefit}.image`),
+  }))
 
 /** The home of an instance that is not the hosted service (#760): its marketing describes that service, with the home's Markdown variant. */
 function instanceHomeMetadata(base: string): Metadata {
@@ -239,8 +220,8 @@ function instanceHomeMetadata(base: string): Metadata {
     seoMetadata({
       base,
       path: "/",
-      title: "Planning et inscriptions des bénévoles",
-      description: `${SITE_NAME} : le planning des bénévoles, les inscriptions en ligne par créneau, les rappels et le jour J, pour les associations de cette instance.`,
+      title: siteHome("instance.metaTitle"),
+      description: siteHome("instance.metaDescription", { site: SITE_NAME }),
       type: "website",
       imageAlt: SITE_NAME,
     }),
@@ -251,32 +232,31 @@ function instanceHomeMetadata(base: string): Metadata {
 
 async function InstanceHome() {
   const links = [
-    { href: "/admin/login", label: "Espace organisateur" },
+    { href: "/admin/login", label: siteHome("instance.organisers") },
     // The configuration and the operator's switch (#810), as on the sign-up page.
-    ...((await isSignupOpen()) ? [{ href: "/inscription", label: "Demander un espace" }] : []),
-    { href: "/fonctionnalites", label: "Fonctionnalités" },
-    { href: "/doc", label: "Documentation" },
+    ...((await isSignupOpen()) ? [{ href: "/inscription", label: siteHome("instance.request") }] : []),
+    { href: "/fonctionnalites", label: siteHome("instance.features") },
+    { href: "/doc", label: siteHome("instance.documentation") },
   ]
   return (
     <>
       <main className={`${SITE_CONTAINER_CLASS} flex-1 py-16`}>
         <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">{SITE_NAME}</h1>
         <p className="mt-4 max-w-[65ch] text-lg text-gray-700 leading-relaxed">
-          Le planning des bénévoles : les associations publient leurs créneaux, chaque bénévole
-          s&apos;inscrit en ligne, et les rappels partent tout seuls.
+          {siteHome("instance.text")}
         </p>
         <ul className="mt-8 flex flex-wrap gap-3">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className={`inline-flex items-center min-h-11 px-5 rounded-full border border-gray-500 text-base font-medium text-gray-900 hover:bg-gray-50 ${focusRing} focus-visible:outline-blue-700`}>
+              <SiteLink href={localHref(l.href)} className={`inline-flex items-center min-h-11 px-5 rounded-full border border-gray-500 text-base font-medium text-gray-900 hover:bg-gray-50 ${focusRing} focus-visible:outline-blue-700`}>
                 {l.label}
-              </Link>
+              </SiteLink>
             </li>
           ))}
         </ul>
       </main>
       <div className={SITE_CONTAINER_CLASS}>
-        <PublicFooter variant="site" />
+        <SiteFooter />
       </div>
     </>
   )
@@ -289,13 +269,13 @@ function LandingPage() {
   // The phone plays the volunteer sign-up video in place (#765) when it can play here.
   const signupVideo = loadHomeSignupVideo(env.VIDEO_MEDIA_BASE_URL)
   // The FAQ (#951), from its Markdown source: the same questions and answers as its FAQPage data.
-  const faq = renderFaqSource(LANDING_FAQ_SOURCE)
+  const faq = renderFaqSource(landingFaqSource())
   const phoneStill = (
     <Image
       src="/doc-img/public-timeline-mobile.png"
       width={780}
       height={1688}
-      alt="La page d'inscription sur un téléphone : la Fête du village de Montvert, ses postes (Montage, Accueil, Buvette, Navette, Sécurité) sur une frise horaire, avec les places prises et les créneaux complets."
+      alt={siteHome("hero.phone")}
       // The frame's inner width (300 or 340 px less its 10 px borders). The 512 px width
       // of next.config.ts `images.imageSizes` serves it to 1.75x screens (#773).
       sizes="(min-width: 1024px) 320px, 280px"
@@ -317,36 +297,32 @@ function LandingPage() {
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.05] tracking-tight"
               style={{ textWrap: "balance" } as React.CSSProperties}
             >
-              Un lien, et vos bénévoles s&apos;inscrivent.
+              {siteHome("hero.title")}
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-blue-100 max-w-xl leading-relaxed" style={{ textWrap: "pretty" } as React.CSSProperties}>
               {/* Opens with what the product is, the /citer definition (content/pages/CITER.md): the
                   sentence search engines and AI assistants quote, under a slogan heading. */}
-              {SITE_NAME} est un logiciel libre de planning pour bénévoles&nbsp;: vos bénévoles choisissent
-              leurs créneaux sur leur téléphone, sans créer de compte. Vous voyez tout de suite où il
-              manque du monde, et l&apos;application envoie les rappels à votre place. Le jour J, le
-              planning s&apos;imprime sur une feuille.
+              {siteHome("hero.lead", { site: SITE_NAME })}
             </p>
             <p className="mt-3 text-base text-blue-200 max-w-xl leading-relaxed">
-              Fait pour les festivals, les buvettes et les fêtes de village, mais aussi pour toute
-              association qui a besoin de bénévoles sur des créneaux.
+              {siteHome("hero.audience")}
             </p>
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-4 items-center">
-              <Link
-                href="/inscription"
+              <SiteLink
+                href={localHref("/inscription")}
                 className={`inline-flex items-center gap-2 bg-white text-blue-900 text-base font-bold px-7 py-3.5 rounded-full hover:bg-blue-50 transition-colors ${focusRing} focus-visible:outline-white`}
               >
-                Demander un espace<span aria-hidden="true"> →</span>
-              </Link>
+                {siteHome("hero.request")}<span aria-hidden="true"> →</span>
+              </SiteLink>
               {quickstart && (
-                <Link
+                <SiteLink
                   href={quickstart.href}
                   className={`inline-flex items-center gap-2 py-2 text-white text-base font-semibold underline underline-offset-4 decoration-blue-300 hover:decoration-white rounded ${focusRing} focus-visible:outline-white`}
                 >
                   {/* Says it opens a guide: the page creates nothing by itself. */}
                   <DocIcon className="mr-0" />
-                  Guide&nbsp;: créer son premier événement<span aria-hidden="true"> →</span>
-                </Link>
+                  {siteHome("hero.guide")}<span aria-hidden="true"> →</span>
+                </SiteLink>
               )}
               <a
                 href={REPOSITORY_URL}
@@ -355,12 +331,12 @@ function LandingPage() {
                 className={`inline-flex items-center gap-2 py-2 text-white text-base font-medium underline-offset-4 hover:underline rounded ${focusRing} focus-visible:outline-white`}
               >
                 <GitHubMark className="w-5 h-5" />
-                Voir le code
-                <span className="sr-only"> (ouvre dans un nouvel onglet)</span>
+                {siteHome("hero.code")}
+                <span className="sr-only">{siteHome("hero.newTab")}</span>
               </a>
             </div>
             <p className="mt-8 text-sm text-blue-200">
-              Gratuit <span aria-hidden="true">·</span> Open source <span aria-hidden="true">·</span> Hébergé en France
+              {siteHome("hero.free")} <span aria-hidden="true">·</span> {siteHome("hero.openSource")} <span aria-hidden="true">·</span> {siteHome("hero.hosted")}
             </p>
           </div>
 
@@ -378,7 +354,10 @@ function LandingPage() {
           {/* « Se connecter » (#1668): the way back for an organiser, drawn in the hero's top right corner
               (the page has no header) but last in the page: the sign-up button stays the first link
               of the hero (e2e/home-doc-links.spec.ts, #810). */}
-          <SiteLoginButton tone="navy" className="absolute right-6 -top-[3.25rem] sm:-top-[4.5rem]" />
+          <div className="absolute right-6 -top-[3.25rem] flex items-center gap-4 sm:-top-[4.5rem]">
+            <SiteLanguageLink tone={`inline-flex min-h-11 items-center rounded px-1 text-sm font-medium text-white underline underline-offset-4 hover:decoration-2 ${focusRing} focus-visible:outline-white`} />
+            <SiteLoginButton tone="navy" />
+          </div>
         </div>
       </section>
 
@@ -386,25 +365,25 @@ function LandingPage() {
       <section aria-labelledby="steps-heading" className="py-20 sm:py-24">
         <div className={SITE_CONTAINER_CLASS}>
           <h2 id="steps-heading" className="text-3xl sm:text-4xl font-bold tracking-tight" style={{ textWrap: "balance" } as React.CSSProperties}>
-            Prêt en trois étapes
+            {siteHome("steps.title")}
           </h2>
-          <StepBoxes steps={STEPS.map((step, i) => ({ ...step, icon: STEP_ICONS[i] }))}>
+          <StepBoxes steps={steps().map((step, i) => ({ ...step, icon: STEP_ICONS[i] }))}>
             <NextStepBox />
           </StepBoxes>
         </div>
       </section>
 
       {/* ── Bien démarrer : the essential guides ──────────────────────────── */}
-      <LandingStartGuides links={landingStartLinks(units)} guide={landingVolunteerGuideLink()} />
+      {isFrench() && <LandingStartGuides links={landingStartLinks(units)} guide={landingVolunteerGuideLink()} />}
 
       {/* ── Ce qui change pour vous ──────────────────────────────────────── */}
       <section aria-labelledby="benefits-heading" className="bg-gray-50 border-y border-gray-200 py-20 sm:py-24">
         <div className={SITE_CONTAINER_CLASS}>
           <h2 id="benefits-heading" className="text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl" style={{ textWrap: "balance" } as React.CSSProperties}>
-            Moins de tableurs, moins de relances, plus de temps pour la fête
+            {siteHome("benefits.title")}
           </h2>
           <div className="mt-16 space-y-20 sm:space-y-28">
-            {BENEFITS.map((b, i) => (
+            {benefits().map((b, i) => (
               <div key={b.title} className="grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center">
                 <div className={`lg:col-span-5 ${i % 2 === 1 ? "lg:order-2 lg:col-start-8" : ""}`}>
                   <h3 className="text-2xl font-bold tracking-tight" style={{ textWrap: "balance" } as React.CSSProperties}>{b.title}</h3>
@@ -425,13 +404,13 @@ function LandingPage() {
             ))}
           </div>
           <p className="mt-20 flex flex-wrap justify-center gap-x-8 gap-y-4 text-center">
-            <Link href="/fonctionnalites" className={`text-lg font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
-              Voir toutes les fonctionnalités<span aria-hidden="true"> →</span>
-            </Link>
+            <SiteLink href={localHref("/fonctionnalites")} className={`text-lg font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
+              {siteHome("benefits.features")}<span aria-hidden="true"> →</span>
+            </SiteLink>
             {/* The audience pages (#872): a fête de village, a festival, a race, weekly permanences. */}
-            <Link href="/pour-qui" className={`text-lg font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
-              Pour qui ? Fêtes, festivals, courses, permanences<span aria-hidden="true"> →</span>
-            </Link>
+            <SiteLink href="/pour-qui" className={`text-lg font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
+              {siteHome("benefits.audiences")}<span aria-hidden="true"> →</span>
+            </SiteLink>
           </p>
         </div>
       </section>
@@ -440,47 +419,40 @@ function LandingPage() {
       <section aria-labelledby="trust-heading" className="py-20 sm:py-24">
         <div className={SITE_CONTAINER_CLASS}>
           <h2 id="trust-heading" className="text-3xl sm:text-4xl font-bold tracking-tight" style={{ textWrap: "balance" } as React.CSSProperties}>
-            Un outil sur lequel compter
+            {siteHome("trust.title")}
           </h2>
           <dl className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
             <div>
-              <dt className="text-lg font-semibold">Gratuit et open source</dt>
+              <dt className="text-lg font-semibold">{siteHome("trust.free.title")}</dt>
               <dd className="mt-2 text-base text-gray-600 leading-relaxed">
-                Il n&apos;y a ni abonnement ni version payante. Le code est public (licence AGPL-3.0)
-                et l&apos;outil évolue avec les retours des associations qui l&apos;utilisent.{" "}
-                <Link href="/tarifs" className={`text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
-                  Tarifs et financement du projet
-                </Link>
+                {siteHome("trust.free.text")}{" "}
+                <SiteLink href={localHref("/tarifs")} className={`text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
+                  {siteHome("trust.free.link")}
+                </SiteLink>
               </dd>
             </div>
             <div>
-              <dt className="text-lg font-semibold">Hébergé en France, sans pistage</dt>
+              <dt className="text-lg font-semibold">{siteHome("trust.privacy.title")}</dt>
               <dd className="mt-2 text-base text-gray-600 leading-relaxed">
-                L&apos;application et sa base de données sont hébergées chez OVH, en France ; le
-                projet, lui, est développé en Suisse. Le site ne
-                dépose aucun cookie de pistage, ni analytique ni publicitaire.{" "}
-                <Link href="/legal/privacy" className={`text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
-                  Politique de confidentialité
-                </Link>
+                {siteHome("trust.privacy.text")}{" "}
+                <SiteLink href={localHref("/legal/privacy")} className={`text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
+                  {siteHome("trust.privacy.link")}
+                </SiteLink>
               </dd>
             </div>
             <div>
-              <dt className="text-lg font-semibold">Vos données restent les vôtres</dt>
+              <dt className="text-lg font-semibold">{siteHome("trust.data.title")}</dt>
               <dd className="mt-2 text-base text-gray-600 leading-relaxed">
-                Chaque organisation ne voit que ses propres événements et ses bénévoles. Vous pouvez
-                exporter à tout moment la liste des membres, le journal d&apos;activité ou l&apos;archive
-                complète d&apos;un événement.
+                {siteHome("trust.data.text")}
               </dd>
             </div>
             <div>
-              <dt className="text-lg font-semibold">Pensé pour tout le monde</dt>
+              <dt className="text-lg font-semibold">{siteHome("trust.everyone.title")}</dt>
               <dd className="mt-2 text-base text-gray-600 leading-relaxed">
-                L&apos;inscription comme l&apos;administration s&apos;utilisent entièrement au clavier,
-                et sont conçues pour les lecteurs d&apos;écran ; chaque modification des écrans passe
-                une revue d&apos;accessibilité.{" "}
-                <Link href="/accessibilite" className={`text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
-                  Déclaration d&apos;accessibilité
-                </Link>
+                {siteHome("trust.everyone.text")}{" "}
+                <SiteLink href={localHref("/accessibilite")} className={`text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
+                  {siteHome("trust.everyone.link")}
+                </SiteLink>
               </dd>
             </div>
           </dl>
@@ -492,7 +464,7 @@ function LandingPage() {
         {/* The questions keep a reading measure, on the container's left edge like every heading. */}
         <div className={SITE_CONTAINER_CLASS}>
           <div className="max-w-3xl">
-            <h2 id="faq-heading" className="text-3xl sm:text-4xl font-bold tracking-tight">Questions fréquentes</h2>
+            <h2 id="faq-heading" className="text-3xl sm:text-4xl font-bold tracking-tight">{siteHome("faq.title")}</h2>
             <div className="mt-10 divide-y divide-gray-200 border-y border-gray-200">
               {faq.map((f) => (
                 <details key={f.id} className="group">
@@ -510,10 +482,10 @@ function LandingPage() {
             </div>
           </div>
           <p className="mt-8 text-base text-gray-600 leading-relaxed">
-            D&apos;autres questions avant de choisir ?{" "}
-            <Link href="/logiciel-planning-benevoles" className={`font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
-              Logiciel de planning pour bénévoles : ce qu&apos;il fait et les questions fréquentes
-            </Link>
+            {siteHome("faq.more")}{" "}
+            <SiteLink href="/logiciel-planning-benevoles" className={`font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded ${focusRing} focus-visible:outline-blue-700`}>
+              {siteHome("faq.moreLink")}
+            </SiteLink>
           </p>
         </div>
       </section>
@@ -523,21 +495,20 @@ function LandingPage() {
         <div className={SITE_CONTAINER_CLASS}>
           <div className="max-w-2xl mx-auto text-center">
             <h2 id="cta-heading" className="text-3xl sm:text-4xl font-bold text-white tracking-tight" style={{ textWrap: "balance" } as React.CSSProperties}>
-              Votre prochain événement commence ici
+              {siteHome("cta.title")}
             </h2>
             <p className="mt-4 text-lg text-blue-100 leading-relaxed">
-              Votre espace est prêt dès que vous avez confirmé votre adresse email, avec une liste de
-              premiers pas pour vous guider. La publication, elle, attend une courte vérification.
+              {siteHome("cta.text")}
             </p>
-            <Link
-              href="/inscription"
+            <SiteLink
+              href={localHref("/inscription")}
               className={`mt-8 inline-flex items-center gap-2 bg-white text-blue-900 text-base font-bold px-7 py-3.5 rounded-full hover:bg-blue-50 transition-colors ${focusRing} focus-visible:outline-white`}
             >
-              Demander un espace<span aria-hidden="true"> →</span>
-            </Link>
+              {siteHome("cta.request")}<span aria-hidden="true"> →</span>
+            </SiteLink>
             {CONTACT_EMAIL && (
               <p className="mt-4 text-base text-blue-100">
-                Une question avant ?{" "}
+                {siteHome("cta.question")}{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`} className={`text-white font-semibold underline underline-offset-4 decoration-blue-300 hover:decoration-white rounded ${focusRing} focus-visible:outline-white`}>{CONTACT_EMAIL}</a>
               </p>
             )}
@@ -550,7 +521,7 @@ function LandingPage() {
           volunteer-facing page: those are seen by someone else's audience, registering for
           someone else's event, not benevol.app's own. */}
     </main>
-      <div className={SITE_CONTAINER_CLASS}><PublicFooter variant="site" /></div>
+      <div className={SITE_CONTAINER_CLASS}><SiteFooter /></div>
     </>
   )
 }

@@ -19,8 +19,9 @@ export function generateMetadata(): Metadata {
 // The accessibility statement (#487), rendered from ACCESSIBILITE.md, its only copy.
 export default function AccessibilityPage() {
   // The hosted service's own page (#760): absent on another instance, which has /legal/exploitant.
-  if (!pageAvailable(publicPage("/accessibilite"))) notFound()
-  const { title, html } = renderPublicSource("content/pages/ACCESSIBILITE.md", "Accessibilité")
+  const page = publicPage("/accessibilite")
+  if (!pageAvailable(page) || !page.source) notFound()
+  const { title, html } = renderPublicSource(page.source, page.title)
   return (
     <>
       <JsonLd data={publicPageJsonLd("/accessibilite", apexBaseUrl(), [], loadDocLastmod())} />

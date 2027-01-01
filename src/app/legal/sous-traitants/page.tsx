@@ -20,8 +20,9 @@ export function generateMetadata(): Metadata {
 // SOUS-TRAITANTS.md, its only copy.
 export default function SubProcessorsPage() {
   // The hosted service's own page (#760): absent on another instance, which has /legal/exploitant.
-  if (!pageAvailable(publicPage("/legal/sous-traitants"))) notFound()
-  const { title, html } = renderPublicSource("content/legal/SOUS-TRAITANTS.md", "Liste des sous-traitants")
+  const page = publicPage("/legal/sous-traitants")
+  if (!pageAvailable(page) || !page.source) notFound()
+  const { title, html } = renderPublicSource(page.source, page.title)
   return (
     <>
       <JsonLd data={publicPageJsonLd("/legal/sous-traitants", apexBaseUrl(), [], loadDocLastmod())} />

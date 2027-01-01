@@ -16,6 +16,7 @@ import { settingsViews } from "./domains/settings"
 import { sharedActivity, sharedViews } from "./domains/shared"
 import { signupActivity, signupViews } from "./domains/signup"
 import { workspaceViews } from "./domains/workspace"
+import { siteViews } from "./domains/site"
 import { withChanges, type Changes } from "./changes"
 import * as english from "./english"
 import { ENGLISH, PSEUDO_LOCALE, type AppLocale } from "./locales"
@@ -31,7 +32,7 @@ const volunteerViews = { ...emailsViews, ...personalViews, ...publicViews, ...sh
  * The catalogue (#648): one folder per language, one file per view in a folder per domain. French is
  * the reference: its keys are the type every other language must have.
  */
-const fr = { ...volunteerViews, ...organiserViews }
+const fr = { ...volunteerViews, ...organiserViews, ...siteViews }
 export type Messages = typeof fr
 
 /** An « Activité » (#2049): messages/fr/activity/ holds only what differs from « Bénévolat ». */

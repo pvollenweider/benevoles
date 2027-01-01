@@ -1,0 +1,69 @@
+{
+  "skip": "Skip to content",
+  "nav": {
+    "label": "Features and pricing",
+    "audiences": "Who is it for?",
+    "currentSection": ", current section",
+    "allAudiences": "All situations"
+  },
+  "login": {
+    "label": "Sign in",
+    "to": "to the organisers' area"
+  },
+  "theme": {
+    "dark": "Dark theme",
+    "darkOn": "Dark theme on.",
+    "lightOn": "Light theme on."
+  },
+  "footer": {
+    "discover": "Discover",
+    "audiences": "Who is it for?",
+    "allFeatures": "Full list of features",
+    "pricing": "Pricing",
+    "freeSoftware": "Free software",
+    "manifesto": "Manifesto",
+    "practicalGuides": "Practical guides",
+    "help": "Help",
+    "documentation": "Documentation",
+    "videos": "Video tutorials",
+    "news": "What's new",
+    "blog": "Blog",
+    "status": "Service status",
+    "organisers": "Organisers' area",
+    "code": "Source code v{version}",
+    "press": "Press",
+    "support": "Support the project"
+  },
+  "steps": {
+    "number": "Step {n}: ",
+    "nextLabel": "Then: ",
+    "nextTitle": "You see where more people are needed",
+    "nextText": "Short of people? Adjust the shifts or send a reminder."
+  },
+  "content": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "onThisPage": "On this page",
+    "byEmail": " by email ({address})",
+    "fullListLead": "Looking for a particular feature?",
+    "fullList": "The full list of features, one per line"
+  },
+  "video": "Watch the video, in French: <name>{title}</name> ({duration})",
+  "frenchOnly": " (in French)",
+  "data": {
+    "home": "Home",
+    "publisher": "Publisher of {site}, free scheduling software for volunteers.",
+    "publisherHosted": "Publisher of the free volunteer scheduling software offered at {domain}.",
+    "applicationHosted": "Free volunteer scheduling software offered at {domain}."
+  },
+  "card": {
+    "help": "Help",
+    "documentation": "Documentation",
+    "legal": "Legal information",
+    "blog": "Blog",
+    "overview": "Overview",
+    "title": "Your volunteers sign up without an account.",
+    "detail": "Roles, shifts, reminders and printed sheets, for your festival or your association.",
+    "footer": "Free, open source, hosted in France"
+  }
+}

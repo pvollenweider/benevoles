@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import NotFoundTitle from "@/components/public/NotFoundTitle"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
@@ -111,13 +111,13 @@ export default function NotFoundPage({ links }: { links: NotFoundLinks }) {
               {say("lead")}
             </p>
             <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">{say("reason")}</p>
-            <Link
+            <SiteLink
               href={links.primary.href}
               className={`mt-8 inline-flex items-center gap-2 rounded-xl border border-transparent bg-blue-600 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-700 ${focusRing}`}
             >
               <span aria-hidden="true">←</span>
               {links.primary.label}
-            </Link>
+            </SiteLink>
             {links.note && <p className="mt-4 max-w-[48ch] text-sm text-gray-600 dark:text-gray-300">{links.note}</p>}
           </div>
           <RainScene />
@@ -128,12 +128,12 @@ export default function NotFoundPage({ links }: { links: NotFoundLinks }) {
           <ul className="mt-4 grid border-t border-gray-200 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 dark:border-gray-700">
             {links.links.map((link) => (
               <li key={link.href} className="border-b border-gray-200 py-4 dark:border-gray-700">
-                <Link
+                <SiteLink
                   href={link.href}
                   className={`rounded font-semibold text-blue-700 underline decoration-1 underline-offset-4 hover:decoration-2 dark:text-blue-300 ${focusRing}`}
                 >
                   {link.label}
-                </Link>
+                </SiteLink>
                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{link.description}</p>
               </li>
             ))}

@@ -116,6 +116,8 @@ COPY --from=builder /app/content/pages/FAQ-ACCUEIL.md ./content/pages/FAQ-ACCUEI
 COPY --from=builder /app/content/pages/ACCESSIBILITE.md ./content/pages/ACCESSIBILITE.md
 COPY --from=builder /app/content/legal/ACCORD-SOUS-TRAITANCE.md ./content/legal/ACCORD-SOUS-TRAITANCE.md
 COPY --from=builder /app/content/legal/SOUS-TRAITANTS.md ./content/legal/SOUS-TRAITANTS.md
+# Site public en anglais (#1981) : content/en/, même rangement que les sources françaises.
+COPY --from=builder /app/content/en ./content/en
 COPY --from=builder /app/CHANGELOG.md ./CHANGELOG.md
 # Blog (#944) : content/blog/<date>-<slug>.md, lu de la même façon par /blog et son flux.
 COPY --from=builder /app/content/blog ./content/blog

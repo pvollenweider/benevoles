@@ -16,6 +16,8 @@
  * focus starting point and fires `hashchange` (LegacyAnchorRedirect, src/app/doc).
  */
 
+import { isEnglishSitePath } from "@/i18n/site-paths"
+
 /** Sections whose every page (not file) is a content page: the guides and their units, the blog, the video library. */
 export const CONTENT_SECTIONS = ["/doc", "/blog", "/videos"] as const
 
@@ -65,6 +67,8 @@ export function clientNavigationTarget(click: LinkClick, link: LinkAttributes, c
   }
   if (url.origin !== here.origin || (url.protocol !== "http:" && url.protocol !== "https:")) return null
   if (url.pathname === here.pathname && url.search === here.search) return null
+  // The other language (#1981): a whole page load, which alone changes `<html lang>`.
+  if (isEnglishSitePath(url.pathname) !== isEnglishSitePath(here.pathname)) return null
   if (!isContentPath(url.pathname, pages)) return null
   return `${url.pathname}${url.search}${url.hash}`
 }

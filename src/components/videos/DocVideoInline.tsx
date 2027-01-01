@@ -7,6 +7,8 @@ import { useId, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useHydrated } from "@/lib/use-hydrated"
 import { DOC_VIDEO_ATTRIBUTE, type DocVideoPlayer } from "@/lib/doc-video-references"
+import { isFrench } from "@/i18n/current"
+import { siteFrame } from "@/lib/site-texts"
 import VideoPlayer from "@/components/videos/VideoPlayer"
 import VideoFeedback from "@/components/videos/VideoFeedback"
 
@@ -69,6 +71,19 @@ export default function DocVideoInline({ player }: { player: DocVideoPlayer }) {
       buttonRef.current?.focus()
     }
   }, [hydrated])
+
+  // The videos are in French (#1981): an English page names the video and leads to its page, whose
+  // player, transcript and feedback are then in one language.
+  if (!isFrench()) {
+    return (
+      <p {...docVideoAttr}>
+        <a href={player.libraryHref} hrefLang="fr">
+          <PlayIcon />
+          {siteFrame.rich("video", { title: player.title, duration: player.duration, name: (chunks) => <span lang="fr">{chunks}</span> })}
+        </a>
+      </p>
+    )
+  }
 
   if (!hydrated) {
     return (

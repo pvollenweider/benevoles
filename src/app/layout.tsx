@@ -4,6 +4,8 @@ import { cookies, headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
 import { LANGUAGES_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
 import { offersLanguageLine } from "@/i18n/language-choice"
+import { EnglishSiteProvider } from "@/components/EnglishSite"
+import { englishSiteOpen } from "@/i18n/english-site"
 import { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
 import "./globals.css"
 import { CLEAN_PATH_SCRIPT } from "@/lib/clean-path"
@@ -45,7 +47,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* The footer site for the client pages (#1796): the browser cannot read the server's environment. */}
         <LanguagesProvider value={{ current, offered }}>
           <LanguageOffer shown={offer} changed={changed} />
-          <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
+          <EnglishSiteProvider value={{ open: englishSiteOpen(), units: {} }}>
+            <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
+          </EnglishSiteProvider>
         </LanguagesProvider>
       </body>
     </html>

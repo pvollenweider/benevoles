@@ -41,6 +41,8 @@ export const APEX_ONLY_PATHS: readonly string[] = [
   "/doc",
   "/videos",
   "/inscription",
+  // The public site in English (#1981, src/i18n/site-paths.ts).
+  "/en",
   "/product-updates",
   "/llms.txt",
   "/llms-full.txt",

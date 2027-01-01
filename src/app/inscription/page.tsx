@@ -11,6 +11,7 @@ import { SITE_CONTAINER_CLASS, SITE_READING_COLUMN_CLASS } from "@/components/pu
 import SignupForm from "@/components/public/signup/SignupForm"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { signupClosedMessage } from "@/lib/signup"
+import { localHref, siteRequest } from "@/lib/site-texts"
 import { contactEmail, privacyHref, siteName } from "@/lib/site"
 import { publicPageMetadata } from "@/lib/doc-pages"
 import { apexBaseUrl } from "@/lib/urls"
@@ -29,13 +30,13 @@ export default async function SignupPage() {
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className={`${SITE_CONTAINER_CLASS} py-12 focus:outline-none`}>
         <div className={`${SITE_READING_COLUMN_CLASS} max-w-[65ch] space-y-6`}>
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Demander un espace</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">{siteRequest("title")}</h1>
             <p className="text-base text-gray-700 dark:text-gray-300 leading-[1.75]">
-              Votre espace est prêt dès que vous avez confirmé votre adresse : vous pouvez préparer votre événement tout de suite. Sa publication et l&apos;envoi d&apos;invitations seront possibles après une courte vérification de votre inscription ; vous recevrez un email dès que votre espace sera activé.
+              {siteRequest("lead")}
             </p>
           </div>
           <NextIntlClientProvider locale={await getLocale()} messages={{ requestErrors: ((await getMessages()) as Messages).requestErrors }}>
-            <SignupForm open={await isSignupOpen()} closedMessage={signupClosedMessage(contactEmail())} privacyHref={privacyHref()} siteName={siteName()} />
+            <SignupForm open={await isSignupOpen()} closedMessage={signupClosedMessage(contactEmail())} privacyHref={localHref(privacyHref())} siteName={siteName()} />
           </NextIntlClientProvider>
         </div>
       </main>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest"
-import { confirmable, DESCRIPTION_LONG_MESSAGE, DESCRIPTION_SHORT_MESSAGE, looksAutomated, NO_LINK_MESSAGE, plainLabel, signupAlertMessage, signupOpen, signupSchema, slugify, SIGNUP_DESCRIPTION_MAX, SIGNUP_MIN_FILL_MS } from "../signup"
+import { confirmable, descriptionLongMessage, descriptionShortMessage, looksAutomated, noLinkMessage, plainLabel, signupAlertMessage, signupOpen, signupSchema, slugify, SIGNUP_DESCRIPTION_MAX, SIGNUP_MIN_FILL_MS } from "../signup"
 import { render } from "../notifications/templates"
 import { memoryStore } from "../rate-limit"
 import { sendWindows, takeSendAllowance, type SendLimits } from "../notifications/send-limits"
@@ -63,7 +63,7 @@ describe("typed text and phishing (#810)", () => {
   it("refuses links, addresses and line breaks in the names", () => {
     for (const organizationName of ["Gagnez sur http://evil.example", "www.evil.example", "Fête chez bob@evil.example", "Fête\nCliquez", "evil.com"]) {
       const r = signupSchema.safeParse({ organizationName, contactName: "Camille", email: "camille@example.org", description: "Fête de village, une centaine de bénévoles sur deux jours." })
-      expect(!r.success && r.error.issues[0].message).toBe(NO_LINK_MESSAGE)
+      expect(!r.success && r.error.issues[0].message).toBe(noLinkMessage())
     }
     expect(signupSchema.safeParse({ organizationName: "Fête du village de Saint-Légier", contactName: "Camille Dupont-Muller", email: "c@example.org", description: "Fête de village, une centaine de bénévoles sur deux jours." }).success).toBe(true)
   })
@@ -90,9 +90,9 @@ describe("« Votre association et votre besoin » (#810)", () => {
   }
 
   it("is required, a few sentences, at most 1000 characters", () => {
-    expect(message()).toBe(DESCRIPTION_SHORT_MESSAGE)
-    expect(message("   Fête   ")).toBe(DESCRIPTION_SHORT_MESSAGE)
-    expect(message("x".repeat(SIGNUP_DESCRIPTION_MAX + 1))).toBe(DESCRIPTION_LONG_MESSAGE)
+    expect(message()).toBe(descriptionShortMessage())
+    expect(message("   Fête   ")).toBe(descriptionShortMessage())
+    expect(message("x".repeat(SIGNUP_DESCRIPTION_MAX + 1))).toBe(descriptionLongMessage())
     expect(message("x".repeat(SIGNUP_DESCRIPTION_MAX))).toBeNull()
   })
 

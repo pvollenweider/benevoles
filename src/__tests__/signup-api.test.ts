@@ -9,7 +9,7 @@ vi.mock("@/lib/report-error", () => ({ reportError: () => () => {} }))
 const setting = vi.hoisted(() => ({ value: null as null | { closed: boolean } }))
 vi.mock("@/lib/prisma", () => ({ prisma: { platformSetting: { findUnique: vi.fn(async () => (setting.value ? { value: setting.value } : null)) } } }))
 
-import { DESCRIPTION_SHORT_MESSAGE, SIGNUP_ACCEPTED_MESSAGE, signupClosedMessage, SIGNUP_MIN_FILL_MS } from "@/lib/signup"
+import { descriptionShortMessage, signupAcceptedMessage, signupClosedMessage, SIGNUP_MIN_FILL_MS } from "@/lib/signup"
 
 const post = (url: string, body: unknown) => new Request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
 const form = (over: object = {}) => ({ organizationName: "Fête du village", contactName: "Camille", email: "camille@example.org", description: "Fête de village, une centaine de bénévoles sur deux jours.", website: "", startedAt: Date.now() - SIGNUP_MIN_FILL_MS - 1000, ...over })
@@ -27,7 +27,7 @@ describe("POST /api/public/signup (#810, part 4b)", () => {
     const { POST } = await import("@/app/api/public/signup/route")
     const res = await POST(post("http://localhost/api/public/signup", form()))
     expect(res.status).toBe(202)
-    expect((await res.json()).message).toBe(SIGNUP_ACCEPTED_MESSAGE)
+    expect((await res.json()).message).toBe(signupAcceptedMessage())
     expect(server.signupBlocked).toHaveBeenCalledWith("camille@example.org", "203.0.113.1")
     expect(server.createSignupRequest).not.toHaveBeenCalled()
   })
@@ -37,7 +37,7 @@ describe("POST /api/public/signup (#810, part 4b)", () => {
     const { POST } = await import("@/app/api/public/signup/route")
     const res = await POST(post("http://localhost/api/public/signup", form()))
     expect(res.status).toBe(202)
-    expect(await res.json()).toEqual({ ok: true, message: SIGNUP_ACCEPTED_MESSAGE })
+    expect(await res.json()).toEqual({ ok: true, message: signupAcceptedMessage() })
     expect(server.createSignupRequest).toHaveBeenCalledWith(expect.objectContaining({ organizationName: "Fête du village", email: "camille@example.org" }))
   })
 
@@ -46,7 +46,7 @@ describe("POST /api/public/signup (#810, part 4b)", () => {
     for (const body of [form({ website: "http://spam" }), form({ startedAt: Date.now() })]) {
       const res = await POST(post("http://localhost/api/public/signup", body))
       expect(res.status).toBe(202)
-      expect((await res.json()).message).toBe(SIGNUP_ACCEPTED_MESSAGE)
+      expect((await res.json()).message).toBe(signupAcceptedMessage())
     }
     limiter.ok = false
     expect((await POST(post("http://localhost/api/public/signup", form()))).status).toBe(202)
@@ -54,7 +54,7 @@ describe("POST /api/public/signup (#810, part 4b)", () => {
     // A known address: createSignupRequest queues nothing, the answer does not change.
     limiter.ok = true
     server.createSignupRequest.mockResolvedValueOnce({ queued: false })
-    expect((await (await POST(post("http://localhost/api/public/signup", form()))).json()).message).toBe(SIGNUP_ACCEPTED_MESSAGE)
+    expect((await (await POST(post("http://localhost/api/public/signup", form()))).json()).message).toBe(signupAcceptedMessage())
   })
 
   it("tells a malformed field, and is closed by SIGNUP=off", async () => {
@@ -63,7 +63,7 @@ describe("POST /api/public/signup (#810, part 4b)", () => {
     expect(bad.status).toBe(400)
     expect(await bad.json()).toEqual({ error: "Indiquez une adresse email valide, par exemple nom@exemple.org.", field: "email" })
     const short = await POST(post("http://localhost/api/public/signup", form({ description: "Une fête." })))
-    expect(await short.json()).toEqual({ error: DESCRIPTION_SHORT_MESSAGE, field: "description" })
+    expect(await short.json()).toEqual({ error: descriptionShortMessage(), field: "description" })
     expect(server.createSignupRequest).not.toHaveBeenCalled()
     process.env.SIGNUP = "off"
     const closed = await POST(post("http://localhost/api/public/signup", form()))

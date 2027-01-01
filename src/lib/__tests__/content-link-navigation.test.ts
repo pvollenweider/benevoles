@@ -45,6 +45,13 @@ describe("clientNavigationTarget", () => {
     expect(clientNavigationTarget(click(), link("/doc/admin"), HERE, PAGES)).toBeNull()
   })
 
+  it("leaves a link to a page in the other language to the browser, and keeps those of the same one", () => {
+    const pages = [...PAGES, "/en/features", "/en/pricing"]
+    expect(clientNavigationTarget(click(), link("/en/features"), HERE, pages)).toBeNull()
+    for (const french of ["/doc", "/legal/privacy"]) expect(clientNavigationTarget(click(), link(french), "https://www.benevol.app/en/features", pages), french).toBeNull()
+    expect(clientNavigationTarget(click(), link("/en/pricing"), "https://www.benevol.app/en/features", pages)).toBe("/en/pricing")
+  })
+
   it("leaves new-tab, new-window and download gestures alone", () => {
     for (const over of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }, { button: 2 }]) {
       expect(clientNavigationTarget(click(over), link("/doc/benevole"), HERE, PAGES)).toBeNull()

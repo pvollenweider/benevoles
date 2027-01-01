@@ -7,7 +7,7 @@ import { registrantWordOf } from "./registrant-word"
 import { eventLead, orgHomeDescription, signUpInvite, wantedOn } from "./share-sentences"
 import type { Metadata } from "next"
 import { robotsFor, type Visibility } from "./event-visibility"
-import { OG_IMAGE_ALT } from "./landing-seo"
+import { ogImageAlt } from "./landing-seo"
 import { OG_LOCALE, SOCIAL_IMAGE } from "./seo-metadata"
 
 /** The language of the texts shared with the link. */
@@ -128,7 +128,7 @@ export function eventPageMetadata(
   const robots = robotsFor(e)
   if (!e || e.publicStatus !== "published") return robots ? { robots } : {}
   const description = eventShareDescription(e)
-  const image = { url: links.imageUrl, ...SOCIAL_IMAGE, alt: OG_IMAGE_ALT }
+  const image = { url: links.imageUrl, ...SOCIAL_IMAGE, alt: ogImageAlt() }
   return {
     title: e.title,
     description,
@@ -169,7 +169,7 @@ export function eventInfoPageMetadata(e: EventForMetadata | null, page: { title:
  */
 export function orgHomeMetadata(org: { name: string; title: string; registrantWord?: string; eventKindDefault?: string }, links: { canonicalUrl: string; imageUrl: string }): Metadata {
   const description = orgHomeDescription(org.name, registrantWordOf(org.registrantWord), org.eventKindDefault)
-  const image = { url: links.imageUrl, ...SOCIAL_IMAGE, alt: OG_IMAGE_ALT }
+  const image = { url: links.imageUrl, ...SOCIAL_IMAGE, alt: ogImageAlt() }
   return {
     title: org.title,
     description,

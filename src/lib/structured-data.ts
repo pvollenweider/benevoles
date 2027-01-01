@@ -4,6 +4,8 @@
 import { DOC_ROLE_INFO, docGroup, docGroupHref, type DocUnit } from "@/lib/doc-units"
 import { AUDIENCE_INDEX_PATH, publicPage } from "@/lib/doc-pages"
 import type { BlogPost } from "@/lib/blog"
+import { isFrench } from "@/i18n/current"
+import { localHref, siteFrame } from "@/lib/site-texts"
 import { SITE_NAME, absoluteUrl, socialImagePath } from "@/lib/seo-metadata"
 import { contactEmail, isHostedService, siteDomain } from "@/lib/site"
 
@@ -31,7 +33,7 @@ const homeUrl = (base: string) => absoluteUrl(base, "/")
 const idOf = (base: string, name: string) => ({ "@id": `${homeUrl(base)}#${name}` })
 
 /** What the publisher is, true of every instance: it publishes the software, under its name. */
-export const ORGANIZATION_DESCRIPTION = `Éditeur de ${SITE_NAME}, logiciel libre de planning pour bénévoles.`
+export const organizationDescription = () => siteFrame("data.publisher", { site: SITE_NAME })
 
 /**
  * Said of the hosted service only: other organisations carry the word « benevol » in their name,
@@ -40,8 +42,8 @@ export const ORGANIZATION_DESCRIPTION = `Éditeur de ${SITE_NAME}, logiciel libr
  * once, on the citation page (/citer), never in the data of every page. No `alternateName`: the
  * name has one spelling (#1323).
  */
-export const HOSTED_ORGANIZATION_DISAMBIGUATION = `Éditeur du logiciel libre de planning pour bénévoles proposé sur ${siteDomain()}.`
-export const HOSTED_APPLICATION_DISAMBIGUATION = `Logiciel libre de planning pour bénévoles proposé sur ${siteDomain()}.`
+export const hostedOrganizationDisambiguation = () => siteFrame("data.publisherHosted", { domain: siteDomain() })
+export const hostedApplicationDisambiguation = () => siteFrame("data.applicationHosted", { domain: siteDomain() })
 
 /** The publisher: the instance, what it is, its logo, its contact (in French) and its code. */
 export function organizationNode(base: string, hosted: boolean = isHostedService()): JsonLdNode {
@@ -50,8 +52,8 @@ export function organizationNode(base: string, hosted: boolean = isHostedService
     ...idOf(base, "organization"),
     name: SITE_NAME,
     url: homeUrl(base),
-    description: ORGANIZATION_DESCRIPTION,
-    ...(hosted ? { disambiguatingDescription: HOSTED_ORGANIZATION_DISAMBIGUATION } : {}),
+    description: organizationDescription(),
+    ...(hosted ? { disambiguatingDescription: hostedOrganizationDisambiguation() } : {}),
     logo: { "@type": "ImageObject", url: absoluteUrl(base, "/apple-icon.png"), width: 180, height: 180 },
     ...(CONTACT_EMAIL
       ? { email: CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: CONTACT_EMAIL, availableLanguage: "fr" } }
@@ -60,14 +62,17 @@ export function organizationNode(base: string, hosted: boolean = isHostedService
   }
 }
 
-/** The site itself, in French, published by the organization. */
+/** The language of the page that carries the data. */
+const pageLanguage = () => (isFrench() ? "fr" : "en")
+
+/** The site itself, published by the organization. */
 export function websiteNode(base: string): JsonLdNode {
   return {
     "@type": "WebSite",
     ...idOf(base, "website"),
     url: homeUrl(base),
     name: SITE_NAME,
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     publisher: idOf(base, "organization"),
   }
 }
@@ -80,10 +85,10 @@ export function softwareApplicationNode(base: string, description: string, hoste
     name: SITE_NAME,
     url: homeUrl(base),
     description,
-    ...(hosted ? { disambiguatingDescription: HOSTED_APPLICATION_DISAMBIGUATION } : {}),
+    ...(hosted ? { disambiguatingDescription: hostedApplicationDisambiguation() } : {}),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "CHF" },
     license: LICENSE_URL,
@@ -136,7 +141,7 @@ export function webPageNode(
     url,
     name: page.name,
     description: page.description,
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     isPartOf: idOf(base, "website"),
     publisher: idOf(base, "organization"),
     primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl(base, socialImagePath(page.path)), width: 1200, height: 630 },
@@ -156,7 +161,7 @@ export function faqPageNode(base: string, pagePath: string, faq: readonly FaqIte
   return {
     "@type": "FAQPage",
     "@id": `${absoluteUrl(base, pagePath)}#faq`,
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     mainEntity: faq.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
   }
 }
@@ -171,7 +176,7 @@ export function jsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdNode {
  * an audience page, #872), then itself.
  */
 function publicPageCrumbs(path: string, title: string, audience = false): Crumb[] {
-  const home = { name: "Accueil", path: "/" }
+  const home = { name: siteFrame("data.home"), path: localHref("/") }
   if (path === "/doc") return [home, { name: "Documentation" }]
   if (path.startsWith("/doc/")) return [home, { name: "Documentation", path: "/doc" }, { name: title }]
   if (audience) return [home, { name: publicPage(AUDIENCE_INDEX_PATH).title, path: AUDIENCE_INDEX_PATH }, { name: title }]
@@ -198,19 +203,19 @@ export function publicPageJsonLd(
     path: page.path,
     name: page.metaTitle,
     description: page.metaDescription,
-    type: page.path === "/doc" || page.path === "/blog" ? "CollectionPage" : "WebPage",
+    type: path === "/doc" || path === "/blog" ? "CollectionPage" : "WebPage",
     dateModified: page.source ? modifiedAt(page.source) : null,
   })
   // The citation page (#1323) describes the application and its publisher, by the same @ids: it
   // says what to cite, not another software.
-  if (page.path === "/citer") pageNode.about = [idOf(base, "application"), idOf(base, "organization")]
+  if (path === "/citer") pageNode.about = [idOf(base, "application"), idOf(base, "organization")]
   const nodes: JsonLdNode[] = [
     pageNode,
-    breadcrumbNode(base, page.path, publicPageCrumbs(page.path, page.title, page.audience)),
+    breadcrumbNode(base, page.path, publicPageCrumbs(path, page.title, page.audience)),
     websiteNode(base),
     organizationNode(base),
   ]
-  if (APPLICATION_PAGES.includes(page.path)) nodes.push(softwareApplicationNode(base, page.metaDescription))
+  if (APPLICATION_PAGES.includes(path)) nodes.push(softwareApplicationNode(base, page.metaDescription))
   if (faq.length > 0) nodes.push(faqPageNode(base, page.path, faq))
   return jsonLdGraph(nodes)
 }
@@ -231,7 +236,7 @@ export function docUnitJsonLd(unit: DocUnit, base: string, dateModified?: Date |
     mainEntityOfPage: url,
     headline: unit.title,
     description: unit.summary,
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     articleSection: group.title,
     audience: unit.roles.map((role) => ({ "@type": "Audience", audienceType: DOC_ROLE_INFO[role].label })),
     image: absoluteUrl(base, socialImagePath(path)),
@@ -266,7 +271,7 @@ export function blogPostJsonLd(post: Pick<BlogPost, "slug" | "title" | "summary"
     description: post.summary,
     datePublished: post.date,
     dateModified: post.date,
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     image: absoluteUrl(base, post.image ?? "/og-image.png"),
     author: idOf(base, "organization"),
     publisher: idOf(base, "organization"),
@@ -292,7 +297,7 @@ export function ressourceJsonLd(guide: { slug: string; title: string; summary: s
     headline: guide.title,
     description: guide.summary,
     dateModified: guide.updated,
-    inLanguage: "fr",
+    inLanguage: pageLanguage(),
     image: absoluteUrl(base, "/og-image.png"),
     author: idOf(base, "organization"),
     publisher: idOf(base, "organization"),

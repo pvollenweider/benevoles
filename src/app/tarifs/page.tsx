@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { siteFrame } from "@/lib/site-texts"
 import EditorialPage, { editorialPageMetadata } from "@/components/public/EditorialPage"
 
 // The pricing page (#950), rendered from TARIFS.md (src/components/public/EditorialPage.tsx).
@@ -12,5 +13,5 @@ export function generateMetadata(): Metadata {
 }
 
 export default function Page() {
-  return <EditorialPage path={PATH} eyebrow="Tarifs" />
+  return <EditorialPage path={PATH} eyebrow={siteFrame("content.pricing")} />
 }

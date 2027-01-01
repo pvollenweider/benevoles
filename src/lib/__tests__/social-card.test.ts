@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { SOCIAL_CARD_FOOTER, socialCardFor, socialCardPaths, socialCardTitleSize } from "../social-card"
+import { socialCardFooter, socialCardFor, socialCardPaths, socialCardTitleSize } from "../social-card"
 import { PUBLIC_PAGES } from "../doc-pages"
 import { loadDocUnits, type DocUnit } from "../doc-units"
 
@@ -16,7 +16,7 @@ describe("socialCardFor", () => {
   })
 
   it("shows a public page's section, title and summary", () => {
-    expect(socialCardFor("/doc/admin", [])).toMatchObject({ eyebrow: "Documentation", title: "Guide organisateur", footer: SOCIAL_CARD_FOOTER })
+    expect(socialCardFor("/doc/admin", [])).toMatchObject({ eyebrow: "Documentation", title: "Guide organisateur", footer: socialCardFooter() })
     expect(socialCardFor("/legal/privacy", [])).toMatchObject({ eyebrow: "Informations légales", title: "Politique de confidentialité" })
     expect(socialCardFor("/fonctionnalites", [])).toMatchObject({ eyebrow: "Présentation" })
   })

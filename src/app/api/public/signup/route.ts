@@ -6,7 +6,7 @@ import { serverTexts } from "@/i18n/answers"
 import { isSignupOpen } from "@/lib/signup-switch"
 import { rateLimit, getClientIp, getExactClientIp } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
-import { looksAutomated, signupSchema, SIGNUP_ACCEPTED_MESSAGE, signupClosedMessage } from "@/lib/signup"
+import { looksAutomated, signupSchema, signupAcceptedMessage, signupClosedMessage } from "@/lib/signup"
 import { contactEmail } from "@/lib/site"
 import { createSignupRequest, signupBlocked } from "@/lib/signup-server"
 
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: issue?.message ?? say("signup.incomplete"), field: issue?.path?.[0] ?? null }, { status: 400 })
   }
 
-  const accepted = NextResponse.json({ ok: true, message: SIGNUP_ACCEPTED_MESSAGE }, { status: 202 })
+  const accepted = NextResponse.json({ ok: true, message: signupAcceptedMessage() }, { status: 202 })
   const ip = getClientIp(req)
   const rl = await rateLimit(ip, "signup", 5, 60 * 60 * 1000)
   if (!rl.ok || looksAutomated(parsed.data, Date.now())) return accepted

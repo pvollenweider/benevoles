@@ -6,6 +6,8 @@ import path from "node:path"
 import { docLastmodLookup } from "../doc-lastmod"
 import { apexSitemap, HOME_PAGE_SOURCES, PUBLIC_PAGES } from "../doc-pages"
 import { readDocUnits } from "../doc-units"
+import { ENGLISH_PAGES } from "../english-pages"
+import { LANDING_FAQ_ENGLISH } from "../landing-seo"
 import { docLastmod, docLastmodSources, HOME_PAGE_SOURCES as SCRIPT_HOME_PAGE_SOURCES, LASTMOD_SKIP_TRAILER, VIDEO_PAGE_SOURCES } from "../../../scripts/doc-lastmod.mjs"
 
 // The apex sitemap's lastmod comes from doc-lastmod.json (each source's last commit, written at
@@ -47,10 +49,11 @@ describe("scripts/doc-lastmod.mjs", () => {
   // TypeScript: this guard fails if the two ever drift (a renamed field, a new kind of source).
   it("dates every source of PUBLIC_PAGES, every documentation unit and the video pages' code, and nothing else", () => {
     const pages = PUBLIC_PAGES.map((p) => p.source).filter((s): s is string => !!s)
+    const english = [...Object.values(ENGLISH_PAGES).flatMap((p) => p.source ?? []), LANDING_FAQ_ENGLISH]
     const units = readDocUnits().map((u) => u.source)
     const videoPages = [...VIDEO_PAGE_SOURCES.library, ...VIDEO_PAGE_SOURCES.video]
     expect(units.length).toBeGreaterThan(1)
-    expect([...sources].sort()).toEqual([...new Set([...pages, ...units, ...HOME_PAGE_SOURCES, ...videoPages])].sort())
+    expect([...sources].sort()).toEqual([...new Set([...pages, ...english, ...units, ...HOME_PAGE_SOURCES, ...videoPages])].sort())
     expect(sources).not.toContain("content/guide/README.md")
   })
 

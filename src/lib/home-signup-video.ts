@@ -12,9 +12,6 @@ import type { VideoFrame } from "@/lib/video-frame"
  */
 export const HOME_SIGNUP_VIDEO_ID = "VOLUNTEER_REGISTER"
 
-/** The trigger's visible text; its accessible name starts with it (WCAG 2.5.3). */
-export const HOME_SIGNUP_VIDEO_LABEL = "Voir l'inscription en vidéo"
-
 export type HomeSignupVideo = {
   id: string
   title: string

@@ -138,7 +138,21 @@ test("an organiser chooses English in their account, and goes back", async ({ br
   await page.goto("/admin/dashboard")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard")
   expect.soft(await seriousViolations(page), "dashboard in English").toEqual([])
+  // The account wins over the language this browser keeps for the volunteers' pages.
+  await page.context().addCookies([{ name: "locale", value: "fr", url: page.url() }])
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  // Back to automatic: the browser's language, at once.
+  // Another device of the same person, still in the session of its sign-in: its next page follows.
+  const other = await ownerPage(browser)
+  await other.goto("/admin/dashboard")
+  await expect(other.locator("html")).toHaveAttribute("lang", "en")
   const back = await page.request.patch("/api/admin/account/language", { data: { language: null } })
   expect(back.ok(), await back.text()).toBeTruthy()
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+  await other.goto("/admin/account")
+  await expect(other.locator("html")).toHaveAttribute("lang", "fr")
+  await other.close()
   await page.close()
 })

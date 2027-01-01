@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, fireEvent, waitFor } from "@/i18n/testing-render"
 import SignupForm from "../public/signup/SignupForm"
-import { DESCRIPTION_SHORT_MESSAGE } from "@/lib/signup"
+import { descriptionShortMessage } from "@/lib/signup"
 
 describe("SignupForm, « Votre association et votre besoin » (#810)", () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -27,7 +27,7 @@ describe("SignupForm, « Votre association et votre besoin » (#810)", () => {
     const field = screen.getByLabelText("Votre association et votre besoin")
     await waitFor(() => expect(field).toHaveFocus())
     expect(field).toHaveAttribute("aria-invalid", "true")
-    expect(field).toHaveAccessibleDescription(expect.stringContaining(DESCRIPTION_SHORT_MESSAGE))
+    expect(field).toHaveAccessibleDescription(expect.stringContaining(descriptionShortMessage()))
     // The length rule is said before any error (the field also stops at 1000 characters).
     expect(field).toHaveAccessibleDescription(expect.stringContaining("Nous le lisons avant de valider votre espace. Entre 20 et 1000 caractères."))
     expect(fetch).not.toHaveBeenCalled()

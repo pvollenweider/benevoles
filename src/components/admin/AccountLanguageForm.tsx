@@ -6,12 +6,12 @@
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
-import { AUTOMATIC, LANGUAGE_NAMES, keepLanguage } from "@/i18n/language-choice"
+import { AUTOMATIC, LANGUAGE_NAMES } from "@/i18n/language-choice"
 import { announce } from "@/lib/announce"
 
 /**
- * The organiser's own language (#1981), « Mon compte »: kept in the account, for their emails and their
- * other browsers, and on this browser at once. Shown where the association offers several languages.
+ * The organiser's own language (#1981), « Mon compte »: kept in the account, for their screens and
+ * their emails; the route gives it to this session at once. Shown where the association offers several languages.
  */
 export default function AccountLanguageForm({ initialLanguage, offered }: { initialLanguage: string | null; offered: readonly string[] }) {
   const t = useTranslations("account")
@@ -35,7 +35,6 @@ export default function AccountLanguageForm({ initialLanguage, offered }: { init
         body: JSON.stringify({ language: value === AUTOMATIC ? null : value }),
       })
       if (res.ok) {
-        keepLanguage(value)
         // Said once the page has come back, so in the new language.
         setSaved(true)
         startTransition(() => router.refresh())

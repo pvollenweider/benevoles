@@ -201,6 +201,7 @@ describe("docVideoPlayer", () => {
       },
       frame: { width: 1280, height: 800 },
       transcript: ["t"],
+      duration: "3 min",
     })
   })
 

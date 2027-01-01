@@ -4,7 +4,11 @@
 import type { Metadata } from "next"
 import { CONTACT_EMAIL, REPOSITORY_URL, faqPageNode, jsonLdGraph, organizationNode, softwareApplicationNode, softwareSourceCodeNode, websiteNode, type FaqItem } from "@/lib/structured-data"
 import { withMarkdownAlternate } from "@/lib/markdown-paths"
-import { INDEXABLE, OG_LOCALE, SITE_NAME, SOCIAL_IMAGE } from "@/lib/seo-metadata"
+import { INDEXABLE, SITE_NAME, ogLocale, SOCIAL_IMAGE } from "@/lib/seo-metadata"
+import { readerTexts } from "@/i18n/current"
+import { ENGLISH_HOME_SOURCE, withLanguageAlternates } from "@/lib/english-pages"
+import { siteHome } from "@/lib/home-texts"
+import { localHref } from "@/lib/site-texts"
 import { trimEndChars } from "./trim-chars"
 
 export { CONTACT_EMAIL, REPOSITORY_URL }
@@ -18,10 +22,10 @@ export { jsonLdScript } from "@/lib/structured-data"
  * published, so none is declared.
  */
 
-export const LANDING_TITLE = "Planning et inscription des bénévoles | benevol.app"
-export const LANDING_DESCRIPTION =
-  "Organisez vos bénévoles par postes et créneaux. Inscription depuis le téléphone, sans compte, rappels automatiques et feuilles du jour J. Gratuit."
-export const OG_IMAGE_ALT = "benevol.app : le planning des bénévoles, inscription sans compte"
+export const landingTitle = () => siteHome("meta.title")
+/** The platform's own card, shown by the pages without a picture of their own. */
+export const ogImageAlt = () => siteHome("meta.card")
+export const landingDescription = () => siteHome("meta.description")
 
 /**
  * The source of the home's FAQ (#951): questions written in Markdown, rendered by the page and
@@ -29,30 +33,37 @@ export const OG_IMAGE_ALT = "benevol.app : le planning des bénévoles, inscript
  * two cannot drift. Read at runtime: copied into the image by the Dockerfile.
  */
 export const LANDING_FAQ_SOURCE = "content/pages/FAQ-ACCUEIL.md"
+/** The same in English (#1981). */
+export const LANDING_FAQ_ENGLISH = ENGLISH_HOME_SOURCE
+export const landingFaqSource = () => readerTexts({ fr: LANDING_FAQ_SOURCE, en: LANDING_FAQ_ENGLISH })
 
 /** Metadata of the apex home: canonical, Open Graph and Twitter card, fully indexable, with its Markdown variant (`/index.html.md`). */
 export function landingMetadata(base: string): Metadata {
-  const url = `${trimEndChars(base, "/")}/`
-  const image = { url: "/og-image.png", ...SOCIAL_IMAGE, alt: OG_IMAGE_ALT }
+  const home = localHref("/")
+  const url = `${trimEndChars(base, "/")}${home}`
+  const title = landingTitle()
+  const description = landingDescription()
+  const image = { url: home === "/" ? "/og-image.png" : `/og-image.png${home}`, ...SOCIAL_IMAGE, alt: ogImageAlt() }
   const metadata: Metadata = {
-    title: { absolute: LANDING_TITLE },
-    description: LANDING_DESCRIPTION,
+    title: { absolute: title },
+    description,
     applicationName: SITE_NAME,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      locale: OG_LOCALE,
+      locale: ogLocale(),
       url,
-      title: LANDING_TITLE,
-      description: LANDING_DESCRIPTION,
+      title,
+      description,
       images: [image],
     },
-    twitter: { card: "summary_large_image", title: LANDING_TITLE, description: LANDING_DESCRIPTION, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
     robots: INDEXABLE,
     category: "software",
   }
-  return withMarkdownAlternate(metadata, base, "/")
+  const described = withLanguageAlternates(metadata, base, "/")
+  return home === "/" ? withMarkdownAlternate(described, base, "/") : described
 }
 
 /**
@@ -63,8 +74,8 @@ export function landingJsonLd(base: string, faq: readonly FaqItem[]): Record<str
   return jsonLdGraph([
     websiteNode(base),
     organizationNode(base),
-    softwareApplicationNode(base, LANDING_DESCRIPTION),
+    softwareApplicationNode(base, landingDescription()),
     softwareSourceCodeNode(base),
-    ...(faq.length > 0 ? [faqPageNode(base, "/", faq)] : []),
+    ...(faq.length > 0 ? [faqPageNode(base, localHref("/"), faq)] : []),
   ])
 }

@@ -9,10 +9,13 @@ import ContentShell from "@/components/public/ContentShell"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import { SITE_CONTAINER_CLASS, SITE_READING_COLUMN_CLASS } from "@/components/public/site-container"
 import ConfirmSignup from "@/components/public/signup/ConfirmSignup"
+import { siteRequest } from "@/lib/site-texts"
 import { signupRequestState } from "@/lib/signup-server"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Confirmer votre adresse", robots: { index: false, follow: false } }
+export function generateMetadata(): Metadata {
+  return { title: siteRequest("confirm.title"), robots: { index: false, follow: false } }
+}
 
 /**
  * Where the confirmation email's link lands (#810, part 4b). Reading the page changes nothing: mail

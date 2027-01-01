@@ -1,11 +1,12 @@
 # Textes et langues
 
-Les textes de l'application sont dans un catalogue, par langue (#648, #1981). Le français est la référence ; l'anglais (`messages/en/`) couvre les pages et les emails des bénévoles et l'espace d'organisation, en bêta. Aucun texte affiché n'est écrit dans le code. Reste à convertir : le site public (`src/i18n/hard-coded-texts.mjs`).
+Les textes de l'application sont dans un catalogue, par langue (#648, #1981). Le français est la référence ; l'anglais (`messages/en/`) couvre les pages et les emails des bénévoles et l'espace d'organisation, en bêta. Aucun texte affiché n'est écrit dans le code. Le site public a ses pages principales en anglais, fermées tant que l'opérateur ne les ouvre pas ; le reste du site est à convertir (`src/i18n/hard-coded-texts.mjs`).
 
 ## Où sont les textes
 
 - `messages/fr/<domaine>/<vue>.json` : un fichier par vue, dans un dossier par domaine (`messages/fr/events/event-form.json` se lit `eventForm`). `src/i18n/messages.ts` les rassemble. Une clé inconnue est une erreur TypeScript.
 - Domaines des personnes qui s'inscrivent : `public` (événement, association, pied de page), `signup` (formulaire, confirmation, liste d'attente), `personal` (pages du lien personnel), `emails`, et `shared` (textes communs à plusieurs pages et emails ; `shared/common.json` pour les plus courants).
+- Domaine du site public : `site` (cadre commun, accueil, demande d'espace). Ses textes longs sont dans `content/`.
 - Domaines des écrans d'organisation et d'administration : `account`, `communication`, `events`, `members`, `operator`, `planning`, `registrations`, `settings`, `workspace`.
 - Une nouvelle vue s'ajoute à l'index de son domaine (`src/i18n/domains/events.ts`) ; un test trouve un fichier oublié ou une clé écrite deux fois. Ne pas réordonner ni reformater un fichier sans rapport avec le changement : c'est ce qui crée les conflits entre branches. Rien de généré n'entre dans Git.
 - `src/i18n/hard-coded-texts.mjs` : ESLint refuse un texte écrit en dur dans tout `src/`, sauf dans les fichiers listés ici avec leur raison : `publicSite` (plus tard), `onPurpose` (pour de bon). Un test échoue si un fichier converti reste dans la liste.
@@ -56,7 +57,7 @@ Un refus qui dépend de valeurs, ou que la page explique avec ses propres mots, 
 
 ## La langue d'une page
 
-Dans l'ordre : le choix de la personne, les langues du navigateur, le français. Seules comptent les langues que l'association propose ; le proxy les lit dans une liste gardée en mémoire (`src/i18n/offered-languages.ts`), relue chaque minute. Le choix est gardé dans le cookie `locale` et, pour un organisateur, dans son compte. Une langue imposée par l'association est prévue (`imposed`), sans réglage pour l'instant. Le site public est en français.
+Dans l'ordre : le choix de la personne, les langues du navigateur, le français. Seules comptent les langues que l'association propose ; le proxy les lit dans une liste gardée en mémoire (`src/i18n/offered-languages.ts`), relue chaque minute. Le choix d'un bénévole est gardé dans le cookie `locale`. Celui d'un organisateur est dans son compte (« Mon compte », « Langue ») : ses écrans suivent le compte, puis le navigateur, puis le français, jamais ce cookie. Le proxy lit la langue du compte dans la session ; si le compte a changé depuis, la page renouvelle la session et revient dans la bonne langue (`LanguageCatchUp`). Sans session et sur l'adresse du service (connexion, invitation, nouveau mot de passe), l'association n'est pas connue : la langue du navigateur compte dès qu'une association la propose. Une langue imposée par l'association est prévue (`imposed`), sans réglage pour l'instant. Le site public suit son adresse : voir « Le site public en anglais ».
 
 ## Règles de quelques vues
 
@@ -93,6 +94,17 @@ Exception voulue : un message que l'organisateur écrit (« Écrire aux bénévo
 - `serverTexts(vue)` répond dans la langue de la requête. `frenchTexts(vue)` répond toujours en français : ce qui est écrit pour l'opérateur, et **toute phrase enregistrée en base** (journal, historique des messages, motif d'un rappel). Ce que le connecteur des assistants dit est en français aussi.
 - Heures : `clockText` (« 9h30 », « 09:30 »). Ponctuation entre deux valeurs : `colon()`, `semicolon()`. Un nom de jour au milieu d'une phrase : `insideSentence()`.
 - `lang="fr"` seulement sur ce que l'association a écrit. Une date, ou une phrase du serveur, est déjà dans la langue de la page.
+
+## Le site public en anglais
+
+Chaque page a une adresse par langue : `/tarifs` et `/en/pricing`. L'adresse décide de la langue, jamais le navigateur ni un choix gardé ; personne n'est redirigé. Les adresses françaises ne changent pas.
+
+- `src/i18n/site-paths.ts` : les paires d'adresses. Une page absente de la liste n'existe qu'en français ; un lien vers elle depuis une page en anglais porte « (in French) ».
+- `content/en/pages.json` : titre, résumé et métadonnées de chaque page en anglais. `content/en/pages/` et `content/en/legal/` : leurs textes longs, un fichier par source française. **Modifier une page française traduite, c'est modifier aussi son fichier anglais** : `src/i18n/__tests__/english-site.test.ts` compare les sections, les liens, les durées de conservation et les dates des pages légales, pas le sens des phrases.
+- `src/app/en/` : les routes, qui reprennent les pages françaises. Une page écrit ses liens avec l'adresse française et `localHref()` ; `SiteLink` recharge la page entière quand la langue peut changer, sinon `<html lang>` resterait celui de la page quittée.
+- Le formulaire du site envoie `?lang=en` à sa route, qui n'a qu'une adresse ; aucune autre route ne lit ce paramètre.
+- Ouverture : **Super admin → Fonctions bêta**, « Ouvrir le site en anglais » (`PlatformSetting`, clé `site.english`). Fermé : `/en` répond 404 à tous sauf au super admin connecté, sans lien « English », sans `hreflang` ni entrée dans le sitemap. Un autre serveur l'apprend en une minute au plus.
+- Sur les pages légales, le texte français fait foi et la page anglaise le dit.
 
 ## Ajouter une langue
 

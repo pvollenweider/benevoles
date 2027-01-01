@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from "vitest"
-import { breadcrumbNode, CONTACT_EMAIL, blogPostJsonLd, docUnitJsonLd, HOSTED_APPLICATION_DISAMBIGUATION, HOSTED_ORGANIZATION_DISAMBIGUATION, jsonLdScript, ORGANIZATION_DESCRIPTION, organizationNode, publicPageJsonLd, softwareApplicationNode, websiteNode } from "../structured-data"
+import { breadcrumbNode, CONTACT_EMAIL, blogPostJsonLd, docUnitJsonLd, hostedApplicationDisambiguation, hostedOrganizationDisambiguation, jsonLdScript, organizationDescription, organizationNode, publicPageJsonLd, softwareApplicationNode, websiteNode } from "../structured-data"
 import { docGroup, loadDocUnits, type DocUnit } from "../doc-units"
 import { featuresPageFaq, renderFeaturesPage } from "../public-content"
 import fs from "fs"
@@ -35,13 +35,13 @@ describe("shared nodes", () => {
       "@type": "Organization",
       "@id": `${BASE}/#organization`,
       url: `${BASE}/`,
-      description: ORGANIZATION_DESCRIPTION,
+      description: organizationDescription(),
       logo: { "@type": "ImageObject", url: `${BASE}/apple-icon.png`, width: 180, height: 180 },
     })
     // The code everywhere; the YouTube channel is the hosted service's own.
     expect(organizationNode(BASE, true).sameAs).toEqual(["https://github.com/pvollenweider/benevoles", "https://www.youtube.com/@benevolapp", "https://www.getapp.fr/software/2408397/benevol-app"])
     expect(organizationNode(BASE, false).sameAs).toEqual(["https://github.com/pvollenweider/benevoles"])
-    expect(ORGANIZATION_DESCRIPTION).toMatch(/logiciel libre de planning pour bénévoles\.$/)
+    expect(organizationDescription()).toMatch(/logiciel libre de planning pour bénévoles\.$/)
     expect(websiteNode(`${BASE}/`)).toMatchObject({ "@type": "WebSite", "@id": `${BASE}/#website`, inLanguage: "fr", publisher: { "@id": `${BASE}/#organization` } })
   })
 
@@ -105,10 +105,10 @@ describe("publicPageJsonLd", () => {
   it("says what the publisher and the application are on the hosted service, and names no other organisation", () => {
     const org = organizationNode(BASE, true)
     const app = softwareApplicationNode(BASE, "Planning des bénévoles.", true)
-    expect(org.disambiguatingDescription).toBe(HOSTED_ORGANIZATION_DISAMBIGUATION)
-    expect(app.disambiguatingDescription).toBe(HOSTED_APPLICATION_DISAMBIGUATION)
-    expect(HOSTED_ORGANIZATION_DISAMBIGUATION).toMatch(/^Éditeur du logiciel libre/)
-    expect(HOSTED_APPLICATION_DISAMBIGUATION).toMatch(/^Logiciel libre/)
+    expect(org.disambiguatingDescription).toBe(hostedOrganizationDisambiguation())
+    expect(app.disambiguatingDescription).toBe(hostedApplicationDisambiguation())
+    expect(hostedOrganizationDisambiguation()).toMatch(/^Éditeur du logiciel libre/)
+    expect(hostedApplicationDisambiguation()).toMatch(/^Logiciel libre/)
     for (const node of [org, app]) {
       expect(node).not.toHaveProperty("alternateName")
       expect(String(node.disambiguatingDescription)).not.toMatch(/Suisse|jobs/i)

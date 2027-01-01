@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { siteHome } from "@/lib/home-texts"
 import { describe, it, expect } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
@@ -84,7 +85,7 @@ describe("the home's definition", () => {
   it("opens the hero lead with /citer's definition of the software", () => {
     const definition = "est un logiciel libre de planning pour bénévoles"
     expect(source).toContain(`benevol.app ${definition}`)
-    const home = read("src/app/page.tsx").replace(/\s+/g, " ")
-    expect(home).toContain(`{SITE_NAME} ${definition}&nbsp;: vos bénévoles choisissent leurs créneaux`)
+    expect(read("src/app/page.tsx")).toContain('siteHome("hero.lead", { site: SITE_NAME })')
+    expect(siteHome("hero.lead", { site: "benevol.app" }).replaceAll("\u00a0", " ")).toContain(`benevol.app ${definition} : vos bénévoles choisissent leurs créneaux`)
   })
 })

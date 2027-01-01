@@ -6,7 +6,7 @@ import path from "node:path"
 import type { Metadata } from "next"
 import { z } from "zod"
 import { parseFrontMatter } from "@/lib/doc-units"
-import { OG_IMAGE_ALT } from "@/lib/landing-seo"
+import { ogImageAlt } from "@/lib/landing-seo"
 import { withMarkdownAlternate } from "@/lib/markdown-paths"
 import { seoMetadata } from "@/lib/seo-metadata"
 import { parseCalendarDate } from "@/lib/freshness"
@@ -157,7 +157,7 @@ export function ressourceMetadata(guide: Ressource, base: string): Metadata {
       section: "Ressources",
       modifiedTime: parseCalendarDate(guide.updated),
       imagePath: "/og-image.png",
-      imageAlt: OG_IMAGE_ALT,
+      imageAlt: ogImageAlt(),
     }),
     base,
     ressourcePath(guide),
