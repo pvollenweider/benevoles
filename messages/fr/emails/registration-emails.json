@@ -1,5 +1,6 @@
 {
   "confirmed": {
+    "formerDefault": "Merci pour ton inscription ! À bientôt.",
     "subject": "Inscription confirmée — {eventTitle} 🎉",
     "lead": "Super, ton inscription pour <strong>{eventTitle}</strong> est confirmée !",
     "shifts": "Tes créneaux :",

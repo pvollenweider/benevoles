@@ -82,6 +82,18 @@ describe("render — registration_confirmation message formatting", () => {
   })
 })
 
+describe("render — registration_confirmation with the thanks that used to be filled in", () => {
+  const send = (confirmationMessage?: string) => render({
+    kind: "registration_confirmation",
+    recipient: { email: "v@example.org", name: "Julie Martin" },
+    data: { volunteerName: "Julie Martin", eventTitle: "Festival", shifts: [{ label: "Accueil", date: "10/10/2026", startTime: "08:00", endTime: "12:00" }], editToken: "edit-tok", confirmationMessage },
+  })
+  it("leaves it out while nobody changed it, and keeps what the organiser wrote", () => {
+    for (const untouched of ["Merci pour ton inscription ! À bientôt.", " Merci pour ton inscription ! À bientôt.\n", "Thank you for signing up! See you soon."]) expect(send(untouched), untouched).toEqual(send())
+    expect(send("Merci pour ton inscription ! À bientôt. Prends un gilet.").text).toContain("À bientôt. Prends un gilet.")
+  })
+})
+
 describe("render — registration_confirmation message variables are literal text (#1046)", () => {
   const confirm = (volunteerName: string, confirmationMessage: string) => render({
     kind: "registration_confirmation",

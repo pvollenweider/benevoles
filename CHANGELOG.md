@@ -81,6 +81,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Plus de « Merci pour ton inscription ! À bientôt. » automatique dans l'email de confirmation** : le champ **Message de confirmation** est vide pour un nouvel événement, à vous d'y écrire ce qui est utile. Un événement qui a encore cette phrase sans l'avoir modifiée envoie l'email sans elle.
 - **Effacement des anciens événements** (#1981) : l'email d'annonce cite la page « Documents » par son nom actuel, pour télécharger les données avant leur effacement.
 - **Dates** : le premier jour du mois s'écrit « 1er juin », plus « 1 juin », sur les pages, dans les emails et dans les documents à imprimer.
 - **Accords et formulations** : la duplication écrit « décalées de -7 jours », l'archivage d'un secteur accorde sa phrase avec le nombre de postes, et le refus de modifier une question cite « les postes » quand plusieurs en dépendent. La note d'un calendrier téléchargé par un bénévole le tutoie, comme le reste de ses pages.

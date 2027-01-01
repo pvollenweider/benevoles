@@ -8,6 +8,8 @@
  * and emails.json); `say` gives each one for the text and the HTML.
  */
 
+import frEmails from "../../../../messages/fr/emails/registration-emails.json"
+import enEmails from "../../../../messages/en/emails/registration-emails.json"
 import { confirmationVariables, fillVariables } from "../../message-variables"
 import { renderMarkdownWithVariables } from "../../markdown"
 import { dayInSentence } from "@/i18n/format"
@@ -52,6 +54,12 @@ export function absenceNoticeHtml(notice: string): string {
 
 const H2 = (hello: string) => `<h2 style="margin:0 0 0.25em">${hello}</h2>`
 
+/**
+ * The thanks that used to be filled in for every new event: nobody wrote it, and the email already
+ * says its own. An event that still has it, untouched, sends the email without it.
+ */
+const isFormerDefault = (message?: string): boolean => [frEmails, enEmails].some((texts) => texts.confirmed.formerDefault === message?.trim())
+
 export function renderConfirmation(p: NotificationPayload): RenderedEmail {
   const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName } = p.data as {
     volunteerName: string
@@ -79,8 +87,9 @@ export function renderConfirmation(p: NotificationPayload): RenderedEmail {
   // the HTML part parses the organizer's Markdown first and inserts the values as literal text,
   // so a first name can never become a link (#1046).
   const vars = confirmationVariables(firstName, shifts[0] && { label: shifts[0].label, day: spokenDay(shifts[0].date), startTime: shifts[0].startTime })
-  const message = confirmationMessage ? fillVariables(confirmationMessage, vars) : undefined
-  const messageHtml = confirmationMessage ? renderMarkdownWithVariables(confirmationMessage, vars) : undefined
+  const written = isFormerDefault(confirmationMessage) ? undefined : confirmationMessage
+  const message = written ? fillVariables(written, vars) : undefined
+  const messageHtml = written ? renderMarkdownWithVariables(written, vars) : undefined
   // What the personal page is for (#1096): the guide's page, a text link under the button.
   const guideUrl = docUrl(SECTION_DOC_LINKS.benevole.personalPage)
   const event = { eventTitle: own(eventTitle) }

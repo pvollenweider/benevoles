@@ -1,5 +1,6 @@
 {
   "confirmed": {
+    "formerDefault": "Thank you for signing up! See you soon.",
     "subject": "You're signed up — {eventTitle} 🎉",
     "lead": "Great, you're signed up for <strong>{eventTitle}</strong>!",
     "shifts": "Your shifts:",

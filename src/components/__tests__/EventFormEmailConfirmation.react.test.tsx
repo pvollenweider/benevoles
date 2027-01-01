@@ -29,6 +29,14 @@ describe("the event option « Confirmer l'adresse email » (#1253)", () => {
   })
 })
 
+describe("« Message de confirmation » of a new event", () => {
+  afterEach(cleanup)
+  it("starts empty: a text nobody wrote is not sent to the volunteers", () => {
+    render(<EventForm />)
+    expect(screen.getByLabelText("Message de confirmation")).toHaveValue("")
+  })
+})
+
 describe("the organizer's status label (#1253)", () => {
   it("names the pending confirmation by email", () => {
     render(<StatusBadge status="unconfirmed" />)
