@@ -1,0 +1,8 @@
+{
+  "refused": {
+    "role_limit": "Tu as déjà atteint le nombre de créneaux permis pour cette activité.",
+    "minimum_age": "Cette activité a un âge minimum, que tu n'as pas encore d'après ta date de naissance.",
+    "reserved": "Cette activité est réservée à d'autres personnes.",
+    "assigned_only": "Cette activité est attribuée directement, sans inscription en ligne."
+  }
+}

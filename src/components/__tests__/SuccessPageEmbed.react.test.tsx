@@ -16,7 +16,7 @@ vi.mock("next-intl/server", async () => (await import("@/i18n/testing")).frenchS
 
 import SuccessPage, { generateMetadata } from "@/app/[eventSlug]/success/page"
 import { siteName } from "@/lib/site"
-import texts from "../../../messages/fr/signup-success.json"
+import texts from "../../../messages/fr/signup/signup-success.json"
 
 const UNPROVEN_HEADING = texts.heading.received
 const PERSONAL_LINK_EMAIL_NOTE = texts.personalLink.inEmail

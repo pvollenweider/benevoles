@@ -11,7 +11,7 @@ export type Rhythm = (pattern: SeriesPattern) => string
 
 /**
  * « chaque mardi », « un mardi sur deux », « le 1er et le 3e samedi du mois », from
- * messages/fr/rhythm.json (#648). The organiser's screens still read `describeWeekdays`: a test
+ * messages/fr/shared/rhythm.json (#648). The organiser's screens still read `describeWeekdays`: a test
  * keeps the words the same. The last position of the month (-1) comes last.
  */
 export const rhythmIn = (say: Say, locale: string): Rhythm => ({ weekdays, everyWeeks, monthWeeks }) => {

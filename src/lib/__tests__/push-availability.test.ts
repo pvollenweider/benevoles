@@ -9,7 +9,7 @@ import {
   pushStatusText,
   type PushState,
 } from "../push-availability"
-import texts from "../../../messages/fr/push.json"
+import texts from "../../../messages/fr/personal/push.json"
 
 // Push reminder button without VAPID keys, and its failure text (#534).
 describe("pushStateFromEnvironment", () => {

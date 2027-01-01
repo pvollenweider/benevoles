@@ -11,7 +11,7 @@ import { orgBaseUrl } from "@/lib/urls"
 import { escapeHtml } from "@/lib/html-escape"
 import { orgPersonalPagePath } from "@/lib/org-link-paths"
 import { onSiteContact, readBeforePages, shiftInfoLines, telHref, type ShiftInfo, type ShiftInfoLine, type ShiftInfoTexts } from "../../shift-info"
-import frShiftInfo from "../../../../messages/fr/shift-info.json"
+import frShiftInfo from "../../../../messages/fr/shared/shift-info.json"
 import { siteDomain, siteName } from "@/lib/site"
 import { docHref, type AdminHelpTarget } from "@/lib/help-links"
 

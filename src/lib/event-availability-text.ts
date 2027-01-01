@@ -15,7 +15,7 @@ type Texts = ReturnType<typeof useTranslations<"eventAvailability">>
 /**
  * Words of the dated availability (#1146, lot A, owner decisions of 2026-10-29): the organisers'
  * option and page (« vous »). Pure, for client components and their tests. The page of the person
- * asked has its texts in the catalogue: messages/fr/availability.json (#648).
+ * asked has its texts in the catalogue: messages/fr/personal/availability.json (#648).
  */
 
 

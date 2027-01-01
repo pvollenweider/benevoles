@@ -58,7 +58,7 @@ describe("the public event page's client modules", () => {
   it("never imports a JSON file such as package.json, only a few labels of the catalogue (#648)", () => {
     const json = [...graph.packages.keys()].filter((spec) => spec.endsWith(".json"))
     const names = [...new Set(json.map((spec) => spec.replace(/^(\.\.\/)+/, "")))].sort()
-    expect(names).toEqual(["messages/fr/footer.json", "messages/fr/shift-info.json"])
+    expect(names).toEqual(["messages/fr/public/footer.json", "messages/fr/shared/shift-info.json"])
     expect(names.reduce((bytes, name) => bytes + statSync(path.join(root, name)).size, 0)).toBeLessThan(2500)
   })
 

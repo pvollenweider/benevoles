@@ -187,7 +187,7 @@ src/
   __tests__/                # Tests de routes ; security/ : isolation cross-tenant
   __integration__/          # Tests contre un vrai Postgres (*.int.test.ts)
   generated/prisma/         # Client Prisma (généré, ne pas éditer)
-messages/                   # Textes de l'interface et des emails, par langue et par zone (docs/textes-et-langues.md)
+messages/                   # Textes de l'interface et des emails, par langue, domaine et vue (docs/textes-et-langues.md)
 prisma/                     # schema.prisma, migrations/, seed.ts
 e2e/                        # Specs Playwright (dont accessibility.spec.ts), helpers/
 scripts/                    # check-*.mjs (CI), seed-demo.ts, screenshots.mjs, retention-docs.ts

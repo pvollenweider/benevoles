@@ -9,7 +9,7 @@
  */
 import { answerText } from "./event-questions"
 import { selfCancelState, type CancelDeadlineSetting, type SelfCancelReason, type ShiftWhen } from "./cancel-deadline"
-import frMyAnswers from "../../messages/fr/my-answers.json"
+import frMyAnswers from "../../messages/fr/personal/my-answers.json"
 
 // ── When ────────────────────────────────────────────────────────────────────
 

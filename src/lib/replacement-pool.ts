@@ -8,7 +8,7 @@
 
 export type ReplacementPoolFailure = "network" | "link" | "closed" | "tooMany" | "other"
 
-/** Which `failure` text of messages/fr/replacement-pool.json to say; `status` null = no answer from the server. */
+/** Which `failure` text of messages/fr/personal/replacement-pool.json to say; `status` null = no answer from the server. */
 export function replacementPoolFailure(status: number | null): ReplacementPoolFailure {
   if (status === null) return "network"
   if (status === 404) return "link"

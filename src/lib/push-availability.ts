@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import french from "../../messages/fr/push.json"
+import french from "../../messages/fr/personal/push.json"
 
 /**
  * States of the push reminder button (#534). Client-safe: no server import.

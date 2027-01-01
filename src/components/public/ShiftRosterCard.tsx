@@ -28,7 +28,7 @@ export type RosterData =
 
 const CHOICE_ID = "roster-visibility"
 const WIDEN_ID = "roster-widen"
-/** The refusals the card has its own text for (messages/fr/shift-roster.json, `error`). */
+/** The refusals the card has its own text for (messages/fr/personal/shift-roster.json, `error`). */
 const REFUSALS = ["closed", "minor", "failed"] as const
 
 /** A printed text and its spoken form, each read once (the printed one hidden from screen readers). */

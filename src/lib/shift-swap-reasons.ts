@@ -5,7 +5,7 @@ import type { useTranslations } from "next-intl"
 import type { SwapEndReason } from "./shift-swaps"
 
 /**
- * Why a swap cannot happen (messages/fr/shift-swaps.json, `reason`), in the volunteers' register.
+ * Why a swap cannot happen (messages/fr/personal/shift-swaps.json, `reason`), in the volunteers' register.
  * Never names the other person's mission nor which of the two plans breaks a rule: « Cet échange
  * crée un conflit d'horaire » is enough. Volunteers see sectors only on a sign-up page grouped by
  * sector (#1469), never in swaps (#1175): the words say the postes, not why. Several codes share a

@@ -8,7 +8,7 @@ import { Linter } from "eslint"
 import { availableLocales, browserLanguages, frenchLang, isTranslatedPath, pickLocale, resolveLocale } from "../locales"
 import { messagesFor } from "../messages"
 import { dayInSentence, deadlineParts, instantParts, shiftHours } from "../format"
-import organiserForm from "../../../messages/fr/availability-form-organiser.json"
+import organiserForm from "../../../messages/fr/personal/availability-form-organiser.json"
 import { NO_HARD_CODED_TEXT } from "../converted.mjs"
 
 afterEach(() => vi.unstubAllEnvs())

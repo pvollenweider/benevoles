@@ -70,7 +70,7 @@ const field = "input mt-1 min-h-11 !text-base aria-[invalid=true]:!border-red-70
 
 const hidden = (text: ReactNode) => <span className="sr-only">{text}</span>
 
-/** Why POST refuses the dates (messages/fr/absence.json, `refused`). */
+/** Why POST refuses the dates (messages/fr/personal/absence.json, `refused`). */
 const RANGE_REFUSALS = ["invalid", "past", "order", "too_long", "overlap"] as const
 
 /**

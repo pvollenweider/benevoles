@@ -1,0 +1,5 @@
+{
+  "notRecorded": {
+    "roleLimit": "cette demande dépasserait la limite de {max, plural, one {{max} créneau} other {{max} créneaux}} pour l'activité « {role} »"
+  }
+}

@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest"
 import { asksNothing, handoverNeeds, readHandoverProfile } from "../series-handover-profile"
 import { handoverFact } from "../member-activity"
 import type { Question } from "../event-questions"
-import frHandover from "../../../messages/fr/handover.json"
+import frHandover from "../../../messages/fr/personal/handover.json"
 
 const refusal = (field: string, code: keyof typeof frHandover.profile, max = 100) => ({ field, code, max, message: frHandover.profile[code].replace("{max}", String(max)) })
 

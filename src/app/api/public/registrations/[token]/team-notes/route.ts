@@ -14,7 +14,7 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { TEAM_NOTE_MAX, teamNoteProblem } from "@/lib/team-notes"
 import { addTeamNote, deleteOwnTeamNote, readTeamNotes, type TeamNoteHolder } from "@/lib/team-notes-server"
 import { refused } from "@/lib/route-replies"
-import frTeamNotes from "../../../../../../../messages/fr/team-notes.json"
+import frTeamNotes from "../../../../../../../messages/fr/personal/team-notes.json"
 
 /**
  * The notes between teams (#1928) of a personal link: GET the notes of the holder's postes, POST

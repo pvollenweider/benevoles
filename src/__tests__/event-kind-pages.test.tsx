@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { cleanup, render } from "@testing-library/react"
 import { useTranslations } from "next-intl"
-import activityChanges from "../../messages/fr/activity.json"
+import { activityChanges, organiserViews } from "@/i18n/messages"
 
 /** The pages of an activity (#2049) say its texts; an unknown link, or volunteering, the usual ones. */
 
@@ -93,7 +93,9 @@ describe("the texts a page sends to the browser", () => {
     return statSync(path).isDirectory() ? files(path) : name.endsWith(".tsx") ? [path] : []
   })
   it("come from eventMessages() when an activity has its own", () => {
-    const zones = Object.keys(activityChanges)
+    // The organisers' screens get theirs from the address (src/i18n/request.ts).
+    const zones = Object.keys(activityChanges).filter((view) => !(view in organiserViews))
+    expect(zones).toContain("eventPage")
     const usual = files("src/app").flatMap((path) => [...readFileSync(path, "utf8").matchAll(/\{([^{}]+)\} = await getMessages\(\)/g)]
       .flatMap(([, names]) => names.split(",").map((n) => n.trim()).filter((n) => zones.includes(n)).map((n) => `${path}: ${n}`)))
     expect(usual).toEqual([])

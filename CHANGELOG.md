@@ -68,6 +68,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Les inscriptions et les messages d'une activité aussi** (#2049) : pour un événement de type « Activité », la liste des inscriptions, le « Jour J », les messages, les rappels, les liens par groupe et la page des responsables disent « activité » et « personne inscrite ». « Écrire aux bénévoles » devient « Écrire aux personnes inscrites », « Chercher des bénévoles » devient « Proposer les places libres ». Les emails aux organisateurs et aux responsables suivent.
 - **Toutes les pages d'une activité ont ses mots** (#2049) : pour un événement de type « Activité », l'aperçu, les informations, les questions, le journal, les feuilles à imprimer, les badges, le PDF et les fichiers pour tableur disent aussi « activité » et « personne ». Dans ces fichiers, la colonne « Poste » s'appelle « Activité ». Rien ne change pour le bénévolat.
 - **Catalogue de textes, propositions d'un assistant** (#1981) : la page de relecture d'une proposition prend tous ses textes dans le catalogue. Les phrases ne changent pas ; pour une activité, la page dit « activité » et « personnes ». <!-- interne -->
+- **Textes des bénévoles rangés en dossiers** (#1981) : les textes des pages et des emails des personnes qui s'inscrivent sont maintenant dans un dossier par domaine, comme ceux des écrans d'organisation, et ceux d'une « Activité » aussi. Aucune phrase ne change. Un test refuse un fichier de textes hors d'un dossier. <!-- interne -->
 
 ### Corrigé
 

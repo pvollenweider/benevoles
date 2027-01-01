@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import frReplies from "../../messages/fr/replies.json"
+import frReplies from "../../messages/fr/shared/replies.json"
 
 /**
  * What a route answers to a volunteer's page in words (#1981): the code of a sentence of
- * messages/fr/replies.json, for a page that says it in its own language (src/i18n/reply.ts), and
+ * messages/fr/shared/replies.json, for a page that says it in its own language (src/i18n/reply.ts), and
  * the French sentence itself, for a page loaded before a deployment or not converted yet. A
  * sentence here takes no variable: a refusal that depends on values has its own code and data.
  */

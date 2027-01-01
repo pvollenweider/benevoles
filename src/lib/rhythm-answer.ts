@@ -3,7 +3,7 @@
 
 import { createTranslator } from "use-intl/core"
 import { DEFAULT_LOCALE } from "@/i18n/locales"
-import rhythm from "../../messages/fr/rhythm.json"
+import rhythm from "../../messages/fr/shared/rhythm.json"
 import { rhythmIn } from "./rhythm-texts"
 
 const say = createTranslator({ locale: DEFAULT_LOCALE, messages: { rhythm }, namespace: "rhythm" })

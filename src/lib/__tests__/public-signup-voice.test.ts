@@ -8,7 +8,7 @@ import { frenchRefusal, refusedAnswerMessages } from "../signup-refusal-answer"
 import { describeSignupFailure } from "../form-errors"
 import { EMPTY_SIGNUP_FORM, validateSignup } from "../public-signup"
 import { checkAnswers } from "../event-questions"
-import waitlistSteps from "../../../messages/fr/waitlist-steps.json"
+import waitlistSteps from "../../../messages/fr/signup/waitlist-steps.json"
 import { duplicateSignupRefusal, fullShift } from "../signup-eligibility"
 
 // The public sign-up addresses volunteers with « tu » (PRODUCT.md) and writes without the

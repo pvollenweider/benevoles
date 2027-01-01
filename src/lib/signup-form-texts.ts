@@ -5,7 +5,7 @@ import type { useTranslations } from "next-intl"
 import { unionLength } from "./interval-union"
 import { fmtDuration, type AllowedOverlapNotice, type Gap, type RecapShift } from "./signup-recap"
 
-/** Which sentence of messages/fr/signup-form.json the sign-up form and its recap say (#648). */
+/** Which sentence of messages/fr/signup/signup-form.json the sign-up form and its recap say (#648). */
 export type SignupFormTexts = ReturnType<typeof useTranslations<"signupForm">>
 
 /** What sits between two consecutive shifts of the recap; null on another day. */

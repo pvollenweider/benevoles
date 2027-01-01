@@ -6,8 +6,8 @@
 import { useTranslations } from "next-intl"
 import type { ComponentProps } from "react"
 import { NextIntlClientProvider } from "next-intl"
-import form from "../../../messages/fr/availability-form.json"
-import organiser from "../../../messages/fr/availability-form-organiser.json"
+import form from "../../../messages/fr/personal/availability-form.json"
+import organiser from "../../../messages/fr/personal/availability-form-organiser.json"
 import AvailabilityEditor from "../AvailabilityEditor"
 
 /** The person's texts, with the few that speak to the organisers (« vous ») in their place. */

@@ -6,7 +6,7 @@ import { APP_VERSION } from "@/lib/app-version"
 import GitHubMark from "./GitHubMark"
 import { INSTANCE_OPERATOR_PATH, isHostedService, siteName, supportUrl } from "@/lib/site"
 import { apexHomeHref, apexHref } from "@/lib/apex-links"
-import french from "../../messages/fr/footer.json"
+import french from "../../messages/fr/public/footer.json"
 
 /**
  * Footer links: underlined (grey links must not rely on colour alone), the underline quiet at

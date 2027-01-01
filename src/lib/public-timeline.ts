@@ -5,7 +5,7 @@ import { fmt, crossesMidnight } from "@/lib/gantt-utils"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import type { useTranslations } from "next-intl"
 
-/** The schedule's texts, messages/fr/event-schedule.json (#648). */
+/** The schedule's texts, messages/fr/public/event-schedule.json (#648). */
 export type ScheduleTexts = ReturnType<typeof useTranslations<"eventSchedule">>
 
 /** One shift as the public timeline (DayTimeline) draws it. */

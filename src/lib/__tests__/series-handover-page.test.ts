@@ -5,7 +5,7 @@ import {
 import { textsOf } from "@/i18n/testing"
 import { createTranslator } from "use-intl/core"
 import { messagesFor } from "@/i18n/messages"
-import frHandover from "../../../messages/fr/handover.json"
+import frHandover from "../../../messages/fr/personal/handover.json"
 
 const t = textsOf("handover")
 const tErrors = textsOf("signupErrors")

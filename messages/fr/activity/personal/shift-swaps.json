@@ -1,0 +1,21 @@
+{
+  "intro": "Tu ne peux plus venir ? Propose d'échanger ton créneau avec une personne inscrite à la même activité. Rien ne change tant que l'échange n'est pas effectué.",
+  "introSectors": "Tu ne peux plus venir ? Propose d'échanger ton créneau avec une personne inscrite à une activité où tu peux aller. Rien ne change tant que l'échange n'est pas effectué.",
+  "next": {
+    "open": "Les personnes inscrites sur un autre créneau de cette activité peuvent te proposer le leur, jusqu''au {until}. Ton créneau ne change pas d''ici là."
+  },
+  "done": {
+    "publish": "Demande publiée : les personnes inscrites à la même activité peuvent te proposer un échange."
+  },
+  "offers": {
+    "title": "Échanges proposés par d'autres personnes"
+  },
+  "reason": {
+    "role_limit": "Cet échange dépasse le nombre de créneaux autorisé par personne pour cette activité.",
+    "shift_changed": "L'un des deux créneaux a changé (horaire, lieu, activité ou conditions).",
+    "assigned_only": "Cette activité est attribuée directement : elle ne s'échange pas.",
+    "other_poste": "Ces deux créneaux ne sont pas de la même activité : ils ne peuvent pas s'échanger.",
+    "other_sector": "Ces deux activités ne permettent pas un échange de créneaux.",
+    "sector_changed": "La répartition des activités a changé : cet échange n'est plus possible."
+  }
+}

@@ -31,7 +31,7 @@ export function dayLabelWithYear(date: string, now: Date = new Date()): string {
 type ShiftNameParts = { roleName: string; label?: string | null }
 type ShiftWhenParts = { date: string; startTime: string; endTime: string }
 
-/** The sentences about hours of messages/fr/common.json: the view `common`, or `frenchTimes` on the server. */
+/** The sentences about hours of messages/fr/shared/common.json: the view `common`, or `frenchTimes` on the server. */
 export type TimeTexts = (key: "timeRange" | "timeRangeNextDay", values: { start: string; end: string }) => string
 
 /**

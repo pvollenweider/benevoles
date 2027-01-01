@@ -3,7 +3,7 @@
 
 /**
  * The personal link (#376): when it was last emailed, what its API answers, and the rules of a
- * request. Pure. What the personal page says of it is in messages/fr/my-page.json.
+ * request. Pure. What the personal page says of it is in messages/fr/personal/my-page.json.
  */
 
 /** When the link was last emailed, « samedi 4 juillet à 10:30 », or null when never recorded. */

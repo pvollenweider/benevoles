@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import messages from "../../../messages/fr/event-page.json"
-import schedule from "../../../messages/fr/event-schedule.json"
+import messages from "../../../messages/fr/public/event-page.json"
+import schedule from "../../../messages/fr/public/event-schedule.json"
 import { groupNoticeText, noShiftText, rollingWindowText, windowClosedText, windowUntilText } from "../event-page-texts"
 import { registrationState } from "../registration-window"
 
-// The sentences around the event page's schedule (messages/fr/event-page.json, #648).
+// The sentences around the event page's schedule (messages/fr/public/event-page.json, #648).
 
 const t = textsOf("eventPage")
 const TZ = "Europe/Zurich"

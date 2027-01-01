@@ -1,0 +1,13 @@
+{
+  "mission": "Activité : <strong>{role}</strong>",
+  "tomorrow": {
+    "preheader": "RDV demain à {time} — activité : {role}",
+    "preheaderAt": "RDV demain à {time} · {place} — activité : {role}"
+  },
+  "manual": {
+    "bye": "À très vite !"
+  },
+  "soon": {
+    "bye": "À très vite !"
+  }
+}
