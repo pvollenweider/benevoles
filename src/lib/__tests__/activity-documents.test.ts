@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
@@ -15,8 +16,13 @@ import { buildWeeks, weeklyCsv } from "../weekly-grid"
 /** What an organiser of an activity prints or downloads (#1981) speaks of activities and people. */
 
 const VOLUNTEERING = /bénévol|mission|(?<!\p{L})postes?(?!\p{L})/iu
-/** The text of a page, read aloud or not, without its styles and its attributes. */
-const said = (html: string) => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, "").replace(/<[^>]*aria-label="([^"]*)"[^>]*>/g, " $1 ").replace(/<[^>]+>/g, " ")
+/** The text of a page, read aloud or not, without its styles; the names given to a part of it are read too. */
+const said = (html: string) => {
+  const page = new DOMParser().parseFromString(html, "text/html")
+  page.querySelectorAll("style, script").forEach((e) => e.remove())
+  const names = [...page.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))
+  return [page.title, page.body.textContent, ...names].join(" ")
+}
 
 const people = [{ id: "v1", firstName: "Aline", lastName: "Dubois", email: "a@x.ch", phone: "079 111 11 11" }, { id: "v2", firstName: "Bob", lastName: "Roy", email: null, phone: null }]
 const shift = (over: Partial<SheetShift> & { id: string }): SheetShift => ({ roleName: "Yoga doux", label: "Débutants", date: "2031-07-04", startTime: "10:00", endTime: "11:00", capacity: 3, minVolunteers: 3, registrations: people, ...over })
