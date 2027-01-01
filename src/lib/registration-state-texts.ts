@@ -6,7 +6,7 @@ import type { useTranslations } from "next-intl"
 
 /**
  * What a volunteer's two pages say of a place that is not a firm one (#374), in the words of
- * messages/fr/registration-state.json (#648).
+ * messages/fr/personal/registration-state.json (#648).
  */
 export type RegistrationStateTexts = ReturnType<typeof useTranslations<"registrationState">>
 

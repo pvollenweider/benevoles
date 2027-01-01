@@ -11,8 +11,8 @@ vi.mock("next/navigation", () => ({
 }))
 
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
-import linkRequest from "../../../messages/fr/link-request.json"
-import frLinkRequest from "../../../messages/fr/link-request.json"
+import linkRequest from "../../../messages/fr/public/link-request.json"
+import frLinkRequest from "../../../messages/fr/public/link-request.json"
 
 // « J'ai perdu mon lien personnel » on the event page (#1097): the request of the « Ce lien ne
 // fonctionne pas » page, for a visitor without a session; the neutral answer only, no link.

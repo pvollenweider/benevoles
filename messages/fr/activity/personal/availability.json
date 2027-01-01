@@ -1,0 +1,9 @@
+{
+  "deadline": {
+    "correction": "La date limite est passée, mais comme des créneaux t'ont été confiés, tu peux encore corriger tes disponibilités jusqu'au {day} à {time}."
+  },
+  "correctionNotice": "Tu peux corriger tes disponibilités. Cela ne modifie ni n'annule tes créneaux. En cas de difficulté, préviens aussi {team}.",
+  "saved": {
+    "correction": "C'est enregistré. Si tes disponibilités ont changé, l'équipe est prévenue ; tes créneaux restent les mêmes. Tu peux fermer cette page."
+  }
+}

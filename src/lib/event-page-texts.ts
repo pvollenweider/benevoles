@@ -6,7 +6,7 @@ import type { GroupFilter } from "./group-links"
 import type { SignupShift } from "./public-signup"
 import { formatDay, formatMoment, type RegistrationState } from "./registration-window"
 
-/** Which sentence of messages/fr/event-page.json the event page says around its schedule (#648). */
+/** Which sentence of messages/fr/public/event-page.json the event page says around its schedule (#648). */
 export type EventPageTexts = ReturnType<typeof useTranslations<"eventPage">>
 
 /** What the page says instead of the sign-up form; null when registrations are open. The API's refusal says the same (src/lib/signup-refusal-answer.ts). */

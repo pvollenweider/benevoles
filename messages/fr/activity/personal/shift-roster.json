@@ -1,0 +1,8 @@
+{
+  "othersAfterNames": "et {count, plural, =1 {# autre personne} other {# autres personnes}}",
+  "othersAlone": "{count, plural, =1 {# autre personne} other {# autres personnes}}, sans nom affiché",
+  "widen": "Les personnes invitées ne le voient pas encore.",
+  "done": {
+    "widen": "C'est enregistré : les personnes invitées voient aussi ton nom."
+  }
+}

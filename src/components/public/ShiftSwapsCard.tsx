@@ -51,7 +51,7 @@ function isView(v: unknown): v is VolunteerSwapView {
   return !!x && Array.isArray(x.mine) && Array.isArray(x.offers) && Array.isArray(x.publishable)
 }
 
-/** The refusals the card has its own text for (messages/fr/shift-swaps.json, `error`); the others are the server's. */
+/** The refusals the card has its own text for (messages/fr/personal/shift-swaps.json, `error`); the others are the server's. */
 const REFUSALS = ["revision", "failed"] as const
 
 const srOnly = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>

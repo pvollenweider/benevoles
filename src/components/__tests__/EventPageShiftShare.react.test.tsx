@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 }))
 
 import EventPageClient, { type EventData } from "@/app/[eventSlug]/EventPageClient"
-import texts from "../../../messages/fr/event-page.json"
+import texts from "../../../messages/fr/public/event-page.json"
 
 // Public page opened with a shift share link (#1386): one shift while it is bookable, the whole
 // event with a short notice once it is not, and nothing revealed for an unknown code.

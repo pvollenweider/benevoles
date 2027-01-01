@@ -16,7 +16,7 @@ import {
   type PushState,
   type PushTexts,
 } from "@/lib/push-availability"
-import french from "../../messages/fr/push.json"
+import french from "../../messages/fr/personal/push.json"
 
 /**
  * `installHint` (#593): on an iPhone or iPad in a browser tab, where iOS offers no push, the steps

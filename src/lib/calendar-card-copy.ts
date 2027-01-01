@@ -3,7 +3,7 @@
 
 /**
  * « Mon calendrier » on the personal pages (#961): when it shows. Pure, shared by both pages; the
- * words are in messages/fr/calendar.json, read by the card (src/components/public/CalendarSubscribeCard.tsx).
+ * words are in messages/fr/personal/calendar.json, read by the card (src/components/public/CalendarSubscribeCard.tsx).
  */
 
 export type CalendarFeedUrls = { https: string; webcal: string }

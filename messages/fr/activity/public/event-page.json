@@ -1,0 +1,22 @@
+{
+  "reservedRoles": "Les activités marquées « {reserved} » sont réservées à certaines personnes. Si tu en fais partie, inscris-toi avec le lien personnel reçu par email.",
+  "shared": {
+    "heading": "Il reste des places sur ce créneau."
+  },
+  "group": {
+    "line": "{count, plural, one {Lien « {name} » : seule son activité est affichée.} other {Lien « {name} » : seules ses # activités sont affichées.}}",
+    "all": "Toutes les activités de l'événement sont affichées.",
+    "unknown": "Ce lien de groupe n'existe plus : toutes les activités de l'événement sont affichées.",
+    "only": "Seules les activités du lien « {name} » sont affichées.",
+    "backToGroup": "Revenir aux activités de « {name} »",
+    "showAll": "Voir toutes les activités",
+    "empty": "Les activités du lien « {name} » ne sont plus au planning : toutes les activités de l'événement sont affichées."
+  },
+  "roster": {
+    "explain": "Prénom et initiale des personnes inscrites qui ont accepté de les montrer ; les autres sont comptées, sans leur nom."
+  },
+  "noShift": {
+    "groupEnded": "Tous les créneaux de ces activités sont terminés.",
+    "groupFull": "Tous les créneaux de ces activités sont complets."
+  }
+}

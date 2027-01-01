@@ -5,9 +5,14 @@ import { describe, it, expect } from "vitest"
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser"
 import { globSync } from "node:fs"
 import { communicationActivity, communicationViews } from "../domains/communication"
+import { emailsActivity } from "../domains/emails"
 import { eventsActivity, eventsViews } from "../domains/events"
+import { personalActivity } from "../domains/personal"
 import { planningActivity, planningViews } from "../domains/planning"
+import { publicActivity } from "../domains/public"
 import { registrationsActivity, registrationsViews } from "../domains/registrations"
+import { sharedActivity } from "../domains/shared"
+import { signupActivity } from "../domains/signup"
 import { activityChanges, messagesFor, organiserViews } from "../messages"
 
 /** « Activité » (#2049): a course or a workshop, whose texts never speak of volunteering. */
@@ -156,17 +161,22 @@ describe("the organisers' screens of an activity", () => {
     expect("L'activité «\u00a0{role}\u00a0» est réservé aux membres").toMatch(masculine)
     expect(changes.filter(([, text]) => masculine.test(text))).toEqual([])
   })
-  it("have one file per view, all in the index of their domain", () => {
-    expect([...new Set(globSync("messages/fr/activity/*/*.json").map((f) => f.split("/")[3]))].toSorted()).toEqual(Object.keys(organiserDomains))
-    for (const [domain, [, given]] of Object.entries(organiserDomains)) {
-      const files = globSync(`messages/fr/activity/${domain}/*.json`).map((f) => f.split("/")[4].replace(".json", "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()))
-      expect(Object.keys(given).toSorted(), domain).toEqual(files.toSorted())
-    }
-  })
   it("call the people and the postes by the event's words", () => {
     const planning = messagesFor("fr", "activite")
     expect(planning.sectors.manage.postes).toBe("Gérer les activités")
     expect(messagesFor("fr").sectors.manage.postes).toBe("Gérer les postes")
     expect(planning.shiftEditor.title.newPoste).toContain("Nouvelle activité")
+  })
+})
+
+describe("the files of an activity's texts", () => {
+  it("have one file per view, all in the index of their domain", () => {
+    const ofOrganisers = Object.fromEntries(Object.entries(organiserDomains).map(([domain, [, given]]) => [domain, given]))
+    const all: Record<string, object> = { ...ofOrganisers, emails: emailsActivity, personal: personalActivity, public: publicActivity, shared: sharedActivity, signup: signupActivity }
+    expect([...new Set(globSync("messages/fr/activity/*/*.json").map((f) => f.split("/")[3]))].toSorted()).toEqual(Object.keys(all).toSorted())
+    for (const [domain, given] of Object.entries(all)) {
+      const files = globSync(`messages/fr/activity/${domain}/*.json`).map((f) => f.split("/")[4].replace(".json", "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()))
+      expect(Object.keys(given).toSorted(), domain).toEqual(files.toSorted())
+    }
   })
 })

@@ -1,0 +1,13 @@
+{
+  "form": {
+    "answerCondition": "Cette activité est réservée aux personnes qui répondent {answers} à « {question} »."
+  },
+  "refusal": {
+    "reservedRole": "L'activité « {role} » est réservée aux personnes invitées : utilise le lien personnel reçu par email.",
+    "reservedRoleInvited": "L'activité « {role} » est réservée à certaines personnes, et ton invitation n'y donne pas accès.",
+    "conditionGone": "Cette activité est réservée selon la réponse à une question qui n’est plus disponible.",
+    "roleLimit": {
+      "reached": "Tu as déjà {held, plural, one {# créneau} other {# créneaux}} « {role} », le maximum pour cette activité."
+    }
+  }
+}

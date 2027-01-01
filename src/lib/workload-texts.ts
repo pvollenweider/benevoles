@@ -9,7 +9,7 @@ import type { WorkloadRefusal } from "./workload-refusal"
 import type { WorkloadFact } from "./workload-view"
 
 /**
- * What the pages say about a workload notice (#465, #1171), from messages/fr/workload.json (#648).
+ * What the pages say about a workload notice (#465, #1171), from messages/fr/shared/workload.json (#648).
  * The person and the organiser read the same sentences, except about the person's own limits:
  * « Ta limite personnelle » or « La limite personnelle de cette personne ».
  */

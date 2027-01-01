@@ -10,7 +10,7 @@ import type { Rhythm } from "./rhythm-texts"
 import type { SeriesArrival } from "./series-arrival"
 
 /**
- * Which sentence of messages/fr/series.json « Mes inscriptions » says about a series of dates
+ * Which sentence of messages/fr/personal/series.json « Mes inscriptions » says about a series of dates
  * (#1921, #648). The emails and the organiser's screens still read registration-series-copy.ts: a
  * test keeps the sentences they share the same.
  */

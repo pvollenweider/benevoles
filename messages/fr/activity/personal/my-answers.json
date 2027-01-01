@@ -1,0 +1,9 @@
+{
+  "closed": {
+    "started": "Tu ne peux plus modifier tes réponses en ligne : ton activité a commencé."
+  },
+  "kept": {
+    "title": "Réponses conservées pour tes anciennes activités ({count})",
+    "note": "Ces questions ne concernent plus tes créneaux actuels. Tes réponses sont conservées, et redeviennent modifiables si tu reprends un créneau de ces activités."
+  }
+}

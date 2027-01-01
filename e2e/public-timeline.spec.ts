@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test"
 import { waitForHydration } from "./helpers/hydration"
 import { seriousViolations } from "./helpers/axe"
-import schedule from "../messages/fr/event-schedule.json"
+import schedule from "../messages/fr/public/event-schedule.json"
 import { createPublicEvent, publicSignUp, randomIp, type PublicEvent } from "./helpers/public-signup"
 
 /**

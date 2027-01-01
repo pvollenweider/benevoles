@@ -39,7 +39,7 @@ export type FailureInput = {
 
 const serverMessage = (body: FailureInput["body"]) => (typeof body?.error === "string" && body.error.trim() ? body.error.trim() : null)
 
-/** The texts of messages/fr/signup-errors.json (#648). */
+/** The texts of messages/fr/signup/signup-errors.json (#648). */
 export type SignupErrorTexts = ReturnType<typeof useTranslations<"signupErrors">>
 
 /**

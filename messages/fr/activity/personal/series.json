@@ -1,0 +1,7 @@
+{
+  "reason": {
+    "role_limit": "nombre maximum de créneaux pour cette activité atteint",
+    "minimum_age": "cette activité a un âge minimum",
+    "reserved": "activité réservée"
+  }
+}

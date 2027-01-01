@@ -11,7 +11,7 @@ import HydrationNotice from "@/components/HydrationNotice"
 import { FooterSiteProvider } from "@/components/OrgPageFooter"
 import SignupForm from "@/components/public/signup/SignupForm"
 import { HYDRATION_NOTICE_DOC_HREF, SIGNUP_NOT_STARTED, hydrationNoticeId } from "@/lib/hydration-notice"
-import fr from "../../../messages/fr/event-page.json"
+import fr from "../../../messages/fr/public/event-page.json"
 import { loadDocUnits } from "@/lib/doc-units"
 
 /** The volunteer's, from the catalogue (#648). */

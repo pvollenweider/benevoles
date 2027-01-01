@@ -12,7 +12,7 @@ import { addRange, chooseDay, copyPreviousDay, editorFrom, editorSubmission, set
 import { answerState, applySubmission, availabilityDates, nextDate } from "../../../src/lib/event-availability"
 import { answersOpen, eventDatesLabel } from "../../../src/lib/event-availability-text"
 import { renderAvailabilityRequest, type AvailabilityRequestData } from "../../../src/lib/notifications/templates/availability"
-import volunteerEmails from "../../../messages/fr/volunteer-emails.json"
+import volunteerEmails from "../../../messages/fr/emails/volunteer-emails.json"
 import { formatMoment } from "../../../src/lib/registration-window"
 import { addDays } from "../../../src/lib/shift-series"
 import { dayLabel } from "../../../src/lib/spoken-time"
@@ -34,7 +34,7 @@ const collection = textsOf("availabilityCollection")
 const root = path.resolve(__dirname, "../../..")
 const read = (file: string) => readFileSync(path.join(root, file), "utf8")
 const recorder = read("videos/lib/record-volunteer-event-availability.ts")
-/** The page's texts, and its form's (messages/fr/availability.json, availability-form.json). */
+/** The page's texts, and its form's (messages/fr/personal/availability.json, availability-form.json). */
 const page = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "availability" })
 const form = createTranslator({ locale: "fr", messages: messagesFor("fr"), namespace: "availabilityForm" })
 const bare = (chunks: string) => chunks

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { replyText } from "../reply"
 import { textsOf } from "../testing"
 import { accepted, refused, refusedResponse, replySentence, type ReplyCode } from "@/lib/route-replies"
-import frReplies from "../../../messages/fr/replies.json"
+import frReplies from "../../../messages/fr/shared/replies.json"
 
 const fr = textsOf("replies")
 const pseudo = textsOf("replies", "fr-x-pseudo" as "fr")

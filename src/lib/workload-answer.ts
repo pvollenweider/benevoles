@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE } from "@/i18n/locales"
 import type { RefusedVerdict, ScheduleEditCause, ScheduleEditRefusal } from "./workload-guard"
 import type { FindingPolicy, WorkloadFinding } from "./workload-policy"
 import { workloadFactText } from "./workload-texts"
-import workload from "../../messages/fr/workload.json"
+import workload from "../../messages/fr/shared/workload.json"
 import workloadAnswers from "../../messages/fr/planning/workload-answers.json"
 
 // What the server answers about breaks and workload (#465, #1171), in French until a request carries its language (#1981).

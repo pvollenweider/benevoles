@@ -111,7 +111,7 @@ export function isLateWithdrawal(shiftStart: Date, now: Date): boolean {
 
 // ── Words ───────────────────────────────────────────────────────────────────
 
-/** The sentence of messages/fr/common.json, as `TimeTexts` in spoken-time.ts. */
+/** The sentence of messages/fr/shared/common.json, as `TimeTexts` in spoken-time.ts. */
 export type MomentTexts = (key: "moment", values: { day: string; time: string }) => string
 
 /** « samedi 4 juillet à 08:00 », in the organisation's zone. */

@@ -14,7 +14,7 @@ import { isLateWithdrawal, selfCancelState, shiftStartsAt } from "../../../src/l
 import { availabilityDates } from "../../../src/lib/event-availability"
 import { renderWithdrawalAdminNotice } from "../../../src/lib/notifications/templates/administration"
 import { renderAvailabilityRequest } from "../../../src/lib/notifications/templates/availability"
-import volunteerEmails from "../../../messages/fr/volunteer-emails.json"
+import volunteerEmails from "../../../messages/fr/emails/volunteer-emails.json"
 import { renderRegistrationAddedByOrganizer } from "../../../src/lib/notifications/templates/registration"
 import type { NotificationPayload } from "../../../src/lib/notifications/types"
 import { addDays } from "../../../src/lib/shift-series"
@@ -148,7 +148,7 @@ describe("assignment publication video fixture (scripts/seed-video-publication.t
     expect(isLateWithdrawal(shiftStartsAt(parking, PR_TIME_ZONE), now)).toBe(false)
     expect(source("src/lib/withdrawal-notifications.ts")).toContain("export const WITHDRAWAL_DIGEST_DELAY_MS = 5 * 60 * 1000")
     expect(myPage).toContain('t("shifts")')
-    expect(JSON.parse(source("messages/fr/my-page.json")).page.shifts).toBe("Tous mes créneaux")
+    expect(JSON.parse(source("messages/fr/personal/my-page.json")).page.shifts).toBe("Tous mes créneaux")
   })
 
   test("the organiser's withdrawal email: who, which shift, the word left, the place missing, « Trouver un remplaçant »", () => {

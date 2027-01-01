@@ -11,7 +11,7 @@ import { orgTimeZone } from "@/lib/time-zone"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
 import { endAbsence, saveAbsence } from "@/lib/volunteer-absence-server"
 import { refused, refusedResponse } from "@/lib/route-replies"
-import frAbsence from "../../../../../../../messages/fr/absence.json"
+import frAbsence from "../../../../../../../messages/fr/personal/absence.json"
 
 /**
  * The person's long absences from the organisation-wide page (#1923): POST declares one or

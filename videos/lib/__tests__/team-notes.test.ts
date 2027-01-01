@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
-import card from "../../../messages/fr/team-notes.json"
+import card from "../../../messages/fr/personal/team-notes.json"
 import eventForm from "../../../messages/fr/events/event-form.json"
 import { teamNoteProblem, teamNoteRoles } from "../../../src/lib/team-notes"
 import { surnameOf } from "../fixture-names"

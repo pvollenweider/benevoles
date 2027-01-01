@@ -53,7 +53,7 @@ export function volunteerGroupCode(registrations: RegistrationWithGroup[], opene
   return latest?.groupLink?.code ?? null
 }
 
-/** `to` names the link's text: messages/fr/my-page.json, `page.go`. */
+/** `to` names the link's text: messages/fr/personal/my-page.json, `page.go`. */
 export type PageLink = { href: string; to: "signUp" | "eventPage" | "home" }
 
 /**

@@ -9,7 +9,7 @@ import { formatDay } from "./registration-window"
 import type { SignupRefusalReason } from "./signup-refusal"
 import { workloadRefusalText, type WorkloadTexts } from "./workload-texts"
 
-/** Which sentence of messages/fr/signup-errors.json the sign-up form says for a problem (#648). */
+/** Which sentence of messages/fr/signup/signup-errors.json the sign-up form says for a problem (#648). */
 
 /** « Ce poste est réservé aux personnes qui répondent Oui à « Permis de conduire ». » */
 export function answerConditionText(questionLabel: string, answers: string[], t: SignupErrorTexts): string {

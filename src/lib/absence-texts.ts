@@ -6,7 +6,7 @@ import { absenceLengthDays, isAbsenceRangeInOrder, type AbsenceRange } from "./v
 import { ABSENCE_LONG_DAYS, absenceDay, absenceStarted } from "./volunteer-absence-copy"
 
 /**
- * Which sentence of messages/fr/absence.json the « Tes absences » section says (#648). The
+ * Which sentence of messages/fr/personal/absence.json the « Tes absences » section says (#648). The
  * organiser's screen has its own (member-absence-copy.ts).
  */
 export type AbsenceTexts = ReturnType<typeof useTranslations<"absence">>

@@ -7,7 +7,7 @@ import type { SwapShiftView } from "./shift-swap-view"
 /**
  * How a shift is written in a swap (#1174), on the volunteer's personal page and the organisers'
  * screens, and the words of the organisers' option (« vous »). The volunteers' texts are in
- * messages/fr/shift-swaps.json. Pure: client components import it.
+ * messages/fr/personal/shift-swaps.json. Pure: client components import it.
  */
 
 export const SWAPS_SECTION_ID = "echanges"

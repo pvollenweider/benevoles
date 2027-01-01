@@ -15,7 +15,7 @@ import { rosterDisplayName } from "@/lib/shift-roster-text"
 import { logRosterChange, setPersonalRosterChoice, storedRosterChoice } from "@/lib/roster-consent-write"
 import { loadShiftRoster } from "@/lib/roster-read"
 import { refused } from "@/lib/route-replies"
-import frShiftRoster from "../../../../../../../messages/fr/shift-roster.json"
+import frShiftRoster from "../../../../../../../messages/fr/personal/shift-roster.json"
 
 /**
  * The shift roster of a personal link (#1068), read by the personal page (the holder's own shifts)

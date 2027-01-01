@@ -28,7 +28,7 @@ const PRIMARY = "min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium t
 const SECONDARY = "min-h-11 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
 const DANGER = "min-h-11 rounded-xl bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
 
-/** The refusals the card has its own text for (messages/fr/team-notes.json, `error`). */
+/** The refusals the card has its own text for (messages/fr/personal/team-notes.json, `error`). */
 const REFUSALS = ["empty", "too_long", "closed", "gone"] as const
 
 const byId = (id: string) => () => document.getElementById(id)

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import texts from "../../messages/fr/org-unavailable.json"
+import texts from "../../messages/fr/public/org-unavailable.json"
 
 /**
  * Whether an organisation's links still open anything: the personal links of its volunteers, its

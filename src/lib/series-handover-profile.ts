@@ -19,7 +19,7 @@
 import { isPlausibleBirthDate } from "@/lib/civil-date"
 import { checkAnswers, type RefusedAnswer, type Question } from "@/lib/event-questions"
 import { SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
-import frHandover from "../../messages/fr/handover.json"
+import frHandover from "../../messages/fr/personal/handover.json"
 
 /** As the public sign-up bounds them. */
 export const HANDOVER_NAME_MAX = 100

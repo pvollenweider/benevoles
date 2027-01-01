@@ -1,0 +1,15 @@
+{
+  "member": {
+    "subject": "[{organizationName}] Invitation : {eventTitle}",
+    "lead": "Voici une invitation envoyée par {organizationName} : <strong>{eventTitle}</strong>.",
+    "signUp": "Consulte les créneaux disponibles et inscris-toi ici :",
+    "button": "Voir les créneaux et m'inscrire",
+    "bye": "À très vite !",
+    "preheader": "Une invitation envoyée par {organizationName} : inscris-toi en un clic."
+  },
+  "openShifts": {
+    "subject": "{eventTitle} : il reste des places",
+    "shifts": "{count, plural, one {Le créneau où il reste des places :} other {Les créneaux où il reste des places :}}",
+    "thanks": "À bientôt !"
+  }
+}

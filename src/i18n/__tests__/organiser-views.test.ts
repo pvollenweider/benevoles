@@ -7,12 +7,17 @@ import { describe, expect, it } from "vitest"
 import { SHARED_ORGANISER_VIEWS } from "../ViewTexts"
 import { accountViews } from "../domains/account"
 import { communicationViews } from "../domains/communication"
+import { emailsViews } from "../domains/emails"
 import { eventsViews } from "../domains/events"
 import { membersViews } from "../domains/members"
 import { operatorViews } from "../domains/operator"
+import { personalViews } from "../domains/personal"
 import { planningViews } from "../domains/planning"
+import { publicViews } from "../domains/public"
 import { registrationsViews } from "../domains/registrations"
 import { settingsViews } from "../domains/settings"
+import { sharedViews } from "../domains/shared"
+import { signupViews } from "../domains/signup"
 import { workspaceViews } from "../domains/workspace"
 import { messagesFor, organiserViews } from "../messages"
 
@@ -20,7 +25,9 @@ import { messagesFor, organiserViews } from "../messages"
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
-const domains: Record<string, Record<string, object>> = { account: accountViews, communication: communicationViews, events: eventsViews, members: membersViews, operator: operatorViews, planning: planningViews, registrations: registrationsViews, settings: settingsViews, workspace: workspaceViews }
+const domains: Record<string, Record<string, object>> = { account: accountViews, communication: communicationViews, emails: emailsViews, events: eventsViews, members: membersViews, operator: operatorViews, personal: personalViews, planning: planningViews, public: publicViews, registrations: registrationsViews, settings: settingsViews, shared: sharedViews, signup: signupViews, workspace: workspaceViews }
+/** Its texts replace some of the form's for an organiser; the editor adds them itself. */
+const NOT_A_VIEW = ["availabilityFormOrganiser"]
 /** The volunteers' views too: an organiser page may show a component both sides share. */
 const views = Object.keys(messagesFor("fr"))
 const source = new Map<string, string>()
@@ -93,12 +100,13 @@ describe("the text files", () => {
     for (const file of globSync("messages/**/*.json")) expect(repeatedKeys(read(file)), file).toEqual([])
   })
   it("in a domain's folder are all in its index, under the file's name", () => {
+    expect(globSync("messages/fr/*.json"), "a file outside the folders").toEqual([])
     const folders = [...new Set(globSync("messages/fr/*/*.json").map((f) => f.split("/")[2]))]
     expect(folders.toSorted()).toEqual(Object.keys(domains).toSorted())
     for (const [domain, given] of Object.entries(domains)) {
       const files = globSync(`messages/fr/${domain}/*.json`).map((f) => f.split("/")[3].replace(".json", "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase()))
-      expect(Object.keys(given).toSorted(), domain).toEqual(files.toSorted())
-      for (const [view, texts] of Object.entries(given)) expect((organiserViews as Record<string, object>)[view], view).toBe(texts)
+      expect(Object.keys(given).toSorted(), domain).toEqual(files.filter((f) => !NOT_A_VIEW.includes(f)).toSorted())
+      for (const [view, texts] of Object.entries(given)) expect((messagesFor("fr") as Record<string, object>)[view], view).toBe(texts)
     }
   })
   it("of the organisers say « vous »: only the default message to a volunteer says « tu »", () => {

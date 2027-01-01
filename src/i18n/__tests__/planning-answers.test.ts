@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest"
-import availability from "../../../messages/fr/availability.json"
+import availability from "../../../messages/fr/personal/availability.json"
 import availabilityAnswers from "../../../messages/fr/planning/availability-answers.json"
 import { AvailabilityAckError, availabilityAckBody } from "@/lib/availability-assist-data"
 import { refusedDaysSentence } from "@/lib/availability-answer"

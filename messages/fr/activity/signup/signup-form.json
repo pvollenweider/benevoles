@@ -1,0 +1,8 @@
+{
+  "consent": "J'accepte que l'association qui organise cet événement utilise mes données pour organiser ma participation à cette activité et aux suivantes.",
+  "recap": {
+    "gap": {
+      "parallel": "En même temps que le créneau suivant pendant {duration} : c'est possible, l'une des deux activités se cumule avec un autre créneau."
+    }
+  }
+}

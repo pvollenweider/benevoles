@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { WAITLIST_OFFER_HOURS } from "../waitlist-copy"
 import { offerDeadlineText, waitlistStateText } from "../registration-state-texts"
-import steps from "../../../messages/fr/waitlist-steps.json"
+import steps from "../../../messages/fr/signup/waitlist-steps.json"
 import { textsOf } from "@/i18n/testing"
 
 const tStep = textsOf("waitlistSteps")

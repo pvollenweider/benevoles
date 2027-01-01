@@ -25,7 +25,7 @@ import {
 } from "./shift-swaps"
 import { swapRefusalMessage } from "./shift-swap-refusal"
 import { refused, type ReplyCode } from "./route-replies"
-import frShiftSwaps from "../../messages/fr/shift-swaps.json"
+import frShiftSwaps from "../../messages/fr/personal/shift-swaps.json"
 import { deadlineMoment, selfCancelDeadline } from "./cancel-deadline"
 import { rosterDisplayName } from "./shift-roster-text"
 import { checkDutyChange, lockWorkloadShared, readWorkloadGate, type WorkloadVerdict } from "./workload-guard"
@@ -100,7 +100,7 @@ export type SwapResult =
 const refusal = (httpStatus: 403 | 404 | 409, reply: ReplyCode, more?: { status?: SwapStatus; code?: "unavailable" | "busy" | "declined" | "revision" | SwapEndReason }): SwapResult => ({ ok: false, httpStatus, ...refused(reply, more) })
 const notFound = () => refusal(404, "swapNotFound")
 const busy = () => refusal(409, "swapBusy", { code: "busy" })
-/** The proposal moved on: the card has its own text for it (messages/fr/shift-swaps.json). */
+/** The proposal moved on: the card has its own text for it (messages/fr/personal/shift-swaps.json). */
 const newTerms = (status: string): SwapResult => ({ ok: false, httpStatus: 409, error: frShiftSwaps.error.revision, status: status as SwapStatus, code: "revision" })
 
 /** The answer to an action the request's current state does not allow (replayed link, double click). */

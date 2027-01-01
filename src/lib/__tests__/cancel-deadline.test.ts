@@ -4,7 +4,7 @@ import {
   deadlineMoment, hasEarlierDeadline, isLateWithdrawal,
   selfCancelDeadline, selfCancelState, shiftEndsAt, shiftStartsAt,
 } from "../cancel-deadline"
-import frShiftInfo from "../../../messages/fr/shift-info.json"
+import frShiftInfo from "../../../messages/fr/shared/shift-info.json"
 import { frenchCancelDeadline } from "../cancel-deadline-answer"
 import { cancelDeadlineLabel, cancelPolicySentence, cancelRefusedError, reminderCancelNotice } from "../cancel-deadline-text"
 import { cancelDeadlineSchema } from "../cancel-deadline-schema"

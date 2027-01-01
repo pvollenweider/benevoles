@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Which sentence of messages/fr/handover.json the page where a person takes over a series says
+ * Which sentence of messages/fr/personal/handover.json the page where a person takes over a series says
  * (#1923, lot 5d-3b), apart from the screen so it can be tested. Pure, safe in the browser.
  */
 
@@ -52,7 +52,7 @@ export function previewSentences(p: { count: number; holderName: string; needsAp
   return [t("outcome.dates", { count: p.count, name: firstNameOf(p.holderName) || p.holderName }), t(p.needsApproval ? "outcome.approval" : "outcome.now")]
 }
 
-/** Why the rules refuse; an activity has its own words for some (messages/fr/activity.json). */
+/** Why the rules refuse; an activity has its own words for some (messages/fr/activity/personal/handover.json). */
 export function refusalText(reason: HandoverRefusal, t: HandoverTexts): string {
   return t(t.has(`refused.${reason}`) ? `refused.${reason}` : "refused.member_gone")
 }

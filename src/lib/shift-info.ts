@@ -21,7 +21,7 @@ export const DAY_CONTACT_LABEL = frShiftInfo.dayContact
 export const EMERGENCY_NOTE = frShiftInfo.emergency
 
 import { coordinatesOf, osmLink } from "@/lib/map-link"
-import frShiftInfo from "../../messages/fr/shift-info.json"
+import frShiftInfo from "../../messages/fr/shared/shift-info.json"
 import { trimEndChars } from "@/lib/trim-chars"
 
 /** The labels below in one language (#648): French unless the caller passes another catalogue. */

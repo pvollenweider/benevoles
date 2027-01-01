@@ -1,0 +1,11 @@
+{
+  "confirmed": {
+    "thanks": "À très vite !"
+  },
+  "refused": {
+    "thanks": "Merci pour ton intérêt !"
+  },
+  "removed": {
+    "thanks": "À une prochaine fois !"
+  }
+}

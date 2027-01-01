@@ -6,7 +6,7 @@ import { instantParts, shiftDayInSentence, shiftHours } from "@/i18n/format"
 import type { SelfCancelReason } from "./cancel-deadline"
 
 /**
- * Which sentence of messages/fr/withdrawal.json a page says when a volunteer withdraws (#648):
+ * Which sentence of messages/fr/personal/withdrawal.json a page says when a volunteer withdraws (#648):
  * shared by the event page, the event's personal page and the page of every registration.
  */
 export type WithdrawTexts = ReturnType<typeof useTranslations<"withdrawal">>

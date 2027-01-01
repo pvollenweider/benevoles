@@ -1,0 +1,9 @@
+{
+  "message": {
+    "hint": "Vu par {team} et les responsables de l'activité. Pas besoin de te justifier. {length}/{max} caractères."
+  },
+  "failure": {
+    "started": "Ce créneau a déjà commencé : rien n'a été annulé. Préviens directement {team}.",
+    "deadline": "Le délai pour annuler toi-même ce créneau est passé : rien n'a été annulé. Préviens directement {team}."
+  }
+}

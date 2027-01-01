@@ -10,7 +10,7 @@ type Say = (key: keyof Messages["signupAbsence"], values: Record<string, string 
  * The reminder of a sign-up made on days the person said they would be away (#1923), one
  * paragraph per situation: the places and requests, the waiting list (no place is offered during
  * an absence, src/lib/waitlist.ts), then what to do if they come back earlier. The sign-up stands
- * (the person decides); nothing changes the absence. Read from messages/fr/signup-absence.json
+ * (the person decides); nothing changes the absence. Read from messages/fr/signup/signup-absence.json
  * (#648) by the confirmation page and, in one paragraph, by the emails.
  */
 export function signupAbsenceTexts({ held, waiting, organizationName }: SignupAbsence, say: Say, locale: string, team: string): string[] {

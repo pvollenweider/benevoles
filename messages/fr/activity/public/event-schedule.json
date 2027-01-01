@@ -1,0 +1,19 @@
+{
+  "day": {
+    "noSector": "Autres activités"
+  },
+  "keys": {
+    "spoken": "Flèches gauche et droite : créneaux de la même activité. Flèches haut et bas : activité voisine. Début et Fin : bouts de la ligne. Entrée ou Espace choisit un créneau disponible.",
+    "shown": "← → : même activité · ↑ ↓ : activité voisine · Tab : quitter le planning"
+  },
+  "roster": {
+    "namesAndOthers": "{own, select, true {Avec toi} other {Sur ce créneau}} : {names} et {count, plural, one {# autre personne} other {# autres personnes}}",
+    "others": "{own, select, true {Avec toi} other {Sur ce créneau}} : {count, plural, one {# autre personne} other {# autres personnes}}, sans nom affiché"
+  },
+  "bar": {
+    "reserved": "{word}, {role} {time} : réservé à certaines personnes"
+  },
+  "list": {
+    "reserved": "réservé à certaines personnes"
+  }
+}
