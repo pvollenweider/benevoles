@@ -11,6 +11,7 @@
 ## Tests
 - [ ] Les types TypeScript sont valides (`npm run typecheck`)
 - [ ] Le lint passe (`npm run lint`)
+- [ ] Aucun texte affiché n'est écrit dans le code : il est dans `messages/fr/` (CONTRIBUTING, « Textes de l'interface »)
 - [ ] Testé manuellement en local
 
 ## Migration

@@ -69,6 +69,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Toutes les pages d'une activité ont ses mots** (#2049) : pour un événement de type « Activité », l'aperçu, les informations, les questions, le journal, les feuilles à imprimer, les badges, le PDF et les fichiers pour tableur disent aussi « activité » et « personne ». Dans ces fichiers, la colonne « Poste » s'appelle « Activité ». Rien ne change pour le bénévolat.
 - **Catalogue de textes, propositions d'un assistant** (#1981) : la page de relecture d'une proposition prend tous ses textes dans le catalogue. Les phrases ne changent pas ; pour une activité, la page dit « activité » et « personnes ». <!-- interne -->
 - **Textes des bénévoles rangés en dossiers** (#1981) : les textes des pages et des emails des personnes qui s'inscrivent sont maintenant dans un dossier par domaine, comme ceux des écrans d'organisation, et ceux d'une « Activité » aussi. Aucune phrase ne change. Un test refuse un fichier de textes hors d'un dossier. <!-- interne -->
+- **Plus de texte écrit dans le code** (#1981) : le contrôle automatique vaut maintenant pour tout le code, nouveaux fichiers compris, et non plus pour une liste de fichiers convertis. Les fichiers qui gardent encore des textes sont listés avec leur raison. Le guide de contribution et le modèle de PR le disent. <!-- interne -->
 
 ### Corrigé
 
