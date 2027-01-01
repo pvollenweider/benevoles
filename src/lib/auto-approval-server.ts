@@ -225,7 +225,7 @@ export async function markAutoApprovalReviewed(
     where: { id: organizationId },
     select: { id: true, name: true, slug: true, autoApprovedAt: true, autoApprovalReviewedAt: true },
   })
-  if (!org) return { ok: false, status: 404, error: "Organisation non trouvée" }
+  if (!org) return { ok: false, status: 404, error: "Organisation introuvable" }
   if (!org.autoApprovedAt) return { ok: false, status: 409, error: "Cet espace n'a pas été validé automatiquement." }
 
   const reviewed = await prisma.$transaction(async (tx) => {

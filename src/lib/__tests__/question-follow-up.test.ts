@@ -165,7 +165,8 @@ describe("the organiser's rules", () => {
       "Sa question de suivi « Combien ? » est retirée aussi ; ses 2 réponses restent dans les exports.",
     ])
     expect(removalLines(words, { answers: 1 }, [])).toHaveLength(1)
-    expect(moveStatus(words, "Repas ?", 1, 2, 5)).toBe("« Repas ? » et sa question de suivi sont maintenant en position 2 sur 5.")
+    expect(moveStatus(words, "Repas ?", 1, 2, 5)).toBe("« Repas ? » est maintenant en position 2 sur 5, avec sa question de suivi.")
+    expect(moveStatus(words, "Repas ?", 2, 2, 5)).toBe("« Repas ? » est maintenant en position 2 sur 5, avec ses questions de suivi.")
     expect(moveStatus(words, "Taille", 0, 1, 5)).toBe("« Taille » est maintenant en position 1 sur 5.")
   })
 

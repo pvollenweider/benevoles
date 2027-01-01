@@ -410,8 +410,8 @@ export type SummaryLine = { about: "shifts" | "dates" | "pages" | "leaders" | "s
 export function duplicateSummary(t: Texts, counts: DuplicateCounts, copy: CopyChoices, offsetDays: number): SummaryLine[] {
   const lines: SummaryLine[] = [
     { about: "shifts", text: copy.shifts && counts.shifts > 0 ? t("summary.shifts", { count: counts.shifts }) : t("summary.noShift") },
-    // « +7 jours ». Back in time the noun stays singular, as it always did (« -7 jour »).
-    { about: "dates", text: offsetDays === 0 ? t("summary.sameDates") : t("summary.moved", { offset: `${offsetDays > 0 ? "+" : ""}${offsetDays}`, count: Math.max(1, offsetDays) }) },
+    // « +7 jours », « -7 jours »: the sign is written apart, the noun agrees with the number of days.
+    { about: "dates", text: offsetDays === 0 ? t("summary.sameDates") : t("summary.moved", { offset: `${offsetDays > 0 ? "+" : ""}${offsetDays}`, count: Math.abs(offsetDays) }) },
   ]
   if (copy.pages && counts.pages > 0) lines.push({ about: "pages", text: t("summary.pages", { count: counts.pages }) })
   if (copy.leaders && counts.leaders > 0) lines.push({ about: "leaders", text: t("summary.leaders", { count: counts.leaders }) })

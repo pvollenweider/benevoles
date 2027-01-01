@@ -153,6 +153,8 @@ describe("duplicateSummary", () => {
     const lines = texts(duplicateSummary(textsOf("duplicateEvent"), counts, { shifts: false, pages: false, leaders: true, settings: false }, -1))
     expect(lines[0]).toBe("Aucun créneau : la copie démarre vide.")
     expect(lines[1]).toBe("Toutes les dates décalées de -1 jour.")
+    expect(texts(duplicateSummary(textsOf("duplicateEvent"), counts, DEFAULT_COPY, -7))[1]).toBe("Toutes les dates décalées de -7 jours.")
+    expect(texts(duplicateSummary(textsOf("duplicateEvent"), counts, DEFAULT_COPY, 1))[1]).toBe("Toutes les dates décalées de +1 jour.")
     expect(lines).toContain("1 responsable de secteur repris : chacun reçoit un email avec son lien pour la copie.")
     expect(lines).toContain("Messages et paramètres d'inscription remis à zéro.")
   })

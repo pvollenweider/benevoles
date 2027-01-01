@@ -27,7 +27,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const active = await db.eventQuestion.findMany({ where: { eventId: id, archivedAt: null }, select: { id: true, parentId: true } })
   const known = new Set(active.map((q) => q.id))
-  if (active.length === 0) return notFoundResponse(common("eventUnknown"))
+  if (active.length === 0) return notFoundResponse(common("eventNotFound"))
   if (parsed.data.ids.length !== known.size || parsed.data.ids.some((q) => !known.has(q))) {
     return NextResponse.json({ error: say("questions.changed") }, { status: 409 })
   }

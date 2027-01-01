@@ -138,7 +138,7 @@ describe("questions editor: « Afficher seulement si… »", () => {
     fireEvent.click(screen.getByRole("button", { name: "Monter « Tu manges avec nous ? »" }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).ids).toEqual(["meal", "count", "note"])
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("« Tu manges avec nous ? » et sa question de suivi sont maintenant en position 1 sur 3."))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("« Tu manges avec nous ? » est maintenant en position 1 sur 3, avec sa question de suivi."))
   })
 
   it("the removal of a parent says its follow-up goes too", () => {

@@ -54,8 +54,8 @@ describe("counts and choices in the shared modules' answers", () => {
     expect(swapsOffConfirmText(1)).toBe("1 demande d'échange en cours sera annulée et les bénévoles concernés prévenus par email.")
     expect(swapsOffConfirmText(2)).toBe("2 demandes d'échange en cours seront annulées et les bénévoles concernés prévenus par email.")
     const planning = frenchAnswers("planningAnswers")
-    expect(planning("sector.stillUsed", { count: 1 })).toBe("Ce secteur regroupe encore 1 poste : confirmez qu'ils passent dans « Autres postes ».")
-    expect(planning("sector.stillUsed", { count: 4 })).toMatch(/encore 4 postes : /)
+    expect(planning("sector.stillUsed", { count: 1 })).toBe("Ce secteur regroupe encore 1 poste : confirmez qu'il passe dans « Autres postes ».")
+    expect(planning("sector.stillUsed", { count: 4 })).toBe("Ce secteur regroupe encore 4 postes : confirmez qu'ils passent dans « Autres postes ».")
   })
 
   it("tells an exchange that needs a confirmation for one person or both", () => {

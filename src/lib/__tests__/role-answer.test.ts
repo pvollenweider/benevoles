@@ -124,4 +124,10 @@ describe("question changes while a poste depends on it", () => {
     expect(questionAnswerConditionDeletionProblem(dependent)).toContain("« Navette »")
     expect(questionAnswerConditionDeletionProblem([])).toBeNull()
   })
+  it("agrees with the number of postes that depend on the question", () => {
+    const two = [{ roleName: "Navette", reservedAnswers: ["Oui"] }, { roleName: "Camion", reservedAnswers: ["Oui"] }]
+    expect(questionAnswerConditionDeletionProblem(two.slice(0, 1))).toBe("Le poste « Navette » dépend de cette question : retirez d'abord sa condition d'accès.")
+    expect(questionAnswerConditionDeletionProblem(two)).toBe("Les postes « Navette », « Camion » dépendent de cette question : retirez d'abord leur condition d'accès.")
+    expect(questionAnswerConditionProblem({ ...permit, type: "text", options: [] }, two)).toBe("Les postes « Navette », « Camion » dépendent de cette question : elle doit rester une question à choix.")
+  })
 })

@@ -32,9 +32,9 @@ describe("notFoundResponse", () => {
   })
 
   it("returns 404 with custom message", async () => {
-    const res = notFoundResponse("Événement non trouvé")
+    const res = notFoundResponse("Événement introuvable")
     expect(res.status).toBe(404)
-    expect(await res.json()).toEqual({ error: "Événement non trouvé" })
+    expect(await res.json()).toEqual({ error: "Événement introuvable" })
   })
 })
 

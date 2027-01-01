@@ -41,7 +41,7 @@ test("disabling an org blocks public access; deletion requires disabled + typed 
   // No event exists for this org, so this 404s on the event lookup, not the
   // org lookup — the point here is just that the org itself resolves.
   expect(beforeRes.status()).toBe(404)
-  expect((await beforeRes.json()).error).toBe("Événement non trouvé")
+  expect((await beforeRes.json()).error).toBe("Événement introuvable")
 
   // Deleting an active org must be rejected.
   const deleteWhileActive = await page.request.delete(`/api/super-admin/organizations/${orgId}`, {
