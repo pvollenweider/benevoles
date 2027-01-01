@@ -108,6 +108,8 @@ export type DocVideoPlayer = {
   title: string
   /** « Voir la vidéo : <titre> (<durée>) », the button's and the fallback link's text. */
   label: string
+  /** « 3 min », as in the label. */
+  duration: string
   /** /videos/<ID>#doc */
   libraryHref: string
   revision: number
@@ -130,6 +132,7 @@ export function docVideoPlayer(id: string, catalog: Video[], mediaBaseUrl: strin
     id: video.id,
     title: video.title,
     label: link.label,
+    duration: docVideoDuration(video.durationMs),
     libraryHref: link.href,
     revision: video.revision,
     audience: [...video.audience],

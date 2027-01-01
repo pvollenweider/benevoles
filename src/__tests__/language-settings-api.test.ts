@@ -4,7 +4,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextResponse } from "next/server"
 
-const m = vi.hoisted(() => ({ guard: vi.fn(), updateMany: vi.fn(), update: vi.fn(), languages: [] as string[], adopt: vi.fn(), reload: vi.fn() }))
+const m = vi.hoisted(() => ({ guard: vi.fn(), updateMany: vi.fn(), update: vi.fn(), languages: [] as string[], adopt: vi.fn(), reload: vi.fn(), session: vi.fn() }))
+vi.mock("@/auth", () => ({ unstable_update: m.session }))
 vi.mock("@/lib/auth-guard", () => ({ requireOrgSession: m.guard }))
 vi.mock("@/lib/prisma", () => {
   const organization = { findUnique: async () => ({ languages: m.languages }), update: m.update }
@@ -20,6 +21,7 @@ beforeEach(() => {
   m.languages = []
   m.updateMany.mockResolvedValue({ count: 1 })
   m.reload.mockResolvedValue(undefined)
+  m.session.mockResolvedValue(null)
   m.update.mockImplementation(async ({ data }: { data: object }) => ({ name: "Org", slug: "org", ...data }))
   m.guard.mockResolvedValue({ db: { adminUser: { updateMany: m.updateMany } }, organizationId: "org-a", session: { user: { id: "adm-1" } } })
 })
@@ -30,10 +32,16 @@ describe("PATCH /api/admin/account/language (#1981)", () => {
   it.each(["en", "fr", null])("keeps %j in the signed-in account", async (language) => {
     expect((await patch({ language })).status).toBe(200)
     expect(m.updateMany).toHaveBeenCalledWith({ where: { id: "adm-1", organizationId: "org-a" }, data: { language } })
+    expect(m.session).toHaveBeenCalledExactlyOnceWith({})
+  })
+  it("is saved even when this session could not take it", async () => {
+    m.session.mockRejectedValue(new Error("no cookie"))
+    expect((await patch({ language: "en" })).status).toBe(200)
   })
   it("refuses anything else without writing", async () => {
     for (const body of [{ language: "de" }, { language: "fr-x-pseudo" }, { language: ["en"] }, {}, null]) expect((await patch(body)).status).toBe(400)
     expect(m.updateMany).not.toHaveBeenCalled()
+    expect(m.session).not.toHaveBeenCalled()
   })
   it("has nothing to change for a super admin looking at an organisation", async () => {
     m.updateMany.mockResolvedValue({ count: 0 })

@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Volunteer scheduling and sign-up | benevol.app",
+    "description": "Organise your volunteers by role and shift. They sign up on their phone, no account needed, with automatic reminders and printed sheets for the day. Free.",
+    "card": "benevol.app: volunteer scheduling, sign-up without an account"
+  },
+  "hero": {
+    "title": "One link, and your volunteers sign up.",
+    "lead": "{site} is free, open-source scheduling software for volunteers: they choose their shifts on their phone, without creating an account. You see at once where more people are needed, and the application sends the reminders for you. On the day, the schedule prints on a sheet of paper.",
+    "audience": "Made for festivals, refreshment stands and village fairs, and for any association that needs volunteers on shifts.",
+    "request": "Request a space",
+    "guide": "Guide: creating your first event (in French)",
+    "code": "View the code",
+    "newTab": " (opens in a new tab)",
+    "free": "Free",
+    "openSource": "Open source",
+    "hosted": "Hosted in France",
+    "phone": "The sign-up page on a phone, here in French: the Montvert village fair, its roles (setting up, welcome desk, bar, shuttle, security) on a timeline, with the places taken and the full shifts."
+  },
+  "video": {
+    "open": "Watch a sign-up (in French)",
+    "close": "Close the video",
+    "page": "Transcript and video page (in French)"
+  },
+  "steps": {
+    "title": "Ready in three steps",
+    "plan": {
+      "title": "You prepare the schedule",
+      "text": "Create the roles, then the shifts and the number of places for each one. To go faster, start from a template (festival, refreshment stand, village fair) or duplicate last year's event, moved to the right date."
+    },
+    "share": {
+      "title": "You share a link",
+      "text": "The sign-up page has your association's own address. Send the link by email, post it on social media or print it on a poster. You can also invite your team members directly."
+    },
+    "choose": {
+      "title": "They choose their shifts",
+      "text": "They sign up on their phone, with no account and no password. An email confirms the sign-up, the reminders follow, and each person keeps a personal link to change or cancel."
+    }
+  },
+  "start": {
+    "title": "Getting started",
+    "lead": "The essential guides, in the order you will need them.",
+    "volunteers": "And for your volunteers:",
+    "all": "All the documentation"
+  },
+  "benefits": {
+    "title": "Fewer spreadsheets, less chasing, more time for the event",
+    "staffing": {
+      "title": "You know where more people are needed",
+      "text": "The dashboard starts with what is urgent: shifts that are not full yet, requests to approve, waiting-list places about to expire. Each event also has a page that sorts its shifts from those with the most places to fill to those nearly full, and each line takes you straight to the screen where you can act.",
+      "image": "The page that shows where more people are needed, here in French: 29 places filled out of 44, then the shifts to fill, each with its progress bar and the number of people still needed."
+    },
+    "messages": {
+      "title": "Messages send themselves",
+      "text": "Each volunteer gets a confirmation when they sign up, then a reminder two days before, the day before and on the day. When a place becomes free, the next person on the waiting list is told. For everything else, you write to everyone who signed up, to one role or to one shift, and check the preview before sending.",
+      "image": "The page for writing to volunteers, here in French: the choice of recipients (everyone signed up, one role, one shift, the waiting list, people invited who have no shift) and reusable message templates."
+    },
+    "print": {
+      "title": "Event day fits on a sheet of paper",
+      "text": "Print the schedule by day, by role or by volunteer, the attendance sheet to tick and the badges to cut out. Everything stays readable in black and white, and each document can also be saved as a PDF.",
+      "image": "The reports page, here in French: full export, event archive, and schedules by day, by role and by person, ready to print."
+    },
+    "features": "See all the features",
+    "audiences": "Who is it for? Fairs, festivals, races, regular shifts (in French)"
+  },
+  "trust": {
+    "title": "A tool you can count on",
+    "free": {
+      "title": "Free and open source",
+      "text": "There is no subscription and no paid version. The code is public (AGPL-3.0 licence) and the tool evolves with feedback from the associations that use it.",
+      "link": "Pricing and how the project is funded"
+    },
+    "privacy": {
+      "title": "Hosted in France, no tracking",
+      "text": "The application and its database are hosted by OVH, in France; the project itself is developed in Switzerland. The site sets no tracking cookies, neither for analytics nor for advertising.",
+      "link": "Privacy policy"
+    },
+    "data": {
+      "title": "Your data stays yours",
+      "text": "Each organisation sees only its own events and volunteers. You can export your member list, the activity log or the full archive of an event at any time."
+    },
+    "everyone": {
+      "title": "Designed for everyone",
+      "text": "Sign-up and administration both work entirely with a keyboard and are designed for screen readers; every change to the screens goes through an accessibility review.",
+      "link": "Accessibility statement"
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "more": "More questions before you choose?",
+    "moreLink": "Volunteer scheduling software: what it does and frequently asked questions (in French)"
+  },
+  "cta": {
+    "title": "Your next event starts here",
+    "text": "Your space is ready as soon as you have confirmed your email address, with a list of first steps to guide you. Publishing comes after a short check.",
+    "request": "Request a space",
+    "question": "A question first?"
+  },
+  "instance": {
+    "metaTitle": "Volunteer scheduling and sign-up",
+    "metaDescription": "{site}: the volunteer schedule, online sign-up by shift, reminders and event day, for the associations that use this site.",
+    "text": "The volunteer schedule: associations publish their shifts, each volunteer signs up online, and reminders send themselves.",
+    "organisers": "Organisers' area",
+    "request": "Request a space",
+    "features": "Features",
+    "documentation": "Documentation"
+  }
+}

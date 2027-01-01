@@ -6,7 +6,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { useHydrated } from "@/lib/use-hydrated"
-import { HOME_SIGNUP_VIDEO_LABEL, type HomeSignupVideo as HomeSignupVideoData } from "@/lib/home-signup-video"
+import { type HomeSignupVideo as HomeSignupVideoData } from "@/lib/home-signup-video"
+import { currentLocale } from "@/i18n/current"
+import { frenchLang } from "@/i18n/locales"
+import { siteHome } from "@/lib/home-texts"
 import VideoPlayer from "@/components/videos/VideoPlayer"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -52,7 +55,7 @@ export default function HomeSignupVideo({ video, children }: { video: HomeSignup
   const linkRef = useRef<HTMLAnchorElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const linkHadFocusRef = useRef(false)
-  const label = `${HOME_SIGNUP_VIDEO_LABEL} (${video.duration})`
+  const label = `${siteHome("video.open")} (${video.duration})`
 
   useLayoutEffect(() => {
     if (!hydrated) {
@@ -108,17 +111,17 @@ export default function HomeSignupVideo({ video, children }: { video: HomeSignup
             </a>
           )}
         </div>
-        <div ref={playerRef} hidden={!expanded} className="absolute inset-0 flex items-center bg-black">
+        <div ref={playerRef} lang={frenchLang(currentLocale())} hidden={!expanded} className="absolute inset-0 flex items-center bg-black">
           {opened && <VideoPlayer title={video.title} mediaUrls={video.media} galleryAutoplay={false} frame={video.frame} />}
         </div>
       </div>
       {expanded && (
         <p className="mt-3 pb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
           <button type="button" onClick={close} className={`rounded-full border border-white/70 px-4 py-2 font-semibold text-white hover:bg-white/10 cursor-pointer ${focusRing}`}>
-            Fermer la vidéo
+            {siteHome("video.close")}
           </button>
           <a href={video.href} className={textLinkClass}>
-            Transcription et page de la vidéo
+            {siteHome("video.page")}
           </a>
         </p>
       )}

@@ -3,6 +3,7 @@
 
 import type { ReactNode } from "react"
 import { GapIcon } from "@/components/public/StepIcons"
+import { siteFrame } from "@/lib/site-texts"
 
 export type StepBoxItem = { title: string; text: string; icon: ReactNode }
 
@@ -23,7 +24,7 @@ export default function StepBoxes({ steps, children }: { steps: StepBoxItem[]; c
             <div className="flex items-center gap-4">
               {step.icon}
               <h3 className="min-w-0 text-xl font-semibold text-gray-900 dark:text-gray-50">
-                <span className="sr-only">Étape {i + 1} : </span>
+                <span className="sr-only">{siteFrame("steps.number", { n: i + 1 })}</span>
                 <span aria-hidden="true" className="mr-2 font-extrabold text-blue-700 dark:text-blue-300">{i + 1}.</span>
                 {step.title}
               </h3>
@@ -53,10 +54,10 @@ export function NextStepBox() {
         <GapIcon />
         <div>
           <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-50">
-            <span className="sr-only">Ensuite : </span>
-            Vous voyez où il manque du monde
+            <span className="sr-only">{siteFrame("steps.nextLabel")}</span>
+            {siteFrame("steps.nextTitle")}
           </h3>
-          <p className="mt-2 max-w-[65ch] text-base text-gray-700 leading-relaxed dark:text-gray-300">Il manque du monde ? On ajuste les créneaux ou on relance.</p>
+          <p className="mt-2 max-w-[65ch] text-base text-gray-700 leading-relaxed dark:text-gray-300">{siteFrame("steps.nextText")}</p>
         </div>
       </div>
     </li>

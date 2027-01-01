@@ -1,0 +1,58 @@
+{
+  "/fonctionnalites": {
+    "title": "Features",
+    "summary": "What {site} does, need by need.",
+    "metaTitle": "Features to organise your volunteers",
+    "metaDescription": "Volunteer schedules by role and shift, sign-up without an account, reminders and messages, printed sheets and badges for the day: everything {site} does.",
+    "source": "content/en/pages/FEATURES.md"
+  },
+  "/tarifs": {
+    "title": "Pricing",
+    "summary": "{site} is free software and its hosting is free today: what is included, why, and the few limits.",
+    "metaTitle": "Pricing: free software, free hosting",
+    "metaDescription": "{site} is free software under the AGPL licence, which you can install yourself. Hosting is free of charge today, with no paid features.",
+    "source": "content/en/pages/PRICING.md"
+  },
+  "/inscription": {
+    "title": "Request a space",
+    "summary": "Create your association's space: prepare it straight away, publish it after a short check.",
+    "metaTitle": "Request a space for your association",
+    "metaDescription": "Create your association's space on {site} free of charge: start preparing your event straight away, and publish it after a short check.",
+    "source": null
+  },
+  "/accessibilite": {
+    "title": "Accessibility",
+    "summary": "What has been checked for accessibility, how, and the known limits.",
+    "metaTitle": "Accessibility statement",
+    "metaDescription": "Accessibility statement of {site}: the level we aim for (WCAG 2.2 AA), how we check it, the known limits and how to report a problem.",
+    "source": "content/en/pages/ACCESSIBILITY.md"
+  },
+  "/legal/privacy": {
+    "title": "Privacy policy",
+    "summary": "The data {site} processes, why, where, for how long, and your rights.",
+    "metaTitle": "Privacy policy (GDPR and nFADP)",
+    "metaDescription": "How {site} processes the data of organisers and volunteers: purposes, hosting in France, sub-processors, retention periods and your rights.",
+    "source": "content/en/legal/PRIVACY.md"
+  },
+  "/legal/terms": {
+    "title": "Terms of use",
+    "summary": "The rules for using the service, which is free and provided as is.",
+    "metaTitle": "Terms of use of the service",
+    "metaDescription": "Terms of use of {site}: a free service, accounts, acceptable use, personal data, liability and the applicable Swiss law.",
+    "source": "content/en/legal/TERMS.md"
+  },
+  "/legal/sous-traitance": {
+    "title": "Data processing agreement",
+    "summary": "The agreement covering the data {site} processes for your organisation (art. 28 GDPR, art. 9 nFADP).",
+    "metaTitle": "Data processing agreement (GDPR and nFADP)",
+    "metaDescription": "Data processing agreement of {site} (art. 28 GDPR, art. 9 nFADP): instructions, security, sub-processors, data breaches and the end of processing.",
+    "source": "content/en/legal/DATA-PROCESSING-AGREEMENT.md"
+  },
+  "/legal/sous-traitants": {
+    "title": "List of sub-processors",
+    "summary": "The providers that process your organisation's data, where, and with which safeguards.",
+    "metaTitle": "List of sub-processors",
+    "metaDescription": "The providers that process your organisation's data for {site}: hosting, email, backups and error tracking, with their location and safeguards.",
+    "source": "content/en/legal/SUB-PROCESSORS.md"
+  }
+}

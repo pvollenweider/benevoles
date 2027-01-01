@@ -34,7 +34,7 @@ const PERSONAL_PATH = /^\/(confirmation|disponibilites|leader|mes-inscriptions|m
 
 /**
  * Whose page it is: the organisers', those of the people who sign up, or null for the public site,
- * in French, and the operator's screens. `onOrganisationHost`: an address of an association, where every other page is an event
+ * whose address says the language, and the operator's screens. `onOrganisationHost`: an address of an association, where every other page is an event
  * or the list of its events.
  */
 export function languageArea(pathname: string, onOrganisationHost: boolean): "organisers" | "volunteers" | null {

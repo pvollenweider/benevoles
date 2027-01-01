@@ -4,7 +4,8 @@
 import { describe, it, expect, afterEach, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { render, screen, cleanup, within } from "@testing-library/react"
-import PublicFooter, { footerSiteColumns } from "../PublicFooter"
+import PublicFooter from "../PublicFooter"
+import SiteFooter, { footerSiteColumns } from "../public/SiteFooter"
 import pkg from "../../../package.json"
 
 const GITHUB = "https://github.com/pvollenweider/benevoles"
@@ -31,7 +32,7 @@ describe("PublicFooter", () => {
   afterEach(cleanup)
 
   it.each(["site", "event"] as const)("is one contentinfo with one navigation, column titles kept out of the outline (%s)", (variant) => {
-    render(<PublicFooter variant={variant} />)
+    render(variant === "site" ? <SiteFooter /> : <PublicFooter variant={variant} />)
     expect(screen.getAllByRole("contentinfo")).toHaveLength(1)
     expect(screen.getAllByRole("navigation")).toHaveLength(1)
     expect(screen.queryAllByRole("heading")).toHaveLength(0)
@@ -45,7 +46,7 @@ describe("PublicFooter", () => {
 
   describe("site variant (benevol.app's own pages)", () => {
     it("groups the links in four titled columns", () => {
-      render(<PublicFooter variant="site" />)
+      render(<SiteFooter />)
       expect(columns()).toEqual({
         // #872, #950: what the service is, for whom and at what price, from every page.
         "Découvrir": [["Pour qui ?", "/pour-qui"], ["Toutes les fonctionnalités", "/fonctionnalites/toutes"], ["Tarifs", "/tarifs"], ["Logiciel libre", "/logiciel-libre-benevoles"], ["Manifeste", "/manifeste"], ["Guides pratiques", "/ressources"]],
@@ -77,7 +78,7 @@ describe("PublicFooter", () => {
     })
 
     it("opens the external links in a new tab and says so, the GitHub mark hidden", () => {
-      render(<PublicFooter variant="site" />)
+      render(<SiteFooter />)
       const code = screen.getByRole("link", { name: `Code source v${pkg.version} sur GitHub (ouvre dans un nouvel onglet)` })
       expect(code).toHaveAttribute("target", "_blank")
       expect(code.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
@@ -231,7 +232,7 @@ describe("PublicFooter", () => {
 
   // A « · » between wrapped links dangles at a line's end on a phone: titled lists instead.
   it.each(["site", "event"] as const)("draws no separator character (%s)", (variant) => {
-    render(<PublicFooter variant={variant} />)
+    render(variant === "site" ? <SiteFooter /> : <PublicFooter variant={variant} />)
     expect(document.body.textContent).not.toContain("·")
   })
 })

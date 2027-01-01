@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
 import { SITE_NAME } from "@/lib/seo-metadata"
+import { localHref } from "@/lib/site-texts"
 
 /**
  * The site's name at the top left of the public pages (content pages, videos, legal documents),
@@ -12,13 +13,13 @@ import { SITE_NAME } from "@/lib/seo-metadata"
  */
 export default function SiteBrandLink({ className = "" }: { className?: string }) {
   return (
-    <Link
-      href="/"
+    <SiteLink
+      href={localHref("/")}
       className={`inline-flex items-center gap-2 py-3 -my-3 text-sm font-semibold transition-colors rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
     >
       <SiteLogo />
       {SITE_NAME}
-    </Link>
+    </SiteLink>
   )
 }
 

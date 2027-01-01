@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Planning et inscription des bénévoles | benevol.app",
+    "description": "Organisez vos bénévoles par postes et créneaux. Inscription depuis le téléphone, sans compte, rappels automatiques et feuilles du jour J. Gratuit.",
+    "card": "benevol.app : le planning des bénévoles, inscription sans compte"
+  },
+  "hero": {
+    "title": "Un lien, et vos bénévoles s'inscrivent.",
+    "lead": "{site} est un logiciel libre de planning pour bénévoles : vos bénévoles choisissent leurs créneaux sur leur téléphone, sans créer de compte. Vous voyez tout de suite où il manque du monde, et l'application envoie les rappels à votre place. Le jour J, le planning s'imprime sur une feuille.",
+    "audience": "Fait pour les festivals, les buvettes et les fêtes de village, mais aussi pour toute association qui a besoin de bénévoles sur des créneaux.",
+    "request": "Demander un espace",
+    "guide": "Guide : créer son premier événement",
+    "code": "Voir le code",
+    "newTab": " (ouvre dans un nouvel onglet)",
+    "free": "Gratuit",
+    "openSource": "Open source",
+    "hosted": "Hébergé en France",
+    "phone": "La page d'inscription sur un téléphone : la Fête du village de Montvert, ses postes (Montage, Accueil, Buvette, Navette, Sécurité) sur une frise horaire, avec les places prises et les créneaux complets."
+  },
+  "video": {
+    "open": "Voir l'inscription en vidéo",
+    "close": "Fermer la vidéo",
+    "page": "Transcription et page de la vidéo"
+  },
+  "steps": {
+    "title": "Prêt en trois étapes",
+    "plan": {
+      "title": "Vous préparez le planning",
+      "text": "Vous créez les postes, puis pour chacun les créneaux et le nombre de places. Pour aller plus vite, partez d'un modèle (festival, buvette, fête de village) ou dupliquez l'édition de l'an dernier, décalée à la bonne date."
+    },
+    "share": {
+      "title": "Vous partagez un lien",
+      "text": "La page d'inscription porte l'adresse de votre association. Envoyez le lien par email, postez-le sur les réseaux ou imprimez-le sur une affiche. Les membres de votre équipe, vous pouvez aussi les inviter directement."
+    },
+    "choose": {
+      "title": "Ils choisissent leurs créneaux",
+      "text": "Ils s'inscrivent depuis leur téléphone, sans compte ni mot de passe. Un email confirme l'inscription, les rappels suivent, et chacun garde un lien personnel pour modifier ou annuler."
+    }
+  },
+  "start": {
+    "title": "Bien démarrer",
+    "lead": "Les guides essentiels, dans l'ordre où vous en aurez besoin.",
+    "volunteers": "Et pour vos bénévoles :",
+    "all": "Toute la documentation"
+  },
+  "benefits": {
+    "title": "Moins de tableurs, moins de relances, plus de temps pour la fête",
+    "staffing": {
+      "title": "Vous savez où il manque du monde",
+      "text": "En haut du tableau de bord, il y a ce qui presse : les créneaux pas encore complets, les demandes à valider, les places de liste d'attente qui vont expirer. Chaque événement a aussi une page qui classe ses créneaux du plus dégarni au presque complet, et chaque ligne mène directement à l'écran où agir.",
+      "image": "Page « Où manque-t-il du monde ? » : 29 places pourvues sur 44, puis la liste des créneaux à compléter, chacun avec sa barre de remplissage et le nombre de personnes qui manquent."
+    },
+    "messages": {
+      "title": "Les messages partent tout seuls",
+      "text": "Chaque bénévole reçoit une confirmation quand il s'inscrit, puis un rappel deux jours avant, la veille et le jour même. Quand une place se libère, la personne suivante sur la liste d'attente est prévenue. Pour tout le reste, vous écrivez vous-même à tous les inscrits, à un poste ou à un créneau, et vous relisez l'aperçu avant l'envoi.",
+      "image": "Page « Écrire aux bénévoles » : choix des destinataires (tous les inscrits, un poste, un créneau, la liste d'attente, les invités sans créneau) et modèles de message réutilisables."
+    },
+    "print": {
+      "title": "Le jour J tient sur une feuille",
+      "text": "Vous imprimez le planning par jour, par poste ou par bénévole, la feuille de présence à cocher et les badges à découper. Tout reste lisible en noir et blanc, et chaque document peut aussi s'enregistrer en PDF.",
+      "image": "Page « Rapports » : export complet, archive de l'événement, plannings par jour, par poste et individuel, prêts à imprimer."
+    },
+    "features": "Voir toutes les fonctionnalités",
+    "audiences": "Pour qui ? Fêtes, festivals, courses, permanences"
+  },
+  "trust": {
+    "title": "Un outil sur lequel compter",
+    "free": {
+      "title": "Gratuit et open source",
+      "text": "Il n'y a ni abonnement ni version payante. Le code est public (licence AGPL-3.0) et l'outil évolue avec les retours des associations qui l'utilisent.",
+      "link": "Tarifs et financement du projet"
+    },
+    "privacy": {
+      "title": "Hébergé en France, sans pistage",
+      "text": "L'application et sa base de données sont hébergées chez OVH, en France ; le projet, lui, est développé en Suisse. Le site ne dépose aucun cookie de pistage, ni analytique ni publicitaire.",
+      "link": "Politique de confidentialité"
+    },
+    "data": {
+      "title": "Vos données restent les vôtres",
+      "text": "Chaque organisation ne voit que ses propres événements et ses bénévoles. Vous pouvez exporter à tout moment la liste des membres, le journal d'activité ou l'archive complète d'un événement."
+    },
+    "everyone": {
+      "title": "Pensé pour tout le monde",
+      "text": "L'inscription comme l'administration s'utilisent entièrement au clavier, et sont conçues pour les lecteurs d'écran ; chaque modification des écrans passe une revue d'accessibilité.",
+      "link": "Déclaration d'accessibilité"
+    }
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "more": "D'autres questions avant de choisir ?",
+    "moreLink": "Logiciel de planning pour bénévoles : ce qu'il fait et les questions fréquentes"
+  },
+  "cta": {
+    "title": "Votre prochain événement commence ici",
+    "text": "Votre espace est prêt dès que vous avez confirmé votre adresse email, avec une liste de premiers pas pour vous guider. La publication, elle, attend une courte vérification.",
+    "request": "Demander un espace",
+    "question": "Une question avant ?"
+  },
+  "instance": {
+    "metaTitle": "Planning et inscriptions des bénévoles",
+    "metaDescription": "{site} : le planning des bénévoles, les inscriptions en ligne par créneau, les rappels et le jour J, pour les associations de cette instance.",
+    "text": "Le planning des bénévoles : les associations publient leurs créneaux, chaque bénévole s'inscrit en ligne, et les rappels partent tout seuls.",
+    "organisers": "Espace organisateur",
+    "request": "Demander un espace",
+    "features": "Fonctionnalités",
+    "documentation": "Documentation"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Demander un espace",
+  "lead": "Votre espace est prêt dès que vous avez confirmé votre adresse : vous pouvez préparer votre événement tout de suite. Sa publication et l'envoi d'invitations seront possibles après une courte vérification de votre inscription ; vous recevrez un email dès que votre espace sera activé.",
+  "closed": "Les inscriptions sont fermées pour le moment.",
+  "closedContact": "Les inscriptions sont fermées pour le moment. Écrivez-nous à {contact} pour demander un espace.",
+  "done": {
+    "title": "Vérifiez votre boîte email",
+    "text": "Merci ! Si cette adresse peut recevoir un espace, un email de confirmation vient de partir : ouvrez-le pour confirmer votre adresse. Le lien est valable 24 heures."
+  },
+  "required": "Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».",
+  "organisation": {
+    "label": "Nom de l'association",
+    "short": "Indiquez le nom de l'association (2 caractères au moins).",
+    "long": "Le nom de l'association est trop long (100 caractères au plus)."
+  },
+  "description": {
+    "label": "Votre association et votre besoin",
+    "hint": "En quelques phrases : ce que fait votre association et pour quel événement vous cherchez des bénévoles. Nous le lisons avant de valider votre espace. Entre {min} et {max} caractères.",
+    "short": "Décrivez votre association et votre besoin en quelques phrases ({min} caractères au moins).",
+    "long": "La description est trop longue ({max} caractères au plus)."
+  },
+  "name": {
+    "label": "Votre nom",
+    "short": "Indiquez votre nom (2 caractères au moins).",
+    "long": "Votre nom est trop long (100 caractères au plus)."
+  },
+  "noLink": "Indiquez seulement un nom, sans lien ni adresse.",
+  "email": {
+    "label": "Votre adresse email",
+    "hint": "Un lien de confirmation y sera envoyé. Elle sera aussi votre identifiant de connexion.",
+    "invalid": "Indiquez une adresse email valide, par exemple nom@exemple.org."
+  },
+  "source": {
+    "label": "Comment avez-vous connu {site} ? (facultatif)",
+    "hint": "Pour savoir comment les associations nous trouvent. Sans réponse, rien ne change.",
+    "none": "Choisir une réponse",
+    "search": "Moteur de recherche",
+    "association": "Une autre association ou un bénévole",
+    "social": "Réseau social",
+    "article": "Article ou blog",
+    "event": "Salon ou événement",
+    "other": "Autre",
+    "detail": "Précisez comment vous nous avez connus (facultatif)",
+    "detailLong": "La précision est trop longue ({max} caractères au plus).",
+    "unknown": "Choisissez une des réponses proposées, ou aucune."
+  },
+  "trap": "Site web (laisser vide)",
+  "failed": "La demande n'a pas pu être envoyée.",
+  "send": "Créer mon espace",
+  "sending": "Envoi…",
+  "privacy": "Vos données servent uniquement à créer et gérer votre espace ; voir la <policy>politique de confidentialité</policy>.",
+  "notStarted": {
+    "lead": "Cette page n'a pas fini de se charger.",
+    "text": "Le formulaire ne peut pas encore être envoyé. Si ce message reste affiché, votre navigateur est sans doute trop ancien pour ce site : mettez à jour votre téléphone ou votre navigateur, ou ouvrez cette page sur un autre appareil.",
+    "guide": "Navigateurs compatibles"
+  },
+  "confirm": {
+    "title": "Confirmer votre adresse",
+    "text": "Confirmez pour créer l'espace. Vous choisirez ensuite votre mot de passe.",
+    "textNamed": "Confirmez pour créer l'espace de <name>{organisation}</name>. Vous choisirez ensuite votre mot de passe.",
+    "send": "Confirmer et créer mon espace",
+    "sending": "Création…",
+    "back": "Page d'inscription",
+    "unknown": {
+      "title": "Lien non valable",
+      "text": "Ce lien de confirmation n'est pas valable. Refaites une demande depuis la page d'inscription."
+    },
+    "expired": {
+      "title": "Lien expiré",
+      "text": "Ce lien de confirmation a expiré : il était valable 24 heures. Refaites une demande depuis la page d'inscription."
+    },
+    "used": {
+      "title": "Demande déjà confirmée",
+      "text": "Cette demande est déjà confirmée. Si vous n'avez pas encore choisi votre mot de passe, utilisez le lien de l'email de bienvenue, valable 7 jours. Une fois votre mot de passe choisi, « Mot de passe oublié » sur la page de connexion vous en envoie un nouveau si besoin."
+    }
+  }
+}

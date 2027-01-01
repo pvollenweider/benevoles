@@ -17,7 +17,7 @@ import { colon, currentLocale, insideSentence, readerTexts, semicolon } from "..
 import { offersLanguageLine } from "../language-choice"
 import { inLanguage } from "../language-scope"
 import { keepOfferedLanguages } from "../offered-languages"
-import { pageLanguages } from "../page-languages"
+import { organiserLanguage, pageLanguages } from "../page-languages"
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 
@@ -164,12 +164,39 @@ describe("the language of a page, chosen by the proxy", () => {
     const admin = { pathname: "/admin/events", orgSlug: null, acceptLanguage: "fr-CH" }
     expect(ask({ ...admin, user: { role: "organizer", organizationId: "org-a", language: "en" } })).toEqual(both)
     expect(ask({ ...admin, user: { role: "organizer", organizationId: "org-b", language: "en" } })).toEqual(french)
+    // The account first, then the browser's languages, then French: a choice kept for the volunteers' pages changes nothing.
+    const organiser = (language: string | null, acceptLanguage: string) => ask({ ...admin, acceptLanguage, chosen: language === "fr" ? "en" : "fr", user: { role: "organizer", organizationId: "org-a", language } }).language
+    expect([organiser("en", "fr-CH"), organiser("fr", "en-GB"), organiser(null, "en-GB"), organiser(null, "fr-CH"), organiser(null, "de-CH")]).toEqual(["en", "fr", "en", "fr", "fr"])
+    // What the layout compares with the page's own: the same rule, from the account as it is now.
+    expect(organiserLanguage({ role: "organizer", organizationId: "org-a", language: "en" }, "fr-CH")).toBe("en")
+    expect(organiserLanguage({ role: "super_admin", organizationId: null, language: "en" }, "en")).toBe("fr")
     // Their account says nothing of the pages they open as a volunteer.
     expect(ask({ acceptLanguage: "fr-CH", user: { role: "organizer", organizationId: "org-a", language: "en" } })).toEqual({ ...both, language: "fr" })
   })
   it("offers no change in another site's frame, where the browser would not keep it", () => {
     offer()
     expect(ask({ framed: true })).toEqual({ language: "en", languages: ["en"] })
+  })
+  it("follows the browser where nobody is signed in on the site's own address, once an association offers it", () => {
+    keepOfferedLanguages([])
+    for (const pathname of ["/admin/login", "/admin/accept-invite", "/admin/reset-password"]) {
+      keepOfferedLanguages([])
+      expect(ask({ pathname, orgSlug: null }), pathname).toEqual(french)
+      offer()
+      expect(ask({ pathname, orgSlug: null }), pathname).toEqual(both)
+      expect(ask({ pathname, orgSlug: null, acceptLanguage: "fr-CH" }), pathname).toEqual({ ...both, language: "fr" })
+      expect(ask({ pathname, orgSlug: null, chosen: "fr" }), pathname).toEqual({ ...both, language: "fr" })
+      // On an association's own address, the association decides.
+      expect(ask({ pathname, orgSlug: "b" }), pathname).toEqual(french)
+    }
+  })
+  it("is the one of the address on the public site, whatever the browser or an earlier choice", () => {
+    const english = { language: "en", languages: ["en"] }
+    for (const pathname of ["/en", "/en/features", "/og-image.png/en/features"]) expect(ask({ pathname, orgSlug: null, acceptLanguage: "fr-CH", chosen: "fr" }), pathname).toEqual(english)
+    for (const pathname of ["/", "/fonctionnalites", "/entraide", "/og-image.png/doc"]) expect(ask({ pathname, orgSlug: null }), pathname).toEqual(french)
+    // The site's own form says its language; no other route listens to it.
+    expect(ask({ pathname: "/api/public/signup", orgSlug: null, asked: "en" })).toEqual(english)
+    expect(ask({ pathname: "/tarifs", orgSlug: null, asked: "en" })).toEqual(french)
   })
   it("is French on the public site and for the operator", () => {
     offer()

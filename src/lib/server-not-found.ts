@@ -53,6 +53,12 @@ export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "/doc",
   "/doc/admin",
   "/doc/benevole",
+  // The public site in English (#1981), every page of src/app/en.
+  "/en",
+  "/en/accessibility",
+  "/en/features",
+  "/en/pricing",
+  "/en/request-a-space",
   "/fonctionnalites",
   "/fonctionnalites/toutes",
   "/inscription",

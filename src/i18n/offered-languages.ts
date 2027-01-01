@@ -24,6 +24,13 @@ export function onLanguageLookup(refresh: () => void): void {
   held().refresh = refresh
 }
 
+/** The languages that at least one association offers: for a page where nobody is signed in yet. */
+export function languagesOfferedSomewhere(): readonly string[] {
+  const list = held()
+  list.refresh?.()
+  return [...new Set([...list.byId.values()].flat())]
+}
+
 export function offeredLanguages(of: { id: string } | { slug: string | null }): readonly string[] {
   const list = held()
   list.refresh?.()

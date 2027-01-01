@@ -410,7 +410,7 @@ L'espace, l'équipe, les paramètres par défaut, les fiches et les données per
 | Secteurs par défaut | Activer les secteurs pour tous les nouveaux événements. | Organisateur | Option | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#secteurs-parametre-par-defaut) | |
 | Pauses et charge par défaut | Les limites de pauses et de charge de l'organisation, recopiées dans chaque nouvel événement. | Organisateur | Bêta | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#protection-des-pauses-et-de-la-charge-valeurs-par-defaut) | |
 | Échanges de créneaux par défaut | Autoriser ou non les demandes d'échange dans les nouveaux événements. | Organisateur | Bêta | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#echanges-de-creneaux-parametre-par-defaut) | |
-| Proposer l'anglais | Pages des bénévoles, emails et espace d'organisation en français et en anglais ; les textes écrits par l'organisation ne sont pas traduits. | Organisateur | Bêta | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#langues-beta) | 2027-01-02 |
+| Proposer l'anglais | Pages des bénévoles, emails et espace d'organisation en français et en anglais ; les textes écrits par l'organisation ne sont pas traduits. | Organisateur | Bêta | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#langues-beta) | 2027-01-01 |
 | Fonctions bêta | Un propriétaire fait participer l'organisation, puis active chaque fonction où il le souhaite. | Organisateur | Option | Paramètres | [fiche](../guide/personnaliser-l-organisation.md#fonctions-beta) | |
 
 ### Aide

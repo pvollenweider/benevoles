@@ -2,13 +2,13 @@ import { describe, it, expect } from "vitest"
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import { signupSchema } from "../signup"
-import { cleanSourceDetail, normalizeSignupSource, signupSourceLabel, signupSourceRows, SIGNUP_SOURCE_DETAIL_MAX, SIGNUP_SOURCES, SOURCE_DETAIL_LONG_MESSAGE, SOURCE_UNKNOWN_MESSAGE } from "../signup-source"
+import { cleanSourceDetail, normalizeSignupSource, signupSourceChoices, signupSourceLabel, signupSourceRows, SIGNUP_SOURCE_DETAIL_MAX, SIGNUP_SOURCES, sourceDetailLongMessage, sourceUnknownMessage } from "../signup-source"
 
 const base = { organizationName: "Fête du village", contactName: "Camille", email: "camille@example.org", description: "Fête de village, une centaine de bénévoles sur deux jours." }
 
 describe("« Comment avez-vous connu … ? » on the space request (#1094)", () => {
   it("offers the issue's choices in order, « Autre » last", () => {
-    expect(SIGNUP_SOURCES.map((s) => s.label)).toEqual(["Moteur de recherche", "Une autre association ou un bénévole", "Réseau social", "Article ou blog", "Salon ou événement", "Autre"])
+    expect(signupSourceChoices().map((s) => s.label)).toEqual(["Moteur de recherche", "Une autre association ou un bénévole", "Réseau social", "Article ou blog", "Salon ou événement", "Autre"])
   })
 
   it("is optional: absent, empty or null leaves the request valid and stores nothing", () => {
@@ -21,9 +21,9 @@ describe("« Comment avez-vous connu … ? » on the space request (#1094)", () 
   })
 
   it("accepts each offered choice and refuses any other value", () => {
-    for (const s of SIGNUP_SOURCES) expect(signupSchema.safeParse({ ...base, source: s.value }).success).toBe(true)
+    for (const s of SIGNUP_SOURCES) expect(signupSchema.safeParse({ ...base, source: s }).success).toBe(true)
     const bad = signupSchema.safeParse({ ...base, source: "tiktok-ads" })
-    expect(!bad.success && bad.error.issues[0]).toMatchObject({ message: SOURCE_UNKNOWN_MESSAGE, path: ["source"] })
+    expect(!bad.success && bad.error.issues[0]).toMatchObject({ message: sourceUnknownMessage(), path: ["source"] })
   })
 
   it("keeps the precision on one line and limits its length", () => {
@@ -31,7 +31,7 @@ describe("« Comment avez-vous connu … ? » on the space request (#1094)", () 
     const ok = signupSchema.safeParse({ ...base, source: "other", sourceDetail: ` ${"a".repeat(SIGNUP_SOURCE_DETAIL_MAX)}\n` })
     expect(ok.success && ok.data.sourceDetail).toBe("a".repeat(SIGNUP_SOURCE_DETAIL_MAX))
     const long = signupSchema.safeParse({ ...base, source: "other", sourceDetail: "a".repeat(SIGNUP_SOURCE_DETAIL_MAX + 1) })
-    expect(!long.success && long.error.issues[0]).toMatchObject({ message: SOURCE_DETAIL_LONG_MESSAGE, path: ["sourceDetail"] })
+    expect(!long.success && long.error.issues[0]).toMatchObject({ message: sourceDetailLongMessage(), path: ["sourceDetail"] })
   })
 
   it("stores the precision only with « Autre », never an empty one", () => {

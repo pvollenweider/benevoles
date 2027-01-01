@@ -13,6 +13,7 @@ import { publicActivity } from "../domains/public"
 import { registrationsActivity, registrationsViews } from "../domains/registrations"
 import { sharedActivity } from "../domains/shared"
 import { signupActivity } from "../domains/signup"
+import { siteViews } from "../domains/site"
 import { activityChanges, messagesFor, organiserViews } from "../messages"
 
 /** « Activité » (#2049): a course or a workshop, whose texts never speak of volunteering. */
@@ -101,7 +102,9 @@ const words = (text: string) => text.replace(/\{\w+/g, "")
 
 const forOrganisers = (key: string) => key.split(".")[0] in organiserViews
 
-const people = (texts: [string, string][]) => new Map(texts.filter(([key]) => !forOrganisers(key)))
+/** The public site presents the service, whose word is « bénévoles ». */
+const ofTheSite = (key: string) => key.split(".")[0] in siteViews
+const people = (texts: [string, string][]) => new Map(texts.filter(([key]) => !forOrganisers(key) && !ofTheSite(key)))
 const usual = people(flat(messagesFor("fr")))
 const activity = people(flat(messagesFor("fr", "activite")))
 const changes = flat(activityChanges)

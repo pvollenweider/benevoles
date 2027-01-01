@@ -15,6 +15,8 @@ import { blockApplies, signupKeys } from "@/lib/signup-blocklist"
 import { isReleasableInvitation } from "@/lib/admin-invitation"
 import { findAdminEmailHolder, releaseExpiredInvitation } from "@/lib/admin-invitation-server"
 import { initialReplyToEmail } from "@/lib/org-reply-to"
+import { currentLocale, isFrench } from "@/i18n/current"
+import { SITE_PATHS } from "@/i18n/site-paths"
 import { trimEndChars } from "./trim-chars"
 
 /**
@@ -28,6 +30,9 @@ const ACCOUNT_LINK_DAYS = 7
 function appUrl(): string {
   return trimEndChars((process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").trim(), "/")
 }
+
+/** The page the confirmation email leads to, in the language of the form. */
+const confirmPath = () => (isFrench() ? "/inscription/confirmer" : `${SITE_PATHS["/inscription"]}/confirm`)
 
 /**
  * Whether the block list (#810, part 5) stops this sign-up: its address, its domain or its IP.
@@ -67,8 +72,10 @@ export async function createSignupRequest(input: Pick<SignupInput, "organization
     kind: "signup_confirmation",
     // No typed text in this email (see renderSignupConfirmation): only the link.
     recipient: { email: input.email },
+    // In the language of the form the request came from (#1981).
+    locale: currentLocale(),
     data: {
-      confirmUrl: `${appUrl()}/inscription/confirmer?t=${encodeURIComponent(token)}`,
+      confirmUrl: `${appUrl()}${confirmPath()}?t=${encodeURIComponent(token)}`,
       hours: SIGNUP_LINK_HOURS,
     },
   }])

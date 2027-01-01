@@ -15,7 +15,7 @@ import { outside, PSEUDO } from "./organiser-texts"
 
 const DAY = 24 * 60 * 60 * 1000
 const NOW = new Date("2031-07-10T10:00:00Z")
-const db = vi.hoisted(() => ({ organization: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() }, operatorLog: { findMany: vi.fn() }, videoFeedback: { groupBy: vi.fn() }, releaseCheckState: { findUnique: vi.fn() }, adminUser: { findUnique: vi.fn() } }))
+const db = vi.hoisted(() => ({ organization: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() }, operatorLog: { findMany: vi.fn() }, videoFeedback: { groupBy: vi.fn() }, releaseCheckState: { findUnique: vi.fn() }, adminUser: { findUnique: vi.fn() }, platformSetting: { findUnique: vi.fn(async () => null) } }))
 const load = vi.hoisted(() => ({ report: vi.fn(), exempt: vi.fn(), deactivated: vi.fn(), health: vi.fn(), activity: vi.fn(), past: vi.fn(), session: vi.fn() }))
 
 vi.mock("@/auth", () => ({ auth: load.session }))

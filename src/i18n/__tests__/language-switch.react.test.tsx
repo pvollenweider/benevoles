@@ -10,13 +10,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactElement } from "react"
 import LanguageSwitch, { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
 import AccountLanguageForm from "@/components/admin/AccountLanguageForm"
+import LanguageCatchUp from "@/components/admin/LanguageCatchUp"
 import OrgLanguagesForm from "@/components/admin/OrgLanguagesForm"
 import { currentLocale, pageLanguageIs } from "../current"
 import type { AppLocale } from "../locales"
 import { textsIn } from "../testing"
 
-const refresh = vi.hoisted(() => vi.fn())
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
+const { refresh, router } = vi.hoisted(() => { const refresh = vi.fn(); return { refresh, router: { refresh } } })
+vi.mock("next/navigation", () => ({ useRouter: () => router }))
 
 const changed = { fr: "La page est maintenant en français.", en: "The page is now in English." }
 const page = (current: "fr" | "en", offered = ["fr", "en"], ui: ReactElement = <LanguageSwitch changed={changed[current]} />) => <LanguagesProvider value={{ current, offered }}>{ui}</LanguagesProvider>
@@ -96,14 +97,14 @@ describe("« Langue », in an organiser's account", () => {
     expect([...select.querySelectorAll("option")].map((o) => o.getAttribute("lang"))).toEqual([null, "fr", "en"])
   })
 
-  it.each([["en", "en", "en"], ["auto", null, "auto"]])("saves « %s » in the account, then on this browser", async (value, sent, cookie) => {
+  it.each([["en", "en"], ["auto", null]])("saves « %s » in the account, and leaves the volunteers' pages of this browser alone", async (value, sent) => {
     answer(200)
     show(<AccountLanguageForm initialLanguage="fr" offered={["fr", "en"]} />)
     fireEvent.change(screen.getByRole("combobox"), { target: { value } })
     fireEvent.submit(screen.getByRole("combobox").closest("form")!)
     await waitFor(() => expect(refresh).toHaveBeenCalledOnce())
     expect(fetch).toHaveBeenCalledWith("/api/admin/account/language", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ language: sent }) }))
-    expect(chosen()).toBe(cookie)
+    expect(chosen()).toBeUndefined()
     expect(screen.getByRole("status")).not.toBeEmptyDOMElement()
   })
 
@@ -113,6 +114,24 @@ describe("« Langue », in an organiser's account", () => {
     fireEvent.submit(screen.getByRole("combobox").closest("form")!)
     await waitFor(() => expect(screen.getByRole("alert")).not.toBeEmptyDOMElement())
     expect(chosen()).toBeUndefined()
+    expect(refresh).not.toHaveBeenCalled()
+  })
+})
+
+describe("an account whose language changed elsewhere", () => {
+  it("renews the session, then asks for the page again, once", async () => {
+    answer(200)
+    const { rerender } = render(<LanguageCatchUp />)
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce())
+    expect(fetch).toHaveBeenCalledWith("/api/auth/session", { cache: "no-store" })
+    rerender(<LanguageCatchUp />)
+    expect(fetch).toHaveBeenCalledOnce()
+  })
+  it("leaves the page as it is when the session cannot be read", async () => {
+    answer(500)
+    render(<LanguageCatchUp />)
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce())
+    await Promise.resolve()
     expect(refresh).not.toHaveBeenCalled()
   })
 })

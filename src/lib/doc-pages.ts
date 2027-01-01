@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata, MetadataRoute } from "next"
+import { currentLocale } from "@/i18n/current"
+import { englishSiteOpen } from "@/i18n/english-site"
+import { ENGLISH } from "@/i18n/locales"
+import { ENGLISH_ROOT, isEnglishSitePath } from "@/i18n/site-paths"
+import { ENGLISH_HOME_SOURCE, pageIn, withLanguageAlternates } from "@/lib/english-pages"
 import { cleanSitePath, markdownPathFor, withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, seoMetadata } from "@/lib/seo-metadata"
 import { HOSTED_SERVICE_URL, isHostedService } from "@/lib/site"
@@ -481,10 +486,11 @@ export function availablePublicPages(hosted: boolean = isHostedService()): Publi
   return PUBLIC_PAGES.filter((p) => pageAvailable(p, hosted))
 }
 
-export function publicPage(path: string): PublicPage {
+/** A public page by its French address, in the language of the page being answered (#1981). */
+export function publicPage(path: string, locale: string = currentLocale()): PublicPage {
   const page = PUBLIC_PAGES.find((p) => p.path === path)
   if (!page) throw new Error(`Unknown public page: ${path}`)
-  return page
+  return pageIn(page, locale)
 }
 
 /**
@@ -504,7 +510,9 @@ export function publicPageMetadata(path: string, base: string): Metadata {
     type: "website",
     imageAlt: `${page.title}, ${SITE_NAME}`,
   })
-  return page.source && pageAvailable(page) ? withMarkdownAlternate(metadata, base, page.path) : metadata
+  const described = withLanguageAlternates(metadata, base, path)
+  // The Markdown variants are in French only.
+  return page.source && page.path === path && pageAvailable(page) ? withMarkdownAlternate(described, base, page.path) : described
 }
 
 /**
@@ -628,12 +636,19 @@ export function apexSitemap(
   return [
     { url: `${root}/`, changeFrequency: "weekly", priority: 1, ...(homeModified ? { lastModified: homeModified } : {}) },
     ...availablePublicPages(hosted).map((p) => entry(p.path, p.source, p.priority)),
+    // The same pages in English (#1981), once the operator opens that site.
+    ...(englishSiteOpen() ? englishSitemap(hosted, entry) : []),
     ...units.map((u) => entry(`/doc/${u.slug}`, u.source, DOC_UNIT_PRIORITY)),
     // The blog's posts (#944): a post doesn't change once sent, its date is its last change.
     ...posts.map((p) => ({ url: `${root}/blog/${p.slug}`, changeFrequency: "yearly" as const, priority: BLOG_POST_PRIORITY, lastModified: day(p.date) })),
     // The practical guides (#1258), hosted service only: their last check is their last change.
     ...(hosted ? guides : []).map((g) => ({ url: `${root}/ressources/${g.slug}`, changeFrequency: "monthly" as const, priority: RESSOURCE_PRIORITY, lastModified: day(g.updated) })),
   ]
+}
+
+function englishSitemap<T>(hosted: boolean, entry: (pagePath: string, source: string | null, priority: number) => T): T[] {
+  const pages = availablePublicPages(hosted).map((p) => pageIn(p, ENGLISH)).filter((p) => isEnglishSitePath(p.path))
+  return [entry(ENGLISH_ROOT, ENGLISH_HOME_SOURCE, 0.9), ...pages.map((p) => entry(p.path, p.source, p.priority))]
 }
 
 /** Sitemap priority of a documentation unit: under the guides' indexes, above the legal pages. */

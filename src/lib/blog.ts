@@ -7,7 +7,7 @@ import type { Metadata } from "next"
 import { z } from "zod"
 import { publicPageMetadata } from "@/lib/doc-pages"
 import { parseFrontMatter } from "@/lib/doc-units"
-import { OG_IMAGE_ALT } from "@/lib/landing-seo"
+import { ogImageAlt } from "@/lib/landing-seo"
 import { withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, absoluteUrl, seoMetadata } from "@/lib/seo-metadata"
 import { parseCalendarDate } from "@/lib/freshness"
@@ -226,7 +226,7 @@ export function blogPostMetadata(post: BlogPost, base: string): Metadata {
     section: "Blog",
     publishedTime: parseCalendarDate(post.date),
     imagePath: post.image ?? "/og-image.png",
-    imageAlt: post.image ? title : OG_IMAGE_ALT,
+    imageAlt: post.image ? title : ogImageAlt(),
   })
   return withMarkdownAlternate({ ...m, alternates: { ...m.alternates, types: blogFeedAlternate(base) } }, base, blogPostPath(post))
 }

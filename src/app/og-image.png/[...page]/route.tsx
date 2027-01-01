@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { ImageResponse } from "next/og"
+import { ENGLISH_ROOT } from "@/i18n/site-paths"
+import { GET as homeCard } from "../route"
 import { loadDocUnits } from "@/lib/doc-units"
 import { SOCIAL_IMAGE } from "@/lib/seo-metadata"
 import { socialCardFor, socialCardTitleSize } from "@/lib/social-card"
@@ -25,6 +27,8 @@ const SOFT = "#bfdbfe"
 export async function GET(_request: Request, { params }: { params: Promise<{ page: string[] }> }) {
   const { page } = await params
   const path = `/${page.join("/")}`
+  // The proxy gives an address under /og-image.png/en the texts of that page (src/i18n/page-languages.ts).
+  if (path === ENGLISH_ROOT) return homeCard()
   const card = socialCardFor(path, loadDocUnits())
   if (!card) return new Response("Not found", { status: 404 })
   return cachedSocialCard(path, () => new ImageResponse(

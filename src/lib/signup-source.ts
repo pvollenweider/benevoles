@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { z } from "zod"
+import { siteRequest } from "@/lib/site-texts"
 import { formatCount } from "@/lib/usage-counters"
 
 /**
@@ -12,23 +13,18 @@ import { formatCount } from "@/lib/usage-counters"
  * Prisma-free: the form imports it.
  */
 
-export const SIGNUP_SOURCES = [
-  { value: "search", label: "Moteur de recherche" },
-  { value: "association", label: "Une autre association ou un bénévole" },
-  { value: "social", label: "Réseau social" },
-  { value: "article", label: "Article ou blog" },
-  { value: "event", label: "Salon ou événement" },
-  { value: "other", label: "Autre" },
-] as const
+/** The choices, in the order of the form; what they say is in `siteRequest` (messages/<l>/site/site-request.json). */
+export const SIGNUP_SOURCES = ["search", "association", "social", "article", "event", "other"] as const
 
-export type SignupSource = (typeof SIGNUP_SOURCES)[number]["value"]
+export type SignupSource = (typeof SIGNUP_SOURCES)[number]
 
-const SOURCE_VALUES = SIGNUP_SOURCES.map((s) => s.value) as [SignupSource, ...SignupSource[]]
+/** The choices with their labels, in the language of the page: the form's, or French for the operator. */
+export const signupSourceChoices = () => SIGNUP_SOURCES.map((value) => ({ value, label: siteRequest(`source.${value}`) }))
 
 /** The « Autre » precision: a few words, one line. */
 export const SIGNUP_SOURCE_DETAIL_MAX = 100
-export const SOURCE_DETAIL_LONG_MESSAGE = `La précision est trop longue (${SIGNUP_SOURCE_DETAIL_MAX} caractères au plus).`
-export const SOURCE_UNKNOWN_MESSAGE = "Choisissez une des réponses proposées, ou aucune."
+export const sourceDetailLongMessage = () => siteRequest("source.detailLong", { max: SIGNUP_SOURCE_DETAIL_MAX })
+export const sourceUnknownMessage = () => siteRequest("source.unknown")
 
 /** Typed text kept on one line: control characters and line breaks become spaces, spaces collapse. */
 export function cleanSourceDetail(text: string): string {
@@ -37,8 +33,8 @@ export function cleanSourceDetail(text: string): string {
 
 /** The two form fields, both optional: an empty choice is no answer. */
 export const signupSourceFields = {
-  source: z.union([z.enum(SOURCE_VALUES, { error: SOURCE_UNKNOWN_MESSAGE }), z.literal("")], { error: SOURCE_UNKNOWN_MESSAGE }).nullish(),
-  sourceDetail: z.string().transform(cleanSourceDetail).pipe(z.string().max(SIGNUP_SOURCE_DETAIL_MAX, SOURCE_DETAIL_LONG_MESSAGE)).nullish(),
+  source: z.union([z.enum(SIGNUP_SOURCES, { error: sourceUnknownMessage }), z.literal("")], { error: sourceUnknownMessage }).nullish(),
+  sourceDetail: z.string().transform(cleanSourceDetail).pipe(z.string().max(SIGNUP_SOURCE_DETAIL_MAX, { error: sourceDetailLongMessage })).nullish(),
 }
 
 /**
@@ -46,7 +42,7 @@ export const signupSourceFields = {
  * not empty (a precision typed before switching to another choice is dropped).
  */
 export function normalizeSignupSource(source: string | null | undefined, detail: string | null | undefined): { source: SignupSource | null; detail: string | null } {
-  const known = SOURCE_VALUES.find((v) => v === source) ?? null
+  const known = SIGNUP_SOURCES.find((v) => v === source) ?? null
   if (known !== "other") return { source: known, detail: null }
   const clean = cleanSourceDetail(detail ?? "").slice(0, SIGNUP_SOURCE_DETAIL_MAX)
   return { source: known, detail: clean || null }
@@ -54,7 +50,7 @@ export function normalizeSignupSource(source: string | null | undefined, detail:
 
 /** The answer as the operator reads it: « Réseau social », « Autre : la commune »; null without one. */
 export function signupSourceLabel(source: string | null | undefined, detail: string | null | undefined): string | null {
-  const entry = SIGNUP_SOURCES.find((s) => s.value === source)
+  const entry = signupSourceChoices().find((s) => s.value === source)
   if (!entry) return null
   return entry.value === "other" && detail ? `${entry.label} : ${detail}` : entry.label
 }
@@ -65,7 +61,7 @@ export function signupSourceLabel(source: string | null | undefined, detail: str
  */
 export function signupSourceRows(groups: readonly { source: string | null; count: number }[]): { key: string; label: string; value: string }[] {
   const total = (value: string) => groups.filter((g) => g.source === value).reduce((n, g) => n + g.count, 0)
-  const answered = SIGNUP_SOURCES.map((s) => ({ key: `source-${s.value}`, label: s.label, count: total(s.value) }))
+  const answered = signupSourceChoices().map((s) => ({ key: `source-${s.value}`, label: s.label, count: total(s.value) }))
   const none = groups.reduce((n, g) => n + g.count, 0) - answered.reduce((n, r) => n + r.count, 0)
   return [...answered, { key: "source-none", label: "Sans réponse", count: none }].map((r) => ({ key: r.key, label: r.label, value: formatCount(r.count) }))
 }

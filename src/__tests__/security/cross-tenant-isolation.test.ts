@@ -1521,6 +1521,7 @@ describe("Shifts — cross-tenant isolation", () => {
   })
 
   it("PATCH /api/admin/account/language writes only the session's own account in its own organisation (#1981)", async () => {
+    vi.doMock("@/auth", () => ({ unstable_update: vi.fn().mockResolvedValue(null) }))
     const { PATCH } = await import("@/app/api/admin/account/language/route")
     const updateMany = vi.fn().mockResolvedValue({ count: 1 })
     requireOrgSessionMock.mockResolvedValue({ db: mockScopedDb({ adminUser: { updateMany } }), organizationId: ORG_A, session: { user: { ...SESSION_A.user, id: "adm-a" } } })

@@ -6,7 +6,10 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
-import { AUDIENCE_INDEX_PATH, CONTENT_NAV, type AudienceNavLink } from "@/lib/doc-pages"
+import { AUDIENCE_INDEX_PATH, CONTENT_NAV, publicPage, type AudienceNavLink, type PublicPage } from "@/lib/doc-pages"
+import { isFrench } from "@/i18n/current"
+import { SITE_PATHS } from "@/i18n/site-paths"
+import { siteFrame } from "@/lib/site-texts"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
 
@@ -58,7 +61,7 @@ function AudienceDisclosure({ links }: { links: readonly AudienceNavLink[] }) {
   if (!hydrated) {
     return (
       <Link href={AUDIENCE_INDEX_PATH} aria-current={pathname === AUDIENCE_INDEX_PATH ? "page" : undefined} data-current={pathname === AUDIENCE_INDEX_PATH ? "" : undefined} className={barLink}>
-        Pour qui ?
+        {siteFrame("nav.audiences")}
       </Link>
     )
   }
@@ -89,9 +92,9 @@ function AudienceDisclosure({ links }: { links: readonly AudienceNavLink[] }) {
         onClick={() => setOpen((o) => !o)}
         className={`text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors py-3 inline-flex items-center gap-1 rounded ${focusRing} ${current ? "font-semibold text-gray-900 dark:text-gray-100 underline underline-offset-4" : ""}`}
       >
-        Pour qui ?
+        {siteFrame("nav.audiences")}
         {/* The bold, underlined state said in words: the current page is one of the list's. */}
-        {current && <span className="sr-only">, rubrique actuelle</span>}
+        {current && <span className="sr-only">{siteFrame("nav.currentSection")}</span>}
         <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-4 w-4 fill-current ${open ? "rotate-180" : ""}`}>
           <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z" />
         </svg>
@@ -125,21 +128,24 @@ function AudienceDisclosure({ links }: { links: readonly AudienceNavLink[] }) {
  */
 export default function ContentNav({ audiences = [] }: { audiences?: readonly AudienceNavLink[] }) {
   const pathname = usePathname()
-  const [features, ...guides] = CONTENT_NAV
-  const link = (g: (typeof CONTENT_NAV)[number]) => {
+  const english = !isFrench()
+  // The English site has its own pages only: no « Pour qui ? » list, its pricing instead of the blog.
+  const [features, ...guides] = (english ? [...CONTENT_NAV.map((p) => p.path), "/tarifs"] : CONTENT_NAV.map((p) => p.path)).filter((path) => !english || SITE_PATHS[path]).map((path) => publicPage(path))
+  const link = (g: PublicPage) => {
     // The page itself is « page »; a page below it (a blog post under /blog, #944) is in its
     // section, « true »: marked the same way, in words for screen readers and in weight.
-    const current = pathname === g.path ? "page" : pathname.startsWith(`${g.path}/`) ? "true" : undefined
+    const href = g.path
+    const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined
     return (
-      <Link key={g.path} href={g.path} aria-current={current} data-current={current ? "" : undefined} className={barLink}>
+      <Link key={href} href={href} aria-current={current} data-current={current ? "" : undefined} className={barLink}>
         {g.title}
       </Link>
     )
   }
   return (
-    <nav aria-label="Présentation, guides et blog" className="flex flex-wrap gap-x-4 -my-3 text-sm">
+    <nav aria-label={siteFrame("nav.label")} className="flex flex-wrap gap-x-4 -my-3 text-sm">
       {link(features)}
-      {audiences.length > 0 && <AudienceDisclosure links={audiences} />}
+      {!english && audiences.length > 0 && <AudienceDisclosure links={audiences} />}
       {guides.map(link)}
     </nav>
   )

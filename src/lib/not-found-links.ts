@@ -3,6 +3,9 @@
 
 import { orgSlugFromHost } from "./org-subdomain"
 import { apexHref, apexLinkBase } from "./apex-links"
+import { currentLocale } from "@/i18n/current"
+import { englishSiteOpen } from "@/i18n/english-site"
+import { siteHref } from "@/i18n/site-paths"
 import { viewTexts } from "@/i18n/spoken-texts"
 import english from "../../messages/en/public/not-found.json"
 import french from "../../messages/fr/public/not-found.json"
@@ -51,9 +54,10 @@ const linkTo = (page: keyof typeof ADDRESSES): NotFoundLink => ({
 export function notFoundLinks(org: NotFoundOrg | null, host: string, apexUrl: string): NotFoundLinks {
   if (!org) {
     const base = orgSlugFromHost(host) !== null ? trimEndChars(apexUrl, "/") : ""
-    const onSite = (link: NotFoundLink): NotFoundLink => ({ ...link, href: `${base}${link.href}` })
+    const here = (href: string) => (englishSiteOpen() ? siteHref(href, currentLocale()) : href)
+    const onSite = (link: NotFoundLink): NotFoundLink => ({ ...link, href: `${base}${here(link.href)}` })
     return {
-      primary: { href: `${base}/`, label: notFoundTexts("home") },
+      primary: { href: `${base}${here("/")}`, label: notFoundTexts("home") },
       note: null,
       links: (["features", "documentation", "volunteerGuide", "organiserGuide", "videos", "organiserSpace"] as const).map(linkTo).map(onSite),
     }

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
+import { siteFrame } from "@/lib/site-texts"
 
 const BASE =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -24,8 +25,8 @@ const ON_NAVY = "border-white/70 text-white hover:bg-white/10 focus-visible:outl
  */
 export default function SiteLoginButton({ tone = "page", className = "" }: { tone?: "page" | "navy"; className?: string }) {
   return (
-    <Link href="/admin/login" className={`${BASE} ${tone === "navy" ? ON_NAVY : ON_PAGE} ${className}`}>
-      Se connecter{" "}<span className="sr-only">à l&apos;espace organisateur</span>
-    </Link>
+    <SiteLink href="/admin/login" className={`${BASE} ${tone === "navy" ? ON_NAVY : ON_PAGE} ${className}`}>
+      {siteFrame("login.label")}{" "}<span className="sr-only">{siteFrame("login.to")}</span>
+    </SiteLink>
   )
 }

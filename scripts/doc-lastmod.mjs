@@ -35,6 +35,9 @@ export const VIDEO_PAGE_SOURCES = {
  */
 export const HOME_PAGE_SOURCES = ["src/app/page.tsx", "content/pages/FAQ-ACCUEIL.md"]
 
+/** The text of the home in English that has a file of its own (LANDING_FAQ_ENGLISH, src/lib/landing-seo.ts). */
+export const ENGLISH_HOME_SOURCE = "content/en/pages/HOME-FAQ.md"
+
 /**
  * The sitemap's source files, read from the code itself so the list can't drift: every
  * `source: "…"` of src/lib/doc-pages.ts, then every unit of content/guide/ (not the index README.md nor the role guides' introductions GUIDE_*.md)
@@ -45,6 +48,11 @@ export const HOME_PAGE_SOURCES = ["src/app/page.tsx", "content/pages/FAQ-ACCUEIL
 export function docLastmodSources(root = ROOT) {
   const pages = readFileSync(path.join(root, "src/lib/doc-pages.ts"), "utf-8")
   const sources = [...pages.matchAll(/^\s*source:\s*"([^"]+)"/gm)].map((m) => m[1])
+  // The pages in English (src/lib/english-pages.ts): their sources, then the home's FAQ.
+  const english = path.join(root, "content/en/pages.json")
+  if (existsSync(english)) {
+    sources.push(...Object.values(JSON.parse(readFileSync(english, "utf-8"))).flatMap((page) => page.source ?? []), ENGLISH_HOME_SOURCE)
+  }
   const guideDir = path.join(root, "content/guide")
   // Not units: the index and the role guides' introductions (DOC_NON_UNIT_FILES in src/lib/doc-units.ts).
   const notUnits = ["README.md", "GUIDE_ADMIN.md", "GUIDE_BENEVOLE.md"]

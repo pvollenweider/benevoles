@@ -20,8 +20,9 @@ export function generateMetadata(): Metadata {
 // ACCORD-SOUS-TRAITANCE.md, its only copy.
 export default function ProcessingAgreementPage() {
   // The hosted service's own page (#760): absent on another instance, which has /legal/exploitant.
-  if (!pageAvailable(publicPage("/legal/sous-traitance"))) notFound()
-  const { title, html } = renderPublicSource("content/legal/ACCORD-SOUS-TRAITANCE.md", "Accord de sous-traitance")
+  const page = publicPage("/legal/sous-traitance")
+  if (!pageAvailable(page) || !page.source) notFound()
+  const { title, html } = renderPublicSource(page.source, page.title)
   return (
     <>
       <JsonLd data={publicPageJsonLd("/legal/sous-traitance", apexBaseUrl(), [], loadDocLastmod())} />

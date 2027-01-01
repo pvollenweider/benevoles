@@ -16,5 +16,15 @@
     "notShipped": "Pas encore disponible dans cette version : {names}.",
     "save": "Enregistrer",
     "saving": "Enregistrement…"
+  },
+  "site": {
+    "title": "Site public en anglais",
+    "stateOpen": "Ouvert : les pages publiques traduites existent en anglais sous /en, et un lien « English » y mène depuis le site.",
+    "stateClosed": "Fermé : vous seul pouvez voir les pages en anglais, en étant connecté. Le lien « English » n'est pas affiché et les moteurs de recherche ne les voient pas.",
+    "see": "Voir le site en anglais",
+    "open": "Ouvrir le site en anglais",
+    "close": "Fermer le site en anglais",
+    "opened": "Le site public est ouvert en anglais.",
+    "closed": "Le site public en anglais est fermé."
   }
 }

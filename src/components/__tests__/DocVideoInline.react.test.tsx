@@ -6,6 +6,7 @@ import "@testing-library/jest-dom/vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
 import { hydrateRoot } from "react-dom/client"
+import { pageLanguageIs } from "@/i18n/current"
 import DocVideoInline from "@/components/videos/DocVideoInline"
 import VideoPlayer from "@/components/videos/VideoPlayer"
 import { markAutoplayIntent } from "@/lib/video-autoplay"
@@ -14,6 +15,7 @@ import type { DocVideoPlayer } from "@/lib/doc-video-references"
 afterEach(() => {
   cleanup()
   sessionStorage.clear()
+  pageLanguageIs("fr")
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -32,6 +34,7 @@ const player: DocVideoPlayer = {
   },
   frame: { width: 1280, height: 800 },
   transcript: ["Premier passage.", "Second passage."],
+  duration: "3 min",
 }
 
 const button = () => screen.getByRole("button", { name: "Voir la vidéo : Bien démarrer (3 min)" })
@@ -44,6 +47,15 @@ describe("DocVideoInline", () => {
     expect(html).toContain("data-doc-video")
     expect(html).not.toContain("<button")
     expect(html).not.toContain("<video")
+  })
+
+  it("is a link to the video's page on an English page, its French title marked as such", () => {
+    pageLanguageIs("en")
+    render(<DocVideoInline player={player} />)
+    const link = screen.getByRole("link", { name: "Watch the video, in French: Bien démarrer (3 min)" })
+    expect([link.getAttribute("href"), link.getAttribute("hreflang")]).toEqual(["/videos/ORG_FIRST_STEPS#doc", "fr"])
+    expect(screen.getByText("Bien démarrer")).toHaveAttribute("lang", "fr")
+    expect(screen.queryByRole("button")).toBeNull()
   })
 
   it("hands the focus from the server link to the button when the link had it at hydration", async () => {

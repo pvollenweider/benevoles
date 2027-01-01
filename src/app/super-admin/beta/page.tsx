@@ -8,6 +8,8 @@ import { redirect } from "next/navigation"
 import { requestSession } from "@/lib/request-session"
 import { prisma } from "@/lib/prisma"
 import BetaCapabilitiesForm from "@/components/super-admin/BetaCapabilitiesForm"
+import EnglishSiteSwitch from "@/components/super-admin/EnglishSiteSwitch"
+import { readEnglishSite } from "@/lib/english-site-switch"
 import { readOpenBetaCapabilities } from "@/lib/beta-access"
 import { BETA_CAPABILITIES, OPENABLE_CAPABILITY_IDS } from "@/lib/beta-capabilities"
 import { APP_TIME_ZONE } from "@/lib/time-zone"
@@ -25,13 +27,14 @@ export default async function BetaPage() {
   const session = await requestSession()
   if (!session?.user) redirect("/admin/login")
   if (session.user.role !== "super_admin") redirect("/admin/login")
-  const [open, orgs] = await Promise.all([
+  const [open, orgs, englishSite] = await Promise.all([
     readOpenBetaCapabilities(),
     prisma.organization.findMany({
       where: { betaOptInAt: { not: null } },
       orderBy: { betaOptInAt: "asc" },
       select: { id: true, name: true, slug: true, betaOptInAt: true },
     }),
+    readEnglishSite(),
   ])
   const capabilities = OPENABLE_CAPABILITY_IDS.map((id) => ({ id, label: features(`${id}.label`), description: features(`${id}.description`), shipped: BETA_CAPABILITIES[id].shipped }))
   const since = (d: Date) => dateText(d, "fr", { timeZone: APP_TIME_ZONE, day: "numeric", month: "long", year: "numeric" })
@@ -45,7 +48,10 @@ export default async function BetaPage() {
         </p>
       </div>
       <ViewTexts views={["operatorBeta"]}>
-        <BetaCapabilitiesForm capabilities={capabilities} initialOpen={open} />
+        <div className="space-y-6">
+          <BetaCapabilitiesForm capabilities={capabilities} initialOpen={open} />
+          <EnglishSiteSwitch initial={englishSite} />
+        </div>
       </ViewTexts>
       <section aria-labelledby="beta-orgs-title" className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
         <h2 id="beta-orgs-title" className="text-base font-semibold text-gray-900">{t("orgs.title")}</h2>

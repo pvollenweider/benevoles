@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import PublicFooter from "@/components/PublicFooter"
+import SiteFooter from "@/components/public/SiteFooter"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import DocThemeToggle from "@/app/doc/DocThemeToggle"
 import ContentNav from "@/components/public/ContentNav"
@@ -11,6 +11,9 @@ import SiteBrandLink from "@/components/public/SiteBrandLink"
 import { SITE_CONTAINER_CLASS, SITE_READING_COLUMN_CLASS } from "@/components/public/site-container"
 import { audienceNav, availablePublicPages } from "@/lib/doc-pages"
 import { THEME_INIT_SCRIPT } from "@/lib/inline-scripts"
+import SiteLanguageLink from "@/components/public/SiteLanguageLink"
+import { SITE_PATHS } from "@/i18n/site-paths"
+import { siteFrame } from "@/lib/site-texts"
 
 // Sets the `dark` class on the shell's own root before first paint — from a saved choice
 // (doc-theme in localStorage) or, absent one, the OS/browser preference — so there's no flash of
@@ -68,11 +71,11 @@ export default function ContentShell({ children, layout = "article" }: { childre
     // The colours only fade while the reader switches the theme (data-theme-switching, set by
     // DocThemeToggle), never when the saved theme is applied to a page that is appearing.
     <ContentShellRoot
-      pages={availablePublicPages().map((p) => p.path)}
+      pages={availablePublicPages().flatMap((p) => [p.path, ...(SITE_PATHS[p.path] ? [SITE_PATHS[p.path]] : [])])}
       className="min-h-screen bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark] motion-safe:data-[theme-switching]:transition-colors"
     >
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      <SkipLink>Aller au contenu</SkipLink>
+      <SkipLink>{siteFrame("skip")}</SkipLink>
 
       <header className="border-b border-gray-100 dark:border-gray-800">
         {/* relative: the « Pour qui ? » list of ContentNav opens under the header on a phone. */}
@@ -81,8 +84,12 @@ export default function ContentShell({ children, layout = "article" }: { childre
           {/* « Se connecter » (#1668): in the page right after the brand, so Tab reaches it before the
               navigation when it sits on the brand's line (below `lg`, at the right, the navigation
               wrapped under it, as wide as the header); from `lg` it is drawn after the theme toggle.
-              One link, placed by `order`, so it is not in the page twice. */}
-          <SiteLoginButton className="order-2 ml-auto -my-3 lg:order-3 lg:ml-3" />
+              One link, placed by `order`, so it is not in the page twice. The link to the other
+              language stands beside it (#1981), as on the home: the navigation keeps its two lines. */}
+          <div className="order-2 ml-auto flex items-center gap-3 lg:order-3 lg:ml-3">
+            <SiteLanguageLink />
+            <SiteLoginButton className="-my-3" />
+          </div>
           <div className="order-3 flex w-full items-center gap-3 lg:order-2 lg:ml-auto lg:w-auto">
             <ContentNav audiences={audienceNav()} />
             <DocThemeToggle />
@@ -99,7 +106,7 @@ export default function ContentShell({ children, layout = "article" }: { childre
       )}
 
       <div className={SITE_CONTAINER_CLASS}>
-        <PublicFooter variant="site" />
+        <SiteFooter />
       </div>
     </ContentShellRoot>
   )

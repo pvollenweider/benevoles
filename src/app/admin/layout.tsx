@@ -6,6 +6,9 @@ import { prisma } from "@/lib/prisma"
 import { PENDING_ORG_WHERE } from "@/lib/org-review"
 import { resolveSuperAdminOrg } from "@/lib/auth-guard"
 import AdminNav from "@/components/admin/AdminNav"
+import LanguageCatchUp from "@/components/admin/LanguageCatchUp"
+import { currentLocale } from "@/i18n/current"
+import { organiserLanguage } from "@/i18n/page-languages"
 import ViewTexts from "@/i18n/ViewTexts"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import { headers } from "next/headers"
@@ -54,11 +57,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // The super admin's menu says how many spaces wait for a validation (#810), here as elsewhere.
   const pendingSpaces = session.user?.role === "super_admin" ? await prisma.organization.count({ where: PENDING_ORG_WHERE }) : 0
 
+  const otherLanguage = session.user && organiserLanguage(session.user, (await headers()).get("accept-language")) !== currentLocale()
+
   // Printed admin pages (the certificate, #965) hold only their content: no navigation, banner or
   // grey page background on paper.
   return (
     <ViewTexts views={["adminNavigation"]}>
     <div className="min-h-screen bg-gray-50 print:min-h-0 print:bg-white">
+      {otherLanguage && <LanguageCatchUp />}
       <SkipLink>{t("skip")}</SkipLink>
       <AdminNav userName={session.user?.name ?? t("account")} role={session.user?.role} orgName={orgName} pendingSpaces={pendingSpaces} />
       {pending && (

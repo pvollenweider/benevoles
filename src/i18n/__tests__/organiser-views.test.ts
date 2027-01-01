@@ -18,6 +18,7 @@ import { registrationsViews } from "../domains/registrations"
 import { settingsViews } from "../domains/settings"
 import { sharedViews } from "../domains/shared"
 import { signupViews } from "../domains/signup"
+import { siteViews } from "../domains/site"
 import { workspaceViews } from "../domains/workspace"
 import { messagesFor, organiserViews } from "../messages"
 
@@ -25,7 +26,7 @@ import { messagesFor, organiserViews } from "../messages"
  * An organiser page gives the browser the views its client components read (src/i18n/ViewTexts.tsx).
  * A forgotten one shows « eventForm.title » instead of a text: found here from the imports.
  */
-const domains: Record<string, Record<string, object>> = { account: accountViews, communication: communicationViews, emails: emailsViews, events: eventsViews, members: membersViews, operator: operatorViews, personal: personalViews, planning: planningViews, public: publicViews, registrations: registrationsViews, settings: settingsViews, shared: sharedViews, signup: signupViews, workspace: workspaceViews }
+const domains: Record<string, Record<string, object>> = { account: accountViews, communication: communicationViews, emails: emailsViews, events: eventsViews, members: membersViews, operator: operatorViews, personal: personalViews, planning: planningViews, public: publicViews, registrations: registrationsViews, settings: settingsViews, shared: sharedViews, signup: signupViews, site: siteViews, workspace: workspaceViews }
 /** Its texts replace some of the form's for an organiser; the editor adds them itself. */
 const NOT_A_VIEW = ["availabilityFormOrganiser"]
 /** The volunteers' views too: an organiser page may show a component both sides share. */

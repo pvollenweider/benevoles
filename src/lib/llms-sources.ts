@@ -8,7 +8,7 @@ import { loadBlogPosts } from "@/lib/blog"
 import { parseChangelog } from "@/lib/changelog"
 import { PUBLIC_PAGES } from "@/lib/doc-pages"
 import { loadDocUnits } from "@/lib/doc-units"
-import { LANDING_DESCRIPTION, LANDING_FAQ_SOURCE, REPOSITORY_URL } from "@/lib/landing-seo"
+import { landingDescription, LANDING_FAQ_SOURCE, REPOSITORY_URL } from "@/lib/landing-seo"
 import type { LlmsPageSource, LlmsSources } from "@/lib/llms-txt"
 import { loadRessources } from "@/lib/ressources"
 import { apexBaseUrl, isKnownHost } from "@/lib/urls"
@@ -48,7 +48,7 @@ function readLlmsSources(full: boolean): LlmsSources {
     : []
   return {
     base: apexBaseUrl(),
-    summary: LANDING_DESCRIPTION,
+    summary: landingDescription(),
     features: read("content/pages/FEATURES.md"),
     citer: read("content/pages/CITER.md"),
     units: loadDocUnits(),

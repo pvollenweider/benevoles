@@ -16,8 +16,8 @@ const ALLOWED: Record<string, string> = {
   "src/lib/site.ts": "the upstream defaults themselves",
   "src/app/legal/privacy/page.tsx": "hosted service only (HOSTED_SERVICE)",
   "src/app/legal/terms/page.tsx": "hosted service only (HOSTED_SERVICE)",
-  "src/lib/landing-seo.ts": "the hosted service's marketing home (HOSTED_SERVICE)",
   "src/app/legal/exploitant/page.tsx": "names the software the instance runs (attribution)",
+  "src/components/public/SiteFooter.tsx": "the hosted service's status page (HOSTED_SERVICE)",
   "src/components/PublicFooter.tsx": "« benevol.app vX.Y.Z » links to the upstream source code (AGPL attribution)",
 }
 
