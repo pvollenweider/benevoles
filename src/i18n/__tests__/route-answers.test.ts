@@ -36,7 +36,7 @@ describe.each(VIEWS)("%s", (view) => {
   })
 
   it("holds no sentence that nothing answers", () => {
-    const readers = sources.filter((s) => s.includes(`frenchAnswers("${view}")`))
+    const readers = sources.filter((s) => s.includes(`frenchAnswers("${view}")`) || s.includes(`frenchAnswers("${view}", kind)`))
     // A key with a value in it: say(`restore.cancelledBy.${who}`).
     const read = (s: string, key: string) => s.includes(`("${key}"`) || s.includes(`(\`${key.slice(0, key.lastIndexOf(".") + 1)}\${`)
     expect(texts.map(([key]) => key).filter((key) => !readers.some((s) => read(s, key)))).toEqual([])
@@ -70,8 +70,8 @@ describe("counts and choices in the shared modules' answers", () => {
 
 describe("why a sign-up was not recorded, in the email to the address's owner", () => {
   it("agrees with the number of shifts and names what is held", () => {
-    expect(signupConflictReason({ kind: "role_limit", roleName: "Bar", max: 1 })).toBe("cette demande dépasserait la limite de 1 créneau pour le poste « Bar »")
-    expect(signupConflictReason({ kind: "role_limit", roleName: "Bar", max: 3 })).toBe("cette demande dépasserait la limite de 3 créneaux pour le poste « Bar »")
-    expect(signupConflictReason({ kind: "duplicate", shift: null })).toBe("tu as déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux")
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Bar", max: 1 }, "benevolat")).toBe("cette demande dépasserait la limite de 1 créneau pour le poste « Bar »")
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Bar", max: 3 }, "benevolat")).toBe("cette demande dépasserait la limite de 3 créneaux pour le poste « Bar »")
+    expect(signupConflictReason({ kind: "duplicate", shift: null }, "benevolat")).toBe("tu as déjà une inscription ou une place en liste d'attente pour l'un de ces créneaux")
   })
 })

@@ -30,7 +30,6 @@ const NEVER_SHOWN: Record<string, string> = {
   "series.outsideVolunteering": "volunteer hours, hidden for an activity",
   "orgUnavailable.leader.": "page of the leaders, not of the people who sign up",
   "seriesEmails.handover.approval.": "email to the organisers",
-  "volunteerAnswers.notRecorded.roleLimit": "email for every kind of event: its wording for an activity is still to choose",
   "cancelDeadline.refused.": "answer of the API: the pages say withdrawal.failure instead",
 }
 

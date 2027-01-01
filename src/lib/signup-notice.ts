@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { eventKindOf } from "./event-kind"
 import { prisma } from "./prisma"
 import { registrationToken } from "./token-vault"
 import { deliverAfterResponse, enqueueNotifications } from "./notifications/outbox"
@@ -31,7 +32,7 @@ export async function signupNotice(db: Db, input: { volunteerId: string; eventId
   if (!(await rateLimit(input.volunteerId, "reg-link-resend", LINK_REQUEST_LIMIT, LINK_REQUEST_WINDOW_MS)).ok) return null
   const event = await db.event.findFirst({
     where: { id: input.eventId },
-    select: { title: true, organizationId: true, organization: { select: { slug: true } } },
+    select: { title: true, kind: true, organizationId: true, organization: { select: { slug: true } } },
   })
   if (!event) return null
   // A place or a request first, else the newest waitlisted or offered one: the same page.
@@ -61,7 +62,7 @@ export async function signupNotice(db: Db, input: { volunteerId: string; eventId
       eventTitle: event.title,
       orgSlug: event.organization.slug,
       editToken,
-      notRecorded: { reason: signupConflictReason(input.conflict) },
+      notRecorded: { reason: signupConflictReason(input.conflict, eventKindOf(event.kind)) },
     },
   }
 }
