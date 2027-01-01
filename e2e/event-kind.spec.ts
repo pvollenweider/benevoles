@@ -99,7 +99,7 @@ test("no page of an activity speaks of volunteers or postes to its organiser", a
   const page = await makeActivity(browser, course.eventId)
   const wrong = /bénévoles?(?!\p{L})|(?<!\p{L})postes?(?!\p{L})/iu
   // Kept on purpose: the names of the guides, the variable {poste} of a message, and the choice between the two kinds.
-  const left = (text: string) => text.replace(/^(Aide :|Guide bénévole).*$/gm, "").replaceAll("{poste}", "").replace("Les textes automatiques ne parlent pas de bénévoles.", "")
+  const left = (text: string) => text.replace(/^(Aide\s:|Guide bénévole).*$/gm, "").replaceAll("{poste}", "").replace("Les textes automatiques ne parlent pas de bénévoles.", "")
   for (const path of ["", "/shifts", "/staffing", "/sector-leaders", "/registrations", "/message", "/questions", "/print", "/edit", "/preview", "/log", "/qr", "/share", "/pages", "/invitations", "/duplicate", "/day-of"]) {
     await page.goto(`/admin/events/${course.eventId}${path}`)
     await expect(page.getByRole("main")).toBeVisible()
