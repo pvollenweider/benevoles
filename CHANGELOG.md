@@ -66,6 +66,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
 - **Le planning d'une activité parle d'activités** (#2049) : pour un événement de type « Activité », le planning, les secteurs, les responsables, les affectations et leurs messages d'erreur disent « activité » et « personne inscrite » au lieu de « poste » et « bénévole ». Par exemple « Gérer les postes » devient « Gérer les activités ». Rien ne change pour le bénévolat.
 - **Les inscriptions et les messages d'une activité aussi** (#2049) : pour un événement de type « Activité », la liste des inscriptions, le « Jour J », les messages, les rappels, les liens par groupe et la page des responsables disent « activité » et « personne inscrite ». « Écrire aux bénévoles » devient « Écrire aux personnes inscrites », « Chercher des bénévoles » devient « Proposer les places libres ». Les emails aux organisateurs et aux responsables suivent.
+- **Toutes les pages d'une activité ont ses mots** (#2049) : pour un événement de type « Activité », l'aperçu, les informations, les questions, le journal, les feuilles à imprimer, les badges, le PDF et les fichiers pour tableur disent aussi « activité » et « personne ». Dans ces fichiers, la colonne « Poste » s'appelle « Activité ». Rien ne change pour le bénévolat.
 
 ### Corrigé
 

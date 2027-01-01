@@ -1,0 +1,55 @@
+{
+  "form": {
+    "label": "Question posée à l'inscription",
+    "choicesAnswered": "Un choix par ligne, au moins deux, douze au plus. Les choix déjà retenus par des personnes inscrites ne peuvent pas être retirés.",
+    "numbersAnswered": "Nombres entiers, 0 ou plus. Sans minimum, les réponses partent de 0 ; sans maximum, pas de limite. La synthèse additionne les réponses. Les nombres déjà donnés par des personnes inscrites doivent rester acceptés."
+  },
+  "summary": {
+    "noneConfirmed": "Aucune personne confirmée pour l'instant : la synthèse compte les réponses des personnes inscrites qui ont au moins un créneau confirmé.{waiting}",
+    "intro": "Chaque personne compte une fois, quel que soit son nombre de créneaux : <strong>{confirmed}</strong>{waiting}. Les inscriptions annulées ne comptent pas, ni les questions retirées.",
+    "people": "{count, plural, one {{count} personne confirmée} other {{count} personnes confirmées}}",
+    "multiple": "Plusieurs choix possibles : le total peut dépasser le nombre de personnes.",
+    "number": "Somme des nombres indiqués par les personnes confirmées."
+  },
+  "page": {
+    "title": "Questions à l'inscription",
+    "intro": "Jusqu'à {max} questions ajoutées au formulaire d'inscription (taille de t-shirt, permis, régime…). Chaque personne y répond une fois pour l'événement ; les réponses apparaissent dans les inscriptions et les exports."
+  },
+  "refused": {
+    "scopeEmpty": "Cochez au moins une activité, ou posez la question à toutes les personnes.",
+    "scopeUnknown": "Une des activités cochées n'existe pas dans cet événement : choisissez-les dans la liste.",
+    "roleUnknown": "Cette activité n'existe pas dans cet événement : choisissez-en une dans la liste."
+  },
+  "condition": {
+    "asked": "Posée seulement si {values} à « {label} » : {count, plural, one {{count} personne confirmée concernée} other {{count} personnes confirmées concernées}}.",
+    "askedWaiting": "Posée seulement si {values} à « {label} » : {count, plural, one {{count} personne confirmée concernée} other {{count} personnes confirmées concernées}}, {waiting} en attente."
+  },
+  "scope": {
+    "everyone": "Toutes les personnes",
+    "some": "Certaines activités seulement",
+    "roles": "Activités à qui la poser",
+    "hint": "La question n'apparaît que si l'on choisit au moins un créneau de ces activités. Une réponse déjà donnée reste enregistrée si la personne quitte ces créneaux.",
+    "noRoles": "Ajoutez des créneaux à l'événement pour poser cette question à certaines activités seulement.",
+    "nobody": "Plus aucune de ses activités n'a de créneau : cette question n'est actuellement posée à personne. Cochez une activité, ou posez-la à toutes les personnes.",
+    "textNobody": "Posée à personne (plus aucune de ses activités)",
+    "inherited": {
+      "everyone": "Une question de suivi est posée aux mêmes personnes que « {label} » : à toutes les personnes.",
+      "nobody": "Une question de suivi est posée aux mêmes personnes que « {label} » : à personne pour l'instant.",
+      "roles": "Une question de suivi est posée aux mêmes personnes que « {label} » : à celles des activités {roles}."
+    },
+    "asked": "Posée seulement pour {roles}. {count, plural, one {{count} personne confirmée concernée} other {{count} personnes confirmées concernées}}.",
+    "askedWaiting": "Posée seulement pour {roles}. {count, plural, one {{count} personne confirmée concernée} other {{count} personnes confirmées concernées}}, {waiting} en attente.",
+    "askedNobody": "Posée à personne : plus aucune de ses activités n'a de créneau.",
+    "csv": "{question} (activités : {roles})",
+    "csvNobody": "{question} (activités : aucune)"
+  },
+  "role": {
+    "label": "Activité concernée",
+    "hint": "Quand une personne modifie sa réponse depuis sa page « Mes inscriptions », l'email part aux responsables de cette activité au lieu de vous : ils voient son nom et sa réponse. Sans responsable pour cette activité, vous restez prévenu. Ce paramètre ne change pas à qui la question est posée : c'est le rôle de « À qui poser cette question ? ».",
+    "noRoles": "Ajoutez des créneaux à l'événement pour rattacher cette question à une activité.",
+    "text": "Activité : {role}"
+  },
+  "followUps": {
+    "hint": "Choisissez une question Oui / non ou à choix : celle-ci n'apparaîtra, juste après elle, qu'aux personnes qui y donnent l'une des réponses cochées ; sinon elle reste cachée et n'est pas obligatoire."
+  }
+}

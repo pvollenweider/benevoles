@@ -17,7 +17,7 @@ function shift(overrides: Partial<ShiftRow> & Pick<ShiftRow, "id" | "roleName" |
 describe("buildDayParts (PDF export)", () => {
   it("bounds the day range to the shifts' own start/end, not 00:00-24:00 (#221 regression)", () => {
     const shifts = [shift({ id: "1", roleName: "Bar", startTime: "18:00", endTime: "23:30" })]
-    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     // Hour markers only appear for hours actually in range — 00h/01h.../23h would all be present
     // for a full-day export, so their absence here proves the range is bounded.
     expect(gantt).toContain(">18h<")
@@ -33,7 +33,7 @@ describe("buildDayParts (PDF export)", () => {
       shift({ id: "1", roleName: "Sécurité", startTime: "22:00", endTime: "02:00" }),
       shift({ id: "2", roleName: "Bar", startTime: "18:00", endTime: "23:00" }),
     ]
-    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     expect(gantt).toContain(">18h<")
     // The day should not have been dragged back to start at midnight because of the overnight
     // shift's raw (small) end-time value.
@@ -48,7 +48,7 @@ describe("buildDayParts (PDF export)", () => {
       shift({ id: "1", roleName: "Sécurité", startTime: "08:00", endTime: "10:00", displayOrder: 100 }),
       shift({ id: "2", roleName: "Bar", startTime: "18:00", endTime: "20:00", displayOrder: 0 }),
     ]
-    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     const barIndex = gantt.indexOf(">Bar<")
     const secuIndex = gantt.indexOf(">Sécurité<")
     expect(barIndex).toBeGreaterThan(-1)
@@ -61,7 +61,7 @@ describe("buildDayParts (PDF export)", () => {
       shift({ id: "1", roleName: "Accueil", startTime: "08:00", endTime: "10:00" }),
       shift({ id: "2", roleName: "Bar", startTime: "18:00", endTime: "20:00" }),
     ]
-    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     const accueilIndex = gantt.indexOf(">Accueil<")
     const barIndex = gantt.indexOf(">Bar<")
     expect(accueilIndex).toBeLessThan(barIndex)
@@ -73,7 +73,7 @@ describe("buildDayParts (PDF export)", () => {
     // already reads modulo 24 for the on-screen timeline. The axis header and the recap table's
     // Début/Fin columns must read it the same way, not print the raw hour past 24.
     const shifts = [shift({ id: "1", roleName: "Buvette", startTime: "24:00", endTime: "26:00" })]
-    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     expect(gantt).toContain(">0h<")
     expect(gantt).not.toContain(">24h<")
     expect(gantt).not.toContain(">25h<")
@@ -86,7 +86,7 @@ describe("buildDayParts (PDF export)", () => {
 
   it("omits the Libellé column entirely when no shift that day has a label distinct from its role", () => {
     const shifts = [shift({ id: "1", roleName: "Bar", startTime: "18:00", endTime: "20:00" })]
-    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     expect(gantt).not.toContain("th-label")
     expect(gantt).not.toContain("Libellé")
     expect(gantt).not.toContain("label-cell")
@@ -98,7 +98,7 @@ describe("buildDayParts (PDF export)", () => {
       shift({ id: "1", roleName: "Bar", label: "Bar — service", startTime: "18:00", endTime: "20:00" }),
       shift({ id: "2", roleName: "Accueil", startTime: "18:00", endTime: "20:00" }),
     ]
-    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false)
+    const { gantt, recap } = buildDayParts(new Date("2026-07-10"), shifts, [], false, undefined, "benevolat")
     expect(gantt).toContain("th-label")
     expect(gantt).toContain("Bar — service")
     expect(recap).toContain("Libellé")
@@ -115,7 +115,7 @@ describe("buildDayParts (PDF export)", () => {
       shift({ id: "1", roleName: "Accueil", startTime: "08:00", endTime: "10:00" }),
       shift({ id: "2", roleName: "Loge", label: "Rangement de nuit", startTime: "22:00", endTime: "02:00" }),
     ]
-    const { gantt } = buildDayParts(new Date("2026-10-10"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-10-10"), shifts, [], false, undefined, "benevolat")
     const cols = [...gantt.matchAll(/<col(?: span="(\d+)")? style="width:([\d.]+)%">/g)]
     expect(cols).toHaveLength(3) // role, label, then one col element spanning every slot
     expect(Number(cols[2][1])).toBe(72)
@@ -173,7 +173,7 @@ describe("buildDayParts dense day (#1431)", () => {
   }
 
   it("prints the overview and the four 6-hour bands instead of the single timeline", () => {
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, undefined, "benevolat")
     expect(gantt).toContain("Vue d'ensemble du samedi 4 juillet 2026")
     expect(gantt).toContain("Frise horaire du samedi 4 juillet 2026 de 0h à 6h")
     expect(gantt).toContain("Frise horaire du samedi 4 juillet 2026 de 6h à 12h")
@@ -191,7 +191,7 @@ describe("buildDayParts dense day (#1431)", () => {
   })
 
   it("leaves out the day's recap table, with a note saying the bands carry the names", () => {
-    const { recap } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false)
+    const { recap } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, undefined, "benevolat")
     expect(recap).not.toContain("recap-table")
     expect(recap).not.toContain("<td")
     expect(recap).toContain("Journée dense")
@@ -202,7 +202,7 @@ describe("buildDayParts dense day (#1431)", () => {
     const { gantt, recap } = buildDayParts(new Date("2026-07-04T00:00:00Z"), [
       shift({ id: "a", roleName: "Bar", startTime: "10:00", endTime: "14:00", registrations: [reg("Alice")] }),
       shift({ id: "b", roleName: "Accueil", startTime: "14:00", endTime: "18:00", registrations: [reg("Bastien")] }),
-    ], [], false)
+    ], [], false, undefined, "benevolat")
     expect(gantt).not.toContain("dense-overview")
     expect(recap).toContain("recap-table")
     expect(recap).not.toContain("Journée dense")
@@ -217,7 +217,7 @@ describe("buildDayParts dense day (#1431)", () => {
       })),
       shift({ id: "long", roleName: "Loge", startTime: "11:00", endTime: "20:00" }),
     ]
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), shifts, [], false, undefined, "benevolat")
     expect((gantt.match(/dense-overview/g) ?? []).length).toBe(1)
     expect((gantt.match(/dense-band/g) ?? []).length).toBe(3)
   })
@@ -231,13 +231,13 @@ describe("buildDayParts dense day (#1431)", () => {
       sectorOf: { "Relais 1": "s1", "Relais 2": "s2" },
       kind: "benevolat" as const,
     }
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, bySector)
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, bySector, "benevolat")
     expect(gantt).toContain("Secteur Restauration")
     expect(gantt).toContain("Secteur Accueil")
   })
 
   it("can keep the single timeline for the per-role and per-volunteer sheets", () => {
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, undefined, { dense: false })
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, undefined, "benevolat", { dense: false })
     expect(gantt).not.toContain("dense-overview")
     expect(gantt).not.toContain("dense-band")
     expect(gantt).toContain('class="gantt-table"')
@@ -247,7 +247,7 @@ describe("buildDayParts dense day (#1431)", () => {
     const days = [shift({ id: "a", roleName: "Bar", startTime: "10:00", endTime: "10:30" })]
     for (let i = 0; i < 24; i++) days.push(shift({ id: `b${i}`, roleName: "Bar", startTime: clock(10 * 60 + i * 30), endTime: clock(10 * 60 + (i + 1) * 30) }))
     const shows = [{ name: "Concert", date: "2026-07-04", startTime: "19:00", endTime: "23:00" }]
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), days, shows, false)
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), days, shows, false, undefined, "benevolat")
     expect(gantt).toContain("Concert")
     // The show row has a row header, and the emoji is decorative.
     expect(gantt).toContain('<th scope="row" class="show-label-cell">Spectacles</th>')
@@ -262,7 +262,7 @@ describe("buildDayParts dense day (#1431)", () => {
       id: `label-${i}`, roleName: "Bar", label: i % 2 === 0 ? "Bar · service" : "Bar · soir",
       startTime: clock(10 * 60 + i * 30), endTime: clock(10 * 60 + (i + 1) * 30),
     }))
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), shifts, [], false)
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), shifts, [], false, undefined, "benevolat")
     expect(gantt).toContain('<th scope="row" class="role-cell" rowspan="2">Bar</th>')
     expect(gantt).toContain('<th scope="row" class="label-cell">Bar · service</th>')
     expect(gantt).toContain('<th scope="row" class="label-cell">Bar · soir</th>')
@@ -272,7 +272,7 @@ describe("buildDayParts dense day (#1431)", () => {
   it("labels the show row and hides the emoji in the single timeline too", () => {
     const shifts = [shift({ id: "a", roleName: "Bar", startTime: "10:00", endTime: "14:00" })]
     const shows = [{ name: "Concert", date: "2026-07-04", startTime: "19:00", endTime: "21:00" }]
-    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), shifts, shows, false)
+    const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), shifts, shows, false, undefined, "benevolat")
     expect(gantt).toContain('<th scope="row" class="show-label-cell">Spectacles</th>')
     expect(gantt).toContain('<span aria-hidden="true">🎪</span> Concert')
   })

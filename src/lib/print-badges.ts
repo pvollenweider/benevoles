@@ -8,7 +8,10 @@ import type { ColorKey } from "./roles"
 import { clockTime } from "@/lib/gantt-utils"
 import { printLogoHtml, type OrgLogo } from "./org-logo"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
-import { frenchBadges as say } from "./print-badges-answer"
+import type { EventKind } from "./event-kind"
+import { badgeTexts } from "./print-badges-answer"
+
+const say = badgeTexts("benevolat")
 
 type BadgeTexts = ReturnType<typeof useTranslations<"printBadges">>
 
@@ -48,6 +51,8 @@ export function badgeOptionsFrom(params: URLSearchParams): BadgeOptions {
 }
 
 export type BadgeData = {
+  /** The kind of the event (#2049): its words. */
+  kind: EventKind
   eventTitle: string
   organizationName: string
   /** The organization's logo (#300), in a corner of each badge; its name stays on the band. */
@@ -128,7 +133,8 @@ function chunk<T>(items: T[], size: number): T[][] {
 }
 
 /** Why no badge came out, in words that name what was chosen (the form is on another tab). */
-export function emptyMessage(o: BadgeOptions, chosenName: string | null): string {
+export function emptyMessage(o: BadgeOptions, chosenName: string | null, kind: EventKind): string {
+  const say = badgeTexts(kind)
   if (o.volunteer && !chosenName) return say("empty.gone")
   if (o.volunteer && o.role) return say("empty.notOnPoste", { name: esc(chosenName), role: esc(o.role) })
   return o.role ? say("empty.poste", { role: esc(o.role) }) : say("empty.none")
@@ -140,7 +146,7 @@ export function renderBadges(d: BadgeData, o: BadgeOptions = DEFAULT_BADGE_OPTIO
   // The chosen person, looked up across every post, so an empty result can still name them.
   const chosen = o.volunteer ? volunteersOf(d.shifts).find((e) => e.volunteer.id === o.volunteer)?.volunteer ?? null : null
   const chosenName = chosen ? `${chosen.firstName} ${chosen.lastName}`.trim() : null
-  const scope = [o.role ? say("poste", { role: o.role }) : null, chosenName].filter(Boolean).join(", ")
+  const scope = [o.role ? badgeTexts(d.kind)("poste", { role: o.role }) : null, chosenName].filter(Boolean).join(", ")
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -196,7 +202,7 @@ export function renderBadges(d: BadgeData, o: BadgeOptions = DEFAULT_BADGE_OPTIO
   </header>
   <main${o.color === "none" ? ` class="mono"` : ""}>
     ${badges.length === 0
-      ? `<p class="empty">${emptyMessage(o, chosenName)}</p>`
+      ? `<p class="empty">${emptyMessage(o, chosenName, d.kind)}</p>`
       : chunk(badges, BADGES_PER_SHEET).map((group, i, all) => `<ul class="sheet" role="list" aria-label="${say("sheet", { number: i + 1, count: all.length })}">${group.map((b) => badgeHtml(b, o, d)).join("")}</ul>`).join("")}
   </main>
   ${PRINT_BUTTON_SCRIPT_TAG}

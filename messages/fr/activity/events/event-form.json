@@ -1,0 +1,39 @@
+{
+  "placeHint": "La page d'inscription, les emails et la page « Mes inscriptions » auront un lien « Voir sur la carte » (OpenStreetMap) ; les créneaux sans lieu propre l'utilisent aussi.",
+  "instructions": {
+    "placeholder": "Texte affiché en haut de la page d'inscription"
+  },
+  "contact": {
+    "hint": "Facultatif. La personne à appeler sur place quand un créneau n'a pas de contact. Visible uniquement par les personnes confirmées (page « Mes inscriptions », rappels, planning individuel imprimé), jamais sur la page publique. Le contact d'un créneau, s'il est renseigné, passe avant."
+  },
+  "phone": {
+    "hint": "Il faudra indiquer un numéro pour s'inscrire via le formulaire public."
+  },
+  "emailConfirmation": {
+    "hint": "Une personne qui s'inscrit depuis la page publique sans son lien personnel reçoit un email et doit cliquer sur « Confirmer mon inscription ». Ses places restent réservées 24 heures au plus, jamais au-delà du début de son premier créneau."
+  },
+  "cancellation": {
+    "title": "Annulation par la personne inscrite",
+    "hint": "Jusqu'à quand une personne confirmée peut annuler elle-même son créneau, depuis son lien personnel. Passé ce moment, elle voit les personnes à prévenir au lieu du bouton d'annulation. Vous pouvez toujours retirer quelqu'un vous-même."
+  },
+  "reminders": {
+    "hint": "Les personnes inscrites reçoivent les rappels J-2, J-1 et du jour avant leurs créneaux. Les rappels désactivés dans « Paramètres des emails » ne partent pas."
+  },
+  "minimumAlert": {
+    "hint": "Un email aux organisateurs quand un créneau n'a pas encore son minimum d'inscriptions confirmées. Il ne concerne que les créneaux ouverts où vous avez indiqué un minimum. Les personnes inscrites ne reçoivent rien."
+  },
+  "signups": {
+    "hint": "Indépendantes de la publication : un événement publié reste visible même quand ses inscriptions sont fermées. Vous pouvez toujours inscrire quelqu'un vous-même, et les liens personnels restent valables."
+  },
+  "overlaps": {
+    "hint": "Sans cette option, une personne ne peut pas s'inscrire à deux créneaux aux mêmes heures, sauf si une des deux activités est cumulable.",
+    "ask": {
+      "warning": "Plus aucune inscription ne sera refusée parce que deux créneaux se chevauchent : inscription en ligne, ajout par l'organisation et échanges de créneaux. Une personne pourra être attendue à deux endroits en même temps : pensez à jeter un œil au planning."
+    }
+  },
+  "roster": {
+    "label": "Montrer aux personnes inscrites qui est inscrit",
+    "hint": "Les personnes confirmées et les membres invités voient le prénom et l'initiale de ceux qui l'acceptent.",
+    "reminder": "Informez les personnes inscrites : leur place confirmée est comptée même si leur nom reste masqué."
+  }
+}

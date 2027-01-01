@@ -11,7 +11,8 @@
 
 import { csvDocument } from "./data-export"
 import { attendanceStateOf } from "./attendance-state"
-import { frenchAttendance as say } from "./attendance-export-answer"
+import { attendanceTexts } from "./attendance-export-answer"
+import type { EventKind } from "./event-kind"
 
 export type AttendanceRow = {
   firstName: string
@@ -75,7 +76,8 @@ const COLUMNS = ["firstName", "lastName", "email", "phone", "poste", "shift", "d
  * « Présent » and keeps their arrival in « Pointé le »: they did come. « Hors bénévolat » (#1929)
  * comes last, after the custom questions, so every earlier column keeps its position.
  */
-export function attendanceCsv(rows: (AttendanceRow & { answers?: string[] })[], timeZone: string, questionLabels: string[] = []): string {
+export function attendanceCsv(rows: (AttendanceRow & { answers?: string[] })[], timeZone: string, kind: EventKind, questionLabels: string[] = []): string {
+  const say = attendanceTexts(kind)
   // One column per custom question of the event (#483), after the fixed ones.
   const header = [...COLUMNS.map((c) => say(c)), ...questionLabels, say("outside")]
   const lines = rows.map((r) => [

@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { csvDocument } from "./data-export"
-import { frenchWeekGrid as say } from "./week-grid-answer"
+import type { EventKind } from "./event-kind"
+import { weekGridTexts } from "./week-grid-answer"
+
+const say = weekGridTexts("benevolat")
 import { normalizeName } from "./gantt-utils"
 import { effectiveMinimum } from "./staffing"
 import { compareCodeUnits } from "./sort-order"
@@ -212,12 +215,12 @@ const dayName = (iso: string) => say(`days.${DAY_KEYS[new Date(`${iso}T00:00:00Z
  * the week's days that have a shift, with their date), one line per row, and an empty line before the next week. The
  * shared serializer adds the BOM and semicolons Excel expects and neutralises formulas.
  */
-export function weeklyCsv(weeks: Week[]): string {
+export function weeklyCsv(weeks: Week[], kind: EventKind): string {
   const lines: string[][] = []
   weeks.forEach((w, i) => {
     if (i > 0) lines.push([])
     lines.push([say("week", { start: csvDate(w.start), end: csvDate(w.end) })])
-    lines.push([say("poste"), say("time"), ...w.days.map((d) => `${dayName(d)} ${csvDate(d)}`)])
+    lines.push([weekGridTexts(kind)("poste"), say("time"), ...w.days.map((d) => `${dayName(d)} ${csvDate(d)}`)])
     for (const g of w.groups) for (const r of g.rows) lines.push([g.roleName, rowTitle(r), ...r.cells.map(cellText)])
   })
   const [first, ...rest] = lines.length ? lines : [[say("noShifts")]]

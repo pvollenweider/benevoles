@@ -1458,7 +1458,7 @@ describe("Shifts — cross-tenant isolation", () => {
     const db = {
       ...mockScopedDb({ event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a" }) }, shift: { findMany: shiftFindMany } }),
       eventQuestion: {
-        findFirst: vi.fn().mockResolvedValue({ id: "q-a", label: "X", type: "text", options: [], required: false, roleName: null, answers: [] }),
+        findFirst: vi.fn().mockResolvedValue({ id: "q-a", event: { kind: "benevolat" }, label: "X", type: "text", options: [], required: false, roleName: null, answers: [] }),
         count: vi.fn().mockResolvedValue(0), create, update,
       },
     }
@@ -1482,7 +1482,7 @@ describe("Shifts — cross-tenant isolation", () => {
     const db = {
       ...mockScopedDb({ event: { findFirst: vi.fn().mockResolvedValue({ id: "evt-a" }) } }),
       eventQuestion: {
-        findFirst: vi.fn().mockResolvedValue({ id: "q-a", label: "X", type: "text", options: [], required: false, roleName: null, parentId: null, showIfValues: [], answers: [], followUps: [] }),
+        findFirst: vi.fn().mockResolvedValue({ id: "q-a", event: { kind: "benevolat" }, label: "X", type: "text", options: [], required: false, roleName: null, parentId: null, showIfValues: [], answers: [], followUps: [] }),
         findMany: questionFindMany, count: vi.fn().mockResolvedValue(1), create, update,
       },
     }

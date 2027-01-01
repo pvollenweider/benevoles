@@ -17,7 +17,7 @@ import { PRINT_BUTTON_SCRIPT_TAG } from "@/lib/inline-scripts"
 import { frenchStaffingState } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
 import { sectorTexts } from "@/lib/sectors-answer"
-import { frenchExport as say } from "@/lib/event-export-answer"
+import { exportTexts } from "@/lib/event-export-answer"
 import { eventKindOf } from "@/lib/event-kind"
 
 function esc(s: string) {
@@ -57,6 +57,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   if (!event) return notFoundResponse()
   const kind = eventKindOf(event.kind)
+  const say = exportTexts(kind)
   const caption = sectorFilterCaption(sectorTexts(kind), sector.filter)
 
   // ── Build 3 global sections ───────────────────────────────────────────────
@@ -89,14 +90,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (sectorsAdopted(event)) {
     const sectorOf: Record<string, string | null> = {}
     for (const role of new Set(event.shifts.map((s) => s.roleName))) sectorOf[role] = roleSectorOf(event.shifts.filter((s) => s.roleName === role))
-    bySector = { sectors: event.sectors, sectorOf, kind }
+    bySector = { sectors: event.sectors, sectorOf }
   }
 
   let allGantts = ""
   let allRecaps = ""
   for (const [key, { date, shifts }] of dayMap) {
     const dayShows = showSchedule.filter((s) => s.date === key)
-    const { gantt, recap } = buildDayParts(date, shifts, dayShows, showWaitlist, bySector)
+    const { gantt, recap } = buildDayParts(date, shifts, dayShows, showWaitlist, bySector, kind)
     allGantts += gantt
     allRecaps += recap
   }

@@ -94,40 +94,40 @@ describe("answerConditionQuestions", () => {
 describe("answerConditionSettingProblem", () => {
   const questions = [permit, vehicles]
   it("accepts an empty condition and a choice asked to everyone with at least one of its choices", () => {
-    expect(answerConditionSettingProblem({ questionId: null, answers: [] }, questions)).toBeNull()
-    expect(answerConditionSettingProblem({ questionId: permit.id, answers: ["Oui"] }, questions)).toBeNull()
-    expect(answerConditionSettingProblem({ questionId: vehicles.id, answers: ["Vélo"] }, questions)).toBeNull()
+    expect(answerConditionSettingProblem({ questionId: null, answers: [] }, questions, "benevolat")).toBeNull()
+    expect(answerConditionSettingProblem({ questionId: permit.id, answers: ["Oui"] }, questions, "benevolat")).toBeNull()
+    expect(answerConditionSettingProblem({ questionId: vehicles.id, answers: ["Vélo"] }, questions, "benevolat")).toBeNull()
   })
   it("refuses a question outside the event, not a choice, not asked to everyone, or an unknown answer", () => {
-    expect(answerConditionSettingProblem({ questionId: "missing", answers: ["Oui"] }, questions)).toContain("n'existe pas")
-    expect(answerConditionSettingProblem({ questionId: "t", answers: ["Oui"] }, [{ ...permit, id: "t", type: "text" }])).toContain("à choix")
-    expect(answerConditionSettingProblem({ questionId: "r", answers: ["A"] }, [{ ...permit, id: "r", type: "single", options: ["A"], displayScope: "roles" }])).toContain("tous les bénévoles")
-    expect(answerConditionSettingProblem({ questionId: permit.id, answers: [] }, questions)).toContain("au moins une réponse")
-    expect(answerConditionSettingProblem({ questionId: vehicles.id, answers: ["Bateau"] }, questions)).toContain("Bateau")
+    expect(answerConditionSettingProblem({ questionId: "missing", answers: ["Oui"] }, questions, "benevolat")).toContain("n'existe pas")
+    expect(answerConditionSettingProblem({ questionId: "t", answers: ["Oui"] }, [{ ...permit, id: "t", type: "text" }], "benevolat")).toContain("à choix")
+    expect(answerConditionSettingProblem({ questionId: "r", answers: ["A"] }, [{ ...permit, id: "r", type: "single", options: ["A"], displayScope: "roles" }], "benevolat")).toContain("tous les bénévoles")
+    expect(answerConditionSettingProblem({ questionId: permit.id, answers: [] }, questions, "benevolat")).toContain("au moins une réponse")
+    expect(answerConditionSettingProblem({ questionId: vehicles.id, answers: ["Bateau"] }, questions, "benevolat")).toContain("Bateau")
   })
 })
 
 describe("question changes while a poste depends on it", () => {
   const dependent = [{ roleName: "Navette", reservedAnswers: ["Oui"] }]
   it("allows a label change and a safe choice change", () => {
-    expect(questionAnswerConditionProblem({ ...permit, label: "Permis" }, dependent)).toBeNull()
-    expect(questionAnswerConditionProblem({ ...permit, type: "single", options: ["Oui", "Non", "Peut-être"] }, dependent)).toBeNull()
+    expect(questionAnswerConditionProblem({ ...permit, label: "Permis" }, dependent, "benevolat")).toBeNull()
+    expect(questionAnswerConditionProblem({ ...permit, type: "single", options: ["Oui", "Non", "Peut-être"] }, dependent, "benevolat")).toBeNull()
   })
   it("refuses a free-text type, a follow-up, a narrowed scope or removing an accepted answer", () => {
-    expect(questionAnswerConditionProblem({ ...permit, type: "text", options: [] }, dependent)).toContain("« Navette »")
-    expect(questionAnswerConditionProblem({ ...permit, parentId: "parent" }, dependent)).toContain("question de suivi")
-    expect(questionAnswerConditionProblem({ ...permit, displayScope: "roles", displayRoleNames: ["Bar"] }, dependent)).toContain("tous les bénévoles")
-    expect(questionAnswerConditionProblem({ ...permit, type: "single", options: ["Non"] }, dependent)).toContain("« Oui »")
-    expect(questionAnswerConditionProblem({ ...permit, type: "text" }, [{ roleName: "Navette", reservedAnswers: [] }])).toContain("à choix")
+    expect(questionAnswerConditionProblem({ ...permit, type: "text", options: [] }, dependent, "benevolat")).toContain("« Navette »")
+    expect(questionAnswerConditionProblem({ ...permit, parentId: "parent" }, dependent, "benevolat")).toContain("question de suivi")
+    expect(questionAnswerConditionProblem({ ...permit, displayScope: "roles", displayRoleNames: ["Bar"] }, dependent, "benevolat")).toContain("tous les bénévoles")
+    expect(questionAnswerConditionProblem({ ...permit, type: "single", options: ["Non"] }, dependent, "benevolat")).toContain("« Oui »")
+    expect(questionAnswerConditionProblem({ ...permit, type: "text" }, [{ roleName: "Navette", reservedAnswers: [] }], "benevolat")).toContain("à choix")
   })
   it("refuses deleting the question while a poste depends on it, naming the poste", () => {
-    expect(questionAnswerConditionDeletionProblem(dependent)).toContain("« Navette »")
-    expect(questionAnswerConditionDeletionProblem([])).toBeNull()
+    expect(questionAnswerConditionDeletionProblem(dependent, "benevolat")).toContain("« Navette »")
+    expect(questionAnswerConditionDeletionProblem([], "benevolat")).toBeNull()
   })
   it("agrees with the number of postes that depend on the question", () => {
     const two = [{ roleName: "Navette", reservedAnswers: ["Oui"] }, { roleName: "Camion", reservedAnswers: ["Oui"] }]
-    expect(questionAnswerConditionDeletionProblem(two.slice(0, 1))).toBe("Le poste « Navette » dépend de cette question : retirez d'abord sa condition d'accès.")
-    expect(questionAnswerConditionDeletionProblem(two)).toBe("Les postes « Navette », « Camion » dépendent de cette question : retirez d'abord leur condition d'accès.")
-    expect(questionAnswerConditionProblem({ ...permit, type: "text", options: [] }, two)).toBe("Les postes « Navette », « Camion » dépendent de cette question : elle doit rester une question à choix.")
+    expect(questionAnswerConditionDeletionProblem(two.slice(0, 1), "benevolat")).toBe("Le poste « Navette » dépend de cette question : retirez d'abord sa condition d'accès.")
+    expect(questionAnswerConditionDeletionProblem(two, "benevolat")).toBe("Les postes « Navette », « Camion » dépendent de cette question : retirez d'abord leur condition d'accès.")
+    expect(questionAnswerConditionProblem({ ...permit, type: "text", options: [] }, two, "benevolat")).toBe("Les postes « Navette », « Camion » dépendent de cette question : elle doit rester une question à choix.")
   })
 })

@@ -62,6 +62,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const timeZone = orgTimeZone(event.organization)
   const html = renderSheet(view, {
+    kind: eventKindOf(event.kind),
     eventTitle: event.title,
     organizationName: event.organization.name,
     logo: orgLogoOf(guard.organizationId, event.organization.logo),

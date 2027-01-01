@@ -1,0 +1,25 @@
+{
+  "toShow": "À afficher ou à remettre aux personnes inscrites",
+  "full": {
+    "hint": "Le planning en frise par jour, le récapitulatif par activité et la liste des personnes inscrites avec leurs coordonnées, en couleur."
+  },
+  "badges": {
+    "hint": "Un badge par personne inscrite (prénom, nom, activité, créneaux), dix par feuille A4 à découper. Sans photo ni code QR. La couleur du bandeau est celle de l'activité, à défaut celle de l'événement.",
+    "poste": "Activité",
+    "allPostes": "Toutes les activités",
+    "volunteer": "Personne inscrite (réimpression)",
+    "allVolunteers": "Toutes les personnes de l'activité choisie",
+    "colourPoste": "Couleur de l'activité (à défaut celle de l'événement)",
+    "volunteerHint": "Pour réimprimer le badge d'une seule personne. Si une activité est choisie, seuls ses créneaux sur cette activité figurent sur le badge ; laissez « Toutes les activités » pour son badge complet.",
+    "volunteerHintSector": "Pour réimprimer le badge d'une seule personne. Si une activité est choisie, seuls ses créneaux sur cette activité figurent sur le badge ; laissez « Toutes les activités » pour son badge complet dans ce secteur."
+  },
+  "summary": {
+    "sector": "{sector}. Les chiffres ne portent que sur ces activités.",
+    "volunteers": "Personnes",
+    "people": "<strong>{count}</strong> {count, plural, one {personne distincte} other {personnes distinctes}} avec un créneau confirmé, dont <strong>{first}</strong> pour la première fois et <strong>{returning}</strong> de retour.",
+    "byPoste": "Remplissage par activité",
+    "poste": "Activité",
+    "thesePostes": "sur ces activités",
+    "allPostes": "toutes activités confondues"
+  }
+}

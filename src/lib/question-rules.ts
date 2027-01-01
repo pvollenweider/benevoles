@@ -3,10 +3,12 @@
 
 /** Why a question, or a role's condition on one, can't be saved: what the API answers organisers. On the server only. */
 import { frenchAnswers } from "@/i18n/answers"
+import type { EventKind } from "./event-kind"
 import { answerConditionChoices, ANSWER_CONDITION_TYPES, isAnswerConditionQuestion, type AnswerConditionDependent, type AnswerConditionQuestion } from "./role-answer"
 import { canBeParent, numberBounds, parentChoices, parseWholeNumber } from "./event-questions"
 
-const say = frenchAnswers("eventAnswers")
+/** What the API answers, in the words of the event's kind (#2049). */
+const answers = (kind: EventKind) => frenchAnswers("eventAnswers", kind)
 
 const quoted = (values: string[]) => values.map((v) => `« ${v} »`).join(", ")
 const names = (dependents: AnswerConditionDependent[]) => quoted(dependents.map((d) => d.roleName))
@@ -15,7 +17,9 @@ const names = (dependents: AnswerConditionDependent[]) => quoted(dependents.map(
 export function answerConditionSettingProblem(
   input: { questionId: string | null; answers: string[] },
   questions: AnswerConditionQuestion[],
+  kind: EventKind,
 ): string | null {
+  const say = answers(kind)
   if (!input.questionId) return input.answers.length > 0 ? say("condition.question") : null
   const question = questions.find((q) => q.id === input.questionId)
   if (!question) return say("condition.unknown")
@@ -40,8 +44,10 @@ export function answerConditionSettingProblem(
 export function questionAnswerConditionProblem(
   after: AnswerConditionQuestion,
   dependents: AnswerConditionDependent[],
+  kind: EventKind,
 ): string | null {
   if (dependents.length === 0) return null
+  const say = answers(kind)
   if (!(ANSWER_CONDITION_TYPES as readonly string[]).includes(after.type)) {
     return say("condition.keep.type", { roles: names(dependents), count: dependents.length })
   }
@@ -62,9 +68,9 @@ export function questionAnswerConditionProblem(
 }
 
 /** Why a question can't be deleted while postes depend on it, or null when it can. */
-export function questionAnswerConditionDeletionProblem(dependents: AnswerConditionDependent[]): string | null {
+export function questionAnswerConditionDeletionProblem(dependents: AnswerConditionDependent[], kind: EventKind): string | null {
   if (dependents.length === 0) return null
-  return say("condition.keep.deletion", { roles: names(dependents), count: dependents.length })
+  return answers(kind)("condition.keep.deletion", { roles: names(dependents), count: dependents.length })
 }
 
 /**
@@ -73,6 +79,7 @@ export function questionAnswerConditionDeletionProblem(dependents: AnswerConditi
  */
 export function parentEditProblem(after: { type: string; options: string[] }, followUps: { label: string; showIfValues: string[] }[]): string | null {
   if (followUps.length === 0) return null
+  const say = answers("benevolat")
   if (!canBeParent(after)) return say("questions.followUp.type", { question: followUps[0].label })
   const choices = parentChoices(after)
   for (const f of followUps) {
@@ -92,8 +99,10 @@ export function questionChangeProblem(
   after: { type: string; options: string[]; minValue?: number | null; maxValue?: number | null },
   usedOptions: string[],
   answerCount: number,
+  kind: EventKind,
 ): string | null {
   if (answerCount === 0) return null
+  const say = answers(kind)
   if (before.type !== after.type) return say("questions.locked.type")
   if (after.type === "number") {
     const given = usedOptions.map(parseWholeNumber).filter((n): n is number => n !== null && !Number.isNaN(n))

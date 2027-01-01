@@ -1,0 +1,35 @@
+{
+  "actions": {
+    "registration": {
+      "swapped": "l'inscription a changé de créneau par un échange entre personnes"
+    },
+    "event": {
+      "personal_data_anonymized": "les données personnelles des personnes inscrites ont été anonymisées, 3 ans après la fin de l'événement"
+    },
+    "roster": {
+      "choice_changed": "{actor} a changé l'affichage de son nom aux autres personnes"
+    }
+  },
+  "fields": {
+    "roleName": "activité",
+    "placeId": "lieu du créneau",
+    "shiftRosterEnabled": "qui est inscrit, visible des personnes confirmées et des membres invités",
+    "rosterName": "nom affiché aux autres personnes",
+    "roleNames": "activités",
+    "sectorsEnabled": "organisation des activités par secteurs",
+    "postes": "activités"
+  },
+  "values": {
+    "rosterAudience": {
+      "confirmed": "personnes confirmées",
+      "confirmed_and_invited": "personnes confirmées et membres invités"
+    },
+    "swapReason": {
+      "reserved": "activité réservée",
+      "assigned_only": "activité attribuée par l'organisation",
+      "other_poste": "activités différentes",
+      "other_sector": "activités de secteurs différents",
+      "sector_changed": "activité déplacée dans un autre secteur"
+    }
+  }
+}

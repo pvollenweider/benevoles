@@ -1,0 +1,15 @@
+{
+  "form": {
+    "otherPostes": "Autres activités",
+    "noPoste": "Cet événement n'a pas encore d'activité. Créez des créneaux, puis revenez ici.",
+    "gonePostes": "Activités qui n'existent plus : décochez-les pour retirer le lien.",
+    "forPostes": "Pour les personnes inscrites de ces activités",
+    "forPostesHint": "Les personnes inscrites qui ont une place confirmée à une activité cochée reçoivent le lien vers cette page : email de confirmation, rappels et page Mes inscriptions. Aucune activité cochée : aucun lien envoyé.",
+    "publicPostes": "Cette page est publique : tout le monde peut lire son titre et son contenu, pas seulement les personnes inscrites des activités cochées."
+  },
+  "postes": {
+    "one": "Pour l'activité {name}",
+    "several": "Pour {count} activités : {names}",
+    "deleted": "{name} (activité supprimée)"
+  }
+}

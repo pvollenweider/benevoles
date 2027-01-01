@@ -46,6 +46,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!event) return notFoundResponse()
 
   const html = renderBadges({
+    kind: eventKindOf(event.kind),
     eventTitle: event.title,
     organizationName: event.organization.name,
     logo: orgLogoOf(guard.organizationId, event.organization.logo),

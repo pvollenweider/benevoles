@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest"
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser"
 import { globSync } from "node:fs"
 import { communicationActivity, communicationViews } from "../domains/communication"
+import { eventsActivity, eventsViews } from "../domains/events"
 import { planningActivity, planningViews } from "../domains/planning"
 import { registrationsActivity, registrationsViews } from "../domains/registrations"
 import { activityChanges, messagesFor, organiserViews } from "../messages"
@@ -58,10 +59,28 @@ const ORGANISER_NEVER_SHOWN: Record<string, string> = {
   "registrationList.bulk.": "« Hors bénévolat », hidden for an activity",
   "registrationList.actions.": "« Hors bénévolat », hidden for an activity",
   "registrationList.said.outside": "« Hors bénévolat », hidden for an activity",
+  "attendanceExport.outside": "« Hors bénévolat », hidden for an activity",
+  "printSheets.attendance.outside": "« Hors bénévolat », hidden for an activity",
+  "documents.summary.value": "the estimated value of the volunteer hours, hidden for an activity",
+  "eventActions.kind.choices.": "the choice between the two kinds",
+  "eventConfirmations.eventKind.": "the choice between the two kinds",
+  "eventForm.teamNotes.": "notes between teams, hidden for an activity",
+  "eventForm.replacements.": "replacement calls, hidden for an activity",
+  "eventList.": "the list of all the events",
+  "newEvent.template.": "the page of an event that does not exist yet",
+  "eventLogEntries.actions.registration.marked_outside_volunteering": "« Hors bénévolat », hidden for an activity",
+  "eventLogEntries.actions.registration.counted_as_volunteering": "« Hors bénévolat », hidden for an activity",
+  "eventLogEntries.fields.outsideVolunteering": "« Hors bénévolat », hidden for an activity",
+  "eventLogEntries.actions.postetasks.": "tasks, hidden for an activity",
+  "eventLogEntries.fields.posteTasks": "tasks, hidden for an activity",
+  "eventLogEntries.actions.teamnote.": "notes between teams, hidden for an activity",
+  "eventLogEntries.values.kind.benevolat": "the name of the other kind",
+  "eventLogEntries.values.swapReason.workload_": "workload limits, hidden for an activity",
+  "workloadProtection.": "workload limits, hidden for an activity",
   "emailLog.kinds.": "the organisation's own page, for all its events",
   "sendBatches.kinds.": "the organisation's own page, for all its events",
 }
-const organiserDomains = { communication: [communicationViews, communicationActivity], planning: [planningViews, planningActivity], registrations: [registrationsViews, registrationsActivity] } as const
+const organiserDomains = { communication: [communicationViews, communicationActivity], events: [eventsViews, eventsActivity], planning: [planningViews, planningActivity], registrations: [registrationsViews, registrationsActivity] } as const
 const ofOneEvent = Object.assign({}, ...Object.values(organiserDomains).map(([views]) => views)) as object
 const ORGANISER_WORDS = /bénévol|volontaire|mission|(?<!\p{L})postes?(?!\p{L})/iu
 /** The words of a sentence, without the names of its values: « {poste} ». */

@@ -51,7 +51,7 @@ import frWithdrawal from "../../messages/fr/withdrawal.json"
 import type { EventKind } from "@/lib/event-kind"
 import { accountViews } from "./domains/account"
 import { communicationActivity, communicationViews } from "./domains/communication"
-import { eventsViews } from "./domains/events"
+import { eventsActivity, eventsViews } from "./domains/events"
 import { membersViews } from "./domains/members"
 import { operatorViews } from "./domains/operator"
 import { planningActivity, planningViews } from "./domains/planning"
@@ -121,7 +121,7 @@ const fr = {
 export type Messages = typeof fr
 
 /** An « Activité » (#2049): messages/fr/activity.json and messages/fr/activity/ hold only what differs from « Bénévolat ». */
-export const activityChanges: Changes<Messages> = { ...frActivity, ...communicationActivity, ...planningActivity, ...registrationsActivity }
+export const activityChanges: Changes<Messages> = { ...frActivity, ...communicationActivity, ...eventsActivity, ...planningActivity, ...registrationsActivity }
 const frenchTexts: Record<EventKind, Messages> = { benevolat: fr, activite: withChanges(fr, activityChanges) }
 
 /** The texts of a page or an email, in its language and for the kind of its event. */

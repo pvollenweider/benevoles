@@ -207,7 +207,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     })
     : []
   if (reservedQuestionId !== undefined) {
-    const problem = answerConditionSettingProblem({ questionId: reservedQuestionId, answers: reservedAnswers ?? [] }, questions)
+    const problem = answerConditionSettingProblem({ questionId: reservedQuestionId, answers: reservedAnswers ?? [] }, questions, eventKindOf(owned.kind))
     if (problem) return NextResponse.json({ error: problem }, { status: 400 })
   }
 

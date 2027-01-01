@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { eventKindOf } from "@/lib/event-kind"
 import { questionChangeProblem } from "@/lib/question-rules"
 import { parentEditProblem } from "@/lib/question-rules"
 import { questionAnswerConditionProblem, questionAnswerConditionDeletionProblem } from "@/lib/question-rules"
@@ -34,6 +35,7 @@ async function load(guard: Guard, id: string, questionId: string) {
       // The parent's scope (#1140): what a follow-up detached from it starts from.
       parent: { select: { displayScope: true, displayRoleNames: true } },
       answers: { select: { values: true } },
+      event: { select: { kind: true } },
       // Its active follow-ups (#1016): what an edit must keep, what a removal carries along.
       followUps: { where: { archivedAt: null }, select: { id: true, label: true, showIfValues: true, _count: { select: { answers: true } } } },
     },
@@ -59,14 +61,14 @@ export async function PATCH(req: Request, { params }: Params) {
   if (!parsed.success) return validationError(parsed.error, { useIssueMessage: true })
 
   const used = [...new Set(existing.answers.flatMap((a) => a.values))]
-  const problem = questionChangeProblem(existing, parsed.data, used, existing.answers.length)
+  const problem = questionChangeProblem(existing, parsed.data, used, existing.answers.length, eventKindOf(existing.event.kind))
   if (problem) return NextResponse.json({ error: problem }, { status: 409 })
 
   // A poste of this very event (#984, part 3); the one it already has stays allowed unchanged.
   const { roleName } = parsed.data
   const live = (roleName && roleName !== existing.roleName) || parsed.data.displayRoleNames?.length ? await liveRoleNames(guard.db, id) : []
   const roleProblem = roleName && roleName !== existing.roleName ? questionRoleProblem(roleName, live, existing.roleName) : null
-  if (roleProblem) return NextResponse.json({ ...refusalBody(roleProblem), field: "roleName" }, { status: 400 })
+  if (roleProblem) return NextResponse.json({ ...refusalBody(roleProblem, eventKindOf(existing.event.kind)), field: "roleName" }, { status: 400 })
 
   // A parent keeps what its follow-ups' conditions use (#1016).
   const followUps = existing.followUps ?? []
@@ -82,7 +84,7 @@ export async function PATCH(req: Request, { params }: Params) {
       questions,
       { parentId: existing.parentId ?? null, showIfValues: existing.showIfValues ?? [], answerCount: existing.answers.length },
     )
-    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "parentId" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem, eventKindOf(existing.event.kind)), field: "parentId" }, { status: 400 })
     const parent = questions.find((q) => q.id === data.parentId)
     if (parent) data.showIfValues = normalisedShowIf(parent, data.showIfValues ?? [])
   }
@@ -100,7 +102,7 @@ export async function PATCH(req: Request, { params }: Params) {
     // A follow-up detached is judged against the audience it had, its former parent's.
     const before = existing.parentId ? (existing.parent ?? undefined) : existing
     const problem = scopeProblem({ displayScope: data.displayScope, displayRoleNames: data.displayRoleNames ?? [] }, live, before)
-    if (problem) return NextResponse.json({ ...refusalBody(problem), field: "displayScope" }, { status: 400 })
+    if (problem) return NextResponse.json({ ...refusalBody(problem, eventKindOf(existing.event.kind)), field: "displayScope" }, { status: 400 })
   }
 
   // A poste reserved by this question's answer (#962) keeps it a choice question asked to every
@@ -121,7 +123,7 @@ export async function PATCH(req: Request, { params }: Params) {
         parentId: data.parentId !== undefined ? data.parentId : existing.parentId,
         displayScope: data.displayScope !== undefined ? data.displayScope : existing.displayScope,
       }
-      const conditionProblem = questionAnswerConditionProblem(after, dependents)
+      const conditionProblem = questionAnswerConditionProblem(after, dependents, eventKindOf(existing.event.kind))
       if (conditionProblem) return NextResponse.json({ error: conditionProblem }, { status: 409 })
     }
   }
@@ -170,7 +172,7 @@ export async function DELETE(_req: Request, { params }: Params) {
     where: { eventId: id, reservedQuestionId: questionId },
     select: { roleName: true, reservedQuestionId: true, reservedAnswers: true },
   }), questionId)
-  const deletionProblem = questionAnswerConditionDeletionProblem(dependents)
+  const deletionProblem = questionAnswerConditionDeletionProblem(dependents, eventKindOf(existing.event.kind))
   if (deletionProblem) return NextResponse.json({ error: deletionProblem }, { status: 409 })
 
   const now = new Date()
