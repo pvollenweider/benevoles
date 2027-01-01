@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
   {
     // Texts come from the catalogue (#1981), but in the files listed with their reason.
     files: ["src/**/*.ts", "src/**/*.tsx"],
-    ignores: ["**/__tests__/**", "**/__integration__/**", "**/*.test.*", ...Object.values(TEXTS_IN_CODE).flat().map((file) => file.replace(/[[\]]/g, "\\$&"))],
+    ignores: ["**/__tests__/**", "**/__integration__/**", "**/*.test.*", ...Object.values(TEXTS_IN_CODE).flat().map((file) => file.replace(/[\\[\]]/g, "\\$&"))],
     rules: { "no-restricted-syntax": ["error", ...NO_HARD_CODED_TEXT] },
   },
   {
