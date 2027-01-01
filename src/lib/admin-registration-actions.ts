@@ -19,6 +19,7 @@ import { endSwapsIn } from "./shift-swap-server"
 import { ATTENDANCE_TRANSITIONS, attendanceStateOf, type AttendanceState, type AttendanceTransition } from "./attendance-state"
 import { compareCodeUnits } from "./sort-order"
 import { retryOnConflict } from "./db-conflict"
+import { eventKindOf } from "@/lib/event-kind"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("planningAnswers")
@@ -311,7 +312,6 @@ function attendanceData(transition: AttendanceTransition, now: Date, adminId: st
 /** One poste (`roleName`) or, since #1169, one sector (`sectorId`) of the event: exactly one. */
 export type LeaderInput = { roleName?: string | null; sectorId?: string | null; name: string; email: string }
 
-export const SECTOR_LEADER_UNAVAILABLE_ERROR = say("leader.noSectors")
 export const SECTOR_LEADER_ARCHIVED_ERROR = say("leader.archived")
 
 type AddLeaderResult =
@@ -328,12 +328,13 @@ type AddLeaderResult =
  */
 export async function addSectorLeader(
   db: OrgScopedPrisma,
-  ctx: { organizationId: string; actor: LogActor; event: { id: string; title: string; organization: { slug: string } } },
+  ctx: { organizationId: string; actor: LogActor; event: { id: string; title: string; kind: string; organization: { slug: string } } },
   input: LeaderInput,
 ): Promise<AddLeaderResult> {
+  const inKind = frenchAnswers("planningAnswers", eventKindOf(ctx.event.kind))
   const sectorId = input.sectorId ?? null
   const roleName = sectorId ? null : (input.roleName ?? null)
-  if (!sectorId && !roleName) return { status: "refused", httpStatus: 409, error: say("leader.missing") }
+  if (!sectorId && !roleName) return { status: "refused", httpStatus: 409, error: inKind("leader.missing") }
   const scopeWhere = sectorId ? { sectorId } : { roleName }
   const existing = await db.sectorLeader.findFirst({ where: { eventId: ctx.event.id, ...scopeWhere, email: input.email }, select: SECTOR_LEADER_ADMIN_SELECT })
   if (existing) return { status: "exists" as const, leader: existing }
@@ -347,12 +348,12 @@ export async function addSectorLeader(
     // silently get the volunteer list of a poste created later under that name.
     if (roleName) {
       const poste = await tx.shift.findFirst({ where: { eventId: ctx.event.id, roleName, status: { not: "cancelled" } }, select: { id: true } })
-      if (!poste) return { refused: { httpStatus: 404 as const, error: say("leader.posteUnknown") } }
+      if (!poste) return { refused: { httpStatus: 404 as const, error: inKind("leader.posteUnknown") } }
     }
     if (sectorId) {
       const event = await lockEventSectors(tx, ctx.event.id, ctx.organizationId)
       if (!event) return { refused: { httpStatus: 404 as const, error: common("notFound") } }
-      if (!event.sectorsAdoptedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_UNAVAILABLE_ERROR } }
+      if (!event.sectorsAdoptedAt) return { refused: { httpStatus: 409 as const, error: inKind("leader.noSectors") } }
       const sector = await lockSector(tx, ctx.event.id, sectorId)
       if (!sector) return { refused: { httpStatus: 404 as const, error: say("sector.notFound") } }
       if (sector.archivedAt) return { refused: { httpStatus: 409 as const, error: SECTOR_LEADER_ARCHIVED_ERROR } }

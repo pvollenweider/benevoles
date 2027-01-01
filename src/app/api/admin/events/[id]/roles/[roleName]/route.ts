@@ -32,6 +32,7 @@ import { validationError, notFoundResponse } from "@/lib/api-error"
 import { tooLong } from "@/lib/text-limit-answer"
 import { SHIFT_LABEL_MAX, SHIFT_ROLE_NAME_MAX } from "@/lib/text-limits"
 import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+import { eventKindOf } from "@/lib/event-kind"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("planningAnswers")
@@ -159,8 +160,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const reservedQuestionId = parsed.data.reservedQuestionId
   const reservedAnswers = parsed.data.reservedAnswers
 
-  const owned = await db.event.findFirst({ where: { id }, select: { id: true } })
+  const owned = await db.event.findFirst({ where: { id }, select: { id: true, kind: true } })
   if (!owned) return notFoundResponse()
+  const kind = eventKindOf(owned.kind)
+  const inKind = frenchAnswers("planningAnswers", kind)
 
   // eventId is already org-verified above; `event: { organizationId }` here is defense-in-depth
   // on top of that, matching reorder-roles/route.ts's own pattern for the same raw-prisma calls.
@@ -168,7 +171,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     where: { eventId: id, roleName: decodedRole, event: { organizationId } },
     select: { id: true, label: true, date: true, startTime: true, endTime: true, colorKey: true, capacity: true, minVolunteers: true, status: true, maxPerVolunteer: true, reservedTags: true, reservedQuestionId: true, reservedAnswers: true, overlapAllowed: true, assignedOnly: true, sectorId: true, mealOnTheGo: true, _count: { select: { registrations: { where: { status: "active" } } } } },
   })
-  if (shifts.length === 0) return notFoundResponse(say("poste.notFound"))
+  if (shifts.length === 0) return notFoundResponse(inKind("poste.notFound"))
 
   // Places, minimum and label (#398, #949, #1017), planned before anything is written: a minimum
   // above a shift's places refuses the whole request, with its message, rather than half-applying it.
@@ -178,7 +181,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     shifts.map((s) => ({ ...s, roleName: decodedRole, date: dayOf(s.date) })),
     decodedRole, date === undefined ? "event" : "day", date ?? "",
   )
-  if (date !== undefined && live.length === 0) return notFoundResponse(say("poste.noShiftThatDay"))
+  if (date !== undefined && live.length === 0) return notFoundResponse(inKind("poste.noShiftThatDay"))
   const plan = capacity !== undefined
     ? capacityPlan(live.map((s) => ({ id: s.id, capacity: s.capacity, active: s._count.registrations })), capacity)
     : { updates: [] as { id: string; capacity: number }[], keptHigher: [] as string[] }
@@ -186,14 +189,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const minPlan = capacity !== undefined || minVolunteers !== undefined
     ? roleMinimumPlan(live.map((s) => ({ id: s.id, capacity: capacityAfter.get(s.id) ?? s.capacity, minVolunteers: s.minVolunteers })), minVolunteers)
     : { updates: [], problem: null }
-  if (minPlan.problem) return NextResponse.json({ error: frenchShiftProblem(minPlan.problem) }, { status: 400 })
+  if (minPlan.problem) return NextResponse.json({ error: frenchShiftProblem(minPlan.problem, kind) }, { status: 400 })
 
   // Every other refusal before any write (#1821): a request refused for its name or its question
   // condition used to leave its earlier sections applied.
   if (newName !== undefined && newName !== decodedRole) {
     const clash = await db.shift.findFirst({ where: { eventId: id, roleName: newName, event: { organizationId } } })
     if (clash) {
-      return NextResponse.json({ error: say("poste.nameTaken", { name: newName }) }, { status: 409 })
+      return NextResponse.json({ error: inKind("poste.nameTaken", { name: newName }) }, { status: 409 })
     }
   }
   // A choice question asked to every volunteer (#962), with at least one of its choices accepted.
@@ -448,8 +451,10 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id, roleName } = await params
   const decodedRole = roleName
 
-  const owned = await db.event.findFirst({ where: { id }, select: { id: true } })
+  const owned = await db.event.findFirst({ where: { id }, select: { id: true, kind: true } })
   if (!owned) return notFoundResponse()
+  const kind = eventKindOf(owned.kind)
+  const inKind = frenchAnswers("planningAnswers", kind)
 
   // eventId is already org-verified above; `event: { organizationId }` here is defense-in-depth
   // on top of that, matching reorder-roles/route.ts's own pattern for the same raw-prisma calls.
@@ -460,7 +465,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
       registrations: { where: { status: { in: [...NOTIFIED_COMMITTED_STATUSES] } }, include: { volunteer: true } },
     },
   })
-  if (shifts.length === 0) return notFoundResponse(say("poste.notFound"))
+  if (shifts.length === 0) return notFoundResponse(inKind("poste.notFound"))
 
   const actor = adminActor(guard.session)
   let cancelledRegistrations = 0

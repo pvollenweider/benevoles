@@ -1,0 +1,79 @@
+{
+  "access": {
+    "assignedOnly": "Activité « {role} » attribuée par l'organisation uniquement",
+    "assignedOnlyHint": "L'activité n'apparaît pas sur la page d'inscription, ni dans les liens de groupe ou la page intégrée, et personne ne peut s'y inscrire, même avec un lien d'invitation. Vous y ajoutez les personnes à la main ; elles la voient sur leur page « Mes inscriptions ». Les inscriptions déjà faites sont conservées. Les étiquettes ne s'appliquent pas tant que cette case est cochée.",
+    "tags": "Étiquettes donnant accès à l'activité « {role} »",
+    "condition": "Condition d'accès (facultatif) : question dont la réponse réserve l'activité « {role} »",
+    "conditionHint": "Seules les questions à choix posées à toutes les personnes sont proposées : il faut voir la question avant de choisir l'activité. Le créneau affiche « Réponse requise : question, réponse » ; l'inscription vérifie la réponse enregistrée, et vous pouvez toujours ajouter quelqu'un à la main.",
+    "noQuestion": "Aucune question à choix posée à toutes les personnes pour l'instant : créez-en une dans « Questions à l'inscription ».",
+    "tagsFormat": "Séparées par des virgules, 10 au plus. Laissez vide pour ouvrir l'activité à tous.",
+    "tagsHint": "Seuls les membres portant l'une de ces étiquettes peuvent la prendre, et seulement avec le lien d'invitation reçu par email : sans ce lien, la page d'inscription affiche l'activité comme « Réservé ». Les étiquettes n'y sont jamais montrées. Vous pouvez toujours ajouter quelqu'un à la main.",
+    "ofOrganisation": "Accès : par l'organisation uniquement, activité « {role} »",
+    "ofAnswers": "Accès : réservé aux réponses {answers} à « {question} », activité « {role} »",
+    "ofAll": "Accès : tous, activité « {role} »",
+    "ofTags": "Accès : {tags}, activité « {role} » réservée"
+  },
+  "unchanged": "Activité « {role} » : aucune modification.",
+  "limit": {
+    "removed": "Activité « {role} » : plus de limite par personne.",
+    "saved": "Activité « {role} » : au plus {count} {count, plural, one {créneau} other {créneaux}} par personne.",
+    "hint": "Laissez vide pour ne pas limiter. Comptent les inscriptions confirmées, proposées et en liste d'attente d'une même personne sur cette activité. Les inscriptions existantes au-delà de la limite sont conservées ; vous pouvez dépasser la limite en ajoutant quelqu'un à la main.",
+    "none": "Limite : aucune, activité « {role} »",
+    "of": "Limite : {count} {count, plural, one {créneau} other {créneaux}} par personne, activité « {role} »"
+  },
+  "overlap": {
+    "label": "Activité « {role} » cumulable avec un autre créneau",
+    "hint": "Une personne inscrite à un créneau de cette activité peut prendre en même temps un autre créneau, de cette activité ou d'une autre. Sans cette option, une personne ne peut pas s'inscrire à deux créneaux qui se chevauchent. Si vous la retirez, les inscriptions déjà faites sont conservées ; vous pouvez toujours ajouter quelqu'un à la main.",
+    "yes": "Cumul : oui, activité « {role} » cumulable avec un autre créneau",
+    "no": "Cumul : non, activité « {role} » non cumulable avec un autre créneau"
+  },
+  "color": {
+    "saved": "Couleur de l'activité « {role} » : {color}.",
+    "title": "Couleur de l'activité « {role} »",
+    "change": "Changer la couleur de l'activité {role}"
+  },
+  "move": {
+    "failed": "L'activité n'a pas pu être déplacée.",
+    "label": "Déplacer l'activité « {role} » vers",
+    "hint": "Tous les créneaux de l'activité suivent, sur tous les jours.",
+    "poste": "Déplacer l'activité « {role} »",
+    "others": "Autres activités (aucun secteur)"
+  },
+  "order": {
+    "saved": "Ordre des activités enregistré.",
+    "titleIn": "Ordre des activités, {name}",
+    "title": "Ordre des activités",
+    "up": "Monter l'activité {role}",
+    "down": "Descendre l'activité {role}"
+  },
+  "rename": {
+    "saved": "Activité « {oldName} » renommée en « {newName} ».",
+    "label": "Nouveau nom de l'activité « {role} »",
+    "poste": "Renommer l'activité {role}"
+  },
+  "remove": {
+    "poste": "Supprimer l'activité {role}"
+  },
+  "title": "Activités",
+  "intro": "Réordonnez avec les flèches Monter et Descendre ou par glisser-déposer, puis enregistrez l'ordre. Vous pouvez aussi renommer une activité, {tasks}limiter le nombre de créneaux par personne, réserver une activité à certains membres ou à l'organisation{overlaps} ou la supprimer (avec tous ses créneaux).",
+  "said": {
+    "assigned": "Activité « {role} » : attribuée par l'organisation uniquement.",
+    "answers": "Activité « {role} » : réservée aux personnes qui répondent {answers} à « {question} ».",
+    "all": "Activité « {role} » : ouverte à tous.",
+    "tags": "Activité « {role} » : réservée aux membres avec l'étiquette {tags}.",
+    "overlapOn": "Activité « {role} » : cumulable avec un autre créneau.",
+    "overlapOff": "Activité « {role} » : ne se cumule plus avec un autre créneau.",
+    "sector": {
+      "plain": "Activité « {role} » déplacée dans le secteur « {sector} ».",
+      "first": "Activité « {role} » déplacée dans le secteur « {sector} », en première position (1 sur {total}).",
+      "last": "Activité « {role} » déplacée dans le secteur « {sector} », en dernière position ({total} sur {total}).",
+      "middle": "Activité « {role} » déplacée dans le secteur « {sector} », en position {position} sur {total}."
+    },
+    "noSector": {
+      "plain": "Activité « {role} » déplacée dans « Autres activités », sans secteur.",
+      "first": "Activité « {role} » déplacée dans « Autres activités », sans secteur, en première position (1 sur {total}).",
+      "last": "Activité « {role} » déplacée dans « Autres activités », sans secteur, en dernière position ({total} sur {total}).",
+      "middle": "Activité « {role} » déplacée dans « Autres activités », sans secteur, en position {position} sur {total}."
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "archive": {
+    "doneWithPostes": "Secteur « {name} » archivé ; {count, plural, one {{count} activité passe} other {{count} activités passent}} dans « Autres activités »."
+  },
+  "restore": {
+    "done": "Secteur « {name} » rétabli, sans activité."
+  },
+  "intro": "Un secteur regroupe plusieurs activités, par exemple « Danse » pour « Danse enfants » et « Danse adultes ». Créez vos secteurs, puis ajoutez les activités dans chacun d'eux. La frise et le PDF les rangent par secteur. Les secteurs ne s'affichent pas sur la page d'inscription.",
+  "list": "Activités par secteur",
+  "orderHint": "Les flèches d'un secteur enregistrent l'ordre des secteurs tout de suite. Celles d'une activité la déplacent dans son secteur ; enregistrez ensuite l'ordre des activités. « Déplacer… » change le secteur d'une activité. Les secteurs ne s'affichent pas sur la page d'inscription.",
+  "noPoste": "Aucune activité pour l'instant.",
+  "addPoste": "Ajouter une activité dans « {name} »",
+  "others": "Autres activités",
+  "othersOption": "Autres activités (aucun secteur)",
+  "postes": "{count, plural, one {{count} activité} other {{count} activités}}",
+  "manage": {
+    "postes": "Gérer les activités",
+    "sectors": "Gérer les secteurs et activités"
+  },
+  "notices": {
+    "existingPostes": "Vos activités existantes restent dans « Autres activités ». Utilisez « Déplacer… » pour les ranger dans vos secteurs."
+  },
+  "option": {
+    "label": "Organiser les activités par secteurs",
+    "hint": "Un secteur regroupe plusieurs activités, par exemple « Danse » pour « Danse enfants » et « Danse adultes ». Les secteurs servent à l'organisation : ils ne s'affichent pas ailleurs, sauf si vous choisissez de regrouper les créneaux par secteur sur la page d'inscription.",
+    "groupHint": "La page d'inscription montre alors le nom de vos secteurs, en titre au-dessus de leurs activités. Désactivé, elle reste sans secteurs."
+  },
+  "filter": {
+    "caption": {
+      "others": "Secteur : Autres activités"
+    },
+    "documents": {
+      "others": "Documents limités à « Autres activités »."
+    },
+    "found": {
+      "registrations": {
+        "others": "{count, plural, =0 {Aucune inscription} one {{count} inscription} other {{count} inscriptions}} dans « Autres activités »."
+      },
+      "shifts": {
+        "others": "{count, plural, =0 {Aucun créneau} one {{count} créneau} other {{count} créneaux}} dans « Autres activités »."
+      },
+      "currentShifts": {
+        "others": "{count, plural, =0 {Aucun créneau en cours ou à venir} one {{count} créneau en cours ou à venir} other {{count} créneaux en cours ou à venir}} dans « Autres activités »."
+      }
+    }
+  }
+}

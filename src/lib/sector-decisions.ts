@@ -3,6 +3,7 @@
 
 /** Whether an event may start using sectors, or stop: decided on the server, under the event's row lock. */
 import { frenchAnswers } from "@/i18n/answers"
+import { eventKindOf } from "./event-kind"
 import { sectorsAdopted, type SectorsEventState } from "./sectors"
 
 const say = frenchAnswers("planningAnswers")
@@ -28,7 +29,7 @@ export function sectorsSwitchDecision(event: SectorsEventState, enabled: boolean
  */
 export function firstSectorDecision(event: SectorsEventState, canAdopt: boolean): { ok: true; adopt: boolean } | { ok: false; status: 403 | 409; error: string } {
   if (sectorsAdopted(event)) return { ok: true, adopt: false }
-  if (!event.sectorsEnabled) return { ok: false, status: 409, error: say("sector.notEnabled") }
+  if (!event.sectorsEnabled) return { ok: false, status: 409, error: frenchAnswers("planningAnswers", eventKindOf(event.kind))("sector.notEnabled") }
   if (!canAdopt) return { ok: false, status: 403, error: say("sector.closed") }
   return { ok: true, adopt: true }
 }

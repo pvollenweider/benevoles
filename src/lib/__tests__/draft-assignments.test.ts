@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from "vitest"
 import {
-  availabilityStamp, draftReviewState, draftShiftTerms, judgeDraftBatch, publicationRefusalText, selectionCanonical, MERGE_STAMP,
+  availabilityStamp, blockingMarker, draftReviewState, draftShiftTerms, judgeDraftBatch, publicationRefusalText, selectionCanonical, MERGE_STAMP,
   type BatchDraft, type BatchInput, type BatchPerson, type BatchShift,
 } from "../draft-assignments"
 import { availabilityAckKey, shiftInterval, type AnswerForFit } from "../availability-assist"
@@ -31,7 +31,7 @@ const draft = (id: string, s: BatchShift, p: BatchPerson, extra: Partial<BatchDr
 })
 
 const input = (drafts: BatchDraft[], shifts: BatchShift[], people: BatchPerson[], extra: Partial<BatchInput> = {}): BatchInput => ({
-  eventId: EVENT, organizationId: ORG, timeZone: TZ, availability: { timeZone: TZ, dates: DATES }, now: NOW,
+  eventId: EVENT, kind: "benevolat", organizationId: ORG, timeZone: TZ, availability: { timeZone: TZ, dates: DATES }, now: NOW,
   drafts, shifts: new Map(shifts.map((s) => [s.id, s])), people: new Map(people.map((p) => [p.id, p])),
   reserved: new Map(), limits: new Map(), ...extra,
 })
@@ -174,6 +174,15 @@ describe("judgeDraftBatch", () => {
     expect(codes(input([draft("d1", a, tagged)], [a], [tagged], { reserved }))).toEqual([])
     const assigned = shift("s2", "15:00", "16:00", { assignedOnly: true })
     expect(codes(input([draft("d2", assigned, nadia)], [assigned], [nadia]))).toEqual([])
+  })
+
+  it("names an activity, not a poste, in the problems of an « Activité » (#2049)", () => {
+    const a = shift("s1", "10:00", "11:00")
+    const said = (kind: BatchInput["kind"]) => judgeDraftBatch(input([draft("d1", a, nadia)], [a], [nadia], { kind, reserved: new Map([["Bar", ["Avancé"]]]) })).problems[0].short
+    expect(said("benevolat")).toContain("poste")
+    expect(said("activite")).toContain("L'activité «\u00a0Bar\u00a0» est réservée aux membres")
+    expect(blockingMarker("role_limit", "benevolat")).toContain("limite du poste")
+    expect(blockingMarker("role_limit", "activite")).toContain("limite de l'activité")
   })
 
   it("counts the whole batch and what is held against the limit per person of a poste (#466)", () => {

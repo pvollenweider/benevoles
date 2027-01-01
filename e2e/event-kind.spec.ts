@@ -8,8 +8,8 @@ import { createPublicEvent, publicSignUp, randomIp } from "./helpers/public-sign
 
 const NOT_FOR_AN_ACTIVITY = /bénévol|mission|(?<!\p{L})postes?(?!\p{L})|engagement|cherche (encore )?du monde/iu
 
-/** The organiser's own path: the card of the event's information page, then its confirmation. */
-async function makeActivity(browser: Browser, eventId: string) {
+/** The organiser's own path: the card of the event's information page, then its confirmation. Gives their page back. */
+async function makeActivity(browser: Browser, eventId: string): Promise<Page> {
   const page = await browser.newPage()
   await page.goto("/admin/login")
   await page.getByLabel("Email").fill(process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost")
@@ -24,7 +24,7 @@ async function makeActivity(browser: Browser, eventId: string) {
   await expect(page.getByText("Type enregistré : « Activité ».")).toBeVisible()
   // The settings only volunteering has leave the page.
   await expect(page.getByRole("checkbox", { name: "Appels aux remplaçants" })).toHaveCount(0)
-  await page.close()
+  return page
 }
 
 /** Every text shown or read aloud. */
@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => { await page.setExtraHTTPHeaders({ "x-forwar
 
 test("from the schedule to « Mes inscriptions », an activity never speaks of volunteering", async ({ page, browser }) => {
   const event = await createPublicEvent(browser, `Yoga du mardi ${Date.now()}`, [{ label: "Yoga doux", startTime: "18:00", endTime: "19:00" }, { label: "Yoga dynamique", startTime: "19:30", endTime: "20:30" }])
-  await makeActivity(browser, event.eventId)
+  await (await makeActivity(browser, event.eventId)).close()
 
   await page.goto(`/${event.slug}?org=default`)
   await expect(page.getByRole("link", { name: "Guide d'inscription" })).toBeVisible()
@@ -65,6 +65,25 @@ test("from the schedule to « Mes inscriptions », an activity never speaks of v
   await page.goto(`/my/${token}`)
   await expect(page.getByRole("heading", { name: "Avant ton activité" })).toBeVisible()
   expect(await said(page)).not.toMatch(NOT_FOR_AN_ACTIVITY)
+})
+
+test("the organiser's planning speaks of activities, and a volunteering event's of postes", async ({ browser }) => {
+  const course = await createPublicEvent(browser, `Cours ${Date.now()}`, [{ label: "Yoga doux", startTime: "18:00", endTime: "19:00" }])
+  const fair = await createPublicEvent(browser, `Kermesse ${Date.now()}`, [{ label: "Buvette", startTime: "10:00", endTime: "12:00" }])
+  const page = await makeActivity(browser, course.eventId)
+
+  await page.goto(`/admin/events/${course.eventId}/shifts`)
+  await page.getByRole("button", { name: "Gérer les activités" }).click()
+  await expect(page.getByRole("button", { name: /^Renommer l'activité/ }).first()).toBeVisible()
+  await expect(page.getByRole("button", { name: /du poste|le poste/ })).toHaveCount(0)
+  await page.goto(`/admin/events/${course.eventId}/staffing`)
+  await expect(page.getByRole("heading", { name: /^Activités sans personne/ })).toBeVisible()
+  await page.goto(`/admin/events/${course.eventId}/sector-leaders`)
+  await expect(page.getByText(/responsables d'une activité/).first()).toBeVisible()
+
+  await page.goto(`/admin/events/${fair.eventId}/shifts`)
+  await expect(page.getByRole("button", { name: "Gérer les postes" })).toBeVisible()
+  await page.close()
 })
 
 test("the same event as volunteering keeps its words", async ({ page, browser }) => {

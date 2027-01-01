@@ -1,0 +1,30 @@
+{
+  "posteGone": "Cette activité a été supprimée, ou tous ses créneaux annulés. Ses responsables ne sont pas repris si vous dupliquez l'événement ; un nouveau créneau de cette activité leur rend leur accès.",
+  "errors": {
+    "poste": "Indiquez l'activité."
+  },
+  "scope": {
+    "poste": "Une activité précise",
+    "createSector": "Pour confier tout un secteur à un responsable, créez d'abord un secteur dans « Gérer les secteurs et activités »."
+  },
+  "fromRegistered": {
+    "choose": "Choisir parmi les personnes inscrites…",
+    "hintPoste": "Remplit le nom, l'email et l'activité ci-dessous ; vous pouvez les modifier avant l'ajout."
+  },
+  "fields": {
+    "poste": "Activité"
+  },
+  "sectorArchivedHint": "Ce secteur est archivé : ses responsables ne voient plus aucune activité et ne sont pas repris si vous dupliquez l'événement. Rétablir le secteur puis y placer des activités leur rend leur accès.",
+  "postes": "Activités : {names}",
+  "noPoste": "Aucune activité dans ce secteur pour l'instant.",
+  "ofPoste": "Responsable d'activité",
+  "ofPosteName": "de l'activité {name}",
+  "title": "Responsables d'activité et de secteur",
+  "introSectors": "Une ou plusieurs personnes responsables d'une activité, ou de toutes les activités d'un secteur : elles reçoivent un lien personnel pour voir qui est inscrit (nom, email, téléphone), sans accès admin au reste de l'événement.",
+  "intro": "Une ou plusieurs personnes responsables d'une activité : elles reçoivent un lien personnel pour voir qui est inscrit (nom, email, téléphone), sans accès admin au reste de l'événement.",
+  "count": {
+    "deleted": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur une activité aux créneaux tous annulés",
+    "both": "{count} {count, plural, one {responsable} other {responsables}}, dont {deleted} sur une activité aux créneaux tous annulés et {archived} sur un secteur archivé"
+  },
+  "others": "Autres activités"
+}

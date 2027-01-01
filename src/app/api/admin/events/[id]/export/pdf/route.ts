@@ -16,8 +16,9 @@ import { sectorFilterCaption } from "@/lib/sector-filter"
 import { PRINT_BUTTON_SCRIPT_TAG } from "@/lib/inline-scripts"
 import { frenchStaffingState } from "@/lib/staffing-answer"
 import { placesInWords } from "@/lib/staffing-text"
-import { frenchSectors } from "@/lib/sectors-answer"
+import { sectorTexts } from "@/lib/sectors-answer"
 import { frenchExport as say } from "@/lib/event-export-answer"
+import { eventKindOf } from "@/lib/event-kind"
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
@@ -35,7 +36,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params
   const sector = await sectorFilterOfRequest(db, id, req)
   if (!sector) return notFoundResponse()
-  const caption = sectorFilterCaption(frenchSectors, sector.filter)
 
   const event = await db.event.findFirst({
     where: { id },
@@ -56,6 +56,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   })
 
   if (!event) return notFoundResponse()
+  const kind = eventKindOf(event.kind)
+  const caption = sectorFilterCaption(sectorTexts(kind), sector.filter)
 
   // ── Build 3 global sections ───────────────────────────────────────────────
   const dayMap = new Map<string, { date: Date; shifts: ShiftRow[] }>()
@@ -87,7 +89,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (sectorsAdopted(event)) {
     const sectorOf: Record<string, string | null> = {}
     for (const role of new Set(event.shifts.map((s) => s.roleName))) sectorOf[role] = roleSectorOf(event.shifts.filter((s) => s.roleName === role))
-    bySector = { sectors: event.sectors, sectorOf }
+    bySector = { sectors: event.sectors, sectorOf, kind }
   }
 
   let allGantts = ""

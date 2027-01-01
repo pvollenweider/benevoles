@@ -9,7 +9,7 @@ import { swapsOffConfirmText } from "@/lib/shift-swap-data"
 import { swapAckRefusal } from "@/lib/shift-swap-server"
 import { signupConflictReason } from "@/lib/signup-conflict"
 import { frenchAnswers } from "../answers"
-import { messagesFor, type Messages } from "../messages"
+import { activityChanges, messagesFor, type Messages } from "../messages"
 
 // What the routes answer organisers, the operator and the people who sign up (#1981).
 const VIEWS = ["accountAnswers", "commonAnswers", "eventAnswers", "memberAnswers", "messageAnswers", "operatorAnswers", "planningAnswers", "registrationAnswers", "settingsAnswers", "volunteerAnswers"] as const satisfies readonly (keyof Messages)[]
@@ -36,10 +36,16 @@ describe.each(VIEWS)("%s", (view) => {
   })
 
   it("holds no sentence that nothing answers", () => {
-    const readers = sources.filter((s) => s.includes(`frenchAnswers("${view}")`) || s.includes(`frenchAnswers("${view}", kind)`))
+    const readers = sources.filter((s) => s.includes(`frenchAnswers("${view}")`) || s.includes(`frenchAnswers("${view}", `))
     // A key with a value in it: say(`restore.cancelledBy.${who}`).
     const read = (s: string, key: string) => s.includes(`("${key}"`) || s.includes(`(\`${key.slice(0, key.lastIndexOf(".") + 1)}\${`)
     expect(texts.map(([key]) => key).filter((key) => !readers.some((s) => read(s, key)))).toEqual([])
+  })
+
+  it("says a sentence that an activity words differently with the event's kind", () => {
+    const own = flat(((activityChanges as Record<string, Texts>)[view]) ?? {}).map(([key]) => key)
+    const withoutKind = sources.flatMap((s) => [...s.matchAll(new RegExp(`const (\\w+) = frenchAnswers\\("${view}"\\)`, "g"))].flatMap(([, name]) => own.filter((key) => s.includes(`${name}("${key}"`))))
+    expect(withoutKind).toEqual([])
   })
 })
 

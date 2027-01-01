@@ -14,6 +14,7 @@ const shifts = [
 const bySector = {
   sectors: [{ id: "p", name: "Parking", displayOrder: 0 }, { id: "x", name: "Vide", displayOrder: 1 }],
   sectorOf: { "Bar": null, "Parking Nord": "p", "Parking Mairie": "p" } as Record<string, string | null>,
+  kind: "benevolat" as const,
 }
 
 describe("buildDayParts by sector (#1147)", () => {
@@ -28,6 +29,13 @@ describe("buildDayParts by sector (#1147)", () => {
       expect(html).not.toContain("Secteur Vide")
     }
     expect(gantt).toMatch(/<th scope="rowgroup" colspan="\d+" class="sector-cell">Secteur Parking<\/th>/)
+  })
+
+  it("names the last group « Autres activités » for an activity", () => {
+    for (const html of Object.values(buildDayParts(new Date("2026-07-10"), shifts, [], false, { ...bySector, kind: "activite" }))) {
+      expect(html).toContain(">Autres activités<")
+      expect(html).not.toContain("Autres postes")
+    }
   })
 
   it("A07: a poste moved to another sector prints in its new group", () => {

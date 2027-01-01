@@ -1,0 +1,22 @@
+{
+  "chooseSector": " Choisissez ce secteur, ou un autre nom d'activité.",
+  "fillIn": "Renseignez l'activité, la période, les jours et les heures pour voir les dates.",
+  "fields": {
+    "poste": "Activité"
+  },
+  "fixSector": "À corriger : le secteur de l'activité.",
+  "change": {
+    "unchanged": "Les dates précédentes et les créneaux annulés ne changent pas. Les personnes inscrites sont prévenues d'un changement d'horaire.",
+    "told": " {count, plural, one {{count} personne a été prévenue} other {{count} personnes ont été prévenues}} du changement d'horaire."
+  },
+  "stop": {
+    "told": " {count, plural, one {{count} personne a été prévenue} other {{count} personnes ont été prévenues}}."
+  },
+  "errors": {
+    "roleName": "Indiquez l'activité."
+  },
+  "nouns": {
+    "roleName": "l'activité"
+  },
+  "inOthers": ", dans « Autres activités »"
+}

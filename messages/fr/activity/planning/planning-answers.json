@@ -1,0 +1,23 @@
+{
+  "poste": {
+    "listChanged": "La liste des activités a changé : rechargez la page.",
+    "notFound": "Activité introuvable",
+    "noShiftThatDay": "Aucun créneau de l'activité ce jour.",
+    "nameTaken": "L'activité « {name} » existe déjà — fusionner deux activités par renommage n'est pas pris en charge."
+  },
+  "leader": {
+    "posteAlready": "Cette personne est déjà responsable de cette activité",
+    "noSectors": "Cet événement n'utilise pas de secteurs : choisissez une activité.",
+    "missing": "Indiquez l'activité ou le secteur.",
+    "posteUnknown": "Cette activité n'existe pas dans cet événement."
+  },
+  "sector": {
+    "stillUsed": "Ce secteur regroupe encore {count, plural, one {1 activité : confirmez qu''elle passe} other {{count} activités : confirmez qu''elles passent}} dans « Autres activités ».",
+    "notEnabled": "Activez d'abord « Organiser les activités par secteurs » dans les informations de l'événement.",
+    "archived": "Ce secteur est archivé : rétablissez-le avant d'y placer une activité.",
+    "nothingToGroup": "Créez d'abord un secteur dans « Gérer les activités » : il n'y a encore rien à regrouper."
+  },
+  "shift": {
+    "noPublicLink": "Cette activité est attribuée par l'organisation uniquement : elle n'a pas de lien public."
+  }
+}

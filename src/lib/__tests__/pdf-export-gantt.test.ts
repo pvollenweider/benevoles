@@ -229,6 +229,7 @@ describe("buildDayParts dense day (#1431)", () => {
         { id: "s2", name: "Accueil", displayOrder: 1, archivedAt: null },
       ],
       sectorOf: { "Relais 1": "s1", "Relais 2": "s2" },
+      kind: "benevolat" as const,
     }
     const { gantt } = buildDayParts(new Date("2026-07-04T00:00:00Z"), relayDay(), [], false, bySector)
     expect(gantt).toContain("Secteur Restauration")

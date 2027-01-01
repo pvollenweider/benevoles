@@ -8,6 +8,7 @@ import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { sectorsAdopted } from "@/lib/sectors"
+import { eventKindOf } from "@/lib/event-kind"
 
 const say = frenchAnswers("planningAnswers")
 
@@ -28,9 +29,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: say("sector.public") }, { status: 400 })
 
-  const event = await db.event.findFirst({ where: { id }, select: { id: true, sectorsEnabled: true, sectorsAdoptedAt: true, publicSectorGrouping: true } })
+  const event = await db.event.findFirst({ where: { id }, select: { id: true, kind: true, sectorsEnabled: true, sectorsAdoptedAt: true, publicSectorGrouping: true } })
   if (!event) return notFoundResponse()
-  if (!sectorsAdopted(event)) return NextResponse.json({ error: say("sector.nothingToGroup") }, { status: 409 })
+  if (!sectorsAdopted(event)) return NextResponse.json({ error: frenchAnswers("planningAnswers", eventKindOf(event.kind))("sector.nothingToGroup") }, { status: 409 })
 
   const enabled = parsed.data.enabled
   if (enabled !== event.publicSectorGrouping) {

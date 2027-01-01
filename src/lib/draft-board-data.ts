@@ -13,6 +13,7 @@ import { roleLimits } from "./role-limit"
 import { orgTimeZone } from "./time-zone"
 import { WORKLOAD_EVENT_SELECT, workloadGateOf } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
+import { eventKindOf } from "@/lib/event-kind"
 
 /**
  * Reads of the review screen « Affectations en brouillon » (#1146, lot C), server only, through the
@@ -88,7 +89,7 @@ async function loadContext(db: Db, eventId: string, scope: "event" | "all", only
   }))
   const roleRows = [...shifts.values()].filter((s) => s.status !== "cancelled")
   return {
-    eventId, organizationId: event.organizationId, timeZone: orgTimeZone(event.organization),
+    eventId, kind: eventKindOf(event.kind), organizationId: event.organizationId, timeZone: orgTimeZone(event.organization),
     availability: { timeZone: availability.timeZone, dates: availability.dates },
     gate: workloadGateOf(event), collecting: event.availabilityEnabled,
     shifts, people: boardPeople, drafts,

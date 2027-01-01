@@ -1,0 +1,17 @@
+{
+  "empty": {
+    "title": "Activités sans personne",
+    "hint": "Personne n'est inscrit sur aucun créneau de ces activités."
+  },
+  "toFill": {
+    "find": "Proposer les places<span> de {name}, {date}, {time}</span>",
+    "findSeveral": "Proposer les places de plusieurs créneaux"
+  },
+  "waitlist": {
+    "hint": "Créneaux complets avec une liste d'attente : une place de plus, ou un autre créneau à proposer."
+  },
+  "leaders": {
+    "title": "Activités sans responsable de secteur",
+    "hint": "Facultatif : un responsable reçoit les inscriptions de son activité et voit sa liste d'équipe."
+  }
+}

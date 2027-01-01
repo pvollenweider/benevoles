@@ -64,6 +64,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, réponses aux personnes qui s'inscrivent** (#1981) : le serveur et la page d'inscription disent un refus avec la même phrase du catalogue, au lieu de deux copies ; les liens de confirmation, les calendriers et l'email d'une inscription non enregistrée y prennent aussi leurs phrases, sans changement à l'écran. <!-- interne -->
 - **Catalogue de textes, règles dites aux organisateurs** (#1981) : questions et conditions d'accès, secteurs, liens de groupe, fiches de membre, suspension d'une organisation, bêta, dates et heures refusées. Ces règles sont vérifiées par le serveur seulement et ne partent plus vers le navigateur ; les phrases ne changent pas. <!-- interne -->
 - **Index de la base de données** : la fiche, l'export, la fusion et l'effacement d'un membre, ainsi que la suppression d'un créneau, ne relisent plus des tables entières (six index ajoutés). Six index en double sont retirés. <!-- interne -->
+- **Le planning d'une activité parle d'activités** (#2049) : pour un événement de type « Activité », le planning, les secteurs, les responsables, les affectations et leurs messages d'erreur disent « activité » et « personne inscrite » au lieu de « poste » et « bénévole ». Par exemple « Gérer les postes » devient « Gérer les activités ». Rien ne change pour le bénévolat.
 
 ### Corrigé
 

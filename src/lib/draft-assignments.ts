@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dayInSentence } from "@/i18n/format"
-import { frenchDrafts } from "./draft-answer"
+import { draftTexts, frenchDrafts } from "./draft-answer"
+import type { EventKind } from "./event-kind"
 import { absenceOn, judgeAvailabilityAcks, shiftInterval, type AbsenceForAck, type AckGiven, type AnswerForFit } from "./availability-assist"
 import { nextDate } from "./event-availability"
 import type { Interval } from "./interval-union"
@@ -80,7 +81,7 @@ export type DraftProblem = {
 }
 
 /** The cell's short marker of a problem: « Bloque la publication : places ». The sentence is in the summary. */
-export const blockingMarker = (code: DraftProblemCode) => frenchDrafts("blocks", { problem: frenchDrafts(`markers.${code}`) })
+export const blockingMarker = (code: DraftProblemCode, kind: EventKind) => draftTexts(kind)("blocks", { problem: draftTexts(kind)(`markers.${code}`) })
 
 /** At most this many drafts in one publication: a festival's planning, not a bulk import. */
 export const MAX_PUBLISH_DRAFTS = 500
@@ -191,6 +192,8 @@ export type BatchDraft = { id: string; shiftId: string; volunteerId: string; shi
 
 export type BatchInput = {
   eventId: string
+  /** The event's: its words in the problems said. */
+  kind: EventKind
   organizationId: string
   /** The organisation's zone: when a shift ends (« déjà terminé »). */
   timeZone: string
@@ -237,6 +240,7 @@ type PersonProblem =
 
 /** Every hard refusal of a batch, the workload protection aside. No problem: it may be published. Pure. */
 export function judgeDraftBatch(input: BatchInput): BatchVerdict {
+  const say = draftTexts(input.kind)
   const problems: DraftProblem[] = []
   const acknowledged: AckGiven[] = []
   const usableOf = new Map<string, { draftId: string; shift: BatchShift }[]>()
@@ -255,7 +259,7 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       const names = input.drafts.filter((d) => d.shiftId === shiftId).map((d) => input.people.get(d.volunteerId)).flatMap((p) => (p ? [nameOf(p)] : [])).sort((a, b) => a.localeCompare(b, "fr"))
       problems.push({
         code: "capacity", shiftId,
-        message: frenchDrafts(names.length > 0 ? "problems.capacityNamed" : "problems.capacity", { shift: shiftWords(s), capacity: s.capacity, occupied: s.occupied, added, over, names: names.join(", ") }),
+        message: say(names.length > 0 ? "problems.capacityNamed" : "problems.capacity", { shift: shiftWords(s), capacity: s.capacity, occupied: s.occupied, added, over, names: names.join(", ") }),
       })
     }
   }
@@ -264,13 +268,13 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
     const person = input.people.get(volunteerId)
     if (!person || !person.active || person.erasedAt || person.mergedIntoId || person.organizationId !== input.organizationId) {
       const name = person ? nameOf(person) : ""
-      problems.push({ code: "person_gone", volunteerId, message: name ? frenchDrafts("problems.person_gone.named", { name }) : frenchDrafts("problems.person_gone.unnamed"), short: frenchDrafts("problems.person_gone.short") })
+      problems.push({ code: "person_gone", volunteerId, message: name ? say("problems.person_gone.named", { name }) : say("problems.person_gone.unnamed"), short: say("problems.person_gone.short") })
       continue
     }
     /** The problem with the person's name, and without it. */
     const said = (problem: PersonProblem, values: Record<string, string | number> = {}) => ({
-      message: frenchDrafts(`problems.${problem}.named`, { name: nameOf(person), ...values }),
-      short: capFirst(frenchDrafts(`problems.${problem}.short`, values)),
+      message: say(`problems.${problem}.named`, { name: nameOf(person), ...values }),
+      short: capFirst(say(`problems.${problem}.short`, values)),
     })
     const live = person.held.filter((h) => LIVE.has(h.status))
     const committed = live.filter((h) => COMMITTED.has(h.status) && h.shift.status !== "cancelled")
@@ -319,7 +323,7 @@ export function judgeDraftBatch(input: BatchInput): BatchVerdict {
       }
       const required = input.reserved.get(shift.roleName)
       if (required && !memberMayTake(person.tags, required)) {
-        problems.push({ ...at, code: "reserved", ...said("reserved_tags", { role: shift.roleName, tags: required.map((tag) => frenchDrafts("tag", { tag })).reduce((first, second) => frenchDrafts("tagOr", { first, second })) }) })
+        problems.push({ ...at, code: "reserved", ...said("reserved_tags", { role: shift.roleName, tags: required.map((tag) => say("tag", { tag })).reduce((first, second) => say("tagOr", { first, second })) }) })
         continue
       }
       const condition = input.answerConditions?.get(shift.roleName)

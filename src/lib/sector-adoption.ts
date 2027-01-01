@@ -3,6 +3,7 @@
 
 import { sectorsSwitchDecision, firstSectorDecision } from "@/lib/sector-decisions"
 import { frenchAnswers } from "@/i18n/answers"
+import { eventKindOf, type EventKind } from "./event-kind"
 import { canAdoptBeta } from "@/lib/beta-access"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import {
@@ -13,10 +14,12 @@ import { eventPostes, posteKey } from "@/lib/poste-suggestions"
 import { ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { recomputeSwapsIn } from "@/lib/shift-swap-server"
 import { SYSTEM_ACTOR, type LogActor } from "@/lib/event-log"
-import { frenchShiftFields } from "@/lib/shift-problem-answer"
+import { shiftFieldTexts } from "@/lib/shift-problem-answer"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("planningAnswers")
+/** The answers that name what the event calls its postes (#2049). */
+const inWordsOf = (event: { kind: string }) => frenchAnswers("planningAnswers", eventKindOf(event.kind))
 
 /**
  * Writes of the sectors (#1147), server only. Every change of the event's sector mode goes through
@@ -36,13 +39,13 @@ const say = frenchAnswers("planningAnswers")
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = any
 
-type LockedEvent = SectorsEventState & { id: string }
+type LockedEvent = SectorsEventState & { id: string; kind: string }
 
 export type SectorResult<T> = { ok: true; value: T } | { ok: false; status: 400 | 403 | 404 | 409; error: string; /** The field the refusal is about. */ field?: "name" }
 
 /** Locks the event's row for the rest of the transaction and reads its sector mode; null when not this organisation's. */
 export async function lockEventSectors(tx: Tx, eventId: string, organizationId: string): Promise<LockedEvent | null> {
-  const rows: LockedEvent[] = await tx.$queryRaw`SELECT "id", "sectorsEnabled", "sectorsAdoptedAt" FROM "Event" WHERE "id" = ${eventId} AND "organizationId" = ${organizationId} FOR UPDATE`
+  const rows: LockedEvent[] = await tx.$queryRaw`SELECT "id", "kind", "sectorsEnabled", "sectorsAdoptedAt" FROM "Event" WHERE "id" = ${eventId} AND "organizationId" = ${organizationId} FOR UPDATE`
   return rows[0] ?? null
 }
 
@@ -146,7 +149,7 @@ export async function updateSectorInTx(
   if (patch.archived === true && !locked.archivedAt) {
     const live: { roleName: string }[] = await tx.shift.findMany({ where: { eventId, sectorId, status: { not: "cancelled" } }, select: { roleName: true }, distinct: ["roleName"] })
     if (live.length > 0 && !patch.detachPostes) {
-      return { ok: false, status: 409, error: say("sector.stillUsed", { count: live.length }), postes: live.length }
+      return { ok: false, status: 409, error: inWordsOf(event)("sector.stillUsed", { count: live.length }), postes: live.length }
     }
     const moved: { id: string }[] = await tx.shift.findMany({ where: { eventId, sectorId }, select: { id: true } })
     await tx.shift.updateMany({ where: { eventId, sectorId }, data: { sectorId: null } })
@@ -166,7 +169,7 @@ export async function updateSectorInTx(
   }
 
   if (patch.name !== undefined && patch.name !== locked.name) {
-    if (locked.archivedAt) return { ok: false, status: 409, error: say("sector.archived") }
+    if (locked.archivedAt) return { ok: false, status: 409, error: inWordsOf(event)("sector.archived") }
     if (sectorNameTaken(all, patch.name, sectorId)) return { ok: false, status: 409, error: say("sector.nameTaken"), field: "name" }
     const sector = await tx.sector.update({ where: { id: sectorId }, data: { name: patch.name }, select })
     return { ok: true, value: { sector, change: { kind: "renamed", from: locked.name, to: sector.name } } }
@@ -226,15 +229,15 @@ export async function assignPosteSector(tx: Tx, organizationId: string, eventId:
  * the same time either runs first (refused here) or waits and detaches them. Used to move a poste
  * and to create a new poste in a sector with its first shift (POST /api/admin/shifts).
  */
-export async function lockPosteDestination(tx: Tx, organizationId: string, eventId: string, sectorId: string | null): Promise<SectorResult<{ name: string | null }>> {
+export async function lockPosteDestination(tx: Tx, organizationId: string, eventId: string, sectorId: string | null): Promise<SectorResult<{ name: string | null; kind: EventKind }>> {
   const event = await lockEventSectors(tx, eventId, organizationId)
   if (!event) return { ok: false, status: 404, error: common("notFound") }
   if (!event.sectorsAdoptedAt) return { ok: false, status: 409, error: say("sector.none") }
-  if (sectorId === null) return { ok: true, value: { name: null } }
+  if (sectorId === null) return { ok: true, value: { name: null, kind: eventKindOf(event.kind) } }
   const sector = await lockSector(tx, eventId, sectorId)
   if (!sector) return { ok: false, status: 404, error: say("sector.notFound") }
-  if (sector.archivedAt) return { ok: false, status: 409, error: say("sector.archived") }
-  return { ok: true, value: { name: sector.name } }
+  if (sector.archivedAt) return { ok: false, status: 409, error: inWordsOf(event)("sector.archived") }
+  return { ok: true, value: { name: sector.name, kind: eventKindOf(event.kind) } }
 }
 
 export type NewShiftsSector = {
@@ -262,7 +265,7 @@ export async function newShiftsSector(tx: Tx, organizationId: string, eventId: s
   const decision = newShiftSectorDecision(existing === undefined ? undefined : posteSectorOf(live, existing), requested)
   if (!decision.ok) {
     const other = decision.posteSectorId ? await tx.sector.findFirst({ where: { id: decision.posteSectorId, eventId }, select: { name: true } }) : null
-    return { ok: false, status: 409, error: posteSectorConflictError(frenchShiftFields, existing!, other?.name ?? null) }
+    return { ok: false, status: 409, error: posteSectorConflictError(shiftFieldTexts(target.value.kind), existing!, other?.name ?? null) }
   }
   const poste = roleSettingsOf(live, roleName)
   const sectorId = poste ? poste.sectorId : decision.sectorId
