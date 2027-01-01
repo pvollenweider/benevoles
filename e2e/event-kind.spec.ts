@@ -85,7 +85,8 @@ test("the organiser's planning speaks of activities, and a volunteering event's 
   await expect(page.getByLabel("Filtrer par activité")).toBeVisible()
   await page.goto(`/admin/events/${course.eventId}/message`)
   await expect(page.getByRole("radio", { name: "Toutes les personnes inscrites" })).toBeVisible()
-  await expect(page.getByText(/bénévole/)).toHaveCount(0)
+  // The help link carries the name of its guide.
+  await expect(page.getByRole("main").getByText(/bénévole/).filter({ hasNotText: "Aide :" })).toHaveCount(0)
 
   await page.goto(`/admin/events/${fair.eventId}/shifts`)
   await expect(page.getByRole("button", { name: "Gérer les postes" })).toBeVisible()
