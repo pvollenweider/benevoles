@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { pageLanguageHeader } from "@/i18n/language-choice"
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useTranslations } from "next-intl"
@@ -62,7 +63,7 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
       const org = new URLSearchParams(window.location.search).get("org")
       const res = await fetch(`/api/public/registrations/link${org ? `?org=${encodeURIComponent(org)}` : ""}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...pageLanguageHeader() },
         body: JSON.stringify({ email: email.trim() }),
       })
       const data = await res.json().catch(() => null)

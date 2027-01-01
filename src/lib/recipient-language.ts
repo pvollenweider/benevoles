@@ -3,23 +3,25 @@
 
 import { currentLocale, isFrench } from "@/i18n/current"
 import { DEFAULT_LOCALE, isLocale, resolveLocale, type AppLocale } from "@/i18n/locales"
-import { offeredLanguages } from "@/i18n/offered-languages"
+import { associationLanguages, offeredLanguages } from "@/i18n/offered-languages"
 import { prisma } from "@/lib/prisma"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
 
 type Db = Pick<typeof prisma, "adminUser" | "volunteer">
+/** What the association offers; nothing when it has French only. */
+type Association = { languages: readonly string[]; defaultLanguage?: string | null } | undefined
 type Recipient = { locale?: string; volunteerId?: string | null; organizationId?: string | null; recipient: { email?: string | null } }
 
 /**
  * The language of an email (#1981): the one its sender asks for (the answer to what the person just
  * did on a page), else the one the recipient keeps, in their account for an organiser, from their
- * sign-up for a volunteer. Always French when the association offers no other language any more, or
- * when nothing is known of the recipient.
+ * sign-up or their personal page for a volunteer, else the association's default. Always French when
+ * the association offers no other language any more.
  */
-export async function recipientLanguage(email: Recipient, offered: readonly string[], db: Db = prisma): Promise<AppLocale> {
+export async function recipientLanguage(email: Recipient, association: Association, db: Db = prisma): Promise<AppLocale> {
   if (isLocale(email.locale)) return email.locale
-  if (offered.length === 0 || !email.organizationId) return DEFAULT_LOCALE
-  return resolveLocale(offered, { chosen: await keptLanguage(email, email.organizationId, db) })
+  if (!association?.languages.length || !email.organizationId) return DEFAULT_LOCALE
+  return resolveLocale(association.languages, { chosen: await keptLanguage(email, email.organizationId, db), fallback: association.defaultLanguage })
 }
 
 async function keptLanguage(email: Recipient, organizationId: string, db: Db): Promise<string | null> {
@@ -34,7 +36,7 @@ async function keptLanguage(email: Recipient, organizationId: string, db: Db): P
 
 /** The same for an email shown to the organiser before it goes: in its recipient's language. */
 export const previewLanguage = (email: Recipient): Promise<AppLocale> =>
-  recipientLanguage(email, email.organizationId ? offeredLanguages({ id: email.organizationId }) : [])
+  recipientLanguage(email, email.organizationId ? associationLanguages({ id: email.organizationId }) : undefined)
 
 /**
  * The language to keep with a volunteer who signs up now, for their next emails; nothing to change

@@ -6,18 +6,20 @@
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { ENGLISH } from "@/i18n/locales"
+import { DEFAULT_LOCALE, ENGLISH } from "@/i18n/locales"
+import { LANGUAGE_NAMES } from "@/i18n/language-choice"
 import { announce } from "@/lib/announce"
 
 /**
  * « Proposer aussi l'anglais » (#1981, beta), Paramètres (owners): the languages an association offers
- * besides French. Saved with its button, like the other options of the page. Shown while the
+ * besides French, and the one shown to who reads none of them. Saved with its button, like the other options of the page. Shown while the
  * organisation can adopt the capability, or while it offers a language.
  */
-export default function OrgLanguagesForm({ initialLanguages }: { initialLanguages: string[] }) {
+export default function OrgLanguagesForm({ initialLanguages, initialDefault = null }: { initialLanguages: string[]; initialDefault?: string | null }) {
   const t = useTranslations("orgSettings")
   const router = useRouter()
   const [value, setValue] = useState(initialLanguages.includes(ENGLISH))
+  const [first, setFirst] = useState(initialDefault ?? DEFAULT_LOCALE)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
@@ -31,7 +33,7 @@ export default function OrgLanguagesForm({ initialLanguages }: { initialLanguage
       const res = await fetch("/api/admin/settings/organization", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ languages: value ? [ENGLISH] : [] }),
+        body: JSON.stringify({ languages: value ? [ENGLISH] : [], defaultLanguage: value ? first : DEFAULT_LOCALE }),
       })
       if (res.ok) {
         announce(setStatus, t("saved"))
@@ -67,6 +69,21 @@ export default function OrgLanguagesForm({ initialLanguages }: { initialLanguage
           <span id="org-languages-hint" className="block text-xs text-gray-600">{t("languages.hint")}</span>
         </span>
       </label>
+      {value && (
+        <div>
+          <label htmlFor="org-default-language" className="block text-sm font-medium text-gray-700 mb-1">{t("languages.default.label")}</label>
+          <select
+            id="org-default-language"
+            value={first}
+            aria-describedby="org-default-language-hint"
+            onChange={(e) => { setFirst(e.target.value); setStatus(""); setError("") }}
+            className="w-full border border-gray-500 rounded-xl px-3 py-2 min-h-11 text-sm bg-white text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            {[DEFAULT_LOCALE, ENGLISH].map((language) => <option key={language} value={language} lang={language}>{LANGUAGE_NAMES[language]}</option>)}
+          </select>
+          <p id="org-default-language-hint" className="mt-1 text-xs text-gray-600">{t("languages.default.hint")}</p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"

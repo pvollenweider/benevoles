@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { pageLanguageHeader } from "@/i18n/language-choice"
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { RegistrantWordProvider } from "@/components/public/RegistrantWordContext"
 import { registrantWordOf } from "@/lib/registrant-word"
@@ -893,7 +894,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
     try {
       res = await fetch("/api/public/registrations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...pageLanguageHeader() },
         body: JSON.stringify({
           eventId: event!.id,
           shiftIds: Array.from(selectedShifts).filter((id) => !myShiftIds.has(id)),

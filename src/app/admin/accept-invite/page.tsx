@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useEffectEvent, useId, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -17,6 +17,7 @@ const buttonLink = "inline-block bg-blue-600 text-white px-4 py-2 rounded-xl tex
 function AcceptInviteForm() {
   const t = useTranslations("signIn")
   const id = useId()
+  const locale = useLocale()
   const searchParams = useSearchParams()
   const token = searchParams.get("token") ?? ""
   const passwordRef = useRef<HTMLInputElement>(null)
@@ -25,12 +26,12 @@ function AcceptInviteForm() {
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [done, setDone] = useState(false)
-  const [tokenError, setTokenError] = useState<string | null>(null)
+  const [tokenError, setTokenError] = useState<{ text: string; locale: string } | null>(null)
   const [checking, setChecking] = useState(() => !!token)
   const { submit, busy, error, fail, isInvalid, quiet, alertShown } = useSubmit()
 
   // Read by the check below, which the texts must not start again.
-  const expiredText = useEffectEvent(() => t("invite.expired"))
+  const refusedText = useEffectEvent((said: unknown) => ({ text: typeof said === "string" ? said : t("invite.expired"), locale }))
 
   useEffect(() => { if (done) doneRef.current?.focus() }, [done])
 
@@ -42,7 +43,7 @@ function AcceptInviteForm() {
       .then((data) => {
         if (cancelled) return
         if (data?.valid !== true) {
-          setTokenError(typeof data?.error === "string" ? data.error : expiredText())
+          setTokenError(refusedText(data?.error))
         }
       })
       .catch(() => {
@@ -76,7 +77,7 @@ function AcceptInviteForm() {
     return (
       <div className="text-center space-y-4 py-8" role="alert">
         <h2 className="font-semibold text-gray-900">{t("invite.invalid")}</h2>
-        <p className="text-sm text-gray-600">{tokenError}</p>
+        <p className="text-sm text-gray-600">{tokenError.locale === locale ? tokenError.text : t("invite.expired")}</p>
         <Link href="/admin/login" className={buttonLink}>{t("login.submit")}</Link>
       </div>
     )

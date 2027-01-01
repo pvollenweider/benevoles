@@ -80,6 +80,7 @@ describe("duplicatePlan", () => {
     expect(fromAuto.event.publicShiftView).toBe("frise")
     const withoutSettings = duplicatePlan({ ...source, publicShiftView: "liste" }, { copy: { settings: false } })
     expect(withoutSettings.event.publicShiftView).toBe("auto")
+    expect([true, false].map((settings) => duplicatePlan({ ...source, language: "en" }, { copy: { settings } }).event.language)).toEqual(["en", null])
     const olderSource = duplicatePlan(source, { copy: { settings: true } })
     expect(olderSource.event.publicShiftView).toBe("auto")
   })

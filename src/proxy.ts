@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { LANGUAGES_HEADER, LANGUAGE_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
+import { LANGUAGES_HEADER, LANGUAGE_HEADER, LANGUAGE_OFFER_HEADER, LOCALE_COOKIE, PAGE_LANGUAGE_HEADER } from "@/i18n/locales"
+import { linkLanguage } from "@/lib/link-language"
 import { englishSiteOpen } from "@/i18n/english-site"
 import { pageLanguages } from "@/i18n/page-languages"
 import { isEnglishSitePath } from "@/i18n/site-paths"
@@ -87,7 +88,7 @@ function ressourceExists(slug: string): boolean {
 
 // Proxy file convention (Next.js 16, formerly `middleware`): a first filter on pages from the JWT
 // alone and the organization header; the authoritative checks stay server-side (auth-guard.ts).
-function handle(req: NextAuthRequest): Response {
+async function handle(req: NextAuthRequest): Promise<Response> {
   const { pathname } = req.nextUrl
 
   // --- Bare domain to the www site (#759): one address per page for search engines. 308 keeps
@@ -113,17 +114,23 @@ function handle(req: NextAuthRequest): Response {
   requestHeaders.delete(REQUEST_PATH_HEADER)
   // The language of the page or the route, for everything the request writes (#1981), and those its
   // association offers; never the client's values.
-  const { language, languages } = pageLanguages({
+  const chosen = req.cookies.get(LOCALE_COOKIE)?.value
+  const orgSlug = requestHeaders.get(ORG_HEADER)
+  const { language, languages, offer } = pageLanguages({
     pathname,
-    orgSlug: requestHeaders.get(ORG_HEADER),
+    orgSlug,
     user: req.auth?.user,
-    chosen: req.cookies.get(LOCALE_COOKIE)?.value,
+    chosen,
+    known: chosen ? null : await linkLanguage(pathname, orgSlug, req),
+    page: req.headers.get(PAGE_LANGUAGE_HEADER),
     acceptLanguage: req.headers.get("accept-language"),
     asked: req.nextUrl.searchParams.get("lang"),
     framed: isEmbedMode(req.nextUrl.searchParams.getAll(EMBED_PARAM)),
   })
   requestHeaders.set(LANGUAGES_HEADER, languages.join(","))
   requestHeaders.set(LANGUAGE_HEADER, language)
+  requestHeaders.delete(LANGUAGE_OFFER_HEADER)
+  if (offer) requestHeaders.set(LANGUAGE_OFFER_HEADER, "1")
 
   // --- Script and framing policy (src/lib/security-headers.ts): a fresh nonce per request, on the
   // forwarded request too, where Next.js reads it for its own scripts (any client value replaced). ---

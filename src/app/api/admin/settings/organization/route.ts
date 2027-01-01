@@ -22,7 +22,7 @@ import { Prisma } from "@/generated/prisma/client"
 import { tooLong } from "@/lib/text-limit-answer"
 import { MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
-import { OFFERED_LANGUAGES } from "@/i18n/locales"
+import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
 import { loadOfferedLanguages } from "@/lib/offered-languages-data"
 import { reportError } from "@/lib/report-error"
 import { EVENT_KINDS, REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
@@ -46,7 +46,7 @@ export async function PATCH(req: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: common("noChange") }, { status: 400 })
   }
-  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; eventKindDefault?: EventKind; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; languages?: string[]; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
+  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; eventKindDefault?: EventKind; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; languages?: string[]; defaultLanguage?: string | null; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
   let oldSlug: string | null = null
 
   if (typeof body.name === "string") {
@@ -164,6 +164,15 @@ export async function PATCH(req: Request) {
     updates.languages = languages
   }
 
+  // The language for who reads none of those offered (#1981): one of the languages offered after this
+  // save. French is stored as null, and an association back to French only has no default left.
+  if (body.defaultLanguage !== undefined || updates.languages?.length === 0) {
+    const offered = updates.languages ?? (await prisma.organization.findUnique({ where: { id: organizationId }, select: { languages: true } }))?.languages ?? []
+    const wanted = body.defaultLanguage ?? DEFAULT_LOCALE
+    if (wanted !== DEFAULT_LOCALE && !offered.includes(wanted)) return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
+    updates.defaultLanguage = wanted === DEFAULT_LOCALE ? null : wanted
+  }
+
   // Workload protection for the next new events (#1171, beta): `{ enabled, values }` copied to each
   // new event, every value required; null removes it. Setting one needs the capability open for the
   // organisation (and shipped); removing it is always possible. No existing event changes.
@@ -258,7 +267,7 @@ export async function PATCH(req: Request) {
   if (!saved) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })
   const { org, before } = saved
   // The pages change language at once on this server, without waiting for the list's next reading.
-  if (updates.languages || updates.slug) await loadOfferedLanguages().catch(reportError("offered-languages"))
+  if (updates.languages || updates.defaultLanguage !== undefined || updates.slug) await loadOfferedLanguages().catch(reportError("offered-languages"))
 
   // Who changed what (S-1): with several owners, the slug, the time zone or the charter must not
   // change without a trace. Only the fields this save touched are compared.

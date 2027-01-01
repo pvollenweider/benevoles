@@ -128,6 +128,73 @@ test.describe("a browser set to another language", () => {
   })
 })
 
+test.describe("a browser set to French", () => {
+  test.use({ locale: "fr-CH" })
+
+  test("reads an event fixed in English, then its own page, and chooses French for the emails too", async ({ page, browser }) => {
+    test.setTimeout(120_000)
+    const owner = await ownerPage(browser)
+    const fix = (language: string | null) => owner.request.patch(`/api/admin/events/${event.eventId}`, { data: { language } })
+    expect((await fix("en")).ok()).toBeTruthy()
+    try {
+      await owner.goto(`/admin/events/${event.eventId}/edit`)
+      await expect(owner.getByRole("combobox", { name: "Langue affichée d'abord" })).toHaveValue("en")
+      expect.soft(await seriousViolations(owner), "event information page").toEqual([])
+
+      await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() })
+      await page.goto(`${ORGANISATION}/${event.slug}`)
+      await expect(page.locator("html")).toHaveAttribute("lang", "en")
+      await expect(page.getByRole("navigation", { name: "Langue / Language" })).toBeVisible()
+      await waitForHydration(page.locator("[data-shift-id]").first())
+      await page.locator("[data-shift-id]").first().click()
+      await page.getByRole("button", { name: /^Continue/ }).filter({ visible: true }).first().click()
+      const email = `e2e-fixed-${Date.now()}@example.org`
+      await page.getByLabel(/^First name/).fill("Alice")
+      await page.getByLabel(/^Last name/).fill("Martin")
+      await page.getByLabel(/^Email/).fill(email)
+      await page.getByRole("checkbox", { name: /volunteer agreement/ }).check()
+      await page.getByRole("checkbox", { name: /use my data/ }).check()
+      const anonymous = page.getByRole("radio", { name: "Anonymous volunteer" })
+      if (await anonymous.count()) await anonymous.check()
+      await page.getByRole("button", { name: "Confirm my sign-up" }).click()
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign-up request received")
+
+      // The email and the page it leads to are in the language of the sign-up, not of the browser.
+      const text = await getMessageText((await waitForMessage(`to:"${email}"`)).ID)
+      expect(text.replace(/https?:\S+/g, "")).not.toMatch(/inscription|créneau|bénévole|Bonjour/)
+      const link = /\/(?:my|mes-inscriptions)\/[A-Za-z0-9_-]+/.exec(text)?.[0]
+      expect(link).toBeTruthy()
+      await page.goto(`${ORGANISATION}${link}`)
+      await expect(page.locator("html")).toHaveAttribute("lang", "en")
+      const kept = page.waitForResponse((r) => r.url().endsWith("/language") && r.request().method() === "PUT")
+      await page.getByRole("button", { name: "Français" }).first().click()
+      expect((await kept).status()).toBe(200)
+      await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+      // On another device, with nothing chosen there: the language kept for the person.
+      const other = await (await browser.newContext({ locale: "en-GB" })).newPage()
+      await other.goto(`${ORGANISATION}${link}`)
+      await expect(other.locator("html")).toHaveAttribute("lang", "fr")
+      await other.close()
+    } finally {
+      expect((await fix(null)).ok()).toBeTruthy()
+      await owner.close()
+    }
+  })
+
+  for (const path of ["/admin/login", "/admin/forgot-password", "/admin/reset-password", "/admin/accept-invite"]) {
+    test(`changes language on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.goto(path)
+      await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+      await page.getByRole("button", { name: "English" }).click()
+      await expect(page.locator("html")).toHaveAttribute("lang", "en")
+      await expect(page.getByRole("button", { name: "Français" })).toBeFocused()
+      expect.soft(await seriousViolations(page), path).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    })
+  }
+})
+
 test("an organiser chooses English in their account, and goes back", async ({ browser }) => {
   test.setTimeout(90_000)
   const page = await ownerPage(browser)

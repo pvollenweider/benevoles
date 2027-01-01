@@ -47,6 +47,9 @@ model Organization {
   // The languages its pages and emails offer besides French (#1981, beta capability « languages »,
   // src/i18n/locales.ts OFFERED_LANGUAGES). Empty = French only, the default.
   languages                  String[]  @default([])
+  // The language for who reads none of those offered, and for emails to people whose language is
+  // unknown (#1981). Null = French. Ignored once the association no longer offers it.
+  defaultLanguage            String?
   publicTitle                String? // headline of the public events page; null = "Bénévoles"
   // IANA time zone of the organization's events (#344): shift times are local wall-clock times in
   // this zone (reminders, emails, event log, PDF export). null = deployment default (APP_TIME_ZONE).
@@ -211,6 +214,9 @@ model Event {
   // What the event is (#2049, src/lib/event-kind.ts): « benevolat » (default, every existing event)
   // or « activite » (a course, a workshop), whose pages and emails use other words.
   kind                      String    @default("benevolat")
+  // The language of its public page (#1981): « fr », « en », or null for the reader's browser. The
+  // person's own choice always comes first; ignored while the association does not offer it.
+  language                  String?
   // Accent colour of the public page (#300, part 1): a key of the curated palette
   // (src/lib/event-accent.ts), never a free value, so the header stays readable.
   accentColorKey            String?

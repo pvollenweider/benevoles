@@ -22,6 +22,7 @@ export const LOGGED_ORGANIZATION_SETTINGS = {
   sectorsDefault: true,
   shiftSwapsDefault: true,
   languages: true,
+  defaultLanguage: true,
   volunteerHourRateCents: true,
   volunteerHourRateCurrency: true,
   workloadPolicyDefault: true,

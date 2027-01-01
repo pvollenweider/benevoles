@@ -17,6 +17,8 @@ import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { reportError } from "@/lib/report-error"
 import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
+import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
+import { loadOfferedLanguages } from "@/lib/offered-languages-data"
 import { titlesMatch } from "@/lib/confirm-title"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
 import { z } from "zod"
@@ -46,6 +48,8 @@ const schema = z.object({
   title: cappedText(EVENT_TITLE_MAX, "title").min(1).optional(),
   /** « Bénévolat » or « Activité » (#2049): what only volunteering has is hidden, never erased. Logged. */
   kind: z.enum(EVENT_KINDS).optional(),
+  /** The language of its public page (#1981), null for the reader's browser; only one the association offers. Logged. */
+  language: z.enum([DEFAULT_LOCALE, ...OFFERED_LANGUAGES]).nullable().optional(),
   description: cappedText(MARKDOWN_TEXT_MAX, "description").optional().nullable(),
   location: cappedText(EVENT_LOCATION_MAX, "location").optional().nullable(),
   startDate: civilDateSchema.optional(),
@@ -125,11 +129,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const owned = await db.event.findFirst({
     where: { id },
-    select: { id: true, title: true, kind: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, teamNotesEnabled: true, replacementCallsEnabled: true, organization: { select: { timeZone: true, publicationApprovedAt: true } } },
+    select: { id: true, title: true, kind: true, language: true, publicStatus: true, isListed: true, startDate: true, endDate: true, publicInstructions: true, remindersEnabled: true, requirePhone: true, requireEmailConfirmation: true, shiftRosterEnabled: true, publicShiftView: true, overlapsAllowed: true, cancelDeadlineDays: true, cancelDeadlineHours: true, registrationsOpen: true, registrationOpensAt: true, registrationClosesAt: true, openWeeksAhead: true, seriesReminderDefault: true, minimumAlertDays: true, teamNotesEnabled: true, replacementCallsEnabled: true, organization: { select: { timeZone: true, publicationApprovedAt: true, languages: true } } },
   })
   if (!owned) return notFoundResponse()
 
   const data = parsed.data
+  if (data.language && data.language !== DEFAULT_LOCALE && !owned.organization.languages.includes(data.language)) {
+    return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
+  }
   // Whatever the interface (edit form, publish toggle, review page, direct call): no
   // publication without a live shift.
   if (isPublishing(owned.publicStatus, data.publicStatus)) {
@@ -187,11 +194,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         })
         : await db.event.update({ where: { id }, data: updateData })
 
+    // The page changes language at once on this server, without waiting for the list's next reading.
+    if (data.language !== undefined) await loadOfferedLanguages().catch(reportError("offered-languages"))
+
     const { organization: _ownedOrg, ...ownedFields } = owned
     void _ownedOrg
     const eventChanges = diffFields(ownedFields, event, [
       "title",
       "kind",
+      "language",
       "publicStatus",
       "startDate",
       "endDate",

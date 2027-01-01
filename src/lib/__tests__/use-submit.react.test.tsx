@@ -7,6 +7,8 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react"
 import { render, renderHook } from "@/i18n/testing-render"
 import { useRef, useState } from "react"
 import { errorOf, requestJson, useSubmit } from "../use-submit"
+import { NextIntlClientProvider } from "next-intl"
+import { messagesFor } from "@/i18n/messages"
 import { textsOf } from "@/i18n/testing"
 import FormStatus from "@/components/FormStatus"
 
@@ -283,5 +285,19 @@ describe("requestJson network message (#1805)", () => {
     const outcome = await requestJson(t, () => Promise.reject(new TypeError("Failed to fetch")), "Impossible de supprimer.", "connection")
     expect(outcome).toEqual({ ok: false, error: t("connection"), status: null })
     expect(t("connection")).not.toMatch(/enregistrer/i)
+  })
+})
+
+describe("useSubmit when the page changes language (#1981)", () => {
+  it("drops what was said in the other language, and keeps what was typed", () => {
+    const page = (locale: "fr" | "en") => <NextIntlClientProvider locale={locale} messages={messagesFor(locale)} timeZone="UTC"><Harness /></NextIntlClientProvider>
+    const { rerender } = render(page("fr"))
+    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "A" } })
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }))
+    expectOneError()
+    rerender(page("en"))
+    expect(document.body.textContent).not.toContain(FIELD_MESSAGE)
+    expect(screen.getByLabelText("Nom")).not.toHaveAttribute("aria-invalid")
+    expect(screen.getByLabelText("Nom")).toHaveValue("A")
   })
 })

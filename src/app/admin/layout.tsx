@@ -8,10 +8,12 @@ import { resolveSuperAdminOrg } from "@/lib/auth-guard"
 import AdminNav from "@/components/admin/AdminNav"
 import LanguageCatchUp from "@/components/admin/LanguageCatchUp"
 import { currentLocale } from "@/i18n/current"
+import { LOCALE_COOKIE } from "@/i18n/locales"
 import { organiserLanguage } from "@/i18n/page-languages"
 import ViewTexts from "@/i18n/ViewTexts"
+import LanguageSwitch from "@/components/LanguageSwitch"
 import SkipLink, { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { REQUEST_PATH_HEADER } from "@/lib/admin-next"
 import { isFrontDeskRole } from "@/lib/permissions"
@@ -24,7 +26,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Signed out, or a super admin still to give the second factor (pentest F6): no navigation, the
   // page is the login or the two-factor step (the proxy sends every other admin page there).
   if (!session || session.secondFactor?.pending) {
-    return <ViewTexts>{children}</ViewTexts>
+    const changed = (await getTranslations("footer"))("languageChanged")
+    // The language link of the pages opened signed out (#1981); the page below fills the rest of the screen.
+    return (
+      <ViewTexts>
+        <div className="flex flex-1 flex-col bg-gray-50 has-[button[lang]]:[&_main]:min-h-[calc(100vh-3.5rem)]">
+          <LanguageSwitch changed={changed} className="justify-end px-4 pt-4 text-sm text-gray-700" />
+          {children}
+        </div>
+      </ViewTexts>
+    )
   }
 
   // Front desk (#1142): an account limited to one event is no administrator of the organisation.
@@ -57,7 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // The super admin's menu says how many spaces wait for a validation (#810), here as elsewhere.
   const pendingSpaces = session.user?.role === "super_admin" ? await prisma.organization.count({ where: PENDING_ORG_WHERE }) : 0
 
-  const otherLanguage = session.user && organiserLanguage(session.user, (await headers()).get("accept-language")) !== currentLocale()
+  const otherLanguage = session.user && organiserLanguage(session.user, (await headers()).get("accept-language"), (await cookies()).get(LOCALE_COOKIE)?.value) !== currentLocale()
 
   // Printed admin pages (the certificate, #965) hold only their content: no navigation, banner or
   // grey page background on paper.

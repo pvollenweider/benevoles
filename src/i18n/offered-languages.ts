@@ -7,16 +7,14 @@
  * it starts and refreshes it in the background (src/lib/offered-languages-data.ts). An association
  * that is not in the list has its pages in French, which is also what happens if the list is missing.
  */
-export type OrganisationLanguages = { id: string; slug: string; languages: string[] }
-type Held = { bySlug: Map<string, string[]>; byId: Map<string, string[]>; refresh?: () => void }
+export type OrganisationLanguages = { id: string; slug: string; languages: string[]; defaultLanguage?: string | null; /** The events with a fixed language. */ events?: { slug: string; language: string | null }[] }
+type Held = { rows: readonly OrganisationLanguages[]; refresh?: () => void }
 
 const holder = globalThis as { __offeredLanguages?: Held }
-const held = (): Held => (holder.__offeredLanguages ??= { bySlug: new Map(), byId: new Map() })
+const held = (): Held => (holder.__offeredLanguages ??= { rows: [] })
 
 export function keepOfferedLanguages(rows: readonly OrganisationLanguages[]): void {
-  const list = held()
-  list.bySlug = new Map(rows.map((r) => [r.slug, r.languages]))
-  list.byId = new Map(rows.map((r) => [r.id, r.languages]))
+  held().rows = rows
 }
 
 /** `refresh` is called at each look-up and decides itself whether the list is old enough. */
@@ -28,12 +26,20 @@ export function onLanguageLookup(refresh: () => void): void {
 export function languagesOfferedSomewhere(): readonly string[] {
   const list = held()
   list.refresh?.()
-  return [...new Set([...list.byId.values()].flat())]
+  return [...new Set(list.rows.flatMap((r) => r.languages))]
 }
 
-export function offeredLanguages(of: { id: string } | { slug: string | null }): readonly string[] {
+/** What an association offers, or undefined when it has its pages in French only. Few rows: a beta option. */
+export function associationLanguages(of: { id: string } | { slug: string | null }): OrganisationLanguages | undefined {
   const list = held()
   list.refresh?.()
-  if ("id" in of) return list.byId.get(of.id) ?? []
-  return (of.slug && list.bySlug.get(of.slug)) || []
+  return list.rows.find((r) => ("id" in of ? r.id === of.id : r.slug === of.slug))
+}
+
+export const offeredLanguages = (of: { id: string } | { slug: string | null }): readonly string[] => associationLanguages(of)?.languages ?? []
+
+/** The fixed language of the event a page or its API is about: `/fete`, `/fete/acces`, `/api/public/fete`. */
+export const eventLanguage = (association: OrganisationLanguages | undefined, pathname: string): string | null => {
+  const slug = pathname.replace(/^\/api\/public(?=\/)/, "").split("/")[1]
+  return association?.events?.find((e) => e.slug === slug)?.language ?? null
 }

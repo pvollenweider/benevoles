@@ -10,9 +10,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactElement } from "react"
 import LanguageSwitch, { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
 import AccountLanguageForm from "@/components/admin/AccountLanguageForm"
+import EventLanguageOption from "@/components/admin/EventLanguageOption"
 import LanguageCatchUp from "@/components/admin/LanguageCatchUp"
 import OrgLanguagesForm from "@/components/admin/OrgLanguagesForm"
 import { currentLocale, pageLanguageIs } from "../current"
+import { personalLanguageRoute } from "../language-choice"
 import type { AppLocale } from "../locales"
 import { textsIn } from "../testing"
 
@@ -136,6 +138,48 @@ describe("an account whose language changed elsewhere", () => {
   })
 })
 
+describe("the language of an event", () => {
+  const list = () => screen.getByRole("combobox")
+  const show = (language: string | null, offered = ["fr", "en"]) => render(<EventLanguageOption eventId="e1" initialLanguage={language} offered={offered} />, { wrapper: textsIn("fr") })
+  it.each([[null, "auto", "en", "en"], ["en", "en", "auto", null]])("from %j, saves the one chosen with its button", async (before, shown, choice, after) => {
+    answer(200)
+    show(before)
+    expect(list()).toHaveValue(shown)
+    expect(list()).toHaveAccessibleDescription()
+    fireEvent.change(list(), { target: { value: choice } })
+    expect(fetch).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button"))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/\S/))
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/admin/events/e1", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ language: after }) }))
+  })
+  it("says why it could not be saved, and shows a language no longer offered as automatic", async () => {
+    answer(400, { error: "Demande invalide." })
+    show("en", ["fr"])
+    expect(list()).toHaveValue("auto")
+    fireEvent.click(screen.getByRole("button"))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Demande invalide."))
+  })
+})
+
+describe("a language chosen on a personal page", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"))
+  it.each([["/my/abc", "/api/public/registrations/abc/language"], ["/mes-inscriptions/abc", "/api/public/mes-inscriptions/abc/language"]])("%s keeps it for the emails too", (path, route) => {
+    answer(200)
+    window.history.replaceState(null, "", path)
+    render(page("fr"))
+    fireEvent.click(screen.getByRole("button", { name: "English" }))
+    expect(chosen()).toBe("en")
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(route, expect.objectContaining({ method: "PUT", body: JSON.stringify({ language: "en" }) }))
+  })
+  it("writes nothing elsewhere", () => {
+    answer(200)
+    for (const path of ["/fete", "/my", "/leader/abc", "/admin/login"]) expect(personalLanguageRoute(path), path).toBeNull()
+    render(page("fr"))
+    fireEvent.click(screen.getByRole("button", { name: "English" }))
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})
+
 describe("« Proposer aussi l'anglais », in the association's settings", () => {
   it.each([[[], ["en"]], [["en"], []]])("from %j, saves %j with its button", async (before, after) => {
     answer(200)
@@ -146,8 +190,21 @@ describe("« Proposer aussi l'anglais », in the association's settings", () => 
     expect(fetch).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button"))
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/\S/))
-    expect(fetch).toHaveBeenCalledWith("/api/admin/settings/organization", expect.objectContaining({ body: JSON.stringify({ languages: after }) }))
+    expect(fetch).toHaveBeenCalledWith("/api/admin/settings/organization", expect.objectContaining({ body: JSON.stringify({ languages: after, defaultLanguage: "fr" }) }))
     expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it("saves the default language with the same button, only where there are two", async () => {
+    answer(200)
+    show(<OrgLanguagesForm initialLanguages={["en"]} />)
+    const list = screen.getByRole("combobox")
+    expect(list).toHaveValue("fr")
+    expect(list).toHaveAccessibleDescription()
+    fireEvent.change(list, { target: { value: "en" } })
+    fireEvent.click(screen.getByRole("button"))
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/admin/settings/organization", expect.objectContaining({ body: JSON.stringify({ languages: ["en"], defaultLanguage: "en" }) })))
+    fireEvent.click(screen.getByRole("checkbox"))
+    expect(screen.queryByRole("combobox")).toBeNull()
   })
 
   it("says the server's reason when it refuses", async () => {
