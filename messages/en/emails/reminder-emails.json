@@ -36,16 +36,16 @@
     "preheaderMany": "{count} shifts tomorrow"
   },
   "today": {
-    "subject": "It's today — see you {hours, plural, =0 {very soon} other {in #h}}! {eventTitle}",
+    "subject": "It's today — see you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}}! {eventTitle}",
     "hello": "Hello {firstName}! It's today",
-    "text": "It's today! See you {hours, plural, =0 {very soon} other {in #h}} for {eventTitle}.",
-    "textMany": "It's today! See you {hours, plural, =0 {very soon} other {in #h}} for the first of your {count} shifts at {eventTitle}:",
-    "html": "See you <strong>{hours, plural, =0 {very soon} other {in #h}}</strong> for <strong>{eventTitle}</strong>!",
-    "htmlMany": "See you <strong>{hours, plural, =0 {very soon} other {in #h}}</strong> for the first of your <strong>{count} shifts</strong> at <strong>{eventTitle}</strong>:",
+    "text": "It's today! See you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}} for {eventTitle}.",
+    "textMany": "It's today! See you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}} for the first of your {count} shifts at {eventTitle}:",
+    "html": "See you <strong>{hours, plural, =0 {very soon} one {in # hour} other {in # hours}}</strong> for <strong>{eventTitle}</strong>!",
+    "htmlMany": "See you <strong>{hours, plural, =0 {very soon} one {in # hour} other {in # hours}}</strong> for the first of your <strong>{count} shifts</strong> at <strong>{eventTitle}</strong>:",
     "bye": "We're looking forward to seeing you!",
-    "preheader": "{role} · See you {hours, plural, =0 {very soon} other {in #h}}",
-    "preheaderAt": "{role} · See you {hours, plural, =0 {very soon} other {in #h}}, {place}",
-    "preheaderMany": "{count} shifts today, see you {hours, plural, =0 {very soon} other {in #h}}"
+    "preheader": "{role} · See you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}}",
+    "preheaderAt": "{role} · See you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}}, {place}",
+    "preheaderMany": "{count} shifts today, see you {hours, plural, =0 {very soon} one {in # hour} other {in # hours}}"
   },
   "rule": {
     "subject": "Reminder — {eventTitle}",
