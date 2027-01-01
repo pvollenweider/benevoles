@@ -92,5 +92,6 @@
     "lead": "Cette page n'a pas fini de se charger.",
     "text": "Tu ne peux pas encore choisir de créneaux. Si ce message reste affiché, ton navigateur est sans doute trop ancien pour ce site : mets à jour ton téléphone ou ton navigateur, ouvre cette page sur un autre appareil, ou demande à l'équipe de t'inscrire.",
     "guide": "Navigateurs compatibles"
-  }
+  },
+  "moment": "{day} à {time}"
 }

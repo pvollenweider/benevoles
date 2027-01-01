@@ -17,7 +17,7 @@ import { OPEN_SHIFTS_NOTE_MAX, shiftDay, shiftHours, shiftName } from "@/lib/ope
 import { loadOpenShiftsContext } from "@/lib/open-shifts-data"
 import { rateLimit } from "@/lib/rate-limit"
 import { OCCUPYING_STATUSES } from "@/lib/registration-capacity"
-import { REPLACEMENT_CALL_SUBJECT } from "@/lib/replacement-send"
+import { REPLACEMENT_CALL_SUBJECT } from "@/lib/replacement-send-server"
 import { loadReplacementAudiences } from "@/lib/replacement-send-server"
 import { MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
 import { orgTimeZone } from "@/lib/time-zone"

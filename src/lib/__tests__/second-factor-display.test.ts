@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest"
 import { codeDigits, frenchLongDate, recoveryCodesFile } from "../second-factor-display"
+import { textsOf } from "@/i18n/testing"
+
+const t = textsOf("twoFactor")
 
 describe("codeDigits", () => {
   it("keeps plain digits unchanged", () => {
@@ -51,7 +54,7 @@ describe("frenchLongDate", () => {
 describe("recoveryCodesFile", () => {
   it("writes the site, email, creation date, blank separator, one code per line, and trailing newline", () => {
     const codes = ["AAAA-1111", "BBBB-2222", "CCCC-3333"]
-    const text = recoveryCodesFile(codes, {
+    const text = recoveryCodesFile(t, codes, {
       site: "benevol.app",
       email: "admin@example.org",
       createdAt: new Date(2026, 10, 15, 12),
@@ -77,7 +80,7 @@ describe("recoveryCodesFile", () => {
   })
 
   it("uses « 1er » in the creation date when downloaded on the first day of a month", () => {
-    const text = recoveryCodesFile(["AAAA-1111"], {
+    const text = recoveryCodesFile(t, ["AAAA-1111"], {
       site: "benevol.app",
       email: "admin@example.org",
       createdAt: new Date(2026, 10, 1, 12),
@@ -86,7 +89,7 @@ describe("recoveryCodesFile", () => {
   })
 
   it("handles an empty code list and still ends with a line break", () => {
-    const text = recoveryCodesFile([], {
+    const text = recoveryCodesFile(t, [], {
       site: "benevol.app",
       email: "admin@example.org",
       createdAt: new Date(2026, 10, 15, 12),

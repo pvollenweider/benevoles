@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createHash } from "node:crypto"
+import { frenchAnswers } from "@/i18n/answers"
 import { memoryStore, postgresStore, type RateLimitStore } from "@/lib/rate-limit"
 import { reportError } from "@/lib/report-error"
 import type { NotificationKind } from "./types"
 import { siteName } from "@/lib/site"
+import { textForCode } from "@/lib/text-for-code"
+
+const say = frenchAnswers("operatorAlerts")
 
 /**
  * Sending limits (#810, phase 1): every email, whatever its recipient (a member of the
@@ -195,17 +199,6 @@ export function sendWindows(organizationId: string | null | undefined, kind: Not
  */
 export type SendAllowance = { ok: true; taken?: string[] } | { ok: false; limit: string; retryAfterMs: number; drop?: true }
 
-const LIMIT_SENTENCES: Record<string, string> = {
-  recipient_per_hour: "trop de demandes publiques pour une même adresse en une heure",
-  signup_per_hour: "trop de demandes d'inscription sur la plateforme en une heure",
-  global_per_minute: "plafond de la plateforme par minute",
-  org_per_minute: "plafond d'une organisation par minute",
-  org_per_day: "plafond d'une organisation par jour",
-  org_bulk_per_day: "plafond d'envois en masse d'une organisation par jour",
-  org_bulk_per_day_unreviewed: "plafond réduit d'envois en masse par jour d'un espace validé automatiquement, pas encore relu",
-  org_account_per_day: "plafond d'emails de compte d'une organisation par jour",
-}
-
 /** The alert's key: one per limit, organisation and hour, whatever the number of addresses or windows. */
 export function alertKey(limit: string, organizationId: string | null, now: Date = new Date()): string {
   return `email-limit:${limit}:${organizationId ?? "platform"}:${now.toISOString().slice(0, 13)}`
@@ -236,14 +229,13 @@ async function alertOperator(limit: string, organizationId: string | null, store
   if (!(await firstAlertOfKey(key, store))) return
   reportError(`email.limit.${limit}`)(new Error(`Email sending limit reached: ${limit}${organizationId ? ` (organisation ${organizationId})` : ""}`))
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "")
+  const facts = { limit: textForCode(say, "sendLimit.limits", limit) ?? limit, organisation: organizationId ?? "none" }
   try {
     const m = await import("@/lib/operator-alerts")
     await m.notifyOperator({
       key,
-      title: `${siteName()} : plafond d'envoi atteint`,
-      message: limit === "recipient_per_hour"
-        ? `Emails abandonnés : ${LIMIT_SENTENCES[limit]}${organizationId ? ` (organisation ${organizationId})` : ""}. Pendant l'heure, les demandes suivantes pour une même adresse sont ignorées.`
-        : `Emails retenus : ${LIMIT_SENTENCES[limit] ?? limit}${organizationId ? ` (organisation ${organizationId})` : ""}. Ils partiront à la fin de la fenêtre.`,
+      title: say("sendLimit.title", { site: siteName() }),
+      message: limit === "recipient_per_hour" ? say("sendLimit.dropped", facts) : say("sendLimit.held", facts),
       priority: 4,
       url: base ? `${base}/super-admin/organizations` : undefined,
     })

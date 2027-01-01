@@ -9,6 +9,7 @@ import commonAnswers from "../../../messages/fr/workspace/common-answers.json"
 import dashboard from "../../../messages/fr/workspace/dashboard.json"
 import organiserCommon from "../../../messages/fr/workspace/organiser-common.json"
 import requestErrors from "../../../messages/fr/workspace/request-errors.json"
+import requestRefusals from "../../../messages/fr/workspace/request-refusals.json"
 import statusBadge from "../../../messages/fr/workspace/status-badge.json"
 import teamCalendarFeed from "../../../messages/fr/workspace/team-calendar-feed.json"
 
@@ -22,6 +23,7 @@ export const workspaceViews = {
   dashboard,
   organiserCommon,
   requestErrors,
+  requestRefusals,
   statusBadge,
   teamCalendarFeed,
 }

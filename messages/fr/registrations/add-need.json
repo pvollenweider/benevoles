@@ -14,7 +14,7 @@
     "failed": "Le créneau n'a pas pu être ajouté.",
     "adding": "Ajout…",
     "add": "Ajouter le créneau",
-    "checkLink": "Le créneau a peut-être été créé. Pour le vérifier, ouvrez la page «\u00a0<link>Créneaux</link>\u00a0»."
+    "checkLink": "Le créneau a peut-être été créé. Pour le vérifier, ouvrez la page « <link>Créneaux</link> »."
   },
   "step1Done": "Étape 1 terminée : le créneau est ajouté. Étape 2 sur 2 : prévenir les bénévoles.",
   "check": {
@@ -71,5 +71,6 @@
     "ended": "Les inscriptions sont fermées : leur date de fermeture, le {date}, est passée. Personne ne peut être prévenu par email tant qu'elles ne sont pas rouvertes.",
     "closed": "Les inscriptions sont fermées : la case « Inscriptions ouvertes » de l'événement est décochée. Personne ne peut être prévenu par email tant que vous ne la cochez pas.",
     "unpublished": "L'événement n'est pas publié : les inscriptions ne sont pas ouvertes, donc personne ne peut être prévenu par email."
-  }
+  },
+  "moment": "{day} à {time}"
 }

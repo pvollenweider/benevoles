@@ -13,7 +13,7 @@ export type EventPageTexts = ReturnType<typeof useTranslations<"eventPage">>
 export function windowClosedText(state: RegistrationState, timeZone: string, t: EventPageTexts): string | null {
   if (state.open) return null
   switch (state.reason) {
-    case "not_yet": return t("window.notYet", { moment: formatMoment(state.opensAt!, timeZone) })
+    case "not_yet": return t("window.notYet", { moment: formatMoment(t, state.opensAt!, timeZone) })
     case "ended": return t("window.ended")
     case "closed": return t("window.closed")
     default: return t("window.notPublished")
@@ -22,7 +22,7 @@ export function windowClosedText(state: RegistrationState, timeZone: string, t: 
 
 /** « jusqu'au samedi 30 juin à 23h59 », shown while open with a closing time. */
 export function windowUntilText(state: RegistrationState, timeZone: string, t: EventPageTexts): string | null {
-  return state.open && state.closesAt ? t("window.until", { moment: formatMoment(state.closesAt, timeZone) }) : null
+  return state.open && state.closesAt ? t("window.until", { moment: formatMoment(t, state.closesAt, timeZone) }) : null
 }
 
 /** The line when shifts are held back (#1922): how far ahead, and from which date. */

@@ -1,0 +1,15 @@
+{
+  "scopes": {
+    "read:events": "Voir vos événements, leurs créneaux et leur remplissage",
+    "read:registrations": "Voir les inscriptions : prénom, nom, créneau et statut",
+    "read:contacts": "Voir le nom, l'email et le téléphone des bénévoles",
+    "read:answers": "Voir les réponses aux questions et les commentaires des bénévoles, avec leur nom",
+    "draft:messages": "Préparer des brouillons de messages, que vous relisez et envoyez vous-même",
+    "propose:changes": "Proposer des événements et des changements de créneaux, de secteurs et de questions, que vous relisez et appliquez vous-même"
+  },
+  "refused": {
+    "client": "La demande ne dit pas quel assistant la fait.",
+    "unknown": "Cet assistant n'a pas pu être identifié. Il n'a pas été autorisé.",
+    "address": "L'adresse de retour de cet assistant n'est pas celle qu'il a déclarée. Il n'a pas été autorisé."
+  }
+}

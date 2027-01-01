@@ -8,7 +8,7 @@
  */
 
 /** How long a provisional reservation stays, like a waitlist offer (#946). */
-import { dateText } from "@/lib/dates"
+import { deadlineMoment, type MomentTexts } from "@/lib/cancel-deadline"
 
 export const SIGNUP_CONFIRMATION_HOURS = 24
 
@@ -24,13 +24,11 @@ export function signupConfirmationExpiry(now: Date, firstShiftStart: Date): Date
 }
 
 /** "jeudi 12 novembre à 18:00" in the organisation's time zone. */
-export function confirmationDeadlineLabel(expiresAt: Date | string | null | undefined, timeZone: string): string | null {
+export function confirmationDeadlineLabel(t: MomentTexts, expiresAt: Date | string | null | undefined, timeZone: string): string | null {
   if (!expiresAt) return null
   const date = new Date(expiresAt)
   if (Number.isNaN(date.getTime())) return null
-  const day = dateText(date, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
-  const time = dateText(date, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
-  return `${day} à ${time}`
+  return deadlineMoment(t, date, timeZone)
 }
 
 /** What the sign-up answer says of a request waiting for its address to be proven. */

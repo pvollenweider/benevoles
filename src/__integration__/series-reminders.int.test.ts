@@ -25,7 +25,6 @@ import { registrationToken } from "@/lib/token-vault"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { resolveCustomRuleReminder } from "@/lib/reminder-occurrence-delivery"
 import { setSeriesReminder } from "@/lib/registration-series-page"
-import { SERIES_QUIET_REASON } from "@/lib/series-reminders"
 import type { NotificationPayload } from "@/lib/notifications/types"
 
 const url = process.env.DATABASE_URL
@@ -144,7 +143,7 @@ describe.skipIf(!url)("series reminders on Postgres (#1933)", () => {
 
     await prisma.registrationSeries.update({ where: { id: series.id }, data: { reminderMode: "none" } })
     const payload = { kind: "reminder_rule", recipient: { email: "x" }, data: { occurrenceId: occurrence.id } } as unknown as NotificationPayload
-    expect(await resolveCustomRuleReminder(payload, new Date("2030-05-31T11:00:00Z"))).toEqual({ kind: "cancel", reason: SERIES_QUIET_REASON })
+    expect(await resolveCustomRuleReminder(payload, new Date("2030-05-31T11:00:00Z"))).toEqual({ kind: "cancel", reason: "Date d'une série : pas de rappel demandé." })
   })
 
   it("a person changes only their own live series", async () => {

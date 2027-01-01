@@ -10,6 +10,7 @@ import shiftRosterActivity from "../../../messages/fr/activity/personal/shift-ro
 import shiftSwapsActivity from "../../../messages/fr/activity/personal/shift-swaps.json"
 import withdrawalActivity from "../../../messages/fr/activity/personal/withdrawal.json"
 import absence from "../../../messages/fr/personal/absence.json"
+import appManifest from "../../../messages/fr/personal/app-manifest.json"
 import availability from "../../../messages/fr/personal/availability.json"
 import availabilityForm from "../../../messages/fr/personal/availability-form.json"
 import calendar from "../../../messages/fr/personal/calendar.json"
@@ -18,6 +19,7 @@ import missionBrief from "../../../messages/fr/personal/mission-brief.json"
 import myAnswers from "../../../messages/fr/personal/my-answers.json"
 import myPage from "../../../messages/fr/personal/my-page.json"
 import myWorkload from "../../../messages/fr/personal/my-workload.json"
+import pushMessages from "../../../messages/fr/personal/push-messages.json"
 import push from "../../../messages/fr/personal/push.json"
 import registrationState from "../../../messages/fr/personal/registration-state.json"
 import replacementCall from "../../../messages/fr/personal/replacement-call.json"
@@ -32,6 +34,7 @@ import withdrawal from "../../../messages/fr/personal/withdrawal.json"
 /** The views of messages/fr/personal/, one file each: the pages of a person, opened from their personal link. */
 export const personalViews = {
   absence,
+  appManifest,
   availability,
   availabilityForm,
   calendar,
@@ -41,6 +44,7 @@ export const personalViews = {
   myPage,
   myWorkload,
   push,
+  pushMessages,
   registrationState,
   replacementCall,
   replacementPool,

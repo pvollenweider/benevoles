@@ -61,5 +61,6 @@
     "nameTooLong": "Le nom fait {max} caractères au plus.",
     "roles": "Choisissez au moins un poste.",
     "nameTaken": "Un autre lien de cet événement porte déjà ce nom : choisissez-en un autre."
-  }
+  },
+  "replacementSubject": "Peux-tu dépanner ?"
 }

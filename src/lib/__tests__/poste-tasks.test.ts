@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { textsOf } from "@/i18n/testing"
 import { describe, expect, it } from "vitest"
 import {
   mergeTaskDraft, planTaskList, repeatedTaskLabels, shiftTaskHeadings, taskDraftChanged, taskListProblem, taskOnShift, taskWindow,
@@ -96,7 +97,7 @@ describe("names of the lists (#1928)", () => {
     shiftId, roleName: "Bar", label: "Bar", date: "2026-07-04", startTime: "18:00", endTime: "22:00", state: "open", opensAt: "", earlier: false, tasks: [{ id: "a", label: "Ouvrir", done: false }], ...over,
   })
   it("says the poste, the day and the hours, and numbers two identical shifts", () => {
-    expect([...shiftTaskHeadings([view("1"), view("2"), view("3", { label: "Équipe B" })]).values()]).toEqual([
+    expect([...shiftTaskHeadings([view("1"), view("2"), view("3", { label: "Équipe B" })], (values) => textsOf("dayOf")("tasks.hours", values)).values()]).toEqual([
       "Bar, samedi 4 juillet, 18:00 à 22:00 (1)", "Bar, samedi 4 juillet, 18:00 à 22:00 (2)", "Bar (Équipe B), samedi 4 juillet, 18:00 à 22:00",
     ])
   })

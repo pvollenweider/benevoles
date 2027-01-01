@@ -27,8 +27,8 @@ export default function OpenWeeksFields({ value, onChange, timeZone, className =
   className?: string
 }) {
   const t = useTranslations("eventForm")
-  const error = openWeeksError(value)
-  const today = timeZone ? openWeeksHint(value, new Date(), timeZone) ?? "" : null
+  const error = openWeeksError(t, value)
+  const today = timeZone ? openWeeksHint(t, value, new Date(), timeZone) ?? "" : null
   return (
     <>
       <div id="event-open-weeks" className={`flex items-start gap-2 ${className}`}>

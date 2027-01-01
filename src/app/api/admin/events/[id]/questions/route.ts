@@ -11,11 +11,11 @@ import { QUESTION_LIMIT } from "@/lib/event-questions"
 import { questionSchema } from "@/lib/event-questions-schema"
 import { questionRoleProblem } from "@/lib/question-role"
 import { liveRoleNames } from "@/lib/question-role-data"
-import { conditionText } from "@/lib/event-questions"
+import { conditionText, scopeLogText } from "@/lib/log-values"
 import { refusalBody } from "@/lib/question-answer"
 import { followUpProblem, normalisedShowIf } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
-import { SCOPE_EVENT, scopeLogText, scopeProblem } from "@/lib/question-scope"
+import { SCOPE_EVENT, scopeProblem } from "@/lib/question-scope"
 
 const common = frenchAnswers("commonAnswers")
 const say = frenchAnswers("eventAnswers")

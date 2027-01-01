@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   defaultHolidayCalendar, describeWeekdays, easterSunday, generateRecurrence, isAtMonthWeek, planChange, planStop, publicHolidays, recurrenceDays,
-  recurrenceIssue, recurrenceProblem, RECURRENCE_MAX_SHIFTS, timeRange, weekdayOf, type RecurrenceInput, type RuleShift,
+  recurrenceIssue, recurrenceProblem, RECURRENCE_MAX_SHIFTS, weekdayOf, type RecurrenceInput, type RuleShift,
 } from "../shift-recurrence"
 import { shiftProblemText } from "../shift-problem-text"
 import type { ShiftProblem } from "../shift-problems"
@@ -87,10 +87,6 @@ describe("shift recurrence (#866)", () => {
     expect(recurrenceIssue({ ...base, startTime: "17:00", endTime: "17:00" })?.field).toBe("startTime")
     expect(recurrenceIssue({ ...base, from: "2026-09-03", until: "2026-09-08" })).toMatchObject({ field: null, problem: { code: "noDate" } })
     expect(recurrenceIssue(base)).toBeNull()
-  })
-
-  it("writes a time range in words, never with an en dash", () => {
-    expect(timeRange("14:00", "18:00")).toBe("de 14:00 à 18:00")
   })
 
   it("refuses more than the bound", () => {

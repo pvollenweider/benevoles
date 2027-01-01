@@ -6,6 +6,7 @@
  * button and the HTML layout around each email.
  */
 
+import { frenchTimes } from "@/lib/spoken-time-answer"
 import { teamNameOf } from "@/lib/team-name"
 import { orgBaseUrl } from "@/lib/urls"
 import { escapeHtml } from "@/lib/html-escape"
@@ -36,7 +37,7 @@ export function orgPersonalPageUrl(orgSlug: string | undefined, token: string): 
  * of an organisation; « l'équipe » is for a payload without one.
  */
 export function teamName(data: { organizationName?: string | null }): string {
-  return teamNameOf(data.organizationName)
+  return teamNameOf(data.organizationName, frenchTimes("team"))
 }
 
 /** The closing line signed by the association, when its name is known. */

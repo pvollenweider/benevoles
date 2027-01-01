@@ -1,0 +1,48 @@
+{
+  "autoApproval": {
+    "until": "Jusqu'au {day} inclus.",
+    "newUntil": "Nouvelle date de fin : jusqu'au {day} inclus.",
+    "stopped": "Désactivée avant le {day} inclus.",
+    "noticeHidden": "Avis de coupure du {moment} masqué.",
+    "expired": "Expirée le {day}.",
+    "notAutomatic": "Cet espace n'a pas été validé automatiquement.",
+    "alreadyRead": "Cet espace a déjà été marqué comme relu.",
+    "cutOff": {
+      "title": "Validation automatique coupée",
+      "message": "Le plafond de {count} validations automatiques a été atteint le {moment}. L'option est coupée ; les espaces en attente restent à valider à la main.",
+      "logged": "Plafond de {count} validations atteint le {moment}.",
+      "loggedToNobody": "Plafond de {count} validations atteint le {moment}. Aucune alerte n'a pu être adressée : aucun destinataire."
+    }
+  },
+  "sendLimit": {
+    "title": "{site} : plafond d'envoi atteint",
+    "dropped": "Emails abandonnés : {limit}{organisation, select, none {} other { (organisation {organisation})}}. Pendant l'heure, les demandes suivantes pour une même adresse sont ignorées.",
+    "held": "Emails retenus : {limit}{organisation, select, none {} other { (organisation {organisation})}}. Ils partiront à la fin de la fenêtre.",
+    "limits": {
+      "recipient_per_hour": "trop de demandes publiques pour une même adresse en une heure",
+      "signup_per_hour": "trop de demandes d'inscription sur la plateforme en une heure",
+      "global_per_minute": "plafond de la plateforme par minute",
+      "org_per_minute": "plafond d'une organisation par minute",
+      "org_per_day": "plafond d'une organisation par jour",
+      "org_bulk_per_day": "plafond d'envois en masse d'une organisation par jour",
+      "org_bulk_per_day_unreviewed": "plafond réduit d'envois en masse par jour d'un espace validé automatiquement, pas encore relu",
+      "org_account_per_day": "plafond d'emails de compte d'une organisation par jour"
+    }
+  },
+  "inactivity": {
+    "title": "{site} : espaces désactivés faute d'activité",
+    "message": "{count, plural, one {{count} espace désactivé} other {{count} espaces désactivés}} sans réponse aux trois messages envoyés : {names}."
+  },
+  "jobs": {
+    "failedSteps": "Étapes en échec : {steps}",
+    "failed": "échec",
+    "bounceMailbox": "Lecture de la boîte des rejets impossible."
+  },
+  "productUpdate": {
+    "opening": "Voici les nouveautés de la version {version} de {site}, publiée le {date}.",
+    "pageTitle": "Nouveautés de la version {version}",
+    "closing": "Tout le détail sur la page {link}.",
+    "closingShortened": "La suite de cette version n'est pas reprise ici, tout est sur la page {link}.",
+    "subject": "Nouveautés de {site}, version {version}"
+  }
+}

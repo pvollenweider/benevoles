@@ -27,6 +27,7 @@ type Props = {
 export default function PersonalLinkPanel({ token, linkEmailedAt, timeZone, contactEmail, eventTitle }: Props) {
   const t = useTranslations("myPage.link")
   const tReplies = useTranslations("replies")
+  const tCommon = useTranslations("common")
   const ownLang = frenchLang(useLocale())
   const team = useTeamName()
   const [busy, setBusy] = useState(false)
@@ -56,7 +57,7 @@ export default function PersonalLinkPanel({ token, linkEmailedAt, timeZone, cont
     }
   }
 
-  const last = lastLinkEmailMoment(linkEmailedAt, timeZone)
+  const last = lastLinkEmailMoment(tCommon, linkEmailedAt, timeZone)
   return (
     <section aria-labelledby="personal-link-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
       <h2 id="personal-link-title" className="text-xs font-semibold text-gray-600">{t("title")}</h2>

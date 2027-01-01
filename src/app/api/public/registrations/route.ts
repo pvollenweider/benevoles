@@ -76,6 +76,7 @@ import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { promoteNextInWaitlist } from "@/lib/waitlist"
 import { orgBaseUrl } from "@/lib/urls"
 import { hashToken } from "@/lib/token-hash"
+import { frenchTimes } from "@/lib/spoken-time-answer"
 import { confirmationDeadlineLabel, emailConfirmationAnswer, noticeConfirmationSummary, pendingConfirmationSummary } from "@/lib/signup-confirmation"
 import { SIGNUP_ATTEMPTS, uniqueViolationStep } from "@/lib/signup-retry"
 import { createPendingSeries, createSeriesAtSignup, seriesConfirmPayload, seriesSlots, SIGNUP_SERIES_MAX } from "@/lib/registration-series-signup"
@@ -571,7 +572,7 @@ export async function POST(req: Request) {
             charterAcceptedHash: charterHash, charterAcceptedAt,
           })
           const confirmUrl = `${orgBaseUrl(event.organization.slug)}/confirmation/${encodeURIComponent(token)}`
-          const expiresAtLabel = confirmationDeadlineLabel(expiresAt, timeZone) ?? dateText(expiresAt, "fr", { timeZone, dateStyle: "short", timeStyle: "short" })
+          const expiresAtLabel = confirmationDeadlineLabel(frenchTimes, expiresAt, timeZone) ?? dateText(expiresAt, "fr", { timeZone, dateStyle: "short", timeStyle: "short" })
           const outboxIds = await enqueueNotifications([{
             kind: "signup_email_confirmation",
             organizationId: event.organizationId,

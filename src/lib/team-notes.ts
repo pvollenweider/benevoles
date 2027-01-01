@@ -16,6 +16,7 @@
  * Pure and client-safe (no Prisma): team-notes-server.ts loads, these functions decide.
  */
 
+import type { MomentTexts } from "@/lib/cancel-deadline"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { shiftEndsAt, shiftStartsAt } from "./cancel-deadline"
@@ -110,9 +111,9 @@ export function groupTeamNotes(notes: readonly AdminTeamNote[]): { roleName: str
 }
 
 /** « mardi 5 janvier à 14h05 », in the organisation's zone. */
-export function teamNoteWhen(createdAt: string, timeZone: string): string {
+export function teamNoteWhen(t: MomentTexts, createdAt: string, timeZone: string): string {
   const at = new Date(createdAt)
   const day = dateText(at, "fr", { timeZone, weekday: "long", day: "numeric", month: "long" })
   const time = dateText(at, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).replace(":", "h")
-  return `${day} à ${time}`
+  return t("moment", { day, time })
 }

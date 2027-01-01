@@ -103,5 +103,6 @@
     "off": "« Qui est inscrit » est désactivé. L'activer, maintenant ou plus tard, ne change rien à la publication.",
     "link": "Modifier le paramètre « Qui est inscrit »",
     "topic": "« Qui est inscrit »"
-  }
+  },
+  "moment": "{day} à {time}"
 }

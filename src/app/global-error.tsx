@@ -6,11 +6,20 @@
 import { useEffect, useRef } from "react"
 import { captureClientException } from "@/lib/sentry-client-loader"
 import { isNetworkFailure, shouldAutoReload } from "@/lib/global-error-recovery"
+// Nothing of the application is mounted here, the provider of the texts included: read from their file.
+import texts from "../../messages/fr/shared/load-error.json"
 
 // The root layout (globals.css, fonts) is not loaded here: every style is inline, following the
 // colours and type of DESIGN.md. The page is French, neutral enough for organisers and volunteers,
 // and offers no technical detail (#1442).
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+
+const STYLES = `
+          .global-error-reload { background: #2563eb; }
+          .global-error-reload:hover { background: #1d4ed8; }
+          .global-error-reload:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+          .global-error-home:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        `
 
 function reloadPage() {
   window.location.reload()
@@ -74,7 +83,7 @@ export default function GlobalError({ error, reload = reloadPage }: GlobalErrorP
       >
         {/* No root layout here: React moves these into <head> (metadata is not supported in
             global-error). Without the viewport, phones would render the page zoomed out. */}
-        <title>La page n'a pas pu se charger</title>
+        <title>{texts.title}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <main
           style={{
@@ -87,12 +96,10 @@ export default function GlobalError({ error, reload = reloadPage }: GlobalErrorP
           }}
         >
           <h1 ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: "1.25rem", fontWeight: 700, lineHeight: 1.4, outline: "none" }}>
-            La page n'a pas pu se charger
+            {texts.title}
           </h1>
           <p style={{ margin: "0.75rem 0 0", color: "#4b5563" }}>
-            {network
-              ? "La connexion a été interrompue, souvent pendant une mise à jour du service : recharger la page suffit."
-              : "Une erreur inattendue est survenue. Recharger la page peut suffire ; si le problème persiste, le retour à l'accueil permet de repartir."}
+            {network ? texts.network : texts.unexpected}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginTop: "1.5rem" }}>
             <button
@@ -114,7 +121,7 @@ export default function GlobalError({ error, reload = reloadPage }: GlobalErrorP
                 cursor: "pointer",
               }}
             >
-              Recharger la page
+              {texts.reload}
             </button>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load, not the router: the router may be what failed */}
             <a
@@ -129,16 +136,11 @@ export default function GlobalError({ error, reload = reloadPage }: GlobalErrorP
                 textUnderlineOffset: "2px",
               }}
             >
-              Retour à l'accueil
+              {texts.home}
             </a>
           </div>
         </main>
-        <style>{`
-          .global-error-reload { background: #2563eb; }
-          .global-error-reload:hover { background: #1d4ed8; }
-          .global-error-reload:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
-          .global-error-home:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-        `}</style>
+        <style>{STYLES}</style>
       </body>
     </html>
   )

@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { McpClientError, resolveMcpClient, type McpClient } from "@/lib/mcp-client-metadata"
 import { authorizationRedirect, isPkceChallenge, redirectUriAllowed, requestedScopes, sameResource, type McpScope } from "@/lib/mcp-oauth"
+
+const say = frenchAnswers("assistantRights")
 
 /**
  * The checks of an authorisation request (#1742, lot 2), shared by the consent page and its action
@@ -35,17 +38,17 @@ export function single(value: string | string[] | undefined): string | undefined
 }
 
 export async function checkAuthorizeRequest(p: AuthorizeParams, expectedResource: string, issuer: string, resolve: (id: string) => Promise<McpClient> = resolveMcpClient): Promise<AuthorizeCheck> {
-  if (!p.client_id) return { kind: "show-error", message: "La demande ne dit pas quel assistant la fait." }
+  if (!p.client_id) return { kind: "show-error", message: say("refused.client") }
   let client: McpClient
   try {
     client = await resolve(p.client_id)
   } catch (error) {
-    if (error instanceof McpClientError) return { kind: "show-error", message: "Cet assistant n'a pas pu être identifié. Il n'a pas été autorisé." }
+    if (error instanceof McpClientError) return { kind: "show-error", message: say("refused.unknown") }
     throw error
   }
   const redirectUri = p.redirect_uri ?? (client.redirectUris.length === 1 ? client.redirectUris[0] : undefined)
   if (!redirectUri || !redirectUriAllowed(redirectUri, client.redirectUris)) {
-    return { kind: "show-error", message: "L'adresse de retour de cet assistant n'est pas celle qu'il a déclarée. Il n'a pas été autorisé." }
+    return { kind: "show-error", message: say("refused.address") }
   }
   const state = p.state && p.state.length <= MAX_STATE ? p.state : undefined
   const back = (error: string, description: string): AuthorizeCheck => ({ kind: "redirect", to: authorizationRedirect(redirectUri, { error, error_description: description, state, iss: issuer }) })

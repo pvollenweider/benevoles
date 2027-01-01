@@ -4,7 +4,8 @@ import {
   guardShiftPlacement, shiftOverrideKey, shiftOverrideOf,
   shiftOverrideWarning, shiftOverrideWords, takenText, type ShiftOverrideNeed,
 } from "../shift-override"
-import { cancelledShiftMessage, overrideLogValue, shiftOverrideBody } from "../shift-override-answer"
+import { overrideLogValue } from "../log-values"
+import { cancelledShiftMessage, shiftOverrideBody } from "../shift-override-answer"
 import { frenchTimes } from "../spoken-time-answer"
 
 const over = textsOf("shiftOverride")

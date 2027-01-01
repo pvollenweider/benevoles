@@ -1,8 +1,9 @@
+import { scopeLogText } from "../log-values"
 import { describe, it, expect } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import {
   SCOPE_ROLES_EMPTY, SCOPE_ROLE_UNKNOWN, askedQuestions, detachedScope, duplicatedScope, effectiveScope, inheritedScopeText, isAsked,
-  normalisedScope, removeRoleFromScope, renameRoleInScope, scopeLogText, scopeProblem, scopeRoleChoices, scopeText, splitByScope,
+  normalisedScope, removeRoleFromScope, renameRoleInScope, scopeProblem, scopeRoleChoices, scopeText, splitByScope,
 } from "../question-scope"
 import { checkAnswers, planAnswerWrites, type Question } from "../event-questions"
 import { questionSchema } from "../event-questions-schema"

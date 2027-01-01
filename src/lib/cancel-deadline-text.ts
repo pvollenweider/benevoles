@@ -3,6 +3,7 @@
 
 import type { useTranslations } from "next-intl"
 import { deadlineMoment, hasEarlierDeadline, selfCancelDeadline, type CancelDeadlineSetting, type MomentTexts, type SelfCancelReason, type ShiftWhen } from "./cancel-deadline"
+import { frenchTimes } from "./spoken-time-answer"
 import { teamNameOf } from "./team-name"
 
 /**
@@ -25,7 +26,7 @@ export function cancelDeadlineLabel(t: CancelDeadlineTexts, s: CancelDeadlineSet
 /** The rule in one sentence for the confirmation email; null when it is the default (until the start). */
 export function cancelPolicySentence(t: CancelDeadlineTexts, s: CancelDeadlineSetting | null | undefined, organizationName?: string | null): string | null {
   const delay = cancelDeadlineLabel(t, s)
-  return delay ? t("policy", { delay, team: teamNameOf(organizationName) }) : null
+  return delay ? t("policy", { delay, team: teamNameOf(organizationName, frenchTimes("team")) }) : null
 }
 
 /** The refusal of the DELETE route (409), for a page loaded before the deadline or the start: the pages say the catalogue's text for the reason. */
@@ -37,7 +38,7 @@ export const cancelRefusedError = (t: CancelDeadlineTexts, reason: SelfCancelRea
  */
 export function reminderCancelNotice(t: CancelDeadlineTexts, tTime: MomentTexts, shift: ShiftWhen, setting: CancelDeadlineSetting | null | undefined, timeZone: string, now: Date, organizationName?: string | null): string | null {
   if (!hasEarlierDeadline(setting)) return null
-  const team = teamNameOf(organizationName)
+  const team = teamNameOf(organizationName, frenchTimes("team"))
   const deadline = selfCancelDeadline(shift, setting, timeZone)
   return now.getTime() < deadline.getTime() ? t("until", { moment: deadlineMoment(tTime, deadline, timeZone), team }) : t("passed", { team })
 }

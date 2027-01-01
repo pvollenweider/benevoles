@@ -12,7 +12,8 @@ import {
   type BatchHeld, type BatchPerson, type BatchShift, type DraftProblem,
 } from "./draft-assignments"
 import type { LogActor } from "./event-log"
-import { manualAddNotice, manualAddNoticeLog } from "./manual-add-notice"
+import { manualAddNotice } from "./manual-add-notice"
+import { manualAddNoticeLog } from "./log-values"
 import { queueAddedByOrganizer } from "./notifications/added-by-organizer"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { BOOKED_STATUSES, OCCUPYING_STATUSES, lockShifts, type Tx } from "./registration-capacity"

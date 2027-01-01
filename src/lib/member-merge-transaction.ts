@@ -39,6 +39,9 @@ import { mergeProposalData } from "./proposal-runs-lifecycle"
 import type { Tx } from "./registration-capacity"
 import { compareCodeUnits } from "./sort-order"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
+import { frenchAnswers } from "@/i18n/answers"
+
+const common = frenchAnswers("commonAnswers")
 
 export class MergeConflictError extends Error {
   constructor(message: string, readonly status: 404 | 409 = 409) {
@@ -75,16 +78,16 @@ export interface MemberMergeResult {
  * Loads everything the pure planner needs, builds the plan and — unless `dryRun` — applies it.
  * `dryRun: true` is the preview endpoint: it locks nothing and writes nothing.
  */
-export async function loadMergeInput(db: OrgScopedPrisma, keepId: string, absorbId: string): Promise<MemberMergeInput | { error: string }> {
+export async function loadMergeInput(db: OrgScopedPrisma, keepId: string, absorbId: string): Promise<MemberMergeInput | { error: string; status: 404 | 409 }> {
   const [keepRow, absorbRow] = await Promise.all([
     db.volunteer.findFirst({ where: { id: keepId }, select: VOLUNTEER_SELECT }),
     db.volunteer.findFirst({ where: { id: absorbId }, select: VOLUNTEER_SELECT }),
   ])
-  if (!keepRow || !absorbRow) return { error: "Non trouvé" }
+  if (!keepRow || !absorbRow) return { error: common("notFound"), status: 404 }
   const keep = toLite(keepRow)
   const absorb = toLite(absorbRow)
   const refusal = refuseMerge({ keep, absorb })
-  if (refusal) return { error: refusal }
+  if (refusal) return { error: refusal, status: 409 }
 
   const [keepRegistrations, absorbRegistrations, keepInvites, absorbInvites, keepShiftDeclines, absorbShiftDeclines, keepAnswers, absorbAnswers, absorbPushSubscriptions, absorbDeliveryOutcomes, sectorLeadersMatchingAbsorbed] = await Promise.all([
     db.registration.findMany({ where: { volunteerId: keepId }, select: { id: true, eventId: true, shiftId: true, status: true, checkedInAt: true, attendanceStatus: true } }),
@@ -147,7 +150,7 @@ export async function runMemberMerge(
     await tx.$queryRaw`SELECT id FROM "Volunteer" WHERE id = ANY(${[a, b]}::text[]) ORDER BY id FOR UPDATE`
 
     const loaded = await loadMergeInput(tx as unknown as OrgScopedPrisma, keepId, absorbId)
-    if ("error" in loaded) throw new MergeConflictError(loaded.error, loaded.error === "Non trouvé" ? 404 : 409)
+    if ("error" in loaded) throw new MergeConflictError(loaded.error, loaded.status)
 
     // The DeliveryOutcome rule compares against the kept member's FINAL address (after the field
     // choices are applied), not necessarily its pre-merge one — resolvedFields doesn't depend on

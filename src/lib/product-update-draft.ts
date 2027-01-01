@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { findRelease, formatReleaseDate, releaseMarkdown, repositoryLinks, type ChangelogRelease } from "@/lib/changelog"
 import { linkSourcesToRoutes } from "@/lib/doc-pages"
+
+const say = frenchAnswers("operatorAlerts")
 
 /**
  * A product update email started from a released version of CHANGELOG.md (#762), so the email,
@@ -115,10 +118,11 @@ export function productUpdateDraft(releases: readonly ChangelogRelease[], versio
   const text = lines.filter((l) => !isDefinition(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim()
 
   const date = formatReleaseDate(release.date)
-  const opening = `Voici les nouveautés de la version ${release.version} de ${siteName}, publiée le ${date}.`
-  const link = `[Nouveautés de la version ${release.version}](${releasePageUrl(baseUrl, release.version)})`
+  const opening = say("productUpdate.opening", { version: release.version, site: siteName, date })
+  const pageTitle = say("productUpdate.pageTitle", { version: release.version })
+  const link = `[${pageTitle}](${releasePageUrl(baseUrl, release.version)})`
   const closing = (truncated: boolean) =>
-    truncated ? `La suite de cette version n'est pas reprise ici, tout est sur la page ${link}.` : `Tout le détail sur la page ${link}.`
+    truncated ? say("productUpdate.closingShortened", { link }) : say("productUpdate.closing", { link })
 
   // Budget for the body: what the opening, the longer closing, the definitions and the blank
   // lines between leave.
@@ -127,8 +131,8 @@ export function productUpdateDraft(releases: readonly ChangelogRelease[], versio
   const content = [opening, fitted.markdown, closing(fitted.truncated), definitions].filter(Boolean).join("\n\n")
 
   // A long instance name (SITE_NAME) would make the subject too long for the routes: then without it.
-  const named = `Nouveautés de ${siteName}, version ${release.version}`
-  const subject = named.length <= PRODUCT_UPDATE_SUBJECT_MAX ? named : `Nouveautés de la version ${release.version}`
+  const named = say("productUpdate.subject", { site: siteName, version: release.version })
+  const subject = named.length <= PRODUCT_UPDATE_SUBJECT_MAX ? named : pageTitle
 
   return { version: release.version, date: release.date, dateLabel: date, subject, content }
 }

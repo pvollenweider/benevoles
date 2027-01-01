@@ -34,6 +34,9 @@ import { runSeriesPasses } from "@/lib/registration-series-job"
 import { runSeriesDigests } from "@/lib/series-digest-job"
 import { dayReminderPolicy, legacyReminderKept } from "@/lib/series-reminders"
 import { frenchTimes } from "@/lib/spoken-time-answer"
+import { frenchAnswers } from "@/i18n/answers"
+
+const push = frenchAnswers("pushMessages")
 
 /** The series step stops taking series after four minutes; the rest come first next hour. */
 const SERIES_RUN_BUDGET_MS = 4 * 60 * 1000
@@ -241,12 +244,7 @@ async function run(req: Request) {
       }
       if (result.ok) {
         // Every shift of the group stays marked: a later run never re-sends any of them (#672).
-        const hoursLabel =
-          win.kind === "reminder_j2" ? "dans 2 jours" :
-          win.kind === "reminder_j1" ? "demain" : "aujourd'hui"
-        const body = group.registrations.length === 1
-          ? `Rappel : votre créneau "${first.shift.label}" commence ${hoursLabel}.`
-          : `Rappel : vos ${group.registrations.length} créneaux commencent ${hoursLabel}.`
+        const body = push(`usual.${win.kind}`, { count: group.registrations.length, shift: first.shift.label })
         sendPushToVolunteer(first.volunteerId, {
           title: first.event.title,
           body,

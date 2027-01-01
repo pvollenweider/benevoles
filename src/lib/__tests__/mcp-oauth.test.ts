@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto"
 import { describe, expect, it, vi } from "vitest"
+import { mcpScopeLabel } from "../mcp-scope-label"
 import {
   consentScopes, keptScopes,
-  MCP_DEFAULT_SCOPES, MCP_PERSONAL_SCOPES, MCP_SCOPE_LABELS, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
+  MCP_DEFAULT_SCOPES, MCP_PERSONAL_SCOPES, authorizationRedirect, effectiveScopes, isRegistrableRedirectUri, mcpResourceUrl, newSecret,
   mcpAssistantsLinkVisible, mcpSwitchOffer, parseScopes, redirectUriAllowed, requestedScopes, sameResource, verifyPkceS256,
 } from "../mcp-oauth"
 import { McpClientError, clientIdUrl, clientPublisher, isForbiddenAddress, metadataAddressAllowed, ownAddresses, parseClientMetadata, preregisteredClients, resolveMcpClient, clearMcpClientCache } from "../mcp-client-metadata"
@@ -11,7 +12,7 @@ import { checkAuthorizeRequest } from "../mcp-authorize"
 describe("scopes", () => {
   it("the labels of the personal-data rights say they give the person's name too (audit E4)", () => {
     // get_registration_contacts, list_volunteer_comments and list_question_answers return firstName and lastName.
-    for (const scope of MCP_PERSONAL_SCOPES) expect(MCP_SCOPE_LABELS[scope], scope).toMatch(/\bnom\b/)
+    for (const scope of MCP_PERSONAL_SCOPES) expect(mcpScopeLabel(scope), scope).toMatch(/\bnom\b/)
   })
   it("keeps known scopes once, in canonical order", () => {
     expect(parseScopes("read:registrations  read:events read:events admin:all")).toEqual(["read:events", "read:registrations"])

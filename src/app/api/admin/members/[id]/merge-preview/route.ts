@@ -2,14 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { mergeRequestSchema } from "@/lib/member-merge-schema"
 import { loadMergeInput, withKeepAddressHash } from "@/lib/member-merge-transaction"
 import { buildMergePreview, resolvedFields } from "@/lib/member-merge"
-
-const common = frenchAnswers("commonAnswers")
 
 /**
  * Full preview of a merge (#600): field diffs, every relation count, every conflict — nothing is
@@ -29,7 +26,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const loaded = await loadMergeInput(db, keepId, absorbId)
   if ("error" in loaded) {
-    if (loaded.error === common("notFound")) return notFoundResponse()
+    if (loaded.status === 404) return notFoundResponse()
     return NextResponse.json({ error: loaded.error }, { status: 409 })
   }
 

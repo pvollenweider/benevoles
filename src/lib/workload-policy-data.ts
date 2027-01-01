@@ -4,6 +4,7 @@
 import { frenchAnswers } from "@/i18n/answers"
 import { canAdoptBeta } from "./beta-access"
 import { COMMITTED_STATUSES } from "./registration-capacity"
+import { policySummary } from "./log-values"
 import { orgTimeZone } from "./time-zone"
 import { committedDuty, lockWorkloadExclusive, readWorkloadPerson, workloadGateOf, type WorkloadEventRow } from "./workload-guard"
 import { parsePersonalLimits } from "./workload-personal"
@@ -172,18 +173,6 @@ export const WORKLOAD_NOT_ADOPTABLE = frenchWorkloadAnswers("notAdoptable")
 export type WorkloadSetResult =
   | { ok: true; enabled: boolean; policy: WorkloadPolicy | null; changes: Record<string, { from: unknown; to: unknown }> }
   | { ok: false; status: 400 | 403 | 404 | 409; error: string; problems?: PolicyProblem[]; findings?: Omit<PersonFindings, "findings">[] }
-
-/** A short, PII-free summary of a policy for the event log. */
-export function policySummary(p: WorkloadPolicy | null): string {
-  if (!p) return "(aucune)"
-  const h = (m: number) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`
-  const off = !p.offDay ? "" : p.offDay.apply ? `, ${p.offDay.minOffDays} jour(s) sans mission sur ${p.offDay.windowDays}` : ", sans règle de jours sans mission"
-  // Minors: their values, never anyone's data.
-  const minors = !p.minors ? "" : p.minors.apply ? `, moins de 18 ans ${h(p.minors.maxDailyMinutes)}/journée, ${h(p.minors.maxContinuousMinutes)} sans pause de ${p.minors.minBreakMinutes} min, repos ${h(p.minors.minRestMinutes)}` : ", sans règle pour les moins de 18 ans"
-  const travel = !p.travel ? "" : p.travel.apply ? `, ${p.travel.minutes} min entre deux lieux` : ", sans règle de trajet"
-  const meal = !p.meal ? "" : p.meal.apply ? `, repas ${p.meal.minutes} min (${p.meal.windows.map((w) => `${w.start}-${w.end}`).join(", ")}, ${p.meal.days === "all" ? "tous les jours" : `${p.meal.days.length} jour(s)`})` : ", sans règle de repas"
-  return `journée dès ${p.serviceDayStart}, ${h(p.maxContinuousMinutes)} sans pause de ${p.minBreakMinutes} min, ${h(p.maxDailyMinutes)}/journée, ${h(p.maxEventMinutes)} au total, repos ${h(p.minRestMinutes)}, attente ${h(p.maxIdleGapMinutes)}${off}${meal}${travel}${minors}`
-}
 
 /**
  * Turns protection on or off, or changes its values, under the exclusive workload lock. On:

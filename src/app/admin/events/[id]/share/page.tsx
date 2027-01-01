@@ -91,7 +91,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
               roles={roles}
               initialLinks={groupLinks}
               published={published}
-              embed={{ publicUrl, eventTitle: event.title, eventSlug: event.slug, eventKind: event.kind, registrantWord: registrantWordOf(event.organization.registrantWord) }}
+              embed={{ publicUrl, eventTitle: event.title, eventSlug: event.slug, registrantWord: registrantWordOf(event.organization.registrantWord) }}
             />
           </section>
         </>

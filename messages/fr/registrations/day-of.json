@@ -108,7 +108,9 @@
     "refreshFailed": "Les tâches n'ont pas pu être actualisées. Réessayez.",
     "allTicked": "Toutes les tâches sont cochées.",
     "unticked": "Non cochées : {left} sur {count}.",
-    "earlier": "Créneaux terminés des 7 derniers jours ({count})"
+    "earlier": "Créneaux terminés des 7 derniers jours ({count})",
+    "moment": "{day} à {time}",
+    "hours": "{start} à {end}"
   },
   "presence": {
     "none": "Personne d'inscrit",

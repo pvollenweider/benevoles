@@ -45,6 +45,9 @@ import {
 import { organizationSendingVerdict } from "./notifications/org-send-guard"
 import { seriesRuleFilter } from "./series-reminders"
 
+// Why a reminder was not sent, in the organisers' email history. Stored: always in French.
+const why = frenchAnswers("reminderOutcomes")
+
 const common = frenchAnswers("commonAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -258,7 +261,7 @@ export async function saveEventReminderRules(
       tx,
       occurrences.filter((occurrence) => removedIds.has(occurrence.ruleId)),
       sendingOutboxIds,
-      "Rappel supprimé.",
+      why("ruleRemoved"),
     )
     // A disabled rule keeps its rows (re-enabling resumes from the current registrations) but
     // nothing queued or pending may leave with the old timing.
@@ -266,7 +269,7 @@ export async function saveEventReminderRules(
       tx,
       occurrences.filter((occurrence) => disabledIds.has(occurrence.ruleId)),
       sendingOutboxIds,
-      "Rappel désactivé.",
+      why("ruleSwitchedOff"),
     )
 
     // Resolve, revive and create rows. `displayOrder` follows the screen order; `archivedAt` is

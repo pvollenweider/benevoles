@@ -114,8 +114,8 @@ export function needAlreadyOver(need: NeedWindow, now: Date, timeZone: string): 
 export function notificationBlockedText(t: Texts, state: RegistrationState, timeZone: string): string | null {
   if (state.open) return null
   switch (state.reason) {
-    case "not_yet": return t("blocked.not_yet", { date: formatMoment(state.opensAt!, timeZone) })
-    case "ended": return t("blocked.ended", { date: formatMoment(state.closesAt!, timeZone) })
+    case "not_yet": return t("blocked.not_yet", { date: formatMoment(t, state.opensAt!, timeZone) })
+    case "ended": return t("blocked.ended", { date: formatMoment(t, state.closesAt!, timeZone) })
     case "closed": return t("blocked.closed")
     default: return t("blocked.unpublished")
   }

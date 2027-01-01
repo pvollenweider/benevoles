@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { randomBytes } from "crypto"
 import { prisma } from "@/lib/prisma"
@@ -37,6 +38,8 @@ import { frenchInactivity } from "@/lib/org-inactivity-answer"
 export type ProcedureCounts = { first: number; second: number; last: number; deactivated: number; stopped: number; blocked: number }
 
 type Tx = Prisma.TransactionClient
+
+const say = frenchAnswers("operatorAlerts")
 
 const APP_URL = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "")
 
@@ -148,8 +151,8 @@ export async function runInactivityProcedure(now: Date = new Date(), only?: stri
   if (deactivatedNames.length > 0) {
     await notifyOperator({
       key: `inactivity-deactivated:${now.toISOString().slice(0, 10)}`,
-      title: `${siteName()} : espaces désactivés faute d'activité`,
-      message: `${deactivatedNames.length} espace${deactivatedNames.length > 1 ? "s" : ""} désactivé${deactivatedNames.length > 1 ? "s" : ""} sans réponse aux trois messages envoyés : ${deactivatedNames.map(plainLabel).join(", ")}.`,
+      title: say("inactivity.title", { site: siteName() }),
+      message: say("inactivity.message", { count: deactivatedNames.length, names: deactivatedNames.map(plainLabel).join(", ") }),
       priority: 3,
       url: `${APP_URL()}/super-admin/inactivity`,
     }).catch(reportError("cleanup.inactivity_operator_alert"))

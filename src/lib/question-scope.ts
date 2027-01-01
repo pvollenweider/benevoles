@@ -155,8 +155,3 @@ export function duplicatedScope(q: ScopeFields & { parentId?: string | null }): 
   return roles === null ? { displayScope: SCOPE_EVENT, displayRoleNames: [] } : { displayScope: SCOPE_ROLES, displayRoleNames: [...roles] }
 }
 
-/** The scope as the event log says it: « tous les bénévoles », « Bar, Cuisine », « aucun poste ». */
-export function scopeLogText(q: ScopeFields): string {
-  const roles = scopeRoles(q)
-  return roles === null ? "tous les bénévoles" : roles.length === 0 ? "aucun poste" : roles.join(", ")
-}

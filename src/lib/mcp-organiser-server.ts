@@ -5,7 +5,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { z } from "zod"
 import type { LlmsSources } from "@/lib/llms-txt"
 import { DOCUMENTATION_TOOLS, registerDocumentationTools } from "@/lib/mcp-public-server"
-import { MCP_SCOPE_LABELS, type McpScope } from "@/lib/mcp-oauth"
+import type { McpScope } from "@/lib/mcp-oauth"
+import { mcpScopeLabel } from "@/lib/mcp-scope-label"
 import type { McpAuth } from "@/lib/mcp-oauth-store"
 import { MCP_PAGE_LIMIT, McpToolError, getStaffing, isRealDay, itemsIn, listEvents, questionAnswers, listRegistrations, listSectors, listShifts, registrationComments, registrationContacts } from "@/lib/mcp-organiser-tools"
 import { createMcpDraft } from "@/lib/mcp-message-drafts"
@@ -111,7 +112,7 @@ export function buildOrganiserMcpServer(auth: McpAuth, countItems: ItemCounter =
       prisma.organization.findUnique({ where: { id: auth.organizationId }, select: { name: true } }),
       prisma.adminUser.findUnique({ where: { id: auth.adminUserId }, select: { name: true } }),
     ])
-    return { organisation: org?.name ?? null, connectedAs: user?.name ?? null, rights: auth.scopes.map((s) => MCP_SCOPE_LABELS[s]), tokenExpiresAt: auth.expiresAt.toISOString() }
+    return { organisation: org?.name ?? null, connectedAs: user?.name ?? null, rights: auth.scopes.map(mcpScopeLabel), tokenExpiresAt: auth.expiresAt.toISOString() }
   }))
 
   server.registerTool("list_events", {

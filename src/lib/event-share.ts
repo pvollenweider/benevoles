@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { dateText, dayOfMonthText } from "@/lib/dates"
-import { eventLead, orgHomeLead, registrantWordOf, wantedOn, type RegistrantWord } from "./registrant-word"
+import { registrantWordOf } from "./registrant-word"
+import { eventLead, orgHomeDescription, signUpInvite, wantedOn } from "./share-sentences"
 import type { Metadata } from "next"
 import { robotsFor, type Visibility } from "./event-visibility"
 import { OG_IMAGE_ALT } from "./landing-seo"
@@ -81,8 +82,6 @@ export function eventDateRange(start: Date, end: Date): string {
 /** Search engines show about this many characters of a page's meta description. */
 export const META_DESCRIPTION_MAX = 160
 
-const SIGN_UP_INVITE = "Choisissez vos créneaux et inscrivez-vous en ligne, sans créer de compte."
-
 /** Ends the sentence with a full stop unless it already ends with one (or with « … »). */
 const sentence = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`)
 
@@ -103,7 +102,7 @@ export function eventShareDescription(e: Pick<EventForMetadata, "title" | "descr
   const dates = eventDateRange(e.startDate, e.endDate)
   const own = previewText(e.description, max)
   const lead = eventLead({ ...e, dates, word })
-  const candidates = own ? [`${sentence(own)} ${wantedOn(word, dates, e.kind)}`, own] : [`${lead} ${SIGN_UP_INVITE}`, lead]
+  const candidates = own ? [`${sentence(own)} ${wantedOn(word, dates, e.kind)}`, own] : [`${lead} ${signUpInvite()}`, lead]
   return candidates.find((c) => c.length <= max) ?? previewText(candidates[candidates.length - 1], max)
 }
 
@@ -153,11 +152,6 @@ export function eventInfoPageMetadata(e: EventForMetadata | null, page: { title:
     description: previewText(page.content, META_DESCRIPTION_MAX) || eventShareDescription(e),
     ...(robots ? { robots } : {}),
   }
-}
-
-/** The description of an organisation's public page, when it is shared or found in a search. */
-export function orgHomeDescription(organizationName: string, word: RegistrantWord = "benevole", eventKindDefault?: string): string {
-  return `${orgHomeLead(organizationName, word, eventKindDefault)} et inscrivez-vous en ligne, sans créer de compte.`
 }
 
 /**

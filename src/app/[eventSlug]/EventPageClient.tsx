@@ -1079,7 +1079,7 @@ export default function EventPageClient({ orgSlug, eventSlug, preview, initialEv
 
     if (failure) {
       if (failure.status === 409) setMyRegistrations((prev) => prev.map((r) => (r.token === pending.token ? { ...r, cancellable: false } : r)))
-      setWithdrawError(withdrawFailureText(failure, tWithdraw, teamNameOf(event?.organizationName)))
+      setWithdrawError(withdrawFailureText(failure, tWithdraw, teamNameOf(event?.organizationName, tCommon("team"))))
       // Already there after a keyboard press; WebKit leaves a tapped button unfocused. Refused for
       // good (#946): the confirm button goes, focus on « J'ai compris ».
       setFocusRequest({ candidates: [() => (failure?.status === 409 ? withdrawKeepRef.current : withdrawConfirmRef.current)] })

@@ -11,6 +11,7 @@
  * imports this module, the outbox imports this module, never the other way round.
  */
 
+import { frenchAnswers } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
 import {
@@ -27,8 +28,12 @@ import { frenchCancelDeadline } from "./cancel-deadline-answer"
 import { reminderCancelNotice } from "./cancel-deadline-text"
 import type { NotificationPayload } from "./notifications/types"
 import { formatCalendarDay } from "./utils"
-import { SERIES_QUIET_REASON, dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
+import { dayReminderPolicy, seriesRuleFilter } from "./series-reminders"
 import { frenchTimes } from "@/lib/spoken-time-answer"
+
+// Why a reminder was not sent, in the organisers' email history. Stored: always in French.
+const why = frenchAnswers("reminderOutcomes")
+const push = frenchAnswers("pushMessages")
 
 /** The rules that can stand for « the day before » (#1933). */
 export const activeRuleSelect = { id: true, unit: true, value: true, enabled: true, archivedAt: true } as const
@@ -170,23 +175,23 @@ export type CustomReminderResolution =
  */
 export async function resolveCustomRuleReminder(payload: NotificationPayload, now: Date): Promise<CustomReminderResolution> {
   const data = payload.data as CustomReminderData
-  if (!data?.occurrenceId) return { kind: "cancel", reason: "Rappel introuvable." }
+  if (!data?.occurrenceId) return { kind: "cancel", reason: why("notFound") }
   const occurrence = await prisma.reminderOccurrence.findUnique({
     where: { id: data.occurrenceId },
     select: { id: true, eventId: true, volunteerId: true, localDay: true, ruleId: true, status: true, lastError: true },
   })
-  if (!occurrence) return { kind: "cancel", reason: "Rappel introuvable." }
-  if (occurrence.status === "sent") return { kind: "cancel", reason: "Rappel déjà envoyé." }
-  if (occurrence.status === "cancelled") return { kind: "cancel", reason: occurrence.lastError ?? "Rappel annulé." }
-  if (occurrence.status === "failed") return { kind: "cancel", reason: occurrence.lastError ?? "Rappel en échec définitif." }
+  if (!occurrence) return { kind: "cancel", reason: why("notFound") }
+  if (occurrence.status === "sent") return { kind: "cancel", reason: why("alreadySent") }
+  if (occurrence.status === "cancelled") return { kind: "cancel", reason: occurrence.lastError ?? why("cancelled") }
+  if (occurrence.status === "failed") return { kind: "cancel", reason: occurrence.lastError ?? why("failedForGood") }
 
   const event = await prisma.event.findUnique({ where: { id: occurrence.eventId }, select: customReminderEventSelect })
   if (!event || event.publicStatus !== "published" || !event.remindersEnabled) {
-    return { kind: "cancel", reason: "Rappels coupés pour cet événement." }
+    return { kind: "cancel", reason: why("eventOff") }
   }
   const rule = await prisma.eventReminderRule.findUnique({ where: { id: occurrence.ruleId } })
   if (!rule || rule.archivedAt || !rule.enabled || rule.eventId !== event.id) {
-    return { kind: "cancel", reason: "Rappel désactivé pour cet événement." }
+    return { kind: "cancel", reason: why("ruleOff") }
   }
   const registrations = await prisma.registration.findMany({
     where: {
@@ -202,9 +207,9 @@ export async function resolveCustomRuleReminder(payload: NotificationPayload, no
     registrations as (typeof registrations[number] & GroupableRegistration)[],
     () => timeZone,
   ).find((g) => g.localDay === occurrence.localDay) as CustomReminderGroup | undefined
-  if (!group) return { kind: "cancel", reason: "Plus aucune inscription confirmée ce jour-là." }
+  if (!group) return { kind: "cancel", reason: why("nobodyLeft") }
   if (group.earliestStart.getTime() <= now.getTime()) {
-    return { kind: "cancel", reason: "Le créneau a commencé." }
+    return { kind: "cancel", reason: why("started") }
   }
   // The choice may have changed since the reminder was queued (#1933): read it once more.
   const policy = dayReminderPolicy(group.registrations, event.seriesReminderDefault)
@@ -212,18 +217,18 @@ export async function resolveCustomRuleReminder(payload: NotificationPayload, no
     const activeRules = policy === "eve"
       ? await prisma.eventReminderRule.findMany({ where: { eventId: event.id, archivedAt: null, enabled: true }, select: activeRuleSelect })
       : []
-    if (!seriesRuleFilter(event.seriesReminderDefault, activeRules)(group, rule)) return { kind: "cancel", reason: SERIES_QUIET_REASON }
+    if (!seriesRuleFilter(event.seriesReminderDefault, activeRules)(group, rule)) return { kind: "cancel", reason: why("seriesQuiet") }
   }
   const hours = reminderRuleHours(rule)
-  if (hours === null) return { kind: "cancel", reason: "Délai de rappel invalide." }
+  if (hours === null) return { kind: "cancel", reason: why("delayInvalid") }
   const dueAt = reminderRuleDueAt(group.earliestStart, hours)
   if (dueAt.getTime() > now.getTime()) return { kind: "defer", until: dueAt }
-  if (!reminderRuleAppliedAt(rule, dueAt)) return { kind: "cancel", reason: "Rappel mis en place après son heure." }
+  if (!reminderRuleAppliedAt(rule, dueAt)) return { kind: "cancel", reason: why("setTooLate") }
   if (!group.registrations.some((r) => reminderPlaceActiveAt(r).getTime() <= dueAt.getTime())) {
-    return { kind: "cancel", reason: "Inscription confirmée après l'heure du rappel." }
+    return { kind: "cancel", reason: why("confirmedTooLate") }
   }
   const built = buildCustomReminderPayload({ occurrenceId: occurrence.id, rule, event, group, now, timeZone })
-  if (!built.recipient.email?.trim()) return { kind: "cancel", reason: "Aucune adresse email." }
+  if (!built.recipient.email?.trim()) return { kind: "cancel", reason: why("noEmail") }
   // Keep the organisation-wide link issued when the reminder was queued (#1429, lot B): the
   // fresh payload is rebuilt from the rows and would otherwise fall back to the event link.
   if (typeof data.orgToken === "string" && data.orgToken) built.data.orgToken = data.orgToken
@@ -238,9 +243,7 @@ export async function sendCustomReminderPush(payload: NotificationPayload): Prom
   const data = payload.data as CustomReminderData
   if (!payload.volunteerId || !data?.editToken || !data.shifts?.length) return
   const [first] = data.shifts
-  const body = data.shifts.length === 1
-    ? `Rappel : ton créneau « ${first.label} » du ${first.date} arrive.`
-    : `Rappel : tes ${data.shifts.length} créneaux du ${first.date} arrivent.`
+  const body = push("custom", { count: data.shifts.length, shift: first.label, day: first.date })
   // Loaded here, not at module import: the push module reads the environment, and the outbox is
   // imported by routes and tests that do not send push at all.
   const { sendPushToVolunteer } = await import("./push")

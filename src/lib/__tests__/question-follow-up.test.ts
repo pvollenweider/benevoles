@@ -1,6 +1,7 @@
 import { parentEditProblem } from "@/lib/question-rules"
 import { describe, it, expect } from "vitest"
-import { checkAnswers, conditionText, consistentAdditions, followUpApplies, formOrder, visibleQuestions, type Question } from "@/lib/event-questions"
+import { checkAnswers, consistentAdditions, followUpApplies, formOrder, visibleQuestions, type Question } from "@/lib/event-questions"
+import { conditionText } from "@/lib/log-values"
 import {
   HAS_FOLLOW_UPS, PARENT_LOCKED, PARENT_NESTED, PARENT_SELF, PARENT_TYPE, PARENT_UNKNOWN, VALUES_EMPTY, VALUES_LOCKED, VALUES_UNKNOWN,
   canMove, duplicatedParent, followUpErrorField, followUpProblem, followUpText, moveInGroups, moveStatus, normalisedOrder, normalisedShowIf,

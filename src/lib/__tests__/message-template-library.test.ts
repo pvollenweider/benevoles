@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest"
+import { templateSchema } from "../message-template-schema"
 import { LIBRARY_CATEGORIES, TEMPLATE_CATEGORIES } from "../message-template-category"
 import { LIBRARY_AUDIENCE_LABELS, LIBRARY_TEMPLATES, libraryByCategory, type LibraryTemplate } from "../message-template-library"
-import { splitPlaceholders, templateProblems, templateSchema, variablesIn, VARIABLES } from "../message-template"
+import { splitPlaceholders, templateProblems, variablesIn, VARIABLES } from "../message-template"
 import { renderLibraryPreview, renderLibraryPreviews } from "../message-template-preview"
 import { textsOf } from "@/i18n/testing"
 

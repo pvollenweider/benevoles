@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchAnswers } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 import { isHostedService } from "@/lib/site"
@@ -33,6 +34,9 @@ import {
 } from "@/lib/auto-approval"
 import { trimEndChars } from "./trim-chars"
 import { AUTO_APPROVAL_CEILING_REACHED, AUTO_APPROVAL_UNTIL_REFUSED } from "@/lib/auto-approval-answer"
+
+const say = frenchAnswers("operatorAlerts")
+const common = frenchAnswers("commonAnswers")
 
 /**
  * Server side of « Validation automatique des nouveaux espaces » (#1371): the setting row, the
@@ -158,9 +162,7 @@ export async function setAutoApprovalUntil(until: string, actor: Actor, now: Dat
       entityType: "Platform",
       entityId: AUTO_APPROVAL_SETTING_KEY,
       target: AUTO_APPROVAL_TARGET,
-      detail: running
-        ? `Nouvelle date de fin : jusqu'au ${autoApprovalDayLabel(until)} inclus.`
-        : `Jusqu'au ${autoApprovalDayLabel(until)} inclus.`,
+      detail: running ? say("autoApproval.newUntil", { day: autoApprovalDayLabel(until) }) : say("autoApproval.until", { day: autoApprovalDayLabel(until) }),
     })
     return next
   })
@@ -183,7 +185,7 @@ export async function disableAutoApproval(actor: Actor, now: Date = new Date()):
       entityType: "Platform",
       entityId: AUTO_APPROVAL_SETTING_KEY,
       target: AUTO_APPROVAL_TARGET,
-      detail: `Désactivée avant le ${autoApprovalDayLabel(previousDay)} inclus.`,
+      detail: say("autoApproval.stopped", { day: autoApprovalDayLabel(previousDay) }),
     })
     return next
   })
@@ -206,7 +208,7 @@ export async function dismissAutoApprovalNotice(actor: Actor, now: Date = new Da
       entityType: "Platform",
       entityId: AUTO_APPROVAL_SETTING_KEY,
       target: AUTO_APPROVAL_TARGET,
-      detail: `Avis de coupure du ${autoApprovalMomentLabel(current.value.cutOffAt, APP_TIME_ZONE)} masqué.`,
+      detail: say("autoApproval.noticeHidden", { moment: autoApprovalMomentLabel(current.value.cutOffAt, APP_TIME_ZONE) }),
     })
     return next
   })
@@ -225,8 +227,8 @@ export async function markAutoApprovalReviewed(
     where: { id: organizationId },
     select: { id: true, name: true, slug: true, autoApprovedAt: true, autoApprovalReviewedAt: true },
   })
-  if (!org) return { ok: false, status: 404, error: "Organisation introuvable" }
-  if (!org.autoApprovedAt) return { ok: false, status: 409, error: "Cet espace n'a pas été validé automatiquement." }
+  if (!org) return { ok: false, status: 404, error: common("orgNotFound") }
+  if (!org.autoApprovedAt) return { ok: false, status: 409, error: say("autoApproval.notAutomatic") }
 
   const reviewed = await prisma.$transaction(async (tx) => {
     const { count } = await tx.organization.updateMany({
@@ -243,7 +245,7 @@ export async function markAutoApprovalReviewed(
     })
     return true
   })
-  if (!reviewed) return { ok: false, status: 409, error: "Cet espace a déjà été marqué comme relu." }
+  if (!reviewed) return { ok: false, status: 409, error: say("autoApproval.alreadyRead") }
   return { ok: true, reviewedAt: now.toISOString() }
 }
 
@@ -259,12 +261,14 @@ export type AutoApprovalCounts = {
 
 const NO_COUNTS: AutoApprovalCounts = { candidates: 0, approved: 0, skipped: 0, failed: 0, cutOff: 0, expired: 0 }
 
+const cutOffFacts = (cutOffAt: string) => ({ count: String(AUTO_APPROVAL_DAILY_CEILING), moment: autoApprovalMomentLabel(cutOffAt, APP_TIME_ZONE) })
+
 /** The alert of one cut-off; its dedupe key is the cut-off's own instant, not a UTC day. */
 function cutOffAlert(cutOffAt: string): OperatorAlert {
   return {
     key: `auto-approval-cut-off:${cutOffAt}`,
-    title: "Validation automatique coupée",
-    message: `Le plafond de ${AUTO_APPROVAL_DAILY_CEILING} validations automatiques a été atteint le ${autoApprovalMomentLabel(cutOffAt, APP_TIME_ZONE)}. L'option est coupée ; les espaces en attente restent à valider à la main.`,
+    title: say("autoApproval.cutOff.title"),
+    message: say("autoApproval.cutOff.message", cutOffFacts(cutOffAt)),
     priority: 4,
     url: `${appUrl()}/super-admin/blocklist#validation-automatique`,
   }
@@ -289,7 +293,7 @@ async function expireIfNeeded(clock: () => Date): Promise<boolean> {
       entityType: "Platform",
       entityId: AUTO_APPROVAL_SETTING_KEY,
       target: AUTO_APPROVAL_TARGET,
-      detail: `Expirée le ${autoApprovalDayLabel(current.value.until!)}.`,
+      detail: say("autoApproval.expired", { day: autoApprovalDayLabel(current.value.until!) }),
       source: "automatic",
     })
     return true
@@ -301,8 +305,7 @@ async function expireIfNeeded(clock: () => Date): Promise<boolean> {
  * on the screen, shown at the operator's next visit, is then the only signal.
  */
 function cutOffDetail(cutOffAt: string, unaddressed: boolean): string {
-  const base = `Plafond de ${AUTO_APPROVAL_DAILY_CEILING} validations atteint le ${autoApprovalMomentLabel(cutOffAt, APP_TIME_ZONE)}.`
-  return unaddressed ? `${base} Aucune alerte n'a pu être adressée : aucun destinataire.` : base
+  return unaddressed ? say("autoApproval.cutOff.loggedToNobody", cutOffFacts(cutOffAt)) : say("autoApproval.cutOff.logged", cutOffFacts(cutOffAt))
 }
 
 /** Reports, once per committed cut-off, that its alert reached nobody. */
@@ -544,7 +547,7 @@ export async function runAutoApproval({
   const stored = await readAutoApprovalStoredValue(prisma, now)
   if (stored.invalid) {
     // One report per run; the option is off, so no candidate can be selected.
-    reportError("auto_approval.invalid")(new Error("Réglage de validation automatique illisible : l'option est traitée comme désactivée."))
+    reportError("auto_approval.invalid")(new Error("Auto-approval setting unreadable: the option is treated as off."))
     return counts
   }
 

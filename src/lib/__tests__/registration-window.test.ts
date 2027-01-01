@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest"
+import { frenchTimes } from "../spoken-time-answer"
 import { acceptsRegistrations, formatMoment, isValidWindow, localWindowOrderInvalid, registrationState } from "../registration-window"
 
 const TZ = "Europe/Zurich"
@@ -34,8 +35,8 @@ describe("registrationState", () => {
 
 describe("messages", () => {
   it("speaks in the organisation's time zone, across a DST change", () => {
-    expect(formatMoment(new Date("2026-06-01T16:00:00Z"), TZ)).toBe("lundi 1er juin à 18h")
-    expect(formatMoment(new Date("2026-12-01T17:00:00Z"), TZ)).toBe("mardi 1er décembre à 18h")
+    expect(formatMoment(frenchTimes, new Date("2026-06-01T16:00:00Z"), TZ)).toBe("lundi 1er juin à 18h")
+    expect(formatMoment(frenchTimes, new Date("2026-12-01T17:00:00Z"), TZ)).toBe("mardi 1er décembre à 18h")
   })
 })
 

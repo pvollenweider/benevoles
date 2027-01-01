@@ -44,7 +44,7 @@ export default function GroupLinksManager({ eventId, roles, initialLinks, publis
   roles: string[]
   initialLinks: AdminGroupLink[]
   published: boolean
-  embed?: { publicUrl: string; eventTitle: string; eventSlug: string; eventKind?: string; registrantWord?: RegistrantWord }
+  embed?: { publicUrl: string; eventTitle: string; eventSlug: string; registrantWord?: RegistrantWord }
 }) {
   const requestJson = useRequestJson()
   const t = useTranslations("groupLinks")

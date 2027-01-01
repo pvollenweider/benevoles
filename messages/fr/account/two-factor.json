@@ -42,7 +42,12 @@
     "title": "Vos codes de secours",
     "intro": "Chaque code permet de se connecter une seule fois si vous perdez votre téléphone. Notez-les maintenant dans un endroit sûr : ils ne seront plus affichés.",
     "copy": "Copier les codes",
-    "download": "Télécharger les codes (fichier texte)"
+    "download": "Télécharger les codes (fichier texte)",
+    "file": {
+      "title": "Codes de secours de la double authentification, {site}",
+      "account": "Compte : {email}",
+      "created": "Créés le {date}. Chaque code ne sert qu'une fois."
+    }
   },
   "signOut": "Se déconnecter",
   "signInAgainText": "Pour des raisons de sécurité, reconnectez-vous avec votre mot de passe avant de continuer.",

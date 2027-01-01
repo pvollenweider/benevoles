@@ -14,11 +14,11 @@ import { adminActor, logEvent } from "@/lib/event-log"
 import { questionSchema } from "@/lib/event-questions-schema"
 import { questionRoleProblem } from "@/lib/question-role"
 import { liveRoleNames } from "@/lib/question-role-data"
-import { conditionText } from "@/lib/event-questions"
+import { conditionText, scopeLogText } from "@/lib/log-values"
 import { refusalBody } from "@/lib/question-answer"
 import { followUpProblem, normalisedShowIf } from "@/lib/question-follow-up"
 import { activeQuestions, normalisePositions } from "@/lib/question-follow-up-data"
-import { SCOPE_EVENT, detachedScope, scopeLogText, scopeProblem } from "@/lib/question-scope"
+import { SCOPE_EVENT, detachedScope, scopeProblem } from "@/lib/question-scope"
 import { answerConditionDependents } from "@/lib/role-answer"
 
 const say = frenchAnswers("eventAnswers")
