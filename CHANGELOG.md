@@ -69,6 +69,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 - **Dates** : le premier jour du mois s'écrit « 1er juin », plus « 1 juin », sur les pages, dans les emails et dans les documents à imprimer.
 - **Accords et formulations** : la duplication écrit « décalées de -7 jours », l'archivage d'un secteur accorde sa phrase avec le nombre de postes, et le refus de modifier une question cite « les postes » quand plusieurs en dépendent. La note d'un calendrier téléchargé par un bénévole le tutoie, comme le reste de ses pages.
+- **Limite de créneaux pour une « Activité »** (#2049) : quand une demande d'inscription dépasse la limite par personne, l'email parle de « l'activité « Yoga » », et non plus du « poste ». Rien ne change pour le bénévolat.
 - **Pointage** : la note sous les tâches d'un créneau vouvoie les organisateurs : « Vous pourrez cocher à partir du… ».
 - **Affiche avec le code QR** : ses dates ne dépendent plus du fuseau horaire de l'ordinateur, qui pouvait afficher la veille.
 - **Récapitulatif du mois** : l'email écrit « Tes créneaux d'août », et non « de août » ; de même pour avril et octobre.

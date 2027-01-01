@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { frenchAnswers } from "@/i18n/answers"
+import type { EventKind } from "./event-kind"
 import { shiftsClash, type OverlapShift } from "./shift-overlap"
-
-const say = frenchAnswers("volunteerAnswers")
 
 /**
  * A public sign-up without proof of the address (AUTHZ-01) that its owner's own registrations stop:
@@ -33,8 +32,9 @@ export function overlapConflict(
   return null
 }
 
-/** Why the request was not recorded, as the email says it to the owner. */
-export function signupConflictReason(c: SignupConflict): string {
+/** Why the request was not recorded, as the email says it to the owner, in the words of the event's kind. */
+export function signupConflictReason(c: SignupConflict, kind: EventKind): string {
+  const say = frenchAnswers("volunteerAnswers", kind)
   switch (c.kind) {
     case "duplicate":
       return c.shift === null ? say("notRecorded.duplicateUnnamed") : say("notRecorded.duplicate", { shift: c.shift })

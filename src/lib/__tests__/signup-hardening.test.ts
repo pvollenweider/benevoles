@@ -103,14 +103,20 @@ describe("« Terminé » on the public schedule", () => {
 // AUTHZ-01: the reason goes to the owner of the address only, by email.
 describe("the notice of a sign-up not recorded", () => {
   it("says why, naming the owner's own shifts", () => {
-    expect(signupConflictReason({ kind: "duplicate", shift: "Bar" })).toBe("tu as déjà une inscription ou une place en liste d'attente pour « Bar »")
-    expect(signupConflictReason({ kind: "duplicate", shift: null })).toContain("l'un de ces créneaux")
-    expect(signupConflictReason({ kind: "role_limit", roleName: "Loge", max: 1 })).toBe("cette demande dépasserait la limite de 1 créneau pour le poste « Loge »")
-    expect(signupConflictReason({ kind: "workload" })).toBe("avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses")
+    expect(signupConflictReason({ kind: "duplicate", shift: "Bar" }, "benevolat")).toBe("tu as déjà une inscription ou une place en liste d'attente pour « Bar »")
+    expect(signupConflictReason({ kind: "duplicate", shift: null }, "benevolat")).toContain("l'un de ces créneaux")
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Loge", max: 1 }, "benevolat")).toBe("cette demande dépasserait la limite de 1 créneau pour le poste « Loge »")
+    expect(signupConflictReason({ kind: "workload" }, "benevolat")).toBe("avec ces créneaux, ton programme serait trop chargé ou manquerait de pauses")
     const held = [{ shift: { label: "Accueil", date: day("2030-06-01"), startTime: "15:00", endTime: "17:00" } }]
     const asked = [{ label: "Bar", date: day("2030-06-01"), startTime: "14:00", endTime: "16:00" }]
     expect(overlapConflict(held, asked)).toEqual({ kind: "overlap", shift: "Bar", held: "Accueil" })
     expect(overlapConflict(held, [{ ...asked[0], startTime: "17:00", endTime: "18:00" }])).toBeNull()
+  })
+
+  it("speaks of the activity, not of a poste, for an « Activité »", () => {
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Yoga", max: 2 }, "activite")).toBe("cette demande dépasserait la limite de 2 créneaux pour l'activité « Yoga »")
+    expect(signupConflictReason({ kind: "role_limit", roleName: "Yoga", max: 1 }, "activite")).toContain("la limite de 1 créneau pour l'activité")
+    expect(signupConflictReason({ kind: "duplicate", shift: "Yoga" }, "activite")).toBe(signupConflictReason({ kind: "duplicate", shift: "Yoga" }, "benevolat"))
   })
 
   const payload = (editToken: string | null) => ({

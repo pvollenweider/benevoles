@@ -186,6 +186,11 @@
     },
     "thanks": "Ton inscription est enregistrée. Un email de confirmation a été envoyé."
   },
+  "volunteerAnswers": {
+    "notRecorded": {
+      "roleLimit": "cette demande dépasserait la limite de {max, plural, one {{max} créneau} other {{max} créneaux}} pour l'activité « {role} »"
+    }
+  },
   "withdrawal": {
     "message": {
       "hint": "Vu par {team} et les responsables de l'activité. Pas besoin de te justifier. {length}/{max} caractères."
