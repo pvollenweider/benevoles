@@ -152,7 +152,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
   const router = useRouter()
   const isEdit = !!initialData?.id
 
-  const [form, setForm]       = useState<EventFormData>({ ...defaultData, confirmationMessage: t("defaultConfirmation"), ...initialData })
+  const [form, setForm]       = useState<EventFormData>({ ...defaultData, ...initialData })
   // « La veille » chosen on an event that sends no reminder the day before (#1933).
   const seriesEveWarning = seriesEveGap && form.seriesReminderDefault === "eve" ? t(`seriesReminders.eveGap.${seriesEveGap}`) : null
   const windowOrderBad = localWindowOrderInvalid(form.registrationOpensAt, form.registrationClosesAt)

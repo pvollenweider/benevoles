@@ -1665,3 +1665,7 @@ La question « Confirmer l'annulation ? » dit maintenant le jour et les heures 
 Le formulaire « Nouvel événement » (page blanche) a un choix de plus sous le titre, **Type d'événement** (« Bénévolat » choisi d'avance), et la page Informations d'un événement comme les Paramètres ont une carte du même nom. Les vidéos qui montrent ces pages, dont **EVENT_CREATE_PUBLISH_OVERVIEW** et **ORG_TIMEZONE_CHARTER**, ne l'ont pas à l'image. Narrations justes, sélecteurs de capture inchangés ; image à refaire au prochain tournage.
 
 Sur la même page, la carte « Activité régulière » s'appelle maintenant « Permanences régulières ». La vidéo **RECURRING_PRESENTATION** montre l'ancien nom. Sélecteur de capture à jour ; image à refaire au prochain tournage.
+
+## Écart connu : message de confirmation vide (1er janvier 2027)
+
+Le champ **Message de confirmation** d'un nouvel événement est vide ; avant, il contenait « Merci pour ton inscription ! À bientôt. ». **EVENT_CREATE_BLANK** et **EVENT_CREATE_PUBLISH_OVERVIEW** peuvent montrer l'ancien texte avant la saisie. Narrations justes, sélecteurs de capture inchangés ; image à refaire au prochain tournage.
