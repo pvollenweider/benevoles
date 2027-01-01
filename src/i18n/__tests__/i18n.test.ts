@@ -6,7 +6,7 @@ import { createTranslator } from "use-intl/core"
 import { parse } from "@formatjs/icu-messageformat-parser"
 import { existsSync } from "node:fs"
 import { ESLint, Linter } from "eslint"
-import { availableLocales, browserLanguages, frenchLang, isTranslatedPath, pickLocale, resolveLocale } from "../locales"
+import { availableLocales, browserLanguages, frenchLang, languageArea, pickLocale, resolveLocale } from "../locales"
 import { messagesFor } from "../messages"
 import { dayInSentence, deadlineParts, instantParts, shiftHours } from "../format"
 import organiserForm from "../../../messages/fr/personal/availability-form-organiser.json"
@@ -30,18 +30,27 @@ describe("the language of a page", () => {
     expect(browserLanguages("de;q=0, *;q=0.5, fr;q=0.2, it ;q=0.9, en;q=x")).toEqual(["it", "fr"])
     expect(browserLanguages(null)).toEqual([])
   })
-  it("is French whatever is asked, unless the pseudo-language is on", () => {
+  it("is French whatever is asked while the association offers nothing else, unless the pseudo-language is on", () => {
     vi.stubEnv("I18N_PSEUDO", "")
-    expect(availableLocales()).toEqual(["fr"])
-    expect(resolveLocale({ chosen: "fr-x-pseudo", acceptLanguage: "de" })).toBe("fr")
+    expect(availableLocales([])).toEqual(["fr"])
+    expect(resolveLocale([], { chosen: "fr-x-pseudo", acceptLanguage: "de" })).toBe("fr")
+    expect(resolveLocale([], { chosen: "en", acceptLanguage: "en-GB" })).toBe("fr")
     vi.stubEnv("I18N_PSEUDO", "true")
-    expect(resolveLocale({ chosen: "fr-x-pseudo" })).toBe("fr-x-pseudo")
+    expect(resolveLocale([], { chosen: "fr-x-pseudo" })).toBe("fr-x-pseudo")
   })
-  it("changes only on the converted pages", () => {
-    expect(isTranslatedPath("/waitlist/abc/confirm")).toBe(true)
-    for (const path of ["/confirmation/abc", "/disponibilites/abc", "/ne-peux-pas/invitation/abc/s1", "/remplacement/abc/"]) expect(isTranslatedPath(path), path).toBe(true)
-    for (const path of ["/admin", "/confirmation", "/ne-peux-pas/invitation/abc", "/remplacement/abc/x"]) expect(isTranslatedPath(path), path).toBe(false)
-    expect(isTranslatedPath("/waitlist/abc/confirm/x")).toBe(false)
+  it("is English where the association offers it, and nothing the code does not know", () => {
+    vi.stubEnv("I18N_PSEUDO", "")
+    expect(availableLocales(["en", "xx"])).toEqual(["fr", "en"])
+    expect(resolveLocale(["en"], { acceptLanguage: "en-GB,en;q=0.9" })).toBe("en")
+    expect(resolveLocale(["en"], { chosen: "fr", acceptLanguage: "en-GB" })).toBe("fr")
+    expect(resolveLocale(["en"], { acceptLanguage: "de-CH" })).toBe("fr")
+  })
+  it("belongs to the organisers' screens and to the pages of the people who sign up, never to the site nor the operator", () => {
+    for (const path of ["/admin", "/admin/events/1", "/api/admin/events"]) expect(languageArea(path, false), path).toBe("organisers")
+    for (const path of ["/waitlist/abc/confirm", "/confirmation/abc", "/my/abc", "/api/public/registrations"]) expect(languageArea(path, false), path).toBe("volunteers")
+    for (const path of ["/", "/fete", "/fete/success"]) expect(languageArea(path, true), path).toBe("volunteers")
+    for (const path of ["/", "/doc/admin", "/administration", "/super-admin", "/api/super-admin/x", "/confirmation"]) expect(languageArea(path, false), path).toBeNull()
+    expect(languageArea("/super-admin", true)).toBeNull()
   })
   it("marks French texts only on a page in another language", () => {
     expect(frenchLang("de")).toBe("fr")

@@ -1,0 +1,59 @@
+{
+  "title": {
+    "any": "A member's activity",
+    "merged": "Activity of the merged record",
+    "name": "Activity of {firstName} {lastName}"
+  },
+  "notFound": "Not found.",
+  "members": "Members",
+  "noEmail": "No email",
+  "inactive": " · record deactivated",
+  "editAddress": "Change the address<span> of {firstName} {lastName}</span>",
+  "findDuplicate": "Look for a duplicate<span> of {firstName} {lastName}</span>",
+  "intro": "The facts recorded by the application (invitations, sign-ups, attendance, responsibilities, changes to the record), without any judgement. Internal notes are on the member's record. This data disappears with the events and the record.",
+  "certificate": "Volunteering certificate",
+  "merge": "Merge with another member<span> (confirmed duplicate)</span>",
+  "timeline": "Timeline",
+  "nothing": "No activity recorded for this member.",
+  "delete": {
+    "failed": "The member could not be deleted. Try again.",
+    "name": "Delete {memberName}",
+    "button": "Delete",
+    "blocked": {
+      "tombstone": "Cannot delete. This is a merged record: it is deleted automatically {days} days after the merge.",
+      "active": "Cannot delete. This record is still active. Deactivate it first.",
+      "hasRegistrations": "Cannot delete. This record has sign-ups, whatever their status: they must stay in the events' history.",
+      "notFound": "Cannot delete. Not found."
+    }
+  },
+  "offline": "Could not connect: nothing changed. Try again.",
+  "erase": {
+    "done": "The personal data of this record was erased on {date}. {text}",
+    "failed": "The data could not be erased: nothing changed. Try again.",
+    "name": "Erase the personal data of {memberName}",
+    "button": "Erase the personal data",
+    "confirm": "To confirm, type “{word}”",
+    "refusedFor": {
+      "tombstone": "The personal data of this record cannot be erased: it was merged into another record. Erase the data of the record that was kept.",
+      "erased": "The personal data of this record cannot be erased: it has already been erased.",
+      "notFound": "The personal data of this record cannot be erased: not found."
+    }
+  },
+  "absences": {
+    "noFrom": "Enter the start date.",
+    "noUntil": "Enter the end date.",
+    "previewFailed": "The preview could not be made. Try again.",
+    "saveFailed": "The absence could not be saved. Try again.",
+    "changeFailed": "The absence could not be changed. Try again.",
+    "title": "absences",
+    "result": "Result",
+    "change": "Change the dates<span>: {label}</span>",
+    "sending": "Sending…",
+    "keep": "No, keep it",
+    "dates": "Dates of the absence",
+    "from": "From",
+    "until": "To",
+    "saving": "Saving…",
+    "error": "Error: {message}"
+  }
+}

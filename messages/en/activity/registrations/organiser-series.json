@@ -1,0 +1,12 @@
+{
+  "intro": "The people signed up for all the dates of a repeating session. Their new dates are added automatically.",
+  "add": {
+    "hint": "The people already signed up for one date of a repeating session. For anyone else, add them to one date first.",
+    "backToEnd": "Go back to the end of the sessions"
+  },
+  "said": {
+    "stopping": {
+      "stay": "{count, plural, one {{count} upcoming date stays in their sessions.} other {{count} upcoming dates stay in their sessions.}}"
+    }
+  }
+}

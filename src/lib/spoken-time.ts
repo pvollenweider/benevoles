@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale, insideSentence } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { crossesMidnight, toMin } from "./gantt-utils"
 import { fmtHour, fmtShortDate } from "./registrations-list"
@@ -13,7 +14,7 @@ import { fmtHour, fmtShortDate } from "./registrations-list"
 
 /** "Samedi 4 juillet" from an ISO date (read in UTC, so server and browser agree). */
 export function dayLabel(date: string): string {
-  const day = dateText(new Date(`${date}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  const day = dateText(new Date(`${date}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}`
 }
 
@@ -31,7 +32,7 @@ export function dayLabelWithYear(date: string, now: Date = new Date()): string {
 type ShiftNameParts = { roleName: string; label?: string | null }
 type ShiftWhenParts = { date: string; startTime: string; endTime: string }
 
-/** The sentences about hours of messages/fr/shared/common.json: the view `common`, or `frenchTimes` on the server. */
+/** The sentences about hours of messages/fr/shared/common.json: the view `common`, or `timesTexts` on the server. */
 export type TimeTexts = (key: "timeRange" | "timeRangeNextDay", values: { start: string; end: string }) => string
 
 /**
@@ -56,5 +57,5 @@ export function spokenShortWhen(t: TimeTexts, s: ShiftWhenParts): string {
 /** « Bar, Soir, samedi 4 juillet, de 10h à 12h ». */
 export function spokenShift(t: TimeTexts, s: ShiftNameParts & ShiftWhenParts): string {
   const day = dayLabel(s.date)
-  return `${spokenShiftName(s)}, ${day.charAt(0).toLowerCase()}${day.slice(1)}, ${spokenTimeRange(t, s.startTime, s.endTime)}`
+  return `${spokenShiftName(s)}, ${insideSentence(day)}, ${spokenTimeRange(t, s.startTime, s.endTime)}`
 }

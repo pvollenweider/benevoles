@@ -1,0 +1,36 @@
+{
+  "title": "{event} – Export",
+  "exportedOn": "Exported on {date}",
+  "print": "Print / Save as PDF",
+  "filled": "{filled}/{capacity} signed up",
+  "sections": {
+    "planning": "Schedule",
+    "byPoste": "Summary per role",
+    "volunteers": "List of volunteers"
+  },
+  "columns": {
+    "poste": "Role",
+    "label": "Label",
+    "start": "Start",
+    "end": "End",
+    "places": "Places",
+    "filled": "Signed up",
+    "volunteers": "Volunteers",
+    "waitlist": "Waiting list",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "email": "Email",
+    "phone": "Phone"
+  },
+  "sector": "Sector {name}",
+  "shows": "Shows",
+  "nobody": "nobody",
+  "hours": "from {start} to {end}",
+  "hoursBefore": "from {start} to {end}:",
+  "cell": "from {start} to {end}, {places}",
+  "timeline": "Timeline of {day}",
+  "overview": "Overview of {day}",
+  "band": "Timeline of {day} from {start} to {end}",
+  "bandNextDay": "Timeline of {day} from {start} to {end} (the next day)",
+  "denseDay": "Busy day: the summary per role is not repeated for this day; the names and numbers are in the timeline, in 6-hour sections."
+}

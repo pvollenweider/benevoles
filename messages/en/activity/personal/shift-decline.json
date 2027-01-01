@@ -1,0 +1,37 @@
+{
+  "intro": "Can't come for this session? Confirm it to let {organization} know. Your answer is only about this session, so that nobody offers it to you again by mistake.",
+  "done": "Got it. You said you can't take this session. {organization} will see your answer, for this session only. If you change your mind, you can sign up with your link: taking the session will remove your answer.",
+  "views": {
+    "deleted": {
+      "title": "Session not found",
+      "text": "This session no longer exists: the schedule may have changed."
+    },
+    "cancelled": {
+      "title": "Session cancelled",
+      "text": "This session was cancelled. You have nothing to confirm."
+    },
+    "full": {
+      "title": "Session full",
+      "text": "This session is already full. You have nothing to confirm."
+    },
+    "past": {
+      "title": "Session over",
+      "text": "This session is over. You have nothing to confirm."
+    },
+    "registered": {
+      "title": "You already have this session",
+      "text": "You are already signed up for this session. Nothing to answer: it is already yours."
+    },
+    "declined": {
+      "text": "You said on {declinedOn} that you can't take this session. {organization} sees your answer, for this session only."
+    }
+  },
+  "errors": {
+    "changed": "This session is no longer available.",
+    "deleted": "This session no longer exists.",
+    "cancelled": "This session was cancelled.",
+    "full": "This session is full.",
+    "past": "This session is over.",
+    "registered": "You are already signed up for this session."
+  }
+}

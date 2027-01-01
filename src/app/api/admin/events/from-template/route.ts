@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { civilDateSchema } from "@/lib/civil-date-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { eventKindOf } from "@/lib/event-kind"
 import { eventSlugFromTitle } from "@/lib/event-slug"
 import { NextResponse } from "next/server"
@@ -20,7 +20,7 @@ import { newEventWorkload } from "@/lib/workload-policy-data"
 import { newEventSectorsEnabled } from "@/lib/sector-adoption"
 import { EVENT_BUILD_TRANSACTION } from "@/lib/event-build-transaction"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 const schema = z.object({
   templateId: z.string().min(1),

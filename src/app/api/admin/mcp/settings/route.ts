@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { revokeMcpAccess, withdrawPersonalScopes } from "@/lib/mcp-oauth-store"
@@ -12,8 +12,8 @@ import { adminActor, logOrgEvent } from "@/lib/org-log"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("settingsAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("settingsAnswers")
 
 /**
  * The organisation's switches for AI assistants (#1742). Owner only.

@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { buildIcs, icsEscape, icsFold, shiftInstants, type IcsShift } from "../ics"
 
 // « Ajouter à mon calendrier » (#480).
 const TZ = "Europe/Zurich"
-const say = frenchAnswers("volunteerAnswers")
+const say = serverTexts("volunteerAnswers")
 const DOWNLOAD_NOTE = say("calendar.downloadNote")
 const FEED_NOTE = say("calendar.feedNote")
 const shift = (over: Partial<IcsShift> = {}): IcsShift => ({

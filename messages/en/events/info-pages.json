@@ -1,0 +1,52 @@
+{
+  "deleteFailed": "The page “{title}” could not be deleted.",
+  "deleted": "Page “{title}” deleted.",
+  "created": "Page “{title}” created.",
+  "saved": "Page “{title}” saved.",
+  "none": "No page for now.",
+  "count": "{count} {count, plural, one {page} other {pages}}",
+  "add": "+ Add a page",
+  "order": "Order of the pages",
+  "address": "Address:",
+  "edit": "Edit <span>the page “{title}”</span>",
+  "deleteNamed": "Delete the page “{title}”",
+  "delete": "Delete",
+  "form": {
+    "otherPostes": "Other roles",
+    "titleNeeded": "Enter the page title.",
+    "edit": "Edit the page",
+    "new": "New page",
+    "title": "Title",
+    "content": "Content (Markdown: **bold**, lists with “-”, headings with #, links [text](url))",
+    "noPoste": "This event has no role yet. Create shifts, then come back here.",
+    "gonePostes": "Roles that no longer exist: untick them to remove the link.",
+    "forPostes": "For the volunteers of these roles",
+    "forPostesHint": "Volunteers who have a confirmed place for a ticked role receive the link to this page: confirmation email, reminders and My sign-ups page. No role ticked: no link sent.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save",
+    "public": "This page is public: everyone can read its title and content.",
+    "publicPostes": "This page is public: everyone can read its title and content, not only the volunteers of the ticked roles."
+  },
+  "title": "Information pages",
+  "intro": "Rules, FAQ, practical information: free content on top of the public instructions, visible on the sign-up page.",
+  "up": "Move the page “{title}” up",
+  "down": "Move the page “{title}” down",
+  "move": {
+    "moved": {
+      "first": "Page “{title}” moved to first position.",
+      "last": "Page “{title}” moved to last position.",
+      "middle": "Page “{title}” moved to position {position} of {count}."
+    },
+    "boundary": {
+      "up": "The page “{title}” is already in first position.",
+      "down": "The page “{title}” is already in last position."
+    },
+    "failed": "The order of the pages could not be saved. The saved order is back."
+  },
+  "postes": {
+    "one": "For the role {name}",
+    "several": "For {count} roles: {names}",
+    "deleted": "{name} (role deleted)"
+  }
+}

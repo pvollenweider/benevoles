@@ -1,0 +1,46 @@
+{
+  "back": "Events",
+  "unlisted": "unlisted",
+  "more": "More actions",
+  "delete": "Delete permanently…",
+  "sections": "Sections of the event",
+  "ofEvent": "of the event",
+  "sectionPages": "Pages of the section {section}",
+  "tabs": {
+    "overview": "Overview",
+    "dayOf": "Event day",
+    "shifts": "Shifts",
+    "registrations": "Sign-ups",
+    "communication": "Messages",
+    "share": "Share",
+    "documents": "Documents",
+    "settings": "Settings"
+  },
+  "pages": {
+    "overview": "Overview",
+    "review": "Check and publish",
+    "dayOf": "Event day",
+    "shifts": "Shifts",
+    "staffing": "Where are people needed?",
+    "registrations": "Sign-ups",
+    "invitations": "Invitations",
+    "availability": "Availability",
+    "message": "Messages",
+    "share": "Links",
+    "qr": "QR code",
+    "pages": "Information pages",
+    "preview": "Volunteer preview",
+    "print": "Documents to print",
+    "edit": "Information",
+    "questions": "Questions",
+    "sectorLeaders": "Sector leaders",
+    "log": "Log",
+    "duplicate": "Duplicate"
+  },
+  "primary": {
+    "addShifts": "Add shifts",
+    "openDayOf": "Open Event day",
+    "shareLink": "Share the link",
+    "readSummary": "See the summary"
+  }
+}

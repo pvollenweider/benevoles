@@ -1,0 +1,86 @@
+{
+  "actions": {
+    "shift": {
+      "created": "{actor} created this session",
+      "updated": "{actor} changed this session",
+      "cancelled": "{actor} cancelled this session"
+    },
+    "recurrence": {
+      "created": "{actor} created a repeating session",
+      "updated": "{actor} changed a repeating session from a date",
+      "stopped": "{actor} stopped a repeating session from a date"
+    },
+    "registration": {
+      "swapped": "the sign-up moved to another session through a swap between participants"
+    },
+    "event": {
+      "unpublished": "the event is a draft again, as its last session was cancelled",
+      "personal_data_anonymized": "the participants' personal data was anonymised, 3 years after the end of the event"
+    },
+    "proposal": {
+      "prepared": "the AI assistant of {actor} proposed session changes"
+    },
+    "roster": {
+      "choice_changed": "{actor} changed how their name is shown to the other participants"
+    },
+    "shiftdecline": {
+      "declined": "{actor} said they cannot take a session"
+    },
+    "shiftshare": {
+      "created": "{actor} created a link for a session",
+      "updated": "{actor} changed a session link"
+    },
+    "swap": {
+      "published": "{actor} offered to swap one of their sessions",
+      "offered": "{actor} offered one of their sessions in exchange",
+      "applied": "the session swap was made",
+      "refused": "{actor} did not approve the session swap"
+    },
+    "postetasks": {
+      "updated": "{actor} changed an activity's tasks"
+    },
+    "teamnote": {
+      "created": "{actor} posted a note from the organisation to an activity"
+    }
+  },
+  "forShift": "{sentence} for the session {shift}",
+  "fields": {
+    "shiftDeclines": "“I can't make it” answers for a session",
+    "roleName": "activity",
+    "overlapAllowed": "can be combined with another session",
+    "placeId": "place of the session",
+    "shiftId": "session",
+    "shiftRosterEnabled": "who is signed up, visible to confirmed participants and invited members",
+    "publicShiftView": "default view of the sessions",
+    "overlapsAllowed": "overlapping sessions",
+    "posteTasks": "number of tasks of the activity",
+    "rosterName": "name shown to other participants",
+    "roleNames": "activities",
+    "hideFull": "full sessions hidden",
+    "sectorsEnabled": "activities organised by sectors",
+    "publicSectorGrouping": "sessions grouped by sector on the sign-up page",
+    "shiftSwapsEnabled": "session swap requests",
+    "shiftOverride": "adding confirmed on a full or closed session",
+    "postes": "activities"
+  },
+  "values": {
+    "rosterAudience": {
+      "confirmed": "confirmed participants",
+      "confirmed_and_invited": "confirmed participants and invited members"
+    },
+    "swapReason": {
+      "role_limit": "limit of sessions per person",
+      "reserved": "reserved activity",
+      "already_on_shift": "already signed up for the other session",
+      "shift_cancelled": "session cancelled",
+      "shift_changed": "session changed",
+      "assigned_only": "activity assigned by the organisation",
+      "other_poste": "different activities",
+      "other_sector": "activities in different sectors",
+      "sector_changed": "activity moved to another sector",
+      "same_shift": "same session",
+      "workload_idle": "wait between two sessions",
+      "workload_offday": "days without a session"
+    }
+  }
+}

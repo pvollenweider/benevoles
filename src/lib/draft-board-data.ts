@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchFit } from "./availability-answer"
+import { fitTexts } from "./availability-answer"
 import { sameNameHints } from "./availability-assist"
 import { readAbsencesForAck, readAnswersForFit, readAvailabilityGate } from "./availability-assist-data"
 import { buildBoard, draftOptions, draftOptionsAbsence, type Board, type BoardDraft, type BoardPerson, type BoardShift, type DraftOption } from "./draft-board"
@@ -79,7 +79,7 @@ async function loadContext(db: Db, eventId: string, scope: "event" | "all", only
   for (const a of questionAnswers) answersOf.set(a.volunteerId, { ...(answersOf.get(a.volunteerId) ?? {}), [a.questionId]: a.values })
   const reviewOf = new Map(requests.map((r) => [r.volunteerId, r.reviewReason]))
   const personalOf = new Map(limitsRows.map((l) => [l.volunteerId, parsePersonalLimits(l.values)]))
-  const hints = sameNameHints(frenchFit, people)
+  const hints = sameNameHints(fitTexts, people)
   const heldOf = new Map<string, BoardPerson["held"]>()
   for (const r of regs) heldOf.set(r.volunteerId, [...(heldOf.get(r.volunteerId) ?? []), { id: r.id, status: r.status, shift: toShift(r.shift, 0) }])
   const boardPeople: BoardPerson[] = people.map((p) => ({

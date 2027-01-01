@@ -1,0 +1,47 @@
+{
+  "title": "Page not found",
+  "heading": "This page has been rained off.",
+  "lead": "Cancelled because of rain. The volunteers have been moved to the “Bailing out” role.",
+  "reason": "Error 404: the address you asked for does not exist, or no longer exists.",
+  "linksLabel": "Useful links",
+  "linksTitle": "The rest of the site stayed dry.",
+  "scene": {
+    "name": "Find the page",
+    "cancelled": "Cancelled",
+    "shift": "Shift",
+    "hours": "14:00–16:00",
+    "places": "Places",
+    "none": "0 of ∞",
+    "reason": "Reason",
+    "rain": "Rain"
+  },
+  "home": "Back to the home page",
+  "events": "See the events",
+  "note": "To find your sign-ups, use the personal link in your confirmation email.",
+  "links": {
+    "features": {
+      "label": "Features",
+      "description": "What {site} does, need by need (in French)."
+    },
+    "documentation": {
+      "label": "Documentation",
+      "description": "All the guides, in one place (in French)."
+    },
+    "volunteerGuide": {
+      "label": "Volunteer guide",
+      "description": "Signing up for a shift, managing your schedule (in French)."
+    },
+    "organiserGuide": {
+      "label": "Organiser guide",
+      "description": "Preparing an event and its shifts (in French)."
+    },
+    "videos": {
+      "label": "Video tutorials",
+      "description": "The main steps, in a few minutes (in French)."
+    },
+    "organiserSpace": {
+      "label": "Organiser area",
+      "description": "Log in to manage your events."
+    }
+  }
+}

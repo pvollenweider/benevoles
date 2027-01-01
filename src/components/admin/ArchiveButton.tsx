@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -117,7 +118,7 @@ export default function ArchiveButton({ eventId, currentStatus, onDone, variant 
             className="inline-flex min-h-6 items-center py-1 text-sm font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             {t("archive.archiveIt")}
-            {eventTitle && <span className="sr-only"> : {eventTitle}</span>}
+            {eventTitle && <span className="sr-only">{colon()}{eventTitle}</span>}
           </button>
         ) : (
           <button

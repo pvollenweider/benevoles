@@ -1,0 +1,326 @@
+{
+  "title": "Proposed assignments",
+  "intro": "Choose the dates, roles and people: an arrangement is proposed from the availability, the event's rules and each person's hour target, then written to the draft assignments. Nothing is published: you compare, lock or correct the drafts, then you publish yourself.",
+  "backToDrafts": "Back to the draft assignments",
+  "done": {
+    "finished": "Proposal finished: {state}.",
+    "written": "{count, plural, one {{count} assignment written} other {{count} assignments written}} as a draft.",
+    "state": "Proposal: {state}."
+  },
+  "removedPerson": "Person removed",
+  "blocked": {
+    "protection": "The break and workload protection is not turned on and complete: turn it on in the event's information.",
+    "running": "A proposal is running: wait until it ends or stop it."
+  },
+  "followUpLost": "We lost track of the calculation: reload the page to see where it is.",
+  "targets": {
+    "unchanged": "No target changed: the suggestion is already applied.",
+    "changed": "Target filled in for {count, plural, one {{count} person} other {{count} people}}; {unchanged} {unchanged, plural, one {unchanged} other {unchanged}}.",
+    "filled": "Suggested target applied to {count, plural, one {{count} person} other {{count} people}}. Check it, then generate the proposal.",
+    "saveFailed": "The hour targets were not saved.",
+    "title": "People and hour targets",
+    "intro": "The target is what each person commits to, in hours on the event (0 for no target): the proposal compares each person's workload to their own target, without aiming for equality. The values of a person who is not included are kept but not used.",
+    "suggest": "Apply the suggestion: 6 hours per date on which the person gave a free time",
+    "nobody": "Nobody has been asked for their availability on this event yet.",
+    "caption": "People to include, their answer, their hour target and the roles they prefer or that should be avoided",
+    "answered": "Answered",
+    "noAnswer": "No answer",
+    "suggested": "{hours} suggested",
+    "includeNamed": "Include <span>{who}</span>",
+    "hoursNamed": "Hour target <span>{who}</span>",
+    "preferNamed": "Preferred role <span>{who}</span>",
+    "avoidNamed": "Role to avoid <span>{who}</span>",
+    "missing": "{error} Suggestion: {hours}.",
+    "hint": "For example: 12 h or 7 h 30. You can also enter 7.5. The suggestion is capped by the event's maximum.",
+    "hintMax": "For example: 12 h or 7 h 30. You can also enter 7.5. The suggestion is capped by the event's maximum ({max}).",
+    "answeredLine": "Answered. Suggestion: <shown>{hours}</shown><read>{spoken}</read>.",
+    "noAnswerLine": "No answer. Suggestion: <shown>{hours}</shown><read>{spoken}</read>."
+  },
+  "rotation": {
+    "filled": "At most {days} days in a row on the same category and {nights} late-night additions per person.",
+    "title": "Rotation, late night and reserve (optional)",
+    "categoryHint": "<span>Rotation category</span>: roles with the same name count together; empty, the role is alone in its own (80 characters at most).",
+    "nightHint": "<span>Late-night addition</span>: a short shift after an evening, shared out between people.",
+    "reserveHint": "<span>Reserve</span>: people present on site, kept as a priority like a minimum.",
+    "region": "Rotation, late night and reserve per role",
+    "caption": "Rotation category, late-night addition and reserve of each role",
+    "categoryNamed": "Rotation category <span>{poste}</span>",
+    "nightNamed": "Late-night addition <span>{poste}</span>",
+    "reserveNamed": "Reserve to keep per shift <span>{poste}</span>",
+    "consecutive": "Days in a row on the same category, at most",
+    "nights": "Late-night additions per person, at most",
+    "empty": "Leave empty to ignore it.",
+    "fill": "Fill in {days} days in a row and {nights} late-night additions at most",
+    "reserveRange": "0 to {max}"
+  },
+  "launch": {
+    "notLaunched": "{error} No proposal was started.",
+    "failed": "The proposal could not be started.",
+    "doneNotice": "Proposal started. {notice}",
+    "done": "Proposal started: waiting to be worked out.",
+    "noFollowUp": "The proposal is started, but its progress cannot be shown: reload the page to see where it is.",
+    "busy": "Starting…",
+    "title": "Start the calculation",
+    "refused": "The proposal was not started",
+    "fillMissing": "Apply the suggestion to the {count} people without a target",
+    "button": "Generate a proposal",
+    "hint": "The proposal is written to the draft assignments and replaces the unlocked proposed drafts for these dates and roles. Nothing is published and nobody is told.",
+    "toFix": "{count, plural, one {1 point to correct} other {{count} points to correct}}"
+  },
+  "another": {
+    "failed": "The other arrangement could not be started.",
+    "nothingReplaced": "{error} Nothing was replaced.",
+    "failedNothing": "The other arrangement could not be started. Nothing was replaced.",
+    "doneNotice": "Another arrangement requested. {notice}",
+    "done": "Another arrangement requested: waiting to be worked out.",
+    "button": "Propose another arrangement"
+  },
+  "stop": {
+    "failed": "It could not be stopped.",
+    "asked": "Stop requested: the search ends in a few seconds.",
+    "busy": "Stopping…",
+    "button": "Stop the search"
+  },
+  "write": {
+    "failed": "The writing did not go through. Nothing was written.",
+    "none": "No assignment written: all were left out, as the data had changed. Start the proposal again.",
+    "button": "Use this partial result"
+  },
+  "reload": "Reload the page",
+  "result": {
+    "title": "Result of the proposal",
+    "running": "Proposal running",
+    "failed": "The calculation failed; nothing was written. Start the proposal again.",
+    "noneWritten": "No assignment was written: all were left out when writing, as the data had changed. Start the proposal again to take the current data into account.",
+    "written": "{count, plural, one {{count} assignment written} other {{count} assignments written}} to the drafts{replaced, plural, =0 {} one {; {replaced} proposed draft replaced} other {; {replaced} proposed drafts replaced}}.",
+    "nothingWritten": "Nothing was written to the drafts."
+  },
+  "progress": {
+    "queued": "Waiting for its turn.",
+    "running": "Working it out.",
+    "runs": "Working it out: {count, number} tries.",
+    "stopAsked": "Stop requested."
+  },
+  "seeDrafts": "See the draft assignments",
+  "prepareNew": "Prepare a new proposal",
+  "gaps": {
+    "title": "Places left empty ({count})",
+    "shift": "Shift"
+  },
+  "assignments": {
+    "title": "Proposed assignments ({count})",
+    "show": "Show each assignment and its reason",
+    "shift": "shift"
+  },
+  "newTitle": "New proposal",
+  "checks": {
+    "title": "What is checked",
+    "text": "The proposal only puts a person on a shift fully covered by their availability, and respects the places, age, reserved roles, overlaps, limits per role and the break and workload protection. Sign-ups and manual or locked drafts stay as they are.",
+    "on": "Break and workload protection: on.",
+    "off": "Break and workload protection: off. <link>Turn on the protection in the event's information</link>",
+    "incomplete": "Break and workload protection: incomplete. <link>Turn on the protection in the event's information</link>"
+  },
+  "scope": {
+    "title": "Dates and roles",
+    "dates": "Dates (at least one)",
+    "allDates": "Tick all<span> the dates</span>",
+    "noDate": "Untick all<span> the dates</span>",
+    "postes": "Roles (at least one)",
+    "allPostes": "Tick all<span> the roles</span>",
+    "noPoste": "Untick all<span> the roles</span>",
+    "noSector": "No sector",
+    "count": "{shifts, plural, one {{shifts} shift} other {{shifts} shifts}}, {seats, plural, one {{seats} place to fill} other {{seats} places to fill}}"
+  },
+  "columns": {
+    "name": "Name",
+    "include": "Include",
+    "answer": "Answer",
+    "target": "Hour target",
+    "suggestion": "Suggestion",
+    "prefer": "Preferred role",
+    "avoid": "Role to avoid",
+    "poste": "Role",
+    "category": "Rotation category",
+    "night": "Late-night addition",
+    "reserve": "Reserve to keep per shift"
+  },
+  "noPoste": "None",
+  "history": "Previous proposals",
+  "replace": {
+    "title": "Replace {count, plural, one {{count} proposed draft} other {{count} proposed drafts}}?",
+    "lead": "The new proposal replaces {count, plural, one {the unlocked proposed draft} other {the {count} unlocked proposed drafts}} for these dates and roles.",
+    "kept": "Locked and manual drafts do not change.",
+    "confirm": "Replace and generate"
+  },
+  "nothingPublished": "Nothing is published and nobody is told.",
+  "stale": {
+    "title": "The data has changed since this calculation",
+    "lead": "Start the proposal again to take the current data into account.",
+    "warning": "{stale} If you write this result anyway, each assignment is checked again and those that no longer fit are left out.",
+    "relaunch": "Start the proposal again",
+    "writeAnyway": "Write anyway"
+  },
+  "partial": {
+    "title": "Use this partial result?",
+    "lead": "{count, plural, one {{count} assignment will be written} other {{count} assignments will be written}} to the drafts, after another check; the unlocked proposed drafts for these dates and roles will be replaced. Locked and manual drafts do not change.",
+    "confirm": "Write to the drafts"
+  },
+  "load": {
+    "title": "Workload per person",
+    "skip": "Skip the workload table",
+    "caption": "Target, planned hours and difference for each person, with their activities",
+    "load": "Workload",
+    "activitiesTitle": "Activities",
+    "activities": "{count, plural, =0 {No shift} one {{count} activity{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}} other {{count} activities{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}}}"
+  },
+  "words": {
+    "state": {
+      "queued": "Waiting",
+      "no_other": "No other arrangement",
+      "running": "Working it out",
+      "failed": "Calculation failed",
+      "queue_expired": "Calculation not started",
+      "interrupted": "Calculation stopped before the end",
+      "complete": "All places covered",
+      "proven_impossible": "Full coverage impossible",
+      "incomplete": "Partial coverage"
+    },
+    "about": {
+      "cancelled": "You stopped the search: the proposal shown is the best one found until then. It is only written to the drafts if you choose to.",
+      "timeUp": "The calculation time is up: the proposal shown is the best one found until then. It is only written to the drafts if you choose to.",
+      "complete": "All the chosen needs are covered, reserve included, without breaking any rule. Hour targets, rotation and preferences are still only targets: compare before publishing.",
+      "proven_impossible": "Some of these needs cannot be covered by anyone, whatever the arrangement: the places left are shown below, with the reason.",
+      "incomplete": "Some needs are left without anyone. Nothing proves that they cannot be covered: the search did not find an arrangement that covers them while respecting all the rules.",
+      "lease_expired": "The calculation stopped before the end; nothing was written to the drafts. Start it again from “New proposal”.",
+      "queue_expired": "The calculation could not start; nothing was written to the drafts. Start it again from “New proposal”.",
+      "no_other": "No other arrangement found with this data and these settings. Your drafts have not changed.",
+      "only_one": "No other arrangement can cover as many places with this data and these rules.",
+      "sameAs": "No other arrangement found: this search found the same arrangement as proposal {ordinal}.",
+      "anotherHint": "Same dates, roles and settings: look for another arrangement, if there is one."
+    },
+    "why": {
+      "available": "Available for the whole shift.",
+      "reserve": "Place in the requested reserve.",
+      "critical": "Place in this shift's minimum.",
+      "target": "Planned workload: {planned} for a target of {target}.",
+      "noTarget": "Planned workload: {planned}, no hour target.",
+      "otherCategory": "A different activity from the day before.",
+      "preferred": "Preferred role.",
+      "avoided": "Role to avoid: nobody else was a better fit by the proposal's criteria."
+    },
+    "gap": {
+      "places": {
+        "plain": "{count, plural, one {{count} empty place} other {{count} empty places}}.",
+        "min": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the shift's minimum.",
+        "reserve": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {reserve} in the reserve.",
+        "both": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the shift's minimum, {reserve} of them in the reserve."
+      },
+      "nobody": "Nobody is available for this whole shift.",
+      "excluded": "Among the chosen people, {list}.",
+      "blocked": "Among the {count, plural, one {{count} person available} other {{count} people available}} for the whole shift, {list}.",
+      "addable": "No further assignment found within the calculation time.",
+      "proven": "Too few people can take this shift, whatever the arrangement.",
+      "overlap": "{count, plural, one {{count} has another shift proposed at the same time} other {{count} have another shift proposed at the same time}}",
+      "role_limit": "{count, plural, one {{count} would reach this role's limit} other {{count} would reach this role's limit}}",
+      "workload": "{count, plural, one {{count} would go over {rules}} other {{count} would go over {rules}}}",
+      "people": {
+        "no_answer": "{count, plural, one {{count} has not given their availability} other {{count} have not given their availability}}",
+        "absent": "{count, plural, one {{count} said they are away that day} other {{count} said they are away that day}}",
+        "availability_unknown": "{count, plural, one {{count} has not answered for these hours} other {{count} have not answered for these hours}}",
+        "availability_partial": "{count, plural, one {{count} is only available for part of the shift} other {{count} are only available for part of the shift}}",
+        "availability_outside": "{count, plural, one {{count} is not available at these hours} other {{count} are not available at these hours}}",
+        "already_on_shift": "{count, plural, one {{count} is already signed up for this shift} other {{count} are already signed up for this shift}}",
+        "birthdate_missing": "{count, plural, one {{count} has no known date of birth (minimum age)} other {{count} have no known date of birth (minimum age)}}",
+        "min_age": "{count, plural, one {{count} is below the minimum age} other {{count} are below the minimum age}}",
+        "reserved": "{count, plural, one {{count} does not have the required tag} other {{count} do not have the required tag}}",
+        "role_limit": "{count, plural, one {{count} has already reached this role's limit} other {{count} have already reached this role's limit}}",
+        "overlap": "{count, plural, one {{count} has a shift at the same time} other {{count} have a shift at the same time}}",
+        "workload_birthdate": "{count, plural, one {{count} has no known date of birth (protection of under-18s)} other {{count} have no known date of birth (protection of under-18s)}}",
+        "workload_existing": "{count, plural, one {{count} already has a schedule outside the workload limits} other {{count} already have a schedule outside the workload limits}}",
+        "workload": "{count, plural, one {{count} would go over the break and workload limits} other {{count} would go over the break and workload limits}}"
+      },
+      "rules": {
+        "continuous": "the longest time without a real break",
+        "daily": "the longest time per service day",
+        "event": "the longest time over the event",
+        "rest": "the rest between two service days",
+        "idle": "the longest wait between two shifts",
+        "meal": "the meal break",
+        "offday": "the days without a shift",
+        "travel": "the travel between two places",
+        "places": "two places at the same time"
+      }
+    },
+    "person": {
+      "noTarget": "{planned} planned, no hour target.",
+      "reached": "{planned} planned for a target of {target}: target reached.",
+      "under": "{planned} planned for a target of {target}: {gap} below the target.",
+      "over": "{planned} planned for a target of {target}: {gap} above the target."
+    },
+    "form": {
+      "dates": "Choose at least one date.",
+      "postes": "Choose at least one role.",
+      "noShift": "No shift to fill for these dates and roles.",
+      "people": "Choose at least one person.",
+      "target": "Enter a length of time, for example 12 h or 7 h 30; 0 for no target.",
+      "targetOf": "{name}: enter a length of time, for example 12 h or 7 h 30; 0 for no target.",
+      "bothWays": "A role cannot be both preferred and to avoid.",
+      "bothWaysOf": "{name}: a role cannot be both preferred and to avoid.",
+      "consecutive": "Enter a number of days between 1 and 31, or leave empty.",
+      "nights": "Enter a number between 0 and 100, or leave empty.",
+      "reserve": "{role}: enter a reserve between 0 and {max}.",
+      "category": "{role}: a category name has 80 characters at most.",
+      "targetsMissing": "{count} people without an hour target",
+      "targetField": "Target to enter (0 for none)."
+    },
+    "spoken": {
+      "minutes": "{count, plural, one {{count} minute} other {{count} minutes}}",
+      "hours": "{count, plural, one {{count} hour} other {{count} hours}}",
+      "both": "{count, plural, one {{count} hour} other {{count} hours}} {minutes}"
+    },
+    "coverage": {
+      "line": "{count, plural, one {{count} place covered} other {{count} places covered}} out of {seats}",
+      "minimum": "Places in each shift's minimum: {count, plural, one {{count} covered} other {{count} covered}} out of {seats}",
+      "reserve": "Reserve kept on site: {count, plural, one {{count} person} other {{count} people}} out of {seats}"
+    },
+    "history": {
+      "lead": "Proposal {ordinal}, {date}: {state}",
+      "written": "{count, plural, one {{count} assignment written} other {{count} assignments written}}",
+      "nothing": "nothing written"
+    },
+    "line": "Proposal {ordinal}, started on {date}.",
+    "recap": {
+      "none": "No setting",
+      "categories": "category on {count, plural, one {{count} role} other {{count} roles}}",
+      "nights": "late-night addition on {count, plural, one {{count} role} other {{count} roles}}",
+      "reserves": "reserve on {count, plural, one {{count} role} other {{count} roles}}",
+      "days": "{count, plural, one {{count} day in a row at most} other {{count} days in a row at most}}",
+      "nightMax": "{count, plural, one {{count} late-night addition per person at most} other {{count} late-night additions per person at most}}"
+    },
+    "dropped": "{count, plural, one {{count} assignment left out} other {{count} assignments left out}} when writing, as the data changed during the calculation: {list}.",
+    "drop": "{reason} ({count})",
+    "drops": {
+      "gone": "shift or person no longer in the proposal",
+      "already_on_shift": "already signed up or in draft on this shift",
+      "availability": "availability changed",
+      "capacity": "no place left",
+      "workload": "break and workload limits",
+      "overlap": "overlap",
+      "role_limit": "role limit",
+      "min_age": "minimum age",
+      "reserved": "reserved role",
+      "ended": "shift over",
+      "other": "rule not respected"
+    },
+    "stale": "Proposal out of date: {parts}. Start a proposal again to take this into account; publication checks every rule in any case.",
+    "staleParts": {
+      "availability": "some availability has changed",
+      "shifts": "some shifts have changed",
+      "commitments": "some sign-ups or drafts have changed",
+      "people": "some members' records have changed (age, tags, personal limits)",
+      "policy": "the break and workload protection has changed",
+      "targets": "some hour targets have changed",
+      "choices": "the chosen dates or roles have changed"
+    }
+  }
+}

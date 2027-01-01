@@ -6,12 +6,12 @@ import { attendanceStateOf, ATTENDANCE_LABELS } from "@/lib/attendance-state"
 import { attendanceSummary, attendanceTotals } from "@/lib/attendance"
 import { leaderRoleNamesOf } from "@/lib/leader-scope"
 import { getOrgClient } from "@/lib/prisma-org"
-import { frenchQuestions } from "@/lib/question-answer"
+import { questionsTexts } from "@/lib/question-answer"
 import { answerSummary, answerSummarySelect, countedPeople, rowLabel } from "@/lib/question-answer-summary"
 import { conditionSentence } from "@/lib/question-text"
 import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { staffingSummary, type StaffingShiftLine } from "@/lib/staffing"
-import { frenchStaffing } from "@/lib/staffing-answer"
+import { staffingTexts } from "@/lib/staffing-answer"
 import { staffingHeadline } from "@/lib/staffing-text"
 
 /**
@@ -130,7 +130,7 @@ export function staffingAnswer(shifts: ShiftFacts[], counts: Counts, leaderRoles
   const extra: LineExtra = new Map(shifts.map((s) => [s.id, { sector: s.sectorId ? sectorNames.get(s.sectorId) ?? null : null, offered: counts.get(s.id)?.offered ?? 0 }]))
   const out = lineOut(extra)
   return {
-    headline: staffingHeadline(frenchStaffing, summary.totals),
+    headline: staffingHeadline(staffingTexts, summary.totals),
     totals: summary.totals,
     belowMinimum: summary.belowMinimum.slice(0, LINES_MAX).map(out),
     underfilled: summary.underfilled.slice(0, LINES_MAX).map(out),
@@ -357,6 +357,6 @@ export async function questionAnswers(organizationId: string, eventId: string, o
   const questions = summary.questions
     .filter((q) => !opts.questionId || q.id === opts.questionId)
     // A text question's summary lines hold what volunteers typed: cut and marked, like the items (audit A1).
-    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows.map((r) => ({ ...r, answer: r.kind === "text" ? untrustedText(r.answer) : r.answer || rowLabel(frenchQuestions, r) })), ...(q.condition ? { condition: { text: conditionSentence(frenchQuestions, q.condition.values, q.condition.parent), confirmed: q.condition.confirmed, waiting: q.condition.waiting } } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
+    .map((q) => ({ questionId: q.id, label: q.label, type: q.type, rows: q.rows.map((r) => ({ ...r, answer: r.kind === "text" ? untrustedText(r.answer) : r.answer || rowLabel(questionsTexts, r) })), ...(q.condition ? { condition: { text: conditionSentence(questionsTexts, q.condition.values, q.condition.parent), confirmed: q.condition.confirmed, waiting: q.condition.waiting } } : {}), ...(q.scope ? { scope: q.scope } : {}) }))
   return { ...head, ...VOLUNTEER_FIELDS, confirmedPeople: summary.confirmedCount, waitingPeople: summary.waitingCount, questions, ...pageOf(items, listed.length, window) }
 }

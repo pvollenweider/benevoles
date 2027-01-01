@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { cancelSetting, spoken } from "@/lib/notifications/spoken-fields"
 import { hasEarlierDeadline, selfCancelDeadline } from "@/lib/cancel-deadline"
-import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
-import { reminderCancelNotice } from "@/lib/cancel-deadline-text"
 import { NextResponse } from "next/server"
 import { pickShiftInfo, withDayContact, withSectorLeaders } from "@/lib/shift-info"
 import { parseNotificationSettings, reminderEnabled } from "@/lib/notification-settings"
@@ -29,14 +28,12 @@ import { expireSwapRequests } from "@/lib/shift-swap-server"
 import { expireHandovers } from "@/lib/series-handover-server"
 import { queueCustomRuleReminders } from "@/lib/reminder-rules-server"
 import { claimReminderGroup, releaseReminderGroup } from "@/lib/reminder-claims"
-import { formatCalendarDay } from "@/lib/utils"
 import { runSeriesPasses } from "@/lib/registration-series-job"
 import { runSeriesDigests } from "@/lib/series-digest-job"
 import { dayReminderPolicy, legacyReminderKept } from "@/lib/series-reminders"
-import { frenchTimes } from "@/lib/spoken-time-answer"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 
-const push = frenchAnswers("pushMessages")
+const push = serverTexts("pushMessages")
 
 /** The series step stops taking series after four minutes; the rest come first next hour. */
 const SERIES_RUN_BUDGET_MS = 4 * 60 * 1000
@@ -169,7 +166,7 @@ async function run(req: Request) {
       const shifts = group.registrations.map((r) => ({
         label: r.shift.label,
         roleName: r.shift.roleName,
-        date: formatCalendarDay(r.shift.date),
+        ...spoken({ date: ["day", r.shift.date] }),
         startTime: r.shift.startTime,
         endTime: r.shift.endTime,
         // The event's day-of contact (#560) when the shift has none, and the role's sector leaders
@@ -223,7 +220,7 @@ async function run(req: Request) {
             ...(recipient.orgToken ? { orgToken: recipient.orgToken } : {}),
             hoursUntil: Math.max(0, Math.round((group.earliestStart.getTime() - now.getTime()) / (3600 * 1000))),
             // The event's earlier self-cancellation deadline (#946), for the group's first shift.
-            cancelNotice: reminderCancelNotice(frenchCancelDeadline, frenchTimes, first.shift, first.event, orgTimeZone(first.event.organization), now, first.event.organization.name),
+            ...spoken({ cancelNotice: ["cancelReminder", { date: first.shift.date, startTime: first.shift.startTime, endTime: first.shift.endTime }, cancelSetting(first.event), orgTimeZone(first.event.organization), now, first.event.organization.name] }),
             cancelClosed: hasEarlierDeadline(first.event) && now >= selfCancelDeadline(first.shift, first.event, orgTimeZone(first.event.organization)),
           },
         })

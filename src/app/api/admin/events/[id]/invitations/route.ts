@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { memberInvitePayload } from "@/lib/notification-helpers"
 import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
@@ -14,10 +14,9 @@ import { randomBytes } from "crypto"
 import { linkToken } from "@/lib/token-vault"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { inviteState, inviteStateCounts } from "@/lib/invite-state"
-import { formatCalendarDay } from "@/lib/utils"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 const postSchema = z.object({
   volunteerIds: z.array(z.string()).min(1).max(500),
@@ -126,7 +125,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const now = new Date()
-  const eventDate = formatCalendarDay(event.startDate)
   const guardCutoff = sendCutoff(now, RESEND_GUARD_MS)
   const ids = volunteers.map((v) => v.id)
   const byId = new Map(volunteers.map((v) => [v.id, v]))
@@ -178,7 +176,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         registrantWord: event.organization.registrantWord,
         eventKind: event.kind,
         eventTitle: event.title,
-        eventDate,
+        eventDate: event.startDate,
         eventLocation: event.location,
         orgSlug: event.organization.slug,
         eventSlug: event.slug,

@@ -18,7 +18,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id, draftId } = await params
 
   const { count } = await db.mcpMessageDraft.deleteMany({ where: { id: draftId, eventId: id } })
-  if (count === 0) return NextResponse.json({ error: DRAFT_GONE }, { status: 409 })
+  if (count === 0) return NextResponse.json({ error: DRAFT_GONE() }, { status: 409 })
 
   await logEvent({ eventId: id, actor: adminActor(guard.session), action: "message.draft_discarded", entityType: "McpMessageDraft", entityId: draftId })
   return NextResponse.json({ discarded: true })

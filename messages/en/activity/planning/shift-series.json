@@ -1,0 +1,27 @@
+{
+  "chooseSector": " Choose this sector, or another activity name.",
+  "createFailed": "The sessions could not be created.",
+  "title": "Create a series of sessions",
+  "intro": "An activity, a time span and a length: the sessions are created at once, and can then be changed one by one.",
+  "fields": {
+    "poste": "Activity",
+    "slot": "Length of a session",
+    "pause": "Break between two sessions (min)",
+    "places": "Places per session",
+    "minimum": "Minimum per session (optional)",
+    "minimumHint": "Below this number of people, a session cannot run. Empty: all the places.",
+    "onRequestHint": "For an activity where you choose who takes part (level, age, equipment). A request holds its place until you decide."
+  },
+  "fillIn": "Fill in the activity, date and times to see the sessions.",
+  "preview": "Sessions that will be created",
+  "fixSector": "To correct: the activity's sector.",
+  "create": "Create {count} {count, plural, one {session} other {sessions}}",
+  "createNone": "Create the sessions",
+  "summary": "Preview: {slots}, {count} {count, plural, one {person} other {people}} per session{minimum}.",
+  "slots": {
+    "none": "No session.",
+    "same": "{count, plural, one {{count} session} other {{count} sessions}} of {duration}",
+    "lastShorter": "{count, plural, one {{count} session} other {{count} sessions}} of {duration}, the last one of {last}"
+  },
+  "others": "Sector: “Other activities”."
+}

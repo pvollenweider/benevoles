@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { TRANSLATED_PAGE_HEADER, isTranslatedPath } from "@/i18n/locales"
+import { LANGUAGES_HEADER, LANGUAGE_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
+import { pageLanguages } from "@/i18n/page-languages"
 import { isProbePath, probeAnswer } from "@/lib/probe-paths"
 import NextAuth from "next-auth"
 import { authConfig } from "./auth.config"
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server"
 import type { NextAuthRequest } from "next-auth"
+import { EMBED_PARAM, isEmbedMode } from "@/lib/embed"
 import { ORG_HEADER, withOrgHeader } from "@/lib/org-subdomain"
 import { apexRedirectUrl, orgHostApexRedirectUrl } from "@/lib/apex-redirect"
 import { apexBaseUrl, configuredAppUrl, isKnownHost } from "@/lib/urls"
@@ -107,8 +109,18 @@ function handle(req: NextAuthRequest): Response {
   // The admin page's own address, for the super admin's switch to an event's organization
   // (auth-guard.ts, superAdminEventOrgSwitch); never the client's value.
   requestHeaders.delete(REQUEST_PATH_HEADER)
-  requestHeaders.delete(TRANSLATED_PAGE_HEADER)
-  if (isTranslatedPath(pathname)) requestHeaders.set(TRANSLATED_PAGE_HEADER, "1")
+  // The language of the page or the route, for everything the request writes (#1981), and those its
+  // association offers; never the client's values.
+  const { language, languages } = pageLanguages({
+    pathname,
+    orgSlug: requestHeaders.get(ORG_HEADER),
+    user: req.auth?.user,
+    chosen: req.cookies.get(LOCALE_COOKIE)?.value,
+    acceptLanguage: req.headers.get("accept-language"),
+    framed: isEmbedMode(req.nextUrl.searchParams.getAll(EMBED_PARAM)),
+  })
+  requestHeaders.set(LANGUAGES_HEADER, languages.join(","))
+  requestHeaders.set(LANGUAGE_HEADER, language)
 
   // --- Script and framing policy (src/lib/security-headers.ts): a fresh nonce per request, on the
   // forwarded request too, where Next.js reads it for its own scripts (any client value replaced). ---

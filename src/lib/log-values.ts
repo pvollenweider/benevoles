@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import type { ManualAddNotice } from "./manual-add-notice"
 import { scopeRoles, type ScopeFields } from "./question-scope"
 import type { ShiftOverrideNeed } from "./shift-override"
@@ -11,7 +11,7 @@ import type { WorkloadPolicy } from "./workload-policy"
  * The sentences an event's log keeps as values (#1981). They are stored: always in French, and
  * already in old entries word for word. On the server only.
  */
-const say = frenchAnswers("logValues")
+const say = frenchTexts("logValues")
 
 /** « Si « Oui » à « Tu manges avec nous ? » », or with several answers « Si « Oui » ou « Peut-être » à … »; an assistant's proposal says it too. */
 export function conditionText(showIfValues: string[], parentLabel: string): string {

@@ -1,0 +1,51 @@
+{
+  "settings": "Settings",
+  "title": "AI assistants",
+  "superAdmin": "AI assistants are managed from an account of the organisation: an owner turns them on, an organiser allows them. A super admin account can neither manage them nor allow an assistant.",
+  "unavailable": "AI assistants are not available on this service at the moment.",
+  "intro": "An AI assistant that has been allowed reads the organisation's data on behalf of the organiser who allowed it, with that organiser's rights. It cannot send or delete anything, or change the settings. What it reads goes to the assistant's provider.",
+  "failed": "That did not work. Try again.",
+  "offline": "Connection lost: nothing was changed. Try again.",
+  "turnedOff": "AI assistants turned off. The access already given has been removed.",
+  "turnedOn": "AI assistants turned on. An organiser can now allow an assistant from the assistant itself.",
+  "off": {
+    "title": "Turn off AI assistants?",
+    "line": "{client}, allowed by {grantedBy}",
+    "lead": "{count, plural, one {The connected assistant will lose its access.} other {The {count} connected assistants will lose their access.}} If you turn them on again, each organiser will have to allow them again.",
+    "confirm": "Turn off"
+  },
+  "access": {
+    "title": "AI assistant access",
+    "on": "On: an organiser can allow an AI assistant (Claude, for example) to read the organisation's data on their behalf.",
+    "off": "Off: no AI assistant can read the organisation's data.",
+    "turnOff": "Turn off AI assistants",
+    "turnOn": "Turn on AI assistants",
+    "ownerOnly": "Only an owner can change this setting."
+  },
+  "beta": {
+    "intro": "AI assistants are a beta feature.",
+    "join": "To turn them on, first join the beta in <link>Settings, Beta features section</link>.",
+    "askOwner": "An owner of the organisation can join the beta to turn them on.",
+    "closed": "AI assistants are in beta and not yet open to new organisations.",
+    "contact": "To ask for access, write to <link>{contact}</link>."
+  },
+  "saving": "Saving…",
+  "personal": {
+    "title": "The volunteers' contact details and answers",
+    "on": "Allowed: an organiser can give an assistant the volunteers' emails, phone numbers, answers to questions and comments. This data then goes to the assistant's provider.",
+    "off": "Not allowed: assistants see first names, last names, shifts and attendance, never emails, phone numbers, answers to questions or comments.",
+    "removed": "Assistants can no longer see contact details and answers, including those that already had access.",
+    "allowed": "Contact details and answers allowed. Each organiser chooses whether to give them to their assistant.",
+    "stop": "Stop allowing contact details and answers",
+    "allow": "Allow contact details and answers"
+  },
+  "connected": {
+    "title": "Connected assistants",
+    "none": "No assistant has access to the organisation.",
+    "removed": "Access removed for {client}.",
+    "removing": "Removing…",
+    "remove": "Remove access<span> given to {client} ({host}), allowed by {grantedBy}</span>",
+    "used": "Allowed by {grantedBy} on {date}, last used on {used}.",
+    "unused": "Allowed by {grantedBy} on {date}, not used yet."
+  }
+}

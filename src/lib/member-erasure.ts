@@ -35,6 +35,7 @@ export function erasedVolunteerData(now: Date) {
     // indexes, and the person can sign up again later as a brand new record.
     email: null,
     phone: null,
+    language: null,
     tags: [] as string[],
     active: false,
     notes: null,

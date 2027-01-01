@@ -1,0 +1,120 @@
+{
+  "invite": {
+    "one": "Invite to “{title}”",
+    "title": "Invite to an event"
+  },
+  "none": "No member matches.",
+  "saved": {
+    "verified": "Record of {name} saved. The “Address to check” status was removed.",
+    "plain": "Record of {name} saved."
+  },
+  "deleted": "{name} deleted.",
+  "deactivate": {
+    "failed": "The member could not be deactivated. Try again.",
+    "stopped": "The deactivation stopped: {count, plural, one {# member was deactivated} other {# members were deactivated}}. {message} The list will refresh.",
+    "stoppedOffline": "The deactivation stopped: {count, plural, one {# member was deactivated} other {# members were deactivated}}. Could not connect: the list will refresh."
+  },
+  "deactivated": "{name} deactivated.",
+  "offline": "Could not connect: nothing changed. Try again.",
+  "delete": {
+    "failed": "The member could not be deleted. Try again.",
+    "stopped": "The deletion stopped: {count, plural, one {# member was deleted} other {# members were deleted}}. {message} The list will refresh.",
+    "stoppedOffline": "The deletion stopped: {count, plural, one {# member was deleted} other {# members were deleted}}. Could not connect: the list will refresh."
+  },
+  "title": "Members",
+  "count": "{count} {count, plural, one {member} other {members}}",
+  "duplicates": "Possible duplicates ({duplicatesCount})",
+  "export": "Export the members (CSV)<span> (downloads a file)</span>",
+  "import": "Import CSV/Excel",
+  "add": "+ New member",
+  "hours": {
+    "title": "Hours per volunteer, for a period (CSV)",
+    "from": "From",
+    "to": "To",
+    "all": "Include members without a confirmed shift in the period",
+    "download": "Download (CSV)<span> (downloads a file)</span>",
+    "reversed": "The end date is before the start date: correct the period before downloading."
+  },
+  "report": "<link>Volunteering report</link>: one row per event over a period, with the total, to print or download for your annual reports.",
+  "filters": {
+    "search": "Search for a member",
+    "searchHint": "Search (name, email, phone)…",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "inactive": "Include inactive",
+    "archived": "Include merged or erased records ({archivedCount})",
+    "toVerify": "Addresses to check{count, plural, =0 {} other { ({count})}}"
+  },
+  "select": {
+    "all": "Select all",
+    "count": "{count} {count, plural, one {member selected} other {members selected}}",
+    "none": "Clear the selection",
+    "deactivate": "Deactivate the selection",
+    "delete": "Delete the selection"
+  },
+  "empty": {
+    "title": "No members yet",
+    "text": "Add volunteers here to invite them to your events. You can also import a CSV or Excel file.",
+    "add": "Add a member",
+    "import": "Import a file"
+  },
+  "noMatch": "No member matches the filters.",
+  "table": {
+    "caption": "List of members",
+    "selection": "Selection",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "contact": "Contact",
+    "tags": "Tags",
+    "planned": "Planned hours",
+    "attested": "Certified hours",
+    "last": "Last participation",
+    "actions": "Actions"
+  },
+  "row": {
+    "select": "Select {firstName} {lastName}",
+    "inactive": "inactive",
+    "available": "Available:",
+    "endedEarly": "{count} {count, plural, one {shift left} other {shifts left}} before the end",
+    "lastPresence": "Present on {lastPresenceDate}",
+    "noPresence": "No attendance recorded",
+    "activity": "Activity <span>of {subject}</span>",
+    "edit": "Edit <span>{firstName} {lastName}</span>",
+    "duplicateOf": "Duplicate? See the possible duplicates of {firstName} {lastName}",
+    "duplicate": "Duplicate?",
+    "deactivateName": "Deactivate {firstName} {lastName}",
+    "deactivate": "Deactivate",
+    "deleteName": "Delete {firstName} {lastName}",
+    "delete": "Delete"
+  },
+  "shown": "{count} {count, plural, one {member shown} other {members shown}}.",
+  "shownRecords": "{count} {count, plural, one {record shown} other {records shown}}.",
+  "sorting": {
+    "none": "Sorting reset",
+    "by": "Sorted by {column}, {dir, select, asc {ascending} other {descending}}",
+    "columns": {
+      "firstName": "first name",
+      "lastName": "last name",
+      "hoursTotal": "planned hours",
+      "hoursAttested": "certified hours",
+      "lastShiftDate": "last participation"
+    }
+  },
+  "bulk": {
+    "names": ": {names}",
+    "namesMore": ": {names} and {count} {count, plural, one {other} other {others}}",
+    "deleted": "{count, plural, =0 {No member deleted.} one {{count} member deleted.} other {{count} members deleted.}}",
+    "deactivatedKept": "{count, plural, one {{count} deactivated because they have sign-ups{names}.} other {{count} deactivated because they have sign-ups{names}.}}",
+    "inactiveKept": "{count, plural, one {{count} already inactive, left as is{names}.} other {{count} already inactive, left as they are{names}.}}",
+    "kept": "{count, plural, one {{count} kept because they have sign-ups{names}. You can erase their data from their record.} other {{count} kept because they have sign-ups{names}. You can erase their data from their records.}}",
+    "mergedKept": "{count, plural, one {{count} kept because the record was merged{names}.} other {{count} kept because the records were merged{names}.}}",
+    "notFound": "{count, plural, one {{count} identifier not found in your organisation.} other {{count} identifiers not found in your organisation.}}",
+    "deactivated": "{count, plural, =0 {No member deactivated.} one {{count} member deactivated.} other {{count} members deactivated.}}",
+    "inactive": "{count, plural, one {{count} already inactive.} other {{count} already inactive.}}",
+    "merged": "{count, plural, one {{count} merged record skipped.} other {{count} merged records skipped.}}",
+    "deactivateKept": {
+      "unknown": "Deactivate the members who cannot be deleted (those who have sign-ups)",
+      "known": "{count, plural, one {Deactivate the member who has sign-ups: they cannot be deleted} other {Deactivate the {count} members who have sign-ups: they cannot be deleted}}"
+    }
+  }
+}

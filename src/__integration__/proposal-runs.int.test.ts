@@ -32,7 +32,7 @@ import { anonymisePastEvent } from "@/lib/past-event-anonymisation"
 import { buildPolicy } from "@/lib/workload-policy"
 import { registrationToken } from "@/lib/token-vault"
 import { generateToken } from "@/lib/utils"
-import { frenchTimes } from "@/lib/spoken-time-answer"
+import { timesTexts } from "@/lib/spoken-time-answer"
 
 const url = process.env.DATABASE_URL
 const tag = `int-proposals-${Date.now()}`
@@ -198,12 +198,12 @@ describe.skipIf(!url)("generated proposals on Postgres (#1172)", () => {
       const { e, c } = await team()
       const id = await launch(e.id, c)
       await drainProposalRuns({ wait: true })
-      const page = (await loadProposalPage(frenchTimes, db(), orgId, e.id, null))!
+      const page = (await loadProposalPage(timesTexts, db(), orgId, e.id, null))!
       expect(page.runs.find((r) => r.id === id)?.coverage).toEqual({ filled: 2, seats: 2 })
       expect(Object.values(page.proposedByShift).reduce((a, b) => a + b, 0)).toBe(2)
       const [d] = await pending(e.id)
       await setDraftLock(db(), { eventId: e.id, draftId: d.id, revision: d.revision, locked: true })
-      const after = (await loadProposalPage(frenchTimes, db(), orgId, e.id, null))!
+      const after = (await loadProposalPage(timesTexts, db(), orgId, e.id, null))!
       expect(after.proposedByShift[d.shiftId] ?? 0).toBe(0)
       expect(Object.values(after.proposedByShift).reduce((a, b) => a + b, 0)).toBe(1)
     })
@@ -483,7 +483,7 @@ describe.skipIf(!url)("generated proposals on Postgres (#1172)", () => {
       const run1 = await prisma.proposalRun.findUniqueOrThrow({ where: { id: first } })
       expect(run1.writtenCount).toBeGreaterThan(0)
       // What the page's confirmation counts for this run's scope (src/lib/proposal-view.ts replacedDraftCount).
-      const page = (await loadProposalPage(frenchTimes, db(), orgId, e.id, first))!
+      const page = (await loadProposalPage(timesTexts, db(), orgId, e.id, first))!
       expect([morning.id, evening.id].reduce((k, id) => k + (page.proposedByShift[id] ?? 0), 0)).toBe(run1.writtenCount)
       expect(page.runs[0]).toMatchObject({ id: first, ordinal: 1 })
       expect(page.run).toMatchObject({ id: first, ordinal: 1, sameAs: null })

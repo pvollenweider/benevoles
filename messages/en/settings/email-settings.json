@@ -1,0 +1,81 @@
+{
+  "settings": "Settings",
+  "title": "Emails",
+  "form": {
+    "title": "Email settings"
+  },
+  "readOnly": "Your role: organiser. These settings are for the organisation's owners only.",
+  "replyTo": {
+    "label": "Reply address",
+    "platform": "the platform's address",
+    "invalid": "Enter a full email address, or leave the field empty.",
+    "help": "When a volunteer replies to an email from the application, their reply arrives here, for example contact@your-association.org. Leave empty to use the platform's default address. This address is also shown on the volunteers' “My sign-ups” page."
+  },
+  "sent": {
+    "title": "Emails sent",
+    "unknownBatch": "This group message cannot be found: all the organisation's emails are shown.",
+    "kept": "Sent emails are erased every night (they contain personal data); those that failed or were cancelled stay for 30 days.",
+    "truncated": " Only the {count} most recent are shown.",
+    "noneInBatch": "No email from this message is still in the list: emails that have left are erased every night.",
+    "none": "No recent emails.",
+    "caption": "The organisation's recent emails, newest first",
+    "date": "Date",
+    "email": "Email",
+    "recipient": "Recipient",
+    "state": "Status",
+    "detail": "Detail",
+    "sentAt": "Sent at {time}",
+    "nextAttempt": "Next try {time}",
+    "error": "Error: {error}",
+    "ofBatch": "Emails from the message “{kind}” of {date} at {time} ({event}), still in the list. <link>See all the organisation's emails</link>",
+    "captionOfBatch": "Emails from the message “{kind}” of {date} at {time} ({event}), newest first"
+  },
+  "error": "Something went wrong.",
+  "saved": "Settings saved.",
+  "offline": "Could not save. Check your connection and try again.",
+  "test": {
+    "failed": "The test email could not be sent.",
+    "sent": "Test email sent to {to}. It will leave within a minute.",
+    "send": "Send me a test email",
+    "hint": "To {email}, with the saved settings.",
+    "noAddress": "Your account has no email address (Settings → Organisers)."
+  },
+  "connectionFailed": "Could not connect. Try again.",
+  "reminders": {
+    "title": "Automatic reminders to the volunteers signed up",
+    "hint": "For the whole organisation; an event can also turn off all its reminders in its own settings.",
+    "j2": {
+      "label": "Reminder 2 days before",
+      "help": "Two days before the first shift of the day."
+    },
+    "j1": {
+      "label": "Reminder the day before",
+      "help": "The day before the first shift of the day."
+    },
+    "dd": {
+      "label": "Reminder on the day",
+      "help": "Two to four hours before the first shift of the day."
+    }
+  },
+  "signup": {
+    "label": "Tell the organisers about each sign-up",
+    "help": "An email to each active organiser when a volunteer signs up from the sign-up page, and when they change their answers to the questions from their “My sign-ups” page (several changes close together make one email). For a question linked to a role, the people in charge of it are told instead; this setting also turns off their email."
+  },
+  "withdrawal": {
+    "label": "Tell us when someone cancels",
+    "help": "An email to the active organisers and to the people in charge of the role when a volunteer cancels a confirmed place or a request, with the message they left, if any. Separate from the sign-up setting; it also turns off the email to the people in charge."
+  },
+  "addresses": {
+    "label": "Daily summary of addresses to check",
+    "help": "One email a day to the active organisers, only when a confirmation, a waiting list offer or a reminder has permanently failed since the day before. When the person has a shift within three days, an alert leaves straight away, with their next shift and phone number. Unticking this also turns off that alert."
+  },
+  "saving": "Saving…",
+  "save": "Save",
+  "sending": "Sending…",
+  "retry": {
+    "failed": "The email could not be scheduled again.",
+    "done": "Scheduled again: the email will leave within a minute.",
+    "button": "Send again<span> to {recipient}</span>",
+    "busy": "Sending…<span> to {recipient}</span>"
+  }
+}

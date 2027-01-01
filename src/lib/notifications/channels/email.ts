@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { recipientLanguage } from "@/lib/recipient-language"
 import nodemailer from "nodemailer"
 import { prisma } from "../../prisma"
 import { env } from "@/lib/env"
@@ -63,21 +64,22 @@ function createTransport() {
  * Name, reply-to and logo (#300) of an organization, looked up per send; the outbox worker sends a
  * handful per run. The logo's metadata only, never its bytes: the email links to its image.
  */
-async function orgEmailContext(organizationId: string): Promise<{ name: string | null; replyTo: string | null; brand: EmailBrand | null }> {
+async function orgEmailContext(organizationId: string): Promise<{ name: string | null; replyTo: string | null; brand: EmailBrand | null; languages: string[] }> {
   try {
     const org = await prisma.organization.findUnique({
       where: { id: organizationId },
-      select: { name: true, slug: true, active: true, replyToEmail: true, logo: ORG_LOGO_SELECT },
+      select: { name: true, slug: true, active: true, replyToEmail: true, languages: true, logo: ORG_LOGO_SELECT },
     })
-    if (!org) return { name: null, replyTo: null, brand: null }
+    if (!org) return { name: null, replyTo: null, brand: null, languages: [] }
     const logo = org.active ? orgLogoOf(organizationId, org.logo) : null
     return {
       name: org.name,
       replyTo: org.replyToEmail?.trim() || null,
       brand: logo ? { organizationName: org.name, logo, baseUrl: orgBaseUrl(org.slug) } : null,
+      languages: org.languages,
     }
   } catch {
-    return { name: null, replyTo: null, brand: null }
+    return { name: null, replyTo: null, brand: null, languages: [] }
   }
 }
 
@@ -97,7 +99,9 @@ export const emailChannel: { send: Send } = {
     const prepared = await withReadBeforeShiftPages(payload).catch(() => payload)
     // Every email can name the association (templates/shared.ts, teamName), rows queued earlier too.
     const named = org?.name && !prepared.data.organizationName ? { ...prepared, data: { ...prepared.data, organizationName: org.name } } : prepared
-    const { subject, html, text } = render(named, org?.brand)
+    // A failed look-up never holds an email back: it leaves in French.
+    const locale = await recipientLanguage(payload, org?.languages ?? []).catch(() => undefined)
+    const { subject, html, text } = render({ ...named, locale }, org?.brand)
     const from = env.EMAIL_FROM ?? `${siteName()} <notifications@${siteDomain()}>`
     // The organization's own reply-to when it set one (#381), else the platform's.
     const replyTo = org?.replyTo ?? env.EMAIL_REPLY_TO ?? undefined

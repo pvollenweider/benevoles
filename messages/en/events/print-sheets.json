@@ -1,0 +1,123 @@
+{
+  "views": {
+    "day": {
+      "name": "Schedule per day",
+      "description": "For each day, the timeline of the roles with first names in the shifts, then the details with the free places."
+    },
+    "role": {
+      "name": "Schedule per role",
+      "description": "One page per role: its shifts, its volunteers, its leader. To give to each leader."
+    },
+    "week": {
+      "name": "Week schedule",
+      "description": "One page per week, or all the days on one page: days in columns, times in rows, first names and the number of people signed up in each cell. To display for regular openings."
+    },
+    "individual": {
+      "name": "Individual schedule",
+      "description": "One page per volunteer: their contacts, then their shifts each day with their team mates. To hand out on arrival."
+    },
+    "attendance": {
+      "name": "Attendance sheet",
+      "description": "Per shift, a box to tick per volunteer and empty lines for people who turn up unexpectedly."
+    },
+    "phones": {
+      "name": "List with phone numbers",
+      "description": "All the volunteers in alphabetical order, one column per day, with phone, email and shifts."
+    },
+    "answers": {
+      "name": "Summary of answers",
+      "description": "For each question asked to volunteers, the number of answers from confirmed people and people waiting, without names or contact details. For placing orders (T-shirts, meals)."
+    }
+  },
+  "print": "Print",
+  "printedOn": "printed on {date}",
+  "noShifts": "No shift.",
+  "noneInScope": "No shift in this choice ({scope}).",
+  "shifts": "{count, plural, one {{count} shift} other {{count} shifts}}",
+  "filled": "{filled}/{capacity} signed up",
+  "toFill": "{count, plural, one {{count} place} other {{count} places}} to fill",
+  "full": "full",
+  "nobody": "nobody",
+  "freePlaces": "{count, plural, one {{count} free place} other {{count} free places}}",
+  "hours": "from {start} to {end}",
+  "cell": "from {start} to {end}, {places}",
+  "to": "to",
+  "nextDay": "(ends the next day)",
+  "nextDaySpoken": "the next day",
+  "overview": "Overview of {day}",
+  "band": "Timeline of {day} from {start} to {end}",
+  "bandNextDay": "Timeline of {day} from {start} to {end} (the next day)",
+  "dayDetail": "Details of the shifts of {day}",
+  "roleDetail": "{role}: details of the shifts of {day}",
+  "leaders": "{count, plural, one {Leader} other {Leaders}}: {names}",
+  "noLeader": "No sector leader named.",
+  "minimumLegend": "Numbers: people signed up out of places. “Below the minimum (2)”: fewer people than the shift needs to run; “minimum reached”: the shift can run, without being full.",
+  "columns": {
+    "poste": "Role",
+    "label": "Label",
+    "shift": "Shift",
+    "time": "Time",
+    "volunteers": "Volunteers",
+    "filling": "Numbers"
+  },
+  "legend": {
+    "label": "Key",
+    "title": "Key:",
+    "free": "free places",
+    "ratio": "2/3 signed up / places",
+    "dashNobody": "— nobody signed up",
+    "dashOtherTime": "— not at this time that day",
+    "belowMinimum": "below the minimum"
+  },
+  "individual": {
+    "contacts": "Contacts",
+    "info": "Information",
+    "roleInfo": "{role}: {lines}",
+    "shifts": "Shifts",
+    "with": "With",
+    "alone": "nobody else",
+    "none": "No volunteer signed up."
+  },
+  "week": {
+    "title": "Week of {start} to {end}",
+    "days": "From {start} to {end}",
+    "caption": "{title}: volunteers and places per time and per day",
+    "posteAndTime": "Role and time",
+    "noShift": "no shift",
+    "showCounts": "Show the number of people signed up",
+    "hideCounts": "Hide the number of people signed up",
+    "onePerWeek": "One page per week",
+    "oneTable": "All the days in a single table",
+    "a4": "Lay out for A4",
+    "a3": "Lay out for A3",
+    "a3Hint": "A3 landscape format: also choose A3 in the print window."
+  },
+  "attendance": {
+    "present": "Present",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "phone": "Phone",
+    "arrival": "Arrival",
+    "note": "Note",
+    "here": "present",
+    "toTick": "to tick",
+    "outside": "(not volunteering)",
+    "blank": "empty line"
+  },
+  "phones": {
+    "notice": "Document for organisers: contains phone numbers. Do not display or hand it out.",
+    "caption": "Volunteers, contact details and shifts per day",
+    "volunteer": "Volunteer",
+    "noShift": "no shift",
+    "total": "{count, plural, one {{count} volunteer} other {{count} volunteers}}."
+  },
+  "answers": {
+    "none": "No question asked to volunteers for this event.",
+    "noneConfirmed": "No confirmed volunteer for now.",
+    "intro": "Each volunteer counts once, however many shifts they have: {confirmed}. Cancelled sign-ups and removed questions do not count.",
+    "introWaiting": "Each volunteer counts once, however many shifts they have: {confirmed}, and {waiting}. Cancelled sign-ups and removed questions do not count.",
+    "answer": "Answer",
+    "confirmed": "Confirmed",
+    "waiting": "Waiting"
+  }
+}

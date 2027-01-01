@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { orgLinksOpen } from "./org-lifecycle"
@@ -93,6 +94,11 @@ export const BETA_CAPABILITIES = {
   // assistant reads the organisation's events, shifts and registrations on an organiser's behalf,
   // read-only (src/lib/mcp-*.ts). An organisation that already switched it on keeps it.
   aiAssistants: {
+    shipped: true,
+  },
+  // #1981: « Proposer aussi l'anglais » (Paramètres): the association's pages, its emails and its
+  // organisers' screens in English (src/i18n/). What an association offers stays after a closing.
+  languages: {
     shipped: true,
   },
 } as const satisfies BetaRegistry
@@ -191,7 +197,7 @@ export type BetaParticipation = { optedIn: boolean; optedInAt: string | null; op
 
 type SettingsTexts = ReturnType<typeof useTranslations<"orgSettings">>
 
-const dateLabel = (iso: string, timeZone: string) => dateText(new Date(iso), "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
+const dateLabel = (iso: string, timeZone: string) => dateText(new Date(iso), currentLocale(), { timeZone, day: "numeric", month: "long", year: "numeric" })
 
 /** The state line above the switch: since when, and who turned it on when the account still exists. */
 export function betaStateSentence(t: SettingsTexts, p: BetaParticipation, timeZone: string): string {

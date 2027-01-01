@@ -1,0 +1,49 @@
+{
+  "invite": {
+    "used": "This link is not valid or has already been used.",
+    "expired": "This link has expired. Contact the owner of your space."
+  },
+  "calendar": {
+    "orgOnly": "The organisation's calendar is created from an account of the organisation."
+  },
+  "password": {
+    "rules": "The new password does not follow the rules: {errors}.",
+    "signedOut": "You are not signed in.",
+    "wrong": "The current password is incorrect.",
+    "link": "This link is not valid or has expired.",
+    "blocked": "Too many attempts with a wrong password. Try again in fifteen minutes."
+  },
+  "assistant": {
+    "organisersOnly": "For organisers of an organisation only.",
+    "tooMany": "Too many requests. Try again in a minute.",
+    "off": "AI assistants are not turned on for your organisation.",
+    "account": "This account is not allowed.",
+    "grantNotFound": "Access not found.",
+    "ownerOnly": "Only an owner can remove the access given by another organiser."
+  },
+  "space": {
+    "tooMany": "Too many attempts. Try again in an hour."
+  },
+  "signup": {
+    "incomplete": "The form is incomplete.",
+    "failed": "Your request could not be saved. Try again in a moment.",
+    "unknown": "This confirmation link is not valid. Make a new request from the sign-up page.",
+    "expired": "This confirmation link has expired (24 hours). Make a new request from the sign-up page.",
+    "used": "This request is already confirmed. If you have not chosen your password yet, use the link in the welcome email, valid for 7 days. Once you have a password, “Forgotten password?” on the sign-in page lets you choose a new one if you need to.",
+    "taken": "An account already exists with this address. Sign in, or use “Forgotten password”.",
+    "tooMany": "Too many tries. Try again in an hour."
+  },
+  "secondFactor": {
+    "required": "Two-step verification is required: enter the code from your app first.",
+    "signInAgain": "Your session has expired. Sign in again with your password.",
+    "done": "The verification is already done for this session."
+  },
+  "noOrganisation": "No organisation selected",
+  "calendarFeed": {
+    "unavailable": "Calendar unavailable.",
+    "notFound": "Calendar not found.",
+    "gone": "This calendar is no longer available: its address was replaced or stopped."
+  },
+  "keepLink": "This link has expired or has already been used.",
+  "reactivationLink": "This link has expired or has already been used. Ask for a new one."
+}

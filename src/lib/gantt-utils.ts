@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
+import { clockText, shortDuration } from "@/i18n/clock"
+
 export type GanttShow = { name: string; date: string; startTime: string; endTime: string }
 
 /**
@@ -94,7 +97,7 @@ export function crossesMidnight(start: string, end: string): boolean {
 // Hour label of an axis position given in hours since the start of the day: the
 // clock starts again at zero after midnight (24 -> "00h").
 export function hourLabel(h: number): string {
-  return `${String(((h % 24) + 24) % 24).padStart(2, "0")}h`
+  return clockText(h, 0, { pad: true })
 }
 
 // A stored time as a wall clock "HH:MM". Legacy data may hold hours past midnight written as
@@ -112,14 +115,13 @@ export function clockTime(t: string): string {
 export function fmtRange(start: string, end: string): string {
   const clock = clockTime
   const range = `${clock(start)}–${clock(end)}`
-  return crossesMidnight(start, end) ? `${range} (jusqu'au lendemain)` : range
+  return crossesMidnight(start, end) ? `${range} ${isFrench() ? "(jusqu'au lendemain)" : "(next day)"}` : range
 }
 
 export function fmt(t: string): string {
   const [hRaw, m] = t.split(":")
-  // Legacy data may hold hours above 23 (24:00, 26:00): read them modulo 24.
-  const h = String(((Number.parseInt(hRaw, 10) % 24) + 24) % 24).padStart(2, "0")
-  return m === "00" ? `${h}h` : `${h}h${m}`
+  // Legacy data may hold hours above 23 (24:00, 26:00): clockText reads them modulo 24.
+  return clockText(Number.parseInt(hRaw, 10), Number(m), { pad: true })
 }
 
 // A duration in hours (e.g. a volunteer's planned shift time) as "3h" / "3h30" — never a
@@ -128,7 +130,7 @@ export function fmtHours(totalHours: number): string {
   const totalMinutes = Math.round(totalHours * 60)
   const h = Math.floor(totalMinutes / 60)
   const m = totalMinutes % 60
-  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
+  return shortDuration(h, m)
 }
 
 export function clamp(n: number, lo: number, hi: number): number {

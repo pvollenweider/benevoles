@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dayLabel } from "@/lib/spoken-time"
 import { absenceLengthDays, isAbsenceRangeInOrder, type AbsenceRange } from "@/lib/volunteer-absence"
@@ -18,7 +19,7 @@ type Texts = ReturnType<typeof useTranslations<"memberAbsences">>
 /** « mardi 3 mars », with the year when it is not the current one (« mardi 3 mars 2027 »). */
 export function absenceDay(day: string, today: string): string {
   const label = dayLabel(day)
-  const lower = `${label.charAt(0).toLowerCase()}${label.slice(1)}`
+  const lower = insideSentence(label)
   return day.slice(0, 4) === today.slice(0, 4) ? lower : `${lower} ${day.slice(0, 4)}`
 }
 

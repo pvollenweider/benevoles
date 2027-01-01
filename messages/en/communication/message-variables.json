@@ -1,0 +1,34 @@
+{
+  "names": {
+    "firstName": "First name of the recipient",
+    "event": "Title of the event",
+    "poste": "Role chosen (recipients “The volunteers of a role” or “of a shift”)",
+    "shift": "Shift chosen (recipients “The volunteers of a shift”)"
+  },
+  "problems": {
+    "unknown": "Unknown variable: {variable}. Possible variables: {possible}.",
+    "poste": "{variable} can only be used with the recipients “The volunteers of a role” or “The volunteers of a shift”.",
+    "shift": "{variable} can only be used with the recipients “The volunteers of a shift”.",
+    "placeholder": "The text still contains “[to fill in]”: replace it with the real information before sending."
+  },
+  "categories": {
+    "recruit": "Recruit and fill places",
+    "welcome": "Welcome",
+    "practical": "Practical information",
+    "clothing": "Clothing and equipment",
+    "framework": "Rules",
+    "planning": "Schedule",
+    "weather": "Weather and surprises",
+    "day": "On the day",
+    "resources": "Resources",
+    "after": "Afterwards",
+    "series": "Regular activities",
+    "other": "Other"
+  },
+  "audiences": {
+    "event": "All the volunteers signed up",
+    "role": "The volunteers of a role",
+    "shift": "The volunteers of a shift",
+    "invited_without_shift": "The people invited without a confirmed shift"
+  }
+}

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { addSectorLeader } from "@/lib/admin-registration-actions"
@@ -12,7 +12,7 @@ import { SECTOR_LEADER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { canAdoptBeta } from "@/lib/beta-access"
 import { eventKindOf } from "@/lib/event-kind"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 // One poste (`roleName`, as before #1169) or one sector (`sectorId`, once the event adopted sectors): exactly one.
 const postSchema = z.object({
@@ -20,7 +20,7 @@ const postSchema = z.object({
   sectorId: z.string().min(1).max(100).optional(),
   name: z.string().min(1).max(100),
   email: z.string().trim().toLowerCase().email(),
-}).refine((d) => (d.roleName === undefined) !== (d.sectorId === undefined), { message: say("leader.choose"), path: ["roleName"] })
+}).refine((d) => (d.roleName === undefined) !== (d.sectorId === undefined), { error: () => say("leader.choose"), path: ["roleName"] })
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireOrgSession()
@@ -68,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     { organizationId: guard.organizationId, actor: adminActor(guard.session), event: { id: eventId, ...event } },
     parsed.data,
   )
-  if (result.status === "exists") return NextResponse.json({ error: parsed.data.sectorId ? say("leader.sectorAlready") : frenchAnswers("planningAnswers", eventKindOf(event.kind))("leader.posteAlready") }, { status: 409 })
+  if (result.status === "exists") return NextResponse.json({ error: parsed.data.sectorId ? say("leader.sectorAlready") : serverTexts("planningAnswers", eventKindOf(event.kind))("leader.posteAlready") }, { status: 409 })
   if (result.status === "refused") return NextResponse.json({ error: result.error, field: "scope" }, { status: result.httpStatus })
 
   return NextResponse.json(result.leader, { status: 201 })

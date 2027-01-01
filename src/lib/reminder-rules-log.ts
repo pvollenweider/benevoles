@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchReminders } from "./reminders-answer"
+import { frenchTexts } from "@/i18n/answers"
 import type { ReminderRuleInput } from "./reminder-rules"
 
-/** A compact before/after description for the event log, disabled rules included; French until the log has a language (#1981). */
+const say = frenchTexts("reminders")
+
+/** A compact before/after description for the event log, disabled rules included. Stored: always in French. */
 export function reminderRulesDescription(rules: readonly Pick<ReminderRuleInput, "unit" | "value" | "enabled">[]): string {
-  if (rules.length === 0) return frenchReminders("rules.logged.none")
+  if (rules.length === 0) return say("rules.logged.none")
   return rules.map((rule) => {
-    const delay = frenchReminders(rule.unit === "days" ? "delay.days" : "delay.hours", { count: rule.value })
-    return rule.enabled ? delay : frenchReminders("rules.logged.off", { delay })
+    const delay = say(rule.unit === "days" ? "delay.days" : "delay.hours", { count: rule.value })
+    return rule.enabled ? delay : say("rules.logged.off", { delay })
   }).join(", ")
 }
 

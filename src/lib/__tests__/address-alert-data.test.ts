@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, it, expect, vi, beforeEach } from "vitest"
+import { saySpokenFields } from "@/lib/notifications/spoken-fields"
 
 vi.mock("@/lib/env", () => ({ env: { AUTH_SECRET: "a".repeat(32), ADMIN_NOTIFICATION_EMAIL: undefined as string | undefined } }))
 
@@ -61,7 +62,7 @@ describe("loadAddressAlerts", () => {
 
   it("lists a member whose address just failed and who is expected soon, with the next shift and the phone", async () => {
     const alerts = await loadAddressAlerts(since, now)
-    expect(alerts).toEqual([{
+    expect(saySpokenFields(alerts)).toEqual([{
       organizationId: "org-a",
       members: [{ id: "v1", name: "Yann Favre", phone: "079 555 01 23", eventTitle: "Marché de Noël", shiftName: "Stand de vente", when: "aujourd'hui, vendredi 27 novembre, de 14 h à 16 h", refusals: "Son adresse a refusé 2 emails depuis le 19 novembre, dont la confirmation d'inscription." }],
     }])

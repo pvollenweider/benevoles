@@ -9,11 +9,17 @@
 /** The time zone is never left out: without it, a day depends on the server or on the visitor's computer. */
 export type DateTextOptions = Intl.DateTimeFormatOptions & { timeZone: string | undefined }
 
+/** The regional language whose dates are written: day first, 24 hours. */
+export function dateLanguage(locale: string): string {
+  const language = locale.split("-")[0]
+  return language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : locale
+}
+
 const formats = new Map<string, Intl.DateTimeFormat>()
 
 /** Creating a format is slow, and lists write hundreds of dates with the same one. */
 function formatFor(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const tag = locale.split("-")[0] === "fr" ? "fr-FR" : locale
+  const tag = dateLanguage(locale)
   const key = `${tag} ${JSON.stringify(options)}`
   let format = formats.get(key)
   if (!format) formats.set(key, (format = new Intl.DateTimeFormat(tag, options)))

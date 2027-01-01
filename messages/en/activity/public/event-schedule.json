@@ -1,0 +1,47 @@
+{
+  "day": {
+    "shifts": "Sessions on {day}",
+    "sectorShifts": "{sector} sessions, {day}",
+    "noSector": "Other activities"
+  },
+  "held": {
+    "active": "Your session"
+  },
+  "note": {
+    "limit": "Limit of {max, plural, one {# session} other {# sessions}} per person reached",
+    "limitInName": "limit of {max, plural, one {# session} other {# sessions}} per person reached"
+  },
+  "bar": {
+    "reserved": "{word}, {role} {time}: only for certain people",
+    "conflict": "{time} {count}, {role}{notes}: overlaps a session you have already chosen",
+    "conflictFull": "{word}, {role} {time}{notes}: overlaps a session you have already chosen"
+  },
+  "list": {
+    "conflict": "Overlaps a chosen session",
+    "reserved": "only for certain people"
+  },
+  "details": {
+    "prompt": "Point at a session or move to it to see its details here. On a phone, tapping a session selects it: the “List” view shows the details without selecting.",
+    "promptRoster": "Point at a session or move to it to see its details and who is signed up here. On a phone, tapping a session selects it: the “List” view shows the details and all the names without selecting.",
+    "promptRosterOnly": "Tap, hover over or move to a session with the keyboard to see who is signed up. The List view shows all the names.",
+    "promptShort": "Point at a session or move to it to see its name, times and places here. The “List” view shows them all in full."
+  },
+  "keys": {
+    "spoken": "Left and right arrows: sessions of the same activity. Up and down arrows: the activity above or below. Home and End: ends of the row. Enter or Space selects an available session.",
+    "shown": "← →: same activity · ↑ ↓: activity above or below · Tab: leave the schedule"
+  },
+  "roster": {
+    "names": "{own, select, true {With you} other {In this session}}: {names}",
+    "namesAndOthers": "{own, select, true {With you} other {In this session}}: {names} and {count, plural, one {# other person} other {# other people}}",
+    "others": "{own, select, true {With you} other {In this session}}: {count, plural, one {# other person} other {# other people}}, no name shown",
+    "nobody": "{own, select, true {With you} other {In this session}}: nobody else for now"
+  },
+  "row": {
+    "withdraw": {
+      "active": "Cancel the {shift} session, {day}, {time}",
+      "requested": "Withdraw my request for the {shift} session, {day}, {time}",
+      "waiting": "Leave the waiting list for the {shift} session, {day}, {time}",
+      "offered": "Turn down the place offered on the {shift} session, {day}, {time}"
+    }
+  }
+}

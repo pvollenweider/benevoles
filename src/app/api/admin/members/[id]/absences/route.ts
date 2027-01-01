@@ -3,16 +3,16 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { orgTimeZone } from "@/lib/time-zone"
 import { todayInZone } from "@/lib/volunteer-absence"
-import { frenchAbsences } from "@/lib/member-absence-answer"
+import { absencesTexts } from "@/lib/member-absence-answer"
 import { currentAbsences, previewAbsence, saveAbsence } from "@/lib/volunteer-absence-server"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("memberAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * A member's long absences, from the organisation side (#1923, lot 5c). GET lists the absences
@@ -68,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (parsed.data.preview) {
     const out = await previewAbsence({ owner, raw, absenceId: parsed.data.absenceId, timeZone: timeZone, now })
     if (out.kind === "not_found") return notFoundResponse(say("absence.notFound"))
-    if (out.kind === "invalid") return NextResponse.json({ error: frenchAbsences(`refused.${out.error}`), code: out.error }, { status: 422 })
+    if (out.kind === "invalid") return NextResponse.json({ error: absencesTexts(`refused.${out.error}`), code: out.error }, { status: 422 })
     return NextResponse.json({ range: out.range, cancel: out.cancel, keep: out.keep })
   }
 
@@ -78,6 +78,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     timeZone: timeZone, now,
   })
   if (out.kind === "not_found") return notFoundResponse(say("absence.notFound"))
-  if (out.kind === "invalid") return NextResponse.json({ error: frenchAbsences(`refused.${out.error}`), code: out.error }, { status: 422 })
+  if (out.kind === "invalid") return NextResponse.json({ error: absencesTexts(`refused.${out.error}`), code: out.error }, { status: 422 })
   return NextResponse.json({ absence: out.absence, cancelled: out.cancelledLines, kept: out.keptLines, emailQueued: out.emailQueued })
 }

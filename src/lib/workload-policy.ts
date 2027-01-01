@@ -40,6 +40,7 @@
  *
  * Still out (follow-up): draft publication (#1146).
  */
+import { clockText } from "@/i18n/clock"
 import type workloadProtection from "../../messages/fr/events/workload-protection.json"
 import { fmtDuration } from "./signup-recap"
 import { toMin, toMinEnd } from "./gantt-utils"
@@ -985,8 +986,7 @@ export function findingOnlyAbout(f: WorkloadFinding, ids: Set<string>): boolean 
 /** « 3 h », « 8 h 30 », local to the policy's zone. */
 export function clockLabel(ms: number, timeZone: string): string {
   const { minutes } = localParts(ms, timeZone)
-  const h = Math.floor(minutes / 60), m = minutes % 60
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`
+  return clockText(Math.floor(minutes / 60), minutes % 60, { spaced: true })
 }
 
 /** The first and last service days of an « offday » finding, and how many they are. */

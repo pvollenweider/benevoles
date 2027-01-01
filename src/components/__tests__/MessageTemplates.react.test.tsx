@@ -9,13 +9,13 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 
 import MessageTemplatesManager from "../admin/messages/MessageTemplatesManager"
 import TargetedMessageForm from "../admin/TargetedMessageForm"
-import { LIBRARY_TEMPLATES } from "@/lib/message-template-library"
+import { libraryTemplates } from "@/lib/message-template-library"
 import { renderLibraryPreviews } from "@/lib/message-template-preview"
 
 // Message templates (#482), library and categories (#1414).
 const templates = [{ id: "t1", name: "Merci", category: "Après", subject: "Merci {prénom}", body: "Merci pour {événement} !" }]
 const libraryPreviews = renderLibraryPreviews("Fête du quartier asbl")
-const pluie = LIBRARY_TEMPLATES.find((entry) => entry.id === "alerte-meteo-pluie")!
+const pluie = libraryTemplates().find((entry) => entry.id === "alerte-meteo-pluie")!
 
 describe("MessageTemplatesManager", () => {
   const fetchMock = vi.fn()

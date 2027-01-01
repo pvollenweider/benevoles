@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /** What the operator's and the owners' requests about the beta do, or why they are refused. On the server only. */
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { BETA_CAPABILITIES, idList, isOpenableCapability, parseOpenCapabilities, type BetaCapabilityId, type BetaRegistry } from "./beta-capabilities"
 
-const operator = frenchAnswers("operatorAnswers")
-const settings = frenchAnswers("settingsAnswers")
+const operator = frenchTexts("operatorAnswers")
+const settings = serverTexts("settingsAnswers")
 
 /**
  * The operator's request (`{ open: string[] }`): the full list of capabilities to keep open. Unlike

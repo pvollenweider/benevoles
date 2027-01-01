@@ -126,7 +126,7 @@ describe("POST /api/admin/settings/admins with an address already held (#1053)",
     m.findFirst.mockResolvedValue(holder({ organizationId: "org-a", isActive: true, setupTokenHash: null, setupTokenExpiresAt: null }))
     const here = await post()
     expect(here.status).toBe(409)
-    expect(await here.json()).toEqual({ error: ADMIN_INVITE_SAME_ORG_ERROR })
+    expect(await here.json()).toEqual({ error: ADMIN_INVITE_SAME_ORG_ERROR() })
     expect(m.deleteMany).not.toHaveBeenCalled()
     expect(m.create).not.toHaveBeenCalled()
   })
@@ -135,7 +135,7 @@ describe("POST /api/admin/settings/admins with an address already held (#1053)",
     m.findFirst.mockResolvedValue(holder({ organizationId: "org-a", setupTokenExpiresAt: new Date(Date.now() + DAY) }))
     const res = await post()
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual({ error: ADMIN_INVITE_SAME_ORG_ERROR })
+    expect(await res.json()).toEqual({ error: ADMIN_INVITE_SAME_ORG_ERROR() })
     expect(m.create).not.toHaveBeenCalled()
   })
 

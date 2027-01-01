@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { leaderPageHeading } from "@/lib/leader-answer"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { eventKindOf } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
@@ -19,9 +19,9 @@ import { sectorsAdopted } from "@/lib/sectors"
 import { pagesForPostes } from "@/lib/event-page-postes"
 import { orgBaseUrl } from "@/lib/urls"
 
-const list = frenchAnswers("registrationList")
+const list = serverTexts("registrationList")
 
-const say = frenchAnswers("volunteerAnswers")
+const say = serverTexts("volunteerAnswers")
 
 // Read-only roster for a leader (#186): who's signed up on the postes of their scope, one poste or
 // one sector (#1169). No mutation here: read-only on purpose, see prisma/schema.prisma's SectorLeader doc.

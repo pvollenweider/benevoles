@@ -1,0 +1,63 @@
+{
+  "yourShift": "Your shift:",
+  "mission": "What you're doing: <strong>{role}</strong>",
+  "seeSignups": "See my sign-ups",
+  "manageText": "Manage your sign-ups:",
+  "cancel": "Cancel if I can't come any more",
+  "cancelOne": "Cancel a shift if I can't come any more",
+  "whoToTell": "See who to tell if I can't come any more",
+  "problem": {
+    "page": "Something came up? Let us know as soon as you can from your “My sign-ups” page.",
+    "link": "Something came up? Let us know as soon as you can:",
+    "closed": "Something came up? Your “My sign-ups” page says who to tell.",
+    "lateOnPage": "Something came up at the last minute? Let us know quickly from your “My sign-ups” page.",
+    "lateByLink": "Something came up at the last minute? Let us know quickly:"
+  },
+  "preheaderMany": "{count} shifts on {date}",
+  "soon": {
+    "subject": "2 days to go — see you soon! {eventTitle}",
+    "lead": "Only 2 days to go until <strong>{eventTitle}</strong>, we're looking forward to seeing you!",
+    "shifts": "Your shifts on <strong>{date}</strong>:",
+    "bye": "Take care and see you very soon!"
+  },
+  "tomorrow": {
+    "subject": "Tomorrow is the big day — {eventTitle}!",
+    "hello": "Hello {firstName}! It's tomorrow!",
+    "text": "It's tomorrow! {eventTitle} at {time}.",
+    "textAt": "It's tomorrow! {eventTitle} at {time}, {place}.",
+    "textMany": "It's tomorrow! Your shifts on {date} for {eventTitle}:",
+    "html": "<strong>{eventTitle}</strong> tomorrow at {time}.",
+    "htmlAt": "<strong>{eventTitle}</strong> tomorrow at {time}, {place}.",
+    "htmlMany": "<strong>{eventTitle}</strong> tomorrow: your shifts on <strong>{date}</strong>:",
+    "role": "What you're doing: <strong>{role}</strong>",
+    "bye": "We're looking forward to seeing you!",
+    "preheader": "See you tomorrow at {time} — {role}",
+    "preheaderAt": "See you tomorrow at {time} · {place} — {role}",
+    "preheaderMany": "{count} shifts tomorrow"
+  },
+  "today": {
+    "subject": "It's today — see you {hours, plural, =0 {very soon} other {in #h}}! {eventTitle}",
+    "hello": "Hello {firstName}! It's today",
+    "text": "It's today! See you {hours, plural, =0 {very soon} other {in #h}} for {eventTitle}.",
+    "textMany": "It's today! See you {hours, plural, =0 {very soon} other {in #h}} for the first of your {count} shifts at {eventTitle}:",
+    "html": "See you <strong>{hours, plural, =0 {very soon} other {in #h}}</strong> for <strong>{eventTitle}</strong>!",
+    "htmlMany": "See you <strong>{hours, plural, =0 {very soon} other {in #h}}</strong> for the first of your <strong>{count} shifts</strong> at <strong>{eventTitle}</strong>:",
+    "bye": "We're looking forward to seeing you!",
+    "preheader": "{role} · See you {hours, plural, =0 {very soon} other {in #h}}",
+    "preheaderAt": "{role} · See you {hours, plural, =0 {very soon} other {in #h}}, {place}",
+    "preheaderMany": "{count} shifts today, see you {hours, plural, =0 {very soon} other {in #h}}"
+  },
+  "rule": {
+    "subject": "Reminder — {eventTitle}",
+    "text": "A quick reminder about your {eventTitle} shift:",
+    "html": "A quick reminder about your <strong>{eventTitle}</strong> shift.",
+    "many": "A quick reminder about your shifts on <strong>{date}</strong> at <strong>{eventTitle}</strong>:",
+    "bye": "See you very soon!"
+  },
+  "manual": {
+    "subject": "Reminder — {eventTitle}",
+    "shifts": "Your shifts for <strong>{eventTitle}</strong>:",
+    "bye": "A huge T H A N K  Y O U, take care and see you very soon!",
+    "from": "Message sent by {organizationName} about {eventTitle}."
+  }
+}

@@ -4,7 +4,7 @@
 import { shiftFit, shiftInterval } from "./availability-assist"
 import { buildModel, type Model } from "./proposal-eligibility"
 import { inputProblem, type ProposalInput } from "./proposal-input"
-import { frenchProposals } from "./proposal-answer"
+import { proposalsTexts } from "./proposal-answer"
 
 /**
  * The assignment proposal (#1172): what is checked before any computation, with the organiser's
@@ -34,7 +34,7 @@ export type Preflight =
   | { ok: true; model: Model; counts: PreflightCounts; partial: boolean; notice: string | null }
 
 export function preflight(input: ProposalInput): Preflight {
-  const fail = (code: PreflightCode, counts?: PreflightCounts): Preflight => ({ ok: false, code, message: frenchProposals(`preflight.${code}`), ...(counts ? { counts } : {}) })
+  const fail = (code: PreflightCode, counts?: PreflightCounts): Preflight => ({ ok: false, code, message: proposalsTexts(`preflight.${code}`), ...(counts ? { counts } : {}) })
   if (inputProblem(input)) return fail("invalid_input")
   if (!input.policy) return fail("policy_missing")
   const selected = input.people.filter((p) => p.inScope)
@@ -54,5 +54,5 @@ export function preflight(input: ProposalInput): Preflight {
   counts.eligiblePeople = [...model.options.values()].filter((o) => o.length > 0).length
   if (counts.eligiblePeople === 0) return fail("nobody_eligible", counts)
   const partial = answered < selected.length
-  return { ok: true, model, counts, partial, notice: partial ? frenchProposals("partial", { answered, people: selected.length }) : null }
+  return { ok: true, model, counts, partial, notice: partial ? proposalsTexts("partial", { answered, people: selected.length }) : null }
 }

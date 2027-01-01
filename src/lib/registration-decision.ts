@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { cancelSetting, spoken } from "@/lib/notifications/spoken-fields"
+import { serverTexts } from "@/i18n/answers"
 import { clearShiftDeclines } from "./shift-decline-clear"
-import { frenchCancelDeadline } from "./cancel-deadline-answer"
-import { cancelPolicySentence } from "./cancel-deadline-text"
 import { z } from "zod"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { logEvent, type LogActor } from "./event-log"
@@ -15,15 +14,15 @@ import { promoteNextInWaitlist } from "./waitlist"
 import { reportError } from "./report-error"
 import { lockShifts } from "./registration-capacity"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, WorkloadRefusalError } from "./workload-guard"
-import { frenchWorkloadAnswers, workloadRefusalBody } from "./workload-answer"
+import { workloadAnswerTexts, workloadRefusalBody } from "./workload-answer"
 import { AvailabilityAckError, availabilityAckBody, checkAvailabilityAcks, logAvailabilityAcks, readAvailabilityGate } from "./availability-assist-data"
 import { checkShiftOverrides, ShiftCancelledError, ShiftOverrideError } from "./shift-override-server"
 import type { ShiftOverrideBody, ShiftOverrideNeed } from "./shift-override"
 import { overrideLogValue } from "./log-values"
 import { cancelledShiftMessage } from "./shift-override-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("registrationAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * Sign-up approval (#484): the organizer accepts or refuses a request on a « Sur validation »
@@ -60,7 +59,7 @@ export type DecisionResult =
   | { ok: false; httpStatus: 409; error: string; code: "shift_cancelled" }
   | ({ ok: false; httpStatus: 409 } & ShiftOverrideBody)
 
-export const ALREADY_SETTLED = say("alreadySettled")
+export const ALREADY_SETTLED = () => say("alreadySettled")
 
 export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: string, input: Decision): Promise<DecisionResult> {
   const reg = await db.registration.findFirst({
@@ -72,7 +71,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
     },
   })
   if (!reg) return { ok: false, httpStatus: 404, error: common("notFound") }
-  if (reg.status !== "requested") return { ok: false, httpStatus: 409, error: ALREADY_SETTLED }
+  if (reg.status !== "requested") return { ok: false, httpStatus: 409, error: ALREADY_SETTLED() }
 
   const status = decidedStatus(input.decision)
   const note = input.decision === "refuse" ? input.note?.trim() || null : null
@@ -144,7 +143,7 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
                 eventTitle: reg.event.title,
                 orgSlug: reg.event.organization.slug,
                 confirmationMessage: reg.event.confirmationMessage ?? undefined,
-                cancelNotice: cancelPolicySentence(frenchCancelDeadline, reg.event, reg.event.organization.name),
+                ...spoken({ cancelNotice: ["cancelPolicy", cancelSetting(reg.event), reg.event.organization.name] }),
                 eventId: reg.eventId,
               },
               registrationIds: [id],
@@ -188,12 +187,12 @@ export async function decideRequest(db: OrgScopedPrisma, actor: LogActor, id: st
     if (e instanceof ShiftOverrideError) return { ok: false, httpStatus: 409, ...e.body() }
     if (e instanceof AvailabilityAckError) return { ok: false, httpStatus: 409, ...availabilityAckBody(e, name, "accept") }
     if (e instanceof WorkloadRefusalError) {
-      const body = workloadRefusalBody(e.verdict, frenchWorkloadAnswers("lead.accept", { name }))
+      const body = workloadRefusalBody(e.verdict, workloadAnswerTexts("lead.accept", { name }))
       return { ok: false, httpStatus: 409, ...body }
     }
     throw e
   }
-  if (!outboxIds) return { ok: false, httpStatus: 409, error: ALREADY_SETTLED }
+  if (!outboxIds) return { ok: false, httpStatus: 409, error: ALREADY_SETTLED() }
 
   const logId = await logEvent({
     eventId: reg.eventId,

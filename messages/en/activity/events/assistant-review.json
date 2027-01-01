@@ -1,0 +1,20 @@
+{
+  "event": {
+    "cancel": "Cancellation by the participant",
+    "cancelDays": "{count, plural, one {up to {count} day before the session} other {up to {count} days before the session}}",
+    "cancelHours": "{count, plural, one {up to {count} hour before the session} other {up to {count} hours before the session}}",
+    "cancelDaysAndHours": "up to {days, plural, one {{days} day} other {{days} days}} and {hours, plural, one {{hours} hour} other {{hours} hours}} before the session"
+  },
+  "shift": {
+    "sectorOfPoste": "the one of the activity"
+  },
+  "question": {
+    "everyone": "asked to: all participants",
+    "nobody": "asked to: no activity",
+    "role": "activity: {role}"
+  },
+  "summary": {
+    "created": "{count, plural, one {{count} session added} other {{count} sessions added}}",
+    "edited": "{count, plural, one {{count} session changed} other {{count} sessions changed}}"
+  }
+}

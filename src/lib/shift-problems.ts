@@ -3,7 +3,7 @@
 
 /**
  * Why a shift, a series or a repeated shift can't be saved: a code and its values. The screen writes
- * the sentence in its language (shift-problem-text.ts), the server in French (shift-problem-answer.ts).
+ * the sentence in its language (shift-problem-text.ts), the server too (shift-problem-answer.ts).
  */
 export type ShiftProblemCode =
   | "capacityWhole"

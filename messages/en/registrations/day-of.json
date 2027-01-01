@@ -1,0 +1,198 @@
+{
+  "updated": "List updated at {time}",
+  "updatedSaid": "List updated at {time}.",
+  "refusedNoReason": "The request was refused.",
+  "refused": "{action}: refused. {reason}",
+  "expected": "People expected, {shift}",
+  "present": "Present",
+  "absent": "Absent",
+  "leftEarly": "Left before the end",
+  "unmarked": "Not marked yet",
+  "call": "Call {name} on {phone}",
+  "markAbsentOf": "Mark absent, {name}",
+  "markAbsent": "Mark absent",
+  "markLeftEarlyOf": "Mark as left before the end, {name}",
+  "markLeftEarly": "Mark as left before the end",
+  "refreshing": "Updating…",
+  "refresh": "Refresh",
+  "search": "Search for a volunteer or a role",
+  "boardUpdating": "Updating the board",
+  "noMatch": "No volunteer or role matches “{search}”.",
+  "now": {
+    "title": "Now",
+    "noMatch": "No result for shifts in progress.",
+    "none": "No shift in progress."
+  },
+  "next": {
+    "title": "In the next {count} hours",
+    "noMatch": "No result for upcoming shifts.",
+    "none": "No shift starts in the next few hours."
+  },
+  "later": "{count} more {count, plural, one {shift} other {shifts}} later today.",
+  "earlier": {
+    "title": "Earlier today",
+    "count": "{count} {count, plural, one {shift over} other {shifts over}}",
+    "noMatch": "No result among the shifts that are over."
+  },
+  "notes": {
+    "failed": "This note could not be deleted. Try again.",
+    "deleted": "Note deleted.",
+    "email": "Send by email <span>your note, {when}, role {poste}</span>",
+    "sure": "Delete this note? Volunteers will no longer see it.",
+    "yes": "Yes, delete it",
+    "no": "No, keep this note",
+    "deleting": "Deleting…",
+    "delete": "Delete <span>the note from {author}, {when}, role {poste}</span>",
+    "deleteOwn": "Delete <span>your note, {when}, role {poste}</span>",
+    "title": "Notes between teams",
+    "intro": "What the volunteers of a role leave each other from one shift to the next, and what you write to them. A note is erased after {days} days.",
+    "none": "No notes yet."
+  },
+  "note": {
+    "poste": "Role",
+    "choose": "Choose a role",
+    "characters": "{hint} {count}/{max} characters.",
+    "close": "Close",
+    "saving": "Saving…",
+    "open": "Write a note to a role",
+    "label": "Your note",
+    "hint": "Signed “{organisation}”. The team reads it on their “My sign-ups” page; no email is sent.",
+    "submit": "Show this note",
+    "resume": "Go back to your note",
+    "failed": "This note could not be saved. It is still in the field: try again.",
+    "shown": "Note shown to the team of the role “{role}”.",
+    "errors": {
+      "empty": "Write your note first.",
+      "too_long": "Your note is too long: {max} characters at most.",
+      "no_choice": "Choose the role.",
+      "off": "Notes between teams are turned off for this event.",
+      "no_poste": "This role has no upcoming or recent shift left. Choose another one."
+    }
+  },
+  "title": "Event day",
+  "otherPages": "Other pages of the event",
+  "registrations": "Sign-ups",
+  "staffing": "Where are people needed?",
+  "write": "Write to volunteers",
+  "actionOf": {
+    "check_in": "Attendance of {name}",
+    "undo_check_in": "Attendance of {name}",
+    "mark_absent": "Absence of {name}",
+    "undo_absent": "Absence of {name}",
+    "mark_left_early": "Departure of {name}",
+    "undo_left_early": "Departure of {name}"
+  },
+  "retrySoon": "{title}. {message} Try again in a moment.",
+  "contact": {
+    "named": "Shift contact: {name}",
+    "unnamed": "Shift contact",
+    "callNamed": "Call {name}, shift contact, on {phone}",
+    "call": "Call the shift contact on {phone}"
+  },
+  "notToday": {
+    "oneDay": "The event takes place on {date}. This page is for use during the event: the shifts in progress, those of the next few hours, and attendance.",
+    "severalDays": "The event takes place from {start} to {end}. This page is for use during the event: the shifts in progress, those of the next few hours, and attendance."
+  },
+  "tasks": {
+    "title": "Team tasks",
+    "intro": "One list per shift, shared by the whole team, without names. An empty box does not mean the task was not done: it may not have been ticked.",
+    "opens": "You will be able to tick from <time></time>.",
+    "saved": "Saved.",
+    "failed": {
+      "tick": "Could not save “{task}”. The box stays unticked. {reason}",
+      "untick": "Could not save “{task}”. The box stays ticked. {reason}"
+    },
+    "retry": "Try again.",
+    "refresh": "Refresh the tasks",
+    "refreshed": "Tasks refreshed.",
+    "refreshFailed": "The tasks could not be refreshed. Try again.",
+    "allTicked": "All the tasks are ticked.",
+    "unticked": "Not ticked: {left} of {count}.",
+    "earlier": "Shifts over in the last 7 days ({count})",
+    "moment": "{day} at {time}",
+    "hours": "{start} to {end}"
+  },
+  "presence": {
+    "none": "Nobody signed up",
+    "here": "{count, plural, one {{count} present} other {{count} present}} out of {expected, plural, one {{expected} expected} other {{expected} expected}}",
+    "absent": "{count, plural, one {{count} absent} other {{count} absent}}",
+    "left": "{count, plural, one {{count} left before the end} other {{count} left before the end}}"
+  },
+  "missing": "{count, plural, one {{count} person missing.} other {{count} people missing.}}",
+  "hours": {
+    "sameDay": "from {start} to {end}",
+    "nextDay": "from {start} to {end} the next day"
+  },
+  "group": {
+    "since": {
+      "today": "Since {hour}",
+      "yesterday": "Since yesterday {hour}",
+      "tomorrow": "Since tomorrow {hour}"
+    },
+    "at": "At {hour}",
+    "tomorrow": "Tomorrow at {hour}",
+    "started": {
+      "today": "Started at {hour}",
+      "yesterday": "Started yesterday at {hour}",
+      "tomorrow": "Started tomorrow at {hour}"
+    }
+  },
+  "said": {
+    "check_in": "Attendance recorded for {name}. {shift}: {presence}.",
+    "undo_check_in": "Attendance cancelled for {name}. {shift}: {presence}.",
+    "mark_absent": "Absence recorded for {name}. {shift}: {presence}.",
+    "undo_absent": "Absence cancelled for {name}. {shift}: {presence}.",
+    "mark_left_early": "Departure recorded for {name}. {shift}: {presence}.",
+    "undo_left_early": "Departure cancelled for {name}: marked present again. {shift}: {presence}."
+  },
+  "already": {
+    "present": "{name} is already marked present, from another device. {shift}: {presence}.",
+    "absent": "{name} is already marked absent, from another device. {shift}: {presence}.",
+    "left_early": "{name} is already marked as left, from another device. {shift}: {presence}."
+  },
+  "leftList": "{name} is no longer among the people expected, {shift}.",
+  "nothingChanged": "Nothing changed for {name}: the list is up to date.",
+  "primary": {
+    "expected": "Mark present",
+    "present": "Undo present",
+    "absent": "Undo absent",
+    "left_early": "Undo departure"
+  },
+  "found": {
+    "none": "No results.",
+    "some": "{shifts, plural, one {{shifts} shift} other {{shifts} shifts}}, {count, plural, one {{count} person shown.} other {{count} people shown.}}"
+  },
+  "changes": {
+    "line": "List updated: {parts}.",
+    "arrived": "{count, plural, one {{count} person marked present} other {{count} people marked present}}",
+    "undone": "{count, plural, one {{count} attendance cancelled} other {{count} attendances cancelled}}",
+    "absent": "{count, plural, one {{count} person marked absent} other {{count} people marked absent}}",
+    "absenceUndone": "{count, plural, one {{count} absence cancelled} other {{count} absences cancelled}}",
+    "leftEarly": "{count, plural, one {{count} person left before the end} other {{count} people left before the end}}",
+    "departureUndone": "{count, plural, one {{count} departure cancelled} other {{count} departures cancelled}}",
+    "roster": "the list of people expected has changed"
+  },
+  "sync": {
+    "shown": {
+      "ok": "Updated at {time}.",
+      "offline": "No connection: list from {time}. It will update when the network is back.",
+      "error": "The update failed: list from {time}. Trying again automatically.",
+      "expired": "Your session has expired: reload the page to sign in again.",
+      "access_ended": "Your access to this event has ended. Ask the person who invited you."
+    },
+    "voiced": {
+      "ok": "Connection back. List updated at {time}.",
+      "offline": "Connection lost. The list shown is from {time}.",
+      "error": "The list could not be updated. It is from {time}."
+    }
+  },
+  "needCreated": {
+    "head": "New shift: {name}, {hours}. {count, plural, one {{count} person missing.} other {{count} people missing.}}",
+    "tomorrow": "It is for tomorrow, {day}: it will be shown on this page tomorrow. Until then, it is on the “Shifts” page.",
+    "outside": "It is outside the period shown on this page.",
+    "later": "{count, plural, one {It starts in more than 3 hours: it is counted in “{count} more shift later today”, not listed.} other {It starts in more than 3 hours: it is counted in “{count} more shifts later today”, not listed.}}",
+    "hiddenBySearch": "The current search hides it: clear the search to see it.",
+    "hiddenBySector": "The sector filter hides it: choose “All sectors” to see it.",
+    "listed": "It is shown on the board."
+  }
+}

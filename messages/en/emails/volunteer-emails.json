@@ -1,0 +1,96 @@
+{
+  "availability": {
+    "subject": "[{organizationName}] When are you free for {eventTitle}?",
+    "subjectReminder": "[{organizationName}] Reminder: when are you free for {eventTitle}?",
+    "lead": "We are preparing {eventTitle}, {dates}. When are you free?",
+    "leadReminder": "A quick reminder: we don't have your availability for {eventTitle}, {dates}, yet.",
+    "how": "For each date, give the times when you're free (an evening can end the next morning) or “not available”. No account needed: the link is enough.",
+    "deadline": "Please answer before {deadline}. You can change your answers until then.",
+    "anytime": "You can change your answers at any time.",
+    "notice": "With this personal link you can see and change your availability. Your answers stay between you and {team}.",
+    "button": "Give my availability",
+    "buttonText": "Give my availability:",
+    "thanks": "Thank you!"
+  },
+  "replacement": {
+    "subject": "{eventTitle}: can you help out?",
+    "lead": "You told us you can help out at “{eventTitle}”. {count, plural, one {A place is free} other {Some places are free}}:",
+    "shift": "{name}, {day}, {hours}",
+    "shiftAt": "{name}, {day}, {hours}, {place}",
+    "confirm": "Opening the link doesn't commit you to anything. {count, plural, one {The first person to confirm gets the place. If it's already taken, the page will say so.} other {The first people to confirm get the places. If there are none left, the page will say so.}}",
+    "request": "Opening the link doesn't commit you to anything. {count, plural, one {The first person to ask for the place comes first. Their request is then accepted or declined by {team}. If someone has already asked for it, the page will say so.} other {The first people to ask for a place come first. Requests are then accepted or declined by {team}. If there are none left, the page will say so.}}",
+    "button": "See the shift and answer",
+    "buttonText": "See the shift and answer: {url}",
+    "cannot": "You can't? Just ignore this message.",
+    "stop": "To stop getting these messages for this event, open the link: the option is at the bottom of the page.",
+    "thanks": "Thank you!"
+  },
+  "absence": {
+    "subject": "Absence recorded: {organizationName}",
+    "subjectChanged": "Absence changed: {organizationName}",
+    "oneDay": "on {day}",
+    "range": "from {from} to {until}",
+    "lead": "Your absence {range} was recorded by {team}.",
+    "leadChanged": "The dates of your absence were changed by {team}: it is now {range}.",
+    "cancelled": "{count, plural, =0 {You had no sign-up to cancel on these dates.} one {This sign-up was cancelled:} other {These # sign-ups were cancelled:}}",
+    "kept": "{count, plural, one {This one stays, it is too late to cancel it.} other {These ones stay, it is too late to cancel them.}} If you can't come, tell {team}:",
+    "series": "While you're away, your sign-ups for every date of a shift get no new dates; they start again by themselves afterwards.",
+    "page": "My sign-ups:",
+    "wrong": "Something wrong? Reply to this email to tell {team}."
+  },
+  "allSignups": {
+    "subject": "Your link to all your sign-ups — {organizationName}",
+    "subjectNew": "Your new link to all your sign-ups — {organizationName}",
+    "leadText": "Here is your personal link to all your sign-ups with {organizationName}:",
+    "leadTextNew": "Here is your new personal link to all your sign-ups with {organizationName}:",
+    "leadHtml": "Here is your personal link to all your sign-ups with <strong>{organizationName}</strong>.",
+    "leadHtmlNew": "Here is your new personal link to all your sign-ups with <strong>{organizationName}</strong>.",
+    "oldLink": "The old link no longer works.",
+    "scope": "With this personal link you can see, change and cancel all your sign-ups with {organizationName}.",
+    "cancel": "You can cancel a shift there, within the same time limits as on the page of each event.",
+    "soon": "See you very soon!",
+    "button": "See my sign-ups",
+    "preheader": "Your sign-ups with {organizationName}, in a single link.",
+    "preheaderNew": "Your new link to your sign-ups with {organizationName}."
+  },
+  "swap": {
+    "receive": "You get:",
+    "give": "You give:",
+    "keep": "You keep your shift:",
+    "button": "See my sign-ups",
+    "link": "Your personal link to see and manage your sign-ups:",
+    "done": {
+      "subject": "Swap done: {eventTitle}",
+      "lead": "Your shift swap for {eventTitle} is done. Here is your new shift.",
+      "preheader": "Swap done: {shift}."
+    },
+    "ended": {
+      "subject": "Swap not made: {eventTitle}",
+      "lead": "{what} Nothing has changed in your sign-ups for {eventTitle}.",
+      "preheader": "{what} You keep your shift.",
+      "expired": "The time to complete the swap is over.",
+      "refused": "The swap was not approved by {team}.",
+      "cancelled": "Shift swaps were turned off by {team} for this event.",
+      "withdrawn": "The swap was withdrawn.",
+      "declined": "Your swap offer was not accepted.",
+      "impossible": "The swap can no longer be made.",
+      "impossibleWhy": "The swap can no longer be made: {reason}."
+    },
+    "offer": {
+      "subject": "Swap offer: {eventTitle}",
+      "lead": "{who} would like to swap shifts with you for {eventTitle}.",
+      "leadUnknown": "Someone else would like to swap shifts with you for {eventTitle}.",
+      "answer": "Answer before {deadline} from your “My sign-ups” page. Nothing changes until you accept.",
+      "button": "See the offer"
+    }
+  },
+  "targeted": {
+    "sentBy": "Message sent by <strong>{organizationName}</strong> about <strong>{eventTitle}</strong>.",
+    "shiftsFor": "This is about your shifts for {eventTitle}:",
+    "shifts": "This is about your shifts:",
+    "manage": "Manage your sign-ups:",
+    "choose": "Choose your shifts: {url}",
+    "chooseButton": "Choose my shifts",
+    "bye": "See you very soon!"
+  }
+}

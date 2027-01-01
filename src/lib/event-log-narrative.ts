@@ -9,6 +9,7 @@
  *     chain that happens to have gaps just reads as a sequence of separate sentences instead
  *     of inventing a "which caused" that isn't backed by data.
  */
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import type { EventLogEntry, ShiftLabel } from "./event-log-read"
 import { APP_TIME_ZONE } from "./time-zone"
@@ -16,7 +17,7 @@ import { logValueLabel, type LogTexts } from "./log-value-labels"
 import { fmtDuration } from "./signup-recap"
 import { textForCode } from "./text-for-code"
 
-const dateFmt = (d: Date) => dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long" })
+const dateFmt = (d: Date) => dateText(d, currentLocale(), { timeZone: "UTC", day: "numeric", month: "long" })
 
 /** The evidence, then the action the acknowledgement was given for (#1146, lot B), as stored in `via`. */
 function withVia(t: LogTexts, evidence: string, code: unknown): string {
@@ -144,9 +145,9 @@ export function describeEntry(t: LogTexts, entry: Pick<EventLogEntry, "action" |
 export function narrateChain(t: LogTexts, chain: EventLogEntry[], shiftLabels?: Record<string, ShiftLabel>, timeZone: string = APP_TIME_ZONE): string {
   if (chain.length === 0) return ""
 
-  const dayFmt = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long" })
-  const dateTimeFmt = (d: Date) => dateText(d, "fr", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
-  const timeFmt = (d: Date) => dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const dayFmt = (d: Date) => dateText(d, currentLocale(), { timeZone, day: "numeric", month: "long" })
+  const dateTimeFmt = (d: Date) => dateText(d, currentLocale(), { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+  const timeFmt = (d: Date) => dateText(d, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" })
 
   const byId = new Map(chain.map((e) => [e.id, e]))
   const parts: string[] = []

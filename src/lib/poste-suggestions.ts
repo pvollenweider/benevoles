@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { KNOWN_ROLES } from "./roles"
+import { knownRoles } from "./roles"
 import type { ShiftFieldsTexts } from "./shift-problem-text"
 
 /**
@@ -33,7 +33,7 @@ export function eventPostes(shifts: readonly PosteShift[]): string[] {
 }
 
 /** The datalist options: the event's postes, then the examples it does not use yet. */
-export function posteSuggestions(shifts: readonly PosteShift[], examples: readonly string[] = KNOWN_ROLES): string[] {
+export function posteSuggestions(shifts: readonly PosteShift[], examples: readonly string[] = knownRoles()): string[] {
   const own = eventPostes(shifts)
   const used = new Set(own.map(posteKey))
   return [...own, ...examples.filter((e) => !used.has(posteKey(e)))]

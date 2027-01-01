@@ -1,0 +1,133 @@
+{
+  "action": "Come {rhythm}",
+  "stop": "Stop coming {rhythm}",
+  "hours": "from {start} to {end}",
+  "hoursNextDay": "from {start} to {end} the next day",
+  "slot": "({role}, {hours})",
+  "title": "{rhythm} · {role}",
+  "until": "{hours} · until {day}",
+  "next": "Next: {day}",
+  "ahead": "{count, plural, =1 {The date to come} other {The # dates to come}}",
+  "outsideVolunteering": "Not volunteering",
+  "past": "Past dates ({count})",
+  "sending": "Sending…",
+  "offline": "No connection. Check your connection and try again.",
+  "summary": {
+    "place": "{count, plural, =1 {# place confirmed} other {# places confirmed}}",
+    "request": "{count} waiting for approval",
+    "waiting": "{count} on the waiting list",
+    "refused": "{count} without a place"
+  },
+  "state": {
+    "refused": "No place: {reason}",
+    "gone": "No longer in your shifts",
+    "cancelled": "Cancelled",
+    "active": "Place confirmed",
+    "requested": "Request sent · waiting for an answer",
+    "waiting": "Waiting list",
+    "waitingAt": "Waiting list · position {position}",
+    "offered": "A place is offered to you"
+  },
+  "reason": {
+    "full": "full",
+    "overlap": "you already have a shift at that time",
+    "role_limit": "maximum number of shifts reached for this role",
+    "workload": "your schedule would be too heavy or short of breaks",
+    "minimum_age": "this role has a minimum age",
+    "reserved": "reserved role",
+    "assigned_only": "shift given out directly, without online sign-up",
+    "other": "sign-up not possible"
+  },
+  "offer": {
+    "commit": "We sign you up {rhythm} from {start} to {end} ({role}), until {day}.",
+    "calculating": "Working out the dates…",
+    "previewFailed": "The dates could not be worked out. You can try again by reopening this panel.",
+    "previewNone": "No open date for now.",
+    "preview": "{count, plural, =1 {# date} other {# dates}}: {parts}.",
+    "free": "{count} with a free place",
+    "waiting": "{count} on the waiting list",
+    "full": "{count, plural, =1 {# full} other {# full}}",
+    "mine": "{count} already in your shifts",
+    "notOpen": "The dates from {day} are not open yet: they will be handled when they open.",
+    "later": "The following dates will be added when they open, and an email will tell you which ones.",
+    "toTheEnd": "Until the end, on {day}.",
+    "chooseEnd": "Choose another end date",
+    "lastDate": "Last date",
+    "range": "Between {from} and {to}.",
+    "outOfRange": "Choose a date between {from} and {to}.",
+    "backToEnd": "Go back to the end of the shifts",
+    "confirm": "Sign me up {rhythm}",
+    "notNow": "Not now",
+    "failed": "The series could not be saved. Please try again."
+  },
+  "created": {
+    "text": "Got it: {parts}.",
+    "registered": "{count, plural, =1 {# date added} other {# dates added}}",
+    "requested": "{count} waiting for approval",
+    "waiting": "{count} on the waiting list",
+    "refused": "{count} without a place"
+  },
+  "arrival": {
+    "intro": "You asked for this when you signed up for {day}. Nothing is booked after that date until you confirm.",
+    "inPlace": "Your series is already set up: you will find it in your shifts.",
+    "gone": "This series is no longer offered: the date has passed, the sign-up was cancelled or sign-ups are closed.",
+    "open": "Your series request is open further down, under your date: check the dates, then confirm."
+  },
+  "stopping": {
+    "title": "{action}<hidden> {slot}</hidden>?",
+    "none": "No more dates in the series will be added.",
+    "cancelled": "No more dates will be added, and {count, plural, =1 {your next date (#) will be cancelled} other {your next # dates will be cancelled}}.",
+    "waitlist": "You leave the waiting list for {count, plural, =1 {# date} other {# dates}}.",
+    "kept": "{count, plural, =1 {{days} stays} other {{days} stay}}: too late to cancel online, tell {team}.",
+    "confirm": "Stop the series",
+    "confirmDates": "Stop and cancel my next dates",
+    "keep": "Keep the series",
+    "failed": "The series could not be stopped. Please try again."
+  },
+  "stopped": {
+    "text": "Series stopped.",
+    "cancelled": "Series stopped: {count, plural, =1 {# date cancelled} other {# dates cancelled}}.",
+    "kept": "{count, plural, =1 {# date stays} other {# dates stay}} in your shifts."
+  },
+  "reminder": {
+    "legend": "Reminders before your dates",
+    "saving": "Saving…",
+    "none": "No reminder",
+    "eve": "The day before each date",
+    "monthly": "A summary every month",
+    "monthlyDetail": "(around the 25th, an email with your dates for the next month)",
+    "eveUnavailable": "(no reminder the day before for this event)",
+    "failed": "Your choice could not be saved. Please try again."
+  },
+  "reminderHelp": {
+    "off": "Automatic reminders are turned off for this event. Your choice is saved and will apply if they are turned on again.",
+    "eveUnavailable": "This event doesn't send a reminder the day before, so you won't get one before your dates. Your choice is saved: it will apply if such a reminder is added.",
+    "eve": "You get an email the day before each date. Your choice is saved as soon as you change it.",
+    "monthly": "One email a month, and no reminder before each date. Your choice is saved as soon as you change it.",
+    "none": "No email before your dates: they are on this page, and you can add them to your calendar. Your choice is saved as soon as you change it."
+  },
+  "reminderDone": {
+    "off": "Choice saved {slot}.",
+    "eveUnavailable": "Choice saved {slot}. This event doesn't send a reminder the day before.",
+    "eve": "Reminder the day before turned on {slot}.",
+    "monthly": "Monthly summary turned on {slot}.",
+    "none": "Reminders before your dates turned off {slot}."
+  },
+  "handover": {
+    "title": "Hand the series over to someone else",
+    "intro": "The person gets an email with a link to accept. Until they accept, the series is still yours. Without an answer, the offer expires after 7 days.",
+    "label": "The person's email address",
+    "hint": "They must be able to read emails sent to this address.",
+    "send": "Send the offer",
+    "cancel": "Cancel",
+    "empty": "Enter the person's email address.",
+    "failed": "The offer could not be sent. Please try again.",
+    "error": "Error: {message}",
+    "withdraw": "Withdraw the offer to {email}",
+    "withdrawn": "Offer withdrawn.",
+    "sent": "Offer sent.",
+    "notEmailed": "The offer is saved, but the email could not be sent. Withdraw it and try again later.",
+    "open": "Offered to {email}, who can answer until {day}. Until then, the dates are still yours.",
+    "approval": "{email} has agreed to take over the series; the handover still has to be approved. Until then, the dates are still yours."
+  }
+}

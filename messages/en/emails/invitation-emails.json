@@ -1,0 +1,35 @@
+{
+  "member": {
+    "subject": "[{organizationName}] We need you — {eventTitle} 🙌",
+    "lead": "{word, select, membre {We need you for} other {We need great volunteers like you for}} <strong>{eventTitle}</strong>!",
+    "signUp": "See the available shifts and sign up here:",
+    "button": "See the shifts and sign up",
+    "guide": "How to sign up, step by step",
+    "guideText": "How to sign up, step by step:",
+    "declineText": "Can't take part this time? Say that I'm not available:",
+    "declineHtml": "Can't take part this time? <link>Say that I'm not available</link>.",
+    "bye": "A big thank you in advance, take care and see you very soon!",
+    "team": "The {organizationName} team",
+    "preheader": "{organizationName} invites you to join {word, select, membre {the team} other {the volunteer team}}: sign up in one click."
+  },
+  "openShifts": {
+    "subject": "{eventTitle}: we still need people",
+    "lead": "{count, plural, one {There are places left on one {eventTitle} shift, and we thought of you. If it suits you, sign up with the link below.} other {There are places left on a few {eventTitle} shifts, and we thought of you. If one of them suits you, sign up with the link below.}}",
+    "shifts": "{count, plural, one {The shift to fill:} other {The shifts to fill:}}",
+    "shift": "{name}: {day}, {hours}, {places, plural, one {# free place} other {# free places}}",
+    "take": "I'll take this shift",
+    "takeOne": "I'll take this shift ({shift})",
+    "takeText": "I'll take this shift: {url}",
+    "cannot": "I can't",
+    "cannotText": "I can't: {url}",
+    "allText": "All the shifts: {url}",
+    "signUpText": "Sign up: {url}",
+    "all": "See all the shifts",
+    "choose": "Choose my shift",
+    "signupsText": "See your sign-ups: {url}",
+    "signups": "See my sign-ups",
+    "declineText": "Not available this time? You can tell us here: {url}",
+    "declineHtml": "Not available this time? <link>Say that I'm not available</link>.",
+    "thanks": "Thank you in advance!"
+  }
+}

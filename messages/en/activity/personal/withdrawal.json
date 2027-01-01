@@ -1,0 +1,49 @@
+{
+  "active": {
+    "name": "Cancel the {shift} session, {day}, {time}",
+    "nameForEvent": "Cancel the {shift} session, {day}, {time}, at {event}",
+    "title": "Cancel this session?",
+    "text": "Do you want to cancel the <strong>{shift}</strong> session on {day}, {time}?",
+    "textOnDay": "Do you want to cancel the <strong>{shift}</strong> session on {day}, {time}? Only this date is cancelled: the series goes on.",
+    "textForEvent": "Do you want to cancel the <strong>{shift}</strong> session on {day}, {time}, at {event}?",
+    "done": "Session cancelled: {shift}, {day}, {time}.",
+    "doneForEvent": "Session cancelled: {shift}, {day}, {time}, at {event}."
+  },
+  "requested": {
+    "name": "Withdraw my request for the {shift} session, {day}, {time}",
+    "nameForEvent": "Withdraw my request for the {shift} session, {day}, {time}, at {event}",
+    "text": "You withdraw your request for the <strong>{shift}</strong> session on {day}, {time}: the place held for you becomes free.",
+    "textOnDay": "You withdraw your request for the <strong>{shift}</strong> session on {day}, {time}: the place held for you becomes free. Only this date is cancelled: the series goes on.",
+    "textForEvent": "You withdraw your request for the <strong>{shift}</strong> session on {day}, {time}, at {event}: the place held for you becomes free."
+  },
+  "waiting": {
+    "name": "Leave the waiting list for the {shift} session, {day}, {time}",
+    "nameForEvent": "Leave the waiting list for the {shift} session, {day}, {time}, at {event}",
+    "text": "You won't get a message any more if a place opens up on the <strong>{shift}</strong> session on {day}, {time}.",
+    "textOnDay": "You won't get a message any more if a place opens up on the <strong>{shift}</strong> session on {day}, {time}. Only this date is cancelled: the series goes on.",
+    "textForEvent": "You won't get a message any more if a place opens up on the <strong>{shift}</strong> session on {day}, {time}, at {event}."
+  },
+  "offered": {
+    "name": "Turn down the place offered on the {shift} session, {day}, {time}",
+    "nameForEvent": "Turn down the place offered on the {shift} session, {day}, {time}, at {event}",
+    "text": "The place offered on the <strong>{shift}</strong> session on {day}, {time}, goes to the next person, and you leave the waiting list.",
+    "textOnDay": "The place offered on the <strong>{shift}</strong> session on {day}, {time}, goes to the next person, and you leave the waiting list. Only this date is cancelled: the series goes on.",
+    "textForEvent": "The place offered on the <strong>{shift}</strong> session on {day}, {time}, at {event} goes to the next person, and you leave the waiting list."
+  },
+  "message": {
+    "hint": "Seen by {team} and the people in charge of the activity. No need to give a reason. {length}/{max} characters."
+  },
+  "closed": {
+    "ended": "This session is over.",
+    "started": "This session has started: it can no longer be cancelled online.",
+    "deadline": "It is too late to cancel this session by yourself."
+  },
+  "failure": {
+    "network": "The connection failed: the session may not have been cancelled. Reload the page to check.",
+    "notFound": "This session was already cancelled or no longer exists. Reload the page to see your current sign-ups.",
+    "closed": "This session can no longer be cancelled online: nothing was cancelled. Tell the team directly.",
+    "ended": "This session is over: nothing was cancelled.",
+    "started": "This session has already started: nothing was cancelled. Tell {team} directly.",
+    "deadline": "It is too late to cancel this session by yourself: nothing was cancelled. Tell {team} directly."
+  }
+}

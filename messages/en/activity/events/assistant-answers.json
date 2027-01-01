@@ -1,0 +1,17 @@
+{
+  "event": {
+    "nothingToEdit": "A new event has no session or sector to edit yet: create them (create_shift, create_sector)."
+  },
+  "sector": {
+    "ofPoste": "The activity “{role}” already exists in another sector: a new session for this activity stays in its sector. Leave out the sector."
+  },
+  "shift": {
+    "label": "The session label is required.",
+    "role": "The activity name is required.",
+    "notFound": "Session not found in this event (see list_shifts).",
+    "editedTwice": "This session is already edited by another operation of this proposal.",
+    "cancelled": "This session is cancelled.",
+    "nothing": "Nothing to change in this session.",
+    "held": "{count, plural, one {{count} person already has} other {{count} people already have}} this session: the places cannot go below that number."
+  }
+}

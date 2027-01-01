@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireFrontDeskOrOrganizer } from "@/lib/auth-guard"
 import { isFrontDeskBulkAction } from "@/lib/permissions"
 import { adminActor } from "@/lib/event-log"
@@ -14,8 +14,8 @@ import type { AttendanceTransition } from "@/lib/attendance-state"
 import { isListedOnDayOfBoard } from "@/lib/day-of"
 import { orgTimeZone } from "@/lib/time-zone"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("registrationAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("registrationAnswers")
 
 // Bulk actions on the registrations list (#292): one request for the whole selection instead
 // of one per row. All-or-nothing on ownership: every id must be a registration of this event,

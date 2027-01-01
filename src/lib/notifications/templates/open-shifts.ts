@@ -7,6 +7,7 @@
  * (messages/<language>/invitation-emails.json).
  */
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import type { NotificationPayload } from "../types"
 import { shiftDay, shiftName, type OpenShift } from "../../open-shifts"
@@ -45,7 +46,7 @@ export function takeShiftUrl(signupUrl: string, shiftId: string): string {
 
 /** « Bar, 4 juillet »: tells the « Je prends ce créneau » links apart when several are listed. */
 function takeLabel(s: OpenShift): string {
-  const day = dateText(new Date(`${String(s.date).slice(0, 10)}T12:00:00Z`), "fr", { day: "numeric", month: "long", timeZone: "UTC" })
+  const day = dateText(new Date(`${String(s.date).slice(0, 10)}T12:00:00Z`), currentLocale(), { day: "numeric", month: "long", timeZone: "UTC" })
   return `${s.label !== s.roleName ? `${s.roleName}, ${s.label}` : s.roleName}, ${day}`
 }
 

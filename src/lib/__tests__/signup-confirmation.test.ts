@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchTimes } from "../spoken-time-answer"
+import { timesTexts } from "../spoken-time-answer"
 import { describe, expect, it } from "vitest"
 import {
   SIGNUP_CONFIRMATION_HOURS,
@@ -47,7 +47,7 @@ describe("the reservation deadline (#1253)", () => {
     expect(signupConfirmationExpiry(now, hours(0.25))).toEqual(hours(0.25))
   })
   it("is written in the organisation's time zone", () => {
-    expect(confirmationDeadlineLabel(frenchTimes, hours(24), "Europe/Zurich")).toMatch(/mercredi 11 novembre à 11:00/)
+    expect(confirmationDeadlineLabel(timesTexts, hours(24), "Europe/Zurich")).toMatch(/mercredi 11 novembre à 11:00/)
   })
 })
 

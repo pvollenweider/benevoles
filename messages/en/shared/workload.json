@@ -1,0 +1,52 @@
+{
+  "incomplete": "The breaks and workload protection of this event is incomplete: no new sign-up is possible until it is completed.",
+  "warning": {
+    "continuous": "{day}: {duration} in a row, from {start} to {end}, without a break of at least {minutes} minutes.",
+    "daily": "{day}: {duration} of shifts in the day."
+  },
+  "finding": {
+    "continuous": "Working day of {day}: {duration} of shifts in a row, from {start} to {end}, without a real break. {limitSentence}",
+    "idle": "Working day of {day}: these two shifts leave {duration} between them, from {start} to {end}. The limit for this event is {limit}{meal, select, yes {, meal break included} other {}}.",
+    "places": "Working day of {day}: two shifts at the same time in two different places, “{first}” and “{second}”, from {start} to {end}. Nobody can be in two places at once.",
+    "travel": "Working day of {day}: only {duration} between a shift at “{first}” that ends at {firstEnd} and a shift at “{second}” that starts at {secondStart}. This event asks for {limit} between two different places.",
+    "travelNone": "Working day of {day}: no time between a shift at “{first}” that ends at {firstEnd} and a shift at “{second}” that starts at {secondStart}. This event asks for {limit} between two different places.",
+    "meal": "Working day of {day}: no meal break of {limit} between {start} and {end} (at most {duration} without a shift in that time). This event asks for {limit} for a meal in that time, or a shift where you can eat on the go.",
+    "mealNone": "Working day of {day}: no meal break of {limit} between {start} and {end} (no time without a shift in that period). This event asks for {limit} for a meal in that time, or a shift where you can eat on the go.",
+    "rest": "Working day of {day}: only {duration} of rest before the next day, from {start} to {end}. {limitSentence}",
+    "daily": "Working day of {day}: {duration} of shifts. {limitSentence}",
+    "event": "Over the whole event: {duration} of shifts. {limitSentence}",
+    "offday": "From {from} to {to}: only {count, plural, =1 {# day} other {# days}} without a shift. {ask}",
+    "offdayWindow": "From {from} to {to}: only {count, plural, =1 {# day} other {# days}} without a shift over {window, plural, =1 {# working day} other {# working days}} in a row. {ask}",
+    "offdayNone": "From {from} to {to}: {days, plural, =1 {# working day} other {# working days}} in a row, all with a shift. {ask}"
+  },
+  "limit": {
+    "event": "The limit for this event is {limit}.",
+    "minor": "The limit for this event for people under 18 is {limit}.",
+    "personal": "Your personal limit is {limit}.",
+    "member": "This person's own limit is {limit}."
+  },
+  "dailyLimit": {
+    "event": "The limit for this event is {limit} per working day.",
+    "minor": "The limit for this event for people under 18 is {limit} per working day.",
+    "personal": "Your personal limit is {limit} per working day.",
+    "member": "This person's own limit is {limit} per working day."
+  },
+  "restLimit": {
+    "event": "The minimum rest for this event is {limit}.",
+    "minor": "The minimum rest for this event for people under 18 is {limit}.",
+    "personal": "Your personal minimum rest is {limit}.",
+    "member": "This person's own minimum rest is {limit}."
+  },
+  "offdayAsk": "This event asks for at least {count, plural, =1 {# day} other {# days}} without a shift.",
+  "offdayAskWindow": "This event asks for at least {count, plural, =1 {# day} other {# days}} without a shift over {window, plural, =1 {# working day} other {# working days}}.",
+  "place": "one place",
+  "otherPlace": "another place",
+  "refusal": {
+    "signup": "With these shifts, your schedule would be too heavy or short of breaks.",
+    "offer": "With this shift, your schedule would be too heavy or short of breaks.",
+    "one": "{lead} {first}",
+    "several": "{lead} {first} (and {count, plural, =1 {# other limit} other {# other limits}})",
+    "birthdate": "This event protects people under 18: a date of birth is needed for this sign-up.",
+    "private": "With the sign-ups already recorded for this address, your schedule would be too heavy or short of breaks. Open your personal link to see the details."
+  }
+}

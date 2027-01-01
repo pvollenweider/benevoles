@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import FocusTargetHeading from "@/components/admin/event-nav/FocusTargetHeading"
@@ -11,13 +12,13 @@ const LINK = "font-medium text-blue-700 underline underline-offset-2 hover:text-
 
 // The year only when it isn't this one (batches are kept three years).
 const when = (d: Date, timeZone: string) =>
-  dateText(d, "fr", {
+  dateText(d, currentLocale(), {
     timeZone, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
     ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
   })
 // « 22 octobre à 21:04 »: tells two batches of the same kind apart, in headings and link names.
 const short = (d: Date, timeZone: string) => ({
-  date: dateText(d, "fr", { timeZone, day: "numeric", month: "long" }), time: dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" }),
+  date: dateText(d, currentLocale(), { timeZone, day: "numeric", month: "long" }), time: dateText(d, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" }),
 })
 
 /**

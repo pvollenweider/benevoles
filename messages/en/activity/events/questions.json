@@ -1,0 +1,57 @@
+{
+  "form": {
+    "label": "Question asked to participants",
+    "choicesAnswered": "One choice per line, at least two, twelve at most. Choices already made by participants cannot be removed.",
+    "numbersAnswered": "Whole numbers, 0 or more. Without a minimum, answers start at 0; without a maximum, there is no limit. The summary adds up the answers. Numbers already given by participants must still be accepted."
+  },
+  "summary": {
+    "noneConfirmed": "No confirmed participant for now: the summary counts the answers of participants who have at least one confirmed session.{waiting}",
+    "intro": "Each participant counts once, however many sessions they have: <strong>{confirmed}</strong>{waiting}. Cancelled sign-ups and removed questions do not count.",
+    "people": "{count, plural, one {{count} confirmed participant} other {{count} confirmed participants}}",
+    "multiple": "Several choices possible: the total may be higher than the number of participants.",
+    "number": "Sum of the numbers given by confirmed participants."
+  },
+  "page": {
+    "title": "Questions to participants",
+    "intro": "Up to {max} questions added to the sign-up form (T-shirt size, driving licence, diet…). Each participant answers them once for the event; the answers appear in the sign-ups and exports."
+  },
+  "refused": {
+    "scopeEmpty": "Tick at least one activity, or ask the question to all participants.",
+    "scopeUnknown": "One of the ticked activities does not exist in this event: choose them from the list.",
+    "roleUnknown": "This activity does not exist in this event: choose one from the list."
+  },
+  "condition": {
+    "asked": "Asked only if the answer to “{label}” is {values}: {count, plural, one {{count} confirmed participant concerned} other {{count} confirmed participants concerned}}.",
+    "askedWaiting": "Asked only if the answer to “{label}” is {values}: {count, plural, one {{count} confirmed participant concerned} other {{count} confirmed participants concerned}}, {waiting} waiting."
+  },
+  "scope": {
+    "everyone": "All participants",
+    "some": "Some activities only",
+    "roles": "Activities to ask it to",
+    "hint": "The question is only shown to participants who choose at least one session of these activities. An answer already given stays saved if the participant leaves these sessions.",
+    "noRoles": "Add sessions to the event to ask this question to some activities only.",
+    "nobody": "None of its activities has a session any more: this question is currently asked to nobody. Tick an activity, or ask it to all participants.",
+    "stale": "{role} (no session left)",
+    "textNobody": "Asked to nobody (none of its activities left)",
+    "inherited": {
+      "everyone": "A follow-up question is asked to the same participants as “{label}”: to all participants.",
+      "nobody": "A follow-up question is asked to the same participants as “{label}”: to nobody for now.",
+      "roles": "A follow-up question is asked to the same participants as “{label}”: to the participants of the activities {roles}."
+    },
+    "asked": "Asked only to {roles}. {count, plural, one {{count} confirmed participant concerned} other {{count} confirmed participants concerned}}.",
+    "askedWaiting": "Asked only to {roles}. {count, plural, one {{count} confirmed participant concerned} other {{count} confirmed participants concerned}}, {waiting} waiting.",
+    "askedNobody": "Asked to nobody: none of its activities has a session any more.",
+    "csv": "{question} (activities: {roles})",
+    "csvNobody": "{question} (activities: none)"
+  },
+  "role": {
+    "label": "Activity concerned",
+    "hint": "When a participant changes their answer from their “My sign-ups” page, the email goes to the people in charge of this activity instead of you: they see the participant's name and answer. If nobody is in charge of this activity, you are still told. This setting does not change who is asked the question: “Who should be asked this question?” does that.",
+    "noRoles": "Add sessions to the event to attach this question to an activity.",
+    "stale": "{role} (no session left)",
+    "text": "Activity: {role}"
+  },
+  "followUps": {
+    "hint": "Choose a Yes / no or choice question: this one will appear, right after it, only to participants who give one of the ticked answers; otherwise it stays hidden and is not required."
+  }
+}

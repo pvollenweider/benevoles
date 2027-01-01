@@ -15,7 +15,7 @@ import { answersByVolunteer } from "@/lib/event-questions"
 import { BOOKED_STATUSES } from "@/lib/registration-capacity"
 import { confirmationDeadlineLabel } from "@/lib/signup-confirmation"
 import { registrationsSummary, charterAcceptanceLabel } from "@/lib/registration-sentences"
-import { resolveCharterText } from "@/lib/volunteer-charter"
+import { charterTextsInUse } from "@/lib/volunteer-charter"
 import { hashCharterText } from "@/lib/charter-hash"
 import HelpLink from "@/components/admin/HelpLink"
 import RecentCancellations from "@/components/admin/registrations/RecentCancellations"
@@ -104,7 +104,7 @@ export default async function RegistrationsPage({
     .flatMap((l) => { const p = parsePersonalLimits(l.values); return p ? [[l.volunteerId, p]] : [] }))
   const placeNames = new Map(placeRows.map((p) => [p.id, p.name]))
   // The text a volunteer signing up now would accept (#569), to tell it apart from an older one.
-  const currentCharterHash = hashCharterText(resolveCharterText(event.organization.volunteerCharter, event.organization.hasOrgInsurance))
+  const currentCharterHashes = charterTextsInUse(event.organization.volunteerCharter, event.organization.hasOrgInsurance).map(hashCharterText)
   const showSwaps = !!swaps && (swaps.shiftSwapsEnabled || swaps.requests.length > 0)
   // `?shift=` of a shift outside the sector is ignored: the list then opens on the whole sector.
   const initialShiftFilter = shiftParam && event.shifts.some((s) => s.id === shiftParam) ? shiftParam : undefined
@@ -209,7 +209,7 @@ export default async function RegistrationsPage({
           attendanceStatus: r.attendanceStatus ?? null,
           outsideVolunteering: volunteeringOnly(event, r.outsideVolunteering),
           charterAcceptance: r.charterAcceptedAt
-            ? charterAcceptanceLabel(t, { acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHash: currentCharterHash, timeZone: orgTimeZone(event.organization) })
+            ? charterAcceptanceLabel(t, { acceptedAt: r.charterAcceptedAt, hash: r.charterAcceptedHash, currentHashes: currentCharterHashes, timeZone: orgTimeZone(event.organization) })
             : null,
           volunteer: r.volunteer,
           isLeader: isSectorLeader(leaderKeys, r.shift.roleName, r.volunteer.email),

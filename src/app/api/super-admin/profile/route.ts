@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
@@ -13,7 +13,7 @@ import { PASSWORD_CHECK_BLOCKED, beginPasswordCheck } from "@/lib/admin-session"
 import { getClientIp } from "@/lib/rate-limit"
 import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 const schema = z
   .object({
@@ -42,7 +42,7 @@ export async function PATCH(req: Request) {
   const ip = getClientIp(req)
   const check = await beginPasswordCheck(ip, user.id)
   if (!check.allowed) {
-    return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED)
+    return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED())
   }
   const valid = await bcrypt.compare(currentPassword, user.passwordHash)
   if (!valid) {

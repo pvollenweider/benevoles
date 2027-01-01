@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { Fragment, useLayoutEffect, useState } from "react"
 import Link from "next/link"
@@ -34,7 +35,6 @@ const deadlineId = (registrationId: string) => `org-cancel-until-${registrationI
 const viewId = (registrationId: string) => `org-view-${registrationId}`
 const byId = (id: string) => () => document.getElementById(id)
 
-const lowerFirst = (s: string) => `${s.charAt(0).toLowerCase()}${s.slice(1)}`
 
 /** The visible role and the one the accessible names use: never two different fields (#1429). */
 function roleOf(reg: OrgPageRegistration): string {
@@ -96,8 +96,6 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
   const [renewedWithCalendar, setRenewedWithCalendar] = useState(false)
   const [renewMessage, setRenewMessage] = useState<string | null>(null)
   const [renewFailed, setRenewFailed] = useState(false)
-  /** The refusal is a sentence of the server: French. */
-  const [frenchRefusal, setFrenchRefusal] = useState(false)
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void; elsewhere?: () => void } | null>(null)
 
   useLayoutEffect(() => {
@@ -210,7 +208,6 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
     setRenewing(true)
     setRenewMessage(null)
     setRenewFailed(false)
-    setFrenchRefusal(false)
     try {
       const res = await fetch(`/api/public/mes-inscriptions/${encodeURIComponent(token)}/renouveler`, { method: "POST" })
       const body = await res.json().catch(() => ({}))
@@ -233,7 +230,6 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
       } else {
         setRenewFailed(true)
         const said = replyText(body, tReplies)
-        setFrenchRefusal(!!said?.french)
         setRenewMessage(said?.text ?? t("link.failed"))
       }
     } catch {
@@ -385,7 +381,7 @@ export default function OrgPersonalPage({ token, data, activityWithdrawal }: Pro
             >
               {renewing ? t("link.renewing") : t("link.renew")}
             </button>
-            <p role="status" aria-live="polite" lang={frenchRefusal ? ownLang : undefined} className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewing ? <span className="sr-only">{t("link.renewing")}</span> : renewMessage}</p>
+            <p role="status" aria-live="polite" className={`text-sm ${renewFailed ? "text-red-800" : "text-gray-700"}`}>{renewing ? <span className="sr-only">{t("link.renewing")}</span> : renewMessage}</p>
           </section>
 
           <p className="text-sm">
@@ -446,7 +442,7 @@ function ShiftSummary({
   const ownLang = frenchLang(useLocale())
   const kind = withdrawKind(reg.status)
   const date = dateLabel(reg.shift.date)
-  const spokenDate = lowerFirst(date)
+  const spokenDate = insideSentence(date)
   const { time } = withdrawWhen(reg.shift, t)
   const timeVisible = timeLabel(reg)
   const withdrawn = { shift: role, day: spokenDate, time, event: reg.event.title }

@@ -79,12 +79,12 @@ describe("« Mes réponses » in another language", () => {
     expect(show({}, "fr").container.querySelector("[lang]")).toBeNull()
   })
 
-  it("marks the server's « Trop de tentatives » only", async () => {
+  it("marks neither the server's « Trop de tentatives » nor its own sentence", async () => {
     answer(429, { error: "Trop de tentatives." })
     show({}, "de")
     save()
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Trop de tentatives."))
-    expect(screen.getByRole("alert")).toHaveAttribute("lang", "fr")
+    expect(screen.getByRole("alert")).not.toHaveAttribute("lang")
     answer(500, {})
     fireEvent.submit(screen.getByRole("form"))
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Enregistrement impossible."))

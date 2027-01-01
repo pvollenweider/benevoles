@@ -1,0 +1,13 @@
+{
+  "states": {
+    "full": "Available for the whole session",
+    "partial": "Available for part of the session"
+  },
+  "groups": {
+    "full": "Available for the whole session",
+    "partial": "Available for part of the session"
+  },
+  "committed": {
+    "none": "No session on the event for now"
+  }
+}

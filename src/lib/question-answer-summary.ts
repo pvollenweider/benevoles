@@ -19,6 +19,7 @@
  * those registrations: a volunteer confirmed at the reception but waiting for the bar is waiting
  * for a bar question. Pure, no Prisma: also used by the print sheets.
  */
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { csvDocument } from "./data-export"
 import { NO, YES, followUpApplies, formOrder, parseWholeNumber } from "./event-questions"
@@ -279,8 +280,8 @@ export function waitingLine(t: QuestionTexts, n: number): string {
  * until the order.
  */
 export function stateAt(t: QuestionTexts, d: Date, timeZone: string): string {
-  const time = dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-  return t("summary.stamp", { date: dateText(d, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" }), time: fmtHour(time) })
+  const time = dateText(d, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  return t("summary.stamp", { date: dateText(d, currentLocale(), { timeZone, day: "numeric", month: "long", year: "numeric" }), time: fmtHour(time) })
 }
 
 

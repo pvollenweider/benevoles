@@ -1,0 +1,96 @@
+{
+  "nameNeeded": "Enter the name of the sector.",
+  "saveFailed": "The sector could not be saved.",
+  "order": {
+    "failed": "The order of the sectors could not be saved.",
+    "saved": "{name}: position {position} of {count}, saved.",
+    "title": "Order of the sectors",
+    "alreadyFirst": "{name} is already in first position.",
+    "alreadyLast": "{name} is already in last position.",
+    "up": "Move the sector {name} up",
+    "down": "Move the sector {name} down"
+  },
+  "rename": {
+    "failed": "The sector could not be renamed.",
+    "saved": "Sector “{name}” renamed to “{newName}”.",
+    "sector": "Rename the sector {name}",
+    "button": "Rename",
+    "label": "New name of the sector “{name}”",
+    "confirm": "Confirm"
+  },
+  "archive": {
+    "failed": "The sector could not be archived.",
+    "done": "Sector “{name}” archived.",
+    "sector": "Archive the sector {name}",
+    "button": "Archive",
+    "list": "Archived sectors ({count})",
+    "doneWithPostes": "Sector “{name}” archived; {count, plural, one {{count} role moves} other {{count} roles move}} to “Other roles”."
+  },
+  "restore": {
+    "failed": "The sector could not be restored.",
+    "done": "Sector “{name}” restored, without any role.",
+    "sector": "Restore the sector {name}",
+    "button": "Restore"
+  },
+  "new": "New sector",
+  "saving": "Saving…",
+  "add": "Add the sector",
+  "title": "Sectors",
+  "intro": "A sector groups several roles, for example “Car park” for “North car park” and “Town hall car park”. Create your sectors, then add the roles in each of them. The timeline and the PDF arrange them by sector. Volunteers do not see the sectors.",
+  "list": "Roles by sector",
+  "orderHint": "The arrows of a sector save the order of the sectors straight away. Those of a role move it within its sector; then save the order of the roles. “Move…” changes a role's sector. Volunteers do not see the sectors.",
+  "cancel": "Cancel",
+  "noPoste": "No role for now.",
+  "addPoste": "Add a role in “{name}”",
+  "select": "Sector",
+  "filtering": "Updating…",
+  "added": "Sector “{name}” added.",
+  "addedFirst": "Sector “{name}” added. This event now uses sectors.",
+  "others": "Other roles",
+  "othersOption": "Other roles (no sector)",
+  "postes": "{count, plural, one {{count} role} other {{count} roles}}",
+  "manage": {
+    "postes": "Manage roles",
+    "sectors": "Manage sectors and roles"
+  },
+  "notices": {
+    "firstSave": "By creating this first sector, you keep this event organised by sectors.",
+    "adopted": "This event uses sectors. You can rearrange them, but you can no longer turn them off.",
+    "existingPostes": "Your existing roles stay in “Other roles”. Use “Move…” to put them in your sectors."
+  },
+  "option": {
+    "label": "Organise roles by sectors",
+    "hint": "A sector groups several roles, for example “Car park” for “North car park” and “Town hall car park”. Sectors are for the organisation: volunteers do not see them, unless you choose to group the shifts by sector on the sign-up page.",
+    "groupLabel": "Group the shifts by sector on the sign-up page",
+    "groupHint": "Volunteers then see the names of your sectors, as headings above their roles. Turned off, the sign-up page stays without sectors."
+  },
+  "filter": {
+    "all": "All sectors",
+    "caption": {
+      "sector": "Sector: {sector}",
+      "others": "Sector: Other roles"
+    },
+    "documents": {
+      "all": "Documents for all sectors.",
+      "sector": "Documents limited to the sector “{sector}”.",
+      "others": "Documents limited to “Other roles”."
+    },
+    "found": {
+      "registrations": {
+        "all": "{count, plural, =0 {No sign-up} one {{count} sign-up} other {{count} sign-ups}}, all sectors.",
+        "sector": "{count, plural, =0 {No sign-up} one {{count} sign-up} other {{count} sign-ups}} in the sector “{sector}”.",
+        "others": "{count, plural, =0 {No sign-up} one {{count} sign-up} other {{count} sign-ups}} in “Other roles”."
+      },
+      "shifts": {
+        "all": "{count, plural, =0 {No shift} one {{count} shift} other {{count} shifts}}, all sectors.",
+        "sector": "{count, plural, =0 {No shift} one {{count} shift} other {{count} shifts}} in the sector “{sector}”.",
+        "others": "{count, plural, =0 {No shift} one {{count} shift} other {{count} shifts}} in “Other roles”."
+      },
+      "currentShifts": {
+        "all": "{count, plural, =0 {No current or upcoming shift} one {{count} current or upcoming shift} other {{count} current or upcoming shifts}}, all sectors.",
+        "sector": "{count, plural, =0 {No current or upcoming shift} one {{count} current or upcoming shift} other {{count} current or upcoming shifts}} in the sector “{sector}”.",
+        "others": "{count, plural, =0 {No current or upcoming shift} one {{count} current or upcoming shift} other {{count} current or upcoming shifts}} in “Other roles”."
+      }
+    }
+  }
+}

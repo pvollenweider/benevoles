@@ -20,7 +20,8 @@
   "account": {
     "label": "Menu du compte",
     "mine": "Mon compte",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "language": "Langue <other>(Language)</other>"
   },
   "operator": {
     "button": "Super Admin",

@@ -33,7 +33,8 @@
       "custom": "personnalisée",
       "default": "par défaut",
       "none": "aucune"
-    }
+    },
+    "languages": "Langues proposées"
   },
   "name": {
     "label": "Nom",
@@ -212,5 +213,10 @@
     "label": "Par défaut, montrer aux bénévoles qui est inscrit",
     "hint": "S'applique aux événements créés ensuite ; les événements existants conservent leur valeur actuelle.",
     "topic": "« Qui est inscrit »"
+  },
+  "languages": {
+    "title": "Langues <span>bêta</span>",
+    "label": "Proposer aussi l'anglais",
+    "hint": "Vos pages publiques, vos emails et l'espace d'organisation existent alors dans les deux langues : la langue du navigateur s'affiche d'abord, et chaque personne peut en changer. Les textes que vous écrivez (titres, descriptions, messages) ne sont pas traduits. Fonction en bêta."
   }
 }

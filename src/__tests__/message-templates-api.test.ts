@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { LIBRARY_TEMPLATES } from "@/lib/message-template-library"
+import { libraryTemplates } from "@/lib/message-template-library"
 
 // Message templates (#482): CRUD within the organisation, limit, log.
 const guard = vi.hoisted(() => vi.fn())
@@ -60,7 +60,7 @@ describe("message templates API", () => {
   it("copies a library template exactly, category included", async () => {
     const d = db()
     guard.mockResolvedValue({ db: d, organizationId: "org-a", session: {} })
-    const entry = LIBRARY_TEMPLATES.find((t) => t.id === "alerte-meteo-pluie")!
+    const entry = libraryTemplates().find((t) => t.id === "alerte-meteo-pluie")!
     const { POST } = await import("@/app/api/admin/settings/message-templates/route")
     const res = await POST(json("POST", { name: entry.name, category: entry.category, subject: entry.subject, body: entry.body }))
     expect(res.status).toBe(201)

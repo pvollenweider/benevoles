@@ -1,0 +1,35 @@
+{
+  "lastShift": "If this was the last session of a published event, the event becomes a draft again.",
+  "registeredTold": "{count, plural, one {{count} participant signed up: their sign-up is cancelled and they are told by email.} other {{count} participants signed up: their sign-ups are cancelled and they are told by email.}}",
+  "deleteShift": {
+    "title": "Delete the session “{name}”?"
+  },
+  "cancelShift": {
+    "title": "Cancel the session “{name}”?",
+    "cancelled": "{count, plural, one {Their sign-up is cancelled, and so are the requests waiting. The session disappears from the schedule.} other {Their sign-ups are cancelled, and so are the requests waiting. The session disappears from the schedule.}}",
+    "confirm": "Cancel the session",
+    "keep": "Keep the session"
+  },
+  "removeLeader": {
+    "tag": "No email is sent. If the person is no longer in charge of any activity, their “responsable” tag is removed.",
+    "tagSector": "No email is sent. If the person is no longer in charge of any activity or sector, their “responsable” tag is removed."
+  },
+  "deletePoste": {
+    "title": "Delete the activity “{role}”?",
+    "shifts": "{count, plural, one {{count} session deleted.} other {{count} sessions deleted.}}",
+    "lastShifts": "If these were the last sessions of a published event, the event becomes a draft again."
+  },
+  "posteOrder": {
+    "title": "The order of the activities is not saved",
+    "lead": "If you close now, the new order is lost. To keep it, go back to the activities and choose “Save the order”.",
+    "cancel": "Back to the activities"
+  },
+  "archiveSector": {
+    "postes": "{count, plural, one {{count} activity moves to “Other activities”: it keeps its sessions and sign-ups.} other {{count} activities move to “Other activities”: they keep their sessions and sign-ups.}}",
+    "undo": "You can restore the sector, but its activities do not go back to it by themselves.",
+    "unseen": "Nothing changes on the sign-up page."
+  },
+  "anotherProposal": {
+    "lead": "{count, plural, one {If another arrangement is found, it replaces the unlocked proposed draft among these sessions. Otherwise, nothing changes.} other {If another arrangement is found, it replaces the {count} unlocked proposed drafts among these sessions. Otherwise, nothing changes.}}"
+  }
+}

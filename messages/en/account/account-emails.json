@@ -1,0 +1,148 @@
+{
+  "hello": "Hello,",
+  "helloName": "Hello {name},",
+  "copyLink": "If the button does not work, copy this link into your browser: {url}",
+  "invite": {
+    "subject": "Invitation to join {organisation} on {site}",
+    "text": "You are invited to join <strong>{organisation}</strong> as an organiser on {site}.",
+    "linkText": "Create your account with this link (valid for 7 days):",
+    "create": "Create my account",
+    "valid": "This link is valid for 7 days. If you were not expecting this invitation, ignore this email.",
+    "preview": "Create your account in one click — link valid for 7 days."
+  },
+  "frontDesk": {
+    "inviter": "An owner of the organisation",
+    "subject": "{organisation}: your front desk access for {event}",
+    "text": "<strong>{inviter}</strong> invites you to have front desk access for <strong>{event}</strong>, {dates}, on {site}.",
+    "allows": "With it, you can check people in on the day of the event and see the name and phone number of the volunteers expected.",
+    "until": "It is valid until the end of the event, {day} included.",
+    "linkText": "To activate it, choose your password with this link (valid for 7 days):",
+    "only": "No other part of the organisation's space is open to you: you will not see its other events, its members or its settings.",
+    "preview": "Your front desk access for {event}, {dates} — link valid for 7 days."
+  },
+  "choosePassword": "Choose my password",
+  "reset": {
+    "subject": "Reset your password",
+    "title": "Password reset",
+    "linkText": "You asked to reset your password. Open the link below (valid for 1 hour):",
+    "notYouText": "If you did not ask for this, ignore this email — your password stays the same.",
+    "asked": "You asked to reset your password.",
+    "button": "Reset my password",
+    "valid": "This link is valid for 1 hour. If you did not ask for this, ignore this email.",
+    "preview": "Use it within the hour — if this wasn't you, ignore this email."
+  },
+  "welcome": {
+    "subject": "Welcome to {site} — {organisation}",
+    "title": "Welcome, {name}!",
+    "text": "Your organiser account for <strong>{organisation}</strong> is now active.",
+    "linkText": "Manage your events and volunteers here:",
+    "wish": "Happy organising!",
+    "team": "The {site} team",
+    "open": "Open my organiser space",
+    "anytime": "You can use this link at any time to manage your events and volunteers.",
+    "preview": "Your organiser space is ready — start managing your events and volunteers."
+  },
+  "news": {
+    "why": "You are receiving this email as an organiser on {site}.",
+    "stopText": "Unsubscribe from these messages: {url}",
+    "stop": "<link>Unsubscribe</link> from these messages."
+  },
+  "confirm": {
+    "subject": "Confirm your address to create your {site} space",
+    "title": "Confirm your address",
+    "linkText": "A {site} space was requested with this address. To confirm the request, open this link (valid for {hours} hours):",
+    "link": "A {site} space was requested with this address. To confirm the request, open this link, valid for {hours} hours:",
+    "button": "Confirm my address",
+    "notYou": "If you did not make this request, ignore this email: nothing will be created.",
+    "preview": "Confirm your address to create your {site} space."
+  },
+  "start": {
+    "subject": "Welcome to {site}: choose your password",
+    "title": "Welcome to {site}",
+    "created": "Your address is confirmed and your {site} space has been created.",
+    "linkText": "First step: choose your password with this link, valid for {days} days. If you have already done it, move on to the next step.",
+    "link": "First step: choose your password with the button below, valid for {days} days. If you have already done it, move on to the next step.",
+    "waiting": "We make a quick check of every new space. In the meantime, you can prepare everything: events, roles, shifts, members and pages. You can publish and email your volunteers as soon as your space is approved; we will let you know by email.",
+    "docsText": "To get started:",
+    "docs": "To get started",
+    "doc": "{title}: {url}",
+    "helpText": "Any questions? See “Help and feedback”: {url}",
+    "help": "Any questions? See <link>Help and feedback</link>.",
+    "preview": "Your {site} space has been created: choose your password, then follow the guide."
+  },
+  "approved": {
+    "subject": "Your {site} space is active",
+    "title": "Your space is active",
+    "text": "The space of <strong>{organisation}</strong> is active: you can now publish your events and write to your volunteers.",
+    "open": "Open my space",
+    "preview": "The space of {organisation} is active."
+  },
+  "pastEvents": {
+    "subject": "On {day}, the names of the volunteers of your old events will be erased",
+    "title": "Names will be erased from your events more than 3 years old",
+    "intro": "So as not to keep volunteers' personal data forever, {site} anonymises events that ended more than 3 years ago. For {organisation}, the first erasure will take place on {day}. It concerns {events, plural, one {{events} event} other {{events} events}} and {registrations, plural, one {{registrations} sign-up} other {{registrations} sign-ups}}:",
+    "event": "{title}, ended on {ended}",
+    "before": "If you need this data (certificates, reports for a funder), download it before {day}: open each event, then “Documents”, then “Event archive (JSON)”.",
+    "goneText": "What will be erased:",
+    "gone": "What will be erased",
+    "goneItems": {
+      "contact": "the name, email and phone number of the volunteers signed up",
+      "answers": "their comments and their answers to the questions",
+      "access": "the invitations and the sector leaders of these events"
+    },
+    "keptText": "What stays:",
+    "kept": "What stays",
+    "keptItems": {
+      "events": "the events, their shifts, the number of people and the hours, without names",
+      "members": "the members' records; these events will disappear from their history and from their volunteering certificate"
+    },
+    "inactive": "{count, plural, one {{count} member has not taken part in any event for 3 years. Their record stays: you can deactivate it or erase their data. To find it, sort the list of members by “Last participation”.} other {{count} members have not taken part in any event for 3 years. Their records stay: you can deactivate them or erase their data. To find them, sort the list of members by “Last participation”.}}",
+    "membersText": "List of members: {url}",
+    "members": "Open the list of members",
+    "after": "After that, every month, the events that reach 3 years are anonymised in the same way, without another message.",
+    "guideText": "See how to export my data: {url}",
+    "guide": "See how to export my data",
+    "preview": "If you need the names or hours of these volunteers, download them before {day}."
+  },
+  "reactivate": {
+    "subject": "Reactivate the {organisation} space",
+    "title": "Reactivate your space",
+    "intro": "You asked to reactivate the space of {organisation} on {site}, which was deactivated because it was not being used. Its events, members and settings are all still there.",
+    "how": "Open the link below, then press “Reactivate the space”. The link works only once, for {hours} hours.",
+    "after": "Once the space is reactivated, sign in as usual.",
+    "notYou": "If you did not ask for this, ignore this email: the space stays deactivated.",
+    "button": "Reactivate my space",
+    "preview": "Link valid for {hours} hours, once only."
+  },
+  "inactive": {
+    "subject": {
+      "first": "Do you want to keep the {organisation} space?",
+      "second": "Reminder: do you want to keep the {organisation} space?",
+      "last": "Last reminder: without an answer by {day}, the {organisation} space may be deactivated"
+    },
+    "title": "Do you want to keep your space?",
+    "intro": "The space of {organisation} on {site} has not been used for a long time, and no event is planned in it. Do you want to keep it?",
+    "introSince": "The space of {organisation} on {site} has not been used since {since}, and no event is planned in it. Do you want to keep it?",
+    "deadline": "Without an answer by the end of {day}, the space may be deactivated from the next day.",
+    "changed": "This date replaces {day}, the one given in our previous message: this reminder is leaving later than planned, so you have more time to answer.",
+    "keep": "To keep it, open the link below, then press “Keep my organisation” on the page that opens: there is nothing else to do. Creating or changing an event also counts as an answer.",
+    "button": "Keep my organisation",
+    "linkText": "Keep my organisation: {url}",
+    "consequence": "Once the space is deactivated, nobody can sign in to it or sign up for its events. Its data is kept, and you can reactivate it yourself from the sign-in page, with “Space deactivated because it was not used? Reactivate it”.",
+    "why": "We ask this question regularly so as not to keep forever data that nobody needs any more.",
+    "wrote": "We have already written to the organisers of the space, without an answer.",
+    "wroteOn": "We wrote to the organisers of the space on {day}, without an answer.",
+    "lastMessage": "{wrote} This is our last message before the deactivation.",
+    "signInText": "Sign in: {url}",
+    "signIn": "Sign in to the space",
+    "preview": "Without an answer by the end of {day}, the space may be deactivated. To keep it, open the link in this message and confirm."
+  },
+  "deactivated": {
+    "subject": "The {organisation} space has been deactivated",
+    "title": "Your space has been deactivated",
+    "text": "As our three messages had no answer, the space of {organisation} on {site} was deactivated on {day}: nobody can sign in to it or sign up for its events any more.",
+    "kept": "Its events, members and settings are kept. To reactivate it, enter the email address of your account on the reactivation page. You will receive a link: open it, then press “Reactivate the space”.",
+    "linkText": "Reactivate my space: {url}",
+    "preview": "Its data is kept: you can reactivate it yourself."
+  }
+}

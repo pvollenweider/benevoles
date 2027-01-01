@@ -4,7 +4,7 @@
 import { clockSchema } from "@/lib/shift-time-schema"
 import { civilDateSchema } from "@/lib/civil-date-schema"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { isDayInPeriod } from "@/lib/civil-date"
 import { isCoordinatePair } from "@/lib/map-link"
 import { z } from "zod"
@@ -21,17 +21,17 @@ import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX
 import { minVolunteersProblem } from "@/lib/staffing"
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
-import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+import { shiftProblemTexts } from "@/lib/shift-problem-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Tx = any
 
 const schema = z.object({
   eventId: z.string(),
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: say("shift.roleRequired") }),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { error: () => say("shift.roleRequired") }),
   label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").optional(),
   description: cappedText(SHIFT_DESCRIPTION_MAX, "shiftDescription").optional(),
   date: civilDateSchema,
@@ -58,10 +58,10 @@ const schema = z.object({
    * as before, the poste's sector or none.
    */
   sectorId: z.string().min(1).nullable().optional(),
-}).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
+}).refine(isCoordinatePair, { error: () => common("coordinatePair"), path: ["longitude"] })
   .superRefine((d, ctx) => {
     const problem = minVolunteersProblem(d.minVolunteers, d.capacity)
-    if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem), path: ["minVolunteers"] })
+    if (problem) ctx.addIssue({ code: "custom", message: shiftProblemTexts(problem), path: ["minVolunteers"] })
   })
 
 /** Creates a series of shifts (#393) in one transaction: all of them, or none. */
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   const { eventId, slotMinutes, breakMinutes, date, startTime, endTime, label, sectorId, ...rest } = parsed.data
 
   const problem = seriesProblem({ date, startTime, endTime, slotMinutes, breakMinutes })
-  if (problem) return NextResponse.json({ error: frenchShiftProblem(problem) }, { status: 400 })
+  if (problem) return NextResponse.json({ error: shiftProblemTexts(problem) }, { status: 400 })
 
   const owned = await db.event.findFirst({ where: { id: eventId }, select: { id: true, startDate: true, endDate: true } })
   if (!owned) return notFoundResponse(common("eventNotFound"))

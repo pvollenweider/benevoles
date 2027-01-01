@@ -1,0 +1,108 @@
+{
+  "title": "Check before publishing",
+  "published": "The event is published: volunteers can sign up.",
+  "publishedClosed": "The event is published, but sign-ups are not open: see the checks below.",
+  "draft": "A last look before opening sign-ups. Everything can still be changed after publication.",
+  "checks": {
+    "title": "Checks"
+  },
+  "preview": {
+    "title": "See what volunteers will see",
+    "text": "<link>Preview as a volunteer</link>: the sign-up page as they will see it, and the confirmation email they would receive, without saving anything."
+  },
+  "publish": {
+    "title": "Publication",
+    "links": "Group links and embedding",
+    "qr": "QR code",
+    "invite": "Invite members",
+    "preview": "Event overview",
+    "what": "Publishing opens the sign-up page to anyone who has the link. Nothing is sent to members until you invite them.",
+    "incomplete": "Complete the points marked “!” (“To do”) before publishing.",
+    "later": "Stay a draft for now"
+  },
+  "check": {
+    "edit": "Edit",
+    "complete": "Complete",
+    "add": "Add",
+    "ok": "Done",
+    "required": "To do",
+    "warn": "To check",
+    "optional": "Optional"
+  },
+  "point": {
+    "dates": "Dates: {days, plural, one {1 day} other {{days} days}} from {start}",
+    "shifts": "{shifts} {shifts, plural, one {shift} other {shifts}}, {roles} {roles, plural, one {role} other {roles}}, {capacity} {capacity, plural, one {place} other {places}}",
+    "noShift": "No shift",
+    "noShiftHint": "Volunteers would have nothing to choose.",
+    "location": "Place: {place}",
+    "noLocation": "No place given",
+    "locationHint": "Shown on the sign-up page and in invitations.",
+    "confirmation": "Confirmation message written",
+    "noConfirmation": "No confirmation message",
+    "confirmationHint": "Shown after signing up and in the confirmation email.",
+    "instructions": "Public instructions written",
+    "noInstructions": "No public instructions",
+    "instructionsHint": "Text at the top of the sign-up page.",
+    "leaders": "{count} sector {count, plural, one {leader} other {leaders}}",
+    "noLeader": "No sector leader",
+    "leadersHint": "One person per role who receives the sign-ups of their team.",
+    "practical": {
+      "ok": "Place and contact given for every shift",
+      "neither": "{count} {count, plural, one {shift} other {shifts}} without a place or a contact",
+      "noContact": "{count} {count, plural, one {shift} other {shifts}} without a contact",
+      "noPlace": "{count} {count, plural, one {shift} other {shifts}} without a meeting place",
+      "either": "{count} {count, plural, one {shift} other {shifts}} missing a place or a contact",
+      "hint": "The place and the person to contact are in the confirmation email, the reminders and the volunteers' “My sign-ups” page.",
+      "contactHint": "The place and the person to contact are in the confirmation email, the reminders and the volunteers' “My sign-ups” page. A contact on the day, in the event's settings, is used for all the shifts without a contact."
+    },
+    "registration": {
+      "open": "Sign-ups open",
+      "openUntil": "Sign-ups open until {moment}",
+      "willOpen": "Sign-ups open as soon as you publish",
+      "willOpenUntil": "Sign-ups open as soon as you publish, until {moment}",
+      "opensOn": "Sign-ups open on {moment}",
+      "ended": "Sign-ups closed since {moment}",
+      "endedHint": "The scheduled closing has passed: nobody can sign up any more.",
+      "closed": "Sign-ups closed, without an opening date",
+      "uncheckedHint": "The opening scheduled for {moment} only takes effect if the “Sign-ups open” box is ticked.",
+      "closedHint": "Volunteers see the schedule but cannot sign up.",
+      "closedDraftHint": "Once the event is published, volunteers will see the schedule without being able to sign up."
+    },
+    "reminders": {
+      "settings": "Email settings",
+      "eventOff": "Automatic reminders turned off for this event",
+      "eventOffCustomHint": "No automatic reminder is sent for this event, whatever the organisation's settings and the times chosen.",
+      "eventOffHint": "No reminder is sent for this event 2 days before, the day before or on the day, whatever the organisation's settings.",
+      "on": "Automatic reminders 2 days before, the day before and on the day are on",
+      "orgOff": "No automatic reminder: turned off for the organisation",
+      "orgOffHint": "Volunteers receive no reminder before their shifts.",
+      "partlyOff": "Automatic reminders partly turned off for the organisation",
+      "partlyOffHint": "Only these are sent: {list}.",
+      "custom": "Automatic reminders: {delays}",
+      "customOff": "Automatic reminders turned off for this event",
+      "customOffHint": "No automatic email will be sent for this event. Turn on at least one reminder in the Messages tab, Reminders section.",
+      "kinds": {
+        "j2": "Reminder 2 days before",
+        "j1": "Reminder the day before",
+        "dd": "Reminder on the day"
+      },
+      "before": {
+        "days": "{count} {count, plural, one {day} other {days}} before",
+        "hours": "{count} {count, plural, one {hour} other {hours}} before"
+      },
+      "and": "{first} and {last}"
+    },
+    "coverage": {
+      "action": "See the incomplete shifts",
+      "full": "{active} {active, plural, one {place filled} other {places filled}} out of {capacity}, no incomplete shift",
+      "incomplete": "{active} {active, plural, one {place filled} other {places filled}} out of {capacity}, {incomplete} {incomplete, plural, one {incomplete shift} other {incomplete shifts}}"
+    }
+  },
+  "roster": {
+    "on": "“Who is signed up” is on: tell your volunteers.",
+    "off": "“Who is signed up” is off. Turning it on, now or later, changes nothing for publication.",
+    "link": "Change the “Who is signed up” setting",
+    "topic": "“Who is signed up”"
+  },
+  "moment": "{day} at {time}"
+}

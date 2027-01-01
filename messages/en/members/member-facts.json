@@ -1,0 +1,41 @@
+{
+  "invited": "Invited",
+  "inviteUsed": "Opened their invitation",
+  "inviteDeclined": "Said they are not available",
+  "shift": {
+    "plain": "{role} ({day})",
+    "named": "{role} · {label} ({day})"
+  },
+  "shiftDeclined": "Said they can't make it: {shift}",
+  "waitlisted": "On the waiting list: {shift}",
+  "registered": "Signed up: {shift}",
+  "registeredOutside": "Signed up (not volunteering): {shift}",
+  "cancelled": "Sign-up cancelled: {shift}",
+  "present": "Present: {shift}",
+  "leftEarly": "Left before the end: {shift}",
+  "absent": "Absent: {shift}",
+  "leader": {
+    "role": "In charge of the role “{name}”",
+    "sector": "Leader of the “{name}” sector"
+  },
+  "actions": {
+    "member": {
+      "created": "Record created",
+      "updated": "Record changed",
+      "deactivated": "Record deactivated",
+      "links_renewed": "Address corrected: personal links renewed",
+      "imported": "Imported"
+    }
+  },
+  "absence": {
+    "recorded": "Absence {by, select, admin {entered} other {given}} {length, select, one {on {from}} other {from {from} to {until}}}{by, select, admin { (by the organisation)} volunteer { (by the member)} other {}}",
+    "changed": "Absence changed: now {length, select, one {on {from}} other {from {from} to {until}}}{by, select, admin { (by the organisation)} volunteer { (by the member)} other {}}",
+    "ended": "Absence ended, last day {day}{by, select, admin { (by the organisation)} volunteer { (by the member)} other {}}",
+    "deleted": "Absence deleted before it started (planned {length, select, one {on {from}} other {from {from} to {until}}}){by, select, admin { (by the organisation)} volunteer { (by the member)} other {}}"
+  },
+  "handover": {
+    "given": "Passed on their sign-up for all the dates of a shift to someone else{count, plural, =0 {} one { ({count} date)} other { ({count} dates)}}",
+    "received": "Took over the sign-up for all the dates of a shift{count, plural, =0 {} one { ({count} date)} other { ({count} dates)}}"
+  },
+  "summary": "{events} {events, plural, one {event} other {events}} with a confirmed sign-up, {present} {present, plural, one {attendance recorded} other {attendances recorded}}."
+}

@@ -6,12 +6,12 @@
  * stored — see org-log.ts). Simpler than event-log-read.ts on purpose: a flat filtered list, no
  * causal chain, no narrative/replay modes.
  */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { prisma } from "./prisma"
 import { AUTOMATIC_APPROVAL_LABEL } from "./org-approval"
 import { textForCode } from "./text-for-code"
 
-const names = frenchAnswers("logNames")
+const names = serverTexts("logNames")
 
 export interface OrgLogEntry {
   id: string

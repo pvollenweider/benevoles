@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { isVolunteering } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
 import { z } from "zod"
@@ -12,7 +12,7 @@ import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 import { orgTimeZone } from "@/lib/time-zone"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * « Tâches des équipes » of « Jour J » (#1928), for the organisers and the front desk: GET the lists

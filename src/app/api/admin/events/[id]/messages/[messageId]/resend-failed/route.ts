@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import { retryFailedOfMessage } from "@/lib/message-history-data"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * Re-queues the failed emails of one targeted message (#467), and only those: rows already sent

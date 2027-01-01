@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { orgStatus, type OrgState } from "@/lib/org-suspension"
 import { ORG_ACCOUNT_ROLE_WHERE } from "./permissions"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /**
  * The operator's review of a space created by self-service sign-up (#810, part 4c): validate it

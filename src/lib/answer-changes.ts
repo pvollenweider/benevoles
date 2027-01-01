@@ -9,7 +9,9 @@
  */
 import { answerText } from "./event-questions"
 import { selfCancelState, type CancelDeadlineSetting, type SelfCancelReason, type ShiftWhen } from "./cancel-deadline"
+import { readerTexts } from "@/i18n/current"
 import frMyAnswers from "../../messages/fr/personal/my-answers.json"
+import enMyAnswers from "../../messages/en/personal/my-answers.json"
 
 // ── When ────────────────────────────────────────────────────────────────────
 
@@ -39,7 +41,7 @@ export function answersEditState(input: {
 
 /** Why the answers can't change online any more: the API's refusal. The page says the same sentence itself. */
 export function answersClosedText(reason: SelfCancelReason): string {
-  return frMyAnswers.closed[reason]
+  return readerTexts({ fr: frMyAnswers, en: enMyAnswers }).closed[reason]
 }
 
 // ── What changed ────────────────────────────────────────────────────────────

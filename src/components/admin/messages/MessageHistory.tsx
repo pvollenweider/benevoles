@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import type { MessageHistoryItem } from "@/lib/message-history-data"
@@ -9,7 +10,7 @@ import ResendFailedButton from "./ResendFailedButton"
 
 // The year only when it isn't this one (messages are kept 12 months).
 const when = (d: Date, timeZone: string) =>
-  dateText(d, "fr", {
+  dateText(d, currentLocale(), {
     timeZone, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
     ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
   })

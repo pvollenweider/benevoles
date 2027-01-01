@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { validationError } from "@/lib/api-error"
@@ -14,10 +14,9 @@ import { sendNotification } from "@/lib/notifications"
 import { sendMemberInvite } from "@/lib/notification-helpers"
 import { reportError } from "@/lib/report-error"
 import { personWorkloadReport } from "@/lib/workload-policy-data"
-import { formatCalendarDay } from "@/lib/utils"
 import type { OrgScopedPrisma } from "@/lib/prisma-org"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * Executes a member merge (#600): one transaction (src/lib/member-merge-transaction.ts), then —
@@ -127,7 +126,7 @@ async function sendMergedLinks(db: OrgScopedPrisma, keepId: string, moved: { reg
           registrantWord: i.event.organization.registrantWord,
           eventKind: i.event.kind,
           eventTitle: i.event.title,
-          eventDate: formatCalendarDay(i.event.startDate),
+          eventDate: i.event.startDate,
           eventLocation: i.event.location,
           orgSlug: i.event.organization.slug,
           eventSlug: i.event.slug,

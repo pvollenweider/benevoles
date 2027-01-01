@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 // Pre-login route: no org session yet, the invite token is the only credential.
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
@@ -16,16 +16,16 @@ import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/li
 import { activateAccount } from "@/lib/account-activation-server"
 import { activationAllowed } from "@/lib/activation-budget"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
 const schema = z.object({
   token: z.string().min(1),
   password: passwordSchema,
 })
 
-const INVALID_ERROR = say("invite.used")
-const EXPIRED_ERROR = say("invite.expired")
+const INVALID_ERROR = () => say("invite.used")
+const EXPIRED_ERROR = () => say("invite.expired")
 
 /** Looks up an invite token and returns its status, without consuming it. */
 async function checkToken(token: string) {
@@ -43,9 +43,9 @@ async function checkToken(token: string) {
     },
   })
 
-  if (!admin) return { ok: false as const, status: 404, error: INVALID_ERROR }
+  if (!admin) return { ok: false as const, status: 404, error: INVALID_ERROR() }
   if (admin.setupTokenExpiresAt && admin.setupTokenExpiresAt < new Date()) {
-    return { ok: false as const, status: 410, error: EXPIRED_ERROR }
+    return { ok: false as const, status: 410, error: EXPIRED_ERROR() }
   }
   return { ok: true as const, admin }
 }
@@ -58,7 +58,7 @@ export async function GET(req: Request) {
   }
 
   const token = new URL(req.url).searchParams.get("token") ?? ""
-  if (!token) return NextResponse.json({ valid: false, error: INVALID_ERROR }, { status: 404 })
+  if (!token) return NextResponse.json({ valid: false, error: INVALID_ERROR() }, { status: 404 })
 
   const result = await checkToken(token)
   if (!result.ok) return NextResponse.json({ valid: false, error: result.error }, { status: result.status })
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
     // Lost to another consumption, a replacement or the expiry: same answer as a fresh lookup.
     const now = await checkToken(token)
     return now.ok
-      ? notFoundResponse(INVALID_ERROR)
+      ? notFoundResponse(INVALID_ERROR())
       : NextResponse.json({ error: now.error }, { status: now.status })
   }
   deliverAfterResponse(outboxIds)

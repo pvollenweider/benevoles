@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { flushSync } from "react-dom"
 import { useLocale, useTranslations } from "next-intl"
@@ -76,8 +77,6 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
   const saved = savedVisibility(data.state)
   const choice = picked ?? saved
   const missing = failure === t("error.choice")
-  /** The failure is a sentence of the server the card has no text for: French. */
-  const [frenchFailure, setFrenchFailure] = useState(false)
   const group = useRef<HTMLFormElement>(null)
 
   async function change(action: RosterAction) {
@@ -101,7 +100,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
       if (res.ok && body && typeof body.available === "boolean") next = body as RosterData
       else if (res.status !== 500) {
         refusal = refusalOf(body, REFUSALS, "failed")
-        said = "french" in refusal ? replyText(body, tReplies) : null
+        said = "said" in refusal ? replyText(body, tReplies) : null
       }
     } catch {
       // No answer: the text says to check the connection.
@@ -114,7 +113,6 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
       // The button unmounts with its state: focus to the choice.
       if (action === "widen") requestAnimationFrame(() => group.current?.querySelector<HTMLInputElement>("input:checked")?.focus())
     } else {
-      setFrenchFailure(!!said?.french)
       announce(setFailure, said?.text ?? t(`error.${"code" in refusal ? refusal.code : "failed"}`))
     }
   }
@@ -153,8 +151,8 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
         // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
         // Printed short (« jeu. 22 oct. »), spoken whole: « jeu. » alone is read as a word.
         const day = new Date(shift.date)
-        const shortDate = dateText(day, "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
-        const longDate = dateText(day, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+        const shortDate = dateText(day, currentLocale(), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+        const longDate = dateText(day, currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
         // After the list, not a list item: the list's count stays the number of people named.
         const others = shift.othersCount > 0 && t(shift.names.length > 0 ? "othersAfterNames" : "othersAlone", { count: shift.othersCount, word })
         return (
@@ -219,7 +217,7 @@ export default function ShiftRosterCard({ token, data, beginChange, eventPageUrl
         )}
         {/* Always mounted, so that the next text is voiced (announce). A missing choice is said on
             the field, which takes the focus. */}
-        <p role="alert" lang={failure && !missing && frenchFailure ? ownLang : undefined} className={failure && !missing ? "text-sm text-red-700" : "sr-only"}>{missing ? "" : failure}</p>
+        <p role="alert" className={failure && !missing ? "text-sm text-red-700" : "sr-only"}>{missing ? "" : failure}</p>
         <p role="status" className={status ? "text-sm text-green-800" : "sr-only"}>{status}</p>
       </div>
     </section>

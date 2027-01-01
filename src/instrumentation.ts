@@ -6,6 +6,10 @@ import * as Sentry from "@sentry/nextjs"
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     await import("./lib/env")
+    // The language of each request, for the modules that write a sentence (src/i18n/current.ts).
+    await import("./i18n/language-scope")
+    const { startOfferedLanguages } = await import("./lib/offered-languages-data")
+    await startOfferedLanguages()
     const { assertProductionSecrets } = await import("./lib/production-guards")
     assertProductionSecrets()
     await import("../sentry.server.config")

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { rateLimit } from "@/lib/rate-limit"
@@ -10,7 +10,7 @@ import { analyseImport, readImportForm } from "@/lib/member-import-server"
 import { memberUpdateData, parseOnDuplicate } from "@/lib/member-import-plan"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * Applies a member import the admin has previewed (#464). The same file must come back (same

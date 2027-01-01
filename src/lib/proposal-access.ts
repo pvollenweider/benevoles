@@ -4,7 +4,7 @@
 import { usesAvailability } from "./availability-assist"
 import { canAdoptBeta } from "./beta-access"
 import type { OrgScopedPrisma } from "./prisma-org"
-import { frenchProposals } from "./proposal-answer"
+import { proposalsTexts } from "./proposal-answer"
 
 /**
  * Who may use generated proposals on an event (#1172), checked by every proposal route: the event
@@ -14,15 +14,15 @@ import { frenchProposals } from "./proposal-answer"
  * so nothing can be stored through these routes.
  */
 
-export const PROPOSALS_CLOSED = frenchProposals("closed")
+export const PROPOSALS_CLOSED = () => proposalsTexts("closed")
 
 export type ProposalAccess = { ok: true } | { ok: false; status: 403 | 404 | 409; error: string }
 
 export async function proposalAccess(db: OrgScopedPrisma, organizationId: string, eventId: string): Promise<ProposalAccess> {
   const event = await db.event.findFirst({ where: { id: eventId }, select: { id: true, availabilityEnabled: true, availabilityAdoptedAt: true } })
-  if (!event) return { ok: false, status: 404, error: frenchProposals("eventNotFound") }
-  if (!usesAvailability(event)) return { ok: false, status: 409, error: frenchProposals("noAvailability") }
+  if (!event) return { ok: false, status: 404, error: proposalsTexts("eventNotFound") }
+  if (!usesAvailability(event)) return { ok: false, status: 409, error: proposalsTexts("noAvailability") }
   if ((await db.proposalRun.count({ where: { eventId } })) > 0) return { ok: true }
   if (await canAdoptBeta(organizationId, "assignmentProposals")) return { ok: true }
-  return { ok: false, status: 403, error: PROPOSALS_CLOSED }
+  return { ok: false, status: 403, error: PROPOSALS_CLOSED() }
 }

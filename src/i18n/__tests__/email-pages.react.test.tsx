@@ -145,11 +145,12 @@ describe("the French texts of a page in another language", () => {
     expect(marked(inGerman(replacement("open")))).toEqual(["Fête du village", "Bar", "Salle"])
   })
 
-  it("marks a server sentence the page has no text for, and adds nothing in French", async () => {
+  it("leaves the server's sentence unmarked, and adds nothing in French", async () => {
     reply(500, { error: "Erreur du serveur" })
     const c = inGerman(<SignupEmailConfirmation {...link} state="pending" details={null} />)
     press("Confirmer mon inscription")
-    await waitFor(() => expect(marked(c)).toContain("Erreur du serveur"))
+    await waitFor(() => expect(c.textContent).toContain("Erreur du serveur"))
+    expect(marked(c)).not.toContain("Erreur du serveur")
     cleanup()
     expect(show(<SignupEmailConfirmation {...link} state="pending" details={signup} />, "fr").container.querySelector("[lang]")).toBeNull()
   })

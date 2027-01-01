@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "./prisma"
 import { decryptValue, encryptValue } from "./token-vault"
@@ -16,7 +16,7 @@ import { siteName } from "./site"
 import { passwordRecentEnough, requiresSecondFactor } from "./second-factor-session"
 import { emailEqualsInsensitive } from "@/lib/email-lookup"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /**
  * The super admin's second factor on the server (pentest F6): enrolment, code checks, recovery

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createTranslator } from "use-intl/core"
-import { frenchLang, resolveLocale } from "@/i18n/locales"
+import { DEFAULT_LOCALE, frenchLang, isLocale } from "@/i18n/locales"
 import { messagesFor, type Messages } from "@/i18n/messages"
 import { eventKindOf } from "@/lib/event-kind"
 import { dayInSentence, shiftHours } from "@/i18n/format"
@@ -27,7 +27,7 @@ type SpokenShift = { roleName: string; label?: string | null; date: string; star
  * other tag (a link) goes in `tags`, for the HTML only. A plain string given as a value is escaped in the HTML; the message's own tags are the only markup.
  */
 export function emailTexts(p: Pick<NotificationPayload, "locale" | "eventKind">) {
-  const locale = resolveLocale({ chosen: p.locale })
+  const locale = isLocale(p.locale) ? p.locale : DEFAULT_LOCALE
   const messages = messagesFor(locale, eventKindOf(p.eventKind))
   // Typed by MessageKey here: the values of a key chosen at run time cannot be.
   const t = createTranslator({ locale, messages }) as unknown as { markup(key: string, values: Record<string, unknown>): string }

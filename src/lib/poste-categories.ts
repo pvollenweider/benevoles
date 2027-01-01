@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import postes from "@/i18n/ready-made/fr/postes.json"
+import english from "@/i18n/ready-made/en/postes.json"
+import french from "@/i18n/ready-made/fr/postes.json"
 import type { ColorKey } from "./roles"
 
 /**
@@ -45,12 +46,20 @@ const FAMILIES = [
   { key: "vente", colorKey: "rose" },
   { key: "logistique", colorKey: "cyan" },
   { key: "image", colorKey: "violet" },
-] as const satisfies readonly { key: keyof typeof postes.families; colorKey: ColorKey }[]
+] as const satisfies readonly { key: keyof typeof french.families; colorKey: ColorKey }[]
 
 /** `weakKeywords`: action words, only used when no strong keyword matches anywhere in the name. */
 export type PosteCategory = (typeof FAMILIES)[number] & { keywords: readonly string[]; weakKeywords: readonly string[] }
 
-export const POSTE_CATEGORIES: readonly PosteCategory[] = FAMILIES.map((family) => ({ ...family, ...postes.families[family.key] }))
+const familiesIn = (words: typeof french): readonly PosteCategory[] => FAMILIES.map((family) => ({ ...family, ...words.families[family.key] }))
+
+export const POSTE_CATEGORIES = familiesIn(french)
+
+/**
+ * A poste keeps its colour whoever looks at it: its name is read in every language, not in the
+ * reader's. French first, so a name it knows never changes family.
+ */
+const IN_ENGLISH = familiesIn(english)
 
 type NameWord = { text: string; start: number }
 
@@ -100,9 +109,9 @@ type KeywordMatch = { category: PosteCategory; start: number; length: number }
  * The best strong (or weak) keyword match. The first keyword encountered in the name wins; at
  * the same position, the longest keyword wins.
  */
-function bestKeywordMatch(words: readonly NameWord[], weak: boolean): KeywordMatch | null {
+function bestKeywordMatch(words: readonly NameWord[], families: readonly PosteCategory[], weak: boolean): KeywordMatch | null {
   let best: KeywordMatch | null = null
-  for (const category of POSTE_CATEGORIES) {
+  for (const category of families) {
     for (const keyword of weak ? category.weakKeywords : category.keywords) {
       const keywordWords = wordsOf(normalizePosteName(keyword))
       if (keywordWords.length === 0) continue
@@ -131,7 +140,9 @@ export function posteCategory(name: string): PosteCategory | null {
   const normalized = normalizePosteName(name)
   if (!normalized) return null
   const words = wordsOf(normalized)
-  const strong = bestKeywordMatch(words, false)
-  if (strong) return strong.category
-  return bestKeywordMatch(words, true)?.category ?? null
+  for (const families of [POSTE_CATEGORIES, IN_ENGLISH]) {
+    const match = bestKeywordMatch(words, families, false) ?? bestKeywordMatch(words, families, true)
+    if (match) return match.category
+  }
+  return null
 }

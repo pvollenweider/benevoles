@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
@@ -62,7 +63,7 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
   const showEndedEarly = (report?.total.endedEarlyCount ?? 0) > 0
   const money = (m: { plannedMinutes: number; attestedMinutes: number }) => (rate ? formatMoney(hoursValuation(m, rate).attestedCents, rate.currency) : "")
   const csvHref = `/api/admin/members/export-report?from=${encodeURIComponent(period.from)}&to=${encodeURIComponent(period.to)}`
-  const generatedAt = dateText(now, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
+  const generatedAt = dateText(now, currentLocale(), { timeZone, day: "numeric", month: "long", year: "numeric" })
   const errorId = "report-period-error"
 
   return (
@@ -89,7 +90,7 @@ export default async function OrganisationReportPage({ searchParams }: { searchP
               {t("show")}
             </button>
           </form>
-          {invalid && <p id={errorId} className="text-sm text-red-700">{REPORT_PERIOD_ERROR}</p>}
+          {invalid && <p id={errorId} className="text-sm text-red-700">{REPORT_PERIOD_ERROR()}</p>}
           <p className="text-sm text-gray-700 flex flex-wrap gap-x-4 gap-y-1">
             <span>{t("years")}</span>
             {[year - 1, year].map((y) => (

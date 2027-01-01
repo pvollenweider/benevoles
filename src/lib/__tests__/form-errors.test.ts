@@ -46,7 +46,7 @@ describe("describeSignupFailure", () => {
   it("a 500 is unchanged: retryable, with the connection hint, maybe recorded", () => {
     expect(describeSignupFailure({ status: 500, body: { error: "Erreur" } })).toEqual({
       kind: "server", title: "Ton inscription n'a pas pu être enregistrée", message: "Erreur",
-      hint: SIGNUP_RETRY_HINT, retryable: true, maybeRecorded: true, french: true,
+      hint: SIGNUP_RETRY_HINT, retryable: true, maybeRecorded: true,
     })
   })
 

@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from "vitest"
 import { textsOf } from "@/i18n/testing"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { memberDeletionEligibility } from "../member-deletion"
 
 describe("memberDeletionEligibility (#667)", () => {
@@ -35,7 +35,7 @@ describe("why a member can't be deleted, in words", () => {
     const days = { days: "30" }
     for (const reason of ["tombstone", "active", "hasRegistrations"] as const) {
       const text = textsOf("memberActivity")(`delete.blocked.${reason}`, days)
-      expect(text).toBe(`Suppression impossible. ${frenchAnswers("memberAnswers")(`deletion.${reason}`, days)}`)
+      expect(text).toBe(`Suppression impossible. ${serverTexts("memberAnswers")(`deletion.${reason}`, days)}`)
       expect(text).not.toMatch(/: [A-ZÉ]/)
     }
     expect(textsOf("memberActivity")("delete.blocked.tombstone", days)).toBe("Suppression impossible. C'est une fiche fusionnée : elle est supprimée automatiquement 30 jours après la fusion.")

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { MAIN_CONTENT_ID } from "@/components/admin/SkipLink"
 import NotFoundTitle from "@/components/public/NotFoundTitle"
 import { SITE_CONTAINER_CLASS } from "@/components/public/site-container"
-import type { NotFoundLinks } from "@/lib/not-found-links"
+import { notFoundTexts as say, type NotFoundLinks } from "@/lib/not-found-links"
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
 
@@ -58,16 +58,16 @@ function RainScene() {
 
       <div className="absolute bottom-6 left-1/2 w-[16.5rem] -translate-x-1/2 -rotate-[5deg] rounded-2xl border border-gray-200 bg-white px-5 pt-4 pb-16 dark:border-gray-700 dark:bg-gray-800">
         <div className="flex items-start justify-between gap-3">
-          <p className="font-semibold text-gray-900 dark:text-gray-50">Retrouver la page</p>
-          <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Annulé</span>
+          <p className="font-semibold text-gray-900 dark:text-gray-50">{say("scene.name")}</p>
+          <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">{say("scene.cancelled")}</span>
         </div>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-gray-600 dark:text-gray-300">Créneau</dt>
-          <dd className="text-gray-900 dark:text-gray-100">14h–16h</dd>
-          <dt className="text-gray-600 dark:text-gray-300">Places</dt>
-          <dd className="text-gray-900 dark:text-gray-100">0 sur ∞</dd>
-          <dt className="text-gray-600 dark:text-gray-300">Motif</dt>
-          <dd className="text-gray-900 dark:text-gray-100">Pluie</dd>
+          <dt className="text-gray-600 dark:text-gray-300">{say("scene.shift")}</dt>
+          <dd className="text-gray-900 dark:text-gray-100">{say("scene.hours")}</dd>
+          <dt className="text-gray-600 dark:text-gray-300">{say("scene.places")}</dt>
+          <dd className="text-gray-900 dark:text-gray-100">{say("scene.none")}</dd>
+          <dt className="text-gray-600 dark:text-gray-300">{say("scene.reason")}</dt>
+          <dd className="text-gray-900 dark:text-gray-100">{say("scene.rain")}</dd>
         </dl>
       </div>
 
@@ -105,12 +105,12 @@ export default function NotFoundPage({ links }: { links: NotFoundLinks }) {
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
           <div>
             <h1 className="text-[clamp(2.5rem,2rem+3vw,5.5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-balance">
-              Cette page est tombée à l&apos;eau.
+              {say("heading")}
             </h1>
             <p className="mt-6 max-w-[38ch] text-lg leading-relaxed text-gray-700 text-pretty sm:text-xl dark:text-gray-200">
-              Annulée pour cause de pluie. Les bénévoles prévus ont été réaffectés au poste «&nbsp;Écopage&nbsp;».
+              {say("lead")}
             </p>
-            <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Erreur 404&nbsp;: l&apos;adresse demandée n&apos;existe pas, ou plus.</p>
+            <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">{say("reason")}</p>
             <Link
               href={links.primary.href}
               className={`mt-8 inline-flex items-center gap-2 rounded-xl border border-transparent bg-blue-600 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-700 ${focusRing}`}
@@ -123,8 +123,8 @@ export default function NotFoundPage({ links }: { links: NotFoundLinks }) {
           <RainScene />
         </div>
 
-        <nav aria-label="Liens utiles" className="mt-14 sm:mt-20">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-50">Le reste du site est resté au sec.</h2>
+        <nav aria-label={say("linksLabel")} className="mt-14 sm:mt-20">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-50">{say("linksTitle")}</h2>
           <ul className="mt-4 grid border-t border-gray-200 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 dark:border-gray-700">
             {links.links.map((link) => (
               <li key={link.href} className="border-b border-gray-200 py-4 dark:border-gray-700">

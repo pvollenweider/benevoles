@@ -1,0 +1,224 @@
+{
+  "examples": [
+    "Refreshments",
+    "Welcome desk",
+    "Till",
+    "Ticketing",
+    "Bar",
+    "Set-up",
+    "Take-down & tidying up",
+    "Installation",
+    "Tidying up",
+    "Kitchen",
+    "Security",
+    "First aid",
+    "Parking",
+    "Water station",
+    "Marshals",
+    "Children's activities",
+    "Face painting",
+    "Washing-up",
+    "Stall",
+    "Transport",
+    "Photos"
+  ],
+  "families": {
+    "accueil": {
+      "keywords": [
+        "welcome",
+        "ticket",
+        "till",
+        "cashier",
+        "registration",
+        "check in",
+        "info",
+        "front desk",
+        "help desk",
+        "cloakroom"
+      ],
+      "weakKeywords": [
+        "entrance",
+        "reception"
+      ]
+    },
+    "boissons": {
+      "keywords": [
+        "refreshment",
+        "drink",
+        "beer",
+        "wine",
+        "mulled wine",
+        "coffee",
+        "tea",
+        "juice",
+        "cocktail",
+        "lemonade",
+        "cider"
+      ],
+      "weakKeywords": []
+    },
+    "restauration": {
+      "keywords": [
+        "kitchen",
+        "cook",
+        "catering",
+        "food",
+        "meal",
+        "lunch",
+        "dinner",
+        "breakfast",
+        "barbecue",
+        "bbq",
+        "chips",
+        "pancake",
+        "waffle",
+        "cake",
+        "bake",
+        "baking",
+        "soup",
+        "candy",
+        "sweets"
+      ],
+      "weakKeywords": [
+        "serving"
+      ]
+    },
+    "installation": {
+      "keywords": [
+        "set up",
+        "setup",
+        "setting up",
+        "installation",
+        "decoration",
+        "signage",
+        "marquee",
+        "tent"
+      ],
+      "weakKeywords": [
+        "preparation"
+      ]
+    },
+    "demontage": {
+      "keywords": [
+        "take down",
+        "takedown",
+        "taking down",
+        "tidy",
+        "tidying",
+        "cleaning",
+        "cleaner",
+        "clean up",
+        "washing up",
+        "dishes",
+        "bins",
+        "waste",
+        "recycling",
+        "litter"
+      ],
+      "weakKeywords": []
+    },
+    "securite": {
+      "keywords": [
+        "security",
+        "safety",
+        "steward",
+        "car park",
+        "traffic",
+        "access control"
+      ],
+      "weakKeywords": []
+    },
+    "secours": {
+      "keywords": [
+        "first aid",
+        "medical",
+        "nurse",
+        "emergency"
+      ],
+      "weakKeywords": []
+    },
+    "course": {
+      "keywords": [
+        "water station",
+        "refreshment point",
+        "marshal",
+        "bib",
+        "timing",
+        "timekeeper",
+        "finish",
+        "race",
+        "referee",
+        "podium",
+        "warm up"
+      ],
+      "weakKeywords": []
+    },
+    "animation": {
+      "keywords": [
+        "activity",
+        "activities",
+        "children",
+        "kids",
+        "face painting",
+        "workshop",
+        "game",
+        "bouncy castle",
+        "storytelling",
+        "santa"
+      ],
+      "weakKeywords": []
+    },
+    "vente": {
+      "keywords": [
+        "sale",
+        "sales",
+        "selling",
+        "shop",
+        "raffle",
+        "gift",
+        "jumble",
+        "flea market",
+        "market",
+        "souvenir",
+        "merchandise"
+      ],
+      "weakKeywords": [
+        "stall"
+      ]
+    },
+    "logistique": {
+      "keywords": [
+        "logistics",
+        "loading",
+        "unloading",
+        "delivery",
+        "deliveries",
+        "driver",
+        "driving",
+        "shuttle",
+        "van",
+        "truck",
+        "equipment",
+        "supplies",
+        "stocking",
+        "shelves"
+      ],
+      "weakKeywords": [
+        "runner"
+      ]
+    },
+    "image": {
+      "keywords": [
+        "photographer",
+        "sound",
+        "music",
+        "musician",
+        "light",
+        "lighting",
+        "stage manager",
+        "filming"
+      ],
+      "weakKeywords": []
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "created": {
+    "repeat": "{count, plural, one {{count} shift created} other {{count} shifts created}} for the repeating shift.",
+    "series": "{count, plural, one {{count} shift created} other {{count} shifts created}}."
+  },
+  "removeFailed": "It could not be deleted.",
+  "removed": "Shift deleted.",
+  "posteRemoved": "Role “{role}” deleted.",
+  "display": {
+    "title": "View of the shifts",
+    "timeline": "Timeline",
+    "list": "List"
+  },
+  "add": {
+    "series": "Create a series",
+    "repeat": "Repeat a shift",
+    "one": "+ Add a shift"
+  },
+  "none": "No shift. Click “+ Add a shift”, or “Create a series” for several shifts at once.",
+  "mouseHint": "With the mouse, drag along a role's row to add a shift, or drag the edges of a shift to change its times. With the keyboard, use “+ Add a shift” or open a shift to edit it.",
+  "table": {
+    "title": "List of shifts",
+    "when": "Date and time",
+    "poste": "Role",
+    "places": "Places",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "minimumAge": "minimum age {minAge}",
+  "stackable": "Can be combined with another shift",
+  "assignedOnly": "Assigned by the organisation",
+  "pendingEmail": "{count} waiting for email confirmation",
+  "free": "{count} {count, plural, one {free} other {free}}",
+  "edit": "Edit <span>the shift {name}</span>",
+  "remove": "Delete <span>the shift {name}</span>",
+  "title": "Shifts",
+  "toReview": "Continue: check and publish",
+  "noneYet": "No shift for now: publication will have to wait.",
+  "unpublished": "This was the last shift: the event is a draft again, its sign-up page can no longer be reached.",
+  "legend": {
+    "places": "On each shift, “2/4 signed up” counts the confirmed sign-ups out of the shift's places, followed by the places still free or “Full”; the minimum age, if there is one, comes first. The limit of shifts per person and reserved access are set on the role, in “{panel}”.",
+    "overlapsAllowed": "Overlaps are allowed for the whole event (event settings).",
+    "overlapsPerPoste": "Combining with another shift is also set on the role.",
+    "minimum": "A shift with a minimum number of people shows “below the minimum (2)” until it has it, with a dotted outline, then “minimum reached” until it is full."
+  },
+  "saved": {
+    "added": "Shift added: {name}, {day}, from {start} to {end}.",
+    "edited": "Shift changed: {name}, {day}, from {start} to {end}."
+  }
+}

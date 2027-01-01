@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { readSignupSwitch, setSignupClosed } from "@/lib/signup-switch"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /** The « Inscriptions fermées » switch (#810): super admin only, effective at once. */
 export async function GET() {

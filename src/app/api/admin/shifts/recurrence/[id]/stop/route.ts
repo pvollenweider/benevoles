@@ -4,7 +4,7 @@
 import { civilDateSchema } from "@/lib/civil-date-schema"
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -16,7 +16,7 @@ import { planStop } from "@/lib/shift-recurrence"
 import { stopSeriesWithRule } from "@/lib/registration-series-rule"
 import { loadRuleShifts, RULE_SHIFT_ORDER, RULE_SHIFT_SELECT, toRuleShifts } from "@/lib/shift-recurrence-data"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 const schema = z.object({
   from: civilDateSchema,
@@ -92,7 +92,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return { applied, silent, unpublished: count > 0, seriesStopped }
     })
   } catch (e) {
-    if (e instanceof RuleChangedError) return NextResponse.json({ error: RULE_CHANGED_ERROR, code: "rule_changed" }, { status: 409 })
+    if (e instanceof RuleChangedError) return NextResponse.json({ error: RULE_CHANGED_ERROR(), code: "rule_changed" }, { status: 409 })
     throw e
   }
   const { applied: done, silent, unpublished, seriesStopped } = outcome
@@ -147,7 +147,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
 }
 
-const RULE_CHANGED_ERROR = say("rota.newSignups")
+const RULE_CHANGED_ERROR = () => say("rota.newSignups")
 
 /** The rule's dates got people since the organiser's confirmation (#1787): nothing is changed. */
 class RuleChangedError extends Error {}

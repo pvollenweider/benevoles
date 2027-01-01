@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { normalizeEmail } from "@/lib/email-address"
@@ -13,7 +13,7 @@ import { recordLimitHit } from "@/lib/notifications/limit-hits"
 import { bumpPlatformCounter } from "@/lib/usage-stats"
 import { withResponseFloor } from "@/lib/response-floor"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 // The known and the unknown address answer in the same time (src/lib/response-floor.ts, SEC-008).
 export async function POST(req: Request) {

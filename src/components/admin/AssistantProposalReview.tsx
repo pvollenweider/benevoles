@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { semicolon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -186,7 +187,7 @@ export default function AssistantProposalReview({ eventId, eventTitle, proposalI
                     <td className="px-3 py-2">{c.capacity}</td>
                     <td className="px-3 py-2">{c.minimum}</td>
                     <td className="px-3 py-2 break-words">{c.sector}</td>
-                    <td className="px-3 py-2 break-words whitespace-pre-wrap">{c.options.length ? c.options.join(" ; ") : none}</td>
+                    <td className="px-3 py-2 break-words whitespace-pre-wrap">{c.options.length ? c.options.join(semicolon()) : none}</td>
                   </tr>
                 ))}
               </tbody>
@@ -229,7 +230,7 @@ export default function AssistantProposalReview({ eventId, eventTitle, proposalI
             {review.questions.map((q, i) => (
               <li key={i} className="rounded-xl border border-gray-200 bg-white p-4 text-sm">
                 <h4 className="font-medium text-gray-900 break-words whitespace-pre-wrap">{q.label}</h4>
-                <p className="mt-1 text-gray-800 break-words">{q.details.join(" ; ")}</p>
+                <p className="mt-1 text-gray-800 break-words">{q.details.join(semicolon())}</p>
               </li>
             ))}
           </ul>

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
@@ -14,7 +15,7 @@ import { compareCodeUnits } from "@/lib/sort-order"
 import { useRhythm } from "@/components/public/useRhythm"
 
 const fmtDay = (iso: string) =>
-  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 
 type Listed = { date: string; startTime: string; committed: number }
 

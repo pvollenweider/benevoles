@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE } from "@/i18n/locales"
 import { AUTO_APPROVAL_DAILY_CEILING, autoApprovalDayLabel, autoApprovalMaxDay, autoApprovalUntilProblem } from "./auto-approval"
 import operatorSignup from "../../messages/fr/operator/operator-signup.json"
 
-// The refusals of the automatic validation, in French until the server's answers carry a language (#1981).
+// The refusals of the automatic validation, in the reader's language.
 const say = createTranslator({ locale: DEFAULT_LOCALE, messages: { operatorSignup }, namespace: "operatorSignup" }) as unknown as ReturnType<typeof useTranslations<"operatorSignup">>
 
 /** Refusal of a new activation while the current UTC day's budget is already spent. */

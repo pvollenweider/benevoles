@@ -39,6 +39,6 @@ describe("a stored calendar day on a server west of UTC", () => {
 
   it("the event log labels a shift by its own day", () => {
     const source = fs.readFileSync(path.join(__dirname, "..", "event-log-read.ts"), "utf-8")
-    expect(source).toMatch(/const shiftDateFmt = \(d: Date\) => dateText\(d, "fr", \{ timeZone: "UTC"/)
+    expect(source).toMatch(/const shiftDateFmt = \(d: Date\) => dateText\(d, currentLocale\(\), \{ timeZone: "UTC"/)
   })
 })

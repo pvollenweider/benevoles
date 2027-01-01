@@ -59,7 +59,7 @@ describe("the other emails to volunteers in French", () => {
   it("say the same thing as the pages and the history not converted yet", () => {
     expect(only("org_personal_link 0").text).toContain(textsOf("orgPage")("link.scope", { organization: "Les Amis & Co" }))
     expect(only("absence_recorded 1").text).toContain(ORG_EMAIL_SCOPE_SENTENCE("Les Amis & Co"))
-    expect(only("replacement_call 0").subject.toLowerCase()).toBe(`fête & cie : ${REPLACEMENT_CALL_SUBJECT.toLowerCase()}`)
+    expect(only("replacement_call 0").subject.toLowerCase()).toBe(`fête & cie : ${REPLACEMENT_CALL_SUBJECT().toLowerCase()}`)
   })
   it("agree with the number of places and dates", () => {
     expect(only("replacement_call 0").text).toContain("Une place est libre :")

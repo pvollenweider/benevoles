@@ -1,0 +1,276 @@
+{
+  "current": "Schedules over the limits today",
+  "filledIn": "Filled in from the existing warning settings: {fields}. Check them and complete the others.",
+  "previewFailed": "The preview could not be worked out. Try again.",
+  "previewOver": "Preview: schedules that would go over these limits",
+  "previewNone": "Preview: no current schedule goes over these limits. Nothing is turned on yet.",
+  "previewOffline": "The connection failed: try again.",
+  "saved": "Limits saved.",
+  "turnedOn": "Protection turned on: any assignment that goes over these limits is now refused.",
+  "toChange": "Schedules to change first",
+  "saveFailed": "The limits could not be saved. Try again.",
+  "saveOffline": "The connection failed: nothing was saved. Try again.",
+  "turnOffFailed": "The protection could not be turned off. Try again.",
+  "turnedOff": "Protection turned off: the limits are kept, but nothing is refused because of them any more.",
+  "turnOffOffline": "The connection failed: nothing was done. Try again.",
+  "title": "Break and workload protection <span>beta</span>",
+  "state": {
+    "incomplete": "On, but incomplete",
+    "on": "On",
+    "off": "Off",
+    "incompleteMeans": ": no sign-up is accepted any more until all the limits are filled in.",
+    "onMeans": ": any assignment that goes over these limits is refused."
+  },
+  "toReview": "<link>{count} {count, plural, one {schedule to review} other {schedules to review}}</link>, listed under the limits.",
+  "intro": "You choose each limit. No value is imposed, and an empty field never means “no limit”: the protection is only turned on once everything is filled in. Times are read in the {timeZone} time zone.",
+  "reuse": {
+    "button": "Use the existing warning settings",
+    "hint": "Fills in 6 hours without a real break, a 30-minute break and 8 hours per day: these are the thresholds of the application's “Heavy workload” warnings, not legal limits or recommendations. Change them if needed."
+  },
+  "summary": "In short",
+  "previewing": "Working out the preview…",
+  "preview": "Preview",
+  "saving": "Saving…",
+  "save": "Save the limits",
+  "turnOn": "Turn on the protection",
+  "turnOff": "Turn off the protection",
+  "off": {
+    "question": "Turn off the break and workload protection?",
+    "what": "No sign-up, no adding and no swap will be refused because of these limits any more.",
+    "kept": "The limits stay saved: you can turn it on again.",
+    "logged": "The action is logged: you will find it in the event's log.",
+    "keep": "Keep the protection"
+  },
+  "fields": {
+    "examples": "Examples:",
+    "hours": "hours",
+    "minutes": "minutes"
+  },
+  "rule": {
+    "apply": "Apply this rule",
+    "skip": "Do not apply this rule"
+  },
+  "travel": {
+    "hint": "The time to go from one place of the event to another, from one stage to another for example.",
+    "places": "Choose the places in Shifts"
+  },
+  "meal": {
+    "hint": "Time to eat, in the periods you choose, for each person with a shift that touches a period.",
+    "add": "Add a period",
+    "max": "{max} periods at most.",
+    "everyDay": "Every day of the event",
+    "someDays": "Some days",
+    "newEvents": "For new events, the rule applies to every day.",
+    "window": "Period {number}",
+    "start": "Start <hidden>of period {number}</hidden>",
+    "end": "End <hidden>of period {number}</hidden>",
+    "remove": "Remove <hidden>period {number}</hidden>"
+  },
+  "benchmarks": {
+    "title": "Reference points and suggestions",
+    "hint": "The reference points come from employment law for employees, the meal break is a suggestion for events: none of this is binding for volunteers. Each button only fills in the fields mentioned, which you can change.",
+    "source": "Source: {source}"
+  },
+  "personal": {
+    "choosePerson": "Choose a person.",
+    "saveFailed": "The limits could not be saved. Try again.",
+    "saveOffline": "The connection failed: nothing was saved. Try again.",
+    "saved": "Limits for {name} saved.",
+    "removeFailed": "The limits could not be removed. Try again.",
+    "removedKeepingOwn": "Limits set for {name} removed. Those the person asked for stay.",
+    "removed": "Limits for {name} removed: those of the event apply.",
+    "title": "Personal limits",
+    "hint": "A stricter limit for one person, with no reason to give, never less strict than the event's. Leave empty to keep the event's limit. People can also ask for limits from their personal link: you cannot loosen them, the strictest one applies.",
+    "loading": "Loading…",
+    "none": "No personal limit for now.",
+    "byOrganisation": "Set by the organisation",
+    "byPerson": "Asked for by the person",
+    "edit": "Edit <span>the limits for {name}</span>",
+    "remove": "Remove <span>the limits set for {name}</span>",
+    "personNamed": "Person: <span>{name}</span>",
+    "person": "Person",
+    "choose": "Choose a person",
+    "saving": "Saving…",
+    "save": "Save the person's limits",
+    "cancel": "Cancel",
+    "add": "Add limits for a person",
+    "hours": "hours",
+    "minutes": "minutes",
+    "eventAtLeast": "Event: at least {duration}",
+    "eventAtMost": "Event: at most {duration}"
+  },
+  "previewCount": "Preview: {count} {count, plural, one {person would go over} other {people would go over}} these limits. Nothing is turned on yet.",
+  "minors": {
+    "eventMissing": "Event: fill in the event's limit first",
+    "eventAtLeast": "Event: at least {duration}",
+    "eventAtMost": "Event: at most {duration}"
+  },
+  "labels": {
+    "maxContinuousMinutes": "Longest time without a real break",
+    "minBreakMinutes": "Shortest length of a real break",
+    "maxDailyMinutes": "Longest time on shift per service day",
+    "maxEventMinutes": "Longest time on shift over the whole event",
+    "minRestMinutes": "Minimum rest between two service days",
+    "maxIdleGapMinutes": "Longest wait between two shifts of the same day",
+    "serviceDayStart": "Start of the service day",
+    "offDay": "Days without a shift",
+    "offDayMin": "Minimum days without a shift",
+    "offDayWindow": "Period, in service days in a row",
+    "meal": "Meal break",
+    "mealMinutes": "Length of the meal, in minutes",
+    "mealWindows": "Meal periods",
+    "mealDays": "Days concerned",
+    "travel": "Travel between two places",
+    "travelMinutes": "Margin between two places, in minutes",
+    "minors": "Under 18"
+  },
+  "stricter": {
+    "maxContinuousMinutes": "Longest time without a real break",
+    "minBreakMinutes": "Shortest length of a real break",
+    "maxDailyMinutes": "Longest time per service day",
+    "minRestMinutes": "Minimum rest between two service days",
+    "maxEventMinutes": "Longest time over the whole event",
+    "minors": "Under 18",
+    "personal": "Personal limit"
+  },
+  "help": {
+    "maxContinuousMinutes": "Shifts that follow each other without a real break, including a “standby” shift.",
+    "minBreakMinutes": "A shorter gap does not count as a break: the work goes on.",
+    "maxDailyMinutes": "All the shifts of a service day, all roles together.",
+    "maxEventMinutes": "All the person's shifts on the event.",
+    "minRestMinutes": "Between the last shift of a service day and the first of the next one.",
+    "maxIdleGapMinutes": "Time without a shift between two shifts of the same service day.",
+    "serviceDayStart": "The time at which a service day starts. A night shift before this time counts in the day before.",
+    "offDay": "A service day with any shift at all counts as worked, including a standby or night shift. Each full period of days in a row within the event's dates is checked.",
+    "meal": "When a shift touches a period, the person must have at least the length of the meal without a shift in it. A shift where a meal on the go is possible does not take this time away, but counts as work. A wait between two shifts that contains this meal can go over the longest wait by the length of the meal, once per period.",
+    "travel": "At least this margin between two shifts in different places of the event. Two shifts at the same time in two different places (on a role that can be combined, for example) are always refused; with 0, this is the only check. The place is chosen on each shift; travel for a shift without a place is not checked.",
+    "minors": "The age is the one on the day of each shift, from the date of birth. This event will ask for the date of birth at sign-up and when someone is added by hand. Each value is at least as strict as the event's.",
+    "notCovered": "Only covers the shifts of this event: those of other events are not known here."
+  },
+  "notes": {
+    "noPlaces": "This event has no place yet: create them in “Places of the shifts”, on the Shifts page.",
+    "withoutPlace": "{count, plural, one {{count} shift has no place: its travel is not checked.} other {{count} shifts have no place: their travel is not checked.}}",
+    "withoutBirthDate": "{count, plural, one {{count} person signed up has no date of birth: they are checked as an adult until it is known.} other {{count} people signed up have no date of birth: they are checked as adults until it is known.}}"
+  },
+  "benchmark": {
+    "daily": {
+      "text": "10 hours at most per service day.",
+      "source": "French Labour Code, maximum daily working time.",
+      "action": "Use 10 hours per service day"
+    },
+    "rest": {
+      "text": "At least 11 hours of rest between two service days.",
+      "source": "European Directive 2003/88/EC, French Labour Code, Swiss Labour Act.",
+      "action": "Use 11 hours of rest between two days"
+    },
+    "break": {
+      "text": "A break of at least 20 min before 6 hours of shifts in a row.",
+      "source": "Approximation of the French Labour Code (20 min from 6 hours of work in the day). The Swiss Labour Act provides for 15 min beyond 5 h 30, 30 min beyond 7 hours and 1 hour beyond 9 hours.",
+      "action": "Use a 20 min break before 6 hours in a row"
+    },
+    "offDay": {
+      "text": "1 day without a shift out of 7 service days in a row.",
+      "source": "Approximation of the weekly rest of European Directive 2003/88/EC (24 hours, plus the 11 hours of daily rest, per 7-day period).",
+      "action": "Use 1 day without a shift out of 7"
+    },
+    "meal": {
+      "text": "30 min for a meal between 11:30 and 14:00 and between 18:00 and 21:00, every day.",
+      "source": "Suggestion for events, not a rule of employment law.",
+      "action": "Use 30 min for a meal between 11:30 and 14:00 and between 18:00 and 21:00"
+    },
+    "travel": {
+      "text": "15 min between two shifts in different places.",
+      "source": "Suggestion for events, not a rule of employment law: the time to go from one stage to another.",
+      "action": "Use 15 min between two places"
+    },
+    "minors": {
+      "text": "Under 18 (France): 8 hours at most per service day, a break of at least 30 min before 4 h 30 in a row, 12 hours of rest between two days.",
+      "source": "French Labour Code for workers under 18: 8 hours per day, a 30 min break from 4 h 30 of continuous work, 12 hours of rest (14 hours under 16).",
+      "action": "Use the reference points for under-18s"
+    }
+  },
+  "filled": {
+    "all": "Filled in: {fields}. The other fields have not changed.",
+    "limit": "{field} {duration}",
+    "offDay": "days without a shift: rule applied, {days, plural, one {# day} other {# days}} out of {window} service days",
+    "minors": "under 18: rule applied, {daily} per day, a break of {breakTime} before {continuous} in a row, {rest} of rest",
+    "travel": "travel between two places: rule applied, margin of {duration}",
+    "meal": "meal break: rule applied, {duration} between {windows}, {days, select, all {every day} other {some days}}",
+    "window": "{from} and {to}",
+    "thenWindow": ", then between "
+  },
+  "summaryLines": {
+    "serviceDay": "A service day starts at {hour}.",
+    "continuous": "Nobody does more than {duration} of shifts in a row without a break of at least {breakTime}.",
+    "totals": "At most {daily} of shifts per service day, and {event} over the whole event.",
+    "noRest": "No minimum rest between two service days.",
+    "rest": "At least {duration} of rest between the last shift of a service day and the first of the next one.",
+    "noIdle": "No wait between two shifts of the same service day: they must follow each other.",
+    "idle": "At most {duration} of waiting between two shifts of the same service day.",
+    "noOffDay": "No day without a shift required.",
+    "offDay": "At least {count} {count, plural, one {day} other {days}} without a shift in any period of {window} service days in a row.",
+    "noMeal": "No meal break required.",
+    "window": "from {from} to {to}",
+    "mealEveryDay": "At least {duration} for a meal without a shift in each period that a shift touches ({windows}), every day; a shift where a meal on the go is possible does not take this time away.",
+    "mealSomeDays": "At least {duration} for a meal without a shift in each period that a shift touches ({windows}), {count} {count, plural, one {chosen day} other {chosen days}}; a shift where a meal on the go is possible does not take this time away.",
+    "noTravel": "No travel margin required between two places.",
+    "travelZero": "Never two shifts at the same time in two different places, with no margin required between them; travel for a shift without a place is not checked.",
+    "travel": "At least {duration} between two shifts in different places, and never two places at once; travel for a shift without a place is not checked.",
+    "noMinors": "No particular limit for under-18s.",
+    "minors": "Under 18: at most {daily} per service day, a break of at least {breakTime} before {continuous} of shifts in a row, and {rest} of rest between two days.",
+    "standby": "A “standby” shift counts as work, never as a break.",
+    "refused": "Any sign-up, adding, swap or change of time that would go over these limits is refused, for volunteers and organisers alike."
+  },
+  "example": {
+    "tooLong": "According to the event's dates when the page was loaded, it has {days} service {days, plural, one {day} other {days}} ({days, plural, =1 {{from}} other {from {from} to {until}}}): a period of {period} days never fits in it, the rule would check nothing. Choose {days} days or fewer to require days without a shift.",
+    "checked": "According to the event's dates when the page was loaded, it has {days} service {days, plural, one {day} other {days}} ({days, plural, =1 {{from}} other {from {from} to {until}}}): each period of {period} days in a row is checked.",
+    "day": "A service day runs from {hour} to {hour} the next day.",
+    "midnight": "A shift that starts at 01:00 counts in the day that starts at midnight, not in the day before.",
+    "night": "A shift that starts at {night} counts in the service day before: the wait since an evening shift is a wait, not a rest.",
+    "rest": "Between a shift that ends before {hour} and a shift that starts at {hour} or later, the rest between two days is what counts."
+  },
+  "personalLine": {
+    "atLeast": "{field}: at least {duration}",
+    "atMost": "{field}: at most {duration}"
+  },
+  "problems": {
+    "unknown": "{label}: unknown setting.",
+    "noValue": "{label}: without the rule, no value is expected.",
+    "choose": "{label}: choose whether or not to apply this rule.",
+    "chooseYourself": "{label}: choose whether or not to apply this rule. Nothing is chosen for you.",
+    "empty": "{label}: to fill in. An empty value does not mean “no limit”.",
+    "dayCount": "{label}: a whole number from {min} to {max} days.",
+    "atLeastOne": "{label}: a whole number, at least 1.",
+    "offDayTooMany": "The number of days without a shift must be smaller than the period: otherwise nobody could have a shift.",
+    "missing": "{label}: to fill in.",
+    "minuteCount": "{label}: a whole number from {min} to {max} minutes.",
+    "oneWindow": "{label}: enter at least one period.",
+    "maxWindows": "{label}: {max} periods at most.",
+    "windowTimes": "Period {number}: enter its start and end (for example 11:30 and 14:00).",
+    "windowOrder": "Period {number}: it cannot cross the start of the service day ({start}) or end before it starts.",
+    "windowTooShort": "Period {number}: it must last at least as long as the meal.",
+    "windowsOverlap": "Period {number} overlaps period {other}.",
+    "mealDaysChoose": "{label}: choose every day or some days.",
+    "mealDaysTick": "{label}: tick at least one day.",
+    "margin": "{label}: enter a margin of {min} to {max} minutes.",
+    "minorsOrder": "{label} — the time without a real break cannot be longer than the time per day.",
+    "noHour": "{label}: to fill in. No time is chosen for you.",
+    "hour": "{label}: enter a time (for example 08:00).",
+    "wholeMinutes": "{label}: enter a whole number of minutes.",
+    "between": "{label}: between {min} and {max}.",
+    "digits": "{label}: enter hours and minutes in digits (minutes from 0 to 59).",
+    "dailyUnderContinuous": "The longest time without a real break cannot be longer than the longest time per service day.",
+    "eventUnderDaily": "The longest time over the whole event cannot be shorter than the longest time per service day.",
+    "version": "Unknown version of the settings.",
+    "timeZone": "Unknown time zone.",
+    "unknownKey": "Setting unknown in this version.",
+    "mealDayOutside": "Meal break: a ticked day is not within the event's dates.",
+    "mealEveryDay": "Meal break: for new events, the rule applies to every day.",
+    "stricterMissing": "{who} — {label}: to fill in.",
+    "stricterRange": "{who} — {label}: between {min} and {max}.",
+    "stricterLooser": "{who} — {label}: never less strict than the event's limit ({limit}).",
+    "personalUnknown": "Unknown limit.",
+    "personalNone": "Enter at least one limit, stricter than the event's.",
+    "personalOrder": "Personal limit — the time without a real break cannot be longer than the time per day."
+  }
+}

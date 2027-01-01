@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // AdminUser isn't tenant-scoped: every read and write below is filtered by organizationId.
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { prisma } from "./prisma"
 import { isOwnerRole, leavesNoOwner, ORG_ACCOUNT_ROLE_WHERE, ORG_TEAM_ROLE_WHERE, OWNER_ROLE, type OrgRole } from "./permissions"
 
-const say = frenchAnswers("settingsAnswers")
+const say = serverTexts("settingsAnswers")
 
 /**
  * Changes to an organisation's team that can take away an owner (#469): a level change and a
@@ -22,7 +22,7 @@ export type RoleChangeResult = { ok: true; from: string; changed: boolean } | Te
 export type RemovalResult = { ok: true } | TeamChangeRefusal
 
 export const ADMIN_NOT_FOUND = "Admin introuvable."
-export const CANNOT_REMOVE_SELF = say("removeSelf")
+export const CANNOT_REMOVE_SELF = () => say("removeSelf")
 export const LAST_ACTIVE_ADMIN = "Impossible de retirer le dernier organisateur actif."
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,7 +71,7 @@ export async function removeOrgAdmin(
     // Same: the team's removal never deletes a front-desk account (#1142) or a super admin account.
     const target = await tx.adminUser.findFirst({ where: { id, organizationId, ...ORG_TEAM_ROLE_WHERE }, select: { id: true, email: true, role: true, isActive: true } })
     if (!target) return { ok: false, status: 404, error: ADMIN_NOT_FOUND }
-    if (actorEmail && target.email === actorEmail) return { ok: false, status: 400, error: CANNOT_REMOVE_SELF }
+    if (actorEmail && target.email === actorEmail) return { ok: false, status: 400, error: CANNOT_REMOVE_SELF() }
     if (target.isActive && (await tx.adminUser.count({ where: { organizationId, isActive: true, ...ORG_ACCOUNT_ROLE_WHERE } })) <= 1) {
       return { ok: false, status: 400, error: LAST_ACTIVE_ADMIN }
     }

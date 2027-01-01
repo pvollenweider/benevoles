@@ -1,0 +1,18 @@
+{
+  "lead": {
+    "add": "Cannot be added: with {count, plural, one {this shift} other {these shifts}}, the schedule of {name} would no longer respect this event's break and workload limits.",
+    "accept": "Cannot be accepted: the schedule of {name} would no longer respect this event's break and workload limits.",
+    "restore": "Cannot be restored: the schedule of {name} would no longer respect this event's break and workload limits."
+  },
+  "edit": "Cannot be changed: {cause, select, change {with this change} place {with this place} shiftMeal {without a meal on the go on this shift} roleMeal {without a meal on the go on the shifts of this role} other {with these times}}, the schedule of {count, plural, =1 {{name}} other {{count} people}} would no longer respect this event's break and workload limits. Nothing was changed. {first}",
+  "line": "{name}: {problem}",
+  "dates": "Dates not saved: with these dates, the schedule of {count, plural, =1 {{name}} other {{count} people}} would no longer respect this event's rule on days without a shift. The previous dates are kept. Change these schedules or the rule (Break and workload protection), then save again.",
+  "policy": "These limits are not respected today by the schedule of {count, plural, =1 {{name}} other {{count} people}}. Change these schedules or the limits, then save again: nothing was turned on or changed.",
+  "notOffered": "The break and workload protection is not offered for this organisation.",
+  "notAdoptable": "The break and workload protection cannot be turned on for this organisation.",
+  "personal": {
+    "needsProtection": "Personal limits require the break and workload protection to be turned on for this event.",
+    "notFound": "Person not found on this event.",
+    "broken": "These limits are not respected by the current schedule: nothing was saved. Shifts have to be removed or moved first."
+  }
+}

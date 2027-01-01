@@ -19,15 +19,7 @@ export const RECURRENCE_MAX_DAYS = 800
 
 /** ISO weekday: 1 = Monday … 7 = Sunday. */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
-export const WEEKDAYS: { value: Weekday; label: string; short: string }[] = [
-  { value: 1, label: "lundi", short: "lun." },
-  { value: 2, label: "mardi", short: "mar." },
-  { value: 3, label: "mercredi", short: "mer." },
-  { value: 4, label: "jeudi", short: "jeu." },
-  { value: 5, label: "vendredi", short: "ven." },
-  { value: 6, label: "samedi", short: "sam." },
-  { value: 7, label: "dimanche", short: "dim." },
-]
+export const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7]
 
 /**
  * Public holidays left out: none, France (national), or Switzerland (the days most cantons
@@ -41,14 +33,8 @@ export const HOLIDAY_CALENDARS: HolidayCalendar[] = ["none", "FR", "CH"]
  * is not offered: it exists in some months only, and « last » covers those.
  */
 export type MonthWeek = 1 | 2 | 3 | 4 | -1
-export const MONTH_WEEKS: { value: MonthWeek; label: string }[] = [
-  { value: 1, label: "1er" },
-  { value: 2, label: "2e" },
-  { value: 3, label: "3e" },
-  { value: 4, label: "4e" },
-  { value: -1, label: "dernier" },
-]
-const MONTH_WEEK_VALUES = new Set<number>(MONTH_WEEKS.map((m) => m.value))
+export const MONTH_WEEKS: MonthWeek[] = [1, 2, 3, 4, -1]
+const MONTH_WEEK_VALUES = new Set<number>(MONTH_WEEKS)
 
 export type RecurrenceInput = {
   /** First and last day of the rule, "YYYY-MM-DD", both included. */
@@ -240,26 +226,6 @@ export function recurrenceIssue(input: RecurrenceInput, eventPeriod?: { start: s
 
 export function recurrenceProblem(input: RecurrenceInput, eventPeriod?: { start: string; end: string }): ShiftProblem | null {
   return recurrenceIssue(input, eventPeriod)?.problem ?? null
-}
-
-/** « chaque mercredi », « un samedi sur deux », « chaque mardi et jeudi » for the preview. */
-export function describeWeekdays(weekdays: Weekday[], everyWeeks: 1 | 2, monthWeeks?: readonly MonthWeek[]): string {
-  const names = WEEKDAYS.filter((w) => weekdays.includes(w.value)).map((w) => w.label)
-  if (names.length === 0) return ""
-  const list = joinFr(names)
-  if (monthWeeks && monthWeeks.length > 0) return `le ${describeMonthWeeks(monthWeeks)} ${list} du mois`
-  return everyWeeks === 2 ? `un ${list} sur deux` : `chaque ${list}`
-}
-
-/** « a », « a et b », « a, b et c ». */
-function joinFr(items: string[]): string {
-  return items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}`
-}
-
-/** « 1er », « 1er et 3e », « 2e et dernier »: positions in calendar order, « dernier » last. */
-export function describeMonthWeeks(monthWeeks: readonly MonthWeek[]): string {
-  const ordered = MONTH_WEEKS.filter((m) => monthWeeks.includes(m.value)).map((m) => m.label)
-  return ordered.length === 1 ? ordered[0] : `${ordered.slice(0, -1).join(", le ")} et le ${ordered[ordered.length - 1]}`
 }
 
 /** Suggested holiday calendar from the organisation's time zone. */

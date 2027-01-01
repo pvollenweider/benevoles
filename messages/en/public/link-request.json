@@ -1,0 +1,28 @@
+{
+  "intro": "If there is a sign-up with this address, we will email you your personal link to all your sign-ups with this association.",
+  "steps": {
+    "cut": "Your email app may have cut the link: open it from the email instead of copying it.",
+    "cancelled": "If all your sign-ups for this event were cancelled, the link no longer leads anywhere.",
+    "new": "You can get a new link: enter the email address you signed up with in the form below."
+  },
+  "email": {
+    "label": "Email address you signed up with",
+    "missing": "Enter the email address you signed up with.",
+    "incomplete": "Enter a complete email address."
+  },
+  "submit": {
+    "invalid": "Get a new link",
+    "lost": "Email me my link",
+    "sending": "Sending…"
+  },
+  "sent": "Request received. If there is a sign-up with this address, you will get an email with your personal link to all your sign-ups with this association. Nothing yet? Look in your spam folder. The last link you got still works. After several requests, wait an hour before asking again.",
+  "failed": "Your request did not go through. Please try again later.",
+  "offline": "No connection. Check your network and try again.",
+  "notWorking": {
+    "title": "This link does not work",
+    "invalid": "This link is not valid or has already been cancelled.",
+    "guide": "Learn more <hidden>about your personal link (opens in a new tab)</hidden>",
+    "home": "Back to the home page",
+    "loadFailed": "Something went wrong. Please try again."
+  }
+}

@@ -3,7 +3,7 @@
 
 import { after, NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, tooManyRequestsResponse } from "@/lib/api-error"
 import { proposalAccess } from "@/lib/proposal-access"
@@ -11,7 +11,7 @@ import { proposalConfigSchema } from "@/lib/proposal-config"
 import { drainProposalRuns, latestConfiguration, launchProposal, listRuns } from "@/lib/proposal-runs-server"
 import { rateLimit } from "@/lib/rate-limit"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /** One per click (« Générer une proposition » or « Proposer une autre répartition »): a retry returns the same run. */
 const idempotencyKey = z.string().min(8).max(100)

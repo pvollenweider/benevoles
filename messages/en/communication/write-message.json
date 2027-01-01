@@ -1,0 +1,149 @@
+{
+  "audience": {
+    "choose": "Choose the recipients.",
+    "noteGone": "The role “{poste}” has no shift left: choose the recipients.",
+    "title": "Recipients",
+    "all": "All the volunteers signed up",
+    "sector": "The volunteers of a sector",
+    "poste": "The volunteers of a role",
+    "shift": "The volunteers of a shift",
+    "waitlist": "The people on the waiting list",
+    "invited": "The people invited without a confirmed shift",
+    "noShift": "(no shift)",
+    "sectorField": "Sector",
+    "posteField": "Role",
+    "shiftField": "Shift",
+    "chooseFirst": "Choose the recipients first.",
+    "nobody": "Nobody to write to in this selection.",
+    "counting": "Counting…",
+    "recount": "Count the recipients again",
+    "declinedPart": " ({count} {count, plural, one {person who is not available is not included} other {people who are not available are not included}})",
+    "waitingPart": ", including {count} on the waiting list",
+    "today": "{count} {count, plural, one {person} other {people}} today{waiting}; the number is worked out again when the message is sent.",
+    "willReceive": "{count} {count, plural, one {person will receive} other {people will receive}} this message{waiting}.",
+    "declined": " {count} {count, plural, one {person said they are not available and receives nothing} other {people said they are not available and receive nothing}}.",
+    "countFailed": "The number of recipients could not be worked out.",
+    "countRefused": "The number of recipients could not be worked out: {reason}",
+    "countNoAnswer": "The number of recipients could not be worked out: the server did not answer. Check your connection.",
+    "draftGone": {
+      "shift": "The shift chosen by the assistant no longer exists in this event: choose who to write to.",
+      "role": "The role chosen by the assistant no longer exists in this event: choose who to write to.",
+      "sector": "The sector chosen by the assistant no longer exists in this event: choose who to write to.",
+      "unreadable": "The recipients of this draft cannot be read: choose who to write to."
+    }
+  },
+  "templates": {
+    "none": "No template matches.",
+    "count": "{count} {count, plural, one {template} other {templates}} in the list.",
+    "goneFromList": "The chosen template is no longer in the filtered list. ",
+    "search": "Search for a template",
+    "searchHint": "Name, subject or category.",
+    "label": "Template",
+    "start": "Start from a template",
+    "choose": "Choose a template…",
+    "use": "Use this template",
+    "restored": "Previous subject and message restored.",
+    "restore": "Restore the previous text",
+    "applied": "Template “{name}” applied: subject and message replaced, you can change them before sending.",
+    "appliedToComplete": "Template “{name}” applied: subject and message replaced, you can change them before sending. Replace the [to fill in] marks before sending.",
+    "replaces": "Replaces the current subject and message; you can change them afterwards.",
+    "replacesSearch": "The search filters the list. Replaces the current subject and message; you can change them afterwards."
+  },
+  "errors": {
+    "preview": "The preview could not be made.",
+    "schedule": "The message could not be scheduled.",
+    "send": "The message could not be sent.",
+    "previewNoAnswer": "The server did not answer. Check your connection and try again.",
+    "sendNoAnswer": "The server did not answer: we cannot tell whether the message was sent. Look at “Messages sent” before trying again, so as not to send it twice."
+  },
+  "scheduled": {
+    "title": "Message scheduled for {date}",
+    "detail": "Recipients: {audience}, {count} {count, plural, one {person} other {people}} today. They are worked out again when the message is sent, within {minutes} minutes of the chosen time. You can cancel it until then in <link>Scheduled messages</link>, further down this page."
+  },
+  "again": "Write another message",
+  "sent": {
+    "title": "Message sent to {count} {count, plural, one {person} other {people}}",
+    "detail": "Recipients: {audience}. It leaves within a minute; an email that fails is sent again automatically.",
+    "declined": "{count, plural, one {{count} person who is not available} other {{count} people who are not available}} received nothing.",
+    "push": "Notification sent to {count} {count, plural, one {device} other {devices}}. The result is shown in the messages sent.",
+    "noPush": "No notification sent: none of these recipients has turned on notifications."
+  },
+  "draft": {
+    "assistant": "Draft prepared by {name}: review the subject, the message and the recipients before sending. Nothing has been sent.",
+    "noteGone": "This note no longer exists: there is nothing to reuse. Nothing has been sent.",
+    "note": "Your note to the role “{poste}” is copied below: review the subject, the message and the recipients before sending. Nothing has been sent.",
+    "close": "Close the draft",
+    "restart": "Start again from an empty message"
+  },
+  "required": "Fields marked with an asterisk (*) are required.",
+  "subject": {
+    "label": "Subject",
+    "hint": "The title of the event is added after the subject. {count}/{max} characters."
+  },
+  "body": {
+    "label": "Message",
+    "hint": "Plain text, line breaks are kept. {count}/{max} characters. Possible variables: {variables}. Replace any [to fill in] mark before sending."
+  },
+  "push": {
+    "label": "Also send a notification (phone or computer)",
+    "part": "; a notification also goes to {count} {count, plural, one {device} other {devices}}",
+    "partNone": "; no notification (no recipient has turned them on)",
+    "hint": "For urgent information. Only volunteers who have turned on notifications receive it; the email goes to everyone. The notification shows the subject and the first line of the message.{devices}",
+    "devices": " These recipients have {count} {count, plural, one {device} other {devices}} subscribed to notifications.",
+    "noDevice": " None of these recipients has turned on notifications."
+  },
+  "when": {
+    "question": "When should it be sent?",
+    "now": "Now",
+    "date": "Sending date",
+    "time": "Sending time ({zone})",
+    "hint": "The message leaves within {minutes} minutes of that time. The recipients are worked out when it is sent: someone who signs up by then receives it too, someone who cancels does not. You can cancel it until then.",
+    "later": "Schedule it"
+  },
+  "fix": {
+    "missing": "Required fields missing: {fields}.",
+    "toCorrect": "To correct: {fields}.",
+    "audience": "recipients",
+    "subject": "subject",
+    "message": "message",
+    "date": "sending date",
+    "time": "sending time"
+  },
+  "preview": {
+    "openSchedule": "Preview and schedule",
+    "openSend": "Preview and send",
+    "title": "Preview of the email",
+    "first": "As the first person on the list will receive it; each person sees their own shifts.",
+    "subject": "Subject:",
+    "content": "Content of the email",
+    "schedule": "Schedule the email for <strong>{date}</strong>, to <strong>{count} {count, plural, one {person} other {people}}</strong> ({audience}, current number, worked out again when it is sent){declined}{push}?",
+    "send": "Send the email to <strong>{count} {count, plural, one {person} other {people}}</strong> ({audience}){declined}{push}?",
+    "back": "Back to the message",
+    "scheduleButton": "Schedule for {count} {count, plural, one {person} other {people}}",
+    "sendButton": "Send to {count} {count, plural, one {person} other {people}}"
+  },
+  "stillPossible": "{warning} You can still send it.",
+  "confirm": {
+    "title": "Confirm the schedule",
+    "schedule": "“{subject}” will be sent on <strong>{date}</strong> to <strong>{count} {count, plural, one {person} other {people}}</strong> ({audience}, current number, worked out again when it is sent){declined}{push}. You can cancel it until then in “Scheduled messages”, further down this page.",
+    "send": "“{subject}” will be sent to <strong>{count} {count, plural, one {person} other {people}}</strong> ({audience}){declined}{push}. This cannot be cancelled.",
+    "scheduling": "Scheduling…",
+    "sendTitle": "Confirm sending"
+  },
+  "cancel": "Cancel",
+  "sending": "Sending…",
+  "page": {
+    "title": "Messages",
+    "write": "Write to volunteers",
+    "templates": "Messages you send often can become templates, to choose in “Start from a template”: <link>manage the message templates</link>.",
+    "invited": "To send the invitation link again to members invited without a confirmed shift, use “Remind the … without a shift” in <link>the invitations</link>.",
+    "reminders": "Reminders",
+    "intro": "One email, to the people who need it: everyone signed up, a role, a shift, the waiting list, or the members invited who do not have a confirmed shift yet (they receive their invitation link). Each person receives it once, with the shifts concerned and the link to their sign-ups.",
+    "introSectors": "One email, to the people who need it: everyone signed up, a sector, a role, a shift, the waiting list, or the members invited who do not have a confirmed shift yet (they receive their invitation link). Each person receives it once, with the shifts concerned and the link to their sign-ups."
+  },
+  "addressesToVerify": "{count} {count, plural, one {recipient has an address to check (an earlier message to them was permanently refused)} other {recipients have an address to check (an earlier message to them was permanently refused)}}.",
+  "noteSubject": {
+    "poste": "Information for the role “{role}”",
+    "team": "Information for the team"
+  }
+}

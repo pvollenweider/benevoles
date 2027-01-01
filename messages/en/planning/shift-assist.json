@@ -1,0 +1,70 @@
+{
+  "title": "Assign by availability",
+  "intro": "Choose a shift: each person appears with the availability they gave, the hours already planned and the workload limits. You decide who to add; nobody is added without your click.",
+  "wholePlanning": "To prepare the whole schedule before publishing it at once: <link>Draft assignments</link>",
+  "collectionStopped": "Collection is stopped: the answers already given are still used here.",
+  "noShift": "No shift for now. <link>Create shifts</link>",
+  "shift": {
+    "field": "Shift",
+    "choose": "Choose a shift…",
+    "show": "Show",
+    "line": "{day}, from {start} to {end}. {occupied, plural, one {{occupied} place taken} other {{occupied} places taken}} out of {capacity}.",
+    "lineNextDay": "{day}, from {start} to {end} the next day. {occupied, plural, one {{occupied} place taken} other {{occupied} places taken}} out of {capacity}.",
+    "option": "{name}, {start} to {end}, {occupied} out of {capacity} {capacity, plural, one {place} other {places}}",
+    "optionNextDay": "{name}, {start} to {end} the next day, {occupied} out of {capacity} {capacity, plural, one {place} other {places}}"
+  },
+  "protection": {
+    "on": "This event protects breaks and workload: a person whose limits prevent adding them has no button.",
+    "incomplete": "The break and workload protection is incomplete: no sign-up is accepted any more."
+  },
+  "scope": {
+    "seeEvent": "See only the people asked or already planned",
+    "seeAll": "See all active members",
+    "all": "All the active members of the organisation{already, plural, =0 {} one {; {already} already on this shift, not listed} other {; {already} already on this shift, not listed}}.",
+    "event": "The people asked for their availability or already planned on the event{already, plural, =0 {} one {; {already} already on this shift, not listed} other {; {already} already on this shift, not listed}}."
+  },
+  "back": "Back to availability",
+  "sort": {
+    "byNameDone": "Sorted by name in each group.",
+    "spreadDone": "Sorted to spread the workload in each group.",
+    "title": "Sort in each group",
+    "spread": "To spread the workload",
+    "byName": "By name"
+  },
+  "shown": {
+    "all": "{count, plural, =0 {Nobody shown} one {{count} person shown} other {{count} people shown}}.",
+    "free": "{count, plural, =0 {Nobody shown} one {{count} person shown, available for the whole shift} other {{count} people shown, available for the whole shift}}."
+  },
+  "running": "Someone is being added: wait for the answer.",
+  "registerFailed": "The sign-up did not go through.",
+  "registered": "{name} is now signed up for {shift}.",
+  "draftFailed": "The draft was not added.",
+  "fullOnly": "Available for the whole shift only",
+  "peopleTitle": "People to assign ({count})",
+  "hint": "“Add as a draft” prepares the assignment without taking a place or sending anything, until publication. “Sign up now” signs the person up straight away: they receive an email if they have an address.",
+  "nobody": "Nobody to suggest for this shift.",
+  "nobodyFree": "Nobody is available for the whole shift: untick “Available for the whole shift only” to see everyone.",
+  "logged": "Adding someone is logged, with the confirmation.",
+  "backToBack": "Follows on without a break from {shifts}.",
+  "overlaps": "Overlaps {shifts}.",
+  "impossible": "Cannot be added:",
+  "limits": {
+    "title": "If you add them, this person will have:",
+    "stillPossible": "They can still be added."
+  },
+  "alreadyDrafted": "A draft already exists for this shift: publish it or remove it in <link>Draft assignments</link>.",
+  "hoursSameDay": {
+    "day": "{hours}, including {duration} on {day}.",
+    "service": "{hours}, including {duration} on the service day of {day}."
+  },
+  "addDraft": "Add as a draft <span>: {name}</span>",
+  "addingDraft": "Adding… <span>: {name}</span>",
+  "registerNow": "Sign up now <span>: {name}</span>",
+  "registering": "Signing up… <span>: {name}</span>",
+  "ack": {
+    "absence": "Tick this box to add {name} even though they said they are away: nothing has been done yet.",
+    "absenceChanged": "Their absence has changed in the meantime: read it again, then tick again. Tick this box to add {name} even though they said they are away: nothing has been done yet.",
+    "outside": "Tick this box to add {name} despite their availability: nothing has been done yet.",
+    "outsideChanged": "Their availability or the times have changed in the meantime: read them again, then tick again. Tick this box to add {name} despite their availability: nothing has been done yet."
+  }
+}

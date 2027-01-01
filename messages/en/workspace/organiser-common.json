@@ -1,0 +1,53 @@
+{
+  "close": "Close",
+  "docMore": "Find out more <span>about {about} (opens in a new tab)</span>",
+  "confirm": {
+    "mismatch": "The text entered does not match “{expected}”. Nothing was done.",
+    "warning": "<strong>Warning:</strong> {warning}",
+    "cancel": "Cancel",
+    "busy": "Working…",
+    "retryNamed": "{action}: try again",
+    "retry": "Try again",
+    "running": "Action in progress…"
+  },
+  "leader": {
+    "designated": {
+      "poste": "{name} is now in charge of “{role}”, invitation sent by email.",
+      "sector": "{name} is now the leader of the “{role}” sector, invitation sent by email."
+    },
+    "removed": {
+      "poste": "{name} is no longer in charge of “{role}”.",
+      "sector": "{name} is no longer the leader of the “{role}” sector."
+    }
+  },
+  "tableScroll": "The table is wider than the screen: scroll it sideways to see all the columns (with a keyboard, select it, then use the left and right arrows).",
+  "outsideVolunteering": "Not volunteering",
+  "periods": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening"
+  },
+  "addressStatus": {
+    "to_verify": "Address to check ({date}): the mailbox does not exist or the server refused the address.",
+    "temporary_incident": "Temporary problem ({date}): another try is planned."
+  },
+  "hourRate": "{amount} per hour",
+  "colours": {
+    "blue": "Blue",
+    "amber": "Amber",
+    "pink": "Pink",
+    "violet": "Violet",
+    "red": "Red",
+    "orange": "Orange",
+    "stone": "Grey",
+    "teal": "Teal",
+    "indigo": "Indigo",
+    "cyan": "Cyan",
+    "lime": "Lime",
+    "rose": "Coral",
+    "fuchsia": "Fuchsia",
+    "sky": "Sky blue",
+    "emerald": "Emerald",
+    "yellow": "Yellow"
+  }
+}

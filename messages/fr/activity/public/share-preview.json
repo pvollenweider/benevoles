@@ -4,5 +4,6 @@
   "places": "{count, plural, one {{count} place disponible} other {{count} places disponibles}}",
   "eventLead": "{event}, {dates}, avec {organisation}.",
   "dates": "Rendez-vous {dates}.",
-  "orgDescription": "{organisation} : choisissez vos activités et inscrivez-vous en ligne, sans créer de compte."
+  "orgDescription": "{organisation} : choisissez vos activités et inscrivez-vous en ligne, sans créer de compte.",
+  "seeShifts": "Voir les séances"
 }

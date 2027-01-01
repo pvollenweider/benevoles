@@ -1,0 +1,26 @@
+{
+  "title": "Who is signed up",
+  "none": "No confirmed shift for now.",
+  "nobody": "Nobody else for now.",
+  "othersAfterNames": "and {word, select, membre {{count, plural, =1 {# other member} other {# other members}}} other {{count, plural, =1 {# other volunteer} other {# other volunteers}}}}",
+  "othersAlone": "{word, select, membre {{count, plural, =1 {# other member} other {# other members}}} other {{count, plural, =1 {# other volunteer} other {# other volunteers}}}}, no name shown",
+  "spokenName": "{name}, initial {initial}",
+  "seeOthers": "See who is signed up for the other shifts",
+  "pending": "Your name is not shown for now. Make your choice, then save.",
+  "widen": "Invited members can't see it yet.",
+  "widenAction": "Show it to them too",
+  "save": "Save",
+  "saving": "Saving…",
+  "unchanged": "That is already your choice.",
+  "done": {
+    "show": "Saved: others can see your name.",
+    "hide": "Saved: others can no longer see your name.",
+    "widen": "Saved: invited members can see your name too."
+  },
+  "error": {
+    "choice": "Choose how others see you.",
+    "closed": "Names are not shown for this event.",
+    "minor": "The names of people under 18 are never shown.",
+    "failed": "Your choice could not be saved. Check your connection, then try again."
+  }
+}

@@ -27,7 +27,7 @@ export type PushState =
   | "unavailable"
   | "install-needed"
 
-/** The texts of the button, in the catalogue: the personal page, not converted yet, reads them in French (#648). */
+/** The texts of the button, from the catalogue. */
 export type PushTexts = typeof french
 
 /** Initial state, decided synchronously from what the browser offers. */

@@ -1,0 +1,49 @@
+{
+  "tab": "I can't come",
+  "intro": "Can't come for this shift? Confirm it to let {organization} know. Your answer is only about this shift, so that nobody offers it to you again by mistake.",
+  "submit": "Confirm that I can't come",
+  "submitting": "Sending…",
+  "done": "Got it. You said you can't take this shift. {organization} will see your answer, for this shift only. If you change your mind, you can sign up with your link: taking the shift will remove your answer.",
+  "views": {
+    "invalid": {
+      "title": "This link no longer works",
+      "text": "Check the address of the link you got by email, or reply to that email to ask for a new one."
+    },
+    "deleted": {
+      "title": "Shift not found",
+      "text": "This shift no longer exists: the schedule may have changed."
+    },
+    "cancelled": {
+      "title": "Shift cancelled",
+      "text": "This shift was cancelled. You have nothing to confirm."
+    },
+    "full": {
+      "title": "Shift full",
+      "text": "This shift is already full. You have nothing to confirm."
+    },
+    "past": {
+      "title": "Shift over",
+      "text": "This shift is over. You have nothing to confirm."
+    },
+    "registered": {
+      "title": "You already have this shift",
+      "text": "You are already signed up for this shift. Nothing to answer: it is already yours."
+    },
+    "declined": {
+      "title": "We already know",
+      "text": "You said on {declinedOn} that you can't take this shift. {organization} sees your answer, for this shift only."
+    }
+  },
+  "errors": {
+    "network": "Your answer could not be sent. Please try again.",
+    "rate_limited": "Too many attempts.",
+    "link_gone": "This link no longer works.",
+    "org_unavailable": "This page is not available.",
+    "changed": "This shift is no longer available.",
+    "deleted": "This shift no longer exists.",
+    "cancelled": "This shift was cancelled.",
+    "full": "This shift is full.",
+    "past": "This shift is over.",
+    "registered": "You are already signed up for this shift."
+  }
+}

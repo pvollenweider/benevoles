@@ -19,7 +19,9 @@
 import { isPlausibleBirthDate } from "@/lib/civil-date"
 import { checkAnswers, type RefusedAnswer, type Question } from "@/lib/event-questions"
 import { SIGNUP_PHONE_MAX } from "@/lib/signup-limits"
+import { readerTexts } from "@/i18n/current"
 import frHandover from "../../messages/fr/personal/handover.json"
+import enHandover from "../../messages/en/personal/handover.json"
 
 /** As the public sign-up bounds them. */
 export const HANDOVER_NAME_MAX = 100
@@ -93,11 +95,11 @@ export type HandoverGiven = {
   answers: Map<string, string[]>
 }
 
-/** The sentences of the refusals, in French; the page says its own from the code. */
+/** The sentences of the refusals; the page says its own from the code. */
 export type HandoverProfileProblem = keyof typeof frHandover.profile
 const problem = (field: HandoverField, code: HandoverProfileProblem): HandoverProfileError => {
   const max = code === "phoneTooLong" ? HANDOVER_PHONE_MAX : HANDOVER_NAME_MAX
-  return { field, code, max, message: frHandover.profile[code].replace("{max}", String(max)) }
+  return { field, code, max, message: readerTexts({ fr: frHandover, en: enHandover }).profile[code].replace("{max}", String(max)) }
 }
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "")

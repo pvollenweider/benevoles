@@ -5,7 +5,7 @@ import { isValidTimeZone, orgTimeZone } from "./time-zone"
 import { answerChanged, answersEditable, correctionUntil, newlyOutside, withReviewReason, REVIEW_PUBLISHED, type Mission } from "./availability-correction"
 import type { AnswerForFit } from "./availability-assist"
 import { COMMITTED_STATUSES, LIVE_STATUSES } from "./registration-capacity"
-import { frenchAvailability, frenchCollection, refusedDaysSentence } from "./availability-answer"
+import { availabilityAnswerTexts, collectionTexts, refusedDaysSentence } from "./availability-answer"
 import type { Tx } from "./registration-capacity"
 import { linkToken } from "./token-vault"
 import { generateToken } from "./utils"
@@ -69,7 +69,7 @@ export type SaveAvailabilityResult =
   | { ok: true; revision: number; days: ResolvedDay[]; afterPublication?: AfterPublication }
   | { ok: false; status: 404 | 409 | 400; error: string; refusal?: SaveRefusal; at?: AvailabilityErrorAt }
 
-const NOT_FOUND = { ok: false as const, status: 404 as const, error: frenchAvailability("notFound") }
+const notFound = () => ({ ok: false as const, status: 404 as const, error: availabilityAnswerTexts("notFound") })
 
 /**
  * Saves the dates of `days` for the person (each one replaces what that date said; the other dates
@@ -93,28 +93,28 @@ export async function saveAvailabilityAnswers(tx: Tx, input: { eventId: string; 
   const { eventId, volunteerId, days, by } = input
   const now = input.now ?? new Date()
   const eventLock = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Event" WHERE id = ${eventId} FOR SHARE`
-  if (eventLock.length === 0) return NOT_FOUND
+  if (eventLock.length === 0) return notFound()
   const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "Volunteer" WHERE id = ${volunteerId} FOR UPDATE`
-  if (locked.length === 0) return NOT_FOUND
+  if (locked.length === 0) return notFound()
   // One query at a time: a transaction's connection runs them in order anyway.
   const event = await tx.event.findUnique({ where: { id: eventId }, select: { organizationId: true, startDate: true, endDate: true, availabilityEnabled: true, availabilityTimeZone: true, availabilityDeadline: true } })
   const volunteer = await tx.volunteer.findUnique({ where: { id: volunteerId }, select: { organizationId: true, active: true, erasedAt: true, mergedIntoId: true } })
-  if (!event || !volunteer || volunteer.organizationId !== event.organizationId) return NOT_FOUND
-  if (!volunteer.active || volunteer.erasedAt || volunteer.mergedIntoId) return NOT_FOUND
+  if (!event || !volunteer || volunteer.organizationId !== event.organizationId) return notFound()
+  if (!volunteer.active || volunteer.erasedAt || volunteer.mergedIntoId) return notFound()
   if (by === "volunteer") {
-    if (!input.tokenHash) return NOT_FOUND
+    if (!input.tokenHash) return notFound()
     const holder = await tx.availabilityRequest.findFirst({ where: { eventId, volunteerId, tokenHash: input.tokenHash }, select: { id: true } })
-    if (!holder) return NOT_FOUND
+    if (!holder) return notFound()
   }
-  if (!event.availabilityEnabled) return { ok: false, status: 409, error: frenchCollection("refused.closed"), refusal: { code: "collection_closed" } }
+  if (!event.availabilityEnabled) return { ok: false, status: 409, error: collectionTexts("refused.closed"), refusal: { code: "collection_closed" } }
   // A mission given by a publication (#1146, lot C): the person may correct after the deadline,
   // until the event's last shift ends; read under the person's lock, as the publication writes it.
   const published = by === "volunteer" ? await publishedMissionWindow(tx, eventId, volunteerId) : null
   if (by === "volunteer" && !answersEditable({ deadline: event.availabilityDeadline, published: !!published?.published, until: published?.until ?? null, now }).open) {
-    return { ok: false, status: 409, error: frenchCollection("refused.deadlinePassed"), refusal: { code: "deadline_passed" } }
+    return { ok: false, status: 409, error: collectionTexts("refused.deadlinePassed"), refusal: { code: "deadline_passed" } }
   }
   const timeZone = event.availabilityTimeZone
-  if (!timeZone || !isValidTimeZone(timeZone)) return { ok: false, status: 409, error: frenchAvailability("unknownZone") }
+  if (!timeZone || !isValidTimeZone(timeZone)) return { ok: false, status: 409, error: availabilityAnswerTexts("unknownZone") }
 
   const existing = await readAvailability(tx, eventId, volunteerId)
   const applied = applySubmission(days, existing?.days ?? [], availabilityDates(event.startDate, event.endDate), timeZone)

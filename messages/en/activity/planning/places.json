@@ -1,0 +1,10 @@
+{
+  "archive": {
+    "done": "Place “{name}” archived. The sessions that have it keep it and are still checked; it is no longer offered for the others."
+  },
+  "title": "Places of the sessions <span>beta</span>",
+  "intro": "The places where the sessions happen (a stage, a marquee, a depot), for the travel margin of the break and workload protection. Each session is given one in its details. Participants do not see these places: they read the meeting place of each session.",
+  "refused": {
+    "archived": "This place is archived: restore it before giving it to a session."
+  }
+}

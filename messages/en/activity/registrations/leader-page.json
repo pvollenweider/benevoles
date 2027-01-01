@@ -1,0 +1,16 @@
+{
+  "people": "{count, plural, one {{count} participant signed up} other {{count} participants signed up}}",
+  "peopleAllDays": "{count, plural, one {{count} participant signed up} other {{count} participants signed up}}, all days",
+  "peopleOnDay": "{count, plural, one {{count} participant signed up} other {{count} participants signed up}}, {day}",
+  "readBefore": {
+    "title": "To read before the sessions",
+    "hint": "{count, plural, one {The participants of your activities receive this link with their confirmation and reminders.} other {The participants of your activities receive these links with their confirmation and reminders.}}"
+  },
+  "below": {
+    "count": "{count, plural, one {{count} session below its minimum} other {{count} sessions below their minimum}}",
+    "hint": "Below this number of people, the session cannot run."
+  },
+  "noPoste": "There is no activity in this sector yet.",
+  "nobodyYet": "Nobody is signed up for this activity yet.",
+  "headingPoste": "In charge of the activity · {name}"
+}

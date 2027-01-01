@@ -1,0 +1,31 @@
+{
+  "series": {
+    "gone": "This sign-up no longer exists or does not belong to a repeating session.",
+    "lastDate": "Choose a last date within the session's period.",
+    "already": "This person already comes to this session as a series."
+  },
+  "swap": {
+    "mode": "Say whether to turn session swaps on or off.",
+    "offConfirm": "{count, plural, one {1 swap request in progress will be cancelled} other {{count} swap requests in progress will be cancelled}} and the participants concerned told by email.",
+    "notAdoptable": "Session swaps cannot be turned on for this organisation.",
+    "erased": "Erased participant",
+    "outside": "{count, plural, one {One of the two people said they are not available during part of the session they would receive} other {Both people said they are not available during part of the session they would receive}}: tick the confirmation to approve the swap anyway. The swap was not made."
+  },
+  "tasks": {
+    "closed": "The tasks of this session can no longer be ticked."
+  },
+  "add": {
+    "shift": "Choose at least one session.",
+    "shiftNotFound": "Session not found",
+    "alreadyOne": "This person is already signed up for one of these sessions: nothing was added.",
+    "already": "This person is already signed up for this session."
+  },
+  "noEmail": "No email saved for this participant.",
+  "restore": {
+    "shiftCancelled": "This session is cancelled: nothing was done. Reopen the session first.",
+    "started": "This session has already started.",
+    "otherSignup": "This person has another current sign-up for this session.",
+    "alreadyLive": "This person already has a current sign-up for this session."
+  },
+  "roleLimit": "{name} already has {held, plural, one {{held} session} other {{held} sessions}} of “{role}”, for a maximum of {max} per person."
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { applyDutyChange, judgeDutyChange, reproducibleFrom, workloadGateOf } from "../workload-guard"
-import { frenchWorkload, scheduleEditRefusalBody, workloadRefusalBody } from "../workload-answer"
+import { workloadTexts, scheduleEditRefusalBody, workloadRefusalBody } from "../workload-answer"
 import { activePolicy, buildPolicy, type DutyShift } from "../workload-policy"
 import { duplicatedWorkload } from "../event-duplicate"
 
@@ -61,7 +61,7 @@ describe("refusal bodies", () => {
     expect(body.error).toMatch(/^Ajout impossible. Journée de service du vendredi 4 juillet : ces deux missions laissent 5 h/)
     expect(body.error).toMatch(/\(et \d autres limites\)$/)
     expect(body.workload.length).toBeGreaterThan(1)
-    expect(workloadRefusalBody({ ok: false, reason: "incomplete" }, "x").error).toBe(frenchWorkload("incomplete"))
+    expect(workloadRefusalBody({ ok: false, reason: "incomplete" }, "x").error).toBe(workloadTexts("incomplete"))
   })
 
   it("names who an edit would put over the limits", () => {

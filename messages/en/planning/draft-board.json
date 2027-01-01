@@ -1,0 +1,143 @@
+{
+  "title": "Draft assignments",
+  "intro": "Prepare the assignments person by person and day by day. A draft takes no place and sends nothing: volunteers see nothing before you publish. Everything is published at once, or nothing at all if one point blocks it.",
+  "forOneShift": "For one particular shift: <link>Assign by availability</link>",
+  "forScope": "For many shifts at once: <link>Generate a proposal</link>",
+  "collectionStopped": "Collection is stopped: the answers already given are still used here.",
+  "protectionIncomplete": "The break and workload protection is incomplete: no assignment can be published.",
+  "hours": {
+    "committed": "{duration} confirmed or waiting",
+    "none": "No shift",
+    "draft": "{duration} in draft"
+  },
+  "publish": {
+    "nothing": "No draft assignment to publish.",
+    "blocked": "First sort out {count, plural, one {the point listed} other {the {count} points listed}} above.",
+    "failed": "The publication did not go through. Nothing was published.",
+    "nothingPublished": "Nothing was published.",
+    "title": "Publish the assignments",
+    "done": "Publication done",
+    "doneText": "{count, plural, one {{count} assignment published} other {{count} assignments published}} for {people, plural, one {{people} person} other {{people} people}}. Each person with an email address receives a single email with their shifts.",
+    "seeRegistrations": "See the sign-ups",
+    "hint": "Each person with an email address receives a single email with all their shifts. Places are only taken on publication.",
+    "confirmTitle": "Publish the assignments?",
+    "confirmLead": "{count, plural, one {{count} assignment} other {{count} assignments}} for {people, plural, one {{people} person} other {{people} people}}: each person with an email address receives a single email with their shifts.",
+    "confirmPlaces": "The places are taken now; everything is published at once, or nothing if one point blocks it.",
+    "confirmWithoutEmail": "{count, plural, one {1 person has no email address} other {{count} people have no email address}}: they receive nothing, tell them yourself.",
+    "confirm": "Publish",
+    "doneWithoutEmail": "{count, plural, one {1 person has no email address} other {{count} people have no email address}}: tell them yourself."
+  },
+  "actionRunning": "An action is in progress: wait for its answer.",
+  "seen": {
+    "done": "Availability {ofName} marked as seen.",
+    "button": "Mark as seen<span>: availability {ofName}</span>",
+    "busy": "Saving…<span>: availability {ofName}</span>"
+  },
+  "review": {
+    "title": "{count, plural, one {1 shift to review} other {{count} shifts to review}} after a correction of availability",
+    "text": "These shifts are currently outside the corrected availability. Nobody was moved or removed."
+  },
+  "refusal": {
+    "title": "The publication did not take place",
+    "text": "Nothing was published: the situation changed during the confirmation.",
+    "listed": "The points to sort out are listed above.",
+    "also": "And also:",
+    "toFix": "Points to sort out:"
+  },
+  "grid": {
+    "title": "Schedule per person and per day",
+    "empty": "Nobody to show: first ask for their availability, or see all active members.",
+    "skip": "Skip the schedule",
+    "region": "Schedule of assignments",
+    "caption": "Assignments per person and per day, with the drafts and the places to fill",
+    "person": "Person",
+    "summary": "Summary"
+  },
+  "scope": {
+    "all": "All the active members of the organisation.",
+    "event": "The people asked for their availability, already planned on the event or with a draft.",
+    "seeEvent": "See only the people concerned",
+    "seeAll": "See all active members"
+  },
+  "view": {
+    "title": "View",
+    "grid": "The whole event",
+    "day": "Per day",
+    "dayField": "Day",
+    "show": "Show"
+  },
+  "coverage": {
+    "title": "To fill",
+    "after": "after the drafts",
+    "dayTitle": "To fill that day",
+    "dayNone": "All the shifts of that day are filled, drafts included.",
+    "missing": "{missing}<span>, see the shifts of {day}</span>",
+    "places": "{count, plural, =0 {Nothing to fill} one {{count} place to fill} other {{count} places to fill}}"
+  },
+  "item": {
+    "locked": "Locked",
+    "seeRegistration": "See the sign-up<span>, {who}, {shift}, {date}</span>",
+    "add": "Add <span>an assignment for {who} on {date}</span>",
+    "ackMissing": "<span>, </span>Confirmation to give before publication."
+  },
+  "draft": {
+    "isLocked": "This draft is locked.",
+    "noLongerLocked": "This draft is no longer locked.",
+    "title": "Draft {ofName}: {shift}, {day}, {time}",
+    "removed": "Draft removed: {draft}.",
+    "reviewedAndLocked": "Review saved, draft locked: {draft}.",
+    "reviewed": "Review saved: {draft}.",
+    "locked": "Draft locked.",
+    "unlocked": "Draft unlocked.",
+    "toReview": "{reason} Read it again, then save the review.",
+    "problems": "Prevents publication:",
+    "acked": "Assignment confirmed despite the availability given.",
+    "notLocked": "This draft is not locked.",
+    "lockHint": "A new proposal never replaces a locked draft.",
+    "reviewLocks": "Saving the review locks this draft: a new proposal will not replace it.",
+    "ackMissing": "Tick this box to keep this draft despite their availability.",
+    "review": "Save the review",
+    "unlock": "Unlock",
+    "lock": "Lock",
+    "remove": "Remove this draft",
+    "removeLead": "{who}, {shift}, {day}: the draft disappears from the schedule. Nothing was published or sent.",
+    "removeConfirm": "Remove the draft",
+    "removeTitle": "Remove this draft?",
+    "fromProposal": "{who}. Draft from a proposal. It takes no place and sends nothing before publication.",
+    "fromOrganisation": "{who}. Draft prepared by the organisation. It takes no place and sends nothing before publication."
+  },
+  "actionFailed": "The action did not go through.",
+  "saving": "Saving…",
+  "options": {
+    "running": "Someone is being added: wait for the answer.",
+    "failed": "The draft was not added.",
+    "title": "Add an assignment for {who}, {day}",
+    "absence": "Declared away",
+    "absenceText": "{absence}. An assignment that day cannot be published. If you know {who} will be there, add this person by hand from the Sign-ups tab: you will be asked to confirm.",
+    "placesHint": "A draft only takes a place on publication: the places taken and the drafts already planned are counted separately.",
+    "noAnswer": "No availability given.",
+    "overLimits": "Once published with their other drafts, this schedule would no longer respect the limits:",
+    "stillPossible": "The draft is still possible; publication will be refused as long as this point remains.",
+    "registered": "Already signed up for this shift.",
+    "drafted": "Draft already planned on this shift.",
+    "added": "Draft added<span>: {shift}, {time}</span>.",
+    "ackMissing": "Tick this box to prepare this draft despite their availability.",
+    "add": "Add as a draft <span>: {shift}, {time}</span>",
+    "adding": "Adding… <span>: {shift}, {time}</span>",
+    "loading": "Loading…",
+    "loadFailed": "The shifts could not be read.",
+    "count": "{count, plural, =0 {No shift} one {{count} shift} other {{count} shifts}} on {day}.",
+    "places": "{occupied, plural, =0 {No place taken} one {{occupied} place taken} other {{occupied} places taken}} out of {capacity}{drafted, plural, =0 {} one {; {drafted} draft already planned} other {; {drafted} drafts already planned}}"
+  },
+  "kinds": {
+    "confirmed": "Confirmed",
+    "pending": "Waiting",
+    "draft": "Draft",
+    "proposal": "Proposed"
+  },
+  "counts": {
+    "none": "No draft assignment for now.",
+    "some": "{count, plural, one {{count} draft assignment} other {{count} draft assignments}} for {people, plural, one {{people} person} other {{people} people}}{stale, plural, =0 {} other {; {stale} to review}}{missing, plural, =0 {} one {; {missing} confirmation to give} other {; {missing} confirmations to give}}."
+  },
+  "problems": "{count, plural, one {1 point prevents publication} other {{count} points prevent publication}}"
+}

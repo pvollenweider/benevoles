@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { decideSuspension } from "@/lib/org-suspension-decision"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { cancelPendingOutboxForOrganization } from "@/lib/notifications/org-send-guard"
 import { NextResponse } from "next/server"
@@ -15,8 +15,8 @@ import { isReservedOrgSlug } from "@/lib/org-subdomain"
 import { SUSPENSION_REASON_MAX } from "@/lib/org-suspension"
 import { revokeMcpAccess } from "@/lib/mcp-oauth-store"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("operatorAnswers")
+const common = serverTexts("commonAnswers")
+const say = frenchTexts("operatorAnswers")
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 

@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminCreateSeries, adminEventTimeZone, adminSeriesView } from "@/lib/registration-series-admin"
 import { SIGNUP_ID_MAX } from "@/lib/signup-limits"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * The event's series for its organisers (#1921). GET: who holds a usual slot and who could.

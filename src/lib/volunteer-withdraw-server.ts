@@ -22,7 +22,7 @@ import { queueWithdrawalNotifications } from "./withdrawal-notifications"
 import { queueWithdrawalConfirmation } from "./withdrawal-confirmation"
 import { deliverAfterResponse } from "./notifications/outbox"
 import { isLateWithdrawal, selfCancelState, shiftStartsAt, type SelfCancelReason } from "./cancel-deadline"
-import { frenchCancelDeadline } from "./cancel-deadline-answer"
+import { cancelDeadlineTexts } from "./cancel-deadline-answer"
 import { cancelRefusedError } from "./cancel-deadline-text"
 import { endSwapsAfter } from "./shift-swap-server"
 
@@ -80,7 +80,7 @@ export async function withdrawRegistration(input: {
   // Never once the shift has started, nor past the event's earlier deadline for a confirmed place
   // (#946). The source of truth: the page may have been loaded before the deadline.
   const cancel = selfCancelState({ status: registration.status, shift: registration.shift, setting: registration.event, timeZone, now })
-  if (!cancel.allowed) return { kind: "refused", reason: cancel.reason, error: cancelRefusedError(frenchCancelDeadline, cancel.reason) }
+  if (!cancel.allowed) return { kind: "refused", reason: cancel.reason, error: cancelRefusedError(cancelDeadlineTexts, cancel.reason) }
 
   // Conditional on still being in the status read above (#264): a double click would otherwise
   // cancel twice, log twice and trigger two waitlist promotions for a single freed spot. Same

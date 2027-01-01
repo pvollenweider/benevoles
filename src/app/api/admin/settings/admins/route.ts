@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 // AdminUser isn't tenant-scoped; email uniqueness must be checked across all orgs. Scoped by organizationId explicitly.
 // eslint-disable-next-line no-restricted-imports
@@ -22,8 +22,8 @@ import { findAdminEmailHolder, releaseExpiredInvitation } from "@/lib/admin-invi
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { rateLimit } from "@/lib/rate-limit"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("settingsAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("settingsAnswers")
 
 const postSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
   const now = new Date()
   const holder = await findAdminEmailHolder(prisma, email, now)
   const check = adminInviteCheck(holder, organizationId, now)
-  if (check === "same_org") return NextResponse.json({ error: ADMIN_INVITE_SAME_ORG_ERROR }, { status: 409 })
+  if (check === "same_org") return NextResponse.json({ error: ADMIN_INVITE_SAME_ORG_ERROR() }, { status: 409 })
   if (check === "unavailable") return INVITE_ACCEPTED()
 
   const setupToken = generateToken()

@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { workloadProtectionOffered, WORKLOAD_NOT_OFFERED } from "@/lib/workload-policy-data"
 import { orderedPlaces, placeName, placeNameTaken, PLACE_NAME_MAX } from "@/lib/places"
-import { frenchPlaces } from "@/lib/places-answer"
+import { placesTexts } from "@/lib/places-answer"
 
-const say = frenchAnswers("planningAnswers")
+const say = serverTexts("planningAnswers")
 
 /**
  * The places of an event (#1171, lot 2): where missions happen, for the travel margin of the
@@ -29,7 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params
   const event = await db.event.findFirst({ where: { id }, select: { id: true, workloadProtectionEnabled: true } })
   if (!event) return notFoundResponse()
-  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED }, { status: 403 })
+  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED() }, { status: 403 })
   const places = await db.eventPlace.findMany({ where: { eventId: id }, select: PLACE_SELECT })
   return NextResponse.json({ places: orderedPlaces(places) })
 }
@@ -46,10 +46,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const event = await db.event.findFirst({ where: { id }, select: { id: true, workloadProtectionEnabled: true } })
   if (!event) return notFoundResponse()
-  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED }, { status: 403 })
+  if (!(await workloadProtectionOffered(guard.organizationId, event))) return NextResponse.json({ error: WORKLOAD_NOT_OFFERED() }, { status: 403 })
 
   const existing = await db.eventPlace.findMany({ where: { eventId: id }, select: PLACE_SELECT })
-  if (placeNameTaken(existing, name)) return NextResponse.json({ error: frenchPlaces("refused.nameTaken"), field: "name" }, { status: 409 })
+  if (placeNameTaken(existing, name)) return NextResponse.json({ error: placesTexts("refused.nameTaken"), field: "name" }, { status: 409 })
   let place
   try {
     place = await db.eventPlace.create({
@@ -58,7 +58,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     })
   } catch (e) {
     // Two organisers adding the same name at once: the database's index decides.
-    if (isUniqueViolation(e)) return NextResponse.json({ error: frenchPlaces("refused.nameTaken"), field: "name" }, { status: 409 })
+    if (isUniqueViolation(e)) return NextResponse.json({ error: placesTexts("refused.nameTaken"), field: "name" }, { status: 409 })
     throw e
   }
   await logEvent({ eventId: id, actor: adminActor(guard.session), action: "place.created", entityType: "EventPlace", entityId: place.id, changes: { name: { from: null, to: place.name } } })

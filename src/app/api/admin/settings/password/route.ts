@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { PASSWORD_CHECK_BLOCKED, beginPasswordCheck } from "@/lib/admin-session"
@@ -15,8 +15,8 @@ import { RESET_LINK_REVOKED } from "@/lib/password-reset-revocation"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
 const schema = z.object({
   currentPassword: z.string().min(1),
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   const ip = getClientIp(req)
   const check = await beginPasswordCheck(ip, adminId)
   if (!check.allowed) {
-    return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED)
+    return tooManyRequestsResponse(PASSWORD_CHECK_BLOCKED())
   }
   const valid = await bcrypt.compare(currentPassword, admin.passwordHash)
   if (!valid) {

@@ -7,6 +7,7 @@
  * assistant at any point just means using the full interface. Pure helpers, used by the pages.
  */
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { coordinatesOf } from "./map-link"
@@ -195,7 +196,7 @@ export function reviewChecks(t: Texts, f: ReviewFacts): ReviewCheck[] {
   const published = f.publicStatus === "published"
   const archived = f.publicStatus === "archived"
   const place = f.location?.trim()
-  const start = dateText(new Date(`${f.startDate}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  const start = dateText(new Date(`${f.startDate}T00:00:00Z`), currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
   const confirmation = !!f.confirmationMessage?.trim()
   const instructions = !!f.publicInstructions?.trim()
   return [

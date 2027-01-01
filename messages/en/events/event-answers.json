@@ -1,0 +1,98 @@
+{
+  "archiveFirst": "Archive the event before deleting it.",
+  "wrongTitle": "The title you entered is not the event's title.",
+  "availability": {
+    "nobody": "Choose at least one person.",
+    "changed": "This answer has changed again: read it again before marking it as seen.",
+    "fit": "Choose a person and at least one shift.",
+    "mode": "Say whether or not to collect availability."
+  },
+  "drafts": {
+    "revision": "Missing revision: reload the page.",
+    "options": "Choose a person and a date."
+  },
+  "duplicateBody": "Invalid request body.",
+  "sheetUnknown": "Unknown view",
+  "log": {
+    "limit": "Invalid limit parameter.",
+    "date": "Invalid date."
+  },
+  "pagesChanged": "The list of pages has changed: reload the page.",
+  "previewNoShift": "No shift of this event selected.",
+  "proposals": {
+    "tooMany": "Too many proposals started: try again in a moment.",
+    "notFound": "Proposal not found."
+  },
+  "alreadyApproved": "Your space is approved: you can publish.",
+  "publicationRequest": {
+    "title": "Request to publish",
+    "message": "{organisation} asks to publish “{event}”: their space is waiting for approval.",
+    "received": "Your space is ready! You can prepare your event right away. Publishing it and sending invitations will be possible after a short check of your registration. You will receive an email as soon as your space is activated."
+  },
+  "questions": {
+    "max": "{max} questions at most per event.",
+    "notFound": "Question not found",
+    "changed": "The list of questions has changed: reload the page.",
+    "followUp": {
+      "type": "The follow-up question “{question}” depends on this question: it must stay a Yes / no or choice question.",
+      "choices": "The follow-up question “{question}” is shown for {choices}: {count, plural, one {this choice cannot be removed} other {these choices cannot be removed}}."
+    },
+    "locked": {
+      "type": "This question already has answers: its type can no longer change. Create a new one.",
+      "min": "A volunteer answered {answer}: the minimum cannot be more than {answer}.",
+      "max": "A volunteer answered {answer}: the maximum cannot be less than {answer}.",
+      "choices": "Volunteers have chosen {choices}: these choices cannot be removed."
+    },
+    "label": "The question is required.",
+    "bounds": {
+      "min": {
+        "whole": "The minimum must be a whole number.",
+        "negative": "The minimum cannot be negative.",
+        "tooBig": "The minimum cannot be more than {max}."
+      },
+      "max": {
+        "whole": "The maximum must be a whole number.",
+        "negative": "The maximum cannot be negative.",
+        "tooBig": "The maximum cannot be more than {max}."
+      }
+    },
+    "twoChoices": "Give at least two choices.",
+    "order": "The maximum must be at least equal to the minimum."
+  },
+  "workload": {
+    "person": "Person not found on this event.",
+    "body": "Say whether to turn the protection on, and its values.",
+    "values": "Enter the values to try.",
+    "tooManyPreviews": "Too many previews this hour. Try again later."
+  },
+  "templateUnknown": "Unknown template.",
+  "address": {
+    "reserved": "This title would give the event the address “/{slug}”, which the service keeps for itself. Change the title, for example by adding the year.",
+    "none": "This title would not give the event any address: it needs at least one letter of the Latin alphabet or a digit. Add one to the title, for example the year.",
+    "pageReserved": "The address “/{slug}” is kept for the sign-up confirmation page."
+  },
+  "publishNoShift": "An event without a shift cannot be published: add at least one shift, then publish.",
+  "untitled": {
+    "event": "Event",
+    "newEvent": "New event"
+  },
+  "condition": {
+    "question": "Choose a question for these answers.",
+    "unknown": "This question does not exist in this event.",
+    "type": "The chosen question must offer choices (yes/no, single choice or multiple choice).",
+    "scope": "The chosen question must be asked to all volunteers, not only to some roles or as a follow-up question.",
+    "answers": "Choose at least one accepted answer.",
+    "notAChoice": "The answer “{answer}” is not one of the question's choices.",
+    "keep": {
+      "type": "{count, plural, one {The role {roles} depends} other {The roles {roles} depend}} on this question: it must stay a question with choices.",
+      "followUp": "{count, plural, one {The role {roles} depends} other {The roles {roles} depend}} on this question: it cannot become a follow-up question.",
+      "scope": "{count, plural, one {The role {roles} depends} other {The roles {roles} depend}} on this question: it must still be asked to all volunteers.",
+      "deletion": "{count, plural, one {The role {roles} depends} other {The roles {roles} depend}} on this question: first remove {count, plural, one {its} other {their}} access condition.",
+      "choice": "The role “{role}” depends on the answer “{answer}”: it cannot be removed from the choices."
+    },
+    "quoted": "“{answer}”"
+  },
+  "publicationPending": "Your space is waiting for approval: you will be able to publish as soon as it is activated. You will receive an email.",
+  "milestoneOwner": "Choose who looks after it among the active members of the team.",
+  "windowOrder": "Sign-ups must close after they open."
+}

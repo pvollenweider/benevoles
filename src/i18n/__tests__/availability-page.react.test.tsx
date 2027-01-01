@@ -10,7 +10,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import MyAvailabilityPage from "@/app/disponibilites/[token]/page"
 import { refusalText } from "@/app/disponibilites/[token]/refusal-text"
 import { applySubmission } from "@/lib/event-availability"
-import { frenchCollection, refusedDaysSentence } from "@/lib/availability-answer"
+import { collectionTexts, refusedDaysSentence } from "@/lib/availability-answer"
 import type { AppLocale } from "../locales"
 import { messagesFor } from "../messages"
 import { textsOutsideCatalogue } from "../outside-catalogue"
@@ -152,27 +152,26 @@ describe("the refusals of a save, written by the page", () => {
     const applied = applySubmission(days, [], DATES, TZ)
     if (applied.ok) throw new Error("not refused")
     expect(applied.refusal.code).toBe(code)
-    expect(refusalText(t, "fr", { error: "", ...applied.refusal })).toBe(refusedDaysSentence(applied.refusal, "person"))
+    expect(refusalText(t, { error: "", ...applied.refusal })).toBe(refusedDaysSentence(applied.refusal, "person"))
   })
 
   it("same words for a closed link, collection or deadline", () => {
-    for (const [code, error] of [["not_found", frenchCollection("refused.linkNotFound")], ["collection_closed", frenchCollection("refused.closed")], ["deadline_passed", frenchCollection("refused.deadlinePassed")]]) {
-      expect(refusalText(t, "fr", { code })).toBe(error)
+    for (const [code, error] of [["not_found", collectionTexts("refused.linkNotFound")], ["collection_closed", collectionTexts("refused.closed")], ["deadline_passed", collectionTexts("refused.deadlinePassed")]]) {
+      expect(refusalText(t, { code })).toBe(error)
     }
   })
 
-  it("keeps the server's sentence for a refusal it does not know, in French only", () => {
-    expect(refusalText(t, "fr", { error: "Au plus 366 dates.", code: "new_code" })).toBe("Au plus 366 dates.")
-    expect(refusalText(t, "de", { error: "Au plus 366 dates." })).toBe("Tes disponibilités n'ont pas pu être enregistrées. Réessaie.")
+  it("keeps the server's sentence for a refusal it does not know", () => {
+    expect(refusalText(t, { error: "Au plus 366 dates.", code: "new_code" })).toBe("Au plus 366 dates.")
   })
 })
 
 describe("the French texts of the page in another language", () => {
-  it("marks the event and its dates, and nothing on a page in French", async () => {
+  it("marks the event, not its dates, and nothing on a page in French", async () => {
     // No second language yet: the French texts under a German locale show where `lang` is set.
     const german = show("de" as AppLocale, [view()])
     await screen.findByRole("heading", { level: 1 })
-    expect([...german.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)).toEqual(["Fête du village", "Du samedi 28 mars au dimanche 25 octobre"])
+    expect([...german.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)).toEqual(["Fête du village"])
     cleanup()
     const french = show("fr", [view()])
     await screen.findByRole("heading", { level: 1 })

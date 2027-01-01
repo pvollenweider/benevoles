@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, semicolon } from "@/i18n/current"
 import { useEffect, useEffectEvent, useState } from "react"
 import { useTranslations } from "next-intl"
 import { flushSync } from "react-dom"
@@ -73,7 +74,7 @@ export function useAvailabilityAck(eventId: string, people: AckPerson[], enabled
       setFetched({ query, fits })
       const needed = people.filter((p) => fits[rowOf(p)]?.ackKey)
       if (needed.length > 0) {
-        sayNeeded(needed.map((p) => `${p.fullName} : ${fits[rowOf(p)].label.toLowerCase()}`).join(" ; "))
+        sayNeeded(needed.map((p) => `${p.fullName}${colon()}${fits[rowOf(p)].label.toLowerCase()}`).join(semicolon()))
       }
     })
     return () => { current = false }
@@ -172,7 +173,7 @@ export function AvailabilityAckFields({ prefix, people, verb, state, onlyNeeded 
           <div key={row}>
             {absent ? (
               // A declared absence (#1923): its days, once; the name first when two people are listed.
-              <p id={fitId} className="text-sm text-gray-700">{many ? `${p.fullName} : ` : ""}<span className="font-medium text-gray-900">{many ? lowerFirst(fit.detail) : fit.detail}</span></p>
+              <p id={fitId} className="text-sm text-gray-700">{many ? `${p.fullName}${colon()}` : ""}<span className="font-medium text-gray-900">{many ? lowerFirst(fit.detail) : fit.detail}</span></p>
             ) : (
               <p id={fitId} className="text-sm text-gray-700">{t.rich(many ? "ack.saidBy" : "ack.said", {
                 name: p.fullName, availability: fit.label, detail: fit.detail ? ` ${fit.detail}` : "",

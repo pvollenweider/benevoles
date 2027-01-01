@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { inLanguage } from "@/i18n/language-scope"
 import { scheduleSchema } from "@/lib/targeted-message-schema"
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { DraftGoneError, DRAFT_GONE, consumeMcpDraft } from "@/lib/message-draft-consume"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse, tooManyRequestsResponse } from "@/lib/api-error"
@@ -11,15 +13,15 @@ import { rateLimit } from "@/lib/rate-limit"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { MESSAGE_RATE_LIMIT } from "@/lib/targeted-message"
 import { buildTargetedMessage, sectorAudienceAvailable, SECTOR_AUDIENCE_NOT_FOUND } from "@/lib/targeted-message-build"
-import { frenchTargetedMessage } from "@/lib/targeted-message-answer"
+import { targetedMessageAnswerTexts } from "@/lib/targeted-message-answer"
 import { sendProblems } from "@/lib/message-template"
 import { formatScheduledFor, scheduledInstant, scheduleProblem } from "@/lib/scheduled-message"
 import { orgTimeZone } from "@/lib/time-zone"
 import { eventKindOf } from "@/lib/event-kind"
 import { messageVariableTexts } from "@/lib/message-variables-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * POST /api/admin/events/[id]/scheduled-messages (#1019): schedules a targeted message for a date
@@ -47,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const timeZone = orgTimeZone(event.organization)
   const now = new Date()
-  const problem = scheduleProblem(frenchTargetedMessage, { date, time }, timeZone, now)
+  const problem = scheduleProblem(targetedMessageAnswerTexts, { date, time }, timeZone, now)
   if (problem) return NextResponse.json({ error: problem.message, field: problem.field }, { status: 400 })
 
   if (audience.kind === "shift") {
@@ -55,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!shift) return NextResponse.json({ error: say("shiftUnknown") }, { status: 400 })
   }
   if (audience.kind === "sector" && !(await sectorAudienceAvailable(db, id, audience.sectorId))) {
-    return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
+    return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND() }, { status: 400 })
   }
   const problems = sendProblems(messageVariableTexts(eventKindOf(event.kind)), `${subject}\n${message}`, audience.kind)
   if (problems.length > 0) return NextResponse.json({ error: problems.join(" ") }, { status: 400 })
@@ -66,8 +68,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // The label of the audience and today's count, for the list and the log; the recipients
   // themselves are computed again when it goes.
-  const { recipients, label, sectorGone } = await buildTargetedMessage(db, event, audience, subject, message)
-  if (sectorGone) return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND }, { status: 400 })
+  const { recipients, label, storedLabel, sectorGone } = await buildTargetedMessage(db, event, audience, subject, message)
+  if (sectorGone) return NextResponse.json({ error: SECTOR_AUDIENCE_NOT_FOUND() }, { status: 400 })
   const scheduledFor = scheduledInstant(date, time, timeZone)
   let created: { id: string }
   try {
@@ -83,7 +85,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           subject,
           message,
           audience,
-          audienceLabel: label,
+          audienceLabel: storedLabel,
           push: !!push,
           scheduledFor,
         },
@@ -91,11 +93,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       })
     })
   } catch (error) {
-    if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE }, { status: 409 })
+    if (error instanceof DraftGoneError) return NextResponse.json({ error: DRAFT_GONE() }, { status: 409 })
     throw error
   }
 
-  const when = `${formatScheduledFor(frenchTargetedMessage, scheduledFor, timeZone, now)} (${timeZone})`
+  const sayWhen = () => `${formatScheduledFor(targetedMessageAnswerTexts, scheduledFor, timeZone, now)} (${timeZone})`
+  const when = sayWhen()
   await logEvent({
     eventId: id,
     actor: adminActor(guard.session),
@@ -103,9 +106,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     entityType: "Event",
     entityId: id,
     changes: {
-      audience: { from: null, to: label },
+      audience: { from: null, to: storedLabel },
       subject: { from: null, to: subject },
-      scheduledFor: { from: null, to: when },
+      scheduledFor: { from: null, to: inLanguage(DEFAULT_LOCALE, sayWhen) },
     },
   })
 

@@ -1,0 +1,22 @@
+{
+  "name": "Merged record",
+  "subject": {
+    "mergedInto": "the record merged into {name}",
+    "merged": "the merged record",
+    "erased": "the record erased on {day}"
+  },
+  "activity": "Activity of {subject}",
+  "erased": {
+    "status": "Data erased",
+    "reason": "kept for the history (numbers and hours)",
+    "page": "It stays for the history: its sign-ups still count in the numbers and hours, without a name."
+  },
+  "row": {
+    "known": "Merged into <kept>{name}</kept><dot> · </dot>deleted automatically from <day>{date}</day>",
+    "unknown": "Merged into another record<dot> · </dot>deleted automatically from <day>{date}</day>"
+  },
+  "page": {
+    "known": "This record was merged into <kept>{name}</kept>. It is kept for {days} days after the merge, then deleted automatically from <day>{date}</day>.",
+    "unknown": "This record was merged into another record. It is kept for {days} days after the merge, then deleted automatically from <day>{date}</day>."
+  }
+}

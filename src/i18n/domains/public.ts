@@ -10,6 +10,7 @@ import eventSchedule from "../../../messages/fr/public/event-schedule.json"
 import footer from "../../../messages/fr/public/footer.json"
 import linkRequest from "../../../messages/fr/public/link-request.json"
 import maintenance from "../../../messages/fr/public/maintenance.json"
+import notFound from "../../../messages/fr/public/not-found.json"
 import orgPage from "../../../messages/fr/public/org-page.json"
 import orgUnavailable from "../../../messages/fr/public/org-unavailable.json"
 import sharePreview from "../../../messages/fr/public/share-preview.json"
@@ -21,6 +22,7 @@ export const publicViews = {
   footer,
   linkRequest,
   maintenance,
+  notFound,
   orgPage,
   orgUnavailable,
   sharePreview,

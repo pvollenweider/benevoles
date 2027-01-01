@@ -80,6 +80,6 @@ describe("nextConfirmedRegistration", () => {
 
 describe("orgContactHref", () => {
   it("names the event in the subject, encoded", () => {
-    expect(orgContactHref("orga@example.org", "Fête & co")).toBe("mailto:orga@example.org?subject=Question%20sur%20mon%20inscription%20%3A%20F%C3%AAte%20%26%20co")
+    expect(orgContactHref("orga@example.org", "Question sur mon inscription : Fête & co")).toBe("mailto:orga@example.org?subject=Question%20sur%20mon%20inscription%20%3A%20F%C3%AAte%20%26%20co")
   })
 })

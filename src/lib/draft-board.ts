@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchFit } from "./availability-answer"
+import { fitTexts } from "./availability-answer"
 import { absenceDetail, absenceOn, availabilityAckKey, fitDetail, shiftFit, shiftInterval, type AnswerForFit, type FitState } from "./availability-assist"
 import { reviewReasonTexts, reviewReasons, REVIEW_PUBLISHED } from "./availability-correction"
 import { blockingMarker, currentStampFor, draftReviewState, draftShiftTerms, judgeDraftBatch, type BatchPerson, type BatchShift, type DraftProblem } from "./draft-assignments"
@@ -15,8 +15,8 @@ import type { DutyShift, WorkloadPerson } from "./workload-policy"
 import { isoDay as day } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
 import { BOOKED_STATUSES, COMMITTED_STATUSES } from "./registration-capacity"
-import { frenchTimes } from "./spoken-time-answer"
-import { frenchDrafts } from "./draft-answer"
+import { timesTexts } from "./spoken-time-answer"
+import { draftsTexts } from "./draft-answer"
 import type { EventKind } from "./event-kind"
 
 /**
@@ -155,10 +155,10 @@ export const cellAnchor = (volunteerId: string, date: string) => `cell-${volunte
 /** « 9h à 12h, 20h à 3h le lendemain », « Pas disponible » or « Sans réponse », for one date. */
 export function availabilityWords(answer: AnswerForFit | null, date: string): { text: string; kind: BoardCell["availabilityKind"] } {
   const d = answer?.days.find((x) => x.date === date)
-  if (!d) return { text: frenchDrafts("board.noAnswer"), kind: "unknown" }
-  if (d.ranges.length === 0) return { text: frenchDrafts("board.unavailable"), kind: "unavailable" }
-  const ranges = d.ranges.map((r) => frenchFit(r.endTime <= r.startTime ? "detail.rangeNextDay" : "detail.range", { start: fmtHour(r.startTime), end: fmtHour(r.endTime) }))
-  return { text: frenchDrafts("board.free", { ranges: ranges.join(", ") }), kind: "ranges" }
+  if (!d) return { text: draftsTexts("board.noAnswer"), kind: "unknown" }
+  if (d.ranges.length === 0) return { text: draftsTexts("board.unavailable"), kind: "unavailable" }
+  const ranges = d.ranges.map((r) => fitTexts(r.endTime <= r.startTime ? "detail.rangeNextDay" : "detail.range", { start: fmtHour(r.startTime), end: fmtHour(r.endTime) }))
+  return { text: draftsTexts("board.free", { ranges: ranges.join(", ") }), kind: "ranges" }
 }
 
 /** The key an acknowledgement must carry now for this person and shift, or null when none is needed. */
@@ -210,12 +210,12 @@ export function buildBoard(input: BoardInput): Board {
     const fitOf = (s: BoardShift) => {
       if (!person.answer) return { fit: null, fitLabel: null, fitDetail: "", outside: false }
       const f = shiftFit(shiftInterval(s, availability.timeZone), person.answer, availability.dates, availability.timeZone)
-      return { fit: f.state, fitLabel: frenchFit(`states.${f.state}`), fitDetail: fitDetail(frenchFit, f), outside: f.needsAck }
+      return { fit: f.state, fitLabel: fitTexts(`states.${f.state}`), fitDetail: fitDetail(fitTexts, f), outside: f.needsAck }
     }
     for (const h of committed) {
       const { outside, ...fit } = fitOf(h.shift as BoardShift)
-      const review = flagged && outside ? frenchDrafts("board.reviewOutside") : null
-      const name = shiftName(h.shift), time = spokenTimeRange(frenchTimes, h.shift.startTime, h.shift.endTime)
+      const review = flagged && outside ? draftsTexts("board.reviewOutside") : null
+      const name = shiftName(h.shift), time = spokenTimeRange(timesTexts, h.shift.startTime, h.shift.endTime)
       if (review) toReview.push({ volunteerId: person.id, date: day(h.shift.date), name, time })
       push(day(h.shift.date), { kind: h.status === "active" ? "confirmed" : "pending", shiftId: h.shift.id, registrationId: h.id, name, startTime: h.shift.startTime, time, ...fit, review })
     }
@@ -230,10 +230,10 @@ export function buildBoard(input: BoardInput): Board {
       const found = [...(problemsOfDraft.get(d.id) ?? []), ...(problemsOfShift.get(s.id) ?? [])]
       const { fit: state, fitLabel, fitDetail: detail } = fitOf(s)
       push(day(s.date), {
-        kind: "draft", shiftId: s.id, name: shiftName(s), startTime: s.startTime, time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), fit: state, fitLabel, fitDetail: detail, review: null,
+        kind: "draft", shiftId: s.id, name: shiftName(s), startTime: s.startTime, time: spokenTimeRange(timesTexts, s.startTime, s.endTime), fit: state, fitLabel, fitDetail: detail, review: null,
         draft: {
           id: d.id, revision: d.revision, source: d.source, locked: !!d.locked, stale: review.stale,
-          staleText: review.shiftChanged ? frenchDrafts("board.reviewShift") : review.availabilityChanged ? frenchDrafts("board.reviewAvailability") : null,
+          staleText: review.shiftChanged ? draftsTexts("board.reviewShift") : review.availabilityChanged ? draftsTexts("board.reviewAvailability") : null,
           ackKey, acked,
           problems: found.map((f) => f.message),
           markers: [...new Set(found.map((f) => f.marker))],
@@ -253,10 +253,10 @@ export function buildBoard(input: BoardInput): Board {
     if (usable.length > 0) {
       const w = judgeDutyChange(input.gate, committed.map((h) => duty(h.shift as BoardShift)), { add: usable.map((u) => duty(input.shifts.get(u.shift.id)!)) }, { birthDate: person.birthDate, personal: person.personal })
       if (!w.ok) {
-        const body = workloadRefusalBody(w, frenchDrafts("board.workload"))
+        const body = workloadRefusalBody(w, draftsTexts("board.workload"))
         findings.push(...body.workload)
         markers.push(blockingMarker("workload", input.kind))
-        summaryProblems.push({ code: "workload", volunteerId: person.id, message: frenchDrafts("board.problem", { name: `${person.firstName} ${person.lastName}`, problem: body.workload[0] }), short: body.workload[0], details: body.workload, anchor: `row-${person.id}`, date: null })
+        summaryProblems.push({ code: "workload", volunteerId: person.id, message: draftsTexts("board.problem", { name: `${person.firstName} ${person.lastName}`, problem: body.workload[0] }), short: body.workload[0], details: body.workload, anchor: `row-${person.id}`, date: null })
       }
     }
     const cells = dates.map((date) => {
@@ -267,7 +267,7 @@ export function buildBoard(input: BoardInput): Board {
     return {
       volunteerId: person.id, firstName: person.firstName, lastName: person.lastName, sameNameHint: person.sameNameHint,
       hasEmail: !!person.email?.trim(),
-      reviewTexts: reviewReasonTexts(frenchFit, person.reviewReason),
+      reviewTexts: reviewReasonTexts(fitTexts, person.reviewReason),
       seenRevision: person.reviewReason && person.answer ? person.answer.revision : null,
       committedMinutes: minutes(committed.map((h) => h.shift as BoardShift)), draftMinutes: minutes(draftShifts),
       cells, findings, markers: [...new Set(markers)], problemCount,
@@ -282,7 +282,7 @@ export function buildBoard(input: BoardInput): Board {
     const shifts = [...input.shifts.values()]
       .filter((s) => day(s.date) === date && s.status !== "cancelled")
       .sort((a, b) => a.startTime.localeCompare(b.startTime) || shiftName(a).localeCompare(shiftName(b), "fr"))
-      .map((s) => ({ shiftId: s.id, name: shiftName(s), time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), missing: Math.max(0, s.capacity - s.occupied - (draftsOn.get(s.id) ?? 0)) }))
+      .map((s) => ({ shiftId: s.id, name: shiftName(s), time: spokenTimeRange(timesTexts, s.startTime, s.endTime), missing: Math.max(0, s.capacity - s.occupied - (draftsOn.get(s.id) ?? 0)) }))
       .filter((s) => s.missing > 0)
     return { date, missing: shifts.reduce((n, s) => n + s.missing, 0), shifts }
   })
@@ -332,7 +332,7 @@ export type DraftOption = {
  */
 export function draftOptionsAbsence(person: Pick<BoardPerson, "absences">, date: string): string | null {
   const absence = absenceOn(date, person.absences ?? [])
-  return absence ? absenceDetail(frenchFit, absence) : null
+  return absence ? absenceDetail(fitTexts, absence) : null
 }
 
 export function draftOptions(input: {
@@ -360,9 +360,9 @@ export function draftOptions(input: {
       const taken = live.some((h) => h.shift.id === s.id) ? "registered" as const : mine.some((d) => d.shiftId === s.id) ? "draft" as const : null
       const w = taken ? { ok: true as const } : judgeDutyChange(input.gate, committed.map((h) => duty(h.shift as BoardShift)), { add: [...draftDuty, duty(s)] }, { birthDate: person.birthDate, personal: person.personal })
       return {
-        shiftId: s.id, name: shiftName(s), time: spokenTimeRange(frenchTimes, s.startTime, s.endTime), occupied: s.occupied, capacity: s.capacity,
+        shiftId: s.id, name: shiftName(s), time: spokenTimeRange(timesTexts, s.startTime, s.endTime), occupied: s.occupied, capacity: s.capacity,
         drafted: Math.max(0, (input.draftsOn?.get(s.id) ?? 0) - (mine.some((d) => d.shiftId === s.id) ? 1 : 0)),
-        fit: fit?.state ?? null, fitLabel: fit ? frenchFit(`states.${fit.state}`) : null, fitDetail: fit ? fitDetail(frenchFit, fit) : "",
+        fit: fit?.state ?? null, fitLabel: fit ? fitTexts(`states.${fit.state}`) : null, fitDetail: fit ? fitDetail(fitTexts, fit) : "",
         ackKey: currentAckKey(input.eventId, person.id, s, person.answer, input.availability),
         taken,
         workload: w.ok ? [] : workloadRefusalBody(w, "").workload,

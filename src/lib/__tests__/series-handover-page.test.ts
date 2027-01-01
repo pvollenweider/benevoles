@@ -62,8 +62,8 @@ describe("series handover page words", () => {
     expect(documentTitleFor("gone", t)).toBe("Cette proposition est terminée")
   })
   it("says what to correct from its code, else the server's sentence", () => {
-    expect(profileErrorText({ field: "phone", code: "phoneTooLong", max: 40, message: "x" }, t, tErrors)).toEqual({ text: "40 caractères au plus.", french: false })
-    expect(profileErrorText({ questionId: "q", question: "Taille", problem: { code: "required" } }, t, tErrors)).toEqual({ text: "« Taille » est obligatoire.", french: false })
-    expect(profileErrorText({ field: "phone", message: "Du serveur." }, t, tErrors)).toEqual({ text: "Du serveur.", french: true })
+    expect(profileErrorText({ field: "phone", code: "phoneTooLong", max: 40, message: "x" }, t, tErrors)).toEqual({ text: "40 caractères au plus." })
+    expect(profileErrorText({ questionId: "q", question: "Taille", problem: { code: "required" } }, t, tErrors)).toEqual({ text: "« Taille » est obligatoire." })
+    expect(profileErrorText({ field: "phone", message: "Du serveur." }, t, tErrors)).toEqual({ text: "Du serveur." })
   })
 })

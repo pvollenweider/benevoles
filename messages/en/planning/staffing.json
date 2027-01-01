@@ -1,0 +1,49 @@
+{
+  "title": "Where are people needed?",
+  "noneInSector": "No shift in this sector.",
+  "addShifts": "<link>Add shifts</link> to see where people are needed.",
+  "overview": "Overview",
+  "waiting": " {count} {count, plural, one {person} other {people}} on the waiting list.",
+  "nothingToDo": "Nothing to do for now: nobody is missing and nobody is waiting.",
+  "empty": {
+    "title": "Roles with nobody",
+    "hint": "Nobody is signed up for any shift of these roles.",
+    "see": ": see its shifts",
+    "count": "{shifts} {shifts, plural, one {shift} other {shifts}} · <strong>{count} {count, plural, one {place} other {places}}</strong> to fill"
+  },
+  "toFill": {
+    "title": "Shifts to fill",
+    "hintMinimum": "First those that do not have their minimum (without a minimum, a shift needs all its places), from the emptiest to the nearest to full, then those that have reached their minimum. Shifts closed to sign-ups are not counted.",
+    "hint": "From the emptiest to the nearest to full. Shifts closed to sign-ups are not counted.",
+    "add": "Add by hand from the sign-ups<span> for {name}, {date}, {time}</span>",
+    "find": "Find volunteers<span> for {name}, {date}, {time}</span>",
+    "availability": "See the availability<span> for {name}, {date}, {time}</span>",
+    "findSeveral": "Find volunteers for several shifts",
+    "missing": " · {count} missing"
+  },
+  "waitlist": {
+    "title": "People on the waiting list",
+    "hint": "Full shifts where volunteers are waiting for a place: one more place, or another shift to offer them.",
+    "count": "· {count} {count, plural, one {person} other {people}} waiting"
+  },
+  "leaders": {
+    "title": "Roles without a sector leader",
+    "hint": "Optional: a leader receives the sign-ups for their role and sees their team list.",
+    "add": ": name a leader"
+  },
+  "full": {
+    "title": "Full shifts",
+    "hint": "Not counting those with a waiting list, above."
+  },
+  "requested": " · {count} {count, plural, one {request} other {requests}} to deal with",
+  "filled": "<strong>{active}</strong> {active, plural, one {place filled} other {places filled}} out of <span>{capacity}</span>",
+  "requests": "<link>{count} {count, plural, one {request} other {requests}} to deal with</link> {count, plural, one {holds its place} other {hold their place}} until you decide.",
+  "outOf": "out of",
+  "shifts": " · {count} {count, plural, one {shift} other {shifts}}",
+  "headline": {
+    "none": "No shift for now.",
+    "complete": "All the shifts are full.",
+    "missing": "{count, plural, one {{count} person is} other {{count} people are}} still needed out of {capacity, plural, one {{capacity} place} other {{capacity} places}} ({shifts, plural, one {{shifts} shift} other {{shifts} shifts}}).",
+    "belowMinimum": "{count, plural, one {1 shift is below its minimum.} other {{count} shifts are below their minimum.}}"
+  }
+}

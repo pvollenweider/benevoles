@@ -1,13 +1,13 @@
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
-import { EVENT_TEMPLATES, findTemplate, templateRhythm, templateShiftCount, templateSummary, templateToEvent } from "../event-templates"
+import { eventTemplates, findTemplate, templateRhythm, templateShiftCount, templateSummary, templateToEvent } from "../event-templates"
 import { isValidClock } from "../shift-time"
 import { usesMonthView } from "../long-event"
 
-describe("EVENT_TEMPLATES", () => {
+describe("eventTemplates()", () => {
   it("has the starter templates with unique ids, valid times and days within the span", () => {
-    expect(EVENT_TEMPLATES.map((t) => t.id)).toEqual(["festival", "buvette", "sport", "fete", "chantier", "epicerie", "distribution", "permanence", "repair"])
-    for (const t of EVENT_TEMPLATES) {
+    expect(eventTemplates().map((t) => t.id)).toEqual(["festival", "buvette", "sport", "fete", "chantier", "epicerie", "distribution", "permanence", "repair"])
+    for (const t of eventTemplates()) {
       expect(t.shifts.length + (t.recurrences?.length ?? 0)).toBeGreaterThan(0)
       for (const r of t.recurrences ?? []) {
         expect(isValidClock(r.startTime) && isValidClock(r.endTime)).toBe(true)
@@ -46,7 +46,7 @@ describe("templateToEvent", () => {
   })
 
   it("gives a recurring template one year of dates, enough for the public page's month buttons", () => {
-    for (const template of EVENT_TEMPLATES.filter((t) => t.recurrences?.length)) {
+    for (const template of eventTemplates().filter((t) => t.recurrences?.length)) {
       const e = templateToEvent(template, { title: "", startDate: "2026-12-05" })
       expect(e.endDate).toBe("2027-12-03")
       const dates = [...new Set(e.recurrences.flatMap((r) => r.shifts.map((s) => s.date)))].sort()

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -54,6 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     if (link) {
       const outcome = await sendOrgLinkNow({
         kind: "org_personal_link",
+        locale: currentLocale(),
         volunteer: { id: reg.volunteerId, ...reg.volunteer },
         organization: { id: reg.event.organization.id, name: reg.event.organization.name, slug: reg.event.organization.slug },
         link,

@@ -1,0 +1,105 @@
+{
+  "page": {
+    "title": "Availability",
+    "assign": "To give people a shift based on their answers: <link>Assign by availability</link>",
+    "draft": "To prepare the whole schedule and publish it at once: <link>Draft assignments</link>"
+  },
+  "busy": "An action is in progress: wait for its answer.",
+  "seen": "Availability {of} marked as seen.",
+  "stopped": "Collection is stopped: turn it on again in Information to send requests.",
+  "closed": "The deadline has passed: choose a new deadline in Information to reopen collection.",
+  "shown": "{count} {count, plural, one {person shown} other {people shown}}.",
+  "remind": {
+    "failed": "The reminder could not be sent.",
+    "open": "Remind the people who have not answered",
+    "title": "Remind the people who have not answered?",
+    "lead": "{count} {count, plural, one {person who has not answered will receive their link again} other {people who have not answered will receive their links again}} by email, except those contacted less than 48 hours ago.",
+    "sameLink": "The link stays the same: answers already started are not lost.",
+    "send": "Remind"
+  },
+  "all": "All",
+  "changeDate": "Change the deadline in Information",
+  "stoppedNotice": "Collection is stopped: the links sent no longer work. The answers below are kept and the organisation can still change them.",
+  "states": "People asked, by state of their answer",
+  "ask": {
+    "title": "Ask for their availability",
+    "count": "{count} {count, plural, one {member shown} other {members shown}}, {selected} {selected, plural, one {selected} other {selected}}",
+    "choose": "Choose at least one person in the list.",
+    "failed": "The requests could not be sent.",
+    "failedKept": "{error} Your selection is kept.",
+    "intro": "Each person you choose receives by email their “Give my availability” link. Someone who was already asked receives the same link.",
+    "search": "Search for a member",
+    "searchHint": "Search…",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "hideAsked": "Hide the people already asked",
+    "selectOne": "Select the member shown",
+    "selectAll": "Select the {count} members shown",
+    "clear": "Clear the selection",
+    "none": "No member to show.",
+    "noEmail": "No email address: you will enter their answers",
+    "already": " · already asked",
+    "sending": "Sending…",
+    "send": "Send {count} {count, plural, one {request} other {requests}}"
+  },
+  "nobody": "Nobody has been asked yet. Choose members with “Ask for their availability”.",
+  "people": "People asked",
+  "caption": "People asked and state of their answer",
+  "name": "Name",
+  "state": "State",
+  "dates": "Dates answered",
+  "lastAnswer": "Last answer",
+  "link": "Link",
+  "actions": "Shifts to review and actions",
+  "corrected": "Correction saved for {name}.",
+  "cancel": "Cancel",
+  "correct": {
+    "loadFailed": "The availability could not be loaded. Close, then try again.",
+    "failed": "The correction could not be saved. Try again.",
+    "title": "Availability {of}",
+    "intro": "Your correction replaces the answer for these dates; it is saved as “by the organisation”, even after the deadline.",
+    "loading": "Loading…",
+    "save": "Save the correction",
+    "saved": "Correction saved."
+  },
+  "answered": {
+    "byOrganisation": "{moment}, by the organisation",
+    "byPerson": "{moment}, by the person",
+    "never": "none",
+    "last": "Last answer: {answer}"
+  },
+  "edit": "View and correct<span> the availability {of}</span>",
+  "markSeen": "Mark as seen<span>: availability {of}</span>",
+  "savingOf": "Saving…<span>: availability {of}</span>",
+  "outside": "{count, plural, one {Shift currently} other {Shifts currently}} outside their availability:",
+  "answers": {
+    "none": "No answer",
+    "partial": "Partial answer",
+    "complete": "Full answer",
+    "unavailable": "No date available"
+  },
+  "sent": {
+    "asked": "{count, plural, one {{count} request sent} other {{count} requests sent}}.",
+    "reminded": "{count, plural, one {{count} reminder sent} other {{count} reminders sent}}.",
+    "noneAsked": "Note: no email sent.",
+    "noneReminded": "Note: no reminder sent.",
+    "skippedAsked": "{count, plural, one {{count} person already contacted less than 5 minutes ago, left out.} other {{count} people already contacted less than 5 minutes ago, left out.}}",
+    "skippedReminded": "{count, plural, one {{count} person already contacted less than 48 hours ago, left out.} other {{count} people already contacted less than 48 hours ago, left out.}}",
+    "withoutEmail": "{count} without an email address: you can enter their answers yourself."
+  },
+  "links": {
+    "noEmail": "No email address: the organisation enters the answers",
+    "revoked": "Link turned off, to ask for again",
+    "stopped": "Link turned off (collection stopped)",
+    "resent": "Link sent again on {when}",
+    "sent": "Link sent on {when}",
+    "ready": "Link ready"
+  },
+  "toRemind": {
+    "nobody": "Nobody to remind with their current link.",
+    "people": "{count, plural, one {{count} person has not answered} other {{count} people have not answered}}. Someone contacted less than 48 hours ago is not reminded.",
+    "withoutLink": "{count, plural, one {{count} person who has not answered no longer has a valid link: ask them again.} other {{count} people who have not answered no longer have a valid link: ask them again.}}"
+  },
+  "datesCount": "{count, plural, one {{count} date} other {{count} dates}} out of {total}",
+  "moment": "{day} at {time}"
+}

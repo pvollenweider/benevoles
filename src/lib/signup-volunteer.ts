@@ -24,6 +24,7 @@
  * Server-only (takes a transaction client).
  */
 
+import { signupLanguage } from "./recipient-language"
 import type { Prisma } from "@/generated/prisma/client"
 
 /** The slice of the interactive transaction client this needs. */
@@ -64,7 +65,7 @@ export async function lockSignupVolunteer(
   // ON CONFLICT DO NOTHING (skipDuplicates) so a concurrent first sign-up with the same address
   // doesn't abort this transaction; whoever inserted it "created" it. An erased record has no
   // address any more, so it never conflicts here.
-  const { count } = await tx.volunteer.createMany({ data: [{ ...opts.create, email: opts.email, organizationId: opts.organizationId }], skipDuplicates: true })
+  const { count } = await tx.volunteer.createMany({ data: [{ ...signupLanguage(opts.organizationId), ...opts.create, email: opts.email, organizationId: opts.organizationId }], skipDuplicates: true })
   let id: string
   try {
     ({ id } = await tx.volunteer.findFirstOrThrow({ where: { email: opts.email, organizationId: opts.organizationId }, select: { id: true } }))

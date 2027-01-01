@@ -5,6 +5,8 @@ declare module "next-auth" {
     role?: string
     organizationId?: string | null
     sessionVersion?: number
+    /** The language chosen in the account (#1981); null = the browser's. */
+    language?: string | null
   }
 
   interface Session {
@@ -12,6 +14,7 @@ declare module "next-auth" {
       id?: string
       role?: string
       organizationId?: string | null
+      language?: string | null
     } & DefaultSession["user"]
     /** Second factor of the super admin (src/lib/second-factor-session.ts). */
     secondFactor?: {
@@ -30,6 +33,7 @@ declare module "next-auth/jwt" {
     role?: string
     organizationId?: string | null
     sessionVersion?: number
+    language?: string | null
     /** Random id of this session, set at sign-in (src/lib/session-lifetime.ts). */
     sid?: string
     /** Sign-in time, in seconds since the epoch: the absolute lifetime counts from it. */

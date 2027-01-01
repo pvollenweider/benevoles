@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, ORG_UNAVAILABLE_STATUS, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -11,8 +11,8 @@ import { buildIcs } from "@/lib/ics"
 import { FEED_REFRESH_HOURS, calendarFeedKeyFromEnv, calendarFeedLinkValid, icsShiftsFor, parseCalendarFeedToken } from "@/lib/calendar-feed"
 import { TOKEN_MISS_RETRY_AFTER, recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "@/lib/token-rate-limit"
 
-const replies = frenchAnswers("replies")
-const say = frenchAnswers("volunteerAnswers")
+const replies = serverTexts("replies")
+const say = serverTexts("volunteerAnswers")
 
 /**
  * GET /api/public/registrations/<calendar token>/calendar.ics (#961): the calendar subscription of

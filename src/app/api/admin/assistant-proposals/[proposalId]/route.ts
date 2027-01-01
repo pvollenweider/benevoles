@@ -12,6 +12,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ prop
   if (guard instanceof NextResponse) return guard
   const { proposalId } = await params
   const done = await rejectProposal(guard.db, { organizationId: guard.organizationId, eventId: null, proposalId, actor: adminActor(guard.session) })
-  if (!done) return NextResponse.json({ error: PROPOSAL_GONE }, { status: 409 })
+  if (!done) return NextResponse.json({ error: PROPOSAL_GONE() }, { status: 409 })
   return NextResponse.json({ rejected: true })
 }

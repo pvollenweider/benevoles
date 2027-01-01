@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /** Calendar dates as the API reads them, and what it answers when they are refused. On the server only: civil-date.ts holds the rules. */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { z } from "zod"
 import { isCivilDate, isPlausibleBirthDate } from "./civil-date"
 import { compareCodeUnits } from "./sort-order"
 
-const planning = frenchAnswers("planningAnswers")
-const common = frenchAnswers("commonAnswers")
+const planning = serverTexts("planningAnswers")
+const common = serverTexts("commonAnswers")
 
-export const civilDateSchema = z.string().trim().refine(isCivilDate, { message: common("date.invalid") })
+export const civilDateSchema = z.string().trim().refine(isCivilDate, { error: () => common("date.invalid") })
 
-export const birthDateSchema = z.string().trim().refine((s) => isPlausibleBirthDate(s), { message: common("date.birth") })
+export const birthDateSchema = z.string().trim().refine((s) => isPlausibleBirthDate(s), { error: () => common("date.birth") })
 
 /**
  * The refusal of new event dates that would leave live shifts outside the period (#1786), or null.

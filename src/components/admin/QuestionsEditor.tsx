@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -179,8 +180,8 @@ export default function QuestionsEditor({ eventId, initialQuestions, roles = [] 
           <p className="text-sm font-medium text-gray-900 break-words">{q.label}{q.required ? t("required") : ""}</p>
           <p className="text-xs text-gray-700 break-words">
             {(QUESTION_TYPES as readonly string[]).includes(q.type) ? t(`types.${q.type as QuestionType}`) : q.type}
-            {isChoice(q.type) ? ` : ${q.options.join(", ")}` : ""}
-            {q.type === "number" ? ` : ${numberRangeText(t, q)}` : ""}
+            {isChoice(q.type) ? `${colon()}${q.options.join(", ")}` : ""}
+            {q.type === "number" ? `${colon()}${numberRangeText(t, q)}` : ""}
             {t("answers", { count: q.answers })}
             {q.roleName ? ` · ${questionRoleText(t, q.roleName)}` : ""}
           </p>

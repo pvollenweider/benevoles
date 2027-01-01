@@ -1,0 +1,123 @@
+{
+  "confirmed": {
+    "subject": "You're signed up — {eventTitle} 🎉",
+    "lead": "Great, you're signed up for <strong>{eventTitle}</strong>!",
+    "shifts": "Your shifts:",
+    "manage": "Something came up? You can manage your sign-ups here:",
+    "guide": "How your “My sign-ups” page works",
+    "guideText": "How your “My sign-ups” page works:",
+    "thanks": "A huge T H A N K  Y O U and see you very soon!",
+    "preheader": "{count, plural, one {# shift confirmed} other {# shifts confirmed}} — we can't wait to see you!"
+  },
+  "requested": {
+    "subject": "Request received — {eventTitle}",
+    "lead": "We have received your request for <strong>{eventTitle}</strong>. {count, plural, one {This shift} other {These shifts}} <strong>{count, plural, one {needs} other {need}} approval</strong>: your sign-up is not confirmed yet.",
+    "held": "The place is held for you until you get the answer by email.",
+    "follow": "To follow or cancel your request:",
+    "button": "Follow my request",
+    "thanks": "Thank you!",
+    "preheader": "Request received: you will get the answer by email."
+  },
+  "refused": {
+    "subject": "Your request for {eventTitle}",
+    "lead": "Thank you for your request for the <quoted>{shiftLabel}</quoted> shift at <strong>{eventTitle}</strong>. We couldn't accept it this time.",
+    "note": "A note for you:",
+    "others": "Other shifts may be open:",
+    "thanks": "Thank you for wanting to lend a hand!",
+    "preheader": "We couldn't accept your request this time."
+  },
+  "removed": {
+    "subject": "Sign-up cancelled: {eventTitle}",
+    "lead": "Your sign-up for {count, plural, one {this shift} other {these shifts}} at <strong>{eventTitle}</strong> was cancelled by {team}:",
+    "othersHere": "Your other sign-ups are still there. You can see or manage them here:",
+    "othersLink": "Your other sign-ups are still there. Your personal link to see or manage them:",
+    "open": "Other shifts may still be open:",
+    "thanks": "Thank you for volunteering!",
+    "preheaderOne": "Shift cancelled: {what}.",
+    "preheaderMany": "{count} shifts cancelled for {eventTitle}."
+  },
+  "withdrawn": {
+    "subject": "{what}: {eventTitle}",
+    "lead": "{what}, {when}, with your personal link:",
+    "item": "<strong>{eventTitle}</strong>, {shift}",
+    "preheader": "{what}: {eventTitle}.",
+    "subjectMany": "{count} sign-ups cancelled or withdrawn with your personal link: {eventTitle}",
+    "leadMany": "{count} sign-ups were cancelled or withdrawn with your personal link for <strong>{eventTitle}</strong>:",
+    "itemMany": "{what}, {when}: {shift}",
+    "preheaderMany": "{count} sign-ups cancelled or withdrawn with your personal link: {eventTitle}.",
+    "notYou": "Wasn't it you? Reply to this email to tell {team}."
+  },
+  "restored": {
+    "subject": "You're signed up again: {eventTitle}",
+    "subjectRequest": "Your request is open again: {eventTitle}",
+    "lead": "Your sign-up for {eventTitle} was restored by {team}:",
+    "leadRequest": "Your sign-up request for {eventTitle} was restored by {team}. It is waiting for an answer:",
+    "newLink": "Your personal link has been renewed: the old one no longer works. From now on, use the one in this email.",
+    "unwantedPage": "Don't want this shift any more? Cancel it from your “My sign-ups” page, or reply to this email.",
+    "unwantedLink": "Don't want this shift any more? Cancel it with your personal link, or reply to this email.",
+    "preheader": "You're signed up again: {shift}.",
+    "preheaderRequest": "Your request is open again: {shift}."
+  },
+  "added": {
+    "subject": "You're signed up: {eventTitle}",
+    "lead": "You have been signed up for {eventTitle}{count, plural, one {} other {, for # shifts,}} by {who}:",
+    "duringAbsence": "{shift} (while you're away)",
+    "absence": "{count, plural, one {An absence is noted for you that day. If you can't come, cancel this shift or reply to this email.} other {An absence is noted for you on the dates marked. If you can't come, cancel these shifts or reply to this email.}}",
+    "unwantedPage": "{count, plural, one {This shift doesn't} other {One of these shifts doesn't}} suit you? Cancel it from your “My sign-ups” page, or reply to this email.",
+    "unwantedLink": "{count, plural, one {This shift doesn't} other {One of these shifts doesn't}} suit you? Cancel it with your personal link, or reply to this email.",
+    "preheaderOne": "Signed up: {what}.",
+    "preheaderMany": "Signed up for {count} shifts: {eventTitle}."
+  },
+  "moved": {
+    "subject": "New time — {eventTitle}",
+    "lead": "Just so you know: the time of the <quoted>{shiftLabel}</quoted> shift at <strong>{eventTitle}</strong> has changed.",
+    "before": "Before: {when}",
+    "after": "Now: {when}",
+    "manageText": "If the new time doesn't suit you, you can manage your sign-up here:",
+    "manageHtml": "If the new time doesn't suit you, you can manage your sign-up below.",
+    "preheader": "New time: {when} (was {oldHours})"
+  },
+  "cancelled": {
+    "subject": "Shift cancelled — {eventTitle}",
+    "lead": "Unfortunately, the <quoted>{shiftLabel}</quoted> shift on {date} at <strong>{eventTitle}</strong> has been cancelled.",
+    "others": "Other shifts may be available, have a look here:",
+    "button": "See the available shifts",
+    "sorry": "Thank you for understanding, and we're sorry for the trouble!",
+    "preheader": "We're sorry — other shifts may still be available."
+  },
+  "link": {
+    "subject": "Your link to manage your sign-ups — {eventTitle}",
+    "leadText": "Here is your personal link to manage your sign-ups for {eventTitle}:",
+    "leadHtml": "Here is your personal link to manage your sign-ups for <strong>{eventTitle}</strong>.",
+    "soon": "See you very soon!",
+    "preheader": "Your link for {eventTitle}"
+  },
+  "notRecorded": {
+    "subject": "Sign-up request not recorded — {eventTitle}",
+    "lead": "Someone asked to sign up for <strong>{eventTitle}</strong> with your email address. The request was not recorded: {reason}.",
+    "ifYouLink": "If it was you, use your personal link to see your sign-ups and choose other shifts:",
+    "ifYou": "If it was you, choose other shifts on the event page.",
+    "ifNot": "If it wasn't you, there is nothing to do: this request changed nothing.",
+    "preheader": "Sign-up request not recorded for {eventTitle}"
+  },
+  "confirmAddress": {
+    "subject": "Confirm your sign-up — {eventTitle}",
+    "lead": "We have received your request for <strong>{eventTitle}</strong>. Open this link and click “Confirm my sign-up”: that click is what records your shifts.",
+    "shifts": "Your shifts:",
+    "toWaitlist": "{shift} (waiting list, to be confirmed)",
+    "toApprove": "{shift} (needs approval)",
+    "button": "Confirm my sign-up",
+    "held": "Your places are held until <strong>{expiresAt}</strong>. After that, they will be available to others again.",
+    "full": "Full shifts don't hold anything until you confirm: you will join the waiting list at that point.",
+    "preheader": "One email to confirm your sign-up — places held until {expiresAt}."
+  },
+  "waitlisted": {
+    "subject": "Waiting list — {eventTitle}",
+    "leadText": "You're on the waiting list for the “{shiftLabel}” shift ({when}).",
+    "leadHtml": "You're on the waiting list for <strong>{eventTitle}</strong>.",
+    "position": "Position: {position}",
+    "howText": "How it works:",
+    "howHtml": "How it works",
+    "preheader": "You're number {position} on the list — we'll tell you as soon as a place opens up."
+  }
+}

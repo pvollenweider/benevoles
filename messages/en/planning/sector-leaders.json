@@ -1,0 +1,63 @@
+{
+  "allCancelled": "<span>, </span>All shifts cancelled",
+  "posteGone": "This role was deleted, or all its shifts cancelled. The people in charge of it are not copied if you duplicate the event; a new shift of this role gives them their role back.",
+  "errors": {
+    "sector": "Choose the sector.",
+    "poste": "Enter the role.",
+    "name": "Enter the name.",
+    "email": "Enter a full email address.",
+    "thisPerson": "This person"
+  },
+  "remove": {
+    "failed": "The person could not be removed. Try again.",
+    "offline": "Could not connect: the person was not removed. Try again.",
+    "person": "Remove {name} as leader {of}",
+    "button": "Remove"
+  },
+  "none": "No leader for now.",
+  "add": "+ Add a leader",
+  "scope": {
+    "title": "Leader of",
+    "sector": "A whole sector",
+    "poste": "One particular role",
+    "createSector": "To give a whole sector to a leader, first create a sector in “Manage sectors and roles”.",
+    "needsSectors": "Giving a whole sector to a leader requires an event that uses sectors."
+  },
+  "fromRegistered": {
+    "label": "From the people signed up (optional)",
+    "choose": "Choose among the volunteers signed up…",
+    "hintSector": "Fills in the name and email below; you can change them before adding.",
+    "hintPoste": "Fills in the name, email and role below; you can change them before adding."
+  },
+  "fields": {
+    "sector": "Sector",
+    "chooseSector": "Choose a sector…",
+    "poste": "Role",
+    "posteExample": "e.g. Bar",
+    "name": "Name",
+    "email": "Email"
+  },
+  "cancel": "Cancel",
+  "sending": "Sending…",
+  "send": "Add and send the link",
+  "sectorArchived": "<span>, </span>Sector archived",
+  "sectorArchivedHint": "This sector is archived: its leaders no longer see any role and are not copied if you duplicate the event. Restoring the sector, then putting roles in it, gives them their access back.",
+  "postes": "Roles: {names}",
+  "noPoste": "No role in this sector for now.",
+  "ofSector": "Sector leader",
+  "ofSectorName": "of the sector {name}",
+  "nobody": "Nobody for the whole sector.",
+  "ofPoste": "In charge of a role",
+  "ofPosteName": "of the role {name}",
+  "title": "Role and sector leaders",
+  "introSectors": "One or more volunteers in charge of a role, or of all the roles of a sector: they receive a personal link to see who is signed up (name, email, phone), without admin access to the rest of the event.",
+  "intro": "One or more volunteers in charge of a role: they receive a personal link to see who is signed up (name, email, phone), without admin access to the rest of the event.",
+  "count": {
+    "all": "{count} {count, plural, one {leader} other {leaders}}",
+    "deleted": "{count} {count, plural, one {leader} other {leaders}}, including {deleted} on a role whose shifts are all cancelled",
+    "archived": "{count} {count, plural, one {leader} other {leaders}}, including {archived} on an archived sector",
+    "both": "{count} {count, plural, one {leader} other {leaders}}, including {deleted} on a role whose shifts are all cancelled and {archived} on an archived sector"
+  },
+  "others": "Other roles",
+  "titleWithoutSectors": "Sector leaders"
+}

@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
 import { cancelRegistrations } from "@/lib/admin-registration-actions"
 import { notFoundResponse } from "@/lib/api-error"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 // The organiser cancels a place here, with its email and the waitlist offer. Putting one back goes
 // through « Rétablir » (restore), a request through its decision (decision). A PATCH that changed

@@ -3,7 +3,6 @@
     "notAdded": "L'accès n'a pas pu être ajouté. Rien n'a été modifié. Réessayez.",
     "day": "le {day}",
     "days": "du {start} au {end}",
-    "inviter": "Un propriétaire de l'organisation",
     "notRevoked": "La révocation n'a pas pu être faite. Rien n'a été modifié. Réessayez.",
     "inactive": "Cet accès n'est plus actif.",
     "activated": "Ce compte est déjà activé.",

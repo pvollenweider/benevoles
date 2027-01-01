@@ -5,8 +5,7 @@
 
 import { useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { useLocale, useTranslations } from "next-intl"
-import { frenchLang } from "@/i18n/locales"
+import { useTranslations } from "next-intl"
 import { replyText } from "@/i18n/reply"
 import { announce } from "@/lib/announce"
 import { looksLikeEmail } from "@/lib/email-format"
@@ -26,11 +25,10 @@ const EMAIL_MAX = 200
 export default function LinkRequestForm({ variant = "invalid", scrollClass = "" }: { variant?: LinkRequestVariant; scrollClass?: string } = {}) {
   const t = useTranslations("linkRequest")
   const tReplies = useTranslations("replies")
-  const locale = useLocale()
   const id = useId()
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ text: string; french?: boolean } | null>(null)
+  const [message, setMessage] = useState<{ text: string } | null>(null)
   const [failed, setFailed] = useState(false)
   // Errors show once the field was left or the form submitted, never while typing the first characters.
   const [touched, setTouched] = useState(false)
@@ -115,7 +113,7 @@ export default function LinkRequestForm({ variant = "invalid", scrollClass = "" 
           {busy ? t("submit.sending") : t(`submit.${variant}`)}
         </button>
       </form>
-      <p role="status" aria-live="polite" lang={message?.french ? frenchLang(locale) : undefined} className={`text-sm ${failed ? "text-red-700" : "text-gray-700"}`}>{message?.text}</p>
+      <p role="status" aria-live="polite" className={`text-sm ${failed ? "text-red-700" : "text-gray-700"}`}>{message?.text}</p>
     </div>
   )
 }

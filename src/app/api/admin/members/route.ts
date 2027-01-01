@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { z } from "zod"
@@ -13,9 +13,9 @@ import { availabilitySchema } from "@/lib/availability"
 import { isUniqueViolation } from "@/lib/registration-capacity"
 import { VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
-const EMAIL_EXISTS = say("emailTaken")
+const EMAIL_EXISTS = () => say("emailTaken")
 
 const volunteerSchema = z.object({
   firstName: z.string().min(1).max(MEMBER_NAME_MAX),
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   if (data.email) {
     const existing = await db.volunteer.findFirst({ where: { email: data.email } })
     if (existing) {
-      return NextResponse.json({ error: EMAIL_EXISTS }, { status: 409 })
+      return NextResponse.json({ error: EMAIL_EXISTS() }, { status: 409 })
     }
   }
 
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
     })
   } catch (e) {
     // Two simultaneous adds of one address: the second passes the check above and hits the unique key.
-    if (isUniqueViolation(e)) return NextResponse.json({ error: EMAIL_EXISTS }, { status: 409 })
+    if (isUniqueViolation(e)) return NextResponse.json({ error: EMAIL_EXISTS() }, { status: 409 })
     throw e
   }
 

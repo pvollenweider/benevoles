@@ -1,0 +1,76 @@
+{
+  "placeHint": "Participants will have a “See on the map” link (OpenStreetMap) on the sign-up page, in the emails and on their “My sign-ups” page; sessions without their own place use it too.",
+  "instructions": {
+    "placeholder": "Text shown to participants at the top of the page"
+  },
+  "contact": {
+    "hint": "Optional. The person participants call on site when their session has no contact. Only confirmed participants see it (“My sign-ups” page, reminders, printed individual schedule), never the public page. A session's own contact, if there is one, comes first."
+  },
+  "phone": {
+    "hint": "Participants will have to give a number to sign up with the public form."
+  },
+  "emailConfirmation": {
+    "hint": "A participant who signs up from the public page without their personal link receives an email and must click “Confirm my sign-up”. Their places are held for 24 hours at most, never past the start of their first session."
+  },
+  "cancellation": {
+    "title": "Cancellation by the participant",
+    "hint": "Until when a confirmed participant can cancel their session themselves, from their personal link. After that, they see who to contact instead of the cancel button. You can always remove someone yourself.",
+    "untilStart": "Until the session starts",
+    "earlier": "Earlier: some time before each session starts",
+    "zone": "Before each session starts, in the organisation's time zone ({timeZone}). Only for confirmed places: someone on the waiting list or waiting for approval can withdraw until the session starts.",
+    "errors": {
+      "total": "Enter at least one day or one hour, or choose “Until the session starts”. This time is not saved until it is corrected."
+    }
+  },
+  "confirmation": {
+    "hint": "Supports **bold**, lists (- item) and links [text](url). Variables: {firstName}, and for the person's first session: {shift}, {date}, {time}."
+  },
+  "reminders": {
+    "hint": "Participants receive the reminders 2 days before, the day before and on the day of their sessions. Reminders turned off in “Email settings” are not sent."
+  },
+  "seriesReminders": {
+    "eveGap": {
+      "rules": "for sign-ups to a series, no reminder will be sent with this choice: this event does not send a reminder the day before. To have it sent, add a time between 12 and 36 hours before the session in the Messages tab, Reminders section.",
+      "organisation": "for sign-ups to a series, no reminder will be sent with this choice: this event does not send a reminder the day before. To have it sent, turn the day-before reminder back on in Settings, then Emails, or give the event a time between 12 and 36 hours before the session (Messages tab, Reminders section)."
+    }
+  },
+  "minimumAlert": {
+    "hint": "An email to the organisers when a session does not have its minimum of confirmed sign-ups yet. Only for open sessions where you entered a minimum. Participants receive nothing."
+  },
+  "status": {
+    "needsShift": "An event can only be published with at least one session."
+  },
+  "signups": {
+    "hint": "Separate from publication: a published event stays visible even when its sign-ups are closed. You can always add participants yourself, and personal links stay valid."
+  },
+  "overlaps": {
+    "title": "Overlapping sessions",
+    "hint": "Without this option, nobody can sign up for two sessions at the same time, unless one of the two activities can be combined with others.",
+    "ask": {
+      "title": "Allow overlapping sessions?",
+      "warning": "No sign-up will be refused any more because two sessions overlap: sign-ups by participants, people added by the organisation and session swaps. Someone may be expected in two places at the same time: remember to keep an eye on the schedule."
+    }
+  },
+  "creation": {
+    "note": "The event is created as a draft: the sessions come next, publication at the end."
+  },
+  "view": {
+    "label": "Default view of the sessions"
+  },
+  "openWeeks": {
+    "label": "Open the sessions week by week",
+    "hint": "For something long (a season, a year): the sign-up page only shows the sessions of the coming weeks, and the next ones open each day. You always see all the sessions.",
+    "today": "Today, the sessions up to {day} are open for sign-up."
+  },
+  "teamNotes": {
+    "hint": "The participants of an activity leave each other a short note from one session to the next, from “My sign-ups”. Everyone confirmed for the activity can read them, up to {access} days after their session. You see them in Event day, where you can write one or delete them; they are erased after {kept} days. Nobody is told by email."
+  },
+  "roster": {
+    "label": "Show participants who is signed up",
+    "hint": "Confirmed participants and invited members see the first name and initial of those who agree to it.",
+    "reminder": "Tell your participants, including the people already signed up: their confirmed place is counted even if their name stays hidden."
+  },
+  "replacements": {
+    "hint": "On “My sign-ups”, participants can tick “I can step in”. When a place becomes free, you write to them from “Find participants”; the first person to answer comes first."
+  }
+}

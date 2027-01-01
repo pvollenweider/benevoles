@@ -1,0 +1,107 @@
+{
+  "intro": "Choose the dates, activities and people: an arrangement is proposed from the availability, the event's rules and each person's hour target, then written to the draft assignments. Nothing is published: you compare, lock or correct the drafts, then you publish yourself.",
+  "targets": {
+    "caption": "People to include, their answer, their hour target and the activities they prefer or that should be avoided",
+    "preferNamed": "Preferred activity <span>{who}</span>",
+    "avoidNamed": "Activity to avoid <span>{who}</span>",
+    "intro": "The target is the number of hours wanted for each person at the event (0 for no target): the proposal compares each person's hours with their own target, without aiming for equality. The values of a person who is not included are kept but not used."
+  },
+  "rotation": {
+    "categoryHint": "<span>Rotation category</span>: activities with the same name count together; empty, the activity is alone in its own (80 characters at most).",
+    "nightHint": "<span>Late-night addition</span>: a short session after an evening, shared out between people.",
+    "region": "Rotation, late night and reserve per activity",
+    "caption": "Rotation category, late-night addition and reserve of each activity",
+    "reserveNamed": "Reserve to keep per session <span>{poste}</span>"
+  },
+  "launch": {
+    "hint": "The proposal is written to the draft assignments and replaces the unlocked proposed drafts for these dates and activities. Nothing is published and nobody is told."
+  },
+  "gaps": {
+    "shift": "Session"
+  },
+  "assignments": {
+    "shift": "session"
+  },
+  "checks": {
+    "text": "The proposal only puts a person on a session fully covered by their availability, and respects the places, age, reserved activities, overlaps, limits per activity and the break and workload protection. Sign-ups and manual or locked drafts stay as they are."
+  },
+  "scope": {
+    "title": "Dates and activities",
+    "postes": "Activities (at least one)",
+    "allPostes": "Tick all<span> the activities</span>",
+    "noPoste": "Untick all<span> the activities</span>",
+    "count": "{shifts, plural, one {{shifts} session} other {{shifts} sessions}}, {seats, plural, one {{seats} place to fill} other {{seats} places to fill}}"
+  },
+  "columns": {
+    "prefer": "Preferred activity",
+    "avoid": "Activity to avoid",
+    "poste": "Activity",
+    "reserve": "Reserve to keep per session"
+  },
+  "replace": {
+    "lead": "The new proposal replaces {count, plural, one {the unlocked proposed draft} other {the {count} unlocked proposed drafts}} for these dates and activities."
+  },
+  "partial": {
+    "lead": "{count, plural, one {{count} assignment will be written} other {{count} assignments will be written}} to the drafts, after another check; the unlocked proposed drafts for these dates and activities will be replaced. Locked and manual drafts do not change."
+  },
+  "load": {
+    "activities": "{count, plural, =0 {No activity} one {{count} activity{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}} other {{count} activities{nights, plural, =0 {} one {, {nights} late-night addition} other {, {nights} late-night additions}}}}"
+  },
+  "words": {
+    "about": {
+      "anotherHint": "Same dates, activities and settings: look for another arrangement, if there is one."
+    },
+    "why": {
+      "available": "Available for the whole session.",
+      "critical": "Place in this session's minimum.",
+      "preferred": "Preferred activity.",
+      "avoided": "Activity to avoid: nobody else was a better fit by the proposal's criteria."
+    },
+    "gap": {
+      "places": {
+        "min": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the session's minimum.",
+        "both": "{count, plural, one {{count} empty place} other {{count} empty places}}, including {critical} to reach the session's minimum, {reserve} of them in the reserve."
+      },
+      "nobody": "Nobody is available for this whole session.",
+      "blocked": "Among the {count, plural, one {{count} person available} other {{count} people available}} for the whole session, {list}.",
+      "proven": "Too few people can take this session, whatever the arrangement.",
+      "overlap": "{count, plural, one {{count} has another session proposed at the same time} other {{count} have another session proposed at the same time}}",
+      "role_limit": "{count, plural, one {{count} would reach this activity's limit} other {{count} would reach this activity's limit}}",
+      "people": {
+        "availability_partial": "{count, plural, one {{count} is only available for part of the session} other {{count} are only available for part of the session}}",
+        "already_on_shift": "{count, plural, one {{count} is already signed up for this session} other {{count} are already signed up for this session}}",
+        "role_limit": "{count, plural, one {{count} has already reached this activity's limit} other {{count} have already reached this activity's limit}}",
+        "overlap": "{count, plural, one {{count} has a session at the same time} other {{count} have a session at the same time}}"
+      },
+      "rules": {
+        "idle": "the longest wait between two sessions",
+        "offday": "the days without a session"
+      }
+    },
+    "form": {
+      "postes": "Choose at least one activity.",
+      "noShift": "No session to fill for these dates and activities.",
+      "bothWays": "An activity cannot be both preferred and to avoid.",
+      "bothWaysOf": "{name}: an activity cannot be both preferred and to avoid."
+    },
+    "coverage": {
+      "minimum": "Places in each session's minimum: {count, plural, one {{count} covered} other {{count} covered}} out of {seats}"
+    },
+    "recap": {
+      "categories": "category on {count, plural, one {{count} activity} other {{count} activities}}",
+      "nights": "late-night addition on {count, plural, one {{count} activity} other {{count} activities}}",
+      "reserves": "reserve on {count, plural, one {{count} activity} other {{count} activities}}"
+    },
+    "drops": {
+      "gone": "session or person no longer in the proposal",
+      "already_on_shift": "already signed up or in draft in this session",
+      "role_limit": "activity limit",
+      "reserved": "reserved activity",
+      "ended": "session over"
+    },
+    "staleParts": {
+      "shifts": "some sessions have changed",
+      "choices": "the chosen dates or activities have changed"
+    }
+  }
+}

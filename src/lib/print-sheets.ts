@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { clockText } from "@/i18n/clock"
+import { colon, currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { printLogoHtml, type OrgLogo } from "./org-logo"
 import { emergencyNoteFor, readBeforePages, shiftInfoLines, shiftInfoText, type ShiftInfo, type ShiftInfoLine } from "./shift-info"
@@ -10,7 +12,7 @@ import { dayAxis, dayBands, shouldSplitDay, type DayBand } from "./day-sheet-ban
 import { questionTexts } from "./question-answer"
 import { conditionLine, scopeLine, confirmedLine, numberNote, rowLabel, waitingLine, type AnswerSummary } from "./question-answer-summary"
 import { effectiveMinimum, shiftStaffingState } from "./staffing"
-import { frenchStaffingState } from "./staffing-answer"
+import { staffingStateTexts } from "./staffing-answer"
 import { placesInWords, staffingStateText } from "./staffing-text"
 import { PRINT_BUTTON_SCRIPT_TAG } from "./inline-scripts"
 import { buildSingleGrid, buildWeeks, rowTimeShown, weekCellMinimumText, weekStartOf, type WeekCell } from "./weekly-grid"
@@ -162,12 +164,12 @@ export const esc = (s: string | null | undefined) =>
   (s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 const fmtDay = (iso: string) =>
-  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
 const fmtDayShort = (iso: string) =>
-  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+  dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 /** Spoken form of the short day header: « samedi 5 décembre », without the year (the document has it). */
 const fmtDayLong = (iso: string) =>
-  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 const fmtRange = (s: string, e: string) => `${s}–${e}`
 const fullName = (v: SheetVolunteer) => personName(v)
 const shiftName = (s: SheetShift) => (s.label && s.label !== s.roleName ? `${s.roleName} · ${s.label}` : s.roleName)
@@ -294,7 +296,7 @@ export function staffingLine(shifts: SheetShift[]): string {
   const capacity = shifts.reduce((n, s) => n + s.capacity, 0)
   const filled = shifts.reduce((n, s) => n + s.registrations.length, 0)
   const missing = Math.max(0, capacity - filled)
-  const figures = `<span aria-hidden="true">${say("filled", { filled, capacity })}</span><span class="sr-only">${placesInWords(frenchStaffingState, filled, capacity)}</span>`
+  const figures = `<span aria-hidden="true">${say("filled", { filled, capacity })}</span><span class="sr-only">${placesInWords(staffingStateTexts, filled, capacity)}</span>`
   return `${say("shifts", { count: shifts.length })} · ${figures} · ${missing ? `<strong>${say("toFill", { count: missing })}</strong>` : say("full")}`
 }
 
@@ -335,7 +337,7 @@ export function roleTimelineAddsInfo(shifts: TimelineCandidate[]): boolean {
 const slotLabel = (mins: number) => {
   const h = Math.floor(mins / 60) % 24
   const m = mins % 60
-  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
+  return clockText(h, m)
 }
 
 /** Same role order as the export's Gantt: displayOrder first, then first appearance (#222). */
@@ -382,7 +384,7 @@ function bandCaption(day: string, band: DayBand): string {
   const fmt = (mins: number) => {
     const h = Math.floor(mins / 60)
     const m = mins % 60
-    return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, "0")}`
+    return clockText(h, m, { bound: true })
   }
   if (band.nextDay) return say("bandNextDay", { day, start: fmt(band.startMin - 1440), end: fmt(band.endMin - 1440) })
   return say("band", { day, start: fmt(band.startMin), end: fmt(band.endMin) })
@@ -507,7 +509,7 @@ function timelineTable(o: TimelineOptions): string {
 /** « 1/2 » only, in tabular figures: the overview shows the gaps at a glance. */
 function overviewCell(s: SheetShift): string {
   const filled = s.registrations.length
-  return `<span class="sr-only">${say("cell", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)), places: placesInWords(frenchStaffingState, filled, s.capacity) })}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
+  return `<span class="sr-only">${say("cell", { start: esc(clockTime(s.startTime)), end: esc(clockTime(s.endTime)), places: placesInWords(staffingStateTexts, filled, s.capacity) })}</span><strong class="mono" aria-hidden="true">${filled}/<wbr>${s.capacity}</strong>`
 }
 
 /** Names one per line; an empty shift says « — » and « personne » for screen readers. */
@@ -519,7 +521,7 @@ function bandCell(s: SheetShift, smartName: (v: SheetVolunteer) => string): stri
   // A partial shift shows its count too, on its own line and in normal weight: the names alone
   // never tell how many of the places are taken.
   if (filled >= s.capacity) return time + names
-  return `${time}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(frenchStaffingState, filled, s.capacity)}</span>`
+  return `${time}${names}<br><span class="fill-count" aria-hidden="true">${filled}/<wbr>${s.capacity}</span><span class="sr-only">, ${placesInWords(staffingStateTexts, filled, s.capacity)}</span>`
 }
 
 function bandedDay(shifts: SheetShift[], date: string, kind: EventKind): string {
@@ -560,7 +562,7 @@ export function effectifCell(s: SheetShift): string {
   const figures = `${s.registrations.length}/${s.capacity}`
   if (s.registrations.length >= s.capacity) return figures
   const state = shiftStaffingState({ ...s, active: s.registrations.length })
-  const words = staffingStateText(frenchStaffingState, s, state)
+  const words = staffingStateText(staffingStateTexts, s, state)
   return words ? `${figures} · ${state === "minimum_reached" ? words : `<strong>${words}</strong>`}` : figures
 }
 
@@ -786,7 +788,7 @@ function individualView(d: SheetData): string {
 function weekCellState(c: WeekCell<SheetShift>): string {
   if (c.registered >= c.capacity) return `<span class="sr-only">${say("full")}</span>`
   const minimum = weekCellMinimumText(c, true)
-  const spoken = `${placesInWords(frenchStaffingState, c.registered, c.capacity)}${minimum ? `, ${minimum}` : ""}`
+  const spoken = `${placesInWords(staffingStateTexts, c.registered, c.capacity)}${minimum ? `, ${minimum}` : ""}`
   return `<span class="week-state"><span class="fill-count mono${minimum ? " week-minimum-frame" : ""}" aria-hidden="true">${c.registered}/${c.capacity}</span><span class="sr-only">${spoken}</span></span>`
 }
 
@@ -883,7 +885,7 @@ function phoneDayCell(shifts: MergedShift[]): string {
   if (shifts.length === 0) return `<span aria-hidden="true">—</span><span class="sr-only">${say("phones.noShift")}</span>`
   return `<ul class="shifts" role="list">${shifts.map((s) => {
     const nextDay = toMinEnd(s.endTime, s.startTime) >= 1440
-    return `<li><span class="shift-time mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> ${say("to")} </span>${esc(clockTime(s.endTime))}${nextDay ? `<span class="sr-only"> ${say("nextDaySpoken")}</span>` : ""}<span class="sr-only"> : </span></span><span class="shift-role">${esc(mergedShiftName(s))}${nextDay ? ` <span class="next-day" aria-hidden="true">${say("nextDay")}</span>` : ""}</span></li>`
+    return `<li><span class="shift-time mono">${esc(clockTime(s.startTime))}<span aria-hidden="true">–</span><span class="sr-only"> ${say("to")} </span>${esc(clockTime(s.endTime))}${nextDay ? `<span class="sr-only"> ${say("nextDaySpoken")}</span>` : ""}<span class="sr-only">${colon()}</span></span><span class="shift-role">${esc(mergedShiftName(s))}${nextDay ? ` <span class="next-day" aria-hidden="true">${say("nextDay")}</span>` : ""}</span></li>`
   }).join("")}</ul>`
 }
 
@@ -950,7 +952,7 @@ export function renderSheet(view: SheetView, d: SheetData): string {
   const name = sheetTexts(d.kind)(`views.${view}.name`)
   const landscape = view === "day" || view === "role" || view === "week" || view === "phones"
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${currentLocale()}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

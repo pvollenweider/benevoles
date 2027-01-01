@@ -1,0 +1,47 @@
+{
+  "loading": "Loading…",
+  "heading": "In charge · {role}",
+  "failures": {
+    "not_found": {
+      "title": "Link not found",
+      "text": "This link is no longer valid."
+    },
+    "too_many": {
+      "title": "Too many attempts",
+      "text": "This link was opened too many times in a short time. Wait a few minutes, then try again."
+    },
+    "unavailable": {
+      "title": "Page not available right now",
+      "text": "The page could not be loaded. Your link is not the problem, keep it: try again in a few minutes."
+    },
+    "offline": {
+      "title": "Could not connect",
+      "text": "The page could not be loaded: check your internet connection, then try again."
+    }
+  },
+  "retry": "Try again",
+  "retrying": "Trying again…",
+  "stillFailing": "The page still cannot be loaded. Try again in a while.",
+  "people": "{count, plural, one {{count} volunteer signed up} other {{count} volunteers signed up}}",
+  "peopleAllDays": "{count, plural, one {{count} volunteer signed up} other {{count} volunteers signed up}}, all days",
+  "peopleOnDay": "{count, plural, one {{count} volunteer signed up} other {{count} volunteers signed up}}, {day}",
+  "day": "Day",
+  "allDays": "All days",
+  "readBefore": {
+    "title": "To read before the shifts",
+    "hint": "{count, plural, one {The volunteers of your roles receive this link with their confirmation and reminders.} other {The volunteers of your roles receive these links with their confirmation and reminders.}}"
+  },
+  "below": {
+    "count": "{count, plural, one {{count} shift below its minimum} other {{count} shifts below their minimum}}",
+    "hint": "Below this number of people, the shift cannot run."
+  },
+  "noPoste": "There is no role in this sector yet.",
+  "nobodyYet": "Nobody is signed up for this role yet.",
+  "nobodyThatDay": "Nobody is signed up that day.",
+  "registered": "{count, plural, one {{count} signed up} other {{count} signed up}}",
+  "waiting": "Waiting list",
+  "phoneNote": "{note}:",
+  "comment": "Comment written at sign-up: “{comment}”",
+  "headingPoste": "In charge of the role · {name}",
+  "headingSector": "Sector leader · {name}"
+}

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
+
 /**
  * Length caps of the organisers' free texts (events, shifts, the volunteer convention, member notes).
  * Every one is re-rendered on public pages and in emails, so none may grow without bound. The caps
@@ -28,10 +30,10 @@ export const MEMBER_TAG_MAX = 100
 export const SHOW_SCHEDULE_MAX = 500
 export const SHOW_TIME_MAX = 5
 
-/** 20000 → « 20 000 » (the same on the server and in every browser, unlike Intl). */
+/** 20000 → « 20 000 », “20,000” in English (the same on the server and in every browser, unlike Intl). */
 export function groupThousands(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+$)/g, " ")
+  return String(n).replace(/\B(?=(\d{3})+$)/g, isFrench() ? " " : ",")
 }
 
 /** Recognises the messages of `tooLong` (text-limit-answer.ts), so a route can show one as is (api-error.ts). */
-export const TOO_LONG_MESSAGE = / caractères au maximum\.$/
+export const TOO_LONG_MESSAGE = / (caractères au maximum|characters at most)\.$/

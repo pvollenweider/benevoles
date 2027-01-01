@@ -1,0 +1,13 @@
+{
+  "staffing": {
+    "fill": "See the sessions to fill ({count})",
+    "see": "See the details of the sessions",
+    "add": "Add sessions"
+  },
+  "next": {
+    "reviewWhat": ": the same list, the participant preview and publication."
+  },
+  "messages": {
+    "openWhat": ": write to participants, reminders and messages sent."
+  }
+}

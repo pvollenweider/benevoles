@@ -1,0 +1,38 @@
+{
+  "seeList": "See the full list",
+  "seeListText": "See the full list:",
+  "invite": {
+    "subject": "You are in charge of “{role}” — {event}",
+    "poste": "You have been put in charge of the role <named>{role}</named> for <strong>{event}</strong>.",
+    "sector": "You have been made leader of the sector <named>{role}</named> for <strong>{event}</strong>.",
+    "linkPoste": "With this personal link, you can see who is signed up for this role (name, email, phone):",
+    "linkSector": "With this personal link, you can see who is signed up for the roles of this sector (name, email, phone):",
+    "keep": "Keep this link: it stays valid for the whole event.",
+    "valid": "This link stays valid for the whole event.",
+    "see": "See who is signed up",
+    "previewPoste": "See the list of volunteers signed up for “{role}”.",
+    "previewSector": "See the list of volunteers signed up for the roles of the “{role}” sector."
+  },
+  "signup": {
+    "subject": "New sign-up — {role}",
+    "preview": "{name} has just signed up for {role}.",
+    "poste": "<strong>{name}</strong> has just signed up for <named>{shift}</named> ({when}), which you are in charge of for <strong>{event}</strong>.",
+    "sector": "<strong>{name}</strong> has just signed up for <named>{shift}</named> ({when}), a role in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>."
+  },
+  "withdrawal": {
+    "poste": "<strong>{name}</strong> has withdrawn from <named>{shift}</named> ({when}), which you are in charge of for <strong>{event}</strong>.",
+    "sector": "<strong>{name}</strong> has withdrawn from <named>{shift}</named> ({when}), a role in the sector <named>{sector}</named>, which you lead for <strong>{event}</strong>.",
+    "replace": "To replace this person: the organisers are told at the same time. If you know someone who is free, talk to them."
+  },
+  "withdrawals": {
+    "intro": "<strong>{count} cancellations</strong> on the shifts you are in charge of for <strong>{event}</strong>:",
+    "line": "<strong>{name}</strong>, “{shift}” ({when}): {spot}"
+  },
+  "answers": {
+    "one": "<strong>{name}</strong> has changed {count, plural, one {their answer} other {their answers}} to the questions of the role <named>{role}</named>, which you are in charge of for <strong>{event}</strong>:",
+    "many": "<strong>{count} volunteers</strong> have changed their answers to the questions of the role <named>{role}</named>, which you are in charge of for <strong>{event}</strong>:",
+    "footer": "The organisation passes on these changes because these questions concern your role.",
+    "seeText": "The people signed up for your role:",
+    "see": "See who is signed up for the role"
+  }
+}

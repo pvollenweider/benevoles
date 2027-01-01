@@ -14,7 +14,9 @@ import { LIVE_STATUSES } from "@/lib/registration-capacity"
 import { TEAM_NOTE_MAX, teamNoteProblem } from "@/lib/team-notes"
 import { addTeamNote, deleteOwnTeamNote, readTeamNotes, type TeamNoteHolder } from "@/lib/team-notes-server"
 import { refused } from "@/lib/route-replies"
+import { readerTexts } from "@/i18n/current"
 import frTeamNotes from "../../../../../../../messages/fr/personal/team-notes.json"
+import enTeamNotes from "../../../../../../../messages/en/personal/team-notes.json"
 
 /**
  * The notes between teams (#1928) of a personal link: GET the notes of the holder's postes, POST
@@ -64,12 +66,12 @@ export async function POST(req: Request, { params }: Ctx) {
   const parsed = postSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return invalid()
   const problem = teamNoteProblem(parsed.data.text)
-  if (problem) return json({ error: frTeamNotes.error[problem].replace("{max}", String(TEAM_NOTE_MAX)), code: problem }, 422)
+  if (problem) return json({ error: readerTexts({ fr: frTeamNotes, en: enTeamNotes }).error[problem].replace("{max}", String(TEAM_NOTE_MAX)), code: problem }, 422)
   const resolved = await resolve(req, (await params).token, "teamNote")
   if ("response" in resolved) return resolved.response
   const now = new Date()
   const result = resolved.open ? await addTeamNote(resolved.holder, parsed.data, now) : "closed"
-  if (result === "closed") return json({ error: frTeamNotes.error.closed, code: "closed" }, 409)
+  if (result === "closed") return json({ error: readerTexts({ fr: frTeamNotes, en: enTeamNotes }).error.closed, code: "closed" }, 409)
   return json(await readTeamNotes(resolved.holder, now), 201)
 }
 
@@ -81,6 +83,6 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (!parsed.success) return invalid()
   const resolved = await resolve(req, (await params).token, "teamNote")
   if ("response" in resolved) return resolved.response
-  if (!(await deleteOwnTeamNote(resolved.holder, parsed.data.noteId))) return json({ error: frTeamNotes.error.gone, code: "gone" }, 404)
+  if (!(await deleteOwnTeamNote(resolved.holder, parsed.data.noteId))) return json({ error: readerTexts({ fr: frTeamNotes, en: enTeamNotes }).error.gone, code: "gone" }, 404)
   return json(resolved.open ? await readTeamNotes(resolved.holder, new Date()) : { available: false })
 }

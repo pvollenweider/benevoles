@@ -1,0 +1,17 @@
+{
+  "title": "Badges",
+  "count": "{count, plural, one {{count} badge} other {{count} badges}}",
+  "cutting": "{count} per A4 sheet, to cut along the dotted lines",
+  "print": "Print",
+  "sheet": "Sheet {number} of {count}",
+  "poste": "role “{role}”",
+  "moreShifts": "+ {count, plural, one {{count} more} other {{count} more}}",
+  "empty": {
+    "gone": "This volunteer no longer has an active sign-up for this event.",
+    "notOnPoste": "{name} is not signed up for any shift of the role “{role}”. Choose “All roles” to print their badge.",
+    "poste": "No volunteer signed up for the role “{role}”.",
+    "none": "No volunteer signed up."
+  },
+  "noEmail": "no email",
+  "sameName": "{name} no. {number}"
+}

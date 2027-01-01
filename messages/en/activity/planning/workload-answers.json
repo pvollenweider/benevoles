@@ -1,0 +1,10 @@
+{
+  "lead": {
+    "add": "Cannot be added: with {count, plural, one {this session} other {these sessions}}, the schedule of {name} would no longer respect this event's break and workload limits."
+  },
+  "edit": "Cannot be changed: {cause, select, change {with this change} place {with this place} shiftMeal {without a meal on the go in this session} roleMeal {without a meal on the go on the sessions of this activity} other {with these times}}, the schedule of {count, plural, =1 {{name}} other {{count} people}} would no longer respect this event's break and workload limits. Nothing was changed. {first}",
+  "dates": "Dates not saved: with these dates, the schedule of {count, plural, =1 {{name}} other {{count} people}} would no longer respect this event's rule on days without a session. The previous dates are kept. Change these schedules or the rule (Break and workload protection), then save again.",
+  "personal": {
+    "broken": "These limits are not respected by the current schedule: nothing was saved. Sessions have to be removed or moved first."
+  }
+}

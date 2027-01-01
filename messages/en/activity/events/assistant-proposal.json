@@ -1,0 +1,18 @@
+{
+  "added": {
+    "title": "Sessions added ({count})",
+    "caption": "{count} sessions added by the proposal",
+    "role": "Activity"
+  },
+  "changed": {
+    "title": "Sessions changed ({count})"
+  },
+  "seeShifts": "See the sessions",
+  "notify": {
+    "hint": "They receive the “session changed” message with the new time, as when you change a session yourself."
+  },
+  "done": {
+    "created": "{count, plural, one {{count} session added} other {{count} sessions added}}",
+    "edited": "{count, plural, one {{count} session changed} other {{count} sessions changed}}"
+  }
+}

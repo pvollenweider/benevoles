@@ -15,7 +15,7 @@
 import { icsEscape, icsFold, shiftInstants, stamp } from "./ics"
 import { isoDay } from "./iso-day"
 import { siteName } from "./site"
-import { frenchTeamCalendar as say } from "./team-calendar-answer"
+import { teamCalendarTexts as say } from "./team-calendar-answer"
 
 export type TeamCalendarEvent = { id: string; title: string; publicStatus: string; location: string | null }
 

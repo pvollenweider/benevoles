@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { semicolon } from "@/i18n/current"
+import { spokenShift } from "@/lib/spoken-time"
+import { timesTexts } from "@/lib/spoken-time-answer"
 import type { NotificationPayload } from "../types"
 import { digestItems } from "../digest-items"
 import { BASE_URL, btn, wrap, type RenderedEmail } from "./shared"
@@ -13,7 +16,12 @@ import { emailTexts } from "./texts"
  * missions that ended up outside their new answer, if any (the stronger wording). Never the ranges:
  * the organisers read them on the event's page. Nobody was moved or cancelled.
  */
-export type AvailabilityChangeItem = { volunteerName: string; outside: string[] }
+export type AvailabilityChangeItem = {
+  volunteerName: string
+  /** The missions in French words: what an email queued before `missions` existed still shows. */
+  outside: string[]
+  missions?: { roleName: string; date: string; startTime: string; endTime: string }[]
+}
 
 export const availabilityAdminUrl = (eventId: string) => `${BASE_URL}/admin/events/${eventId}/availability/drafts`
 
@@ -28,10 +36,13 @@ export function renderAvailabilityChanged(p: NotificationPayload): RenderedEmail
   const subject = say(outside ? "availability.subjectOutside" : "availability.subject", { count: items.length, event: eventTitle }).text
   const heading = say("availability.intro", { event: eventTitle })
   const footer = say("availability.footer")
-  const lines = items.map((i) => ({
-    outside: i.outside.length > 0,
-    line: say(i.outside.length > 0 ? "availability.outside" : "availability.inside", { name: i.volunteerName, count: i.outside.length, missions: i.outside.join("\u00a0; ") }),
-  }))
+  const lines = items.map((i) => {
+    const missions = i.missions && i.missions.length >= i.outside.length ? i.missions.map((m) => spokenShift(timesTexts, m)) : i.outside
+    return {
+      outside: missions.length > 0,
+      line: say(missions.length > 0 ? "availability.outside" : "availability.inside", { name: i.volunteerName, count: missions.length, missions: missions.join(semicolon()) }),
+    }
+  })
   const text = [heading.text, "", ...lines.map((l) => `- ${l.line.text}`), "", footer.text, "", say("availability.seeText").text, url].join("\n")
   const html = wrap(`
     <p>${heading.html}</p>

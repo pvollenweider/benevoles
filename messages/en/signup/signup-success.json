@@ -1,0 +1,54 @@
+{
+  "heading": {
+    "checkEmails": "Check your emails",
+    "waitlist": "You're on the waiting list!",
+    "requested": "{count, plural, one {Request sent} other {Requests sent}}",
+    "confirmed": "You're signed up!",
+    "received": "Sign-up request received"
+  },
+  "received": {
+    "text": "Thank you for volunteering. Check your emails, including your spam folder: that is where you will find what happens next.",
+    "retry": "If you have just tried again, look at the emails you already have too."
+  },
+  "confirmByEmail": {
+    "text": "We have sent you an email to confirm your sign-up. Open it and click “Confirm my sign-up”: that click is what records your shifts.",
+    "deadline": "Your places are held until {day} at {time}. After that, they will be available to others again.",
+    "waitlistBeside": "Full shifts don't hold anything until you confirm: you will join the waiting list at that point.",
+    "waitlistOnly": "No place is held for now: the shifts you chose are full, and you will join the waiting list when you confirm."
+  },
+  "request": {
+    "all": "{count, plural, one {This shift needs approval: your sign-up is not confirmed yet. The place is held for you until you get the answer by email.} other {# shifts need approval: your sign-ups are not confirmed yet. The places are held for you until you get the answers by email.}}",
+    "some": "{count, plural, one {One of your shifts needs approval: it isn't confirmed yet. The place is held for you until you get the answer by email.} other {# of your shifts need approval: they aren't confirmed yet. The places are held for you until you get the answers by email.}}"
+  },
+  "waitlisted": "{count, plural, one {One of your shifts is full: for that shift you are on the waiting list, your place is not confirmed yet.} other {# of your shifts are full: for those shifts you are on the waiting list, your places are not confirmed yet.}} If a place opens up, you will get an email and have {hours} hours to take it.",
+  "updated": {
+    "line": "Changes saved: {list}.",
+    "firstName": "your first name",
+    "lastName": "your last name",
+    "phone": "your phone number",
+    "answers": "{count, plural, one {# answer} other {# answers}}"
+  },
+  "series": {
+    "pending": "Once you have confirmed your sign-up by email, your next dates in the series will be added.",
+    "link": "Your series is not set up yet: you will get a second email to confirm it. Until you do, only the date you chose here counts.",
+    "inPlace": "{count, plural, =0 {Your series is set up: the next dates will be added when they open.} one {Your series is set up: # more date added, you will find it on your page.} other {Your series is set up: # more dates added, you will find them on your page.}}"
+  },
+  "absence": {
+    "prefix": "Please note: ",
+    "guide": "Learn more <hidden>about absences (opens in a new tab)</hidden>"
+  },
+  "howItWorks": "How it works",
+  "loading": "Loading the details",
+  "thanks": "Thank you for volunteering. A confirmation email is on its way.",
+  "personalLink": {
+    "inEmail": "The confirmation email contains your personal link: keep it to change or cancel your sign-up.",
+    "guide": "Learn more <hidden>about your personal link (opens in a new tab)</hidden>",
+    "title": "Link to change or cancel",
+    "open": "Open my sign-up",
+    "openNewTab": "Open my sign-up <hidden>(opens in a new tab)</hidden>"
+  },
+  "back": {
+    "event": "Back to the event",
+    "schedule": "Back to the schedule"
+  }
+}

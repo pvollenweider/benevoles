@@ -1,0 +1,112 @@
+{
+  "page": {
+    "title": "My sign-ups",
+    "loading": "Loading…",
+    "allCancelled": "All your sign-ups have been cancelled",
+    "guide": "How this page works: <link>Learn more <hidden>about your “My sign-ups” page (opens in a new tab)</hidden></link>",
+    "shifts": "All my shifts",
+    "shiftsGuide": "Cancel or change a shift: <link>Learn more <hidden>about cancelling a shift (opens in a new tab)</hidden></link>",
+    "takePlace": "Take the place",
+    "takePlaceNamed": "Take the place: {shift}",
+    "requested": "This shift needs approval: your request will be accepted or declined, and you will get the answer by email. The place is held for you until then.",
+    "calendar": "Add to my calendar <file>(.ics)</file><hidden>: {shift}, {day} (.ics file)</hidden>",
+    "calendarHint": "A file for the calendar on your phone or computer. It does not update itself: if a time changes, you will get an email. For a calendar that updates itself, see “My calendar”.",
+    "more": "A little more time to give?",
+    "go": {
+      "signUp": "Sign up for other shifts",
+      "eventPage": "See the sign-up page",
+      "home": "Back to the home page"
+    },
+    "rosterGone": "The list of people signed up is no longer available for this event.",
+    "waitlist": "Waiting list: how it works",
+    "practical": "Practical information"
+  },
+  "link": {
+    "title": "Your personal link",
+    "text": "With this personal link you can see, change and cancel your sign-ups.",
+    "last": "Last email with this link: {when}.",
+    "sentAtSignup": "This link was sent to you by email when you signed up.",
+    "send": "Email me this link",
+    "sending": "Sending…",
+    "contact": "Contact {team}",
+    "sent": "Request received.",
+    "failed": "The email could not be sent. Please try again later.",
+    "offline": "No connection. Check your network and try again."
+  },
+  "allLink": {
+    "title": "Find all my sign-ups",
+    "text": "One link for all your sign-ups with {team}, across every event.",
+    "send": "Email me this link",
+    "sending": "Sending…",
+    "sent": "Request received.",
+    "failed": "Your request did not go through. Please try again later.",
+    "offline": "No connection. Check your network and try again."
+  },
+  "availability": {
+    "title": "My availability",
+    "text": "Useful if we need to offer you another shift. You always choose your shifts yourself.",
+    "usually": "I'm usually available",
+    "optional": "(optional)",
+    "period": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "except": "Except…",
+    "exceptHint": "A short sentence, for example “not on Sundays”. {length}/{max} characters.",
+    "save": "Save my availability",
+    "saving": "Saving…",
+    "unchanged": "No changes to save.",
+    "saved": "Availability saved: {availability}.",
+    "cleared": "Availability cleared.",
+    "failed": "Your availability could not be saved. Please try again later."
+  },
+  "tasks": {
+    "title": "Tasks for my shifts",
+    "intro": "The list is shared by the whole team on the shift. What you tick is saved straight away.",
+    "opens": "You can start ticking from <time></time>.",
+    "saved": "Saved.",
+    "failed": {
+      "tick": "“{task}” could not be saved. The box stays unticked. {reason}",
+      "untick": "“{task}” could not be saved. The box stays ticked. {reason}"
+    },
+    "retry": "Please try again.",
+    "hours": "{start} to {end}"
+  },
+  "limits": {
+    "title": "My limits",
+    "text": "You can set stricter limits than the event's, without giving a reason: no shift can then take you over your limits. Leave a field empty to keep the event's own limit.",
+    "off": "The breaks and workload protection is no longer turned on for this event.",
+    "organisation": "Set by {team} (you can't change them here):",
+    "field": {
+      "maxContinuousMinutes": "Longest time without a real break",
+      "minBreakMinutes": "Shortest real break",
+      "maxDailyMinutes": "Longest time per working day",
+      "minRestMinutes": "Minimum rest between two working days",
+      "maxEventMinutes": "Longest time over the whole event"
+    },
+    "hours": "hours",
+    "minutes": "minutes",
+    "atMost": "{field}: {duration} at most",
+    "atLeast": "{field}: at least {duration}",
+    "event": {
+      "atMost": "Event: {duration} at most",
+      "atLeast": "Event: at least {duration}"
+    },
+    "save": "Save my limits",
+    "saving": "Saving…",
+    "remove": "Remove my limits",
+    "saved": "Your limits are saved.",
+    "removed": "Your limits are removed: the event's own limits apply.",
+    "notRespected": "Your current schedule goes over these limits: nothing was saved. Some shifts have to be removed or moved first.",
+    "problem": {
+      "range": "Personal limit — {field}: between {min} and {max}.",
+      "looser": "Personal limit — {field}: never less strict than the event's own limit ({event}).",
+      "unknown": "Unknown limit.",
+      "none": "Enter at least one limit that is stricter than the event's own.",
+      "continuousOverDaily": "Personal limit — the time without a real break can't be longer than the time per day."
+    },
+    "failed": "Your limits could not be saved. Please try again.",
+    "offline": "The connection failed: nothing was saved. Please try again."
+  }
+}

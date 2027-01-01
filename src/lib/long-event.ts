@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { isoDay } from "./iso-day"
 import { compareCodeUnits } from "./sort-order"
@@ -37,7 +38,7 @@ export function groupDaysByMonth(days: string[]): MonthGroup[] {
     const key = day.slice(0, 7)
     let group = groups[groups.length - 1]
     if (!group || group.key !== key) {
-      const label = dateText(new Date(`${key}-01T00:00:00Z`), "fr", { timeZone: "UTC", month: "long", year: "numeric" })
+      const label = dateText(new Date(`${key}-01T00:00:00Z`), currentLocale(), { timeZone: "UTC", month: "long", year: "numeric" })
       group = { key, label, days: [] }
       groups.push(group)
     }

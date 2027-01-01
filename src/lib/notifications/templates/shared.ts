@@ -6,13 +6,15 @@
  * button and the HTML layout around each email.
  */
 
-import { frenchTimes } from "@/lib/spoken-time-answer"
+import { timesTexts } from "@/lib/spoken-time-answer"
 import { teamNameOf } from "@/lib/team-name"
 import { orgBaseUrl } from "@/lib/urls"
 import { escapeHtml } from "@/lib/html-escape"
 import { orgPersonalPagePath } from "@/lib/org-link-paths"
 import { onSiteContact, readBeforePages, shiftInfoLines, telHref, type ShiftInfo, type ShiftInfoLine, type ShiftInfoTexts } from "../../shift-info"
+import { readerTexts } from "@/i18n/current"
 import frShiftInfo from "../../../../messages/fr/shared/shift-info.json"
+import enShiftInfo from "../../../../messages/en/shared/shift-info.json"
 import { siteDomain, siteName } from "@/lib/site"
 import { docHref, type AdminHelpTarget } from "@/lib/help-links"
 
@@ -37,7 +39,7 @@ export function orgPersonalPageUrl(orgSlug: string | undefined, token: string): 
  * of an organisation; « l'équipe » is for a payload without one.
  */
 export function teamName(data: { organizationName?: string | null }): string {
-  return teamNameOf(data.organizationName, frenchTimes("team"))
+  return teamNameOf(data.organizationName, timesTexts("team"))
 }
 
 /** The closing line signed by the association, when its name is known. */
@@ -114,7 +116,7 @@ function lineHtml(l: ShiftInfoLine, info: ShiftInfo, texts: ShiftInfoTexts): str
  * information pages attached to its poste (#1324): one link per page, the title only, never the
  * content.
  */
-export function shiftInfoHtml(info: ShiftInfo, texts: ShiftInfoTexts = frShiftInfo): string {
+export function shiftInfoHtml(info: ShiftInfo, texts: ShiftInfoTexts = readerTexts({ fr: frShiftInfo, en: enShiftInfo })): string {
   const lines = shiftInfoLines(info, texts)
   const pages = readBeforePages(info)
   if (lines.length === 0 && pages.length === 0) return ""

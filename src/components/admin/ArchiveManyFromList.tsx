@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
@@ -11,7 +12,7 @@ import { ARCHIVE_GROUP_MIN, type ArchivableEvent } from "@/lib/attention"
 import { useAnnounceDone } from "@/components/admin/AnnounceProvider"
 
 const daysSince = (isoDay: string, now = Date.now()) => Math.floor((now - Date.parse(`${isoDay}T00:00:00Z`)) / 86_400_000)
-const longDate = (isoDay: string) => dateText(new Date(`${isoDay}T00:00:00Z`), "fr", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+const longDate = (isoDay: string) => dateText(new Date(`${isoDay}T00:00:00Z`), currentLocale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 
 /**
  * « Les archiver… » of the grouped item (#1634): the events ended for a long time and still

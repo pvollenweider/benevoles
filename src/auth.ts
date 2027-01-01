@@ -62,6 +62,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           role: user.role,
           organizationId: user.organizationId,
           sessionVersion: user.sessionVersion,
+          language: user.language,
         }
       },
     }),

@@ -1,0 +1,14 @@
+{
+  "template": {
+    "intro": "A template creates a draft that is already filled in (activities, sessions, times), which you then adjust.",
+    "blank": {
+      "description": "You create the event, then its sessions, yourself."
+    }
+  },
+  "draft": {
+    "role": "<span>{role}</span>: {shifts} {shifts, plural, one {session} other {sessions}}, {places} {places, plural, one {place} other {places}}",
+    "recurring": "Repeating sessions: each date is created, without the public holidays of the organisation's country. You can change or stop them from a date.",
+    "note": "Draft, not published. Each session can then be changed or deleted; the times and numbers are starting points.",
+    "createWithShifts": "Create the draft ({count} {count, plural, one {session} other {sessions}})"
+  }
+}

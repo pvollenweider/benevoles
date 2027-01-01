@@ -1,0 +1,55 @@
+{
+  "views": {
+    "day": {
+      "description": "For each day, the timeline of the activities with first names in the sessions, then the details with the free places."
+    },
+    "role": {
+      "name": "Schedule per activity",
+      "description": "One page per activity: its sessions, its participants, its leader. To give to each leader."
+    },
+    "individual": {
+      "description": "One page per participant: their contacts, then their sessions each day with the other participants. To hand out on arrival."
+    },
+    "attendance": {
+      "description": "Per session, a box to tick per participant and empty lines for people who turn up unexpectedly."
+    },
+    "phones": {
+      "description": "All the participants in alphabetical order, one column per day, with phone, email and sessions."
+    },
+    "answers": {
+      "description": "For each question asked to participants, the number of answers from confirmed people and people waiting, without names or contact details. For placing orders (T-shirts, meals)."
+    }
+  },
+  "noShifts": "No session.",
+  "noneInScope": "No session in this choice ({scope}).",
+  "shifts": "{count, plural, one {{count} session} other {{count} sessions}}",
+  "dayDetail": "Details of the sessions of {day}",
+  "roleDetail": "{role}: details of the sessions of {day}",
+  "minimumLegend": "Numbers: people signed up out of places. “Below the minimum (2)”: fewer people than the session needs to run; “minimum reached”: the session can run, without being full.",
+  "columns": {
+    "poste": "Activity",
+    "shift": "Session",
+    "volunteers": "Participants"
+  },
+  "individual": {
+    "shifts": "Sessions",
+    "none": "No participant signed up."
+  },
+  "week": {
+    "caption": "{title}: participants and places per time and per day",
+    "posteAndTime": "Activity and time",
+    "noShift": "no session"
+  },
+  "phones": {
+    "caption": "Participants, contact details and sessions per day",
+    "volunteer": "Participant",
+    "noShift": "no session",
+    "total": "{count, plural, one {{count} participant} other {{count} participants}}."
+  },
+  "answers": {
+    "none": "No question asked to participants for this event.",
+    "noneConfirmed": "No confirmed participant for now.",
+    "intro": "Each participant counts once, however many sessions they have: {confirmed}. Cancelled sign-ups and removed questions do not count.",
+    "introWaiting": "Each participant counts once, however many sessions they have: {confirmed}, and {waiting}. Cancelled sign-ups and removed questions do not count."
+  }
+}

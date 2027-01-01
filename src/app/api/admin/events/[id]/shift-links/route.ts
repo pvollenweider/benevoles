@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
@@ -11,8 +11,8 @@ import { roleAssignedOnly } from "@/lib/role-assignment"
 import { ensureShiftShareLink, loadAdminShiftLink, shiftShareLinkLogValues } from "@/lib/shift-share-links-data"
 import { eventKindOf } from "@/lib/event-kind"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("planningAnswers")
 
 // « Partager ce créneau » (#1386): the shift's public link, created on first use. Idempotent: the
 // same shift always gives the same link (its URL and printed QR code never change), so a second
@@ -49,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     select: { roleName: true, assignedOnly: true },
   })
   if (roleAssignedOnly(roleShifts, shift.roleName)) {
-    return NextResponse.json({ error: frenchAnswers("planningAnswers", eventKindOf(event.kind))("shift.noPublicLink") }, { status: 400 })
+    return NextResponse.json({ error: serverTexts("planningAnswers", eventKindOf(event.kind))("shift.noPublicLink") }, { status: 400 })
   }
 
   const { link, created } = await ensureShiftShareLink(db, event, shift.id, guard.session.user?.id ?? null)

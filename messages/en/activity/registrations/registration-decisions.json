@@ -1,0 +1,9 @@
+{
+  "restore": {
+    "hint": "A place or a request cancelled by mistake, or from a personal link used by someone else, can be restored until the session starts. On a full or closed session, you are asked to confirm.",
+    "none": "No cancellation to restore on an upcoming session."
+  },
+  "ack": {
+    "saidBy": "Availability given by {name} for the session received: <span>{availability}.</span>{detail}"
+  }
+}

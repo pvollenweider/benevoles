@@ -1,0 +1,51 @@
+{
+  "members": {
+    "chooseShift": "Tick at least one session to see the members you can offer it to.",
+    "generalHint": "General availability is only a guide: the member gave it once and for all, it confirms nothing for these sessions.",
+    "group": "Members to offer these sessions to",
+    "nothing": "Nothing to offer them among these sessions."
+  },
+  "preview": {
+    "needShift": "Tick at least one session.",
+    "selection": "{people} {people, plural, one {person} other {people}}, {count} {count, plural, one {session} other {sessions}}.",
+    "asReceived": "As {name} will receive it; each person only sees the sessions they can take, with their own link.",
+    "full": " {count, plural, one {{count} session has become full since the page was opened and will not be offered} other {{count} sessions have become full since the page was opened and will not be offered}}."
+  },
+  "sent": {
+    "full": " {count, plural, one {{count} session became full in the meantime and was not offered} other {{count} sessions became full in the meantime and were not offered}}.",
+    "again": "Search for other sessions"
+  },
+  "shifts": {
+    "one": "Session to offer",
+    "several": "Sessions to offer",
+    "hint": "The sessions that need people, by date. Each person only receives those they can take."
+  },
+  "email": {
+    "noteHint": "Added at the top of the email, before the list of sessions. {count}/{max} characters."
+  },
+  "intro": "Choose the sessions to fill, then tick the members to offer them to. Nobody is ticked in advance and nothing is sent until you confirm. Each person receives a single email with the sessions that concern them and their link to sign up.",
+  "title": "Find participants",
+  "noneHere": "No session to offer here.",
+  "noneToFill": "No session to fill for now: all the open sessions are full.",
+  "assignedOnly": "{count, plural, one {1 session of an activity assigned by the organisation is not offered here} other {{count} sessions of activities assigned by the organisation are not offered here}}: add people by hand from the <link>sign-ups</link>.",
+  "beyondWindow": "{count, plural, one {1 session after {date} is not offered here} other {{count} sessions after {date} are not offered here}}: sessions open for sign-up {weeks} {weeks, plural, one {week} other {weeks}} ahead.",
+  "reasons": {
+    "availabilityThis": "General availability (a guide): {availability}, {fit} of this session",
+    "availabilitySome": "General availability (a guide): {availability}, fits the hours of {matching} of the {count} chosen sessions",
+    "registered": "Already signed up for this event ({count, plural, one {{count} session} other {{count} sessions}})",
+    "this": "this session",
+    "reserved": "{shift}: activity reserved for other tags, not offered",
+    "absentThis": "Away {when}: this session will not be offered to them",
+    "absentSome": "Away {when}: {count, plural, one {{count} of the chosen sessions will not be offered to them} other {{count} of the chosen sessions will not be offered to them}}"
+  },
+  "leftOut": {
+    "already": "{count, plural, one {{count} member already signed up} other {{count} members already signed up}} for these sessions",
+    "reserved": "{count, plural, one {{count} member} other {{count} members}} without the tag of the reserved activities"
+  },
+  "message": {
+    "list": "Sessions on offer:",
+    "audience": "the members chosen for {count, plural, one {{count} session to fill} other {{count} sessions to fill}}",
+    "pushNone": "Some sessions still need people.",
+    "pushSome": "{count} sessions to fill, starting with {name}."
+  }
+}

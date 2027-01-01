@@ -3,7 +3,7 @@
 
 import { z } from "zod"
 import { minVolunteersShapeProblem } from "./staffing"
-import { frenchShiftProblem } from "./shift-problem-answer"
+import { shiftProblemTexts } from "./shift-problem-answer"
 
 /**
  * A shift's minimum (#949) as the routes receive it: a whole number from 1 to SHIFT_PLACES_MAX,
@@ -12,5 +12,5 @@ import { frenchShiftProblem } from "./shift-problem-answer"
  */
 export const minVolunteersSchema = z.number().nullable().optional().superRefine((min, ctx) => {
   const problem = minVolunteersShapeProblem(min)
-  if (problem) ctx.addIssue({ code: "custom", message: frenchShiftProblem(problem) })
+  if (problem) ctx.addIssue({ code: "custom", message: shiftProblemTexts(problem) })
 })

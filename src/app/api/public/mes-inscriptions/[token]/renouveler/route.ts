@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { currentLocale } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { lookupOrgLink, rotateOrgLink, type OrgLinkDb } from "@/lib/org-link"
@@ -76,6 +77,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
 
     return enqueueOrgLink({
       kind: "org_personal_link_renewed",
+      locale: currentLocale(),
       volunteer: { id: target.id, firstName: current.firstName, lastName: current.lastName, email: current.email },
       organization: { id: target.organization.id, name: target.organization.name, slug: target.organization.slug },
       link: rotated,
@@ -86,5 +88,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     return refusedResponse("linkGone", 404)
   }
   deliverAfterResponse(result)
-  return NextResponse.json({ ok: true, message: frenchAnswers("orgPage")("link.renewed") })
+  return NextResponse.json({ ok: true, message: serverTexts("orgPage")("link.renewed") })
 }

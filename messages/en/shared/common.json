@@ -1,0 +1,14 @@
+{
+  "team": "the team",
+  "close": "Close",
+  "timeRange": "from {start} to {end}",
+  "timeRangeNextDay": "from {start} to {end} the next day",
+  "tooManyAttempts": {
+    "title": "Please try again in an hour",
+    "what": "Time for a short break: many links have been opened from the same network. Your answer was not recorded.",
+    "next": "In an hour, click the link in your email again.",
+    "urgent": "Is it urgent? Open the link on your phone with Wi-Fi turned off. Otherwise, contact the event team."
+  },
+  "skip": "Skip to content",
+  "moment": "{day} at {time}"
+}

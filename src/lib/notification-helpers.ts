@@ -10,6 +10,7 @@
  * can queue them in its transaction; the invitation has a payload builder for the outbox (#1105).
  */
 
+import { sameSpoken, spoken } from "@/lib/notifications/spoken-fields"
 import type { SignupAbsence } from "@/lib/volunteer-absence-copy"
 import { env } from "./env"
 import { parseNotificationSettings } from "./notification-settings"
@@ -55,7 +56,7 @@ export async function sendConfirmationEmail(data: RegistrationEmailData, send: S
       editToken: data.editToken,
       orgSlug: data.orgSlug,
       confirmationMessage: data.confirmationMessage,
-      ...(data.cancelNotice ? { cancelNotice: data.cancelNotice } : {}),
+      ...(data.cancelNotice ? { cancelNotice: data.cancelNotice, ...sameSpoken(data) } : {}),
       ...(data.absence ? { absence: data.absence } : {}),
     },
   })
@@ -70,7 +71,7 @@ export type MemberInviteEmailData = {
   /** The organisation's word for the people who sign up (#1919). */
   registrantWord: string
   eventTitle: string
-  eventDate: string
+  eventDate: Date
   eventLocation: string | null
   orgSlug: string
   eventSlug: string
@@ -99,7 +100,7 @@ export function memberInvitePayload(data: MemberInviteEmailData, dedupeKey?: str
       organizationName: data.organizationName,
       registrantWord: data.registrantWord,
       eventTitle: data.eventTitle,
-      eventDate: data.eventDate,
+      ...spoken({ eventDate: ["day", data.eventDate] }),
       eventLocation: data.eventLocation,
       orgSlug: data.orgSlug,
       eventSlug: data.eventSlug,

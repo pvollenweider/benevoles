@@ -1,0 +1,12 @@
+{
+  "needs": {
+    "shifts": "No session: <link>add at least one session</link> to be able to publish."
+  },
+  "means": {
+    "draft": "Participants cannot see it, nobody can sign up.",
+    "ready": "Participants still cannot see it: publish to open sign-ups.",
+    "remindersOn": "Reminders are sent before each session.",
+    "finished": "Participants can still see it until it is archived.",
+    "archived": "Participants cannot see it, sign-ups closed, no reminder."
+  }
+}

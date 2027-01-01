@@ -24,6 +24,7 @@ const NOT_FOR_AN_ACTIVITY = /bénévol|volontaire|mission|(?<!\p{L})postes?(?!\p
 
 /** The texts an activity never shows. Each entry must still match a text: a stale one fails. */
 const NEVER_SHOWN: Record<string, string> = {
+  "notFound.": "the page not found, which belongs to no event",
   "workload.": "workload limits, hidden for an activity",
   "shiftSwaps.reason.workload_": "workload limits, hidden for an activity",
   "myPage.limits.": "workload limits, hidden for an activity",

@@ -1,0 +1,27 @@
+{
+  "continue": "Continue: activities and sessions",
+  "deletion": {
+    "intro": "This event is archived. You can delete it permanently, with its sessions, sign-ups and invitations.",
+    "kept": "The members of your list and the organisation are kept. <strong>Participants are not told</strong>: the link to manage their sign-ups will stop working. To tell them, first cancel the sessions from the sessions page.",
+    "backup": {
+      "text": "Open the PDF export (schedule, summary per activity, list of participants), then save it from your browser's print window."
+    },
+    "shifts": "{count, plural, one {# session} other {# sessions}}"
+  },
+  "swaps": {
+    "turnedOff": "Swaps turned off: participants can no longer ask for one.",
+    "approvalOff": "Only swaps that touch a session needing approval will wait for your agreement.",
+    "title": "Session swaps <span>beta</span>",
+    "stop": {
+      "question": "Turn off session swaps?"
+    },
+    "option": "Allow session swap requests",
+    "optionHint": "Two confirmed participants on the same activity, or on two activities of the same sector if the event groups its activities by sectors, can swap their sessions from their “My sign-ups” page. A swap that touches a session that “needs approval” always waits for your agreement.",
+    "approvalHint": "Each swap waits for your agreement, even between two ordinary sessions. You approve it on the Sign-ups page."
+  },
+  "sectors": {
+    "turnedOn": "Sectors turned on: create them in Sessions, “Manage activities”.",
+    "turnedOff": "Sectors turned off: the event keeps its activities and sessions, without sectors.",
+    "organise": "Organise the sectors in Sessions"
+  }
+}

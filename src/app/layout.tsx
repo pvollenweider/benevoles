@@ -1,6 +1,10 @@
 import type { Metadata } from "next"
 import { connection } from "next/server"
-import { getLocale } from "next-intl/server"
+import { cookies, headers } from "next/headers"
+import { getLocale, getTranslations } from "next-intl/server"
+import { LANGUAGES_HEADER, LOCALE_COOKIE } from "@/i18n/locales"
+import { offersLanguageLine } from "@/i18n/language-choice"
+import { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
 import "./globals.css"
 import { CLEAN_PATH_SCRIPT } from "@/lib/clean-path"
 import { apexBaseUrl, orgPageFooterSite } from "@/lib/urls"
@@ -25,15 +29,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const current = await getLocale()
+  const h = await headers()
+  // Set by the proxy for every page (src/proxy.ts); French only where it did not run.
+  const offered = (h.get(LANGUAGES_HEADER) ?? current).split(",")
+  const offer = offersLanguageLine(offered, (await cookies()).get(LOCALE_COOKIE)?.value, h.get("accept-language"))
+  const changed = (await getTranslations("footer"))("languageChanged")
   return (
-    <html lang={await getLocale()} className="h-full" suppressHydrationWarning>
+    <html lang={current} className="h-full" suppressHydrationWarning>
       <head>
         {/* Before the router starts: `//events` would crash it (#474). See src/lib/clean-path.ts. */}
         <script dangerouslySetInnerHTML={{ __html: CLEAN_PATH_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-gray-50 text-gray-900">
         {/* The footer site for the client pages (#1796): the browser cannot read the server's environment. */}
-        <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
+        <LanguagesProvider value={{ current, offered }}>
+          <LanguageOffer shown={offer} changed={changed} />
+          <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
+        </LanguagesProvider>
       </body>
     </html>
   )

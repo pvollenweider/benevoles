@@ -7,7 +7,7 @@ import { mcpScopeLabel } from "@/lib/mcp-scope-label"
 import { MCP_SCOPES } from "@/lib/mcp-oauth"
 import { eventLead, orgHomeDescription, wantedOn } from "@/lib/share-sentences"
 import type { WorkloadPolicy } from "@/lib/workload-policy"
-import { frenchAnswers } from "../answers"
+import { frenchTexts, serverTexts } from "../answers"
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 
@@ -49,7 +49,7 @@ describe("the values of an event's log", () => {
 })
 
 describe("the reminders on the phone", () => {
-  const push = frenchAnswers("pushMessages")
+  const push = serverTexts("pushMessages")
   it("name the only shift, or count them", () => {
     expect(push("custom", { count: 1, shift: "Bar {soir}", day: "lundi 1er juin" })).toBe("Rappel : ton créneau « Bar {soir} » du lundi 1er juin arrive.")
     expect(push("custom", { count: 3, shift: "Bar", day: "lundi 1er juin" })).toBe("Rappel : tes 3 créneaux du lundi 1er juin arrivent.")
@@ -63,7 +63,7 @@ describe("the reminders on the phone", () => {
 })
 
 describe("the alerts to the operator", () => {
-  const say = frenchAnswers("operatorAlerts")
+  const say = frenchTexts("operatorAlerts")
   it("name the organisation of a reached limit, when there is one", () => {
     expect(say("sendLimit.dropped", { limit: "trop de demandes", organisation: "none" })).toBe("Emails abandonnés : trop de demandes. Pendant l'heure, les demandes suivantes pour une même adresse sont ignorées.")
     expect(say("sendLimit.held", { limit: "plafond", organisation: "org_1" })).toBe("Emails retenus : plafond (organisation org_1). Ils partiront à la fin de la fenêtre.")

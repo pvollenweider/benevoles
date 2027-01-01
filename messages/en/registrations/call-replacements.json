@@ -1,0 +1,65 @@
+{
+  "outcome": {
+    "requestSeveral": "The first people to answer come first, then you accept or refuse their request.",
+    "requestOne": "The first person to answer comes first, then you accept or refuse their request.",
+    "placesSeveral": "The first people to answer take the {count} free places.",
+    "placeOne": "The first person to answer takes the place."
+  },
+  "already": "A call was already sent for this shift on {date}.",
+  "shift": {
+    "needed": "Choose a shift.",
+    "title": "Shift to fill",
+    "choose": "Choose a shift"
+  },
+  "waitlist": "There are people on the waiting list for this shift: the place goes to them first, no call is sent.",
+  "nobodyFits": "None of the people who can step in can take this shift.",
+  "preview": {
+    "failed": "The preview could not be prepared.",
+    "offline": "The preview could not be prepared. Check your connection and try again.",
+    "preparing": "Preparing the preview…",
+    "open": "Preview the call",
+    "title": "Preview of the call",
+    "asReceived": "As {name} will receive it, with a link for each person.",
+    "subject": "Subject:",
+    "content": "Content of the call",
+    "recipients": "The call goes to <strong>{count} {count, plural, one {person} other {people}}</strong>",
+    "changed": " (the list has changed since the page was opened)",
+    "final": "{outcome} This cannot be cancelled.",
+    "back": "Back to choosing the shift"
+  },
+  "send": {
+    "refused": "{error} No email was sent.",
+    "unsure": "We cannot tell whether the call was sent. Check the messages sent before trying again.",
+    "sending": "Sending…",
+    "button": "Send the call to {count} {count, plural, one {person} other {people}}"
+  },
+  "title": "Call for a replacement",
+  "sent": {
+    "title": "Call sent to {count} {count, plural, one {person} other {people}}",
+    "follow": "{outcome} You can follow the answers in the sign-ups. If nobody answers, it is up to you to find someone.",
+    "messages": "See the messages sent",
+    "again": "Call for another shift"
+  },
+  "nobody": "Nobody has ticked “I can step in” yet. Volunteers signed up for this event find this box on their “My sign-ups” page.",
+  "intro": "Only the people who have ticked “I can step in” receive the email. {outcome} If nobody answers, look among your members too.",
+  "willReceive": "{count, plural, one {Will receive} other {Will receive}} the call ({count})",
+  "note": "A few words to go with the call (optional)",
+  "registrations": "See the sign-ups",
+  "willReceiveHint": "{count, plural, one {{count} person will receive} other {{count} people will receive}} the call.",
+  "leftOut": "{count, plural, one {{count} person will not receive it} other {{count} people will not receive it}}",
+  "leftOutPerson": "{name}: {reason}",
+  "reasons": {
+    "no_place": "no longer signed up for this event",
+    "inactive": "inactive member",
+    "no_email": "no email address",
+    "already": "already signed up for this shift, or waiting",
+    "reserved": "role reserved for others",
+    "age": "below the minimum age, or date of birth not given",
+    "absent": "away that day",
+    "overlap": "another shift at the same time",
+    "role_limit": "already has the maximum number of shifts for this role",
+    "workload": "would go over the event's workload limits",
+    "incomplete": "their phone number or an answer needed for this role is missing",
+    "declined": "answered “I can't make it” for this shift"
+  }
+}

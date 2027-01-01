@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { MetadataRoute } from "next"
-import texts from "../../messages/fr/personal/app-manifest.json"
+import { readerTexts } from "@/i18n/current"
+import { ENGLISH, type AppLocale } from "@/i18n/locales"
+import english from "../../messages/en/personal/app-manifest.json"
+import french from "../../messages/fr/personal/app-manifest.json"
 
 /**
  * Web app manifest of the volunteer's personal page « Mes inscriptions » (#593): on iPhone it lets
@@ -32,17 +35,23 @@ import texts from "../../messages/fr/personal/app-manifest.json"
  */
 export const VOLUNTEER_MANIFEST_PATH = "/my/manifest.webmanifest"
 
+/** The same in English: an address of its own, so each stays the same bytes for everyone. */
+export const ENGLISH_MANIFEST_PATH = "/my/manifest.en.webmanifest"
+
+export const volunteerManifestPath = (locale: string) => (locale === ENGLISH ? ENGLISH_MANIFEST_PATH : VOLUNTEER_MANIFEST_PATH)
+
 /** Scope of the installed app: the personal pages. Links elsewhere open in the browser's view. */
 export const VOLUNTEER_APP_SCOPE = "/my/"
 
 const SURFACE_PAGE = "#f9fafb"
 
-export function volunteerManifest(): MetadataRoute.Manifest {
+export function volunteerManifest(locale: AppLocale = "fr"): MetadataRoute.Manifest {
+  const texts = readerTexts({ fr: french, en: english }, locale)
   return {
     name: texts.name,
     short_name: texts.name,
     description: texts.description,
-    lang: "fr",
+    lang: locale,
     dir: "ltr",
     scope: VOLUNTEER_APP_SCOPE,
     display: "standalone",

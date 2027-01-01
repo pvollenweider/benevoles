@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { esc, volunteersOf, type SheetShift } from "./print-sheets"
@@ -85,7 +86,7 @@ const hexOf = (key: string | null | undefined): string | null =>
   key && Object.prototype.hasOwnProperty.call(PALETTE_HEX, key) ? PALETTE_HEX[key as ColorKey] : null
 
 const fmtDayShort = (iso: string) =>
-  dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+  dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
 
 
 /** The badges to print, one per volunteer, filtered and coloured per the options. */
@@ -148,7 +149,7 @@ export function renderBadges(d: BadgeData, o: BadgeOptions = DEFAULT_BADGE_OPTIO
   const chosenName = chosen ? `${chosen.firstName} ${chosen.lastName}`.trim() : null
   const scope = [o.role ? badgeTexts(d.kind)("poste", { role: o.role }) : null, chosenName].filter(Boolean).join(", ")
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${currentLocale()}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

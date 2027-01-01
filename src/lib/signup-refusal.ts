@@ -6,7 +6,7 @@ import type { RegistrationState } from "./registration-window"
 import type { WorkloadRefusal } from "./workload-refusal"
 
 /**
- * Why the server refused a sign-up (#648): sent as `refusal` next to the French sentence (`error`),
+ * Why the server refused a sign-up (#648): sent as `refusal` next to the sentence (`error`),
  * so that the page says it in its own language (src/lib/signup-error-texts.ts). It carries nothing
  * the sentence does not already say: without proof of the address, the answer must not reveal more
  * (AUTHZ-01). A code the page does not know falls back to the sentence.

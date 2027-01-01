@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { createHmac } from "node:crypto"
 
 /**
@@ -21,7 +21,7 @@ import { canonicalIp } from "./ip-address"
 import { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind } from "./signup-blocklist-limits"
 import { looksLikeEmail } from "./email-format"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 export { IP_DEFAULT_DAYS, IP_MAX_DAYS, REASON_MAX, REASON_MIN, type BlockKind }
 

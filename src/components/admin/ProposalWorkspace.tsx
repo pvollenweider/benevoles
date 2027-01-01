@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { startTransition, useEffect, useEffectEvent, useMemo, useRef, useState, type MouseEvent } from "react"
@@ -50,7 +51,7 @@ function StateBadge({ run }: { run: { status: string; outcome: string | null; st
 }
 
 const isDone = (r: { status: string } | null) => !!r && r.status !== "queued" && r.status !== "running"
-const runDate = (d: Date | string, timeZone: string) => dateText(new Date(d), "fr", { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+const runDate = (d: Date | string, timeZone: string) => dateText(new Date(d), currentLocale(), { timeZone, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
 
 type Texts = ReturnType<typeof useTranslations<"proposalRun">>
 
@@ -545,7 +546,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold text-gray-900">{t("gaps.title", { count: report.gaps.length })}</h3>
                   <ul role="list" className="max-w-[75ch] space-y-1 text-sm text-gray-800">
-                    {report.gaps.map((g) => <li key={g.shiftId}><span className="font-medium">{data.shiftWords[g.shiftId] ?? t("gaps.shift")}</span> : {gapSentence(t, g)}</li>)}
+                    {report.gaps.map((g) => <li key={g.shiftId}><span className="font-medium">{data.shiftWords[g.shiftId] ?? t("gaps.shift")}</span>{colon()}{gapSentence(t, g)}</li>)}
                   </ul>
                 </div>
               )}
@@ -556,7 +557,7 @@ export default function ProposalWorkspace({ data, eventInfoHref, draftsHref, bas
                   <details>
                     <summary className={summaryClass}>{t("assignments.show")}</summary>
                     <ul role="list" className="mt-1 max-w-[75ch] space-y-2 text-sm text-gray-800">
-                      {report.assignments.map((a) => <li key={`${a.shiftId}-${a.volunteerId}`}><span className="font-medium">{nameOf(a.volunteerId)}</span>, {data.shiftWords[a.shiftId] ?? t("assignments.shift")} : {assignmentSentence(t, a)}</li>)}
+                      {report.assignments.map((a) => <li key={`${a.shiftId}-${a.volunteerId}`}><span className="font-medium">{nameOf(a.volunteerId)}</span>, {data.shiftWords[a.shiftId] ?? t("assignments.shift")}{colon()}{assignmentSentence(t, a)}</li>)}
                     </ul>
                   </details>
                 </div>

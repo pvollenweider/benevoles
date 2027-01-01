@@ -11,6 +11,7 @@
     "preview": "Créez votre compte en un clic — lien valable 7 jours."
   },
   "frontDesk": {
+    "inviter": "Un propriétaire de l'organisation",
     "subject": "{organisation} : votre accès accueil pour {event}",
     "text": "<strong>{inviter}</strong> vous invite à un accès accueil pour <strong>{event}</strong>, {dates}, sur {site}.",
     "allows": "Il vous permet de marquer les présences le jour de l'événement et de voir le nom et le téléphone des bénévoles attendus.",
@@ -81,7 +82,7 @@
     "title": "Effacement des noms dans vos événements de plus de 3 ans",
     "intro": "Pour ne pas garder sans fin les données personnelles des bénévoles, {site} anonymise les événements terminés depuis plus de 3 ans. Pour {organisation}, le premier effacement aura lieu le {day}. Il concerne {events, plural, one {{events} événement} other {{events} événements}} et {registrations, plural, one {{registrations} inscription} other {{registrations} inscriptions}} :",
     "event": "{title}, terminé le {ended}",
-    "before": "Si vous avez besoin de ces données (attestations, rapports pour un financeur), téléchargez-les avant le {day} : ouvrez chaque événement, puis « Rapports », puis « Archive de l'événement ».",
+    "before": "Si vous avez besoin de ces données (attestations, rapports pour un financeur), téléchargez-les avant le {day} : ouvrez chaque événement, puis « Documents », puis « Archive de l'événement ».",
     "goneText": "Ce qui sera effacé :",
     "gone": "Ce qui sera effacé",
     "goneItems": {

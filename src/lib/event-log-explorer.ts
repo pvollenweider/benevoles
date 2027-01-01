@@ -8,6 +8,7 @@
  */
 
 /** A log entry as the log API returns it (JSON: dates are ISO strings). */
+import { currentLocale } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { textForCode } from "./text-for-code"
@@ -45,7 +46,7 @@ export function replayHeading(t: Texts, entityType: string): string {
 }
 
 export function fmtDateTime(iso: string) {
-  return dateText(new Date(iso), "fr", {
+  return dateText(new Date(iso), currentLocale(), {
     timeZone: undefined, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   })
 }

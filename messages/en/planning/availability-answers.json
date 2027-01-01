@@ -1,0 +1,32 @@
+{
+  "hours": "from {start} to {end}",
+  "hoursNextDay": "from {start} to {end} the next day",
+  "refused": {
+    "same_time": "A time on {day} starts and ends at {time}: the end must be different from the start.",
+    "hour_skipped": "{time} does not exist on {day}: the clocks go forward one hour that night: choose another time.",
+    "hour_repeated": "{time} happens twice on {day}: the clocks go back one hour that night: choose a time before or after the change.",
+    "outside_event": "{day} is not part of the event.",
+    "overlap": "Two times overlap: on {day} {first}, and {second}. Shorten one of them.",
+    "overlap_night": "Two times overlap: {firstDay} {first}, and {secondDay} {second}. Shorten one of them."
+  },
+  "submission": {
+    "time": "One of the times is not valid: it must be between 00:00 and 23:59.",
+    "tooManyRanges": "At most {max} times per date.",
+    "noDate": "At least one date is needed.",
+    "tooManyDates": "At most {max} dates.",
+    "sameDate": "The same date is given twice.",
+    "unreadable": "The availability sent cannot be read: reload the page, then start again.",
+    "date": "Invalid date: expected format YYYY-MM-DD."
+  },
+  "ack": {
+    "absent": "{name} said they are away {count, plural, =1 {on the day of this shift} other {during {count} of these shifts}}: tick the confirmation to {via, select, accept {accept their request} restore {restore their sign-up} swap {approve the swap} publish {publish the assignment} other {add them}} anyway. {via, select, accept {The request was not accepted.} restore {Nothing was restored.} swap {The swap was not made.} publish {Nothing was published.} other {Nothing was added.}}",
+    "outside": "{name} said they are not available during {count, plural, =1 {part of this shift} other {{count} of these shifts}}: tick the confirmation to {via, select, accept {accept their request} restore {restore their sign-up} swap {approve the swap} publish {publish the assignment} other {add them}} anyway. {via, select, accept {The request was not accepted.} restore {Nothing was restored.} swap {The swap was not made.} publish {Nothing was published.} other {Nothing was added.}}"
+  },
+  "notFound": "Person or event not found.",
+  "unknownZone": "The time zone of this event's availability is unknown.",
+  "deadlineInvalid": "Invalid deadline: enter a date and a time.",
+  "turnOnFirst": "First turn on “Collect availability for this event”.",
+  "reopenFirst": "The deadline has passed: choose a new deadline to reopen collection, then send the requests.",
+  "nobodyChosen": "Choose at least one person.",
+  "noMember": "No active member of the organisation among the people chosen."
+}

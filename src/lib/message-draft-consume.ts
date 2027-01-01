@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * Sending or scheduling a message opened from an assistant's draft (#1742, lot 4) consumes the
@@ -13,11 +13,11 @@ const say = frenchAnswers("messageAnswers")
  * the audience the organiser confirmed in the form.
  */
 
-export const DRAFT_GONE = say("draftGone")
+export const DRAFT_GONE = () => say("draftGone")
 
 export class DraftGoneError extends Error {
   constructor() {
-    super(DRAFT_GONE)
+    super(DRAFT_GONE())
     this.name = "DraftGoneError"
   }
 }

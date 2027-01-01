@@ -1,0 +1,33 @@
+{
+  "session": {
+    "note": "Your name and phone number come from your sign-up for this event. If you change them here, they will be updated for all your sessions.",
+    "noteWithAnswers": "Your name, phone number and answers come from your sign-up for this event. If you change them here, they will be updated for all your sessions."
+  },
+  "consent": "I agree that the association organising this event may use my data to organise my participation in this activity and the next ones.",
+  "workloadBlocked": "With these sessions, your schedule would be too heavy or short of breaks: remove or change a session.",
+  "recap": {
+    "yours": "Your sessions",
+    "added": "Sessions you are adding",
+    "total": "{count, plural, one {# session} other {# sessions}}, {duration} in total",
+    "overlap": "<strong>Careful:</strong> two of your sessions overlap, remove one before you confirm.",
+    "checkSeveral": "<strong>Please check:</strong> several of these sessions are at the same time.",
+    "fact": {
+      "held": "One of these sessions is at the same time as your “{shift}” session for {duration}.",
+      "same": "Two “{shift}” sessions are at the same time for {duration}."
+    },
+    "tooMuch": {
+      "advice": "Remove or change a session to be able to confirm."
+    },
+    "busyDay": {
+      "advice": "These sessions are still possible: you can confirm."
+    },
+    "gap": {
+      "overlap": "These two sessions overlap by {duration}: keep the one you prefer.",
+      "allowed_overlap": "At the same time as the next session for {duration}.",
+      "parallel": "At the same time as the next session for {duration}: that is possible, one of the two activities can be combined with another session."
+    },
+    "shared": {
+      "birthDate": "date of birth (session with a minimum age)"
+    }
+  }
+}

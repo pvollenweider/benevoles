@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { KNOWN_ROLES } from "./roles"
+import { knownRoles } from "./roles"
 import { eventPostes, posteKey, posteSettingsHint, type PosteShift } from "./poste-suggestions"
 import { roleSectorOf } from "./role-settings"
 import type { ShiftFieldsTexts } from "./shift-problem-text"
@@ -36,7 +36,7 @@ export function posteSectorOf(shifts: readonly PosteSectorShift[], poste: string
  * message.
  */
 export function posteSuggestionsInSector(
-  shifts: readonly PosteSectorShift[], sectorId: string | null, activeIds: ReadonlySet<string>, examples: readonly string[] = KNOWN_ROLES,
+  shifts: readonly PosteSectorShift[], sectorId: string | null, activeIds: ReadonlySet<string>, examples: readonly string[] = knownRoles(),
 ): string[] {
   const all = eventPostes(shifts)
   const used = new Set(all.map(posteKey))

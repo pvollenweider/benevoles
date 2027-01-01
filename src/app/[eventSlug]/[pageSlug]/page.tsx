@@ -1,3 +1,5 @@
+import { getLocale } from "next-intl/server"
+import { frenchLang } from "@/i18n/locales"
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
@@ -62,14 +64,16 @@ export default async function EventCustomPage({
   const page = event.pages.find((p) => p.slug === pageSlug)
   if (!page) notFound()
 
+  const ownLang = frenchLang(await getLocale())
+
   // Only a back link precedes the content: a <main> landmark, no skip link (it would add a Tab stop
   // to skip a single one).
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <Link href={`/${eventSlug}`} className="text-sm text-blue-600 hover:underline">← {event.title}</Link>
+        <Link href={`/${eventSlug}`} className="text-sm text-blue-600 hover:underline">← <span lang={ownLang}>{event.title}</span></Link>
 
-        <article className="mt-4 bg-white border border-gray-100 rounded-xl p-6 sm:p-8 prose prose-gray max-w-none
+        <article lang={ownLang} className="mt-4 bg-white border border-gray-100 rounded-xl p-6 sm:p-8 prose prose-gray max-w-none
           prose-headings:font-semibold prose-headings:tracking-tight
           prose-h1:text-xl prose-h2:text-lg prose-h3:text-base
           prose-p:text-sm prose-p:text-gray-700 prose-p:leading-relaxed

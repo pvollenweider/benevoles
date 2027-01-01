@@ -9,6 +9,9 @@ import ChangePasswordForm from "@/components/admin/ChangePasswordForm"
 import HelpLink from "@/components/admin/HelpLink"
 import { hasLevel, isFrontDeskRole } from "@/lib/permissions"
 import { FRONT_DESK_HOME } from "@/lib/front-desk-pages"
+import AccountLanguageForm from "@/components/admin/AccountLanguageForm"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { offeredLanguages } from "@/i18n/offered-languages"
 import TeamCalendarCard from "@/components/admin/TeamCalendarCard"
 import { teamCalendarAddress } from "@/lib/team-calendar-server"
 import ViewTexts from "@/i18n/ViewTexts"
@@ -28,6 +31,7 @@ export default async function AccountPage() {
   if (isFrontDeskRole(session.user?.role)) redirect(FRONT_DESK_HOME)
   if (!hasLevel(session.user?.role, "organizer")) redirect("/admin/login")
   const { id, organizationId } = session.user ?? {}
+  const languages = organizationId ? offeredLanguages({ id: organizationId }) : []
   const calendarAddress = id && organizationId ? await teamCalendarAddress(id, organizationId) : null
 
   return (
@@ -49,6 +53,8 @@ export default async function AccountPage() {
         </p>
         <ChangePasswordForm email={session.user?.email ?? ""} />
       </section>
+
+      {id && organizationId && languages.length > 0 && <AccountLanguageForm initialLanguage={session.user?.language ?? null} offered={[DEFAULT_LOCALE, ...languages]} />}
 
       {/* The organisers' calendar of every event (#1938): an account of the organisation only. */}
       {id && organizationId && <TeamCalendarCard initialAddress={calendarAddress} />}

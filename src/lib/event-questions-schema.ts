@@ -5,12 +5,12 @@
  * The admin API's schema of a custom question (#483). Apart from event-questions.ts so that zod
  * stays out of the public sign-up page's JavaScript (#773).
  */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { z } from "zod"
 import { NUMBER_ANSWER_MAX, QUESTION_TYPES } from "./event-questions"
 import { DISPLAY_SCOPES, normalisedScope } from "./question-scope"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /** Options without case-insensitive duplicates, the first spelling kept. */
 function firstSpellings(options: string[]): string[] {
@@ -25,13 +25,13 @@ function firstSpellings(options: string[]): string[] {
 
 export const questionSchema = z
   .object({
-    label: z.string().trim().min(1, say("questions.label")).max(120),
+    label: z.string().trim().min(1, { error: () => say("questions.label") }).max(120),
     type: z.enum(QUESTION_TYPES),
     options: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
     required: z.boolean().default(false),
     /** Bounds of a number question (#1015), whole numbers 0 or more; ignored for the other types. */
-    minValue: z.number({ error: say("questions.bounds.min.whole") }).int(say("questions.bounds.min.whole")).min(0, say("questions.bounds.min.negative")).max(NUMBER_ANSWER_MAX, say("questions.bounds.min.tooBig", { max: String(NUMBER_ANSWER_MAX) })).nullable().optional(),
-    maxValue: z.number({ error: say("questions.bounds.max.whole") }).int(say("questions.bounds.max.whole")).min(0, say("questions.bounds.max.negative")).max(NUMBER_ANSWER_MAX, say("questions.bounds.max.tooBig", { max: String(NUMBER_ANSWER_MAX) })).nullable().optional(),
+    minValue: z.number({ error: () => say("questions.bounds.min.whole") }).int({ error: () => say("questions.bounds.min.whole") }).min(0, { error: () => say("questions.bounds.min.negative") }).max(NUMBER_ANSWER_MAX, { error: () => say("questions.bounds.min.tooBig", { max: String(NUMBER_ANSWER_MAX) }) }).nullable().optional(),
+    maxValue: z.number({ error: () => say("questions.bounds.max.whole") }).int({ error: () => say("questions.bounds.max.whole") }).min(0, { error: () => say("questions.bounds.max.negative") }).max(NUMBER_ANSWER_MAX, { error: () => say("questions.bounds.max.tooBig", { max: String(NUMBER_ANSWER_MAX) }) }).nullable().optional(),
     /** Poste the question concerns (#984, part 3); "" or null for none, absent to keep it on an edit. */
     roleName: z.string().trim().max(100).nullable().optional(),
     /** Parent question of a follow-up (#1016); "" or null for none, absent to keep it on an edit. */
@@ -55,6 +55,6 @@ export const questionSchema = z
     // The scope as stored (whole event: no names), or absent to keep it on an edit.
     ...(q.displayScope !== undefined ? normalisedScope({ displayScope: q.displayScope, displayRoleNames: q.displayRoleNames }) : { displayScope: undefined, displayRoleNames: undefined }),
   }))
-  .refine((q) => !(q.type === "single" || q.type === "multiple") || q.options.length >= 2, { message: say("questions.twoChoices"), path: ["options"] })
-  .refine((q) => q.maxValue === null || q.minValue === null || q.minValue <= q.maxValue, { message: say("questions.order"), path: ["maxValue"] })
+  .refine((q) => !(q.type === "single" || q.type === "multiple") || q.options.length >= 2, { error: () => say("questions.twoChoices"), path: ["options"] })
+  .refine((q) => q.maxValue === null || q.minValue === null || q.minValue <= q.maxValue, { error: () => say("questions.order"), path: ["maxValue"] })
 export type QuestionInput = z.infer<typeof questionSchema>

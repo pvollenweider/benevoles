@@ -1,0 +1,94 @@
+{
+  "title": "Your details",
+  "guide": "Learn more <hidden>about signing up (opens in a new tab)</hidden>",
+  "requiredFields": "Fields marked with an asterisk (*) are required.",
+  "session": {
+    "note": "Your name and phone number come from your sign-up for this event. If you change them here, they will be updated for all your shifts.",
+    "noteWithAnswers": "Your name, phone number and answers come from your sign-up for this event. If you change them here, they will be updated for all your shifts.",
+    "emailHint": "This is the address you signed up with. With another address, it would be a new sign-up, separate from yours."
+  },
+  "remembered": {
+    "note": "Details taken from your last sign-up on this device.",
+    "forget": "That's not me, clear them",
+    "forgotten": "Details cleared from this device."
+  },
+  "firstName": "First name",
+  "lastName": "Last name",
+  "email": "Email",
+  "phone": "Phone",
+  "phoneOptional": "Phone <optional>(optional, but really useful)</optional>",
+  "birthDate": {
+    "label": "Date of birth",
+    "forShifts": "Required: {shifts}",
+    "forShiftsAndMinors": "Required: {shifts}; this event also protects people under 18 (breaks and workload).",
+    "forMinors": "Required: this event protects people under 18 (breaks and workload).",
+    "shift": "{shift} (minimum age {age})"
+  },
+  "comment": "Comment <optional>(optional)</optional>",
+  "convention": {
+    "accept": "<label>I have read and accept the</label> <button>volunteer agreement</button>",
+    "title": "Volunteer agreement",
+    "close": "Close",
+    "confirm": "I have read and accept it"
+  },
+  "consent": "{word, select, membre {I agree that the association organising this event may use my data to organise my participation in this event and the next ones.} other {I agree that the association organising this event may use my data to manage its volunteers, for this event and the next ones.}}",
+  "privacy": "My rights and how long my data is kept<hidden> (opens in a new tab)</hidden>",
+  "workloadBlocked": "With these shifts, your schedule would be too heavy or short of breaks: remove or change a shift.",
+  "backToSchedule": "Back to the schedule",
+  "sending": "Sending…",
+  "confirm": "Confirm my sign-up",
+  "recap": {
+    "yours": "Your shifts",
+    "added": "Shifts you are adding",
+    "total": "{count, plural, one {# shift} other {# shifts}}, {duration} in total",
+    "overlap": "<strong>Careful:</strong> two of your shifts overlap, remove one before you confirm.",
+    "check": "<strong>Please check:</strong> {fact}",
+    "checkSeveral": "<strong>Please check:</strong> several of these shifts are at the same time.",
+    "fact": {
+      "held": "One of these shifts is at the same time as your “{shift}” shift for {duration}.",
+      "same": "Two “{shift}” shifts are at the same time for {duration}.",
+      "two": "“{first}” and “{second}” are at the same time for {duration}."
+    },
+    "advice": "You can still sign up. Check that you can do both. If someone is standing in for you, tell {team}.",
+    "tooMuch": {
+      "title": "Your schedule would be too heavy",
+      "advice": "Remove or change a shift to be able to confirm."
+    },
+    "busyDay": {
+      "title": "A busy day",
+      "advice": "These shifts are still possible: you can confirm."
+    },
+    "gap": {
+      "overlap": "These two shifts overlap by {duration}: keep the one you prefer.",
+      "allowed_overlap": "At the same time as the next shift for {duration}.",
+      "parallel": "At the same time as the next shift for {duration}: that is possible, one of the two roles can be combined with another shift.",
+      "back_to_back": "Straight on to the next one, without a break.",
+      "break": "{duration} break before the next one."
+    },
+    "state": {
+      "waitlist": "Waiting list",
+      "request": "Needs approval",
+      "free": "Place available"
+    },
+    "minAge": "Minimum age {age}",
+    "waitlist": "Full: waiting list. If a place opens up, you will get an email and have {hours} hours to take it.",
+    "request": "Needs approval: your sign-up will be a request. You will get the answer by email; the place is held for you until then.",
+    "shared": {
+      "with": "Shared with {team}",
+      "only": "{list}. Nothing else.",
+      "name": "first and last name",
+      "email": "email address",
+      "phone": "phone number",
+      "birthDate": "date of birth (shift with a minimum age)",
+      "comment": "your comment",
+      "answer": "your answer to “{question}”"
+    }
+  },
+  "series": {
+    "legend": "Want to come regularly?",
+    "action": "Come {rhythm}",
+    "slot": "({role}, {start}–{end})",
+    "hint": "Every date until {day}, one sign-up for each date. You can stop whenever you like from your page.",
+    "hintByEmail": "Every date until {day}, one sign-up for each date. You will confirm it from a separate email. You can stop whenever you like from your page."
+  }
+}

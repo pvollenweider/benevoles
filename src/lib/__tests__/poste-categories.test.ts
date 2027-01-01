@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { POSTE_CATEGORIES, normalizePosteName, posteCategory } from "../poste-categories"
-import { KNOWN_ROLES } from "../roles"
+import { knownRoles } from "../roles"
 
 // The family gives a poste its default colour, always the same from one organisation to the next.
 // A match is at the start of a word, never inside one; the first keyword met in the name wins.
@@ -44,9 +44,9 @@ describe("posteCategory families", () => {
   })
 
   it("gives every example poste a family, and covers every family", () => {
-    const keys = new Set(KNOWN_ROLES.map((role) => posteCategory(role)?.key))
+    const keys = new Set(knownRoles().map((role) => posteCategory(role)?.key))
     expect(keys.size).toBe(POSTE_CATEGORIES.length)
-    for (const role of KNOWN_ROLES) expect(posteCategory(role)).not.toBeNull()
+    for (const role of knownRoles()) expect(posteCategory(role)).not.toBeNull()
   })
 })
 

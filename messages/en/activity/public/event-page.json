@@ -1,0 +1,51 @@
+{
+  "window": {
+    "ended": "Sign-ups are over. If you already have sessions, your personal link still works.",
+    "closed": "Sign-ups are closed for now. If you already have sessions, your personal link still works.",
+    "rolling": "Sessions open {weeks, plural, one {# week} other {# weeks}} ahead: the next ones, from {day}, will open day by day."
+  },
+  "reservedRoles": "Activities marked “{reserved}” are only for certain people. If you are one of them, sign up with the personal link you got by email.",
+  "overlapAllowed": "This session is at the same time as “{shift}”. That is allowed.",
+  "roleLimit": "No more than {max, plural, one {# “{role}” session} other {# “{role}” sessions}} per person: this session was not added.",
+  "shared": {
+    "heading": "There are places left in this session.",
+    "afterClose": "Sign-ups for the event are closed, but this session stays open as long as there is a place left and it has not started.",
+    "unavailable": "This session is full or has already started. Here are the other sessions of the event."
+  },
+  "proposed": {
+    "offer": "This session is offered to you: {shift}.",
+    "waitlist": "No free place left in this session: {shift}. You can join its waiting list.",
+    "selected": "Session chosen: {shift}. Continue to confirm your sign-up.",
+    "held": "You are already signed up for this session: {shift}.",
+    "unavailable": "The session you were offered is no longer available. Other sessions may still be open below.",
+    "take": "I'll take this session"
+  },
+  "group": {
+    "line": "{count, plural, one {“{name}” link: only its activity is shown.} other {“{name}” link: only its # activities are shown.}}",
+    "all": "All the activities of the event are shown.",
+    "only": "Only the activities of the “{name}” link are shown.",
+    "backToGroup": "Back to the “{name}” activities",
+    "showAll": "See all activities",
+    "unknown": "This group link no longer exists: all the activities of the event are shown.",
+    "empty": "The activities of the “{name}” link are no longer in the schedule: all the activities of the event are shown."
+  },
+  "view": {
+    "label": "How sessions are shown",
+    "guide": "How to read the schedule and choose your sessions: <link>Learn more <hidden>about reading the schedule (opens in a new tab)</hidden></link>"
+  },
+  "roster": {
+    "explain": "First name and initial of the people signed up who agreed to show them; the others are counted, without their name.",
+    "loaded": "The people signed up are now shown on the sessions."
+  },
+  "noShift": {
+    "ended": "All the sessions are over.",
+    "full": "All the sessions are full.",
+    "groupEnded": "All the sessions of these activities are over.",
+    "groupFull": "All the sessions of these activities are full."
+  },
+  "chosenShifts": "Chosen sessions",
+  "continue": "{count, plural, one {Continue (# new session)} other {Continue (# new sessions)}}",
+  "notStarted": {
+    "text": "You can't choose sessions yet. If this message stays, your browser is probably too old for this site: update your phone or your browser, open this page on another device, or ask the team to sign you up."
+  }
+}

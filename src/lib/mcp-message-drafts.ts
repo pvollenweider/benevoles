@@ -11,7 +11,7 @@ import { MCP_LIMITS, mayDraftMessage } from "@/lib/mcp-rate-limits"
 import { McpToolError } from "@/lib/mcp-organiser-tools"
 import { sectorAudienceAvailable } from "@/lib/targeted-message-build"
 import { MESSAGE_BODY_MAX, MESSAGE_SUBJECT_MAX, audienceSchema, type Audience } from "@/lib/targeted-message"
-import { frenchMessageVariables } from "@/lib/message-variables-answer"
+import { messageVariableTexts } from "@/lib/message-variables-answer"
 
 /**
  * Message drafts written by an MCP assistant (#1742, lot 4). The assistant never sends: it stores a
@@ -37,7 +37,7 @@ export function draftInputProblems(input: { audience: unknown; subject: string; 
   if (!subject || subject.length > MESSAGE_SUBJECT_MAX) return `L'objet est obligatoire, ${MESSAGE_SUBJECT_MAX} caractères au plus.`
   if (CONTROL.test(subject)) return "L'objet tient sur une ligne, sans caractère de contrôle."
   if (!message || message.length > MESSAGE_BODY_MAX) return `Le message est obligatoire, ${MESSAGE_BODY_MAX} caractères au plus.`
-  const problems = sendProblems(frenchMessageVariables, `${subject}\n${message}`, audience.data.kind)
+  const problems = sendProblems(messageVariableTexts("benevolat"), `${subject}\n${message}`, audience.data.kind)
   if (problems.length > 0) return problems.join(" ")
   return { audience: audience.data, subject, message }
 }

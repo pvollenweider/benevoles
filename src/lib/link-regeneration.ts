@@ -25,7 +25,7 @@
  */
 
 import { leaderInviteScope } from "./leader-scope"
-import { formatCalendarDay, generateToken } from "./utils"
+import { generateToken } from "./utils"
 import { registrationToken, linkToken } from "./token-vault"
 import { clearOrgLinkData } from "./org-link"
 import { sendNotification } from "./notifications"
@@ -391,7 +391,7 @@ async function resendInviteLinks(rows: InviteRow[], newTokenById: Map<string, st
         registrantWord: i.event.organization.registrantWord,
         eventKind: i.event.kind,
         eventTitle: i.event.title,
-        eventDate: formatCalendarDay(i.event.startDate),
+        eventDate: i.event.startDate,
         eventLocation: i.event.location,
         orgSlug: i.event.organization.slug,
         eventSlug: i.event.slug,

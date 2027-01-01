@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { announce } from "@/lib/announce"
@@ -72,7 +73,7 @@ export default function OrgBetaForm({ initial, capabilities, timeZone, contact }
           <p id="org-beta-list-title" className="text-sm text-gray-700">{t("beta.list")}</p>
           <ul aria-labelledby="org-beta-list-title" className="list-disc pl-5 text-sm text-gray-800 space-y-1">
             {capabilities.map((c) => (
-              <li key={c.id}><strong className="font-semibold">{c.label}</strong> : {c.description.charAt(0).toLowerCase() + c.description.slice(1)}</li>
+              <li key={c.id}><strong className="font-semibold">{c.label}</strong>{colon()}{c.description.charAt(0).toLowerCase() + c.description.slice(1)}</li>
             ))}
           </ul>
         </>

@@ -1,0 +1,55 @@
+{
+  "logged": "The action is logged: you will find it in the event's log.",
+  "loggedOrg": "The action is logged: you will find it in the organisation's activity log.",
+  "noEmail": "No email is sent.",
+  "deleteMilestone": {
+    "title": "Delete the milestone “{title}”?",
+    "gone": "The milestone disappears from the event's preparation. No email is sent.",
+    "confirm": "Delete"
+  },
+  "deleteGroupLink": {
+    "title": "Delete the link “{name}”?",
+    "opens": "The link and its QR code will open the sign-up page with all its roles, without a filter.",
+    "registrations": "{count, plural, one {The sign-up that came from this link is kept, but will no longer be counted for this group.} other {The {count} sign-ups that came from this link are kept, but will no longer be counted for this group.}}",
+    "noRegistration": "No sign-up came from this link.",
+    "confirm": "Delete the link"
+  },
+  "deletePage": {
+    "title": "Delete the page “{title}”?",
+    "gone": "The page is no longer visible on the event's sign-up page; links to it no longer work.",
+    "confirm": "Delete"
+  },
+  "removeLogo": {
+    "title": "Remove the organisation's logo?",
+    "gone": "The logo disappears from the public pages, printed documents, badges, certificates and future emails. The organisation's name is still shown everywhere.",
+    "sent": "Emails already sent will show the organisation's name instead of the logo.",
+    "again": "You can upload a new logo at any time.",
+    "confirm": "Remove the logo"
+  },
+  "eventKind": {
+    "registrationsStay": "The sign-ups stay, and nobody receives an email.",
+    "toActivity": {
+      "title": "Change this event to “Activity”?",
+      "lead": "The sign-up page, “My sign-ups” and the emails will no longer mention volunteers or shifts, and the hours will no longer count as volunteering.",
+      "hidden": "Hidden, with your settings kept",
+      "charter": "the volunteer agreement",
+      "pool": "“I can step in” and calls for replacements",
+      "tasks": "tasks and notes between teams",
+      "limits": "the break and workload limits",
+      "outside": "“Not volunteering”",
+      "hours": "The hours are taken out of the certificates and the activity report, including hours already past.",
+      "ownTexts": "The texts you wrote do not change: read them through.",
+      "back": "You can go back to “Volunteering”: what is hidden will come back.",
+      "confirm": "Change to “Activity”",
+      "cancel": "Keep “Volunteering”"
+    },
+    "toVolunteering": {
+      "title": "Change this event to “Volunteering”?",
+      "lead": "The sign-up page, “My sign-ups” and the emails will mention volunteers and shifts, and the hours will count as volunteering, including hours already past.",
+      "back": "The features for volunteering come back, with your earlier settings.",
+      "charter": "If you ask for an agreement, only the next sign-ups will accept it.",
+      "confirm": "Change to “Volunteering”",
+      "cancel": "Keep “Activity”"
+    }
+  }
+}

@@ -85,10 +85,10 @@ describe("« Échanger un créneau », outside the catalogue", () => {
 describe("« Échanger un créneau » in another language", () => {
   const french = (c: HTMLElement) => [...c.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)
 
-  it("marks the shifts and the server's reason, not the sentence around them", async () => {
+  it("marks the shifts, not the server's reason nor the sentence around it", async () => {
     const v = view([swap("impossible", { endMessage: REASON })])
     serve(v)
-    expect(french(await show(v, "de"))).toEqual(["Bar, Soir, jeudi 4 juillet, de 10h à 12h", "cet échange crée un conflit d'horaire"])
+    expect(french(await show(v, "de"))).toEqual(["Bar, Soir"])
   })
 
   it("says its own sentence for a reason it knows, after an end or a refusal", async () => {
@@ -109,13 +109,13 @@ describe("« Échanger un créneau » in another language", () => {
     }
   })
 
-  it("marks the server's sentence only when the card has none of its own", async () => {
+  it("marks neither the server's sentence nor the card's own", async () => {
     const v = view([], others)
     serve(v, 409, { code: "busy", error: "Ce créneau est déjà pris." })
     const c = await show(v, "de")
     press(c, "Je cherche")
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Ce créneau est déjà pris."))
-    expect(screen.getByRole("alert")).toHaveAttribute("lang", "fr")
+    expect(screen.getByRole("alert")).not.toHaveAttribute("lang")
     serve(v, 500, {})
     press(c, "Je cherche")
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("L'échange n'a pas pu être enregistré. Réessaie."))

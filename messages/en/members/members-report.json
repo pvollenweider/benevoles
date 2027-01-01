@@ -1,0 +1,38 @@
+{
+  "back": "Back to members",
+  "title": "Volunteering report",
+  "period": "Period of the report",
+  "from": "From",
+  "to": "To",
+  "show": "Show the report",
+  "years": "Full years:",
+  "year": "Year {y}",
+  "download": "Download the report (CSV)",
+  "none": "No confirmed shift in this period.",
+  "table": {
+    "caption": "Detail by event",
+    "event": "Event",
+    "place": "Place",
+    "dates": "Dates",
+    "volunteers": "Volunteers",
+    "shifts": "Shifts",
+    "participations": "Shifts worked",
+    "planned": "Planned hours",
+    "attested": "Certified hours",
+    "endedEarly": "Shifts left before the end",
+    "value": "Estimated value of the certified hours",
+    "total": "Total"
+  },
+  "notes": {
+    "volunteers": "The total of volunteers counts each person once, even if they took part in several events.",
+    "attested": "Certified hours: those of the shifts whose attendance was recorded. A shift left before the end counts as worked, without certified hours.",
+    "parallel": "One person had shifts in two events at the same time: this time counts only once in the total, which is therefore smaller than the sum of the rows.",
+    "rate": "Value estimated at a rate of {rate}, set by the association.",
+    "generated": "Document made on {generatedAt}."
+  },
+  "print": "Print",
+  "days": "from {from} to {to}",
+  "periodLabel": "From {from} to {to}",
+  "summary": "{events, plural, one {{events} event} other {{events} events}}, {volunteers, plural, one {{volunteers} volunteer} other {{volunteers} different volunteers}}, {planned} planned, of which {attested} certified.",
+  "summaryWithValue": "{events, plural, one {{events} event} other {{events} events}}, {volunteers, plural, one {{volunteers} volunteer} other {{volunteers} different volunteers}}, {planned} planned, of which {attested} certified. Estimated value of the certified hours: {value} ({rate})."
+}

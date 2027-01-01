@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError } from "@/lib/api-error"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
 import { TEMPLATE_LIMIT } from "@/lib/message-template"
 import { templateSchema } from "@/lib/message-template-schema"
 
-const say = frenchAnswers("settingsAnswers")
+const say = serverTexts("settingsAnswers")
 
 /** The organisation's message templates (#482), by name. */
 export async function GET() {

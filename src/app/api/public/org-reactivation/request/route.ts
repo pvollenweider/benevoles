@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { randomBytes } from "crypto"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { prisma } from "@/lib/prisma"
 import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { hashToken } from "@/lib/token-hash"
@@ -17,7 +17,7 @@ import { alertRefusedAtRequest, recipientSourceWindowKey, recipientWindowKey, se
 import { recordLimitHit } from "@/lib/notifications/limit-hits"
 import { bumpPlatformCounter } from "@/lib/usage-stats"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * « Réactiver mon espace » (#811), step 1: an address. When it belongs to an active administrator

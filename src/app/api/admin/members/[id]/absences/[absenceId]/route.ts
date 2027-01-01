@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { orgTimeZone } from "@/lib/time-zone"
 import { endAbsence } from "@/lib/volunteer-absence-server"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * Ends a member's absence from the organisation side (#1923, lot 5c): one not started is deleted,

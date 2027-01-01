@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { inLanguage } from "@/i18n/language-scope"
+import { serverTexts } from "@/i18n/answers"
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { NotificationPayload } from "./notifications/types"
 import { fmtRange } from "./gantt-utils"
@@ -15,7 +17,7 @@ import { LIVE_STATUSES } from "./registration-capacity"
 import { loadSectorFilter } from "./sector-filter-data"
 import { formatCalendarDay } from "./utils"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 const fmtDate = formatCalendarDay
 
@@ -35,6 +37,8 @@ export type Target = {
 export type TargetedBuild = {
   recipients: Target[]
   label: string
+  /** The same as the history and the event's log keep it: always in French. */
+  storedLabel: string
   /** People left out because they answered « pas disponible » (#558), invited audience only. */
   declinedExcluded: number
   /**
@@ -46,7 +50,7 @@ export type TargetedBuild = {
   payloadFor: (r: Target, dedupeKey: string) => NotificationPayload
 }
 
-export const SECTOR_AUDIENCE_NOT_FOUND = say("sectorUnknown")
+export const SECTOR_AUDIENCE_NOT_FOUND = () => say("sectorUnknown")
 
 /**
  * Whether `sectorId` (an id or « autres ») is a sector audience the event offers now (#1170): the
@@ -115,10 +119,13 @@ export async function buildTargetedMessage(
     }))
   }
 
-  const shiftName = audience.kind === "shift"
+  const nameShift = () => audience.kind === "shift"
     ? (() => { const s = regs.find((r) => r.shiftId === audience.shiftId)?.shift; return s ? `${s.label} (${fmtDate(s.date)}, ${fmtRange(s.startTime, s.endTime)})` : undefined })()
     : undefined
+  const shiftName = nameShift()
   const label = audienceLabel(targetedMessageTexts(eventKindOf(event.kind)), audience, shiftName, sectorName)
+  // What the history and the event's log keep: always in French, whoever writes.
+  const storedLabel = inLanguage(DEFAULT_LOCALE, () => audienceLabel(targetedMessageTexts(eventKindOf(event.kind)), audience, nameShift(), sectorName))
   const roleOfAudience = audience.kind === "role" ? audience.roleName : audience.kind === "shift" ? regs.find((x) => x.shiftId === audience.shiftId)?.shift.roleName : undefined
   const vars = (r: Target) => ({ prénom: r.firstName, événement: event.title, poste: roleOfAudience, créneau: shiftName })
 
@@ -141,5 +148,5 @@ export async function buildTargetedMessage(
     },
   })
 
-  return { recipients, label, declinedExcluded, sectorGone, vars, payloadFor }
+  return { recipients, label, storedLabel, declinedExcluded, sectorGone, vars, payloadFor }
 }

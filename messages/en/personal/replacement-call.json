@@ -1,0 +1,102 @@
+{
+  "views": {
+    "open": {
+      "tab": "A place to take",
+      "title": "A place has opened up",
+      "text": "You ticked “I can step in”. Could you help on this shift?"
+    },
+    "active": {
+      "tab": "This place is already yours",
+      "title": "This place is already yours",
+      "text": "There is nothing else to do."
+    },
+    "requested": {
+      "tab": "Your request has already been sent",
+      "title": "Your request has already been sent",
+      "text": "The place is held for you. You will get the answer by email."
+    },
+    "pending": {
+      "tab": "You have already answered for this shift",
+      "title": "You have already answered for this shift",
+      "text": "You are on the waiting list, or your sign-up still has to be confirmed. Look at your emails: the next step is there."
+    },
+    "full": {
+      "tab": "The place is no longer free",
+      "title": "The place is no longer free",
+      "text": "This time, it goes to someone else. Thank you for offering to help!"
+    },
+    "closed": {
+      "tab": "This shift is no longer available",
+      "title": "This shift is no longer available",
+      "text": "Thank you for offering to help!"
+    },
+    "gone": {
+      "tab": "This link no longer works",
+      "title": "This link no longer works",
+      "text": "The shift may be over. To see your sign-ups, open the link in your confirmation email."
+    },
+    "unavailable": {
+      "tab": "Page not available",
+      "title": "Page not available"
+    },
+    "taken": {
+      "tab": "The place is yours",
+      "title": "The place is yours",
+      "text": "Thank you! A confirmation email is on its way, with a link to find your sign-up again."
+    },
+    "requestSent": {
+      "tab": "Request sent",
+      "title": "Request sent",
+      "text": "Thank you! The place is held for you until you get the answer by email."
+    },
+    "refused": {
+      "tab": "You can't take this place",
+      "title": "You can't take this place"
+    },
+    "stopped": {
+      "tab": "You won't get these messages any more",
+      "title": "You won't get these messages any more",
+      "text": "It's off for this event. Your sign-ups don't change. If you change your mind, tick “I can step in” again on your “My sign-ups” page."
+    }
+  },
+  "refusals": {
+    "absent": "You told us you're away that day. If you can come, remove the absence from your “My sign-ups” page (the link is in your confirmation email), then open this page again.",
+    "reserved": "This role is only for certain people.",
+    "minimum_age": "This role has a minimum age. If you have reached it, tell the team: your date of birth may be missing.",
+    "overlap": "You already have another shift at that time.",
+    "role_limit": "You already have the maximum number of shifts for this role.",
+    "workload": "With this shift, you would have too many hours or not enough breaks.",
+    "incomplete": "Something is missing for this role, such as your phone number or an answer to a question. The team can fill it in with you."
+  },
+  "help": "Need help? Contact {organization}: <mail>{address}</mail>",
+  "details": {
+    "event": "Event",
+    "role": "Role",
+    "date": "Date",
+    "time": "Time",
+    "place": "Place"
+  },
+  "approval": "Your request has to be accepted first. You will get the answer by email.",
+  "accept": "Take the place",
+  "request": "Ask for the place",
+  "sending": "Sending…",
+  "nothingToDo": "You can't? There is nothing you need to do.",
+  "convention": {
+    "accept": "<label>I have read and accept the</label> <open>volunteer agreement</open><end>.</end>",
+    "title": "Volunteer agreement",
+    "agree": "I have read and accept it"
+  },
+  "stop": {
+    "open": "I don't want these messages any more",
+    "question": "Stop getting messages about places to fill for this event? Your sign-ups don't change.",
+    "confirm": "Stop them",
+    "cancel": "Cancel"
+  },
+  "errors": {
+    "convention_missing": "Tick the box to accept the agreement.",
+    "convention": "The agreement has just changed. Refresh the page to read the new version.",
+    "failed": "Your answer may not have gone through. Try again: this will not sign you up twice.",
+    "rate_limited": "Too many attempts. Wait an hour, then try again.",
+    "busy": "Several people are answering at the same time. Wait a moment, then try again."
+  }
+}

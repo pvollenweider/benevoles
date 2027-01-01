@@ -39,5 +39,6 @@
     "subject": "L'objet est obligatoire.",
     "body": "Le message est obligatoire.",
     "category": "Choisissez une catégorie dans la liste."
-  }
+  },
+  "languages": "L'anglais est en bêta : il n'est pas ouvert à votre organisation pour le moment."
 }

@@ -13,7 +13,7 @@ import { rosterSpokenName, rosterVisibleName } from "@/lib/shift-roster-text"
  */
 export function RosterName({ name, spoken = rosterSpokenName(name) }: {
   name: string
-  /** The spoken form in the page's language; French on the pages not converted yet (#648). */
+  /** The spoken form in the page's language. */
   spoken?: string
 }) {
   if (spoken === name) return <>{name}</>

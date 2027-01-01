@@ -1,5 +1,6 @@
 "use client"
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { TeamNameProvider } from "@/components/public/TeamNameContext"
 import { teamNameOf } from "@/lib/team-name"
@@ -164,7 +165,8 @@ export default function MyRegistrationPage() {
   const tUnavailable = useTranslations("orgUnavailable")
   const { common, footer, push, shiftInfo } = useMessages()
   /** On what the association wrote, and on the dates. */
-  const ownLang = frenchLang(useLocale())
+  const locale = useLocale()
+  const ownLang = frenchLang(locale)
   const tWithdraw = useTranslations("withdrawal")
   const tSeries = useTranslations("series")
   const rhythm = useRhythm()
@@ -217,6 +219,13 @@ export default function MyRegistrationPage() {
   // mounted, the card removed). Only while focus is still in the card the action came from, or was
   // dropped to <body> by an unmounted control: an answer that arrives after the user went elsewhere
   // on the page does not pull focus back. `after` runs once focus is settled.
+  // The page just changed language: what was said in the other one goes, rather than stay as it was.
+  const [saidIn, setSaidIn] = useState(locale)
+  if (saidIn !== locale) {
+    setSaidIn(locale)
+    setStatusText("")
+    setWithdrawErrors({})
+  }
   const [focusRequest, setFocusRequest] = useState<{ candidates: FocusCandidate[]; regionId: string; after?: () => void } | null>(null)
   useLayoutEffect(() => {
     if (!focusRequest) return
@@ -584,7 +593,7 @@ export default function MyRegistrationPage() {
       >
         <p id={`cancel-title-${reg.id}`} className="text-sm font-medium text-red-800">{tWithdraw(`${kind}.title`)}</p>
         <p id={`cancel-desc-${reg.id}`} className="text-xs text-red-800">
-          {tWithdraw.rich(opts.ofSeries ? `${kind}.textOnDay` : `${kind}.text`, { ...which, strong: (name) => <strong>{name}</strong> })}
+          {tWithdraw.rich(opts.ofSeries ? `${kind}.textOnDay` : `${kind}.text`, { ...which, strong: (name) => <strong lang={ownLang}>{name}</strong> })}
         </p>
         <WithdrawMessageField id={`cancel-message-${reg.id}`} value={withdrawMessage} onChange={setWithdrawMessage} disabled={busy} />
         <div className="flex gap-2 pt-1">
@@ -722,7 +731,7 @@ export default function MyRegistrationPage() {
           ))}
           {registrationsOutsideSeries(data.registrations, data.series ?? []).map((reg) => {
             // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
-            const date = dateText(new Date(reg.shift.date), "fr", {
+            const date = dateText(new Date(reg.shift.date), currentLocale(), {
               timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
             })
             const state = waitlistStateText(reg, tState)
@@ -739,7 +748,7 @@ export default function MyRegistrationPage() {
                       {ownLang ? <span lang={ownLang}>{reg.shift.label}</span> : reg.shift.label}
                       {state && <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{state}</span>}
                     </p>
-                    <p lang={ownLang} className="text-xs text-gray-500 mt-0.5">{date} · {fmtRange(reg.shift.startTime, reg.shift.endTime)}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{date} · {fmtRange(reg.shift.startTime, reg.shift.endTime)}</p>
                     {reg.outsideVolunteering && <p className="text-xs text-gray-700 mt-1">{tState("outsideVolunteering")}</p>}
                     {reg.status === "offered" && (
                       <p className="text-xs text-amber-900 mt-1">

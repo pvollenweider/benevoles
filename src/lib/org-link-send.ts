@@ -10,6 +10,7 @@
  * the link's own rate limit, and it must not be silently dropped (the old link is gone).
  */
 
+import type { AppLocale } from "@/i18n/locales"
 import { enqueueNotifications, deliverAfterResponse } from "./notifications/outbox"
 import type { NotificationPayload } from "./notifications/types"
 import type { OrgLinkIssued } from "./org-link"
@@ -54,6 +55,8 @@ export function orgLinkNotification(input: {
 /** Queues the email and schedules its delivery; returns the outbox ids. Without an address: none. */
 export async function enqueueOrgLink(input: {
   kind: OrgLinkEmailKind
+  /** The language of the page that asks for the link; otherwise the one kept with the person. */
+  locale?: AppLocale
   volunteer: OrgLinkRecipient
   organization: OrgLinkOrganization
   link: OrgLinkIssued
@@ -68,7 +71,7 @@ export async function enqueueOrgLink(input: {
       organization: input.organization,
       token: input.link.token,
     }),
-  ], input.db)
+  ].map((email) => ({ ...email, locale: input.locale })), input.db)
   return ids
 }
 
@@ -78,6 +81,8 @@ export async function enqueueOrgLink(input: {
  */
 export async function sendOrgLinkNow(input: {
   kind: OrgLinkEmailKind
+  /** The language of the page that asks for the link; otherwise the one kept with the person. */
+  locale?: AppLocale
   volunteer: OrgLinkRecipient
   organization: OrgLinkOrganization
   link: OrgLinkIssued

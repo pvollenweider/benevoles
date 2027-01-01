@@ -15,7 +15,9 @@
  * modified or cancelled, open shifts, waitlist offer).
  */
 
-import library from "@/i18n/ready-made/fr/message-library.json"
+import { readerTexts } from "@/i18n/current"
+import english from "@/i18n/ready-made/en/message-library.json"
+import french from "@/i18n/ready-made/fr/message-library.json"
 import { CATEGORY_CODES, type CategoryKey, type TemplateCategory } from "./message-template-category"
 
 // The categories are part of the library; re-exported so a reader of this file finds them here too.
@@ -86,17 +88,23 @@ const ENTRIES = [
   ["rendez-vous-an-prochain", "after", "event"],
   ["planning-mois-ouvert", "series", "event"],
   ["permanence-non-couverte", "series", "event"],
-] as const satisfies readonly (readonly [keyof typeof library.templates, CategoryKey, LibraryAudience])[]
+] as const satisfies readonly (readonly [keyof typeof french.templates, CategoryKey, LibraryAudience])[]
 
-export const LIBRARY_TEMPLATES: readonly LibraryTemplate[] = ENTRIES.map(([id, category, audience]) => {
-  const { name, subject, body } = library.templates[id]
+const libraryIn = (words: typeof french): readonly LibraryTemplate[] => ENTRIES.map(([id, category, audience]) => {
+  const { name, subject, body } = words.templates[id]
   return { id, name, category: CATEGORY_CODES[category], audience, subject, body: body.join("\n") }
 })
+
+const FRENCH = libraryIn(french)
+const IN_ENGLISH = libraryIn(english)
+
+/** The library, in the reader's language. */
+export const libraryTemplates = (): readonly LibraryTemplate[] => readerTexts({ fr: FRENCH, en: IN_ENGLISH })
 
 /** The library grouped by category, in the library's order. */
 export function libraryByCategory(): { category: LibraryTemplate["category"]; templates: LibraryTemplate[] }[] {
   const groups = new Map<LibraryTemplate["category"], LibraryTemplate[]>()
-  for (const template of LIBRARY_TEMPLATES) {
+  for (const template of libraryTemplates()) {
     const items = groups.get(template.category)
     if (items) items.push(template)
     else groups.set(template.category, [template])

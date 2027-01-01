@@ -15,16 +15,17 @@ export const SHIFT_INSTRUCTIONS_MAX = 500
  * The labels of the contacts, the same on every surface a volunteer reads (#560): the shift's
  * own contact, the event's day-of contact (its fallback), the organization's email.
  */
-export const SHIFT_CONTACT_LABEL = frShiftInfo.contact
-export const DAY_CONTACT_LABEL = frShiftInfo.dayContact
+const inReaderLanguage = () => readerTexts({ fr: frShiftInfo, en: enShiftInfo })
 /** Next to the day-of contact: it never stands in for the emergency services (#560). */
-export const EMERGENCY_NOTE = frShiftInfo.emergency
+export const emergencyNote = () => inReaderLanguage().emergency
 
 import { coordinatesOf, osmLink } from "@/lib/map-link"
+import { readerTexts } from "@/i18n/current"
 import frShiftInfo from "../../messages/fr/shared/shift-info.json"
+import enShiftInfo from "../../messages/en/shared/shift-info.json"
 import { trimEndChars } from "@/lib/trim-chars"
 
-/** The labels below in one language (#648): French unless the caller passes another catalogue. */
+/** The labels below in one language (#648): the reader's unless the caller passes another catalogue. */
 export type ShiftInfoTexts = typeof frShiftInfo
 
 /** An information page to read before the shift (#1324): title and absolute URL only. */
@@ -60,9 +61,6 @@ export type ShiftInfo = {
   readBefore?: ReadBeforePage[] | null
 }
 
-/** What a volunteer reads about a mission marked « repas sur le pouce possible ». */
-export const MEAL_ON_THE_GO_TEXT = frShiftInfo.mealOnTheGo
-
 export type ShiftInfoLine = { kind: "place" | "contact" | "dayContact" | "leader" | "instructions" | "meal"; label: string; text: string; /** Map link of the place, when coordinates are known. */ href?: string }
 
 const clean = (v: string | null | undefined) => (v ?? "").trim()
@@ -77,10 +75,10 @@ export type OnSiteContact = { kind: "shift" | "day"; label: string; name: string
 export function onSiteContact(info: ShiftInfo): OnSiteContact | null {
   const name = clean(info.contactName)
   const phone = clean(info.contactPhone)
-  if (name || phone) return { kind: "shift", label: SHIFT_CONTACT_LABEL, name, phone }
+  if (name || phone) return { kind: "shift", label: inReaderLanguage().contact, name, phone }
   const dayName = clean(info.dayContactName)
   const dayPhone = clean(info.dayContactPhone)
-  if (dayName || dayPhone) return { kind: "day", label: DAY_CONTACT_LABEL, name: dayName, phone: dayPhone }
+  if (dayName || dayPhone) return { kind: "day", label: inReaderLanguage().dayContact, name: dayName, phone: dayPhone }
   return null
 }
 
@@ -122,11 +120,11 @@ export const showsDayContact = (lines: ShiftInfoLine[]) => lines.some((l) => l.k
 
 /** The emergency note once for a message or a sheet that shows the day-of contact for any of its shifts, else null. */
 export function emergencyNoteFor(infos: ShiftInfo[]): string | null {
-  return infos.some((i) => onSiteContact(i)?.kind === "day") ? EMERGENCY_NOTE : null
+  return infos.some((i) => onSiteContact(i)?.kind === "day") ? emergencyNote() : null
 }
 
 /** The lines to show, in reading order; empty when the shift has no practical info. */
-export function shiftInfoLines(info: ShiftInfo, texts: ShiftInfoTexts = frShiftInfo): ShiftInfoLine[] {
+export function shiftInfoLines(info: ShiftInfo, texts: ShiftInfoTexts = inReaderLanguage()): ShiftInfoLine[] {
   const lines: ShiftInfoLine[] = []
   const place = clean(info.locationDetails)
   const coords = coordinatesOf(info)
@@ -154,7 +152,7 @@ export function hasShiftInfo(info: ShiftInfo): boolean {
  * Plain-text lines for emails: « Lieu : Entrée B. Voir sur la carte : https://… » and, for a
  * page attached to the shift's poste, « À lire avant ton créneau : Tenir la caisse : https://… ».
  */
-export function shiftInfoText(info: ShiftInfo, texts: ShiftInfoTexts = frShiftInfo): string[] {
+export function shiftInfoText(info: ShiftInfo, texts: ShiftInfoTexts = inReaderLanguage()): string[] {
   // A place already ending with . ! or ? keeps its own punctuation instead of getting « .. ».
   return [
     ...shiftInfoLines(info, texts).map((l) => l.href

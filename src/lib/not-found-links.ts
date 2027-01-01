@@ -3,11 +3,17 @@
 
 import { orgSlugFromHost } from "./org-subdomain"
 import { apexHref, apexLinkBase } from "./apex-links"
+import { viewTexts } from "@/i18n/spoken-texts"
+import english from "../../messages/en/public/not-found.json"
+import french from "../../messages/fr/public/not-found.json"
 import { SITE_NAME } from "@/lib/seo-metadata"
 import { trimEndChars } from "./trim-chars"
 
-/** The <title> of the 404 page (src/app/not-found.tsx, NotFoundTitle). */
-export const NOT_FOUND_TITLE = `Page introuvable | ${SITE_NAME}`
+/** The texts of the 404 page, in the reader's language. Pure: the tab's title needs them in the browser too. */
+export const notFoundTexts = viewTexts("notFound", { fr: french, en: english })
+
+/** Its <title> (src/app/not-found.tsx, NotFoundTitle). */
+export const notFoundTitle = () => `${notFoundTexts("title")} | ${SITE_NAME}`
 
 /** One way out of the 404 page (src/app/not-found.tsx). */
 export type NotFoundLink = { href: string; label: string; description: string }
@@ -24,10 +30,12 @@ export type NotFoundLinks = {
 /** The organization of the request, as resolved from x-org-slug (src/lib/resolve-org.ts). */
 export type NotFoundOrg = { slug: string }
 
-const GUIDE_BENEVOLE: NotFoundLink = { href: "/doc/benevole", label: "Guide bénévole", description: "S'inscrire à un créneau, gérer son planning." }
-const DOCUMENTATION: NotFoundLink = { href: "/doc", label: "Documentation", description: "Tous les guides, au même endroit." }
-const VIDEOS: NotFoundLink = { href: "/videos", label: "Tutoriels vidéo", description: "Les gestes clés, en quelques minutes." }
-const ORGANIZER_SPACE: NotFoundLink = { href: "/admin/login", label: "Espace organisateur", description: "Se connecter pour gérer ses événements." }
+const ADDRESSES = { features: "/fonctionnalites", documentation: "/doc", volunteerGuide: "/doc/benevole", organiserGuide: "/doc/admin", videos: "/videos", organiserSpace: "/admin/login" } as const
+const linkTo = (page: keyof typeof ADDRESSES): NotFoundLink => ({
+  href: ADDRESSES[page],
+  label: notFoundTexts(`links.${page}.label`),
+  description: notFoundTexts(`links.${page}.description`, { site: SITE_NAME }),
+})
 
 /**
  * The links of the 404 page (« Cette page est tombée à l'eau. »). On the apex: the home, then the
@@ -45,24 +53,17 @@ export function notFoundLinks(org: NotFoundOrg | null, host: string, apexUrl: st
     const base = orgSlugFromHost(host) !== null ? trimEndChars(apexUrl, "/") : ""
     const onSite = (link: NotFoundLink): NotFoundLink => ({ ...link, href: `${base}${link.href}` })
     return {
-      primary: { href: `${base}/`, label: "Retour à l'accueil" },
+      primary: { href: `${base}/`, label: notFoundTexts("home") },
       note: null,
-      links: [
-        { href: "/fonctionnalites", label: "Fonctionnalités", description: `Ce que fait ${SITE_NAME}, besoin par besoin.` },
-        DOCUMENTATION,
-        GUIDE_BENEVOLE,
-        { href: "/doc/admin", label: "Guide organisateur", description: "Préparer un événement et ses créneaux." },
-        VIDEOS,
-        ORGANIZER_SPACE,
-      ].map(onSite),
+      links: (["features", "documentation", "volunteerGuide", "organiserGuide", "videos", "organiserSpace"] as const).map(linkTo).map(onSite),
     }
   }
   const onOrgHost = orgSlugFromHost(host) !== null
   // The site's pages, on the site's address from the organisation's host (src/lib/apex-links.ts).
   const apexBase = onOrgHost ? apexLinkBase(apexUrl) : null
   return {
-    primary: { href: onOrgHost ? "/" : `/?org=${encodeURIComponent(org.slug)}`, label: "Voir les événements" },
-    note: "Pour retrouver ses inscriptions, le lien personnel se trouve dans l'email de confirmation.",
-    links: [GUIDE_BENEVOLE, DOCUMENTATION, VIDEOS, ORGANIZER_SPACE].map((link) => ({ ...link, href: apexHref(link.href, apexBase) })),
+    primary: { href: onOrgHost ? "/" : `/?org=${encodeURIComponent(org.slug)}`, label: notFoundTexts("events") },
+    note: notFoundTexts("note"),
+    links: (["volunteerGuide", "documentation", "videos", "organiserSpace"] as const).map(linkTo).map((link) => ({ ...link, href: apexHref(link.href, apexBase) })),
   }
 }

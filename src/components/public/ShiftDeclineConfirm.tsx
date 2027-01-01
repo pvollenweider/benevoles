@@ -6,7 +6,6 @@
 import { teamNameOf } from "@/lib/team-name"
 import { useLayoutEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import French from "@/i18n/French"
 import { frenchLang } from "@/i18n/locales"
 import { refusalOf, type Refusal } from "@/i18n/refusal"
 import { shiftDeclineApiPath, type ShiftDeclineSecret } from "@/lib/shift-declines"
@@ -95,7 +94,7 @@ export default function ShiftDeclineConfirm({ secret, token, shiftId, state, eve
         >
           {t(busy ? "submitting" : "submit")}
         </button>
-        {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{"code" in error ? t(`errors.${error.code}`) : <French locale={locale}>{error.french}</French>}</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{"code" in error ? t(`errors.${error.code}`) : error.said}</p>}
       </>
     )
   }

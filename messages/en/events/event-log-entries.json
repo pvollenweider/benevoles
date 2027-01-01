@@ -1,0 +1,377 @@
+{
+  "actions": {
+    "shift": {
+      "created": "{actor} created this shift",
+      "updated": "{actor} changed this shift",
+      "cancelled": "{actor} cancelled this shift",
+      "baseline": "initial state observed (before the log was kept)"
+    },
+    "recurrence": {
+      "created": "{actor} created a repeating shift",
+      "updated": "{actor} changed a repeating shift from a date",
+      "stopped": "{actor} stopped a repeating shift from a date"
+    },
+    "registration": {
+      "created": "{actor} recorded a sign-up",
+      "updated": "{actor} changed the sign-up",
+      "cancelled": "{actor} cancelled a sign-up",
+      "restored": "{actor} restored a cancelled sign-up",
+      "waitlist_joined": "{actor} joined the waiting list",
+      "waitlist_offered": "a place became free and was offered",
+      "waitlist_confirmed": "{actor} confirmed their place",
+      "checked_in": "{actor} marked the person present",
+      "check_in_undone": "{actor} cancelled the attendance",
+      "marked_absent": "{actor} marked the person absent",
+      "absence_undone": "{actor} cancelled the absence",
+      "marked_left_early": "{actor} marked the person as left before the end",
+      "departure_undone": "{actor} cancelled the departure",
+      "marked_outside_volunteering": "{actor} marked the sign-up as not volunteering",
+      "counted_as_volunteering": "{actor} counted the sign-up as volunteering",
+      "requested": "{actor} asked to sign up",
+      "confirmation_requested": "{actor} asked for a sign-up to confirm by email",
+      "confirmed_by_email": "{actor} confirmed their sign-up by email",
+      "confirmation_expired": "a request waiting for email confirmation expired",
+      "accepted": "{actor} accepted the sign-up request",
+      "refused": "{actor} refused the sign-up request",
+      "swapped": "the sign-up moved to another shift through a swap between volunteers",
+      "availability_acknowledged": "{actor} confirmed the assignment despite the availability given",
+      "absence_acknowledged": "{actor} confirmed the assignment despite a declared absence",
+      "baseline": "initial state observed (before the log was kept)"
+    },
+    "frontdesk": {
+      "access_granted": "{actor} gave front desk access",
+      "access_reopened": "{actor} gave front desk access again",
+      "invitation_resent": "{actor} sent a front desk invitation again",
+      "access_revoked": "{actor} removed front desk access"
+    },
+    "event": {
+      "created": "{actor} created the event",
+      "published": "{actor} published the event",
+      "unpublished": "the event is a draft again, as its last shift was cancelled",
+      "archived": "{actor} archived the event",
+      "updated": "{actor} changed the event's settings",
+      "links_regenerated": "{actor} renewed the event's personal links",
+      "personal_data_anonymized": "the volunteers' personal data was anonymised, 3 years after the end of the event",
+      "sectors_adopted": "{actor} saved the first sector: the event now stays organised by sectors",
+      "baseline": "initial state observed (before the log was kept)"
+    },
+    "message": {
+      "sent": "{actor} sent a message",
+      "resent": "{actor} sent a message's undelivered emails again",
+      "scheduled": "{actor} scheduled a message",
+      "schedule_cancelled": "{actor} cancelled a scheduled message",
+      "schedule_skipped": "a scheduled message was not sent",
+      "draft_prepared": "the AI assistant of {actor} prepared a draft message",
+      "draft_discarded": "{actor} deleted a draft message prepared by an assistant"
+    },
+    "proposal": {
+      "prepared": "the AI assistant of {actor} proposed shift changes",
+      "applied": "{actor} applied changes proposed by an assistant",
+      "rejected": "{actor} rejected changes proposed by an assistant",
+      "written": "{actor} wrote a proposal of assignments into the drafts"
+    },
+    "question": {
+      "created": "{actor} added a question",
+      "updated": "{actor} changed a question",
+      "removed": "{actor} removed a question",
+      "answer_changed": "{actor} changed their answer to a question"
+    },
+    "roster": {
+      "choice_changed": "{actor} changed how their name is shown to the other volunteers"
+    },
+    "memberinvite": {
+      "sent": "{actor} sent an invitation",
+      "reminded": "{actor} reminded the invited people who had not answered",
+      "resent": "{actor} sent the invitation again to people already invited",
+      "declined": "{actor} said they are not available for this event",
+      "baseline": "initial state observed (before the log was kept)"
+    },
+    "shiftdecline": {
+      "declined": "{actor} said they cannot take a shift"
+    },
+    "eventpage": {
+      "created": "{actor} created a page",
+      "updated": "{actor} changed a page",
+      "deleted": "{actor} deleted a page"
+    },
+    "sectorleader": {
+      "added": "{actor} named a sector leader",
+      "removed": "{actor} removed a sector leader"
+    },
+    "eventmilestone": {
+      "created": "{actor} added a milestone",
+      "updated": "{actor} changed a milestone",
+      "deleted": "{actor} deleted a milestone"
+    },
+    "grouplink": {
+      "created": "{actor} created a group link",
+      "updated": "{actor} changed a group link",
+      "deleted": "{actor} deleted a group link"
+    },
+    "shiftshare": {
+      "created": "{actor} created a link for a shift",
+      "updated": "{actor} changed a shift link"
+    },
+    "sector": {
+      "created": "{actor} created a sector",
+      "updated": "{actor} renamed a sector",
+      "archived": "{actor} archived a sector",
+      "restored": "{actor} restored a sector",
+      "reordered": "{actor} changed the order of the sectors"
+    },
+    "place": {
+      "created": "{actor} created a place",
+      "updated": "{actor} renamed a place",
+      "archived": "{actor} archived a place",
+      "restored": "{actor} restored a place"
+    },
+    "workload": {
+      "personal_limits_set": "{actor} set personal workload limits",
+      "personal_limits_removed": "{actor} removed personal workload limits"
+    },
+    "swap": {
+      "published": "{actor} offered to swap one of their shifts",
+      "offered": "{actor} offered one of their shifts in exchange",
+      "offer_declined": "{actor} declined the swap offer",
+      "offer_withdrawn": "{actor} withdrew their swap offer",
+      "confirmed": "{actor} accepted the swap, which is waiting for the organisation's approval",
+      "applied": "the shift swap was made",
+      "refused": "{actor} did not approve the shift swap",
+      "withdrawn": "{actor} withdrew their swap request",
+      "expired": "the swap request expired",
+      "ended": "the swap request ended without a swap"
+    },
+    "postetasks": {
+      "updated": "{actor} changed a role's tasks"
+    },
+    "teamnote": {
+      "created": "{actor} posted a note from the organisation to a role",
+      "deleted": "{actor} deleted a note left between teams"
+    },
+    "replacement_pool": {
+      "joined": "{actor} said they can step in",
+      "left": "{actor} said they can no longer step in"
+    },
+    "availability": {
+      "requested": "{actor} asked a member for their availability",
+      "answered": "{actor} gave their availability",
+      "corrected": "{actor} corrected a member's availability"
+    },
+    "drafts": {
+      "published": "{actor} published draft assignments"
+    }
+  },
+  "unknownAction": "{actor}: {action}",
+  "forShift": "{sentence} for the shift {shift}",
+  "answerChanged": "{actor} changed their answer to “{question}”",
+  "change": "{field}: {from} → {to}",
+  "fields": {
+    "registrations": "anonymised sign-ups",
+    "answers": "answers to questions",
+    "invites": "invitations",
+    "shiftDeclines": "“I can't make it” answers for a shift",
+    "sectorLeaders": "sector leaders",
+    "capacity": "places",
+    "minVolunteers": "minimum number of people",
+    "status": "status",
+    "date": "date",
+    "startTime": "start time",
+    "rhythm": "rhythm",
+    "endTime": "end time",
+    "roleName": "role",
+    "label": "label",
+    "waitlistEnabled": "waiting list",
+    "requiresApproval": "needs approval",
+    "overlapAllowed": "can be combined with another shift",
+    "assignedOnly": "assigned by the organisation only",
+    "acceptsAfterClose": "accepts people after sign-ups close",
+    "reservedAnswer": "access through an answer",
+    "mealOnTheGo": "meal on the go possible",
+    "placeId": "place of the shift",
+    "shiftId": "shift",
+    "source": "source",
+    "comment": "comment",
+    "title": "title",
+    "kind": "type of event",
+    "publicStatus": "publication status",
+    "startDate": "start date",
+    "endDate": "end date",
+    "publicInstructions": "public instructions",
+    "remindersEnabled": "automatic reminders",
+    "requirePhone": "phone required",
+    "shiftRosterEnabled": "who is signed up, visible to confirmed volunteers and invited members",
+    "publicShiftView": "default view of the shifts",
+    "overlapsAllowed": "overlapping shifts",
+    "teamNotesEnabled": "notes between teams",
+    "posteTasks": "number of tasks of the role",
+    "replacementCallsEnabled": "calls for replacements",
+    "rosterName": "name shown to other volunteers",
+    "rosterAudience": "name visible to",
+    "isListed": "visibility",
+    "audience": "recipients",
+    "recipients": "number of recipients",
+    "subject": "subject",
+    "resent": "emails sent again",
+    "scheduledFor": "planned sending",
+    "reason": "reason",
+    "swapStatus": "swap request",
+    "swapReason": "reason",
+    "personalLink": "personal link",
+    "confirmationEmail": "confirmation email",
+    "outsideVolunteering": "not volunteering",
+    "name": "name",
+    "roleNames": "roles",
+    "hideFull": "full shifts hidden",
+    "groupLink": "group link",
+    "ownerId": "who looks after it",
+    "checkedInAt": "attendance",
+    "attendance": "attendance status",
+    "answer": "answer",
+    "condition": "shown only",
+    "displayScope": "asked to",
+    "sector": "sector",
+    "sectorsEnabled": "roles organised by sectors",
+    "publicSectorGrouping": "shifts grouped by sector on the sign-up page",
+    "shiftSwapsEnabled": "shift swap requests",
+    "shiftSwapsApproval": "approval of each swap",
+    "workloadProtectionEnabled": "break and workload protection",
+    "workloadPolicy": "break and workload limits",
+    "availabilityEnabled": "collection of availability",
+    "availabilityDeadline": "availability deadline",
+    "dates": "dates",
+    "outsideAvailability": "adding confirmed outside the availability given",
+    "availabilityAck": "outside the availability given",
+    "absenceAck": "during a declared absence",
+    "shiftOverride": "adding confirmed on a full or closed shift",
+    "volunteersNotified": "people signed up told by email",
+    "postes": "roles"
+  },
+  "values": {
+    "kind": {
+      "benevolat": "volunteering",
+      "activite": "activity"
+    },
+    "registrationStatus": {
+      "active": "confirmed",
+      "waiting": "waiting list",
+      "offered": "place offered",
+      "requested": "request to deal with",
+      "unconfirmed": "waiting for email confirmation",
+      "cancelled": "cancelled",
+      "refused": "refused",
+      "deleted": "deleted"
+    },
+    "shiftStatus": {
+      "open": "open",
+      "full": "full",
+      "closed": "closed",
+      "cancelled": "cancelled"
+    },
+    "source": {
+      "public_form": "form",
+      "admin_manual": "by hand",
+      "admin_draft": "published assignment",
+      "replacement_call": "call for replacements"
+    },
+    "publicStatus": {
+      "draft": "draft",
+      "published": "published",
+      "archived": "archived"
+    },
+    "publicShiftView": {
+      "auto": "automatic",
+      "frise": "timeline",
+      "liste": "list"
+    },
+    "rosterName": {
+      "visible": "shown",
+      "pending": "to confirm",
+      "hidden": "hidden"
+    },
+    "rosterAudience": {
+      "confirmed": "confirmed volunteers",
+      "confirmed_and_invited": "confirmed volunteers and invited members"
+    },
+    "swapStatus": {
+      "open": "open",
+      "offered": "offer waiting",
+      "approval": "waiting for approval",
+      "applied": "swap made",
+      "withdrawn": "withdrawn",
+      "refused": "not approved",
+      "expired": "expired",
+      "impossible": "no longer possible",
+      "cancelled": "cancelled by the organisation"
+    },
+    "swapReason": {
+      "overlap": "overlapping times",
+      "role_limit": "limit of shifts per person",
+      "min_age": "minimum age",
+      "reserved": "reserved role",
+      "already_on_shift": "already signed up for the other shift",
+      "not_possible": "conditions of one of the two people",
+      "deadline": "deadline passed",
+      "volunteer_gone": "sign-up no longer confirmed",
+      "registration_gone": "sign-up no longer confirmed",
+      "not_confirmed": "sign-up no longer confirmed",
+      "shift_cancelled": "shift cancelled",
+      "shift_changed": "shift changed",
+      "link_revoked": "personal link renewed",
+      "option_off": "swaps turned off",
+      "organiser": "refused by the organisation",
+      "assigned_only": "role assigned by the organisation",
+      "other_poste": "different roles",
+      "other_sector": "roles in different sectors",
+      "sector_changed": "role moved to another sector",
+      "same_person": "same person",
+      "same_registration": "same sign-up",
+      "same_shift": "same shift",
+      "other_event": "another event",
+      "workload_continuous": "time without a real break",
+      "workload_daily": "time per service day",
+      "workload_event": "time over the event",
+      "workload_rest": "minimum rest",
+      "workload_idle": "wait between two shifts",
+      "workload_incomplete": "break protection incomplete",
+      "workload_offday": "days without a shift",
+      "workload_meal": "meal break",
+      "workload_travel": "travel between two places",
+      "workload_places": "two places at once",
+      "workload_birthdate": "date of birth missing"
+    },
+    "attendance": {
+      "expected": "expected",
+      "present": "present",
+      "absent": "absent",
+      "left_early": "left before the end"
+    },
+    "listed": "listed",
+    "unlisted": "unlisted",
+    "yes": "yes",
+    "no": "no",
+    "none": "—",
+    "deletedAccount": "deleted account",
+    "noAnswer": "no answer",
+    "checkedIn": "recorded",
+    "confirmed": "confirmed"
+  },
+  "evidence": {
+    "via": {
+      "manual_add": "added by the organisation",
+      "accept": "request accepted",
+      "restore": "sign-up restored",
+      "swap": "swap approved"
+    },
+    "unavailable": "not available {outside} out of {total}",
+    "absentOn": "absence declared on {day}",
+    "absentFrom": "absence declared from {from} to {to}",
+    "how": "{evidence} ({via})"
+  },
+  "story": {
+    "first": "On {moment}: {sentence}.",
+    "next": "{sentence} at {time}.",
+    "caused": "{story} — {sentence}.",
+    "offered": "{story} — which freed a place, offered to {name}.",
+    "nextInLine": "the next person on the waiting list"
+  }
+}

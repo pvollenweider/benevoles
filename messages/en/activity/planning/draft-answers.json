@@ -1,0 +1,40 @@
+{
+  "markers": {
+    "shift_cancelled": "session cancelled",
+    "shift_ended": "session over",
+    "shift_changed": "session changed",
+    "reserved": "reserved activity",
+    "role_limit": "activity limit"
+  },
+  "problems": {
+    "shift_cancelled": {
+      "named": "{name}: the session {shift} is cancelled.",
+      "short": "The session {shift} is cancelled."
+    },
+    "shift_unknown": {
+      "named": "{name}: the session is cancelled.",
+      "short": "The session is cancelled."
+    },
+    "reserved_tags": {
+      "named": "{name}: the activity “{role}” is reserved for {tags} members.",
+      "short": "The activity “{role}” is reserved for {tags} members."
+    },
+    "reserved_answer": {
+      "named": "{name}: the activity “{role}” is reserved for people who gave a certain answer to a sign-up question.",
+      "short": "The activity “{role}” is reserved for people who gave a certain answer to a sign-up question."
+    },
+    "role_limit": {
+      "named": "{name}: at most {max, plural, one {{max} session} other {{max} sessions}} of “{role}” per person, {held, plural, one {{held} already planned} other {{held} already planned}} and {asked} to publish.",
+      "short": "At most {max, plural, one {{max} session} other {{max} sessions}} of “{role}” per person, {held, plural, one {{held} already planned} other {{held} already planned}} and {asked} to publish."
+    }
+  },
+  "notFound": "Event, session or person not found.",
+  "staleAck": "This person's availability or the times of the session have changed: read them again before confirming.",
+  "shiftCancelled": "This session is cancelled.",
+  "shiftCancelledDiscard": "This session is cancelled: remove this draft.",
+  "alreadyOnShift": "This person is already signed up for this session.",
+  "draftExists": "This person already has a draft assignment in this session.",
+  "board": {
+    "reviewShift": "To review: the session has changed since the draft."
+  }
+}

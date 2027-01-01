@@ -1,0 +1,129 @@
+{
+  "or": "{first} or {second}",
+  "form": {
+    "charter": "Please accept the volunteer agreement.",
+    "consent": "Tick the box about your data to sign up.",
+    "contact": "First name, last name and email are required.",
+    "phone": "A phone number is required for this event.",
+    "phoneTooLong": "The phone number can't be longer than {max} characters. Shorten it, then confirm again.",
+    "commentTooLong": "The comment can't be longer than {max} characters. Shorten it, then confirm again.",
+    "birthDateMinors": "Date of birth required: this event protects people under 18 (breaks and workload).",
+    "birthDateShifts": "Date of birth required for at least one of the shifts you chose.",
+    "tooYoung": "The minimum age for the “{shift}” shift is {age}.",
+    "tooYoungMany": "These shifts have a minimum age: {shifts}.",
+    "shiftAge": "{shift} (age {age})",
+    "answerCondition": "This role is only for people who answer {answers} to “{question}”."
+  },
+  "field": {
+    "reg-firstname": "Enter your first name.",
+    "reg-lastname": "Enter your last name.",
+    "reg-email": "Enter your email address.",
+    "reg-phone": "Enter your phone number.",
+    "reg-birthdate": "Enter your date of birth.",
+    "reg-visibility-name": "Choose how others see you.",
+    "missing": "Fill in the “{field}” field.",
+    "missingUnnamed": "Fill in this field.",
+    "email": "The email address is not valid (example: name@example.com).",
+    "invalid": "The “{field}” field is not valid.",
+    "invalidUnnamed": "This field is not valid."
+  },
+  "answer": {
+    "tooLong": "“{question}”: {max} characters at most.",
+    "yesno": "“{question}”: answer yes or no.",
+    "unknown": "“{question}”: unknown choice.",
+    "whole": "“{question}”: enter a whole number, without decimals.",
+    "between": "“{question}”: between {min} and {max}.",
+    "atLeast": "“{question}”: at least {min}.",
+    "atMost": "“{question}”: {max} at most.",
+    "required": "“{question}” is required."
+  },
+  "failure": {
+    "retry": "Check your connection, then confirm again: this will not sign you up twice for the same shifts. Check your emails too, including your spam folder.",
+    "network": {
+      "title": "Connection interrupted",
+      "message": "Your sign-up may not have reached us."
+    },
+    "validation": {
+      "title": "One field needs correcting",
+      "message": "Some of the information is not valid.",
+      "hint": "Correct what is shown above; your other answers are kept."
+    },
+    "duplicate": {
+      "title": "Already signed up",
+      "message": "This address is already signed up for one of these shifts. The link to manage your sign-ups is in your emails.",
+      "hint": "To choose other shifts, go back to the schedule; what you filled in is kept."
+    },
+    "staleLink": {
+      "title": "This link no longer works",
+      "message": "The link you are signing up with has been replaced.",
+      "hint": "Open the last link you got by email, then start your sign-up again."
+    },
+    "busy": {
+      "title": "Many people are signing up right now",
+      "message": "Several sign-ups are going through at the same time. This attempt was not recorded.",
+      "hint": "Confirm again in a few seconds; what you filled in is kept."
+    },
+    "workload": {
+      "title": "Your schedule would be too heavy",
+      "message": "With these shifts, your schedule would be too heavy or short of breaks.",
+      "hint": "Go back to the schedule to remove or change a shift; what you filled in is kept."
+    },
+    "conflict": {
+      "title": "Your selection is no longer available",
+      "message": "A shift you chose is no longer available.",
+      "hint": "Go back to the schedule to change your choice; what you filled in is kept."
+    },
+    "forbidden": {
+      "title": "You can't sign up for these shifts",
+      "message": "These shifts are not open to you.",
+      "hint": "Go back to the schedule to change your choice, or check your answer; what you filled in is kept."
+    },
+    "unavailable": {
+      "title": "This event is no longer open for sign-ups",
+      "message": "Event not found.",
+      "hint": "Reload the page: the event may have been removed or changed. Nothing was recorded."
+    },
+    "rateLimit": {
+      "title": "Too many attempts",
+      "message": "Too many attempts in a short time.",
+      "hint": "Wait a few minutes, then confirm again."
+    },
+    "server": {
+      "title": "Your sign-up could not be recorded",
+      "message": "Something went wrong on our side."
+    }
+  },
+  "refusal": {
+    "invalid": {
+      "email": "The email address is not valid (example: name@example.com).",
+      "birthDate": "The date of birth is not valid. Check the year.",
+      "other": "Some of the information is not valid."
+    },
+    "duplicate": "This address already has a sign-up or a place on the waiting list for one of these shifts. If it is yours, the link to manage your sign-ups is in your confirmation email, and we are trying to send it to you again (three times an hour at most). Check your inbox and your spam folder.",
+    "staleLink": "The link you are signing up with no longer works: it has been replaced. Nothing was recorded.",
+    "busy": "Several sign-ups are going through at the same time. This attempt was not recorded.",
+    "unreadable": "Something didn't work. Reload the page, then try again.",
+    "charter": "Tick “I have read and accept the volunteer agreement”, then confirm again. If you can't see the box, reload the page.",
+    "invalidShifts": "One or more shifts are not valid or are closed. Reload the page.",
+    "notFound": "Event not found",
+    "tooMany": "Too many attempts. Please try again in a few minutes.",
+    "tooManyAddress": "Too many requests for this address. Please try again in an hour.",
+    "shiftFull": "The “{shift}” shift is full. Reload the page.",
+    "shiftEnded": "The “{shift}” shift is over. Reload the page.",
+    "shiftStarted": "The “{shift}” shift has already started. Reload the page.",
+    "shiftNotOpenYet": "The “{shift}” shift is not open for sign-ups yet: it opens on {day}. Reload the page.",
+    "overlap": "The “{first}” and “{second}” shifts overlap.",
+    "overlapHeld": "This shift overlaps one you are already signed up for ({shift}).",
+    "overlapHeldUnnamed": "This shift overlaps one you are already signed up for.",
+    "reservedRole": "The “{role}” role is only for invited members: use the personal link you got by email.",
+    "reservedRoleInvited": "The “{role}” role is only for certain members, and your invitation does not cover it.",
+    "birthDate": "Date of birth required for: {shifts}.",
+    "birthDateShift": "{shift} (minimum age {age})",
+    "conditionGone": "This role depends on the answer to a question that is no longer available.",
+    "roleLimit": {
+      "reached": "You already have {held, plural, one {# “{role}” shift} other {# “{role}” shifts}}, the maximum for this role.",
+      "asked": "No more than {max, plural, one {# “{role}” shift} other {# “{role}” shifts}} per person: you chose {asked}, remove {extra}.",
+      "held": "No more than {max, plural, one {# “{role}” shift} other {# “{role}” shifts}} per person: you already have {held}, you can add {left}."
+    }
+  }
+}

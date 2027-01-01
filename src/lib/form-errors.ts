@@ -20,8 +20,6 @@ export type Failure = {
   title: string
   /** The server's own sentence when it has one, else a generic one. */
   message: string
-  /** The message is the server's sentence, in French whatever the page's language (#648). */
-  french?: boolean
   /** What to do now. */
   hint: string
   retryable: boolean
@@ -49,8 +47,7 @@ export type SignupErrorTexts = ReturnType<typeof useTranslations<"signupErrors">
  */
 export function describeSignupFailure(i: FailureInput, t: SignupErrorTexts, tPage: EventPageTexts, tWorkload: WorkloadTexts): Failure {
   const own = refusalSentences(i.body?.refusal as SignupRefusalReason | undefined, t, tPage, tWorkload)?.join(" ") ?? null
-  const failure = describeWith(i, own ?? serverMessage(i.body), t)
-  return own === null && failure.message === serverMessage(i.body) ? { ...failure, french: true } : failure
+  return describeWith(i, own ?? serverMessage(i.body), t)
 }
 
 function describeWith(i: FailureInput, msg: string | null, t: SignupErrorTexts): Failure {

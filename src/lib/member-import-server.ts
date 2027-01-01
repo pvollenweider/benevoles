@@ -7,14 +7,14 @@
  * confirmed import, so they can only disagree when the file or the members changed. Nothing is
  * stored: the file lives only in the request.
  */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { createHash } from "node:crypto"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { parseCsv, parseXlsx } from "./csv-import"
 import { preflightXlsx } from "./xlsx-preflight"
 import { MAX_IMPORT_BYTES, MAX_IMPORT_LINES, planDigest, planImport, type ImportPlan, type OnDuplicate } from "./member-import-plan"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 export type ImportAnalysis = {
   plan: ImportPlan

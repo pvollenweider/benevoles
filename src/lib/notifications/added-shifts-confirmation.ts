@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { sameSpoken, spoken } from "@/lib/notifications/spoken-fields"
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
 import { registrationToken } from "@/lib/token-vault"
@@ -9,7 +10,6 @@ import { ensureOrgLinkForEmail, type OrgLinkEmailDb } from "@/lib/org-link"
 import { openPayload, sealPayload } from "./outbox"
 import { digestDelayMs } from "./digest-items"
 import type { NotificationPayload } from "./types"
-import { formatNumericCalendarDay } from "../utils"
 import { absenceRanges } from "@/lib/volunteer-absence-db"
 import { absenceDayKey } from "@/lib/volunteer-absence"
 import { signupAbsence } from "@/lib/volunteer-absence-copy"
@@ -160,12 +160,12 @@ export async function resolveAddedShiftsConfirmation(payload: NotificationPayloa
       ...(d.orgToken ? { orgToken: d.orgToken } : {}),
       ...(d.organizationName ? { organizationName: d.organizationName } : {}),
       confirmationMessage: d.confirmationMessage,
-      ...(d.cancelNotice ? { cancelNotice: d.cancelNotice } : {}),
+      ...(d.cancelNotice ? { cancelNotice: d.cancelNotice, ...sameSpoken(d) } : {}),
       ...(absence ? { absence } : {}),
       shifts: sorted.map((r) => ({
         label: r.shift.label,
         roleName: r.shift.roleName,
-        date: formatNumericCalendarDay(r.shift.date),
+        ...spoken({ date: ["numericDay", r.shift.date] }),
         startTime: r.shift.startTime,
         endTime: r.shift.endTime,
         ...pickShiftInfo(r.shift, r.event),

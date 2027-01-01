@@ -315,7 +315,7 @@ describe("member invitation through the outbox (#1105)", () => {
     const { memberInvitePayload } = await import("../notification-helpers")
     const { render } = await import("../notifications/templates")
     const invite = memberInvitePayload({
-      to: "m@x.ch", memberName: "Mia", organizationName: "Org", registrantWord: "benevole", eventKind: "benevolat", eventTitle: "Fête", eventDate: "samedi 1er juin",
+      to: "m@x.ch", memberName: "Mia", organizationName: "Org", registrantWord: "benevole", eventKind: "benevolat", eventTitle: "Fête", eventDate: new Date("2030-06-01T00:00:00Z"),
       eventLocation: null, orgSlug: "org", eventSlug: "fete", message: null, token: "clear-invite-token", volunteerId: "vol-1", organizationId: "org-a",
     }, "member_invite:inv-1:1")
     const { dedupeKey, ...stored } = invite

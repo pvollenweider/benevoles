@@ -13,7 +13,7 @@
  * place is held again would hide a use of the link by someone else.
  */
 
-import { withdrawalConfirmation, withdrawalMoment } from "./withdrawal-answer"
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { digestDelayMs, queueDigestItem } from "./notifications/digest"
 import { WITHDRAWAL_DIGEST_DELAY_MS } from "./withdrawal-notifications"
 
@@ -48,8 +48,7 @@ export function withdrawalConfirmationParts(input: WithdrawalConfirmationInput, 
   return {
     base: { volunteerName: `${input.volunteer.firstName} ${input.volunteer.lastName}`, eventTitle: input.event.title },
     item: {
-      what: withdrawalConfirmation(input.previousStatus),
-      when: withdrawalMoment(now, input.timeZone),
+      ...spoken({ what: ["withdrawn", input.previousStatus], when: ["withdrawnAt", now, input.timeZone] }),
       shift: { roleName: shift.roleName, label: shift.label, date: shift.date.toISOString().slice(0, 10), startTime: shift.startTime, endTime: shift.endTime },
     },
   }

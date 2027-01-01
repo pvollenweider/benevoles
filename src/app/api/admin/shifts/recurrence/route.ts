@@ -5,7 +5,7 @@ import { clockSchema } from "@/lib/shift-time-schema"
 import { civilDateSchema } from "@/lib/civil-date-schema"
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { shiftCapacitySchema } from "@/lib/shift-capacity-schema"
 
 import { requireOrgSession } from "@/lib/auth-guard"
@@ -19,10 +19,10 @@ import { SHIFT_CONTACT_NAME_MAX, SHIFT_CONTACT_PHONE_MAX, SHIFT_INSTRUCTIONS_MAX
 import { liveRoleShifts, ROLE_SETTINGS_SELECT, roleSettingsOf, type RoleSettings } from "@/lib/role-settings"
 import { newShiftsSector } from "@/lib/sector-adoption"
 import { compareCodeUnits, compareNumbers } from "@/lib/sort-order"
-import { frenchShiftProblem } from "@/lib/shift-problem-answer"
+import { shiftProblemTexts } from "@/lib/shift-problem-answer"
 import { frenchRhythm } from "@/lib/rhythm-answer"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 const schema = z.object({
   eventId: z.string(),
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
     startTime, endTime, slotMinutes, breakMinutes, holidays, closures: [...new Set(closures)].sort(compareCodeUnits),
   }
   const problem = recurrenceProblem(input, { start: day(owned.startDate), end: day(owned.endDate) })
-  if (problem) return NextResponse.json({ error: frenchShiftProblem(problem) }, { status: 400 })
+  if (problem) return NextResponse.json({ error: shiftProblemTexts(problem) }, { status: 400 })
 
   const { shifts: slots } = generateRecurrence(input)
   const shiftLabel = label?.trim() || roleName

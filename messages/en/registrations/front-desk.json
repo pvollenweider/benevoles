@@ -1,0 +1,55 @@
+{
+  "errors": {
+    "name": "Enter the person's name (at least 2 characters).",
+    "email": "Enter a full email address."
+  },
+  "invite": {
+    "sentUnread": "The invitation has been saved. The list could not be read again: reload the page.",
+    "added": "Access added for {name}, who already has a front desk account.",
+    "sent": "If this address can receive front desk access, the invitation has been sent. The access appears in the list below.",
+    "sentAgain": "Invitation sent again to {name}. The previous link no longer works.",
+    "title": "Invite someone",
+    "name": "First and last name",
+    "email": "Email",
+    "sending": "Sending…",
+    "button": "Invite",
+    "againOf": "Send the invitation again, {name}",
+    "again": "Send the invitation again"
+  },
+  "revoke": {
+    "done": "{name}: access removed.",
+    "title": "Remove {name}''s access?",
+    "titleShort": "Remove this access?",
+    "effect": "{name} will no longer be able to open the attendance page of this event, even if it is already open.",
+    "account": "Their account is kept; their session stays open, but access to this event is closed.",
+    "again": "You can give them access again by inviting them again.",
+    "button": "Remove",
+    "of": "Remove, {name}"
+  },
+  "title": "Front desk access ({count})",
+  "manage": "Manage front desk access for this event",
+  "intro": "These people can only record attendance on this page, on the day of the event. They see the names and phone numbers of the volunteers expected, and nothing else of your space.",
+  "none": "Nobody has front desk access for this event yet.",
+  "status": {
+    "revokedLong": "Access removed",
+    "ended": "Access ended on {date}",
+    "until": "Until {date} included",
+    "active": "Active",
+    "invitation_sent": "Invitation sent",
+    "revoked": "Removed",
+    "expired": "Expired"
+  },
+  "page": {
+    "title": "Front desk access",
+    "none": "You no longer have any current access. Ask the person who invited you.",
+    "open": "Open attendance: {event}, {dates}",
+    "dayOf": "Event day",
+    "dayOfEvent": "Event day: {event}",
+    "mine": "My access"
+  },
+  "signOut": "Sign out",
+  "dates": {
+    "one": "on {date}",
+    "several": "from {start} to {end}"
+  }
+}

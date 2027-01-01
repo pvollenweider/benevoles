@@ -1,0 +1,23 @@
+{
+  "reactivate": {
+    "title": "Reactivate my space",
+    "done": "Space reactivated",
+    "doneText": "The space of {organisation} is active again. You can sign in.",
+    "text": "The space of <strong>{organisation}</strong> was deactivated because it was not being used. Its events, members and settings are all still there. By reactivating it, you confirm that you want to keep it.",
+    "busy": "Reactivating…",
+    "submit": "Reactivate the space",
+    "open": "Reactivate a deactivated space",
+    "expiredText": "This link has expired or has already been used. Ask for a new one."
+  },
+  "signIn": "Sign in",
+  "expired": "Link expired or already used",
+  "newLink": "Ask for a new link",
+  "keep": {
+    "title": "Keep my organisation",
+    "done": "Noted, thank you",
+    "doneText": "The space of {organisation} is kept. We will only ask again if the space goes {months} months without being used and without a planned event.",
+    "text": "Do you want to keep the space of <strong>{organisation}</strong>? Just press the button: it will stay active, with its events, members and settings.",
+    "busy": "Saving…",
+    "expiredText": "This link has expired or has already been used. If you have already pressed “Keep my organisation”, your answer is saved: there is nothing else to do. If not, and the space is still active, sign in and create or change an event: that counts as an answer too. If it has been deactivated, you can reactivate it."
+  }
+}

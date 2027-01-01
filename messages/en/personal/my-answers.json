@@ -1,0 +1,27 @@
+{
+  "title": "My answers",
+  "intro": {
+    "answers": "What you answered to the sign-up questions.",
+    "editing": "Change your answers, then save.",
+    "nothing": "None of the questions apply to your current shifts."
+  },
+  "none": "No answer",
+  "edit": "Change my answers",
+  "save": "Save",
+  "saving": "Saving…",
+  "cancel": "Cancel",
+  "saved": "Answers saved.",
+  "unchanged": "No changes to save.",
+  "failed": "Your answers could not be saved. Please try again later.",
+  "notSaved": "Your changes were not saved.",
+  "closed": {
+    "deadline": "You can no longer change your answers online: the time to change your sign-up is over.",
+    "started": "You can no longer change your answers online: your shift has started.",
+    "ended": "You can no longer change your answers online: the event is over."
+  },
+  "contact": "To change an answer: <link>Contact {team}</link>.",
+  "kept": {
+    "title": "Answers kept for your previous roles ({count})",
+    "note": "These questions no longer apply to your current shifts. Your answers are kept, and you can change them again if you take another shift for these roles."
+  }
+}

@@ -5,12 +5,12 @@
  * Server side of a milestone's owner (#985): the check the milestone routes run before saving an
  * owner. The rule itself is pure, in src/lib/milestones.ts (also used by the client form).
  */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import type { OrgScopedPrisma } from "./prisma-org"
 import { eligibleOwnerWhere, isEligibleMilestoneOwner } from "./milestones"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /** What the routes return with a milestone: its owner's id and name, never the email. */
 export const MILESTONE_OWNER_SELECT = { select: { id: true, name: true } } as const

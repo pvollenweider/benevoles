@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { hasLevel, isFrontDeskRole, type Level } from "./permissions"
 import { NextResponse } from "next/server"
 import type { Session } from "next-auth"
@@ -18,8 +18,8 @@ import { loadFrontDeskGrant, type FrontDeskGrant } from "./front-desk-access"
 import { FRONT_DESK_HOME } from "./front-desk-pages"
 import { superAdminOrgCookie } from "./super-admin-org-cookie"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
 type GuardError = NextResponse
 

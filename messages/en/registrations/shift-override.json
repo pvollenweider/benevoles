@@ -1,0 +1,53 @@
+{
+  "taken": "{count, plural, =0 {none of the {capacity} places is taken} one {{count} of the {capacity} places is taken} other {{count} of the {capacity} places are taken}}",
+  "after": "There will be {count, plural, one {{count} person} other {{count} people}} for {capacity, plural, one {{capacity} place} other {{capacity} places}}.",
+  "reason": {
+    "full": "This shift is full: {taken}.",
+    "marked": "This shift is marked full: {taken}.",
+    "fullClosed": "This shift is full: {taken}. Its sign-ups are closed too.",
+    "markedClosed": "This shift is marked full: {taken}. Its sign-ups are closed too.",
+    "closed": "Sign-ups for this shift are closed: {taken}."
+  },
+  "line": {
+    "full": "{shift}: full, {taken}. {after}",
+    "marked": "{shift}: marked full, {taken}. {after}",
+    "fullClosed": "{shift}: full, sign-ups closed, {taken}. {after}",
+    "markedClosed": "{shift}: marked full, sign-ups closed, {taken}. {after}",
+    "closed": "{shift}: sign-ups closed, {taken}. {after}"
+  },
+  "title": {
+    "one": {
+      "full": "Shift full",
+      "closed": "Shift closed",
+      "both": "Shift full or closed"
+    },
+    "many": {
+      "full": "{count} shifts full",
+      "closed": "{count} shifts closed",
+      "both": "{count} shifts full or closed"
+    }
+  },
+  "chosen": {
+    "full": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} full.",
+    "closed": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} closed.",
+    "both": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} full or closed."
+  },
+  "ask": {
+    "manual_add": "Add {name} anyway?",
+    "accept": "Accept the request of {name} anyway?",
+    "restore": "Restore the sign-up of {name} anyway?",
+    "register": "Sign {name} up anyway?"
+  },
+  "confirm": {
+    "manual_add": "Add anyway",
+    "accept": "Accept anyway",
+    "restore": "Restore anyway",
+    "register": "Sign up anyway"
+  },
+  "refused": {
+    "one": "{reason} Confirm to add anyway: nothing was added.",
+    "many": "{count, plural, one {# of the chosen shifts is} other {# of the chosen shifts are}} full or closed. Confirm to add anyway: nothing was added.",
+    "cancelled": "This shift is cancelled: nothing was done. Reopen the shift first.",
+    "cancelledNamed": "The shift “{label}” is cancelled: nothing was done. Reopen the shift first."
+  }
+}

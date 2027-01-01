@@ -3,13 +3,13 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { validationError, notFoundResponse } from "@/lib/api-error"
 import { proposalAccess } from "@/lib/proposal-access"
 import { listTargets, MAX_TARGET_MINUTES, MAX_TARGETS_PER_SAVE, saveTargets } from "@/lib/proposal-targets-server"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 const putSchema = z.object({
   targets: z.array(z.object({

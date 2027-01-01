@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
+import { rhythmText } from "../rhythm-answer"
 import {
-  defaultHolidayCalendar, describeWeekdays, easterSunday, generateRecurrence, isAtMonthWeek, planChange, planStop, publicHolidays, recurrenceDays,
+  defaultHolidayCalendar, easterSunday, generateRecurrence, isAtMonthWeek, planChange, planStop, publicHolidays, recurrenceDays,
   recurrenceIssue, recurrenceProblem, RECURRENCE_MAX_SHIFTS, weekdayOf, type RecurrenceInput, type RuleShift,
 } from "../shift-recurrence"
 import { shiftProblemText } from "../shift-problem-text"
@@ -95,9 +96,9 @@ describe("shift recurrence (#866)", () => {
   })
 
   it("describes the rhythm and suggests a calendar from the time zone", () => {
-    expect(describeWeekdays([3], 1)).toBe("chaque mercredi")
-    expect(describeWeekdays([2, 4], 1)).toBe("chaque mardi et jeudi")
-    expect(describeWeekdays([6], 2)).toBe("un samedi sur deux")
+    expect(rhythmText({ weekdays: [3], everyWeeks: 1, monthWeeks: [] })).toBe("chaque mercredi")
+    expect(rhythmText({ weekdays: [2, 4], everyWeeks: 1, monthWeeks: [] })).toBe("chaque mardi et jeudi")
+    expect(rhythmText({ weekdays: [6], everyWeeks: 2, monthWeeks: [] })).toBe("un samedi sur deux")
     expect(defaultHolidayCalendar("Europe/Paris")).toBe("FR")
     expect(defaultHolidayCalendar("Europe/Zurich")).toBe("CH")
     expect(defaultHolidayCalendar("America/Montreal")).toBe("none")
@@ -202,12 +203,12 @@ describe("monthly pattern (#1920)", () => {
   })
 
   it("describes the monthly rule in words", () => {
-    expect(describeWeekdays([6], 1, [2])).toBe("le 2e samedi du mois")
-    expect(describeWeekdays([3], 1, [-1])).toBe("le dernier mercredi du mois")
-    expect(describeWeekdays([6], 1, [3, 1])).toBe("le 1er et le 3e samedi du mois")
-    expect(describeWeekdays([6], 1, [-1, 2, 1])).toBe("le 1er, le 2e et le dernier samedi du mois")
-    expect(describeWeekdays([2, 4], 1, [1])).toBe("le 1er mardi et jeudi du mois")
-    expect(describeWeekdays([6], 2, [])).toBe("un samedi sur deux")
+    expect(rhythmText({ weekdays: [6], everyWeeks: 1, monthWeeks: [2] })).toBe("le 2e samedi du mois")
+    expect(rhythmText({ weekdays: [3], everyWeeks: 1, monthWeeks: [-1] })).toBe("le dernier mercredi du mois")
+    expect(rhythmText({ weekdays: [6], everyWeeks: 1, monthWeeks: [3, 1] })).toBe("le 1er et le 3e samedi du mois")
+    expect(rhythmText({ weekdays: [6], everyWeeks: 1, monthWeeks: [-1, 2, 1] })).toBe("le 1er, le 2e et le dernier samedi du mois")
+    expect(rhythmText({ weekdays: [2, 4], everyWeeks: 1, monthWeeks: [1] })).toBe("le 1er mardi et jeudi du mois")
+    expect(rhythmText({ weekdays: [6], everyWeeks: 2, monthWeeks: [] })).toBe("un samedi sur deux")
   })
 
   it("refuses an unknown position", () => {

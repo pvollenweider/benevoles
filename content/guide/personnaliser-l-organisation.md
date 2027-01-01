@@ -72,7 +72,18 @@ Avec un taux, le [résumé de l'événement](rapports-badges-et-resume.md#resume
 
 Section **Fonctions bêta**, réservée aux propriétaires. Elle n'apparaît que lorsqu'une fonction avancée est ouverte à l'essai, ou si votre organisation participe déjà à la bêta. La carte liste les fonctions ouvertes, avec une phrase pour chacune (par exemple **Échanges de créneaux** : permettre à deux bénévoles inscrits sur le même poste d'échanger leurs créneaux).
 
-L'interrupteur **Essayer les fonctions avancées en bêta**, désactivé par défaut, inscrit votre organisation : la date et la personne qui l'a activé s'affichent au-dessus. L'activer ne change aucun événement et n'envoie rien aux bénévoles ; chaque fonction se choisit ensuite dans les paramètres de l'événement. Pour arrêter, désactivez l'interrupteur : aucune nouvelle fonction bêta ne peut plus être activée, mais ce que vos événements utilisent déjà continue de fonctionner et rien n'est supprimé. Les organisateurs voient la ligne **Participation à la bêta** en lecture seule.
+L'interrupteur **Essayer les fonctions avancées en bêta**, désactivé par défaut, inscrit votre organisation : la date et la personne qui l'a activé s'affichent au-dessus. L'activer ne change aucun événement et n'envoie rien aux bénévoles ; chaque fonction se choisit ensuite, dans les paramètres de l'événement ou, pour les [langues](#langues-beta), dans ceux de l'organisation. Pour arrêter, désactivez l'interrupteur : aucune nouvelle fonction bêta ne peut plus être activée, mais ce que vos événements utilisent déjà continue de fonctionner et rien n'est supprimé. Les organisateurs voient la ligne **Participation à la bêta** en lecture seule.
+
+## Langues (bêta)
+
+Section **Langues**, réservée aux propriétaires et visible tant que votre organisation peut utiliser cette fonction (voir [Fonctions bêta](#fonctions-beta)), ou tant que l'anglais est proposé. Cochez **Proposer aussi l'anglais**, puis **Enregistrer** : la page de votre organisation, celles de vos événements, les pages personnelles des bénévoles, les emails et l'espace d'organisation existent alors en français et en anglais.
+
+- **Pour les bénévoles** : la page s'affiche dans la langue de leur navigateur, et un lien **English** ou **Français** en bas de page permet d'en changer, sans perdre les créneaux choisis ni le formulaire commencé. Leurs emails suivent la langue utilisée à l'inscription.
+- **Pour votre équipe** : chaque organisateur choisit sa langue dans **Mon compte** (voir [Se connecter](se-connecter.md)).
+- **Ce que vous écrivez n'est pas traduit** : titres, descriptions, postes, consignes et messages s'affichent tels quels dans les deux langues. La convention par défaut existe en anglais ; si vous avez écrit la vôtre, elle reste comme vous l'avez écrite.
+- Une page intégrée dans votre site suit la langue du navigateur, sans lien pour en changer.
+
+La documentation reste en français. Décochez la case pour revenir au français partout.
 
 ## Secteurs, paramètre par défaut
 

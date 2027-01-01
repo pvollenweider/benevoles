@@ -90,12 +90,12 @@ describe("the request of a personal link, outside the catalogue", () => {
     expect(textsOutsideCatalogue([])).toEqual([])
   })
 
-  it("marks the server's refusal as French, and says its own text without one", async () => {
+  it("says the server's refusal, already in the page's language, and its own text without one", async () => {
     answer(429, { error: "Trop de tentatives. Réessaie dans une heure." })
     render(<LinkRequestForm />, german)
     send()
     await waitFor(() => expect(answerRegion()).toHaveTextContent("Trop de tentatives. Réessaie dans une heure."))
-    expect(answerRegion()).toHaveAttribute("lang", "fr")
+    expect(answerRegion()).not.toHaveAttribute("lang")
     answer(500, {})
     send()
     await waitFor(() => expect(answerRegion()).toHaveTextContent("La demande n'a pas abouti. Réessaie plus tard."))
@@ -118,11 +118,11 @@ describe("« Ce lien ne fonctionne pas », outside the catalogue", () => {
     expect(textsOutsideCatalogue([])).toEqual([])
   })
 
-  it("marks the server's reason as French, never its own", () => {
+  it("says the server's reason, already in the page's language, or its own", () => {
     const { rerender, container } = render(<LinkNotWorking token="tok" refusal={null} stoppable={[]} />, german)
     expect(container.querySelector("[lang]")).toBeNull()
     rerender(<LinkNotWorking token="tok" refusal={{ error: "Lien annulé." }} stoppable={[]} />)
-    expect(screen.getByText("Lien annulé.")).toHaveAttribute("lang", "fr")
+    expect(screen.getByText("Lien annulé.")).not.toHaveAttribute("lang")
     // A reason the page knows is its own sentence.
     rerender(<LinkNotWorking token="tok" refusal={{ error: "Autre", reply: "notFound" }} stoppable={[]} />)
     expect(screen.getByText("Inscription introuvable ou déjà annulée.")).not.toHaveAttribute("lang")

@@ -1,0 +1,13 @@
+{
+  "days": "{count, plural, one {{count} day} other {{count} days}}",
+  "hours": "{count, plural, one {{count} hour} other {{count} hours}}",
+  "daysAndHours": "{days, plural, one {{days} day} other {{days} days}} and {hours, plural, one {{hours} hour} other {{hours} hours}}",
+  "policy": "You can cancel by yourself up to {delay} before each shift starts. After that, tell {team}.",
+  "until": "You can cancel by yourself until {moment}. After that, tell {team}.",
+  "passed": "It is too late to cancel by yourself: if you can't come, tell {team} directly.",
+  "refused": {
+    "deadline": "It is too late to cancel this shift by yourself: nothing was cancelled. Tell the team or the person in charge of the role directly.",
+    "ended": "This shift is over: nothing was cancelled.",
+    "started": "This shift has already started: nothing was cancelled. Tell the team or the person in charge of the role directly."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "shift": {
+    "open": "Share this shift<span> for {name}</span>",
+    "preparing": "Preparing the link…",
+    "failed": "The link could not be created.",
+    "ready": "Link ready.",
+    "offline": "The link could not be created. Check your connection and try again.",
+    "saveFailed": "It could not be saved. Try again.",
+    "accepting": "This link accepts a sign-up even if the event's sign-ups are closed.",
+    "following": "This link follows the event's sign-up dates again.",
+    "saveOffline": "It could not be saved. Check your connection and try again.",
+    "title": "Share this shift",
+    "hint": "To paste in a group chat or on your association's page: whoever opens it sees this shift and signs up directly.",
+    "link": "Link:",
+    "qr": "QR code PNG<span> for this shift, file to download</span>",
+    "accept": "Accept a sign-up even if the event's sign-ups are closed",
+    "acceptHint": "Only for this shift, as long as there is a place left and it has not started."
+  },
+  "copy": "Copy the link",
+  "share": "Share",
+  "link": "Link to share: <span>{url}</span>",
+  "copied": "Link copied.",
+  "copyFailed": "Could not copy: the link is selected, copy it.",
+  "shared": "Link shared.",
+  "shareFailed": "Could not share: use “Copy the link”.",
+  "copiedNamed": "Link copied: “{name}”.",
+  "registrations": "{count, plural, =0 {No sign-up through this link for now} one {{count} sign-up through this link} other {{count} sign-ups through this link}}"
+}

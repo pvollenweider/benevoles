@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale, insideSentence } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { formatMoment, localInputToUtc } from "./registration-window"
@@ -88,11 +89,10 @@ export function remindHintText(t: Texts, remindable: number, withoutLink: number
 }
 
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 /** « le samedi 4 juillet », or « du vendredi 10 juillet au dimanche 12 juillet » (civil dates, UTC). */
 export function eventDatesLabel(t: CollectionTexts, startDate: Date | string, endDate: Date | string): string {
-  const fmt = (d: Date | string) => lowerFirst(dateText(new Date(d), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }))
+  const fmt = (d: Date | string) => insideSentence(dateText(new Date(d), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }))
   const a = fmt(startDate), b = fmt(endDate)
   return a === b ? t("dates.one", { day: a }) : t("dates.span", { from: a, until: b })
 }

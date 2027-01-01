@@ -3,14 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { deliverAfterResponse } from "@/lib/notifications/outbox"
 import { loadAvailabilityOverview, sendAvailabilityRequests } from "@/lib/event-availability-server"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * The dated availability of an event (#1146), for its organisers: GET who was asked and where each

@@ -1,0 +1,75 @@
+{
+  "yes": "yes",
+  "no": "no",
+  "members": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "tags": "Tags",
+    "active": "Active",
+    "birthDate": "Date of birth",
+    "availability": "Availability",
+    "availabilityNote": "Availability note",
+    "notes": "Notes",
+    "registrations": "Sign-ups",
+    "since": "Member since",
+    "deliveries": "Last emails (result)",
+    "convention": "Agreement accepted (last time)",
+    "reminders": "Automatic reminders (history)"
+  },
+  "delivery": {
+    "plain": "{date} {kind}: {outcome}",
+    "reason": "{date} {kind}: {outcome} ({reason})"
+  },
+  "reminder": {
+    "line": "{day} “{title}”: {status}{timing}{delay}",
+    "sentOn": " on {date}",
+    "dueOn": " (planned for {date})",
+    "before": ", {hours} h before",
+    "status": {
+      "pending": "pending",
+      "queued": "waiting to be sent",
+      "sent": "sent",
+      "cancelled": "cancelled",
+      "failed": "could not be sent"
+    }
+  },
+  "hours": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "events": "Events",
+    "shifts": "Shifts",
+    "planned": "Planned hours",
+    "attested": "Certified hours",
+    "endedEarly": "Shifts left before the end"
+  },
+  "total": "Total",
+  "value": {
+    "planned": "Estimated value of the planned hours",
+    "attested": "Estimated value of the certified hours",
+    "rate": "Hourly rate",
+    "currency": "Currency"
+  },
+  "activity": {
+    "date": "Date",
+    "actor": "Who",
+    "actorType": "Type of person",
+    "action": "Action",
+    "entity": "Entity",
+    "id": "Identifier",
+    "changes": "Changes"
+  },
+  "report": {
+    "event": "Event",
+    "place": "Place",
+    "dates": "Shift dates",
+    "volunteers": "Volunteers",
+    "shifts": "Shifts",
+    "participations": "Shifts worked",
+    "planned": "Planned hours",
+    "attested": "Certified hours",
+    "endedEarly": "Shifts left before the end",
+    "total": "Total ({count, plural, one {{count} event} other {{count} events}})"
+  }
+}

@@ -28,6 +28,7 @@ Le rôle est stocké dans `AdminUser.role` : `admin` (valeur par défaut), `orga
 | Voir l'équipe, relancer un email en échec, email de test | — | — | oui | oui | oui |
 | Inviter, retirer un admin, changer son niveau | — | — | — | oui | oui |
 | Paramètres de l'organisation et des emails | — | — | — | oui | oui |
+| Choisir sa propre langue (« Mon compte ») | — | — | oui | oui | — |
 | Rejoindre ou quitter la bêta, activer les assistants IA et leur accès aux données personnelles | — | — | — | oui | oui |
 | Donner ou retirer l'accès d'un assistant IA à son propre compte | — | — | oui | oui | — |
 | Retirer l'accès d'un assistant IA donné par un autre admin | — | — | — | oui | oui |

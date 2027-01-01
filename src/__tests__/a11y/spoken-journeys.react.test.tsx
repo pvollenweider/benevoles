@@ -224,7 +224,7 @@ describe("virtual screen reader — spoken journeys (#739)", () => {
     const reader = await startVirtualScreenReader(view.container)
 
     await reader.next()
-    expect(await reader.lastSpokenPhrase()).toBe("link, À lire avant ton créneau : Tenir la caisse")
+    expect(await reader.lastSpokenPhrase()).toBe("link, À lire avant ton créneau : Tenir la caisse")
     expect((await reader.spokenPhraseLog()).filter((phrase) => phrase.startsWith("link,"))).toHaveLength(1)
   })
 

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /** Reserved first path segments under /<eventSlug> so event pages do not shadow static routes. */
 export const RESERVED_EVENT_PAGE_SLUGS: ReadonlySet<string> = new Set([

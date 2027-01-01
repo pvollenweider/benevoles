@@ -3,8 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useLocale, useTranslations } from "next-intl"
-import { frenchLang } from "@/i18n/locales"
+import { useTranslations } from "next-intl"
 import { replyText } from "@/i18n/reply"
 import { useState } from "react"
 import AvailabilityFields, { type AvailabilityTexts } from "./AvailabilityFields"
@@ -18,7 +17,6 @@ type Props = { token: string; initialPeriods: string[]; initialNote: string | nu
 export default function AvailabilityForm({ token, initialPeriods, initialNote }: Props) {
   const t = useTranslations("myPage.availability")
   const tReplies = useTranslations("replies")
-  const ownLang = frenchLang(useLocale())
   const texts: AvailabilityTexts = {
     usually: t("usually"),
     optional: t("optional"),
@@ -32,8 +30,6 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  /** The failure is a sentence of the server: French. */
-  const [frenchFailure, setFrenchFailure] = useState(false)
   const dirty = periods.join(",") !== saved.periods.join(",") || note.trim() !== saved.note.trim()
 
   async function save(e: React.FormEvent) {
@@ -53,7 +49,6 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         const said = replyText(data, tReplies)
-        setFrenchFailure(!!said?.french)
         setError(said?.text ?? t("failed"))
         return
       }
@@ -62,7 +57,6 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
       const availability = [chosen, note.trim()].filter(Boolean).join(" · ")
       setMessage(availability ? t("saved", { availability }) : t("cleared"))
     } catch {
-      setFrenchFailure(false)
       setError(t("failed"))
     } finally {
       setSaving(false)
@@ -77,7 +71,7 @@ export default function AvailabilityForm({ token, initialPeriods, initialNote }:
       </div>
       <AvailabilityFields periods={periods} note={note} texts={texts} onChange={(v) => { setPeriods(v.periods); setNote(v.note) }} />
       <div role="status" aria-live="polite" className={message ? "text-sm text-green-800" : "sr-only"}>{message}</div>
-      {error && <p role="alert" lang={frenchFailure ? ownLang : undefined} className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <button
         type="submit"
         aria-disabled={saving}

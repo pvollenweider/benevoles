@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dayLabel } from "./action-recap"
 import { fmtHour } from "./registrations-list"
@@ -47,5 +48,5 @@ export function shiftSavedMessage(
   const day = dayLabel(s.date.slice(0, 10))
   const label = s.label?.trim()
   const name = label && label !== s.roleName ? `${s.roleName}, ${label}` : s.roleName
-  return t(`saved.${kind}`, { name, day: `${day.charAt(0).toLowerCase()}${day.slice(1)}`, start: fmtHour(s.startTime), end: fmtHour(s.endTime) })
+  return t(`saved.${kind}`, { name, day: insideSentence(day), start: fmtHour(s.startTime), end: fmtHour(s.endTime) })
 }

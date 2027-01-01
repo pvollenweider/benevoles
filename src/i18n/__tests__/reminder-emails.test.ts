@@ -96,6 +96,6 @@ describe("the reminders and invitations in French", () => {
     const [, , data] = cases.find(([n]) => n === "open_shifts 1")!
     const { text, subject } = only("open_shifts 1")
     for (const shift of (data as { shifts: OpenShift[] }).shifts) expect(text).toContain(`- ${openShiftLine(shift)}\n`)
-    expect(subject.toLowerCase()).toContain(OPEN_SHIFTS_SUBJECT.toLowerCase())
+    expect(subject.toLowerCase()).toContain(OPEN_SHIFTS_SUBJECT().toLowerCase())
   })
 })

@@ -14,9 +14,9 @@
  * deletion) — never by re-fetching through the raw, unscoped `prisma` client here (see
  * cross-tenant-isolation.test.ts: routes must not fall back to raw prisma for ownership).
  */
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { prisma } from "@/lib/prisma"
 import { logEvent, type LogActor } from "@/lib/event-log"
-import { formatCalendarDay } from "@/lib/utils"
 import { collectNotifications, deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import { endSwapsIn } from "./shift-swap-server"
 import { BOOKED_STATUSES } from "./registration-capacity"
@@ -62,7 +62,7 @@ export async function cancelShift(shift: CancellableShift, actor: LogActor, opti
         orgSlug: shift.event.organization.slug,
         eventSlug: shift.event.slug,
         shiftLabel: shift.label,
-        shiftDate: formatCalendarDay(shift.date),
+        ...spoken({ shiftDate: ["day", shift.date] }),
       },
     })
   }

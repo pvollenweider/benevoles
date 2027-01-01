@@ -47,12 +47,13 @@ export function renderFrontDeskInvite(p: NotificationPayload): RenderedEmail {
     eventDates: string
     /** « 14 juin 2026 »: the event's last day. */
     untilLabel: string
-    inviterName: string
+    /** Null when the owner's account has no name. */
+    inviterName: string | null
     inviteUrl: string
   }
   const { locale, of } = emailTexts(p)
   const say = of("accountEmails")
-  const values = { organisation: d.organizationName, event: d.eventTitle, dates: d.eventDates, day: d.untilLabel, inviter: d.inviterName, site: siteName() }
+  const values = { organisation: d.organizationName, event: d.eventTitle, dates: d.eventDates, day: d.untilLabel, inviter: d.inviterName || say("frontDesk.inviter").text, site: siteName() }
   const [hello, lead, allows, until, only] = [say("helloName", { name: d.adminName }), say("frontDesk.text", values), say("frontDesk.allows"), say("frontDesk.until", values), say("frontDesk.only")]
 
   const text = [

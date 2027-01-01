@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { canAdoptBeta } from "./beta-access"
 import { COMMITTED_STATUSES } from "./registration-capacity"
 import { policySummary } from "./log-values"
@@ -14,9 +14,9 @@ import {
   type ActivePolicy, type DutyShift, type EventHorizon, type WorkloadPerson, type PolicyProblem, type WorkloadFinding, type WorkloadPolicy, type WorkloadPolicyValues,
 } from "./workload-policy"
 import { answeredProblems } from "./workload-policy-answer"
-import { findingSentence, frenchWorkloadAnswers } from "./workload-answer"
+import { findingSentence, workloadAnswerTexts } from "./workload-answer"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 /**
  * Settings of the workload protection (#1171), server only: the event's policy, its preview, the
@@ -166,9 +166,9 @@ export async function workloadProtectionOffered(organizationId: string, event: {
   return event.workloadProtectionEnabled || (await canAdoptBeta(organizationId, "workloadProtection"))
 }
 
-export const WORKLOAD_NOT_OFFERED = frenchWorkloadAnswers("notOffered")
+export const WORKLOAD_NOT_OFFERED = () => workloadAnswerTexts("notOffered")
 
-export const WORKLOAD_NOT_ADOPTABLE = frenchWorkloadAnswers("notAdoptable")
+export const WORKLOAD_NOT_ADOPTABLE = () => workloadAnswerTexts("notAdoptable")
 
 export type WorkloadSetResult =
   | { ok: true; enabled: boolean; policy: WorkloadPolicy | null; changes: Record<string, { from: unknown; to: unknown }> }
@@ -203,7 +203,7 @@ export async function setWorkloadPolicy(db: Db, organizationId: string, eventId:
     // A new adoption (BE06): only while the capability is shipped and the beta gate allows it; an
     // event that has protection keeps it, and its values can still change, after an opt-out.
     if (!event.workloadProtectionEnabled && !(await canAdoptBeta(organizationId, "workloadProtection", tx))) {
-      return { ok: false, status: 403, error: WORKLOAD_NOT_ADOPTABLE }
+      return { ok: false, status: 403, error: WORKLOAD_NOT_ADOPTABLE() }
     }
     const next = buildPolicy(checked.values, snapshotZone(event))
     if (policyChangeNeedsScan(prev, next)) {
@@ -212,7 +212,7 @@ export async function setWorkloadPolicy(db: Db, organizationId: string, eventId:
         return {
           ok: false,
           status: 409,
-          error: frenchWorkloadAnswers("policy", { count: findings.length, name: findings[0].name }),
+          error: workloadAnswerTexts("policy", { count: findings.length, name: findings[0].name }),
           findings: forPage(findings),
         }
       }
@@ -301,8 +301,8 @@ export async function eventDatesWorkloadCheck(tx: Db, eventId: string, next: { s
 /** The refusal of new dates, for the organiser: who, and the first new finding of each. */
 export function eventDatesRefusalBody(people: PersonFindings[]): { error: string; code: "workload"; workload: string[] } {
   return {
-    error: frenchWorkloadAnswers("dates", { count: people.length, name: people[0].name }),
+    error: workloadAnswerTexts("dates", { count: people.length, name: people[0].name }),
     code: "workload",
-    workload: people.map((p) => frenchWorkloadAnswers("line", { name: p.name, problem: p.messages[0] })),
+    workload: people.map((p) => workloadAnswerTexts("line", { name: p.name, problem: p.messages[0] })),
   }
 }

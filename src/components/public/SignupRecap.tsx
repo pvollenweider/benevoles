@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import { frenchLang } from "@/i18n/locales"
 import { useTeamName } from "@/components/public/TeamNameContext"
 import ShiftInfoList from "@/components/ShiftInfoList"
 import { WAITLIST_OFFER_HOURS } from "@/lib/waitlist-copy"
@@ -40,6 +41,7 @@ type Props = {
  * Pure render; the same component sits in the form card (phone) and the sidebar (desktop).
  */
 export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentGiven, answeredQuestions = [], heldShifts = [], timeZone, workload: mode = { kind: "warnings", timeZone }, birthDate, variant, eventOverlapsAllowed = false }: Props) {
+  const ownLang = frenchLang(useLocale())
   const t = useTranslations("signupForm")
   const tSchedule = useTranslations("eventSchedule")
   const tWorkload = useTranslations("workload")
@@ -114,7 +116,7 @@ export default function SignupRecap({ shifts, requirePhone, phoneGiven, commentG
           const answer = source ? answerNote(source, tSchedule) : null
           return (
             <li key={r.id} className={dense ? "px-4 py-3" : "rounded-lg bg-white border border-gray-200 px-3 py-2"}>
-              <p className={`${text} font-medium text-gray-900`}>{r.name}</p>
+              <p className={`${text} font-medium text-gray-900`} lang={ownLang}>{r.name}</p>
               <p className="text-xs text-gray-700 mt-0.5">
                 {r.dayLabel} · <span className="font-mono">{r.timeLabel}</span>
               </p>

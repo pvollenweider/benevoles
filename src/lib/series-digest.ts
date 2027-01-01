@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import type { SeriesPattern } from "./registration-series-copy"
 
@@ -59,7 +60,7 @@ export function digestMonthDue(now: Date, timeZone: string): string | null {
 
 /** « janvier »: the digest leaves a few days before its month, the year goes without saying. */
 export function digestMonthName(month: string): string {
-  return dateText(new Date(`${month}-15T12:00:00Z`), "fr", { timeZone: "UTC", month: "long" })
+  return dateText(new Date(`${month}-15T12:00:00Z`), currentLocale(), { timeZone: "UTC", month: "long" })
 }
 
 /** A date of the digest: a place, a waiting list, a request, or a date to come (not produced yet). */

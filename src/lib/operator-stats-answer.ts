@@ -6,5 +6,5 @@ import { createTranslator } from "use-intl/core"
 import { DEFAULT_LOCALE } from "@/i18n/locales"
 import operatorStats from "../../messages/fr/operator/operator-stats.json"
 
-// The sentence the nightly job gives in its answer, in French until it carries a language (#1981).
+// The sentence the nightly job gives in its answer, in the reader's language.
 export const frenchOperatorStats = createTranslator({ locale: DEFAULT_LOCALE, messages: { operatorStats }, namespace: "operatorStats" }) as unknown as ReturnType<typeof useTranslations<"operatorStats">>

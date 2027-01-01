@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 // Organization itself isn't tenant-scoped, and the slug checks look at other orgs on purpose.
@@ -22,14 +22,17 @@ import { Prisma } from "@/generated/prisma/client"
 import { tooLong } from "@/lib/text-limit-answer"
 import { MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
+import { OFFERED_LANGUAGES } from "@/i18n/locales"
+import { loadOfferedLanguages } from "@/lib/offered-languages-data"
+import { reportError } from "@/lib/report-error"
 import { EVENT_KINDS, REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
 import type { EventKind } from "@/lib/event-kind"
 import { LOGGED_ORGANIZATION_SETTINGS, organizationSettingsChanges } from "@/lib/org-settings-log"
 import { hourRateRefusal } from "@/lib/hour-rate-answer"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("settingsAnswers")
-const planning = frenchAnswers("planningAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("settingsAnswers")
+const planning = serverTexts("planningAnswers")
 
 const SLUG_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 
@@ -43,7 +46,7 @@ export async function PATCH(req: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: common("noChange") }, { status: 400 })
   }
-  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; eventKindDefault?: EventKind; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
+  const updates: { name?: string; slug?: string; volunteerCharter?: string | null; hasOrgInsurance?: boolean; volunteerConventionEnabled?: boolean; shiftRosterDefault?: boolean; registrantWord?: RegistrantWord; eventKindDefault?: EventKind; sectorsDefault?: boolean; shiftSwapsDefault?: boolean; languages?: string[]; publicTitle?: string | null; timeZone?: string | null; onboardingDismissedAt?: Date | null; volunteerHourRateCents?: number | null; volunteerHourRateCurrency?: string | null; volunteerHourRateSetAt?: Date | null; workloadPolicyDefault?: Prisma.InputJsonValue | typeof Prisma.DbNull } = {}
   let oldSlug: string | null = null
 
   if (typeof body.name === "string") {
@@ -141,9 +144,24 @@ export async function PATCH(req: Request) {
   // organisation (and shipped); off is always possible. No existing event changes.
   if (typeof body.shiftSwapsDefault === "boolean") {
     if (body.shiftSwapsDefault && !(await canAdoptBeta(organizationId, "shiftSwaps"))) {
-      return NextResponse.json({ error: SWAPS_NOT_ADOPTABLE }, { status: 403 })
+      return NextResponse.json({ error: SWAPS_NOT_ADOPTABLE() }, { status: 403 })
     }
     updates.shiftSwapsDefault = body.shiftSwapsDefault
+  }
+
+  // The languages offered besides French (#1981, beta): adding one needs the capability open for the
+  // organisation; keeping or removing one is always possible.
+  if (body.languages !== undefined) {
+    const wanted: unknown[] | null = Array.isArray(body.languages) ? body.languages : null
+    if (!wanted || !wanted.every((l) => (OFFERED_LANGUAGES as readonly unknown[]).includes(l))) {
+      return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
+    }
+    const languages = OFFERED_LANGUAGES.filter((l) => wanted.includes(l))
+    const current = await prisma.organization.findUnique({ where: { id: organizationId }, select: { languages: true } })
+    if (languages.some((l) => !current?.languages.includes(l)) && !(await canAdoptBeta(organizationId, "languages"))) {
+      return NextResponse.json({ error: say("languages") }, { status: 403 })
+    }
+    updates.languages = languages
   }
 
   // Workload protection for the next new events (#1171, beta): `{ enabled, values }` copied to each
@@ -155,7 +173,7 @@ export async function PATCH(req: Request) {
       updates.workloadPolicyDefault = Prisma.DbNull
     } else {
       if (!(await canAdoptBeta(organizationId, "workloadProtection"))) {
-        return NextResponse.json({ error: WORKLOAD_NOT_ADOPTABLE }, { status: 403 })
+        return NextResponse.json({ error: WORKLOAD_NOT_ADOPTABLE() }, { status: 403 })
       }
       const checked = checkPolicyValues(value?.values, WRITE_SECTIONS)
       if (typeof value?.enabled !== "boolean" || !checked.ok) {
@@ -239,6 +257,8 @@ export async function PATCH(req: Request) {
   })
   if (!saved) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })
   const { org, before } = saved
+  // The pages change language at once on this server, without waiting for the list's next reading.
+  if (updates.languages || updates.slug) await loadOfferedLanguages().catch(reportError("offered-languages"))
 
   // Who changed what (S-1): with several owners, the slug, the time zone or the charter must not
   // change without a trace. Only the fields this save touched are compared.

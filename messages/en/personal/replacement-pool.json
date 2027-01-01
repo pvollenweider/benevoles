@@ -1,0 +1,15 @@
+{
+  "title": "Help the team out",
+  "label": "I can step in: I'm happy to get an email when a place opens up.",
+  "hint": "I can change my mind at any time.",
+  "saving": "Saving…",
+  "joined": "Got it: you may get an email when a place opens up.",
+  "left": "Got it: you won't get any more emails about helping out.",
+  "failure": {
+    "network": "No connection: your choice may not be saved. Check your connection and try again.",
+    "link": "This link no longer works: your choice was not saved. Ask the team for a new link.",
+    "closed": "This choice is no longer offered for this event.",
+    "tooMany": "Too many changes at once: your choice was not saved. Please try again in an hour.",
+    "other": "Your choice was not saved. Please try again."
+  }
+}

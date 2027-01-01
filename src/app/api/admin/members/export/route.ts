@@ -5,14 +5,14 @@ import { NextResponse } from "next/server"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { csvLines, csvStart, exportFileName, memberCsvRow, membersCsvHeader, type MemberExportRow } from "@/lib/data-export"
 import { orgTimeZone } from "@/lib/time-zone"
-import { frenchEmailLog } from "@/lib/email-log-answer"
+import { emailLogTexts } from "@/lib/email-log-answer"
 import { kindLabel } from "@/lib/outbox-view"
 import { textForCode } from "@/lib/text-for-code"
 import { reminderRuleHours } from "@/lib/reminder-rules"
 // Reads the Organization row for its name and time zone, not a tenant-scoped model.
 // eslint-disable-next-line no-restricted-imports
 import { prisma } from "@/lib/prisma"
-import { frenchMembersExport } from "@/lib/members-export-answer"
+import { membersExportTexts } from "@/lib/members-export-answer"
 
 /** Members read, and written to the file, together (#1369). */
 const BATCH = 200
@@ -105,9 +105,9 @@ export async function GET() {
       registrationCount: _count.registrations,
       deliveryOutcomes: (outcomesByVolunteer.get(id) ?? []).map((o) => ({
         date: o.createdAt,
-        kind: kindLabel(frenchEmailLog, o.kind),
-        outcome: textForCode(frenchEmailLog, "outcomes", o.outcome) ?? o.outcome,
-        reason: o.reason ? (textForCode(frenchEmailLog, "reasons", o.reason) ?? o.reason) : null,
+        kind: kindLabel(emailLogTexts, o.kind),
+        outcome: textForCode(emailLogTexts, "outcomes", o.outcome) ?? o.outcome,
+        reason: o.reason ? (textForCode(emailLogTexts, "reasons", o.reason) ?? o.reason) : null,
       })),
       charterAcceptedAt: latestCharterAcceptanceByVolunteer.get(id) ?? null,
       reminderOccurrences: (remindersByVolunteer.get(id) ?? []).map((o) => ({
@@ -119,13 +119,13 @@ export async function GET() {
         ruleHours: reminderRuleHours(o.rule),
       })),
     }))
-    return csvLines(rows.map((r) => memberCsvRow(frenchMembersExport, r, timeZone)))
+    return csvLines(rows.map((r) => memberCsvRow(membersExportTexts, r, timeZone)))
   }
 
   // The first batch is read before answering: a failure there is still an error response, not a
   // file cut short. The following ones are read as the browser takes the file.
   let batch = await readMembers(null)
-  let lines: string | null = csvStart(membersCsvHeader(frenchMembersExport)) + await linesOf(batch)
+  let lines: string | null = csvStart(membersCsvHeader(membersExportTexts)) + await linesOf(batch)
   const encoder = new TextEncoder()
   const body = new ReadableStream<Uint8Array>({
     async pull(controller) {

@@ -1,0 +1,61 @@
+{
+  "settings": "Settings",
+  "title": "Message templates",
+  "intro": "The messages you send often (practical information, joining instructions, thank-yous), by category. Add one from the library or write your own. In “Write to volunteers”, “Start from a template” fills in the subject and the message, which you can still change before sending.",
+  "yourOrganisation": "Your organisation",
+  "form": {
+    "nameMissing": "The template needs a name.",
+    "subjectMissing": "The subject is required.",
+    "bodyMissing": "The message is required.",
+    "required": "Fields marked with an asterisk (*) are required.",
+    "name": "Name of the template",
+    "nameHint": "For you only, volunteers do not see it.",
+    "category": "Category",
+    "categoryHint": "To group your templates in “Start from a template”.",
+    "subject": "Subject",
+    "body": "Message"
+  },
+  "saveFailed": "Could not save the template.",
+  "created": "Template “{name}” created.",
+  "savedNamed": "Template “{name}” saved.",
+  "deletion": {
+    "failed": "Could not delete the template.",
+    "done": "Template “{name}” deleted.",
+    "title": "Delete the template “{name}”?",
+    "text": "The template disappears from “Start from a template”. Messages already sent do not change.",
+    "final": "This cannot be undone.",
+    "confirm": "Delete"
+  },
+  "library": {
+    "addFailed": "Could not add the template.",
+    "title": "Add templates",
+    "intro": "Messages ready to use, by topic. Choose one, preview it, then add it to your templates: you can change it like the others. Nothing is added until you click.",
+    "added": "Already in my templates<span>: “{name}”</span>",
+    "preview": "Preview<span> of “{name}”</span>",
+    "previewFrame": "Preview of the email “{name}”",
+    "toFill": "Replace each <mark>[to fill in: …]</mark> with your own information before sending. The preview uses example values: first name, event, role and shift.",
+    "add": "Add to my templates<span> “{name}”</span>",
+    "adding": "Adding…<span> “{name}”</span>"
+  },
+  "count": "Templates ({count}/{limit})",
+  "new": "New template",
+  "full": {
+    "create": "{limit} templates at most: delete one to create another.",
+    "add": "{limit} templates at most: delete one to add another."
+  },
+  "empty": "No templates yet. “Add templates” opens the library of texts ready to use.",
+  "categoryPrefix": "Category:",
+  "subjectLine": "Subject: {subject}",
+  "edit": "Edit <span>the template “{name}”</span>",
+  "delete": "Delete <span>the template “{name}”</span>",
+  "editTitle": "Edit the template “{name}”",
+  "variables": {
+    "intro": "Variables: write the name between braces, for example <code>{example}</code>. They are replaced for each recipient.",
+    "braces": "To write a brace as it is, type it twice: <code>{open}</code> gives an opening brace, <code>{close}</code> a closing one.",
+    "toFill": "A <code>[to fill in: …]</code> mark must be replaced in “Write to volunteers”: while it is there, the message cannot be sent."
+  },
+  "saving": "Saving…",
+  "save": "Save",
+  "cancel": "Cancel",
+  "subjectLabel": "Subject:"
+}

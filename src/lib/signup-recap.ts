@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { crossesMidnight, fmtRange, toMin, toMinEnd } from "./gantt-utils"
 import { shiftsOverlap } from "./utils"
@@ -71,7 +72,7 @@ export const isWaitlistShift = (s: { status: string; waitlistEnabled: boolean })
 
 /** « Samedi 4 juillet » : only the first letter upper-cased, French typography for the rest. */
 export function fmtDay(iso: string): string {
-  const s = dateText(new Date(`${iso.slice(0, 10)}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  const s = dateText(new Date(`${iso.slice(0, 10)}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
   return s.charAt(0).toLocaleUpperCase("fr-FR") + s.slice(1)
 }
 

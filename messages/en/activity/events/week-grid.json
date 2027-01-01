@@ -1,0 +1,8 @@
+{
+  "poste": "Activity",
+  "noShifts": "No session.",
+  "sharedBelow": "including a session below the minimum ({min})",
+  "spoken": {
+    "sharedBelow": "including a session below the minimum of {min}"
+  }
+}

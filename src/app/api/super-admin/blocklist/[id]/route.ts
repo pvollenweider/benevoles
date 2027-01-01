@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
 import { prisma } from "@/lib/prisma"
 import { logOperator } from "@/lib/operator-log"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 /** Removes one entry of the sign-up block list (#810, part 5). */
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {

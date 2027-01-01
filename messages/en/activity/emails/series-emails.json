@@ -1,0 +1,34 @@
+{
+  "digest": {
+    "subject": "Your sessions in {month} — {eventTitle}"
+  },
+  "handover": {
+    "offer": {
+      "subject": "{holder} is asking you to take over a session: {eventTitle}",
+      "lead": "{holder} is signed up for every date of the {role} session ({hours}) at {eventTitle}, with {organizationName}, and is asking if you would take it over."
+    },
+    "done": {
+      "recipientSubject": "You have taken over the {role} session: {eventTitle}",
+      "recipientLead": "All done: you are signed up for every date of the {role} session ({hours}) at {eventTitle}, with {organizationName}, in place of {holder}.",
+      "recipientAfter": "The following dates will be added, as for anyone signed up for every date. Your personal page shows your sessions, and you can cancel one there.",
+      "holderSubject": "{recipient} has taken over your session: {eventTitle}",
+      "holderLead": "{recipient} has agreed to take over your {role} session ({hours}) at {eventTitle}. You are no longer signed up for these dates, and no more dates will be added for you."
+    },
+    "pending": {
+      "recipientLead": "You have agreed to take over the {role} session ({hours}) at {eventTitle}, with {organizationName}, in place of {holder}.",
+      "holderLead": "{recipient} has agreed to take over your {role} session ({hours}) at {eventTitle}."
+    },
+    "ended": {
+      "recipientNow": "You are not signed up for the {role} session ({hours}) at {eventTitle}.",
+      "holderNow": "You are still signed up for every date of the {role} session ({hours}) at {eventTitle}.",
+      "holderAfter": "To offer the session to someone else, open your personal page.",
+      "holder": {
+        "refused": "{recipient} said no to taking over your session."
+      }
+    },
+    "approval": {
+      "lead": "{recipient} has agreed to take over the {role} session ({hours}) from {holder}, on every date, for {eventTitle}.",
+      "wait": "The handover is waiting for your approval; nothing changes until then. All the rules of the activities are checked again when you approve."
+    }
+  }
+}

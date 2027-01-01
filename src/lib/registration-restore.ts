@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { currentLocale } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { guardShiftPlacement, type ShiftOverrideNeed } from "./shift-override"
 
-const say = frenchAnswers("registrationAnswers")
+const say = serverTexts("registrationAnswers")
 
 /**
  * « Rétablir » a cancelled registration (#809): an organiser puts back a place cancelled by
@@ -119,8 +120,8 @@ export function recentCancellations(rows: CancelledRegistration[], now: Date, ti
     })
     if (!plan.ok) continue
     const guard = guardShiftPlacement("restore", r.id, { id: r.shiftId, status: r.shiftStatus, capacity: r.capacity, occupied: r.occupied })
-    const day = dateText(r.cancellation.at, "fr", { timeZone, day: "numeric", month: "long" })
-    const time = dateText(r.cancellation.at, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
+    const day = dateText(r.cancellation.at, currentLocale(), { timeZone, day: "numeric", month: "long" })
+    const time = dateText(r.cancellation.at, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" })
     out.push({ at: r.cancellation.at.getTime(), row: {
       id: r.id,
       volunteerId: r.volunteerId,

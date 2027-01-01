@@ -1,0 +1,90 @@
+{
+  "title": "Absences",
+  "intro": "Cancels in one go the member's sign-ups over a period, in all events, after a preview. No reason is asked for.",
+  "empty": "No current or upcoming absence.",
+  "open": "Enter an absence",
+  "openAnother": "Enter another absence",
+  "hint": "First and last day included, one year at most from the first day.",
+  "preview": "See what will be cancelled",
+  "loading": "Working out what will be cancelled…",
+  "confirm": "Confirm the absence",
+  "back": "Change the dates",
+  "close": "Close",
+  "keepTitle": "These stay: the cancellation deadline has passed",
+  "keepNote": "Tell the member about these dates if needed.",
+  "started": "The absence has started: only its end can change.",
+  "endDetail": "Sign-ups already cancelled do not come back: their place may have been taken.",
+  "previewEmpty": "The absence will still be saved.",
+  "previewTitle": "{count, plural, =0 {Nothing to cancel on these dates} other {Sign-ups that will be cancelled ({count})}}",
+  "status": {
+    "waiting": "waiting list",
+    "offered": "place offered",
+    "requested": "request pending"
+  },
+  "hours": "from {from} to {until}",
+  "effects": {
+    "series": "During these days, their regular sign-ups add no dates, no waiting list place is offered to them, and signing them up asks you to confirm that you know they are away.",
+    "plain": "During these days, no waiting list place is offered to them, and signing them up asks you to confirm that you know they are away."
+  },
+  "email": {
+    "sent": "{name} receives an email about it.",
+    "none": "This member has no email address: tell them yourself."
+  },
+  "origin": {
+    "admin": "Entered by the organisation",
+    "member": "Given by the member"
+  },
+  "saved": {
+    "new": {
+      "one": "Absence saved on {from}.",
+      "span": "Absence saved from {from} to {until}."
+    },
+    "changed": {
+      "one": "Absence dates changed: now on {from}.",
+      "span": "Absence dates changed: now from {from} to {until}."
+    },
+    "cancelled": "{count, plural, =0 {No sign-up to cancel on these dates.} one {{count} sign-up cancelled.} other {{count} sign-ups cancelled.}}",
+    "kept": "{count, plural, one {{count} stays, its cancellation deadline has passed:} other {{count} stay, their cancellation deadline has passed:}}",
+    "emailed": "An email with these details is on its way to the member.",
+    "notEmailed": "No email could be sent: tell the member yourself."
+  },
+  "end": {
+    "button": {
+      "started": "End the absence",
+      "upcoming": "Delete the absence"
+    },
+    "question": {
+      "started": "End the absence of {name} today?",
+      "upcoming": "Delete the upcoming absence of {name}?"
+    },
+    "done": {
+      "started": "Absence ended: the member is available again from today.",
+      "upcoming": "Absence deleted."
+    }
+  },
+  "warning": "{count, plural, one {This sign-up will be cancelled: someone else can take the place, and it does not come back if you delete the absence later.} other {These {count} sign-ups will be cancelled: others can take the places, and they do not come back if you delete the absence later.}}",
+  "range": {
+    "ongoing": "Current, until {to}",
+    "day": "On {from}",
+    "days": "From {from} to {to}"
+  },
+  "rangeInSentence": {
+    "ongoing": "current, until {to}",
+    "day": "on {from}",
+    "days": "from {from} to {to}"
+  },
+  "previewRange": {
+    "new": "New absence: {range}",
+    "changed": "New dates: {range}"
+  },
+  "saving": "{count, plural, =0 {Saving the absence…} one {Saving the absence: {count} sign-up to cancel…} other {Saving the absence: {count} sign-ups to cancel…}}",
+  "length": "{count, plural, one {{count} day} other {{count} days}}, {range}.",
+  "longWarning": "More than two months: check the year.",
+  "refused": {
+    "invalid": "Enter a start date and an end date.",
+    "past": "The start date cannot be in the past.",
+    "order": "The end date must be the same day as the start date or later.",
+    "too_long": "An absence lasts one year at most.",
+    "overlap": "This member already has an absence on some of these dates: change that one instead."
+  }
+}

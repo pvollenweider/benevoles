@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { logEvent, type LogActor, type LogChanges } from "@/lib/event-log"
 import { deliverAfterResponse, enqueueNotifications } from "@/lib/notifications/outbox"
 import type { NotificationPayload } from "@/lib/notifications/types"
@@ -20,8 +20,8 @@ import { localInputToUtc } from "@/lib/registration-window"
 import { localDateTimeToUtc, orgTimeZone } from "@/lib/time-zone"
 import { compareCodeUnits } from "./sort-order"
 
-const say = frenchAnswers("planningAnswers")
-const refused = frenchAnswers("assistantAnswers")
+const say = serverTexts("planningAnswers")
+const refused = serverTexts("assistantAnswers")
 
 /**
  * Applying event changes an MCP assistant proposed (#1742, lot 5a), by an organiser in the
@@ -50,8 +50,8 @@ export class ProposalApplyError extends Error {
   }
 }
 
-export const PROPOSAL_GONE = refused("gone")
-export const PROPOSAL_MOVED = refused("moved")
+export const PROPOSAL_GONE = () => refused("gone")
+export const PROPOSAL_MOVED = () => refused("moved")
 
 type Logged = { action: "event.created" | "sector.created" | "sector.updated" | "shift.created" | "shift.updated" | "event.sectors_adopted" | "question.created"; entityType: "Shift" | "Sector" | "Event" | "EventQuestion"; entityId: string; changes?: LogChanges }
 
@@ -74,9 +74,9 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
     outcome = await db.$transaction(async (tx: Db) => {
       const where = { id: input.proposalId, organizationId: input.organizationId, eventId: input.eventId, revision: input.revision, digest: input.digest, expiresAt: { gt: now } }
       const row = await tx.mcpChangeProposal.findFirst({ where, select: { id: true, operations: true, baseline: true, clientName: true } })
-      if (!row) throw new ProposalApplyError(409, PROPOSAL_GONE)
+      if (!row) throw new ProposalApplyError(409, PROPOSAL_GONE())
       const consumed = await tx.mcpChangeProposal.deleteMany({ where })
-      if (consumed.count !== 1) throw new ProposalApplyError(409, PROPOSAL_GONE)
+      if (consumed.count !== 1) throw new ProposalApplyError(409, PROPOSAL_GONE())
 
       if (input.eventId !== null && !(await lockEventSectors(tx, input.eventId, input.organizationId))) throw new ProposalApplyError(404, refused("event.eventNotFound"))
       const operations = row.operations as ProposalOperation[]
@@ -84,14 +84,14 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
       if (edited.length > 0) await lockShifts(tx, edited)
 
       const checked = await checkProposal(tx, input.organizationId, input.eventId, operations, now)
-      if (!checked.ok) throw new ProposalApplyError(409, PROPOSAL_MOVED, checked.problems.map((p) => p.message))
-      if (!sameBaseline(checked.baseline, row.baseline)) throw new ProposalApplyError(409, PROPOSAL_MOVED)
+      if (!checked.ok) throw new ProposalApplyError(409, PROPOSAL_MOVED(), checked.problems.map((p) => p.message))
+      if (!sameBaseline(checked.baseline, row.baseline)) throw new ProposalApplyError(409, PROPOSAL_MOVED())
 
       let eventId = input.eventId
       const first = checked.operations[0]
       const logs: Logged[] = []
       if (eventId === null) {
-        if (first.op !== "create_event") throw new ProposalApplyError(409, PROPOSAL_MOVED)
+        if (first.op !== "create_event") throw new ProposalApplyError(409, PROPOSAL_MOVED())
         const org: { timeZone: string | null } | null = await tx.organization.findUnique({ where: { id: input.organizationId }, select: { timeZone: true } })
         const made = await createEventRecord(tx, input.organizationId, newEventData(first, orgTimeZone(org)))
         if (!made.ok) throw new ProposalApplyError(409, made.error)
@@ -110,12 +110,12 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
         if (o.op === "create_event") continue
         if (o.op === "create_question") {
           const parsed = parsedQuestion(o)
-          if (!parsed.ok) throw new ProposalApplyError(409, PROPOSAL_MOVED, [parsed.message])
+          if (!parsed.ok) throw new ProposalApplyError(409, PROPOSAL_MOVED(), [parsed.message])
           const q = parsed.question
           let parent: { id: string; label: string; type: string; options: string[] } | null = null
           if (q.parentId) {
             parent = parents.get(q.parentId) ?? (await tx.eventQuestion.findFirst({ where: { id: q.parentId, eventId, archivedAt: null }, select: { id: true, label: true, type: true, options: true } }))
-            if (!parent) throw new ProposalApplyError(409, PROPOSAL_MOVED)
+            if (!parent) throw new ProposalApplyError(409, PROPOSAL_MOVED())
           }
           const data = {
             ...q,
@@ -163,7 +163,7 @@ export async function applyProposal(db: Db, input: ApplyInput): Promise<ApplyRes
           created++
         } else {
           const before = await tx.shift.findFirst({ where: { id: o.shiftId, eventId }, include: SHIFT_BEFORE_UPDATE_INCLUDE }) as ShiftBeforeUpdate | null
-          if (!before) throw new ProposalApplyError(409, PROPOSAL_MOVED)
+          if (!before) throw new ProposalApplyError(409, PROPOSAL_MOVED())
           const problem = await shiftUpdateProblem(tx, before, o.set)
           if (problem) throw new ProposalApplyError(409, problem.error)
           const result = await updateShiftInTx(tx, before, o.set, { actor: input.actor, notify: input.notify })

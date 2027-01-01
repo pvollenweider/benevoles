@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { failedStepsOf } from "./cleanup-steps"
 import { prisma } from "./prisma"
 
-const say = frenchAnswers("operatorAlerts")
+const say = frenchTexts("operatorAlerts")
 
 /**
  * Heartbeats of the scheduled jobs (#383). Cron routes wrap their work in `recordJobRun`; the

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { eventPostes, matchingPoste, posteKey, posteSettingsHint, posteSuggestions } from "../poste-suggestions"
-import { KNOWN_ROLES } from "../roles"
+import { knownRoles } from "../roles"
 import { textsOf } from "@/i18n/testing"
 
 const tFields = textsOf("shiftFields")
@@ -50,7 +50,7 @@ describe("posteSuggestions", () => {
   })
 
   it("defaults to the app's example postes", () => {
-    expect(posteSuggestions([])).toEqual(KNOWN_ROLES)
+    expect(posteSuggestions([])).toEqual(knownRoles())
     const list = posteSuggestions([{ roleName: "BUVETTE", displayOrder: 0 }])
     expect(list[0]).toBe("BUVETTE")
     expect(list.filter((p) => posteKey(p) === "buvette")).toHaveLength(1)

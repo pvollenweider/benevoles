@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 import { dismissDuplicateSchema } from "@/lib/member-duplicates-schema"
@@ -10,7 +10,7 @@ import { signalsFingerprint } from "@/lib/member-duplicates"
 import { adminActor } from "@/lib/event-log"
 import { logOrgEvent } from "@/lib/org-log"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * Dismisses a possible-duplicate pair (#601): organizer level (same as the view itself — only the

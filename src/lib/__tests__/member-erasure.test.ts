@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { textsOf } from "@/i18n/testing"
 import { describe, it, expect } from "vitest"
 import {
@@ -52,7 +52,7 @@ describe("memberErasureEligibility (#516)", () => {
   it("never a merge tombstone: erase the kept record instead", () => {
     const r = memberErasureEligibility({ mergedIntoId: "vol-2", erasedAt: null })
     expect(r).toMatchObject({ eligible: false, alreadyErased: false })
-    if (!r.eligible) expect(frenchAnswers("memberAnswers")(`erasure.${r.reason}`)).toBe("C'est une fiche fusionnée dans une autre : effacez les données de la fiche conservée.")
+    if (!r.eligible) expect(serverTexts("memberAnswers")(`erasure.${r.reason}`)).toBe("C'est une fiche fusionnée dans une autre : effacez les données de la fiche conservée.")
   })
 })
 

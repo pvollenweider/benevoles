@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import type { ProposalOperation, ProposalPreview } from "@/lib/mcp-change-proposals"
 import { parsedQuestion, questionRefId } from "@/lib/mcp-question-ops"
@@ -31,7 +32,7 @@ export type ReviewQuestion = { label: string; details: string[] }
 
 export type ProposalReview = { event: ReviewNewEvent | null; sectors: ReviewSectorLine[]; created: ReviewCreatedShift[]; edited: ReviewEditedShift[]; questions: ReviewQuestion[]; rescheduledPeople: number }
 
-const longDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+const longDay = (iso: string) => dateText(new Date(`${iso}T00:00:00Z`), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 const dayOf = (d: Date) => d.toISOString().slice(0, 10)
 const hours = (t: AssistantReviewTexts, start: string, end: string) => t(end <= start ? "hours.nextDay" : "hours.same", { start, end })
 const SCHEDULE = new Set(["date", "startTime", "endTime"])
@@ -152,11 +153,11 @@ export function proposalSummary(t: AssistantReviewTexts, p: ProposalPreview): st
 
 /** « 16 décembre à 15:44 », in the organisation's zone: written out, never « 16 déc. ». */
 export function proposalMoment(t: AssistantReviewTexts, d: Date, timeZone: string): string {
-  const time = dateText(d, "fr", { timeZone, hour: "2-digit", minute: "2-digit" })
+  const time = dateText(d, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" })
   return t("day.moment", { day: proposalExpiry(d, timeZone), time })
 }
 
 /** « 15 janvier », the day an unapplied proposal is deleted. */
 export function proposalExpiry(d: Date, timeZone: string): string {
-  return dateText(d, "fr", { timeZone, day: "numeric", month: "long" })
+  return dateText(d, currentLocale(), { timeZone, day: "numeric", month: "long" })
 }

@@ -3,7 +3,7 @@
 
 const normalized = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\be-mail\b/g, "email").replace(/[^a-z0-9]+/g, " ").trim()
 
-function frenchSmallNumber(value: string): string {
+function smallNumberTexts(value: string): string {
   const n = Number(value)
   const units = ["zero", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"]
   if (n <= 16) return units[n]
@@ -27,7 +27,7 @@ export function narrationWords(text: string): string[] {
     .replace(/\+41\b/g, "plus quarante et un")
     .replace(/=\s*1\s*\+\s*1\b/g, "egal un plus un")
     // Recognition may use digits for small counts read aloud in French.
-    .replace(/\b(?:[0-9]|[1-6][0-9])\b/g, frenchSmallNumber)
+    .replace(/\b(?:[0-9]|[1-6][0-9])\b/g, smallNumberTexts)
     .replace(/=/g, " egal ").replace(/\+/g, " plus ").replace(/@/g, " arobase ")
     .replace(/(^|[\s,])-(?=[\s,]|$)/g, "$1 moins ")
     .match(/[a-z0-9]+/g) ?? []

@@ -1,0 +1,39 @@
+{
+  "kinds": {
+    "member_invite": "Invitations",
+    "invite_reminder": "Reminder to those invited who have not answered",
+    "manual_reminder": "Reminder to those signed up",
+    "targeted_message": "Message to volunteers",
+    "scheduled_message": "Scheduled message",
+    "open_shifts": "Shifts to fill",
+    "replacement_call": "Call for a replacement",
+    "availability_request": "Availability request",
+    "availability_reminder": "Reminder to those who have not given their availability",
+    "other": "Group message"
+  },
+  "recipients": "{count, plural, one {{count} recipient} other {{count} recipients}}",
+  "delivery": {
+    "sent": "{count, plural, one {{count} sent} other {{count} sent}}",
+    "pending": "{count} pending",
+    "failed": "{count} failed",
+    "cancelled": "{count, plural, one {{count} cancelled} other {{count} cancelled}}",
+    "none": "No email has left"
+  },
+  "summary": "{recipients}, {delivery}",
+  "wait": {
+    "moment": "less than a minute",
+    "minute": "a minute",
+    "minutes": "{count} minutes",
+    "hours": "{count, plural, =1 {an hour} other {{count} hours}}",
+    "days": "{count, plural, =1 {a day} other {{count} days}}"
+  },
+  "held": {
+    "sent": "{count, plural, =1 {1 email waited {wait} before leaving, because of the sending limit.} other {{count} emails waited up to {wait} before leaving, because of the sending limit.}}",
+    "waiting": "{count, plural, =1 {1 email is waiting its turn because of the sending limit: it will leave as soon as the limit allows.} other {{count} emails are waiting their turn because of the sending limit: they will leave as soon as the limit allows.}}"
+  },
+  "author": {
+    "unknown": "An organiser",
+    "deleted": "An organiser (account deleted)"
+  },
+  "line": "{kind}, {event}, {date}: {summary}."
+}

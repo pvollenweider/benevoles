@@ -1,0 +1,33 @@
+{
+  "chooseSector": " Choose this sector, or another activity name.",
+  "saveFailed": "The session could not be saved.",
+  "title": {
+    "edit": "Edit the session",
+    "newPoste": "New activity: first session",
+    "new": "New session"
+  },
+  "fields": {
+    "poste": "Activity",
+    "sectorHint": "Sector: {name}. The sector belongs to the activity: to change it, use “Move…” in “Manage sectors and activities”.",
+    "othersHint": "Sector: Other activities. The sector belongs to the activity: to change it, use “Move…” in “Manage sectors and activities”.",
+    "minimumHint": "Below this number of people, the session cannot run. Empty: all the places."
+  },
+  "practical": {
+    "title": "Practical information for participants"
+  },
+  "place": {
+    "label": "Place of the session",
+    "hint": "For the travel margin of the break and workload protection. Participants always read the “Meeting place” field.",
+    "create": " Create the places in “Places of the sessions”, on this page."
+  },
+  "notes": "Internal notes (never shown to participants)",
+  "age": {
+    "hint": "Shown as information on the public session; checked at sign-up (date of birth asked for if needed)."
+  },
+  "options": {
+    "waitlist": "Turn on the waiting list (if full, participants can join it)",
+    "onRequestHint": "For an activity where you choose who takes part (level, age, equipment). A request holds its place until you decide; sign-ups already confirmed do not change.",
+    "mealHint": "The meal can be taken during this session. For the event's meal break, it does not count as time taken; it still counts as work."
+  },
+  "fixSector": "To correct: the activity's sector."
+}

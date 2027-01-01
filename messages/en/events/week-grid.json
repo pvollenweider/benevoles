@@ -1,0 +1,22 @@
+{
+  "week": "Week of {start} to {end}",
+  "poste": "Role",
+  "time": "Time",
+  "noShifts": "No shift.",
+  "nobody": "nobody signed up",
+  "below": "below the minimum ({min})",
+  "sharedBelow": "including a shift below the minimum ({min})",
+  "spoken": {
+    "below": "below the minimum of {min}",
+    "sharedBelow": "including a shift below the minimum of {min}"
+  },
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  }
+}

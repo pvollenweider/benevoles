@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { EventKind } from "./event-kind"
 import { shiftsClash, type OverlapShift } from "./shift-overlap"
 
@@ -34,7 +34,7 @@ export function overlapConflict(
 
 /** Why the request was not recorded, as the email says it to the owner, in the words of the event's kind. */
 export function signupConflictReason(c: SignupConflict, kind: EventKind): string {
-  const say = frenchAnswers("volunteerAnswers", kind)
+  const say = serverTexts("volunteerAnswers", kind)
   switch (c.kind) {
     case "duplicate":
       return c.shift === null ? say("notRecorded.duplicateUnnamed") : say("notRecorded.duplicate", { shift: c.shift })

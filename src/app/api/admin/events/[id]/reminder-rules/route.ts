@@ -3,14 +3,14 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor, logEvent } from "@/lib/event-log"
 import { MAX_REMINDER_RULES } from "@/lib/reminder-rules"
 import { loadEventReminderRulesState, saveEventReminderRules } from "@/lib/reminder-rules-data"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 /**
  * Per-event reminder delays (#1139): GET the current mode, rules and next send; PUT replace them.

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { textsOf } from "@/i18n/testing"
 import { judgeDutyChange } from "../workload-guard"
 import { activePolicy, buildPolicy, type DutyShift, type WorkloadFinding } from "../workload-policy"
-import { findingSentence, frenchWorkload, workloadRefusalBody } from "../workload-answer"
+import { findingSentence, workloadTexts, workloadRefusalBody } from "../workload-answer"
 import { workloadRefusalOf } from "../workload-refusal"
 import { spokenFinding } from "../workload-view"
 import { workloadRefusalText } from "../workload-texts"
@@ -34,7 +34,7 @@ describe("workloadRefusalText", () => {
   })
 
   it("names no detail without proof of the address, and leaves an unknown reason to the server's sentence", () => {
-    expect(workloadRefusalText({ code: "workload", reason: "private" }, "signup", t)).toBe(frenchWorkload("refusal.private"))
+    expect(workloadRefusalText({ code: "workload", reason: "private" }, "signup", t)).toBe(workloadTexts("refusal.private"))
     expect(workloadRefusalText({ code: "workload", reason: "later" } as never, "signup", t)).toBeNull()
     expect(workloadRefusalText({ code: "workload", reason: "findings", facts: [] }, "signup", t)).toBeNull()
   })

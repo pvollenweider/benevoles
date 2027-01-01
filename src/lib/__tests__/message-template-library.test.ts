@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { templateSchema } from "../message-template-schema"
 import { LIBRARY_CATEGORIES, TEMPLATE_CATEGORIES } from "../message-template-category"
-import { LIBRARY_TEMPLATES, libraryByCategory, type LibraryTemplate } from "../message-template-library"
+import { libraryTemplates, libraryByCategory, type LibraryTemplate } from "../message-template-library"
 import { splitPlaceholders, templateProblems, variablesIn, VARIABLES } from "../message-template"
 import { renderLibraryPreview, renderLibraryPreviews } from "../message-template-preview"
 import { messagesFor } from "@/i18n/messages"
@@ -12,21 +12,21 @@ const { audiences } = messagesFor("fr").messageVariables
 
 // The ready-made library (#1414).
 const byId = (id: string): LibraryTemplate => {
-  const template = LIBRARY_TEMPLATES.find((entry) => entry.id === id)
+  const template = libraryTemplates().find((entry) => entry.id === id)
   if (!template) throw new Error(`unknown library template: ${id}`)
   return template
 }
 
 describe("message template library", () => {
   it("holds 50 templates with unique ids and names", () => {
-    expect(LIBRARY_TEMPLATES).toHaveLength(50)
-    expect(new Set(LIBRARY_TEMPLATES.map((t) => t.id)).size).toBe(50)
-    expect(new Set(LIBRARY_TEMPLATES.map((t) => t.name)).size).toBe(50)
+    expect(libraryTemplates()).toHaveLength(50)
+    expect(new Set(libraryTemplates().map((t) => t.id)).size).toBe(50)
+    expect(new Set(libraryTemplates().map((t) => t.name)).size).toBe(50)
   })
 
   it("uses only the eleven library categories, with the announced counts", () => {
-    for (const template of LIBRARY_TEMPLATES) expect(LIBRARY_CATEGORIES).toContain(template.category)
-    const counts = Object.fromEntries(LIBRARY_CATEGORIES.map((category) => [category, LIBRARY_TEMPLATES.filter((t) => t.category === category).length]))
+    for (const template of libraryTemplates()) expect(LIBRARY_CATEGORIES).toContain(template.category)
+    const counts = Object.fromEntries(LIBRARY_CATEGORIES.map((category) => [category, libraryTemplates().filter((t) => t.category === category).length]))
     expect(counts).toEqual({
       "Recruter et compléter": 4,
       "Accueil": 5,
@@ -49,12 +49,12 @@ describe("message template library", () => {
   })
 
   it("has a known audience for every template", () => {
-    for (const template of LIBRARY_TEMPLATES) expect(Object.keys(audiences)).toContain(template.audience)
+    for (const template of libraryTemplates()) expect(Object.keys(audiences)).toContain(template.audience)
     expect(LIBRARY_CATEGORIES.every((category) => (TEMPLATE_CATEGORIES as readonly string[]).includes(category))).toBe(true)
   })
 
   it("passes the variable rules for its suggested audience, and uses only known variables", () => {
-    for (const template of LIBRARY_TEMPLATES) {
+    for (const template of libraryTemplates()) {
       expect(templateProblems(tVariables, template.subject, template.audience), `${template.id} subject`).toEqual([])
       expect(templateProblems(tVariables, template.body, template.audience), `${template.id} body`).toEqual([])
       for (const variable of [...variablesIn(template.subject), ...variablesIn(template.body)]) {
@@ -67,23 +67,23 @@ describe("message template library", () => {
   })
 
   it("fits the template schema (name, subject and body lengths)", () => {
-    for (const template of LIBRARY_TEMPLATES) {
+    for (const template of libraryTemplates()) {
       const parsed = templateSchema.safeParse({ name: template.name, category: template.category, subject: template.subject, body: template.body })
       expect(parsed.success, `${template.id}: ${parsed.success ? "" : parsed.error.issues[0]?.message}`).toBe(true)
     }
   })
 
   it("marks the facts to complete with [à compléter : …], never an invented detail", () => {
-    const withPlaceholder = LIBRARY_TEMPLATES.filter((t) => /\[à compléter : [^\]]+\]/.test(t.body))
+    const withPlaceholder = libraryTemplates().filter((t) => /\[à compléter : [^\]]+\]/.test(t.body))
     expect(withPlaceholder.length).toBeGreaterThan(30)
-    for (const template of LIBRARY_TEMPLATES) {
+    for (const template of libraryTemplates()) {
       // Any bracket left in a body is a documented placeholder, not a raw instruction.
       for (const match of template.body.matchAll(/\[[^\]]*\]/g)) expect(match[0]).toMatch(/^\[à compléter : .+\]$/)
     }
   })
 
   it("never asks to forward the email: it carries the volunteer's personal link", () => {
-    for (const template of LIBRARY_TEMPLATES) {
+    for (const template of libraryTemplates()) {
       const text = `${template.subject}\n${template.body}`
       if (/transf[eè]r/i.test(text)) expect(text, template.id).toMatch(/Ne lui transfère pas ce message/)
       expect(text, template.id).not.toMatch(/fais suivre ce (message|mail|email)/i)
@@ -91,7 +91,7 @@ describe("message template library", () => {
   })
 
   it("does not repeat the personal link or the shifts (they are appended at send time)", () => {
-    for (const template of LIBRARY_TEMPLATES) {
+    for (const template of libraryTemplates()) {
       expect(template.body).not.toMatch(/https?:\/\//)
       expect(template.body).not.toMatch(/\/(my|inscription)\//)
       expect(template.body).not.toMatch(/tes créneaux concernés/i)
@@ -123,7 +123,7 @@ describe("library preview", () => {
 
   it("prepares every template for the dialog", () => {
     const previews = renderLibraryPreviews("Club", "https://club.benevol.app")
-    expect(Object.keys(previews)).toEqual(LIBRARY_TEMPLATES.map((t) => t.id))
+    expect(Object.keys(previews)).toEqual(libraryTemplates().map((t) => t.id))
     const { subject, html } = renderLibraryPreview(byId("alerte-meteo-pluie"), "Club", "https://club.benevol.app")
     expect(previews["alerte-meteo-pluie"]).toEqual({ subject, html })
   })

@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
-import { frenchRefusal } from "@/lib/signup-refusal-answer"
-import { frenchCancelDeadline } from "@/lib/cancel-deadline-answer"
-import { cancelPolicySentence } from "@/lib/cancel-deadline-text"
+import { cancelSetting, spoken } from "@/lib/notifications/spoken-fields"
+import { serverTexts } from "@/i18n/answers"
+import { refusalTexts } from "@/lib/signup-refusal-answer"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { ORG_LIFECYCLE_SELECT, orgLinksOpen } from "@/lib/org-lifecycle"
@@ -17,13 +16,12 @@ import { pickShiftInfo } from "@/lib/shift-info"
 import { COMMITTED_STATUSES, lockShifts } from "@/lib/registration-capacity"
 import { findOverlap, overlapWithExisting } from "@/lib/signup-eligibility"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate, WorkloadRefusalError } from "@/lib/workload-guard"
-import { frenchWorkload, workloadRefusalBody } from "@/lib/workload-answer"
+import { workloadTexts, workloadRefusalBody } from "@/lib/workload-answer"
 import { workloadRefusalOf } from "@/lib/workload-refusal"
 import { clearShiftDeclines } from "@/lib/shift-decline-clear"
 import { answerValuesMatch, reservedAnswerConditions } from "@/lib/role-answer"
-import { formatNumericCalendarDay } from "@/lib/utils"
 
-const page = frenchAnswers("waitlistOffer")
+const page = serverTexts("waitlistOffer")
 
 /**
  * Accepts a spot offered from the waitlist. POST only (#1044): the offer email's link opens a
@@ -67,7 +65,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     })
     if (!answerValuesMatch(condition, answer?.values)) {
       const question = await prisma.eventQuestion.findFirst({ where: { id: condition.questionId, eventId: reg.eventId }, select: { label: true } })
-      return NextResponse.json({ error: frenchRefusal({ code: "conditions", conditions: [{ question: question?.label ?? condition.questionId, answers: condition.answers }] }) }, { status: 403 })
+      return NextResponse.json({ error: refusalTexts({ code: "conditions", conditions: [{ question: question?.label ?? condition.questionId, answers: condition.answers }] }) }, { status: 403 })
     }
   }
 
@@ -120,7 +118,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
       const shiftWords = {
         label: reg.shift.label,
         roleName: reg.shift.roleName,
-        date: formatNumericCalendarDay(reg.shift.date),
+        ...spoken({ date: ["numericDay", reg.shift.date] }),
         startTime: reg.shift.startTime,
         endTime: reg.shift.endTime,
       }
@@ -148,7 +146,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
           shifts: [{ ...shiftWords, ...pickShiftInfo(reg.shift, reg.event) }],
           editToken: token,
           orgSlug: reg.event.organization.slug,
-          cancelNotice: cancelPolicySentence(frenchCancelDeadline, reg.event, reg.event.organization.name),
+          ...spoken({ cancelNotice: ["cancelPolicy", cancelSetting(reg.event), reg.event.organization.name] }),
         },
       }], tx)
     })
@@ -157,7 +155,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ token:
     // or is declined; nothing changed.
     if (e instanceof WaitlistOverlapError) return NextResponse.json(overlapWithExisting(e.label).body, { status: 409 })
     if (e instanceof WorkloadRefusalError) {
-      return NextResponse.json({ ...workloadRefusalBody(e.verdict, frenchWorkload("refusal.offer")), refusal: workloadRefusalOf(e.verdict) }, { status: 409 })
+      return NextResponse.json({ ...workloadRefusalBody(e.verdict, workloadTexts("refusal.offer")), refusal: workloadRefusalOf(e.verdict) }, { status: 409 })
     }
     throw e
   }

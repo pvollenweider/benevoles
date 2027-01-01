@@ -1,0 +1,72 @@
+{
+  "states": {
+    "full": "Available for the whole shift",
+    "partial": "Available for part of the shift",
+    "unknown": "No answer for these hours",
+    "outside": "Not available at these hours",
+    "absent": "Declared away that day"
+  },
+  "groups": {
+    "full": "Available for the whole shift",
+    "partial": "Available for part of the shift",
+    "unknown": "No answer for these hours",
+    "outside": "Not available at these hours",
+    "absent": "Declared away that day"
+  },
+  "detail": {
+    "free": "free {duration} out of {total}",
+    "outside": "not available {duration}",
+    "unknown": "no answer {duration}",
+    "ranges": "Times given: {ranges}",
+    "range": "from {start} to {end}",
+    "rangeNextDay": "from {start} to {end} the next day"
+  },
+  "absence": {
+    "day": "Declared away on {day}",
+    "span": "Declared away from {from} to {until}"
+  },
+  "ack": {
+    "add": {
+      "outside": "Add anyway: I know {that} did not say they are available at these hours",
+      "absent": "Add anyway: I know {that} said they are away that day"
+    },
+    "accept": {
+      "outside": "Accept anyway: I know {that} did not say they are available at these hours",
+      "absent": "Accept anyway: I know {that} said they are away that day"
+    },
+    "restore": {
+      "outside": "Restore anyway: I know {that} did not say they are available at these hours",
+      "absent": "Restore anyway: I know {that} said they are away that day"
+    },
+    "approve": {
+      "outside": "Approve anyway: I know {that} did not say they are available at these hours",
+      "absent": "Approve anyway: I know {that} said they are away that day"
+    },
+    "keep": {
+      "outside": "Keep this draft: I know {that} did not say they are available at these hours",
+      "absent": "Keep this draft: I know {that} said they are away that day"
+    }
+  },
+  "spread": "In each group: first the people who can be added, then those who have the fewest hours already planned on the event, then by name. These hours only count this event.",
+  "committed": {
+    "list": "Already planned on the event: {list}",
+    "none": "No shift on the event for now",
+    "confirmed": "{minutes, plural, =60 {{duration} confirmed} other {{duration} confirmed}}",
+    "pending": "{duration} waiting for approval",
+    "draft": "{minutes, plural, =60 {{committed}; {duration} in draft, not published yet} other {{committed}; {duration} in draft, not published yet}}"
+  },
+  "sameName": {
+    "noEmail": "no email",
+    "record": "{hint}, record {number} of {total}"
+  },
+  "asked": {
+    "outside": "Availability given: {outside}. A confirmation is asked for.",
+    "absent": "Declared away that day: {absent}. A confirmation is asked for.",
+    "both": "Availability given: {outside}. Declared away that day: {absent}. A confirmation is asked for."
+  },
+  "review": {
+    "merge": "To review: two merged records had answered differently.",
+    "published": "To review: availability changed after the assignments were published.",
+    "other": "To review."
+  }
+}

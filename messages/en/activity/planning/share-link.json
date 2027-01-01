@@ -1,0 +1,9 @@
+{
+  "shift": {
+    "open": "Share this session<span> for {name}</span>",
+    "title": "Share this session",
+    "hint": "To paste in a group chat or on your association's page: whoever opens it sees this session and signs up directly.",
+    "qr": "QR code PNG<span> for this session, file to download</span>",
+    "acceptHint": "Only for this session, as long as there is a place left and it has not started."
+  }
+}

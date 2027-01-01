@@ -20,10 +20,11 @@ export const authConfig: NextAuthConfig = {
   callbacks: {
     jwt({ token, user }) {
       if (user) {
-        const u = user as { role?: string; organizationId?: string | null; sessionVersion?: number }
+        const u = user as { role?: string; organizationId?: string | null; sessionVersion?: number; language?: string | null }
         token.role = u.role
         token.organizationId = u.organizationId ?? null
         token.sessionVersion = u.sessionVersion ?? 0
+        token.language = u.language ?? null
         Object.assign(token, newSessionClaims())
         // A password sign-in starts without a second factor (pentest F6).
         signInClaims(token, Date.now())
@@ -39,7 +40,9 @@ export const authConfig: NextAuthConfig = {
           id?: string
           role?: string
           organizationId?: string | null
+          language?: string | null
         }
+        u.language = token.language ?? null
         // NextAuth's own default session callback would set this from token.sub, but a custom
         // callback replaces rather than extends it — so it has to be copied explicitly, or
         // session.user.id stays undefined. Caught by event-log's adminActor(): every logged

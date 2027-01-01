@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
@@ -11,7 +11,7 @@ import { BULK_DEACTIVATE_MAX } from "@/lib/member-bulk-deactivation"
 import { runBulkMemberDeactivation } from "@/lib/member-deactivation-transaction"
 import { rateLimit } from "@/lib/rate-limit"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * Bulk deactivation of members (#1307), same level as the single-member deactivation
@@ -25,7 +25,7 @@ const say = frenchAnswers("memberAnswers")
  * record actually deactivated, exactly like the single action.
  */
 
-const MAX_MESSAGE = say("bulk.max", { max: BULK_DEACTIVATE_MAX })
+const MAX_MESSAGE = () => say("bulk.max", { max: BULK_DEACTIVATE_MAX })
 
 const schema = z.object({
   ids: z.array(z.string().trim().min(1)).min(1),
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
 
   // Duplicates count once, and the ceiling applies to what will actually be processed.
   const ids = [...new Set(parsed.data.ids)]
-  if (ids.length > BULK_DEACTIVATE_MAX) return NextResponse.json({ error: MAX_MESSAGE }, { status: 400 })
+  if (ids.length > BULK_DEACTIVATE_MAX) return NextResponse.json({ error: MAX_MESSAGE() }, { status: 400 })
 
   // Like the bulk deletion: a script repeating the call stays bounded, the list itself splits a
   // bigger selection into several requests.

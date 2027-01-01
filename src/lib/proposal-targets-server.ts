@@ -3,7 +3,7 @@
 
 import type { OrgScopedPrisma } from "./prisma-org"
 import type { Tx } from "./registration-capacity"
-import { frenchProposals } from "./proposal-answer"
+import { proposalsTexts } from "./proposal-answer"
 
 /**
  * The organiser's hour targets per person and event (#1172, EventVolunteerTarget), server only: what
@@ -30,15 +30,15 @@ export type SaveTargetsResult = { ok: true; saved: number; removed: number } | {
 
 export async function saveTargets(db: OrgScopedPrisma, input: { eventId: string; organizationId: string; changes: TargetChange[]; actorId: string | null }): Promise<SaveTargetsResult> {
   const ids = input.changes.map((c) => c.volunteerId)
-  if (new Set(ids).size !== ids.length) return { ok: false, status: 400, error: frenchProposals("targets.twice") }
+  if (new Set(ids).size !== ids.length) return { ok: false, status: 400, error: proposalsTexts("targets.twice") }
   if (input.changes.some((c) => c.targetMinutes != null && (!Number.isInteger(c.targetMinutes) || c.targetMinutes < 0 || c.targetMinutes > MAX_TARGET_MINUTES))) {
-    return { ok: false, status: 400, error: frenchProposals("targets.minutes") }
+    return { ok: false, status: 400, error: proposalsTexts("targets.minutes") }
   }
   try {
     return await saveInTransaction(db, input, ids)
   } catch (e) {
     // Two first saves for the same person at once: the second meets the unique key.
-    if ((e as { code?: string }).code === "P2002") return { ok: false, status: 409, error: frenchProposals("targets.changed") }
+    if ((e as { code?: string }).code === "P2002") return { ok: false, status: 409, error: proposalsTexts("targets.changed") }
     throw e
   }
 }
@@ -47,13 +47,13 @@ async function saveInTransaction(db: OrgScopedPrisma, input: { eventId: string; 
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const event = await tx.event.findFirst({ where: { id: input.eventId }, select: { id: true } })
-    if (!event) return { ok: false as const, status: 404 as const, error: frenchProposals("eventNotFound") }
+    if (!event) return { ok: false as const, status: 404 as const, error: proposalsTexts("eventNotFound") }
     const members = await tx.volunteer.findMany({ where: { id: { in: ids }, organizationId: input.organizationId, active: true, erasedAt: null, mergedIntoId: null }, select: { id: true } })
-    if (members.length !== ids.length) return { ok: false as const, status: 404 as const, error: frenchProposals("targets.memberGone") }
+    if (members.length !== ids.length) return { ok: false as const, status: 404 as const, error: proposalsTexts("targets.memberGone") }
     const rows = await tx.eventVolunteerTarget.findMany({ where: { eventId: input.eventId, volunteerId: { in: ids } }, select: { id: true, volunteerId: true, revision: true } })
     const rowOf = new Map(rows.map((r) => [r.volunteerId, r]))
     if (input.changes.some((c) => c.revision != null && (rowOf.get(c.volunteerId)?.revision ?? 0) !== c.revision)) {
-      return { ok: false as const, status: 409 as const, error: frenchProposals("targets.changed") }
+      return { ok: false as const, status: 409 as const, error: proposalsTexts("targets.changed") }
     }
     let saved = 0, removed = 0
     for (const c of [...input.changes].sort((a, b) => (a.volunteerId < b.volunteerId ? -1 : 1))) {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useLocale, useMessages, useTranslations } from "next-intl"
 import { frenchLang } from "@/i18n/locales"
@@ -32,7 +33,7 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
   const ownLang = frenchLang(useLocale())
   const brief = missionBrief(shift, event, texts)
   // Shift dates are calendar days at midnight UTC: read them in UTC, whatever the visitor's zone.
-  const date = dateText(new Date(shift.date), "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  const date = dateText(new Date(shift.date), currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
   return (
     <section id={MISSION_BRIEF_ID} aria-labelledby="mission-brief-title" className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
       <div>
@@ -96,7 +97,7 @@ export default function MissionBriefCard({ shift, event, eventTitle, contactEmai
       )}
       {contactEmail && (
         <p className="text-sm">
-          <a href={orgContactHref(contactEmail, eventTitle)} className={linkCls}>{t("contact", { team })}</a>
+          <a href={orgContactHref(contactEmail, t("mailSubject", { event: eventTitle }))} className={linkCls}>{t("contact", { team })}</a>
         </p>
       )}
     </section>

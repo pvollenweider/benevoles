@@ -1,0 +1,71 @@
+{
+  "title": "Dashboard",
+  "stats": {
+    "events": "Events",
+    "eventsDetail": "{published} {published, plural, one {published} other {published}} · {upcoming} upcoming",
+    "registered": "Volunteers signed up",
+    "registeredDetail": "{count} {count, plural, one {different volunteer} other {different volunteers}}",
+    "fill": "Places filled",
+    "fillDetail": "{registered}/{capacity} places",
+    "members": "Members",
+    "membersDetail": "{count} with an email"
+  },
+  "fill": {
+    "title": "Places filled by event",
+    "count": "{registered}/{capacity} signed up"
+  },
+  "members": {
+    "title": "Members",
+    "total": "Total",
+    "withEmail": "With an email",
+    "withoutEmail": "Without an email (cannot receive invitations)"
+  },
+  "attention": {
+    "title": "What needs your attention",
+    "none": "Nothing needs your attention right now.",
+    "severity": {
+      "high": "Urgent",
+      "medium": "To watch",
+      "low": "Info"
+    }
+  },
+  "onboarding": {
+    "title": "First steps",
+    "progress": "{done} {done, plural, one {step} other {steps}} out of {total} {done, plural, one {done} other {done}}. The optional steps can wait.",
+    "newTab": "(opens in a new tab)",
+    "next": "next step",
+    "toDo": "to do",
+    "hideFailed": "Could not hide the list. Try again.",
+    "hideOffline": "Could not hide the list. Check your connection and try again.",
+    "hiding": "Hiding…",
+    "hide": "Hide these steps",
+    "done": "done",
+    "optional": "optional",
+    "steps": {
+      "organization": {
+        "label": "Personalise the public page and the agreement",
+        "hint": "The title volunteers see, and the text of the agreement they accept when they sign up. Default texts are ready to use."
+      },
+      "timeZone": {
+        "label": "Check the time zone",
+        "hint": "Europe/Zurich by default. Change it only if your events take place elsewhere."
+      },
+      "event": {
+        "label": "Create your first event",
+        "hint": "Title, dates, place and confirmation message. It stays a draft, hidden from the public."
+      },
+      "shifts": {
+        "label": "Set up the roles and shifts",
+        "hint": "Each shift has a role, hours and a number of places."
+      },
+      "publish": {
+        "label": "Publish the event",
+        "hint": "From the event page, “Publish” button: volunteers can then sign up."
+      },
+      "testSignup": {
+        "label": "Make a test sign-up",
+        "hint": "Sign up as a volunteer would, to check the steps and the email you receive. You can cancel it afterwards."
+      }
+    }
+  }
+}

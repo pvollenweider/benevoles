@@ -13,5 +13,15 @@
     "saving": "Enregistrement…",
     "change": "Changer le mot de passe",
     "changed": "Mot de passe modifié."
+  },
+  "language": {
+    "title": "Langue",
+    "label": "Langue de l'espace d'organisation et de vos emails",
+    "auto": "Automatique (langue du navigateur)",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Langue enregistrée.",
+    "failed": "La langue n'a pas pu être enregistrée. Réessayez.",
+    "offline": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez."
   }
 }

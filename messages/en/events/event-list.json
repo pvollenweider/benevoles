@@ -1,0 +1,54 @@
+{
+  "row": {
+    "unlisted": "unlisted",
+    "shifts": "{count} {count, plural, one {shift} other {shifts}}",
+    "registered": "{totalRegistered}/{totalCapacity} signed up",
+    "missing": "{count} {count, plural, one {missing} other {missing}}",
+    "duplicate": "Duplicate<span> {title}</span>",
+    "manage": "Manage →"
+  },
+  "deleted": "Event deleted.",
+  "title": "Events",
+  "create": "+ New event",
+  "proposals": {
+    "rejected": "Proposed event rejected. No event was created.",
+    "title": "Events proposed by an assistant",
+    "intro": "None has been created yet: read each proposal through. Once applied, it creates the event as a draft.",
+    "by": "Proposed by {clientName}, on {moment}",
+    "expires": "Deleted on {expires} if it is not applied.",
+    "review": "Review the proposed event<span>: {summary} Proposed by {clientName} on {moment}</span>"
+  },
+  "empty": {
+    "title": "No event for now",
+    "text": "Create your first event to start managing shifts and volunteers.",
+    "create": "Create an event"
+  },
+  "yours": "Your events",
+  "toArchive": {
+    "title": "Finished events to archive",
+    "info": "Info",
+    "count": "{count, plural, one {# event} other {# events}}",
+    "why": "Over for more than {days} days and still published."
+  },
+  "archive": {
+    "failed": "Could not archive: {titles}. Try again.",
+    "open": "Archive them…<span>: {count, plural, one {# finished event} other {# finished events}}</span>",
+    "question": "Archive these finished events?",
+    "what": "The public will no longer see them. You can still look at the sign-ups, and unarchive them whenever you want.",
+    "events": "Events to archive",
+    "ended": "· ended on {day} ({days} days ago)",
+    "archiving": "Archiving…",
+    "none": "No event ticked",
+    "archive": "Archive {count} {count, plural, one {event} other {events}}",
+    "cancel": "Cancel",
+    "done": "{count} {count, plural, one {event archived} other {events archived}}.",
+    "partly": "{count} {count, plural, one {event archived} other {events archived}}. Failed: {titles}."
+  },
+  "unarchive": {
+    "done": "Event unarchived, a draft again: {eventTitle}.",
+    "failed": "The event could not be unarchived. Try again.",
+    "busy": "Unarchiving…",
+    "unarchive": "Unarchive"
+  },
+  "archived": "Archived events ({count})"
+}

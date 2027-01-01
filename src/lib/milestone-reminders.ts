@@ -11,7 +11,7 @@
  * Not for an archived event, a done milestone, or an owner whose account is deactivated. The
  * outbox delivers it (the cron calls deliverOutbox right after), so a failed send is retried.
  */
-import { dateText } from "@/lib/dates"
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { prisma } from "./prisma"
 import { enqueueNotifications } from "./notifications/outbox"
 import { orgTimeZone } from "./time-zone"
@@ -65,7 +65,7 @@ export async function sendMilestoneOwnerReminders(now: Date = new Date()): Promi
           eventTitle: m.event.title,
           milestoneTitle: m.title,
           // The due day as picked: stored at midnight UTC.
-          dueDateLabel: dateText(m.dueDate, "fr", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
+          ...spoken({ dueDateLabel: ["day", m.dueDate] }),
           daysLeft: daysUntilDue(m.dueDate, now, timeZone),
         },
       }], tx, { organizationId: m.event.organizationId })

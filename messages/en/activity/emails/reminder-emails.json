@@ -1,0 +1,31 @@
+{
+  "yourShift": "Your session:",
+  "mission": "Activity: <strong>{role}</strong>",
+  "cancelOne": "Cancel a session if I can't come any more",
+  "preheaderMany": "{count} sessions on {date}",
+  "soon": {
+    "shifts": "Your sessions on <strong>{date}</strong>:",
+    "bye": "See you very soon!"
+  },
+  "tomorrow": {
+    "textMany": "It's tomorrow! Your sessions on {date} for {eventTitle}:",
+    "htmlMany": "<strong>{eventTitle}</strong> tomorrow: your sessions on <strong>{date}</strong>:",
+    "preheader": "See you tomorrow at {time} — {role}",
+    "preheaderAt": "See you tomorrow at {time} · {place} — {role}",
+    "preheaderMany": "{count} sessions tomorrow"
+  },
+  "today": {
+    "textMany": "It's today! See you {hours, plural, =0 {very soon} other {in #h}} for the first of your {count} sessions at {eventTitle}:",
+    "htmlMany": "See you <strong>{hours, plural, =0 {very soon} other {in #h}}</strong> for the first of your <strong>{count} sessions</strong> at <strong>{eventTitle}</strong>:",
+    "preheaderMany": "{count} sessions today, see you {hours, plural, =0 {very soon} other {in #h}}"
+  },
+  "rule": {
+    "text": "A quick reminder about your {eventTitle} session:",
+    "html": "A quick reminder about your <strong>{eventTitle}</strong> session.",
+    "many": "A quick reminder about your sessions on <strong>{date}</strong> at <strong>{eventTitle}</strong>:"
+  },
+  "manual": {
+    "shifts": "Your sessions for <strong>{eventTitle}</strong>:",
+    "bye": "See you very soon!"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "edit": {
+    "failed": "The changes could not be saved.",
+    "title": "Edit the member",
+    "tagsHint": "volunteer, bar",
+    "save": "Save"
+  },
+  "required": "* required field",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "email": "Email",
+  "phone": "Phone",
+  "tags": "Tags (separated by commas)",
+  "notes": "Notes",
+  "active": "Active member",
+  "add": {
+    "failed": "The member could not be created.",
+    "title": "New member",
+    "tagsHint": "year 6 parent, bar",
+    "create": "Create"
+  },
+  "cancel": "Cancel",
+  "saving": "Saving…",
+  "linksRenewed": "When you save, this member's personal links (including the calendar subscription) will be renewed: those already sent to the old address will stop working, and the new ones will be sent to this address for their upcoming events.",
+  "problems": {
+    "firstName": "Enter the first name.",
+    "lastName": "Enter the last name.",
+    "email": "Enter a full email address, or leave the field empty.",
+    "emailRemoved": "Could not save: the email address cannot be left empty."
+  },
+  "availability": {
+    "usually": "Usually available",
+    "optional": "(optional)",
+    "except": "Except / good to know",
+    "exceptHint": "A short sentence, for example “not on Sundays”. {count}/{max} characters."
+  },
+  "tagsAccess": "They give access to reserved roles: a role reserved for “security” can only be taken with the invitation link of a member who has that tag.",
+  "emailKept": "You can correct this email address, but not delete it here. Enter an address to save."
+}

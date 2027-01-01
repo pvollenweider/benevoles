@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { inLanguage } from "@/i18n/language-scope"
+import { previewLanguage } from "@/lib/recipient-language"
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { notFoundResponse, tooManyRequestsResponse, validationError } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
@@ -12,7 +15,7 @@ import { deliverAfterResponse, enqueueBatch } from "@/lib/notifications/outbox"
 import { render } from "@/lib/notifications/templates"
 import type { ReplacementCallEmailData } from "@/lib/notifications/templates/replacement-call"
 import type { NotificationPayload } from "@/lib/notifications/types"
-import { frenchFinder } from "@/lib/open-shifts-answer"
+import { finderTexts } from "@/lib/open-shifts-answer"
 import { OPEN_SHIFTS_NOTE_MAX, shiftDay, shiftHours, shiftName } from "@/lib/open-shifts"
 import { loadOpenShiftsContext } from "@/lib/open-shifts-data"
 import { rateLimit } from "@/lib/rate-limit"
@@ -25,8 +28,8 @@ import { hashToken } from "@/lib/token-hash"
 import { apexBaseUrl } from "@/lib/urls"
 import { generateToken } from "@/lib/utils"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("messageAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("messageAnswers")
 
 const bodySchema = z.object({
   shiftId: z.string().min(1),
@@ -89,7 +92,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
 
   if (dryRun) {
-    const preview = render(payloadFor(recipients[0], "apercu", "preview"))
+    const email = payloadFor(recipients[0], "apercu", "preview")
+    const preview = render({ ...email, locale: await previewLanguage(email) })
     return NextResponse.json({ recipients: recipients.length, previewName: recipients[0].firstName, preview: { subject: preview.subject, html: preview.html } })
   }
 
@@ -98,8 +102,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!rl.ok) return tooManyRequestsResponse(say("tooManySent"))
 
   const batchId = crypto.randomUUID()
-  const name = `${shiftName(shift)}, ${shiftDay(shift.date, "short")}, ${shiftHours(frenchFinder, shift)}`
-  const audienceLabel = say("call.audience", { name })
+  // Kept in the history and in the event's log: always in French.
+  const stored = inLanguage(DEFAULT_LOCALE, () => {
+    const name = `${shiftName(shift)}, ${shiftDay(shift.date, "short")}, ${shiftHours(finderTexts, shift)}`
+    return {
+      subject: REPLACEMENT_CALL_SUBJECT(),
+      message: note ? say("call.offeredWithNote", { note, shift: name }) : say("call.offered", { shift: name }),
+      audienceLabel: say("call.audience", { name }),
+    }
+  })
   const sent = await db.$transaction(async (tx) => {
     // The agreements as they are now, held until the links hang on them: one taken back meanwhile gets nothing.
     const agreed = await tx.$queryRaw<{ id: string; volunteerId: string }[]>`SELECT "id", "volunteerId" FROM "ReplacementPoolMember" WHERE "eventId" = ${id} AND "volunteerId" = ANY(${recipients.map((m) => m.id)}) ORDER BY "id" FOR SHARE`
@@ -113,9 +124,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         eventId: id,
         authorId: guard.session.user?.id ?? null,
         authorName: guard.session.user?.name || guard.session.user?.email || "Organisateur",
-        subject: REPLACEMENT_CALL_SUBJECT,
-        message: note ? say("call.offeredWithNote", { note, shift: name }) : say("call.offered", { shift: name }),
-        audienceLabel,
+        ...stored,
         recipientCount: targets.length,
       },
       select: { id: true },
@@ -133,9 +142,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     entityType: "Event",
     entityId: id,
     changes: {
-      audience: { from: null, to: audienceLabel },
+      audience: { from: null, to: stored.audienceLabel },
       recipients: { from: null, to: sent.count },
-      subject: { from: null, to: REPLACEMENT_CALL_SUBJECT },
+      subject: { from: null, to: stored.subject },
     },
   })
   return NextResponse.json({ sent: sent.count })

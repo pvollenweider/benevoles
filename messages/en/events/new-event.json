@@ -1,0 +1,50 @@
+{
+  "title": "New event",
+  "error": "The event could not be created.",
+  "start": {
+    "title": "What are you preparing?",
+    "one_off": {
+      "name": "One-off event",
+      "description": "A party, a festival, a race: one day or a few.",
+      "announced": "One-off event templates shown, blank page selected."
+    },
+    "regular": {
+      "name": "Regular openings",
+      "description": "A community shop, a helpdesk, a repair café: a season or all year round.",
+      "announced": "Regular opening templates and suggested setting shown, blank page selected."
+    }
+  },
+  "template": {
+    "title": "How do you want to start?",
+    "intro": "A template creates a draft that is already filled in (roles, shifts, times), which you then adjust.",
+    "blank": {
+      "name": "Blank page",
+      "description": "You create the event, then its shifts, yourself."
+    },
+    "selected": "Template {name} selected."
+  },
+  "regular": {
+    "title": "Suggested setting for regular openings",
+    "intro": "Already ticked, to keep or change. You will find it again in the event's settings."
+  },
+  "draft": {
+    "title": "Title",
+    "firstDay": "First day",
+    "date": "Date",
+    "required": "(required)",
+    "days": "{days} days from this date.",
+    "oneDay": "One day only.",
+    "created": "What will be created",
+    "role": "<span>{role}</span>: {shifts} {shifts, plural, one {shift} other {shifts}}, {places} {places, plural, one {place} other {places}}",
+    "recurring": "Repeating shifts: each date is created, without the public holidays of the organisation's country. You can change or stop them from a date.",
+    "note": "Draft, not published. Each shift can then be changed or deleted; the times and numbers are starting points.",
+    "creating": "Creating…",
+    "createWithShifts": "Create the draft ({count} {count, plural, one {shift} other {shifts}})",
+    "create": "Create the draft",
+    "year": "One year from this date; the period can then be changed with the event.",
+    "weeks": "{count} weeks from this date; the period can then be changed with the event.",
+    "firstDayMissing": "Required field missing: first day.",
+    "dateMissing": "Required field missing: date.",
+    "rhythm": "{role}: {days}, from {start} to {end}, {count, plural, one {{count} person} other {{count} people}}"
+  }
+}

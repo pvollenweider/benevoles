@@ -1,0 +1,25 @@
+{
+  "actors": {
+    "admin": "Admin (deleted account)",
+    "volunteer": "Volunteer (deleted account)",
+    "system": "System"
+  },
+  "orgActors": {
+    "admin": "Admin (deleted account)",
+    "system": "System",
+    "volunteer": "A member"
+  },
+  "entities": {
+    "Shift": "Shift",
+    "Registration": "Sign-up",
+    "Event": "Event",
+    "MemberInvite": "Invitation",
+    "EventPage": "Page",
+    "SectorLeader": "Sector leader",
+    "EventMilestone": "Milestone"
+  },
+  "unnamed": "{entity} ({id}…)",
+  "registration": "Sign-up — {shift}",
+  "event": "The event",
+  "story": "{actor} · {moment} ({count} steps)"
+}

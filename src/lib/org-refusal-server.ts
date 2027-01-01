@@ -9,13 +9,13 @@
  * Runs inside the caller's transaction. Server only (takes a Prisma transaction client).
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { Prisma } from "@/generated/prisma/client"
 import { decideReview } from "@/lib/org-review"
 import { logOperator, organizationTarget } from "@/lib/operator-log"
 import type { OperatorLogInput } from "@/lib/operator-log"
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 export type RefuseOrganizationInput = {
   organizationId: string

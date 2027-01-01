@@ -1,0 +1,19 @@
+{
+  "pageTitle": "Search “{query}”",
+  "title": "Search",
+  "first": "first {count}",
+  "limit": "Only the first {limit} results are shown: make your search more precise to find the others.",
+  "form": {
+    "label": "Search in the organisation",
+    "field": "Name, email, phone, event or role",
+    "submit": "Search"
+  },
+  "intro": "Find a volunteer, their sign-ups, an event or a role. Tip: from any admin page, <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> on a Mac) puts the cursor in the search field.",
+  "none": "No results for “{query}”. Check the spelling, accents included (“Zoe” does not find “Zoé”), or try a single word.",
+  "total": "{count, plural, one {{count} result} other {{count} results}} for “{query}”",
+  "volunteers": "Volunteers",
+  "inactive": "(inactive)",
+  "registrations": "Sign-ups",
+  "events": "Events",
+  "shifts": "Shifts"
+}

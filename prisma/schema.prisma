@@ -44,6 +44,9 @@ model Organization {
   // The kind a NEW event of this organisation starts with (Event.kind, #2049): « benevolat » or
   // « activite ». Existing events keep their own value.
   eventKindDefault           String    @default("benevolat")
+  // The languages its pages and emails offer besides French (#1981, beta capability « languages »,
+  // src/i18n/locales.ts OFFERED_LANGUAGES). Empty = French only, the default.
+  languages                  String[]  @default([])
   publicTitle                String? // headline of the public events page; null = "Bénévoles"
   // IANA time zone of the organization's events (#344): shift times are local wall-clock times in
   // this zone (reminders, emails, event log, PDF export). null = deployment default (APP_TIME_ZONE).
@@ -1307,6 +1310,9 @@ model Volunteer {
   // automatically, and not asked on the public form.
   availabilityPeriods String[]  @default([])
   availabilityNote    String?
+  // The language this person signed up in (#1981): their emails are written in it while the
+  // association offers it. Null = French.
+  language            String?
   // Member merge (#600): set once this record was absorbed into another one, confirmed by an
   // organizer as the same person. `mergedIntoId` is the mapping old ids resolve through
   // (event-log-read.ts, member-activity-data.ts); `mergedAt` drives the tombstone's own retention
@@ -1985,6 +1991,8 @@ model AdminUser {
   // in (this is how the super admin reaches the beta-tester pool); an admin can unsubscribe via
   // a signed link in the email itself, no login required.
   receiveProductUpdates         Boolean   @default(true)
+  // The language chosen in the account menu (#1981), for the screens on a new device. Null = the browser's.
+  language                      String?
   productUpdatesUnsubscribedAt  DateTime?
   // Release banner (#612): the version this super admin dismissed. A newer version makes the
   // banner reappear even though this field is unchanged — the comparison, not a reset, does it.

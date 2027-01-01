@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useState, useId, useRef, useEffect } from "react"
 import { removeLeaderRecap } from "@/lib/action-recap"
@@ -422,7 +423,7 @@ export default function SectorLeadersManager({
               </h2>
               {inactive && <DeletedPosteHint id={hintId} />}
               <ul className="space-y-2" role="list">
-                {roleLeaders.map((leader) => leaderItem(leader, `de ${role}`, inactive ? hintId : undefined))}
+                {roleLeaders.map((leader) => leaderItem(leader, isFrench() ? `de ${role}` : `of ${role}`, inactive ? hintId : undefined))}
               </ul>
             </section>
             )

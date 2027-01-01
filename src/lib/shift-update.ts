@@ -8,9 +8,10 @@
  * its transaction and delivers after the commit. Logging stays with the caller.
  */
 
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { clockSchema } from "@/lib/shift-time-schema"
 import { civilDateSchema } from "@/lib/civil-date-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { z } from "zod"
 import { placeChoiceProblem } from "@/lib/places"
 import { isDayInPeriod } from "@/lib/civil-date"
@@ -30,19 +31,18 @@ import { endSwapsIn } from "@/lib/shift-swap-server"
 import { shiftMateriallyChanged } from "@/lib/shift-swaps"
 import { checkScheduleEdit, ScheduleEditRefusalError } from "@/lib/workload-guard"
 import type { WriteProblem } from "@/lib/shift-create"
-import { formatCalendarDay } from "./utils"
-import { frenchShiftProblem } from "./shift-problem-answer"
-import { frenchPlaces } from "./places-answer"
+import { shiftProblemTexts } from "./shift-problem-answer"
+import { placesTexts } from "./places-answer"
 
-const say = frenchAnswers("planningAnswers")
-const common = frenchAnswers("commonAnswers")
+const say = serverTexts("planningAnswers")
+const common = serverTexts("commonAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
 
 export const shiftUpdateSchema = z.object({
-  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: say("shift.roleRequired") }).optional(),
-  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: say("shift.labelRequired") }).optional(),
+  roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { error: () => say("shift.roleRequired") }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { error: () => say("shift.labelRequired") }).optional(),
   description: cappedText(SHIFT_DESCRIPTION_MAX, "shiftDescription").optional().nullable(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),
@@ -69,7 +69,7 @@ export const shiftUpdateSchema = z.object({
   // Caller can opt out of notifying volunteers (default true): of new hours, and of a cancellation
   // (AUTHZ-15, « Ne pas prévenir les inscrits »).
   notifyVolunteers: z.boolean().optional(),
-}).refine((d) => !(d.startTime && d.endTime) || d.startTime !== d.endTime, { message: say("shift.sameTime"), path: ["endTime"] }).refine(isCoordinatePair, { message: common("coordinatePair"), path: ["longitude"] })
+}).refine((d) => !(d.startTime && d.endTime) || d.startTime !== d.endTime, { error: () => say("shift.sameTime"), path: ["endTime"] }).refine(isCoordinatePair, { error: () => common("coordinatePair"), path: ["longitude"] })
 
 export type ShiftUpdateInput = Omit<z.infer<typeof shiftUpdateSchema>, "notifyVolunteers">
 
@@ -104,16 +104,12 @@ export async function shiftUpdateProblem(db: Db, before: ShiftBeforeUpdate, patc
   // The minimum and the places as they will be (#949): lowering the places under the minimum is
   // refused until the minimum is lowered too.
   const minProblem = minVolunteersProblem(patch.minVolunteers !== undefined ? patch.minVolunteers : before.minVolunteers, patch.capacity ?? before.capacity)
-  if (minProblem) return { ok: false, status: 400, error: frenchShiftProblem(minProblem) }
+  if (minProblem) return { ok: false, status: 400, error: shiftProblemTexts(minProblem) }
   if (patch.placeId !== undefined && patch.placeId !== before.placeId) {
     const placeProblem = placeChoiceProblem(await db.eventPlace.findMany({ where: { eventId: before.eventId }, select: { id: true, name: true, archivedAt: true } }), patch.placeId, before.placeId)
-    if (placeProblem) return { ok: false, status: 400, error: frenchPlaces(`refused.${placeProblem}`), field: "placeId" }
+    if (placeProblem) return { ok: false, status: 400, error: placesTexts(`refused.${placeProblem}`), field: "placeId" }
   }
   return null
-}
-
-function fmtDate(d: Date) {
-  return formatCalendarDay(d)
 }
 
 export const SHIFT_LOGGED_FIELDS = ["roleName", "label", "date", "startTime", "endTime", "capacity", "minVolunteers", "status", "waitlistEnabled", "requiresApproval", "minAge", "mealOnTheGo", "placeId"] as const
@@ -185,8 +181,7 @@ export async function updateShiftInTx(tx: Db, before: ShiftBeforeUpdate, patch: 
           eventTitle: before.event.title,
           orgSlug: before.event.organization.slug,
           shiftLabel: after.label,
-          oldDate: fmtDate(before.date),
-          newDate: fmtDate(after.date),
+          ...spoken({ oldDate: ["day", before.date], newDate: ["day", after.date] }),
           oldStart: before.startTime,
           newStart: after.startTime,
           oldEnd: before.endTime,

@@ -1,0 +1,12 @@
+{
+  "intro": {
+    "nothing": "None of the questions apply to your current sessions."
+  },
+  "closed": {
+    "started": "You can no longer change your answers online: your activity has started."
+  },
+  "kept": {
+    "title": "Answers kept for your previous activities ({count})",
+    "note": "These questions no longer apply to your current sessions. Your answers are kept, and you can change them again if you take another session of these activities."
+  }
+}

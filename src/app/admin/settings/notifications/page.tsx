@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { getTranslations } from "next-intl/server"
@@ -56,11 +57,11 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     prisma.organization.findUnique({ where: { id: ctx.organizationId }, select: { timeZone: true, replyToEmail: true, notificationSettings: true } }),
   ])
   const tz = orgTimeZone(org)
-  const when = (d: Date) => dateText(d, "fr", { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+  const when = (d: Date) => dateText(d, currentLocale(), { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
   const ofBatch = batch && {
     kind: sendBatchKindLabel(await getTranslations("sendBatches"), batch.kind),
-    date: dateText(batch.createdAt, "fr", { timeZone: tz, day: "numeric", month: "long" }),
-    time: dateText(batch.createdAt, "fr", { timeZone: tz, hour: "2-digit", minute: "2-digit" }),
+    date: dateText(batch.createdAt, currentLocale(), { timeZone: tz, day: "numeric", month: "long" }),
+    time: dateText(batch.createdAt, currentLocale(), { timeZone: tz, hour: "2-digit", minute: "2-digit" }),
     event: batch.eventTitle,
   }
   const order: OutboxState[] = ["failed", "retrying", "pending", "sent"]

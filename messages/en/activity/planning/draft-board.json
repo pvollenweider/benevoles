@@ -1,0 +1,27 @@
+{
+  "intro": "Prepare the assignments person by person and day by day. A draft takes no place and sends nothing: participants see nothing before you publish. Everything is published at once, or nothing at all if one point blocks it.",
+  "forOneShift": "For one particular session: <link>Assign by availability</link>",
+  "forScope": "For many sessions at once: <link>Generate a proposal</link>",
+  "hours": {
+    "none": "No session"
+  },
+  "publish": {
+    "doneText": "{count, plural, one {{count} assignment published} other {{count} assignments published}} for {people, plural, one {{people} person} other {{people} people}}. Each person with an email address receives a single email with their sessions.",
+    "hint": "Each person with an email address receives a single email with all their sessions. Places are only taken on publication.",
+    "confirmLead": "{count, plural, one {{count} assignment} other {{count} assignments}} for {people, plural, one {{people} person} other {{people} people}}: each person with an email address receives a single email with their sessions."
+  },
+  "review": {
+    "title": "{count, plural, one {1 session to review} other {{count} sessions to review}} after a correction of availability",
+    "text": "These sessions are currently outside the corrected availability. Nobody was moved or removed."
+  },
+  "coverage": {
+    "dayNone": "All the sessions of that day are filled, drafts included.",
+    "missing": "{missing}<span>, see the sessions of {day}</span>"
+  },
+  "options": {
+    "registered": "Already signed up for this session.",
+    "drafted": "Draft already planned in this session.",
+    "loadFailed": "The sessions could not be read.",
+    "count": "{count, plural, =0 {No session} one {{count} session} other {{count} sessions}} on {day}."
+  }
+}

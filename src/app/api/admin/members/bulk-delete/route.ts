@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { tooManyRequestsResponse } from "@/lib/api-error"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { adminActor } from "@/lib/event-log"
@@ -11,7 +11,7 @@ import { BULK_DELETE_MAX } from "@/lib/member-bulk-deletion"
 import { runBulkMemberDeletion } from "@/lib/member-deletion-transaction"
 import { rateLimit } from "@/lib/rate-limit"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 /**
  * Bulk permanent deletion of member records (#1305), same level as the single-member deletion
@@ -29,7 +29,7 @@ const say = frenchAnswers("memberAnswers")
  * exactly like the single actions.
  */
 
-const MAX_MESSAGE = say("bulk.max", { max: BULK_DELETE_MAX })
+const MAX_MESSAGE = () => say("bulk.max", { max: BULK_DELETE_MAX })
 
 const schema = z.object({
   ids: z.array(z.string().trim().min(1)).min(1),
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
   // Duplicates count once, and the ceiling applies to what will actually be processed.
   const ids = [...new Set(parsed.data.ids)]
-  if (ids.length > BULK_DELETE_MAX) return NextResponse.json({ error: MAX_MESSAGE }, { status: 400 })
+  if (ids.length > BULK_DELETE_MAX) return NextResponse.json({ error: MAX_MESSAGE() }, { status: 400 })
 
   // The members list already splits its selection; this guards a script repeating the call, like
   // the other destructive admin routes do for their own quotas.

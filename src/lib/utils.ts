@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { customAlphabet } from "nanoid"
 import { toMin, toMinEnd } from "./gantt-utils"
@@ -18,7 +19,7 @@ export function generateToken(): string {
  */
 export function formatCalendarDay(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return dateText(d, "fr", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
+  return dateText(d, currentLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
 }
 
 
@@ -26,13 +27,13 @@ export function formatCalendarDay(date: Date | string): string {
 /** The same calendar day as « 14/06/2026 », read in UTC like formatCalendarDay (#1595). */
 export function formatNumericCalendarDay(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return dateText(d, "fr", { timeZone: "UTC" })
+  return dateText(d, currentLocale(), { timeZone: "UTC" })
 }
 
 /** The same calendar day as « 1er juin 2026 », read in UTC too (#1581): an event's start and end days. */
 export function formatShortDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date
-  return dateText(d, "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  return dateText(d, currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 }
 
 // Age in whole years on `referenceDate` — the shift's date for the minimum-age rule (#192): what

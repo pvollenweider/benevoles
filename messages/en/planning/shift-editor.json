@@ -1,0 +1,68 @@
+{
+  "chooseSector": " Choose this sector, or another role name.",
+  "saveFailed": "The shift could not be saved.",
+  "title": {
+    "edit": "Edit the shift",
+    "newPoste": "New role: first shift",
+    "new": "New shift"
+  },
+  "fields": {
+    "poste": "Role",
+    "posteExample": "e.g. Ticket office",
+    "sectorHint": "Sector: {name}. The sector belongs to the role: to change it, use “Move…” in “Manage sectors and roles”.",
+    "othersHint": "Sector: Other roles. The sector belongs to the role: to change it, use “Move…” in “Manage sectors and roles”.",
+    "label": "Label",
+    "labelExample": "e.g. Main entrance",
+    "date": "Date",
+    "choose": "— choose —",
+    "start": "Start",
+    "time": "HH:MM",
+    "end": "End",
+    "places": "Places",
+    "minimum": "Minimum (optional)",
+    "minimumExample": "e.g. 2",
+    "minimumHint": "Below this number of people, the shift cannot run. Empty: all the places.",
+    "description": "Description"
+  },
+  "practical": {
+    "title": "Practical information for volunteers",
+    "hint": "The place and the instructions are visible on the sign-up page. The contact person and their phone number are only sent to the people signed up: confirmation email, reminders, “My sign-ups” page.",
+    "meeting": "Meeting place",
+    "meetingExample": "e.g. Entrance B, car park side",
+    "meetingHint": "Empty: the event's place is used for the “See on the map” link.",
+    "contact": "Contact person",
+    "contactExample": "e.g. Léa (bar manager)",
+    "phone": "Contact's phone",
+    "phoneExample": "e.g. 079 000 00 00",
+    "instructions": "Practical instructions",
+    "instructionsExample": "e.g. Come 10 min early, dark clothes, vest provided on site.",
+    "characters": "{count}/{max} characters"
+  },
+  "place": {
+    "label": "Place of the shift",
+    "archived": "{name} (archived)",
+    "hint": "For the travel margin of the break and workload protection. Volunteers always read the “Meeting place” field.",
+    "create": " Create the places in “Places of the shifts”, on this page.",
+    "none": "No place (travel not checked)"
+  },
+  "notes": "Internal notes (never shown to volunteers)",
+  "age": {
+    "label": "Minimum age (optional)",
+    "example": "e.g. 18",
+    "hint": "Shown as information on the public shift; checked at sign-up (date of birth asked for if needed)."
+  },
+  "options": {
+    "waitlist": "Turn on the waiting list (if full, volunteers can join it)",
+    "onRequest": "Needs approval (each sign-up is a request to accept or refuse)",
+    "onRequestHint": "For a sensitive role (driving, till, security). A request holds its place until you decide; sign-ups already confirmed do not change.",
+    "meal": "Meal on the go possible",
+    "mealHint": "The meal can be taken during this shift. For the event's meal break, it does not count as time taken; it still counts as work."
+  },
+  "fixMinimum": "To correct: the minimum.",
+  "fixSector": "To correct: the role's sector.",
+  "saving": "Saving…",
+  "adding": "Adding…",
+  "save": "Save",
+  "add": "Add",
+  "cancel": "Cancel"
+}

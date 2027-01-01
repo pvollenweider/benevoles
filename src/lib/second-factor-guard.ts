@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { NextResponse } from "next/server"
 import type { Session } from "next-auth"
 import { auth } from "@/auth"
@@ -9,15 +9,15 @@ import { prisma } from "./prisma"
 import { requiresSecondFactor } from "./second-factor-session"
 import type { SecondFactorAccount } from "./second-factor-server"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("accountAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("accountAnswers")
 
 /** Answer of an admin API called by a session whose second factor is still to be given. */
-export const SECOND_FACTOR_REQUIRED_ERROR = say("secondFactor.required")
-export const SIGN_IN_AGAIN_ERROR = say("secondFactor.signInAgain")
+export const SECOND_FACTOR_REQUIRED_ERROR = () => say("secondFactor.required")
+export const SIGN_IN_AGAIN_ERROR = () => say("secondFactor.signInAgain")
 
 export function secondFactorRequired(): NextResponse {
-  return NextResponse.json({ error: SECOND_FACTOR_REQUIRED_ERROR, code: "SECOND_FACTOR_REQUIRED" }, { status: 401 })
+  return NextResponse.json({ error: SECOND_FACTOR_REQUIRED_ERROR(), code: "SECOND_FACTOR_REQUIRED" }, { status: 401 })
 }
 
 export type SecondFactorStep = { session: Session; account: SecondFactorAccount; loginNonce: string; authAt: number | null }
@@ -36,6 +36,6 @@ export async function requireSecondFactorStep(): Promise<SecondFactorStep | Next
   const account = await prisma.adminUser.findUnique({ where: { id }, select: { id: true, email: true, role: true, sessionVersion: true, isActive: true } })
   if (!account || !account.isActive || !requiresSecondFactor(account.role)) return NextResponse.json({ error: common("forbidden") }, { status: 403 })
   const loginNonce = session.secondFactor.loginNonce
-  if (!loginNonce) return NextResponse.json({ error: SIGN_IN_AGAIN_ERROR, code: "SIGN_IN_AGAIN" }, { status: 401 })
+  if (!loginNonce) return NextResponse.json({ error: SIGN_IN_AGAIN_ERROR(), code: "SIGN_IN_AGAIN" }, { status: 401 })
   return { session, account, loginNonce, authAt: session.secondFactor.authAt }
 }

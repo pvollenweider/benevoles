@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts } from "@/i18n/answers"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { sendNotification } from "@/lib/notifications"
 import { unsubscribeToken } from "@/lib/product-updates"
 import { z } from "zod"
 import { notFoundResponse, validationError } from "@/lib/api-error"
 
-const say = frenchAnswers("operatorAnswers")
+const say = frenchTexts("operatorAnswers")
 
 const schema = z.object({
   subject: z.string().min(1).max(150),

@@ -1,0 +1,49 @@
+{
+  "errors": {
+    "roleName": "Enter the activity."
+  },
+  "names": {
+    "roleName": "the activity"
+  },
+  "problems": {
+    "capacityMin": "Enter at least one person per session.",
+    "capacityMax": "A session cannot have more than {max} places.",
+    "minimumOnShifts": "On {count, plural, one {{count} session} other {{count} sessions}} of the activity, the minimum would be higher than the places: lower the minimum first.",
+    "slotMin": "A session lasts at least {min} minutes.",
+    "breakRange": "The break between two sessions is from 0 to {max} minutes.",
+    "slotTooLong": "The length of a session is longer than the whole time span.",
+    "seriesMax": "A series has at most {max} sessions.",
+    "periodMax": "The period is longer than {max} days: shorten it or create a second repeating session.",
+    "repeatMax": "This would create {count} sessions; the maximum is {max}. Shorten the period or space the sessions out.",
+    "noDateLeft": "No date of this repeating session from that day.",
+    "severalSlots": "The times can only be changed at once for a repeating session with a single session per day: change each session separately.",
+    "minimumOnDates": "{count, plural, one {On {count} date, the minimum number of people would be higher than {capacity, plural, one {{capacity} place} other {{capacity} places}}: lower this session's minimum first.} other {On {count} dates, the minimum number of people would be higher than {capacity, plural, one {{capacity} place} other {{capacity} places}}: lower these sessions' minimum first.}}"
+  },
+  "poste": {
+    "settings": "The settings of the activity “{poste}” apply (colour, limit, access, overlap).",
+    "isIn": {
+      "sector": "The activity “{poste}” is in the sector “{sector}”.",
+      "others": "The activity “{poste}” is in “Other activities”."
+    },
+    "use": {
+      "sector": "Use this activity in “{sector}”",
+      "others": "Use this activity in “Other activities”"
+    },
+    "conflict": {
+      "sector": "The activity “{poste}” is in the sector “{sector}”: choose this sector, or another name to create a new activity.",
+      "others": "The activity “{poste}” is in “Other activities”: choose this sector, or another name to create a new activity."
+    },
+    "follows": {
+      "sector": "The activity's sector: “{sector}”. {settings}",
+      "others": "The activity's sector: “Other activities”. {settings}"
+    },
+    "created": {
+      "sector": "The activity will be created in “{sector}” with its first session.",
+      "others": "The activity will be created in “Other activities” with its first session."
+    },
+    "createdMany": {
+      "sector": "The activity will be created in “{sector}” with its sessions.",
+      "others": "The activity will be created in “Other activities” with its sessions."
+    }
+  }
+}

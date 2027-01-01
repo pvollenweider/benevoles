@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { currentLocale, semicolon } from "@/i18n/current"
 import type { useTranslations } from "next-intl"
 import { dateText } from "@/lib/dates"
 import { fmtHour, fmtShortDate, type ShiftRef } from "./registrations-list"
@@ -13,12 +14,12 @@ type AddedShift = Pick<ShiftRef, "roleName" | "label" | "date" | "startTime" | "
  * "Convention acceptée le 5 octobre 2026 à 14h32 (version en vigueur)". Built on the server, in the
  * organization's time zone, so the hour does not depend on the viewer. An older text is told apart
  * by the start of its hash, which the charter version table resolves back to the text. */
-export function charterAcceptanceLabel(t: Texts, input: { acceptedAt: Date; hash: string | null; currentHash: string; timeZone: string }): string {
-  const { acceptedAt, hash, currentHash, timeZone } = input
-  const day = dateText(acceptedAt, "fr", { timeZone, day: "numeric", month: "long", year: "numeric" })
-  const time = fmtHour(dateText(acceptedAt, "fr", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }))
+export function charterAcceptanceLabel(t: Texts, input: { acceptedAt: Date; hash: string | null; currentHashes: readonly string[]; timeZone: string }): string {
+  const { acceptedAt, hash, currentHashes, timeZone } = input
+  const day = dateText(acceptedAt, currentLocale(), { timeZone, day: "numeric", month: "long", year: "numeric" })
+  const time = fmtHour(dateText(acceptedAt, currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }))
   if (!hash) return t("charter.plain", { day, time })
-  return hash === currentHash ? t("charter.current", { day, time }) : t("charter.previous", { day, time, hash: hash.slice(0, 8) })
+  return currentHashes.includes(hash) ? t("charter.current", { day, time }) : t("charter.previous", { day, time, hash: hash.slice(0, 8) })
 }
 
 export function cancelAnnouncement(t: Texts, done: number, failed: number): string {
@@ -45,7 +46,7 @@ const addedShift = (t: Texts, s: AddedShift) =>
 export function manualAddManyAnnouncement(t: Texts, person: string, shifts: AddedShift[], outsideVolunteering = false): string {
   const added = shifts.length === 1
     ? t("said.added", { person, shift: addedShift(t, shifts[0]) })
-    : t("said.addedMany", { person, count: shifts.length, shifts: shifts.map((s) => addedShift(t, s)).join(" ; ") })
+    : t("said.addedMany", { person, count: shifts.length, shifts: shifts.map((s) => addedShift(t, s)).join(semicolon()) })
   // Said at the end, as its own sentence (#1929): the marker applies to every shift just added.
   return outsideVolunteering ? `${added} ${t("said.outside")}` : added
 }

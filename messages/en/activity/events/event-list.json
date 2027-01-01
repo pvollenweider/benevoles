@@ -1,0 +1,8 @@
+{
+  "row": {
+    "shifts": "{count} {count, plural, one {session} other {sessions}}"
+  },
+  "empty": {
+    "text": "Create your first event to start managing sessions and participants."
+  }
+}

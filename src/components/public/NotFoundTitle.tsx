@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useEffect } from "react"
-import { NOT_FOUND_TITLE } from "@/lib/not-found-links"
+import { notFoundTitle } from "@/lib/not-found-links"
 
 /**
  * When a page calls notFound() while rendering, the server's <head> has the 404 title, but the
@@ -13,7 +13,7 @@ import { NOT_FOUND_TITLE } from "@/lib/not-found-links"
  */
 export default function NotFoundTitle() {
   useEffect(() => {
-    document.title = NOT_FOUND_TITLE
+    document.title = notFoundTitle()
   }, [])
   return null
 }

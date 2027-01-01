@@ -1,0 +1,23 @@
+{
+  "form": {
+    "startHint": "All the dates (end, sessions, shows) move by the same number of days. The original starts on {day}."
+  },
+  "choice": {
+    "shifts": {
+      "label": "The sessions",
+      "hint": "{count} {count, plural, one {session} other {sessions}}, with their activities, times, places, waiting lists and practical information. Open again, without sign-ups."
+    },
+    "leaders": {
+      "othersInactive": "{count, plural, one {1 other, of an activity or sector that is no longer active, is not copied.} other {{count} others, of activities or sectors that are no longer active, are not copied.}}",
+      "othersCancelled": "{count, plural, one {1 other, of an activity whose sessions are all cancelled, is not copied.} other {{count} others, of activities whose sessions are all cancelled, are not copied.}}",
+      "noneInactive": "{count, plural, one {No leader copied: 1 leader, of an activity or sector that is no longer active, is not copied.} other {No leader copied: {count} leaders, of activities or sectors that are no longer active, are not copied.}}",
+      "noneCancelled": "{count, plural, one {No leader copied: 1 leader, of an activity whose sessions are all cancelled, is not copied.} other {No leader copied: {count} leaders, of activities whose sessions are all cancelled, are not copied.}}"
+    }
+  },
+  "summary": {
+    "shifts": "{count} {count, plural, one {session copied} other {sessions copied}}, open again and without sign-ups.",
+    "noShift": "No session: the copy starts empty.",
+    "noLeaderActive": "No leader copied: their activity or sector is no longer active.",
+    "noLeaderCancelled": "No sector leader copied: all the sessions of their activity are cancelled."
+  }
+}

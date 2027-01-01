@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { insideSentence } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { startTransition, useEffect, useMemo, useRef, useState } from "react"
 import { flushSync } from "react-dom"
@@ -37,7 +38,7 @@ const FIT_BADGE: Record<FitState, string> = {
 
 /** « Nadia Rochat », or « Nadia Rochat (nadia.rochat@example.org) » when another listed person has the same name. */
 /** « lundi 10 mars », inside a sentence. */
-const dayInSentence = (day: string) => { const d = fmtDay(day); return d.charAt(0).toLowerCase() + d.slice(1) }
+const dayInSentence = (day: string) => insideSentence(fmtDay(day))
 const spokenName = (row: CandidateRow) => `${row.firstName} ${row.lastName}${row.sameNameHint ? ` (${row.sameNameHint})` : ""}`
 
 const NOW_NOTE_ID = "assist-now-note"

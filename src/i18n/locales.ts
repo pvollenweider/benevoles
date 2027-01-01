@@ -8,28 +8,48 @@
  * their order of preference, French. A language that is not available is skipped at every level.
  */
 export const DEFAULT_LOCALE = "fr"
+export const ENGLISH = "en"
 
 /** Marks every catalogue text, so that a text left out of the catalogue stands out. Tests only. */
 export const PSEUDO_LOCALE = "fr-x-pseudo"
-export type AppLocale = typeof DEFAULT_LOCALE | typeof PSEUDO_LOCALE
+export type AppLocale = typeof DEFAULT_LOCALE | typeof ENGLISH | typeof PSEUDO_LOCALE
+export const isLocale = (tag: unknown): tag is AppLocale => tag === DEFAULT_LOCALE || tag === ENGLISH || tag === PSEUDO_LOCALE
 
-/** Set by the proxy on the pages already converted; everywhere else stays in French. */
-export const TRANSLATED_PAGE_HEADER = "x-translated-page"
+/** The language of the page or the route, set by the proxy for the whole request; never the client's value. */
+export const LANGUAGE_HEADER = "x-language"
+/** The languages of the page, « fr,en », set by the proxy too: what the language switch offers. */
+export const LANGUAGES_HEADER = "x-languages"
+/** The person's own choice, kept for a year; « auto » goes back to the browser's. */
 export const LOCALE_COOKIE = "locale"
 
-const TRANSLATED_PATHS = [
-  /^\/confirmation\/[^/]+\/?$/,
-  /^\/disponibilites\/[^/]+\/?$/,
-  /^\/ne-peux-pas\/[^/]+\/[^/]+\/[^/]+\/?$/,
-  /^\/remplacement\/[^/]+\/?$/,
-  /^\/waitlist\/[^/]+\/confirm\/?$/,
-  /^\/[^/]+\/success\/?$/,
-]
-export const isTranslatedPath = (pathname: string): boolean => TRANSLATED_PATHS.some((p) => p.test(pathname))
+/** The languages an association can offer besides French, while it tries them (beta capability « languages »). */
+export const OFFERED_LANGUAGES = [ENGLISH] as const
 
-/** French alone, plus the pseudo-language where I18N_PSEUDO is « true » (the E2E tests). */
-export const availableLocales = (pseudo: string | undefined = process.env.I18N_PSEUDO): AppLocale[] =>
-  pseudo === "true" ? [DEFAULT_LOCALE, PSEUDO_LOCALE] : [DEFAULT_LOCALE]
+/** The organisers' screens and routes. The operator's (/super-admin) stay in French. */
+const ORGANISER_PATH = /^\/(api\/)?admin(\/|$)/
+const OPERATOR_PATH = /^\/(api\/)?super-admin(\/|$)/
+
+/** Pages opened from a personal link or an email, on any host, and the API that answers them. */
+const PERSONAL_PATH = /^\/(confirmation|disponibilites|leader|mes-inscriptions|my|ne-peux-pas|passation|remplacement|waitlist|api\/public)\//
+
+/**
+ * Whose page it is: the organisers', those of the people who sign up, or null for the public site,
+ * in French, and the operator's screens. `onOrganisationHost`: an address of an association, where every other page is an event
+ * or the list of its events.
+ */
+export function languageArea(pathname: string, onOrganisationHost: boolean): "organisers" | "volunteers" | null {
+  if (OPERATOR_PATH.test(pathname)) return null
+  if (ORGANISER_PATH.test(pathname)) return "organisers"
+  return onOrganisationHost || PERSONAL_PATH.test(pathname) ? "volunteers" : null
+}
+
+/**
+ * The languages of a page: French, those the association offers, and the pseudo-language of the E2E
+ * tests where I18N_PSEUDO is « true ».
+ */
+export function availableLocales(offered: readonly string[], pseudo: string | undefined = process.env.I18N_PSEUDO): AppLocale[] {
+  return [DEFAULT_LOCALE, ...OFFERED_LANGUAGES.filter((l) => offered.includes(l)), ...(pseudo === "true" ? [PSEUDO_LOCALE] as const : [])]
+}
 
 /** « de-CH,de;q=0.9,en;q=0.8 » as tags, preferred first; q=0 means « not this one ». */
 export function browserLanguages(header: string | null | undefined): string[] {
@@ -65,7 +85,7 @@ export function pickLocale<L extends string>(
   return null
 }
 
-export const resolveLocale = (from: Parameters<typeof pickLocale>[0]): AppLocale => pickLocale(from, availableLocales()) ?? DEFAULT_LOCALE
+export const resolveLocale = (offered: readonly string[], from: Parameters<typeof pickLocale>[0]): AppLocale => pickLocale(from, availableLocales(offered)) ?? DEFAULT_LOCALE
 
 /** `lang` for a text in French on a page in `pageLocale`; undefined when it adds nothing. */
 export const frenchLang = (pageLocale: string): "fr" | undefined => (pageLocale.split("-")[0] === "fr" ? undefined : "fr")

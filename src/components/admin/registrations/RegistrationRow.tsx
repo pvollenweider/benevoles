@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { colon, currentLocale } from "@/i18n/current"
 import type { VolunteerAnswer } from "@/lib/event-questions"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
@@ -83,7 +84,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
           )}
           {attendance === "present" && reg.checkedInAt && (
             <span className="inline-flex items-center rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-800">
-              <span aria-hidden="true">✓ </span>{t.rich("row.present", { time: dateText(new Date(reg.checkedInAt), "fr", { timeZone, hour: "2-digit", minute: "2-digit" }), span: (chunks) => <span className="sr-only">{chunks}</span> })}
+              <span aria-hidden="true">✓ </span>{t.rich("row.present", { time: dateText(new Date(reg.checkedInAt), currentLocale(), { timeZone, hour: "2-digit", minute: "2-digit" }), span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </span>
           )}
           {attendance === "absent" && (
@@ -130,7 +131,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
         )}
         {answers.length > 0 && (
           <ul role="list" className="text-xs text-gray-700 mt-0.5">
-            {answers.map((a) => <li key={a.label}><span className="text-gray-600">{a.archived ? t("archivedQuestion", { label: a.label }) : a.label} :</span> {a.text}</li>)}
+            {answers.map((a) => <li key={a.label}><span className="text-gray-600">{a.archived ? t("archivedQuestion", { label: a.label }) : a.label}{colon().trimEnd()}</span> {a.text}</li>)}
           </ul>
         )}
         {(reg.status === "active" || (workloadBlocks && reg.status === "requested")) && workload.filter((w) => w.shiftIds.includes(reg.shift.id)).map((w) => (
@@ -139,7 +140,7 @@ export default function RegistrationRow({ reg, timeZone, selected, onToggleSelec
             : <p key={w.key} className="text-xs text-amber-900 mt-0.5"><span className="font-semibold">{t("row.heavy")}</span> {workloadFactText(w.fact, tWorkload, "organiser")}</p>
         ))}
         {contactPhoneLines(reg).map((l) => (
-          <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${t(`phoneNotes.${l.note}`)} : ` : ""}{l.phone}</p>
+          <p key={l.phone} className="text-xs text-gray-700">{l.note ? `${t(`phoneNotes.${l.note}`)}${colon()}` : ""}{l.phone}</p>
         ))}
         {hasAvailability(reg.volunteer) && <p className="text-xs text-gray-700"><span className="sr-only">{t("row.available")} </span><span aria-hidden="true">🕒 </span>{availabilityLabel(tShared, reg.volunteer)}</p>}
         {reg.comment && <p className="text-xs text-gray-700 italic mt-0.5">{t("row.comment", { comment: reg.comment })}</p>}

@@ -22,13 +22,13 @@
  * mapping (Volunteer.mergedIntoId) is how old ids resolve afterwards.
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { shiftsClash } from "./shift-overlap"
 import { attendanceStateOf } from "./attendance-state"
 import { LIVE_STATUSES } from "./registration-capacity"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("memberAnswers")
+const common = serverTexts("commonAnswers")
+const say = serverTexts("memberAnswers")
 
 export type FieldChoice = "keep" | "absorb"
 

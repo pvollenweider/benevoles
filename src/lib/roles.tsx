@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import postes from "@/i18n/ready-made/fr/postes.json"
+import { readerTexts } from "@/i18n/current"
+import english from "@/i18n/ready-made/en/postes.json"
+import french from "@/i18n/ready-made/fr/postes.json"
 import { posteCategory } from "./poste-categories"
 
 /**
@@ -9,7 +11,7 @@ import { posteCategory } from "./poste-categories"
  * from organisations, at least one per family of `poste-categories.ts`; the family gives their
  * default colour even when they are not in this list.
  */
-export const KNOWN_ROLES: readonly string[] = postes.examples
+export const knownRoles = (): readonly string[] => readerTexts({ fr: french, en: english }).examples
 
 // ── Curated color picker (#219) ───────────────────────────────────────────────
 // Every option here reuses a bar/accent pair already defined below — all already checked for

@@ -61,12 +61,13 @@ describe("« Qui est inscrit », outside the catalogue", () => {
 describe("« Qui est inscrit » in another language", () => {
   const french = (c: HTMLElement) => [...c.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)
 
-  it("marks the shifts, and the server's sentence only when the card has none of its own", async () => {
+  it("marks the shifts, never the server's sentence", async () => {
     answer(429, { error: "Trop de tentatives." })
     const c = show("visible", "de")
     expect(french(c)).toEqual(["Bar", "Accueil", "Caisse", "Scène"])
     hide(c)
-    await waitFor(() => expect(french(c)).toContain("Trop de tentatives."))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Trop de tentatives."))
+    expect(french(c)).toEqual(["Bar", "Accueil", "Caisse", "Scène"])
     answer(500, {})
     fireEvent.submit(c.querySelector("form")!)
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Ton choix n'a pas pu être enregistré."))

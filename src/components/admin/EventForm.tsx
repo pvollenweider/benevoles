@@ -18,7 +18,7 @@ import { type SaveFailure, type SaveState, formatSavedAt, saveErrorText, saveFai
 import { DAY_CONTACT_NAME_MAX, DAY_CONTACT_PHONE_MAX } from "@/lib/day-contact"
 import { EVENT_LOCATION_MAX, EVENT_TITLE_MAX, MARKDOWN_TEXT_MAX, SHOW_NAME_MAX } from "@/lib/text-limits"
 import { ROSTER_DOC_LINKS } from "@/lib/shift-roster-text"
-import { CONFIRMATION_VARIABLES } from "@/lib/markdown"
+import { confirmationVariableNames } from "@/lib/markdown"
 import DocTopicLink from "@/components/admin/DocTopicLink"
 import { CANCEL_DEADLINE_DAYS_MAX, CANCEL_DEADLINE_HOURS_MAX, cancelDeadlineFormErrors, cancelDeadlinePayload, type CancelDeadlineForm } from "@/lib/cancel-deadline"
 import RequiredMark from "@/components/RequiredMark"
@@ -773,7 +773,7 @@ export default function EventForm({ initialData, createdHref, timeZone = "Europe
           <label htmlFor="event-confirmation-message" className="block text-sm font-medium text-gray-700 mb-1">{t("confirmation.label")}</label>
           <textarea id="event-confirmation-message" maxLength={MARKDOWN_TEXT_MAX} aria-describedby="event-confirmation-message-hint" rows={2} value={form.confirmationMessage} onChange={(e) => set("confirmationMessage", e.target.value)}
             className={`${inputCls} resize-none`} />
-          <p id="event-confirmation-message-hint" className="text-xs text-gray-500 mt-1">{t("confirmation.hint", CONFIRMATION_VARIABLES)}</p>
+          <p id="event-confirmation-message-hint" className="text-xs text-gray-500 mt-1">{t("confirmation.hint", confirmationVariableNames())}</p>
         </div>
 
         <div>

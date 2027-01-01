@@ -1,0 +1,92 @@
+{
+  "settings": "← Settings",
+  "title": "Activity log",
+  "export": "Export the whole log (CSV)<span> (downloads a file)</span>",
+  "intro": "Members and organiser accounts created, changed or removed — separate from each event's own log.",
+  "found": "{count, plural, one {{count} entry found} other {{count} entries found}}.",
+  "moreFound": "{count, plural, one {{count} more entry loaded} other {{count} more entries loaded}}.",
+  "moreFailed": "Could not load the rest of the log.",
+  "filter": {
+    "label": "Filter by type",
+    "types": {
+      "all": "All types",
+      "Member": "Members",
+      "AdminUser": "Organiser accounts",
+      "NotificationOutbox": "Emails",
+      "SendBatch": "Group messages",
+      "Organization": "Organisation"
+    }
+  },
+  "loading": "Loading…",
+  "empty": "No activity yet.",
+  "seeMessages": "See in the event's messages<span>: {kind}, {event}, {date}</span>",
+  "loadMore": "Load more",
+  "actions": {
+    "member": {
+      "created": "created a member",
+      "imported": "imported members",
+      "updated": "changed a member",
+      "deactivated": "deactivated a member",
+      "absence_recorded": "entered an absence",
+      "absence_changed": "changed the dates of an absence",
+      "absence_ended": "ended a current absence",
+      "absence_deleted": "deleted an upcoming absence",
+      "series_handover_given": "took over a member's sign-up for all the dates of a shift",
+      "series_handover_received": "took over a sign-up for all the dates of a shift",
+      "links_renewed": "corrected a member's address: their personal links were renewed",
+      "erased": "erased a member's personal data",
+      "merged": "merged two members",
+      "deleted": "deleted a member",
+      "duplicate_dismissed": "dismissed a possible duplicate"
+    },
+    "template": {
+      "created": "created a message template",
+      "updated": "changed a message template",
+      "deleted": "deleted a message template"
+    },
+    "organization": {
+      "suspended": "suspended the organisation for abuse",
+      "suspension_lifted": "lifted the organisation's suspension",
+      "reactivated_after_inactivity": "reactivated the space, which was deactivated because it was not being used",
+      "kept": "confirmed that the space should be kept",
+      "inactivity_email_sent": "asked whether the space should be kept (inactivity check)",
+      "inactivity_email_queued": "prepared a message asking whether the space should be kept (inactivity check)",
+      "inactivity_check_blocked": "put the inactivity check on hold: a message could not be sent to any organiser, the service operator has been told",
+      "inactivity_check_stopped": "stopped the current inactivity check (activity, answer, planned event or decision of the service team)",
+      "deactivated_for_inactivity": "deactivated the space, as the inactivity check had no answer",
+      "approved": "approved the space",
+      "mcp_enabled": "turned on access for AI assistants",
+      "mcp_disabled": "turned off access for AI assistants and removed the access already given",
+      "mcp_grant_revoked": "removed an AI assistant's access",
+      "mcp_personal_data_allowed": "allowed AI assistants to receive the volunteers' contact details and answers",
+      "mcp_personal_data_withdrawn": "stopped AI assistants from seeing the volunteers' contact details and answers",
+      "notifications_updated": "changed the email settings",
+      "reply_to_defaulted": "activated their account: their email address became the organisation's reply address",
+      "settings_updated": "changed the organisation's settings",
+      "slug_alias_deleted": "deleted an old address of the organisation: links that used it no longer lead anywhere",
+      "logo_updated": "changed the organisation's logo",
+      "logo_removed": "removed the organisation's logo",
+      "beta_opted_in": "entered the organisation in the beta of advanced features",
+      "beta_opted_out": "left the beta: no new beta feature will be turned on",
+      "links_regenerated": "regenerated the personal links of all members"
+    },
+    "adminuser": {
+      "invited": "invited an organiser",
+      "removed": "removed an organiser",
+      "role_changed": "changed an organiser's role"
+    },
+    "notification": {
+      "retried": "sent an email again"
+    },
+    "frontdesk": {
+      "account_purged": "deleted a front desk account after its last access ended"
+    },
+    "volunteer": {
+      "certificate_generated": "generated a volunteering certificate"
+    },
+    "sendbatch": {
+      "queued": "started a group email"
+    }
+  },
+  "loadFailed": "Could not load the activity log."
+}

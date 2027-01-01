@@ -1,0 +1,26 @@
+{
+  "volunteers": {
+    "failed": "The list of participants could not be loaded.",
+    "offline": "The list of participants could not be loaded. Check your connection, then try again.",
+    "loading": "Preparing the list of participants…"
+  },
+  "shift": {
+    "unsure": "The session may have been created. We are checking the board.",
+    "uncheckable": "The session may have been created. The board could not be checked. Check your connection, then check the board.",
+    "onBoard": "The session is shown on the board.",
+    "notOnBoard": "No matching new session is on the board. You can try again.",
+    "failed": "The session could not be added.",
+    "add": "Add the session",
+    "checkLink": "The session may have been created. To check, open the “<link>Sessions</link>” page."
+  },
+  "step1Done": "Step 1 done: the session is added. Step 2 of 2: tell the participants.",
+  "openHint": "One more session, right now, then the participants to tell.",
+  "fields": {
+    "poste": "Activity",
+    "posteNeeded": "Enter the activity for this need.",
+    "posteHint": "An existing activity keeps its settings, its sector and its order. A new name creates an activity."
+  },
+  "assignedOnly": "This activity is assigned by the organisation only: it is never offered to participants by email.",
+  "stays": "The session stays on the board, even if you send nothing.",
+  "over": "This session is already over. Check the date and times."
+}

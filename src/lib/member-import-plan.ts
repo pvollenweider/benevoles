@@ -6,11 +6,11 @@
  * the confirmed import both call `planImport` on the same parsed file, so the import applies exactly
  * the rules the preview showed. Pure: the existing members are passed in.
  */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { ImportError, ParsedMemberRow } from "./csv-import"
 import { normalizeEmail } from "./email-address"
 
-const say = frenchAnswers("memberAnswers")
+const say = serverTexts("memberAnswers")
 
 export type OnDuplicate = "skip" | "update"
 export type ExistingMember = { id: string; email: string | null; tags: string[] }

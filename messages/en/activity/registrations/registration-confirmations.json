@@ -1,0 +1,17 @@
+{
+  "bulkCancel": {
+    "title": "{count, plural, one {Remove {count} participant from their session?} other {Remove {count} participants from their sessions?}}",
+    "emails": "{count, plural, one {{count} cancellation email sent, one per person, with the link to their other sessions if they have any left.} other {{count} cancellation emails sent, one per person, with the link to their other sessions if they have any left.}}",
+    "noWaitlist": "No waiting list on these sessions."
+  },
+  "bulkLeader": {
+    "title": "{count, plural, one {Put {count} participant in charge of their activity?} other {Put {count} participants in charge of their activities?}}",
+    "named": "{count, plural, one {{count} person put in charge, for the activity they are signed up for.} other {{count} people put in charge, each for the activity they are signed up for.}}"
+  },
+  "bulkResend": {
+    "title": "{count, plural, one {Send {count} participant their personal link again?} other {Send {count} participants their personal link again?}}"
+  },
+  "remind": {
+    "title": "{count, plural, one {Remind {count} invited member without a confirmed session?} other {Remind {count} invited members without a confirmed session?}}"
+  }
+}

@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /** Why a question, or a role's condition on one, can't be saved: what the API answers organisers. On the server only. */
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { EventKind } from "./event-kind"
 import { answerConditionChoices, ANSWER_CONDITION_TYPES, isAnswerConditionQuestion, type AnswerConditionDependent, type AnswerConditionQuestion } from "./role-answer"
 import { canBeParent, numberBounds, parentChoices, parseWholeNumber } from "./event-questions"
 
 /** What the API answers, in the words of the event's kind (#2049). */
-const answers = (kind: EventKind) => frenchAnswers("eventAnswers", kind)
+const answers = (kind: EventKind) => serverTexts("eventAnswers", kind)
 
-const quoted = (values: string[]) => values.map((answer) => frenchAnswers("eventAnswers")("condition.quoted", { answer })).join(", ")
+const quoted = (values: string[]) => values.map((answer) => serverTexts("eventAnswers")("condition.quoted", { answer })).join(", ")
 const names = (dependents: AnswerConditionDependent[]) => quoted(dependents.map((d) => d.roleName))
 
 /** What the admin API refuses when a poste's condition is not a choice question asked to everyone. */

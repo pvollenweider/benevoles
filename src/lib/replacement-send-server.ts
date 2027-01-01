@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { shiftStartsAt } from "@/lib/cancel-deadline"
 import { shiftDay, shiftHours, shiftName, type FinderTexts, type PoolMember } from "@/lib/open-shifts"
 import type { loadOpenShiftsContext } from "@/lib/open-shifts-data"
@@ -16,10 +16,10 @@ import { WORKLOAD_EVENT_SELECT, judgeDutyChange, workloadGateOf } from "@/lib/wo
 import { parsePersonalLimits } from "@/lib/workload-personal"
 import type { DutyShift } from "@/lib/workload-policy"
 
-const say = frenchAnswers("messageAnswers")
+const say = serverTexts("messageAnswers")
 
 /** How the sent messages and the event's log name a call. */
-export const REPLACEMENT_CALL_SUBJECT = say("replacementSubject")
+export const REPLACEMENT_CALL_SUBJECT = () => say("replacementSubject")
 
 type Context = NonNullable<Awaited<ReturnType<typeof loadOpenShiftsContext>>>
 

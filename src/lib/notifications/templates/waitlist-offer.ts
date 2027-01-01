@@ -4,7 +4,7 @@
 /** Waitlist: the offered place. Its texts are in the catalogue (messages/<language>/waitlist-offer.json). */
 
 import { createTranslator } from "use-intl/core"
-import { frenchLang, resolveLocale } from "@/i18n/locales"
+import { DEFAULT_LOCALE, frenchLang, isLocale } from "@/i18n/locales"
 import { messagesFor } from "@/i18n/messages"
 import type { NotificationPayload } from "../types"
 import { clockTime } from "../../gantt-utils"
@@ -21,7 +21,7 @@ export function renderWaitlistOffered(p: NotificationPayload): RenderedEmail {
     confirmUrl: string
     expiresAt: string // human-readable
   }
-  const locale = resolveLocale({ chosen: p.locale })
+  const locale = isLocale(p.locale) ? p.locale : DEFAULT_LOCALE
   const t = createTranslator({ locale, messages: messagesFor(locale), namespace: "waitlistOffer.email" })
   const frLang = frenchLang(locale)
   const firstName = d.volunteerName.split(" ")[0]

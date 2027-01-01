@@ -1,0 +1,12 @@
+{
+  "tabs": {
+    "shifts": "Sessions"
+  },
+  "pages": {
+    "shifts": "Sessions",
+    "preview": "Participant preview"
+  },
+  "primary": {
+    "addShifts": "Add sessions"
+  }
+}

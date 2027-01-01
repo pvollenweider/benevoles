@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import type { McpScope } from "./mcp-oauth"
 
-const say = frenchAnswers("assistantRights")
+const say = serverTexts("assistantRights")
 
 /**
  * What a right lets an assistant do, on the consent page, in the settings and in the connector's own

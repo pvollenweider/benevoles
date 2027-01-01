@@ -1,0 +1,24 @@
+{
+  "kinds": {
+    "shift_modified": "Session changed",
+    "shift_cancelled": "Session cancelled",
+    "registration_cancelled": "Cancellation by a participant: message to the organisers",
+    "targeted_message": "Message to participants",
+    "registration_removed": "Removed from a session by the organisation",
+    "open_shifts": "Sessions to fill offered to members",
+    "replacement_call": "Call for a replacement on a session",
+    "minimum_alert": "Sessions below their minimum, to the organisers",
+    "answers_changed": "Answers to the questions changed by a participant",
+    "sector_leader_answers_changed": "Answer changed, to the people in charge of the question's activity",
+    "shift_swap_applied": "Session swap done",
+    "shift_swap_ended": "Session swap not done",
+    "shift_swap_offered": "Session swap offer received",
+    "shift_swap_approval_needed": "Session swap to approve, to the organisers",
+    "absence_recorded": "Absence entered by the organisation for a participant",
+    "series_handover_offer": "Offer to take over a session, to the person named",
+    "series_handover_done": "Session handover done, to the person and the participant handing it over",
+    "series_handover_pending": "Session handover waiting for approval",
+    "series_handover_ended": "Session handover cancelled, refused or expired",
+    "series_handover_approval_needed": "Session handover to approve, to the organisers"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "label": "Steps to create the event",
+  "leave": "Leave the assistant",
+  "step": {
+    "done": "<hidden>Step {number}, done: </hidden>{label}",
+    "current": "<hidden>Step {number}, current: </hidden>{label}",
+    "next": "<hidden>Step {number}: </hidden>{label}"
+  },
+  "names": {
+    "info": "Information",
+    "shifts": "Roles and shifts",
+    "review": "Check and publish"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "entry": "{event} · {filled}/{capacity, plural, one {{capacity} place} other {{capacity} places}}",
+  "draft": "{event} (draft) · {filled}/{capacity, plural, one {{capacity} place} other {{capacity} places}}",
+  "places": "{count, plural, one {{count} shift} other {{count} shifts}}, {filled}/{capacity, plural, one {{capacity} place} other {{capacity} places}} taken:",
+  "more": "… and {count} more shifts"
+}

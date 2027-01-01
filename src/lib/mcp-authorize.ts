@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { McpClientError, resolveMcpClient, type McpClient } from "@/lib/mcp-client-metadata"
 import { authorizationRedirect, isPkceChallenge, redirectUriAllowed, requestedScopes, sameResource, type McpScope } from "@/lib/mcp-oauth"
 
-const say = frenchAnswers("assistantRights")
+const say = serverTexts("assistantRights")
 
 /**
  * The checks of an authorisation request (#1742, lot 2), shared by the consent page and its action

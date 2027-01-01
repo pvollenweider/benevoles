@@ -1,0 +1,73 @@
+{
+  "emailTaken": "A member with this email already exists.",
+  "emailTakenByOther": "Another member of the organisation already uses this email address.",
+  "notFound": "Member not found.",
+  "absence": {
+    "notFound": "Absence not found.",
+    "ended": "Absence not found or already over."
+  },
+  "eraseFailed": "The data could not be erased. Nothing was changed.",
+  "merge": {
+    "conflicts": "Some conflicts must be settled before you confirm the merge.",
+    "failed": "The merge could not be done. Nothing was changed.",
+    "itself": "A record cannot be merged with itself.",
+    "already": "This record has already been merged into another.",
+    "erased": "The personal data of this record was erased: it cannot be merged.",
+    "field": "Unknown merge field"
+  },
+  "bulk": {
+    "max": "{max} members at most per request. Send the selection in batches of {max}.",
+    "invalid": "Invalid selection: send a list of member identifiers.",
+    "none": "Select at least one member.",
+    "deactivations": "Too many group deactivations this hour. Try again later.",
+    "deletions": "Too many group deletions this hour. Try again later."
+  },
+  "pair": "Invalid pair.",
+  "period": "The period is not valid: the end date is before the start date.",
+  "import": {
+    "analyseFirst": "Check the file before importing it.",
+    "tooMany": "Too many imports this hour. Try again later.",
+    "otherFile": "This is not the file that was checked. Check it again before importing.",
+    "changed": "The members have changed since the check. Here is the updated check: review it, then confirm.",
+    "notUpdated": "Could not update",
+    "notCreated": "Could not create (member created in the meantime?)",
+    "tooManyPreviews": "Too many file checks this hour. Try again later.",
+    "noNames": "First name and last name missing",
+    "noFirstName": "First name missing",
+    "noLastName": "Last name missing",
+    "tags": "Too many tags: {max} at most.",
+    "email": "Invalid email: {email}",
+    "form": "Send the file with the import form.",
+    "formUnreadable": "The import form could not be read.",
+    "fileMissing": "File missing",
+    "fileTooBig": "File too large: 2 MB at most.",
+    "sheetTooBig": "The file is too large once unpacked: keep only the sheet with the members, or import a CSV.",
+    "unreadable": "Could not read the file: check that it is a CSV or an .xlsx.",
+    "empty": "The file is empty",
+    "lines": "Too many rows: {max} at most per import.",
+    "sameEmail": "Same email as row {line}"
+  },
+  "notDeletable": "The record can no longer be deleted.",
+  "reportPeriod": "The period is not valid: choose a start date and an end date after it.",
+  "record": {
+    "erased": "The personal data of this record was erased: it can no longer be signed up or changed.",
+    "merged": "This record was merged into another: sign up or change the record that was kept."
+  },
+  "erasure": {
+    "tombstone": "This record was merged into another: erase the data of the record that was kept.",
+    "erased": "The personal data of this record has already been erased."
+  },
+  "deletion": {
+    "tombstone": "This is a merged record: it is deleted automatically {days} days after the merge.",
+    "active": "This record is still active. Deactivate it first.",
+    "hasRegistrations": "This record has sign-ups, whatever their status: they must stay in the events' history."
+  },
+  "emailRemoval": "You can correct this email address, but not delete it here. Enter an address to save.",
+  "alert": {
+    "refusals": "Their address has refused {count} emails since {since}.",
+    "refusalsConfirmation": "Their address has refused {count} emails since {since}, including the sign-up confirmation.",
+    "today": "today, {day}, from {start} to {end}",
+    "tomorrow": "tomorrow, {day}, from {start} to {end}",
+    "later": "{day}, from {start} to {end}"
+  }
+}

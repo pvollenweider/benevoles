@@ -19,7 +19,7 @@
  */
 
 import { clockSchema } from "@/lib/shift-time-schema"
-import { frenchAnswers } from "@/i18n/answers"
+import { serverTexts } from "@/i18n/answers"
 import { civilDateSchema } from "@/lib/civil-date-schema"
 import { createHash } from "node:crypto"
 import { z } from "zod"
@@ -46,12 +46,12 @@ import { posteSectorOf } from "@/lib/poste-sector"
 import { sectorName, sectorNameTaken, SECTOR_NAME_MAX } from "@/lib/sectors"
 import { orgTimeZone } from "@/lib/time-zone"
 import { compareCodeUnits } from "./sort-order"
-import { frenchShiftProblem } from "./shift-problem-answer"
+import { shiftProblemTexts } from "./shift-problem-answer"
 
-const common = frenchAnswers("commonAnswers")
-const refused = frenchAnswers("assistantAnswers")
-const say = frenchAnswers("planningAnswers")
-const events = frenchAnswers("eventAnswers")
+const common = serverTexts("commonAnswers")
+const refused = serverTexts("assistantAnswers")
+const say = serverTexts("planningAnswers")
+const events = serverTexts("eventAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -59,12 +59,12 @@ type Db = any
 export const MCP_PROPOSAL_MAX_OPERATIONS = 100
 
 const id = z.string().min(1).max(64)
-const ref = z.string().regex(/^[A-Za-z0-9_-]{1,32}$/, refused("operations.ref"))
+const ref = z.string().regex(/^[A-Za-z0-9_-]{1,32}$/, { error: () => refused("operations.ref") })
 const minimum = z.number().int().min(1).max(1000).nullable()
 const instructions = z.string().max(SHIFT_INSTRUCTIONS_MAX).nullable()
 
 const shiftChanges = z.object({
-  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: refused("shift.label") }).optional(),
+  label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { error: () => refused("shift.label") }).optional(),
   date: civilDateSchema.optional(),
   startTime: clockSchema.optional(),
   endTime: clockSchema.optional(),
@@ -75,11 +75,11 @@ const shiftChanges = z.object({
   instructions: instructions.optional(),
 }).strict()
 
-const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, refused("event.localTime"))
+const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, { error: () => refused("event.localTime") })
 
 /** The fields of a new event an assistant may fill (lot 5b): those of the event form, nothing about publication. */
 export const newEventFields = z.object({
-  title: cappedText(EVENT_TITLE_MAX, "title").refine(notBlank, { message: refused("event.title") }),
+  title: cappedText(EVENT_TITLE_MAX, "title").refine(notBlank, { error: () => refused("event.title") }),
   startDate: civilDateSchema,
   endDate: civilDateSchema,
   location: cappedText(EVENT_LOCATION_MAX, "location").optional(),
@@ -100,8 +100,8 @@ export const proposalOperationSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("rename_sector"), sectorId: id, name: z.string() }).strict(),
   z.object({
     op: z.literal("create_shift"),
-    roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { message: refused("shift.role") }),
-    label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { message: refused("shift.label") }),
+    roleName: cappedText(SHIFT_ROLE_NAME_MAX, "roleName").refine(notBlank, { error: () => refused("shift.role") }),
+    label: cappedText(SHIFT_LABEL_MAX, "shiftLabel").refine(notBlank, { error: () => refused("shift.label") }),
     date: civilDateSchema,
     startTime: clockSchema,
     endTime: clockSchema,
@@ -133,7 +133,7 @@ export const proposalOperationSchema = z.discriminatedUnion("op", [
   }).strict(),
 ])
 
-export const proposalOperationsSchema = z.array(proposalOperationSchema).min(1, refused("operations.none")).max(MCP_PROPOSAL_MAX_OPERATIONS, refused("operations.tooMany", { max: MCP_PROPOSAL_MAX_OPERATIONS }))
+export const proposalOperationsSchema = z.array(proposalOperationSchema).min(1, { error: () => refused("operations.none") }).max(MCP_PROPOSAL_MAX_OPERATIONS, { error: () => refused("operations.tooMany", { max: MCP_PROPOSAL_MAX_OPERATIONS }) })
 
 export type ProposalOperation = z.infer<typeof proposalOperationSchema>
 
@@ -370,7 +370,7 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
       if (o.startTime === o.endTime) return fail(say("shift.sameTime"))
       if (!isDayInPeriod(o.date, event.startDate, event.endDate)) return fail(say("shift.outsideEvent"))
       const min = minVolunteersProblem(o.minVolunteers ?? null, o.capacity)
-      if (min) return fail(frenchShiftProblem(min))
+      if (min) return fail(shiftProblemTexts(min))
       if (o.sectorId && o.sectorRef) return fail(refused("sector.oneSector"))
       if (o.sectorRef && !refs.has(o.sectorRef)) return fail(refused("sector.before", { ref: o.sectorRef }))
       if (o.sectorId) {
@@ -406,7 +406,7 @@ function checkOperations(operations: ProposalOperation[], ctx: CheckContext, bas
     if (set.date && !isDayInPeriod(set.date, event.startDate, event.endDate)) return fail(say("shift.outsideEvent"))
     if (start === end) return fail(say("shift.sameTime"))
     const min = minVolunteersProblem(set.minVolunteers !== undefined ? set.minVolunteers : (shift.minVolunteers as number | null), capacity)
-    if (min) return fail(frenchShiftProblem(min))
+    if (min) return fail(shiftProblemTexts(min))
     if (capacity < people) return fail(refused("shift.held", { count: people }))
     const fields: Record<string, unknown> = {}
     for (const f of EDIT_FIELDS) if (set[f] !== undefined) fields[f] = f === "date" ? dayOf(shift.date as Date) : (shift[f] ?? null)

@@ -8,7 +8,7 @@ import { BULK_SEND_TRANSACTION } from "./notifications/bulk-send-transaction"
 import { buildTargetedMessage } from "./targeted-message-build"
 import { audienceSchema, messagePushPayload } from "./targeted-message"
 import { renderVariables, sendProblems } from "./message-template"
-import { frenchTargetedMessage } from "./targeted-message-answer"
+import { targetedMessageAnswerTexts } from "./targeted-message-answer"
 import { formatScheduledFor, SCHEDULE_STALE_CLAIM_MS, skipReason } from "./scheduled-message"
 import { logEvent, SYSTEM_ACTOR } from "./event-log"
 import { orgTimeZone } from "./time-zone"
@@ -85,7 +85,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
   })
   const { event } = sm
   const timeZone = orgTimeZone(event.organization)
-  const when = `${formatScheduledFor(frenchTargetedMessage, sm.scheduledFor, timeZone, now)} (${timeZone})`
+  const when = `${formatScheduledFor(targetedMessageAnswerTexts, sm.scheduledFor, timeZone, now)} (${timeZone})`
 
   const skip = async (reason: string) => {
     const { count } = await prisma.scheduledMessage.updateMany({ where: { id, status: "sending", claimedAt: now }, data: { status: "skipped", skipReason: reason, claimedAt: null } })
@@ -99,18 +99,18 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
   }
 
   const parsedAudience = audienceSchema.safeParse(sm.audience)
-  if (!parsedAudience.success) return skip(frenchTargetedMessage("skip.unreadable"))
+  if (!parsedAudience.success) return skip(targetedMessageAnswerTexts("skip.unreadable"))
   const audience = parsedAudience.data
-  if (event.publicStatus === "archived") return skip(skipReason(frenchTargetedMessage, { eventStatus: event.publicStatus, audience, shiftAvailable: true, recipients: 1 })!)
+  if (event.publicStatus === "archived") return skip(skipReason(targetedMessageAnswerTexts, { eventStatus: event.publicStatus, audience, shiftAvailable: true, recipients: 1 })!)
 
   const db = getOrgClient(sm.organizationId)
   const shiftAvailable = audience.kind !== "shift" ||
     !!(await db.shift.findFirst({ where: { id: audience.shiftId, eventId: event.id, status: { not: "cancelled" } }, select: { id: true } }))
   const problems = sendProblems(messageVariableTexts(eventKindOf(event.kind)), `${sm.subject}\n${sm.message}`, audience.kind)
-  if (problems.length > 0) return skip(frenchTargetedMessage("skip.toCorrect", { problems: problems.join(" ") }))
+  if (problems.length > 0) return skip(targetedMessageAnswerTexts("skip.toCorrect", { problems: problems.join(" ") }))
 
   const build = await buildTargetedMessage(db, event, audience, sm.subject, sm.message)
-  const reason = skipReason(frenchTargetedMessage, { eventStatus: event.publicStatus, audience, shiftAvailable, recipients: build.recipients.length, sectorGone: build.sectorGone })
+  const reason = skipReason(targetedMessageAnswerTexts, { eventStatus: event.publicStatus, audience, shiftAvailable, recipients: build.recipients.length, sectorGone: build.sectorGone })
   if (reason) return skip(reason)
 
   const pushDevices = sm.push ? await pushDeviceCount(build.recipients.map((r) => r.volunteerId)) : 0
@@ -127,7 +127,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
         authorName: sm.authorName,
         subject: sm.subject,
         message: sm.message,
-        audienceLabel: build.label,
+        audienceLabel: build.storedLabel,
         recipientCount: build.recipients.length,
         pushRequested: sm.push,
         pushDevices,
@@ -163,7 +163,7 @@ async function dispatchOne(id: string, now: Date, deferPush?: DispatchOptions["d
     entityType: "Event",
     entityId: event.id,
     changes: {
-      audience: { from: null, to: build.label },
+      audience: { from: null, to: build.storedLabel },
       recipients: { from: null, to: build.recipients.length },
       subject: { from: null, to: sm.subject },
       scheduledFor: { from: null, to: when },

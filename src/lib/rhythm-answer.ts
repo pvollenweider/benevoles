@@ -1,12 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { createTranslator } from "use-intl/core"
+import { currentLocale } from "@/i18n/current"
 import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { viewTexts } from "@/i18n/spoken-texts"
 import rhythm from "../../messages/fr/shared/rhythm.json"
-import { rhythmIn } from "./rhythm-texts"
+import rhythmEnglish from "../../messages/en/shared/rhythm.json"
+import { rhythmIn, type Rhythm } from "./rhythm-texts"
 
-const say = createTranslator({ locale: DEFAULT_LOCALE, messages: { rhythm }, namespace: "rhythm" })
+const say = viewTexts("rhythm", { fr: rhythm, en: rhythmEnglish })
+const sayFrench = viewTexts("rhythm", { fr: rhythm, en: rhythm })
 
-// The rhythm of a series in the history and the emails the server prepares, in French until they carry a language (#1981).
-export const frenchRhythm = rhythmIn((key, values) => say(key, values as never), DEFAULT_LOCALE)
+/** The rhythm of a repeating shift or a series, in the current language. */
+export const rhythmText: Rhythm = (pattern) => rhythmIn((key, values) => say(key, values as never), currentLocale())(pattern)
+
+/** The same as an event's log keeps it: always in French. */
+export const frenchRhythm = rhythmIn((key, values) => sayFrench(key, values as never), DEFAULT_LOCALE)

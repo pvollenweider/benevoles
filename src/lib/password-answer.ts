@@ -1,15 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { useTranslations } from "next-intl"
-import { createTranslator } from "use-intl/core"
+import { viewTexts } from "@/i18n/spoken-texts"
 import { z } from "zod"
-import { DEFAULT_LOCALE } from "../i18n/locales"
 import { brokenPasswordRules } from "./password"
 import passwordRules from "../../messages/fr/account/password-rules.json"
+import passwordRulesEnglish from "../../messages/en/account/password-rules.json"
 
-// What the server answers about a refused password, in French until its answers carry a language (#1981).
-const say = createTranslator({ locale: DEFAULT_LOCALE, messages: { passwordRules }, namespace: "passwordRules" }) as unknown as ReturnType<typeof useTranslations<"passwordRules">>
+// What the server answers about a refused password, in the reader's language.
+const say = viewTexts("passwordRules", { fr: passwordRules, en: passwordRulesEnglish })
 
 export function passwordErrors(password: string): string[] {
   return brokenPasswordRules(password).map((id) => say(`rules.${id}`))

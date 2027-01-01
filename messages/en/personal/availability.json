@@ -1,0 +1,80 @@
+{
+  "tab": "My availability",
+  "title": "My availability for <event>{eventTitle}</event>",
+  "loading": "Loading…",
+  "intro": "For each date, give the times when you're free, or “Not available”. An evening can end the next morning, for example from 20:00 to 03:00. No account needed. Your answers stay between you and {team}.",
+  "deadline": {
+    "open": "You can answer or change your answers until {day} at {time}.",
+    "passed": "The deadline has passed ({day} at {time}): your answers can no longer be changed here.",
+    "correction": "The deadline has passed, but since you have been given shifts, you can still correct your availability until {day} at {time}."
+  },
+  "correctionNotice": "You can correct your availability. This does not change or cancel your shifts. If there is a problem, tell {team} too.",
+  "link": {
+    "open": "With this personal link you can see and change your availability.",
+    "closed": "This personal link opens your availability. Your answers stay between you and {team}."
+  },
+  "answers": "Your answers",
+  "state": {
+    "none": "You have not answered yet.",
+    "partial": "Partial answer: {count, plural, one {# date} other {# dates}} out of {total}.",
+    "complete": "You have answered for every date.",
+    "unavailable": "You said you're not available on any date."
+  },
+  "day": {
+    "none": "<day>{date}</day>: no answer",
+    "unavailable": "<day>{date}</day>: not available",
+    "available": "<day>{date}</day>: available {hours}"
+  },
+  "hours": "from {start} to {end}",
+  "hoursNextDay": "from {start} to {end} the next day",
+  "closedNow": {
+    "deadlineLost": "The deadline has just passed: your last changes were not saved. Here are the answers we received.",
+    "deadlineSaved": "The deadline has just passed, right after you saved: your answers can no longer be changed. Here are the answers we received.",
+    "correctionLost": "The time for corrections has just ended: your last changes were not saved. Here are the answers we received.",
+    "correctionSaved": "The time for corrections has just ended, right after you saved: your answers can no longer be changed. Here are the answers we received."
+  },
+  "contact": {
+    "address": "For a correction or a new link, contact {team}: <mail>{email}</mail>",
+    "reply": "For a correction or a new link, contact {team} by replying to the email that contained this link."
+  },
+  "save": "Save my availability",
+  "saved": {
+    "open": "Saved. You can close this page, and come back with this same link to change your answers.",
+    "until": "Saved. You can close this page; you can change your answers with this same link until {day} at {time}.",
+    "correction": "Saved. If your availability has changed, the team is told; your shifts stay the same. You can close this page."
+  },
+  "refused": {
+    "save_failed": "Your availability could not be saved. Please try again.",
+    "rate_limited": "Too many attempts: nothing was saved. Wait a few minutes, then try again.",
+    "not_found": "Link not found or no longer valid.",
+    "collection_closed": "This event no longer collects availability.",
+    "deadline_passed": "The deadline has passed: the answers can no longer be changed with this link.",
+    "same_time": "A time slot on {day} starts and ends at {time}: the end must be different from the start.",
+    "hour_skipped": "{time} does not exist on {day}: the clocks go forward one hour that night. Choose another time.",
+    "hour_repeated": "{time} exists twice on {day}: the clocks go back one hour that night. Choose a time before or after the change.",
+    "outside_event": "{day} is not part of the event.",
+    "overlap": "Two time slots overlap: on {day} {first}, and {second}. Shorten one of them.",
+    "overlap_night": "Two time slots overlap: {firstDay} {first}, and {secondDay} {second}. Shorten one of them."
+  },
+  "failure": {
+    "not_found": {
+      "title": "This link no longer works",
+      "text": "Link not found or no longer valid. It may have been replaced by a newer one, or the answers are no longer being collected."
+    },
+    "too_many": {
+      "title": "Too many attempts",
+      "text": "This link was opened too many times in a short while. Wait a few minutes, then try again."
+    },
+    "unavailable": {
+      "title": "Page not available right now",
+      "text": "The page could not be loaded. Your link is fine, keep it: try again in a few minutes. The answers you have already saved are not lost."
+    },
+    "offline": {
+      "title": "No connection",
+      "text": "The page could not be loaded: check your internet connection, then try again. The answers you have already saved are not lost."
+    },
+    "retry": "Try again",
+    "retrying": "Trying again…",
+    "still": "The page still can't be loaded. Please try again in a while."
+  }
+}

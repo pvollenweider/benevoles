@@ -26,7 +26,7 @@ import { generateToken } from "./utils"
 import { checkDutyChange, lockVolunteerRows, lockWorkloadShared, readWorkloadGate } from "./workload-guard"
 import { workloadRefusalBody } from "./workload-answer"
 import { compareCodeUnits } from "./sort-order"
-import { frenchDrafts } from "./draft-answer"
+import { draftsTexts } from "./draft-answer"
 import { eventKindOf } from "@/lib/event-kind"
 
 /**
@@ -72,9 +72,9 @@ export type DraftResult<T> = { ok: true; value: T } | { ok: false; status: 400 |
 
 const fail = (status: 400 | 404 | 409, error: string, code?: string) => ({ ok: false as const, status, error, ...(code ? { code } : {}) })
 
-const NOT_FOUND = frenchDrafts("notFound")
-const DRAFT_GONE = frenchDrafts("draftGone")
-const STALE_ACK = frenchDrafts("staleAck")
+const NOT_FOUND = () => draftsTexts("notFound")
+const DRAFT_GONE = () => draftsTexts("draftGone")
+const STALE_ACK = () => draftsTexts("staleAck")
 
 /** The draft's acknowledgement, judged now: the key the organiser must send, if any. */
 function currentAck(p: { eventId: string; volunteerId: string; shift: { id: string; date: Date; startTime: string; endTime: string }; answer: AnswerForFit | null; dates: readonly string[]; timeZone: string }): string | null {
@@ -125,30 +125,30 @@ export async function createDraft(db: Db, input: CreateDraftInput): Promise<Draf
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const found = await eventGate(tx, input.eventId)
-    if (!found) return fail(404, NOT_FOUND)
-    if (found.event.publicStatus === "archived") return fail(409, frenchDrafts("eventArchived"))
+    if (!found) return fail(404, NOT_FOUND())
+    if (found.event.publicStatus === "archived") return fail(409, draftsTexts("eventArchived"))
     const [shiftBefore, person] = await Promise.all([
       tx.shift.findFirst({ where: { id: input.shiftId, eventId: input.eventId }, select: { id: true } }),
       tx.volunteer.findFirst({ where: { id: input.volunteerId }, select: { id: true } }),
     ])
-    if (!shiftBefore || !person) return fail(404, NOT_FOUND)
+    if (!shiftBefore || !person) return fail(404, NOT_FOUND())
     await lockShifts(tx, [input.shiftId])
     await lockVolunteerRows(tx, [input.volunteerId])
     const shift = await tx.shift.findFirst({ where: { id: input.shiftId, eventId: input.eventId }, select: SHIFT_SELECT }) as ShiftRow | null
     const member = await tx.volunteer.findFirst({ where: { id: input.volunteerId }, select: { active: true, erasedAt: true, mergedIntoId: true, organizationId: true } })
-    if (!shift || !member) return fail(404, NOT_FOUND)
-    if (shift.status === "cancelled") return fail(409, frenchDrafts("shiftCancelled"))
-    if (!member.active || member.erasedAt || member.mergedIntoId || member.organizationId !== found.event.organizationId) return fail(409, frenchDrafts("memberGone"))
+    if (!shift || !member) return fail(404, NOT_FOUND())
+    if (shift.status === "cancelled") return fail(409, draftsTexts("shiftCancelled"))
+    if (!member.active || member.erasedAt || member.mergedIntoId || member.organizationId !== found.event.organizationId) return fail(409, draftsTexts("memberGone"))
     const live = await tx.registration.findFirst({ where: { shiftId: shift.id, volunteerId: input.volunteerId, status: { in: [...BOOKED_STATUSES] } }, select: { id: true } })
-    if (live) return fail(409, frenchDrafts("alreadyOnShift"), "already_on_shift")
+    if (live) return fail(409, draftsTexts("alreadyOnShift"), "already_on_shift")
     const pending = await tx.draftAssignment.findFirst({ where: { eventId: input.eventId, shiftId: shift.id, volunteerId: input.volunteerId, status: "draft" }, select: { id: true } })
-    if (pending) return fail(409, frenchDrafts("draftExists"), "draft_exists")
+    if (pending) return fail(409, draftsTexts("draftExists"), "draft_exists")
     const count = await tx.draftAssignment.count({ where: { eventId: input.eventId, status: "draft" } })
-    if (count >= MAX_EVENT_DRAFTS) return fail(409, frenchDrafts("tooMany", { max: String(MAX_EVENT_DRAFTS) }))
+    if (count >= MAX_EVENT_DRAFTS) return fail(409, draftsTexts("tooMany", { max: String(MAX_EVENT_DRAFTS) }))
 
     const answer = await readAnswerForFit(tx, input.eventId, input.volunteerId)
     const ack = ackToStore(currentAck({ eventId: input.eventId, volunteerId: input.volunteerId, shift, answer, dates: found.gate.dates, timeZone: found.gate.timeZone }), input.ackKey)
-    if (!ack.ok) return fail(409, STALE_ACK, "availability")
+    if (!ack.ok) return fail(409, STALE_ACK(), "availability")
     const row = await tx.draftAssignment.create({
       data: {
         eventId: input.eventId, shiftId: shift.id, volunteerId: input.volunteerId,
@@ -184,14 +184,14 @@ export async function reviewDraft(db: Db, input: { eventId: string; draftId: str
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const found = await eventGate(tx, input.eventId)
-    if (!found) return fail(404, NOT_FOUND)
+    if (!found) return fail(404, NOT_FOUND())
     const draft = await lockDraft(tx, input.eventId, input.draftId, input.revision)
-    if (!draft) return fail(409, DRAFT_GONE, "drafts_changed")
+    if (!draft) return fail(409, DRAFT_GONE(), "drafts_changed")
     const shift = await tx.shift.findFirst({ where: { id: draft.shiftId, eventId: input.eventId }, select: SHIFT_SELECT }) as ShiftRow | null
-    if (!shift || shift.status === "cancelled") return fail(409, frenchDrafts("shiftCancelledDiscard"))
+    if (!shift || shift.status === "cancelled") return fail(409, draftsTexts("shiftCancelledDiscard"))
     const answer = await readAnswerForFit(tx, input.eventId, draft.volunteerId)
     const ack = ackToStore(currentAck({ eventId: input.eventId, volunteerId: draft.volunteerId, shift, answer, dates: found.gate.dates, timeZone: found.gate.timeZone }), input.ackKey)
-    if (!ack.ok) return fail(409, STALE_ACK, "availability")
+    if (!ack.ok) return fail(409, STALE_ACK(), "availability")
     await tx.draftAssignment.updateMany({
       where: { id: draft.id, eventId: input.eventId },
       data: {
@@ -215,9 +215,9 @@ export async function setDraftLock(db: Db, input: { eventId: string; draftId: st
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const event = await tx.event.findFirst({ where: { id: input.eventId }, select: { id: true } })
-    if (!event) return fail(404, NOT_FOUND)
+    if (!event) return fail(404, NOT_FOUND())
     const draft = await lockDraft(tx, input.eventId, input.draftId, input.revision)
-    if (!draft) return fail(409, DRAFT_GONE, "drafts_changed")
+    if (!draft) return fail(409, DRAFT_GONE(), "drafts_changed")
     await tx.draftAssignment.updateMany({ where: { id: draft.id, eventId: input.eventId }, data: { locked: input.locked, revision: { increment: 1 } } })
     const row = await tx.draftAssignment.findFirst({ where: { id: draft.id, eventId: input.eventId }, select: DRAFT_SELECT })
     return { ok: true as const, value: row! }
@@ -230,9 +230,9 @@ export async function discardDraft(db: Db, input: { eventId: string; draftId: st
   return db.$transaction(async (raw) => {
     const tx = raw as unknown as Tx
     const event = await tx.event.findFirst({ where: { id: input.eventId }, select: { id: true } })
-    if (!event) return fail(404, NOT_FOUND)
+    if (!event) return fail(404, NOT_FOUND())
     const draft = await lockDraft(tx, input.eventId, input.draftId, input.revision)
-    if (!draft) return fail(409, DRAFT_GONE, "drafts_changed")
+    if (!draft) return fail(409, DRAFT_GONE(), "drafts_changed")
     await tx.draftAssignment.updateMany({ where: { id: draft.id, eventId: input.eventId }, data: { status: "discarded", discardedAt: now, revision: { increment: 1 } } })
     return { ok: true as const, value: { id: draft.id } }
   })
@@ -286,9 +286,9 @@ function storedOutcome(row: PublicationRow): PublishOutcome {
 export async function publishDrafts(db: Db, input: PublishInput): Promise<PublishResult> {
   const now = input.now ?? new Date()
   const ids = [...new Set(input.selection.map((s) => s.id))]
-  if (ids.length === 0) return { ok: false, status: 400, error: frenchDrafts("nothingChosen"), code: "refused" }
-  if (ids.length !== input.selection.length) return { ok: false, status: 400, error: frenchDrafts("chosenTwice"), code: "refused" }
-  if (ids.length > MAX_PUBLISH_DRAFTS) return { ok: false, status: 400, error: frenchDrafts("tooManyAtOnce", { max: String(MAX_PUBLISH_DRAFTS) }), code: "refused" }
+  if (ids.length === 0) return { ok: false, status: 400, error: draftsTexts("nothingChosen"), code: "refused" }
+  if (ids.length !== input.selection.length) return { ok: false, status: 400, error: draftsTexts("chosenTwice"), code: "refused" }
+  if (ids.length > MAX_PUBLISH_DRAFTS) return { ok: false, status: 400, error: draftsTexts("tooManyAtOnce", { max: String(MAX_PUBLISH_DRAFTS) }), code: "refused" }
   const hash = requestHash(input.selection)
   const wanted = new Map(input.selection.map((s) => [s.id, s.revision]))
   const { eventId } = input
@@ -301,7 +301,7 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
       // 2. The event, this organisation's (the scoped read), then its row FOR SHARE: its state and
       //    settings hold until the commit; a write of them waits.
       const scoped = await tx.event.findFirst({ where: { id: eventId }, select: { id: true } })
-      if (!scoped) throw new PublicationRollback({ ok: false, status: 404, error: NOT_FOUND, code: "not_found" })
+      if (!scoped) throw new PublicationRollback({ ok: false, status: 404, error: NOT_FOUND(), code: "not_found" })
       await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR SHARE`
 
       // 3. The claim: a second request with the same key waits here for the first one's commit,
@@ -313,12 +313,12 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
         ON CONFLICT ("eventId", "idempotencyKey") DO NOTHING RETURNING "id"`
       if (claimed.length === 0) {
         const existing = await tx.draftPublication.findFirst({ where: { eventId, idempotencyKey: input.idempotencyKey }, select: { id: true, requestHash: true, personCount: true, result: true } })
-        if (!existing || existing.requestHash !== hash) throw new PublicationRollback({ ok: false, status: 409, error: PUBLICATION_KEY_REUSED_TEXT, code: "key_reused" })
+        if (!existing || existing.requestHash !== hash) throw new PublicationRollback({ ok: false, status: 409, error: PUBLICATION_KEY_REUSED_TEXT(), code: "key_reused" })
         return { ok: true as const, value: storedOutcome(existing) }
       }
 
       // 4-6. The shifts, the people, then the drafts, each set ORDER BY id; then the drafts again.
-      const changed = () => new PublicationRollback({ ok: false, status: 409, error: DRAFTS_CHANGED_TEXT, code: "drafts_changed" })
+      const changed = () => new PublicationRollback({ ok: false, status: 409, error: DRAFTS_CHANGED_TEXT(), code: "drafts_changed" })
       const before = await tx.draftAssignment.findMany({ where: { id: { in: ids }, eventId }, select: { id: true, shiftId: true, volunteerId: true } })
       if (before.length !== ids.length) throw changed()
       const shiftIds = [...new Set(before.map((d) => d.shiftId))].sort(compareCodeUnits)
@@ -335,11 +335,11 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
         where: { id: eventId },
         select: { id: true, kind: true, title: true, organizationId: true, publicStatus: true, availabilityEnabled: true, availabilityAdoptedAt: true, overlapsAllowed: true, organization: { select: { name: true, slug: true, timeZone: true } } },
       })
-      if (!event) throw new PublicationRollback({ ok: false, status: 404, error: NOT_FOUND, code: "not_found" })
+      if (!event) throw new PublicationRollback({ ok: false, status: 404, error: NOT_FOUND(), code: "not_found" })
       const refused = (problems: DraftProblem[]) => new PublicationRollback({ ok: false, status: 409, error: publicationRefusalText(problems), code: "refused", problems })
-      if (event.publicStatus === "archived") throw refused([{ code: "event_archived", message: frenchDrafts("eventArchived") }])
+      if (event.publicStatus === "archived") throw refused([{ code: "event_archived", message: draftsTexts("eventArchived") }])
       const availability = await readAvailabilityGate(tx, eventId)
-      if (!usesAvailability(event) || !availability.inUse) throw refused([{ code: "not_in_use", message: frenchDrafts("noAvailability") }])
+      if (!usesAvailability(event) || !availability.inUse) throw refused([{ code: "not_in_use", message: draftsTexts("noAvailability") }])
       const timeZone = orgTimeZone(event.organization)
 
       const shiftRows = await tx.shift.findMany({ where: { id: { in: shiftIds }, eventId }, select: SHIFT_SELECT }) as ShiftRow[]
@@ -381,7 +381,7 @@ export async function publishDrafts(db: Db, input: PublishInput): Promise<Publis
         const workload = await checkDutyChange(tx, gate, eventId, volunteerId, { add })
         if (!workload.ok) {
           const p = personMap.get(volunteerId)!
-          const body = workloadRefusalBody(workload, frenchDrafts("workload", { name: `${p.firstName} ${p.lastName}`.trim() }))
+          const body = workloadRefusalBody(workload, draftsTexts("workload", { name: `${p.firstName} ${p.lastName}`.trim() }))
           problems.push({ code: "workload", volunteerId, message: body.error, details: body.workload })
         }
       }

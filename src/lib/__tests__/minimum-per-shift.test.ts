@@ -10,7 +10,7 @@ import { templateToEvent, type EventTemplate } from "../event-templates"
 import { timelineBarDescription, timelineBarName, timelineBarPlaces } from "../timeline-bar"
 import { shiftProblemText } from "../shift-problem-text"
 import type { ShiftProblem } from "../shift-problems"
-import { frenchTimes } from "../spoken-time-answer"
+import { timesTexts } from "../spoken-time-answer"
 
 const tFields = textsOf("shiftFields")
 const tState = textsOf("staffingState")
@@ -68,9 +68,9 @@ describe("Frise bars", () => {
     expect(timelineBarName(tBar, tState, { ...bar, registrationCount: 1, minVolunteers: 2 })).toBe("Bar, 10h–12h, 1/4 inscrit, sous le minimum (2), modifier")
     expect(timelineBarName(tBar, tState, { ...bar, registrationCount: 3, minVolunteers: 2 })).toBe("Bar, 10h–12h, 3/4 inscrits, minimum atteint, modifier")
     expect(timelineBarName(tBar, tState, { ...bar, registrationCount: 4, minVolunteers: 2 })).toBe("Bar, 10h–12h, 4/4 inscrits, Complet, modifier")
-    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...bar, registrationCount: 1, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 1 inscrit sur 4, sous le minimum de 2")
-    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...bar, registrationCount: 3, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 3 inscrits sur 4, minimum atteint")
-    expect(timelineBarDescription(tBar, tState, frenchTimes, { ...bar, registrationCount: 4, minVolunteers: 2 }, true)).toBe("de 10h à 12h, 4 inscrits sur 4, complet")
+    expect(timelineBarDescription(tBar, tState, timesTexts, { ...bar, registrationCount: 1, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 1 inscrit sur 4, sous le minimum de 2")
+    expect(timelineBarDescription(tBar, tState, timesTexts, { ...bar, registrationCount: 3, minVolunteers: 2 }, false)).toBe("de 10h à 12h, 3 inscrits sur 4, minimum atteint")
+    expect(timelineBarDescription(tBar, tState, timesTexts, { ...bar, registrationCount: 4, minVolunteers: 2 }, true)).toBe("de 10h à 12h, 4 inscrits sur 4, complet")
   })
 })
 

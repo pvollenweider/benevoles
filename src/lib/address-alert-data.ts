@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { alertWhenText, refusalsText } from "./address-alert-answer"
+import { spoken } from "@/lib/notifications/spoken-fields"
 import { prisma } from "./prisma"
 import { env } from "./env"
 import { IMPORTANT_NOTIFICATION_KINDS, summaryDayKey } from "./delivery-summary"
@@ -120,8 +120,10 @@ export async function loadAddressAlerts(since: Date, now: Date = new Date()): Pr
         eventTitle: next.eventTitle,
         eventKind: next.eventKind,
         shiftName: next.label && next.label !== next.roleName ? `${next.roleName} · ${next.label}` : next.roleName,
-        when: alertWhenText(next, now, timeZone),
-        refusals: refusalsText(history.filter((o) => o.volunteerId === v.id && o.addressHash === hash), timeZone),
+        ...spoken({
+          when: ["alertWhen", { startsAt: next.startsAt, startTime: next.startTime, endTime: next.endTime }, now, timeZone],
+          refusals: ["refusals", history.filter((o) => o.volunteerId === v.id && o.addressHash === hash).map(({ outcome, kind, createdAt }) => ({ outcome, kind, createdAt })), timeZone],
+        }),
       })
     }
     if (members.length > 0) result.push({ organizationId, members: members.sort((a, b) => a.name.localeCompare(b.name, "fr")) })
@@ -171,7 +173,7 @@ async function enqueueAlertFor(alert: Awaited<ReturnType<typeof loadAddressAlert
       // A second guard behind the windows: the same people, the same day, one email.
       dedupeKey: addressAlertDedupeKey(alert.organizationId, dayKey, r.email, alert.members.map((m) => m.id)),
       data: {
-        members: alert.members.map(({ name, phone, eventTitle, shiftName, when, refusals }) => ({ name, phone, eventTitle, shiftName, when, refusals })),
+        members: alert.members.map(({ id: _id, eventKind: _kind, ...member }) => member),
         membersUrl: adminMembersToVerifyUrl(),
       },
     })),

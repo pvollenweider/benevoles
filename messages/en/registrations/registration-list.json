@@ -1,0 +1,192 @@
+{
+  "undo": {
+    "removing": "Removing…",
+    "pending": "{count, plural, one {{count} volunteer will be removed from their shift} other {{count} volunteers will be removed from their shifts}} <span>in {seconds} s</span>. The countdown waits while you are on this bar.",
+    "cancel": "Undo the removal",
+    "now": "Remove now"
+  },
+  "seeLog": "See this action in the log",
+  "retrying": "Trying again…",
+  "retry": "Try again",
+  "counts": {
+    "present": "<span>{present} {present, plural, one {present} other {present}}</span> out of {count} {count, plural, one {signed up} other {signed up}}",
+    "nonePresent": "{count} {count, plural, one {signed up} other {signed up}}, nobody present",
+    "noneYet": "{count} {count, plural, one {signed up} other {signed up}}, nobody marked present yet",
+    "absent": ", {count} {count, plural, one {absent} other {absent}}",
+    "leftEarly": ", {count} {count, plural, one {left} other {left}} before the end"
+  },
+  "filters": {
+    "search": "Search for a volunteer",
+    "searchExample": "Search (name, email…)",
+    "byPoste": "Filter by role",
+    "allPostes": "All roles",
+    "byLink": "Filter by group link",
+    "allLinks": "All group links",
+    "link": "Link: {name}",
+    "noLink": "No group link",
+    "requests": "Requests to deal with ({count})",
+    "byShift": "Filter by shift",
+    "allShifts": "All shifts"
+  },
+  "write": {
+    "shift": "Write to this shift",
+    "poste": "Write to this role",
+    "all": "Write to volunteers",
+    "sector": "Write to the sector {sector}",
+    "others": "Write to the “Other roles”"
+  },
+  "addByHand": "+ Add by hand",
+  "whoIsFree": "See who is available for this shift",
+  "none": {
+    "all": "No sign-ups.",
+    "requests": "No request to deal with.",
+    "results": "No results."
+  },
+  "table": {
+    "title": "Sign-ups",
+    "selectAll": "Select all the sign-ups shown",
+    "volunteer": "Volunteer",
+    "shift": "Shift",
+    "source": "Source",
+    "status": "Status"
+  },
+  "row": {
+    "leader": "In charge<span> of the role {poste}</span>",
+    "series": "Series<span>: sign-up from a series {series}</span>",
+    "present": "Present<span> since {time}</span>",
+    "absent": "Absent",
+    "leftEarly": "Left before the end",
+    "overlaps": "Overlaps another shift<span>: {overlapsWith}</span>",
+    "request": "Request to deal with",
+    "accept": "Accept <span>the request of {name} for {shift}</span>",
+    "refuse": "Refuse <span>the request of {name} for {shift}</span>",
+    "overLimit": "Over the limit:",
+    "heavy": "Heavy workload:",
+    "available": "Available:",
+    "comment": "Comment written at sign-up: “{comment}”",
+    "until": "Until {date}",
+    "position": "position {position}",
+    "select": "Select the sign-up of {name}, {shift}",
+    "selectOutside": "Select the sign-up of {name}, {shift}, not volunteering"
+  },
+  "bulk": {
+    "title": "Actions on the selection",
+    "selected": "{count} {count, plural, one {selected} other {selected}}",
+    "present": "{count, plural, one {Mark present} other {Mark present}} ({count})",
+    "undoPresent": "Undo present ({count})",
+    "absent": "{count, plural, one {Mark absent} other {Mark absent}} ({count})",
+    "undoAbsent": "Undo absent ({count})",
+    "leftEarly": "{count, plural, one {Mark as left} other {Mark as left}} before the end ({count})",
+    "undoLeftEarly": "Undo departure ({count})",
+    "outside": "Mark as not volunteering ({count})",
+    "undoOutside": "Count as volunteering ({count})",
+    "leader": "Put in charge",
+    "resend": "Send the link again",
+    "remove": "Remove from their shift ({count})",
+    "clear": "Clear the selection"
+  },
+  "leader": {
+    "emailNeeded": "Enter a full email address.",
+    "title": "Put {name} in charge",
+    "poste": "Role",
+    "severalPostes": "{name} is signed up for several roles: choose the one this person will be in charge of.",
+    "email": "Email",
+    "emailHint": "No email saved for this person: one is needed to send them their link.",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "confirm": "Put in charge"
+  },
+  "select": {
+    "full": "Full",
+    "choose": "Select…",
+    "all": "All shifts",
+    "registered": "Already signed up",
+    "overlap": "⚠ conflict",
+    "conflict": "conflict",
+    "filled": "{count, plural, =0 {nobody signed up} one {{count} signed up} other {{count} signed up}} out of {capacity}",
+    "chosen": "{date}, from {start} to {end}, {name}"
+  },
+  "title": "Sign-ups",
+  "export": "Export attendance (CSV)",
+  "exportHint": "Also applies to the attendance export.",
+  "limitsIncomplete": "<strong>Break and workload protection incomplete:</strong> no sign-up is accepted any more. <link>Complete it</link>",
+  "actions": {
+    "cancel": "Removal",
+    "make_leader": "Putting people in charge",
+    "resend_link": "Sending the links again",
+    "check_in": "Attendance",
+    "undo_check_in": "Attendance",
+    "mark_absent": "Absence",
+    "undo_absent": "Absence",
+    "mark_left_early": "Departure",
+    "undo_left_early": "Departure",
+    "mark_outside_volunteering": "Not volunteering",
+    "unmark_outside_volunteering": "Not volunteering"
+  },
+  "decided": {
+    "accept": "Request of {name} accepted.",
+    "refuse": "Request of {name} refused.",
+    "acceptEmailed": "Request of {name} accepted: confirmation email sent.",
+    "refuseEmailed": "Request of {name} refused: email sent."
+  },
+  "source": {
+    "public_form": "Form",
+    "admin_manual": "By hand",
+    "admin_draft": "Published assignment",
+    "replacement_call": "Call for a replacement"
+  },
+  "bulkSaid": {
+    "done": {
+      "check_in": "{count, plural, one {{count} person marked present.} other {{count} people marked present.}}",
+      "undo_check_in": "{count, plural, one {{count} person no longer marked present.} other {{count} people no longer marked present.}}",
+      "mark_absent": "{count, plural, one {{count} person marked absent.} other {{count} people marked absent.}}",
+      "undo_absent": "{count, plural, one {{count} person no longer marked absent.} other {{count} people no longer marked absent.}}",
+      "mark_left_early": "{count, plural, one {{count} person marked as left before the end.} other {{count} people marked as left before the end.}}",
+      "undo_left_early": "{count, plural, one {{count} person no longer marked as left.} other {{count} people no longer marked as left.}}"
+    },
+    "none": {
+      "marked": "{count, plural, one {Nothing changed: this person was already marked on another device.} other {Nothing changed: these people were already marked on another device.}}",
+      "modified": "{count, plural, one {Nothing changed: this sign-up was changed in the meantime. Reload the page to see its current state.} other {Nothing changed: these sign-ups were changed in the meantime. Reload the page to see their current state.}}"
+    },
+    "others": {
+      "marked": "{count, plural, one {{count} other person not changed: already marked on another device.} other {{count} other people not changed: already marked on another device.}}",
+      "modified": "{count, plural, one {{count} other person not changed: their sign-up was changed in the meantime. Reload the page to see its current state.} other {{count} other people not changed: their sign-ups were changed in the meantime. Reload the page to see their current state.}}"
+    }
+  },
+  "archivedQuestion": "{label} (question removed)",
+  "said": {
+    "cancelled": "{count, plural, one {{count} volunteer removed} other {{count} volunteers removed}}.",
+    "cancelledFailed": "{count, plural, one {{count} volunteer removed} other {{count} volunteers removed}}, {failed, plural, one {{failed} failed} other {{failed} failed}}.",
+    "held": "{count, plural, one {{count} volunteer will be removed in {seconds} seconds. “Undo the removal” to keep them.} other {{count} volunteers will be removed in {seconds} seconds. “Undo the removal” to keep them.}}",
+    "undone": "{count, plural, one {Removal undone: the volunteer is still signed up, no email sent.} other {Removal undone: the {count} volunteers are still signed up, no email sent.}}",
+    "leaders": "{count, plural, one {{count} person put in charge.} other {{count} people put in charge.}}",
+    "failed": "{count, plural, one {{count} failed.} other {{count} failed.}}",
+    "leadersIgnored": "{count, plural, one {{count} skipped (no email).} other {{count} skipped (no email).}}",
+    "shift": "{name}, {date}, from {start} to {end}",
+    "added": "Sign-up of {person} added: {shift}.",
+    "addedMany": "Sign-ups of {person} added for {count} shifts: {shifts}.",
+    "outside": "Not volunteering.",
+    "resent": "{count, plural, one {Link sent again to {count} volunteer} other {Link sent again to {count} volunteers}}.",
+    "resentFailed": "{count, plural, one {Link sent again to {count} volunteer} other {Link sent again to {count} volunteers}}, {failed, plural, one {{failed} failed} other {{failed} failed}}.",
+    "listed": "{count, plural, one {{count} sign-up shown} other {{count} sign-ups shown}}",
+    "outsideNone": "{count, plural, one {Nothing changed: this sign-up was changed in the meantime. Reload the page to see its current state.} other {Nothing changed: these sign-ups were changed in the meantime. Reload the page to see their current state.}}",
+    "outsideOn": "{count, plural, one {{count} sign-up marked as not volunteering.} other {{count} sign-ups marked as not volunteering.}}",
+    "outsideOff": "{count, plural, one {{count} sign-up counted as volunteering.} other {{count} sign-ups counted as volunteering.}}",
+    "outsideLeft": "{count, plural, one {{count} other sign-up not changed. Reload the page to see its current state.} other {{count} other sign-ups not changed. Reload the page to see their current state.}}"
+  },
+  "summary": {
+    "active": "{count, plural, =0 {No active sign-up} one {{count} active sign-up} other {{count} active sign-ups}}",
+    "unconfirmed": "{count} waiting for email confirmation",
+    "waiting": "{count} on the waiting list",
+    "requested": "{count, plural, one {{count} request to deal with} other {{count} requests to deal with}}"
+  },
+  "charter": {
+    "plain": "Agreement accepted on {day} at {time}",
+    "current": "Agreement accepted on {day} at {time} (current version)",
+    "previous": "Agreement accepted on {day} at {time} (earlier version, fingerprint {hash})"
+  },
+  "phoneNotes": {
+    "signup": "Number given at sign-up (not checked)",
+    "profile": "Number from the member's record"
+  }
+}

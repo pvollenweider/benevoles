@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { frenchAnswers } from "@/i18n/answers"
+import { currentLocale } from "@/i18n/current"
+import { serverTexts } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { eventKindOf, volunteeringOnly } from "@/lib/event-kind"
 import { NextResponse } from "next/server"
@@ -17,7 +18,7 @@ import { sectorFilterOfRequest } from "@/lib/sector-filter-data"
 import { sectorFilterCaption } from "@/lib/sector-filter"
 import { sectorTexts } from "@/lib/sectors-answer"
 
-const say = frenchAnswers("eventAnswers")
+const say = serverTexts("eventAnswers")
 
 /**
  * GET /api/admin/events/[id]/export/sheets/[view] (#400): one printable sheet of the event.
@@ -66,7 +67,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     eventTitle: event.title,
     organizationName: event.organization.name,
     logo: orgLogoOf(guard.organizationId, event.organization.logo),
-    printedAt: dateText(new Date(), "fr", { dateStyle: "short", timeStyle: "short", timeZone }),
+    printedAt: dateText(new Date(), currentLocale(), { dateStyle: "short", timeStyle: "short", timeZone }),
     leaders: event.sectorLeaders,
     answers: forAnswers ? answerSummary(forAnswers.questions, forAnswers.registrations) : undefined,
     sectorCaption: sectorFilterCaption(sectorTexts(eventKindOf(event.kind)), sector.filter),

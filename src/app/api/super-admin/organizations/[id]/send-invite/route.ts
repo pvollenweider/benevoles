@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse } from "next/server"
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import { inviteLink } from "@/lib/invite-link"
 import { requireSuperAdmin } from "@/lib/auth-guard"
 import { notFoundResponse } from "@/lib/api-error"
@@ -14,8 +14,8 @@ import { configuredAppUrl } from "@/lib/urls"
 import { ORG_ACCOUNT_ROLE_WHERE } from "@/lib/permissions"
 import { NEVER_ACTIVATED_WHERE } from "@/lib/admin-invitation"
 
-const common = frenchAnswers("commonAnswers")
-const say = frenchAnswers("operatorAnswers")
+const common = serverTexts("commonAnswers")
+const say = frenchTexts("operatorAnswers")
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireSuperAdmin()

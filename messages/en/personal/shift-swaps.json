@@ -1,0 +1,116 @@
+{
+  "title": "Swap a shift",
+  "intro": "Can't come any more? Offer to swap your shift with someone signed up for the same role. Nothing changes until the swap is made.",
+  "introSectors": "Can't come any more? Offer to swap your shift with someone signed up for a role you can do. Nothing changes until the swap is made.",
+  "guide": "How it works: <link>Learn more <hidden>about swapping shifts (opens in a new tab)</hidden></link>",
+  "sending": "Sending…",
+  "gives": "You give",
+  "receives": "You get",
+  "someShift": "one of your shifts",
+  "answerBefore": ", answer before {until}",
+  "mine": {
+    "title": "My swaps",
+    "heading": "<state></state>: <shift></shift>",
+    "accept": "Accept the swap",
+    "refuse": "Decline",
+    "withdraw": "Withdraw my request",
+    "withdrawOffer": "Withdraw my offer"
+  },
+  "confirm": {
+    "title": "Make the swap?",
+    "shifts": "You give <gives></gives>. You get <receives></receives>.",
+    "approval": "The swap will still have to be approved by {team}.",
+    "now": "The swap is made straight away.",
+    "yes": "Yes, swap",
+    "no": "No, keep my shift"
+  },
+  "publish": {
+    "title": "Offer a swap",
+    "action": "I'd like to swap this shift"
+  },
+  "offers": {
+    "title": "Swaps offered by other {word, select, membre {members} other {volunteers}}",
+    "heading": "Someone is giving: <shift></shift>",
+    "give": "You give: <shift></shift>",
+    "choose": "You give:",
+    "terms": "If the person accepts before {until}, the swap is made: you get this shift instead of yours.",
+    "action": "Offer this swap"
+  },
+  "ended": {
+    "title": "Finished swaps",
+    "item": "<state></state>: <shift></shift>.",
+    "received": "You get <shift></shift>."
+  },
+  "state": {
+    "someone": "the other person",
+    "open": "Waiting for an offer",
+    "offeredToYou": "<name></name> is offering you a swap",
+    "offeredByYou": "Waiting for an answer from <name></name>",
+    "approval": "Waiting for approval",
+    "applied": "Swap made",
+    "withdrawn": "Withdrawn",
+    "refused": "Swap not approved",
+    "expired": "Expired",
+    "impossible": "No longer possible",
+    "cancelled": "Swap cancelled"
+  },
+  "next": {
+    "open": "People signed up for another shift of this role can offer you theirs, until {until}. Your shift does not change until then.",
+    "offeredToYou": "Look at both shifts again, then accept or decline before {until}. Your shifts stay the same until then.",
+    "offeredByYou": "Your shifts stay the same until the answer arrives, by {until} at the latest.",
+    "approval": "You both agree. The swap still has to be approved before {until}. Your schedule has not changed.",
+    "applied": "Here is your new shift: it is also under “All my shifts”.",
+    "notDone": "The swap did not take place. You keep your shift.",
+    "notDoneWhy": "<reason></reason> You keep your shift.",
+    "expired": "The time to complete the swap is over. You keep your shift.",
+    "impossible": "The swap can no longer be made. You keep your shift.",
+    "impossibleWhy": "The swap can no longer be made: <reason></reason>. You keep your shift.",
+    "cancelled": "Swaps are turned off for this event. You keep your shift."
+  },
+  "done": {
+    "publish": "Request published: people with the same role can offer you a swap.",
+    "offer": "Offer sent: the other person now has to answer.",
+    "applied": "Swap made.",
+    "appliedShift": "Swap made: your shift is now {shift}.",
+    "approval": "Swap accepted: it now has to be approved.",
+    "decline": "Offer declined: you keep your shift.",
+    "withdraw_offer": "Offer withdrawn: you keep your shift.",
+    "withdraw": "Request withdrawn: you keep your shift."
+  },
+  "error": {
+    "choice": "Choose the shift you are giving.",
+    "revision": "The offer has changed: look at both shifts again before you confirm.",
+    "failed": "The swap could not be saved. Please try again.",
+    "network": "The connection failed: nothing was done. Please try again."
+  },
+  "reason": {
+    "overlap": "This swap creates a clash between two shifts.",
+    "role_limit": "This swap goes over the number of shifts allowed per person for this role.",
+    "conditions": "This swap does not meet the sign-up conditions of one of the two shifts.",
+    "already_on_shift": "One of the two people is already signed up for the other shift.",
+    "deadline": "The time for this swap is over.",
+    "unconfirmed": "One of the two sign-ups is no longer confirmed.",
+    "shift_cancelled": "One of the two shifts was cancelled.",
+    "shift_changed": "One of the two shifts has changed (time, place, role or conditions).",
+    "link_revoked": "The personal link of one of the two people was renewed.",
+    "option_off": "Shift swaps are turned off for this event.",
+    "organiser": "This swap was not approved.",
+    "assigned_only": "This role is given out directly: it can't be swapped.",
+    "other_poste": "These two shifts are not for the same role: they can't be swapped.",
+    "other_sector": "Shifts can't be swapped between these two roles.",
+    "sector_changed": "The roles have been rearranged: this swap is no longer possible.",
+    "not_possible": "This swap is not possible with these two shifts.",
+    "cannot": "These two shifts can't be swapped.",
+    "workload_continuous": "This swap can't be made: it would go over the longest time without a real break.",
+    "workload_daily": "This swap can't be made: it would go over the maximum time on shift per working day.",
+    "workload_event": "This swap can't be made: it would go over the maximum time on shift for the event.",
+    "workload_rest": "This swap can't be made: there would be less than the minimum rest.",
+    "workload_idle": "This swap can't be made: the wait between two shifts would go over the event's limit.",
+    "workload_incomplete": "This swap can't be made: the breaks and workload protection of the event is incomplete.",
+    "workload_offday": "This swap can't be made: there would be fewer days without a shift than the event asks for.",
+    "workload_meal": "This swap can't be made: there would be no time for the meal break.",
+    "workload_travel": "This swap can't be made: there would not be enough time to travel between two places.",
+    "workload_places": "This swap can't be made: two shifts would be at the same time in two different places.",
+    "workload_birthdate": "This swap can't be made: this event protects people under 18 and a date of birth is missing."
+  }
+}

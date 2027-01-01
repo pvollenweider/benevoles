@@ -1,0 +1,103 @@
+{
+  "title": "Log",
+  "intro": "Who did what, and why: explore, replay a period or read the story of a chain of actions.",
+  "failed": "The log could not be loaded. Try again.",
+  "baselineFailed": "The initial state could not be generated. Try again.",
+  "baselineHint": "The log only records the actions made since it was set up. For shifts and sign-ups that already exist, generate an initial state so that the log is not empty.",
+  "baselineBusy": "Generating…",
+  "baseline": "Generate the initial state",
+  "modes": {
+    "label": "How the log is shown",
+    "explore": "Explore",
+    "replay": "Replay",
+    "story": "Story"
+  },
+  "loading": "Loading…",
+  "none": "No entry for these filters.",
+  "generated": "Generated, not a real action",
+  "replay": "Replay",
+  "seeStory": "See the story",
+  "more": "Load more",
+  "filters": {
+    "type": "Type of item",
+    "all": "All",
+    "who": "Who",
+    "action": "Action",
+    "from": "From",
+    "to": "Until"
+  },
+  "retry": "Try again",
+  "replays": {
+    "none": "Nothing to replay for now: no shift or sign-up has several entries in the log.",
+    "choose": "Choose an item to replay step by step:",
+    "entries": "{count, plural, one {# entry} other {# entries}}",
+    "change": "Change item",
+    "noHistory": "No history for this item.",
+    "steps": "{element} · {count} {count, plural, one {step} other {steps}}",
+    "previous": "Previous step",
+    "position": "Step in the history",
+    "next": "Next step",
+    "step": "Step {number} of {count}: {date}",
+    "failed": "The history could not be loaded. Try again.",
+    "listFailed": "The items to replay could not be loaded."
+  },
+  "stories": {
+    "none": "No chain of actions to tell for now: a story links actions that caused another one (e.g. a cancellation that frees a place).",
+    "choose": "Choose a chain of actions to read:",
+    "change": "Change entry",
+    "nothing": "Nothing to tell for this entry.",
+    "failed": "The story could not be loaded. Try again.",
+    "listFailed": "The chains of actions to read could not be loaded."
+  },
+  "types": {
+    "Shift": "Shift",
+    "Registration": "Sign-up",
+    "Event": "Event",
+    "MemberInvite": "Invitation",
+    "EventPage": "Page",
+    "SectorLeader": "Sector leader",
+    "EventMilestone": "Milestone",
+    "EventQuestion": "Question",
+    "GroupLink": "Group link",
+    "ShiftShareLink": "Shift link",
+    "ShiftSwap": "Shift swap",
+    "Availability": "Availability"
+  },
+  "history": {
+    "Shift": "Shift history",
+    "Registration": "Sign-up history",
+    "Event": "Event history",
+    "MemberInvite": "Invitation history",
+    "EventPage": "Page history",
+    "SectorLeader": "Sector leader history",
+    "EventMilestone": "Milestone history",
+    "EventQuestion": "Question history",
+    "GroupLink": "Group link history",
+    "ShiftShareLink": "Shift link history",
+    "ShiftSwap": "Shift swap history",
+    "Availability": "Availability history"
+  },
+  "historyOther": "History of {type}",
+  "actors": {
+    "admin": "Admin",
+    "volunteer": "Volunteer",
+    "system": "System"
+  },
+  "actions": {
+    "all": "All actions",
+    "shift": "Shifts",
+    "registration": "Sign-ups",
+    "event": "Event",
+    "memberinvite": "Invitations",
+    "eventpage": "Pages",
+    "sectorleader": "Sector leaders",
+    "eventmilestone": "Milestones",
+    "grouplink": "Group links",
+    "shiftshare": "Shift links",
+    "message": "Messages",
+    "question": "Questions"
+  },
+  "found": "{count} {count, plural, one {entry found} other {entries found}}.",
+  "loadedMore": "{count} {count, plural, one {more entry loaded} other {more entries loaded}}.",
+  "generatedCount": "{count, plural, =0 {Nothing to generate: everything is already tracked.} one {{count} initial state generated.} other {{count} initial states generated.}}"
+}

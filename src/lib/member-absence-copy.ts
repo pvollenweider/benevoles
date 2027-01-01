@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { clockText } from "@/i18n/clock"
 import type { useTranslations } from "next-intl"
 import { absenceDay, absenceLineText, type AbsenceLine } from "@/lib/volunteer-absence-copy"
 import type { AbsenceRange } from "@/lib/volunteer-absence"
@@ -21,7 +22,7 @@ export const MEMBER_ABSENCE_DOC_LINK = "/doc/gerer-les-membres#enregistrer-l-abs
 /** « 17h », « 17h30 ». */
 export function hourLabel(time: string): string {
   const [h, m] = time.split(":")
-  return `${Number(h)}h${m && m !== "00" ? m : ""}`
+  return clockText(Number(h), Number(m ?? 0))
 }
 
 export type MemberAbsenceLine = { day: string; eventTitle: string; roleName: string; startTime: string; endTime: string; status?: string }

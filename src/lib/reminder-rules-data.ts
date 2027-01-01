@@ -17,7 +17,7 @@
  * an occurrence already `sending` is left to record its own outcome and keeps its rule archived.
  */
 
-import { frenchAnswers } from "@/i18n/answers"
+import { frenchTexts, serverTexts } from "@/i18n/answers"
 import {
   eventUsesCustomReminderRules,
   isReminderRuleUnit,
@@ -33,7 +33,7 @@ import {
   type ValidReminderRule,
 } from "./reminder-rules"
 import { reminderRulesChange } from "./reminder-rules-log"
-import { frenchReminders } from "./reminders-answer"
+import { remindersTexts } from "./reminders-answer"
 import {
   customReminderEventWithRulesSelect,
   isActiveReminderRule,
@@ -46,9 +46,9 @@ import { organizationSendingVerdict } from "./notifications/org-send-guard"
 import { seriesRuleFilter } from "./series-reminders"
 
 // Why a reminder was not sent, in the organisers' email history. Stored: always in French.
-const why = frenchAnswers("reminderOutcomes")
+const why = frenchTexts("reminderOutcomes")
 
-const common = frenchAnswers("commonAnswers")
+const common = serverTexts("commonAnswers")
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any
@@ -190,7 +190,7 @@ export async function saveEventReminderRules(
       return {
         ok: false,
         status: 400,
-        error: reminderRuleProblemText(frenchReminders, validation.problem),
+        error: reminderRuleProblemText(remindersTexts, validation.problem),
         ...(validation.rule ? { rule: validation.rule } : {}),
         ...(validation.positions ? { positions: validation.positions } : {}),
       }
@@ -202,7 +202,7 @@ export async function saveEventReminderRules(
       const eventRuleIds = new Set(event.reminderRules.map((row) => row.id))
       for (const [index, rule] of validation.rules.entries()) {
         if (rule.id && !eventRuleIds.has(rule.id)) {
-          return { ok: false, status: 400, error: frenchReminders("rules.refused.foreign", { number: String(index + 1) }), rule: index + 1 }
+          return { ok: false, status: 400, error: remindersTexts("rules.refused.foreign", { number: String(index + 1) }), rule: index + 1 }
         }
       }
     }

@@ -6,7 +6,7 @@ import { findingPolicy, spokenFinding, type WorkloadFact } from "./workload-view
 
 /**
  * Why the protection of breaks and workload (#1171) refused a volunteer's change, as data sent next
- * to the French sentence (#648): the page says it with `workloadRefusalText`.
+ * to the sentence (#648): the page says it with `workloadRefusalText`.
  */
 export type WorkloadRefusal =
   | { code: "workload"; reason: "incomplete" | "birthdate" | "private" }

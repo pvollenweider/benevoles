@@ -124,9 +124,11 @@ export default function LoginForm({ showSignupLink = false }: { showSignupLink?:
           </div>
           {showSignupLink && (
             <div className="text-center">
-              <Link href="/inscription" className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900">
+              {/* Loaded whole: the public site is in French, this page may not be (#1981). */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/inscription" className="text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900">
                 {t("login.askSpace")}
-              </Link>
+              </a>
             </div>
           )}
         </form>
