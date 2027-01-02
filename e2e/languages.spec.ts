@@ -35,7 +35,8 @@ async function ownerPage(browser: Browser): Promise<Page> {
 }
 
 async function publishEnglish(browser: Browser, open: boolean) {
-  const page = await browser.newPage()
+  // In French: once English is published, the sign-in page follows the browser's language.
+  const page = await (await browser.newContext({ locale: "fr-CH" })).newPage()
   await signInSuperAdmin(page)
   const res = await page.request.put("/api/super-admin/english-site", { data: { open } })
   expect(res.ok(), await res.text()).toBeTruthy()

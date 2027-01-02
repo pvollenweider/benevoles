@@ -1673,3 +1673,7 @@ Le champ **Message de confirmation** d'un nouvel événement est vide ; avant, i
 ## Écart connu : fin d'EVENT_QUESTIONS (2 janvier 2027)
 
 Le MP4 publié d'**EVENT_QUESTIONS** dure 533,96 s, alors que ses sous-titres vont jusqu'à 539,35 s : l'image s'arrête 5,4 s avant la fin des sous-titres, et la dernière phrase (« c'est le bon équilibre ») ne s'affiche pas. Mesuré sur `medias.benevol.app` ; le son de la fin n'a pas été écouté. À réassembler ; retirer alors l'exception de `src/i18n/__tests__/english-videos.test.ts`.
+
+## Écart connu : bouton de langue en haut des pages (2 janvier 2027)
+
+Une fois l'anglais publié, chaque page d'inscription et chaque page personnelle a un bouton **English** en haut à droite, et les **Paramètres** ont une section **Langue**. Les vidéos qui montrent ces pages ne les ont pas à l'image. Narrations justes, sélecteurs de capture inchangés ; image à refaire au prochain tournage.
