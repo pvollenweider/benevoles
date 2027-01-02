@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { associationLanguages } from "@/i18n/offered-languages"
+import { associationLanguages, offeredLanguages } from "@/i18n/offered-languages"
 import { prisma } from "./prisma"
 import type { ClientHeaders } from "./rate-limit"
 import { reportError } from "./report-error"
@@ -14,8 +14,8 @@ import { registrationToken } from "./token-vault"
 
 /**
  * The language of a personal link (#1981): the one of the person it belongs to, which their emails
- * already use, else the one fixed on the event. Without it, whoever signed up on a page in English
- * and received an email in English would find their own page in the browser's language.
+ * already use, else the one of the event. Without it, whoever signed up on a page in English
+ * and received an email in English would find their own page in French.
  */
 type Found = { volunteer?: { language: string | null; organizationId: string | null } | null; event?: { language: string | null } | null } | null
 type Read = (token: string) => Promise<Found>
@@ -61,14 +61,14 @@ export function personalLinkOf(pathname: string): { read: Read; token: string; f
 }
 
 /**
- * Read by the proxy, only where the association offers several languages and the person chose none
+ * Read by the proxy, only where the association has several languages and the person chose none
  * on this browser. A connection that used up its unknown links learns nothing here either: the
  * language of the answer would tell a valid link from an unknown one. A failure never stops a page.
  */
 export async function linkLanguage(pathname: string, orgSlug: string | null, client: ClientHeaders): Promise<string | null> {
   const association = associationLanguages({ slug: orgSlug })
   const link = association && personalLinkOf(pathname)
-  if (!association || !link) return null
+  if (!association || !link || offeredLanguages({ slug: orgSlug }).length === 0) return null
   try {
     if (await tokenLookupsBlocked(client, undefined, link.family)) return null
     const found = await link.read(link.token)

@@ -37,7 +37,8 @@
       "tombstone": "The personal data of this record cannot be erased: it was merged into another record. Erase the data of the record that was kept.",
       "erased": "The personal data of this record cannot be erased: it has already been erased.",
       "notFound": "The personal data of this record cannot be erased: not found."
-    }
+    },
+    "word": "erase"
   },
   "absences": {
     "noFrom": "Enter the start date.",

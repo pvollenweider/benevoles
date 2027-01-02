@@ -5,9 +5,10 @@ import SiteLink from "@/components/public/SiteLink"
 import type { ReactNode } from "react"
 import { APP_VERSION } from "@/lib/app-version"
 import GitHubMark from "./GitHubMark"
-import LanguageSwitch from "./LanguageSwitch"
 import { INSTANCE_OPERATOR_PATH, isHostedService, siteName } from "@/lib/site"
 import { apexHomeHref, apexHref } from "@/lib/apex-links"
+import { currentLocale } from "@/i18n/current"
+import { siteHref } from "@/i18n/site-paths"
 import french from "../../messages/fr/public/footer.json"
 
 /**
@@ -27,12 +28,13 @@ export type FooterColumn = { id: string; title: string; links: readonly FooterLi
  * site's own pages (src/lib/apex-links.ts, null locally) and the instance's name for « Propulsé
  * par ». Passed down rather than read here: the event page renders this footer from a client
  * component, where the server's environment is not readable (`orgPageFooterSite`, src/lib/urls.ts).
+ * `english`: the site is published in English, so a page in English links to the English pages.
  */
-export type FooterSite = { apexBase: string | null; name: string; hosted?: boolean }
+export type FooterSite = { apexBase: string | null; name: string; hosted?: boolean; english?: boolean }
 
-/** On an organisation's host, the site's own pages are linked on the site's address (no redirect hop, #933). */
-function onApex(links: readonly FooterLink[], apexBase: string | null): FooterLink[] {
-  return links.map((l) => (l.external ? l : { ...l, href: apexHref(l.href, apexBase) }))
+/** On an organisation's host, the site's own pages are linked on the site's address (no redirect hop, #933), in the page's language. */
+function onApex(links: readonly FooterLink[], site: FooterSite | undefined): FooterLink[] {
+  return links.map((l) => (l.external ? l : { ...l, href: apexHref(site?.english ? siteHref(l.href, currentLocale()) : l.href, site?.apexBase ?? null) }))
 }
 
 /** The texts of the `legal`, `event` and `embed` variants, in the catalogue (`site`: src/components/public/SiteFooter.tsx). */
@@ -57,7 +59,7 @@ export function legalColumn(hosted: boolean, texts: FooterTexts): FooterColumn {
  * An organisation's pages: what its volunteers (and its organisers) need, then legal. Every one of
  * these is a page of the site, linked on its address (`apexBase`) from the organisation's host.
  */
-function footerEventColumns(apexBase: string | null, hosted: boolean, texts: FooterTexts): readonly FooterColumn[] {
+function footerEventColumns(site: FooterSite | undefined, hosted: boolean, texts: FooterTexts): readonly FooterColumn[] {
   const help: FooterColumn = {
     id: "help",
     title: texts.event.help,
@@ -67,15 +69,15 @@ function footerEventColumns(apexBase: string | null, hosted: boolean, texts: Foo
       { href: "/admin/login", label: texts.event.organisers },
     ],
   }
-  return [help, legalColumn(hosted, texts)].map((col) => ({ ...col, links: onApex(col.links, apexBase) }))
+  return [help, legalColumn(hosted, texts)].map((col) => ({ ...col, links: onApex(col.links, site) }))
 }
 
 /** The embedded sign-up (#948): legal links only, each in a new tab, the flow stays in the frame. */
-function footerEmbedLinks(apexBase: string | null, hosted: boolean, texts: FooterTexts): readonly FooterLink[] {
-  return onApex(legalColumn(hosted, texts).links, apexBase).map((l) => ({ ...l, newTab: true }))
+function footerEmbedLinks(site: FooterSite | undefined, hosted: boolean, texts: FooterTexts): readonly FooterLink[] {
+  return onApex(legalColumn(hosted, texts).links, site).map((l) => ({ ...l, newTab: true }))
 }
 
-function FooterAnchor({ link, texts }: { link: FooterLink; texts: FooterTexts }) {
+function FooterAnchor({ link, texts, leaves = false }: { link: FooterLink; texts: FooterTexts; /** From an association's page to the site. */ leaves?: boolean }) {
   if (link.newTab) {
     return (
       <a href={link.href} target="_blank" rel="noopener" className={linkClass}>
@@ -83,8 +85,9 @@ function FooterAnchor({ link, texts }: { link: FooterLink; texts: FooterTexts })
       </a>
     )
   }
-  // A page of the site from an organisation's host is on another origin: a plain link.
-  if (!link.external && /^https?:/.test(link.href)) return <a href={link.href} className={linkClass}>{link.label}</a>
+  // A page of the site from an association's page: a whole page load, even on the same address. The
+  // language button at the top belongs to the association's pages (src/app/layout.tsx).
+  if (!link.external && (leaves || /^https?:/.test(link.href))) return <a href={link.href} className={linkClass}>{link.label}</a>
   if (!link.external) return <SiteLink href={link.href} className={linkClass}>{link.label}</SiteLink>
   return (
     <a href={link.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-1.5`}>
@@ -119,9 +122,9 @@ function FooterAnchor({ link, texts }: { link: FooterLink; texts: FooterTexts })
 export default function PublicFooter({ variant = "event", site, texts = french, columns: given, language }: { variant?: "site" | "event" | "embed" | "legal"; site?: FooterSite; /** In the page's language. */ texts?: FooterTexts; /** The `site` variant's columns and language link, given by SiteFooter: an event's page never loads them. */ columns?: readonly FooterColumn[]; language?: ReactNode }) {
   const apexBase = site?.apexBase ?? null
   const hosted = site?.hosted ?? isHostedService()
-  if (variant === "embed") return <EmbedFooter apexBase={apexBase} name={site?.name ?? siteName()} hosted={hosted} texts={texts} />
-  if (variant === "legal") return <LegalFooter apexBase={apexBase} hosted={hosted} texts={texts} />
-  const columns = given ?? footerEventColumns(apexBase, hosted, texts)
+  if (variant === "embed") return <EmbedFooter site={site} name={site?.name ?? siteName()} hosted={hosted} texts={texts} />
+  if (variant === "legal") return <LegalFooter site={site} hosted={hosted} texts={texts} />
+  const columns = given ?? footerEventColumns(site, hosted, texts)
   const width = variant === "site" ? "w-full" : "max-w-xl"
   return (
     <footer className={`${width} mx-auto mt-12 pt-8 pb-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-300`}>
@@ -131,14 +134,13 @@ export default function PublicFooter({ variant = "event", site, texts = french, 
             <p id={`footer-${variant}-${col.id}`} className="font-semibold text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]">{col.title}</p>
             <ul className="mt-2 space-y-1">
               {col.links.map((l) => (
-                <li key={l.href}><FooterAnchor link={l} texts={texts} /></li>
+                <li key={l.href}><FooterAnchor link={l} texts={texts} leaves={variant === "event"} /></li>
               ))}
             </ul>
           </div>
         ))}
       </nav>
       {language}
-      {variant === "event" && <LanguageSwitch changed={texts.languageChanged} className="mt-6" />}
       {variant === "event" && (
         <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
           {/* The whole phrase is the link: its name never starts like the code link's (« benevol.app v… »). */}
@@ -158,17 +160,16 @@ export default function PublicFooter({ variant = "event", site, texts = french, 
  * The short pages opened from an email (confirm a sign-up, take a freed place, stand in, « Je ne
  * peux pas »): the legal links only, on one quiet line, in the same tab.
  */
-function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hosted: boolean; texts: FooterTexts }) {
+function LegalFooter({ site, hosted, texts }: { site?: FooterSite; hosted: boolean; texts: FooterTexts }) {
   return (
     <footer className="px-4 pb-6 text-xs text-gray-600">
       <nav aria-label={texts.nav}>
         <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          {onApex(legalColumn(hosted, texts).links, apexBase).map((l) => (
-            <li key={l.href}><FooterAnchor link={l} texts={texts} /></li>
+          {onApex(legalColumn(hosted, texts).links, site).map((l) => (
+            <li key={l.href}><FooterAnchor link={l} texts={texts} leaves /></li>
           ))}
         </ul>
       </nav>
-      <LanguageSwitch changed={texts.languageChanged} className="mt-2 justify-center" />
     </footer>
   )
 }
@@ -179,10 +180,10 @@ function LegalFooter({ apexBase, hosted, texts }: { apexBase: string | null; hos
  * site around the frame stays where it is). Still one `<footer>` and one `<nav>` « Liens utiles », after the
  * `</main>`.
  */
-function EmbedFooter({ apexBase, name, hosted, texts }: { apexBase: string | null; name: string; hosted: boolean; texts: FooterTexts }) {
+function EmbedFooter({ site, name, hosted, texts }: { site?: FooterSite; name: string; hosted: boolean; texts: FooterTexts }) {
   const links: readonly FooterLink[] = [
-    ...footerEmbedLinks(apexBase, hosted, texts),
-    { href: apexHomeHref(apexBase), label: texts.event.poweredBy.replace("{name}", () => name), newTab: true },
+    ...footerEmbedLinks(site, hosted, texts),
+    { href: apexHomeHref(site?.apexBase ?? null), label: texts.event.poweredBy.replace("{name}", () => name), newTab: true },
     // The source offer stays on the page itself (AGPL-3.0 §13): a volunteer may only ever see the frame.
     { href: REPOSITORY_URL, label: texts.sourceCode, external: true, github: true },
   ]

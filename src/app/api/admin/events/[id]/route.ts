@@ -18,6 +18,7 @@ import { requireOrgSession } from "@/lib/auth-guard"
 import { reportError } from "@/lib/report-error"
 import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
 import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
+import { publishedLanguages } from "@/i18n/offered-languages"
 import { loadOfferedLanguages } from "@/lib/offered-languages-data"
 import { titlesMatch } from "@/lib/confirm-title"
 import { adminActor, diffFields, logEvent } from "@/lib/event-log"
@@ -134,7 +135,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (!owned) return notFoundResponse()
 
   const data = parsed.data
-  if (data.language && data.language !== DEFAULT_LOCALE && !owned.organization.languages.includes(data.language)) {
+  if (data.language && data.language !== DEFAULT_LOCALE && !publishedLanguages(owned.organization.languages).includes(data.language)) {
     return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
   }
   // Whatever the interface (edit form, publish toggle, review page, direct call): no

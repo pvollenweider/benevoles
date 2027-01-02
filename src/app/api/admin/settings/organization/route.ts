@@ -22,7 +22,8 @@ import { Prisma } from "@/generated/prisma/client"
 import { tooLong } from "@/lib/text-limit-answer"
 import { MARKDOWN_TEXT_MAX } from "@/lib/text-limits"
 import { adminActor, logOrgEvent } from "@/lib/org-log"
-import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { publishedLanguages } from "@/i18n/offered-languages"
 import { loadOfferedLanguages } from "@/lib/offered-languages-data"
 import { reportError } from "@/lib/report-error"
 import { EVENT_KINDS, REGISTRANT_WORDS, type RegistrantWord } from "@/lib/statuses"
@@ -149,27 +150,12 @@ export async function PATCH(req: Request) {
     updates.shiftSwapsDefault = body.shiftSwapsDefault
   }
 
-  // The languages offered besides French (#1981, beta): adding one needs the capability open for the
-  // organisation; keeping or removing one is always possible.
-  if (body.languages !== undefined) {
-    const wanted: unknown[] | null = Array.isArray(body.languages) ? body.languages : null
-    if (!wanted || !wanted.every((l) => (OFFERED_LANGUAGES as readonly unknown[]).includes(l))) {
-      return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
-    }
-    const languages = OFFERED_LANGUAGES.filter((l) => wanted.includes(l))
-    const current = await prisma.organization.findUnique({ where: { id: organizationId }, select: { languages: true } })
-    if (languages.some((l) => !current?.languages.includes(l)) && !(await canAdoptBeta(organizationId, "languages"))) {
-      return NextResponse.json({ error: say("languages") }, { status: 403 })
-    }
-    updates.languages = languages
-  }
-
-  // The language for who reads none of those offered (#1981): one of the languages offered after this
-  // save. French is stored as null, and an association back to French only has no default left.
-  if (body.defaultLanguage !== undefined || updates.languages?.length === 0) {
-    const offered = updates.languages ?? (await prisma.organization.findUnique({ where: { id: organizationId }, select: { languages: true } }))?.languages ?? []
-    const wanted = body.defaultLanguage ?? DEFAULT_LOCALE
-    if (wanted !== DEFAULT_LOCALE && !offered.includes(wanted)) return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
+  // The language its pages open in, and its emails to people whose language is unknown (#1981).
+  // French is stored as null.
+  if (body.defaultLanguage !== undefined) {
+    const own = (await prisma.organization.findUnique({ where: { id: organizationId }, select: { languages: true } }))?.languages ?? []
+    const wanted = body.defaultLanguage
+    if (wanted !== DEFAULT_LOCALE && !publishedLanguages(own).includes(wanted)) return NextResponse.json({ error: common("invalidRequest") }, { status: 400 })
     updates.defaultLanguage = wanted === DEFAULT_LOCALE ? null : wanted
   }
 
@@ -267,7 +253,7 @@ export async function PATCH(req: Request) {
   if (!saved) return NextResponse.json({ error: say("slug.taken") }, { status: 409 })
   const { org, before } = saved
   // The pages change language at once on this server, without waiting for the list's next reading.
-  if (updates.languages || updates.defaultLanguage !== undefined || updates.slug) await loadOfferedLanguages().catch(reportError("offered-languages"))
+  if (updates.defaultLanguage !== undefined || updates.slug) await loadOfferedLanguages().catch(reportError("offered-languages"))
 
   // Who changed what (S-1): with several owners, the slug, the time zone or the charter must not
   // change without a trace. Only the fields this save touched are compared.

@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import { headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
-import { LANGUAGES_HEADER, LANGUAGE_OFFER_HEADER } from "@/i18n/locales"
+import { LANGUAGES_HEADER, LANGUAGE_SWITCH_HEADER } from "@/i18n/locales"
 import { EnglishSiteProvider } from "@/components/EnglishSite"
 import { englishSiteOpen } from "@/i18n/english-site"
-import { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
+import { LanguageBar, LanguagesProvider } from "@/components/LanguageSwitch"
 import "./globals.css"
 import { CLEAN_PATH_SCRIPT } from "@/lib/clean-path"
 import { apexBaseUrl, orgPageFooterSite } from "@/lib/urls"
@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const h = await headers()
   // Set by the proxy for every page (src/proxy.ts); French only where it did not run.
   const offered = (h.get(LANGUAGES_HEADER) ?? current).split(",")
-  const offer = h.get(LANGUAGE_OFFER_HEADER) === "1"
+  const switched = h.get(LANGUAGE_SWITCH_HEADER) === "1"
   const changed = (await getTranslations("footer"))("languageChanged")
   return (
     <html lang={current} className="h-full" suppressHydrationWarning>
@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-full flex flex-col bg-gray-50 text-gray-900">
         {/* The footer site for the client pages (#1796): the browser cannot read the server's environment. */}
         <LanguagesProvider value={{ current, offered }}>
-          <LanguageOffer shown={offer} changed={changed} />
+          {switched && <LanguageBar changed={changed} />}
           <EnglishSiteProvider value={{ open: englishSiteOpen() }}>
             <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
           </EnglishSiteProvider>

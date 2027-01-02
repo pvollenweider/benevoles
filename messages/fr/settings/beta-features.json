@@ -26,9 +26,5 @@
   "aiAssistants": {
     "label": "Assistants IA",
     "description": "Autoriser un assistant IA, comme Claude, à lire les événements, les créneaux et les inscriptions de l'organisation, sans rien pouvoir modifier."
-  },
-  "languages": {
-    "label": "Anglais",
-    "description": "Proposer vos pages, vos emails et l'espace d'organisation en anglais ; chaque personne choisit sa langue."
   }
 }

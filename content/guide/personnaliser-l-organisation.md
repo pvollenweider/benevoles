@@ -72,20 +72,20 @@ Avec un taux, le [résumé de l'événement](rapports-badges-et-resume.md#resume
 
 Section **Fonctions bêta**, réservée aux propriétaires. Elle n'apparaît que lorsqu'une fonction avancée est ouverte à l'essai, ou si votre organisation participe déjà à la bêta. La carte liste les fonctions ouvertes, avec une phrase pour chacune (par exemple **Échanges de créneaux** : permettre à deux bénévoles inscrits sur le même poste d'échanger leurs créneaux).
 
-L'interrupteur **Essayer les fonctions avancées en bêta**, désactivé par défaut, inscrit votre organisation : la date et la personne qui l'a activé s'affichent au-dessus. L'activer ne change aucun événement et n'envoie rien aux bénévoles ; chaque fonction se choisit ensuite, dans les paramètres de l'événement ou, pour les [langues](#langues-beta), dans ceux de l'organisation. Pour arrêter, désactivez l'interrupteur : aucune nouvelle fonction bêta ne peut plus être activée, mais ce que vos événements utilisent déjà continue de fonctionner et rien n'est supprimé. Les organisateurs voient la ligne **Participation à la bêta** en lecture seule.
+L'interrupteur **Essayer les fonctions avancées en bêta**, désactivé par défaut, inscrit votre organisation : la date et la personne qui l'a activé s'affichent au-dessus. L'activer ne change aucun événement et n'envoie rien aux bénévoles ; chaque fonction se choisit ensuite, dans les paramètres de l'événement. Pour arrêter, désactivez l'interrupteur : aucune nouvelle fonction bêta ne peut plus être activée, mais ce que vos événements utilisent déjà continue de fonctionner et rien n'est supprimé. Les organisateurs voient la ligne **Participation à la bêta** en lecture seule.
 
-## Langues (bêta)
+## Langues
 
-Section **Langues**, réservée aux propriétaires et visible tant que votre organisation peut utiliser cette fonction (voir [Fonctions bêta](#fonctions-beta)), ou tant que l'anglais est proposé. Cochez **Proposer aussi l'anglais**, puis **Enregistrer** : la page de votre organisation, celles de vos événements, les pages personnelles des bénévoles, les emails et l'espace d'organisation existent alors en français et en anglais.
+L'application existe en français et en anglais. Vous n'avez rien à activer : un bouton **English** ou **Français**, en haut de chaque page d'inscription et de chaque page personnelle, change la langue, sans perdre les créneaux choisis ni le formulaire commencé.
 
-- **Pour les bénévoles** : la page s'affiche dans la langue de leur navigateur, et un lien **English** ou **Français** en bas de page permet d'en changer, sans perdre les créneaux choisis ni le formulaire commencé. Leurs emails et leur page personnelle suivent la langue utilisée à l'inscription ; en changer sur la page personnelle change aussi celle des emails suivants.
-- **Langue par défaut** : pour les personnes dont le navigateur ne demande ni le français ni l'anglais, et pour les emails quand la langue de la personne n'est pas connue. C'est le français, sauf si vous choisissez **English**.
-- **Pour un événement** : dans ses informations, la carte **Langue de la page d'inscription** fixe la langue affichée d'abord, par exemple pour un événement dont toute la page est écrite en anglais. Avec **Automatique**, la page suit le navigateur. Le choix de la personne passe toujours avant.
+- **Langue par défaut** : dans la section **Langue**, réservée aux propriétaires, choisissez la langue dans laquelle vos pages s'ouvrent, puis **Enregistrer**. C'est le français au départ, ou l'anglais si l'espace a été demandé depuis le site en anglais.
+- **Pour un événement** : dans ses informations, la carte **Langue de l'événement** donne sa propre langue à sa page d'inscription, par exemple pour un événement qui a lieu en anglais. Sinon, la page suit la langue par défaut.
+- **Le choix de la personne passe toujours avant**, et reste sur son appareil. La langue de son navigateur ne change rien : sans choix de sa part, un événement en français s'ouvre en français.
+- **Les emails** suivent la langue utilisée à l'inscription ; en changer sur la page personnelle change aussi celle des emails suivants. Quand la langue de la personne n'est pas connue, c'est la langue par défaut.
 - **Pour votre équipe** : chaque organisateur choisit sa langue dans **Mon compte** (voir [Se connecter](se-connecter.md)).
 - **Ce que vous écrivez n'est pas traduit** : titres, descriptions, postes, consignes et messages s'affichent tels quels dans les deux langues. La convention par défaut existe en anglais ; si vous avez écrit la vôtre, elle reste comme vous l'avez écrite.
-- Une page intégrée dans votre site suit la langue fixée pour l'événement, sinon celle du navigateur, sans lien pour en changer.
-
-La documentation reste en français. Décochez la case pour revenir au français partout.
+- **Partager la page dans l'autre langue** : ajoutez `?lang=en` (ou `?lang=fr`) à l'adresse de l'événement. Une personne qui a déjà choisi sa langue garde la sienne. Les moteurs de recherche connaissent les deux adresses.
+- Une page intégrée dans votre site s'ouvre dans la langue de l'événement, sans bouton pour en changer.
 
 ## Secteurs, paramètre par défaut
 

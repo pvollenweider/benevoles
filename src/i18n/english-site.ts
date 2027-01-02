@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Whether the public site is open in English (#1981), kept in memory: the proxy decides before
- * anything is read from the database. Loaded with the languages of the associations
+ * Whether English is published (#1981), on the public site and in the application, kept in memory:
+ * the proxy decides before anything is read from the database. Loaded with the languages of the associations
  * (src/lib/offered-languages-data.ts). Closed until the operator opens it, and when it cannot be
  * read: a page in English then answers 404, except to the operator, who can read it beforehand.
  */

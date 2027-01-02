@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { MetadataRoute } from "next"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { languageAlternates } from "@/lib/language-addresses"
 import { NON_ORG_SUBDOMAINS } from "@/lib/org-subdomain"
 import { PUBLIC_LIST_WHERE } from "@/lib/event-visibility"
 
@@ -45,18 +47,26 @@ export function orgSitemapListed(org: OrgForIndex): boolean {
 /**
  * The entries of an organisation's own sitemap (src/app/sitemap.ts): its public page while that page
  * shows an event (a page kept out of search engines is never listed), then each listed event and
- * its custom pages (#188).
+ * its custom pages (#188). A page in several languages has an entry per language, each naming them all.
  */
 export function orgSitemapEntries(
   base: string,
   shownEvents: number,
-  events: readonly { slug: string; updatedAt: Date; pages: readonly { slug: string; updatedAt: Date }[] }[],
+  events: readonly { slug: string; language?: string | null; updatedAt: Date; pages: readonly { slug: string; updatedAt: Date }[] }[],
+  own: { languages: readonly string[]; plain: string } = { languages: [], plain: DEFAULT_LOCALE },
 ): MetadataRoute.Sitemap {
-  const entries: MetadataRoute.Sitemap = shownEvents > 0 ? [{ url: base, changeFrequency: "daily" }] : []
+  const entries: MetadataRoute.Sitemap = []
+  const add = (entry: MetadataRoute.Sitemap[number], language: string | null | undefined) => {
+    const plain = language && own.languages.includes(language) ? language : own.plain
+    const languages = languageAlternates(entry.url, own.languages, plain)
+    if (!languages) entries.push(entry)
+    else for (const url of new Set(Object.values(languages))) entries.push({ ...entry, url, alternates: { languages } })
+  }
+  if (shownEvents > 0) add({ url: base, changeFrequency: "daily" }, null)
   for (const event of events) {
-    entries.push({ url: `${base}/${event.slug}`, lastModified: event.updatedAt, changeFrequency: "daily" })
+    add({ url: `${base}/${event.slug}`, lastModified: event.updatedAt, changeFrequency: "daily" }, event.language)
     for (const page of event.pages) {
-      entries.push({ url: `${base}/${event.slug}/${page.slug}`, lastModified: page.updatedAt, changeFrequency: "monthly" })
+      add({ url: `${base}/${event.slug}/${page.slug}`, lastModified: page.updatedAt, changeFrequency: "monthly" }, event.language)
     }
   }
   return entries

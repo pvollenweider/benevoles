@@ -8,11 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import "@testing-library/jest-dom/vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import type { ReactElement } from "react"
-import LanguageSwitch, { LanguageOffer, LanguagesProvider } from "@/components/LanguageSwitch"
+import LanguageSwitch, { LanguageBar, LanguagesProvider } from "@/components/LanguageSwitch"
 import AccountLanguageForm from "@/components/admin/AccountLanguageForm"
 import EventLanguageOption from "@/components/admin/EventLanguageOption"
 import LanguageCatchUp from "@/components/admin/LanguageCatchUp"
-import OrgLanguagesForm from "@/components/admin/OrgLanguagesForm"
+import OrgLanguageForm from "@/components/admin/OrgLanguageForm"
 import { currentLocale, pageLanguageIs } from "../current"
 import { personalLanguageRoute } from "../language-choice"
 import type { AppLocale } from "../locales"
@@ -66,26 +66,21 @@ describe("the language switch", () => {
   })
 })
 
-describe("the line above a page, for a browser in another language", () => {
-  it("gives each language in its own name and moves on to the page", () => {
-    render(<>{page("fr", ["fr", "en"], <LanguageOffer shown changed="La page est maintenant en français." />)}<main>Fête</main></>)
+describe("the switch at the top of a volunteers' page", () => {
+  it("is named in both languages, and keeps the focus through the change", () => {
+    const bar = (current: "fr" | "en") => page(current, ["fr", "en"], <LanguageBar changed={changed[current]} />)
+    const { rerender } = render(bar("fr"))
     expect(screen.getByRole("navigation")).toHaveAccessibleName("Langue / Language")
-    expect(screen.getAllByRole("button").map((b) => [b.textContent, b.getAttribute("lang")])).toEqual([["Français", "fr"], ["English", "en"]])
-    fireEvent.click(screen.getByRole("button", { name: "English" }))
+    const button = screen.getByRole("button", { name: "English" })
+    button.focus()
+    fireEvent.click(button)
     expect(chosen()).toBe("en")
-    expect(screen.getByRole("main")).toHaveFocus()
-    expect(refresh).toHaveBeenCalledOnce()
+    rerender(bar("en"))
+    expect(screen.getByRole("button", { name: "Français" })).toHaveFocus()
+    expect(screen.getByRole("status")).toHaveTextContent(changed.en)
   })
-
-  it("says the change in the new language once the line is gone", () => {
-    const offer = (shown: boolean, current: "fr" | "en", changed: string) => <>{page(current, ["fr", "en"], <LanguageOffer shown={shown} changed={changed} />)}<main>Fête</main></>
-    const { rerender } = render(offer(true, "fr", "La page est maintenant en français."))
-    fireEvent.click(screen.getByRole("button", { name: "English" }))
-    expect(screen.getByRole("status")).toHaveTextContent("")
-    rerender(offer(false, "en", "The page is now in English."))
-    expect(screen.queryByRole("navigation")).toBeNull()
-    expect(screen.getByRole("status")).toHaveTextContent("The page is now in English.")
-    expect(screen.getByRole("status")).toHaveAttribute("lang", "en")
+  it("leaves no empty bar on a page in one language", () => {
+    expect(render(page("fr", ["fr"], <LanguageBar changed="" />)).container).toBeEmptyDOMElement()
   })
 })
 
@@ -129,6 +124,26 @@ describe("an account whose language changed elsewhere", () => {
     rerender(<LanguageCatchUp />)
     expect(fetch).toHaveBeenCalledOnce()
   })
+  it("asks again a few times while it is still shown: a request under way can put the older session back", async () => {
+    vi.useFakeTimers()
+    try {
+      answer(200)
+      const { unmount } = render(<LanguageCatchUp />)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(refresh).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(refresh).toHaveBeenCalledTimes(2)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(refresh).toHaveBeenCalledTimes(3)
+      unmount()
+      // The page came back in its language: nothing more is asked.
+      render(<LanguageCatchUp />).unmount()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(fetch).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it("leaves the page as it is when the session cannot be read", async () => {
     answer(500)
     render(<LanguageCatchUp />)
@@ -140,12 +155,13 @@ describe("an account whose language changed elsewhere", () => {
 
 describe("the language of an event", () => {
   const list = () => screen.getByRole("combobox")
-  const show = (language: string | null, offered = ["fr", "en"]) => render(<EventLanguageOption eventId="e1" initialLanguage={language} offered={offered} />, { wrapper: textsIn("fr") })
+  const show = (language: string | null, offered = ["fr", "en"]) => render(<EventLanguageOption eventId="e1" initialLanguage={language} usual="en" offered={offered} />, { wrapper: textsIn("fr") })
   it.each([[null, "auto", "en", "en"], ["en", "en", "auto", null]])("from %j, saves the one chosen with its button", async (before, shown, choice, after) => {
     answer(200)
     show(before)
     expect(list()).toHaveValue(shown)
     expect(list()).toHaveAccessibleDescription()
+    expect(screen.getByRole("option", { name: "Comme l'organisation (English)" })).toHaveValue("auto")
     fireEvent.change(list(), { target: { value: choice } })
     expect(fetch).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button"))
@@ -180,37 +196,23 @@ describe("a language chosen on a personal page", () => {
   })
 })
 
-describe("« Proposer aussi l'anglais », in the association's settings", () => {
-  it.each([[[], ["en"]], [["en"], []]])("from %j, saves %j with its button", async (before, after) => {
+describe("« Langue par défaut », in the association's settings", () => {
+  it("is saved with its button", async () => {
     answer(200)
-    show(<OrgLanguagesForm initialLanguages={before} />)
-    const box = screen.getByRole("checkbox")
-    expect(box).toHaveAccessibleDescription()
-    fireEvent.click(box)
-    expect(fetch).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole("button"))
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/\S/))
-    expect(fetch).toHaveBeenCalledWith("/api/admin/settings/organization", expect.objectContaining({ body: JSON.stringify({ languages: after, defaultLanguage: "fr" }) }))
-    expect(refresh).toHaveBeenCalledOnce()
-  })
-
-  it("saves the default language with the same button, only where there are two", async () => {
-    answer(200)
-    show(<OrgLanguagesForm initialLanguages={["en"]} />)
-    const list = screen.getByRole("combobox")
+    show(<OrgLanguageForm initial="fr" offered={["fr", "en"]} />)
+    const list = screen.getByRole("combobox", { name: "Langue par défaut" })
     expect(list).toHaveValue("fr")
     expect(list).toHaveAccessibleDescription()
     fireEvent.change(list, { target: { value: "en" } })
+    expect(fetch).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button"))
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/admin/settings/organization", expect.objectContaining({ body: JSON.stringify({ languages: ["en"], defaultLanguage: "en" }) })))
-    fireEvent.click(screen.getByRole("checkbox"))
-    expect(screen.queryByRole("combobox")).toBeNull()
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/\S/))
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/admin/settings/organization", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ defaultLanguage: "en" }) }))
   })
-
   it("says the server's reason when it refuses", async () => {
-    answer(403, { error: "La bêta n'est pas ouverte." })
-    show(<OrgLanguagesForm initialLanguages={[]} />)
+    answer(400, { error: "Demande invalide." })
+    show(<OrgLanguageForm initial="fr" offered={["fr", "en"]} />)
     fireEvent.click(screen.getByRole("button"))
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("La bêta n'est pas ouverte."))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Demande invalide."))
   })
 })

@@ -29,7 +29,7 @@ import { parseNotificationSettings } from "@/lib/notification-settings"
 import { sectorsAdopted, sectorsOptionOffered } from "@/lib/sectors"
 import ViewTexts from "@/i18n/ViewTexts"
 import { DEFAULT_LOCALE } from "@/i18n/locales"
-import { offeredLanguages } from "@/i18n/offered-languages"
+import { associationLanguages, defaultLanguageOf, offeredLanguages } from "@/i18n/offered-languages"
 import EventLanguageOption from "@/components/admin/EventLanguageOption"
 
 export const dynamic = "force-dynamic"
@@ -76,7 +76,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
       ])
     : [0, 0, 0]
 
-  // The languages its association offers besides French (#1981, beta).
+  // The languages there are besides French (#1981).
   const languages = offeredLanguages({ id: event.organizationId })
 
   const initialData = {
@@ -135,7 +135,7 @@ export default async function EditEventPage({ params, searchParams }: { params: 
       <EventForm volunteering={volunteering} initialData={initialData} timeZone={timeZone} hasRepeatedShifts={(event._count?.shiftRecurrences ?? 0) > 0}
         seriesEveGap={eveReminderGap(event.reminderRules, parseNotificationSettings(event.organization.notificationSettings).reminders.j1)} />
       <EventKindOption eventId={event.id} initialKind={eventKindOf(event.kind)} />
-      {languages.length > 0 && <EventLanguageOption eventId={event.id} initialLanguage={event.language} offered={[DEFAULT_LOCALE, ...languages]} />}
+      {languages.length > 0 && <EventLanguageOption eventId={event.id} initialLanguage={event.language} usual={defaultLanguageOf(associationLanguages({ id: event.organizationId }))} offered={[DEFAULT_LOCALE, ...languages]} />}
       {swapsOffered && <EventShiftSwapsOption eventId={event.id} initialEnabled={event.shiftSwapsEnabled} initialApproval={event.shiftSwapsApproval} />}
       {volunteering && workload?.adoptable && (
         <EventWorkloadPolicyCard

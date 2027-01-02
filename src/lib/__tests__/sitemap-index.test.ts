@@ -84,3 +84,23 @@ describe("latestDate", () => {
     expect(latestDate([null, new Date("nope")])).toBeNull()
   })
 })
+
+describe("an organisation's sitemap in two languages (#1981)", () => {
+  const day = new Date("2031-06-01T00:00:00Z")
+  const base = "https://a.benevol.app"
+  const event = { slug: "fete", updatedAt: day, pages: [{ slug: "acces", updatedAt: day }] }
+  const entries = (own?: { languages: string[]; plain: string }, language: string | null = null) => orgSitemapEntries(base, 1, [{ ...event, language }], own)
+
+  it("names every address once per language, each with all of them", () => {
+    const list = entries({ languages: ["fr", "en"], plain: "fr" })
+    expect(list.map((e) => e.url)).toEqual([base, `${base}/?lang=en`, `${base}/fete`, `${base}/fete?lang=en`, `${base}/fete/acces`, `${base}/fete/acces?lang=en`])
+    expect(list[3].alternates?.languages).toEqual({ fr: `${base}/fete`, en: `${base}/fete?lang=en`, "x-default": `${base}/fete` })
+    expect(list[3].alternates).toEqual(list[2].alternates)
+  })
+  it("gives the plain address to the event's own language", () => {
+    expect(entries({ languages: ["fr", "en"], plain: "fr" }, "en").map((e) => e.url).slice(2, 4)).toEqual([`${base}/fete?lang=fr`, `${base}/fete`])
+  })
+  it("is unchanged with one language", () => {
+    for (const own of [undefined, { languages: ["fr"], plain: "fr" }]) expect(entries(own, "en").map((e) => [e.url, e.alternates])).toEqual([[base, undefined], [`${base}/fete`, undefined], [`${base}/fete/acces`, undefined]])
+  })
+})

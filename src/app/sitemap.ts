@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next"
 import { headers } from "next/headers"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { associationLanguages, defaultLanguageOf, offeredLanguages } from "@/i18n/offered-languages"
 import { prisma } from "@/lib/prisma"
 import { resolveOrgSlug } from "@/lib/resolve-org"
 import { apexBaseUrl, isKnownHost, orgBaseUrl } from "@/lib/urls"
@@ -49,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { organizationId: resolved.org.id, ...ORG_SITEMAP_EVENTS_WHERE },
       select: {
         slug: true,
+        language: true,
         updatedAt: true,
         pages: { select: { slug: true, updatedAt: true } },
       },
@@ -57,5 +60,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.event.count({ where: { organizationId: resolved.org.id, ...orgHomeEventsWhere() } }),
   ])
 
-  return orgSitemapEntries(orgBaseUrl(resolved.org.slug), shownEvents, events)
+  const of = { slug: resolved.org.slug }
+  return orgSitemapEntries(orgBaseUrl(resolved.org.slug), shownEvents, events, { languages: [DEFAULT_LOCALE, ...offeredLanguages(of)], plain: defaultLanguageOf(associationLanguages(of)) })
 }

@@ -1,6 +1,6 @@
 # Textes et langues
 
-Les textes de l'application sont dans un catalogue, par langue (#648, #1981). Le français est la référence ; l'anglais (`messages/en/`) couvre les pages et les emails des bénévoles et l'espace d'organisation, en bêta. Aucun texte affiché n'est écrit dans le code. Le site public a ses pages principales en anglais, fermées tant que l'opérateur ne les ouvre pas ; le reste du site est à convertir (`src/i18n/hard-coded-texts.mjs`).
+Les textes de l'application sont dans un catalogue, par langue (#648, #1981). Le français est la référence ; l'anglais (`messages/en/`) couvre les pages et les emails des bénévoles et l'espace d'organisation. Aucun texte affiché n'est écrit dans le code. Le site public a ses pages principales en anglais. L'opérateur publie l'anglais en une fois, pour le site et l'application.
 
 ## Où sont les textes
 
@@ -57,7 +57,7 @@ Un refus qui dépend de valeurs, ou que la page explique avec ses propres mots, 
 
 ## La langue d'une page
 
-Dans l'ordre : le choix de la personne, la langue fixée pour l'événement (`Event.language`) ou celle connue de la personne derrière un lien personnel (`src/lib/link-language.ts`), les langues du navigateur, la langue par défaut de l'association (`Organization.defaultLanguage`), le français. Seules comptent les langues que l'association propose ; le proxy les lit dans une liste gardée en mémoire (`src/i18n/offered-languages.ts`), relue chaque minute. Le choix d'un bénévole est gardé dans le cookie `locale`. Celui d'un organisateur est dans son compte (« Mon compte », « Langue ») : ses écrans suivent le compte, puis ce cookie (le lien de la page de connexion l'écrit), puis le navigateur. Revenir à « Automatique » efface le cookie. Le proxy lit la langue du compte dans la session ; si le compte a changé depuis, la page renouvelle la session et revient dans la bonne langue (`LanguageCatchUp`). Sans session et sur l'adresse du service (connexion, invitation, nouveau mot de passe), l'association n'est pas connue : la langue du navigateur compte dès qu'une association la propose. Un formulaire dont l'adresse ne nomme pas d'événement envoie la langue de sa page (`pageLanguageHeader()`), sinon la réponse et l'email pourraient partir dans une autre. Le site public suit son adresse : voir « Le site public en anglais ».
+Sur une page de bénévole, dans l'ordre : le choix de la personne (cookie `locale`), la langue de l'adresse (`?lang=en`), celle connue de la personne derrière un lien personnel (`src/lib/link-language.ts`), celle de l'événement (`Event.language`), celle par défaut de l'association (`Organization.defaultLanguage`), le français. Jamais le navigateur : un événement a lieu dans une langue, et son adresse s'ouvre dans celle-là tant que rien de ce qui précède n'en dit une autre. Dans l'espace d'organisation : la langue du compte, le choix fait sur cet appareil, le navigateur, la langue par défaut. Le proxy lit ces réglages dans une liste gardée en mémoire (`src/i18n/offered-languages.ts`), relue chaque minute. Le choix d'un bénévole est gardé dans le cookie `locale`. Celui d'un organisateur est dans son compte (« Mon compte », « Langue ») : ses écrans suivent le compte, puis ce cookie (le lien de la page de connexion l'écrit), puis le navigateur. Revenir à « Automatique » efface le cookie. Le proxy lit la langue du compte dans la session ; si le compte a changé depuis, la page renouvelle la session et revient dans la bonne langue (`LanguageCatchUp`). Sans session et sur l'adresse du service (connexion, invitation, nouveau mot de passe), l'association n'est pas connue : la langue du navigateur compte dès qu'une association la propose. Un formulaire dont l'adresse ne nomme pas d'événement envoie la langue de sa page (`pageLanguageHeader()`), sinon la réponse et l'email pourraient partir dans une autre. Le site public suit son adresse : voir « Le site public en anglais ».
 
 ## Règles de quelques vues
 
@@ -95,6 +95,10 @@ Exception voulue : un message que l'organisateur écrit (« Écrire aux bénévo
 - Heures : `clockText` (« 9h30 », « 09:30 »). Ponctuation entre deux valeurs : `colon()`, `semicolon()`. Un nom de jour au milieu d'une phrase : `insideSentence()`.
 - `lang="fr"` seulement sur ce que l'association a écrit. Une date, ou une phrase du serveur, est déjà dans la langue de la page.
 
+## Les adresses d'une page d'association
+
+Une seule route sert toutes les langues ; l'adresse nue est celle de la langue de l'événement, l'autre porte `?lang=`. `pageAddresses()` (`src/lib/language-addresses.ts`) donne à la page son `canonical` et ses `hreflang` ; une page tenue hors des moteurs de recherche n'a pas de `hreflang`. Ouverte par `?lang=`, la langue reste jusqu'à la fermeture du navigateur ; un choix fait avec le bouton passe avant.
+
 ## Le site public en anglais
 
 Chaque page a une adresse par langue : `/tarifs` et `/en/pricing`. L'adresse décide de la langue, jamais le navigateur ni un choix gardé ; personne n'est redirigé. Les adresses françaises ne changent pas.
@@ -108,7 +112,7 @@ Chaque page a une adresse par langue : `/tarifs` et `/en/pricing`. L'adresse dé
 - Les vidéos restent filmées et parlées en français ; leurs pages anglaises (`/en/videos`, `/en/videos/<ID>`) ont des sous-titres et une transcription en anglais, où les boutons portent leur nom anglais, et une phrase au-dessus du lecteur le dit. `videos/en/<slug>.json` tient le titre, la description, les étapes, les points à retenir et le texte de chaque segment avec son temps ; `videos/en/tags.json` les étiquettes (`src/lib/video-languages.ts`). L'application écrit le fichier de sous-titres elle-même (`/en/videos/<ID>/captions.vtt`, `src/lib/video-captions.ts` : deux lignes de 42 caractères, sept secondes au plus). Une narration refaite oblige à relire son texte anglais, puis à recopier la révision du catalogue dans ce fichier : `src/i18n/__tests__/english-videos.test.ts` échoue sinon. Un guide anglais montre les mêmes vidéos que le français, aux mêmes endroits.
 - `src/app/en/` : les routes, qui reprennent les pages françaises. Une page écrit ses liens avec l'adresse française et `localHref()` ; `SiteLink` recharge la page entière quand la langue peut changer, sinon `<html lang>` resterait celui de la page quittée.
 - Le formulaire du site envoie `?lang=en` à sa route, qui n'a qu'une adresse ; aucune autre route ne lit ce paramètre.
-- Ouverture : **Super admin → Fonctions bêta**, « Ouvrir le site en anglais » (`PlatformSetting`, clé `site.english`). Fermé : `/en` répond 404 à tous sauf au super admin connecté, sans lien « English », sans `hreflang` ni entrée dans le sitemap. Un autre serveur l'apprend en une minute au plus.
+- Publication : **Super admin → Fonctions bêta**, « Publier l'anglais » (`PlatformSetting`, clé `site.english`), pour le site et l'application. Avant : `/en` répond 404 à tous sauf au super admin connecté, sans lien « English », sans `hreflang` ni entrée dans le sitemap, et les pages des associations restent en français. Un autre serveur l'apprend en une minute au plus.
 - Sur les pages légales, le texte français fait foi et la page anglaise le dit.
 
 ## Ajouter une langue
@@ -117,6 +121,6 @@ Chaque page a une adresse par langue : `/tarifs` et `/en/pricing`. L'adresse dé
 2. `messages/<langue>/`, clé pour clé, avec les index `src/i18n/domains/<langue>/`, et `src/i18n/ready-made/<langue>/` (convention par défaut, modèles de messages et d'événements, exemples de postes). La convention traduite est une convention à part entière : chaque personne accepte le texte qu'elle a lu, et l'empreinte de chaque langue est reconnue.
 3. Un test comme `src/i18n/__tests__/english.test.ts` : mêmes clés, mêmes variables, aucun mot français resté.
 4. Les formes propres à la langue dans `clock.ts` et `current.ts`.
-5. Faire relire par une personne de langue maternelle, surtout le consentement aux données, avant de proposer la langue hors de la bêta.
+5. Faire relire par une personne de langue maternelle, surtout le consentement aux données, avant de publier la langue.
 
-Une association propose l'anglais dans ses paramètres (`Organization.languages`), tant que la fonction bêta `languages` lui est ouverte. Une page intégrée dans un autre site n'a pas de bouton de langue : le navigateur n'y garde pas le choix.
+Une fois la langue publiée, chaque association l'a, sans réglage. Une page intégrée dans un autre site n'a pas de bouton de langue : le navigateur n'y garde pas le choix.

@@ -9,22 +9,20 @@ import { createPublicEvent, randomIp, type PublicEvent } from "./helpers/public-
 import { signInSuperAdmin } from "./helpers/super-admin"
 
 /**
- * The application in English (#1981, beta): the operator opens the function, an owner joins the
- * beta and offers English. A volunteer reads their browser's language, changes it without losing
- * what they typed, and gets their emails in the language they signed up in. The organisation goes
- * back to French at the end, for the specs that follow.
+ * The application in English (#1981), once the operator has published it. A volunteer's page opens
+ * in the event's language, whatever their browser's; the button at the top changes it without
+ * losing what they typed, and their emails are in the language they signed up in. English is
+ * withdrawn at the end, for the specs that follow.
  */
 
 const ORG_ADMIN_EMAIL = process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost"
 const ORG_ADMIN_PASSWORD = process.env.ORG_ADMIN_PASSWORD ?? "e2e-org-admin-password"
 // The organisation's own host, as in production: its calls to the server say whose page it is.
 const ORGANISATION = `http://default.e2e.localhost:${process.env.E2E_PORT ?? "3100"}`
-const SETTINGS = "/api/admin/settings/organization"
 
 test.describe.configure({ mode: "serial" })
 
 let event: PublicEvent
-let openBefore: string[] = []
 
 async function ownerPage(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext({ locale: "fr-CH" })).newPage()
@@ -36,37 +34,25 @@ async function ownerPage(browser: Browser): Promise<Page> {
   return page
 }
 
-/** Replaces the functions open for a trial; returns those open before. */
-async function openCapabilities(browser: Browser, change: (open: string[]) => string[]): Promise<string[]> {
-  const page = await browser.newPage()
+async function publishEnglish(browser: Browser, open: boolean) {
+  // In French: once English is published, the sign-in page follows the browser's language.
+  const page = await (await browser.newContext({ locale: "fr-CH" })).newPage()
   await signInSuperAdmin(page)
-  const { open } = await (await page.request.get("/api/super-admin/beta-capabilities")).json()
-  const res = await page.request.put("/api/super-admin/beta-capabilities", { data: { open: change(open) } })
+  const res = await page.request.put("/api/super-admin/english-site", { data: { open } })
   expect(res.ok(), await res.text()).toBeTruthy()
   await page.close()
-  return open
 }
+
+const languageBar = (page: Page) => page.getByRole("navigation", { name: "Langue / Language" })
+const fitsWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(120_000)
   event = await createPublicEvent(browser, `Fête des langues ${Date.now()}`, [{ label: "Buvette", startTime: "10:00", endTime: "12:00" }])
-  openBefore = await openCapabilities(browser, (open) => [...new Set([...open, "languages"])])
-  const owner = await ownerPage(browser)
-  const joined = await owner.request.put(`${SETTINGS}/beta`, { data: { optIn: true } })
-  expect(joined.ok(), await joined.text()).toBeTruthy()
-  const offered = await owner.request.patch(SETTINGS, { data: { languages: ["en"] } })
-  expect(offered.ok(), await offered.text()).toBeTruthy()
-  await owner.close()
+  await publishEnglish(browser, true)
 })
 
-test.afterAll(async ({ browser }) => {
-  test.setTimeout(120_000)
-  const owner = await ownerPage(browser)
-  expect((await owner.request.patch(SETTINGS, { data: { languages: [] } })).ok()).toBeTruthy()
-  expect((await owner.request.put(`${SETTINGS}/beta`, { data: { optIn: false } })).ok()).toBeTruthy()
-  await owner.close()
-  await openCapabilities(browser, () => openBefore)
-})
+test.afterAll(({ browser }) => publishEnglish(browser, false))
 
 test.describe("a browser set to English", () => {
   test.use({ locale: "en-GB" })
@@ -75,6 +61,9 @@ test.describe("a browser set to English", () => {
     test.setTimeout(90_000)
     await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() })
     await page.goto(`${ORGANISATION}/${event.slug}`)
+    // The event's language, not the browser's: the texts of the organisation are written in it.
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+    await languageBar(page).getByRole("button", { name: "English" }).click()
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
     expect.soft(await seriousViolations(page), "event page in English").toEqual([])
     await waitForHydration(page.locator("[data-shift-id]").first())
@@ -111,20 +100,35 @@ test.describe("a browser set to English", () => {
   })
 })
 
-test.describe("a browser set to another language", () => {
+test.describe("an address in a language", () => {
   test.use({ locale: "de-CH" })
 
-  test("is offered both languages at the top, until one is chosen", async ({ page }) => {
-    await page.goto(`${ORGANISATION}/${event.slug}`)
+  test("opens in it, and each address names the other for search engines", async ({ page }) => {
+    const plain = `${ORGANISATION}/${event.slug}`
+    const alternates = () => page.locator("link[rel=alternate][hreflang]").evaluateAll((links) =>
+      Object.fromEntries(links.map((l) => [l.getAttribute("hreflang"), new URL(l.getAttribute("href")!).searchParams.get("lang")])))
+    const canonical = () => page.locator("link[rel=canonical]").evaluate((l) => new URL(l.getAttribute("href")!).searchParams.get("lang"))
+    const both = { fr: null, en: "en", "x-default": null }
+
+    await page.goto(plain)
     await expect(page.locator("html")).toHaveAttribute("lang", "fr")
-    const offer = page.getByRole("navigation", { name: "Langue / Language" })
-    await offer.getByRole("button", { name: "English" }).click()
+    expect([await canonical(), await alternates()]).toEqual([null, both])
+
+    await page.goto(`${plain}?lang=en`)
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
-    await expect(offer).toHaveCount(0)
-    await expect(page.getByRole("status").filter({ hasText: "The page is now in English." }).first()).toBeAttached()
-    await expect(page.locator("main")).toBeFocused()
+    expect([await canonical(), await alternates()]).toEqual(["en", both])
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect(languageBar(page).getByRole("button", { name: "Français" })).toBeInViewport()
+      expect.soft(await fitsWidth(page), `${width}`).toBe(true)
+    }
+    // The footer leads to the guide in the page's language.
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Volunteer guide" })).toHaveAttribute("href", /\/en\/doc\//)
+    // The choice made with the button wins over the address.
+    await languageBar(page).getByRole("button", { name: "Français" }).click()
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr")
     await page.reload()
-    await expect(page.locator("html")).toHaveAttribute("lang", "en")
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr")
   })
 })
 
@@ -138,13 +142,13 @@ test.describe("a browser set to French", () => {
     expect((await fix("en")).ok()).toBeTruthy()
     try {
       await owner.goto(`/admin/events/${event.eventId}/edit`)
-      await expect(owner.getByRole("combobox", { name: "Langue affichée d'abord" })).toHaveValue("en")
+      await expect(owner.getByRole("combobox", { name: "Langue de la page d'inscription" })).toHaveValue("en")
       expect.soft(await seriousViolations(owner), "event information page").toEqual([])
 
       await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() })
       await page.goto(`${ORGANISATION}/${event.slug}`)
       await expect(page.locator("html")).toHaveAttribute("lang", "en")
-      await expect(page.getByRole("navigation", { name: "Langue / Language" })).toBeVisible()
+      await expect(languageBar(page)).toBeVisible()
       await waitForHydration(page.locator("[data-shift-id]").first())
       await page.locator("[data-shift-id]").first().click()
       await page.getByRole("button", { name: /^Continue/ }).filter({ visible: true }).first().click()
@@ -167,7 +171,7 @@ test.describe("a browser set to French", () => {
       await page.goto(`${ORGANISATION}${link}`)
       await expect(page.locator("html")).toHaveAttribute("lang", "en")
       const kept = page.waitForResponse((r) => r.url().endsWith("/language") && r.request().method() === "PUT")
-      await page.getByRole("button", { name: "Français" }).first().click()
+      await page.getByRole("button", { name: "Français" }).click()
       expect((await kept).status()).toBe(200)
       await expect(page.locator("html")).toHaveAttribute("lang", "fr")
       // On another device, with nothing chosen there: the language kept for the person.
@@ -190,7 +194,7 @@ test.describe("a browser set to French", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "en")
       await expect(page.getByRole("button", { name: "Français" })).toBeFocused()
       expect.soft(await seriousViolations(page), path).toEqual([])
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      expect(await fitsWidth(page)).toBe(true)
     })
   }
 })

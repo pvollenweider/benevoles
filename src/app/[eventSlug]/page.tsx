@@ -17,6 +17,8 @@ import { consentPrivacyHref } from "@/lib/public-signup"
 import { GROUP_PARAM, parseGroupCode, resolveGroupFilter } from "@/lib/group-links"
 import { SHIFT_SHARE_PARAM, parseShiftShareCode, shiftShareBooking, shiftShareView, type ShiftShareView } from "@/lib/shift-share-links"
 import { orgTimeZone } from "@/lib/time-zone"
+import { LANGUAGE_PARAM, isLocale } from "@/i18n/locales"
+import { pageAddresses } from "@/lib/language-addresses"
 import { EMBED_PARAM, isEmbedMode } from "@/lib/embed"
 import { publicShifts } from "@/lib/role-assignment"
 
@@ -50,7 +52,7 @@ export async function generateMetadata({ params, searchParams }: {
   const metadata = eventPageMetadata(
     { ...event, organizationName: resolved.org.name, registrantWord: resolved.org.registrantWord },
     // The platform's social card lives on the apex host (src/app/og-image.png/route.tsx).
-    { canonicalUrl: eventPublicUrl(resolved.org.slug, event.slug), imageUrl: `${apexBaseUrl()}/og-image.png` },
+    { ...await pageAddresses(eventPublicUrl(resolved.org.slug, event.slug)), imageUrl: `${apexBaseUrl()}/og-image.png` },
   )
   // The embeddable variant (#948) is the same page in another site's frame: never indexed itself,
   // its canonical stays the public page.
@@ -74,6 +76,8 @@ export default async function EventPage({ params, searchParams }: {
   const kept = new URLSearchParams()
   if (groupCode) kept.set(GROUP_PARAM, groupCode)
   if (embed) kept.set(EMBED_PARAM, "1")
+  const language = query[LANGUAGE_PARAM]
+  if (isLocale(language)) kept.set(LANGUAGE_PARAM, language)
   const resolved = await resolveOrgSlug(rawOrgSlug, `/${eventSlug}${kept.size ? `?${kept}` : ""}`)
   if (!resolved) notFound()
   if (resolved.redirectUrl) redirect(resolved.redirectUrl)

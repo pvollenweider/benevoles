@@ -50,8 +50,8 @@
       "capability_closed": "Fonction bêta fermée aux nouvelles adoptions"
     },
     "english_site": {
-      "opened": "Site public ouvert en anglais",
-      "closed": "Site public en anglais fermé"
+      "opened": "Anglais publié",
+      "closed": "Anglais retiré"
     }
   }
 }

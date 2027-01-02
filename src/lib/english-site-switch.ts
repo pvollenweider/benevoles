@@ -6,8 +6,9 @@ import { logOperator } from "@/lib/operator-log"
 import { prisma } from "@/lib/prisma"
 
 /**
- * The operator's switch for the public site in English (#1981), in the super admin space: opens or
- * closes its pages at once, without a deploy. Closed by default. Another server process learns of a
+ * The operator's switch that publishes English (#1981), in the super admin space: the public site's
+ * pages, and the choice of language for everyone in the application, at once and without a deploy.
+ * Closed by default. Another server process learns of a
  * change within a minute (src/lib/offered-languages-data.ts). Server only (Prisma).
  */
 const KEY = "site.english"
@@ -25,7 +26,7 @@ export async function setEnglishSite(open: boolean, actor: { id?: string | null;
       create: { key: KEY, value: { open }, updatedById: actor?.id ?? null },
       update: { value: { open }, updatedById: actor?.id ?? null },
     })
-    await logOperator(tx, { action: open ? "english_site.opened" : "english_site.closed", actor, entityType: "Platform", entityId: KEY, target: "Site public en anglais" })
+    await logOperator(tx, { action: open ? "english_site.opened" : "english_site.closed", actor, entityType: "Platform", entityId: KEY, target: "Anglais" })
   })
   keepEnglishSite(open)
   return open

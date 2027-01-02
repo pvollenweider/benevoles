@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { LANGUAGES_HEADER, LANGUAGE_HEADER, LANGUAGE_OFFER_HEADER, LOCALE_COOKIE, PAGE_LANGUAGE_HEADER } from "@/i18n/locales"
+import { LANGUAGES_HEADER, LANGUAGE_HEADER, LANGUAGE_PARAM, LANGUAGE_SWITCH_HEADER, LOCALE_COOKIE, PAGE_LANGUAGE_HEADER, PLAIN_LANGUAGE_HEADER, isLocale } from "@/i18n/locales"
 import { linkLanguage } from "@/lib/link-language"
 import { englishSiteOpen } from "@/i18n/english-site"
 import { pageLanguages } from "@/i18n/page-languages"
@@ -116,7 +116,8 @@ async function handle(req: NextAuthRequest): Promise<Response> {
   // association offers; never the client's values.
   const chosen = req.cookies.get(LOCALE_COOKIE)?.value
   const orgSlug = requestHeaders.get(ORG_HEADER)
-  const { language, languages, offer } = pageLanguages({
+  const asked = req.nextUrl.searchParams.get(LANGUAGE_PARAM)
+  const { language, languages, plain, switched } = pageLanguages({
     pathname,
     orgSlug,
     user: req.auth?.user,
@@ -124,13 +125,14 @@ async function handle(req: NextAuthRequest): Promise<Response> {
     known: chosen ? null : await linkLanguage(pathname, orgSlug, req),
     page: req.headers.get(PAGE_LANGUAGE_HEADER),
     acceptLanguage: req.headers.get("accept-language"),
-    asked: req.nextUrl.searchParams.get("lang"),
+    asked,
     framed: isEmbedMode(req.nextUrl.searchParams.getAll(EMBED_PARAM)),
   })
   requestHeaders.set(LANGUAGES_HEADER, languages.join(","))
   requestHeaders.set(LANGUAGE_HEADER, language)
-  requestHeaders.delete(LANGUAGE_OFFER_HEADER)
-  if (offer) requestHeaders.set(LANGUAGE_OFFER_HEADER, "1")
+  requestHeaders.delete(LANGUAGE_SWITCH_HEADER)
+  if (switched) requestHeaders.set(LANGUAGE_SWITCH_HEADER, "1")
+  requestHeaders.set(PLAIN_LANGUAGE_HEADER, plain)
 
   // --- Script and framing policy (src/lib/security-headers.ts): a fresh nonce per request, on the
   // forwarded request too, where Next.js reads it for its own scripts (any client value replaced). ---
@@ -210,6 +212,11 @@ async function handle(req: NextAuthRequest): Promise<Response> {
     ? NextResponse.rewrite(new URL(NOT_FOUND_ROUTE, req.url), { request: { headers: requestHeaders } })
     : NextResponse.next({ request: { headers: requestHeaders } })
   if (closedToAll) response.headers.set("X-Robots-Tag", "noindex")
+  // An association's page opened at its address in another language: the pages it leads to follow,
+  // until the browser is closed. A choice made with the switch stays as it is.
+  if (!notFound && switched && asked === language && language !== plain && !isLocale(chosen) && !pathname.startsWith("/api/")) {
+    response.cookies.set(LOCALE_COOKIE, language, { path: "/", sameSite: "lax", secure: req.nextUrl.protocol === "https:" })
+  }
   // Framing (#948) refused everywhere but the embeddable sign-up; scripts by nonce and hash only.
   for (const { key, value } of pageHeaders) response.headers.set(key, value)
   // The Markdown variant of a covered HTML page, announced in the response as in its metadata.

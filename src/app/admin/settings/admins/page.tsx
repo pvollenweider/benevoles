@@ -32,8 +32,9 @@ import { canAdoptBeta, readOpenBetaCapabilities } from "@/lib/beta-access"
 import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { mcpAssistantsLinkVisible } from "@/lib/mcp-oauth"
 import OrgSectorsDefaultForm from "@/components/admin/OrgSectorsDefaultForm"
-import OrgLanguagesForm from "@/components/admin/OrgLanguagesForm"
+import OrgLanguageForm from "@/components/admin/OrgLanguageForm"
 import { LANGUAGE_NAMES } from "@/i18n/language-choice"
+import { offeredLanguages } from "@/i18n/offered-languages"
 import { DEFAULT_LOCALE } from "@/i18n/locales"
 import OrgShiftSwapsDefaultForm from "@/components/admin/OrgShiftSwapsDefaultForm"
 import OrgWorkloadDefaultForm from "@/components/admin/OrgWorkloadDefaultForm"
@@ -74,7 +75,7 @@ export default async function AdminsSettingsPage() {
       },
       orderBy: { createdAt: "asc" },
     }),
-    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, registrantWord: true, eventKindDefault: true, sectorsDefault: true, shiftSwapsDefault: true, languages: true, defaultLanguage: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
+    db.organization.findUnique({ where: { id: organizationId }, select: { name: true, slug: true, outboundEmailApprovedAt: true, volunteerCharter: true, hasOrgInsurance: true, volunteerConventionEnabled: true, shiftRosterDefault: true, registrantWord: true, eventKindDefault: true, sectorsDefault: true, shiftSwapsDefault: true, defaultLanguage: true, workloadPolicyDefault: true, publicTitle: true, timeZone: true, volunteerHourRateCents: true, volunteerHourRateCurrency: true, volunteerHourRateSetAt: true, betaOptInAt: true, betaOptInById: true, mcpEnabled: true, logo: ORG_LOGO_SELECT } }),
     db.orgSlugHistory.findMany({
       where: { organizationId },
       orderBy: { createdAt: "desc" },
@@ -106,8 +107,9 @@ export default async function AdminsSettingsPage() {
   const showSectorsDefault = !!org && (sectorsAvailable || org.sectorsDefault)
   // Shift swaps for new events (#1174, beta): while the organisation can adopt them (on by default).
   const showSwapsDefault = !!org && await canAdoptBeta(organizationId, "shiftSwaps")
-  // Languages (#1981, beta): while the organisation can adopt them, or while it offers one.
-  const showLanguages = !!org && (org.languages.length > 0 || await canAdoptBeta(organizationId, "languages"))
+  // The language its pages open in (#1981), once there is a choice.
+  const languages = [DEFAULT_LOCALE, ...offeredLanguages({ id: organizationId })]
+  const showLanguages = languages.length > 1
   // Breaks and workload protection for new events (#1171, beta): while it can be adopted, or while a default is stored.
   const workloadDefault = parseWorkloadDefault(org?.workloadPolicyDefault)
   const showWorkloadDefault = !!org && (await canAdoptBeta(organizationId, "workloadProtection") || workloadDefault !== null)
@@ -155,7 +157,7 @@ export default async function AdminsSettingsPage() {
             <dt className="text-gray-600">{t("kind.title")}</dt><dd className="text-gray-900">{tActions(`kind.choices.${eventKindOf(org.eventKindDefault)}.label`)}</dd>
             <dt className="text-gray-600">{t("readOnly.roster")}</dt><dd className="text-gray-900">{org.shiftRosterDefault ? t("readOnly.on") : t("readOnly.off")}</dd>
             <dt className="text-gray-600">{t("readOnly.rate")}</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(tShared, hourRate) : t("readOnly.none")}</dd>
-            {showLanguages && <><dt className="text-gray-600">{t("readOnly.languages")}</dt><dd className="text-gray-900">{[DEFAULT_LOCALE, ...org.languages].map((l) => LANGUAGE_NAMES[l]).join(", ")}</dd></>}
+            {showLanguages && <><dt className="text-gray-600">{t("language.label")}</dt><dd className="text-gray-900">{LANGUAGE_NAMES[org.defaultLanguage ?? DEFAULT_LOCALE]}</dd></>}
             {showSwapsDefault && <><dt className="text-gray-600">{t("readOnly.swaps")}</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
             {showWorkloadDefault && <><dt className="text-gray-600">{t("readOnly.workload")}</dt><dd className="text-gray-900">{workloadDefault ? (workloadDefault.enabled ? t("readOnly.workloadOn") : t("readOnly.workloadOff")) : t("readOnly.noWorkload")}</dd></>}
             {showSectorsDefault && <><dt className="text-gray-600">{t("readOnly.sectors")}</dt><dd className="text-gray-900">{org.sectorsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
@@ -208,7 +210,7 @@ export default async function AdminsSettingsPage() {
         />
       )}
 
-      {org && isOwner && showLanguages && <OrgLanguagesForm initialLanguages={org.languages} initialDefault={org.defaultLanguage} />}
+      {org && isOwner && showLanguages && <OrgLanguageForm initial={org.defaultLanguage ?? DEFAULT_LOCALE} offered={languages} />}
       {org && isOwner && showSwapsDefault && <OrgShiftSwapsDefaultForm initialValue={org.shiftSwapsDefault} />}
       {org && isOwner && showWorkloadDefault && <OrgWorkloadDefaultForm initial={workloadDefault} />}
       {org && isOwner && showSectorsDefault && <OrgSectorsDefaultForm initialValue={org.sectorsDefault} available={sectorsAvailable} />}

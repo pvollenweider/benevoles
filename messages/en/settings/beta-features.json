@@ -26,9 +26,5 @@
   "aiAssistants": {
     "label": "AI assistants",
     "description": "Allow an AI assistant, such as Claude, to read the organisation's events, shifts and sign-ups, without being able to change anything."
-  },
-  "languages": {
-    "label": "English",
-    "description": "Offer your pages, your emails and the organiser area in English; each person chooses their language."
   }
 }
