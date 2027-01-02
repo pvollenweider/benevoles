@@ -36,7 +36,7 @@ The service is hosted in France. It suits a village fête or a refreshment stand
 
 <!-- video: EVENT_CREATE_PUBLISH_OVERVIEW -->
 
-Find out more, in French: [creating an event](/doc/creer-un-evenement), [running classes or workshops](/doc/organiser-des-cours-ou-des-ateliers), [setting up shifts](/doc/configurer-les-creneaux), [grouping roles into sectors](/doc/gerer-les-postes#organiser-les-postes-par-secteurs), [publishing an event](/doc/publier-un-evenement).
+Find out more: [creating an event](/en/doc/create-an-event), [setting up shifts](/en/doc/set-up-the-shifts), [publishing an event](/en/doc/publish-an-event). In French: [running classes or workshops](/doc/organiser-des-cours-ou-des-ateliers), [grouping roles into sectors](/doc/gerer-les-postes#organiser-les-postes-par-secteurs).
 
 ## Signing volunteers up
 
@@ -56,7 +56,7 @@ Find out more, in French: [creating an event](/doc/creer-un-evenement), [running
 
 <!-- video: VOLUNTEER_REGISTER -->
 
-Find out more: [signing up](/en/doc/sign-up), [the waiting list](/en/doc/waiting-list), [sign-ups that need approval](/en/doc/sign-ups-that-need-approval), [who has signed up](/en/doc/choose-your-shifts#see-who-is-signed-up). In French: [one link per group](/doc/partager-le-lien#un-lien-par-groupe), [sign-up on your website](/doc/partager-le-lien#integrer-l-inscription-a-votre-site).
+Find out more: [signing up](/en/doc/sign-up), [the waiting list](/en/doc/waiting-list), [sign-ups that need approval](/en/doc/sign-ups-that-need-approval), [who has signed up](/en/doc/choose-your-shifts#see-who-is-signed-up), [one link per group](/en/doc/share-the-event-link#one-link-per-group), [sign-up on your website](/en/doc/share-the-event-link#add-sign-up-to-your-website).
 
 ## Keeping everyone informed
 
@@ -107,7 +107,7 @@ Find out more, in French: [where more people are needed](/doc/ou-manque-t-il-du-
 
 <!-- video: ATTENDANCE_CHECK_IN -->
 
-Find out more, in French: [attendance on the day](/doc/presences-le-jour-j), [giving front desk access for the day](/doc/acces-accueil-jour-j), [printed documents, badges and summary](/doc/rapports-badges-et-resume), [sector leaders](/doc/responsables-de-secteur).
+Find out more: [attendance on the day](/en/doc/attendance-on-the-day). In French: [giving front desk access for the day](/doc/acces-accueil-jour-j), [printed documents, badges and summary](/doc/rapports-badges-et-resume), [sector leaders](/doc/responsables-de-secteur).
 
 ## Large events, in beta
 
@@ -121,7 +121,7 @@ For events with many roles or volunteers, several advanced features can be tried
 
 <!-- video: ASSIGNMENT_PROPOSALS -->
 
-Find out more, in French: [collecting availability](/doc/recueillir-les-disponibilites), [protecting breaks and workload](/doc/suivre-les-inscriptions#protection-des-pauses-et-de-la-charge-beta), [shift swaps](/doc/suivre-les-inscriptions#echanges-de-creneaux-entre-benevoles-beta), [beta features](/doc/personnaliser-l-organisation#fonctions-beta).
+Find out more: [protecting breaks and workload](/en/doc/follow-sign-ups#protecting-breaks-and-workload-beta), [shift swaps](/en/doc/follow-sign-ups#shift-swaps-between-volunteers-beta). In French: [collecting availability](/doc/recueillir-les-disponibilites), [beta features](/doc/personnaliser-l-organisation#fonctions-beta).
 
 ## An AI assistant by your side, in beta
 
@@ -185,7 +185,7 @@ Find out more, in French: [customising the organisation](/doc/personnaliser-l-or
 
 ## Learning to use it
 
-The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step; for now, most of its pages are in French, like the [video tutorials](/videos), which show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
+The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step; for now, its more detailed guides are in French, like the [video tutorials](/videos), which show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
 
 > **Are you a volunteer?** Nothing to install, no account to create: just open the link you received by email or that the association shared. Lost your link? [How to get it again](/en/doc/your-personal-link#you-no-longer-have-the-link).
 
@@ -217,7 +217,7 @@ benevol.app is open to associations that want to try it. Request your space onli
 
 <!-- actions -->
 - [Request a space](/en/request-a-space)
-- [Create a first event (guide in French)](/doc/creer-son-premier-evenement)
+- [Create a first event](/en/doc/create-your-first-event)
 
 To find a particular feature, a page in French lists [every feature, one by one](/fonctionnalites/toutes), with a link to the documentation of each.
 

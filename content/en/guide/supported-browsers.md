@@ -34,6 +34,6 @@ If none of your devices work, write to the event's organisers: they can sign you
 
 ## For organisers
 
-A volunteer who tells you that “nothing happens” when they tap a shift may have a phone that's too old. You can sign them up yourself from the event's **Sign-ups** page: see [Add someone yourself, in French](../../guide/suivre-les-inscriptions.md#ajouter-quelqu-un-a-la-main).
+A volunteer who tells you that “nothing happens” when they tap a shift may have a phone that's too old. You can sign them up yourself from the event's **Sign-ups** page: see [Add someone by hand](follow-sign-ups.md#add-someone-by-hand).
 
 The organisers' area is checked with recent browser versions; with Safari, only from version 16.4. To request a space or prepare an event from a device that's too old, the only way is to use another device or browser.

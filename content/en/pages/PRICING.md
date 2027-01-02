@@ -95,4 +95,4 @@ As soon as you have confirmed your email address, you can prepare your first eve
 
 <!-- actions -->
 - [Request a space](/en/request-a-space)
-- [Create a first event (guide in French)](/doc/creer-son-premier-evenement)
+- [Create a first event](/en/doc/create-your-first-event)

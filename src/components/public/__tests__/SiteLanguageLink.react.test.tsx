@@ -20,7 +20,7 @@ const show = (path: string, open: boolean) => {
 }
 
 describe("the link to the other language", () => {
-  it.each([["/tarifs", "English", "en", "/en/pricing"], ["/blog/un-article", "English", "en", "/en"], ["/doc/rappels", "English", "en", "/en/doc/reminders"], ["/doc/creer-un-evenement", "English", "en", "/en/doc"], ["/en/doc/reminders", "Français", "fr", "/doc/rappels"], ["/en/pricing", "Français", "fr", "/tarifs"]])("from %s is « %s », in its own language", (path, name, lang, href) => {
+  it.each([["/tarifs", "English", "en", "/en/pricing"], ["/blog/un-article", "English", "en", "/en"], ["/doc/rappels", "English", "en", "/en/doc/reminders"], ["/doc/jalons", "English", "en", "/en/doc"], ["/doc/creer-un-evenement", "English", "en", "/en/doc/create-an-event"], ["/en/doc/reminders", "Français", "fr", "/doc/rappels"], ["/en/pricing", "Français", "fr", "/tarifs"]])("from %s is « %s », in its own language", (path, name, lang, href) => {
     show(path, true)
     const link = screen.getByRole("link", { name })
     expect(link).toHaveAttribute("href", href)

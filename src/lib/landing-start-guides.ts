@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchGuide } from "@/i18n/guide-paths"
 import { publicPage } from "@/lib/doc-pages"
 import { docUnitHref } from "@/lib/doc-href"
-import { DOC_QUICKSTART_SLUG } from "@/lib/doc-quickstart"
+import { DOC_QUICKSTART_SLUG, docQuickstartUnit } from "@/lib/doc-quickstart"
 import type { DocUnit } from "@/lib/doc-units"
 
 /**
@@ -27,7 +28,8 @@ export type LandingStartLink = { href: string; title: string; summary: string }
 
 /** The hero's link to the quickstart, or null if the unit was removed (the link is then left out). */
 export function landingQuickstartLink(units: readonly DocUnit[]): LandingStartLink | null {
-  return landingStartLinks(units).find((l) => l.href === docUnitHref(DOC_QUICKSTART_SLUG)) ?? null
+  const unit = docQuickstartUnit(units)
+  return unit && { href: docUnitHref(unit.slug), title: unit.title, summary: unit.summary }
 }
 
 /**
@@ -36,7 +38,7 @@ export function landingQuickstartLink(units: readonly DocUnit[]): LandingStartLi
  */
 export function landingStartLinks(units: readonly DocUnit[]): LandingStartLink[] {
   return LANDING_START_UNITS.flatMap((slug) => {
-    const unit = units.find((u) => u.slug === slug)
+    const unit = units.find((u) => frenchGuide(u.slug) === slug)
     return unit ? [{ href: docUnitHref(unit.slug), title: unit.title, summary: unit.summary }] : []
   })
 }

@@ -22,6 +22,16 @@ export const ENGLISH_GUIDES: Readonly<Record<string, string>> = {
   "inscriptions-sur-validation": "sign-ups-that-need-approval",
   "age-minimum": "minimum-age",
   "navigateurs-compatibles": "supported-browsers",
+  "creer-son-premier-evenement": "create-your-first-event",
+  "creer-son-espace": "create-your-space",
+  "se-connecter": "sign-in",
+  "premiers-pas": "first-steps",
+  "creer-un-evenement": "create-an-event",
+  "configurer-les-creneaux": "set-up-the-shifts",
+  "publier-un-evenement": "publish-an-event",
+  "partager-le-lien": "share-the-event-link",
+  "suivre-les-inscriptions": "follow-sign-ups",
+  "presences-le-jour-j": "attendance-on-the-day",
 }
 
 /**
@@ -39,6 +49,14 @@ export const ENGLISH_GUIDE_SECTIONS: Readonly<Record<string, string>> = {
   "rappels#je-ne-veux-pas-oublier-mon-creneau-le-jour-j": "i-don-t-want-to-forget-my-shift-on-the-day",
   "s-inscrire#choisir-ta-visibilite": "choose-your-visibility",
   "liste-d-attente#un-poste-est-complet-mais-j-ai-encore-des-demandes-je-perds-ces-benevoles": "a-role-is-full-but-people-are-still-asking-am-i-losing-these-volunteers",
+  "creer-un-evenement#la-page-de-l-evenement": "the-event-s-page",
+  "creer-un-evenement#modifier-un-evenement": "edit-an-event",
+  "creer-un-evenement#activer-qui-est-inscrit-sur-un-evenement-qui-a-deja-des-inscrits": "turn-on-who-is-signed-up-for-an-event-that-already-has-sign-ups",
+  "creer-un-evenement#prevenir-les-benevoles-deja-inscrits": "tell-the-volunteers-already-signed-up",
+  "partager-le-lien#qr-code": "qr-code",
+  "publier-un-evenement#verification-et-publication": "checking-and-publishing",
+  "publier-un-evenement#vue-publique": "public-view",
+  "suivre-les-inscriptions#ajouter-quelqu-un-a-la-main": "add-someone-by-hand",
 }
 
 const FRENCH_GUIDES: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(ENGLISH_GUIDES).map(([french, english]) => [english, french]))

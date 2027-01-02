@@ -26,7 +26,7 @@ import { orgHomeMetadata } from "@/lib/event-share"
 import { orgHomeEventsWhere, orgHomeRobots } from "@/lib/event-visibility"
 import { publicShifts } from "@/lib/role-assignment"
 import { CONTACT_EMAIL, landingFaqSource, REPOSITORY_URL, jsonLdScript, landingJsonLd, landingMetadata } from "@/lib/landing-seo"
-import { loadDocUnits } from "@/lib/doc-units"
+import { loadGuides } from "@/lib/guides"
 import { landingQuickstartLink, landingStartLinks, landingVolunteerGuideLink } from "@/lib/landing-start-guides"
 import LandingStartGuides from "@/components/public/LandingStartGuides"
 import DocIcon from "@/components/DocIcon"
@@ -264,7 +264,7 @@ async function InstanceHome() {
 
 function LandingPage() {
   // The documentation's entry points (#764): titles and summaries read from content/guide/.
-  const units = loadDocUnits()
+  const units = loadGuides()
   const quickstart = landingQuickstartLink(units)
   // The phone plays the volunteer sign-up video in place (#765) when it can play here.
   const signupVideo = loadHomeSignupVideo(env.VIDEO_MEDIA_BASE_URL)
