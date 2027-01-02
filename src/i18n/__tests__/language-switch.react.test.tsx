@@ -15,7 +15,7 @@ import LanguageCatchUp from "@/components/admin/LanguageCatchUp"
 import OrgLanguageForm from "@/components/admin/OrgLanguageForm"
 import { currentLocale, pageLanguageIs } from "../current"
 import { personalLanguageRoute } from "../language-choice"
-import type { AppLocale } from "../locales"
+import { LANGUAGES, LANGUAGE_NAMES, type AppLocale } from "../locales"
 import { textsIn } from "../testing"
 
 const { refresh, router } = vi.hoisted(() => { const refresh = vi.fn(); return { refresh, router: { refresh } } })
@@ -53,6 +53,17 @@ describe("the language switch", () => {
     expect(screen.getByRole("status")).toHaveTextContent(changed.en)
     // The same button, renamed: the focus did not go anywhere.
     expect(screen.getByRole("button", { name: "Français" })).toHaveFocus()
+  })
+
+  it("has one button for each other language, and none for a language the application does not have", () => {
+    const names = (current: "fr" | "en", offered: string[]) => {
+      const { unmount } = render(page(current, offered))
+      const found = screen.getAllByRole("button").map((b) => b.textContent)
+      unmount()
+      return found
+    }
+    const every = LANGUAGES.map((l) => LANGUAGE_NAMES[l])
+    for (const current of LANGUAGES) expect(names(current, [...LANGUAGES, "xx"])).toEqual(every.filter((name) => name !== LANGUAGE_NAMES[current]))
   })
 
   it("tells the shared modules the page's language before they write", () => {

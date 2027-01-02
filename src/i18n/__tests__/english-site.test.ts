@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect } from "vitest"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { inLanguage } from "../language-scope"
 import { keepPublishedLanguages } from "../published-languages"
-import { GUIDE_PATHS, SITE_PATHS, englishPathOf, isEnglishSitePath, otherLanguageHref, siteHref } from "../site-paths"
+import { GUIDE_PATHS, SITE_PATHS, englishPathOf, isEnglishSitePath, otherLanguageHref, siteHref, siteLanguage } from "../site-paths"
 import { apexSitemap, publicPage, publicPageMetadata } from "@/lib/doc-pages"
 import { loadDocUnits } from "@/lib/doc-units"
 import { docUnitHref } from "@/lib/doc-href"
@@ -129,5 +129,12 @@ describe("the texts of content/en", () => {
     expect(() => withLegalValues("{{nope}}")).toThrow()
     const list = text.split("More precisely:")[1].split("An Organisation can export")[0]
     expect(list.match(/^- \*\*/gm)).toHaveLength(RETENTION.filter((e) => e.public).length)
+  })
+})
+
+describe("the site for the other languages of the application", () => {
+  it("is the English one: a page in another language than French leads to it", () => {
+    expect(["fr", "fr-x-pseudo", "fr-CH"].map(siteLanguage)).toEqual(["fr", "fr", "fr"])
+    expect(["en", "en-GB"].map(siteLanguage)).toEqual(["en", "en"])
   })
 })

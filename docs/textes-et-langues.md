@@ -11,7 +11,7 @@ Les textes de l'application sont dans un catalogue, par langue (#648, #1981). Le
 - Une nouvelle vue s'ajoute à l'index de son domaine (`src/i18n/domains/events.ts`) ; un test trouve un fichier oublié ou une clé écrite deux fois. Ne pas réordonner ni reformater un fichier sans rapport avec le changement : c'est ce qui crée les conflits entre branches. Rien de généré n'entre dans Git.
 - `src/i18n/hard-coded-texts.mjs` : ESLint refuse un texte écrit en dur dans tout `src/`, sauf dans les fichiers listés ici avec leur raison : `publicSite` (plus tard), `onPurpose` (pour de bon). Un test échoue si un fichier converti reste dans la liste.
 - `src/i18n/ready-made/<langue>/` : les contenus prêts à l'emploi, proposés à l'organisateur qui les change ensuite : modèles de messages, modèles d'événements, exemples de postes et mots qui leur donnent une couleur, convention par défaut. Un fichier par contenu, lu directement, hors du catalogue : ses accolades (`{prénom}`) sont des variables de l'organisateur. On les récrit dans chaque langue, on ne les traduit pas mot à mot. La convention par défaut ne change pas sans décision : son empreinte est la preuve de ce que chaque bénévole a accepté.
-- `src/i18n/locales.ts` : les langues, et les pages qui peuvent en avoir plusieurs (`languageArea`). `src/i18n/page-languages.ts` choisit celle d'une page, dans le proxy.
+- `src/i18n/locales.ts` : la liste des langues (`LANGUAGES`), leur nom, et les pages qui peuvent en avoir plusieurs (`languageArea`). `src/i18n/page-languages.ts` choisit celle d'une page, dans le proxy.
 
 Bibliothèque : `next-intl` pour les pages, `use-intl/core` (la même, sans React) pour les emails. Les deux se mettent à jour ensemble.
 
@@ -58,6 +58,10 @@ Un refus qui dépend de valeurs, ou que la page explique avec ses propres mots, 
 ## La langue d'une page
 
 Sur une page de bénévole, dans l'ordre : le choix de la personne (cookie `locale`), la langue de l'adresse (`?lang=en`), celle connue de la personne derrière un lien personnel (`src/lib/link-language.ts`), celle de l'événement (`Event.language`), celle par défaut de l'association (`Organization.defaultLanguage`), le français. Jamais le navigateur : un événement a lieu dans une langue, et son adresse s'ouvre dans celle-là tant que rien de ce qui précède n'en dit une autre. Dans l'espace d'organisation : la langue du compte, le choix fait sur cet appareil, le navigateur, la langue par défaut. Le proxy lit ces réglages dans une liste gardée en mémoire (`src/i18n/offered-languages.ts`), relue chaque minute. Le choix d'un bénévole est gardé dans le cookie `locale`. Celui d'un organisateur est dans son compte (« Mon compte », « Langue ») : ses écrans suivent le compte, puis ce cookie (le lien de la page de connexion l'écrit), puis le navigateur. Revenir à « Automatique » efface le cookie. Le proxy lit la langue du compte dans la session ; si le compte a changé depuis, la page renouvelle la session et revient dans la bonne langue (`LanguageCatchUp`). Sans session et sur l'adresse du service (connexion, invitation, nouveau mot de passe), l'association n'est pas connue : la langue du navigateur compte dès qu'une association la propose. Un formulaire dont l'adresse ne nomme pas d'événement envoie la langue de sa page (`pageLanguageHeader()`), sinon la réponse et l'email pourraient partir dans une autre. Le site public suit son adresse : voir « Le site public en anglais ».
+
+## Un texte par langue dans le code
+
+Un mot ou un fichier choisi dans le code s'écrit une fois par langue : `readerTexts({ fr: "au", en: "to" })`, ou une constante de type `InEachLanguage<…>`. Une langue ajoutée à la liste sans ce texte est une erreur TypeScript. `isFrench()` ne choisit jamais un mot : elle sert aux habitudes du français seul (« 9h30 », « 1er », l'espace avant « : ») et au site public, qui existe en français et en anglais. Toute autre langue y lit l'anglais (`siteLanguage()`).
 
 ## Règles de quelques vues
 
@@ -112,14 +116,14 @@ Chaque page a une adresse par langue : `/tarifs` et `/en/pricing`. L'adresse dé
 - Les vidéos restent filmées et parlées en français ; leurs pages anglaises (`/en/videos`, `/en/videos/<ID>`) ont des sous-titres et une transcription en anglais, où les boutons portent leur nom anglais, et une phrase au-dessus du lecteur le dit. `videos/en/<slug>.json` tient le titre, la description, les étapes, les points à retenir et le texte de chaque segment avec son temps ; `videos/en/tags.json` les étiquettes (`src/lib/video-languages.ts`). L'application écrit le fichier de sous-titres elle-même (`/en/videos/<ID>/captions.vtt`, `src/lib/video-captions.ts` : deux lignes de 42 caractères, sept secondes au plus). Une narration refaite oblige à relire son texte anglais, puis à recopier la révision du catalogue dans ce fichier : `src/i18n/__tests__/english-videos.test.ts` échoue sinon. Un guide anglais montre les mêmes vidéos que le français, aux mêmes endroits.
 - `src/app/en/` : les routes, qui reprennent les pages françaises. Une page écrit ses liens avec l'adresse française et `localHref()` ; `SiteLink` recharge la page entière quand la langue peut changer, sinon `<html lang>` resterait celui de la page quittée.
 - Le formulaire du site envoie `?lang=en` à sa route, qui n'a qu'une adresse ; aucune autre route ne lit ce paramètre.
-- Publication : **Super admin → Fonctions bêta**, « Publier l'anglais » (`PlatformSetting`, clé `site.english`), pour le site et l'application. Avant : `/en` répond 404 à tous sauf au super admin connecté, sans lien « English », sans `hreflang` ni entrée dans le sitemap, et les pages des associations restent en français. Un autre serveur l'apprend en une minute au plus.
+- Publication : **Super admin → Fonctions bêta**, « Publier l'anglais » (`PlatformSetting`, clé `site.english`), pour le site et l'application. Une autre langue a son propre bouton (clé `language.<code>`) et n'ouvre que l'application. Avant : `/en` répond 404 à tous sauf au super admin connecté, sans lien « English », sans `hreflang` ni entrée dans le sitemap, et les pages des associations restent en français. Un autre serveur l'apprend en une minute au plus.
 - Sur les pages légales, le texte français fait foi et la page anglaise le dit.
 
 ## Ajouter une langue
 
-1. `src/i18n/locales.ts` (`OFFERED_LANGUAGES`) et son nom dans `src/i18n/language-choice.ts`.
+1. `src/i18n/locales.ts` : son code dans `LANGUAGES` et son nom dans `LANGUAGE_NAMES`. TypeScript montre alors chaque texte qui manque dans le code. Ajouter aussi sa route `src/app/my/manifest.<langue>.webmanifest/`.
 2. `messages/<langue>/`, clé pour clé, avec les index `src/i18n/domains/<langue>/`, et `src/i18n/ready-made/<langue>/` (convention par défaut, modèles de messages et d'événements, exemples de postes). La convention traduite est une convention à part entière : chaque personne accepte le texte qu'elle a lu, et l'empreinte de chaque langue est reconnue.
-3. Un test comme `src/i18n/__tests__/english.test.ts` : mêmes clés, mêmes variables, aucun mot français resté.
+3. `src/i18n/__tests__/catalogue.test.ts` vérifie déjà chaque langue : mêmes clés, mêmes variables, aucune phrase copiée d'une autre langue. Y ajouter les signes d'un mot français resté (`LEFT_OVER`).
 4. Les formes propres à la langue dans `clock.ts` et `current.ts`.
 5. Faire relire par une personne de langue maternelle, surtout le consentement aux données, avant de publier la langue.
 
