@@ -6,6 +6,7 @@ import { dateText, dayOfMonthText } from "@/lib/dates"
 import { registrantWordOf } from "./registrant-word"
 import { eventLead, orgHomeDescription, signUpInvite, wantedOn } from "./share-sentences"
 import type { Metadata } from "next"
+import type { PageAddresses } from "@/lib/language-addresses"
 import { robotsFor, type Visibility } from "./event-visibility"
 import { ogImageAlt } from "./landing-seo"
 import { OG_LOCALE, SOCIAL_IMAGE } from "./seo-metadata"
@@ -115,6 +116,10 @@ export function eventShareDescription(e: Pick<EventForMetadata, "title" | "descr
   return candidates.find((c) => c.length <= max) ?? previewText(candidates[candidates.length - 1], max)
 }
 
+/** The canonical address, and those of the other languages, except on a page kept out of search engines. */
+const alternatesOf = ({ canonicalUrl, languages }: PageAddresses, robots: Metadata["robots"]): Metadata["alternates"] =>
+  ({ canonical: canonicalUrl, ...(languages && !robots && { languages }) })
+
 /**
  * Metadata of a public event page. Published: title, description, canonical URL on the
  * organization's host, Open Graph and Twitter card with the platform's image; listed ones are
@@ -123,7 +128,7 @@ export function eventShareDescription(e: Pick<EventForMetadata, "title" | "descr
  */
 export function eventPageMetadata(
   e: EventForMetadata | null,
-  links: { canonicalUrl: string; imageUrl: string },
+  links: PageAddresses & { imageUrl: string },
 ): Metadata {
   const robots = robotsFor(e)
   if (!e || e.publicStatus !== "published") return robots ? { robots } : {}
@@ -132,7 +137,7 @@ export function eventPageMetadata(
   return {
     title: e.title,
     description,
-    alternates: { canonical: links.canonicalUrl },
+    alternates: alternatesOf(links, robots),
     openGraph: {
       type: "website",
       siteName: e.organizationName,
@@ -153,12 +158,13 @@ export function eventPageMetadata(
  * event page: only a published event gives anything away, an unlisted one stays noindex, a draft
  * or an archived one gets noindex alone, an unknown event or page nothing.
  */
-export function eventInfoPageMetadata(e: EventForMetadata | null, page: { title: string; content: string } | null): Metadata {
+export function eventInfoPageMetadata(e: EventForMetadata | null, page: { title: string; content: string } | null, addresses: PageAddresses): Metadata {
   const robots = robotsFor(e)
   if (!e || e.publicStatus !== "published" || !page) return robots ? { robots } : {}
   return {
     title: `${page.title} · ${e.title}`,
     description: previewText(page.content, META_DESCRIPTION_MAX) || eventShareDescription(e),
+    alternates: alternatesOf(addresses, robots),
     ...(robots ? { robots } : {}),
   }
 }
@@ -167,14 +173,15 @@ export function eventInfoPageMetadata(e: EventForMetadata | null, page: { title:
  * Metadata of an organisation's public page (<slug>.benevol.app): its own title, a description,
  * the canonical URL on its host and the same link preview as its events (the platform's card).
  */
-export function orgHomeMetadata(org: { name: string; title: string; registrantWord?: string; eventKindDefault?: string }, links: { canonicalUrl: string; imageUrl: string }): Metadata {
+export function orgHomeMetadata(org: { name: string; title: string; registrantWord?: string; eventKindDefault?: string }, links: PageAddresses & { imageUrl: string }, robots?: Metadata["robots"]): Metadata {
   const description = orgHomeDescription(org.name, registrantWordOf(org.registrantWord), org.eventKindDefault)
   const image = { url: links.imageUrl, ...SOCIAL_IMAGE, alt: ogImageAlt() }
   return {
     title: org.title,
     description,
-    alternates: { canonical: links.canonicalUrl },
+    alternates: alternatesOf(links, robots),
     openGraph: { type: "website", siteName: org.name, locale: shareLocale(), url: links.canonicalUrl, title: org.title, description, images: [image] },
     twitter: { card: "summary_large_image", title: org.title, description, images: [image] },
+    ...(robots ? { robots } : {}),
   }
 }

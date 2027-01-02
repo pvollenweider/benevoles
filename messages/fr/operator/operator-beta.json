@@ -18,13 +18,13 @@
     "saving": "Enregistrement…"
   },
   "site": {
-    "title": "Site public en anglais",
-    "stateOpen": "Ouvert : les pages publiques traduites existent en anglais sous /en, et un lien « English » y mène depuis le site.",
-    "stateClosed": "Fermé : vous seul pouvez voir les pages en anglais, en étant connecté. Le lien « English » n'est pas affiché et les moteurs de recherche ne les voient pas.",
+    "title": "Anglais",
+    "stateOpen": "Publié : tout le monde peut passer en anglais, sur le site public (/en), les pages des associations et l'espace d'organisation. Les moteurs de recherche connaissent les deux langues.",
+    "stateClosed": "Pas encore publié : vous seul pouvez voir le site public en anglais, en étant connecté. Seules les associations qui ont essayé l'anglais pendant la bêta l'ont sur leurs pages.",
     "see": "Voir le site en anglais",
-    "open": "Ouvrir le site en anglais",
-    "close": "Fermer le site en anglais",
-    "opened": "Le site public est ouvert en anglais.",
-    "closed": "Le site public en anglais est fermé."
+    "open": "Publier l'anglais",
+    "close": "Retirer l'anglais",
+    "opened": "L'anglais est publié.",
+    "closed": "L'anglais est retiré."
   }
 }

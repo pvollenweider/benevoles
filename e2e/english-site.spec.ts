@@ -35,8 +35,8 @@ test("is closed to visitors, and shown to the super admin only", async ({ page }
   const preview = (await admin.goto("/en/pricing"))!
   expect([preview.status(), preview.headers()["x-robots-tag"]]).toEqual([200, "noindex"])
   await admin.goto("/super-admin/beta")
-  await admin.getByRole("button", { name: "Ouvrir le site en anglais" }).click()
-  await expect(admin.getByRole("button", { name: "Fermer le site en anglais" })).toBeFocused()
+  await admin.getByRole("button", { name: "Publier l'anglais" }).click()
+  await expect(admin.getByRole("button", { name: "Retirer l'anglais" })).toBeFocused()
   expect.soft(await seriousViolations(admin), "switch").toEqual([])
 })
 

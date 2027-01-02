@@ -4,9 +4,10 @@
 /**
  * Which language a page is shown in (#648). Pure: read by the request configuration and its tests.
  *
- * Order: the language the organisation imposes, the person's own choice, the one known from the event
- * or from their personal link, the browser's languages in their order of preference, the
- * association's default, French. A language that is not available is skipped at every level.
+ * Order: the language of the page a form was sent from, the person's own choice, the one of the
+ * address, the one known from their personal link or from the event, the browser's languages in
+ * their order of preference (organisers only), the association's default, French. A language that is
+ * not available is skipped at every level.
  */
 export const DEFAULT_LOCALE = "fr"
 export const ENGLISH = "en"
@@ -20,14 +21,18 @@ export const isLocale = (tag: unknown): tag is AppLocale => tag === DEFAULT_LOCA
 export const LANGUAGE_HEADER = "x-language"
 /** The languages of the page, « fr,en », set by the proxy too: what the language switch offers. */
 export const LANGUAGES_HEADER = "x-languages"
-/** Set by the proxy when the page is not in the browser's language: the choice is then shown above it. */
-export const LANGUAGE_OFFER_HEADER = "x-language-offer"
+/** Set by the proxy on a volunteers' page that exists in several languages: the switch is then shown at its top. */
+export const LANGUAGE_SWITCH_HEADER = "x-language-switch"
+/** The language a volunteers' page opens in at its plain address; the others are at `?lang=`. */
+export const PLAIN_LANGUAGE_HEADER = "x-plain-language"
+/** `?lang=en`, on an association's public page: the address of that language, for search engines and shared links. */
+export const LANGUAGE_PARAM = "lang"
 /** The language of the page a request comes from, sent by the forms whose address names no event. */
 export const PAGE_LANGUAGE_HEADER = "x-page-language"
 /** The person's own choice, kept for a year; « auto » goes back to the browser's. */
 export const LOCALE_COOKIE = "locale"
 
-/** The languages an association can offer besides French, while it tries them (beta capability « languages »). */
+/** The languages besides French. Everyone has them once the operator has published them (src/i18n/english-site.ts). */
 export const OFFERED_LANGUAGES = [ENGLISH] as const
 
 /** The organisers' screens and routes. The operator's (/super-admin) stay in French. */
@@ -80,10 +85,10 @@ function match<L extends string>(tag: string | null | undefined, available: read
 
 /** The first available language, in the order above, or null. */
 export function pickLocale<L extends string>(
-  from: { imposed?: string | null; chosen?: string | null; known?: string | null; acceptLanguage?: string | null; fallback?: string | null },
+  from: { imposed?: string | null; chosen?: string | null; asked?: string | null; known?: string | null; acceptLanguage?: string | null; fallback?: string | null },
   available: readonly L[],
 ): L | null {
-  for (const tag of [from.imposed, from.chosen, from.known, ...browserLanguages(from.acceptLanguage), from.fallback]) {
+  for (const tag of [from.imposed, from.chosen, from.asked, from.known, ...browserLanguages(from.acceptLanguage), from.fallback]) {
     const found = match(tag, available)
     if (found) return found
   }

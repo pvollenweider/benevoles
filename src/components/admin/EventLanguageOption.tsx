@@ -9,10 +9,10 @@ import { AUTOMATIC, LANGUAGE_NAMES } from "@/i18n/language-choice"
 import { announce } from "@/lib/announce"
 
 /**
- * The language an event's public page is shown in first (#1981, beta), on its information page, apart
- * from the autosaved form. Shown where the association offers several languages.
+ * The language an event takes place in (#1981): its public page opens in it. On its information
+ * page, apart from the autosaved form, once there is a choice.
  */
-export default function EventLanguageOption({ eventId, initialLanguage, offered }: { eventId: string; initialLanguage: string | null; offered: readonly string[] }) {
+export default function EventLanguageOption({ eventId, initialLanguage, usual, offered }: { eventId: string; initialLanguage: string | null; /** The association's default. */ usual: string; offered: readonly string[] }) {
   const t = useTranslations("eventSettings")
   const [value, setValue] = useState(initialLanguage && offered.includes(initialLanguage) ? initialLanguage : AUTOMATIC)
   const [saving, setSaving] = useState(false)
@@ -45,7 +45,7 @@ export default function EventLanguageOption({ eventId, initialLanguage, offered 
   return (
     <section aria-labelledby="event-language-title" className="bg-white border border-gray-200 rounded-2xl p-5">
       <h2 id="event-language-title" className="text-base font-semibold text-gray-900">
-        {t.rich("language.title", { span: (chunks) => <span className="ml-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700">{chunks}</span> })}
+        {t("language.title")}
       </h2>
       <form onSubmit={save} className="mt-3 space-y-3">
         <div>
@@ -57,7 +57,7 @@ export default function EventLanguageOption({ eventId, initialLanguage, offered 
             onChange={(e) => { setValue(e.target.value); setStatus(""); setError("") }}
             className="w-full border border-gray-500 rounded-xl px-3 py-2 min-h-11 text-sm bg-white text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <option value={AUTOMATIC}>{t("language.auto")}</option>
+            <option value={AUTOMATIC}>{t("language.auto", { language: LANGUAGE_NAMES[usual] })}</option>
             {offered.map((language) => <option key={language} value={language} lang={language}>{LANGUAGE_NAMES[language]}</option>)}
           </select>
           <p id="event-language-hint" className="mt-1 text-xs text-gray-600">{t("language.hint")}</p>

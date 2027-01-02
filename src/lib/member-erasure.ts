@@ -244,6 +244,3 @@ export function eraseMemberRecap(t: ReturnType<typeof useTranslations<"memberCon
     danger: true,
   }
 }
-
-/** What the person types to confirm. */
-export const ERASURE_CHALLENGE = "effacer"

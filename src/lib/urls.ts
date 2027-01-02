@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { englishSiteOpen } from "@/i18n/english-site"
 import { apexLinkBase } from "@/lib/apex-links"
 import { isHostedService, siteName } from "@/lib/site"
 import { trimEndChars } from "./trim-chars"
@@ -36,8 +37,8 @@ export function orgPageApexBase(): string | null {
 }
 
 /** What an organisation's footer (PublicFooter, `event` and `embed`) needs from the server. */
-export function orgPageFooterSite(): { apexBase: string | null; name: string; hosted: boolean } {
-  return { apexBase: orgPageApexBase(), name: siteName(), hosted: isHostedService() }
+export function orgPageFooterSite(): { apexBase: string | null; name: string; hosted: boolean; english: boolean } {
+  return { apexBase: orgPageApexBase(), name: siteName(), hosted: isHostedService(), english: englishSiteOpen() }
 }
 
 /** The apex (marketing and documentation) base URL, e.g. https://www.benevol.app. */

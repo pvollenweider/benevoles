@@ -30,7 +30,7 @@ export default function PrivacyPage() {
     <>
       <JsonLd data={publicPageJsonLd("/legal/privacy", apexBaseUrl(), [], loadDocLastmod())} />
       <h1>Politique de confidentialité</h1>
-      <p className="text-gray-500 dark:text-gray-400 text-sm">Dernière mise à jour : 17 décembre 2026</p>
+      <p className="text-gray-500 dark:text-gray-400 text-sm">Dernière mise à jour : 2 janvier 2027</p>
 
       <p>
         La présente politique décrit comment <strong>benevol.app</strong>, éditée par{" "}
@@ -175,9 +175,9 @@ export default function PrivacyPage() {
         déposé.
       </p>
       <p>
-        Quand une association propose ses pages en plusieurs langues, le cookie <code>locale</code> garde
-        pendant un an la langue que vous avez choisie. Il ne contient rien d&apos;autre et n&apos;est
-        déposé que si vous changez de langue.
+        Quand vous changez de langue, le cookie <code>locale</code> garde votre choix pendant un an. Si
+        vous ouvrez la page d&apos;une association par un lien dans une autre langue, il garde cette langue
+        jusqu&apos;à la fermeture du navigateur. Il ne contient rien d&apos;autre.
       </p>
       <p>
         L&apos;interface publique (formulaires bénévoles) utilise le <code>localStorage</code> du

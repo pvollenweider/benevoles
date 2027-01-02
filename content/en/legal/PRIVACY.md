@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 17 December 2026. This is a translation: if the two differ, the [French text](/legal/privacy) prevails.
+Last updated: 2 January 2027. This is a translation: if the two differ, the [French text](/legal/privacy) prevails.
 
 This policy describes how **benevol.app**, published by **Philippe Vollenweider**, a private individual (“we”), collects, uses and protects personal data as part of its volunteer management Service.
 
@@ -60,7 +60,7 @@ For any visit to the site, whether or not you have an account, benevol.app is th
 
 We use a session cookie (NextAuth) that is strictly necessary for authentication. No tracking, analytics or advertising cookie is set.
 
-When an association offers its pages in several languages, the `locale` cookie keeps the language you chose for one year. It contains nothing else and is set only if you change the language.
+When you change language, the `locale` cookie keeps your choice for one year. If you open an association's page from a link in another language, it keeps that language until you close the browser. It contains nothing else.
 
 The public interface (volunteers' forms) uses the browser's `localStorage` to remember a local session temporarily (without an account), as well as the first name, last name, email and phone number of the last sign-up, so that they need not be typed again for another event. This data stays on the user's device; the person can erase it with “That's not me, clear them” or “Leave this session”.
 

@@ -33,8 +33,7 @@
       "custom": "your own text",
       "default": "default text",
       "none": "none"
-    },
-    "languages": "Languages offered"
+    }
   },
   "name": {
     "label": "Name",
@@ -214,13 +213,9 @@
     "hint": "Applies to events created from now on; existing events keep their current value.",
     "topic": "“Who is signed up”"
   },
-  "languages": {
-    "title": "Languages <span>beta</span>",
-    "label": "Offer English too",
-    "hint": "Your public pages, your emails and the organiser area then exist in both languages: the browser's language is shown first, and each person can change it. The texts you write (titles, descriptions, messages) are not translated. Beta feature.",
-    "default": {
-      "label": "Default language",
-      "hint": "For people whose browser asks for neither French nor English, and for emails when the person's language is not known."
-    }
+  "language": {
+    "title": "Language",
+    "label": "Default language",
+    "hint": "Your public pages open in this language, unless an event has its own. Everyone can change it at the top of the page. Emails follow the person's language, or this one if it is not known. The texts you write are not translated."
   }
 }

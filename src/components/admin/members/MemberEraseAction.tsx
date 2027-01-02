@@ -10,7 +10,7 @@ import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useRouter } from "next/navigation"
 import ConfirmActionModal from "@/components/admin/ConfirmActionModal"
-import { eraseMemberRecap, ERASURE_CHALLENGE, type ErasureCounts, type MemberErasureReason } from "@/lib/member-erasure"
+import { eraseMemberRecap, type ErasureCounts, type MemberErasureReason } from "@/lib/member-erasure"
 
 export type MemberErasureState =
   | { kind: "eligible"; counts: ErasureCounts }
@@ -105,7 +105,7 @@ export default function MemberEraseAction({ memberId, memberName, erasure, timeZ
           recap={eraseMemberRecap(tConfirm, memberName, erasure.counts)}
           busy={busy}
           error={error}
-          challenge={{ label: t("erase.confirm", { word: ERASURE_CHALLENGE }), expected: ERASURE_CHALLENGE }}
+          challenge={{ label: t("erase.confirm", { word: t("erase.word") }), expected: t("erase.word") }}
           onConfirm={() => void runErase()}
           onCancel={() => { if (!busy) { setConfirming(false); setError(null) } }}
         />

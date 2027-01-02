@@ -22,6 +22,7 @@ import SiteLoginButton from "@/components/public/SiteLoginButton"
 import OrgLogoImage from "@/components/OrgLogoImage"
 import { ORG_LOGO_SELECT, orgLogoOf, type OrgLogo } from "@/lib/org-logo"
 import { apexBaseUrl, orgBaseUrl, orgPageFooterSite } from "@/lib/urls"
+import { pageAddresses } from "@/lib/language-addresses"
 import { orgHomeMetadata } from "@/lib/event-share"
 import { orgHomeEventsWhere, orgHomeRobots } from "@/lib/event-visibility"
 import { publicShifts } from "@/lib/role-assignment"
@@ -62,14 +63,11 @@ export async function generateMetadata(): Promise<Metadata> {
   // The organisation's page shared in a message or found in a search (#564 for its events), kept
   // out of search engines while it shows no event.
   const shownEvents = await prisma.event.count({ where: { ...orgHomeEventsWhere(), organizationId: resolved.org.id } })
-  const robots = orgHomeRobots(shownEvents)
-  return {
-    ...orgHomeMetadata(
+  return orgHomeMetadata(
       { name: resolved.org.name, title: resolved.org.publicTitle?.trim() || orgHomeTitle(registrantWordOf(resolved.org.registrantWord), resolved.org.eventKindDefault), registrantWord: resolved.org.registrantWord, eventKindDefault: resolved.org.eventKindDefault },
-      { canonicalUrl: `${orgBaseUrl(resolved.org.slug)}/`, imageUrl: `${apexBaseUrl()}/og-image.png` },
-    ),
-    ...(robots && { robots }),
-  }
+      { ...await pageAddresses(`${orgBaseUrl(resolved.org.slug)}/`), imageUrl: `${apexBaseUrl()}/og-image.png` },
+      orgHomeRobots(shownEvents),
+    )
 }
 
 export default async function HomePage() {

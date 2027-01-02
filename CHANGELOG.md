@@ -28,6 +28,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Tous les guides des organisateurs en anglais** (#1981, avec le site public en anglais, fermé) : les 37 guides restants sont traduits, et la documentation anglaise est complète. Les captures et les vidéos sont encore en français. L'email de bienvenue d'un nouvel espace, et celui qui annonce l'anonymisation d'anciens événements, mènent aux guides anglais quand ils sont écrits en anglais. L'aide d'une condition d'accès par une réponse cite le libellé exact de la page d'inscription. <!-- interne -->
 - **Les tutoriels vidéo en anglais** (#1981, avec le site public en anglais, fermé) : les 75 vidéos publiées ont une page sous `/en/videos`, avec des sous-titres, une transcription, un résumé et des étapes en anglais. L'image et la voix restent en français ; les sous-titres donnent le nom anglais des boutons, et une phrase au-dessus de la vidéo le dit. Les guides anglais montrent de nouveau les vidéos, aux mêmes endroits que les guides français. <!-- interne -->
 - **Les captures des guides en anglais** (#1981, avec le site public en anglais, fermé) : les 71 images de la documentation existent aussi en anglais, sur le même événement de démonstration traduit. Les guides, l'accueil et les pages de présentation en anglais les montrent. La CI demande les deux langues quand un écran change. <!-- interne -->
+- **En français et en anglais, pour tout le monde** (#1981) : la langue n'est plus une fonction bêta. Un bouton en haut de chaque page d'inscription et de chaque page personnelle change la langue, sans perdre le formulaire. Une page s'ouvre dans la langue de l'événement, sinon dans celle de l'organisation, et plus dans celle du navigateur. Dans **Paramètres**, « Langue par défaut » remplace « Proposer aussi l'anglais ». Les moteurs de recherche trouvent chaque page dans les deux langues, et `?lang=en` ouvre un événement en anglais pour qui n'a pas encore choisi sa langue.
 
 ### Modifié
 
@@ -86,6 +87,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Effacer un membre en anglais** (#1981) : l'écran demandait de taper « effacer » ; il demande maintenant « erase ». <!-- interne -->
 - **Journal de l'événement** : un changement des délais de rappel s'y lit avec des mots, plus avec les noms techniques des champs.
 - **Application en anglais (bêta)** : les dates s'écrivent toutes sans virgule après le jour (« Friday 15 January 2027 ») et les pourcentages sans espace.
 - **Captures des guides** : les champs de date y sont écrits jour d'abord, et les créneaux choisis ne sont plus photographiés au milieu d'un changement de couleur. <!-- interne -->

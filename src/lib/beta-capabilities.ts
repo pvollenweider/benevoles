@@ -96,11 +96,6 @@ export const BETA_CAPABILITIES = {
   aiAssistants: {
     shipped: true,
   },
-  // #1981: « Proposer aussi l'anglais » (Paramètres): the association's pages, its emails and its
-  // organisers' screens in English (src/i18n/). What an association offers stays after a closing.
-  languages: {
-    shipped: true,
-  },
 } as const satisfies BetaRegistry
 
 export type BetaCapabilityId = keyof typeof BETA_CAPABILITIES

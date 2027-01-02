@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma"
 import { resolveOrgSlug } from "@/lib/resolve-org"
 import { renderEventPageMarkdown } from "@/lib/event-page-markdown"
 import { eventInfoPageMetadata } from "@/lib/event-share"
+import { pageAddresses } from "@/lib/language-addresses"
+import { eventPublicUrl } from "@/lib/urls"
 
 // One query for the page and its metadata, awaited by the page: the metadata is resolved before
 // the shell is sent and its tags land in the <head> (see ../page.tsx, #773).
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ eventSlug
   return eventInfoPageMetadata(
     { ...event, organizationName: resolved.org.name, registrantWord: resolved.org.registrantWord },
     event.pages.find((p) => p.slug === pageSlug) ?? null,
+    await pageAddresses(`${eventPublicUrl(resolved.org.slug, eventSlug)}/${pageSlug}`),
   )
 }
 

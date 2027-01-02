@@ -37,7 +37,8 @@
       "tombstone": "Les données personnelles de cette fiche ne peuvent pas être effacées : c'est une fiche fusionnée dans une autre : effacez les données de la fiche conservée.",
       "erased": "Les données personnelles de cette fiche ne peuvent pas être effacées : les données personnelles de cette fiche ont déjà été effacées.",
       "notFound": "Les données personnelles de cette fiche ne peuvent pas être effacées : non trouvé."
-    }
+    },
+    "word": "effacer"
   },
   "absences": {
     "noFrom": "Indiquez la date de début.",

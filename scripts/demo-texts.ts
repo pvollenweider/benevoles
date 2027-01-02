@@ -155,11 +155,9 @@ export function demoClient(): PrismaClient {
 /** Runs a seed in the language of the captures: its event templates, its dates. */
 export const inDemoLanguage = <T>(seed: () => T): T => inLanguage(DEMO_ENGLISH ? "en" : "fr", seed)
 
-/** In English, the organisation offers that language (a beta function) and the English site is open. */
+/** English is published, as in production; in English, the organisation's pages open in it. */
 export async function offerDemoLanguage(prisma: PrismaClient, organizationId: string): Promise<void> {
-  if (!DEMO_ENGLISH) return
-  for (const [key, value] of [["beta.capabilities", { open: ["languages"] }], ["site.english", { open: true }]] as const) {
-    await prisma.platformSetting.upsert({ where: { key }, create: { key, value }, update: { value } })
-  }
-  await prisma.organization.update({ where: { id: organizationId }, data: { betaOptInAt: new Date(), languages: ["en"] } })
+  const [key, value] = ["site.english", { open: true }] as const
+  await prisma.platformSetting.upsert({ where: { key }, create: { key, value }, update: { value } })
+  await prisma.organization.update({ where: { id: organizationId }, data: { defaultLanguage: DEMO_ENGLISH ? "en" : null } })
 }

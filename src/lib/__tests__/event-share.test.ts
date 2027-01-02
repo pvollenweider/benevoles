@@ -113,31 +113,33 @@ describe("eventShareDescription (meta description and link preview, #773)", () =
 })
 
 describe("eventInfoPageMetadata", () => {
+  const at = { canonicalUrl: "https://fetes.example.org/fete/infos", languages: { fr: "https://fetes.example.org/fete/infos", en: "https://fetes.example.org/fete/infos?lang=en" } }
   const page = { title: "Infos pratiques", content: "## Accès\n\nParking à la **salle communale**." }
 
   it("a published event's page: its title and its own text as description", () => {
-    expect(eventInfoPageMetadata(base, page)).toEqual({ title: "Infos pratiques · Fête du village", description: "Accès Parking à la salle communale." })
+    expect(eventInfoPageMetadata(base, page, at)).toEqual({ title: "Infos pratiques · Fête du village", description: "Accès Parking à la salle communale.", alternates: { canonical: at.canonicalUrl, languages: at.languages } })
   })
 
   it("an empty page falls back to the event's description", () => {
-    expect(eventInfoPageMetadata(base, { ...page, content: " " }).description).toBe(eventShareDescription(base))
+    expect(eventInfoPageMetadata(base, { ...page, content: " " }, at).description).toBe(eventShareDescription(base))
   })
 
   it("a long page is cut within 160 characters", () => {
-    const d = eventInfoPageMetadata(base, { ...page, content: "Bienvenue à tous. ".repeat(20) }).description as string
+    const d = eventInfoPageMetadata(base, { ...page, content: "Bienvenue à tous. ".repeat(20) }, at).description as string
     expect(d.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
   })
 
   it("an unlisted event's page: described but noindex", () => {
-    expect(eventInfoPageMetadata({ ...base, isListed: false }, page)).toMatchObject({ title: "Infos pratiques · Fête du village", robots: NOINDEX })
+    expect(eventInfoPageMetadata({ ...base, isListed: false }, page, at)).toMatchObject({ title: "Infos pratiques · Fête du village", robots: NOINDEX, alternates: { canonical: at.canonicalUrl } })
+    expect(eventInfoPageMetadata({ ...base, isListed: false }, page, at).alternates).not.toHaveProperty("languages")
   })
 
   it("a draft or archived event, or an unknown page: noindex or nothing, never the content", () => {
     for (const publicStatus of ["draft", "archived"]) {
-      expect(eventInfoPageMetadata({ ...base, publicStatus }, page)).toEqual({ robots: NOINDEX })
+      expect(eventInfoPageMetadata({ ...base, publicStatus }, page, at)).toEqual({ robots: NOINDEX })
     }
-    expect(eventInfoPageMetadata(base, null)).toEqual({})
-    expect(eventInfoPageMetadata(null, page)).toEqual({})
+    expect(eventInfoPageMetadata(base, null, at)).toEqual({})
+    expect(eventInfoPageMetadata(null, page, at)).toEqual({})
   })
 })
 

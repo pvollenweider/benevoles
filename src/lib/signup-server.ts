@@ -129,6 +129,8 @@ export async function confirmSignupRequest(token: string, now: Date = new Date()
         signupSource: req.source,
         signupSourceDetail: req.sourceDetail,
         signupAt: now,
+        // Asked for on the English site (#1981): its pages open in that language until changed in the settings.
+        defaultLanguage: isFrench() ? null : currentLocale(),
         // Replies to the space's emails reach its owner until changed in the settings (#1067).
         replyToEmail: initialReplyToEmail(req.email),
         admins: {

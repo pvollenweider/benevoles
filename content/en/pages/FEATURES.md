@@ -170,9 +170,9 @@ Find out more: [managing members](/en/doc/manage-members), [duplicates and mergi
 - **Your volunteer agreement**, to accept before signing up, or none if you prefer, and information pages for each event: getting there, FAQ, rules.
 - **A page for the volunteers of a role**: attach an information page to one or more roles; people with a confirmed place get its link before their shift, in the confirmation, the reminders and their personal page, and the page stays public.
 - **Your time zone**, so that reminders and times are right.
-- **Your pages in English too (beta)**: once the organisation has joined the beta, an owner offers English in the **Settings**. The sign-up pages, the personal pages, the emails and the organisers' space then exist in both languages. Each person sees the one their browser asks for and can change it; what you write stays as you wrote it.
+- **In French and in English**: a button changes the language of the sign-up pages and the personal pages, and the emails follow. Each organiser chooses theirs in their account. You choose the language your pages open in, and an event's own if needed; what you write stays as you wrote it.
 
-Find out more: [customising the organisation](/en/doc/customise-your-organisation), [the volunteer agreement](/en/doc/volunteer-agreement), [languages](/en/doc/customise-your-organisation#languages-beta).
+Find out more: [customising the organisation](/en/doc/customise-your-organisation), [the volunteer agreement](/en/doc/volunteer-agreement), [languages](/en/doc/customise-your-organisation#languages).
 
 ## A tool you can rely on
 
@@ -213,7 +213,7 @@ Yes. A repeating shift is described once, with its days and times, and all its d
 
 ## Getting started
 
-benevol.app is open to associations that want to try it. Request your space online: it is ready as soon as you have confirmed your address, and publishing follows a short check. English is in beta: your space opens in French, and its owner can turn English on in the settings.
+benevol.app is open to associations that want to try it. Request your space online: it is ready as soon as you have confirmed your address, and publishing follows a short check. Your space's pages open in English; you can change that in the settings.
 
 <!-- actions -->
 - [Request a space](/en/request-a-space)

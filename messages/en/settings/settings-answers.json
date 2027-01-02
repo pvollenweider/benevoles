@@ -39,6 +39,5 @@
     "subject": "The subject is required.",
     "body": "The message is required.",
     "category": "Choose a category from the list."
-  },
-  "languages": "English is in beta: it is not open to your organisation for now."
+  }
 }

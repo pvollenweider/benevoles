@@ -66,20 +66,20 @@ With a rate, the [event summary](printed-documents-badges-and-summary.md#event-s
 
 **Beta features** section, for owners only. It only appears when an advanced feature is open for testing, or if your organisation is already taking part in the beta. The card lists the features that are open, with a sentence for each (for example **Shift swaps**: let two volunteers signed up for the same role swap their shifts).
 
-The **Try the advanced beta features** switch, off by default, signs your organisation up: the date and the person who turned it on are shown above it. Turning it on doesn't change any event and doesn't send anything to volunteers; you then choose each feature, in the event's settings or, for [languages](#languages-beta), in the organisation's. To stop, turn the switch off: no new beta feature can be turned on any more, but what your events already use keeps working and nothing is deleted. Organisers see the **Taking part in the beta** line without being able to change it.
+The **Try the advanced beta features** switch, off by default, signs your organisation up: the date and the person who turned it on are shown above it. Turning it on doesn't change any event and doesn't send anything to volunteers; you then choose each feature, in the event's settings. To stop, turn the switch off: no new beta feature can be turned on any more, but what your events already use keeps working and nothing is deleted. Organisers see the **Taking part in the beta** line without being able to change it.
 
-## Languages (beta)
+## Languages
 
-**Languages** section, for owners only and visible as long as your organisation can use this feature (see [Beta features](#beta-features)), or as long as English is offered. Tick **Offer English too**, then **Save**: your organisation's page, your events' pages, the volunteers' personal pages, the emails and the organisers' area then exist in French and in English.
+The application exists in French and in English. There's nothing to turn on: an **English** or **Français** button, at the top of every sign-up page and every personal page, changes the language, without losing the shifts chosen or the form already started.
 
-- **For volunteers**: the page is shown in their browser's language, and an **English** or **Français** link at the bottom of the page lets them change it, without losing the shifts they've chosen or the form they've started. Their emails and their personal page follow the language used when they signed up; changing it on the personal page also changes it for the emails that follow.
-- **Default language**: for people whose browser asks for neither French nor English, and for emails when the person's language isn't known. It's French, unless you choose **English**.
-- **For an event**: in its information, the **Language of the sign-up page** card sets the language shown first, for example for an event whose whole page is written in English. With **Automatic**, the page follows the browser. The person's own choice always comes first.
+- **Default language**: in the **Language** section, for owners only, choose the language your pages open in, then **Save**. It's French to begin with, or English if the space was requested from the English site.
+- **For an event**: in its information, the **Event language** card gives its sign-up page a language of its own, for example for an event that takes place in English. Otherwise, the page follows the default language.
+- **The person's own choice always comes first**, and stays on their device. Their browser's language changes nothing: unless they've chosen otherwise, an event in French opens in French.
+- **Emails** follow the language used at sign-up; changing it on the personal page also changes it for the emails that follow. When the person's language isn't known, it's the default language.
 - **For your team**: each organiser chooses their language in **My account** (see [Sign in](sign-in.md)).
 - **What you write isn't translated**: titles, descriptions, roles, instructions and messages are shown as they are in both languages. The default volunteer agreement exists in English; if you've written your own, it stays the way you wrote it.
-- A page embedded in your website follows the language set for the event, or else the browser's, without a link to change it.
-
-Untick the box to go back to French everywhere.
+- **Share the page in the other language**: add `?lang=en` (or `?lang=fr`) to the event's address. Anyone who has already chosen a language keeps theirs. Search engines know both addresses.
+- A page embedded in your website opens in the event's language, without a button to change it.
 
 ## Sectors, default setting
 

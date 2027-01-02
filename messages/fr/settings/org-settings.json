@@ -33,8 +33,7 @@
       "custom": "personnalisée",
       "default": "par défaut",
       "none": "aucune"
-    },
-    "languages": "Langues proposées"
+    }
   },
   "name": {
     "label": "Nom",
@@ -214,13 +213,9 @@
     "hint": "S'applique aux événements créés ensuite ; les événements existants conservent leur valeur actuelle.",
     "topic": "« Qui est inscrit »"
   },
-  "languages": {
-    "title": "Langues <span>bêta</span>",
-    "label": "Proposer aussi l'anglais",
-    "hint": "Vos pages publiques, vos emails et l'espace d'organisation existent alors dans les deux langues : la langue du navigateur s'affiche d'abord, et chaque personne peut en changer. Les textes que vous écrivez (titres, descriptions, messages) ne sont pas traduits. Fonction en bêta.",
-    "default": {
-      "label": "Langue par défaut",
-      "hint": "Pour les personnes dont le navigateur ne demande ni le français ni l'anglais, et pour les emails quand la langue de la personne n'est pas connue."
-    }
+  "language": {
+    "title": "Langue",
+    "label": "Langue par défaut",
+    "hint": "Vos pages publiques s'ouvrent dans cette langue, sauf si un événement a la sienne. Chaque personne peut en changer en haut de la page. Les emails suivent la langue de la personne, sinon celle-ci. Les textes que vous écrivez ne sont pas traduits."
   }
 }
