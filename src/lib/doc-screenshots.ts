@@ -150,16 +150,23 @@ export function hasOptOut(texts: string[]): boolean {
 
 export type StaleScreenshot = { name: string; changedSources: string[] }
 
+/** The folders of the captures, in public/doc-img: French at its root, then one per other language (#1981). */
+export const CAPTURE_FOLDERS = ["", "en/"] as const
+
 /**
- * Captures whose sources a PR changed while their PNG did not change. `changed` holds the
- * repository paths the PR touches.
+ * Captures whose sources a PR changed while their PNG did not change, in either language (`name` is
+ * the file under public/doc-img, without its extension). `changed` holds the repository paths the
+ * PR touches.
  */
 export function staleScreenshots(changed: Set<string>, sourcesByShot: Record<string, Set<string>>): StaleScreenshot[] {
   const stale: StaleScreenshot[] = []
-  for (const [name, sources] of Object.entries(sourcesByShot)) {
-    if (changed.has(`public/doc-img/${name}.png`)) continue
+  for (const [shot, sources] of Object.entries(sourcesByShot)) {
     const changedSources = [...sources].filter((path) => changed.has(path)).sort((a, b) => (a < b ? -1 : 1)) // distinct paths (a Set): never equal
-    if (changedSources.length > 0) stale.push({ name, changedSources })
+    if (changedSources.length === 0) continue
+    for (const folder of CAPTURE_FOLDERS) {
+      const name = `${folder}${shot}`
+      if (!changed.has(`public/doc-img/${name}.png`)) stale.push({ name, changedSources })
+    }
   }
   return stale.sort((a, b) => a.name.localeCompare(b.name))
 }

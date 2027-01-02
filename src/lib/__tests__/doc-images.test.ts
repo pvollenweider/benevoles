@@ -42,12 +42,15 @@ describe("pngSize", () => {
 describe("docImageFile", () => {
   it("accepts a screenshot of /doc-img by its plain name", () => {
     expect(docImageFile("/doc-img/admin-dashboard.png")).toBe("admin-dashboard.png")
+    expect(docImageFile("/doc-img/en/admin-dashboard.png")).toBe("en/admin-dashboard.png")
   })
 
   it("refuses other folders, traversal, queries and other formats", () => {
     expect(docImageFile("/doc-img/../../package.json")).toBeNull()
     expect(docImageFile("/doc-img/..%2Fsecret.png")).toBeNull()
     expect(docImageFile("/doc-img/sub/x.png")).toBeNull()
+    expect(docImageFile("/doc-img/en/en/x.png")).toBeNull()
+    expect(docImageFile("/doc-img/en/../x.png")).toBeNull()
     expect(docImageFile("/doc-img/x.png?v=1")).toBeNull()
     expect(docImageFile("/doc-img/x.jpg")).toBeNull()
     expect(docImageFile("https://example.org/doc-img/x.png")).toBeNull()

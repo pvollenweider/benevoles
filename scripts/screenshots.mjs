@@ -17,36 +17,60 @@
  *      the shots if an hour or more has passed, and capture during the day)
  *   4. npx next dev -p 3200    (from a checkout with its own node_modules: Turbopack refuses a
  *      symlinked one)
- *   5. BASE_URL=http://localhost:3200 npm run screenshots
+ *   5. BASE_URL=http://localhost:3200 BROWSER_CHANNEL=chrome npm run screenshots
+ *      (the installed Chrome writes the date fields day first; Playwright's own browser, used
+ *      without BROWSER_CHANNEL, always writes them the American way)
+ *
+ * In English, for the English guides (#1981): another database, steps 3 and 5 with DEMO_LANG=en
+ * (the demo's texts, scripts/demo-texts.ts), the server started after the seeds. The captures go to
+ * public/doc-img/en/. A change that regenerates a capture regenerates both.
  *
  * Only some shots:  ONLY=admin-dashboard,public-timeline npm run screenshots
  * Each shot is independent: a failure is reported, the others still run, the exit code is 1.
  */
 
 import { chromium } from "playwright"
+import fs from "fs"
+import os from "os"
 import path from "path"
 import { fileURLToPath } from "url"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const OUT = path.join(__dirname, "../public/doc-img")
+const ENGLISH = process.env.DEMO_LANG === "en"
+/** A label of the application, or a text of the demo, in the language of the captures. */
+const say = (french, english) => (ENGLISH ? english : french)
+const OUT = path.join(__dirname, say("../public/doc-img", "../public/doc-img/en"))
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3200").replace(/\/$/, "")
 const ORG = process.env.DEMO_ORG ?? "default"
-const EVENT_SLUG = "fete-du-village"
+const EVENT_SLUG = say("fete-du-village", "village-fete")
 // Fixed in scripts/seed-demo.ts (demo database only).
 const TOKENS = { volunteer: "demo-volunteer-camille-0001", invite: "demo-invite-camille-0001", leader: "demo-leader-buvette-0001" }
 // « Qui est inscrit » (#1068): its own organization, fixed in scripts/seed-demo-roster.ts.
-const ROSTER = { org: "amicale-du-marche", event: "marche-de-noel", token: "demo-roster-lea-0001", email: "marche.admin@example.org", seed: "scripts/seed-demo-roster.ts" }
+const ROSTER = { org: say("amicale-du-marche", "market-friends"), event: say("marche-de-noel", "winter-market"), token: "demo-roster-lea-0001", email: "marche.admin@example.org", seed: "scripts/seed-demo-roster.ts" }
 const ORG_ADMIN_EMAIL = process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost"
 const ORG_ADMIN_PASSWORD = process.env.ORG_ADMIN_PASSWORD
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null
 
-const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: "fr-CH", timezoneId: "Europe/Zurich" }
-const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: "fr-CH", timezoneId: "Europe/Zurich" }
+const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: say("fr-CH", "en-GB"), timezoneId: "Europe/Zurich" }
+const MOBILE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: say("fr-CH", "en-GB"), timezoneId: "Europe/Zurich" }
 
 const withOrg = (p) => `${BASE}${p}${p.includes("?") ? "&" : "?"}org=${ORG}`
 // No capture may catch the one-time hint mid-animation (#1407): mark it played before any load.
 const playedShiftViewHint = () => localStorage.setItem("benevoles:public-shift-view-hint", "1")
+
+/**
+ * The installed browser, when asked for. On a Mac, Chrome writes its date fields in the computer's
+ * language whatever `--lang` says: a launcher gives it the language of the captures.
+ */
+function installedBrowser() {
+  const channel = process.env.BROWSER_CHANNEL
+  const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  if (channel !== "chrome" || process.platform !== "darwin" || !fs.existsSync(chrome)) return { channel: channel || undefined }
+  const executablePath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "screenshots-")), "chrome")
+  fs.writeFileSync(executablePath, `#!/bin/sh\nexec "${chrome}" "$@" -AppleLanguages "(${say("fr-CH", "en-GB")})"\n`, { mode: 0o755 })
+  return { executablePath }
+}
 
 async function settle(page) {
   await page.waitForLoadState("networkidle")
@@ -94,6 +118,8 @@ async function framePhone(browser, screen, { width, height }, file) {
  */
 async function save(page, name, { target, fullPage = false, clip, phone = false } = {}) {
   const file = path.join(OUT, `${name}.png`)
+  // A bar caught while it changes colour has lost its hours: every running transition ends first.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))))
   if (phone) await framePhone(page.context().browser(), await page.screenshot(), page.viewportSize(), file)
   else if (target) await target.screenshot({ path: file })
   else if (clip) await page.screenshot({ path: file, clip, fullPage })
@@ -129,12 +155,12 @@ async function signIn(browser, { email = ORG_ADMIN_EMAIL, device = DESKTOP, titl
   const page = await context.newPage()
   await page.goto(`${BASE}/admin/login`)
   await page.getByLabel("Email").fill(email)
-  await page.getByLabel("Mot de passe").fill(ORG_ADMIN_PASSWORD)
-  await page.getByRole("button", { name: "Se connecter" }).click()
+  await page.getByLabel(say("Mot de passe", "Password")).fill(ORG_ADMIN_PASSWORD)
+  await page.getByRole("button", { name: say("Se connecter", "Sign in") }).click()
   await page.waitForURL(/\/admin\/(events|dashboard)/)
   await page.goto(`${BASE}/admin/events`)
   await settle(page)
-  const link = title ? page.getByRole("link", { name: `Dupliquer ${title}`, exact: true }) : page.getByRole("link", { name: /^Gérer/ })
+  const link = title ? page.getByRole("link", { name: `${say("Dupliquer", "Duplicate")} ${title}`, exact: true }) : page.getByRole("link", { name: say(/^Gérer/, /^Manage/) })
   const href = await link.first().getAttribute("href")
   const eventId = href?.match(/\/admin\/events\/([^/?#]+)/)?.[1]
   if (!eventId) throw new Error(`demo event not found: run ${seed} first`)
@@ -144,8 +170,8 @@ async function signIn(browser, { email = ORG_ADMIN_EMAIL, device = DESKTOP, titl
 const adminSession = (browser) => signIn(browser)
 
 async function run() {
-  // French browser process too: native date fields show day before month (AGENTS.md).
-  const browser = await chromium.launch({ args: ["--lang=fr-CH"], env: { ...process.env, LANG: "fr_CH.UTF-8", LC_ALL: "fr_CH.UTF-8" } })
+  // Browser process in the same language too: native date fields show day before month (AGENTS.md).
+  const browser = await chromium.launch({ ...installedBrowser(), args: [`--lang=${say("fr-CH", "en-GB")}`], env: { ...process.env, LANG: say("fr_CH.UTF-8", "en_GB.UTF-8"), LC_ALL: say("fr_CH.UTF-8", "en_GB.UTF-8") } })
 
   // ── What volunteers see ──────────────────────────────────────────────────
   console.log("Public pages…")
@@ -162,16 +188,16 @@ async function run() {
   await shot("public-selection", async () => {
     await p.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(p)
-    await p.getByRole("button", { name: /^09h–12h .*Accueil : sélectionner/ }).first().click()
-    await p.getByRole("button", { name: /^14h–18h .*Navette \(Chauffeur navette\).*: sélectionner/ }).first().click()
+    await p.getByRole("button", { name: say(/^09h–12h .*Accueil : sélectionner/, /^09:00–12:00 .*Welcome desk.*: select/) }).first().click()
+    await p.getByRole("button", { name: say(/^14h–18h .*Navette \(Chauffeur navette\).*: sélectionner/, /^14:00–18:00 .*Shuttle \(Shuttle driver\).*: select/) }).first().click()
     await save(p, "public-selection")
   })
 
   await shot("public-registration-birthdate", async () => {
-    // Continues from the selection above: the navette asks for a minimum age.
-    await p.getByRole("button", { name: /^Continuer/ }).first().click()
+    // Continues from the selection above (ask for both with ONLY): the navette asks for a minimum age.
+    await p.getByRole("button", { name: say(/^Continuer/, /^Continue/) }).first().click()
     await settle(p)
-    const field = p.getByLabel(/naissance/i).first()
+    const field = p.getByLabel(say(/naissance/i, /date of birth/i)).first()
     // The form heading and the field both in view, the field in the lower half.
     await field.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 520))
     await save(p, "public-registration-birthdate")
@@ -197,6 +223,8 @@ async function run() {
   })
 
   await shot("leader-page", async () => {
+    // On the organisation's own address, as in production, its calls say whose page it is, hence its languages.
+    await p.route("**/api/public/leader/**", (route) => route.continue({ url: `${route.request().url()}?org=${ORG}` }))
     await p.goto(withOrg(`/leader/${TOKENS.leader}`))
     await settle(p)
     await save(p, "leader-page")
@@ -209,7 +237,7 @@ async function run() {
     const w = await fresh.newPage()
     await w.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(w)
-    await w.getByRole("button", { name: /^14h–18h .*Buvette : rejoindre la file d.attente/ }).first().click()
+    await w.getByRole("button", { name: say(/^14h–18h .*Buvette : rejoindre la file d.attente/, /^14:00–18:00 .*Refreshment stand.*: join the waiting list/) }).first().click()
     await save(w, "public-waitlist-selection")
     await fresh.close()
   })
@@ -218,23 +246,23 @@ async function run() {
   await shot("public-personal-link", async () => {
     await p.goto(withOrg(`/my/${TOKENS.volunteer}`))
     await settle(p)
-    await save(p, "public-personal-link", { target: p.getByRole("region", { name: "Ton lien personnel" }) })
+    await save(p, "public-personal-link", { target: p.getByRole("region", { name: say("Ton lien personnel", "Your personal link") }) })
   })
   // « Mes réponses » (#984): the volunteer's answers to the event's questions, under the registrations.
   await shot("public-my-answers", async () => {
     await p.goto(withOrg(`/my/${TOKENS.volunteer}`))
     await settle(p)
-    await save(p, "public-my-answers", { target: p.getByRole("region", { name: "Mes réponses" }) })
+    await save(p, "public-my-answers", { target: p.getByRole("region", { name: say("Mes réponses", "My answers") }) })
   })
   await shot("public-link-invalid", async () => {
     await p.goto(withOrg("/my/demo-unknown-link-0000"))
     await settle(p)
-    await save(p, "public-link-invalid", { target: p.getByRole("heading", { name: "Ce lien ne fonctionne pas" }).locator("xpath=..") })
+    await save(p, "public-link-invalid", { target: p.getByRole("heading", { name: say("Ce lien ne fonctionne pas", "This link does not work") }).locator("xpath=..") })
   })
 
   // « Demander un espace »: the form only, without the site footer.
   await shot("public-signup", async () => {
-    await p.goto(`${BASE}/inscription`)
+    await p.goto(`${BASE}${say("/inscription", "/en/request-a-space")}`)
     await settle(p)
     await save(p, "public-signup", { target: p.locator("main") })
   })
@@ -277,7 +305,7 @@ async function run() {
     const m = await mob.newPage()
     await m.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(m)
-    await m.getByText("Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».").waitFor({ state: "visible" })
+    await m.getByText(say("Pour voir la journée en frise, tourne le téléphone ou touche « Frise ».", "To see the day as a timeline, turn your phone or tap “Timeline”.")).waitFor({ state: "visible" })
     await toPlanning(m)
     await save(m, "public-list-mobile", { phone: true })
     await mob.close()
@@ -289,7 +317,7 @@ async function run() {
     await m.addInitScript(() => localStorage.setItem("benevoles:public-shift-view", "frise"))
     await m.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(m)
-    await m.getByRole("region", { name: /^Planning du / }).first().waitFor({ state: "visible" })
+    await m.getByRole("region", { name: say(/^Planning du /, /^Schedule for /) }).first().waitFor({ state: "visible" })
     await toPlanning(m)
     await save(m, "public-timeline-phone-upright", { phone: true })
     await mob.close()
@@ -300,7 +328,7 @@ async function run() {
     const m = await mob.newPage()
     await m.goto(withOrg(`/${EVENT_SLUG}`))
     await settle(m)
-    const chart = m.getByRole("region", { name: /^Planning du / }).first()
+    const chart = m.getByRole("region", { name: say(/^Planning du /, /^Schedule for /) }).first()
     await chart.waitFor({ state: "visible" })
     // From the first day's title: its whole chart fits the screen, down to the hours.
     await m.getByRole("heading", { level: 2 }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 16))
@@ -314,7 +342,7 @@ async function run() {
     const mob = await browser.newContext(MOBILE)
     await mob.addInitScript(playedShiftViewHint)
     const m = await mob.newPage()
-    await m.goto(`${BASE}/saison-automne?org=epicerie-de-la-gare`)
+    await m.goto(`${BASE}/${say("saison-automne?org=epicerie-de-la-gare", "shop-season?org=station-road-grocery")}`)
     await settle(m)
     await save(m, "public-permanences-mobile", { phone: true })
     await mob.close()
@@ -329,16 +357,16 @@ async function run() {
     const r = await fresh.newPage()
     await r.goto(`${BASE}/${ROSTER.event}?org=${ROSTER.org}`)
     await settle(r)
-    await r.getByRole("button", { name: /^16h–20h .*Vin chaud : sélectionner/ }).first().click()
-    await r.getByRole("button", { name: /^Continuer/ }).first().click()
+    await r.getByRole("button", { name: say(/^16h–20h .*Vin chaud : sélectionner/, /^16:00–20:00 .*Mulled wine.*: select/) }).first().click()
+    await r.getByRole("button", { name: say(/^Continuer/, /^Continue/) }).first().click()
     await settle(r)
     await r.locator("#reg-firstname").fill("Aline")
     await r.locator("#reg-lastname").fill("Martin")
-    const top = r.getByRole("group", { name: /^Visibilité/ })
+    const top = r.getByRole("group", { name: say(/^Visibilité/, /^Visibility/) })
     // The choice and the required boxes under it, all in the viewport.
     await top.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120))
     const a = await top.boundingBox()
-    const b = await r.getByRole("button", { name: "Confirmer mon inscription" }).boundingBox()
+    const b = await r.getByRole("button", { name: say("Confirmer mon inscription", "Confirm my sign-up") }).boundingBox()
     if (!a || !b) throw new Error("visibility choice not found")
     const x = Math.min(a.x, b.x) - 16
     await save(r, "public-roster-signup-box", { clip: { x, y: a.y - 16, width: Math.max(a.x + a.width, b.x + b.width) - x + 16, height: b.y + b.height - a.y + 32 } })
@@ -347,7 +375,7 @@ async function run() {
   await shot("public-roster-card", async () => {
     await p.goto(`${BASE}/my/${ROSTER.token}?org=${ROSTER.org}`)
     await settle(p)
-    await save(p, "public-roster-card", { target: p.getByRole("region", { name: "Qui est inscrit" }) })
+    await save(p, "public-roster-card", { target: p.getByRole("region", { name: say("Qui est inscrit", "Who is signed up") }) })
   })
   // The event page as Léa, back from her personal page (its link, « Voir qui est inscrit sur les
   // autres créneaux », turns the switch on): the frise of the first day, the line under it saying
@@ -360,12 +388,12 @@ async function run() {
     await settle(l)
     await l.goto(`${BASE}/${ROSTER.event}?org=${ROSTER.org}&inscrits=1`)
     await settle(l)
-    await l.getByRole("button", { name: "Frise", exact: true }).click()
-    await l.getByText(/Touche, survole ou sélectionne/).first().waitFor()
+    await l.getByRole("button", { name: say("Frise", "Timeline"), exact: true }).click()
+    await l.getByText(say(/Touche, survole ou sélectionne/, /Tap, hover over or move to/)).first().waitFor()
     await l.locator("[data-shift-id]").nth(1).hover()
     await l.waitForTimeout(300)
-    const top = await l.getByRole("switch", { name: "Voir qui est inscrit" }).boundingBox()
-    const day = await l.getByRole("region", { name: /^Planning du/ }).first().boundingBox()
+    const top = await l.getByRole("switch", { name: say("Voir qui est inscrit", "See who is signed up") }).boundingBox()
+    const day = await l.getByRole("region", { name: say(/^Planning du/, /^Schedule for/) }).first().boundingBox()
     const line = await l.locator("[data-roster-detail]").first().boundingBox()
     if (!top || !day || !line) throw new Error("roster switch not found")
     const x = day.x - 16
@@ -396,9 +424,9 @@ async function run() {
   // created (no submit).
   await shot("admin-new-event", async () => {
     await visit(`${BASE}/admin/events/new`)
-    await a.getByRole("radio", { name: /Fête de village/ }).check()
+    await a.getByRole("radio", { name: say(/Fête de village/, /Village fête/) }).check()
     const start = new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10)
-    await a.getByLabel(/Premier jour/).fill(start)
+    await a.getByLabel(say(/Premier jour/, /First day/)).fill(start)
     await a.evaluate(() => document.activeElement?.blur())
     await a.waitForTimeout(200)
     await save(a, "admin-new-event", { target: a.locator("main") })
@@ -408,7 +436,7 @@ async function run() {
   await shot("admin-event-overview", async () => { await visit(ev()); await save(a, "admin-event-overview") })
   await shot("admin-milestones", async () => {
     await visit(ev())
-    const section = a.getByRole("region", { name: "Jalons" })
+    const section = a.getByRole("region", { name: say("Jalons", "Milestones") })
     await section.waitFor()
     await save(a, "admin-milestones", { target: section })
   })
@@ -419,9 +447,9 @@ async function run() {
   // « Intégrer à votre site » (#948), opened: options, code, copy and preview buttons, instructions.
   await shot("admin-embed", async () => {
     await visit(ev("/share"))
-    const section = a.getByRole("region", { name: "Liens par groupe et intégration" })
-    await section.getByRole("button", { name: "Code d'intégration" }).click()
-    const panel = section.getByRole("heading", { name: "Intégrer à votre site" }).locator("xpath=../..")
+    const section = a.getByRole("region", { name: say("Liens par groupe et intégration", "Group links and embedding") })
+    await section.getByRole("button", { name: say("Code d'intégration", "Embed code") }).click()
+    const panel = section.getByRole("heading", { name: say("Intégrer à votre site", "Add it to your website"), exact: true }).locator("xpath=../..")
     await save(a, "admin-embed", { target: panel })
   })
   await shot("admin-staffing", async () => { await visit(ev("/staffing")); await save(a, "admin-staffing") })
@@ -430,11 +458,11 @@ async function run() {
   // the « Inscrits aujourd'hui » filter, « Tout cocher » and the push option.
   await shot("admin-staffing-search", async () => {
     await visit(ev("/staffing"))
-    const href = await a.getByRole("link", { name: /^Chercher des bénévoles pour / }).first().getAttribute("href")
+    const href = await a.getByRole("link", { name: say(/^Chercher des bénévoles pour /, /^Find volunteers for /) }).first().getAttribute("href")
     if (!href) throw new Error("no underfilled shift link found")
     await visit(new URL(href, BASE).toString())
     // The member who answered « Je ne peux pas » for this shift, with the reason, in view.
-    const declined = a.getByText(/A répondu non le /).first()
+    const declined = a.getByText(say(/A répondu non le /, /Answered no on /)).first()
     await declined.waitFor()
     await declined.scrollIntoViewIfNeeded()
     await save(a, "admin-staffing-search")
@@ -442,7 +470,7 @@ async function run() {
   // The page a « Je ne peux pas » link opens (#1303): the shift named, one confirmation button.
   await shot("public-shift-decline", async () => {
     await visit(ev("/staffing"))
-    const href = await a.getByRole("link", { name: /^Chercher des bénévoles pour / }).first().getAttribute("href")
+    const href = await a.getByRole("link", { name: say(/^Chercher des bénévoles pour /, /^Find volunteers for /) }).first().getAttribute("href")
     const shiftId = href ? new URL(href, BASE).searchParams.get("shift") : null
     if (!shiftId) throw new Error("no underfilled shift link found")
     const publicContext = await browser.newContext(DESKTOP)
@@ -457,8 +485,8 @@ async function run() {
   // « Gérer les postes »: the panel, with the demo event's six postes and their actions.
   await shot("admin-roles", async () => {
     await visit(ev("/shifts"))
-    await a.getByRole("button", { name: "Gérer les postes", exact: true }).click()
-    const panel = a.getByRole("heading", { name: "Gérer les postes", exact: true }).locator("xpath=../..")
+    await a.getByRole("button", { name: say("Gérer les postes", "Manage roles"), exact: true }).click()
+    const panel = a.getByRole("heading", { name: say("Gérer les postes", "Manage roles"), exact: true }).locator("xpath=../..")
     await panel.waitFor()
     await save(a, "admin-roles", { target: panel })
   })
@@ -468,12 +496,12 @@ async function run() {
     // A taller window, so the side panel shows its last buttons instead of scrolling.
     await a.setViewportSize({ width: 1280, height: 1100 })
     await visit(ev("/shifts"))
-    await a.getByRole("button", { name: /^Buvette, 10h–14h/ }).first().click()
+    await a.getByRole("button", { name: say(/^Buvette, 10h–14h/, /^Refreshment stand, 10:00–14:00/) }).first().click()
     const dialog = a.getByRole("dialog")
     await dialog.waitFor()
     // The panel scrolls inside itself: stop above its footer instead of cutting it in half.
     const box = await dialog.boundingBox()
-    const last = await dialog.getByText(/inscriptions? existantes?/).boundingBox()
+    const last = await dialog.getByText(say(/inscriptions? existantes?/, /existing sign-ups?/)).boundingBox()
     const bottom = last ? last.y + last.height + 12 : box.y + box.height
     await save(a, "admin-shift-quick-edit", { clip: { x: box.x, y: box.y, width: box.width, height: bottom - box.y } })
     await a.keyboard.press("Escape")
@@ -482,17 +510,17 @@ async function run() {
   // « Disponibilités »: the answer filters and the people asked, with their state and link.
   await shot("admin-availability", async () => {
     await visit(ev("/availability"))
-    await a.getByRole("region", { name: "Personnes sollicitées" }).waitFor()
+    await a.getByRole("region", { name: say("Personnes sollicitées", "People asked") }).waitFor()
     await a.evaluate(() => window.scrollTo(0, 0))
     await save(a, "admin-availability")
   })
   // « Affecter selon les disponibilités » for the Sunday dismantling: the four availability groups.
   await shot("admin-availability-assign", async () => {
     await visit(ev("/availability/assign"))
-    const value = await a.getByLabel("Créneau").locator("option").filter({ hasText: /Démontage, 15:00 à 18:00/ }).getAttribute("value")
+    const value = await a.getByLabel(say("Créneau", "Shift")).locator("option").filter({ hasText: say(/Démontage, 15:00 à 18:00/, /Take-down, 15:00 to 18:00/) }).getAttribute("value")
     if (!value) throw new Error("Démontage shift not found in the availabilities page")
     await visit(`${ev("/availability/assign")}?shift=${encodeURIComponent(value)}`)
-    await a.getByRole("heading", { name: /^Personnes à affecter/ }).waitFor()
+    await a.getByRole("heading", { name: say(/^Personnes à affecter/, /^People to assign/) }).waitFor()
     await a.evaluate(() => window.scrollTo(0, 0))
     // The shift picker and the first groups of people, not the whole (very long) list.
     const main = await a.locator("main").boundingBox()
@@ -501,7 +529,7 @@ async function run() {
   // The event journal in « Explorer » mode, with the seeded history.
   await shot("admin-event-log", async () => {
     await visit(ev("/log"))
-    await a.getByText("Voir le récit").first().waitFor()
+    await a.getByText(say("Voir le récit", "See the story")).first().waitFor()
     await a.evaluate(() => window.scrollTo(0, 0))
     await save(a, "admin-event-log", { target: a.locator("main") })
   })
@@ -510,17 +538,17 @@ async function run() {
 
   await shot("admin-refuse-request", async () => {
     await visit(ev("/registrations?demandes=1"))
-    await a.getByRole("button", { name: /^Refuser la demande de/ }).first().click()
+    await a.getByRole("button", { name: say(/^Refuser la demande de/, /^Refuse the request of/) }).first().click()
     const dialog = a.getByRole("alertdialog")
-    await dialog.getByLabel(/Message à la personne/).fill("Merci ! Les deux places de chauffeur sont déjà prises ce matin-là.")
+    await dialog.getByLabel(say(/Message à la personne/, /Message to the person/)).fill(say("Merci ! Les deux places de chauffeur sont déjà prises ce matin-là.", "Thank you! Both driver places are already taken that morning."))
     await save(a, "admin-refuse-request", { target: dialog })
-    await dialog.getByRole("button", { name: "Annuler" }).click()
+    await dialog.getByRole("button", { name: say("Annuler", "Cancel") }).click()
   })
 
   await shot("admin-make-leader-modal", async () => {
     await visit(ev("/registrations"))
-    await a.getByRole("checkbox", { name: /Sélectionner l.inscription de Camille Rochat/ }).first().check()
-    await a.getByRole("button", { name: "Rendre responsable" }).click()
+    await a.getByRole("checkbox", { name: say(/Sélectionner l.inscription de Camille Rochat/, /Select the sign-up of Camille Rochat/) }).first().check()
+    await a.getByRole("button", { name: say("Rendre responsable", "Put in charge") }).click()
     const dialog = a.getByRole("dialog")
     await dialog.waitFor()
     await save(a, "admin-make-leader-modal", { target: dialog })
@@ -536,16 +564,16 @@ async function run() {
   // Paramètres → Emails: the organisation's email settings, then the delivery list.
   await shot("admin-email-settings", async () => {
     await visit(`${BASE}/admin/settings/notifications`)
-    const form = a.getByRole("heading", { name: "Paramètres des emails" }).locator("xpath=..")
+    const form = a.getByRole("heading", { name: say("Paramètres des emails", "Email settings") }).locator("xpath=..")
     await form.waitFor()
     await save(a, "admin-email-settings", { target: form })
   })
   await shot("admin-emails-sent", async () => {
     await visit(`${BASE}/admin/settings/notifications`)
-    const heading = a.getByRole("heading", { name: "Emails envoyés" })
+    const heading = a.getByRole("heading", { name: say("Emails envoyés", "Emails sent") })
     await heading.waitFor()
     await heading.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120))
-    const region = a.getByRole("region", { name: /Emails récents de l'organisation/ })
+    const region = a.getByRole("region", { name: say(/Emails récents de l'organisation/, /The organisation's recent emails/) })
     const h = await heading.boundingBox()
     const r = await region.boundingBox()
     if (!h || !r) throw new Error("sent emails table not found")
@@ -556,14 +584,14 @@ async function run() {
   // Paramètres → Adresse de votre espace: the identifier and the old identifiers that still redirect.
   await shot("admin-organisation-settings", async () => {
     await visit(`${BASE}/admin/settings/admins`)
-    const card = a.getByRole("heading", { name: "Adresse de votre espace" }).locator("xpath=..")
+    const card = a.getByRole("heading", { name: say("Adresse de votre espace", "Address of your space") }).locator("xpath=..")
     await card.waitFor()
     await save(a, "admin-organisation-settings", { target: card })
   })
   // The same Paramètres page, « Organisateurs »: roles, pending invitations and the invitation button.
   await shot("admin-team", async () => {
     await visit(`${BASE}/admin/settings/admins`)
-    const heading = a.getByRole("heading", { name: /^Organisateurs \(/ })
+    const heading = a.getByRole("heading", { name: say(/^Organisateurs \(/, /^Organisers \(/) })
     await heading.waitFor()
     await save(a, "admin-team", { target: heading.locator("xpath=../..") })
   })
@@ -575,36 +603,36 @@ async function run() {
   // member that stays (#1307).
   await shot("admin-members-bulk-delete", async () => {
     await visit(`${BASE}/admin/members`)
-    await a.getByRole("checkbox", { name: "Sélectionner Manon Aebi" }).check()
-    await a.getByRole("checkbox", { name: "Sélectionner Sofia Martin" }).first().check()
-    await a.getByRole("button", { name: "Supprimer la sélection" }).click()
+    await a.getByRole("checkbox", { name: say("Sélectionner Manon Aebi", "Select Manon Aebi") }).check()
+    await a.getByRole("checkbox", { name: say("Sélectionner Sofia Martin", "Select Sofia Martin") }).first().check()
+    await a.getByRole("button", { name: say("Supprimer la sélection", "Delete the selection") }).click()
     const dialog = a.getByRole("alertdialog")
     await dialog.waitFor()
     await save(a, "admin-members-bulk-delete", { target: dialog })
-    await dialog.getByRole("button", { name: "Annuler" }).click()
+    await dialog.getByRole("button", { name: say("Annuler", "Cancel") }).click()
   })
 
   // « Doublons possibles »: the seeded pair (same name, phone and birth date, one letter apart in
   // the address) with its reasons, « Ignorer » and « Comparer et fusionner ».
   await shot("admin-duplicates", async () => {
     await visit(`${BASE}/admin/members/duplicates`)
-    await a.getByText(/Sofia Martin et Sofia Martin/).first().waitFor()
+    await a.getByText(say(/Sofia Martin et Sofia Martin/, /Sofia Martin and Sofia Martin/)).first().waitFor()
     await save(a, "admin-duplicates", { target: a.getByRole("list").filter({ hasText: /Sofia Martin/ }).first() })
   })
   // The merge preview: the fields to keep, the notes, what will be moved, and the confirmation.
   await shot("admin-merge-preview", async () => {
     await visit(`${BASE}/admin/members/duplicates`)
-    await a.getByRole("link", { name: /Comparer et fusionner/ }).first().click()
+    await a.getByRole("link", { name: say(/Comparer et fusionner/, /Compare and merge/) }).first().click()
     await a.waitForURL(/\/merge\?with=/)
     await settle(a)
-    const preview = a.getByRole("heading", { name: /Aperçu de la fusion avec/ })
+    const preview = a.getByRole("heading", { name: say(/Aperçu de la fusion avec/, /Preview of the merge with/) })
     await preview.waitFor()
     await save(a, "admin-merge-preview", { target: preview.locator("xpath=..") })
   })
 
   await shot("admin-member-activity", async () => {
     await visit(`${BASE}/admin/members`)
-    await a.getByRole("link", { name: "Activité de Camille Rochat" }).click()
+    await a.getByRole("link", { name: say("Activité de Camille Rochat", "Activity of Camille Rochat") }).click()
     await a.waitForURL(/\/admin\/members\/[^/]+$/)
     await settle(a)
     await a.evaluate(() => window.scrollTo(0, 0))
@@ -615,51 +643,51 @@ async function run() {
   // the irreversible confirmation, with what disappears and what is not sent.
   await shot("admin-member-delete", async () => {
     await visit(`${BASE}/admin/members?q=${encodeURIComponent("Antoine Bovard")}`)
-    await a.getByRole("link", { name: "Activité de Antoine Bovard" }).click()
+    await a.getByRole("link", { name: say("Activité de Antoine Bovard", "Activity of Antoine Bovard") }).click()
     await a.waitForURL(/\/admin\/members\/[^/]+$/)
     await settle(a)
     await a.evaluate(() => window.scrollTo(0, 0))
-    await a.getByRole("button", { name: "Supprimer Antoine Bovard" }).click()
+    await a.getByRole("button", { name: say("Supprimer Antoine Bovard", "Delete Antoine Bovard") }).click()
     const dialog = a.getByRole("alertdialog")
     await dialog.waitFor()
     await save(a, "admin-member-delete", { target: dialog })
-    await dialog.getByRole("button", { name: "Annuler" }).click()
+    await dialog.getByRole("button", { name: say("Annuler", "Cancel") }).click()
   })
   // « Effacer les données personnelles » of Camille: the recap of what is erased and kept, and the
   // word to type before the irreversible confirmation.
   await shot("admin-member-erase", async () => {
     await visit(`${BASE}/admin/members?q=${encodeURIComponent("Camille Rochat")}`)
-    await a.getByRole("link", { name: "Activité de Camille Rochat" }).click()
+    await a.getByRole("link", { name: say("Activité de Camille Rochat", "Activity of Camille Rochat") }).click()
     await a.waitForURL(/\/admin\/members\/[^/]+$/)
     await settle(a)
     await a.evaluate(() => window.scrollTo(0, 0))
     // A taller window, so the whole confirmation fits without scrolling inside it.
     await a.setViewportSize({ width: 1280, height: 1300 })
-    await a.getByRole("button", { name: "Effacer les données personnelles de Camille Rochat" }).click()
+    await a.getByRole("button", { name: say("Effacer les données personnelles de Camille Rochat", "Erase the personal data of Camille Rochat") }).click()
     const dialog = a.getByRole("alertdialog")
     await dialog.waitFor()
-    await dialog.getByLabel(/Pour confirmer, saisissez/).fill("effacer")
+    await dialog.getByLabel(say(/Pour confirmer, saisissez/, /To confirm, type/)).fill("effacer")
     await save(a, "admin-member-erase", { target: dialog })
-    await dialog.getByRole("button", { name: "Annuler" }).click()
+    await dialog.getByRole("button", { name: say("Annuler", "Cancel") }).click()
     await a.setViewportSize(DESKTOP.viewport)
   })
 
   await shot("admin-event-review", async () => {
     await visit(ev("/review"))
-    await save(a, "admin-event-review", { target: a.getByRole("region", { name: "Vérification" }) })
+    await save(a, "admin-event-review", { target: a.getByRole("region", { name: say("Vérification", "Checks") }) })
   })
   // « Créer une série », filled like the guide's example (a bar from 10 h to 22 h, two-hour shifts,
   // three people each): the preview lists the shifts. Nothing is created.
   await shot("admin-shift-series", async () => {
     await visit(ev("/shifts"))
-    await a.getByRole("button", { name: "Créer une série" }).click()
-    const form = a.getByRole("region", { name: "Créer une série de créneaux" })
-    await form.getByRole("combobox", { name: "Poste" }).fill("Buvette")
+    await a.getByRole("button", { name: say("Créer une série", "Create a series") }).click()
+    const form = a.getByRole("region", { name: say("Créer une série de créneaux", "Create a series of shifts") })
+    await form.getByRole("combobox", { name: say("Poste", "Role") }).fill(say("Buvette", "Refreshment stand"))
     await form.getByRole("combobox", { name: "Date" }).selectOption({ index: 2 })
-    await form.getByRole("textbox", { name: "Début" }).fill("10:00")
-    await form.getByRole("textbox", { name: "Fin" }).fill("22:00")
-    await form.getByRole("spinbutton", { name: "Places par créneau" }).fill("3")
-    await form.getByRole("checkbox", { name: "Activer la liste d'attente" }).check()
+    await form.getByRole("textbox", { name: say("Début", "Start") }).fill("10:00")
+    await form.getByRole("textbox", { name: say("Fin", "End") }).fill("22:00")
+    await form.getByRole("spinbutton", { name: say("Places par créneau", "Places per shift") }).fill("3")
+    await form.getByRole("checkbox", { name: say("Activer la liste d'attente", "Turn on the waiting list") }).check()
     await a.evaluate(() => document.activeElement?.blur())
     await a.waitForTimeout(300)
     await save(a, "admin-shift-series", { target: form })
@@ -667,28 +695,28 @@ async function run() {
   await shot("admin-invitations", async () => { await visit(ev("/invitations")); await save(a, "admin-invitations") })
   await shot("admin-reminders", async () => {
     await visit(ev("/message"))
-    await save(a, "admin-reminders", { target: a.getByRole("region", { name: "Rappels automatiques activés" }) })
+    await save(a, "admin-reminders", { target: a.getByRole("region", { name: say("Rappels automatiques activés", "Automatic reminders turned on") }) })
   })
   // The event's own reminder delays (#1139): set two, capture the form with its next send, then
   // put the usual delays back so the other captures keep showing the default reminders.
   await shot("admin-reminder-rules", async () => {
     await visit(ev("/message"))
-    const form = a.getByRole("form", { name: "Délais des rappels automatiques" })
+    const form = a.getByRole("form", { name: say("Délais des rappels automatiques", "When automatic reminders are sent") })
     const saveRules = async () => {
-      await form.getByRole("button", { name: "Enregistrer les rappels" }).click()
-      await form.getByText(/^Rappels enregistrés\./).waitFor()
+      await form.getByRole("button", { name: say("Enregistrer les rappels", "Save the reminders") }).click()
+      await form.getByText(say(/^Rappels enregistrés\./, /^Reminders saved\./)).waitFor()
     }
-    await form.getByLabel("Délais propres à cet événement").check()
-    await form.getByLabel("Délai", { exact: true }).first().fill("3")
-    await form.getByRole("button", { name: "Ajouter un rappel" }).click()
-    await form.getByLabel("Délai", { exact: true }).nth(1).fill("2")
-    await form.getByLabel("Unité").nth(1).selectOption({ label: "heures" })
+    await form.getByLabel(say("Délais propres à cet événement", "This event's own times")).check()
+    await form.getByLabel(say("Délai", "Time before"), { exact: true }).first().fill("3")
+    await form.getByRole("button", { name: say("Ajouter un rappel", "Add a reminder") }).click()
+    await form.getByLabel(say("Délai", "Time before"), { exact: true }).nth(1).fill("2")
+    await form.getByLabel(say("Unité", "Unit")).nth(1).selectOption({ label: say("heures", "hours") })
     await saveRules()
     await visit(ev("/message"))
     await save(a, "admin-reminder-rules", { target: a.locator("#event-reminder-rules") })
-    await a.getByLabel("Délais habituels : 2 jours avant, la veille et le jour même").check()
-    await a.getByRole("button", { name: "Enregistrer les rappels" }).click()
-    await a.getByText(/^Rappels enregistrés\./).waitFor()
+    await a.getByLabel(say("Délais habituels : 2 jours avant, la veille et le jour même", "Usual times: 2 days before, the day before and on the day")).check()
+    await a.getByRole("button", { name: say("Enregistrer les rappels", "Save the reminders") }).click()
+    await a.getByText(say(/^Rappels enregistrés\./, /^Reminders saved\./)).waitFor()
   })
   await shot("admin-event-archive", async () => {
     await visit(ev("/print"))
@@ -700,7 +728,7 @@ async function run() {
   // ── Permanences and Jour J: « Épicerie de la Gare » (scripts/seed-demo-permanences.ts and
   //    scripts/seed-demo-day-of.ts), signed in as its organizer ─────────────────
   const epicerie = { email: "epicerie.admin@example.org", seed: "scripts/seed-demo-permanences.ts" }
-  const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week", "admin-print-week-names"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Saison d'automne" })
+  const season = ONLY && !["admin-recurrence-form", "admin-recurrences", "admin-print-week", "admin-print-week-names"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: say("Saison d'automne", "Shop season") })
   if (season) {
     const shifts = `${BASE}/admin/events/${season.eventId}/shifts`
     // « Répéter un créneau », filled: a Friday afternoon reception, Swiss holidays excluded
@@ -709,16 +737,16 @@ async function run() {
     await shot("admin-recurrence-form", async () => {
       await season.page.goto(shifts)
       await settle(season.page)
-      await season.page.getByRole("button", { name: "Répéter un créneau" }).click()
-      const form = season.page.getByRole("region", { name: "Répéter un créneau" })
-      await form.getByRole("combobox", { name: "Poste" }).fill("Accueil")
-      await form.getByRole("checkbox", { name: "vendredi" }).check()
-      await form.getByRole("textbox", { name: "Début" }).fill("14:00")
-      await form.getByRole("textbox", { name: "Fin" }).fill("17:00")
-      const from = await form.getByRole("textbox", { name: "Du" }).inputValue()
+      await season.page.getByRole("button", { name: say("Répéter un créneau", "Repeat a shift") }).click()
+      const form = season.page.getByRole("region", { name: say("Répéter un créneau", "Repeat a shift") })
+      await form.getByRole("combobox", { name: say("Poste", "Role") }).fill(say("Accueil", "Welcome desk"))
+      await form.getByRole("checkbox", { name: say("vendredi", "Friday") }).check()
+      await form.getByRole("textbox", { name: say("Début", "Start") }).fill("14:00")
+      await form.getByRole("textbox", { name: say("Fin", "End") }).fill("17:00")
+      const from = await form.getByRole("textbox", { name: say("Du", "From") }).inputValue()
       const closed = new Date(Date.parse(`${from}T00:00:00Z`) + 11 * 86_400_000).toISOString().slice(0, 10)
-      await form.getByLabel("Fermetures (vacances, jours sans permanence)").fill(closed)
-      await form.getByRole("button", { name: "Ajouter la date" }).click()
+      await form.getByLabel(say("Fermetures (vacances, jours sans permanence)", "Closures (holidays, days without a shift)")).fill(closed)
+      await form.getByRole("button", { name: say("Ajouter la date", "Add the date") }).click()
       await season.page.evaluate(() => document.activeElement?.blur())
       await season.page.waitForTimeout(300)
       await save(season.page, "admin-recurrence-form", { target: form })
@@ -726,7 +754,7 @@ async function run() {
     await shot("admin-recurrences", async () => {
       await season.page.goto(shifts)
       await settle(season.page)
-      await save(season.page, "admin-recurrences", { target: season.page.getByRole("region", { name: "Permanences récurrentes" }) })
+      await save(season.page, "admin-recurrences", { target: season.page.getByRole("region", { name: say("Permanences récurrentes", "Repeating shifts") }) })
     })
     // « Planning de la semaine » (#1507): the season's first week, days as columns and the
     // permanences as rows, as the printable sheet shows it on screen before printing.
@@ -748,13 +776,13 @@ async function run() {
 
   // « Présences et tâches » (guide presences-et-taches): the same grocery, one week of cash-desk
   // presences and one cumulable poste per task (scripts/seed-demo-permanences.ts).
-  const tasks = ONLY && !["admin-tasks-roles", "admin-tasks-week"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: "Présences et tâches" })
+  const tasks = ONLY && !["admin-tasks-roles", "admin-tasks-week"].some((n) => ONLY.has(n)) ? null : await signIn(browser, { ...epicerie, title: say("Présences et tâches", "Attendance and tasks") })
   if (tasks) {
     await shot("admin-tasks-roles", async () => {
       await tasks.page.goto(`${BASE}/admin/events/${tasks.eventId}/shifts`)
       await settle(tasks.page)
-      await tasks.page.getByRole("button", { name: "Gérer les postes", exact: true }).click()
-      const panel = tasks.page.getByRole("heading", { name: "Gérer les postes", exact: true }).locator("xpath=../..")
+      await tasks.page.getByRole("button", { name: say("Gérer les postes", "Manage roles"), exact: true }).click()
+      const panel = tasks.page.getByRole("heading", { name: say("Gérer les postes", "Manage roles"), exact: true }).locator("xpath=../..")
       await panel.waitFor()
       await save(tasks.page, "admin-tasks-roles", { target: panel })
     })
@@ -769,7 +797,7 @@ async function run() {
   // « Qui est inscrit » (#1068), the organizer's side: the setting of « Marché de Noël » (on, with
   // its reminder), and the publication page of the « Marché de printemps » draft (setting on, the
   // default of a new event).
-  const roster = ONLY && !ONLY.has("admin-roster-setting") ? null : await signIn(browser, { email: ROSTER.email, title: "Marché de Noël", seed: ROSTER.seed })
+  const roster = ONLY && !ONLY.has("admin-roster-setting") ? null : await signIn(browser, { email: ROSTER.email, title: say("Marché de Noël", "Winter market"), seed: ROSTER.seed })
   if (roster) {
     await shot("admin-roster-setting", async () => {
       await roster.page.goto(`${BASE}/admin/events/${roster.eventId}/edit`)
@@ -778,7 +806,7 @@ async function run() {
     })
     await roster.context.close()
   }
-  const spring = ONLY && !ONLY.has("admin-roster-publish-note") ? null : await signIn(browser, { email: ROSTER.email, title: "Marché de printemps", seed: ROSTER.seed })
+  const spring = ONLY && !ONLY.has("admin-roster-publish-note") ? null : await signIn(browser, { email: ROSTER.email, title: say("Marché de printemps", "Spring market"), seed: ROSTER.seed })
   if (spring) {
     await shot("admin-roster-publish-note", async () => {
       await spring.page.goto(`${BASE}/admin/events/${spring.eventId}/review`)
@@ -792,10 +820,10 @@ async function run() {
   // yet and a person marked present, and the buttons each state offers (#1141). Framed on the
   // card: the first screen of the page stops above the volunteers' rows.
   await shot("admin-day-of", async () => {
-    const dayOf = await signIn(browser, { ...epicerie, device: MOBILE, title: "Inventaire d'automne", seed: "scripts/seed-demo-day-of.ts" })
+    const dayOf = await signIn(browser, { ...epicerie, device: MOBILE, title: say("Inventaire d'automne", "Stock check"), seed: "scripts/seed-demo-day-of.ts" })
     await dayOf.page.goto(`${BASE}/admin/events/${dayOf.eventId}/day-of`)
     await settle(dayOf.page)
-    const card = dayOf.page.locator("li[data-shift-id]").filter({ has: dayOf.page.getByRole("heading", { name: "Comptage en rayon" }) }).first()
+    const card = dayOf.page.locator("li[data-shift-id]").filter({ has: dayOf.page.getByRole("heading", { name: say("Comptage en rayon", "Shelf count") }) }).first()
     await card.scrollIntoViewIfNeeded()
     await save(dayOf.page, "admin-day-of", { target: card })
     await dayOf.context.close()

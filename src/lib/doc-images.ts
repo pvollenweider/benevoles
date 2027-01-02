@@ -12,10 +12,10 @@ import { createHash } from "crypto"
  * Pure: the file is read by the caller (src/lib/public-content.ts, server only).
  */
 
-/** Only the documentation's own screenshots, by a plain file name: no traversal, no other folder. */
-const DOC_IMAGE_PATH = /^\/doc-img\/([A-Za-z0-9][A-Za-z0-9._-]*\.png)$/
+/** Only the documentation's own screenshots, by a plain file name: no traversal, no other folder than the English captures'. */
+const DOC_IMAGE_PATH = /^\/doc-img\/((?:en\/)?[A-Za-z0-9][A-Za-z0-9._-]*\.png)$/
 
-/** The file name of a `/doc-img/<name>.png` source, `null` for any other image. */
+/** The file of a `/doc-img/<name>.png` or `/doc-img/en/<name>.png` source, in public/doc-img, `null` for any other image. */
 export function docImageFile(src: string): string | null {
   const m = DOC_IMAGE_PATH.exec(src)
   return m && !m[1].includes("..") ? m[1] : null

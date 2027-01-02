@@ -198,6 +198,8 @@
     "endDate": "end date",
     "publicInstructions": "public instructions",
     "remindersEnabled": "automatic reminders",
+    "reminderRulesMode": "times of the automatic reminders",
+    "reminderRules": "reminder times",
     "requirePhone": "phone required",
     "shiftRosterEnabled": "who is signed up, visible to confirmed volunteers and invited members",
     "publicShiftView": "default view of the shifts",
@@ -239,10 +241,10 @@
     "availabilityEnabled": "collection of availability",
     "availabilityDeadline": "availability deadline",
     "dates": "dates",
-    "outsideAvailability": "adding confirmed outside the availability given",
+    "outsideAvailability": "confirmed addition outside the availability given",
     "availabilityAck": "outside the availability given",
     "absenceAck": "during a declared absence",
-    "shiftOverride": "adding confirmed on a full or closed shift",
+    "shiftOverride": "confirmed addition to a full or closed shift",
     "volunteersNotified": "people signed up told by email",
     "postes": "roles"
   },
@@ -277,6 +279,10 @@
       "draft": "draft",
       "published": "published",
       "archived": "archived"
+    },
+    "reminderRulesMode": {
+      "default": "usual",
+      "custom": "the event's own"
     },
     "publicShiftView": {
       "auto": "automatic",
@@ -362,7 +368,7 @@
       "restore": "sign-up restored",
       "swap": "swap approved"
     },
-    "unavailable": "not available {outside} out of {total}",
+    "unavailable": "unavailable for {outside} out of {total}",
     "absentOn": "absence declared on {day}",
     "absentFrom": "absence declared from {from} to {to}",
     "how": "{evidence} ({via})"

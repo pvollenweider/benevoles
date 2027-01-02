@@ -17,7 +17,7 @@ On an event that asks people to confirm their email address, a request for a ful
 
 If the shift has a waiting list, you can still click its bar (striped, with “Full · waiting list”), and the summary points it out before you confirm.
 
-![Public schedule: the bar from 14:00 to 18:00 is full (4/4), selected and marked “Waiting”; under “Chosen shifts”, it says “Full · waiting list if a place opens up”, above the “Continue” button](/doc-img/public-waitlist-selection.png)
+![Public schedule: the bar from 14:00 to 18:00 is full (4/4), selected and marked “Waiting”; under “Chosen shifts”, it says “Full · waiting list if a place opens up”, above the “Continue” button](/doc-img/en/public-waitlist-selection.png)
 
 Here's how it works:
 

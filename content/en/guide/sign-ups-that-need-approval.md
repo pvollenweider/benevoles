@@ -24,9 +24,9 @@ Tick **Needs approval** in the shift's form (or in the series of shifts). When r
 - **Refuse** frees the place, which is then offered to the waiting list. The volunteer gets a polite email, without a reason, unless you write a message (optional);
 - each decision is recorded in the event's log (without the text of the message).
 
-![Sign-ups filtered on the requests to deal with: two requests for the Shuttle role, each with the Accept and Refuse buttons](/doc-img/admin-registrations-requests.png)
+![Sign-ups filtered on the requests to deal with: two requests for the Shuttle role, each with the Accept and Refuse buttons](/doc-img/en/admin-registrations-requests.png)
 
-![Window asking whether to refuse Lucas Girard's request: what will happen, an optional message for the person, and the Cancel and Refuse buttons](/doc-img/admin-refuse-request.png)
+![Window asking whether to refuse Marc Duc's request: what will happen, an optional message for the person, and the Cancel and Refuse buttons](/doc-img/en/admin-refuse-request.png)
 
 Requests don't get reminders, don't appear on attendance sheets or exports, and aren't part of “everyone signed up” in targeted messages. A request counts as a sign-up for duplicates, overlaps and the limit of shifts per person. Until it's accepted, it holds its place without counting among the people signed up: the event's page shows it next to them and doesn't count it in the places left, and “Where are people needed?” doesn't count its place as missing, with a link to the requests to deal with. **Documents to print** never include the request or the volunteer's contact details. A place offered from the waiting list on a shift that needs approval becomes a request too. If the shift is cancelled, its requests are too, with the same email as the people signed up.
 

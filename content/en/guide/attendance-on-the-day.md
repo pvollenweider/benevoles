@@ -24,7 +24,7 @@ From the day before the first day to the last day of the event, its pages show a
 - The page updates by itself about every 25 seconds while it's open on screen, and as soon as you come back to it or the network returns: an arrival, an absence or a departure marked on another phone appears without you touching anything. Your search, the person you're marking and your position on the page stay as they are. The time of the last successful update is shown above; if there's no network, or if the update doesn't go through, a box says so and gives the time of the list shown. **Refresh** reads the list again straight away.
 - At the bottom, links to the sign-ups, to “Where are people needed?” and to writing to volunteers.
 
-![Card of a shift in progress on the “Event day” page, on a phone: “Comptage en rayon”, its times, “1 present out of 2 expected. 1 person missing.”, the shift's contact and their phone number. Below, David Pasche, “Not marked yet”, with their phone number and the “Mark present” and “Mark absent” buttons, then Céline Ruchet, “Present”, with their phone number and the “Undo present” and “Mark as left before the end” buttons](/doc-img/admin-day-of.png)
+![Card of a shift in progress on the “Event day” page, on a phone: “Shelf count”, its times, “1 present out of 2 expected. 1 person missing.”, the shift's contact and their phone number. Below, David Pasche, “Not marked yet”, with their phone number and the “Mark present” and “Mark absent” buttons, then Céline Ruchet, “Present”, with their phone number and the “Undo present” and “Mark as left before the end” buttons](/doc-img/en/admin-day-of.png)
 
 ## Add a need
 

@@ -28,14 +28,19 @@ function formatFor(locale: string, options: Intl.DateTimeFormatOptions): Intl.Da
 
 /**
  * « lundi 1er juin », « 5 juil. à 14:30 », « 01/06/2026 »: `options` says which parts to write and in
- * which time zone. French writes the first day of a month « 1er » when the month is in letters.
+ * which time zone. French writes the first day of a month « 1er » when the month is in letters;
+ * English never puts a comma after the day of the week, which Intl does only when the year follows.
  */
 export function dateText(date: Date, locale: string, options: DateTextOptions): string {
   // As toLocaleDateString does: a wrong date must not stop an email or a page.
   if (Number.isNaN(date.getTime())) return "Invalid Date"
   const parts = formatFor(locale, options).formatToParts(date)
   const first = locale.split("-")[0] === "fr" && parts.some((p) => p.type === "month" && /\p{L}/u.test(p.value))
-  return parts.map((p) => (first && p.type === "day" && p.value === "1" ? "1er" : p.value)).join("")
+  const english = locale.split("-")[0] === "en"
+  return parts.map((p, i) => {
+    if (first && p.type === "day" && p.value === "1") return "1er"
+    return english && p.value === ", " && parts[i - 1]?.type === "weekday" ? " " : p.value
+  }).join("")
 }
 
 /** The day of the month alone, at the start of « 1er au 3 juin ». */

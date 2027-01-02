@@ -12,7 +12,7 @@ summary: Read an event's schedule, understand what the colours of the shifts mea
 
 The page shows a **schedule for each day**. Each row is a role (welcome desk, photos, bar…) and each coloured bar is a shift you can take. Each kind of role has its own default colour, the same from one event to the next (blue for the welcome desk, red for first aid, amber for the bar…). The organisers can change it, and the name of the role is always written next to the colour.
 
-![Public schedule of an event over several days, with the roles as rows, the shifts as coloured bars, and links to the event's own pages (access and parking, questions and answers)](/doc-img/public-timeline.png)
+![Public schedule of an event over several days, with the roles as rows, the shifts as coloured bars, and links to the event's own pages (access and parking, questions and answers)](/doc-img/en/public-timeline.png)
 
 If sign-ups aren't open yet, or are already closed, a notice at the top of the page says so, with the opening date when there is one. You can still look at the schedule, but you can't choose a shift.
 
@@ -37,15 +37,15 @@ On a phone held upright, shifts appear as a **List** when the timeline would be 
 
 In the **List** view, a shift you can choose has its role's colour along the left edge. A shift you can't choose (full, closed, over, reserved, overlapping, sign-ups closed) is in grey, without a frame. Its state comes after the title (on the right on a small screen), or below it when the row is too narrow.
 
-![Public schedule of an event on a phone held upright, as a list: below the “Timeline” and “List” buttons, a sentence says to turn the phone or tap “Timeline” to see the day as a timeline; then the day's shifts one below the other, the ones you can choose with their role's colour on the left, the full ones in grey without a frame, and a small “Details” link below each](/doc-img/public-list-mobile.png)
+![Public schedule of an event on a phone held upright, as a list: below the “Timeline” and “List” buttons, a sentence says to turn the phone or tap “Timeline” to see the day as a timeline; then the day's shifts one below the other, the ones you can choose with their role's colour on the left, the full ones in grey without a frame, and a small “Details” link below each](/doc-img/en/public-list-mobile.png)
 
 Here's the same day as a **Timeline**, on the same phone. Held upright, it only shows the start of the day, and you scroll sideways for the rest:
 
-![Timeline of a day on a phone held upright: only the first hours fit on the screen, with a sentence above saying to scroll to see all the times](/doc-img/public-timeline-phone-upright.png)
+![Timeline of a day on a phone held upright: only the first hours fit on the screen, with a sentence above saying to scroll to see all the times](/doc-img/en/public-timeline-phone-upright.png)
 
 Turned sideways, it shows the whole day at once:
 
-![Timeline of the same day on the phone turned sideways: the roles as rows and all the day's shifts visible together, from 07:00 to 01:00](/doc-img/public-timeline-phone-turned.png)
+![Timeline of the same day on the phone turned sideways: the roles as rows and all the day's shifts visible together, from 07:00 to 01:00](/doc-img/en/public-timeline-phone-turned.png)
 
 When the organisers group their roles into sectors, each day sorts its shifts under the name of their sector (for example “Parking”, then “Backstage”), in the list and in the timeline. Roles without a sector come last, under “Other roles”. A sector's title isn't a button: on the timeline, the arrow keys move from one shift to the next just as they do without sectors.
 
@@ -66,7 +66,7 @@ When an event has short shifts, of an hour or less, their bars are too narrow fo
 
 Click (or tap) an available bar. The shift joins your selection: in the right-hand column (“Chosen shifts”) on a computer, below the schedule on a phone. To remove it, click the **✕** to the right of its name in that list.
 
-![Public schedule with two chosen shifts (welcome desk from 09:00 to 12:00 and shuttle driver from 14:00 to 18:00); the right-hand column lists them, the second one marked with a minimum age of 21 and “needs approval”](/doc-img/public-selection.png)
+![Public schedule with two chosen shifts (welcome desk from 09:00 to 12:00 and shuttle driver from 14:00 to 18:00); the right-hand column lists them, the second one marked with a minimum age of 21](/doc-img/en/public-selection.png)
 
 Some roles are **reserved** for members of the association: they're marked “Reserved”, and you sign up with the personal link you got in your invitation email.
 
@@ -89,7 +89,7 @@ Otherwise the page shows no names, only the free places. That's the case if you'
 
 In the **List** view, a line below each shift says who is signed up for it, for example “On this shift: Aline M., Luc D. and 2 other volunteers.”, or “With you: …” on one of your own shifts, or the number of volunteers without a name shown. In the **Timeline** view, the bars don't change: below each day's schedule, a line shows who is signed up for the last shift you tapped, hovered over or reached with the keyboard (“Tap, hover over or move to a shift with the keyboard to see who is signed up. The List view shows all the names.”). With the keyboard, each day of the timeline is a single Tab stop: the left and right arrows move between shifts of the same role, up and down go to the next role, including a shift that is full, already yours or reserved, which says why you can't choose it.
 
-![Sign-up page with the “See who is signed up” switch turned on, next to “Timeline” and “List”, its explanation, the day's timeline, then the line of the shift being hovered over: its times and role, its state (places left or full), then the first names and initials of the volunteers who agreed to be shown and the number of others](/doc-img/public-roster-switch.png)
+![Sign-up page with the “See who is signed up” switch turned on, next to “Timeline” and “List”, its explanation, the day's timeline, then the line of the shift being hovered over: its times and role, its state (places left or full), then the first names and initials of the volunteers who agreed to be shown and the number of others](/doc-img/en/public-roster-switch.png)
 
 Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 

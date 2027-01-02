@@ -47,7 +47,10 @@ describe("every wiping script and the integration suite check the target first (
       const src = read(`scripts/${f}.ts`)
       const guard = src.indexOf(`assertDisposableDatabase("scripts/${f}.ts")`)
       expect(guard, f).toBeGreaterThan(0)
-      expect(guard, f).toBeLessThan(src.indexOf("new PrismaClient("))
+      // The demo seeds make theirs through scripts/demo-texts.ts (demoClient).
+      const client = src.search(/new PrismaClient\(|= demoClient\(\)/)
+      expect(client, f).toBeGreaterThan(0)
+      expect(guard, f).toBeLessThan(client)
     }
     expect(read("scripts/seed-video-attendance.ts")).toContain('assertDisposableDatabase("scripts/seed-video-attendance.ts")')
   })

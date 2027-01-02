@@ -11,7 +11,7 @@ meta_title: Set up the shifts of an event
 
 A shift is a role held by a volunteer or a staff member over a given time slot.
 
-![An event's shifts page: Timeline or List choice, “Create a series”, “Repeat a shift” and “+ Add a shift” buttons, then the timeline, one block per day, with the roles as rows and the shifts as bars coloured by role](/doc-img/admin-shifts.png)
+![An event's shifts page: Timeline or List choice, “Create a series”, “Repeat a shift” and “+ Add a shift” buttons, then the timeline, one block per day, with the roles as rows and the shifts as bars coloured by role](/doc-img/en/admin-shifts.png)
 
 A bar shows the shift's times, its label if it differs from the role, then the people signed up. For a short shift, of about half an hour, the bar shows the label first (“Km 12”, for example), then the times, so a run of short shifts for the same role stays readable. Hover to see the full text, and click to open the shift.
 

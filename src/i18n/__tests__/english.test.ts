@@ -82,7 +82,7 @@ describe.each([["volunteering", english.texts, messagesFor("fr")], ["an activity
   })
 
   it("has no French left: no accented word, French quote nor space before a colon", () => {
-    const words = (text: string) => text.replace(/\{\w+[,}]/g, "x").replace(/Léa|Zoé/g, "x")
+    const words = (text: string) => text.replace(/\{\w+[,}]/g, "x").replace(/Léa|Zoé|Village Fête/g, "x")
     expect(texts.filter(([, text]) => /[àâçèêîôûùœ«»]|(?<!caf)é|[\s\u00a0\u202f][:;?!](?!\w)/u.test(words(text))).map(([key, text]) => `${key}: ${text}`)).toEqual([])
     expect(texts.filter(([, text]) => /(?<!\p{L})(le|la|les|des|une|vous|votre|est|pour|avec|dans|bénévole|créneau)(?!\p{L})/iu.test(words(text))).map(([key, text]) => `${key}: ${text}`)).toEqual([])
   })

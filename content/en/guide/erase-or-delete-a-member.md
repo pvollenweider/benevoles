@@ -11,7 +11,7 @@ You can permanently delete a record when it's **inactive** and has **no sign-ups
 
 The **Delete** button only appears, on the record's line in the list of members and on its **Activity** page, when it meets both conditions; otherwise the **Activity** page explains in words why it can't be deleted (the record is still active, or has sign-ups to keep). The confirmation names the person, says that this **can't be undone** and lists what goes with the record: their invitations, their answers to the events' questions, their browser notification subscriptions, the email delivery records about them and the dismissed possible duplicates that mentioned them. No email is sent. The action is recorded in the organisation's activity log; the other records' activity isn't affected.
 
-![“Delete Antoine Bovard?” window: the sentence “This cannot be undone”, the list of what goes with the record, “No email is sent”, then the Cancel and Delete buttons](/doc-img/admin-member-delete.png)
+![“Delete Antoine Bovard?” window: the sentence “This cannot be undone”, the list of what goes with the record, “No email is sent”, then the Cancel and Delete buttons](/doc-img/en/admin-member-delete.png)
 
 ## Delete several records at once
 
@@ -21,7 +21,7 @@ The confirmation says how many members will be deleted, reminds you that this **
 
 When some of the members selected have sign-ups, the confirmation says how many records will be deleted and how many kept, and offers a box, unticked by default, to **deactivate** the members who are kept (for example “Deactivate the 3 members who have sign-ups: they cannot be deleted”). The box doesn't appear when none of the members selected has any sign-ups. If you tick it, the same action deactivates the members who are kept and still active; those already inactive stay as they are. Video: [removing extra records after an import](/en/videos/MEMBERS_IMPORT).
 
-![“Delete 2 members?” confirmation: one record will be permanently deleted and one member, who has sign-ups, will be kept; the unticked box “Deactivate the member who has sign-ups: they cannot be deleted”, no email is sent, then the Cancel and Delete buttons](/doc-img/admin-members-bulk-delete.png)
+![“Delete 2 members?” confirmation: one record will be permanently deleted and one member, who has sign-ups, will be kept; the unticked box “Deactivate the member who has sign-ups: they cannot be deleted”, no email is sent, then the Cancel and Delete buttons](/doc-img/en/admin-members-bulk-delete.png)
 
 Afterwards, the list refreshes and the result is announced: for example “198 members deleted. 3 kept because they have sign-ups: Anne Favre, Marc Rochat, Léa Dubois. You can erase their data from their record.” With the box ticked, it says “198 members deleted. 3 deactivated because they have sign-ups: Anne Favre, Marc Rochat, Léa Dubois.” instead, and members who were already inactive are counted as left as they are. The focus moves to this message, or to the page's title if there are no members left. A selection of more than 500 members is handled in several goes, without you having to do anything.
 
@@ -40,7 +40,7 @@ The confirmation window sums it up, with this record's numbers:
 - **Erased**: last name, first name (the record is now called “Erased volunteer” and is deactivated), email, phone, date of birth, notes, tags and availability; the comment and phone number left with their sign-ups (their personal links stop working); their invitations (and their “not available” answers), their answers to the events' questions (including those the event log noted when they changed them from their **My sign-ups** page), their notification subscriptions, their appointments as sector leader made with their address, the old records merged into theirs, the pending or sent emails about them or that name them, and the email delivery records.
 - **Kept**: their sign-ups (shift, status, attendance), without identity, so that the numbers, the hours and the events' history stay right; the activity logs, where they appear as “Erased volunteer”. Volunteering certificates and exports of hours no longer name them.
 
-![“Erase the personal data of Camille Rochat?” window: the warning that this can't be undone, the “Erased” list (name, email, phone, date of birth, notes, tags and availability, comments and phone numbers from sign-ups, invitations, answers to questions, emails) and the “Kept” list (sign-ups without identity and activity logs), the field where you type “effacer”, then the Cancel and Erase the data buttons](/doc-img/admin-member-erase.png)
+![“Erase the personal data of Camille Rochat?” window: the warning that this can't be undone, the “Erased” list (name, email, phone, date of birth, notes, tags and availability, comments and phone numbers from sign-ups, invitations, answers to questions, emails) and the “Kept” list (sign-ups without identity and activity logs), the field where you type “effacer”, then the Cancel and Erase the data buttons](/doc-img/en/admin-member-erase.png)
 
 If the person still has sign-ups to come, the summary says so: they're still counted in the numbers, so remove them first if the person isn't coming. No email is sent.
 

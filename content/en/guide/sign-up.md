@@ -28,7 +28,7 @@ Fill in:
 - **Your data**: tick “I agree that the association organising this event may use my data to manage its volunteers, for this event and future ones.” Your contact details join the association's list of volunteers, and it can invite you to its next events. The link just below opens the privacy policy in a new tab: your rights, and how long your data is kept.
 - **Visibility** (only if the organisers show who is signed up for this event): choose how others see you on the schedule, by your first name and last initial (for example “Aline M.”) or as “Anonymous volunteer”. Nothing is chosen in advance, and both answers give you the same sign-up. See [Choose your visibility](#choose-your-visibility).
 
-![Bottom of the sign-up form: the required “Visibility” field, with the sentence “On the schedule, others see me as:” and its two choices, “Aline M.” and “Anonymous volunteer”, neither of them chosen, then a sentence saying you can change your mind whenever you like and a “Learn more” link; below, the boxes for the agreement and your data](/doc-img/public-roster-signup-box.png)
+![Bottom of the sign-up form: the required “Visibility” field, with the sentence “On the schedule, others see me as:” and its two choices, “Aline M.” and “Anonymous volunteer”, neither of them chosen, then a sentence saying you can change your mind whenever you like and a “Learn more” link; below, the boxes for the agreement and your data](/doc-img/en/public-roster-signup-box.png)
 
 If you've already signed up for another event in this browser, your first name, last name, email and phone number are already filled in: just check them. They stay on your device only. On a shared device, **That's not me, clear them** empties these fields and forgets them; **Leave this session** forgets them too.
 
@@ -71,7 +71,7 @@ If you choose a date of a shift that repeats (every Tuesday, or the first Saturd
 
 Click **Confirm my sign-up**.
 
-![Sign-up form with, on the right, the summary of the chosen shifts: welcome desk (place available) and shuttle driver (needs approval, minimum age 21). The date of birth field says it's required for the shuttle driver](/doc-img/public-registration-birthdate.png)
+![Sign-up form with, on the right, the summary of the chosen shifts: welcome desk (place available) and shuttle driver (needs approval, minimum age 21). The date of birth field says it's required for the shuttle driver](/doc-img/en/public-registration-birthdate.png)
 
 ## If the organisers ask you to confirm your email address
 

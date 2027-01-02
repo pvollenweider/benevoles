@@ -16,7 +16,7 @@ The “public instructions” field is a single text. Alongside it, you can add 
 
 The pages appear as links just after the public instructions, on the sign-up page. A page linked to a role stays in that list; confirmed volunteers in that role are also given its link by name.
 
-![An event's custom pages (“Directions and parking”, linked to the Shuttle role, and “Frequently asked questions”), with their address and the edit and delete actions](/doc-img/admin-pages.png)
+![An event's custom pages (“Directions and parking”, linked to the Shuttle role, and “Frequently asked questions”), with their address and the edit and delete actions](/doc-img/en/admin-pages.png)
 
 ## Frequently asked questions
 

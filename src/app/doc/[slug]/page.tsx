@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import SiteLink from "@/components/public/SiteLink"
 import { notFound, permanentRedirect } from "next/navigation"
 import { DOC_ROLE_INFO, docGroup, docGroupHref, docUnitMetadata, relatedDocUnits } from "@/lib/doc-units"
-import { isFrench } from "@/i18n/current"
 import { siteGuides } from "@/lib/guide-texts"
 import { loadGuides, resolveGuide } from "@/lib/guides"
 import { localHref } from "@/lib/site-texts"
@@ -106,8 +105,6 @@ export default async function DocUnitPage({ params }: Props) {
           ))}
         </ul>
       )}
-
-      {!isFrench() && /!\[/.test(unit.body) && <p>{siteGuides("page.screenshots")}</p>}
 
       {parts.map((part, i) =>
         part.kind === "html" ? <div key={i} dangerouslySetInnerHTML={{ __html: part.html }} /> : <DocVideoInline key={i} player={part.player} />,

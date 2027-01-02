@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import { DOC_SCREENSHOTS, hasOptOut, importSpecifiers, resolveLocalImport, screenshotSources, staleScreenshots } from "../doc-screenshots"
+import { CAPTURE_FOLDERS, DOC_SCREENSHOTS, hasOptOut, importSpecifiers, resolveLocalImport, screenshotSources, staleScreenshots } from "../doc-screenshots"
 
 describe("importSpecifiers", () => {
   it("finds static, multi-line, type, re-export and dynamic imports", () => {
@@ -59,11 +59,18 @@ describe("staleScreenshots", () => {
   it("flags a capture whose screen changed but whose PNG did not", () => {
     expect(staleScreenshots(new Set(["src/components/admin/ShiftsManager.tsx"]), sourcesByShot)).toEqual([
       { name: "admin-shifts", changedSources: ["src/components/admin/ShiftsManager.tsx"] },
+      { name: "en/admin-shifts", changedSources: ["src/components/admin/ShiftsManager.tsx"] },
     ])
   })
 
+  it("asks for the capture of each language", () => {
+    const names = (...files: string[]) => staleScreenshots(new Set(["src/components/admin/ShiftsManager.tsx", ...files]), sourcesByShot).map((s) => s.name)
+    expect(names("public/doc-img/admin-shifts.png")).toEqual(["en/admin-shifts"])
+    expect(names("public/doc-img/en/admin-shifts.png")).toEqual(["admin-shifts"])
+  })
+
   it("accepts a regenerated capture and ignores unrelated changes", () => {
-    expect(staleScreenshots(new Set(["src/components/admin/ShiftsManager.tsx", "public/doc-img/admin-shifts.png"]), sourcesByShot)).toEqual([])
+    expect(staleScreenshots(new Set(["src/components/admin/ShiftsManager.tsx", "public/doc-img/admin-shifts.png", "public/doc-img/en/admin-shifts.png"]), sourcesByShot)).toEqual([])
     expect(staleScreenshots(new Set(["src/lib/prisma.ts", "README.md"]), sourcesByShot)).toEqual([])
   })
 })
@@ -78,8 +85,10 @@ describe("hasOptOut", () => {
 describe("DOC_SCREENSHOTS", () => {
   const script = readFileSync("scripts/screenshots.mjs", "utf-8")
 
-  it("covers every capture of public/doc-img and every shot of scripts/screenshots.mjs", () => {
-    const pngs = readdirSync("public/doc-img").filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4)).sort()
+  it("covers every capture of public/doc-img, in each language, and every shot of scripts/screenshots.mjs", () => {
+    const captures = (folder: string) => readdirSync(`public/doc-img/${folder}`).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4)).sort()
+    const pngs = captures("")
+    for (const folder of CAPTURE_FOLDERS) expect(captures(folder), folder).toEqual(pngs)
     const shots = [...script.matchAll(/await shot\("([^"]+)"/g)].map((m) => m[1]).sort()
     expect(Object.keys(DOC_SCREENSHOTS).sort()).toEqual(pngs)
     expect(Object.keys(DOC_SCREENSHOTS).sort()).toEqual(shots)

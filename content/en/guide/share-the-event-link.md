@@ -41,13 +41,13 @@ The village fair is put on by several clubs: the fire brigade club handles set-u
 
 Then **Create the link**. Do the same for the brass band, with the Refreshment stand role.
 
-![“Links to share” page: the link of the event, then “Group links” with two links, “Amicale des pompiers” (Set-up, Security and Take-down roles) and “Fanfare L'Écho du Mont” (Refreshment stand role, full shifts hidden), each with its number of sign-ups, its address and the Copy the link, QR code PNG, QR code SVG, Edit and Delete buttons; below, “Create a link for a group”, then “Add it to your website” with the “Embed code” button](/doc-img/admin-group-links.png)
+![“Links to share” page: the link of the event, then “Group links” with two links, “Fire Brigade Club” (Set-up, Security and Take-down roles) and “Montvert Brass Band” (Refreshment stand role, full shifts hidden), each with its number of sign-ups, its address and the Copy the link, QR code PNG, QR code SVG, Edit and Delete buttons; below, “Create a link for a group”, then “Add it to your website” with the “Embed code” button](/doc-img/en/admin-group-links.png)
 
 **2. Send out the links.** Each link has its own address, in the form `https://[organisation].benevol.app/[event]?groupe=[code]`. **Copy the link** copies it for an email or a messaging app; **QR code PNG** and **QR code SVG** download that link's QR code, to print on the club's poster or in its newsletter. The code is drawn at random: nobody can guess another club's link from their own.
 
 **3. What volunteers see.** The page opened by the link only shows the club's roles, with a line that says so: ““Fire brigade club” link: only its 3 roles are shown.” The **See all roles** button shows the whole event, and **Back to the “Fire brigade club” roles** puts the filter back. Roles reserved for certain members keep their rules, whatever the link; a role that only the organisation assigns is never shown, nor offered when you choose a link's roles. A group link never shows who is signed up, even to a confirmed volunteer: it's shared, so it doesn't identify anyone (see [See who is signed up](choose-your-shifts.md#see-who-is-signed-up)).
 
-![Village fair sign-up page opened with the fire brigade club's link: the line saying that only its 3 roles are shown, with the “See all roles” button, then the schedule limited to the Set-up, Security and Take-down roles](/doc-img/public-group-link.png)
+![Village fête sign-up page opened with the fire brigade club's link: the line saying that only its 3 roles are shown, with the “See all roles” button, then Saturday's schedule, limited to the Set-up and Security roles](/doc-img/en/public-group-link.png)
 
 **4. Follow the sign-ups club by club.** Below each link, the section shows the sign-ups it has brought (“6 people signed up, 6 shifts”), with **See its sign-ups**. On the sign-ups page, the **Filter by group link** filter shows the sign-ups from one link, or those with **No group link**. So you can see which club still needs to rally its members. A sign-up counts for the link that opened the page, even if the volunteer chose another group's role after **See all roles**.
 
@@ -67,7 +67,7 @@ Does your association have its own website? Show the sign-up there: volunteers c
 
 The event must be published. In the **Share** tab, **Group links and embedding** section, under **Add it to your website**, click **Embed code**.
 
-![“Add it to your website” section open: the “Roles shown” choice, the “Adjust the height automatically” box, the code to paste in a field, the “Copy the code” and “Live preview” buttons, then the three steps to add it to your website](/doc-img/admin-embed.png)
+![“Add it to your website” section open: the “Roles shown” choice, the “Adjust the height automatically” box, the code to paste in a field, the “Copy the code” and “Live preview” buttons, then the three steps to add it to your website](/doc-img/en/admin-embed.png)
 
 - **Roles shown**: the whole event, or the roles of a [group link](#one-link-per-group). This choice only appears if the event has group links. Sign-ups from your website then count for that link.
 - **Adjust the height automatically**: without this option, the frame has a fixed height of 900 pixels and the page scrolls inside it. With it, the code contains a few lines of script that give the frame the height of the page, with no scroll bar. Some website editors refuse scripts: in that case, leave the box unticked.

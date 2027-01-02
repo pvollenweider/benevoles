@@ -17,7 +17,7 @@ On the [Request a space](/en/request-a-space) page, fill in the four required fi
 
 One last question is optional: **How did you hear about benevol.app?** Choose an answer from the list (search engine, another association or a volunteer, social network, article or blog, fair or event, other), or leave “Choose an answer”. With “Other”, a field lets you say more in a few words (100 characters at most). If you don't answer, it makes no difference to your request. Only the benevol.app team sees the answer, to learn how associations discover the service.
 
-![“Request a space” form: the four required fields “Name of the association”, “Your association and what you need” (20 to 1000 characters), “Your name” and “Your email address”, the optional “How did you hear about benevol.app?” list, then the “Create my space” button](/doc-img/public-signup.png)
+![“Request a space” form: the four required fields “Name of the association”, “Your association and what you need” (20 to 1000 characters), “Your name” and “Your email address”, the optional “How did you hear about benevol.app?” list, then the “Create my space” button](/doc-img/en/public-signup.png)
 
 Then click **Create my space**. The “Check your inbox” message appears whatever happens: to protect existing accounts, the page never says whether an address is already known.
 

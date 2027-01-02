@@ -206,11 +206,14 @@ const STEP_ICONS = [<PlanningIcon key="planning" />, <ShareIcon key="share" />, 
 /** Made on each reading: the texts follow the language of the page. */
 const steps = () => (["plan", "share", "choose"] as const).map((step) => ({ title: siteHome(`steps.${step}.title`), text: siteHome(`steps.${step}.text`) }))
 
+/** A screen of the application, in the language of the page. */
+const capture = (name: string) => `/doc-img/${isFrench() ? "" : "en/"}${name}.png`
+
 const benefits = () =>
   ([["staffing", "admin-staffing"], ["messages", "admin-message"], ["print", "admin-print"]] as const).map(([benefit, image]) => ({
     title: siteHome(`benefits.${benefit}.title`),
     text: siteHome(`benefits.${benefit}.text`),
-    image: `/doc-img/${image}.png`,
+    image: capture(image),
     alt: siteHome(`benefits.${benefit}.image`),
   }))
 
@@ -272,7 +275,7 @@ function LandingPage() {
   const faq = renderFaqSource(landingFaqSource())
   const phoneStill = (
     <Image
-      src="/doc-img/public-timeline-mobile.png"
+      src={capture("public-timeline-mobile")}
       width={780}
       height={1688}
       alt={siteHome("hero.phone")}

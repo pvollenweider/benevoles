@@ -24,7 +24,7 @@ You keep two kinds of role in the same event:
 2. Create one role per task, with the number of places you want: a task that's full doesn't accept any more sign-ups.
 3. Give each task one shift per week. A shift always has a date and times: a short shift on Monday, with a label such as “Week of 14 December”, reads well. For a whole season, **Repeat a shift** creates these shifts all at once (see [Repeating shifts](repeating-shifts.md)).
 4. In **Manage roles**, open “Combine: no” on each task role and tick the box saying that the role can be combined with another shift (see [Manage roles](manage-roles.md)). Otherwise, the sign-up is refused as soon as a task and a shift fall at the same time. Leave your roles for being there on “Combine: no”: that way, nobody covers two of those shifts at once.
-![The shop's “Manage roles” panel: “Till and welcome” set to “Combine: no”, then the three tasks “Supplier orders”, “Fridge stock check” and “Posters and newsletter” set to “Combine: yes”, each with its “Limit”, “Access: everyone”, “Rename” and “Delete” buttons](/doc-img/admin-tasks-roles.png)
+![The shop's “Manage roles” panel: “Till and welcome” set to “Combine: no”, then the three tasks “Supplier orders”, “Fridge stock check” and “Posters and newsletter” set to “Combine: yes”, each with its “Limit”, “Access: everyone”, “Rename” and “Delete” buttons](/doc-img/en/admin-tasks-roles.png)
 5. If a task refers to documents, put their link in the shift's **Practical information for volunteers** (see [Set up the shifts](set-up-the-shifts.md)). The documents stay where they are, with their own access rights.
 
 To stop one person from taking too many tasks, set a maximum with a role's **Limit** button.
@@ -35,7 +35,7 @@ A volunteer takes their usual shifts and one or more tasks in the same sign-up, 
 
 With **See who is signed up**, every volunteer with a confirmed place sees, shift by shift, the first name and initial of those who've chosen to show their name, and the number of the others.
 
-![“Who is signed up” box on a volunteer's “My sign-ups” page: for each of their confirmed shifts, the first names and initials of the volunteers who show their name and the number of the others, then the “Visibility” choice between their name and “Anonymous volunteer”](/doc-img/public-roster-card.png)
+![“Who is signed up” box on a volunteer's “My sign-ups” page: for each of their confirmed shifts, the first names and initials of the volunteers who show their name and the number of the others, then the “Visibility” choice between their name and “Anonymous volunteer”](/doc-img/en/public-roster-card.png)
 
 One thing to tell your team: choosing your name under **Visibility** in the sign-up form isn't always enough to show it. It only appears once that choice has been saved from the person's **My sign-ups** page, whose link is in their emails. Ask your volunteers to sign up from that page: their name then shows straight away. Otherwise, the others only read “1 other volunteer, no name shown”. That's on purpose: nobody can make someone else's name appear by typing their address (see [Who is signed up](my-sign-ups.md#who-is-signed-up)).
 
@@ -43,7 +43,7 @@ One thing to tell your team: choosing your name under **Visibility** in the sign
 
 The **Week schedule** shows one line per task, with the first names of the people doing it and the number of places taken, next to the lines of your usual shifts. You can print it, or download it as a CSV file (see [Documents to print](printed-documents-badges-and-summary.md#documents-to-print)).
 
-![The shop's week schedule in poster view: at the top, the two “Till and welcome” lines with the first names for Tuesday, Thursday and Saturday; below, one line per task, “Supplier orders” (Céline R.), “Fridge stock check” (Bastien M.) and “Posters and newsletter” (Henri P.), each with the label “Week of 14 December” and a name in the Monday column](/doc-img/admin-tasks-week.png)
+![The shop's week schedule in poster view: at the top, the two “Till and welcome” lines with the first names for Tuesday, Thursday and Saturday; below, one line per task, “Supplier orders” (Céline R.), “Fridge stock check” (Bastien M.) and “Posters and newsletter” (Henri P.), each with the label “Week of 4 January” and a name in the Monday column](/doc-img/en/admin-tasks-week.png)
 
 You can see at a glance who's there and who does what: Bastien is at the till on Tuesday and looks after the stock check this week.
 

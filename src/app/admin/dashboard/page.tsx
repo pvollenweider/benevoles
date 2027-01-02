@@ -46,7 +46,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <BigStatCard label={t("stats.events")} value={totalEvents} sub={t("stats.eventsDetail", { published: publishedEvents, upcoming: upcomingEvents })} />
         <BigStatCard label={t("stats.registered")} value={totalRegistered} sub={t("stats.registeredDetail", { count: totalVolunteers })} />
-        <BigStatCard label={t("stats.fill")} value={`${fillRate} %`} sub={t("stats.fillDetail", { registered: totalRegistered, capacity: totalCapacity })} />
+        <BigStatCard label={t("stats.fill")} value={t("stats.fillRate", { rate: fillRate })} sub={t("stats.fillDetail", { registered: totalRegistered, capacity: totalCapacity })} />
         <BigStatCard label={t("stats.members")} value={totalMembers} sub={t("stats.membersDetail", { count: membersWithEmail })} />
       </div>
 

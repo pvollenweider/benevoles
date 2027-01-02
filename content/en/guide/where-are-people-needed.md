@@ -17,7 +17,7 @@ At the top of the event's main page (**Events**, then the event), the **Where ar
 
 The question every organiser asks before the event, on one page, from the most to the least urgent:
 
-![An event's “Where are people needed?” page: an overview of the places filled, then the shifts to fill, from the emptiest to the nearest to full](/doc-img/admin-staffing.png)
+![An event's “Where are people needed?” page: an overview of the places filled, then the shifts to fill, from the emptiest to the nearest to full](/doc-img/en/admin-staffing.png)
 
 - **Roles with nobody**: nobody is signed up for any of the role's shifts;
 - **Shifts to fill**: each shift with free places, from the emptiest to the nearest to full, with the number of people missing (shifts closed to sign-ups aren't counted). When shifts have a minimum number of people (see [Minimum number of people](set-up-the-shifts.md#minimum-number-of-people)), those that don't have it yet come first, marked **below the minimum**; those that have it (**minimum reached**) come next. A shift without a minimum needs all its places: it stays among the first ones, sorted by the number of people missing;
@@ -45,13 +45,13 @@ Below each shift to fill, **Find volunteers** opens a page where you can offer t
 
 An **I can't come** answer only concerns one shift: it doesn't take the person off the list and doesn't untick anything for you. So you can offer them another shift, or choose to ask them again about this one: the box can still be ticked, and the reason tells you what they've already answered. Video: [finding people after a last-minute change](/en/videos/LAST_MINUTE_CHANGES).
 
-![“Find volunteers” list: the “Signed up today”, tag and search filters, the “Tick all” button, each member with their box unticked and their reasons, including Léa Morand with “Answered no on 6 November 2026”, and the “Also send a notification to their phone” box](/doc-img/admin-staffing-search.png)
+![“Find volunteers” list, scrolled to the members: each one with an unticked box and their reasons (tags, general availability, already signed up or invited), including Léa Morand with “Answered no on 29 December 2026”](/doc-img/en/admin-staffing-search.png)
 
 Each person gets a single email with the shifts they can take (date, times, free places), an **I'll take this shift** link below each one (the sign-up page opens with that shift suggested; first come, first served, with the usual sign-up rules), an **I can't come** link below each one, and their link to sign up: their invitation link if they've already been invited; an invitation is created for members who haven't been invited yet (it then appears among the event's invitations); a member who's already signed up without an invitation gets the event's link and the link to their sign-ups. Nobody sees the other recipients.
 
 **I can't come** opens a page that names the shift and asks for a single confirmation: opening the link never answers on the person's behalf, and neither does an email preview. The answer is saved for that shift and that shift only, with its date, and then appears in the **Find volunteers** list as **Answered no on …**. It says nothing about the event's other shifts, or about the **I'm not available for this event** answer (see [Invite members](invite-members.md#not-available)), which is separate. If the person takes the shift after all, their answer is removed: there's no other button to undo it. A shift that's cancelled, full, over, deleted or already taken by the person shows a clear page, without an error.
 
-![“I can't come” page: the Setting up role, the event, “Saturday 14 November, from 07:00 to 09:00”, a sentence saying that the organisation will see it for this shift only, and the “Confirm that I can't come” button](/doc-img/public-shift-decline.png)
+![Page opened by the “I can't come” link: the Set-up role, the event, “Saturday 9 January, from 07:00 to 09:00”, a sentence saying that the organisation will see it for this shift only, and the “Confirm that I can't come” button](/doc-img/en/public-shift-decline.png)
 
 The email goes through the sending queue, counts towards the same hourly limit as [Write to volunteers](write-to-volunteers.md), and appears in the event's **Messages sent** and **Group messages**. Sign-ups must be open: otherwise, sending is refused.
 
