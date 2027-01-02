@@ -60,6 +60,9 @@ describe("the guides in English", () => {
   })
   it("link to guides and sections that exist, and say when the page is in French", () => {
     const problems: string[] = []
+    // Each guide drawn once, however many links lead to it.
+    const sections = new Map<DocUnit, string[]>()
+    const sectionsOf = (unit: DocUnit) => sections.get(unit) ?? sections.set(unit, docUnitHeadingIds(unit)).get(unit)!
     const files = globSync("content/en/guide/*.md").map((f) => [f, readFileSync(f, "utf8")] as const)
     for (const [file, text] of files) {
       const own = guides.find((u) => u.source === file)
@@ -71,7 +74,7 @@ describe("the guides in English", () => {
         if (videoPages.has(target)) continue
         const unit = target ? [...guides.filter((u) => isEnglishGuide(u.slug)), ...french].find((u) => path.join(path.dirname(file), target) === u.source) : own
         if (!unit) problems.push(`${file}: ${href}`)
-        else if (anchor && !docUnitHeadingIds(unit).includes(anchor)) problems.push(`${file}: ${href} has no such section`)
+        else if (anchor && !sectionsOf(unit).includes(anchor)) problems.push(`${file}: ${href} has no such section`)
         else if (!isEnglishGuide(unit.slug) && ENGLISH_GUIDES[unit.slug]) problems.push(`${file}: ${href} exists in English`)
         else if (!isEnglishGuide(unit.slug) && !/in French/.test(label)) problems.push(`${file}: “${label}” does not say that its page is in French`)
       }
