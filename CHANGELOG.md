@@ -87,6 +87,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Langue changée sur un autre appareil** (#1981) : une page de l'espace d'organisation ouverte ailleurs pouvait garder l'ancienne langue. Elle suit maintenant votre compte en quelques secondes.
 - **Effacer un membre en anglais** (#1981) : l'écran demandait de taper « effacer » ; il demande maintenant « erase ». <!-- interne -->
 - **Journal de l'événement** : un changement des délais de rappel s'y lit avec des mots, plus avec les noms techniques des champs.
 - **Application en anglais (bêta)** : les dates s'écrivent toutes sans virgule après le jour (« Friday 15 January 2027 ») et les pourcentages sans espace.

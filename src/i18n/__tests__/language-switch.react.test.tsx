@@ -124,6 +124,26 @@ describe("an account whose language changed elsewhere", () => {
     rerender(<LanguageCatchUp />)
     expect(fetch).toHaveBeenCalledOnce()
   })
+  it("asks again a few times while it is still shown: a request under way can put the older session back", async () => {
+    vi.useFakeTimers()
+    try {
+      answer(200)
+      const { unmount } = render(<LanguageCatchUp />)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(refresh).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(refresh).toHaveBeenCalledTimes(2)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(refresh).toHaveBeenCalledTimes(3)
+      unmount()
+      // The page came back in its language: nothing more is asked.
+      render(<LanguageCatchUp />).unmount()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(fetch).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it("leaves the page as it is when the session cannot be read", async () => {
     answer(500)
     render(<LanguageCatchUp />)
