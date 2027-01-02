@@ -4,6 +4,8 @@ summary: Export an event, your members or the activity log whenever you like, an
 
 # Export and keep your data
 
+<!-- video: DATA_EXPORTS_ARCHIVES -->
+
 Your data belongs to you, and you can take it out of the application at any time, without asking:
 
 | Export | Where | Format |

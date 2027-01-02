@@ -1,0 +1,92 @@
+{
+  "revision": 5,
+  "title": "Organise roles by sector",
+  "description": "Turn on sectors for an event, sort the roles into them, then follow each sector with its filter and write to it.",
+  "feature": "Sectors",
+  "viewer": {
+    "summary": "In this video, you organise an event's roles by sector, then you follow a sector with its filter and write to it.",
+    "steps": [
+      "In the event's information, on the “Sectors” card, turn on “Organise roles by sectors”.",
+      "In Shifts, open “Manage roles” and create your sectors with “New sector”.",
+      "Below a sector, the button to add a role creates the role and its first shift.",
+      "Sort the existing roles with “Move…”; those without a sector stay in “Other roles”.",
+      "Read the Timeline and the full export, sorted by sector.",
+      "Choose a sector in the “Sector” field of Sign-ups, “Where are people needed?”, “Event day” or Documents.",
+      "From the filtered Sign-ups, the button to write to the sector prepares a message to its confirmed volunteers."
+    ],
+    "remember": [
+      "Volunteers don't see the sectors, unless you group the shifts by sector on the sign-up page.",
+      "Once the first sector is saved, the event stays organised by sectors: you can't turn the option off any more.",
+      "The sector you choose in the filter is part of the page's address; it limits what you see, not what you can do.",
+      "You choose this option for each event, and it's off by default."
+    ]
+  },
+  "segments": [
+    {
+      "id": "sectors-welcome",
+      "startMs": 1328,
+      "endMs": 22977,
+      "text": "When an event has lots of roles, sectors help you find your way. A Parking sector, for example, brings together the North car park and the Town hall car park. You choose this option for each event, and it's off by default. Volunteers don't see the sectors, unless you decide to group the shifts by sector on the sign-up page: their emails and their “My sign-ups” page don't change."
+    },
+    {
+      "id": "sectors-enable",
+      "startMs": 25238,
+      "endMs": 39736,
+      "text": "In the event's information, the “Sectors” card has the “Organise roles by sectors” switch. Let's turn it on. As long as no sector is saved, you can still turn it off. We follow the “Organise the sectors in Shifts” link."
+    },
+    {
+      "id": "sectors-create",
+      "startMs": 42006,
+      "endMs": 63590,
+      "text": "Let's open “Manage roles”. The sectors appear at the top of the panel. Start by creating yours. We type Parking under “New sector”, then “Add the sector”. Then we add Backline the same way. By creating this first sector, you keep this event organised by sectors. The button and the panel are now called “Manage sectors and roles”."
+    },
+    {
+      "id": "sectors-poste",
+      "startMs": 65856,
+      "endMs": 85787,
+      "text": "Now let's add roles to each sector. Below Backline, the button to add a role opens the shift's form, with this sector already chosen. We type the new role's name, Lake Stage backline, then its first shift, with the day, the times and the places. The role is created with this shift, right in its sector."
+    },
+    {
+      "id": "sectors-move",
+      "startMs": 88046,
+      "endMs": 107598,
+      "text": "The roles that were there before the first sector stay in “Other roles”. Let's sort them with “Move”. For the North car park, we choose Parking, then “Move”. All the role's shifts follow, on every day. We do the same for the Town hall car park. The Main Stage bar and the Big Top welcome desk stay in “Other roles”."
+    },
+    {
+      "id": "sectors-timeline",
+      "startMs": 109861,
+      "endMs": 125997,
+      "text": "Back to the Timeline. Each sector has its own heading, with its name and its number of roles. One click on it folds its roles away, another brings them back. The roles without a sector are together at the end, under “Other roles”. The List doesn't change."
+    },
+    {
+      "id": "sectors-pdf",
+      "startMs": 128261,
+      "endMs": 139798,
+      "text": "The printed schedule follows the same order. In Documents, let's open the full export. Each day's timeline and the summary by role are sorted sector by sector, then “Other roles”."
+    },
+    {
+      "id": "sectors-filter",
+      "startMs": 143378,
+      "endMs": 163131,
+      "text": "Once your sectors are ready, the “Sector” field limits several pages to just one. In Sign-ups, let's choose Parking. The list, the figures and the attendance export now only cover its roles. Your choice is in the page's address. Open it again, or pass it on to another organiser, and the same sector is there."
+    },
+    {
+      "id": "sectors-pages",
+      "startMs": 163585,
+      "endMs": 175472,
+      "text": "The same field is in “Where are people needed?”, in “Event day” and in Documents, with their exports. It only offers active sectors. A sector limits what you see, not what you can do."
+    },
+    {
+      "id": "sectors-message",
+      "startMs": 177736,
+      "endMs": 197662,
+      "text": "Back to the Parking sector's sign-ups. The button to write to the sector opens “Write to volunteers”, with this sector already chosen. The number says how many people will get the message. They're the confirmed volunteers of the sector's roles when you send it, each counted once. A role that's moved in the meantime follows its new sector."
+    },
+    {
+      "id": "sectors-result",
+      "startMs": 204449,
+      "endMs": 219495,
+      "text": "Your event is now organised by sectors. Create the sectors first, add roles to them, sort the old ones with “Move”, then follow each sector with its filter. To put one person in charge of a whole sector, watch the video about sector leaders."
+    }
+  ]
+}

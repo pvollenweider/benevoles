@@ -9,6 +9,8 @@ meta_title: Invite members to an event
 >
 > Aline, who organises a village fair
 
+<!-- video: MEMBERS_INVITATIONS -->
+
 **Events**, then the event, then the **Sign-ups** tab, and **Invitations** in its pages. Shortcuts: on a published event's overview, **Next steps** suggests inviting members (or more members, with the number already invited); on the **Members** page, **Invite to an event** lists the published events that aren't over yet (if there's only one, the button has its name).
 
 Invitations let you send personal emails to your members, with a link to the sign-up page that's already filled in.
@@ -48,7 +50,7 @@ The invitation email and the sign-up page opened from the personal link offer a 
 
 ## Who is signed up, for invited members
 
-If the event has the **Show volunteers who is signed up** setting (see [Create an event](create-an-event.md#blank-page)), an invited member who opens the sign-up page with the link in their invitation sees the **See who is signed up** switch, even before they sign up: the first name and initial of the confirmed volunteers who have agreed to it, and the number of the others, shift by shift. That way they can choose their shifts with people they know.
+If the event has the **Show volunteers who is signed up** setting (see [Create an event](create-an-event.md#blank-page)), an invited member who opens the sign-up page with the link in their invitation sees the **See who is signed up** switch, even before they sign up: the first name and initial of the confirmed volunteers who have agreed to it, and the number of the others, shift by shift. That way they can choose their shifts with people they know. Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 The invitation link stops showing this once the person has answered “not available”, or once they've used it to sign up: from then on, it's their confirmed place and their personal link that count. If they later withdraw from all their shifts, the invitation doesn't give them access again. A deactivated or erased member sees nothing. The name of a volunteer who agreed to an older text, meant for confirmed volunteers only, isn't shown to invited members until they agree to the current text from their **My sign-ups** page; they're still counted in the number.
 

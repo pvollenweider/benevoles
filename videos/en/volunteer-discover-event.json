@@ -1,0 +1,78 @@
+{
+  "revision": 5,
+  "title": "Find and read the sign-up page",
+  "description": "Open an event from a link, a QR code or an invitation, then make sense of its schedule on a computer or a phone.",
+  "feature": "The event's public page",
+  "viewer": {
+    "summary": "In this video, you get to know an event's page before choosing a shift.",
+    "steps": [
+      "Open the page you got as a direct link, a QR code or a personal invitation.",
+      "Check the association's name, the event, the place and the public instructions.",
+      "Have a look at the extra pages, like “Getting here and parking” or “Frequently asked questions”.",
+      "Read the schedule by day and by role: each bar shows the places left.",
+      "Spot the special ones: full with a waiting list, needs approval, minimum age, reserved.",
+      "On a phone held upright, the schedule opens as a List. Choose Timeline or turn your phone to see the whole day."
+    ],
+    "remember": [
+      "A personal link is just for you: don't pass it on.",
+      "A role marked “Reserved” needs the personal link you got by email.",
+      "Not sure about a role or an instruction? Ask the association rather than sharing your link."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 633,
+      "endMs": 14575,
+      "text": "Before you choose a shift, take a minute to read the event's page. It brings together the place, the instructions, the programme and what's really still free. So you know where you're going, what's expected of you and what you can still pick."
+    },
+    {
+      "id": "access",
+      "startMs": 16736,
+      "endMs": 36753,
+      "text": "The organiser can share this page in three ways. The direct link opens in any browser. The QR code takes you to exactly the same place from your phone's camera. And a personal invitation fills in your details for you; it can also open a role reserved for your team. So a personal link isn't one to pass on."
+    },
+    {
+      "id": "identity",
+      "startMs": 37207,
+      "endMs": 52322,
+      "text": "At the top, check the association's name and the event's name. The place comes with a link to OpenStreetMap, and the public instructions here ask you to drop by the welcome desk fifteen minutes before your shift. On a computer, the panel on the right also sums up the description and the dates."
+    },
+    {
+      "id": "pages",
+      "startMs": 55136,
+      "endMs": 73044,
+      "text": "The buttons just below the instructions open extra pages. “Getting here and parking” covers transport, parking and the shuttle. “Frequently asked questions” covers insurance and what to wear. You can go back to the schedule without losing your place. It's all here, instead of being scattered across lots of messages."
+    },
+    {
+      "id": "desktop",
+      "startMs": 75226,
+      "endMs": 95384,
+      "text": "The schedule reads by day and by role. Time runs across, each bar is a shift, and the number in the bar shows how many people have signed up out of the places available. The purple bands put the shows on the same timeline: here you can spot the concert, the dance and the brunch, without mixing them up with a volunteer shift."
+    },
+    {
+      "id": "states",
+      "startMs": 95842,
+      "endMs": 120266,
+      "text": "What's special about a shift is written right on it. Full with a waiting list: you can still join the list. “Needs approval”: the organiser has to accept your request. Eighteen plus: there's a minimum age. “Reserved”: you can see it, but you need the personal link you got by email. Free places, colours and labels all help, and colour is never the only clue."
+    },
+    {
+      "id": "mobile",
+      "startMs": 122428,
+      "endMs": 139873,
+      "text": "On a phone held upright, the schedule opens as a list. Times and free places read from top to bottom. Tap “Timeline” for the view of the whole day. You can also turn your phone sideways. Swipe along the timeline to see other times. Then scroll down to get to Sunday."
+    },
+    {
+      "id": "invitation",
+      "startMs": 142048,
+      "endMs": 160602,
+      "text": "With a personal invitation, the page is the same, but it knows who you are. Julien is on the security team here: the night shift, marked reserved until now, can be selected. The invitation doesn't sign you up by itself. It just opens the right doors, then fills in what's already known."
+    },
+    {
+      "id": "result",
+      "startMs": 161057,
+      "endMs": 176204,
+      "text": "Now you can read the event before you commit: check the place on the map, open the practical information, compare the times and understand every label. Not sure about a reserved role or an instruction? Ask the association rather than sharing a personal link."
+    }
+  ]
+}

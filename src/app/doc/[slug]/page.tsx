@@ -80,7 +80,7 @@ export default async function DocUnitPage({ params }: Props) {
       </nav>
 
       <h1>{unit.title}</h1>
-      <FreshnessNote dates={unit.freshness} subject="Fiche" now={now} className="not-prose" />
+      <FreshnessNote dates={unit.freshness} subject="guide" now={now} className="not-prose" />
 
       <p>
         {siteGuides("page.audience")}

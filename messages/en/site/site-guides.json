@@ -33,7 +33,7 @@
     "guides": "{count, plural, one {One guide} other {# guides}}, depending on what you want to do on {site}:",
     "guide": "<link>{title}</link>: {summary}",
     "start": "Organising your first event? Follow <link>{title}</link>.",
-    "discover": "New to {site}? The <features>Features</features> page shows what it does, organised by what you need to do. To see each step on screen, the <videos>video tutorials (in French)</videos> show it in a few minutes, with a transcript. Looking for a particular feature? The <all>full list of features (in French)</all> lists every feature. Recent changes are in <news>What's new (in French)</news>, version by version."
+    "discover": "New to {site}? The <features>Features</features> page shows what it does, organised by what you need to do. To see each step on screen, the <videos>video tutorials</videos> show it in a few minutes, with a transcript. Looking for a particular feature? The <all>full list of features (in French)</all> lists every feature. Recent changes are in <news>What's new (in French)</news>, version by version."
   },
   "page": {
     "breadcrumb": "Breadcrumb",

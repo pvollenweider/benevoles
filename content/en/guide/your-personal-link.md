@@ -4,6 +4,8 @@ summary: The link you get by email opens your sign-ups: keep it to yourself, get
 
 # Your personal link
 
+<!-- video: VOLUNTEER_ORG_REGISTRATIONS -->
+
 The confirmation email and the reminders have a **My sign-ups** button that opens your **personal link to all your sign-ups with the association**. It opens [your “My sign-ups” page](my-sign-ups.md), where you find your shifts from all the association's events and can cancel them until the shift starts, or until the deadline the organisers set (see [How late you can cancel](my-sign-ups.md#how-late-you-can-cancel)). **Don't share it.** Personal links you already have for a single event keep working. Each time something is cancelled with one of these links, you get an email to confirm it (several in a row, in a single email). If you get one for something you didn't do, reply to that email to let the organisers know.
 
 On your **My sign-ups** page, the **Your personal link** card reminds you of the date of the last email that had it. **Email me this link** sends it to your inbox again (three times an hour at most). If the organisers gave a contact address, a **Contact** link followed by the association's name opens your email app with the subject already filled in.

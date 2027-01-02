@@ -4,6 +4,8 @@ summary: Adapt the agreement volunteers accept before they sign up, or choose no
 
 # Volunteer agreement
 
+<!-- video: ORG_TIMEZONE_CHARTER -->
+
 **Settings**, then the **Volunteer agreement** section (owners only)
 
 The agreement is the text volunteers read and accept before they finish signing up. An **Activity** event doesn't ask for one (see [Run classes or workshops](run-classes-or-workshops.md)). There are three possibilities.

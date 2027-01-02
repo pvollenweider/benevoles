@@ -5,6 +5,8 @@ meta_title: Create an event in three steps
 
 # Create an event
 
+<!-- video: EVENT_CREATE_PUBLISH_OVERVIEW -->
+
 **Events**, then **New event** to create an event, and an event's **Settings** tab to come back to it: it's the same form, described below (see also [Edit an event](#edit-an-event)).
 
 You create an event in three steps, shown at the top of the page: **1. Information**, **2. Roles and shifts**, **3. Check and publish**. After step 1, you get to the shifts with a **Continue** button, the only main button of that step (the **Publish** button in the header doesn't appear there); step 3 sums up what's ready and what's missing, and offers the volunteer preview, then **Publish** or **Stay a draft for now** (see [Publish an event](publish-an-event.md)). You can publish without the optional points, but not without a shift: this rule applies everywhere (**Publish** button on the event's pages, edit form), not just in the assistant, and an event is always created as a draft. Conversely, if the last shift of a published event is cancelled (or its last role deleted), the event goes back to being a draft, with an entry in the log. **Leave the assistant** takes you back to the event's overview at any time: nothing is lost, as each step is an ordinary page of the organisers' area.
@@ -54,6 +56,8 @@ The edit form also has the **Automatic reminders** box (ticked by default): if y
 A new event starts with the organisation's default setting, which is usually on. For an event where it's off, you can tick the **Show volunteers who is signed up** box at any time, even when volunteers are already signed up. A sentence below the box sums it up: “Confirmed volunteers and invited members see the first name and initial of those who agree to it.” While it's ticked, including when you create a new event, a reminder is added: “Tell your volunteers, including the people already signed up: their confirmed place is counted even if their name stays hidden.” Turning the setting on doesn't count as the volunteers' consent, and refusing or withdrawing consent has no effect on their sign-up. The checking page before publication says so too (see [Publish an event](publish-an-event.md)).
 
 ![“Show volunteers who is signed up” box ticked in the event's settings, with its sentence, the “Tell your volunteers…” reminder and the “Learn more” link](/doc-img/admin-roster-setting.png)
+
+Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 For the people already signed up:
 

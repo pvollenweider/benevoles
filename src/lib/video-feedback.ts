@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Audience } from "@/lib/video-catalog"
+import { viewTexts } from "@/i18n/spoken-texts"
 import { compareCodeUnits } from "./sort-order"
+import english from "../../messages/en/site/video-feedback.json"
+import englishVolunteer from "../../messages/en/site/video-feedback-volunteer.json"
+import french from "../../messages/fr/site/video-feedback.json"
+import frenchVolunteer from "../../messages/fr/site/video-feedback-volunteer.json"
 
 /**
  * « Cette vidéo vous a-t-elle été utile ? » (#646): pure helpers shared by the detail page's
@@ -98,39 +103,17 @@ export const FEEDBACK_RATE_LIMIT = { limit: 60, windowMs: 60 * 60 * 1000 }
 
 // --- wording ---------------------------------------------------------------------------------
 
-export type FeedbackWording = {
-  question: string
-  thanks: string
-  alreadyAnswered: string
-  error: string
-  stale: string
-  tooMany: string
-}
+const everyone = viewTexts("videoFeedback", { fr: french, en: english })
+const volunteer = viewTexts("videoFeedbackVolunteer", { fr: frenchVolunteer, en: englishVolunteer })
 
 /**
  * « tu » for a volunteer-only video, « vous » otherwise (organizer, super-admin or mixed
  * audiences), as in the rest of the product (PRODUCT.md, « Brand Personality »).
  */
-export function feedbackWording(audience: readonly Audience[]): FeedbackWording {
-  const tu = audience.length > 0 && audience.every((a) => a === "benevole")
-  return tu
-    ? {
-        question: "Cette vidéo t'a-t-elle été utile ?",
-        thanks: "Merci pour ta réponse.",
-        alreadyAnswered: "Tu as déjà répondu pour cette vidéo. Merci.",
-        error: "Ta réponse n'a pas pu être enregistrée. Réessaie dans un moment.",
-        stale: "Cette vidéo a été mise à jour. Recharge la page pour répondre.",
-        tooMany: "Trop de réponses envoyées depuis cette connexion. Réessaie plus tard.",
-      }
-    : {
-        question: "Cette vidéo vous a-t-elle été utile ?",
-        thanks: "Merci pour votre réponse.",
-        alreadyAnswered: "Vous avez déjà répondu pour cette vidéo. Merci.",
-        error: "Votre réponse n'a pas pu être enregistrée. Réessayez dans un moment.",
-        stale: "Cette vidéo a été mise à jour. Rechargez la page pour répondre.",
-        tooMany: "Trop de réponses envoyées depuis cette connexion. Réessayez plus tard.",
-      }
+export function feedbackWording(audience: readonly Audience[]): (sentence: keyof typeof frenchVolunteer) => string {
+  return audience.length > 0 && audience.every((a) => a === "benevole") ? volunteer : everyone
 }
+export const feedbackAnswer = (useful: boolean): string => everyone(useful ? "yes" : "no")
 
 // --- super-admin aggregation -----------------------------------------------------------------
 

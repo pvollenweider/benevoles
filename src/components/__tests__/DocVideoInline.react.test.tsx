@@ -49,13 +49,18 @@ describe("DocVideoInline", () => {
     expect(html).not.toContain("<video")
   })
 
-  it("is a link to the video's page on an English page, its French title marked as such", () => {
+  it("plays in place on an English page too, with English subtitles shown and a word about the language", () => {
     pageLanguageIs("en")
-    render(<DocVideoInline player={player} />)
-    const link = screen.getByRole("link", { name: "Watch the video, in French: Bien démarrer (3 min)" })
-    expect([link.getAttribute("href"), link.getAttribute("hreflang")]).toEqual(["/videos/ORG_FIRST_STEPS#doc", "fr"])
-    expect(screen.getByText("Bien démarrer")).toHaveAttribute("lang", "fr")
-    expect(screen.queryByRole("button")).toBeNull()
+    const english = { ...player, title: "Getting started", label: "Watch the video: Getting started (3 min)", media: { ...player.media, captions: "/en/videos/ORG_FIRST_STEPS/captions.vtt", frenchCaptions: "https://medias.benevol.app/x/x.vtt" } }
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue()
+    render(<DocVideoInline player={english} />)
+    fireEvent.click(screen.getByRole("button", { name: english.label }))
+    const note = screen.getByText("The video is in French, voice and screen. The English subtitles use the English names of the buttons.")
+    expect(screen.getByLabelText("Getting started")).toHaveAttribute("aria-describedby", note.id)
+    const tracks = [...document.querySelectorAll("track")].map((t) => [t.kind, t.srclang, t.label, t.getAttribute("src"), t.default])
+    expect(tracks).toEqual([["subtitles", "en", "English", "/en/videos/ORG_FIRST_STEPS/captions.vtt", true], ["captions", "fr", "Français", "https://medias.benevol.app/x/x.vtt", false]])
+    expect(screen.getByText("Was this video useful?")).toBeVisible()
+    expect(screen.getByRole("link", { name: "Open in the library: Getting started" })).toBeVisible()
   })
 
   it("hands the focus from the server link to the button when the link had it at hydration", async () => {

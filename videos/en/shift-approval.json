@@ -1,0 +1,64 @@
+{
+  "revision": 3,
+  "title": "Manage a role that needs approval",
+  "description": "Set up a sensitive role, look at a request and show the volunteer the result.",
+  "feature": "Shifts that need approval",
+  "viewer": {
+    "summary": "In this video, you turn on approval for a sensitive role.",
+    "steps": [
+      "In the shift, check “Needs approval” and add what you're looking for to the instructions.",
+      "Let the volunteer send their request: their “My sign-ups” page says “Request sent”, followed by “waiting for an answer”.",
+      "Open the “Requests to deal with” filter to see the person's name, contact details and answers.",
+      "Accept or refuse the request, with a message if you like."
+    ],
+    "remember": [
+      "A request already takes a place while you look at it.",
+      "Refusing a request frees the place and tells the person.",
+      "Until you decide, the volunteer can withdraw their request themselves."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1156,
+      "endMs": 17075,
+      "text": "For a sensitive role, like driving a shuttle, running a till or checking who comes in, signing up straight away isn't always right. With approval, you receive a request, the place is held, and you decide once you have what you need to know."
+    },
+    {
+      "id": "setup",
+      "startMs": 17530,
+      "endMs": 32612,
+      "text": "In the shift, check that “Needs approval” is on. Add what you're looking for, too: here, at least twenty-one years old, and a car driving licence for three years. The number of places is real: a request already takes one while the organisation looks at it."
+    },
+    {
+      "id": "request",
+      "startMs": 33067,
+      "endMs": 47284,
+      "text": "For the volunteer, the shift clearly says that it needs approval, even before they sign up. Once they've sent the form, their “My sign-ups” page says “Request sent, waiting for an answer”. It isn't presented as a firm place."
+    },
+    {
+      "id": "admin",
+      "startMs": 49450,
+      "endMs": 62688,
+      "text": "In Sign-ups, the “Requests to deal with” filter shows just the requests. You see the name, the contact details, the answers to the form, the availability and any workload warnings before you decide."
+    },
+    {
+      "id": "decision",
+      "startMs": 63142,
+      "endMs": 78416,
+      "text": "“Accept” confirms the shift and sends an email. “Refuse” frees the place and tells the person too. You can add a message, without giving away any internal notes. Now that we've seen that, let's accept Lucas's request."
+    },
+    {
+      "id": "volunteer",
+      "startMs": 78872,
+      "endMs": 91787,
+      "text": "On his “My sign-ups” page, Lucas now sees the shift as confirmed, with the practical information and his calendar link. Until the decision, he could withdraw his request himself. After a refusal, the shift disappears from his sign-ups."
+    },
+    {
+      "id": "result",
+      "startMs": 92243,
+      "endMs": 105518,
+      "text": "So approval avoids putting the wrong person in a role, and nobody is left in the dark. What you're looking for is clear from the start, the place is held while you decide, your decision is recorded, and the person gets a clear answer."
+    }
+  ]
+}

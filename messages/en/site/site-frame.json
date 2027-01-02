@@ -48,7 +48,18 @@
     "fullListLead": "Looking for a particular feature?",
     "fullList": "The full list of features, one per line"
   },
-  "video": "Watch the video, in French: <name>{title}</name> ({duration})",
+  "freshness": {
+    "new": "New",
+    "updated": "Updated",
+    "guide": {
+      "new": "Guide added on <time>{date}</time>.",
+      "updated": "Guide updated on <time>{date}</time>."
+    },
+    "video": {
+      "new": "Video added on <time>{date}</time>.",
+      "updated": "Video updated on <time>{date}</time>."
+    }
+  },
   "frenchOnly": " (in French)",
   "data": {
     "home": "Home",

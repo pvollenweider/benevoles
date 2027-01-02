@@ -1,0 +1,58 @@
+{
+  "revision": 4,
+  "title": "Milestones to keep your preparation on track",
+  "description": "Turn the event's important steps into simple deadlines that everyone can see, and open again if need be.",
+  "feature": "Preparation milestones",
+  "viewer": {
+    "summary": "In this video, you use milestones to keep your event's important deadlines in sight.",
+    "steps": [
+      "Add a milestone with a due date and something you can check, for example “Close sign-ups”.",
+      "Look at the list, sorted by date: a missed deadline is pointed out, a finished step is still there but crossed out.",
+      "Tick a step when it's done, and untick it if things change.",
+      "Follow overdue milestones from your association's Dashboard."
+    ],
+    "remember": [
+      "Milestones don't replace a project management tool.",
+      "Keep the list short: a few reliable milestones are better than a long list nobody reads.",
+      "Unticking a milestone doesn't lose anything."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1212,
+      "endMs": 12467,
+      "text": "Milestones keep the few deadlines that move your event forward in sight. They don't replace a project management tool: they give the team a shared reminder, right next to the sign-ups and the schedule."
+    },
+    {
+      "id": "create",
+      "startMs": 12925,
+      "endMs": 28775,
+      "text": "Let's add “Close sign-ups” with a due date. A good milestone describes something you can check: approve the safety plan, send the instructions, print the badges or thank the volunteers. Avoid vague ones, like “think about communication”."
+    },
+    {
+      "id": "states",
+      "startMs": 29233,
+      "endMs": 41818,
+      "text": "The list is sorted by date. A deadline that's gone by without being finished is marked as overdue; a finished step is crossed out but still there. So you see at a glance what's late, what's coming and what's already done."
+    },
+    {
+      "id": "toggle",
+      "startMs": 42275,
+      "endMs": 53853,
+      "text": "When a step is done, tick it. Its title is crossed out. If things change, untick it to put it back on the list: the date and the title are kept, and the whole team sees the same thing next time they look."
+    },
+    {
+      "id": "dashboard",
+      "startMs": 54307,
+      "endMs": 70445,
+      "text": "Let's open the association's Dashboard. Overdue milestones appear among what comes first, with a link to their event. Upcoming ones stay on their event's page: they don't close sign-ups automatically. If someone looks after a milestone, they get a reminder before the due date."
+    },
+    {
+      "id": "result",
+      "startMs": 70899,
+      "endMs": 83493,
+      "text": "Keep this list short and useful. A few dated milestones you can trust work better than a long list nobody reads. The aim is simple: everyone knows what the next important step is."
+    }
+  ]
+}

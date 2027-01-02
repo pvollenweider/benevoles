@@ -4,6 +4,8 @@ summary: Find your sign-ups by opening the sign-up page again, add more shifts, 
 
 # Come back to the sign-up page
 
+<!-- video: VOLUNTEER_SESSION_AVAILABILITY -->
+
 The sign-up page recognises you in any browser where you've opened your [personal link](your-personal-link.md) at least once (the one in your confirmation email), or where you signed up from the organisers' invitation. If you signed up through the event's public link, it doesn't know you yet: open your personal link in that browser first.
 
 Once it recognises you, your name is at the top right and the page takes your sign-ups into account, until you clear the site's data. To sign up for more shifts, choose them just like the first time. You can't pick a shift you already have.

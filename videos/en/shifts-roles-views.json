@@ -1,0 +1,59 @@
+{
+  "revision": 4,
+  "title": "Understand roles, shifts and the schedule's views",
+  "description": "Read how the schedule is built, switch between the Timeline and the List, and organise the roles.",
+  "feature": "Roles and views of the schedule",
+  "viewer": {
+    "summary": "In this video, you discover roles, shifts and the schedule's two views.",
+    "steps": [
+      "Tell a role (a job to do) from a shift (a precise time for that role).",
+      "Use the Timeline to see who works when, with the overlaps and the gaps.",
+      "Use the List to read the labels, the places and the statuses.",
+      "Open “Manage roles” to change their order with “Move up” and “Move down”.",
+      "Choose a colour for each role from the palette."
+    ],
+    "remember": [
+      "The same role can have several shifts, on one or more days.",
+      "Colour helps you find your way, but the role's name is what matters most.",
+      "Short names and a logical order keep the schedule clear over several days."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1166,
+      "endMs": 15418,
+      "text": "A role describes a job to do, for example the Welcome desk or the Refreshment stand. A shift is a precise time for that role, with a date, times and a number of places. So the same role can have several shifts, on one or more days."
+    },
+    {
+      "id": "timeline",
+      "startMs": 15873,
+      "endMs": 30440,
+      "text": "The Timeline first answers a visual question: which jobs need doing, and when? The bars show the shifts' times. Their length helps you spot overlaps, gaps and busy periods. A colour can help you recognise a role."
+    },
+    {
+      "id": "list",
+      "startMs": 30896,
+      "endMs": 42497,
+      "text": "The List shows the same data in a more compact way. It's handy for reading the labels, the places and the statuses, or for going quickly through lots of shifts without following the time axis."
+    },
+    {
+      "id": "roles",
+      "startMs": 42951,
+      "endMs": 58086,
+      "text": "In “Manage roles”, the order you choose becomes the schedule's order. The “Move up” and “Move down” arrows are a clear alternative to dragging, and keep the focus on the role you moved. This is also where you rename a role and open its rules."
+    },
+    {
+      "id": "colors",
+      "startMs": 58540,
+      "endMs": 71705,
+      "text": "Colour helps you recognise a role at a glance. Choose it from the palette: it's the same in every view, and easy for volunteers to read. It helps you find your way, but the role's name always matters most."
+    },
+    {
+      "id": "result",
+      "startMs": 72961,
+      "endMs": 86240,
+      "text": "Use the Timeline to build and balance the day, then the List to check the details. With short names, a logical order and colours that don't change, the schedule stays clear even over several days."
+    }
+  ]
+}

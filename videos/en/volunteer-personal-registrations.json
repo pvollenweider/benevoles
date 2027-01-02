@@ -1,0 +1,80 @@
+{
+  "revision": 4,
+  "title": "Find and manage your sign-ups",
+  "description": "Find your sign-ups with an organisation, read an event's information, and manage your places, waiting lists, offers and requests.",
+  "feature": "The volunteer's “My sign-ups” page",
+  "viewer": {
+    "summary": "In this video, you find your sign-ups from your personal link, and learn how to give up a place, a waiting list, an offer or a request.",
+    "steps": [
+      "Open the personal link you got by email, then choose “See the event” to read its information.",
+      "Read each card: times, meeting point, instructions, map and contact on site.",
+      "Check what each card says: confirmed place, waiting list, place offered or request to approve.",
+      "To cancel a place, click “Cancel”, then confirm.",
+      "Leave a waiting list, turn down a place or withdraw a request with the button on its card.",
+      "Go back to the event's page to choose another shift if your plans change.",
+      "On the organisation's page, renew your link if someone else has it. The new one comes by email."
+    ],
+    "remember": [
+      "Your personal link is just for you: it gives access to your sign-ups.",
+      "An offered place is only yours after “Take the place”, before the time shown.",
+      "If you cancel close to the start, tell the contact on site too.",
+      "Removing a sign-up doesn't delete your member record with the association."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 72,
+      "endMs": 23202,
+      "text": "The personal link you got by email opens all your upcoming sign-ups with the same organisation, with no account to create. For the details of one event, choose “See the event”. Camille has a confirmed place, a sign-up on a waiting list, an offered place and a request waiting for approval. Let's read the useful bits, then see how to give up each one."
+    },
+    {
+      "id": "practical",
+      "startMs": 23658,
+      "endMs": 43833,
+      "text": "First, the Welcome desk, which is confirmed. The card gives the day and the times. The meeting point and instructions tell you where to go and how to get ready. The map link helps you find the place. The contact person and their number are only for people who've signed up: keep them handy to warn the team or get help on the day."
+    },
+    {
+      "id": "states",
+      "startMs": 44287,
+      "endMs": 67482,
+      "text": "The other cards don't all mean the same thing. “Waiting list” gives your position, but you don't have a place. An offered place shows a deadline and a link to take it: until you've accepted, it isn't yours. A request that needs approval is waiting for the organisation, who'll let you know by email. Always read what the card says before you plan your day."
+    },
+    {
+      "id": "cancel",
+      "startMs": 67965,
+      "endMs": 88395,
+      "text": "For the Welcome desk, “Cancel” opens a confirmation. You can still choose “No, keep it”, and nothing changes. Let's do it again and confirm this time. The card disappears from “My sign-ups”. If something comes up close to the start, tell the contact on site too: it helps the team find someone else."
+    },
+    {
+      "id": "waiting",
+      "startMs": 88847,
+      "endMs": 105757,
+      "text": "Not free any more for the Refreshment stand, where you're on the waiting list? Choose “Leave the waiting list”. The confirmation explains that you won't hear about it if a place comes up. Only confirm if that's what you want. The card disappears. You're out of this queue, but your other sign-ups are still there."
+    },
+    {
+      "id": "offer",
+      "startMs": 106210,
+      "endMs": 125847,
+      "text": "For an offered place, the button is “Turn down the place”. Read what happens: the place goes to the next person, and you leave the waiting list. Once you confirm, the offer is gone. If you did want to come, you'd use “Take the place” instead, and accept before the time shown."
+    },
+    {
+      "id": "request",
+      "startMs": 126302,
+      "endMs": 145450,
+      "text": "That leaves the request for Sunday's Shuttle. “Withdraw my request” opens its confirmation: the place held for you is freed. Confirm, and your request is withdrawn without waiting for the organiser's answer. That was Camille's last one. The page now says that all her sign-ups have been cancelled."
+    },
+    {
+      "id": "return",
+      "startMs": 145922,
+      "endMs": 165468,
+      "text": "The “Sign up for other shifts” link takes you back to the sign-up page. Look at the free places and choose another shift if your plans have changed. Removing a sign-up doesn't delete your member record with the association. Got a question about your data, or trouble with your link? Contact the organisation."
+    },
+    {
+      "id": "renew",
+      "startMs": 165924,
+      "endMs": 184633,
+      "text": "Back to the page with all your sign-ups. Your personal link keeps working for this organisation's next events. Think someone else might have it? Choose “Renew my link”. An email brings you the new one. The old one stops working, and if your calendar was subscribed, open the new link to subscribe again."
+    }
+  ]
+}

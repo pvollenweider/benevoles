@@ -1,0 +1,84 @@
+{
+  "revision": 4,
+  "title": "Get a new organisation off to a good start",
+  "description": "Follow the setup checklist, configure your organisation and check the whole path with a test sign-up.",
+  "feature": "An organisation's first steps",
+  "viewer": {
+    "summary": "In this video, you follow the “First steps” list to set up your organisation, right up to a first sign-up you've tested.",
+    "steps": [
+      "Give your public page a welcoming title, and read the whole volunteer agreement.",
+      "Check your organisation's time zone.",
+      "Create your first event from a blank page: title, place and dates.",
+      "Add a shift with a role, times and a number of places.",
+      "Publish the event from the checking page.",
+      "Do a test sign-up, putting yourself in a volunteer's shoes."
+    ],
+    "remember": [
+      "The checklist doesn't do anything for you: it just points to the next useful thing to do.",
+      "The ticks are worked out automatically from your data.",
+      "An owner can hide the list at any time, even if some steps aren't finished."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1158,
+      "endMs": 14329,
+      "text": "When an association discovers benevol.app, the “First steps” list gives it a simple order to follow. It doesn't do anything for you: it shows what's ready, the next useful thing to do, and what to check before you invite real volunteers."
+    },
+    {
+      "id": "checklist",
+      "startMs": 14784,
+      "endMs": 32515,
+      "text": "The four required steps are to create the event, set its shifts, publish it, then do a test sign-up. The public title, the volunteer agreement and the time zone are optional, because there are default values. The ticks are worked out from your data: you don't have to fill them in."
+    },
+    {
+      "id": "identity",
+      "startMs": 34202,
+      "endMs": 56598,
+      "text": "Let's start with what volunteers will see. In the settings, give the public page a welcoming title, then read the whole volunteer agreement. This text explains what people commit to, and they'll have to accept it in the form. Let's keep all its clauses: in this demo, we don't swap the agreement for a shorter sentence. We save the full text, which you can read again before you make it your own."
+    },
+    {
+      "id": "timezone",
+      "startMs": 57053,
+      "endMs": 71851,
+      "text": "Next, check the time zone. It's used for the reminders, the time limit on waiting-list offers, the log and the documents. Here, the association works in Europe/Zurich. Changing it adapts when messages go out, without moving the times shown on the shifts."
+    },
+    {
+      "id": "event",
+      "startMs": 73492,
+      "endMs": 92500,
+      "text": "Back to “First steps”: the optional settings are now ticked. Let's create a park party from a blank page. Enter a clear title, the place, then the start and end dates. When you confirm, the event is created as a draft: the information is saved, but nobody can see the page publicly yet."
+    },
+    {
+      "id": "shift",
+      "startMs": 92955,
+      "endMs": 110639,
+      "text": "The next step makes the schedule real. Add a shift, choose the Welcome desk role, then enter 09:00, 12:00 and three places. Once you confirm, the shift appears in the schedule, grouped under its role. You can still edit it or cancel it before you publish."
+    },
+    {
+      "id": "publish",
+      "startMs": 111091,
+      "endMs": 127136,
+      "text": "The checking page reminds you what's required and what could still be better. You can't publish an event without a shift. Here, we have what we need, so let's publish. The sign-up page opens up, but no group email goes out automatically."
+    },
+    {
+      "id": "test",
+      "startMs": 128756,
+      "endMs": 150944,
+      "text": "Last step: see it like a volunteer. Select the Welcome desk, fill in some made-up details, accept the volunteer agreement and confirm. This real sign-up checks the form, the success message and the email with the personal link, all at once. For a real event, you'd then cancel this test sign-up to free the place."
+    },
+    {
+      "id": "help",
+      "startMs": 152607,
+      "endMs": 178542,
+      "text": "Need help? “Help” opens the organisers' guide in a new tab. Let's find “First steps”. When there's a video, you can open the player right in the documentation, and your click starts it. The player's controls let you pause and turn on the subtitles. The transcript is just below. You can also open the video library, or fold the player away and carry on reading."
+    },
+    {
+      "id": "result",
+      "startMs": 180205,
+      "endMs": 200278,
+      "text": "Back in the organisers' area, the required steps are done and the checklist disappears. The association now has a public identity, the right time zone, a published event and a path tested from start to finish. If you'd rather lose the list earlier, an owner can hide it for the whole team, without doing the missing steps."
+    }
+  ]
+}

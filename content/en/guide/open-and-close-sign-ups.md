@@ -4,6 +4,8 @@ summary: Open or close the sign-ups of a published event, by hand or on a date y
 
 # Open and close sign-ups
 
+<!-- video: EVENT_VISIBILITY_REGISTRATION_WINDOW -->
+
 Publishing makes the schedule visible. Sign-ups are set separately, in the **Sign-ups** section of the edit form:
 
 - **Sign-ups open**: untick it to close sign-ups while people can still look at the schedule. The sign-up page says that sign-ups are closed for the moment, and nobody can choose a shift any more.

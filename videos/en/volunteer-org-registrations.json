@@ -1,0 +1,59 @@
+{
+  "revision": 1,
+  "title": "Find all my sign-ups",
+  "description": "Get your personal link by email and manage your shifts with an organisation.",
+  "feature": "The organisation's “My sign-ups” page",
+  "viewer": {
+    "summary": "Get your personal link back, and find all your shifts with the same organisation.",
+    "steps": [
+      "On the sign-up page, open “I lost my personal link”.",
+      "Type the address you signed up with, and ask for your link by email.",
+      "Open “See my sign-ups” from the email.",
+      "Check the shifts of each event. To cancel one, read the time limit and confirm.",
+      "In “My calendar”, copy the address to subscribe to your confirmed shifts.",
+      "If someone else has your link, renew it and open the new email."
+    ],
+    "remember": [
+      "Keep your personal link to yourself.",
+      "Renewing your link turns off the old one, and its calendar subscription address."
+    ]
+  },
+  "segments": [
+    {
+      "id": "recover",
+      "startMs": 82,
+      "endMs": 18420,
+      "text": "Lost your personal link? Go to the sign-up page of any of the events and scroll down below the schedule. Open “I lost my personal link”. Type the email address you signed up with. Choose “Email me my link”. The page confirms that it's got your request."
+    },
+    {
+      "id": "email",
+      "startMs": 18877,
+      "endMs": 33653,
+      "text": "You get a single email. Below the “See my sign-ups” button, it says that your link opens all your sign-ups with this association. Keep this link to yourself. Open the page with the “See my sign-ups” button."
+    },
+    {
+      "id": "events",
+      "startMs": 34109,
+      "endMs": 45308,
+      "text": "In “My sign-ups”, you see your next confirmed shift, then everything coming up. Here, the Welcome desk at the park party and the Refreshment stand at the neighbours' market are on the same page."
+    },
+    {
+      "id": "cancel",
+      "startMs": 45766,
+      "endMs": 59811,
+      "text": "Something's come up? Use “Cancel” on the shift concerned. The time limit depends on the event. Check the name of the shift, then confirm. Your sign-up for the other event is still there."
+    },
+    {
+      "id": "calendar",
+      "startMs": 60268,
+      "endMs": 74135,
+      "text": "With the “My calendar” card, you subscribe just once to all your confirmed shifts with the association. For an online calendar, open the section for it. Copy the subscription address and paste it into your calendar."
+    },
+    {
+      "id": "renew",
+      "startMs": 74590,
+      "endMs": 90325,
+      "text": "Think someone else might have your personal link? Choose “Renew my link”. The confirmation says that the old link doesn't work any more. Open the new email, and keep the new link to yourself. If your calendar was subscribed, subscribe again from this link."
+    }
+  ]
+}

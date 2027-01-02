@@ -1,0 +1,65 @@
+{
+  "revision": 4,
+  "title": "Manage visibility and when sign-ups open",
+  "description": "Tell apart draft, published, unlisted event, scheduled sign-ups and archived.",
+  "feature": "Visibility and sign-up dates",
+  "viewer": {
+    "summary": "In this video, you set your event's visibility and the dates when sign-ups are open, separately.",
+    "steps": [
+      "Choose the event's status: draft, published or archived.",
+      "Untick “Show this event on the organisation's public page” for a published event that you only share by link.",
+      "Schedule when sign-ups open and close, in your organisation's time zone.",
+      "Check that the page gives the date as long as sign-ups aren't open.",
+      "Close sign-ups to take a break, or archive the event once it's over."
+    ],
+    "remember": [
+      "Anyone with the link can still open an unlisted event: it isn't protected by a password.",
+      "An event can only be published if it has at least one active shift.",
+      "Archiving keeps the history and the reports in the organisers' area."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1219,
+      "endMs": 17117,
+      "text": "Whether people can see the event and whether they can sign up are two different settings. Keeping them apart lets you show an information page before sign-ups open, share an event only with the people concerned, then tidy it away once it's over."
+    },
+    {
+      "id": "statuses",
+      "startMs": 17572,
+      "endMs": 34726,
+      "text": "“Draft” means the public can't see it. “Published” opens the page. “Archived” keeps the data and the reports in the organisers' area, but the event's life is over. An event can only be published if it has at least one active shift."
+    },
+    {
+      "id": "unlisted",
+      "startMs": 36891,
+      "endMs": 54972,
+      "text": "“Show this event on the organisation's public page” works separately. Untick it on a published event, and the event leaves that page and search engines, while its direct link and QR code keep working. So it isn't password protection: anyone with the link can open it."
+    },
+    {
+      "id": "window",
+      "startMs": 57136,
+      "endMs": 74130,
+      "text": "Sign-ups can be closed straight away, or scheduled. Let's enter when they open and when they close, in the organisation's time zone. The page stays visible throughout, but the form only accepts choices when “Sign-ups open” is ticked and the dates allow it."
+    },
+    {
+      "id": "public-result",
+      "startMs": 74728,
+      "endMs": 89873,
+      "text": "For volunteers, the page clearly says that sign-ups aren't open yet, and gives the date. They can still read about the event. Once sign-ups open, the same link shows the schedule by itself, and you don't have to publish again."
+    },
+    {
+      "id": "archive",
+      "startMs": 90329,
+      "endMs": 104338,
+      "text": "After the event, “Archived” takes the page out of the way, and keeps the history, the sign-ups and the exports in the organisers' area. To take a break, just close sign-ups; archiving means that the event is over."
+    },
+    {
+      "id": "result",
+      "startMs": 104790,
+      "endMs": 124519,
+      "text": "So choose each state for what you want: draft while you prepare, published and listed to reach lots of people, published and unlisted to share by link, scheduled dates to control the timing, then archived to keep it without getting in the way."
+    }
+  ]
+}

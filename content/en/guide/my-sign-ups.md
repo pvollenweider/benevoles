@@ -5,6 +5,8 @@ meta_title: My sign-ups, the page with all your shifts
 
 # My sign-ups
 
+<!-- video: VOLUNTEER_PERSONAL_REGISTRATIONS -->
+
 Your **My sign-ups** page opens with your **personal link**, which you get by email (see [Your personal link](your-personal-link.md)). There are two pages, each with its own address:
 
 - **all your sign-ups with the association**: the page the confirmation email and the reminders open, `https://[association].benevol.app/mes-inscriptions/[token]`;
@@ -38,6 +40,8 @@ A shift on the waiting list or waiting for approval isn't there until it's confi
 Your shifts are then listed under **All my shifts**; the card above links to its own. Each one shows its **practical details**: meeting place (and **See on the map**), instructions, and the contact person with their phone number (for the shift in **Before your shift**, they're in that card). If the organisers linked a page to your role, a link to read before your shift appears below the details of each shift of that role, one link per page. It only appears for a confirmed place, not for the waiting list or a request waiting for approval.
 
 ## Come every week
+
+Video: [taking the same shift every month](/en/videos/VOLUNTEER_REGULAR_SIGNUP).
 
 You can choose this on the sign-up form (see [Sign up](sign-up.md)), or later, here. If you ticked it on the form and the email asking you to confirm brought you here, the box is already open below your date and reminds you why: all that's left is to confirm.
 
@@ -76,6 +80,8 @@ To choose more shifts with people you know, **See who is signed up for the other
 
 ![“Who is signed up” card on Léa's “My sign-ups” page: her confirmed shifts, each with its date and times, the volunteers who chose to show their name, such as “Aline M.”, the number of others, the link to the other shifts, then the “Visibility” choice between “Léa F.” and “Anonymous volunteer”, and the “Save” button](/doc-img/public-roster-card.png)
 
+Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
+
 Your name is only there if you chose it. If your place is confirmed, you count in the numbers of your shifts, even if you're anonymous: just a number, which says neither who you are nor why your name isn't shown. Below the list, **Visibility** shows your current choice. Choose how others see you on the schedule, then click **Save**:
 - **your first name and last initial**, for example “Léa F.”: the event's confirmed volunteers and the members the organisers invited see them on your confirmed shifts, even if they don't share a shift with you, until the end of the event. It helps them choose their shifts and know who they'll be with;
 - **Anonymous volunteer**: your name disappears for them straight away.
@@ -103,6 +109,8 @@ In a role where one team takes over from another, you can leave a practical note
 - **Delete**: **Delete**, below your note, removes it for everyone.
 
 Everyone with a confirmed place in the same role, even for a later date, and the organisers can read your note. It's signed with your first name. If you're under 18 and the organisers know your date of birth, other volunteers don't see your first name, but the organisers see your name. Your note is deleted after 90 days, and nobody gets an email about it: people read it when they open the page.
+
+Video: [leaving a note for the next team](/en/videos/TEAM_NOTES).
 
 ## Step in for the team
 
@@ -145,6 +153,8 @@ When you cancel your last shift, the page says “All your sign-ups have been ca
 
 ## Add an absence
 
+Video: [when you can't do your regular shift any more](/en/videos/VOLUNTEER_REGULAR_LEAVE).
+
 Going away for a few weeks (a trip, an operation, a new job)? On the page with **all your sign-ups with the association**, **Your absences** frees all your dates in that period in one go, instead of cancelling them one by one.
 
 1. Click **Add an absence**, then choose the first and last day (both included, one year at most). Nobody asks you why. The length is shown below the two dates; beyond two months, the page suggests you check the year. The **Add an absence** link in your list of shifts takes you straight to this section.
@@ -156,6 +166,8 @@ While you're away, the series you're signed up for don't add any dates; they sta
 **Change the dates** moves an absence; once it has started, only its end can change. **Delete the absence** removes one that hasn't started, **End the absence** stops one that has, from today. Either way, shifts already cancelled don't come back (someone may have taken your place): sign up again if you want them.
 
 ## Hand your series over to someone else
+
+Video: [when you can't do your regular shift any more](/en/videos/VOLUNTEER_REGULAR_LEAVE).
 
 Your series covers all the dates of a shift, you can't come any more, and someone could replace you? Instead of cancelling, hand the series over: the place is never up for grabs in between.
 

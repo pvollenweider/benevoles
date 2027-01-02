@@ -108,3 +108,21 @@ export const manifestSchema = z.object({
   viewer: viewerContentSchema,
 })
 export type VideoManifest = z.infer<typeof manifestSchema>
+
+// --- videos/en/*.json ------------------------------------------------------------------------
+
+/** A video for the English pages (#1981, src/lib/video-languages.ts). */
+export const englishVideoSchema = z.object({
+  /** The revision of the render these texts and times were checked against: a test compares it to the catalogue's. */
+  revision: z.number().int().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  feature: z.string().min(1),
+  viewer: viewerContentSchema,
+  /** The narration, same ids as the manifest, with the time of each part in the published video. */
+  segments: z.array(z.object({ id: z.string().min(1), startMs: z.number().int().min(0), endMs: z.number().int().positive(), text: z.string().min(1) })).min(1),
+})
+export type EnglishVideo = z.infer<typeof englishVideoSchema>
+
+/** videos/en/tags.json: each tag of the catalogue, in English. */
+export const englishTagsSchema = z.record(z.string(), z.string().min(1))

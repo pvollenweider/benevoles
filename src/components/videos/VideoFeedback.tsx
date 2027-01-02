@@ -8,7 +8,7 @@ import { announce } from "@/lib/announce"
 import { focusFirstAvailableNextFrame } from "@/lib/focus-return"
 import { useHydrated } from "@/lib/use-hydrated"
 import type { Audience } from "@/lib/video-catalog"
-import { feedbackContextSent, feedbackStorageKey, feedbackWording, type FeedbackContext } from "@/lib/video-feedback"
+import { feedbackAnswer, feedbackContextSent, feedbackStorageKey, feedbackWording, type FeedbackContext } from "@/lib/video-feedback"
 
 type State = "idle" | "sending" | "thanks"
 
@@ -62,7 +62,7 @@ export default function VideoFeedback({
   heading?: "h2" | "p"
 }) {
   const Heading = heading
-  const wording = feedbackWording(audience)
+  const say = feedbackWording(audience)
   const hydrated = useHydrated()
   const storageKey = feedbackStorageKey(videoId, revision)
   // Server snapshot `false`: the server HTML is the same for everyone, the stored answer is read
@@ -88,7 +88,7 @@ export default function VideoFeedback({
     if (!hydrated || state === "sending") return
     setState("sending")
     setError("")
-    let message = wording.error
+    let message = say("error")
     try {
       const res = await fetch("/api/public/video-feedback", {
         method: "POST",
@@ -101,8 +101,8 @@ export default function VideoFeedback({
         setState("thanks")
         return
       }
-      if (res.status === 409) message = wording.stale
-      else if (res.status === 429) message = wording.tooMany
+      if (res.status === 409) message = say("stale")
+      else if (res.status === 429) message = say("tooMany")
     } catch {
       // Network error: the generic message below.
     }
@@ -118,23 +118,23 @@ export default function VideoFeedback({
   return (
     <div role="group" aria-labelledby={headingId} aria-busy={state === "sending" || undefined} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 py-4">
       <div role="status" aria-live="polite" className="sr-only">{statusText}</div>
-      <Heading id={headingId} className="text-sm font-semibold text-gray-900 dark:text-gray-100">{wording.question}</Heading>
+      <Heading id={headingId} className="text-sm font-semibold text-gray-900 dark:text-gray-100">{say("question")}</Heading>
       {/* At least one row of buttons tall (#773): a returning reader's « déjà répondu », read from
           localStorage after hydration, and the thank-you replace the buttons without pulling up
           what follows on the page. */}
       <div className="mt-3 min-h-[2.375rem]">
         {state === "thanks" ? (
-          <p ref={thanksRef} tabIndex={-1} className="text-sm text-gray-700 dark:text-gray-300 focus:outline-none">{wording.thanks}</p>
+          <p ref={thanksRef} tabIndex={-1} className="text-sm text-gray-700 dark:text-gray-300 focus:outline-none">{say("thanks")}</p>
         ) : alreadyAnswered ? (
-          <p className="text-sm text-gray-700 dark:text-gray-300">{wording.alreadyAnswered}</p>
+          <p className="text-sm text-gray-700 dark:text-gray-300">{say("alreadyAnswered")}</p>
         ) : (
           <>
             <div className="flex flex-wrap gap-3">
               <button type="button" className={buttonClass} aria-disabled={busy || undefined} aria-describedby={error ? errorId : undefined} onClick={() => answer(true)}>
-                Oui
+                {feedbackAnswer(true)}
               </button>
               <button type="button" className={buttonClass} aria-disabled={busy || undefined} aria-describedby={error ? errorId : undefined} onClick={() => answer(false)}>
-                Non
+                {feedbackAnswer(false)}
               </button>
             </div>
             {error && <p id={errorId} className="mt-2 text-sm text-red-700 dark:text-red-400">{error}</p>}

@@ -775,6 +775,10 @@ les vidéos** (`/super-admin/video-feedback`) ; aucun score n'est montré au pub
 2. Déclarer cet identifiant, son manifeste, sa catégorie et ses tags dans `videos/catalog.json`.
 3. Écrire le script humain dans `videos/scripts/`.
 4. Ajouter son manifeste dans `videos/manifests/`, avec le même `id` que le catalogue.
+   Une vidéo publiée a aussi son texte anglais, `videos/en/<slug>.json` (titre, description, étapes,
+   points à retenir, texte et temps de chaque segment), et ses étiquettes dans `videos/en/tags.json`.
+   L'assemblage met les temps à jour ; relire le texte après toute nouvelle narration, puis y recopier
+   la `revision` du catalogue (`docs/textes-et-langues.md`).
 5. Ajouter un scénario de capture dans `videos/lib/record-*.ts` et le déclarer dans `videos/tools/record.ts`.
 6. Relire le transcript avec `--dry-run`.
 7. Générer la voix, enregistrer, assembler et visionner le résultat complet.

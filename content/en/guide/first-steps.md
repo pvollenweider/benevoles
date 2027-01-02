@@ -5,6 +5,8 @@ meta_title: First steps for a new organisation
 
 # First steps
 
+<!-- video: ORG_FIRST_STEPS -->
+
 Until your organisation is fully set up, a **First steps** list appears at the top of the event list and the dashboard. It shows what to do in which order, with a link to each step:
 
 1. personalise the public page and the volunteer agreement (optional, there are default versions): see [Customise your organisation](customise-your-organisation.md) and [Volunteer agreement](volunteer-agreement.md);

@@ -8,6 +8,8 @@ summary: From requesting a space to sharing the link, the eight steps to publish
 >
 > Élodie, cultural association
 
+<!-- video: EVENT_CREATE_PUBLISH_OVERVIEW -->
+
 The eight steps below take you, in order, from a brand-new organisation to a sign-up link you can share. Each one is a few lines long and points to the guide with the details.
 
 ## 1. Open your space

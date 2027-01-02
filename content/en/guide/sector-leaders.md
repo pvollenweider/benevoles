@@ -5,6 +5,8 @@ meta_title: Sector leaders and their personal link
 
 # Sector leaders
 
+<!-- video: SECTOR_LEADERS -->
+
 **Events**, then the event, then the **Settings** tab, and **Sector leaders** in its pages
 
 Put one or more volunteers in charge of a role (“Bar”, for example). Each of them gets a personal link, with no account to create, that shows a read-only list of the volunteers signed up for that role (name, email, phone). For shifts with a minimum number of people, the page also says “2/4 · minimum reached” or “1/4 · below the minimum (2)”, and lists the shifts below their minimum at the top, even those nobody has signed up for yet. A role [that only the organisation assigns](manage-roles.md) works the same way: its leader sees the people you've added to it, and nothing more than for any other role.

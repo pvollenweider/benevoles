@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata, MetadataRoute } from "next"
-import { videoMediaUrls, type Video, type VideoMediaUrls } from "@/lib/video-catalog"
+import { isFrench } from "@/i18n/current"
+import { ENGLISH_ROOT } from "@/i18n/site-paths"
+import { ogLocale } from "@/lib/seo-metadata"
+import { localHref } from "@/lib/site-texts"
+import { pageMediaUrls, type Video, type VideoMediaUrls } from "@/lib/video-catalog"
+import { siteVideos } from "@/lib/video-texts"
 import { META_TITLE_MAX } from "@/lib/meta-length"
 import { siteName } from "@/lib/site"
 import { compareCodeUnits } from "./sort-order"
@@ -17,15 +22,16 @@ import { trimEndChars } from "./trim-chars"
  * A video page is indexed when the video is published AND its render can be played here, the
  * player's own condition (`videoMediaUrls`, i.e. VIDEO_MEDIA_BASE_URL set): never a « Vidéo
  * bientôt disponible » page. Everything declared here is what the page shows: title, summary,
- * full transcript, duration, the video itself.
+ * full transcript, duration, the video itself, in the language of the page (#1981): the addresses,
+ * the texts and the subtitles are those of `/en/videos` on an English one.
  */
 
 export const VIDEO_SITE_NAME = siteName()
 export const VIDEO_LIBRARY_PATH = "/videos"
-export const VIDEO_LIBRARY_NAME = "Bibliothèque vidéo"
-export const VIDEO_LIBRARY_TITLE = `Tutoriels vidéo pour organiser vos bénévoles | ${VIDEO_SITE_NAME}`
+export const videoLibraryName = (): string => siteVideos("library.name")
+export const videoLibraryTitle = (): string => siteVideos("meta.title", { site: VIDEO_SITE_NAME })
 export const VIDEO_LIBRARY_OG_IMAGE_PATH = "/videos/og-image.png"
-export const VIDEO_LIBRARY_OG_IMAGE_ALT = `Tutoriels vidéo ${VIDEO_SITE_NAME}`
+const libraryImageAlt = (): string => siteVideos("meta.cardAlt", { site: VIDEO_SITE_NAME })
 /** The site's default social card (src/app/og-image.png/route.tsx), when a video has no poster yet. */
 export const DEFAULT_OG_IMAGE_PATH = "/og-image.png"
 export const VIDEO_SITEMAP_PATH = "/video-sitemap.xml"
@@ -71,7 +77,7 @@ function trimBase(base: string): string {
 }
 
 export function videoLibraryUrl(siteBase: string): string {
-  return `${trimBase(siteBase)}${VIDEO_LIBRARY_PATH}`
+  return `${trimBase(siteBase)}${localHref(VIDEO_LIBRARY_PATH)}`
 }
 
 /** The canonical URL of a video: its stable id, never the slug, a query nor a fragment. */
@@ -80,7 +86,7 @@ export function videoPageUrl(siteBase: string, id: string): string {
 }
 
 function videoMedia(video: Video, mediaBaseUrl: string | null | undefined): VideoMediaUrls | null {
-  return videoMediaUrls(video.slug, mediaBaseUrl, video.render)
+  return pageMediaUrls(video, mediaBaseUrl)
 }
 
 /** Published and playable here: the page is indexed and declared as a video. */
@@ -129,7 +135,7 @@ export function videoPageTitle(video: Pick<Video, "title"> & Partial<Pick<Video,
   // A title that alone exceeds the limit is spoken in the narration, so it stays on the page; the
   // <title> uses the catalogue's short feature name instead (« Heures de bénévolat et attestation »).
   const base = video.title.length > META_TITLE_MAX && video.feature ? video.feature : video.title
-  const suffixes = [` | Tutoriel vidéo ${VIDEO_SITE_NAME}`, ` | Vidéo ${VIDEO_SITE_NAME}`, ` | ${VIDEO_SITE_NAME}`]
+  const suffixes = [siteVideos("meta.tutorial", { site: VIDEO_SITE_NAME }), siteVideos("meta.video", { site: VIDEO_SITE_NAME }), VIDEO_SITE_NAME].map((name) => ` | ${name}`)
   const fitting = suffixes.find((suffix) => base.length + suffix.length <= META_TITLE_MAX)
   return fitting ? `${base}${fitting}` : base
 }
@@ -179,7 +185,9 @@ export function videoJsonLd(video: Video, ctx: VideoSeoContext): Record<string, 
         uploadDate: videoUploadDate(video.updatedAt),
         duration: isoDuration(video.durationMs),
         contentUrl: media.video,
+        // Spoken in French on both pages; the English one has subtitles of its own.
         inLanguage: "fr",
+        ...(isFrench() ? {} : { caption: { "@type": "MediaObject", inLanguage: "en", encodingFormat: "text/vtt", contentUrl: `${base}${media.captions}` } }),
         isFamilyFriendly: true,
         transcript: videoTranscript(video),
         keywords: video.tags.join(", "),
@@ -191,7 +199,7 @@ export function videoJsonLd(video: Video, ctx: VideoSeoContext): Record<string, 
         "@id": `${url}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: VIDEO_SITE_NAME, item: `${base}/` },
-          { "@type": "ListItem", position: 2, name: VIDEO_LIBRARY_NAME, item: videoLibraryUrl(base) },
+          { "@type": "ListItem", position: 2, name: videoLibraryName(), item: videoLibraryUrl(base) },
           { "@type": "ListItem", position: 3, name: video.title, item: url },
         ],
       },
@@ -200,8 +208,7 @@ export function videoJsonLd(video: Video, ctx: VideoSeoContext): Record<string, 
 }
 
 export function videoLibraryDescription(count: number): string {
-  const n = count > 1 ? `${count} tutoriels vidéo` : count === 1 ? "Un tutoriel vidéo" : "Des tutoriels vidéo"
-  return `${n} pour prendre en main ${VIDEO_SITE_NAME} : créer un événement, bâtir le planning, inscrire les bénévoles, communiquer, préparer le jour J.`
+  return siteVideos("meta.description", { count, site: VIDEO_SITE_NAME })
 }
 
 /** CollectionPage of the gallery, its ItemList holding the indexed videos only, in gallery order. */
@@ -213,9 +220,9 @@ export function videoLibraryJsonLd(videos: Video[], ctx: VideoSeoContext): Recor
     "@type": "CollectionPage",
     "@id": `${videoLibraryUrl(base)}#collection`,
     url: videoLibraryUrl(base),
-    name: VIDEO_LIBRARY_TITLE,
+    name: videoLibraryTitle(),
     description: videoLibraryDescription(listed.length),
-    inLanguage: "fr",
+    inLanguage: isFrench() ? "fr" : "en",
     publisher: publisher(base),
     isPartOf: { "@id": `${base}/#website` },
     mainEntity: {
@@ -238,14 +245,14 @@ export function videoLibraryMetadata(videos: Video[], ctx: VideoSeoContext): Met
   const url = videoLibraryUrl(base)
   const count = indexableVideos(videos, ctx.mediaBaseUrl).length
   const description = videoLibraryDescription(count)
-  const image = { url: `${base}${VIDEO_LIBRARY_OG_IMAGE_PATH}`, width: 1200, height: 630, alt: VIDEO_LIBRARY_OG_IMAGE_ALT, type: "image/png" }
+  const image = { url: `${base}${isFrench() ? "" : ENGLISH_ROOT}${VIDEO_LIBRARY_OG_IMAGE_PATH}`, width: 1200, height: 630, alt: libraryImageAlt(), type: "image/png" }
   return {
-    title: { absolute: VIDEO_LIBRARY_TITLE },
+    title: { absolute: videoLibraryTitle() },
     description,
     alternates: { canonical: url },
     robots: count > 0 ? INDEX_ROBOTS : { index: false, follow: true },
-    openGraph: { type: "website", siteName: VIDEO_SITE_NAME, locale: "fr_CH", url, title: VIDEO_LIBRARY_TITLE, description, images: [image] },
-    twitter: { card: "summary_large_image", title: VIDEO_LIBRARY_TITLE, description, images: [{ url: image.url, alt: image.alt }] },
+    openGraph: { type: "website", siteName: VIDEO_SITE_NAME, locale: ogLocale(), url, title: videoLibraryTitle(), description, images: [image] },
+    twitter: { card: "summary_large_image", title: videoLibraryTitle(), description, images: [{ url: image.url, alt: image.alt }] },
   }
 }
 
@@ -263,7 +270,7 @@ export function videoDetailMetadata(video: Video, ctx: VideoSeoContext): Metadat
   const media = videoMedia(video, ctx.mediaBaseUrl)
   if (!video.published || !media) return { ...common, robots: { index: false, follow: true } }
 
-  const alt = `Aperçu de la vidéo « ${video.title} »`
+  const alt = siteVideos("meta.preview", { title: video.title })
   const image = media.ogImage
     ? { url: media.ogImage, secureUrl: media.ogImage.startsWith("https:") ? media.ogImage : undefined, width: 1200, height: 630, alt, type: "image/jpeg" }
     : { url: `${base}${DEFAULT_OG_IMAGE_PATH}`, width: 1200, height: 630, alt, type: "image/png" }
@@ -279,7 +286,7 @@ export function videoDetailMetadata(video: Video, ctx: VideoSeoContext): Metadat
     openGraph: {
       type: "video.other",
       siteName: VIDEO_SITE_NAME,
-      locale: "fr_CH",
+      locale: ogLocale(),
       url,
       title: video.title,
       description,
@@ -336,11 +343,19 @@ export function videoSitemapEntries(videos: Video[], ctx: VideoSeoContext): Meta
  * The video sitemap (Google's video extension): the gallery, then one `<url>` per indexed video
  * page with its `<video:video>`. Lists nothing else, so the site's own sitemap index can point to it.
  */
-export function videoSitemapXml(videos: Video[], ctx: VideoSeoContext): string {
-  const lines = [
+export function videoSitemapXml(...urls: readonly string[][]): string {
+  return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">`,
-  ]
+    ...urls.flat(),
+    `</urlset>`,
+    "",
+  ].join("\n")
+}
+
+/** Its `<url>` elements for one language. */
+export function videoSitemapUrls(videos: Video[], ctx: VideoSeoContext): string[] {
+  const lines: string[] = []
   for (const { url, lastmod, video } of videoSitemapPages(videos, ctx)) {
     if (!video) {
       lines.push(`<url>`, `<loc>${xml(url)}</loc>`, `<lastmod>${lastmod}</lastmod>`, `</url>`)
@@ -365,6 +380,5 @@ export function videoSitemapXml(videos: Video[], ctx: VideoSeoContext): string {
       `</url>`,
     )
   }
-  lines.push(`</urlset>`, "")
-  return lines.join("\n")
+  return lines
 }

@@ -1,0 +1,70 @@
+{
+  "revision": 1,
+  "title": "Give someone front desk access for the day",
+  "description": "Invite someone to check people in at an event, activate their account and remove their access.",
+  "feature": "Front desk access for one event",
+  "viewer": {
+    "summary": "An owner invites someone from outside the team to check people in at a single event, then removes that access.",
+    "steps": [
+      "Open “Event day”, then the front desk access section at the bottom of the page.",
+      "Enter the name and the email, then choose “Invite”.",
+      "The person activates their account from the real email and opens the attendance page.",
+      "To close the access straight away, choose “Remove” and confirm."
+    ],
+    "remember": [
+      "Only owners manage front desk access.",
+      "The person sees the names and phone numbers of the volunteers expected, and marks who's here, who's absent and who leaves early.",
+      "The access ends after the event; the account is deleted 90 days after its last access."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 2336,
+      "endMs": 15763,
+      "text": "On the day of the party, Colette is at the door. You can give her front desk access, without making her an organiser. She'll be able to follow and mark attendance for a single event. You stay in control of this access."
+    },
+    {
+      "id": "invite",
+      "startMs": 18026,
+      "endMs": 39779,
+      "text": "With the owner's account, let's open the “Event day” page. At the bottom, we open the front desk access section. We enter Colette Jensen and her email address, then choose “Invite”. The list shows “Invitation sent” and the end date. She's still outside your organising team."
+    },
+    {
+      "id": "email",
+      "startMs": 43353,
+      "endMs": 59867,
+      "text": "Colette gets this invitation by email. It names the organisation and the event. Her activation link works for seven days. Let's open it to activate her account. This email is only for the person you invited: nobody should forward the link to someone else."
+    },
+    {
+      "id": "activate",
+      "startMs": 62143,
+      "endMs": 76231,
+      "text": "Colette chooses her password, confirms it and saves it. Her account is now active. Let's sign in with her address and this password. The “Front desk access” page has the link that opens attendance for this event."
+    },
+    {
+      "id": "scope",
+      "startMs": 78491,
+      "endMs": 96735,
+      "text": "Let's open it. Colette sees the shifts, and the names and phone numbers of the volunteers expected. She doesn't see their emails, their answers to questions or the notes. She can't open the members, the other events or the settings. Only organisers can add a need."
+    },
+    {
+      "id": "marks",
+      "startMs": 98998,
+      "endMs": 117025,
+      "text": "Let's check in Zoé. She's now marked “Present”. Colette can also mark someone absent, which is never guessed automatically, or someone who leaves before the end. Let's mark Zoé's departure. “Undo departure” marks her present again. These are the same marks that organisers see on “Event day”."
+    },
+    {
+      "id": "end",
+      "startMs": 119289,
+      "endMs": 136352,
+      "text": "The access ends after the event, at the end of its last day in the organisation's time zone. A night shift can extend it until 06:00 the next morning. The account is deleted ninety days after its last access ends. For another event, invite the person again."
+    },
+    {
+      "id": "revoke",
+      "startMs": 138617,
+      "endMs": 164301,
+      "text": "Back to the owner's account. On Colette's line, let's choose “Remove” and confirm. The access is closed straight away. We go back to Colette's account and open attendance. Her “Front desk access” page says that she no longer has any. So you can hand over the front desk without opening up the rest of your space."
+    }
+  ]
+}

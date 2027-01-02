@@ -1,0 +1,121 @@
+{
+  "revision": 8,
+  "title": "Organise your volunteers, from the first setting to the big day",
+  "description": "A full tour of the organisers' area: organisation, team, events, shifts, sign-ups, members, questions, messages, reminders and reports.",
+  "feature": "Overview of the organisers' area",
+  "viewer": {
+    "summary": "In this video, you take a tour of the organisers' area, from creating your organisation to getting ready for the day itself.",
+    "steps": [
+      "Set up your organisation's identity: name, public address, time zone and volunteer agreement.",
+      "Invite your team and give everyone the right role: owner, organiser, sector leader.",
+      "Create an event and take it from draft to published, then archive it at the end.",
+      "Build the schedule: add shifts one by one, copy them or create them in series.",
+      "Manage your members and their sign-ups, and ask useful questions in the form.",
+      "Keep in touch with targeted messages and automatic reminders.",
+      "Get ready for the day with the reports, the badges and the activity log."
+    ],
+    "remember": [
+      "An organiser doesn't see the settings that are for owners only.",
+      "A published event can stay unlisted, and only be reached with its link.",
+      "The global search helps you find things quickly."
+    ]
+  },
+  "segments": [
+    {
+      "id": "intro",
+      "startMs": 0,
+      "endMs": 12245,
+      "text": "Here's a full tour of the organisers' area, in the order you'll really use it: set up your organisation, build an event, welcome your volunteers, keep in touch, then get ready for the day."
+    },
+    {
+      "id": "organization",
+      "startMs": 15609,
+      "endMs": 30725,
+      "text": "It all starts with your organisation's identity. Your space's address becomes your own web address on benevol.app. You also choose the name people see, the time zone, and the volunteer agreement that everyone will accept."
+    },
+    {
+      "id": "team",
+      "startMs": 31177,
+      "endMs": 50975,
+      "text": "In your team, the owner runs the organisation and who has access to it. Organisers look after the events, the members and the messages. Sector leaders get a personal link limited to their role, with the names and contact details of the people signed up. They don't see anything else in the organisers' area."
+    },
+    {
+      "id": "lifecycle",
+      "startMs": 54452,
+      "endMs": 73701,
+      "text": "An event goes through clear stages: draft while you prepare it, published when the page is ready, then archived once it's over. Even published, it can stay unlisted and only be reached with its link. Sign-ups can be open, closed, or set to open at a given time."
+    },
+    {
+      "id": "appearance",
+      "startMs": 74155,
+      "endMs": 88943,
+      "text": "In its settings, you choose the title, the dates, the messages and a header colour that stays easy to read. You can pin the place on a map: volunteers then get an OpenStreetMap link on the page, in their emails and on their personal page."
+    },
+    {
+      "id": "duplicate",
+      "startMs": 90726,
+      "endMs": 102288,
+      "text": "To start from an earlier event, duplicate it and move all the dates. You choose what comes along: the shifts, the settings, the information pages and the leaders."
+    },
+    {
+      "id": "shift-methods",
+      "startMs": 105741,
+      "endMs": 121921,
+      "text": "There are three ways to build the schedule: add a shift from the list, copy an existing one, or draw it right on the timeline, then stretch it. For times that repeat, a series creates several shifts at once."
+    },
+    {
+      "id": "shift-fields",
+      "startMs": 122377,
+      "endMs": 140325,
+      "text": "Each shift can have a role, a label, a date, times and a number of places, but also a description, a meeting point, a map, a contact, instructions, internal notes and a minimum age. This is where you turn on the waiting list and approval."
+    },
+    {
+      "id": "registrations",
+      "startMs": 143808,
+      "endMs": 158961,
+      "text": "The sign-ups view shows who's signed up, for which shift and how. You can filter, add someone by hand, accept a request, send a link again, name a leader, remove a sign-up and record attendance."
+    },
+    {
+      "id": "members",
+      "startMs": 160731,
+      "endMs": 176217,
+      "text": "The list of members brings together people who signed up and people you imported, with their contact details, tags, notes, availability, planned hours and activity. Each person's record retraces their invitations, sign-ups and attendance from one event to the next."
+    },
+    {
+      "id": "questions",
+      "startMs": 177985,
+      "endMs": 197617,
+      "text": "The form can ask a few useful questions: T-shirt size, diet or driving licence, as text, a number, a single choice or tick boxes. A follow-up question can appear only after certain answers to an earlier one. You decide whether an answer is required, and avoid sensitive data you don't need."
+    },
+    {
+      "id": "pages",
+      "startMs": 199361,
+      "endMs": 214952,
+      "text": "You can also create public pages for directions, parking, frequent questions or the rules. Give the page a title, write its content, then save it. Put your pages in order with the arrows: they appear right along with the sign-up page."
+    },
+    {
+      "id": "messages",
+      "startMs": 218433,
+      "endMs": 245639,
+      "text": "A message can go to everyone signed up, a role, a shift, the waiting list or people invited without a shift. Templates you can reuse accept variables like the first name, the event, the shifts or the personal link. Send now or schedule it, and always preview the result first. “Scheduled messages” lets you follow what's coming up. An event can have its own reminder times instead of the usual ones."
+    },
+    {
+      "id": "reminders",
+      "startMs": 247275,
+      "endMs": 259380,
+      "text": "Automatic reminders can go out two days before, the day before and on the day. Your organisation chooses which ones to use, where the replies go, and whether organisers hear about each new sign-up."
+    },
+    {
+      "id": "reports",
+      "startMs": 262854,
+      "endMs": 283495,
+      "text": "For the day itself, “Documents to print” has the full schedule, a view by role, a view by volunteer, the attendance sheet, and the list with phone numbers, for organisers only. Badges come as a PDF, filtered by role or for chosen volunteers if you need to reprint some, ready to print and cut out."
+    },
+    {
+      "id": "activity",
+      "startMs": 286970,
+      "endMs": 304480,
+      "text": "Finally, the activity log keeps track of everything in order: shifts created and changed, sign-ups, cancellations, invitations and what organisers did. You know what happened, who did it and when. Then the global search helps you find it all again quickly."
+    }
+  ]
+}

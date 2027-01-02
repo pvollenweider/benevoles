@@ -1,0 +1,73 @@
+{
+  "revision": 4,
+  "title": "Create repeating shifts",
+  "description": "Describe a weekly shift once, check the dates that are left out, then change it or stop it from a date.",
+  "feature": "Repeating shifts",
+  "viewer": {
+    "summary": "In this video, you create a shift that comes back every week for a whole season, then you change it, and stop another one from a date.",
+    "steps": [
+      "On the shifts page, click “Repeat a shift”.",
+      "Enter the role, the days, how often, the times and the number of people per shift.",
+      "Check the public holidays that are left out, add the days you're closed, then read the preview: number of dates and shifts, first dates, and dates left out with the reason.",
+      "Create the shifts: they appear under “Repeating shifts”.",
+      "“Change from a date” changes the number of people, or the times when there's a single shift a day, on the dates that follow.",
+      "“Stop from a date” deletes the dates with nobody signed up; the dates with people are listed, and only cancelled if you confirm.",
+      "Volunteers read a season month by month; each month's button says how many dates it has."
+    ],
+    "remember": [
+      "The event sets the period: for a season, first give it its start and end dates.",
+      "Each date is an ordinary shift that you can edit or delete on its own.",
+      "Past dates never change; people who are signed up get an email if the times change or a shift is cancelled."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 50,
+      "endMs": 20926,
+      "text": "A grocery, a welcome desk or a food distribution comes back every week, all season. Rather than creating each date, describe the shift once: all its dates are created, without the public holidays and the days you're closed. The event covers the season: here, thirteen weeks. Let's open “Repeat a shift”."
+    },
+    {
+      "id": "describe",
+      "startMs": 21380,
+      "endMs": 45603,
+      "text": "For the role, let's write “Till and welcome desk”. The text below the field reminds you that the role's settings apply to new shifts. Tick the days, Tuesday and Thursday, and keep “Every week”; “Some days of the month” suits a repair café, for example, on the second Saturday of the month. The times go from 17:00 to 19:30, in a single shift, with two people."
+    },
+    {
+      "id": "exclusions",
+      "startMs": 46064,
+      "endMs": 62640,
+      "text": "Swiss public holidays are suggested, based on the organisation's time zone. Let's add a day we're closed: one Tuesday. The preview gives the number of dates and shifts, the first dates, then each date that's left out with the reason: public holiday or closed."
+    },
+    {
+      "id": "create",
+      "startMs": 63095,
+      "endMs": 77876,
+      "text": "Let's create the shifts. They join the “Repeating shifts” list, with how often they come back, the period and the number of dates to come. Each date is an ordinary shift: volunteers sign up and get their reminders as usual."
+    },
+    {
+      "id": "change",
+      "startMs": 78330,
+      "endMs": 91355,
+      "text": "In the end, the till needs three people. “Change from a date” changes the number of people on all the dates that follow, without touching past ones. If the times change, the volunteers signed up get an email."
+    },
+    {
+      "id": "stop",
+      "startMs": 91808,
+      "endMs": 108180,
+      "text": "Deliveries stop from the fifth week. The dates with nobody signed up are deleted. Here, two dates already have people: they're listed first, and nothing changes until you confirm. We confirm: these two shifts are cancelled, and each person gets an email."
+    },
+    {
+      "id": "volunteer",
+      "startMs": 108634,
+      "endMs": 121022,
+      "text": "For volunteers, a season of four weeks or more no longer shows past days. From eight dates, they read the schedule month by month: each month's button says how many dates it has."
+    },
+    {
+      "id": "result",
+      "startMs": 121477,
+      "endMs": 135464,
+      "text": "You describe a repeating shift once, change it or stop it in one go, and can still edit each date on its own. For the next season, duplicate the event: the shifts are created again on the same days of the week."
+    }
+  ]
+}

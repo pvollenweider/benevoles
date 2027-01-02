@@ -1,0 +1,65 @@
+{
+  "revision": 7,
+  "title": "Create a series of shifts",
+  "description": "Divide a long period into regular shifts, check the preview and adjust the result.",
+  "feature": "Series of shifts",
+  "viewer": {
+    "summary": "In this video, you create a series of shifts to cover a whole day, one team after another.",
+    "steps": [
+      "Choose the role, the date and the whole period to cover.",
+      "Enter how long each shift lasts: the period is divided up automatically.",
+      "Check the preview of the shifts before you confirm.",
+      "Create the series: the shifts appear in the Timeline with the same role and the same number of places.",
+      "Open a shift afterwards to adapt its label, its places or its instructions."
+    ],
+    "remember": [
+      "Each shift you create is independent: changing one doesn't change its neighbours.",
+      "Check the last shift if the period doesn't divide evenly.",
+      "Read the shifts, the breaks and the closing time again before you publish."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1195,
+      "endMs": 14227,
+      "text": "A series is ideal when one role has to be covered all day by one team after another. Instead of entering each shift separately, you set one rule, check the preview, then create them all at once."
+    },
+    {
+      "id": "range",
+      "startMs": 14682,
+      "endMs": 27241,
+      "text": "Choose the role, the date and the whole period to cover. Here, the refreshment stand runs from 10:00 to 22:00. That's the whole need; it doesn't mean that one person has to stay for twelve hours."
+    },
+    {
+      "id": "duration",
+      "startMs": 27696,
+      "endMs": 44475,
+      "text": "The length divides the period into two-hour shifts. The number of people applies to each shift: with three places, each one welcomes three volunteers. The break adds a gap between two shifts. Here, let's choose zero minutes: they follow on without a pause, so that the refreshment stand is always covered."
+    },
+    {
+      "id": "preview",
+      "startMs": 44927,
+      "endMs": 56700,
+      "text": "The preview is the check that matters: 10:00 to 12:00, 12:00 to 14:00, then the next ones until 22:00. If the period doesn't divide evenly, check the last shift before you confirm."
+    },
+    {
+      "id": "create",
+      "startMs": 57154,
+      "endMs": 69027,
+      "text": "Let's create the series. The new bars appear in the Timeline with the same role, the same number of places and times that follow on. They're still independent: each one has its own team and its own sign-ups."
+    },
+    {
+      "id": "adjust",
+      "startMs": 69480,
+      "endMs": 87489,
+      "text": "Once they're created, let's go to the List and open just one. The first shift needs more people: we go from three places to four, and save. This only changes this shift, not its neighbours: a series gets you started faster, without locking the schedule into a strict rule."
+    },
+    {
+      "id": "result",
+      "startMs": 87950,
+      "endMs": 102565,
+      "text": "The result is saved: four places for the first shift, and still three for the others. Before you publish, check the times, any breaks and the closing time. A well-divided series makes it easier for volunteers to choose, and avoids long shifts that are hard to fill."
+    }
+  ]
+}

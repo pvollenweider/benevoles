@@ -5,6 +5,8 @@ meta_title: Search volunteers, sign-ups and shifts
 
 # Search
 
+<!-- video: GLOBAL_SEARCH -->
+
 The **Search** magnifying glass in the top bar opens the search field (**Ctrl + K**, or **Cmd + K** (⌘) on a Mac, opens it too; **Escape** closes it). On a small screen, the field is in the **Menu**. In one go, it searches your whole organisation for:
 
 - **volunteers** whose first name, last name, email or phone number matches: the link opens the Members page filtered on that person, deactivated members included;

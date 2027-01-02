@@ -4,6 +4,8 @@ summary: Set your organisation's reminders, alerts and reply address, and follow
 
 # Email settings and tracking
 
+<!-- video: ORG_EMAIL_SETTINGS -->
+
 ## Email settings
 
 The **Emails** page (**Settings**, then **Emails**) starts with the organisation's settings (owners only; an organiser only sees the reply address there):

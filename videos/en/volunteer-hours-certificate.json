@@ -1,0 +1,74 @@
+{
+  "revision": 4,
+  "title": "Recognise people's commitment, with hours and a certificate you can trust",
+  "description": "Understand planned and certified hours, export a period, print a certificate and read the event's summary.",
+  "feature": "Volunteer hours and certificate",
+  "viewer": {
+    "summary": "In this video, you read your volunteers' planned and certified hours, export the figures for a period and prepare a volunteering certificate.",
+    "steps": [
+      "In the list of members, compare each person's planned and certified hours, then sort by these hours or by last participation.",
+      "Open a member's activity to see what was recorded, and at which events.",
+      "In “Hours per volunteer”, choose a period and download the CSV, with members who have no confirmed shift if you need them.",
+      "From the member's activity, open “Volunteering certificate”, choose the period and add a remark if you like: the preview has your organisation's logo.",
+      "If you need to, tick “Include planned hours without recorded attendance”, then check the preview.",
+      "Click “Generate and print the certificate”, save it as a PDF, then sign it.",
+      "In the event's reports, read the summary of people, sign-ups and hours."
+    ],
+    "remember": [
+      "Certified hours are part of the planned hours: you don't add them together.",
+      "When someone leaves before the end, it stays recorded and is counted separately, but certifies no hours: we don't know how long they stayed.",
+      "No recorded attendance isn't proof that someone was absent, and none of these figures deactivates a member for you.",
+      "Future shifts don't count, unless they're in the period you choose. Cancelled sign-ups and shifts never do."
+    ]
+  },
+  "segments": [
+    {
+      "id": "hours-list",
+      "startMs": 3529,
+      "endMs": 40328,
+      "text": "Recognising people's commitment also means having clear figures. In the list of members, let's look at the planned hours and the certified hours. Aline has twelve planned hours on her confirmed shifts, past and future, and six certified ones, where she was marked present. If someone leaves before the end, it stays recorded, but certifies no hours: we don't know how long they really stayed. These six hours are part of the twelve: you don't add them together. Cancelled sign-ups and shifts aren't included, and overlapping times only count once. All the people and the data in this demo are made up."
+    },
+    {
+      "id": "last-participation",
+      "startMs": 42592,
+      "endMs": 74413,
+      "text": "The last participation tells you something else. For Aline, the date of her last confirmed shift appears above the last time she was marked present. For Benoît, no attendance was recorded: that isn't proof that he was absent. You can also sort by certified hours. One click sorts them from low to high, a second from high to low, and a third brings the first list back. Finally, let's click “Last participation” to sort by that date. None of this deactivates a member automatically: it's your decision."
+    },
+    {
+      "id": "activity",
+      "startMs": 76675,
+      "endMs": 102579,
+      "text": "Let's open Aline's activity. You find what was recorded, the dates and the event concerned. It helps you understand what she's done and check what happened. This log doesn't measure real working time: certified hours come from recorded attendance and the length of the shift, except when someone left before the end, which certifies none. If no attendance was recorded, that alone doesn't mean that someone was absent."
+    },
+    {
+      "id": "period-export",
+      "startMs": 104840,
+      "endMs": 142760,
+      "text": "To prepare your figures, let's go back to the members and open “Hours per volunteer, for a period”. We choose 1 to 30 September and download the CSV. It counts the confirmed shifts in this period that weren't cancelled, with planned and certified hours kept apart. Now let's tick the option to include members without a confirmed shift, then download again. In this real file, Clara appears with zeros. The total says six planned hours, two of them certified. It all depends on the period you choose: if it includes future dates, those shifts can be there too."
+    },
+    {
+      "id": "certificate-settings",
+      "startMs": 145021,
+      "endMs": 184722,
+      "text": "Now let's prepare a certificate for Aline. From her activity, we open “Volunteering certificate”. We choose a period from 1 May to 30 September. You can add a remark if you like: let's write “Welcoming the public and putting the equipment away”. The preview has the volunteer's name, the organisation's name, the dates and the details by event. The logo saved in the organisation's settings is there too. It's printed in grey, so that the document works in black and white. Take the time to check that this period and this remark are right for the document you want to hand over."
+    },
+    {
+      "id": "certificate-presence",
+      "startMs": 186988,
+      "endMs": 227294,
+      "text": "By default, the certificate shows the certified hours. Let's look at that column, then tick “Include planned hours without recorded attendance”. Read this carefully: the new column is what's left over, not the total of planned hours in the list of members. For Aline, we find six certified hours, one shift left before the end, and no planned hours without attendance in this period. The “Shifts left before the end” column counts them, without giving them any hours. This document doesn't claim to measure timed work. And if no attendance was recorded, that isn't proof that someone was absent either."
+    },
+    {
+      "id": "certificate-pdf",
+      "startMs": 229558,
+      "endMs": 265080,
+      "text": "When you're happy with it, let's click “Generate and print the certificate”. The application opens your browser's print window: you can save it as a PDF. For this demo, we open the real PDF made by the browser on this computer, not a file downloaded from the server. We read the name, the period, the hours, the shifts left before the end and the remark again. “Signature” and “Name of the person signing” are left for you to fill in. Check the document before you sign it and hand it over."
+    },
+    {
+      "id": "event-summary",
+      "startMs": 267344,
+      "endMs": 309611,
+      "text": "Finally, let's open Documents for the September party. The summary counts people and sign-ups separately. Here, two volunteers have three confirmed shifts: one is taking part for the first time, the other is back. Two shifts have someone marked present, and one of them was left before the end. The summary counts that one separately, without giving it any certified hours. If no attendance was recorded, nobody is called absent. We find six planned hours, two of them certified, then how full each role is. These figures help you prepare the next edition, without confusing sign-ups, attendance and planned hours."
+    }
+  ]
+}

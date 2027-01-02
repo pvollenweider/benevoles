@@ -13,6 +13,7 @@ describe("video slug alias redirect", () => {
   it("is permanent (308), not temporary", () => {
     // The slug alias and the former `?from=doc` (one redirect to the video's one URL).
     expect(page).toMatch(/if \(isSlug \|\| legacyFromDoc\) permanentRedirect\(/)
-    expect(page).not.toMatch(/(?<![A-Za-z])redirect\(/)
+    // The only temporary one: an English address whose video is not translated yet (#1981).
+    expect(page.match(/(?<![A-Za-z])redirect\([^\n]*/g)).toEqual(["redirect(`/videos/${french.id}`)"])
   })
 })

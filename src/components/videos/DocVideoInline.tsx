@@ -7,8 +7,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useHydrated } from "@/lib/use-hydrated"
 import { DOC_VIDEO_ATTRIBUTE, type DocVideoPlayer } from "@/lib/doc-video-references"
-import { isFrench } from "@/i18n/current"
-import { siteFrame } from "@/lib/site-texts"
+import { videoPlayerTexts } from "@/lib/video-player-texts"
 import VideoPlayer from "@/components/videos/VideoPlayer"
 import VideoFeedback from "@/components/videos/VideoFeedback"
 
@@ -72,19 +71,6 @@ export default function DocVideoInline({ player }: { player: DocVideoPlayer }) {
     }
   }, [hydrated])
 
-  // The videos are in French (#1981): an English page names the video and leads to its page, whose
-  // player, transcript and feedback are then in one language.
-  if (!isFrench()) {
-    return (
-      <p {...docVideoAttr}>
-        <a href={player.libraryHref} hrefLang="fr">
-          <PlayIcon />
-          {siteFrame.rich("video", { title: player.title, duration: player.duration, name: (chunks) => <span lang="fr">{chunks}</span> })}
-        </a>
-      </p>
-    )
-  }
-
   if (!hydrated) {
     return (
       <p {...docVideoAttr}>
@@ -132,7 +118,7 @@ export default function DocVideoInline({ player }: { player: DocVideoPlayer }) {
               <details className="group">
                 <summary className="cursor-pointer list-none rounded text-sm font-semibold text-gray-900 dark:text-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">
                   <span aria-hidden="true" className="mr-1 inline-block group-open:rotate-90 motion-safe:transition-transform">▸</span>
-                  Transcription
+                  {videoPlayerTexts("transcript")}
                 </summary>
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                   {player.transcript.map((paragraph, i) => (
@@ -143,7 +129,7 @@ export default function DocVideoInline({ player }: { player: DocVideoPlayer }) {
             )}
             <p className="text-sm">
               <a href={player.libraryHref} className={linkClass}>
-                Ouvrir dans la bibliothèque<span className="sr-only"> : {player.title}</span>
+                {videoPlayerTexts.rich("openInLibrary", { title: player.title, hidden: (chunks) => <span className="sr-only">{chunks}</span> })}
               </a>
             </p>
           </>

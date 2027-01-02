@@ -1,0 +1,90 @@
+{
+  "revision": 3,
+  "title": "Confirm your sign-up and deal with errors",
+  "description": "Fix a field, a place that's gone or a lost connection, then find your confirmation.",
+  "feature": "Confirming a sign-up",
+  "viewer": {
+    "summary": "In this video, you see how to fix a problem when you confirm your sign-up, then find your confirmation.",
+    "steps": [
+      "Fill in the form and read your email address again before you send it.",
+      "If a required question is missing, answer it: your other answers are kept.",
+      "If your selection is no longer available, go back to the schedule and choose another time.",
+      "If the network drops, check your connection, then click “Confirm my sign-up” again.",
+      "After sending, look at your emails: you'll find the confirmation, or a “Sign-up request not recorded” email if you already had a shift at the same time."
+    ],
+    "remember": [
+      "Confirming again after a lost connection doesn't create a second sign-up.",
+      "After a public form, your personal link comes by email; with an invitation, the page can show it directly.",
+      "No email? Look in your spam folder and check the address you typed.",
+      "Keep the confirmation email: you'll need it to find or cancel your sign-up."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 24,
+      "endMs": 16564,
+      "text": "Signing up should stay clear, even when something goes wrong. We'll fix a missing answer, see a place disappear and fake a lost connection, all on a made-up event. You'll see each message from the form, and what a successful sign-up looks like."
+    },
+    {
+      "id": "form",
+      "startMs": 19564,
+      "endMs": 38922,
+      "text": "Choose the Welcome desk and continue. We fill in the first name, last name, email and phone number, then accept the volunteer agreement and the use of our data. Always read your email address again before you send: one typo and the message may never arrive, even if your sign-up is saved."
+    },
+    {
+      "id": "validation",
+      "startMs": 41185,
+      "endMs": 61059,
+      "text": "We forgot the T-shirt size. When we confirm, the form shows the question to fix and keeps all the other answers. The required field is pointed out: choose a size and carry on. Your browser also refuses an email address in the wrong format, but it can't tell whether the mailbox really exists."
+    },
+    {
+      "id": "capacity",
+      "startMs": 63325,
+      "endMs": 86653,
+      "text": "Someone can take a place while you're filling in the form. Here, we make the shift full by really changing its number of places in the demo. The answer is “Your selection is no longer available”. Go back to the schedule and pick something else: what you typed is kept. A place you saw a few minutes ago isn't yours until your sign-up is confirmed."
+    },
+    {
+      "id": "network",
+      "startMs": 88918,
+      "endMs": 108471,
+      "text": "Now we free up the place again, then block the request on purpose to show a lost connection. The message says your sign-up may not have been received. Your answers are still there. Once you're back online, click “Confirm my sign-up” again: you won't end up signed up twice."
+    },
+    {
+      "id": "success",
+      "startMs": 110732,
+      "endMs": 129733,
+      "text": "We're back online and the request is sent. The page says “Sign-up request received” and asks you to check your emails: the email tells you what's been saved. With an ordinary public form, the page doesn't show your personal link, because typing an address doesn't prove it's yours. Keep the message, to find your schedule or cancel later."
+    },
+    {
+      "id": "email",
+      "startMs": 131997,
+      "endMs": 152171,
+      "text": "Here's the real message in the demo mailbox. It has the shift and the “My sign-ups” button. The sentence below says that your personal link opens all your sign-ups with this organisation, and is just for you. Can't find it? Check your spam folder and the address you gave. A success page doesn't prove the email got through: contact the association if the mailbox doesn't exist or you made a typo."
+    },
+    {
+      "id": "overlap",
+      "startMs": 154443,
+      "endMs": 182281,
+      "text": "Your times are checked again too. Aline is already on the welcome desk from 10:00 to 12:00. Let's try the cloakroom from 11:00 to 13:00 with her address. We fill in the form and confirm. The page answers as it always does: “Sign-up request received”. It says nothing about Aline's shifts, because nothing proves that she's the one filling in the form. No new sign-up was added. In her mailbox, the “Sign-up request not recorded” email names the shift that overlaps hers, and gives her personal link to choose a time that works."
+    },
+    {
+      "id": "response-loss",
+      "startMs": 184556,
+      "endMs": 218514,
+      "text": "The connection can also drop after everything's been saved. Nicolas chooses logistics. This time, the request really gets through and his sign-up is created; we only block the answer on its way back. The form says “Connection interrupted”, because it can't tell whether it worked. Let's reconnect and confirm again. The page says “Sign-up request received” once more, and his emails include the confirmation of his first try. Let's check on the organiser's side: Nicolas is on this shift just once. Trying again didn't create a second sign-up."
+    },
+    {
+      "id": "invitation-success",
+      "startMs": 220778,
+      "endMs": 270226,
+      "text": "Now let's compare two successful confirmations. Zoé chooses the cloakroom in the ordinary public form. She fills in her details, ticks the boxes and confirms. The page says “Sign-up request received”, without her personal link, because typing an address doesn't prove that the mailbox is yours. Aline, on the other hand, has a personal invitation from the organisation. Let's open that link and choose logistics. Her details are already filled in: we check them, choose her T-shirt size and tick the boxes. This time, the confirmation can show “Open my sign-up”, because the invitation proves the address. Let's open it: Aline finds both her shifts. This link is private too, and it also lets her cancel her sign-ups."
+    },
+    {
+      "id": "result",
+      "startMs": 272502,
+      "endMs": 303855,
+      "text": "Back to the organiser's side, to check the sign-ups that are really there. A mistake in a field is fixed on the spot. A selection that's gone means another look at the schedule. After a lost connection, check you're online and try again: you won't be signed up twice. Read the message to the end, and keep your personal email to find your shifts. The people in this demo are made up, but the refusals, the confirmations and the results are the real ones."
+    }
+  ]
+}

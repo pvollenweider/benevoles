@@ -8,8 +8,8 @@ import { ENGLISH } from "./locales"
  * The public site in English (#1981): each page that exists in both languages, its French address
  * and its English one, under `/en`. The French addresses never change. A page that is not here exists
  * in French only, and a link to it from an English page leads to the French one. The guides
- * (`/doc/<slug>`) come from their own list (src/i18n/guide-paths.ts). Pure, no imports of the site:
- * the proxy and the browser read it.
+ * (`/doc/<slug>`) come from their own list (src/i18n/guide-paths.ts), and the videos keep the same
+ * address in both languages. Pure, no imports of the site: the proxy and the browser read it.
  */
 export const ENGLISH_ROOT = "/en"
 
@@ -35,14 +35,20 @@ const ENGLISH_OF: Readonly<Record<string, string>> = { ...SITE_PATHS, ...GUIDE_P
 const FRENCH_OF: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(ENGLISH_OF).map(([french, english]) => [english, french]))
 const named = (paths: Readonly<Record<string, string>>, path: string): string | null => (Object.hasOwn(paths, path) ? paths[path] : null)
 
+/** The video library and the page of a video, by its stable id: `/videos/EVENT_CREATE_BLANK`, the same under `/en`. */
+const VIDEO_PATH = /^\/videos(?:\/[A-Z][A-Z0-9_]+)?$/
+
 /** Whether an address belongs to the English site: `/en` or below, never a longer word (`/entraide`). */
 export const isEnglishSitePath = (pathname: string): boolean => pathname === ENGLISH_ROOT || pathname.startsWith(`${ENGLISH_ROOT}/`)
 
 /** The English address of a French page, or null when it exists in French only. */
-export const englishPathOf = (french: string): string | null => named(ENGLISH_OF, french)
+export const englishPathOf = (french: string): string | null => named(ENGLISH_OF, french) ?? (VIDEO_PATH.test(french) ? `${ENGLISH_ROOT}${french}` : null)
 
 /** The French address of an English page, or null. */
-export const frenchPathOf = (english: string): string | null => named(FRENCH_OF, english)
+export function frenchPathOf(english: string): string | null {
+  const french = english.slice(ENGLISH_ROOT.length)
+  return named(FRENCH_OF, english) ?? (isEnglishSitePath(english) && VIDEO_PATH.test(french) ? french : null)
+}
 
 /**
  * A link of the site, written with its French address: to the English page on an English page, when

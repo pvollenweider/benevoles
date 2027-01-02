@@ -4,6 +4,8 @@ summary: Open an event's sign-up page from the association's link, or from your 
 
 # Find the sign-up page
 
+<!-- video: VOLUNTEER_DISCOVER_EVENT -->
+
 The organisers give you a link that looks like this:
 
 ```

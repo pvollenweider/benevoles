@@ -11,9 +11,8 @@ import { loadBlogPosts } from "@/lib/blog"
 import { loadRessources } from "@/lib/ressources"
 import { isHostedService } from "@/lib/site"
 import { loadDocLastmod } from "@/lib/doc-lastmod-load"
-import { loadVideoCatalog } from "@/lib/video-catalog-load"
 import { videoSitemapEntries } from "@/lib/video-seo"
-import { videoSeoContext } from "@/lib/video-seo-context"
+import { inSiteLanguages } from "@/lib/video-seo-context"
 import { reportError } from "@/lib/report-error"
 
 // The video library and every indexed video, the selection /video-sitemap.xml lists (one
@@ -21,7 +20,7 @@ import { reportError } from "@/lib/report-error"
 // rest of the sitemap down.
 function apexVideoEntries(): MetadataRoute.Sitemap {
   try {
-    return videoSitemapEntries(loadVideoCatalog(), videoSeoContext())
+    return inSiteLanguages(videoSitemapEntries)
   } catch (error) {
     reportError("sitemap-videos")(error)
     return []

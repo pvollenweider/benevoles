@@ -5,6 +5,8 @@ meta_title: Publish an event and check it first
 
 # Publish an event
 
+<!-- video: EVENT_REVIEW_PUBLISH -->
+
 ## Draft, published, listed, archived
 
 | State | Sign-up page | On the organisation's public page |
@@ -36,6 +38,8 @@ The **Check before publishing** page (the last step of [creating the event](crea
 Until the event is published, the **Publication** section, below the checks, also says how the “Who is signed up” setting stands (see [the setting in Create an event](create-an-event.md#blank-page)). When it's on, which is the default for a new event, the note ““Who is signed up” is on: tell your volunteers.” reminds you of your duty to inform them, with the **Learn more** link to [Tell the volunteers already signed up](create-an-event.md#tell-the-volunteers-already-signed-up) and its message to adapt. When it's off, the note says so, and adds that turning it on, now or later, changes nothing about publication. Either way, the **Change the “Who is signed up” setting** link opens the box in the event form. It's only information: it never blocks publication, and the setting can change before or after you publish, when volunteers are already signed up: see [Turn on “Who is signed up” for an event that already has sign-ups](create-an-event.md#turn-on-who-is-signed-up-for-an-event-that-already-has-sign-ups).
 
 ![“Publication” section of a draft: “Publishing opens the sign-up page to anyone who has the link. Nothing is sent to members until you invite them.”, then the note ““Who is signed up” is on: tell your volunteers.” with the “Learn more” and “Change the “Who is signed up” setting” links, the “Publish” button and the “Stay a draft for now” link](/doc-img/admin-roster-publish-note.png)
+
+Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 While the event is a draft, its overview repeats this list under **Next steps**, with the **Check before publishing** link. To publish, click **Publish**, the main button at the top of the event's pages as soon as it has a shift (before that, the button is **Add shifts**).
 

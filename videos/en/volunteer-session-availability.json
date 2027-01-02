@@ -1,0 +1,71 @@
+{
+  "revision": 3,
+  "title": "Get your link back and say when you're available",
+  "description": "Find your sign-ups, leave a session on a shared device and tell the organisation when you're available.",
+  "feature": "Personal link and availability",
+  "viewer": {
+    "summary": "In this video, you get your personal link back, leave your session on a shared device and tell the organisation when you're available.",
+    "steps": [
+      "Open your “My sign-ups” page with the link you got by email.",
+      "On a shared device, click “Leave this session” when you're done.",
+      "With “Email me this link”, get your link back in your mailbox. Check your spam folder too.",
+      "If an old link doesn't work any more, ask to “Get a new link” with the address you signed up with.",
+      "In “My availability”, tick your usual times, add a note, then save."
+    ],
+    "remember": [
+      "Leaving the session doesn't cancel any sign-up.",
+      "You can only ask for a new link so many times: wait a bit before you try again.",
+      "Your availability helps the organisation, but doesn't sign you up for anything."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 20351,
+      "text": "You don't need an account to find your sign-ups. Your email has a personal link that opens your page directly. This link gives access to your details and lets you cancel your shifts, so keep it to yourself. We'll also see how to say when you're available, and how to use the site on a shared device."
+    },
+    {
+      "id": "session",
+      "startMs": 20806,
+      "endMs": 43437,
+      "text": "Once you've opened your “My sign-ups” page, your browser can recognise you when you come back to the event. Here, Camille sees her name and her sign-ups. It's handy for choosing another shift without starting from scratch. On a shared computer or phone, remember to click “Leave this session” when you're done. The page is anonymous again, but your sign-ups aren't cancelled."
+    },
+    {
+      "id": "resend",
+      "startMs": 43893,
+      "endMs": 64886,
+      "text": "On your “My sign-ups” page, the “Your personal link” section reminds you what it's for and when it was sent. With “Email me this link”, you can get it back in your mailbox. Let's wait for the result, then open the real message. Remember to check your spam folder too, and the address you signed up with."
+    },
+    {
+      "id": "recover",
+      "startMs": 65339,
+      "endMs": 84810,
+      "text": "If an old link doesn't work any more, the page offers “Get a new link”. Type the email address you signed up with. The answer is always the same, whether the address is known or not, so that it never gives away someone else's sign-ups. If there are any sign-ups for this address, you'll get their link by email."
+    },
+    {
+      "id": "limit",
+      "startMs": 85265,
+      "endMs": 105255,
+      "text": "There's a limit on these requests, to prevent abuse. Ask for several links too quickly, and a message asks you to wait. No need to keep clicking. Check your mailbox, then try again later if you have to. Wrong address, or still nothing? Contact the organisation, and they'll look into it with you."
+    },
+    {
+      "id": "availability",
+      "startMs": 105709,
+      "endMs": 132700,
+      "text": "In “My availability”, you can say when you're usually free. Camille ticks “Morning” and “Evening”, then adds an exception: not on Sunday mornings. It's all optional. After “Save my availability”, a message confirms it. Let's reload the page: her choices and her note are still there."
+    },
+    {
+      "id": "organizer",
+      "startMs": 133154,
+      "endMs": 153227,
+      "text": "The organisation sees this in your record, and can use it if they need to offer you another shift. It doesn't sign you up automatically, and it doesn't hide the other times from you. You always choose your shifts yourself. And being available doesn't mean there'll be a free place in the role you'd like."
+    },
+    {
+      "id": "result",
+      "startMs": 153682,
+      "endMs": 177662,
+      "text": "Your habits have changed? Go back to your “My sign-ups” page to edit the note or untick the times. Save again and check the message. Clearing your availability doesn't cancel any sign-up. Your personal link is still your way in, the email helps you find it again, and “Leave this session” protects you on a shared device."
+    }
+  ]
+}

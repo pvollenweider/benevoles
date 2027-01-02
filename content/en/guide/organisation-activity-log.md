@@ -4,6 +4,8 @@ summary: The dated list of what concerns the organisation rather than one event:
 
 # Organisation activity log
 
+<!-- video: ORGANIZATION_ACTIVITY_LOG -->
+
 **Settings**, then **Activity log**
 
 A dated list of what concerns the organisation rather than one particular event:

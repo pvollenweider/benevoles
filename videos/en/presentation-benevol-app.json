@@ -1,0 +1,89 @@
+{
+  "revision": 1,
+  "title": "benevol.app in two minutes",
+  "description": "A village fair, from the preparation to the review: what benevol.app changes for organisers and volunteers, in two minutes.",
+  "feature": "Overview of benevol.app",
+  "viewer": {
+    "summary": "A village fair, from the preparation to the review: how benevol.app helps an organiser and her volunteers, in two minutes.",
+    "steps": [
+      "Prepare the event, or start from last year's, and read your day on the timeline.",
+      "Share a single link: each volunteer chooses their shifts, with no account or password.",
+      "See where people are needed, and write to volunteers from a template.",
+      "Print the schedules, the attendance sheets and the badges.",
+      "After the event, find the summary of volunteers and hours."
+    ],
+    "remember": [
+      "Reminders go out by themselves before each shift.",
+      "benevol.app is free and open source, hosted in France, with no tracking cookies.",
+      "To try it, request your space on benevol.app."
+    ]
+  },
+  "segments": [
+    {
+      "id": "p-hook",
+      "startMs": 2432,
+      "endMs": 6862,
+      "text": "Dozens of volunteers. One village fair. And a spreadsheet that's bursting?"
+    },
+    {
+      "id": "p-elodie",
+      "startMs": 7315,
+      "endMs": 12455,
+      "text": "Élodie runs the village fair in Montvert. This year, she's put the spreadsheet away."
+    },
+    {
+      "id": "p-prepare-hook",
+      "startMs": 12913,
+      "endMs": 15353,
+      "text": "Prepare, without starting from scratch."
+    },
+    {
+      "id": "p-prepare",
+      "startMs": 15808,
+      "endMs": 29127,
+      "text": "She starts from last year's fair: the dates move by themselves. On the timeline, she sees her whole day at a glance, role by role. A shuttle for over-twenty-ones only, and on approval? It's all in the role's settings."
+    },
+    {
+      "id": "p-volunteers-hook",
+      "startMs": 29584,
+      "endMs": 30924,
+      "text": "And for volunteers?"
+    },
+    {
+      "id": "p-signup",
+      "startMs": 31377,
+      "endMs": 42807,
+      "text": "Élodie shares a single link. Léa opens it, chooses the morning welcome desk, leaves her name and email, and that's it. No account, no password. Her reminders will come by themselves."
+    },
+    {
+      "id": "p-free",
+      "startMs": 43724,
+      "endMs": 46274,
+      "text": "Free, and no account for volunteers."
+    },
+    {
+      "id": "p-follow",
+      "startMs": 46731,
+      "endMs": 54278,
+      "text": "Élodie sees straight away where people are needed. To find some help, she writes to her volunteers from a message template."
+    },
+    {
+      "id": "p-dayof-hook",
+      "startMs": 54732,
+      "endMs": 56622,
+      "text": "On the day, everything's ready."
+    },
+    {
+      "id": "p-print-after",
+      "startMs": 57075,
+      "endMs": 69069,
+      "text": "The day before, she prints the schedules, the attendance sheets and the badges. And after the fair, the summary counts the volunteers and the hours they gave: just what she needs to thank everyone, and prepare next year."
+    },
+    {
+      "id": "p-cta",
+      "startMs": 69522,
+      "endMs": 80372,
+      "text": "A fair, a race, a festival? Try benevol.app. It's free, open source and hosted in France. Request your space on benevol.app."
+    }
+  ]
+}

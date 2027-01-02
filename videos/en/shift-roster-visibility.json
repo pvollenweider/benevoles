@@ -1,0 +1,70 @@
+{
+  "revision": 4,
+  "title": "See who is signed up for the shifts",
+  "description": "Set the visibility, choose whether to show your name, and see who is signed up on the event's page.",
+  "feature": "Who is signed up",
+  "viewer": {
+    "summary": "Set the visibility, choose whether to show your name, and see who is signed up on the event's page.",
+    "steps": [
+      "Check “By default, show volunteers who is signed up”, then “Show volunteers who is signed up” for the event.",
+      "When you sign up, choose your “Visibility”: your first name and the initial of your last name, or “Anonymous volunteer”. Confirm this choice from your personal link with “Save”.",
+      "Use the “See who is signed up” switch in the List or the Timeline. With the keyboard, Tab enters and leaves the day, and the arrow keys move between the bars.",
+      "On your personal card, the choice you saved is ticked. “Show it to them too” widens an earlier agreement, only if you say so."
+    ],
+    "remember": [
+      "Anonymous visitors, group links and the sign-up page on your website never show any names.",
+      "Only the first name and initial are shown, with the person's agreement. Everyone else is just counted.",
+      "An earlier agreement only covers invited members once the person has made a new choice."
+    ]
+  },
+  "segments": [
+    {
+      "id": "roster-setting",
+      "startMs": 1920,
+      "endMs": 35994,
+      "text": "In Settings, the “By default, show volunteers who is signed up” box sets what's suggested for future events. It's on by default. Existing events keep their own setting. Let's open a new event. The “Show volunteers who is signed up” box is already ticked, and you can untick it for this event. The reminder asks you to tell your volunteers, including that places without a name are still counted. The “Learn more” link opens the guide. Turning the setting on never gives consent on anyone's behalf."
+    },
+    {
+      "id": "roster-publication",
+      "startMs": 38259,
+      "endMs": 60253,
+      "text": "Back to our demo event. In its settings, the same option is on. You can turn it off, then on again. Under “Check before publishing”, a note says that “Who is signed up” is on, and reminds you to tell your volunteers. Two links let you learn more or change the setting. Let's publish the event."
+    },
+    {
+      "id": "roster-signup",
+      "startMs": 62515,
+      "endMs": 98567,
+      "text": "Here's the page an anonymous visitor sees. There's no switch to see who's signed up, and no names. Choose a shift, then continue. Enter your first name, last name and email address. Accept the volunteer agreement and the use of your data for the sign-up. The visibility box is optional, and it isn't ticked. It lets confirmed volunteers and members invited by the organisation see your first name and the initial of your last name on your confirmed shifts. A “Learn more” link opens the guide. Even without a name, your place is counted. Tick the box if you like, then confirm your sign-up."
+    },
+    {
+      "id": "roster-confirm",
+      "startMs": 100829,
+      "endMs": 133602,
+      "text": "Open the real confirmation email and follow its personal link. The “Who is signed up” card only shows your own confirmed shifts, with the names of people who agreed and the number of other volunteers. Each shift gives the role, the date and the times. “To confirm” reminds you of what you asked for in the form. Turn on “Show my name to the other volunteers”. “Visible” confirms your choice. To look at the other shifts, follow “See who is signed up for the other shifts”."
+    },
+    {
+      "id": "roster-event",
+      "startMs": 135862,
+      "endMs": 178613,
+      "text": "On the event's page, the “See who is signed up” switch is next to “Timeline” and “List”. Your personal link opened the page with it on. Let's go to the List. On your own shift, the line starts with “With you”. On the others, it starts with “On this shift”. People without a name are counted together, without saying why. Now the Timeline. The bars don't change. Hover over a shift: the line below that day's chart shows who's on it. Both views work with the keyboard. In the Timeline, Tab enters the day's schedule, the arrow keys move between its bars, and Tab leaves it."
+    },
+    {
+      "id": "roster-invite",
+      "startMs": 180878,
+      "endMs": 198410,
+      "text": "A member who arrives through their invitation link sees the switch too, even before signing up. Turn on “See who is signed up”. In the List, Aline appears with her first name and initial, next to the number of other volunteers. This link is personal: keep it to yourself."
+    },
+    {
+      "id": "roster-existing",
+      "startMs": 200670,
+      "endMs": 225936,
+      "text": "Bruno agreed to the earlier text, which only covered confirmed volunteers. On his “My sign-ups” page, the note “Invited members can't see it yet” comes with the “Show it to them too” button. It offers him a new choice. Click the button to widen the agreement. On the invitation link, Bruno is now visible. No earlier agreement is ever widened automatically."
+    },
+    {
+      "id": "roster-withdraw",
+      "startMs": 228201,
+      "endMs": 261629,
+      "text": "Back to Aline's “My sign-ups” page. Turn off “Show my name to the other volunteers”. “Hidden” confirms it. On the page opened from the invitation, Aline is gone, but her place is still counted. Her sign-up doesn't change. Finally, here's the same page for someone who isn't identified. The switch and the names are gone. There's nothing on your website's sign-up page or on group links either. People known to be minors are never named. Names can only be seen until the event ends."
+    }
+  ]
+}

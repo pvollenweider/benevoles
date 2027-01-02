@@ -1,0 +1,139 @@
+{
+  "revision": 1,
+  "title": "Protect volunteers' breaks and workload",
+  "description": "Places, meals on the go, the event's limits, the preview and turning it on: how break protection works, and what it changes for volunteers.",
+  "feature": "Break and workload protection",
+  "viewer": {
+    "summary": "In this video, you prepare the places and the meals on the go, set an event's limits for breaks and workload, check the preview, then turn on the protection and see what it changes for volunteers.",
+    "steps": [
+      "In Shifts, add the places where people work under “Places of the shifts”, then choose each shift's place in its details.",
+      "In “Manage roles”, turn on “Meal on the go possible” for a role where people can eat during the shift.",
+      "In the event's information, on the “Break and workload protection” card, enter the start of the service day and each limit.",
+      "If it helps, use the existing warning settings or one of the “Reference points and suggestions”, then adjust the values.",
+      "Answer for the days without a shift, the meal break, travel between two places and under-18s.",
+      "Check with “Preview”, then choose “Turn on the protection”. After that, add personal limits if you need them."
+    ],
+    "remember": [
+      "No value is imposed: an empty field never means no limit.",
+      "You can't turn the protection on while a current schedule goes over the limits: nothing is turned on or changed.",
+      "A sign-up that would go over the limits is refused with a precise message. These limits never block a cancellation, and the schedule to review is pointed out.",
+      "The reference points come from labour law for employees, or are suggestions. They're never obligations for volunteers. This is a beta feature: your organisation has to take part in the beta."
+    ]
+  },
+  "segments": [
+    {
+      "id": "wl-welcome",
+      "startMs": 1267,
+      "endMs": 20937,
+      "text": "During a festival, volunteers sometimes go from one shift to the next without a real break. Break and workload protection sets limits that nobody can go over, whether they sign up or you add them by hand. It's a beta feature, for organisations that take part in it. You turn it on event by event, and you choose each value."
+    },
+    {
+      "id": "wl-places",
+      "startMs": 23199,
+      "endMs": 49339,
+      "text": "Let's start with Shifts. The “Places of the shifts” section lists where people work: the Main Stage, the Lake Stage and the Big Top. Let's add the Dome, then “Add the place”. Each shift then gets its place in its details, under “Place of the shift”. The Dome's cloakroom doesn't have one yet. Volunteers don't see these places: they still read each shift's meeting point."
+    },
+    {
+      "id": "wl-meal-on-the-go",
+      "startMs": 51600,
+      "endMs": 72884,
+      "text": "At the Main Stage bar, people can eat during the evening shift. Let's open “Manage roles”, then the bar's “Meal: no” button. We tick “Meal on the go possible” and save. The button now says “Meal: on the go”. These shifts don't take away the time for the meal, but they still count as work."
+    },
+    {
+      "id": "wl-card",
+      "startMs": 76478,
+      "endMs": 93430,
+      "text": "Now let's open the event's information. The “Break and workload protection” card is still off. No value is imposed, and an empty field never means no limit. You can only turn the protection on once everything is filled in. Times are in the organisation's time zone."
+    },
+    {
+      "id": "wl-service-day",
+      "startMs": 93884,
+      "endMs": 108478,
+      "text": "First, the start of the service day. Let's enter 06:00. A night shift before that time counts towards the day before. Examples appear straight away below the field, so you can check which day each shift belongs to."
+    },
+    {
+      "id": "wl-limits",
+      "startMs": 110742,
+      "endMs": 135114,
+      "text": "Next come six durations, in hours and minutes. “Use the existing warning settings” fills in six hours without a real break, a thirty-minute break and eight hours per service day. These are the application's own “Heavy workload” levels: not legal limits, and not advice. Let's add twenty hours over the whole event, and a wait of three hours at most between two shifts on the same day."
+    },
+    {
+      "id": "wl-benchmarks",
+      "startMs": 137374,
+      "endMs": 165912,
+      "text": "Let's open “Reference points and suggestions”. Each one gives its source: labour law for employees, or a suggestion for events. None of it is compulsory for volunteers, and each button only fills in its own fields. Let's use eleven hours of rest between two days. Then thirty minutes for a meal between 11:30 and 14:00, and between 18:00 and 21:00. Fifteen minutes between two places. And the ones for under-18s."
+    },
+    {
+      "id": "wl-offday",
+      "startMs": 168177,
+      "endMs": 184615,
+      "text": "Further down, “Days without a shift” needs a clear answer. Let's apply the rule: at least one day without a shift in any three service days in a row. The example goes through the event's dates, from Friday to Sunday. Every run of three days will be checked."
+    },
+    {
+      "id": "wl-meal-travel",
+      "startMs": 186874,
+      "endMs": 209774,
+      "text": "The meal break is already filled in: thirty minutes in each time range that a shift touches, every day of the event. A shift with a meal on the go, like at the bar, doesn't take that time away. Travel between two places needs a fifteen-minute margin. The card says that one shift has no place, so its travel time isn't checked. The “Choose the places in Shifts” link takes you back there."
+    },
+    {
+      "id": "wl-minors",
+      "startMs": 212036,
+      "endMs": 232942,
+      "text": "For under-18s, we've filled in four stricter limits. Below each one, you see the event's own limit: the ones for under-18s can never be less strict. What counts is the person's age on the day of each shift. So the event will ask for a date of birth at sign-up. Someone already signed up without a date of birth is checked as an adult."
+    },
+    {
+      "id": "wl-preview",
+      "startMs": 235202,
+      "endMs": 248884,
+      "text": "The “In short” box then sums up each rule in plain words. Before you turn it on, “Preview” checks the current schedules, without saving anything. One person would go over these limits. Noah is on the welcome desk all three days, without a day off."
+    },
+    {
+      "id": "wl-refused",
+      "startMs": 249337,
+      "endMs": 263694,
+      "text": "Let's try “Turn on the protection” anyway. It's refused, and nothing has been turned on or changed. The card lists the schedules to change first, with the rule and the dates. You have to change those schedules, or the limits."
+    },
+    {
+      "id": "wl-activate",
+      "startMs": 264146,
+      "endMs": 282273,
+      "text": "For a three-day festival, this rule is too strict. Let's choose “Do not apply this rule”, then “Preview”. No current schedule goes over the limits any more. Let's turn on the protection. From now on, any assignment over these limits is refused, for volunteers and organisers alike."
+    },
+    {
+      "id": "wl-personal",
+      "startMs": 284537,
+      "endMs": 303353,
+      "text": "Once the protection is on, “Personal limits” sets a stricter limit for one person, with no reason to give. Let's choose Camille, with six hours at most per service day, and save. A personal limit is never less strict than the event's. Volunteers can also ask for their own from their personal link."
+    },
+    {
+      "id": "wl-signup",
+      "startMs": 305611,
+      "endMs": 335258,
+      "text": "On the volunteer's side, Emma signs up on the festival's page. She chooses the Big Top welcome desk on Saturday afternoon, then the Main Stage bar in the evening. Even before she confirms, the summary says that these shifts go over the event's limits. Seven and a half hours in a row without a real break, and no time to get from the Big Top to the Main Stage. Emma fills in her details anyway, with her date of birth, and confirms. Her sign-up is refused, with the same precise explanation. Nothing is saved."
+    },
+    {
+      "id": "wl-withdraw",
+      "startMs": 337520,
+      "endMs": 357228,
+      "text": "A cancellation is never refused because of these limits. On Sunday, Sarah is at the Lake Stage in the morning, the Big Top in the afternoon and the bar in the evening. On her “My sign-ups” page, she cancels the Big Top, then “Yes, cancel it”. Between the morning and the evening, she'd now wait much longer than the event allows."
+    },
+    {
+      "id": "wl-registrations",
+      "startMs": 357681,
+      "endMs": 368325,
+      "text": "In Sign-ups, her two remaining shifts are now marked “Over the limit”, with the rule, the times and the difference. You see straight away which schedule to look at again."
+    },
+    {
+      "id": "wl-my-card",
+      "startMs": 368779,
+      "endMs": 387808,
+      "text": "On Sarah's “My sign-ups” page, the “Breaks and workload” card explains what's wrong. Until it's fixed, she can't add a shift that would make things worse. She can remove a shift, or write to the organisation. Just below, “My limits” lets her ask for less than the event allows, without giving a reason."
+    },
+    {
+      "id": "wl-result",
+      "startMs": 388262,
+      "endMs": 405458,
+      "text": "Back in the event's information, the card is on and points out one schedule to review. Prepare the places and the meals on the go in Shifts, choose each limit, check with “Preview”, then turn it on. In Settings, you can also suggest values for new events."
+    }
+  ]
+}

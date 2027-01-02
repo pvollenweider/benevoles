@@ -48,7 +48,18 @@
     "fullListLead": "Vous cherchez une fonction précise ?",
     "fullList": "Toutes les fonctionnalités, une par ligne"
   },
-  "video": "Voir la vidéo : <name>{title}</name> ({duration})",
+  "freshness": {
+    "new": "Nouveau",
+    "updated": "Mis à jour",
+    "guide": {
+      "new": "Fiche ajoutée le <time>{date}</time>.",
+      "updated": "Fiche mise à jour le <time>{date}</time>."
+    },
+    "video": {
+      "new": "Vidéo ajoutée le <time>{date}</time>.",
+      "updated": "Vidéo mise à jour le <time>{date}</time>."
+    }
+  },
   "frenchOnly": " (en français)",
   "data": {
     "home": "Accueil",

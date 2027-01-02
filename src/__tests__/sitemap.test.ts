@@ -106,14 +106,14 @@ describe("sitemap on the apex host", () => {
     const sitemap = (await import("../app/sitemap")).default
     const entries = await sitemap()
     const { loadVideoCatalog } = await import("../lib/video-catalog-load")
-    const { indexableVideos, videoSitemapXml } = await import("../lib/video-seo")
+    const { indexableVideos, videoSitemapUrls, videoSitemapXml } = await import("../lib/video-seo")
     const catalog = loadVideoCatalog()
     const listed = indexableVideos(catalog, "https://medias.benevol.app")
     expect(listed.length).toBeGreaterThan(0)
     const videoUrls = entries.map((e) => e.url).filter((u) => u.includes("/videos"))
     expect(videoUrls).toEqual(["https://www.benevol.app/videos", ...listed.map((v) => `https://www.benevol.app/videos/${v.id}`)])
     // Exactly the pages of the video sitemap, one selection for both.
-    const xml = videoSitemapXml(catalog, { siteBase: "https://www.benevol.app", mediaBaseUrl: "https://medias.benevol.app" })
+    const xml = videoSitemapXml(videoSitemapUrls(catalog, { siteBase: "https://www.benevol.app", mediaBaseUrl: "https://medias.benevol.app" }))
     expect(videoUrls).toEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))
     // An unpublished (« À venir ») video never appears.
     for (const v of catalog.filter((v) => !v.published)) expect(videoUrls).not.toContain(`https://www.benevol.app/videos/${v.id}`)

@@ -1,0 +1,98 @@
+{
+  "revision": 5,
+  "title": "Run the platform, with the right safeguards",
+  "description": "Internal training: create a space, activate its organiser, choose where you're working, and follow the service and the announcements.",
+  "feature": "Running the platform",
+  "viewer": {
+    "summary": "In this video, you run the platform: create an organisation's space, activate its organiser, choose where you're working, follow the service and send an announcement.",
+    "steps": [
+      "Create an organisation with its name and its first organiser, then send the activation link.",
+      "If you need to, send the invitation again: a new link replaces the old one, which is refused.",
+      "Edit the name people see or the public address, remembering that links already shared use the old address.",
+      "Deactivate an organisation to close its access for a while, then bring it back if needed; suspending it for abuse is something else, with a reason.",
+      "Choose the organisation clearly with “Manage” before you work in it.",
+      "Look at “Service health”, then prepare an announcement, with its preview and a test, before you send it out.",
+      "To delete an organisation for good, deactivate its space first, then type its address name exactly."
+    ],
+    "remember": [
+      "Deactivating an organisation isn't deleting it: its data stays.",
+      "The activation link only works once; organisers choose their own password.",
+      "A backup marked as done doesn't prove that restoring it has been tested.",
+      "An announcement only reaches active accounts that have chosen to get them."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 8,
+      "endMs": 29273,
+      "text": "Welcome to the platform's administration. This is for the operator who looks after the organisations' spaces, not for volunteers. Our list has three training organisations. It shows their name, their address name, their status, and how many events, organisers and members they have. Let's open one to see all this and its accounts. All the people here are made up. We're working in a separate local database: no message goes to a real association."
+    },
+    {
+      "id": "create",
+      "startMs": 31536,
+      "endMs": 60884,
+      "text": "To welcome a new organisation, let's open the form. We enter its name, then the name and email address of its first organiser. We take the time to check this address: that's where the access will go. We create the space. The result shows an activation link that works for seven days. The account is still waiting to be activated. So creating it doesn't mean that the person has signed in, and we don't give them a temporary password. The link will let them choose their own."
+    },
+    {
+      "id": "renew",
+      "startMs": 63151,
+      "endMs": 95530,
+      "text": "Now let's send the invitation and open the real message in the training mailbox. Its link opens the activation. Before we use it, we go back to the organisation's details and send the invitation again to the account that's still waiting. A new link appears, with a new time limit. We check the old one: it's refused. So sending it again isn't just a copy of the first message. If the email fails, use the new link shown, and don't keep passing on the old one. Let's open the second message to carry on."
+    },
+    {
+      "id": "activate",
+      "startMs": 97797,
+      "endMs": 127851,
+      "text": "The person invited opens their new link in their own session. They choose their password and finish the activation. They don't have to share the password with the operator. Then we sign in with this new account: we land in its organisation, with no events yet. Back on the operator's side, we check that the account is active. The activation link has been used; it isn't a permanent way in. To come back later, the organiser signs in as usual."
+    },
+    {
+      "id": "identity",
+      "startMs": 130115,
+      "endMs": 166678,
+      "text": "The name people see and the public address are two different things. First we edit the name and save it. For the address, let's try one that's already taken: the application refuses it. So we choose a free one and save. The details now open under this new address. This changes public links; so check the ones that have already been shared, and the redirect from the old address. Don't change an address just to correct the name people see. Check the result before you announce the new address."
+    },
+    {
+      "id": "availability",
+      "startMs": 168950,
+      "endMs": 201735,
+      "text": "Deactivating an organisation isn't deleting it. Let's open the confirmation and read what it means before we confirm. In the organiser's session, which was already open, a new request is now refused. The space still exists, with its data. Back to the operator, to bring it back. The organiser can open their events again. This check matters: a screen that's already open doesn't prove that new actions are still allowed. Look at what the request really does after each change of status."
+    },
+    {
+      "id": "context",
+      "startMs": 204016,
+      "endMs": 234213,
+      "text": "To work in an organisation, the operator has to choose it clearly. Without that, the application asks you to select a space. From its details, let's use “Manage” and check the name before we open the events. Here we find the Park's, not the Neighbourhood's. A super administrator can act in the organisation they've selected: it isn't a view without access to the data. So before you change or send anything, get into this little habit: look at which space you're in."
+    },
+    {
+      "id": "health",
+      "startMs": 236482,
+      "endMs": 273008,
+      "text": "The “Service health” page has four parts: the service, the server's resources, the scheduled tasks and backups, then the configuration. Let's look at the statuses, when they were checked and the version. Reloading runs the check again. In our local environment, some tasks have never run: their status is unknown, or a warning. We don't turn that into a success for the demo. And a backup that's listed doesn't prove by itself that restoring it has been tested. These signs help you spot a problem; they don't replace looking into it."
+    },
+    {
+      "id": "preview",
+      "startMs": 275271,
+      "endMs": 323974,
+      "text": "Let's prepare an announcement for the organisers who've chosen to get them. We give it a clear subject: “Training: prepare your next event”. The content starts with a title, “Welcome”. We add two simple tips: check your schedule and share your public link. A link to the guide ends the message. We take the time to read these few lines again: they should be useful, easy to understand, and right for the people who'll get them. The preview lets you check the formatting before you send. Let's send a test, only to our training address. We open the real email to check the subject and the content. This test isn't a general announcement, and doesn't appear in the history. Correct anything that isn't clear before you send it to several people."
+    },
+    {
+      "id": "broadcast",
+      "startMs": 326238,
+      "endMs": 384053,
+      "text": "Is the test good? Let's go back to the form to prepare the announcement. We use our subject again, then the content we've just checked. The title welcomes the organisers, the list reminds them of two useful things, and the link goes to the guide. We keep exactly the message we tested, with nothing new added at the last minute. Before we send it, we check how many people will get it and read the confirmation. Only active accounts that have chosen announcements are included. In our separate database, they're all made up. We confirm, then look at how many were sent and at the history. An account that hasn't chosen them got nothing. Let's open one of the messages and follow its unsubscribe link. The page asks for a confirmation; we confirm, and the choice is saved. Next time, one person fewer will get it. Here, sent means that the mail server accepted it, not that the person read it."
+    },
+    {
+      "id": "delete",
+      "startMs": 386325,
+      "endMs": 419416,
+      "text": "Deleting for good needs another precaution. Let's only use our new training space, which we created for this demo. We deactivate it first. The delete button then appears. We read the summary: this removes the organisation and its data, it isn't a pause. The confirmation asks us to type its address name exactly. We check it, then confirm that we want to delete this throwaway space. It disappears from the list. With a real organisation, you'd never try this on a space that's still useful."
+    },
+    {
+      "id": "result",
+      "startMs": 421681,
+      "endMs": 455516,
+      "text": "Let's finish with what each account can do. An ordinary organiser can't open the platform's management pages. The operator chooses an organisation before working in it. Creating a space, activating an account, deactivating and deleting are different things. Before an announcement, check who it's for; before something you can't undo, read the confirmation again. These simple habits help you look after organisations with care. This demo explains what we saw; it doesn't claim to replace a full security audit."
+    }
+  ]
+}

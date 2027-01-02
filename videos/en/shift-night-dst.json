@@ -1,0 +1,64 @@
+{
+  "revision": 5,
+  "title": "Night shifts and clock changes",
+  "description": "Understand shifts that go past midnight, and how long they really last when the clocks change in Switzerland.",
+  "feature": "Night shifts and clock changes",
+  "viewer": {
+    "summary": "In this video, you understand how night shifts and clock changes are shown and counted.",
+    "steps": [
+      "Create a night shift that ends after midnight: it still belongs to the day it starts.",
+      "Check how it looks in the Timeline and in what volunteers read (“22:00–02:00 (ends the next day)”).",
+      "Check the total hours around the change to summer or winter time.",
+      "Download the calendar file again after any change to a night shift."
+    ],
+    "remember": [
+      "The times you enter are always local times, the ones you and your volunteers understand.",
+      "The same shift can really last three or five hours, depending on the clock change.",
+      "Always give the day it starts and the time the next day in your instructions."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1320,
+      "endMs": 15114,
+      "text": "Evening events raise two different questions: how to show an end after midnight, and how many hours have really gone by when the clocks change. benevol.app keeps the event's local time, and works out the real moments in the organisation's time zone."
+    },
+    {
+      "id": "ordinary",
+      "startMs": 15566,
+      "endMs": 34794,
+      "text": "An ordinary night from 22:00 to 02:00 belongs to the day the shift starts. The Timeline goes on after midnight, but the times start again from zero: midnight, one, two. Now let's open the shift. It goes from 22:00 to 02:00, so it ends the next day. Let's check these times carefully."
+    },
+    {
+      "id": "spring",
+      "startMs": 35247,
+      "endMs": 48983,
+      "text": "On the last Sunday in March, Switzerland goes straight from 02:00 to 03:00. So a shift shown from 01:00 to 05:00 only really lasts three hours. Emails and calendars keep the local times, while the totals use the time that's really gone by."
+    },
+    {
+      "id": "autumn",
+      "startMs": 49436,
+      "endMs": 61824,
+      "text": "On the last Sunday in October, the hour between 02:00 and 03:00 happens twice. The same shift, from 01:00 to 05:00, then really lasts five hours. That matters for planned hours: someone who stays all night has all their time counted."
+    },
+    {
+      "id": "timezone",
+      "startMs": 62278,
+      "endMs": 74147,
+      "text": "All this depends on the organisation's time zone, here Europe/Zurich. The server can run on universal time without moving the reminders: a time you enter is still the local time that you and the volunteer understand."
+    },
+    {
+      "id": "calendar",
+      "startMs": 74600,
+      "endMs": 89757,
+      "text": "From our made-up volunteer's “My sign-ups” page, let's download the schedule as a calendar file. It has exact moments, with the right summer or winter time. After a change, download it again so that your calendar matches the current schedule."
+    },
+    {
+      "id": "result",
+      "startMs": 90211,
+      "endMs": 104599,
+      "text": "For a night shift, say clearly which day it starts, what time it ends the next day and how to arrive. What people read stays human, while reminders, calendars and totals stay right around midnight and clock changes."
+    }
+  ]
+}

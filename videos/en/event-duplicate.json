@@ -1,0 +1,78 @@
+{
+  "revision": 5,
+  "title": "Duplicate last year's event",
+  "description": "Move the dates, and choose exactly which shifts, settings, pages and leaders come along.",
+  "feature": "Duplicating an event",
+  "viewer": {
+    "summary": "In this video, you duplicate an earlier event to prepare its new edition without starting from scratch.",
+    "steps": [
+      "Enter the new edition's title and its first day: all the dates move automatically.",
+      "Choose what comes along: shifts, settings, custom pages.",
+      "Leave the sector leaders unticked, unless you want to send them a new personal link straight away.",
+      "Check the summary: sign-ups and milestones are never copied.",
+      "Create the copy: it opens as a draft, with empty shifts and sign-ups closed.",
+      "Check the times and the places, then try the volunteer's path before you publish."
+    ],
+    "remember": [
+      "Copied shifts come back open and without any sign-ups.",
+      "Ticking the sector leaders sends them an email with a new link straight away.",
+      "Duplicating saves time, but doesn't mean that the new edition is the same as the old one."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1235,
+      "endMs": 12767,
+      "text": "Duplicating saves you from rebuilding an event every year when it's organised the same way. The copy is a new draft: you keep the structure, without mixing up the volunteers or the history of two editions."
+    },
+    {
+      "id": "identity",
+      "startMs": 13221,
+      "endMs": 25993,
+      "text": "Start with the new edition's title and its first day. All the dates move by the same amount: the end of the event, the shifts and the programme. The summary tells you straight away how many days they'll move."
+    },
+    {
+      "id": "choices",
+      "startMs": 26447,
+      "endMs": 43123,
+      "text": "Then choose what comes along. The shifts keep their roles, times, places and instructions, but come back open and without any sign-ups. The settings bring the messages, the questions, the phone number and the programme. You can copy the custom pages too."
+    },
+    {
+      "id": "leaders",
+      "startMs": 43581,
+      "endMs": 57837,
+      "text": "The sector leaders are unticked on purpose: bringing them along straight away sends an email with a new personal link. Only tick them once you've checked that these people are still in charge for the new edition."
+    },
+    {
+      "id": "summary",
+      "startMs": 58291,
+      "endMs": 70886,
+      "text": "The summary is your last check. It lists what's copied and what never is: sign-ups and milestones. So you don't carry over old commitments, or tasks that are already done."
+    },
+    {
+      "id": "create",
+      "startMs": 71340,
+      "endMs": 88041,
+      "text": "Let's create the copy. It opens in the organisers' area at “Ready to publish”, but it's still a draft. Let's check its settings: sign-ups are closed. So volunteers can't sign up for the new edition yet. We can prepare it and read it again in peace before we publish it."
+    },
+    {
+      "id": "copied-details",
+      "startMs": 88495,
+      "endMs": 104928,
+      "text": "Let's open the new edition's schedule. The dates have moved, and the shifts start again without any sign-ups. The roles and their times are there, but nobody from last year is on them. The custom pages came along too: let's open their list to make sure."
+    },
+    {
+      "id": "leader-emails",
+      "startMs": 105385,
+      "endMs": 125164,
+      "text": "The leaders we kept have each received a new invitation. Let's open the real message in the demo mailbox. It names the new edition and has a new personal leader's link. That way, you can tell the copy's invitation from the original event's."
+    },
+    {
+      "id": "result",
+      "startMs": 125618,
+      "endMs": 140474,
+      "text": "Before you publish, read the times again, adapt the places and the instructions, then try the volunteer's path. Duplicating saves time, but it never assumes that the new edition is the same as the old one."
+    }
+  ]
+}

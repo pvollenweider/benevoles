@@ -1,0 +1,83 @@
+{
+  "revision": 3,
+  "title": "Volunteers every week, without redoing the schedule",
+  "description": "A repair café that opens every other Saturday: a season created in one go, signing up for several dates, keeping track and the yearly report.",
+  "feature": "Repeating shifts all year round",
+  "viewer": {
+    "summary": "In this video, a repair café that opens every other Saturday creates its season in one go, and its volunteers sign up for several dates.",
+    "steps": [
+      "Create the season from a template for a regular activity: the shifts are created, without the public holidays.",
+      "Publish and share the link: the page has a button for each month.",
+      "Volunteers choose several dates in a single sign-up.",
+      "They all find their dates on their “My sign-ups” page, and can subscribe to them in their calendar.",
+      "See which dates need people, and export the hours for the yearly report."
+    ],
+    "remember": [
+      "There are four templates: community grocery, food distribution, helpdesk and repair café.",
+      "A reminder goes out before each shift.",
+      "To try it, request your space on benevol.app."
+    ]
+  },
+  "segments": [
+    {
+      "id": "r-hook",
+      "startMs": 1150,
+      "endMs": 4878,
+      "text": "Your association doesn't have one big day a year. It opens every Saturday."
+    },
+    {
+      "id": "r-story",
+      "startMs": 5337,
+      "endMs": 14416,
+      "text": "At the Montvert Repair Café, the welcome team and the repairers take turns every other Saturday, all year. Nicolas used to redo the schedule every month. Not any more."
+    },
+    {
+      "id": "r-season-hook",
+      "startMs": 15009,
+      "endMs": 16784,
+      "text": "Once for the whole season."
+    },
+    {
+      "id": "r-season",
+      "startMs": 17239,
+      "endMs": 24869,
+      "text": "He starts from the repair café template. The season is created in one go, already full of shifts, and public holidays are skipped by themselves."
+    },
+    {
+      "id": "r-volunteers-hook",
+      "startMs": 25902,
+      "endMs": 28107,
+      "text": "And can volunteers find their way around?"
+    },
+    {
+      "id": "r-signup",
+      "startMs": 29142,
+      "endMs": 37552,
+      "text": "They open the link: a button for each month, and the dates one below the other. Sarah takes three Saturdays at once, in a single sign-up."
+    },
+    {
+      "id": "r-mypage",
+      "startMs": 38858,
+      "endMs": 46889,
+      "text": "On her “My sign-ups” page, she finds all her dates, and her calendar updates by itself. A reminder goes out before each shift."
+    },
+    {
+      "id": "r-year-hook",
+      "startMs": 47347,
+      "endMs": 48725,
+      "text": "And at the end of the year?"
+    },
+    {
+      "id": "r-year",
+      "startMs": 49182,
+      "endMs": 55182,
+      "text": "Nicolas sees straight away which Saturdays need people. And he exports everyone's hours for the yearly report."
+    },
+    {
+      "id": "r-cta",
+      "startMs": 55636,
+      "endMs": 66250,
+      "text": "A repair café, a grocery, a community café? Describe your shift once. Try benevol.app: request your space on benevol.app."
+    }
+  ]
+}

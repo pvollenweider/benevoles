@@ -5,6 +5,8 @@ meta_title: Write to an event's volunteers
 
 # Write to volunteers
 
+[Watch the tutorial on targeted messages](/en/videos/TARGETED_MESSAGES).
+
 From the event's **Messages** tab (**Events**, then the event, then **Messages**), **Write to volunteers** section, or from the sign-ups (the button keeps the role or shift you've filtered on).
 
 ![“Write to volunteers” page: a choice of recipients (everyone signed up, a role, a shift, the waiting list, the people invited without a shift) with the number of people, a choice of template, then the subject and the message](/doc-img/admin-message.png)
@@ -45,6 +47,8 @@ When the sending limit has held some of the emails back, a sentence says so, for
 **See the emails of this message** opens the [emails sent](email-settings-and-tracking.md#emails-sent) for that message only, with their status and, for a failure, its cause and the **Send again** button; the link is only shown while some of its emails are still in that list (an email that has gone leaves it the following night, a failed one after 30 days). For a message, **See the message** takes you to its text, in the messages sent. The recipients are never listed, only their number, and neither the addresses nor the text are kept with it: a group message is kept for three years, then deleted, and it's also deleted with the event. Each group message also appears in the [organisation activity log](organisation-activity-log.md).
 
 ## Message templates
+
+<!-- video: MESSAGE_TEMPLATES -->
 
 **Settings**, then **Message templates**, or the **manage the message templates** link below “Write to volunteers”, in the **Messages** tab: save the messages you send often (practical information, joining instructions, thank-yous), up to 100 per organisation, with a name, a category, a subject and a text.
 

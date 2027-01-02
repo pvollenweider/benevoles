@@ -1,0 +1,90 @@
+{
+  "revision": 1,
+  "title": "Shift swaps between volunteers",
+  "description": "Allow swaps for an event, then let two volunteers swap their shifts, with or without your approval.",
+  "feature": "Shift swaps",
+  "viewer": {
+    "summary": "In this video, you allow shift swaps for an event, then two volunteers swap their shifts from their “My sign-ups” page, with or without the organisation's approval.",
+    "steps": [
+      "In the event's information, turn on “Allow shift swap requests”.",
+      "The volunteer who can't come any more posts “I'd like to swap this shift” from their “My sign-ups” page.",
+      "Someone signed up for the same role, or for a role in the same sector, chooses the shift they'd give, then “Offer this swap”.",
+      "The first volunteer reads “You give” and “You get” again, then accepts the swap.",
+      "To approve everything yourself, turn on “Approve each swap”, then approve under “To approve” in Sign-ups."
+    ],
+    "remember": [
+      "Nothing changes in the schedule until the swap is made.",
+      "Everyone keeps their sign-up and their personal link, and both people get an email.",
+      "A swap follows the same rules as a sign-up, and has to happen before the first of the two shifts starts.",
+      "This is a beta feature: your organisation has to take part in the beta."
+    ]
+  },
+  "segments": [
+    {
+      "id": "swaps-welcome",
+      "startMs": 1362,
+      "endMs": 18967,
+      "text": "A volunteer can't make their shift any more? With shift swaps, in beta, they can offer their place to someone else who's signed up, and you don't have to redo everything. Let's look at the event's option, a swap within one role, then a swap between two roles in the same sector, approved by the organisation."
+    },
+    {
+      "id": "swaps-enable",
+      "startMs": 21227,
+      "endMs": 41957,
+      "text": "In the event's information, the “Shift swaps” card offers “Allow shift swap requests”. Let's turn it on. Two volunteers confirmed for the same role, or for two roles in the same sector, can now swap their shifts from their “My sign-ups” page. For now, we'll leave “Approve each swap” off."
+    },
+    {
+      "id": "swaps-publish",
+      "startMs": 44217,
+      "endMs": 66223,
+      "text": "Léa can't come to the Main Stage bar on Saturday afternoon any more. She opens her “My sign-ups” page, at “Swap a shift”, and chooses “I'd like to swap this shift”. Her request is posted. People signed up for another shift in the same role can offer her theirs until the deadline shown. Her shift doesn't change in the meantime."
+    },
+    {
+      "id": "swaps-offer",
+      "startMs": 68486,
+      "endMs": 84606,
+      "text": "Jules has two shifts at the same bar on Sunday. On his page, the swaps offered by other volunteers show the shift Léa is giving, without her name. Jules chooses the one he'd give, Sunday afternoon, then “Offer this swap”. Now it's up to Léa."
+    },
+    {
+      "id": "swaps-accept",
+      "startMs": 86877,
+      "endMs": 103747,
+      "text": "Léa gets an email, and her page says that Jules, initial H, is offering her a swap. She checks “You give” and “You get”, then chooses “Accept the swap”. A confirmation sums up both shifts. “Yes, swap.” It's done straight away."
+    },
+    {
+      "id": "swaps-done",
+      "startMs": 104232,
+      "endMs": 120179,
+      "text": "Swap made. Léa now has the Sunday shift, and Jules has Saturday's. They both keep their sign-up and their personal link. The new shift appears in “All my shifts”, with its own reminders. Both of them get a “Swap made” email."
+    },
+    {
+      "id": "swaps-approval",
+      "startMs": 122443,
+      "endMs": 137870,
+      "text": "As an organiser, you can approve each swap yourself. In the event's information, let's turn on “Approve each swap”. From now on, every swap waits for you, even between two ordinary shifts. A swap with a shift that needs approval always does."
+    },
+    {
+      "id": "swaps-sector",
+      "startMs": 140130,
+      "endMs": 158684,
+      "text": "In this event, the roles are sorted by sector. Noah is on the welcome desk at the Lake Stage on Saturday morning, and posts his request. Lou is on the welcome desk at the Main Stage on Sunday morning, another role in the same sector. Lou's page always gives the role's name, never the sector's. Lou offers that shift."
+    },
+    {
+      "id": "swaps-sector-accept",
+      "startMs": 159140,
+      "endMs": 169057,
+      "text": "Noah checks the offer and accepts it. This time, the confirmation says that the organisation still has to approve. Nothing changes in their schedules until then."
+    },
+    {
+      "id": "swaps-validate",
+      "startMs": 171314,
+      "endMs": 189308,
+      "text": "In Sign-ups, the “Shift swaps” section lists this swap under “To approve”, with what each person gives and gets, and the deadline. “Approve the swap” checks all the rules again, then swaps the two shifts. Both people are told by email. If you refuse, they keep their shifts."
+    },
+    {
+      "id": "swaps-result",
+      "startMs": 189763,
+      "endMs": 207953,
+      "text": "A swap follows the same rules as a sign-up: overlaps, number of shifts per person, minimum age and reserved roles. It has to happen before the first of the two shifts starts. If one of the shifts changes or is cancelled in the meantime, the request ends and both people are told. Each step goes into the event log."
+    }
+  ]
+}

@@ -4,6 +4,8 @@ summary: Enter a shift's times from 00:00 to 23:59, and set up a shift that goes
 
 # Times and night shifts
 
+<!-- video: SHIFT_NIGHT_DST -->
+
 The clock goes from `00:00` to `23:59`: you never enter `24:00`, `25:00` or `26:00`, as the clock starts again from zero after midnight.
 
 - **A shift that goes past midnight**: enter an end time earlier than the start, for example `22:00` to `02:00`. It's shown as “22:00–02:00 +1” on the public schedule, and “22:00–02:00 (next day)” in the List view of the shifts.

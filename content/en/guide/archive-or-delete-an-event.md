@@ -4,6 +4,8 @@ summary: Archive a finished event so the public no longer sees it, or delete it 
 
 # Archive or delete an event
 
+<!-- video: EVENT_ARCHIVE_DELETE -->
+
 ## Archive
 
 At the top of any of the event's pages, open the **⋯** button (**More actions**), click **Archive**, then **Confirm**. The public can no longer see the event; you can still find it in the list, with the **Archived** status. The **Publish** button puts it back online.

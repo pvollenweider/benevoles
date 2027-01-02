@@ -4,6 +4,8 @@ summary: A role can have a minimum age: the date of birth is asked for at sign-u
 
 # Minimum age for a role
 
+<!-- video: SHIFT_ELIGIBILITY_RULES -->
+
 A role can have a minimum age (being an adult, holding a driving licence, a qualification…), shown in small print on the public schedule (for example “18+”). What counts is the person's age on the day of the shift, not on the day they sign up, and no proof is asked for.
 
 ## For volunteers

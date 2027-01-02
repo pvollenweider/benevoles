@@ -63,6 +63,7 @@ export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   "/en/features",
   "/en/pricing",
   "/en/request-a-space",
+  "/en/videos",
   "/fonctionnalites",
   "/fonctionnalites/toutes",
   "/inscription",
@@ -131,6 +132,7 @@ export function isServerNotFound(pathname: string, lookups: NotFoundLookups): bo
   if (!lookups.hasOrg && reachesEventRoute(pathname)) return true
   const segments = segmentsOf(pathname)
   if (segments.length === 3 && pathname.startsWith(`${SITE_PATHS["/doc"]}/`)) return !segments[2].includes(".") && frenchPathOf(`/${segments.join("/")}`) === null
+  if (segments.length === 3 && pathname.startsWith("/en/videos/")) return !segments[2].includes(".") && !lookups.videoExists(segments[2])
   if (segments.length !== 2 || segments[1].includes(".")) return false
   const [folder, param] = segments
   if (STATIC_ROUTES.has(`/${folder}/${param}`)) return false

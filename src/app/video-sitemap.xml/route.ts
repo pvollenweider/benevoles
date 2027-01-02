@@ -3,9 +3,8 @@
 
 import { headers } from "next/headers"
 import { isKnownHost } from "@/lib/urls"
-import { loadVideoCatalog } from "@/lib/video-catalog-load"
-import { videoSitemapXml } from "@/lib/video-seo"
-import { videoSeoContext } from "@/lib/video-seo-context"
+import { videoSitemapUrls, videoSitemapXml } from "@/lib/video-seo"
+import { inSiteLanguages } from "@/lib/video-seo-context"
 
 // The video sitemap (Google's video extension, src/lib/video-seo.ts): the library and every
 // indexed video page. Its own URL so the apex sitemap index can list it, and robots.ts names it.
@@ -18,6 +17,6 @@ export async function GET() {
   const h = await headers()
   const hostname = (h.get("host") ?? "").split(":")[0]
   const apex = !h.get("x-org-slug") && isKnownHost(hostname) && !hostname.startsWith("staging.")
-  const body = videoSitemapXml(apex ? loadVideoCatalog() : [], videoSeoContext())
+  const body = videoSitemapXml(apex ? inSiteLanguages(videoSitemapUrls) : [])
   return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } })
 }

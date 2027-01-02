@@ -1,0 +1,66 @@
+{
+  "revision": 5,
+  "title": "Find your way around the organisers' area",
+  "description": "Understand the navigation, tell the organisation from an event, and quickly find what you need.",
+  "feature": "Navigation in the organisers' area",
+  "viewer": {
+    "summary": "In this video, you learn to find your way around the organisers' area and quickly find what you need.",
+    "steps": [
+      "Use the Dashboard for what comes first, Events for your events, Members for the people, and Settings for what they all share.",
+      "Open an event to get to its shifts, sign-ups, invitations, QR code, reports, log, pages and questions.",
+      "Open the search with the magnifying glass or Ctrl+K (Cmd+K on a Mac), and add a second word if you need to.",
+      "Find “My account” and “Sign out” in your account menu. Help is in the navigation bar.",
+      "Follow the “Help” links below the titles of some pages to open the right section of the guide.",
+      "On a phone, open the menu to find the same places."
+    ],
+    "remember": [
+      "Your role decides what you can do: some changes are for owners only.",
+      "The “Skip to content” link, which appears the first time you press Tab, takes you straight to the main content.",
+      "For a specific question, search and help save you from starting all over again."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 11411,
+      "text": "Welcome to the organisers' area. You'll see the main ways in, tell your association's settings from the follow-up of an event, and find things without going through every screen."
+    },
+    {
+      "id": "organization-navigation",
+      "startMs": 13574,
+      "endMs": 30660,
+      "text": "The Dashboard brings together what comes first for your association. Events opens the list of your events. Members has everyone the association knows. Settings is for what all your events share. Some changes are for owners only: your role decides what you can do."
+    },
+    {
+      "id": "event-navigation",
+      "startMs": 32823,
+      "endMs": 70443,
+      "text": "Open an event. The tabs are Overview, Shifts, Sign-ups, Messages, Share, Documents and Settings. “Event day” appears as the event gets closer. Share has the public link, the QR code and the information pages. Settings leads to the questions and the sector leaders. The “More actions” menu includes the log and duplicating the event. In the overview, where people are needed comes first, then what to deal with, the next steps, the milestones and a summary of your messages. The “Events” link takes you back to your association's list."
+    },
+    {
+      "id": "search",
+      "startMs": 72608,
+      "endMs": 88409,
+      "text": "The magnifying glass searches the whole organisation. Use Ctrl+K, or Cmd+K on a Mac, then type a name or a role. Open a result to go to the right record or list. If several results look alike, add a second word."
+    },
+    {
+      "id": "account-help",
+      "startMs": 90028,
+      "endMs": 104866,
+      "text": "Your account menu has “My account” and “Sign out”. Help is separate, in the navigation bar, and opens the guide in a new tab. The “Help” links below the titles of some pages take you straight to the right section."
+    },
+    {
+      "id": "mobile-keyboard",
+      "startMs": 107030,
+      "endMs": 120773,
+      "text": "On a phone, open the menu to find the main places. On a computer, the first press of Tab shows “Skip to content”: it saves you from going through the whole navigation bar. You land right in the content of the page."
+    },
+    {
+      "id": "result",
+      "startMs": 121227,
+      "endMs": 135368,
+      "text": "Now you know your way around: the Dashboard for what comes first, Members and Settings for the association, then each event's page for its schedule and follow-up. For a specific question, search and help save you from starting all over again."
+    }
+  ]
+}

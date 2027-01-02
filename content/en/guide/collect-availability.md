@@ -111,6 +111,8 @@ The link in the email opens **Draft assignments**: at the top are the shifts to 
 
 ## What the person you ask sees
 
+<!-- video: VOLUNTEER_EVENT_AVAILABILITY -->
+
 The **Give my availability** link in the email opens the **My availability for** page, followed by the event's name, without creating an account. They see their own answers there, never other people's. A date without an answer is marked “(no answer)” below its title.
 
 - For each date, they choose **Available at certain times** and give the start and end of each time slot (they can add another one or remove one), or **Not available**. An evening time slot can end the next morning: from 20:00 to 03:00, for example. A date left without a choice stays “no answer”. A button lets them use the times from the previous date.

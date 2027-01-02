@@ -27,7 +27,7 @@ describe("the addresses of the site in English", () => {
   it("each have a route, and every route of src/app/en is one of them", () => {
     for (const [french, path] of Object.entries(SITE_PATHS)) for (const p of [french, path]) expect(existsSync(routeOf(p)), p).toBe(true)
     const routes = globSync("src/app/en/**/page.tsx").map((f) => f.replace(/^src\/app/, "").replace(/\/page\.tsx$/, ""))
-    expect(routes.toSorted()).toEqual([...Object.values(SITE_PATHS), "/en/request-a-space/confirm", "/en/doc/[slug]"].toSorted())
+    expect(routes.toSorted()).toEqual([...Object.values(SITE_PATHS), "/en/request-a-space/confirm", "/en/doc/[slug]", "/en/videos", "/en/videos/[id]"].toSorted())
   })
   it("lead to the same page in the other language, or to a home, never nowhere", () => {
     for (const [french, path] of Object.entries(SITE_PATHS)) expect([otherLanguageHref(french), otherLanguageHref(path)]).toEqual([path, french])
@@ -102,7 +102,7 @@ describe("the texts of content/en", () => {
         const [path, anchor] = href.split("#")
         if (englishPathOf(path) && !/prevails/.test(readFileSync(source, "utf8").split("\n").find((l) => l.includes(`](${href})`))!)) problems.push(`${source}: ${href} exists in English`)
         const unit = units.find((u) => path === docUnitHref(u.slug))
-        if (path && !unit && !existsSync(routeOf(path)) && !path.startsWith("/videos/")) problems.push(`${source}: ${href}`)
+        if (path && !unit && !existsSync(routeOf(path)) && !path.startsWith("/en/videos/")) problems.push(`${source}: ${href}`)
         if (!anchor) continue
         const target = !unit && path && isEnglishSitePath(path) ? publicPage(Object.keys(SITE_PATHS).find((f) => SITE_PATHS[f] === path)!, "en").source! : source
         const ids = unit ? docUnitHeadingIds(unit) : headingIdsOf(renderPublicSource(target, "").html)

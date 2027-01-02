@@ -1,0 +1,102 @@
+{
+  "revision": 6,
+  "title": "Follow sign-ups and follow up at the right time",
+  "description": "Check how well the schedule is covered, deal with requests, write to the right people and get ready for the day.",
+  "feature": "Following sign-ups and following up",
+  "viewer": {
+    "summary": "In this video, you follow a published event's sign-ups and write to the right people at the right time.",
+    "steps": [
+      "Check how well the schedule is covered: full shifts, places left, waiting list.",
+      "Look at the sign-ups, with each volunteer's answers to the questions.",
+      "Deal with the requests, accepting or refusing each one.",
+      "Filter by role, shift or status to pick out a particular group.",
+      "Choose who to write to, adapt the message, then check the preview before you send it.",
+      "In the event's “⋯” menu, open “Log” to see what changed, and who did it."
+    ],
+    "remember": [
+      "Automatic reminders follow your organisation's local time.",
+      "You can always preview a message before you send it.",
+      "With their personal link, volunteers find their sign-ups with your organisation without creating an account."
+    ]
+  },
+  "segments": [
+    {
+      "id": "overview",
+      "startMs": 1237,
+      "endMs": 13912,
+      "text": "Your schedule is published. Here's how to follow sign-ups, and follow up at the right time. From the event, you see how it's going, the next steps and the useful links, all at a glance."
+    },
+    {
+      "id": "coverage",
+      "startMs": 17445,
+      "endMs": 30920,
+      "text": "Start with how well the schedule is covered. The places and the sign-ups show which shifts are doing well, which ones still have room, and who's on a waiting list. So you know where to put your efforts."
+    },
+    {
+      "id": "registrations",
+      "startMs": 32623,
+      "endMs": 47524,
+      "text": "In Sign-ups, each line brings together the person, their shift, their status and what's useful to know. The answers to your questions, like T-shirt size or diet, stay with the volunteer, and you can read them without opening several files."
+    },
+    {
+      "id": "requests",
+      "startMs": 49251,
+      "endMs": 63103,
+      "text": "Roles that need approval are clearly marked. Open a request to check the person, the shift and their answers, then accept or refuse it. Here, let's close the window. We won't decide anything during this demo."
+    },
+    {
+      "id": "filters",
+      "startMs": 64878,
+      "endMs": 80865,
+      "text": "When the list grows, start by filtering by role. Add the shift if you need to. You can also pick out the requests to deal with. Finally, use the search to find a name or an address. In a few seconds, you have exactly the group you're after."
+    },
+    {
+      "id": "actions",
+      "startMs": 81346,
+      "endMs": 94723,
+      "text": "Select a sign-up to see what you can do, like sending the personal link again. Select several lines to act on all of them at once. The personal link opens the volunteer's sign-ups with your organisation, without creating an account."
+    },
+    {
+      "id": "audience",
+      "startMs": 98178,
+      "endMs": 112557,
+      "text": "To follow up, choose exactly who to write to: everyone signed up, a role, a shift, the waiting list, or people invited who don't have a confirmed shift yet. The number of people is worked out again before you send."
+    },
+    {
+      "id": "message",
+      "startMs": 113010,
+      "endMs": 126385,
+      "text": "You can start from a template, adapt the subject and the text, then use variables like the first name or the shifts. Before you send anything, open the preview: you check exactly how it looks, and how many people will get it."
+    },
+    {
+      "id": "channels",
+      "startMs": 127622,
+      "endMs": 141288,
+      "text": "The email goes to everyone you've chosen. If it's urgent, you can add a notification on phones or computers; it only reaches volunteers who've turned them on. The final confirmation keeps you from sending by mistake."
+    },
+    {
+      "id": "reminders",
+      "startMs": 143701,
+      "endMs": 154661,
+      "text": "Automatic reminders then take over before the shifts. You choose which ones are on, and the application follows the organisation's local time to send the right information at the right moment."
+    },
+    {
+      "id": "reports",
+      "startMs": 158095,
+      "endMs": 169401,
+      "text": "As the day gets closer, the reports prepare the lists to put up on the stands, the individual schedules, the answers to your questions and the badges. You only make the documents your team needs."
+    },
+    {
+      "id": "history",
+      "startMs": 171086,
+      "endMs": 186757,
+      "text": "Finally, the activity log shows what has changed: publication, new sign-up, cancellation, shift edited or person added by hand. Each one has its date and who or what it came from. So you keep track, even with several organisers."
+    },
+    {
+      "id": "done",
+      "startMs": 187211,
+      "endMs": 199027,
+      "text": "The result is simple: see what's missing, contact the right people, prepare the day and find what happened, without juggling several tools. Your schedule stays clear right up to the event."
+    }
+  ]
+}

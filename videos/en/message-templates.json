@@ -1,0 +1,60 @@
+{
+  "revision": 1,
+  "title": "Start from a ready-made message template",
+  "description": "Add a template from the library, fill in the details and check the email before you send it to volunteers.",
+  "feature": "Message template library",
+  "viewer": {
+    "summary": "Add a template from the library, fill in the details and check the email before you send it to volunteers.",
+    "steps": [
+      "In Settings, then “Message templates”, click “Add templates”.",
+      "Open the preview of the rain alert, in “Weather and surprises”.",
+      "Click “Add to my templates”, then look for “Already in my templates”.",
+      "In the event's messages, choose the template and click “Use this template”.",
+      "Replace each “[to fill in]” mark, in the template or in the message.",
+      "Open the preview of the email and read the instructions again."
+    ],
+    "remember": [
+      "The library sorts the templates by category.",
+      "A “[to fill in]” mark stops you from getting the message ready to send.",
+      "In the library's preview, the variables have sample values."
+    ]
+  },
+  "segments": [
+    {
+      "id": "library",
+      "startMs": 0,
+      "endMs": 16659,
+      "text": "To tell your team that it's going to rain, you can start from a ready-made text. In the organisation's settings, open “Message templates”, then “Add templates”. The texts are sorted by category. Find the rain alert in “Weather and surprises”."
+    },
+    {
+      "id": "inspect",
+      "startMs": 18921,
+      "endMs": 36528,
+      "text": "Open the preview to see the email as a volunteer will get it, with sample values. The highlighted marks show what you have to replace, like the time and where to shelter. Click “Add to my templates”. “Already in my templates” confirms that it's there."
+    },
+    {
+      "id": "apply",
+      "startMs": 38790,
+      "endMs": 52613,
+      "text": "In your event's messages, open “Write to volunteers”. Under “Start from a template”, choose the rain alert. Click “Use this template”. The subject and the text appear in the form."
+    },
+    {
+      "id": "blocked",
+      "startMs": 54877,
+      "endMs": 69442,
+      "text": "Ask for the preview. The message stays in the form, and the “Message” field points out what's left to fill in. You can do it here, just for this message. Let's correct the template itself, so that the team has the complete text."
+    },
+    {
+      "id": "edit",
+      "startMs": 71700,
+      "endMs": 84616,
+      "text": "In your templates, open “Edit”. Say that it'll rain on Saturday from 14:00, that the party is still on, and that the team can shelter in the market hall. Save the template with these details."
+    },
+    {
+      "id": "preview",
+      "startMs": 86882,
+      "endMs": 97952,
+      "text": "Go back to Messages and use the corrected template. Open the preview of the email. Check the time and the shelter before you decide to send it. The preview still gives you time to read it again."
+    }
+  ]
+}

@@ -9,6 +9,8 @@ meta_title: Where are people needed for your event?
 >
 > Julien, who runs a sports club
 
+<!-- video: STAFFING_GAPS -->
+
 **Events**, then the event, then, in the **Where are people needed?** section, **See the shifts to fill** (or **See the details of the shifts** when everything is full)
 
 At the top of the event's main page (**Events**, then the event), the **Where are people needed?** section sums things up in a few sentences (“12 people are still needed out of 20 places (7 shifts).”, followed by the number of shifts below their minimum and the number of people on the waiting list, if any) and leads to the detailed view.
@@ -41,7 +43,7 @@ Below each shift to fill, **Find volunteers** opens a page where you can offer t
 4. Nobody is ticked in advance: tick each person yourself, or **Tick all** to take everyone the filter shows who can really receive the email, up to 200 recipients at a time. The **Signed up today** box limits the list to people who already have a shift today in the organisation's time zone: a night shift that started the day before counts, a shift that ends at midnight exactly doesn't. Members who are inactive, have no email, are already signed up for all the chosen shifts, don't have the tag of a reserved role, or who are below the shift's minimum age according to their known date of birth aren't listed; a sentence says how many were left out and why. Members who answered “not available” to their invitation are left out too, unless you tick **Also show members who answered “not available”**.
 5. If you like, add a few words to go with the email, and tick **Also send a notification to their phone** to alert the recipients' subscribed devices, on top of the email. Then **Preview and send**: the preview shows the email the first person will receive, and reminds you of the number of recipients and, if the notification is ticked, the number of subscribed devices before you send. The notification expires with the last shift offered, not three days later.
 
-An **I can't come** answer only concerns one shift: it doesn't take the person off the list and doesn't untick anything for you. So you can offer them another shift, or choose to ask them again about this one: the box can still be ticked, and the reason tells you what they've already answered.
+An **I can't come** answer only concerns one shift: it doesn't take the person off the list and doesn't untick anything for you. So you can offer them another shift, or choose to ask them again about this one: the box can still be ticked, and the reason tells you what they've already answered. Video: [finding people after a last-minute change](/en/videos/LAST_MINUTE_CHANGES).
 
 ![“Find volunteers” list: the “Signed up today”, tag and search filters, the “Tick all” button, each member with their box unticked and their reasons, including Léa Morand with “Answered no on 6 November 2026”, and the “Also send a notification to their phone” box](/doc-img/admin-staffing-search.png)
 

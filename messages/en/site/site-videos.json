@@ -1,0 +1,71 @@
+{
+  "library": {
+    "name": "Video library",
+    "intro": "{count, plural, one {# video tutorial} other {# video tutorials}} to get started with {site}, by theme and by audience. They are in French, with English subtitles.",
+    "path": "New here? <link>Learn in one hour, in French</link> takes you through thirteen of these videos, in the order of a first event."
+  },
+  "meta": {
+    "title": "Video tutorials for organising your volunteers | {site}",
+    "description": "{count, plural, =0 {Video tutorials} one {One video tutorial} other {# video tutorials}} to get started with {site}: create an event, build the schedule, sign up volunteers, get ready for the day. English subtitles.",
+    "cardAlt": "{site} video tutorials",
+    "tutorial": "{site} video tutorial",
+    "video": "{site} video",
+    "preview": "Preview of the video “{title}”"
+  },
+  "card": {
+    "title": "{site} video tutorials",
+    "count": "{count} videos for organising your volunteers, step by step.",
+    "footer": "Free · Open source · In French, with English subtitles and transcript"
+  },
+  "filters": {
+    "legend": "Filter the videos",
+    "search": "Search",
+    "searchHint": "Title, description, tag, steps…",
+    "theme": "Theme",
+    "allThemes": "All themes",
+    "level": "Level",
+    "allLevels": "All levels",
+    "audience": "Audience",
+    "allAudiences": "All audiences",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "reset": "Clear the filters",
+    "noneAnnounced": "No video matches.",
+    "none": "No video matches these filters.",
+    "shown": "{count, plural, one {# video shown.} other {# videos shown.}}"
+  },
+  "soon": "Coming soon",
+  "page": {
+    "summary": "In this video",
+    "more": "Going further",
+    "steps": "The steps ({count})",
+    "remember": "Good to know ({count})",
+    "transcript": "Full transcript",
+    "about": "About this video",
+    "duration": "Length",
+    "feature": "Feature",
+    "updated": "Updated",
+    "related": "Related videos"
+  },
+  "themes": {
+    "decouvrir-administration": "Discover the organisers' area",
+    "organisation-equipe": "Set up the organisation and its team",
+    "evenement-cycle-de-vie": "Create and run an event",
+    "planning-creneaux": "Build a precise schedule",
+    "parcours-benevole": "Everything a volunteer does",
+    "membres-invitations": "Members, invitations and responsibilities",
+    "inscriptions-communication": "Follow sign-ups and communicate",
+    "jour-j": "Prepare and live the day",
+    "tracabilite-donnees": "History, data and advanced administration"
+  },
+  "audiences": {
+    "organisateur": "Organiser",
+    "benevole": "Volunteer",
+    "super-admin": "Super admin"
+  },
+  "levels": {
+    "decouverte": "Getting started",
+    "essentiel": "Essential",
+    "avance": "Advanced"
+  }
+}

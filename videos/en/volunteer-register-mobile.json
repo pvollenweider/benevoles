@@ -1,0 +1,65 @@
+{
+  "revision": 7,
+  "title": "Sign up as a volunteer from your phone",
+  "description": "Choose a shift, fill in your details and find your way back to your sign-ups.",
+  "feature": "Volunteer sign-up",
+  "viewer": {
+    "summary": "In this video, you sign up as a volunteer from your phone, from choosing a shift to the confirmation.",
+    "steps": [
+      "Open the link you got, or scan the association's QR code.",
+      "Look at the times, the roles and the places left.",
+      "Choose the shift that suits you.",
+      "Add your details.",
+      "Answer the practical questions, then accept the volunteer agreement.",
+      "Check the summary and confirm your sign-up."
+    ],
+    "remember": [
+      "Your details are for the association running the event.",
+      "The confirmation email has your personal link to all your sign-ups with the association. Keep this link to yourself."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 8824,
+      "text": "Fancy lending a hand? Open the link you got, or scan the association's QR code. You can choose your shift right from your phone."
+    },
+    {
+      "id": "discover",
+      "startMs": 9280,
+      "endMs": 15823,
+      "text": "On the event's page, you'll find the times, the roles and how many places are left."
+    },
+    {
+      "id": "choose",
+      "startMs": 16280,
+      "endMs": 22646,
+      "text": "Just choose the shift that suits you. Here, we're joining the welcome team from 15:00 to 18:00."
+    },
+    {
+      "id": "details",
+      "startMs": 23129,
+      "endMs": 30130,
+      "text": "Then add your details. They're only used to run the event and send you what you need to know."
+    },
+    {
+      "id": "preferences",
+      "startMs": 30583,
+      "endMs": 37444,
+      "text": "Answer a few practical questions, then accept the volunteer agreement and the use of your data for this event."
+    },
+    {
+      "id": "confirm",
+      "startMs": 37898,
+      "endMs": 43546,
+      "text": "One last look at the summary, and off you go: confirm your sign-up."
+    },
+    {
+      "id": "success",
+      "startMs": 44002,
+      "endMs": 59809,
+      "text": "And that's it, your request is on its way! Check your emails. Open the confirmation to check your shift. The “My sign-ups” button opens your personal link, with all your shifts with this association. The sentence below it reminds you to keep this link to yourself."
+    }
+  ]
+}

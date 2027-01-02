@@ -1,0 +1,67 @@
+{
+  "revision": 5,
+  "title": "Spot duplicates and merge them without losing track",
+  "description": "Compare two made-up records, choose what to keep, settle the conflicts and check the new personal links.",
+  "feature": "Duplicates and merging members",
+  "viewer": {
+    "summary": "In this video, you spot two records for the same person, compare them and merge them without losing their sign-ups or their history.",
+    "steps": [
+      "In Members, open “Possible duplicates” and read why each pair is suggested, or click “Dismiss” to take a pair off the list.",
+      "Open the activity of the record you want to keep, search for the other one, then choose “Merge with this record”.",
+      "Each time they differ, choose which value to keep; notes can be put one after the other.",
+      "Read the points to check, and choose which answer to keep when the two records answered a question differently.",
+      "Decide whether to send the new personal links, read the summary again and confirm the merge.",
+      "Check the record you kept: the sign-ups are together, the history is there, and the personal link is new."
+    ],
+    "remember": [
+      "The same name isn't enough: two people can share it.",
+      "Only the organisation's owner can merge, and it can't be undone.",
+      "The old personal links of the record that was merged stop working.",
+      "Browser notifications aren't moved: the person has to turn them on again."
+    ]
+  },
+  "segments": [
+    {
+      "id": "duplicates",
+      "startMs": 2578,
+      "endMs": 29146,
+      "text": "Two records for one person? In Members, open “Possible duplicates”. The reasons are explained, but the same name isn't enough to decide: two people can share it. “Compare and merge” opens a preview, without changing the records yet. Let's go back to the suggestions. “Dismiss” just takes the pair off this list. Both records still exist, and a new reason could bring the suggestion back later."
+    },
+    {
+      "id": "compare",
+      "startMs": 31405,
+      "endMs": 57051,
+      "text": "If you know that these two records really are the same person, open the activity of the one you want to keep. Only the organisation's owner can use “Merge with another member”. Search for the exact address of the second record, then choose “Merge with this record”. That's the one that will disappear into the other. The preview now lets you compare the information, without starting the merge. Check carefully which record you're keeping before you go on."
+    },
+    {
+      "id": "fields",
+      "startMs": 59310,
+      "endMs": 86886,
+      "text": "Each time the records differ, you choose which value to keep. Here, we keep the right email address and take the phone number from the other record. Internal notes can also be put one after the other, which is handy so that nothing gets lost. Tags and availability are brought together automatically. The table sums up the sign-ups, invitations and answers concerned. Be careful: browser notifications are never moved. The person will have to turn them on again."
+    },
+    {
+      "id": "conflicts",
+      "startMs": 89145,
+      "endMs": 116209,
+      "text": "The points to check keep you from being surprised. For the same shift, the sign-up that's furthest along is kept; the other is cancelled, with a line in the log. Overlaps, limits, minimum ages and reserved roles are pointed out, but don't stop the merge. Two different answers to the same question, though, need a choice from you. Here, we keep the answer from the other record. We also choose its invitation. Once that's settled, you can confirm."
+    },
+    {
+      "id": "confirm",
+      "startMs": 118468,
+      "endMs": 148076,
+      "text": "This box lets you send the new personal links to the address you're keeping. In this demo, we untick it: no email will go out. Read the summary before you confirm. A merge can't be undone: the other record will be deactivated and emptied of its personal information. Its links are made again, and the old ones stop working. “Merge the two records” opens one last confirmation. When you're really sure, confirm."
+    },
+    {
+      "id": "result",
+      "startMs": 150410,
+      "endMs": 183763,
+      "text": "The merge is done, and the result says what was moved. Go back to the record you kept to find its activity and all the sign-ups. In the list of active members, there's only one record left for this person. You can find the other with “Include merged or erased records”, which isn't the same filter as “Include inactive”. History isn't rewritten: what was recorded under the old record can still be seen from the one you kept. If a sector leader was using the address you dropped, check that address separately."
+    },
+    {
+      "id": "links",
+      "startMs": 186029,
+      "endMs": 214454,
+      "text": "Finally, let's check the links. The old personal link of the merged record doesn't work any more: that's normal, it was replaced to protect the person. The new link does open their sign-ups, under the record you kept. A sign-up that was cancelled because it was a duplicate doesn't come back. If you tick the box in a real merge, the person gets their new links at the address you chose. So you have a single record, information that makes sense, and fresh links."
+    }
+  ]
+}

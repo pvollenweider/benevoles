@@ -1,0 +1,71 @@
+{
+  "revision": 5,
+  "title": "Manage your team and its permissions",
+  "description": "For owners: invite someone, choose their role and check what an organiser can do, which isn't the same as a sector leader's link.",
+  "feature": "Team and permissions",
+  "viewer": {
+    "summary": "In this video, you manage the people in your organising team and their roles.",
+    "steps": [
+      "Tell the roles apart: the owner manages everything; the organiser prepares events without touching the team or the sensitive settings.",
+      "Invite someone with their name, their address and their role.",
+      "Follow their status until they've created their password.",
+      "Change a role by selecting it, then confirming with “Apply”.",
+      "Remove someone to close their access, without deleting the history of what they did."
+    ],
+    "remember": [
+      "Keep at least two active owners, so that you never depend on one person.",
+      "Organisers don't see the buttons to invite, remove or change a role.",
+      "Always use one named account per person."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1149,
+      "endMs": 16350,
+      "text": "A well-organised team doesn't have to share a single password, and everyone gets exactly the access they need. Here, three people are already active: two owners and an organiser. A badge shows which account you're using."
+    },
+    {
+      "id": "roles",
+      "startMs": 18510,
+      "endMs": 40514,
+      "text": "The owner manages everything, including the team and the organisation's settings. The organiser prepares the events, shifts, sign-ups, members and messages, but doesn't change the team or those settings. Keep two active owners if you can. A sector leader is different: chosen for one event, they get a personal link, not a role in this organising team."
+    },
+    {
+      "id": "invite",
+      "startMs": 42169,
+      "endMs": 59522,
+      "text": "To invite Léa, open the form, enter her name and address, then choose her role before you send. Let's pick “Organiser”: it's the right level to help with schedules and volunteers, without opening the sensitive settings. Click “Send the invitation”; the message confirms her address."
+    },
+    {
+      "id": "invite-result",
+      "startMs": 59975,
+      "endMs": 71912,
+      "text": "Once it's sent, Léa appears with the status “Pending”. The confirmation says that her activation link, which works for seven days, was sent by email. She only gets in once she's created her password."
+    },
+    {
+      "id": "change-role",
+      "startMs": 74076,
+      "endMs": 91223,
+      "text": "A role can change. First choose “Owner” in the list, then confirm with “Apply”: so just moving through the list with the keyboard never changes anyone's access by accident. The confirmation gives the new role. Removing someone closes their access, but doesn't delete the history of what they've already done."
+    },
+    {
+      "id": "organizer-view",
+      "startMs": 91675,
+      "endMs": 107342,
+      "text": "Now let's check with the account of Samira, who's an organiser. She finds the events and the everyday tools. On the team page, she can still see the list, to know who runs the space, but the buttons to invite, remove or change a role are gone."
+    },
+    {
+      "id": "limits",
+      "startMs": 107798,
+      "endMs": 127470,
+      "text": "Only owners can delete an event for good or change the organisation's settings. Give people access that matches what they really do, remove what's no longer needed, and use one named account per person. A new role applies straight away, even to someone who's already signed in: so check who it is before you apply it."
+    },
+    {
+      "id": "result",
+      "startMs": 127923,
+      "endMs": 139222,
+      "text": "You get a team that can work on its own, without giving everyone full powers: owners look after the essentials, organisers bring the events to life, and everything that's done is linked to the right person."
+    }
+  ]
+}

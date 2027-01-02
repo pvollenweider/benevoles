@@ -17,6 +17,8 @@ A messaging app may keep the old preview for a while after you change the title 
 
 Before you share the link, you can set what volunteers see on the sign-up page: the default view of the shifts, overlapping shifts, the volunteer agreement and grouping by sector (see [Create an event](create-an-event.md#blank-page) and [Sort roles by sector](manage-roles.md#group-the-shifts-by-sector-on-the-sign-up-page)).
 
+<!-- video: EVENT_SIGNUP_PAGE_SETTINGS -->
+
 ## QR code
 
 In the **Share** tab, **QR code** page, download the QR code of the event's sign-up page (PNG or SVG). It's handy for a noticeboard or a poster. To share online (messaging app, email, social network), use **Copy the link** or **Share** instead.

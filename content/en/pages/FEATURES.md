@@ -102,7 +102,7 @@ Find out more: [where more people are needed](/en/doc/where-are-people-needed), 
 - **An unexpected need, without leaving the page**: **Add a need** creates the shift in a few fields, then immediately offers it to the volunteers already signed up that day, by email and by notification. The shift appears on the board with its missing places, even if sending fails and has to be tried again.
 - **The full schedule as a timeline**, ready to print, and sheets for use on site: by day, by role and by volunteer, a whole week on one page for repeating shifts, also as a CSV file, and an attendance sheet to tick. The weekly schedule and its CSV file flag shifts below their minimum.
 - **Badges** to print and cut out, with each volunteer's first name and role.
-- **Front desk access for the day, limited to one event**: a person from outside your team records attendance for that event only. They see the names and phone numbers of the volunteers expected, and nothing else in your space. Their access ends with the event, and you can revoke it at any time. [Watch the video, in French](/videos/FRONT_DESK_ACCESS).
+- **Front desk access for the day, limited to one event**: a person from outside your team records attendance for that event only. They see the names and phone numbers of the volunteers expected, and nothing else in your space. Their access ends with the event, and you can revoke it at any time. [Watch the video](/en/videos/FRONT_DESK_ACCESS).
 - **Sector leaders** who follow the volunteers of their role, or of a whole sector, from a personal link, without an account. When a question is attached to their role (the evening meal for the Kitchen team), they can follow the answers as volunteers change them.
 
 <!-- video: ATTENDANCE_CHECK_IN -->
@@ -185,7 +185,7 @@ Find out more: [customising the organisation](/en/doc/customise-your-organisatio
 
 ## Learning to use it
 
-The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step. The [video tutorials, in French](/videos), show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
+The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step. The [video tutorials](/en/videos), filmed in French with English subtitles, show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
 
 > **Are you a volunteer?** Nothing to install, no account to create: just open the link you received by email or that the association shared. Lost your link? [How to get it again](/en/doc/your-personal-link#you-no-longer-have-the-link).
 
