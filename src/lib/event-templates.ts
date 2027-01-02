@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { InEachLanguage } from "@/i18n/locales"
 import type { useTranslations } from "next-intl"
 import { readerTexts } from "@/i18n/current"
 import english from "@/i18n/ready-made/en/event-templates.json"
@@ -168,11 +169,10 @@ const templatesIn = ({ templates, roles }: typeof french): EventTemplate[] => [
   },
 ]
 
-const FRENCH = templatesIn(french)
-const IN_ENGLISH = templatesIn(english)
+const TEMPLATES: InEachLanguage<EventTemplate[]> = { fr: templatesIn(french), en: templatesIn(english) }
 
 /** The templates, in the reader's language: an event takes the words its organiser read. */
-export const eventTemplates = (): EventTemplate[] => readerTexts({ fr: FRENCH, en: IN_ENGLISH })
+export const eventTemplates = (): EventTemplate[] => readerTexts(TEMPLATES)
 
 /** The two starting points of the new-event page (#1918). Never stored: they only choose what is proposed. */
 export type EventStart = "one_off" | "regular"

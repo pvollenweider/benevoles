@@ -25,6 +25,9 @@ export type AppLocale = Language | typeof PSEUDO_LOCALE
 /** Something written in each language: leaving one out is a type error. */
 export type InEachLanguage<T> = Readonly<Record<Language, T>>
 
+/** One text for every language: the words kept in French whatever the reader's language. */
+export const sameInEachLanguage = <T>(text: T) => Object.fromEntries(LANGUAGES.map((l) => [l, text])) as InEachLanguage<T>
+
 export const isLanguage = (tag: unknown): tag is Language => LANGUAGES.some((l) => l === tag)
 export const isLocale = (tag: unknown): tag is AppLocale => isLanguage(tag) || tag === PSEUDO_LOCALE
 /** « fr » for the pseudo-language and for « fr-CH », « en » for « en-GB »; French for an unknown one. */
