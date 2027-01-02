@@ -17,8 +17,8 @@ import { textsIn } from "../testing"
 // The request of a lost link and « Ce lien ne fonctionne pas » (#648), in the pseudo-language.
 const pseudo = { wrapper: textsIn("fr-x-pseudo") }
 const french = { wrapper: textsIn("fr") }
-// No second language yet: the French texts under a German locale show where `lang` is set.
-const german = { wrapper: textsIn("de" as AppLocale) }
+// No second language yet: the French texts under a Greek locale show where `lang` is set.
+const greek = { wrapper: textsIn("el" as AppLocale) }
 /** The answer to the request; the other status region voices the field's error. */
 const answerRegion = () => screen.getAllByRole("status").at(-1)!
 const answer = (status: number, body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })))
@@ -92,7 +92,7 @@ describe("the request of a personal link, outside the catalogue", () => {
 
   it("says the server's refusal, already in the page's language, and its own text without one", async () => {
     answer(429, { error: "Trop de tentatives. Réessaie dans une heure." })
-    render(<LinkRequestForm />, german)
+    render(<LinkRequestForm />, greek)
     send()
     await waitFor(() => expect(answerRegion()).toHaveTextContent("Trop de tentatives. Réessaie dans une heure."))
     expect(answerRegion()).not.toHaveAttribute("lang")
@@ -119,7 +119,7 @@ describe("« Ce lien ne fonctionne pas », outside the catalogue", () => {
   })
 
   it("says the server's reason, already in the page's language, or its own", () => {
-    const { rerender, container } = render(<LinkNotWorking token="tok" refusal={null} stoppable={[]} />, german)
+    const { rerender, container } = render(<LinkNotWorking token="tok" refusal={null} stoppable={[]} />, greek)
     expect(container.querySelector("[lang]")).toBeNull()
     rerender(<LinkNotWorking token="tok" refusal={{ error: "Lien annulé." }} stoppable={[]} />)
     expect(screen.getByText("Lien annulé.")).not.toHaveAttribute("lang")

@@ -40,7 +40,7 @@ describe("PATCH /api/admin/account/language (#1981)", () => {
     expect((await patch({ language: "en" })).status).toBe(200)
   })
   it("refuses anything else without writing", async () => {
-    for (const body of [{ language: "de" }, { language: "fr-x-pseudo" }, { language: ["en"] }, {}, null]) expect((await patch(body)).status).toBe(400)
+    for (const body of [{ language: "el" }, { language: "fr-x-pseudo" }, { language: ["en"] }, {}, null]) expect((await patch(body)).status).toBe(400)
     expect(m.updateMany).not.toHaveBeenCalled()
     expect(m.session).not.toHaveBeenCalled()
   })
@@ -69,7 +69,7 @@ describe("PATCH /api/admin/settings/organization, default language (#1981)", () 
   })
   it("refuses anything else, and no longer writes the list of the beta", async () => {
     keepPublishedLanguages(["en"])
-    for (const defaultLanguage of ["de", "fr-x-pseudo", ["en"], null, 1]) expect((await patch({ defaultLanguage })).status, JSON.stringify(defaultLanguage)).toBe(400)
+    for (const defaultLanguage of ["el", "fr-x-pseudo", ["en"], null, 1]) expect((await patch({ defaultLanguage })).status, JSON.stringify(defaultLanguage)).toBe(400)
     await patch({ languages: ["en"] })
     expect(m.update).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ languages: ["en"] }) }))
   })

@@ -81,7 +81,7 @@ describe.each([
     expect((await send({ language: "en" })).status).toBe(404)
     expect(m.miss).toHaveBeenCalledOnce()
     found()
-    for (const body of [{ language: "de" }, {}, null]) expect((await send(body)).status).toBe(400)
+    for (const body of [{ language: "el" }, {}, null]) expect((await send(body)).status).toBe(400)
     keepOfferedLanguages([])
     expect((await send({ language: "en" })).status).toBe(400)
     expect((await send({ language: "fr" })).status).toBe(200)

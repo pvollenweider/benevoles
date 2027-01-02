@@ -129,25 +129,25 @@ describe("the pages opened from an email, outside the catalogue", () => {
 })
 
 describe("the French texts of a page in another language", () => {
-  // No second language yet: the French texts under a German locale show where `lang` is set.
-  const inGerman = (element: ReactElement) => render(element, { wrapper: textsIn("de" as AppLocale) }).container
+  // No second language yet: the French texts under a Greek locale show where `lang` is set.
+  const inGreek = (element: ReactElement) => render(element, { wrapper: textsIn("el" as AppLocale) }).container
   const marked = (c: HTMLElement) => [...c.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)
 
   it("marks what the organisation wrote", () => {
-    expect(marked(inGerman(<SignupEmailConfirmation {...link} state="pending" details={{ ...signup, firstShifts: [shift] }} />))).toEqual(["Fête du village", "Bar · Soir"])
+    expect(marked(inGreek(<SignupEmailConfirmation {...link} state="pending" details={{ ...signup, firstShifts: [shift] }} />))).toEqual(["Fête du village", "Bar · Soir"])
     cleanup()
-    const confirmed = inGerman(<SignupEmailConfirmation {...link} state="confirmed" details={signup} />)
+    const confirmed = inGreek(<SignupEmailConfirmation {...link} state="confirmed" details={signup} />)
     expect(marked(confirmed)).toEqual(["Fête du village"])
     expect(confirmed.textContent).toContain("Ton adresse est confirmée pour Fête du village.")
     cleanup()
-    expect(marked(inGerman(decline("open")))).toEqual(["Bar", "Fête du village"])
+    expect(marked(inGreek(decline("open")))).toEqual(["Bar", "Fête du village"])
     cleanup()
-    expect(marked(inGerman(replacement("open")))).toEqual(["Fête du village", "Bar", "Salle"])
+    expect(marked(inGreek(replacement("open")))).toEqual(["Fête du village", "Bar", "Salle"])
   })
 
   it("leaves the server's sentence unmarked, and adds nothing in French", async () => {
     reply(500, { error: "Erreur du serveur" })
-    const c = inGerman(<SignupEmailConfirmation {...link} state="pending" details={null} />)
+    const c = inGreek(<SignupEmailConfirmation {...link} state="pending" details={null} />)
     press("Confirmer mon inscription")
     await waitFor(() => expect(c.textContent).toContain("Erreur du serveur"))
     expect(marked(c)).not.toContain("Erreur du serveur")

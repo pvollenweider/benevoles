@@ -75,7 +75,7 @@ describe("« Mes inscriptions », outside the catalogue", () => {
 describe("« Mes inscriptions » in another language", () => {
   it("marks what the association wrote and the dates, not the page's sentences", async () => {
     serve(200, page([reg("r1", "waiting", { waitingPosition: 3 })]))
-    show("de")
+    show("el")
     await screen.findByRole("heading", { level: 1 })
     for (const text of ["Fête", "Bar", "Bienvenue"]) expect(screen.getAllByText(text)[0].closest("[lang]")).toHaveAttribute("lang", "fr")
     expect(screen.getByRole("heading", { level: 1 }).closest("[lang]")).toBeNull()

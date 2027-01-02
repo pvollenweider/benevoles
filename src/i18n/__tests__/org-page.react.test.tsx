@@ -47,7 +47,7 @@ describe("the page of all the registrations, outside the catalogue", () => {
 
 it("in another language, marks what the association wrote, not the server's refusal", async () => {
   answer(404, { error: "Ce lien ne fonctionne plus." })
-  const c = show("de")
+  const c = show("el")
   for (const text of ["Les Amis", "Fête", "Bar"]) expect(screen.getAllByText(text)[0]).toHaveAttribute("lang", "fr")
   renew(c)
   await waitFor(() => expect(result(c)).toHaveTextContent("Ce lien ne fonctionne plus."))

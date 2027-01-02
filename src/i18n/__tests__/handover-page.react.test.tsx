@@ -76,7 +76,7 @@ it("the offer, its convention, what to correct, the outcome, the refusals: nothi
 
 it("says a sentence only the server has, already in the page's language, in the field and the summary", async () => {
   serve(offer, [[200, { kind: "needs_profile", needs, errors: [{ field: "phone", message: "Phrase du serveur." }] }]])
-  const c = show("de")
+  const c = show("el")
   await screen.findByRole("heading", { level: 1 })
   fireEvent.submit(c.querySelector("form")!)
   await waitFor(() => expect(screen.getAllByText("Phrase du serveur.")).toHaveLength(2))

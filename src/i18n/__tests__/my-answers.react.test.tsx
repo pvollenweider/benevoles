@@ -15,7 +15,7 @@ import type { AppLocale } from "../locales"
 import { textsOutsideCatalogue } from "../outside-catalogue"
 import { textsIn, textsOf } from "../testing"
 
-// « Mes réponses » (#648), in the pseudo-language and, to see where `lang` is set, in German.
+// « Mes réponses » (#648), in the pseudo-language and, to see where `lang` is set, in Greek.
 const rows: MyAnswerRow[] = [
   { id: "size", label: "Taille ?", answer: "M", type: "single", options: ["S", "M"], required: true, values: ["M"] },
   { id: "note", label: "Remarque ?", answer: null, type: "text", options: [], required: false, values: [] },
@@ -74,14 +74,14 @@ describe("« Mes réponses » in another language", () => {
   const french = (c: HTMLElement) => [...c.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)
 
   it("marks the questions and the choices the association wrote, not what the person typed", () => {
-    expect(french(show({ rows: [rows[0], { ...rows[1], answer: "Végane", values: ["Végane"] }] }, "de").container)).toEqual(["Taille ?", "M", "Remarque ?"])
+    expect(french(show({ rows: [rows[0], { ...rows[1], answer: "Végane", values: ["Végane"] }] }, "el").container)).toEqual(["Taille ?", "M", "Remarque ?"])
     cleanup()
     expect(show({}, "fr").container.querySelector("[lang]")).toBeNull()
   })
 
   it("marks neither the server's « Trop de tentatives » nor its own sentence", async () => {
     answer(429, { error: "Trop de tentatives." })
-    show({}, "de")
+    show({}, "el")
     save()
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Trop de tentatives."))
     expect(screen.getByRole("alert")).not.toHaveAttribute("lang")
