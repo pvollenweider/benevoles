@@ -9,7 +9,7 @@
 /** The time zone is never left out: without it, a day depends on the server or on the visitor's computer. */
 export type DateTextOptions = Intl.DateTimeFormatOptions & { timeZone: string | undefined }
 
-/** The regional language whose dates are written: day first, 24 hours. */
+/** The regional language whose dates and amounts are written: day first, 24 hours. Another language is its own, « de » or « it ». */
 export function dateLanguage(locale: string): string {
   const language = locale.split("-")[0]
   return language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : locale

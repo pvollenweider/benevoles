@@ -33,9 +33,8 @@ import { mcpGloballyEnabled } from "@/lib/mcp-oauth-store"
 import { mcpAssistantsLinkVisible } from "@/lib/mcp-oauth"
 import OrgSectorsDefaultForm from "@/components/admin/OrgSectorsDefaultForm"
 import OrgLanguageForm from "@/components/admin/OrgLanguageForm"
-import { LANGUAGE_NAMES } from "@/i18n/language-choice"
 import { offeredLanguages } from "@/i18n/offered-languages"
-import { DEFAULT_LOCALE } from "@/i18n/locales"
+import { DEFAULT_LOCALE, languageName } from "@/i18n/locales"
 import OrgShiftSwapsDefaultForm from "@/components/admin/OrgShiftSwapsDefaultForm"
 import OrgWorkloadDefaultForm from "@/components/admin/OrgWorkloadDefaultForm"
 import { parseWorkloadDefault } from "@/lib/workload-policy-data"
@@ -157,7 +156,7 @@ export default async function AdminsSettingsPage() {
             <dt className="text-gray-600">{t("kind.title")}</dt><dd className="text-gray-900">{tActions(`kind.choices.${eventKindOf(org.eventKindDefault)}.label`)}</dd>
             <dt className="text-gray-600">{t("readOnly.roster")}</dt><dd className="text-gray-900">{org.shiftRosterDefault ? t("readOnly.on") : t("readOnly.off")}</dd>
             <dt className="text-gray-600">{t("readOnly.rate")}</dt><dd className="text-gray-900">{hourRate ? hourRateLabel(tShared, hourRate) : t("readOnly.none")}</dd>
-            {showLanguages && <><dt className="text-gray-600">{t("language.label")}</dt><dd className="text-gray-900">{LANGUAGE_NAMES[org.defaultLanguage ?? DEFAULT_LOCALE]}</dd></>}
+            {showLanguages && <><dt className="text-gray-600">{t("language.label")}</dt><dd className="text-gray-900">{languageName(org.defaultLanguage ?? DEFAULT_LOCALE)}</dd></>}
             {showSwapsDefault && <><dt className="text-gray-600">{t("readOnly.swaps")}</dt><dd className="text-gray-900">{org.shiftSwapsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}
             {showWorkloadDefault && <><dt className="text-gray-600">{t("readOnly.workload")}</dt><dd className="text-gray-900">{workloadDefault ? (workloadDefault.enabled ? t("readOnly.workloadOn") : t("readOnly.workloadOff")) : t("readOnly.noWorkload")}</dd></>}
             {showSectorsDefault && <><dt className="text-gray-600">{t("readOnly.sectors")}</dt><dd className="text-gray-900">{org.sectorsDefault ? t("readOnly.on") : t("readOnly.off")}</dd></>}

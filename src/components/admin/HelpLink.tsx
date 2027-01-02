@@ -3,7 +3,7 @@
 
 import { useTranslations } from "next-intl"
 import DocIcon from "@/components/DocIcon"
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { loadGuides } from "@/lib/guides"
 import { localHref } from "@/lib/site-texts"
 import { adminHelpLink, type AdminHelpRoute } from "@/lib/help-links"

@@ -26,5 +26,14 @@
     "close": "Retirer l'anglais",
     "opened": "L'anglais est publié.",
     "closed": "L'anglais est retiré."
+  },
+  "language": {
+    "title": "{name}",
+    "stateOpen": "Publié : tout le monde peut choisir cette langue, sur les pages des associations et dans l'espace d'organisation. Le site public et l'aide s'ouvrent en anglais s'il est publié, sinon en français.",
+    "stateClosed": "Pas encore publié : personne ne voit cette langue.",
+    "open": "Publier : {name}",
+    "close": "Retirer : {name}",
+    "opened": "{name} : langue publiée.",
+    "closed": "{name} : langue retirée."
   }
 }

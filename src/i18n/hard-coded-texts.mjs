@@ -53,7 +53,7 @@ export const TEXTS_IN_CODE = {
     "src/app/api/mcp/route.ts",
     "src/components/HydrationNotice.tsx",
     "src/components/LanguageSwitch.tsx",
-    "src/i18n/language-choice.ts",
+    "src/i18n/locales.ts",
     "src/instrumentation.ts",
     "src/lib/admin-bootstrap.ts",
     "src/lib/assign-on-request.ts",

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { isFrench } from "@/i18n/current"
+import { readerTexts } from "@/i18n/current"
 import { clockText, shortDuration } from "@/i18n/clock"
 
 export type GanttShow = { name: string; date: string; startTime: string; endTime: string }
@@ -115,7 +115,7 @@ export function clockTime(t: string): string {
 export function fmtRange(start: string, end: string): string {
   const clock = clockTime
   const range = `${clock(start)}–${clock(end)}`
-  return crossesMidnight(start, end) ? `${range} ${isFrench() ? "(jusqu'au lendemain)" : "(next day)"}` : range
+  return crossesMidnight(start, end) ? `${range} ${readerTexts({ fr: "(jusqu'au lendemain)", en: "(next day)" })}` : range
 }
 
 export function fmt(t: string): string {

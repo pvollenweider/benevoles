@@ -6,7 +6,7 @@
  * (never stored — see event-log.ts). A missing join (removed admin, RGPD-purged volunteer)
  * falls back to a generic label per actorType, not an error.
  */
-import { currentLocale, isFrench } from "@/i18n/current"
+import { currentLocale, readerTexts } from "@/i18n/current"
 import { serverTexts } from "@/i18n/answers"
 import { dateText } from "@/lib/dates"
 import { prisma } from "./prisma"
@@ -130,7 +130,7 @@ function formatShiftLabel(s: { roleName: string; label: string; date: Date; star
   const name = s.roleName === s.label ? s.label : `${s.roleName} · ${s.label}`
   const dateLabel = shiftDateFmt(s.date)
   const range = fmtRange(s.startTime, s.endTime)
-  return { compact: `${name} · ${dateLabel} ${range}`, prose: `${name} ${isFrench() ? "du" : "on"} ${dateLabel}, ${range}` }
+  return { compact: `${name} · ${dateLabel} ${range}`, prose: `${name} ${readerTexts({ fr: "du", en: "on" })} ${dateLabel}, ${range}` }
 }
 
 const SHIFT_SELECT = { id: true, roleName: true, label: true, date: true, startTime: true, endTime: true } as const

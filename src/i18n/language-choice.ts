@@ -4,9 +4,6 @@
 import { tokenPath } from "@/lib/token-path"
 import { LOCALE_COOKIE, PAGE_LANGUAGE_HEADER } from "./locales"
 
-/** Each language in its own name, so that whoever reads it finds it from any page. */
-export const LANGUAGE_NAMES: Readonly<Record<string, string>> = { en: "English", fr: "Français" }
-
 /** « The browser's language », kept in place of a language. */
 export const AUTOMATIC = "auto"
 

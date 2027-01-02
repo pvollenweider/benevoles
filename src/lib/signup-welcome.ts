@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { docUnitHref } from "./doc-href"
 import { localHref } from "./site-texts"
 

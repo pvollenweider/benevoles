@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { DEFAULT_LOCALE, ENGLISH, isLocale, type AppLocale } from "./locales"
+import { DEFAULT_LOCALE, isLocale, languageOf, type AppLocale, type InEachLanguage } from "./locales"
 
 /** Where the server leaves its reader: src/i18n/language-scope.ts sets it when the server starts. */
 export const LANGUAGE_READER = Symbol.for("benevoles.language")
@@ -29,13 +29,19 @@ export function currentLocale(): AppLocale {
 }
 
 /** The texts of one file, or a ready-made content (src/i18n/ready-made), in the language to write in. */
-export const readerTexts = <T>(texts: { fr: T; en: T }, locale: AppLocale = currentLocale()): T => (locale === ENGLISH ? texts.en : texts.fr)
+export const readerTexts = <T>(texts: InEachLanguage<T>, locale: string = currentLocale()): T => texts[languageOf(locale)]
 
-/** « fr » for French and its pseudo-language, « en » for English: to choose a form of words in the code. */
+/**
+ * French and its pseudo-language: for a habit of French alone (« 9h30 », a space before « : »), or the
+ * public site, in French or in English. Words are never chosen with it: `readerTexts` has every language.
+ */
 export const isFrench = (locale: string = currentLocale()): boolean => locale.split("-")[0] === DEFAULT_LOCALE
 
+/** Whether a day or a common noun has a small letter inside a sentence: « samedi », but « Saturday ». */
+const SMALL_LETTER: InEachLanguage<boolean> = { fr: true, en: false }
+
 /** A day or a label after the start of a sentence: French writes « samedi », English keeps « Saturday ». */
-export const insideSentence = (label: string, locale: string = currentLocale()): string => (isFrench(locale) ? label.charAt(0).toLowerCase() + label.slice(1) : label)
+export const insideSentence = (label: string, locale: string = currentLocale()): string => (readerTexts(SMALL_LETTER, locale) ? label.charAt(0).toLowerCase() + label.slice(1) : label)
 
 /** Between a label and what it says: « Nom : valeur » in French, « Name: value » in English. */
 export const colon = (): string => (isFrench() ? "\u00a0: " : ": ")

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { InEachLanguage } from "@/i18n/locales"
 import english from "@/i18n/ready-made/en/postes.json"
 import french from "@/i18n/ready-made/fr/postes.json"
 import type { ColorKey } from "./roles"
@@ -59,7 +60,7 @@ export const POSTE_CATEGORIES = familiesIn(french)
  * A poste keeps its colour whoever looks at it: its name is read in every language, not in the
  * reader's. French first, so a name it knows never changes family.
  */
-const IN_ENGLISH = familiesIn(english)
+const IN_OTHER_LANGUAGES: Omit<InEachLanguage<readonly PosteCategory[]>, "fr"> = { en: familiesIn(english) }
 
 type NameWord = { text: string; start: number }
 
@@ -140,7 +141,7 @@ export function posteCategory(name: string): PosteCategory | null {
   const normalized = normalizePosteName(name)
   if (!normalized) return null
   const words = wordsOf(normalized)
-  for (const families of [POSTE_CATEGORIES, IN_ENGLISH]) {
+  for (const families of [POSTE_CATEGORIES, ...Object.values(IN_OTHER_LANGUAGES)]) {
     const match = bestKeywordMatch(words, families, false) ?? bestKeywordMatch(words, families, true)
     if (match) return match.category
   }

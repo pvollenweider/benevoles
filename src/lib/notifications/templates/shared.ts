@@ -6,7 +6,7 @@
  * button and the HTML layout around each email.
  */
 
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { localHref } from "@/lib/site-texts"
 import { timesTexts } from "@/lib/spoken-time-answer"
 import { teamNameOf } from "@/lib/team-name"

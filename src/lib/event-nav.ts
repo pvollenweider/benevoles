@@ -9,7 +9,7 @@
  * client component, so nothing here may import a server module.
  */
 
-import { currentLocale, isFrench } from "@/i18n/current"
+import { currentLocale, readerTexts } from "@/i18n/current"
 import { dateText, dayOfMonthText } from "@/lib/dates"
 import { currentStage, type StageId } from "./event-lifecycle"
 import { trimEndChars } from "./trim-chars"
@@ -221,5 +221,5 @@ export function eventDatesLabel(startDate: string, endDate: string): string {
   const full: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }
   if (e <= s) return fmt(s, full)
   const from = s.slice(0, 4) !== e.slice(0, 4) ? fmt(s, full) : s.slice(0, 7) !== e.slice(0, 7) ? fmt(s, { day: "numeric", month: "long" }) : dayOfMonthText(new Date(`${s}T00:00:00Z`), currentLocale(), "UTC")
-  return `${from} ${isFrench() ? "au" : "to"} ${fmt(e, full)}`
+  return `${from} ${readerTexts({ fr: "au", en: "to" })} ${fmt(e, full)}`
 }

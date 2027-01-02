@@ -52,6 +52,10 @@
     "english_site": {
       "opened": "Anglais publié",
       "closed": "Anglais retiré"
+    },
+    "language": {
+      "opened": "Langue publiée",
+      "closed": "Langue retirée"
     }
   }
 }

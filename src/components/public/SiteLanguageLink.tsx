@@ -5,8 +5,7 @@
 
 import { usePathname } from "next/navigation"
 import { useEnglishSite } from "@/components/EnglishSite"
-import { LANGUAGE_NAMES } from "@/i18n/language-choice"
-import { DEFAULT_LOCALE, ENGLISH } from "@/i18n/locales"
+import { DEFAULT_LOCALE, ENGLISH, LANGUAGE_NAMES } from "@/i18n/locales"
 import { isEnglishSitePath, otherLanguageHref } from "@/i18n/site-paths"
 
 const linkClass =

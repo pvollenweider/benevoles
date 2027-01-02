@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { headers } from "next/headers"
-import { LANGUAGE_NAMES } from "@/i18n/language-choice"
-import { DEFAULT_LOCALE, LANGUAGE_HEADER, LANGUAGE_PARAM, LANGUAGES_HEADER, PLAIN_LANGUAGE_HEADER } from "@/i18n/locales"
+import { DEFAULT_LOCALE, LANGUAGE_HEADER, LANGUAGE_PARAM, LANGUAGES_HEADER, PLAIN_LANGUAGE_HEADER, isLanguage } from "@/i18n/locales"
 
 /**
  * The addresses of an association's public page in each of its languages (#1981), for search engines
@@ -22,7 +21,7 @@ export function addressIn(url: string, language: string, plain: string): string 
 
 /** hreflang → address, or undefined for a page in one language. The tests' own language has no address. */
 export function languageAlternates(url: string, languages: readonly string[], plain: string): Record<string, string> | undefined {
-  const named = languages.filter((l) => Object.hasOwn(LANGUAGE_NAMES, l))
+  const named = languages.filter(isLanguage)
   if (named.length < 2) return undefined
   return { ...Object.fromEntries(named.map((l) => [l, addressIn(url, l, plain)])), "x-default": url }
 }

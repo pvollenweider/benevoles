@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LANGUAGE_NAMES } from "@/i18n/locales"
+import { siteLanguage } from "@/i18n/site-paths"
 import { useEffect, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailableNextFrame } from "@/lib/focus-return"
@@ -12,7 +14,6 @@ import { VIDEO_CROSS_ORIGIN } from "@/lib/video-cors"
 import { frameOrDefault, type VideoFrame } from "@/lib/video-frame"
 import { videoPlayerTexts } from "@/lib/video-player-texts"
 import { currentLocale, isFrench } from "@/i18n/current"
-import { LANGUAGE_NAMES } from "@/i18n/language-choice"
 
 /**
  * The detail page's player (#644). `mediaUrls` is `null` without `VIDEO_MEDIA_BASE_URL` — no
@@ -140,7 +141,7 @@ export default function VideoPlayer({
                 captions menu, WCAG 1.2.2 is met either way: a full transcript always follows the
                 player, in a closed <details> that stays in the DOM (video page and documentation
                 unit alike, DocVideoInline.tsx). */}
-            <track kind={isFrench() ? "captions" : "subtitles"} srcLang={currentLocale().split("-")[0]} label={videoPlayerTexts("captions")} src={mediaUrls.captions} default={!isFrench()} />
+            <track kind={isFrench() ? "captions" : "subtitles"} srcLang={siteLanguage(currentLocale())} label={videoPlayerTexts("captions")} src={mediaUrls.captions} default={!isFrench()} />
             {mediaUrls.frenchCaptions && <track kind="captions" srcLang="fr" label={LANGUAGE_NAMES.fr} src={mediaUrls.frenchCaptions} />}
           </video>
         )}

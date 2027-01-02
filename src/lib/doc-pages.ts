@@ -3,7 +3,7 @@
 
 import type { Metadata, MetadataRoute } from "next"
 import { currentLocale } from "@/i18n/current"
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { ENGLISH } from "@/i18n/locales"
 import { ENGLISH_GUIDES } from "@/i18n/guide-paths"
 import { ENGLISH_ROOT, isEnglishSitePath } from "@/i18n/site-paths"

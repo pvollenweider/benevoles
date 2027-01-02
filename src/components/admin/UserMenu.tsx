@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { isFrench } from "@/i18n/current"
+import { readerTexts } from "@/i18n/current"
 import { useHasLanguages } from "@/components/LanguageSwitch"
 import { signOutOfAdmin } from "./sign-out"
 
@@ -119,7 +119,7 @@ export default function UserMenu({ userName, isSuperAdmin }: { userName: string;
               onClick={() => setOpen(false)}
               className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 focus-visible:bg-gray-100"
             >
-              {t.rich("account.language", { other: (chunks) => <span lang={isFrench() ? "en" : "fr"}>{chunks}</span> })}
+              {t.rich("account.language", { other: (chunks) => <span lang={readerTexts({ fr: "en", en: "fr" })}>{chunks}</span> })}
             </Link>
           )}
           <button

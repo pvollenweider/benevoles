@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { isFrench } from "@/i18n/current"
+import type { InEachLanguage } from "@/i18n/locales"
+import { readerTexts } from "@/i18n/current"
 
 /**
  * Length caps of the organisers' free texts (events, shifts, the volunteer convention, member notes).
@@ -30,9 +31,12 @@ export const MEMBER_TAG_MAX = 100
 export const SHOW_SCHEDULE_MAX = 500
 export const SHOW_TIME_MAX = 5
 
+/** Between the thousands. */
+const THOUSANDS: InEachLanguage<string> = { fr: " ", en: "," }
+
 /** 20000 → « 20 000 », “20,000” in English (the same on the server and in every browser, unlike Intl). */
 export function groupThousands(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+$)/g, isFrench() ? " " : ",")
+  return String(n).replace(/\B(?=(\d{3})+$)/g, readerTexts(THOUSANDS))
 }
 
 /** Recognises the messages of `tooLong` (text-limit-answer.ts), so a route can show one as is (api-error.ts). */

@@ -4,14 +4,14 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { serverTexts } from "@/i18n/answers"
-import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
+import { LANGUAGES } from "@/i18n/locales"
 import { unstable_update } from "@/auth"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { reportError } from "@/lib/report-error"
 
 const common = serverTexts("commonAnswers")
 
-const Body = z.object({ language: z.enum([DEFAULT_LOCALE, ...OFFERED_LANGUAGES]).nullable() })
+const Body = z.object({ language: z.enum(LANGUAGES).nullable() })
 
 /**
  * PATCH /api/admin/account/language (#1981): the signed-in organiser's own language, or null for the

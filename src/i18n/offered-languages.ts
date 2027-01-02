@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { englishSiteOpen } from "./english-site"
 import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "./locales"
+import { isPublished } from "./published-languages"
 
 /**
  * The languages of each association, kept in memory. The proxy chooses the language of a page before
  * anything is read from the database, so it looks them up here; the server fills the list when it
  * starts and refreshes it in the background (src/lib/offered-languages-data.ts).
  *
- * Once the operator has published English, every association has it, with nothing to switch on.
- * Before that, only those that tried it while it was in beta.
+ * Once the operator has published a language, every association has it, with nothing to switch on.
+ * Before that, only those that took it beforehand: English, while it was in beta.
  */
 export type OrganisationLanguages = { id: string; slug: string; languages: string[]; defaultLanguage?: string | null; /** The events with a fixed language. */ events?: { slug: string; language: string | null }[] }
 type Held = { rows: readonly OrganisationLanguages[]; refresh?: () => void }
 
-/** The languages besides French, given those an association took during the beta. */
-export const publishedLanguages = (own: readonly string[]): readonly string[] => (englishSiteOpen() ? OFFERED_LANGUAGES : own)
+/** The languages besides French, given those an association took beforehand. */
+export const publishedLanguages = (own: readonly string[]): readonly string[] => OFFERED_LANGUAGES.filter((l) => isPublished(l) || own.includes(l))
 
 const holder = globalThis as { __offeredLanguages?: Held }
 const held = (): Held => (holder.__offeredLanguages ??= { rows: [] })

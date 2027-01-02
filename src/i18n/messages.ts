@@ -18,8 +18,8 @@ import { signupActivity, signupViews } from "./domains/signup"
 import { workspaceViews } from "./domains/workspace"
 import { siteViews } from "./domains/site"
 import { withChanges, type Changes } from "./changes"
-import * as english from "./english"
-import { ENGLISH, PSEUDO_LOCALE, type AppLocale } from "./locales"
+import * as english from "./domains/en"
+import { PSEUDO_LOCALE, languageOf, type AppLocale, type InEachLanguage } from "./locales"
 import { pseudoMessages } from "./pseudo"
 
 /** The organisers' and the operator's screens: one file per view, in a folder per domain, with one index per domain. */
@@ -37,10 +37,15 @@ export type Messages = typeof fr
 
 /** An « Activité » (#2049): messages/fr/activity/ holds only what differs from « Bénévolat ». */
 export const activityChanges: Changes<Messages> = { ...communicationActivity, ...emailsActivity, ...eventsActivity, ...personalActivity, ...planningActivity, ...publicActivity, ...registrationsActivity, ...sharedActivity, ...signupActivity }
-const frenchTexts: Record<EventKind, Messages> = { benevolat: fr, activite: withChanges(fr, activityChanges) }
 
-const englishTexts: Record<EventKind, Messages> = { benevolat: english.texts, activite: withChanges(english.texts, english.activityChanges) }
+/** Each language: its whole catalogue, and its own changes for an « Activité ». */
+export const catalogues: InEachLanguage<{ texts: Messages; activityChanges: Changes<Messages> }> = { fr: { texts: fr, activityChanges }, en: english }
+
+const inBothKinds = ({ texts, activityChanges: changes }: { texts: Messages; activityChanges: Changes<Messages> }): Record<EventKind, Messages> => ({ benevolat: texts, activite: withChanges(texts, changes) })
+const textsOf = Object.fromEntries(Object.entries(catalogues).map(([language, catalogue]) => [language, inBothKinds(catalogue)])) as InEachLanguage<Record<EventKind, Messages>>
 
 /** The texts of a page or an email, in its language and for the kind of its event. */
-export const messagesFor = (locale: AppLocale, kind: EventKind = "benevolat"): Messages =>
-  locale === ENGLISH ? englishTexts[kind] : locale === PSEUDO_LOCALE ? pseudoMessages(frenchTexts[kind]) : frenchTexts[kind]
+export function messagesFor(locale: AppLocale, kind: EventKind = "benevolat"): Messages {
+  const texts = textsOf[languageOf(locale)][kind]
+  return locale === PSEUDO_LOCALE ? pseudoMessages(texts) : texts
+}

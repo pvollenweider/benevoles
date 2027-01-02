@@ -4,9 +4,9 @@
 import { orgSlugFromHost } from "./org-subdomain"
 import { apexHref, apexLinkBase } from "./apex-links"
 import { currentLocale } from "@/i18n/current"
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { ENGLISH } from "@/i18n/locales"
-import { isEnglishSitePath, siteHref } from "@/i18n/site-paths"
+import { isEnglishSitePath, siteHref, siteLanguage } from "@/i18n/site-paths"
 import { viewTexts } from "@/i18n/spoken-texts"
 import english from "../../messages/en/public/not-found.json"
 import french from "../../messages/fr/public/not-found.json"
@@ -40,7 +40,7 @@ const ADDRESSES = { features: "/fonctionnalites", documentation: "/doc", volunte
 const here = (href: string): string => (englishSiteOpen() ? siteHref(href, currentLocale()) : href)
 const linkTo = (page: keyof typeof ADDRESSES): NotFoundLink => {
   const href = here(ADDRESSES[page])
-  const inFrenchOnly = currentLocale() === ENGLISH && page !== "organiserSpace" && !isEnglishSitePath(href)
+  const inFrenchOnly = siteLanguage(currentLocale()) === ENGLISH && page !== "organiserSpace" && !isEnglishSitePath(href)
   return {
     href,
     label: `${notFoundTexts(`links.${page}.label`)}${inFrenchOnly ? siteFrame("frenchOnly") : ""}`,

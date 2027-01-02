@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { currentLocale, isFrench } from "@/i18n/current"
+import { currentLocale, colon } from "@/i18n/current"
 import { dateText } from "@/lib/dates"
 import { useTranslations } from "next-intl"
 import { useState, useEffect, useEffectEvent, useCallback, useId, useRef } from "react"
@@ -163,7 +163,7 @@ export default function ActivityLog() {
                 </p>
                 {entry.batch && (
                   <p className="text-sm text-gray-700 mt-0.5">
-                    {sendBatchKindLabel(tBatch, entry.batch.kind)}, {entry.batch.eventTitle}{isFrench() ? "\u00a0" : ""}: {batchSummary(tBatch, entry.batch.delivery)}.
+                    {sendBatchKindLabel(tBatch, entry.batch.kind)}, {entry.batch.eventTitle}{colon()}{batchSummary(tBatch, entry.batch.delivery)}.
                     {heldSentence(tBatch, entry.batch.delivery) && <> {heldSentence(tBatch, entry.batch.delivery)}</>}{" "}
                     <a href={`/admin/events/${entry.batch.eventId}/message#${SEND_BATCHES_ANCHOR}`} className={LINK}>
                       {t.rich("seeMessages", { kind: sendBatchKindLabel(tBatch, entry.batch.kind), event: entry.batch.eventTitle, date: fmtDateTime(entry.createdAt), span: (chunks) => <span className="sr-only">{chunks}</span> })}

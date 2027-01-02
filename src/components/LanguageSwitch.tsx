@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use client"
 
+import { isLanguage, languageName } from "@/i18n/locales"
 import { useRouter } from "next/navigation"
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react"
 import { pageLanguageIs } from "@/i18n/current"
-import { LANGUAGE_NAMES, chooseLanguage } from "@/i18n/language-choice"
+import { chooseLanguage } from "@/i18n/language-choice"
 
 /**
  * The languages of the page being shown (#1981), given by the root layout: the browser cannot read
@@ -22,7 +23,7 @@ export function LanguagesProvider({ value, children }: { value: PageLanguages; c
 /** Every other language of the page, in its own name. */
 function useOtherLanguages() {
   const { current, offered } = useContext(Languages)
-  return { current, others: offered.length > 1 ? offered.filter((l) => l !== current && l in LANGUAGE_NAMES) : [] }
+  return { current, others: offered.length > 1 ? offered.filter((l) => l !== current && isLanguage(l)) : [] }
 }
 
 /** Whether the page exists in several languages. */
@@ -62,7 +63,7 @@ function OtherLanguages({ changed, tall = false, className = "", current, others
           }}
           className={`${buttonClass} ${tall ? "min-h-11 px-1" : "min-h-6"}`}
         >
-          {LANGUAGE_NAMES[language]}
+          {languageName(language)}
         </button>
       ))}
       <p role="status" lang={current} className="sr-only">{asked === current && !pending ? changed : ""}</p>

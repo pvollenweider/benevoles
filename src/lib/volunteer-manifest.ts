@@ -3,7 +3,7 @@
 
 import type { MetadataRoute } from "next"
 import { readerTexts } from "@/i18n/current"
-import { ENGLISH, type AppLocale } from "@/i18n/locales"
+import { DEFAULT_LOCALE, languageOf, type AppLocale } from "@/i18n/locales"
 import english from "../../messages/en/personal/app-manifest.json"
 import french from "../../messages/fr/personal/app-manifest.json"
 
@@ -35,10 +35,8 @@ import french from "../../messages/fr/personal/app-manifest.json"
  */
 export const VOLUNTEER_MANIFEST_PATH = "/my/manifest.webmanifest"
 
-/** The same in English: an address of its own, so each stays the same bytes for everyone. */
-export const ENGLISH_MANIFEST_PATH = "/my/manifest.en.webmanifest"
-
-export const volunteerManifestPath = (locale: string) => (locale === ENGLISH ? ENGLISH_MANIFEST_PATH : VOLUNTEER_MANIFEST_PATH)
+/** The same in another language: an address of its own (`/my/manifest.en.webmanifest`), so each stays the same bytes for everyone. */
+export const volunteerManifestPath = (locale: string) => (languageOf(locale) === DEFAULT_LOCALE ? VOLUNTEER_MANIFEST_PATH : `/my/manifest.${languageOf(locale)}.webmanifest`)
 
 /** Scope of the installed app: the personal pages. Links elsewhere open in the browser's view. */
 export const VOLUNTEER_APP_SCOPE = "/my/"

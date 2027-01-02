@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { currentLocale, readerTexts } from "@/i18n/current"
-import { ENGLISH, DEFAULT_LOCALE, type AppLocale } from "@/i18n/locales"
+import { LANGUAGES, DEFAULT_LOCALE, type AppLocale, type InEachLanguage } from "@/i18n/locales"
 import english from "@/i18n/ready-made/en/convention.json"
 import french from "@/i18n/ready-made/fr/convention.json"
 import { volunteeringOnly } from "./event-kind"
@@ -19,10 +19,8 @@ import { volunteeringOnly } from "./event-kind"
 export const INSURANCE_CLAUSE_WITH_ORG_RC = french.insurance.provided
 export const INSURANCE_CLAUSE_WITHOUT_ORG_RC = french.insurance.notProvided
 
-const conventionIn = (locale: AppLocale) => readerTexts({ fr: french, en: english }, locale)
-
-/** The languages the default text is written in. */
-const WRITTEN_IN: readonly AppLocale[] = [DEFAULT_LOCALE, ENGLISH]
+const CONVENTIONS: InEachLanguage<typeof french> = { fr: french, en: english }
+const conventionIn = (locale: AppLocale) => readerTexts(CONVENTIONS, locale)
 
 /** The paragraphs of the formal default text (until 2026-12), kept verbatim. */
 export const FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC =
@@ -117,7 +115,7 @@ function normalize(text: string): string {
  */
 export function matchDefaultCharter(text: string): { hasOrgInsurance: boolean; legacy: boolean } | null {
   const t = normalize(text)
-  for (const locale of WRITTEN_IN) for (const hasOrgInsurance of [true, false]) {
+  for (const locale of LANGUAGES) for (const hasOrgInsurance of [true, false]) {
     if (t === normalize(buildVolunteerCharter({ hasOrgInsurance }, locale))) return { hasOrgInsurance, legacy: false }
   }
   for (const former of LEGACY_DEFAULT_CHARTERS) {
@@ -144,8 +142,7 @@ export function charterTextAfterToggle(text: string, hasOrgInsurance: boolean): 
 const ALL_INSURANCE_CLAUSES = [
   INSURANCE_CLAUSE_WITH_ORG_RC,
   INSURANCE_CLAUSE_WITHOUT_ORG_RC,
-  english.insurance.provided,
-  english.insurance.notProvided,
+  ...Object.values(CONVENTIONS).flatMap(({ insurance }) => [insurance.provided, insurance.notProvided]),
   FORMAL_INSURANCE_CLAUSE_WITH_ORG_RC,
   FORMAL_INSURANCE_CLAUSE_WITHOUT_ORG_RC,
   LEGACY_INSURANCE_CLAUSE_WITH_ORG_RC,
@@ -205,7 +202,7 @@ export function isDefaultCharter(organizationCharter: string | null | undefined)
 
 /** The current text in every language a volunteer may have read it in: each has its own hash. */
 export const charterTextsInUse = (organizationCharter: string | null | undefined, hasOrgInsurance: boolean): string[] =>
-  [...new Set(WRITTEN_IN.map((locale) => resolveCharterText(organizationCharter, hasOrgInsurance, locale)))]
+  [...new Set(LANGUAGES.map((locale) => resolveCharterText(organizationCharter, hasOrgInsurance, locale)))]
 
 /**
  * Whether a public sign-up asks the volunteer to accept the volunteer convention (#1468): the one

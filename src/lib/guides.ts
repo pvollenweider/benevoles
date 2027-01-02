@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { siteLanguage } from "@/i18n/site-paths"
 import fs from "node:fs"
 import path from "node:path"
 import { ENGLISH_GUIDES, isEnglishGuide } from "@/i18n/guide-paths"
@@ -35,7 +36,7 @@ function inEnglish(unit: DocUnit): DocUnit {
 let englishUnits: DocUnit[] | null = null
 
 export function loadGuides(locale: string = currentLocale()): DocUnit[] {
-  if (locale !== ENGLISH) return loadDocUnits()
+  if (siteLanguage(locale) !== ENGLISH) return loadDocUnits()
   if (process.env.NODE_ENV !== "production") return loadDocUnits().map(inEnglish)
   englishUnits ??= loadDocUnits().map(inEnglish)
   return englishUnits
@@ -43,5 +44,5 @@ export function loadGuides(locale: string = currentLocale()): DocUnit[] {
 
 /** What a guide's address shows, in a language: on the English site, the guides in English only. */
 export function resolveGuide(slug: string, locale: string = currentLocale()): ReturnType<typeof resolveDocSlug> {
-  return locale === ENGLISH && !isEnglishGuide(slug) ? null : resolveDocSlug(slug, loadGuides(locale))
+  return siteLanguage(locale) === ENGLISH && !isEnglishGuide(slug) ? null : resolveDocSlug(slug, loadGuides(locale))
 }

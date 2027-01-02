@@ -1,17 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import fs from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { parse, TYPE, type MessageFormatElement } from "@formatjs/icu-messageformat-parser"
-import * as english from "../english"
-import { activityChanges, messagesFor } from "../messages"
+import { OFFERED_LANGUAGES, type InEachLanguage } from "../locales"
+import { activityChanges, catalogues, messagesFor } from "../messages"
 import { operatorViews } from "../domains/operator"
-import conventionEn from "../ready-made/en/convention.json"
 import conventionFr from "../ready-made/fr/convention.json"
-import eventsEn from "../ready-made/en/event-templates.json"
 import eventsFr from "../ready-made/fr/event-templates.json"
-import libraryEn from "../ready-made/en/message-library.json"
 import libraryFr from "../ready-made/fr/message-library.json"
+
+/** Every language but French is held to the same rules, key for key and value for value (#1981). */
 
 const flat = (o: object, path = ""): [string, string][] =>
   Object.entries(o).flatMap(([k, v]) => (typeof v === "string" ? [[`${path}${k}`, v] as [string, string]] : flat(v as object, `${path}${k}.`)))
@@ -33,19 +34,35 @@ const choices = (elements: MessageFormatElement[]): string[] => elements.flatMap
   return e.type === TYPE.tag ? choices(e.children) : []
 })
 
-/**
- * Values a sentence does without in the other language: agreements of gender, elisions and the words
- * that English chooses elsewhere. Each is given by the code in both languages.
- */
+/** The words of a sentence, without its values and choices. */
+const written = (elements: MessageFormatElement[]): string => elements.map((e) => {
+  if (e.type === TYPE.literal) return e.value
+  if (e.type === TYPE.tag) return written(e.children)
+  return e.type === TYPE.select || e.type === TYPE.plural ? Object.values(e.options).map((o) => written(o.value)).join(" ") : " "
+}).join(" ")
+
+/** Values of French alone: agreements and elisions. Another language may leave them out. */
 const FRENCH_ONLY = /^(word|elides)$/
 
-describe.each([["volunteering", english.texts, messagesFor("fr")], ["an activity", english.activityChanges, activityChanges]] as const)("the English catalogue, %s", (_name, en, fr) => {
+/** What shows that a French word was left in a language: nothing of the kind exists in it. */
+const LEFT_OVER: Omit<InEachLanguage<readonly RegExp[]>, "fr"> = {
+  en: [/[àâçèêîôûùœ«»]|(?<!caf)é|[\s\u00a0\u202f][:;?!](?!\w)/u, /(?<!\p{L})(le|la|les|des|une|vous|votre|est|pour|avec|dans|bénévole|créneau)(?!\p{L})/iu],
+}
+/** Names of people and places that keep their accents. */
+const NAMES = /Léa|Zoé|Village Fête/g
+
+const kinds = OFFERED_LANGUAGES.flatMap((language) => [
+  [language, "volunteering", catalogues[language].texts, messagesFor("fr")] as const,
+  [language, "an activity", catalogues[language].activityChanges, activityChanges] as const,
+])
+
+describe.each(kinds)("the catalogue in « %s », %s", (language, kind, own, fr) => {
   const french = new Map(translated(fr))
-  const texts = translated(en)
+  const texts = translated(own)
 
   it("holds the keys of the French one, no more and no less", () => {
-    // What an activity changes is the words « bénévole », « poste »…: English changes its own.
-    if (_name === "volunteering") expect(texts.map(([key]) => key).toSorted()).toEqual([...french.keys()].toSorted())
+    // What an activity changes is the words « bénévole », « poste »…: each language changes its own.
+    if (kind === "volunteering") expect(texts.map(([key]) => key).toSorted()).toEqual([...french.keys()].toSorted())
     else {
       const all = new Set(flat(messagesFor("fr")).map(([key]) => key))
       expect(texts.map(([key]) => key).filter((key) => !all.has(key))).toEqual([])
@@ -81,27 +98,34 @@ describe.each([["volunteering", english.texts, messagesFor("fr")], ["an activity
     expect(wrong).toEqual([])
   })
 
-  it("has no French left: no accented word, French quote nor space before a colon", () => {
-    const words = (text: string) => text.replace(/\{\w+[,}]/g, "x").replace(/Léa|Zoé|Village Fête/g, "x")
-    expect(texts.filter(([, text]) => /[àâçèêîôûùœ«»]|(?<!caf)é|[\s\u00a0\u202f][:;?!](?!\w)/u.test(words(text))).map(([key, text]) => `${key}: ${text}`)).toEqual([])
-    expect(texts.filter(([, text]) => /(?<!\p{L})(le|la|les|des|une|vous|votre|est|pour|avec|dans|bénévole|créneau)(?!\p{L})/iu.test(words(text))).map(([key, text]) => `${key}: ${text}`)).toEqual([])
+  it("has no French left", () => {
+    const words = (text: string) => text.replace(/\{\w+[,}]/g, "x").replace(NAMES, "x")
+    for (const sign of LEFT_OVER[language]) expect(texts.filter(([, text]) => sign.test(words(text))).map(([key, text]) => `${key}: ${text}`)).toEqual([])
+  })
+
+  it("has no sentence copied from another language", () => {
+    const sentences = (o: object) => new Set(translated(o).map(([, text]) => text).filter((text) => (written(parse(text)).match(/\p{L}{2,}/gu) ?? []).length >= 4))
+    const others = [fr, ...OFFERED_LANGUAGES.filter((l) => l !== language).map((l) => catalogues[l][kind === "volunteering" ? "texts" : "activityChanges"])].map(sentences)
+    expect(texts.filter(([, text]) => others.some((o) => o.has(text))).map(([key]) => key)).toEqual([])
   })
 })
 
-describe("the ready-made content in English", () => {
+describe.each(OFFERED_LANGUAGES)("the ready-made content in « %s »", (language) => {
+  const own = (name: string) => JSON.parse(fs.readFileSync(path.join("src/i18n/ready-made", language, `${name}.json`), "utf-8"))
+  const library = own("message-library")
   const sorted = (o: object) => flat(o).map(([key]) => key).toSorted()
   const variables = (text: string) => [...text.matchAll(/\{[^}]+\}/g)].length
   const toFill = (text: string) => [...text.matchAll(/\[[^\]]+\]/g)].length
 
   it("holds the entries of the French one", () => {
-    expect(sorted(conventionEn)).toEqual(sorted(conventionFr))
-    expect(sorted(eventsEn)).toEqual(sorted(eventsFr))
-    expect(sorted(libraryEn.templates)).toEqual(sorted(libraryFr.templates))
+    expect(sorted(own("convention"))).toEqual(sorted(conventionFr))
+    expect(sorted(own("event-templates"))).toEqual(sorted(eventsFr))
+    expect(sorted(library.templates)).toEqual(sorted(libraryFr.templates))
   })
 
   it("leaves as many values and blanks in each message", () => {
     const french = new Map(flat(libraryFr.templates))
-    for (const [key, text] of flat(libraryEn.templates)) {
+    for (const [key, text] of flat(library.templates)) {
       expect(variables(text), key).toBe(variables(french.get(key)!))
       expect(toFill(text), key).toBe(toFill(french.get(key)!))
     }
