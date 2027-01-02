@@ -5,7 +5,9 @@ import type { Metadata, MetadataRoute } from "next"
 import { currentLocale } from "@/i18n/current"
 import { englishSiteOpen } from "@/i18n/english-site"
 import { ENGLISH } from "@/i18n/locales"
+import { ENGLISH_GUIDES } from "@/i18n/guide-paths"
 import { ENGLISH_ROOT, isEnglishSitePath } from "@/i18n/site-paths"
+import { docUnitHref } from "@/lib/doc-href"
 import { ENGLISH_HOME_SOURCE, pageIn, withLanguageAlternates } from "@/lib/english-pages"
 import { cleanSitePath, markdownPathFor, withMarkdownAlternate } from "@/lib/markdown-paths"
 import { SITE_NAME, seoMetadata } from "@/lib/seo-metadata"
@@ -560,7 +562,7 @@ export function markdownPathForPage(pathname: string, lookups: MarkdownPageLooku
  * `](../guide/x.md#y)` from another folder of content/, `](content/guide/x.md#y)` (or `guide/x.md`,
  * their path before the move) from a file at the root, or `](x.md#y)` from a file of content/guide/
  * itself, becomes `](/doc/x#y)`; a unit links to another source with `](GUIDE_ADMIN.md)` or
- * `](../pages/FEATURES.md)`. Only a lower-case file name is a unit (README.md, the index, isn't one). On an instance that is not the hosted service, a link to a presentation
+ * `](../pages/FEATURES.md)`. The name of an English guide gives its English address. Only a lower-case file name is a unit (README.md, the index, isn't one). On an instance that is not the hosted service, a link to a presentation
  * page it doesn't have (the audience pages, /tarifs…) becomes an absolute link to the hosted
  * service; every other link stays relative.
  */
@@ -574,7 +576,7 @@ export function linkSourcesToRoutes(markdown: string, hosted: boolean = isHosted
     const target = p.presentation && !pageAvailable(p, hosted) ? `${HOSTED_SERVICE_URL}${p.path}` : p.path
     return md.replace(source, (_match, anchor: string | undefined) => `](${target}${anchor ?? ""})`)
   }, markdown)
-  return pages.replace(UNIT_LINK_RE, (_match, slug: string, anchor: string | undefined) => `](/doc/${slug}${anchor ?? ""})`)
+  return pages.replace(UNIT_LINK_RE, (_match, slug: string, anchor: string | undefined) => `](${docUnitHref(slug)}${anchor ?? ""})`)
 }
 
 /** Escapes every character with a meaning in a regular expression (backslash included). */
@@ -648,7 +650,8 @@ export function apexSitemap(
 
 function englishSitemap<T>(hosted: boolean, entry: (pagePath: string, source: string | null, priority: number) => T): T[] {
   const pages = availablePublicPages(hosted).map((p) => pageIn(p, ENGLISH)).filter((p) => isEnglishSitePath(p.path))
-  return [entry(ENGLISH_ROOT, ENGLISH_HOME_SOURCE, 0.9), ...pages.map((p) => entry(p.path, p.source, p.priority))]
+  const guides = Object.values(ENGLISH_GUIDES).map((slug) => entry(docUnitHref(slug), `content/en/guide/${slug}.md`, DOC_UNIT_PRIORITY))
+  return [entry(ENGLISH_ROOT, ENGLISH_HOME_SOURCE, 0.9), ...pages.map((p) => entry(p.path, p.source, p.priority)), ...guides]
 }
 
 /** Sitemap priority of a documentation unit: under the guides' indexes, above the legal pages. */

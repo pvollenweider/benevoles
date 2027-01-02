@@ -16,6 +16,7 @@
 
 - `content/guide/*.md` décrivent uniquement l'état actuel du produit, jamais « depuis la version X ».
 - Un fichier par tâche : `content/guide/<page>.md` est la source de `/doc/<page>`. `/doc/benevole` et `/doc/admin` sont les index ; `GUIDE_BENEVOLE.md` et `GUIDE_ADMIN.md` n'en portent que l'introduction.
+- Un guide traduit (`src/i18n/guide-paths.ts`) se modifie dans les deux langues, dans la même PR : `content/guide/<page>.md` et `content/en/guide/<page>.md`.
 
 ## Release et sécurité
 

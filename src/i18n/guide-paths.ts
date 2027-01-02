@@ -1,0 +1,50 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+/**
+ * The guides that exist in English (#1981): the French file of content/guide/ and the English one of
+ * content/en/guide/, by name. A guide that is not here is listed on the English pages under its title
+ * of content/en/guide-titles.json, and leads to the French page. Pure, no imports: the browser reads
+ * it for the links of the application (src/i18n/site-paths.ts). No English name is also a French one,
+ * so a name alone says the language; a test checks it, and that each file of a pair exists.
+ */
+export const ENGLISH_GUIDES: Readonly<Record<string, string>> = {
+  "trouver-la-page-d-inscription": "find-the-sign-up-page",
+  "choisir-ses-creneaux": "choose-your-shifts",
+  "s-inscrire": "sign-up",
+  "s-inscrire-a-un-cours": "sign-up-for-a-class",
+  "ma-page-personnelle": "my-sign-ups",
+  "lien-personnel": "your-personal-link",
+  "revenir-sur-la-page-d-inscription": "come-back-to-the-sign-up-page",
+  "rappels": "reminders",
+  "questions-frequentes-benevole": "volunteer-questions",
+  "liste-d-attente": "waiting-list",
+  "inscriptions-sur-validation": "sign-ups-that-need-approval",
+  "age-minimum": "minimum-age",
+  "navigateurs-compatibles": "supported-browsers",
+}
+
+/**
+ * The sections of those guides that the application links to, French anchor to English one. A test
+ * finds the links in the code and checks that both anchors name the same section of the two pages.
+ */
+export const ENGLISH_GUIDE_SECTIONS: Readonly<Record<string, string>> = {
+  "ma-page-personnelle#annuler-un-creneau": "cancel-a-shift",
+  "ma-page-personnelle#changer-de-creneau": "change-shifts",
+  "ma-page-personnelle#echanger-un-creneau": "swap-a-shift",
+  "ma-page-personnelle#indiquer-une-absence": "add-an-absence",
+  "ma-page-personnelle#qui-est-inscrit": "who-is-signed-up",
+  "lien-personnel#la-page-ce-lien-ne-fonctionne-pas-s-affiche": "the-this-link-does-not-work-page-appears",
+  "lien-personnel#je-n-ai-plus-le-lien-vers-mes-inscriptions": "i-no-longer-have-the-link-to-my-sign-ups",
+  "rappels#je-ne-veux-pas-oublier-mon-creneau-le-jour-j": "i-don-t-want-to-forget-my-shift-on-the-day",
+  "s-inscrire#choisir-ta-visibilite": "choose-your-visibility",
+  "liste-d-attente#un-poste-est-complet-mais-j-ai-encore-des-demandes-je-perds-ces-benevoles": "a-role-is-full-but-people-are-still-asking-am-i-losing-these-volunteers",
+}
+
+const FRENCH_GUIDES: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(ENGLISH_GUIDES).map(([french, english]) => [english, french]))
+
+/** Whether a guide's name is the one of an English file. */
+export const isEnglishGuide = (slug: string): boolean => Object.hasOwn(FRENCH_GUIDES, slug)
+
+/** The French name of a guide, whichever of its two names is given. */
+export const frenchGuide = (slug: string): string => (isEnglishGuide(slug) ? FRENCH_GUIDES[slug] : slug)

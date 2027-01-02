@@ -469,7 +469,7 @@ test.describe("the reading width of the documentation", () => {
   for (const width of [320, 1440]) {
     test.describe(`at ${width} px`, () => {
       test.use({ viewport: { width, height: 900 } })
-      for (const path of ["/doc/rappels", "/doc/admin", "/doc/benevole", "/doc", "/doc/creer-un-evenement"]) {
+      for (const path of ["/doc/rappels", "/doc/admin", "/doc/benevole", "/doc", "/doc/creer-un-evenement", "/doc/ma-page-personnelle"]) {
         test(`${path}: no horizontal scroll, even with larger text spacing`, async ({ page }) => {
           await page.goto(path)
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible()

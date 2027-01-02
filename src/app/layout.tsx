@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* The footer site for the client pages (#1796): the browser cannot read the server's environment. */}
         <LanguagesProvider value={{ current, offered }}>
           <LanguageOffer shown={offer} changed={changed} />
-          <EnglishSiteProvider value={{ open: englishSiteOpen(), units: {} }}>
+          <EnglishSiteProvider value={{ open: englishSiteOpen() }}>
             <FooterSiteProvider site={orgPageFooterSite()}>{children}</FooterSiteProvider>
           </EnglishSiteProvider>
         </LanguagesProvider>

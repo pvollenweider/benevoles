@@ -1,3 +1,4 @@
+import { siteGuides } from "../guide-texts"
 import { describe, it, expect } from "vitest"
 import {
   DOC_HELP_UNIT_SLUG,
@@ -324,7 +325,7 @@ describe("docFilterNextSteps", () => {
     const { advice, lead, steps } = docFilterNextSteps("benevole")
     expect(advice).toMatch(/^Essaie un autre mot\b/)
     expect(lead).toMatch(/\bta réponse\b/)
-    expect(steps).toEqual([{ href: faq, label: "Questions fréquentes" }])
+    expect(steps).toEqual([{ href: faq, text: "faq.title" }])
   })
 
   it("on the organisers' guide, says « vous » and adds the help unit", () => {
@@ -345,7 +346,7 @@ describe("docFilterNextSteps", () => {
     expect(help?.roles).toContain("admin")
     for (const role of ["admin", "benevole", undefined] as const) {
       const { advice, lead, steps } = docFilterNextSteps(role)
-      for (const text of [advice, lead, ...steps.flatMap((s) => [s.label, s.note ?? ""])]) expect(text).not.toMatch(/[·—]/)
+      for (const text of [advice, lead, ...steps.map((s) => String(siteGuides.raw(s.text === "help" || s.text === "helpOrganisers" ? `empty.${s.text}` : s.text)))]) expect(text).not.toMatch(/[·—]/)
     }
   })
 })

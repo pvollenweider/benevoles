@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { ENGLISH_GUIDES, ENGLISH_GUIDE_SECTIONS } from "./guide-paths"
 import { ENGLISH } from "./locales"
 
 /**
  * The public site in English (#1981): each page that exists in both languages, its French address
  * and its English one, under `/en`. The French addresses never change. A page that is not here exists
- * in French only, and a link to it from an English page leads to the French one. The documentation's
- * own pages (`/doc/<slug>`) are not listed: their English file names the French one it translates
- * (src/lib/doc-units.ts). Pure, no imports of the site: the proxy and the browser read it.
+ * in French only, and a link to it from an English page leads to the French one. The guides
+ * (`/doc/<slug>`) come from their own list (src/i18n/guide-paths.ts). Pure, no imports of the site:
+ * the proxy and the browser read it.
  */
 export const ENGLISH_ROOT = "/en"
 
@@ -17,6 +18,9 @@ export const SITE_PATHS: Readonly<Record<string, string>> = {
   "/fonctionnalites": "/en/features",
   "/tarifs": "/en/pricing",
   "/inscription": "/en/request-a-space",
+  "/doc": "/en/doc",
+  "/doc/benevole": "/en/doc/volunteers",
+  "/doc/admin": "/en/doc/organisers",
   "/accessibilite": "/en/accessibility",
   "/legal/privacy": "/en/legal/privacy",
   "/legal/terms": "/en/legal/terms",
@@ -24,36 +28,43 @@ export const SITE_PATHS: Readonly<Record<string, string>> = {
   "/legal/sous-traitants": "/en/legal/sub-processors",
 }
 
-const FRENCH_OF: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(SITE_PATHS).map(([french, english]) => [english, french]))
+/** The same for each guide: `/doc/rappels`, `/en/doc/reminders`. */
+export const GUIDE_PATHS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(ENGLISH_GUIDES).map(([french, english]) => [`/doc/${french}`, `${SITE_PATHS["/doc"]}/${english}`]))
+
+const ENGLISH_OF: Readonly<Record<string, string>> = { ...SITE_PATHS, ...GUIDE_PATHS }
+const FRENCH_OF: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(ENGLISH_OF).map(([french, english]) => [english, french]))
+const named = (paths: Readonly<Record<string, string>>, path: string): string | null => (Object.hasOwn(paths, path) ? paths[path] : null)
 
 /** Whether an address belongs to the English site: `/en` or below, never a longer word (`/entraide`). */
 export const isEnglishSitePath = (pathname: string): boolean => pathname === ENGLISH_ROOT || pathname.startsWith(`${ENGLISH_ROOT}/`)
 
-/** Pairs of addresses that are not in the list above: the documentation's pages, French to English. */
-export type PathPairs = Readonly<Record<string, string>>
-
 /** The English address of a French page, or null when it exists in French only. */
-export const englishPathOf = (french: string, units: PathPairs = {}): string | null => SITE_PATHS[french] ?? units[french] ?? null
+export const englishPathOf = (french: string): string | null => named(ENGLISH_OF, french)
 
 /** The French address of an English page, or null. */
-export function frenchPathOf(english: string, units: PathPairs = {}): string | null {
-  return FRENCH_OF[english] ?? Object.entries(units).find(([, path]) => path === english)?.[0] ?? null
-}
+export const frenchPathOf = (english: string): string | null => named(FRENCH_OF, english)
 
-/** A link of the site, written with its French address: to the English page on an English page, when there is one. */
-export function siteHref(href: string, locale: string, units: PathPairs = {}): string {
+/**
+ * A link of the site, written with its French address: to the English page on an English page, when
+ * there is one. The anchor of a guide follows; one that has no English name leads to the top.
+ */
+export function siteHref(href: string, locale: string): string {
   if (locale !== ENGLISH || !href.startsWith("/")) return href
   const cut = href.search(/[?#]/)
   const path = cut === -1 ? href : href.slice(0, cut)
-  const english = englishPathOf(path, units)
-  return english ? `${english}${cut === -1 ? "" : href.slice(cut)}` : href
+  const english = englishPathOf(path)
+  if (!english) return href
+  const rest = cut === -1 ? "" : href.slice(cut)
+  if (!(path in GUIDE_PATHS) || !rest.startsWith("#")) return `${english}${rest}`
+  const section = named(ENGLISH_GUIDE_SECTIONS, `${path.slice("/doc/".length)}${rest}`)
+  return section ? `${english}#${section}` : english
 }
 
 /**
  * Where « English » or « Français » leads from a page: the same page in the other language; from a
  * page in French only, the English index of the documentation or the English home, never an error.
  */
-export function otherLanguageHref(pathname: string, units: PathPairs = {}): string {
-  if (isEnglishSitePath(pathname)) return frenchPathOf(pathname, units) ?? "/"
-  return englishPathOf(pathname, units) ?? (pathname.startsWith("/doc/") ? SITE_PATHS["/doc"] : undefined) ?? ENGLISH_ROOT
+export function otherLanguageHref(pathname: string): string {
+  if (isEnglishSitePath(pathname)) return frenchPathOf(pathname) ?? "/"
+  return englishPathOf(pathname) ?? (pathname.startsWith("/doc/") ? SITE_PATHS["/doc"] : ENGLISH_ROOT)
 }

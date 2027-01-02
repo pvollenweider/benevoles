@@ -56,7 +56,7 @@ Find out more, in French: [creating an event](/doc/creer-un-evenement), [running
 
 <!-- video: VOLUNTEER_REGISTER -->
 
-Find out more, in French: [signing up](/doc/s-inscrire), [the waiting list](/doc/liste-d-attente), [sign-ups that need approval](/doc/inscriptions-sur-validation), [one link per group](/doc/partager-le-lien#un-lien-par-groupe), [sign-up on your website](/doc/partager-le-lien#integrer-l-inscription-a-votre-site), [who has signed up](/doc/choisir-ses-creneaux#voir-qui-est-inscrit).
+Find out more: [signing up](/en/doc/sign-up), [the waiting list](/en/doc/waiting-list), [sign-ups that need approval](/en/doc/sign-ups-that-need-approval), [who has signed up](/en/doc/choose-your-shifts#see-who-is-signed-up). In French: [one link per group](/doc/partager-le-lien#un-lien-par-groupe), [sign-up on your website](/doc/partager-le-lien#integrer-l-inscription-a-votre-site).
 
 ## Keeping everyone informed
 
@@ -75,7 +75,7 @@ Find out more, in French: [signing up](/doc/s-inscrire), [the waiting list](/doc
 
 <!-- video: MESSAGE_TEMPLATES -->
 
-Find out more, in French: [reminders](/doc/rappels), [writing to volunteers](/doc/ecrire-aux-benevoles).
+Find out more: [reminders](/en/doc/reminders). In French: [writing to volunteers](/doc/ecrire-aux-benevoles).
 
 ## Seeing where more people are needed
 
@@ -185,9 +185,9 @@ Find out more, in French: [customising the organisation](/doc/personnaliser-l-or
 
 ## Learning to use it
 
-For now, the documentation and the videos are in French. The [video tutorials](/videos) show each step in a few minutes, with a full transcript. The [organiser's guide](/doc/admin) explains how to set things up step by step, and the [volunteer's guide](/doc/benevole) shows what your volunteers see. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
+The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step; for now, most of its pages are in French, like the [video tutorials](/videos), which show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
 
-> **Are you a volunteer?** Nothing to install, no account to create: just open the link you received by email or that the association shared. Lost your link? [How to get it again (guide in French)](/doc/lien-personnel).
+> **Are you a volunteer?** Nothing to install, no account to create: just open the link you received by email or that the association shared. Lost your link? [How to get it again](/en/doc/your-personal-link#you-no-longer-have-the-link).
 
 ## Frequently asked questions
 

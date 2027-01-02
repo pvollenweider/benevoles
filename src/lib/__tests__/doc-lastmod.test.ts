@@ -6,6 +6,7 @@ import path from "node:path"
 import { docLastmodLookup } from "../doc-lastmod"
 import { apexSitemap, HOME_PAGE_SOURCES, PUBLIC_PAGES } from "../doc-pages"
 import { readDocUnits } from "../doc-units"
+import { loadGuides } from "../guides"
 import { ENGLISH_PAGES } from "../english-pages"
 import { LANDING_FAQ_ENGLISH } from "../landing-seo"
 import { docLastmod, docLastmodSources, HOME_PAGE_SOURCES as SCRIPT_HOME_PAGE_SOURCES, LASTMOD_SKIP_TRAILER, VIDEO_PAGE_SOURCES } from "../../../scripts/doc-lastmod.mjs"
@@ -51,9 +52,10 @@ describe("scripts/doc-lastmod.mjs", () => {
     const pages = PUBLIC_PAGES.map((p) => p.source).filter((s): s is string => !!s)
     const english = [...Object.values(ENGLISH_PAGES).flatMap((p) => p.source ?? []), LANDING_FAQ_ENGLISH]
     const units = readDocUnits().map((u) => u.source)
+    const englishGuides = loadGuides("en").map((u) => u.source).filter((s) => s.startsWith("content/en/"))
     const videoPages = [...VIDEO_PAGE_SOURCES.library, ...VIDEO_PAGE_SOURCES.video]
     expect(units.length).toBeGreaterThan(1)
-    expect([...sources].sort()).toEqual([...new Set([...pages, ...english, ...units, ...HOME_PAGE_SOURCES, ...videoPages])].sort())
+    expect([...sources].sort()).toEqual([...new Set([...pages, ...english, ...units, ...englishGuides, ...HOME_PAGE_SOURCES, ...videoPages])].sort())
     expect(sources).not.toContain("content/guide/README.md")
   })
 

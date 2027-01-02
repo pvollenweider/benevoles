@@ -1,6 +1,7 @@
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
 import type { DocMenuSection } from "@/lib/doc-navigation"
 import { docUnitHref } from "@/lib/doc-href"
+import { siteGuides } from "@/lib/guide-texts"
 import { freshness } from "@/lib/freshness"
 import FreshnessBadge from "@/components/public/FreshnessBadge"
 
@@ -22,7 +23,7 @@ const focusRing = "rounded-lg focus-visible:outline focus-visible:outline-2 focu
  */
 export default function DocSideMenu({ sections, currentSlug, now = new Date() }: { sections: readonly DocMenuSection[]; currentSlug: string; now?: Date }) {
   return (
-    <nav aria-label="Documentation" className="hidden lg:block lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto py-12 px-2 text-sm">
+    <nav aria-label={siteGuides("documentation")} className="hidden lg:block lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto py-12 px-2 text-sm">
       {sections.map(({ audience, title, groups }, i) => (
         <div key={audience} className={i > 0 ? "mt-6" : undefined}>
           <p id={`doc-menu-${audience}`} className="px-2 pb-1 text-sm font-semibold text-gray-600 dark:text-gray-400">{title}</p>
@@ -41,14 +42,14 @@ export default function DocSideMenu({ sections, currentSlug, now = new Date() }:
                       const label = freshness(unit.freshness ?? {}, now)
                       return (
                       <li key={unit.slug}>
-                        <Link
+                        <SiteLink
                           href={docUnitHref(unit.slug)}
                           aria-current={unit.slug === currentSlug ? "page" : undefined}
                           className={`block px-2 py-1.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 aria-[current=page]:bg-blue-50 aria-[current=page]:font-semibold aria-[current=page]:text-blue-800 dark:aria-[current=page]:bg-gray-800 dark:aria-[current=page]:text-white ${focusRing}`}
                         >
                           {unit.title}
                           {label && <FreshnessBadge kind={label} separated className="ml-1.5 align-text-bottom" />}
-                        </Link>
+                        </SiteLink>
                       </li>
                       )
                     })}

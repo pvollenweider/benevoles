@@ -5,10 +5,12 @@ import { orgSlugFromHost } from "./org-subdomain"
 import { apexHref, apexLinkBase } from "./apex-links"
 import { currentLocale } from "@/i18n/current"
 import { englishSiteOpen } from "@/i18n/english-site"
-import { siteHref } from "@/i18n/site-paths"
+import { ENGLISH } from "@/i18n/locales"
+import { isEnglishSitePath, siteHref } from "@/i18n/site-paths"
 import { viewTexts } from "@/i18n/spoken-texts"
 import english from "../../messages/en/public/not-found.json"
 import french from "../../messages/fr/public/not-found.json"
+import { siteFrame } from "@/lib/site-texts"
 import { SITE_NAME } from "@/lib/seo-metadata"
 import { trimEndChars } from "./trim-chars"
 
@@ -34,11 +36,17 @@ export type NotFoundLinks = {
 export type NotFoundOrg = { slug: string }
 
 const ADDRESSES = { features: "/fonctionnalites", documentation: "/doc", volunteerGuide: "/doc/benevole", organiserGuide: "/doc/admin", videos: "/videos", organiserSpace: "/admin/login" } as const
-const linkTo = (page: keyof typeof ADDRESSES): NotFoundLink => ({
-  href: ADDRESSES[page],
-  label: notFoundTexts(`links.${page}.label`),
-  description: notFoundTexts(`links.${page}.description`, { site: SITE_NAME }),
-})
+/** A page of the site in the reader's language, when that site is open. */
+const here = (href: string): string => (englishSiteOpen() ? siteHref(href, currentLocale()) : href)
+const linkTo = (page: keyof typeof ADDRESSES): NotFoundLink => {
+  const href = here(ADDRESSES[page])
+  const inFrenchOnly = currentLocale() === ENGLISH && page !== "organiserSpace" && !isEnglishSitePath(href)
+  return {
+    href,
+    label: `${notFoundTexts(`links.${page}.label`)}${inFrenchOnly ? siteFrame("frenchOnly") : ""}`,
+    description: notFoundTexts(`links.${page}.description`, { site: SITE_NAME }),
+  }
+}
 
 /**
  * The links of the 404 page (« Cette page est tombée à l'eau. »). On the apex: the home, then the
@@ -54,8 +62,7 @@ const linkTo = (page: keyof typeof ADDRESSES): NotFoundLink => ({
 export function notFoundLinks(org: NotFoundOrg | null, host: string, apexUrl: string): NotFoundLinks {
   if (!org) {
     const base = orgSlugFromHost(host) !== null ? trimEndChars(apexUrl, "/") : ""
-    const here = (href: string) => (englishSiteOpen() ? siteHref(href, currentLocale()) : href)
-    const onSite = (link: NotFoundLink): NotFoundLink => ({ ...link, href: `${base}${here(link.href)}` })
+    const onSite = (link: NotFoundLink): NotFoundLink => ({ ...link, href: `${base}${link.href}` })
     return {
       primary: { href: `${base}${here("/")}`, label: notFoundTexts("home") },
       note: null,

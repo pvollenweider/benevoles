@@ -1,7 +1,11 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
 import { notFound, permanentRedirect } from "next/navigation"
-import { DOC_ROLE_INFO, docGroup, docGroupHref, docUnitMetadata, loadDocUnits, relatedDocUnits, resolveDocSlug } from "@/lib/doc-units"
+import { DOC_ROLE_INFO, docGroup, docGroupHref, docUnitMetadata, relatedDocUnits } from "@/lib/doc-units"
+import { isFrench } from "@/i18n/current"
+import { siteGuides } from "@/lib/guide-texts"
+import { loadGuides, resolveGuide } from "@/lib/guides"
+import { localHref } from "@/lib/site-texts"
 import { docJumpLinks, docMenuSections, docGroupSiblings, docUnitNeighbours } from "@/lib/doc-navigation"
 import { headingIdsOf, renderDocUnitParts } from "@/lib/public-content"
 import { apexBaseUrl } from "@/lib/urls"
@@ -24,7 +28,7 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const found = resolveDocSlug(slug, loadDocUnits())
+  const found = resolveGuide(slug)
   return found && "unit" in found ? docUnitMetadata(found.unit, apexBaseUrl()) : {}
 }
 
@@ -42,8 +46,8 @@ const pagerClass = "flex h-full flex-col gap-1 rounded-xl border border-gray-200
 // of every group (DocSideMenu); below `lg`, the other units of its group at the bottom instead.
 export default async function DocUnitPage({ params }: Props) {
   const { slug } = await params
-  const units = loadDocUnits()
-  const found = resolveDocSlug(slug, units)
+  const units = loadGuides()
+  const found = resolveGuide(slug)
   if (!found) notFound()
   if ("redirectTo" in found) permanentRedirect(found.redirectTo)
   const { unit } = found
@@ -59,14 +63,14 @@ export default async function DocUnitPage({ params }: Props) {
   return (
     <DocFrame menu={<DocSideMenu sections={docMenuSections(units, unit.slug)} currentSlug={unit.slug} now={now} />}>
       <JsonLd data={docUnitJsonLd(unit, apexBaseUrl(), loadDocLastmod()(unit.source))} />
-      <nav aria-label="Fil d'Ariane" className="not-prose mb-6 text-sm text-gray-600 dark:text-gray-400">
+      <nav aria-label={siteGuides("page.breadcrumb")} className="not-prose mb-6 text-sm text-gray-600 dark:text-gray-400">
         <ol className="flex flex-wrap items-center gap-x-2">
           <li>
-            <Link href="/doc" className={linkClass}>Documentation</Link>
+            <SiteLink href={localHref("/doc")} className={linkClass}>{siteGuides("documentation")}</SiteLink>
           </li>
           <li className="flex items-center gap-x-2">
             <span aria-hidden="true">›</span>
-            <Link href={docGroupHref(group)} className={linkClass}>{group.title}</Link>
+            <SiteLink href={docGroupHref(group)} className={linkClass}>{group.title}</SiteLink>
           </li>
           <li className="flex items-center gap-x-2">
             <span aria-hidden="true">›</span>
@@ -79,16 +83,20 @@ export default async function DocUnitPage({ params }: Props) {
       <FreshnessNote dates={unit.freshness} subject="Fiche" now={now} className="not-prose" />
 
       <p>
-        Pour&nbsp;:{" "}
+        {siteGuides("page.audience")}
         {unit.roles.map((role, i) => (
           <span key={role}>
             {i > 0 && ", "}
-            {DOC_ROLE_INFO[role].label} (<Link href={DOC_ROLE_INFO[role].path} className={linkClass}>{DOC_ROLE_INFO[role].guideTitle}</Link>)
+            {siteGuides.rich("page.audienceGuide", {
+              role: DOC_ROLE_INFO[role].label,
+              guide: DOC_ROLE_INFO[role].guideTitle,
+              link: (text) => <SiteLink href={DOC_ROLE_INFO[role].path} className={linkClass}>{text}</SiteLink>,
+            })}
           </span>
         ))}
       </p>
       {jumps.length > 0 && (
-        <ul aria-label="Sur cette page" className="not-prose flex flex-wrap gap-x-6 gap-y-2 text-base">
+        <ul aria-label={siteGuides("page.sections")} className="not-prose flex flex-wrap gap-x-6 gap-y-2 text-base">
           {jumps.map((jump) => (
             <li key={jump.href}>
               <a href={jump.href} className={linkClass}>
@@ -99,17 +107,19 @@ export default async function DocUnitPage({ params }: Props) {
         </ul>
       )}
 
+      {!isFrench() && /!\[/.test(unit.body) && <p>{siteGuides("page.screenshots")}</p>}
+
       {parts.map((part, i) =>
         part.kind === "html" ? <div key={i} dangerouslySetInnerHTML={{ __html: part.html }} /> : <DocVideoInline key={i} player={part.player} />,
       )}
 
       {related.length > 0 && (
         <>
-          <h2>Voir aussi</h2>
+          <h2>{siteGuides("page.related")}</h2>
           <ul>
             {related.map((r) => (
               <li key={r.slug}>
-                <Link href={docUnitHref(r.slug)} className={linkClass}>{r.title}</Link>
+                <SiteLink href={docUnitHref(r.slug)} className={linkClass}>{r.title}</SiteLink>
               </li>
             ))}
           </ul>
@@ -117,32 +127,32 @@ export default async function DocUnitPage({ params }: Props) {
       )}
 
       {(previous || next) && (
-        <nav aria-label="Pages du thème" className="not-prose mt-10 grid gap-3 sm:grid-cols-2">
+        <nav aria-label={siteGuides("page.pager")} className="not-prose mt-10 grid gap-3 sm:grid-cols-2">
           {previous && (
-            <Link href={docUnitHref(previous.slug)} className={pagerClass}>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Précédent&nbsp;: </span>
+            <SiteLink href={docUnitHref(previous.slug)} className={pagerClass}>
+              <span className="text-sm text-gray-600 dark:text-gray-400">{siteGuides("page.previous")}</span>
               <span className="font-medium text-blue-600 dark:text-blue-400 underline underline-offset-2"><span aria-hidden="true">← </span>{previous.title}</span>
-            </Link>
+            </SiteLink>
           )}
           {next && (
-            <Link href={docUnitHref(next.slug)} className={`${pagerClass} sm:col-start-2 sm:items-end sm:text-right`}>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Suivant&nbsp;: </span>
+            <SiteLink href={docUnitHref(next.slug)} className={`${pagerClass} sm:col-start-2 sm:items-end sm:text-right`}>
+              <span className="text-sm text-gray-600 dark:text-gray-400">{siteGuides("page.next")}</span>
               <span className="font-medium text-blue-600 dark:text-blue-400 underline underline-offset-2">{next.title}<span aria-hidden="true"> →</span></span>
-            </Link>
+            </SiteLink>
           )}
         </nav>
       )}
 
       {siblings.length > 0 && (
         <section aria-labelledby="doc-dans-ce-theme" className="lg:hidden">
-          <h2 id="doc-dans-ce-theme">Dans ce thème</h2>
+          <h2 id="doc-dans-ce-theme">{siteGuides("page.theme")}</h2>
           <p>
-            Les autres fiches du thème <Link href={docGroupHref(group)} className={linkClass}>{group.title}</Link>&nbsp;:
+            {siteGuides.rich("page.themeOthers", { group: group.title, link: (text) => <SiteLink href={docGroupHref(group)} className={linkClass}>{text}</SiteLink> })}
           </p>
           <ul>
             {siblings.map((s) => (
               <li key={s.slug}>
-                <Link href={docUnitHref(s.slug)} className={linkClass}>{s.title}</Link>
+                <SiteLink href={docUnitHref(s.slug)} className={linkClass}>{s.title}</SiteLink>
               </li>
             ))}
           </ul>

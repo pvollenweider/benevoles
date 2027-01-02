@@ -1,6 +1,11 @@
-import Link from "next/link"
+import SiteLink from "@/components/public/SiteLink"
 import { legacyAnchorTargets, roleHasDocUnits, type DocRole, type DocUnit } from "@/lib/doc-units"
 import { DOC_FAQ, DOC_FAQ_HEADING_ID as FAQ_HEADING_ID, docFaqHref } from "@/lib/doc-faq"
+import { docUnitHref } from "@/lib/doc-href"
+import { siteGuides } from "@/lib/guide-texts"
+import { isFrench } from "@/i18n/current"
+import { isEnglishSitePath } from "@/i18n/site-paths"
+import { siteFrame } from "@/lib/site-texts"
 import { docUnitHeadingIds } from "@/lib/public-content"
 import DocUnitIndex from "@/components/public/DocUnitIndex"
 import DocFrame from "@/components/public/DocFrame"
@@ -17,18 +22,21 @@ import LegacyAnchorRedirect from "./LegacyAnchorRedirect"
 export default function RoleGuide({ role, units, title, html }: { role: DocRole; units: readonly DocUnit[]; title: string; html: string }) {
   const hasUnits = roleHasDocUnits(units, role)
   const targets = legacyAnchorTargets(role, units, docUnitHeadingIds)
-  const faq = DOC_FAQ[role].filter((item) => units.some((u) => u.slug === item.unit))
+  const faq = DOC_FAQ[role].filter((item) => units.some((u) => docFaqHref(item).split("#")[0] === docUnitHref(u.slug)))
   return (
     <DocFrame>
       <h1>{title}</h1>
       <div dangerouslySetInnerHTML={{ __html: html }} />
       {hasUnits && faq.length > 0 && (
         <section aria-labelledby={FAQ_HEADING_ID}>
-          <h2 id={FAQ_HEADING_ID}>Questions fréquentes</h2>
+          <h2 id={FAQ_HEADING_ID}>{siteGuides("faq.title")}</h2>
           <ul>
             {faq.map((item) => (
               <li key={item.question}>
-                <Link href={docFaqHref(item)}>{item.question}</Link>
+                <SiteLink href={docFaqHref(item)}>
+                  {siteGuides(`faq.${item.question}`)}
+                  {!isFrench() && !isEnglishSitePath(docFaqHref(item).split("#")[0]) && siteFrame("frenchOnly")}
+                </SiteLink>
               </li>
             ))}
           </ul>

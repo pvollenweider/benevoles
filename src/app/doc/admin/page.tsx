@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
-import { publicPageMetadata } from "@/lib/doc-pages"
-import { loadDocUnits } from "@/lib/doc-units"
+import { publicPage, publicPageMetadata } from "@/lib/doc-pages"
+import { loadGuides } from "@/lib/guides"
 import { renderPublicSource } from "@/lib/public-content"
 import { apexBaseUrl } from "@/lib/urls"
 import { publicPageJsonLd } from "@/lib/structured-data"
@@ -21,11 +21,12 @@ export function generateMetadata(): Metadata {
 // GUIDE_ADMIN.md (source of truth, also readable on GitHub), then the frequent questions and the
 // index of its units.
 export default function DocAdminPage() {
-  const { title, html } = renderPublicSource("content/guide/GUIDE_ADMIN.md", "Guide organisateur", env.VIDEO_MEDIA_BASE_URL)
+  const page = publicPage("/doc/admin")
+  const { title, html } = renderPublicSource(page.source!, page.title, env.VIDEO_MEDIA_BASE_URL)
   return (
     <>
       <JsonLd data={publicPageJsonLd("/doc/admin", apexBaseUrl(), [], loadDocLastmod())} />
-      <RoleGuide role="admin" units={loadDocUnits()} title={title} html={html} />
+      <RoleGuide role="admin" units={loadGuides()} title={title} html={html} />
     </>
   )
 }

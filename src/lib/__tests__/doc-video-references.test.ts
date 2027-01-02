@@ -337,7 +337,7 @@ describe("video references in the public sources", () => {
         continue
       }
       const laidOut = source === "content/pages/FEATURES.md"
-      expect(route, page.path).toContain(laidOut ? "renderFeaturesPage(" : `renderPublicSource("${source}", `)
+      expect(route, page.path).toContain(laidOut ? "renderFeaturesPage(" : "renderPublicSource(page.source!, ")
       expect(route, page.path).toMatch(/env\.VIDEO_MEDIA_BASE_URL[,)]/)
     }
   })

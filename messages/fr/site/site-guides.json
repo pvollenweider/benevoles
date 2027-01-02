@@ -1,0 +1,100 @@
+{
+  "documentation": "Documentation",
+  "roles": {
+    "admin": {
+      "label": "organisateurs",
+      "guide": "Guide organisateur"
+    },
+    "benevole": {
+      "label": "bénévoles",
+      "guide": "Guide bénévole"
+    }
+  },
+  "groups": {
+    "inscription": "S'inscrire à un créneau",
+    "apres-inscription": "Après l'inscription",
+    "regles": "Règles d'inscription",
+    "demarrer": "Démarrer",
+    "preparer": "Préparer l'événement",
+    "publier": "Publier et partager",
+    "suivre": "Suivre l'événement",
+    "jour-j": "Le jour J",
+    "membres": "Membres et invitations",
+    "communiquer": "Communiquer avec les bénévoles",
+    "organisation": "Paramètres de l'organisation",
+    "aide": "Aide"
+  },
+  "menu": {
+    "benevole": "Bénévoles",
+    "admin": "Organisateurs",
+    "commun": "Commun"
+  },
+  "home": {
+    "guides": "{count, plural, one {Un guide} other {# guides}}, selon ce que vous cherchez à faire sur {site} :",
+    "guide": "<link>{title}</link> : {summary}",
+    "start": "Vous organisez votre premier événement ? Suivez <link>{title}</link>.",
+    "discover": "Vous découvrez {site} ? La page <features>Fonctionnalités</features> présente ce que fait l'outil, besoin par besoin. Pour voir chaque étape à l'écran, les <videos>tutoriels vidéo</videos> la montrent en quelques minutes, avec leur transcription. Pour retrouver une fonction précise, la page <all>Toutes les fonctionnalités</all> les liste une par une. Ce qui a changé récemment est dans les <news>nouveautés</news>, version par version."
+  },
+  "page": {
+    "breadcrumb": "Fil d'Ariane",
+    "audience": "Pour : ",
+    "audienceGuide": "{role} (<link>{guide}</link>)",
+    "sections": "Sur cette page",
+    "forVolunteers": "Côté bénévole",
+    "forOrganisers": "Côté organisation",
+    "screenshots": "Les captures montrent le site en français.",
+    "related": "Voir aussi",
+    "pager": "Pages du thème",
+    "previous": "Précédent : ",
+    "next": "Suivant : ",
+    "theme": "Dans ce thème",
+    "themeOthers": "Les autres fiches du thème <link>{group}</link> :",
+    "imageAlt": "{title}, documentation de {site}"
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "change": "Comment changer de créneau ?",
+    "cancel": "Comment annuler mon inscription ?",
+    "lostLink": "J'ai perdu mon lien personnel, que faire ?",
+    "reminder": "Comment recevoir un rappel avant mon créneau ?",
+    "full": "Un poste est complet : comment garder les bénévoles en plus ?",
+    "lastYear": "Comment reprendre l'événement de l'an dernier ?",
+    "byHand": "Comment inscrire quelqu'un à la main ?",
+    "missing": "Comment voir les créneaux où il manque des bénévoles ?"
+  },
+  "index": {
+    "title": "Toutes les fiches",
+    "filter": "Filtrer les fiches",
+    "clear": "Effacer le filtre",
+    "results": "Résultats",
+    "audience": "Pour : {audience}.",
+    "group": "Rubrique : {group}",
+    "sections": "Sections correspondantes",
+    "all": "{total, plural, one {La fiche est affichée.} other {Les # fiches sont affichées.}}",
+    "none": "Aucune fiche pour « {query} ».",
+    "shown": "{shown, plural, one {1 fiche sur {total} correspond à « {query} ».} other {# fiches sur {total} correspondent à « {query} ».}}"
+  },
+  "empty": {
+    "benevole": {
+      "advice": "Essaie un autre mot, ou efface le filtre pour revoir toute la liste.",
+      "lead": "Tu trouveras peut-être ta réponse ici :"
+    },
+    "admin": {
+      "advice": "Essayez un autre mot, ou effacez le filtre pour revoir toute la liste.",
+      "lead": "Vous trouverez peut-être votre réponse ici :"
+    },
+    "all": {
+      "advice": "Un autre mot peut donner des résultats, et « Effacer le filtre » ramène toute la liste.",
+      "lead": "D'autres pistes :"
+    },
+    "volunteersFaq": "Questions fréquentes des bénévoles",
+    "organisersFaq": "Questions fréquentes des organisateurs",
+    "help": "<link>Aide et retours</link> : pour poser une question ou signaler un problème",
+    "helpOrganisers": "<link>Aide et retours</link> : pour les organisateurs, poser une question ou signaler un problème"
+  },
+  "card": {
+    "index": "Toute la documentation",
+    "group": "Documentation, {group}",
+    "audience": "{both, select, yes {Pour les organisateurs et les bénévoles} other {Pour les {audience}}}"
+  }
+}

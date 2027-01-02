@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { DocRole } from "@/lib/doc-units"
+import { localHref } from "@/lib/site-texts"
 
 /**
  * The « Questions fréquentes » block at the top of a guide's page (src/app/doc/RoleGuide.tsx): the
@@ -17,28 +18,25 @@ import type { DocRole } from "@/lib/doc-units"
  */
 export const DOC_FAQ_HEADING_ID = "faq-du-guide"
 
-export type DocFaqItem = { question: string; unit: string; heading?: string }
+/** `question`: its sentence, `siteGuides.faq` of the catalogue. */
+export type DocFaqItem = { question: "change" | "cancel" | "lostLink" | "reminder" | "full" | "lastYear" | "byHand" | "missing"; unit: string; heading?: string }
 
 export const DOC_FAQ: Record<DocRole, readonly DocFaqItem[]> = {
   benevole: [
-    { question: "Comment changer de créneau ?", unit: "ma-page-personnelle", heading: "changer-de-creneau" },
-    { question: "Comment annuler mon inscription ?", unit: "ma-page-personnelle", heading: "annuler-un-creneau" },
-    { question: "J'ai perdu mon lien personnel, que faire ?", unit: "lien-personnel", heading: "je-n-ai-plus-le-lien-vers-mes-inscriptions" },
-    { question: "Comment recevoir un rappel avant mon créneau ?", unit: "rappels", heading: "je-ne-veux-pas-oublier-mon-creneau-le-jour-j" },
+    { question: "change", unit: "ma-page-personnelle", heading: "changer-de-creneau" },
+    { question: "cancel", unit: "ma-page-personnelle", heading: "annuler-un-creneau" },
+    { question: "lostLink", unit: "lien-personnel", heading: "je-n-ai-plus-le-lien-vers-mes-inscriptions" },
+    { question: "reminder", unit: "rappels", heading: "je-ne-veux-pas-oublier-mon-creneau-le-jour-j" },
   ],
   admin: [
-    {
-      question: "Un poste est complet : comment garder les bénévoles en plus ?",
-      unit: "liste-d-attente",
-      heading: "un-poste-est-complet-mais-j-ai-encore-des-demandes-je-perds-ces-benevoles",
-    },
-    { question: "Comment reprendre l'événement de l'an dernier ?", unit: "dupliquer-un-evenement" },
-    { question: "Comment inscrire quelqu'un à la main ?", unit: "suivre-les-inscriptions", heading: "ajouter-quelqu-un-a-la-main" },
-    { question: "Comment voir les créneaux où il manque des bénévoles ?", unit: "ou-manque-t-il-du-monde" },
+    { question: "full", unit: "liste-d-attente", heading: "un-poste-est-complet-mais-j-ai-encore-des-demandes-je-perds-ces-benevoles" },
+    { question: "lastYear", unit: "dupliquer-un-evenement" },
+    { question: "byHand", unit: "suivre-les-inscriptions", heading: "ajouter-quelqu-un-a-la-main" },
+    { question: "missing", unit: "ou-manque-t-il-du-monde" },
   ],
 }
 
-/** Where a question of the block leads: `/doc/<unit>`, with the heading's fragment when it has one. */
+/** Where a question of the block leads: `/doc/<unit>`, at the heading when it has one, in the language of the page. */
 export function docFaqHref(item: DocFaqItem): string {
-  return `/doc/${item.unit}${item.heading ? `#${item.heading}` : ""}`
+  return localHref(`/doc/${item.unit}${item.heading ? `#${item.heading}` : ""}`)
 }

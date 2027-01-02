@@ -19,7 +19,7 @@
 import { isEnglishSitePath } from "@/i18n/site-paths"
 
 /** Sections whose every page (not file) is a content page: the guides and their units, the blog, the video library. */
-export const CONTENT_SECTIONS = ["/doc", "/blog", "/videos"] as const
+export const CONTENT_SECTIONS = ["/doc", "/en/doc", "/blog", "/videos"] as const
 
 export type LinkClick = {
   button: number

@@ -92,7 +92,7 @@ export function renderDocUnit(unit: DocUnit, mediaBaseUrl?: string | null): stri
  * `splitAtDocVideoSlots`); nothing there when the video can't play.
  */
 export function renderDocUnitParts(unit: DocUnit, mediaBaseUrl?: string | null): DocUnitPart[] {
-  return docUnitPartsCache(`${unit.slug}\0${mediaBaseUrl ?? ""}`, () => renderDocUnitPartsNow(unit, mediaBaseUrl))
+  return docUnitPartsCache(`${unit.source}\0${mediaBaseUrl ?? ""}`, () => renderDocUnitPartsNow(unit, mediaBaseUrl))
 }
 
 function renderDocUnitPartsNow(unit: DocUnit, mediaBaseUrl?: string | null): DocUnitPart[] {
@@ -115,7 +115,7 @@ export function headingIdsOf(html: string): string[] {
 
 /** A unit's heading ids, as its page renders them: where a moved anchor can keep its fragment (#649). */
 export function docUnitHeadingIds(unit: DocUnit): string[] {
-  return docUnitHeadingIdsCache(unit.slug, () => headingIdsOf(renderDocUnit(unit)))
+  return docUnitHeadingIdsCache(unit.source, () => headingIdsOf(renderDocUnit(unit)))
 }
 
 /** The Markdown of a public source, without its title, as the page's HTML. */

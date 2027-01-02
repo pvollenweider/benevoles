@@ -59,7 +59,10 @@ export function docLastmodSources(root = ROOT) {
   const units = existsSync(guideDir)
     ? readdirSync(guideDir).filter((f) => f.endsWith(".md") && !notUnits.includes(f)).sort().map((f) => `content/guide/${f}`)
     : []
-  return [...new Set([...sources, ...units, ...HOME_PAGE_SOURCES, ...VIDEO_PAGE_SOURCES.library, ...VIDEO_PAGE_SOURCES.video])]
+  // The guides in English (#1981), ORGANISER-GUIDE.md and VOLUNTEER-GUIDE.md already among the pages.
+  const englishDir = path.join(root, "content/en/guide")
+  const englishGuides = existsSync(englishDir) ? readdirSync(englishDir).filter((f) => f.endsWith(".md")).sort().map((f) => `content/en/guide/${f}`) : []
+  return [...new Set([...sources, ...units, ...englishGuides, ...HOME_PAGE_SOURCES, ...VIDEO_PAGE_SOURCES.library, ...VIDEO_PAGE_SOURCES.video])]
 }
 
 /**

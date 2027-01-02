@@ -101,7 +101,17 @@ const FRENCH_STOP_WORDS = [
   "reste", "restes", "restent", "restons", "restez",
 ] as const
 
-const STOP_WORDS = new Set<string>(FRENCH_STOP_WORDS)
+/** The English ones of a question (#1981), none of which a French guide would be searched for. */
+const ENGLISH_STOP_WORDS = [
+  "the", "an", "my", "your", "our", "their", "his", "her", "its", "this", "that", "these", "those",
+  "i", "you", "we", "they", "it", "he", "she", "them", "someone", "who", "what", "which", "when", "where", "why", "how",
+  "to", "of", "in", "at", "for", "from", "with", "without", "by", "about", "into", "before", "after",
+  "and", "but", "if", "so", "not", "no", "than", "then", "too", "also",
+  "am", "is", "are", "was", "were", "be", "been", "do", "does", "did", "don", "doesn", "didn", "isn", "have", "has", "had", "ve", "ll",
+  "can", "could", "may", "might", "must", "should", "will", "would", "get", "want", "need",
+] as const
+
+const STOP_WORDS = new Set<string>([...FRENCH_STOP_WORDS, ...ENGLISH_STOP_WORDS])
 
 /**
  * The fictional first and last names used in the guides' examples (Léa, Camille Rochat, Aline…):
@@ -112,7 +122,7 @@ const DEMO_NAMES = new Set([
   "emma", "noah", "marc", "anne", "favre", "johansson", "elodie", "alice",
 ])
 
-/** Whether a normalised word is a French stop word, or a compound of them (« est-ce »). */
+/** Whether a normalised word is a stop word, French or English, or a compound of them (« est-ce »). */
 export function isSearchStopWord(word: string): boolean {
   if (STOP_WORDS.has(word)) return true
   const parts = word.split("-")

@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
 import MiniSearch from "minisearch"
 import * as route from "@/app/api/public/doc-index/route"
+import * as englishRoute from "@/app/api/public/doc-index/en/route"
 import { buildDocIndexJson } from "@/lib/doc-index-json"
-import { DOC_INDEX_OPTIONS, DOC_SEARCH_OPTIONS, docSearchDocuments, docSearchQuery, type DocSearchDocument } from "@/lib/doc-search-index"
+import { DOC_INDEX_OPTIONS, DOC_SEARCH_OPTIONS, docSearchDocuments, docSearchQuery, docSearchScores, type DocSearchDocument } from "@/lib/doc-search-index"
 import { loadDocUnits } from "@/lib/doc-units"
 
 // GET /api/public/doc-index (#1319): the MiniSearch index of every unit, fetched by the filter
@@ -18,19 +19,27 @@ describe("GET /api/public/doc-index", () => {
 
   it("returns the serialised index of every unit", async () => {
     const response = route.GET()
-    expect(await response.text()).toBe(buildDocIndexJson())
-    const parsed = JSON.parse(buildDocIndexJson()) as { documentCount: number }
+    expect(await response.text()).toBe(buildDocIndexJson("fr"))
+    const parsed = JSON.parse(buildDocIndexJson("fr")) as { documentCount: number }
     expect(parsed.documentCount).toBe(loadDocUnits().length)
   })
 
   it("loads with the shared options and finds a unit by a word of its body", () => {
-    const index = MiniSearch.loadJSON<DocSearchDocument>(buildDocIndexJson(), DOC_INDEX_OPTIONS)
+    const index = MiniSearch.loadJSON<DocSearchDocument>(buildDocIndexJson("fr"), DOC_INDEX_OPTIONS)
     const results = index.search(docSearchQuery("rappel")!, DOC_SEARCH_OPTIONS)
     expect(results[0]?.id).toBe("rappels")
   })
 
+  it("has its own index for the guides listed in English", async () => {
+    const answer = englishRoute.GET()
+    expect(answer.headers.get("Cache-Control")).toBe(route.GET().headers.get("Cache-Control"))
+    const index = MiniSearch.loadJSON<DocSearchDocument>(await answer.text(), DOC_INDEX_OPTIONS)
+    const first = (query: string) => [...docSearchScores(index, query)!.keys()][0]
+    expect(["cancel my sign-up", "waiting list", "phone too old", "create an event"].map(first)).toEqual(["my-sign-ups", "waiting-list", "supported-browsers", "creer-un-evenement"])
+  })
+
   it("indexes the same documents as the builders", () => {
-    const parsed = JSON.parse(buildDocIndexJson()) as { documentIds: Record<string, string> }
+    const parsed = JSON.parse(buildDocIndexJson("fr")) as { documentIds: Record<string, string> }
     const slugs = Object.values(parsed.documentIds).sort()
     expect(slugs).toEqual(docSearchDocuments(loadDocUnits()).map((document) => document.slug).sort())
   })

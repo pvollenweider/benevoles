@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
+import { frenchGuide } from "@/i18n/guide-paths"
 import { slugifyHeading } from "@/lib/heading-anchors"
 import type { DocUnit } from "@/lib/doc-units"
 import type { EventKind } from "@/lib/event-kind"
@@ -101,11 +103,11 @@ export function docHref(target: AdminHelpTarget): string {
 /**
  * The help link of an admin page: its text (the heading, or else the unit's title, read from the
  * units so a renamed title follows) and its address. Throws on an unknown unit, which the test
- * catches first.
+ * catches first. In English the headings are not listed: the link names the guide.
  */
 export function adminHelpLink(route: AdminHelpRoute, units: readonly DocUnit[]): { section: string; href: string } {
   const target: AdminHelpTarget = ADMIN_HELP_LINKS[route]
-  const unit = units.find((u) => u.slug === target.unit)
+  const unit = units.find((u) => frenchGuide(u.slug) === target.unit)
   if (!unit) throw new Error(`help link of ${route}: unknown documentation unit « ${target.unit} »`)
-  return { section: target.heading ?? unit.title, href: docHref(target) }
+  return { section: (isFrench() && target.heading) || unit.title, href: docHref(target) }
 }

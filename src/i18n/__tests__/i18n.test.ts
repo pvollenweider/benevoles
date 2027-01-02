@@ -126,7 +126,7 @@ describe("the lint rule against texts written in the code", () => {
     const count = async (filePath: string) => texts((await ofProject.lintText('export const a = "Réessaie"\n', { filePath }))[0])
     for (const file of ["src/components/public/New.tsx", "src/lib/new.ts", "src/app/api/new/[id]/route.ts"]) expect(await count(file), file).toBe(1)
     expect(await count("src/lib/__tests__/new.test.ts")).toBe(0)
-    expect(await count("src/app/doc/[slug]/page.tsx")).toBe(0)
+    expect(await count("src/app/videos/[id]/page.tsx")).toBe(0)
   }, 60_000)
   it("excepts only files that still hold a text, each once: one whose texts have moved leaves the list", async () => {
     const listed = Object.values(TEXTS_IN_CODE).flat()

@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { DOC_GUIDES, publicPageMetadata } from "@/lib/doc-pages"
-import { loadDocUnits } from "@/lib/doc-units"
+import type { ReactNode } from "react"
+import SiteLink from "@/components/public/SiteLink"
+import { DOC_GUIDES, publicPage, publicPageMetadata } from "@/lib/doc-pages"
+import { loadGuides } from "@/lib/guides"
+import { siteGuides } from "@/lib/guide-texts"
+import { localHref } from "@/lib/site-texts"
 import { docUnitHref } from "@/lib/doc-href"
 import { docQuickstartUnit } from "@/lib/doc-quickstart"
 import { apexBaseUrl } from "@/lib/urls"
@@ -16,36 +19,41 @@ export function generateMetadata(): Metadata {
   return publicPageMetadata("/doc", apexBaseUrl())
 }
 
+/** A tag of a sentence of the catalogue that is a link. */
+const linkTo = (href: string) => function link(text: ReactNode) {
+  return <SiteLink href={href}>{text}</SiteLink>
+}
+
 // The guides come from one registry (src/lib/doc-pages.ts), shared with the navigation and the
 // sitemap: a new guide is added there once. Then every documentation unit (#649, content/guide/), by
 // group; a group's heading is the target of a unit's breadcrumb (/doc#<group>).
 export default function DocIndexPage() {
-  const units = loadDocUnits()
+  const units = loadGuides()
   const quickstart = docQuickstartUnit(units)
   return (
     <DocFrame>
       <JsonLd data={publicPageJsonLd("/doc", apexBaseUrl(), [], loadDocLastmod())} />
-      <h1>Documentation</h1>
-      <p>{DOC_GUIDES.length > 1 ? `${DOC_GUIDES.length} guides` : "Un guide"}, selon ce que vous cherchez à faire sur {SITE_NAME}&nbsp;:</p>
+      <h1>{siteGuides("documentation")}</h1>
+      <p>{siteGuides("home.guides", { count: DOC_GUIDES.length, site: SITE_NAME })}</p>
       <ul>
-        {DOC_GUIDES.map((g) => (
-          <li key={g.path}>
-            <Link href={g.path}>{g.title}</Link>&nbsp;: {g.summary}
-          </li>
+        {DOC_GUIDES.map(({ path }) => publicPage(path)).map((g) => (
+          <li key={g.path}>{siteGuides.rich("home.guide", { title: g.title, summary: g.summary, link: linkTo(g.path) })}</li>
         ))}
       </ul>
       {quickstart && (
         <p>
-          Vous organisez votre premier événement&nbsp;? Suivez <Link href={docUnitHref(quickstart.slug)}>{quickstart.title}</Link>.{" "}
+          {siteGuides.rich("home.start", { title: quickstart.title, link: linkTo(docUnitHref(quickstart.slug)) })}{" "}
           {quickstart.summary}
         </p>
       )}
       <p>
-        Vous découvrez {SITE_NAME} ? La page <Link href="/fonctionnalites">Fonctionnalités</Link> présente ce que
-        fait l&apos;outil, besoin par besoin. Pour voir chaque étape à l&apos;écran, les{" "}
-        <Link href="/videos">tutoriels vidéo</Link> la montrent en quelques minutes, avec leur transcription.
-        Pour retrouver une fonction précise, la page <Link href="/fonctionnalites/toutes">Toutes les fonctionnalités</Link> les liste une par une.
-        Ce qui a changé récemment est dans les <Link href="/nouveautes">nouveautés</Link>, version par version.
+        {siteGuides.rich("home.discover", {
+          site: SITE_NAME,
+          features: linkTo(localHref("/fonctionnalites")),
+          videos: linkTo("/videos"),
+          all: linkTo("/fonctionnalites/toutes"),
+          news: linkTo("/nouveautes"),
+        })}
       </p>
       <DocUnitIndex units={units} />
     </DocFrame>
