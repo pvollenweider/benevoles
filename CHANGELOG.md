@@ -24,6 +24,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Adresse des visiteurs dans « Santé du service »** : pour les installations auto-hébergées, une ligne prévient quand le proxy cache l'adresse des visiteurs, qui partagent alors tous les mêmes limites de débit. `SECURITY.md` précise aussi qu'une version plus ancienne que la dernière ne reçoit aucun correctif, avec la marche à suivre depuis une 2.x.
 - **Site public en anglais, préparé et fermé** (#1981) : l'accueil, les fonctionnalités, les tarifs, la demande d'espace, l'accessibilité et les pages légales existent sous `/en`. L'opérateur les relit puis les ouvre depuis « Fonctions bêta ». Tant que c'est fermé, rien ne change pour les visiteurs. <!-- interne -->
 - **Les guides des bénévoles en anglais** (#1981, avec le site public en anglais, fermé) : treize guides et les deux pages d'accueil de la documentation existent sous `/en/doc`. Les autres guides y sont listés avec un titre anglais et la mention « in French ». Une fois le site anglais ouvert, les liens d'aide des pages et des emails en anglais mènent au guide anglais, à la bonne section. Les captures montrent encore l'écran français. <!-- interne -->
+- **Les guides de départ des organisateurs en anglais** (#1981, avec le site public en anglais, fermé) : dix guides, de la demande d'espace aux présences le jour J. Le guide des organisateurs, les fonctionnalités, les tarifs et les liens d'aide mènent à ces pages. Les écrans anglais disent partout « Organisers' area ». <!-- interne -->
 
 ### Modifié
 

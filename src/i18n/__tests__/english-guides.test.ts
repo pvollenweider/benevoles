@@ -11,7 +11,7 @@ import { docUnitHref } from "@/lib/doc-href"
 import { docJumpLinks, docMenuSections } from "@/lib/doc-navigation"
 import { DOC_ROLES, docUnitMetadata, docUnitProblems, loadDocUnits, type DocUnit } from "@/lib/doc-units"
 import { loadGuides, resolveGuide } from "@/lib/guides"
-import { SECTION_DOC_LINKS, adminHelpLink } from "@/lib/help-links"
+import { ADMIN_HELP_LINKS, SECTION_DOC_LINKS, adminHelpLink } from "@/lib/help-links"
 import { docUrl } from "@/lib/notifications/templates/shared"
 import { docUnitHeadingIds, renderDocUnit } from "@/lib/public-content"
 import { isServerNotFound } from "@/lib/server-not-found"
@@ -51,7 +51,8 @@ describe("the guides in English", () => {
     expect(images(en).map((i) => i.file)).toEqual(images(fr).map((i) => i.file))
     for (const { alt } of images(en)) expect(alt).not.toBe("")
     expect(metaLengthProblems(pageTitle(en.metaTitle ?? en.title), en.summary)).toEqual([])
-    expect(`${en.title} ${en.summary} ${en.body}`).not.toMatch(/[«»]|\b(?:créneau|bénévole|inscription)\b/)
+    // The address of a French page is not text.
+    expect(`${en.title} ${en.summary} ${en.body}`.replace(/\]\([^)\s]+\)/g, "]")).not.toMatch(/[«»]|\b(?:créneau|bénévole|inscription)\b/)
   })
   it("link to guides and sections that exist, and say when the page is in French", () => {
     const problems: string[] = []
@@ -62,6 +63,7 @@ describe("the guides in English", () => {
         if (/^(https?:|mailto:)/.test(href)) continue
         const [target, anchor] = href.split("#")
         if (target.endsWith("SE-FORMER.md")) continue
+        if (target.startsWith("/en/") && Object.values(SITE_PATHS).includes(target)) continue
         const unit = target ? [...guides.filter((u) => isEnglishGuide(u.slug)), ...french].find((u) => path.join(path.dirname(file), target) === u.source) : own
         if (!unit) problems.push(`${file}: ${href}`)
         else if (anchor && !docUnitHeadingIds(unit).includes(anchor)) problems.push(`${file}: ${href} has no such section`)
@@ -114,7 +116,7 @@ describe("the links of the application to a guide", () => {
   it("have a name for every section they use", () => {
     const sources = globSync("src/**/*.{ts,tsx}").filter((f) => !f.includes("__tests__") && !f.includes("generated")).map((f) => readFileSync(f, "utf8")).join("\n")
     const written = [...sources.matchAll(/"\/doc\/([a-z0-9-]+#[a-z0-9-]+)"/g)].map((m) => m[1])
-    const used = [...written, ...Object.values(DOC_FAQ).flat().filter((i) => i.heading).map((i) => `${i.unit}#${i.heading}`), ...Object.values(SECTION_DOC_LINKS.benevole).map((target) => docUrl(target).split("/doc/")[1]).filter((t) => t.includes("#"))]
+    const used = [...written, ...Object.values(DOC_FAQ).flat().filter((i) => i.heading).map((i) => `${i.unit}#${i.heading}`), ...[...Object.values(SECTION_DOC_LINKS.benevole), ...Object.values(ADMIN_HELP_LINKS)].map((target) => docUrl(target).split("/doc/")[1]).filter((t) => t.includes("#"))]
     expect(used.length).toBeGreaterThan(10)
     for (const target of used) if (ENGLISH_GUIDES[target.split("#")[0]]) expect(ENGLISH_GUIDE_SECTIONS, target).toHaveProperty([target])
   })
@@ -126,7 +128,8 @@ describe("the links of the application to a guide", () => {
   })
   it("name the guide in English on the organisers' screens", () => {
     expect(adminHelpLink("/admin/events/[id]/qr", french).section).toBe("QR code")
-    expect(english(() => adminHelpLink("/admin/events/[id]/qr", guides))).toEqual({ section: "Share the event link (in French)", href: "/doc/partager-le-lien#qr-code" })
+    expect(english(() => adminHelpLink("/admin/events/[id]/qr", guides))).toEqual({ section: "Share the event link", href: "/doc/partager-le-lien#qr-code" })
+    expect(english(() => adminHelpLink("/admin/events/[id]/log", guides)).section).toBe("Event log (in French)")
   })
   it("reach a guide from every frequent question", () => {
     for (const role of DOC_ROLES) for (const item of DOC_FAQ[role]) {

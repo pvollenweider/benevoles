@@ -35,7 +35,7 @@ describe("GET /api/public/doc-index", () => {
     expect(answer.headers.get("Cache-Control")).toBe(route.GET().headers.get("Cache-Control"))
     const index = MiniSearch.loadJSON<DocSearchDocument>(await answer.text(), DOC_INDEX_OPTIONS)
     const first = (query: string) => [...docSearchScores(index, query)!.keys()][0]
-    expect(["cancel my sign-up", "waiting list", "phone too old", "create an event"].map(first)).toEqual(["my-sign-ups", "waiting-list", "supported-browsers", "creer-un-evenement"])
+    expect(["cancel my sign-up", "waiting list", "phone too old", "create an event"].map(first)).toEqual(["my-sign-ups", "waiting-list", "supported-browsers", "create-an-event"])
   })
 
   it("indexes the same documents as the builders", () => {

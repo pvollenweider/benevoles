@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { frenchGuide } from "@/i18n/guide-paths"
 import { DOC_ROLE_GROUP_ORDER, docUnitsByGroup, type DocUnit } from "@/lib/doc-units"
 
 /**
@@ -13,7 +14,7 @@ export const DOC_QUICKSTART_SLUG = "creer-son-premier-evenement"
 
 /** The quickstart unit, or null if it was removed (the links to it are then left out). */
 export function docQuickstartUnit(units: readonly DocUnit[]): DocUnit | null {
-  return units.find((u) => u.slug === DOC_QUICKSTART_SLUG) ?? null
+  return units.find((u) => frenchGuide(u.slug) === DOC_QUICKSTART_SLUG) ?? null
 }
 
 /**
