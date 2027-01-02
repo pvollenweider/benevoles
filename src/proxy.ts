@@ -3,7 +3,7 @@
 
 import { LANGUAGES_HEADER, LANGUAGE_HEADER, LANGUAGE_PARAM, LANGUAGE_SWITCH_HEADER, LOCALE_COOKIE, PAGE_LANGUAGE_HEADER, PLAIN_LANGUAGE_HEADER, isLocale } from "@/i18n/locales"
 import { linkLanguage } from "@/lib/link-language"
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { pageLanguages } from "@/i18n/page-languages"
 import { isEnglishSitePath } from "@/i18n/site-paths"
 import { isProbePath, probeAnswer } from "@/lib/probe-paths"

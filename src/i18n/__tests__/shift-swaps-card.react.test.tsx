@@ -88,7 +88,7 @@ describe("« Échanger un créneau » in another language", () => {
   it("marks the shifts, not the server's reason nor the sentence around it", async () => {
     const v = view([swap("impossible", { endMessage: REASON })])
     serve(v)
-    expect(french(await show(v, "de"))).toEqual(["Bar, Soir"])
+    expect(french(await show(v, "el"))).toEqual(["Bar, Soir"])
   })
 
   it("says its own sentence for a reason it knows, after an end or a refusal", async () => {
@@ -99,7 +99,7 @@ describe("« Échanger un créneau » in another language", () => {
       [{ reply: "swapExpired", error: "Autre." }, "Cette demande d'échange a expiré."],
     ] as const) {
       serve(v, 409, body)
-      const c = await show(v, "de")
+      const c = await show(v, "el")
       expect(c).toHaveTextContent("L'échange ne peut plus être effectué : cet échange crée un conflit d'horaire. Tu conserves ton créneau.")
       expect(french(c)).not.toContain("cet échange crée un conflit d'horaire")
       press(c, "Je cherche")
@@ -112,7 +112,7 @@ describe("« Échanger un créneau » in another language", () => {
   it("marks neither the server's sentence nor the card's own", async () => {
     const v = view([], others)
     serve(v, 409, { code: "busy", error: "Ce créneau est déjà pris." })
-    const c = await show(v, "de")
+    const c = await show(v, "el")
     press(c, "Je cherche")
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Ce créneau est déjà pris."))
     expect(screen.getByRole("alert")).not.toHaveAttribute("lang")

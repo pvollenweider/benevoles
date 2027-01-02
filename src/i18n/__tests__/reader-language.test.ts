@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LANGUAGE_NAMES } from "../locales"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { fmtRange } from "@/lib/gantt-utils"
 import { recipientLanguage, signupLanguage } from "@/lib/recipient-language"
@@ -16,7 +17,7 @@ import { textsOf } from "../testing"
 import { clockText, shortDuration } from "../clock"
 import { colon, currentLocale, insideSentence, readerTexts, semicolon } from "../current"
 import { inLanguage } from "../language-scope"
-import { keepEnglishSite } from "../english-site"
+import { keepPublishedLanguages } from "../published-languages"
 import { keepOfferedLanguages } from "../offered-languages"
 import { organiserLanguage, pageLanguages } from "../page-languages"
 
@@ -25,7 +26,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 const english = <T>(write: () => T) => inLanguage("en", write)
 const day = new Date("2031-07-04T00:00:00Z")
 
-afterEach(() => { keepOfferedLanguages([]); keepEnglishSite(false) })
+afterEach(() => { keepOfferedLanguages([]); keepPublishedLanguages([]) })
 
 describe("the language to write in", () => {
   it("is French outside of a request, and the one asked for inside", async () => {
@@ -61,8 +62,8 @@ describe("the language to write in", () => {
   })
 
   it("gives the ready-made content in it", () => {
-    expect(readerTexts({ fr: 1, en: 2 })).toBe(1)
-    expect(english(() => readerTexts({ fr: 1, en: 2 }))).toBe(2)
+    expect(readerTexts(LANGUAGE_NAMES)).toBe("Français")
+    expect(english(() => readerTexts(LANGUAGE_NAMES))).toBe("English")
     expect(english(libraryTemplates).map((t) => t.id)).toEqual(libraryTemplates().map((t) => t.id))
   })
 })
@@ -121,7 +122,7 @@ describe("the language of an email", () => {
   })
 
   it("is the person's everywhere once English is published, else the association's default", async () => {
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     rows.volunteer = { language: "en" }
     expect(await recipientLanguage(to, { languages: [] }, db)).toBe("en")
     rows.volunteer = null
@@ -167,7 +168,7 @@ describe("the language of a page, chosen by the proxy", () => {
   const both = (language: "fr" | "en") => ({ language, languages: ["fr", "en"] })
   const keep = (over: object = {}) => keepOfferedLanguages([{ id: "org-a", slug: "a", languages: [], ...over }])
   const organiser = (over: object = {}) => ({ role: "organizer", organizationId: "org-a", language: null, ...over })
-  const publish = () => { keep(); keepEnglishSite(true) }
+  const publish = () => { keep(); keepPublishedLanguages(["en"]) }
 
   it("is a choice for every association once English is published, known or not", () => {
     keep()
@@ -220,7 +221,7 @@ describe("the language of a page, chosen by the proxy", () => {
     expect([switched({}), switched({ pathname: "/" }), switched({ pathname: "/my/abc", orgSlug: null })]).toEqual([true, true, true])
     expect([switched({ framed: true }), switched({ pathname: "/admin/events", orgSlug: null, user: organiser() }), switched({ pathname: "/tarifs", orgSlug: null })]).toEqual([false, false, false])
     expect(ask({ framed: true, asked: "en" })).toEqual({ language: "en", languages: ["en"] })
-    keepEnglishSite(false)
+    keepPublishedLanguages([])
     expect(switched({})).toBe(false)
   })
 
@@ -241,7 +242,7 @@ describe("the language of a page, chosen by the proxy", () => {
   })
   it("follows the browser where nobody is signed in on the site's own address", () => {
     for (const pathname of ["/admin/login", "/admin/accept-invite", "/admin/reset-password"]) {
-      keepEnglishSite(false)
+      keepPublishedLanguages([])
       keep()
       expect(ask({ pathname, orgSlug: null }), pathname).toEqual(french)
       publish()

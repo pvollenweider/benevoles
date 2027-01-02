@@ -23,7 +23,7 @@ describe("the waitlist offer email", () => {
     expect(text).toContain('pour "Bar {x}" (samedi 12 juillet · 09:00–12:30) !')
   })
   it("ignores a language that is not available", () => {
-    expect(email("de")).toEqual(email())
+    expect(email("el")).toEqual(email())
   })
   it("has no text outside the catalogue", () => {
     vi.stubEnv("I18N_PSEUDO", "true")

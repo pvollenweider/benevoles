@@ -14,7 +14,7 @@ import { isServerNotFound } from "@/lib/server-not-found"
 import { videoDetailMetadata, videoJsonLd, videoLibraryMetadata, videoLibraryTitle, videoPageTitle, videoSitemapUrls, type VideoSeoContext } from "@/lib/video-seo"
 import { inSiteLanguages } from "@/lib/video-seo-context"
 import { withLanguageAlternates } from "@/lib/english-pages"
-import { keepEnglishSite } from "../english-site"
+import { keepPublishedLanguages } from "../published-languages"
 import { inLanguage } from "../language-scope"
 import { englishPathOf, frenchPathOf, otherLanguageHref, siteHref } from "../site-paths"
 
@@ -25,7 +25,7 @@ const english = <T,>(fn: () => T) => inLanguage("en", fn)
 const french = loadVideoCatalog()
 const published = french.filter((v) => v.published)
 const translated = loadSiteVideos("en")
-afterEach(() => keepEnglishSite(false))
+afterEach(() => keepPublishedLanguages([]))
 
 describe("the videos in English (videos/en)", () => {
   it("are every published video, and nothing else", () => {
@@ -114,7 +114,7 @@ describe("the pages of the videos in English", () => {
   })
 
   it("say their language, their subtitles and their addresses to search engines", () => {
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     const meta = english(() => withLanguageAlternates(videoDetailMetadata(video, ctx), ctx.siteBase, `/videos/${video.id}`))
     expect(meta.alternates).toMatchObject({ canonical: `https://www.benevol.app/en/videos/${video.id}`, languages: { fr: `https://www.benevol.app/videos/${video.id}`, en: `https://www.benevol.app/en/videos/${video.id}` } })
     expect(meta.openGraph).toMatchObject({ locale: "en_GB", title: video.title })
@@ -135,7 +135,7 @@ describe("the pages of the videos in English", () => {
   it("are in the sitemaps once the site is open only", () => {
     const pages = () => inSiteLanguages((videos) => videoSitemapUrls(videos, ctx)).filter((line) => line.startsWith("<loc>") && line.includes("/en/"))
     expect(pages()).toEqual([])
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     expect(pages()).toHaveLength(published.length + 1)
     // Whatever the language of who asks for the sitemap.
     expect(english(() => inSiteLanguages((videos) => videoSitemapUrls(videos, ctx)))[1]).toBe("<loc>https://www.benevol.app/videos</loc>")

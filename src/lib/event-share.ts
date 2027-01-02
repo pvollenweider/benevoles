@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { currentLocale, isFrench } from "@/i18n/current"
+import type { InEachLanguage } from "@/i18n/locales"
+import { currentLocale, readerTexts } from "@/i18n/current"
 import { dateText, dayOfMonthText } from "@/lib/dates"
 import { registrantWordOf } from "./registrant-word"
 import { eventLead, orgHomeDescription, signUpInvite, wantedOn } from "./share-sentences"
@@ -12,7 +13,8 @@ import { ogImageAlt } from "./landing-seo"
 import { OG_LOCALE, SOCIAL_IMAGE } from "./seo-metadata"
 
 /** The language of the texts shared with the link. */
-const shareLocale = () => (isFrench() ? OG_LOCALE : "en_GB")
+const shareLocale = () => readerTexts(SHARED_AS)
+const SHARED_AS: InEachLanguage<string> = { fr: OG_LOCALE, en: "en_GB" }
 
 /**
  * The preview of a shared event link (#564): what WhatsApp, a newsletter or a social network shows
@@ -78,15 +80,10 @@ export function eventDateRange(start: Date, end: Date): string {
   const full: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }
   const s = start.toISOString().slice(0, 10)
   const e = end.toISOString().slice(0, 10)
-  if (!isFrench()) {
-    if (e <= s) return `on ${day(start, full)}`
-    const from = s.slice(0, 7) === e.slice(0, 7) ? dayOfMonthText(start, currentLocale(), "UTC") : day(start, s.slice(0, 4) === e.slice(0, 4) ? { day: "numeric", month: "long" } : full)
-    return `from ${from} to ${day(end, full)}`
-  }
-  if (e <= s) return `le ${day(start, full)}`
-  if (s.slice(0, 7) === e.slice(0, 7)) return `du ${dayOfMonthText(start, currentLocale(), "UTC")} au ${day(end, full)}`
-  if (s.slice(0, 4) === e.slice(0, 4)) return `du ${day(start, { day: "numeric", month: "long" })} au ${day(end, full)}`
-  return `du ${day(start, full)} au ${day(end, full)}`
+  if (e <= s) return readerTexts({ fr: `le ${day(start, full)}`, en: `on ${day(start, full)}` })
+  const from = s.slice(0, 7) === e.slice(0, 7) ? dayOfMonthText(start, currentLocale(), "UTC") : day(start, s.slice(0, 4) === e.slice(0, 4) ? { day: "numeric", month: "long" } : full)
+  const to = day(end, full)
+  return readerTexts({ fr: `du ${from} au ${to}`, en: `from ${from} to ${to}` })
 }
 
 /** Search engines show about this many characters of a page's meta description. */

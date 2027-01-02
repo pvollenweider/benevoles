@@ -1,8 +1,8 @@
 import { afterEach, describe, it, expect } from "vitest"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { inLanguage } from "../language-scope"
-import { keepEnglishSite } from "../english-site"
-import { GUIDE_PATHS, SITE_PATHS, englishPathOf, isEnglishSitePath, otherLanguageHref, siteHref } from "../site-paths"
+import { keepPublishedLanguages } from "../published-languages"
+import { GUIDE_PATHS, SITE_PATHS, englishPathOf, isEnglishSitePath, otherLanguageHref, siteHref, siteLanguage } from "../site-paths"
 import { apexSitemap, publicPage, publicPageMetadata } from "@/lib/doc-pages"
 import { loadDocUnits } from "@/lib/doc-units"
 import { docUnitHref } from "@/lib/doc-href"
@@ -19,7 +19,7 @@ import { LEGAL_VALUES, withLegalValues } from "@/components/public/EnglishLegalP
 
 const BASE = "https://www.benevol.app"
 const english = <T,>(fn: () => T) => inLanguage("en", fn)
-afterEach(() => keepEnglishSite(false))
+afterEach(() => keepPublishedLanguages([]))
 const pages = Object.entries(SITE_PATHS).filter(([french]) => french !== "/")
 const routeOf = (path: string) => `src/app${path === "/" ? "" : path}/page.tsx`
 
@@ -55,7 +55,7 @@ describe("a page in English", () => {
     const meta = () => english(() => publicPageMetadata("/tarifs", BASE)).alternates
     expect(meta()).toMatchObject({ canonical: `${BASE}/en/pricing` })
     expect(meta()?.languages).toBeUndefined()
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     const languages = { fr: `${BASE}/tarifs`, en: `${BASE}/en/pricing`, "x-default": `${BASE}/tarifs` }
     expect(meta()).toMatchObject({ canonical: `${BASE}/en/pricing`, languages })
     expect(publicPageMetadata("/tarifs", BASE).alternates).toMatchObject({ canonical: `${BASE}/tarifs`, languages })
@@ -65,7 +65,7 @@ describe("a page in English", () => {
   it("is in the sitemap once the site is open only", () => {
     const urls = () => apexSitemap(BASE, () => null, loadDocUnits()).map((e) => e.url).filter((url) => isEnglishSitePath(new URL(url).pathname))
     expect(urls()).toEqual([])
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     expect(urls().toSorted()).toEqual([...Object.values(SITE_PATHS), ...Object.values(GUIDE_PATHS)].map((p) => `${BASE}${p}`).toSorted())
   })
   it("says its language and its address in its structured data", () => {
@@ -129,5 +129,12 @@ describe("the texts of content/en", () => {
     expect(() => withLegalValues("{{nope}}")).toThrow()
     const list = text.split("More precisely:")[1].split("An Organisation can export")[0]
     expect(list.match(/^- \*\*/gm)).toHaveLength(RETENTION.filter((e) => e.public).length)
+  })
+})
+
+describe("the site for the other languages of the application", () => {
+  it("is the English one: a page in another language than French leads to it", () => {
+    expect(["fr", "fr-x-pseudo", "fr-CH"].map(siteLanguage)).toEqual(["fr", "fr", "fr"])
+    expect(["en", "en-GB"].map(siteLanguage)).toEqual(["en", "en"])
   })
 })

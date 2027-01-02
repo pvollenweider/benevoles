@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { languageName } from "@/i18n/locales"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
-import { LANGUAGE_NAMES } from "@/i18n/language-choice"
 import { announce } from "@/lib/announce"
 
 /**
@@ -55,7 +55,7 @@ export default function OrgLanguageForm({ initial, offered }: { initial: string;
           onChange={(e) => { setFirst(e.target.value); setStatus(""); setError("") }}
           className="w-full border border-gray-500 rounded-xl px-3 py-2 min-h-11 text-sm bg-white text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          {offered.map((language) => <option key={language} value={language} lang={language}>{LANGUAGE_NAMES[language]}</option>)}
+          {offered.map((language) => <option key={language} value={language} lang={language}>{languageName(language)}</option>)}
         </select>
         <p id="org-default-language-hint" className="mt-1 text-xs text-gray-600">{t("language.hint")}</p>
       </div>

@@ -5,8 +5,8 @@ import type { useTranslations } from "next-intl"
 import { createTranslator } from "use-intl/core"
 import type { EventKind } from "@/lib/event-kind"
 import { withChanges, type Changes } from "./changes"
-import { currentLocale } from "./current"
-import { ENGLISH, PSEUDO_LOCALE, type AppLocale } from "./locales"
+import { currentLocale, readerTexts } from "./current"
+import { PSEUDO_LOCALE, type AppLocale, type InEachLanguage } from "./locales"
 import type { Messages } from "./messages"
 import { pseudoMessages } from "./pseudo"
 
@@ -28,20 +28,18 @@ export function inCurrentLanguage<T extends object>(make: (locale: AppLocale) =>
 }
 
 /** One view, in its own file for each language: for a module that must not load the whole catalogue. */
-type OneView<V extends keyof Messages> = { fr: Messages[V]; en: Messages[V] }
-type OneViewActivity<V extends keyof Messages> = { fr: Changes<Messages[V]>; en: Changes<Messages[V]> }
-
-const inLocale = <T>(texts: { fr: T; en: T }, locale: AppLocale): T => (locale === ENGLISH ? texts.en : texts.fr)
+type OneView<V extends keyof Messages> = InEachLanguage<Messages[V]>
+type OneViewActivity<V extends keyof Messages> = InEachLanguage<Changes<Messages[V]>>
 
 /** `viewTexts("workload", { fr, en })`: the sentences of one view, in the current language. */
 export const viewTexts = <V extends keyof Messages & string>(view: V, texts: OneView<V>): ReturnType<typeof useTranslations<V>> =>
-  inCurrentLanguage((locale) => translator(view, inLocale(texts, locale), locale))
+  inCurrentLanguage((locale) => translator(view, readerTexts(texts, locale), locale))
 
 /** The same in the words of an event's kind (#2049). */
 export function viewTextsByKind<V extends keyof Messages & string>(view: V, usual: OneView<V>, activity: OneViewActivity<V>): (kind: EventKind) => ReturnType<typeof useTranslations<V>> {
   const said = {
     benevolat: viewTexts(view, usual),
-    activite: inCurrentLanguage((locale) => translator(view, withChanges(inLocale(usual, locale) as object, inLocale(activity, locale) as Changes<object>) as Messages[V], locale)),
+    activite: inCurrentLanguage((locale) => translator(view, withChanges(readerTexts(usual, locale) as object, readerTexts(activity, locale) as Changes<object>) as Messages[V], locale)),
   }
   return (kind) => said[kind]
 }

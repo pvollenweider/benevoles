@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { afterEach, describe, it, expect } from "vitest"
-import { keepEnglishSite } from "@/i18n/english-site"
+import { keepPublishedLanguages } from "@/i18n/published-languages"
 import { ENGLISH_GUIDES } from "@/i18n/guide-paths"
 import { inLanguage } from "@/i18n/language-scope"
 import { WELCOME_DOC_LINKS, WELCOME_HELP_SLUG, welcomeDocLinks } from "../signup-welcome"
@@ -9,7 +9,7 @@ import { render } from "../notifications/templates"
 
 const guide = (slug: string) => readFileSync(path.join(process.cwd(), "content/guide", `${slug}.md`), "utf8")
 
-afterEach(() => keepEnglishSite(false))
+afterEach(() => keepPublishedLanguages([]))
 
 describe("welcome email after a confirmed sign-up", () => {
   it.each(WELCOME_DOC_LINKS.map((l) => [l.slug, l.label]))("points to an organisers' guide page under its own title (%s)", (slug, label) => {
@@ -29,7 +29,7 @@ describe("welcome email after a confirmed sign-up", () => {
   it("points to the guides in English, under their titles, once the site in English is open", () => {
     const email = () => render({ kind: "signup_account_link", locale: "en", recipient: { email: "a@b.c" }, data: { inviteUrl: "https://example.org/invite/x", days: 7 } })
     expect(email().html).toContain("/doc/creer-son-premier-evenement")
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     for (const l of WELCOME_DOC_LINKS) {
       const source = readFileSync(path.join(process.cwd(), "content/en/guide", `${ENGLISH_GUIDES[l.slug]}.md`), "utf8")
       expect(source).toContain(`\n# ${l.english}\n`)

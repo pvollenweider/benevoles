@@ -40,6 +40,8 @@ export const OPERATOR_ACTIONS = [
   "beta.capability_closed",
   "english_site.opened",
   "english_site.closed",
+  "language.opened",
+  "language.closed",
 ] as const
 
 export type OperatorAction = (typeof OPERATOR_ACTIONS)[number]

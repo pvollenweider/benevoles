@@ -112,7 +112,7 @@ describe("« Mes limites » and the tasks, outside the catalogue", () => {
 describe("in another language", () => {
   it("the tasks: marks what the association wrote, not the server's refusal", async () => {
     serve(myTasks, 409, { error: "Cette tâche a été retirée de la liste.", code: "no_task" })
-    const c = show(tasks, "de")
+    const c = show(tasks, "el")
     fireEvent.click(await screen.findByRole("checkbox"))
     const alert = () => [...c.querySelectorAll('[role="alert"]')].find((e) => e.textContent)
     await waitFor(() => expect(alert()).toHaveTextContent("Cette tâche a été retirée de la liste."))
@@ -123,7 +123,7 @@ describe("in another language", () => {
 
   it("the tasks: a refusal the page knows is its own sentence, not marked French", async () => {
     serve(myTasks, 409, refused("taskRetired", { code: "no_task" }))
-    const c = show(tasks, "de")
+    const c = show(tasks, "el")
     fireEvent.click(await screen.findByRole("checkbox"))
     const alert = () => [...c.querySelectorAll('[role="alert"]')].find((e) => e.textContent)
     await waitFor(() => expect(alert()).toHaveTextContent("Cette tâche a été retirée de la liste."))
@@ -132,7 +132,7 @@ describe("in another language", () => {
 
   it("« Mes limites »: says a known problem itself, without marking it", async () => {
     serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long.", reason: { code: "looser", limit: "maxDailyMinutes", event: 480 } }] })
-    const c = show(limits, "de")
+    const c = show(limits, "el")
     fireEvent.click(await screen.findByRole("button", { name: "Enregistrer mes limites" }))
     // In the alert, and under its field.
     await waitFor(() => expect(screen.getAllByText(/jamais moins stricte que la limite de l'événement \(8 h\)/)).toHaveLength(2))
@@ -141,7 +141,7 @@ describe("in another language", () => {
 
   it("« Mes limites »: says the server's refusal and its problems, already in the page's language", async () => {
     serve(myLimits, 400, { error: "À corriger.", problems: [{ field: "personalMaxDailyMinutes", message: "Trop long." }] })
-    const c = show(limits, "de")
+    const c = show(limits, "el")
     await waitFor(() => expect(c.querySelector("form")).toBeInTheDocument())
     fireEvent.submit(c.querySelector("form")!)
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("À corriger."))
@@ -151,7 +151,7 @@ describe("in another language", () => {
 
   it.each([["personal link", panel(null)], ["all registrations", all]])("%s: marks neither the server's sentence nor the card's own", async (_name, ui) => {
     answer(200, { message: "Demande enregistrée : tu vas recevoir ce lien." })
-    const c = show(ui, "de")
+    const c = show(ui, "el")
     fireEvent.click(c.querySelector("button")!)
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("tu vas recevoir"))
     expect(screen.getByRole("status")).not.toHaveAttribute("lang")
@@ -163,7 +163,7 @@ describe("in another language", () => {
 
   it("« Mes disponibilités »: says the server's refusal, unmarked", async () => {
     answer(429, { error: "Trop de tentatives." })
-    const c = show(availability, "de")
+    const c = show(availability, "el")
     fireEvent.click(screen.getByRole("checkbox", { name: "Soir" }))
     fireEvent.submit(c.querySelector("form")!)
     expect(await screen.findByRole("alert")).not.toHaveAttribute("lang")

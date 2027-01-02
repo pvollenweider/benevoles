@@ -168,10 +168,10 @@ describe("the refusals of a save, written by the page", () => {
 
 describe("the French texts of the page in another language", () => {
   it("marks the event, not its dates, and nothing on a page in French", async () => {
-    // No second language yet: the French texts under a German locale show where `lang` is set.
-    const german = show("de" as AppLocale, [view()])
+    // No second language yet: the French texts under a Greek locale show where `lang` is set.
+    const greek = show("el" as AppLocale, [view()])
     await screen.findByRole("heading", { level: 1 })
-    expect([...german.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)).toEqual(["Fête du village"])
+    expect([...greek.querySelectorAll('[lang="fr"]')].map((e) => e.textContent)).toEqual(["Fête du village"])
     cleanup()
     const french = show("fr", [view()])
     await screen.findByRole("heading", { level: 1 })

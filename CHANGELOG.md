@@ -84,6 +84,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Catalogue de textes, modules partagés** (#1981) : le partage d'un événement, le cadre d'intégration, les droits des assistants, la maintenance, la page d'erreur, les rappels sur le téléphone, les alertes à l'opérateur et les valeurs des journaux prennent aussi leurs textes dans des fichiers à part, sans une phrase changée. Il ne reste dans le code que les contenus prêts à l'emploi et le site public. <!-- interne -->
 - **Contenus prêts à l'emploi dans des fichiers à part** (#1981) : les modèles de messages et d'événements, les exemples de postes et la convention par défaut ont un fichier par langue, sans un mot changé. Il ne reste dans le code que les textes du site public. <!-- interne -->
 - **Langue d'un texte** (#1981) : un texte n'est plus lu au chargement d'un module mais quand il est demandé, et un test le vérifie ; les phrases enregistrées en base restent en français. La langue d'une page est choisie par `src/i18n/page-languages.ts`. <!-- interne -->
+- **Plus de deux langues possibles** (#1981) : la liste des langues est à un seul endroit, et TypeScript signale chaque texte manquant d'une nouvelle langue. Les mêmes tests vérifient chaque langue, et l'opérateur publie chacune séparément. Rien ne change à l'écran. <!-- interne -->
 
 ### Corrigé
 

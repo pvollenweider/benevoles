@@ -3,7 +3,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextResponse } from "next/server"
-import { keepEnglishSite } from "@/i18n/english-site"
+import { keepPublishedLanguages } from "@/i18n/published-languages"
 
 const m = vi.hoisted(() => ({ guard: vi.fn(), updateMany: vi.fn(), update: vi.fn(), languages: [] as string[], reload: vi.fn(), session: vi.fn() }))
 vi.mock("@/auth", () => ({ unstable_update: m.session }))
@@ -19,7 +19,7 @@ const request = (path: string, body: unknown) => new Request(`http://localhost${
 beforeEach(() => {
   vi.clearAllMocks()
   m.languages = []
-  keepEnglishSite(false)
+  keepPublishedLanguages([])
   m.updateMany.mockResolvedValue({ count: 1 })
   m.reload.mockResolvedValue(undefined)
   m.session.mockResolvedValue(null)
@@ -40,7 +40,7 @@ describe("PATCH /api/admin/account/language (#1981)", () => {
     expect((await patch({ language: "en" })).status).toBe(200)
   })
   it("refuses anything else without writing", async () => {
-    for (const body of [{ language: "de" }, { language: "fr-x-pseudo" }, { language: ["en"] }, {}, null]) expect((await patch(body)).status).toBe(400)
+    for (const body of [{ language: "el" }, { language: "fr-x-pseudo" }, { language: ["en"] }, {}, null]) expect((await patch(body)).status).toBe(400)
     expect(m.updateMany).not.toHaveBeenCalled()
     expect(m.session).not.toHaveBeenCalled()
   })
@@ -54,7 +54,7 @@ describe("PATCH /api/admin/settings/organization, default language (#1981)", () 
   const patch = async (body: object) => (await import("@/app/api/admin/settings/organization/route")).PATCH(request("/api/admin/settings/organization", body))
 
   it("keeps a published language, French as nothing, and the pages know it at once", async () => {
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     expect((await patch({ defaultLanguage: "en" })).status).toBe(200)
     expect(m.update).toHaveBeenLastCalledWith(expect.objectContaining({ where: { id: "org-a" }, data: { defaultLanguage: "en" } }))
     expect((await patch({ defaultLanguage: "fr" })).status).toBe(200)
@@ -68,8 +68,8 @@ describe("PATCH /api/admin/settings/organization, default language (#1981)", () 
     expect((await patch({ defaultLanguage: "en" })).status).toBe(200)
   })
   it("refuses anything else, and no longer writes the list of the beta", async () => {
-    keepEnglishSite(true)
-    for (const defaultLanguage of ["de", "fr-x-pseudo", ["en"], null, 1]) expect((await patch({ defaultLanguage })).status, JSON.stringify(defaultLanguage)).toBe(400)
+    keepPublishedLanguages(["en"])
+    for (const defaultLanguage of ["el", "fr-x-pseudo", ["en"], null, 1]) expect((await patch({ defaultLanguage })).status, JSON.stringify(defaultLanguage)).toBe(400)
     await patch({ languages: ["en"] })
     expect(m.update).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ languages: ["en"] }) }))
   })

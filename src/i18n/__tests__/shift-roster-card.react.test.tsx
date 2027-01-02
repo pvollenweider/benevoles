@@ -63,7 +63,7 @@ describe("« Qui est inscrit » in another language", () => {
 
   it("marks the shifts, never the server's sentence", async () => {
     answer(429, { error: "Trop de tentatives." })
-    const c = show("visible", "de")
+    const c = show("visible", "el")
     expect(french(c)).toEqual(["Bar", "Accueil", "Caisse", "Scène"])
     hide(c)
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Trop de tentatives."))

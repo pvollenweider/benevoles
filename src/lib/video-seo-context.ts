@@ -3,7 +3,7 @@
 
 import { env } from "@/lib/env"
 import { apexBaseUrl } from "@/lib/urls"
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { inLanguage } from "@/i18n/language-scope"
 import { DEFAULT_LOCALE, ENGLISH } from "@/i18n/locales"
 import { loadSiteVideos } from "@/lib/video-languages"

@@ -45,11 +45,11 @@ describe("the practical info of a shift", () => {
   })
 
   it("marks what the association wrote as French in another language, never the page's « Point de rendez-vous »", () => {
-    expect(french(inLanguage(<ShiftInfoList info={full} />, "de"))).toEqual(["Entrée B", "Gilet fourni"])
+    expect(french(inLanguage(<ShiftInfoList info={full} />, "el"))).toEqual(["Entrée B", "Gilet fourni"])
     cleanup()
-    expect(french(inLanguage(brief(full), "de"))).toEqual(["Bar", "Entrée B", "Gilet fourni", "Accès"])
+    expect(french(inLanguage(brief(full), "el"))).toEqual(["Bar", "Entrée B", "Gilet fourni", "Accès"])
     cleanup()
-    expect(french(inLanguage(<ShiftInfoList info={{ latitude: 46.2, longitude: 6.1 }} />, "de"))).toEqual([])
+    expect(french(inLanguage(<ShiftInfoList info={{ latitude: 46.2, longitude: 6.1 }} />, "el"))).toEqual([])
     cleanup()
     expect(inLanguage(brief(full), "fr").querySelector("[lang]")).toBeNull()
   })

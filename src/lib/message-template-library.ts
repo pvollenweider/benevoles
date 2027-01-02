@@ -15,6 +15,7 @@
  * modified or cancelled, open shifts, waitlist offer).
  */
 
+import type { InEachLanguage } from "@/i18n/locales"
 import { readerTexts } from "@/i18n/current"
 import english from "@/i18n/ready-made/en/message-library.json"
 import french from "@/i18n/ready-made/fr/message-library.json"
@@ -95,11 +96,10 @@ const libraryIn = (words: typeof french): readonly LibraryTemplate[] => ENTRIES.
   return { id, name, category: CATEGORY_CODES[category], audience, subject, body: body.join("\n") }
 })
 
-const FRENCH = libraryIn(french)
-const IN_ENGLISH = libraryIn(english)
+const LIBRARY: InEachLanguage<readonly LibraryTemplate[]> = { fr: libraryIn(french), en: libraryIn(english) }
 
 /** The library, in the reader's language. */
-export const libraryTemplates = (): readonly LibraryTemplate[] => readerTexts({ fr: FRENCH, en: IN_ENGLISH })
+export const libraryTemplates = (): readonly LibraryTemplate[] => readerTexts(LIBRARY)
 
 /** The library grouped by category, in the library's order. */
 export function libraryByCategory(): { category: LibraryTemplate["category"]; templates: LibraryTemplate[] }[] {

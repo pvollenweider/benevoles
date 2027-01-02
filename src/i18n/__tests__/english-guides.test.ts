@@ -4,7 +4,7 @@ import path from "node:path"
 import titles from "../../../content/en/guide-titles.json"
 import { ENGLISH_GUIDES, ENGLISH_GUIDE_SECTIONS, isEnglishGuide } from "../guide-paths"
 import { inLanguage } from "../language-scope"
-import { keepEnglishSite } from "../english-site"
+import { keepPublishedLanguages } from "../published-languages"
 import { GUIDE_PATHS, SITE_PATHS, siteHref } from "../site-paths"
 import { DOC_FAQ, docFaqHref } from "@/lib/doc-faq"
 import { docUnitHref } from "@/lib/doc-href"
@@ -23,7 +23,7 @@ import { loadSiteVideos } from "@/lib/video-languages"
 
 const BASE = "https://www.benevol.app"
 const english = <T,>(fn: () => T) => inLanguage("en", fn)
-afterEach(() => keepEnglishSite(false))
+afterEach(() => keepPublishedLanguages([]))
 
 const french = loadDocUnits()
 const guides = loadGuides("en")
@@ -93,7 +93,7 @@ describe("a guide's page in English", () => {
     expect(["/en/doc", "/en/doc/volunteers", "/en/doc/organisers", "/en/doc/reminders", "/en/doc/rappels", "/en/doc/nothing"].map(missing)).toEqual([false, false, false, false, true, true])
   })
   it("names its own address, the French one, and no Markdown variant", () => {
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     const languages = { fr: `${BASE}/doc/rappels`, en: `${BASE}/en/doc/reminders`, "x-default": `${BASE}/doc/rappels` }
     const meta = english(() => docUnitMetadata(reminders, BASE))
     expect(meta.alternates).toEqual({ canonical: `${BASE}/en/doc/reminders`, languages })
@@ -130,7 +130,7 @@ describe("the links of the application to a guide", () => {
   it("follow the reader's language in an email once the site in English is open", () => {
     const link = () => docUrl(SECTION_DOC_LINKS.benevole.cancelShift).split("/").slice(3).join("/")
     expect(english(link)).toBe("doc/ma-page-personnelle#annuler-un-creneau")
-    keepEnglishSite(true)
+    keepPublishedLanguages(["en"])
     expect([link(), english(link)]).toEqual(["doc/ma-page-personnelle#annuler-un-creneau", "en/doc/my-sign-ups#cancel-a-shift"])
   })
   it("name the guide in English on the organisers' screens", () => {

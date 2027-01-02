@@ -17,7 +17,7 @@ import { SHIFT_VIEW_SETTINGS } from "@/lib/shift-view"
 import { requireOrgSession } from "@/lib/auth-guard"
 import { reportError } from "@/lib/report-error"
 import { REGISTRATION_ADMIN_SELECT, VOLUNTEER_ADMIN_SELECT } from "@/lib/admin-row-selects"
-import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
+import { DEFAULT_LOCALE, LANGUAGES } from "@/i18n/locales"
 import { publishedLanguages } from "@/i18n/offered-languages"
 import { loadOfferedLanguages } from "@/lib/offered-languages-data"
 import { titlesMatch } from "@/lib/confirm-title"
@@ -50,7 +50,7 @@ const schema = z.object({
   /** « Bénévolat » or « Activité » (#2049): what only volunteering has is hidden, never erased. Logged. */
   kind: z.enum(EVENT_KINDS).optional(),
   /** The language of its public page (#1981), null for the reader's browser; only one the association offers. Logged. */
-  language: z.enum([DEFAULT_LOCALE, ...OFFERED_LANGUAGES]).nullable().optional(),
+  language: z.enum(LANGUAGES).nullable().optional(),
   description: cappedText(MARKDOWN_TEXT_MAX, "description").optional().nullable(),
   location: cappedText(EVENT_LOCATION_MAX, "location").optional().nullable(),
   startDate: civilDateSchema.optional(),

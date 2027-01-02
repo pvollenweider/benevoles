@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { keepOfferedLanguages, onLanguageLookup } from "@/i18n/offered-languages"
-import { keepEnglishSite } from "@/i18n/english-site"
-import { readEnglishSite } from "@/lib/english-site-switch"
+import { keepPublishedLanguages } from "@/i18n/published-languages"
+import { readPublishedLanguages } from "@/lib/language-publication"
 import { prisma } from "@/lib/prisma"
 import { reportError } from "@/lib/report-error"
 
@@ -22,7 +22,7 @@ export async function startOfferedLanguages(now: () => number = Date.now): Promi
     loadedAt = now()
     try {
       await loadOfferedLanguages()
-      keepEnglishSite(await readEnglishSite())
+      keepPublishedLanguages(await readPublishedLanguages())
     } catch (error) {
       // The list stays as it was: the pages keep their language, or French when it was never read.
       reportError("offered-languages")(error)

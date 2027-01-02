@@ -14,8 +14,32 @@ export const ENGLISH = "en"
 
 /** Marks every catalogue text, so that a text left out of the catalogue stands out. Tests only. */
 export const PSEUDO_LOCALE = "fr-x-pseudo"
-export type AppLocale = typeof DEFAULT_LOCALE | typeof ENGLISH | typeof PSEUDO_LOCALE
-export const isLocale = (tag: unknown): tag is AppLocale => tag === DEFAULT_LOCALE || tag === ENGLISH || tag === PSEUDO_LOCALE
+
+/**
+ * The languages of the application, French first. A language is added here once its texts are
+ * written: TypeScript then names every place that lacks them (docs/ajouter-une-langue.md).
+ */
+export const LANGUAGES = [DEFAULT_LOCALE, ENGLISH] as const
+export type Language = (typeof LANGUAGES)[number]
+export type AppLocale = Language | typeof PSEUDO_LOCALE
+/** Something written in each language: leaving one out is a type error. */
+export type InEachLanguage<T> = Readonly<Record<Language, T>>
+
+/** One text for every language: the words kept in French whatever the reader's language. */
+export const sameInEachLanguage = <T>(text: T) => Object.fromEntries(LANGUAGES.map((l) => [l, text])) as InEachLanguage<T>
+
+export const isLanguage = (tag: unknown): tag is Language => LANGUAGES.some((l) => l === tag)
+export const isLocale = (tag: unknown): tag is AppLocale => isLanguage(tag) || tag === PSEUDO_LOCALE
+/** « fr » for the pseudo-language and for « fr-CH », « en » for « en-GB »; French for an unknown one. */
+export const languageOf = (locale: string): Language => {
+  const language = locale.split("-")[0]
+  return isLanguage(language) ? language : DEFAULT_LOCALE
+}
+
+/** Each language in its own name, so that whoever reads it finds it from any page. */
+export const LANGUAGE_NAMES: InEachLanguage<string> = { fr: "Français", en: "English" }
+
+export const languageName = (locale: string): string => LANGUAGE_NAMES[languageOf(locale)]
 
 /** The language of the page or the route, set by the proxy for the whole request; never the client's value. */
 export const LANGUAGE_HEADER = "x-language"
@@ -32,8 +56,8 @@ export const PAGE_LANGUAGE_HEADER = "x-page-language"
 /** The person's own choice, kept for a year; « auto » goes back to the browser's. */
 export const LOCALE_COOKIE = "locale"
 
-/** The languages besides French. Everyone has them once the operator has published them (src/i18n/english-site.ts). */
-export const OFFERED_LANGUAGES = [ENGLISH] as const
+/** The languages besides French. Everyone has each one once the operator has published it (src/i18n/published-languages.ts). */
+export const OFFERED_LANGUAGES = LANGUAGES.filter((l): l is Exclude<Language, typeof DEFAULT_LOCALE> => l !== DEFAULT_LOCALE)
 
 /** The organisers' screens and routes. The operator's (/super-admin) stay in French. */
 const ORGANISER_PATH = /^\/(api\/)?admin(\/|$)/

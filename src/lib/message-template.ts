@@ -8,8 +8,9 @@
  * Unknown variables, or {poste} / {créneau} without a role or shift audience, are refused before
  * sending, never sent raw. Pure.
  */
+import type { InEachLanguage } from "@/i18n/locales"
 import type { useTranslations } from "next-intl"
-import { isFrench } from "@/i18n/current"
+import { readerTexts } from "@/i18n/current"
 
 /** The sentences of messages/fr/communication/message-variables.json. */
 type VariableTexts = ReturnType<typeof useTranslations<"messageVariables">>
@@ -27,21 +28,22 @@ export const VARIABLES = {
 export type VariableName = keyof typeof VARIABLES
 
 /**
- * The same variables in English. Both are understood whatever the language of the screen: an
- * association can have templates and organisers in two languages.
+ * The same variables in each language. All are understood whatever the language of the screen: an
+ * association can have templates and organisers in several languages.
  */
-const ENGLISH_VARIABLES: Record<string, VariableName> = {
-  "first name": "prénom",
-  event: "événement",
-  role: "poste",
-  shift: "créneau",
-  activity: "poste",
-  session: "créneau",
+const SHOWN: InEachLanguage<Record<VariableName, string>> = {
+  fr: { prénom: "prénom", événement: "événement", poste: "poste", créneau: "créneau" },
+  en: { prénom: "first name", événement: "event", poste: "role", créneau: "shift" },
 }
-const ENGLISH_NAMES: Record<VariableName, string> = { prénom: "first name", événement: "event", poste: "role", créneau: "shift" }
+/** Also understood: the words of an « Activité ». */
+const SYNONYMS: InEachLanguage<Record<string, VariableName>> = { fr: {}, en: { activity: "poste", session: "créneau" } }
+const UNDERSTOOD: Record<string, VariableName> = Object.fromEntries([
+  ...Object.values(SYNONYMS).flatMap((names) => Object.entries(names)),
+  ...Object.values(SHOWN).flatMap((names) => (Object.keys(names) as VariableName[]).map((name) => [names[name], name] as const)),
+])
 
 /** The variables as the screen shows them, in its language: « {prénom} » or « {first name} ». */
-export const shownVariable = (name: VariableName): string => `{${isFrench() ? name : ENGLISH_NAMES[name]}}`
+export const shownVariable = (name: VariableName): string => `{${readerTexts(SHOWN)[name]}}`
 /** The one shown as an example. */
 export const exampleVariable = (): string => shownVariable("prénom")
 export const shownVariables = (): string[] => (Object.keys(VARIABLES) as VariableName[]).map(shownVariable)
@@ -51,7 +53,7 @@ export type VariableContext = { prénom: string; événement: string; poste?: st
 const TOKEN = /\{\{|\}\}|\{([^{}\n]{1,30})\}/g
 const norm = (v: string) => {
   const name = v.trim().toLocaleLowerCase("fr")
-  return Object.hasOwn(ENGLISH_VARIABLES, name) ? ENGLISH_VARIABLES[name] : name
+  return Object.hasOwn(UNDERSTOOD, name) ? UNDERSTOOD[name] : name
 }
 
 /** Names of the variables used in a text, as written (trimmed). */

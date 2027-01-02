@@ -9,6 +9,7 @@
  */
 
 import frEmails from "../../../../messages/fr/emails/registration-emails.json"
+import type { InEachLanguage } from "@/i18n/locales"
 import enEmails from "../../../../messages/en/emails/registration-emails.json"
 import { confirmationVariables, fillVariables } from "../../message-variables"
 import { renderMarkdownWithVariables } from "../../markdown"
@@ -54,11 +55,12 @@ export function absenceNoticeHtml(notice: string): string {
 
 const H2 = (hello: string) => `<h2 style="margin:0 0 0.25em">${hello}</h2>`
 
+const EMAILS: InEachLanguage<Pick<typeof frEmails, "confirmed">> = { fr: frEmails, en: enEmails }
 /**
  * The thanks that used to be filled in for every new event: nobody wrote it, and the email already
  * says its own. An event that still has it, untouched, sends the email without it.
  */
-const isFormerDefault = (message?: string): boolean => [frEmails, enEmails].some((texts) => texts.confirmed.formerDefault === message?.trim())
+const isFormerDefault = (message?: string): boolean => Object.values(EMAILS).some((texts) => texts.confirmed.formerDefault === message?.trim())
 
 export function renderConfirmation(p: NotificationPayload): RenderedEmail {
   const { volunteerName, eventTitle, shifts, editToken, orgSlug, confirmationMessage, cancelNotice, orgToken, organizationName } = p.data as {

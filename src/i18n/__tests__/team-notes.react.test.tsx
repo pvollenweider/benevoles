@@ -62,13 +62,13 @@ describe("« Les mots de l'équipe » in another language", () => {
 
   it("marks the postes, never the server's sentence", async () => {
     answers(page("Marc"), 429, { error: "Trop de tentatives." })
-    const { container } = show("de")
+    const { container } = show("el")
     const field = await send()
     await waitFor(() => expect(field).toBeInvalid())
     expect(french(container)).toEqual(["Bar", "Accueil"])
     cleanup()
     answers(page("Marc"), 409, { error: "Le serveur.", code: "closed" })
-    const again = show("de").container
+    const again = show("el").container
     const other = await send()
     await waitFor(() => expect(other).toBeInvalid())
     expect(french(again)).toEqual(["Bar", "Accueil"])

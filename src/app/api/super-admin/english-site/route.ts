@@ -3,16 +3,18 @@
 
 import { NextResponse } from "next/server"
 import { frenchTexts } from "@/i18n/answers"
+import { DEFAULT_LOCALE, ENGLISH, isLanguage } from "@/i18n/locales"
 import { requireSuperAdmin } from "@/lib/auth-guard"
-import { setEnglishSite } from "@/lib/english-site-switch"
+import { setLanguagePublished } from "@/lib/language-publication"
 
 const say = frenchTexts("operatorAnswers")
 
-/** Opens or closes the public site in English (#1981): super admin only, effective at once. */
+/** Publishes or withdraws a language, English unless another one is named (#1981): super admin only, effective at once. */
 export async function PUT(req: Request) {
   const guard = await requireSuperAdmin()
   if (guard instanceof NextResponse) return guard
-  const body = (await req.json().catch(() => null)) as { open?: unknown } | null
-  if (typeof body?.open !== "boolean") return NextResponse.json({ error: say("englishSite") }, { status: 400 })
-  return NextResponse.json({ open: await setEnglishSite(body.open, guard.session.user) })
+  const body = (await req.json().catch(() => null)) as { open?: unknown; language?: unknown } | null
+  const language = body?.language ?? ENGLISH
+  if (typeof body?.open !== "boolean" || !isLanguage(language) || language === DEFAULT_LOCALE) return NextResponse.json({ error: say("englishSite") }, { status: 400 })
+  return NextResponse.json({ open: await setLanguagePublished(language, body.open, guard.session.user) })
 }

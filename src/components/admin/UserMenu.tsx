@@ -3,11 +3,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { isFrench } from "@/i18n/current"
 import { useHasLanguages } from "@/components/LanguageSwitch"
 import { signOutOfAdmin } from "./sign-out"
 

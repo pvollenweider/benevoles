@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next"
 import { ENGLISH } from "@/i18n/locales"
-import { englishSiteOpen } from "@/i18n/english-site"
+import { englishSiteOpen } from "@/i18n/published-languages"
 import { SITE_PATHS, englishPathOf } from "@/i18n/site-paths"
 import { SITE_NAME, absoluteUrl } from "@/lib/seo-metadata"
 import type { PublicPage } from "@/lib/doc-pages"

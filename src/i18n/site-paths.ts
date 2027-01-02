@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { ENGLISH_GUIDES, ENGLISH_GUIDE_SECTIONS } from "./guide-paths"
-import { ENGLISH } from "./locales"
+import { DEFAULT_LOCALE, ENGLISH, languageOf } from "./locales"
 
 /**
  * The public site in English (#1981): each page that exists in both languages, its French address
@@ -12,6 +12,9 @@ import { ENGLISH } from "./locales"
  * address in both languages. Pure, no imports of the site: the proxy and the browser read it.
  */
 export const ENGLISH_ROOT = "/en"
+
+/** The public site, the guides and the videos are in French and in English: every other language of the application reads the English ones. */
+export const siteLanguage = (locale: string): typeof DEFAULT_LOCALE | typeof ENGLISH => (languageOf(locale) === DEFAULT_LOCALE ? DEFAULT_LOCALE : ENGLISH)
 
 export const SITE_PATHS: Readonly<Record<string, string>> = {
   "/": "/en",
@@ -55,7 +58,7 @@ export function frenchPathOf(english: string): string | null {
  * there is one. The anchor of a guide follows; one that has no English name leads to the top.
  */
 export function siteHref(href: string, locale: string): string {
-  if (locale !== ENGLISH || !href.startsWith("/")) return href
+  if (siteLanguage(locale) !== ENGLISH || !href.startsWith("/")) return href
   const cut = href.search(/[?#]/)
   const path = cut === -1 ? href : href.slice(0, cut)
   const english = englishPathOf(path)

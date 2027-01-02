@@ -9,17 +9,21 @@
  * printed as is. Both spellings are accepted here, single or double braces, with or without the
  * accent, any case. Unknown names are left as written. Pure, shared by client and server code.
  */
+import type { InEachLanguage } from "@/i18n/locales"
 import { clockTime } from "./gantt-utils"
 
 const TOKEN = /\{\{\s*([^{}\n]{1,30}?)\s*\}\}|\{\s*([^{}\n]{1,30}?)\s*\}/g
 
-/** The English names, in a text written by an organiser who reads the application in English. */
-const ENGLISH_NAMES: Record<string, string> = { "first name": "prenom", firstname: "prenom", shift: "creneau", time: "heure" }
+/** The names in the other languages, without accent: an organiser writes them in the language of their screens. */
+const OTHER_NAMES: Omit<InEachLanguage<Record<string, string>>, "fr"> = {
+  en: { "first name": "prenom", firstname: "prenom", shift: "creneau", time: "heure" },
+}
+const FRENCH_NAMES: Record<string, string> = Object.assign({}, ...Object.values(OTHER_NAMES))
 
 /** « Prénom » → « prenom », “first name” too: the comparison key of a variable name. */
 function key(name: string): string {
   const plain = name.trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ")
-  return Object.hasOwn(ENGLISH_NAMES, plain) ? ENGLISH_NAMES[plain] : plain
+  return Object.hasOwn(FRENCH_NAMES, plain) ? FRENCH_NAMES[plain] : plain
 }
 
 /** A piece of a template: literal template text, or the value of a known variable. */

@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { DEFAULT_LOCALE, OFFERED_LANGUAGES } from "@/i18n/locales"
+import { DEFAULT_LOCALE, LANGUAGES } from "@/i18n/locales"
 import { offeredLanguages } from "@/i18n/offered-languages"
 import { orgUnavailableResponse } from "./org-lifecycle-response"
 import { orgLinksOpen } from "./org-lifecycle"
@@ -11,7 +11,7 @@ import { prisma } from "./prisma"
 import { refused, refusedResponse } from "./route-replies"
 import { recordTokenMiss, tokenLookupsBlocked, tokenUseAllowed } from "./token-rate-limit"
 
-const Body = z.object({ language: z.enum([DEFAULT_LOCALE, ...OFFERED_LANGUAGES]) })
+const Body = z.object({ language: z.enum(LANGUAGES) })
 type Owner = { volunteerId: string; organizationId: string; organization: Parameters<typeof orgLinksOpen>[0] }
 
 /**

@@ -257,7 +257,7 @@ describe("the sign-up form, outside the catalogue", () => {
     })
 
     it("an unknown code, on a page in another language: the server's sentence, already in that language", async () => {
-      const alert = await refused({ error: "Une phrase en français.", refusal: { code: "later" } }, 409, "de")
+      const alert = await refused({ error: "Une phrase en français.", refusal: { code: "later" } }, 409, "el")
       expect(alert.textContent).toContain("Une phrase en français.")
       expect(alert.querySelector("[lang]")).toBeNull()
     })
