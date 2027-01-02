@@ -22,7 +22,7 @@ const NOT_TRANSLATED = new Set(["site", "operator"])
 const filesIn = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name)).toSorted()
 const flat = (o, at = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? flat(v, `${at}${k}.`) : [[`${at}${k}`, v]]))
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf-8"))
-const isText = (value) => typeof value === "string" && /\p{L}{2,}/u.test(value.replace(/\{\w+[,}]|<\/?\w+>/g, ""))
+const isText = (value) => typeof value === "string" && value.split(/\{\w+[,}]|<\/?\w+>/).some((part) => /\p{L}{2,}/u.test(part))
 
 /** The files to translate: [the English one, the one of the language]. */
 export function textFiles(language, root = ".") {
