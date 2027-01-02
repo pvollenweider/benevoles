@@ -121,10 +121,8 @@ Chaque page a une adresse par langue : `/tarifs` et `/en/pricing`. L'adresse dé
 
 ## Ajouter une langue
 
-1. `src/i18n/locales.ts` : son code dans `LANGUAGES` et son nom dans `LANGUAGE_NAMES`. TypeScript montre alors chaque texte qui manque dans le code. Ajouter aussi sa route `src/app/my/manifest.<langue>.webmanifest/`.
-2. `messages/<langue>/`, clé pour clé, avec les index `src/i18n/domains/<langue>/`, et `src/i18n/ready-made/<langue>/` (convention par défaut, modèles de messages et d'événements, exemples de postes). La convention traduite est une convention à part entière : chaque personne accepte le texte qu'elle a lu, et l'empreinte de chaque langue est reconnue.
-3. `src/i18n/__tests__/catalogue.test.ts` vérifie déjà chaque langue : mêmes clés, mêmes variables, aucune phrase copiée d'une autre langue. Y ajouter les signes d'un mot français resté (`LEFT_OVER`).
-4. Les formes propres à la langue dans `clock.ts` et `current.ts`.
-5. Faire relire par une personne de langue maternelle, surtout le consentement aux données, avant de publier la langue.
+La marche à suivre, de l'issue à la publication, est dans [ajouter-une-langue.md](ajouter-une-langue.md). `scripts/add-language.mjs` copie les textes, compte ce qui reste à traduire et branche la langue ; TypeScript nomme ensuite les mots à écrire dans le code, et `src/i18n/__tests__/catalogue.test.ts` vérifie chaque langue.
+
+La convention traduite est une convention à part entière : chaque personne accepte le texte qu'elle a lu, et l'empreinte de chaque langue est reconnue.
 
 Une fois la langue publiée, chaque association l'a, sans réglage. Une page intégrée dans un autre site n'a pas de bouton de langue : le navigateur n'y garde pas le choix.
