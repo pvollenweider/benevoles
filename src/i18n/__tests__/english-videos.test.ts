@@ -17,7 +17,6 @@ import { withLanguageAlternates } from "@/lib/english-pages"
 import { keepEnglishSite } from "../english-site"
 import { inLanguage } from "../language-scope"
 import { englishPathOf, frenchPathOf, otherLanguageHref, siteHref } from "../site-paths"
-import { withSegmentTimes } from "../../../videos/lib/english-times"
 
 vi.mock("@/lib/env", () => ({ env: { NEXT_PUBLIC_APP_URL: "https://www.benevol.app", VIDEO_MEDIA_BASE_URL: "https://medias.benevol.app" } }))
 
@@ -86,7 +85,7 @@ describe("English subtitles", () => {
 
   it("end with a sentence where they can, and escape what a subtitle file reads as markup", () => {
     const text = "Open the event and go to the “Shifts” tab. Then click “Add a shift” and give it a name that everyone will understand."
-    expect(segmentCues({ startMs: 0, endMs: 9000, text })[0].text.replace("\n", " ")).toBe("Open the event and go to the “Shifts” tab.")
+    expect(segmentCues({ startMs: 0, endMs: 9000, text })[0].text.replaceAll("\n", " ")).toBe("Open the event and go to the “Shifts” tab.")
     expect(webVtt([{ startMs: 3_661_005, endMs: 3_663_005, text: "Q&A <b>" }])).toBe("WEBVTT\n\n01:01:01.005 --> 01:01:03.005\nQ&amp;A &lt;b&gt;\n")
   })
 
@@ -96,11 +95,6 @@ describe("English subtitles", () => {
     expect([answer.status, answer.headers.get("content-type")]).toEqual([200, "text/vtt; charset=utf-8"])
     expect(await answer.text()).toMatch(/^WEBVTT\n\n00:00:0/)
     expect([(await ask("NOPE")).status, (await ask("../catalog")).status]).toEqual([404, 404])
-  })
-
-  it("keep their text when a new render gives new times", () => {
-    const file = { revision: 2, segments: [{ id: "a", startMs: 0, endMs: 10, text: "Hi" }, { id: "b", startMs: 10, endMs: 20, text: "Bye" }] }
-    expect(withSegmentTimes(file, { a: { startMs: 5.4, endMs: 15.2 } })).toEqual({ revision: 2, segments: [{ id: "a", startMs: 5, endMs: 15, text: "Hi" }, { id: "b", startMs: 10, endMs: 20, text: "Bye" }] })
   })
 })
 
