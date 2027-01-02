@@ -82,6 +82,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Test de la fusion de membres** : il échouait quand la date affichée tombait un « 1er » du mois. <!-- interne -->
 - **Guides sur un petit écran** : une adresse longue citée dans le texte passe à la ligne, et la page ne défile plus sur le côté.
 - **Plus de « Merci pour ton inscription ! À bientôt. » automatique dans l'email de confirmation** : le champ **Message de confirmation** est vide pour un nouvel événement, à vous d'y écrire ce qui est utile. Un événement qui a encore cette phrase sans l'avoir modifiée envoie l'email sans elle.
 - **Effacement des anciens événements** (#1981) : l'email d'annonce cite la page « Documents » par son nom actuel, pour télécharger les données avant leur effacement.

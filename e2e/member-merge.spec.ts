@@ -74,7 +74,7 @@ test("merge two same-name members: the preview shows the move, the kept member e
   await waitForHydration(archivedBox)
   await archivedBox.check()
   const mergedRow = page.getByRole("row").filter({ has: page.getByRole("link", { name: `Jean ${lastName}`, exact: true }) })
-  await expect(mergedRow).toContainText(new RegExp(`Fusionnée dans Jean ${lastName} · supprimée automatiquement à partir du \\d{1,2} \\S+ \\d{4}`))
+  await expect(mergedRow).toContainText(new RegExp(`Fusionnée dans Jean ${lastName} · supprimée automatiquement à partir du \\d{1,2}(?:er)? \\S+ \\d{4}`))
   await expect(mergedRow.getByRole("link", { name: `Jean ${lastName}`, exact: true })).toHaveAttribute("href", `/admin/members/${keep.id}`)
   await page.goto(`/admin/members/${absorb.id}`)
   await expect(page.getByRole("heading", { level: 1, name: `Activité de la fiche fusionnée dans Jean ${lastName}` })).toBeVisible()
