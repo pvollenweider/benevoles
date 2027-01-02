@@ -248,6 +248,8 @@ ESLint ne voit pas tout : une phrase sans accent ni guillemet, rangée dans une 
 
 Un fichier de textes par langue et par vue, dans un dossier par domaine (`messages/fr/events/event-form.json`). Ne jamais regrouper une langue dans un seul fichier, ni commiter un fichier généré ; pas de reformatage, de clés réordonnées ou de fichier de textes modifié sans rapport avec le changement. Règles et marche à suivre : [docs/textes-et-langues.md](docs/textes-et-langues.md).
 
+**Proposer une langue** (allemand, italien, espagnol…) : commencez par une issue, puis suivez [docs/ajouter-une-langue.md](docs/ajouter-une-langue.md). On peut traduire sans savoir développer.
+
 ## Paramètres et limites par organisation
 
 Ces règles gardent possible, plus tard, un droit ou une limite propre à une organisation, sans rien construire d'avance (#653).
