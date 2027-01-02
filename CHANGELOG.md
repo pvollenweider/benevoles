@@ -23,6 +23,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Votre mot à l'équipe d'un poste** (#1928) : avec les Mots entre équipes, vous écrivez à l'équipe d'un poste depuis Jour J, par exemple « La chambre froide est réparée ». Elle le lit sur sa page « Mes inscriptions », signé du nom de votre association. Si l'info ne peut pas attendre, « Envoyer par email » ouvre « Écrire aux bénévoles » avec le poste et le texte déjà remplis ; rien ne part sans vous.
 - **Adresse des visiteurs dans « Santé du service »** : pour les installations auto-hébergées, une ligne prévient quand le proxy cache l'adresse des visiteurs, qui partagent alors tous les mêmes limites de débit. `SECURITY.md` précise aussi qu'une version plus ancienne que la dernière ne reçoit aucun correctif, avec la marche à suivre depuis une 2.x.
 - **Site public en anglais, préparé et fermé** (#1981) : l'accueil, les fonctionnalités, les tarifs, la demande d'espace, l'accessibilité et les pages légales existent sous `/en`. L'opérateur les relit puis les ouvre depuis « Fonctions bêta ». Tant que c'est fermé, rien ne change pour les visiteurs. <!-- interne -->
+- **Les guides des bénévoles en anglais** (#1981, avec le site public en anglais, fermé) : treize guides et les deux pages d'accueil de la documentation existent sous `/en/doc`. Les autres guides y sont listés avec un titre anglais et la mention « in French ». Une fois le site anglais ouvert, les liens d'aide des pages et des emails en anglais mènent au guide anglais, à la bonne section. Les captures montrent encore l'écran français. <!-- interne -->
 
 ### Modifié
 
@@ -81,6 +82,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Test de la fusion de membres** : il échouait quand la date affichée tombait un « 1er » du mois. <!-- interne -->
+- **Guides sur un petit écran** : une adresse longue citée dans le texte passe à la ligne, et la page ne défile plus sur le côté.
 - **Plus de « Merci pour ton inscription ! À bientôt. » automatique dans l'email de confirmation** : le champ **Message de confirmation** est vide pour un nouvel événement, à vous d'y écrire ce qui est utile. Un événement qui a encore cette phrase sans l'avoir modifiée envoie l'email sans elle.
 - **Effacement des anciens événements** (#1981) : l'email d'annonce cite la page « Documents » par son nom actuel, pour télécharger les données avant leur effacement.
 - **Dates** : le premier jour du mois s'écrit « 1er juin », plus « 1 juin », sur les pages, dans les emails et dans les documents à imprimer.

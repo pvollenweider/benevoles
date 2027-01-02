@@ -5,6 +5,7 @@ import { DOC_ROLE_INFO, docGroup, docGroupHref, type DocUnit } from "@/lib/doc-u
 import { AUDIENCE_INDEX_PATH, publicPage } from "@/lib/doc-pages"
 import type { BlogPost } from "@/lib/blog"
 import { isFrench } from "@/i18n/current"
+import { docUnitHref } from "@/lib/doc-href"
 import { localHref, siteFrame } from "@/lib/site-texts"
 import { SITE_NAME, absoluteUrl, socialImagePath } from "@/lib/seo-metadata"
 import { contactEmail, isHostedService, siteDomain } from "@/lib/site"
@@ -177,8 +178,8 @@ export function jsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdNode {
  */
 function publicPageCrumbs(path: string, title: string, audience = false): Crumb[] {
   const home = { name: siteFrame("data.home"), path: localHref("/") }
-  if (path === "/doc") return [home, { name: "Documentation" }]
-  if (path.startsWith("/doc/")) return [home, { name: "Documentation", path: "/doc" }, { name: title }]
+  if (path === "/doc") return [home, { name: siteFrame("card.documentation") }]
+  if (path.startsWith("/doc/")) return [home, { name: siteFrame("card.documentation"), path: localHref("/doc") }, { name: title }]
   if (audience) return [home, { name: publicPage(AUDIENCE_INDEX_PATH).title, path: AUDIENCE_INDEX_PATH }, { name: title }]
   return [home, { name: title }]
 }
@@ -226,7 +227,7 @@ export function publicPageJsonLd(
  * breadcrumb, the one the page draws (Documentation, the group, the unit).
  */
 export function docUnitJsonLd(unit: DocUnit, base: string, dateModified?: Date | null): JsonLdNode {
-  const path = `/doc/${unit.slug}`
+  const path = docUnitHref(unit.slug)
   const url = absoluteUrl(base, path)
   const group = docGroup(unit.group)
   const article: JsonLdNode = {
@@ -247,7 +248,7 @@ export function docUnitJsonLd(unit: DocUnit, base: string, dateModified?: Date |
   }
   return jsonLdGraph([
     article,
-    breadcrumbNode(base, path, [{ name: "Documentation", path: "/doc" }, { name: group.title, path: docGroupHref(group) }, { name: unit.title }]),
+    breadcrumbNode(base, path, [{ name: siteFrame("card.documentation"), path: localHref("/doc") }, { name: group.title, path: docGroupHref(group) }, { name: unit.title }]),
     websiteNode(base),
     organizationNode(base),
   ])

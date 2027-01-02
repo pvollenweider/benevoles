@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { test, expect, type Page } from "@playwright/test"
-import { SITE_PATHS } from "../src/i18n/site-paths"
+import { GUIDE_PATHS, SITE_PATHS } from "../src/i18n/site-paths"
 import { seriousViolations } from "./helpers/axe"
 import { getMessageText, waitForMessage } from "./helpers/mailpit"
 import { signInSuperAdmin } from "./helpers/super-admin"
@@ -41,10 +41,10 @@ test("is closed to visitors, and shown to the super admin only", async ({ page }
 })
 
 test("has every page, readable on a phone and free of accessibility errors", async ({ browser }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   // A browser in French: the address decides, nobody is redirected.
   const page = await (await browser.newContext({ locale: "fr-CH" })).newPage()
-  for (const [french, path] of Object.entries(SITE_PATHS)) {
+  for (const [french, path] of Object.entries({ ...SITE_PATHS, ...GUIDE_PATHS })) {
     const answer = (await page.goto(path))!
     expect([answer.status(), answer.headers()["x-robots-tag"]], path).toEqual([200, undefined])
     expect(await language(page), path).toBe("en")
@@ -70,13 +70,40 @@ test("leads from one language to the other, each page in its own", async ({ page
   await page.getByRole("navigation", { name: "Useful links" }).getByRole("link", { name: "Accessibility" }).click()
   await expect(page).toHaveURL(/\/en\/accessibility$/)
   expect(await language(page)).toBe("en")
-  await page.getByRole("link", { name: "Documentation (in French)" }).click()
-  await expect(page).toHaveURL(/\/doc$/)
+  await page.getByRole("navigation", { name: "Useful links" }).getByRole("link", { name: "Documentation" }).click()
+  await expect(page).toHaveURL(/\/en\/doc$/)
+  expect(await language(page)).toBe("en")
+  await page.getByRole("link", { name: "Event milestones (in French)" }).click()
+  await expect(page).toHaveURL(/\/doc\/jalons$/)
   await expect.poll(() => language(page)).toBe("fr")
   // From a page without an English version, the English home.
   await page.goto("/blog")
   await page.getByRole("banner").getByRole("link", { name: "English" }).click()
   await expect(page).toHaveURL(/\/en$/)
+})
+
+test("says which frequent questions open in French", async ({ page }) => {
+  await page.goto("/en/doc/organisers")
+  const questions = page.getByRole("region", { name: "Frequently asked questions" })
+  await expect(questions.getByRole("link", { name: "How do I reuse last year's event? (in French)" })).toBeVisible()
+  await expect(questions.getByRole("link", { name: "A role is full: how can I keep the extra volunteers?", exact: true })).toBeVisible()
+})
+
+test("finds a guide by its words, and its French page", async ({ page }) => {
+  await page.goto("/en/doc")
+  const index = page.waitForResponse((answer) => answer.url().includes("/api/public/doc-index/en"))
+  await page.getByRole("searchbox", { name: "Filter the guides" }).fill("waiting list")
+  await index
+  await expect(page.getByRole("status").filter({ hasText: "match “waiting list”" })).toBeVisible()
+  await page.getByRole("main").getByRole("link", { name: "Waiting list", exact: true }).first().click()
+  await expect(page).toHaveURL(/\/en\/doc\/waiting-list$/)
+  await expect(page.getByRole("heading", { level: 1, name: "Waiting list" })).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Documentation" }).getByRole("link", { name: "Waiting list" })).toHaveAttribute("aria-current", "page")
+  await page.getByRole("link", { name: "For organisers", exact: true }).click()
+  await expect(page).toHaveURL(/#for-organisers$/)
+  await page.getByRole("banner").getByRole("link", { name: "Français" }).click()
+  await expect(page).toHaveURL(/\/doc\/liste-d-attente$/)
+  await expect.poll(() => language(page)).toBe("fr")
 })
 
 test("takes a request for a space in English, its email included", async ({ page }) => {

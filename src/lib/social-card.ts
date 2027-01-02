@@ -5,6 +5,8 @@ import { currentLocale } from "@/i18n/current"
 import { frenchPathOf } from "@/i18n/site-paths"
 import { PUBLIC_PAGES } from "@/lib/doc-pages"
 import { pageIn } from "@/lib/english-pages"
+import { docUnitHref } from "@/lib/doc-href"
+import { siteGuides } from "@/lib/guide-texts"
 import { siteFrame } from "@/lib/site-texts"
 import { DOC_ROLE_INFO, docGroup, type DocUnit } from "@/lib/doc-units"
 
@@ -40,18 +42,17 @@ export function socialCardFor(pagePath: string, units: readonly DocUnit[]): Soci
   const entry = PUBLIC_PAGES.find((p) => p.path === french)
   if (entry) {
     const page = pageIn(entry, currentLocale())
-    const title = french === "/doc" ? "Toute la documentation" : page.title
+    const title = french === "/doc" ? siteGuides("card.index") : page.title
     // An audience page (#872) sits under « Pour qui ? », as its breadcrumb says.
     return { eyebrow: page.audience ? "Pour qui ?" : eyebrowOf(french), title, detail: page.summary, footer: socialCardFooter() }
   }
-  const unit = pagePath.startsWith("/doc/") ? units.find((u) => `/doc/${u.slug}` === pagePath) : undefined
+  const unit = units.find((u) => docUnitHref(u.slug) === pagePath)
   if (!unit) return null
-  const audience = unit.roles.map((r) => DOC_ROLE_INFO[r].label).join(" et les ")
   return {
-    eyebrow: `Documentation, ${docGroup(unit.group).title}`,
+    eyebrow: siteGuides("card.group", { group: docGroup(unit.group).title }),
     title: unit.title,
     detail: unit.summary,
-    footer: `Pour les ${audience}`,
+    footer: siteGuides("card.audience", { both: unit.roles.length > 1 ? "yes" : "no", audience: DOC_ROLE_INFO[unit.roles[0]].label }),
   }
 }
 

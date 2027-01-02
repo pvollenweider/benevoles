@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { SITE_PATHS, frenchPathOf } from "@/i18n/site-paths"
+
 /**
  * Which requests the proxy answers with the 404 page itself, before any page renders (#935).
  *
@@ -23,6 +25,7 @@
  *   `/<event>/success`): they need an organisation and would call `notFound()`; that is every
  *   mistyped one-segment address and `/legal/<unknown>`;
  * - `/doc/<slug>` that is neither a documentation unit nor a former slug of one;
+ * - `/en/doc/<slug>` that is no guide in English;
  * - `/videos/<id>` that is neither a video's id nor its slug;
  * - `/blog/<slug>` that is no post.
  * An unknown event or page on an organisation's host still goes through `notFound()` (404 and
@@ -56,6 +59,7 @@ export const STATIC_ROUTES: ReadonlySet<string> = new Set([
   // The public site in English (#1981), every page of src/app/en.
   "/en",
   "/en/accessibility",
+  "/en/doc",
   "/en/features",
   "/en/pricing",
   "/en/request-a-space",
@@ -126,6 +130,7 @@ export type NotFoundLookups = {
 export function isServerNotFound(pathname: string, lookups: NotFoundLookups): boolean {
   if (!lookups.hasOrg && reachesEventRoute(pathname)) return true
   const segments = segmentsOf(pathname)
+  if (segments.length === 3 && pathname.startsWith(`${SITE_PATHS["/doc"]}/`)) return !segments[2].includes(".") && frenchPathOf(`/${segments.join("/")}`) === null
   if (segments.length !== 2 || segments[1].includes(".")) return false
   const [folder, param] = segments
   if (STATIC_ROUTES.has(`/${folder}/${param}`)) return false

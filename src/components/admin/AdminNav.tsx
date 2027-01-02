@@ -9,6 +9,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import SuperAdminMenu, { SUPER_ADMIN_ITEMS, superAdminItemLabel } from "./SuperAdminMenu"
 import UserMenu from "./UserMenu"
+import { useApexHref } from "@/components/OrgPageFooter"
 import { SEARCH_MAX_LENGTH } from "@/lib/admin-search"
 
 const LINKS = [
@@ -24,6 +25,7 @@ const LINKS = [
 export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }: { userName: string; role?: string; orgName?: string; pendingSpaces?: number }) {
   const t = useTranslations("adminNavigation")
   const pathname = usePathname()
+  const guideHref = useApexHref("/doc/admin")
   const isSuperAdmin = role === "super_admin"
   const [mobileOpen, setMobileOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -210,7 +212,7 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
               </form>
             )}
             {isSuperAdmin && <SuperAdminMenu pendingSpaces={pendingSpaces} />}
-            <Link href="/doc/admin" target="_blank" className="text-xs whitespace-nowrap text-gray-500 hover:text-gray-800 underline underline-offset-2">
+            <Link href={guideHref} target="_blank" className="text-xs whitespace-nowrap text-gray-500 hover:text-gray-800 underline underline-offset-2">
               {t.rich("help", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </Link>
           </div>
@@ -270,7 +272,7 @@ export default function AdminNav({ userName, role, orgName, pendingSpaces = 0 }:
             )
           })}
           <li>
-            <Link href="/doc/admin" target="_blank" onClick={onPanelLink(false)} className={mobileLinkClass(false)}>
+            <Link href={guideHref} target="_blank" onClick={onPanelLink(false)} className={mobileLinkClass(false)}>
               {t.rich("help", { span: (chunks) => <span className="sr-only">{chunks}</span> })}
             </Link>
           </li>

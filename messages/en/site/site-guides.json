@@ -1,0 +1,100 @@
+{
+  "documentation": "Documentation",
+  "roles": {
+    "admin": {
+      "label": "organisers",
+      "guide": "Organiser guide"
+    },
+    "benevole": {
+      "label": "volunteers",
+      "guide": "Volunteer guide"
+    }
+  },
+  "groups": {
+    "inscription": "Sign up for a shift",
+    "apres-inscription": "After you sign up",
+    "regles": "Sign-up rules",
+    "demarrer": "Get started",
+    "preparer": "Prepare the event",
+    "publier": "Publish and share",
+    "suivre": "Follow the event",
+    "jour-j": "On the day",
+    "membres": "Members and invitations",
+    "communiquer": "Communicate with volunteers",
+    "organisation": "Organisation settings",
+    "aide": "Help"
+  },
+  "menu": {
+    "benevole": "Volunteers",
+    "admin": "Organisers",
+    "commun": "For everyone"
+  },
+  "home": {
+    "guides": "{count, plural, one {One guide} other {# guides}}, depending on what you want to do on {site}:",
+    "guide": "<link>{title}</link>: {summary}",
+    "start": "Organising your first event? Follow <link>{title}</link>.",
+    "discover": "New to {site}? The <features>Features</features> page shows what it does, organised by what you need to do. To see each step on screen, the <videos>video tutorials (in French)</videos> show it in a few minutes, with a transcript. Looking for a particular feature? The <all>full list of features (in French)</all> lists every feature. Recent changes are in <news>What's new (in French)</news>, version by version."
+  },
+  "page": {
+    "breadcrumb": "Breadcrumb",
+    "audience": "For: ",
+    "audienceGuide": "{role} (<link>{guide}</link>)",
+    "sections": "On this page",
+    "forVolunteers": "For volunteers",
+    "forOrganisers": "For organisers",
+    "screenshots": "The screenshots show the site in French.",
+    "related": "See also",
+    "pager": "Pages in this topic",
+    "previous": "Previous: ",
+    "next": "Next: ",
+    "theme": "In this topic",
+    "themeOthers": "The other pages in <link>{group}</link>:",
+    "imageAlt": "{title}, {site} documentation"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "change": "How do I change shifts?",
+    "cancel": "How do I cancel my sign-up?",
+    "lostLink": "I've lost my personal link: what can I do?",
+    "reminder": "How do I get a reminder before my shift?",
+    "full": "A role is full: how can I keep the extra volunteers?",
+    "lastYear": "How do I reuse last year's event?",
+    "byHand": "How do I sign someone up myself?",
+    "missing": "How do I see the shifts that still need volunteers?"
+  },
+  "index": {
+    "title": "All the guides",
+    "filter": "Filter the guides",
+    "clear": "Clear the filter",
+    "results": "Results",
+    "audience": "For: {audience}.",
+    "group": "Topic: {group}",
+    "sections": "Matching sections",
+    "all": "{total, plural, one {The guide is shown.} other {All # guides are shown.}}",
+    "none": "No guide for “{query}”.",
+    "shown": "{shown, plural, one {1 guide out of {total} matches “{query}”.} other {# guides out of {total} match “{query}”.}}"
+  },
+  "empty": {
+    "benevole": {
+      "advice": "Try another word, or clear the filter to see the whole list again.",
+      "lead": "You may find your answer here:"
+    },
+    "admin": {
+      "advice": "Try another word, or clear the filter to see the whole list again.",
+      "lead": "You may find your answer here:"
+    },
+    "all": {
+      "advice": "Another word may give results, and “Clear the filter” brings back the whole list.",
+      "lead": "Other places to look:"
+    },
+    "volunteersFaq": "Volunteers' frequently asked questions",
+    "organisersFaq": "Organisers' frequently asked questions",
+    "help": "<link>Help and feedback (in French)</link>: to ask a question or report a problem",
+    "helpOrganisers": "<link>Help and feedback (in French)</link>: for organisers, to ask a question or report a problem"
+  },
+  "card": {
+    "index": "All the documentation",
+    "group": "Documentation, {group}",
+    "audience": "{both, select, yes {For organisers and volunteers} other {For {audience}}}"
+  }
+}

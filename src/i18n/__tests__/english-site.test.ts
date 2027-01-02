@@ -2,9 +2,12 @@ import { afterEach, describe, it, expect } from "vitest"
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { inLanguage } from "../language-scope"
 import { keepEnglishSite } from "../english-site"
-import { SITE_PATHS, isEnglishSitePath, otherLanguageHref, siteHref } from "../site-paths"
+import { GUIDE_PATHS, SITE_PATHS, englishPathOf, isEnglishSitePath, otherLanguageHref, siteHref } from "../site-paths"
 import { apexSitemap, publicPage, publicPageMetadata } from "@/lib/doc-pages"
 import { loadDocUnits } from "@/lib/doc-units"
+import { docUnitHref } from "@/lib/doc-href"
+import { loadGuides } from "@/lib/guides"
+import { isEnglishGuide } from "../guide-paths"
 import { ENGLISH_PAGES } from "@/lib/english-pages"
 import { landingMetadata, LANDING_FAQ_ENGLISH, LANDING_FAQ_SOURCE } from "@/lib/landing-seo"
 import { metaLengthProblems } from "@/lib/meta-length"
@@ -24,7 +27,7 @@ describe("the addresses of the site in English", () => {
   it("each have a route, and every route of src/app/en is one of them", () => {
     for (const [french, path] of Object.entries(SITE_PATHS)) for (const p of [french, path]) expect(existsSync(routeOf(p)), p).toBe(true)
     const routes = globSync("src/app/en/**/page.tsx").map((f) => f.replace(/^src\/app/, "").replace(/\/page\.tsx$/, ""))
-    expect(routes.toSorted()).toEqual([...Object.values(SITE_PATHS), "/en/request-a-space/confirm"].toSorted())
+    expect(routes.toSorted()).toEqual([...Object.values(SITE_PATHS), "/en/request-a-space/confirm", "/en/doc/[slug]"].toSorted())
   })
   it("lead to the same page in the other language, or to a home, never nowhere", () => {
     for (const [french, path] of Object.entries(SITE_PATHS)) expect([otherLanguageHref(french), otherLanguageHref(path)]).toEqual([path, french])
@@ -33,7 +36,7 @@ describe("the addresses of the site in English", () => {
   })
   it("keep the anchor of a link, and leave a page in French only as it is", () => {
     expect(siteHref("/tarifs?a=1#b", "en")).toBe("/en/pricing?a=1#b")
-    expect([siteHref("/doc", "en"), siteHref("/tarifs", "fr"), siteHref("https://a.example/tarifs", "en")]).toEqual(["/doc", "/tarifs", "https://a.example/tarifs"])
+    expect([siteHref("/blog", "en"), siteHref("/tarifs", "fr"), siteHref("https://a.example/tarifs", "en")]).toEqual(["/blog", "/tarifs", "https://a.example/tarifs"])
   })
 })
 
@@ -63,7 +66,7 @@ describe("a page in English", () => {
     const urls = () => apexSitemap(BASE, () => null, loadDocUnits()).map((e) => e.url).filter((url) => isEnglishSitePath(new URL(url).pathname))
     expect(urls()).toEqual([])
     keepEnglishSite(true)
-    expect(urls().toSorted()).toEqual(Object.values(SITE_PATHS).map((p) => `${BASE}${p}`).toSorted())
+    expect(urls().toSorted()).toEqual([...Object.values(SITE_PATHS), ...Object.values(GUIDE_PATHS)].map((p) => `${BASE}${p}`).toSorted())
   })
   it("says its language and its address in its structured data", () => {
     const data = JSON.stringify(english(() => publicPageJsonLd("/tarifs", BASE)))
@@ -74,7 +77,8 @@ describe("a page in English", () => {
 })
 
 describe("the texts of content/en", () => {
-  const sources = globSync("content/en/**/*.md")
+  // The guides have their own checks (english-guides.test.ts).
+  const sources = globSync("content/en/**/*.md").filter((f) => !f.startsWith("content/en/guide/"))
   it("have the same sections as the French ones, so that each keeps its drawing", () => {
     for (const path of ["/fonctionnalites", "/tarifs"]) {
       const [fr, en] = [publicPage(path, "fr"), publicPage(path, "en")].map((p) => renderFeaturesPage(null, p.source!, p.title).sections)
@@ -90,17 +94,17 @@ describe("the texts of content/en", () => {
     }
   })
   it("link to pages and sections that exist, in English when the page has an English address", () => {
-    const units = loadDocUnits()
+    const units = [...loadDocUnits(), ...loadGuides("en").filter((u) => isEnglishGuide(u.slug))]
     const problems: string[] = []
     for (const source of sources) {
       for (const [, href] of readFileSync(source, "utf8").matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^(https?:|mailto:)/.test(href)) continue
         const [path, anchor] = href.split("#")
-        if (path in SITE_PATHS && !/prevails/.test(readFileSync(source, "utf8").split("\n").find((l) => l.includes(`](${href})`))!)) problems.push(`${source}: ${href} exists in English`)
-        const unit = units.find((u) => path === `/doc/${u.slug}`)
+        if (englishPathOf(path) && !/prevails/.test(readFileSync(source, "utf8").split("\n").find((l) => l.includes(`](${href})`))!)) problems.push(`${source}: ${href} exists in English`)
+        const unit = units.find((u) => path === docUnitHref(u.slug))
         if (path && !unit && !existsSync(routeOf(path)) && !path.startsWith("/videos/")) problems.push(`${source}: ${href}`)
         if (!anchor) continue
-        const target = path && isEnglishSitePath(path) ? publicPage(Object.keys(SITE_PATHS).find((f) => SITE_PATHS[f] === path)!, "en").source! : source
+        const target = !unit && path && isEnglishSitePath(path) ? publicPage(Object.keys(SITE_PATHS).find((f) => SITE_PATHS[f] === path)!, "en").source! : source
         const ids = unit ? docUnitHeadingIds(unit) : headingIdsOf(renderPublicSource(target, "").html)
         if (!ids.includes(anchor)) problems.push(`${source}: ${href} has no such section`)
       }

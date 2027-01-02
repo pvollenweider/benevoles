@@ -11,13 +11,13 @@ import { SITE_CONTAINER_CLASS, SITE_READING_COLUMN_CLASS } from "@/components/pu
  * 80 characters a line (a maximum, never a width, so a narrow screen or larger text spacing only
  * wraps sooner), a clear
  * heading scale in rem (h1 30 px, h2 24 px, h3 20 px, h4 18 px, all semibold, long words wrapped
- * rather than overflowing), underlined links with the same visible focus outline as the links a
+ * rather than overflowing, as is a long address in the text), underlined links with the same visible focus outline as the links a
  * page draws itself. No fixed height anywhere. Dark variants stay AA on gray-900. An example quote
  * (a <figure> holding a <blockquote> and the <figcaption> naming who says it, see `exampleQuotes`
  * in src/lib/event-page-markdown.ts) is a neutral tinted box with a full 1 px border (never a side
  * stripe), without italics or added quotation marks (the text carries its « »).
  */
-export const DOC_PROSE_CLASS = `prose prose-gray dark:prose-invert max-w-[65ch]
+export const DOC_PROSE_CLASS = `prose prose-gray dark:prose-invert max-w-[65ch] break-words
   prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-gray-900 dark:prose-headings:text-gray-100 prose-headings:scroll-mt-4 prose-headings:break-words
   prose-h1:text-3xl prose-h1:leading-[1.2] prose-h1:mb-2 prose-h1:pb-4 prose-h1:border-b prose-h1:border-gray-200 dark:prose-h1:border-gray-800
   prose-h2:text-2xl prose-h2:leading-[1.3] prose-h2:mt-10 prose-h2:mb-3

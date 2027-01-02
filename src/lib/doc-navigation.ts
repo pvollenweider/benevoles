@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { slugifyHeading } from "@/lib/heading-anchors"
+import { siteGuides } from "@/lib/guide-texts"
 import { docUnitsByGroup, sortDocUnits, type DocGroup, type DocRole, type DocUnit } from "@/lib/doc-units"
 
 /**
@@ -35,11 +37,7 @@ export type DocMenuSection = { audience: DocMenuAudience; title: string; groups:
  * organisers read, then what both read. Fixed, so the menu never moves from one page to the next
  * (WCAG 3.2.3, consistent navigation).
  */
-export const DOC_MENU_SECTIONS: readonly { audience: DocMenuAudience; title: string }[] = [
-  { audience: "benevole", title: "Bénévoles" },
-  { audience: "admin", title: "Organisateurs" },
-  { audience: "commun", title: "Commun" },
-]
+export const DOC_MENU_SECTIONS: readonly DocMenuAudience[] = ["benevole", "admin", "commun"]
 
 /**
  * The audience of a group in the side menu: « commun » as soon as one of its units is for both
@@ -59,9 +57,9 @@ export function docMenuGroupAudience(units: readonly DocUnit[]): DocMenuAudience
  */
 export function docMenuSections(units: readonly DocUnit[], currentSlug: string): DocMenuSection[] {
   const groups = docMenuGroups(units, currentSlug)
-  return DOC_MENU_SECTIONS.map(({ audience, title }) => ({
+  return DOC_MENU_SECTIONS.map((audience) => ({
     audience,
-    title,
+    title: siteGuides(`menu.${audience}`),
     groups: groups.filter((g) => docMenuGroupAudience(g.units) === audience),
   })).filter((s) => s.groups.length > 0)
 }
@@ -89,12 +87,10 @@ export function docUnitNeighbours(unit: DocUnit, units: readonly DocUnit[]): { p
 
 /**
  * The two halves of a unit shared by both audiences, as its « ## Côté bénévole » and
- * « ## Côté organisation » headings render them: the volunteer half first, as the page offers it.
+ * « ## Côté organisation » headings render them (“For volunteers” and “For organisers” in English):
+ * the volunteer half first, as the page offers it. The ids are those of the headings' own words.
  */
-export const DOC_SIDE_SECTIONS: readonly { id: string; label: string }[] = [
-  { id: "cote-benevole", label: "Côté bénévole" },
-  { id: "cote-organisation", label: "Côté organisation" },
-]
+export const docSideSections = (): { id: string; label: string }[] => [siteGuides("page.forVolunteers"), siteGuides("page.forOrganisers")].map((label) => ({ id: slugifyHeading(label), label }))
 
 /**
  * The jump links under « Pour : … » of a unit shared by both audiences: one per half the page
@@ -102,7 +98,7 @@ export const DOC_SIDE_SECTIONS: readonly { id: string; label: string }[] = [
  * unit for one audience has nothing to jump between.
  */
 export function docJumpLinks(headingIds: readonly string[]): { href: string; label: string }[] {
-  const present = DOC_SIDE_SECTIONS.filter((s) => headingIds.includes(s.id))
-  if (present.length < DOC_SIDE_SECTIONS.length) return []
-  return present.map((s) => ({ href: `#${s.id}`, label: s.label }))
+  const sections = docSideSections()
+  if (!sections.every((s) => headingIds.includes(s.id))) return []
+  return sections.map((s) => ({ href: `#${s.id}`, label: s.label }))
 }

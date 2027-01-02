@@ -6,10 +6,14 @@ import path from "node:path"
 import type { Metadata } from "next"
 import { z } from "zod"
 import { splitTitle } from "@/lib/doc-pages"
+import { frenchPathOf, isEnglishSitePath } from "@/i18n/site-paths"
+import { withLanguageAlternates } from "@/lib/english-pages"
+import { siteGuides } from "@/lib/guide-texts"
 import { withMarkdownAlternate } from "@/lib/markdown-paths"
+import { localHref } from "@/lib/site-texts"
 import { SITE_NAME, seoMetadata } from "@/lib/seo-metadata"
 import { findVideoReferences } from "@/lib/doc-video-references"
-import { DOC_SLUG_RE } from "@/lib/doc-href"
+import { DOC_SLUG_RE, docUnitHref } from "@/lib/doc-href"
 import { META_DESCRIPTION_MAX, META_DESCRIPTION_MIN, auditedLength } from "@/lib/meta-length"
 import { parseCalendarDate, type FreshnessDates } from "@/lib/freshness"
 
@@ -42,11 +46,20 @@ export type DocRole = (typeof DOC_ROLES)[number]
 
 /**
  * Each role's name in « Pour : … », and its guide: the link is named after its target
- * (« Guide bénévole »), the audience stays plain text.
+ * (« Guide bénévole »), the audience stays plain text. In the language of the page (#1981), like the
+ * groups below: read when asked for.
  */
 export const DOC_ROLE_INFO: Record<DocRole, { label: string; path: string; guideTitle: string }> = {
-  admin: { label: "organisateurs", path: "/doc/admin", guideTitle: "Guide organisateur" },
-  benevole: { label: "bénévoles", path: "/doc/benevole", guideTitle: "Guide bénévole" },
+  admin: roleInfo("admin"),
+  benevole: roleInfo("benevole"),
+}
+
+function roleInfo(role: DocRole) {
+  return {
+    get label() { return siteGuides(`roles.${role}.label`) },
+    get path() { return localHref(`/doc/${role}`) },
+    get guideTitle() { return siteGuides(`roles.${role}.guide`) },
+  }
 }
 
 export type DocGroup = { id: string; title: string }
@@ -56,20 +69,10 @@ export type DocGroup = { id: string; title: string }
  * the breadcrumb and the index show the group's title. Groups are added here as the guides are
  * split (volunteer units first, organiser units later).
  */
-export const DOC_GROUPS: readonly DocGroup[] = [
-  { id: "inscription", title: "S'inscrire à un créneau" },
-  { id: "apres-inscription", title: "Après l'inscription" },
-  { id: "regles", title: "Règles d'inscription" },
-  { id: "demarrer", title: "Démarrer" },
-  { id: "preparer", title: "Préparer l'événement" },
-  { id: "publier", title: "Publier et partager" },
-  { id: "suivre", title: "Suivre l'événement" },
-  { id: "jour-j", title: "Le jour J" },
-  { id: "membres", title: "Membres et invitations" },
-  { id: "communiquer", title: "Communiquer avec les bénévoles" },
-  { id: "organisation", title: "Paramètres de l'organisation" },
-  { id: "aide", title: "Aide" },
-]
+export const DOC_GROUPS: readonly DocGroup[] = (["inscription", "apres-inscription", "regles", "demarrer", "preparer", "publier", "suivre", "jour-j", "membres", "communiquer", "organisation", "aide"] as const).map((id) => ({
+  id,
+  get title() { return siteGuides(`groups.${id}`) },
+}))
 
 /**
  * The order of the groups on a role's guide (/doc/admin, /doc/benevole): each audience starts with
@@ -153,14 +156,8 @@ const calendarDate = (key: string) =>
 
 const slugList = z.array(z.string().regex(SLUG_RE, "slug: lower case letters, digits and hyphens")).default([])
 
-/** The front matter's schema: unknown keys are rejected (a misspelt key would be ignored otherwise). */
-export const docUnitFrontMatterSchema = z.strictObject({
-  roles: z
-    .array(z.enum(DOC_ROLES))
-    .min(1, "at least one role")
-    .refine((roles) => new Set(roles).size === roles.length, "a role is listed twice"),
-  group: z.string().refine((id) => DOC_GROUPS.some((g) => g.id === id), "unknown group (see DOC_GROUPS in src/lib/doc-units.ts)"),
-  order: z.string().regex(/^\d+$/, "order: a whole number").transform(Number),
+/** What a guide says of itself in each language. */
+const titleFields = {
   summary: z
     .string()
     .min(META_DESCRIPTION_MIN, `summary: at least ${META_DESCRIPTION_MIN} characters`)
@@ -168,9 +165,6 @@ export const docUnitFrontMatterSchema = z.strictObject({
     // As SEO audit tools count it: an apostrophe or an accent costs more than one (src/lib/meta-length.ts).
     .refine((s) => auditedLength(s) <= META_DESCRIPTION_MAX, `summary: at most ${META_DESCRIPTION_MAX} as audited (an apostrophe counts 6, an accent 2)`)
     .refine((s) => !FORBIDDEN_SEPARATORS.test(s), "summary: no « · » or em dash"),
-  related: slugList,
-  legacy: z.array(z.string().regex(LEGACY_RE, "legacy: role#anchor, e.g. benevole#confirmation")).default([]),
-  aliases: slugList,
   // The page's <title> when the « # » title alone would be under 30 characters with the site name
   // (#936): « Se connecter » says little in a search result, « Se connecter à l'administration »
   // says where. The <h1>, the menus and the breadcrumb keep the short title.
@@ -179,6 +173,23 @@ export const docUnitFrontMatterSchema = z.strictObject({
     .min(1)
     .refine((t) => !FORBIDDEN_SEPARATORS.test(t), "meta_title: no « · » or em dash")
     .optional(),
+}
+
+/** The front matter of an English guide (content/en/guide/): the rest is the French one's. */
+export const englishGuideFrontMatterSchema = z.strictObject(titleFields)
+
+/** The front matter's schema: unknown keys are rejected (a misspelt key would be ignored otherwise). */
+export const docUnitFrontMatterSchema = z.strictObject({
+  roles: z
+    .array(z.enum(DOC_ROLES))
+    .min(1, "at least one role")
+    .refine((roles) => new Set(roles).size === roles.length, "a role is listed twice"),
+  group: z.string().refine((id) => DOC_GROUPS.some((g) => g.id === id), "unknown group (see DOC_GROUPS in src/lib/doc-units.ts)"),
+  order: z.string().regex(/^\d+$/, "order: a whole number").transform(Number),
+  ...titleFields,
+  related: slugList,
+  legacy: z.array(z.string().regex(LEGACY_RE, "legacy: role#anchor, e.g. benevole#confirmation")).default([]),
+  aliases: slugList,
   // « Nouveau » / « Mis à jour » (#763, src/lib/freshness.ts): explicit dates, set when the change
   // is worth pointing out; `new: false` hides the label before it expires.
   added: calendarDate("added").optional(),
@@ -209,27 +220,34 @@ export type DocUnit = {
   source: string
 }
 
-/** One unit from its file name and content; throws with the file name on any error. */
-export function parseDocUnit(fileName: string, source: string): DocUnit {
-  const slug = fileName.replace(/\.md$/, "")
+/** A guide's front matter, « # » title and text, in either language; throws with the file's path on any error. */
+export function parseGuideFile<T>(source: string, markdown: string, schema: z.ZodType<T>): { data: T; title: string; body: string } {
   const fail = (message: string): never => {
-    throw new Error(`${DOC_UNITS_DIR}/${fileName}: ${message}`)
+    throw new Error(`${source}: ${message}`)
   }
-  if (!fileName.endsWith(".md") || !SLUG_RE.test(slug)) fail("file name: lower case letters, digits and hyphens, then .md")
   let parsed: ReturnType<typeof parseFrontMatter>
   try {
-    parsed = parseFrontMatter(source)
+    parsed = parseFrontMatter(markdown)
   } catch (error) {
     return fail((error as Error).message)
   }
-  const result = docUnitFrontMatterSchema.safeParse(parsed.data)
-  if (!result.success) fail(result.error.issues.map((i) => `${i.path.join(".") || "front matter"}: ${i.message}`).join("; "))
+  const result = schema.safeParse(parsed.data)
+  if (!result.success) return fail(result.error.issues.map((i) => `${i.path.join(".") || "front matter"}: ${i.message}`).join("; "))
   const { title, body } = splitTitle(parsed.body.replace(/^\n+/, ""))
-  if (!title) fail("the first line after the front matter must be the « # » title")
+  if (!title) return fail("the first line after the front matter must be the « # » title")
   if (/^# /m.test(body)) fail("one « # » title only (the page's single <h1>)")
-  const { added, updated, new: newFlag, meta_title: metaTitle, ...data } = result.data!
+  return { data: result.data, title, body }
+}
+
+/** One unit from its file name and content; throws with the file name on any error. */
+export function parseDocUnit(fileName: string, markdown: string): DocUnit {
+  const slug = fileName.replace(/\.md$/, "")
+  const source = `${DOC_UNITS_DIR}/${fileName}`
+  if (!fileName.endsWith(".md") || !SLUG_RE.test(slug)) throw new Error(`${source}: file name: lower case letters, digits and hyphens, then .md`)
+  const { data: fields, title, body } = parseGuideFile(source, markdown, docUnitFrontMatterSchema)
+  const { added, updated, new: newFlag, meta_title: metaTitle, ...data } = fields
   const freshness: FreshnessDates = { ...(added ? { added } : {}), ...(updated ? { updated } : {}), ...(newFlag === "false" ? { hidden: true } : {}) }
-  return { slug, title: title!, ...(metaTitle ? { metaTitle } : {}), ...data, ...(Object.keys(freshness).length > 0 ? { freshness } : {}), body, source: `${DOC_UNITS_DIR}/${fileName}` }
+  return { slug, title, ...(metaTitle ? { metaTitle } : {}), ...data, ...(Object.keys(freshness).length > 0 ? { freshness } : {}), body, source }
 }
 
 /**
@@ -382,7 +400,7 @@ export function docUnitAudience(unit: DocUnit): string {
 
 /** Where a group is listed on the documentation's index: the breadcrumb of a unit links there. */
 export function docGroupHref(group: DocGroup): string {
-  return `/doc#${group.id}`
+  return `${localHref("/doc")}#${group.id}`
 }
 
 export function docGroup(id: string): DocGroup {
@@ -399,23 +417,26 @@ export function relatedDocUnits(unit: DocUnit, units: readonly DocUnit[]): DocUn
 /**
  * Metadata of a unit's page: its title and summary, an absolute canonical on the apex host, Open
  * Graph as an article of its group with its own social card, the large Twitter card, indexable,
- * and the unit's Markdown variant (`/doc/<slug>.md`).
+ * its address in the other language when it has one, and its Markdown variant (`/doc/<slug>.md`),
+ * in French only.
  */
 export function docUnitMetadata(unit: DocUnit, base: string, modifiedTime?: Date | null): Metadata {
-  return withMarkdownAlternate(
+  const path = docUnitHref(unit.slug)
+  const metadata = withLanguageAlternates(
     seoMetadata({
       base,
-      path: `/doc/${unit.slug}`,
+      path,
       title: docUnitMetaTitle(unit),
       description: unit.summary,
       type: "article",
-      imageAlt: `${unit.title}, documentation de ${SITE_NAME}`,
+      imageAlt: siteGuides("page.imageAlt", { title: unit.title, site: SITE_NAME }),
       section: docGroup(unit.group).title,
       modifiedTime,
     }),
     base,
-    `/doc/${unit.slug}`,
+    frenchPathOf(path) ?? path,
   )
+  return isEnglishSitePath(path) ? metadata : withMarkdownAlternate(metadata, base, path)
 }
 
 // ---------------------------------------------------------------------------------------------

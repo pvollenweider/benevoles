@@ -6,6 +6,8 @@
  * button and the HTML layout around each email.
  */
 
+import { englishSiteOpen } from "@/i18n/english-site"
+import { localHref } from "@/lib/site-texts"
 import { timesTexts } from "@/lib/spoken-time-answer"
 import { teamNameOf } from "@/lib/team-name"
 import { orgBaseUrl } from "@/lib/urls"
@@ -53,10 +55,11 @@ export function signature(data: { organizationName?: string | null }, thanks: st
 
 /**
  * A page of the documentation, absolute (#1096): /doc is served by the app's own domain, the one
- * the emails' admin links use too.
+ * the emails' admin links use too. In the language of the email, once the site in English is open.
  */
 export function docUrl(target: AdminHelpTarget): string {
-  return `${BASE_URL}${docHref(target)}`
+  const href = docHref(target)
+  return `${BASE_URL}${englishSiteOpen() ? localHref(href) : href}`
 }
 
 /** The page « Mes disponibilités » of a person asked (#1146): their own link, on the organisation's host. */

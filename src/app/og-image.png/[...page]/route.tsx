@@ -4,7 +4,7 @@
 import { ImageResponse } from "next/og"
 import { ENGLISH_ROOT } from "@/i18n/site-paths"
 import { GET as homeCard } from "../route"
-import { loadDocUnits } from "@/lib/doc-units"
+import { loadGuides } from "@/lib/guides"
 import { SOCIAL_IMAGE } from "@/lib/seo-metadata"
 import { socialCardFor, socialCardTitleSize } from "@/lib/social-card"
 import { SITE_NAME } from "@/lib/seo-metadata"
@@ -29,7 +29,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pag
   const path = `/${page.join("/")}`
   // The proxy gives an address under /og-image.png/en the texts of that page (src/i18n/page-languages.ts).
   if (path === ENGLISH_ROOT) return homeCard()
-  const card = socialCardFor(path, loadDocUnits())
+  const card = socialCardFor(path, loadGuides())
   if (!card) return new Response("Not found", { status: 404 })
   return cachedSocialCard(path, () => new ImageResponse(
     (

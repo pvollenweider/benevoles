@@ -20,6 +20,8 @@ import {
 } from "@/lib/doc-search-index"
 import { DOC_FAQ_HEADING_ID } from "@/lib/doc-faq"
 import type { DocRole } from "@/lib/doc-units"
+import { siteGuides } from "@/lib/guide-texts"
+import { localHref } from "@/lib/site-texts"
 
 export {
   docQueryTerms,
@@ -143,16 +145,15 @@ export function matchingDocQuestionLinks(
  */
 export function docFilterStatus(query: string, shown: number, total: number): string {
   const q = query.trim()
-  if (q === "") return total === 1 ? "La fiche est affichée." : `Les ${total} fiches sont affichées.`
-  if (shown === 0) return `Aucune fiche pour « ${q} ».`
-  return shown === 1 ? `1 fiche sur ${total} correspond à « ${q} ».` : `${shown} fiches sur ${total} correspondent à « ${q} ».`
+  if (q === "") return siteGuides("index.all", { total })
+  return shown === 0 ? siteGuides("index.none", { query: q }) : siteGuides("index.shown", { shown, total, query: q })
 }
 
 /** The help unit for organisers (content/guide/aide-et-retours.md): the last step when nothing matches. */
 export const DOC_HELP_UNIT_SLUG = "aide-et-retours"
 
-/** A link of the filter's empty state: its target, its name, and what it is for when the name says too little. */
-export type DocNextStep = { href: string; label: string; note?: string }
+/** A link of the filter's empty state: its target, and the sentence of `siteGuides` that holds it. */
+export type DocNextStep = { href: string; text: "faq.title" | "empty.volunteersFaq" | "empty.organisersFaq" | "help" | "helpOrganisers" }
 
 /**
  * What the filter offers when no unit matches: advice, then a sentence for the page's reader (« tu » on the
@@ -162,30 +163,15 @@ export type DocNextStep = { href: string; label: string; note?: string }
  */
 export function docFilterNextSteps(role?: DocRole): { advice: string; lead: string; steps: DocNextStep[] } {
   const faq = `#${DOC_FAQ_HEADING_ID}`
-  const help: DocNextStep = { href: `/doc/${DOC_HELP_UNIT_SLUG}`, label: "Aide et retours" }
-  if (role === "benevole") {
-    return {
-      advice: "Essaie un autre mot, ou efface le filtre pour revoir toute la liste.",
-      lead: "Tu trouveras peut-être ta réponse ici\u00a0:", steps: [{ href: faq, label: "Questions fréquentes" }],
-    }
-  }
-  if (role === "admin") {
-    return {
-      advice: "Essayez un autre mot, ou effacez le filtre pour revoir toute la liste.",
-      lead: "Vous trouverez peut-être votre réponse ici\u00a0:",
-      steps: [
-        { href: faq, label: "Questions fréquentes" },
-        { ...help, note: "pour poser une question ou signaler un problème" },
-      ],
-    }
-  }
-  return {
-    advice: "Un autre mot peut donner des résultats, et « Effacer le filtre » ramène toute la liste.",
-    lead: "D'autres pistes\u00a0:",
-    steps: [
-      { href: `/doc/benevole${faq}`, label: "Questions fréquentes des bénévoles" },
-      { href: `/doc/admin${faq}`, label: "Questions fréquentes des organisateurs" },
-      { ...help, note: "pour les organisateurs, poser une question ou signaler un problème" },
-    ],
-  }
+  const help = localHref(`/doc/${DOC_HELP_UNIT_SLUG}`)
+  const steps: DocNextStep[] = role === "benevole"
+    ? [{ href: faq, text: "faq.title" }]
+    : role === "admin"
+      ? [{ href: faq, text: "faq.title" }, { href: help, text: "help" }]
+      : [
+          { href: `${localHref("/doc/benevole")}${faq}`, text: "empty.volunteersFaq" },
+          { href: `${localHref("/doc/admin")}${faq}`, text: "empty.organisersFaq" },
+          { href: help, text: "helpOrganisers" },
+        ]
+  return { advice: siteGuides(`empty.${role ?? "all"}.advice`), lead: siteGuides(`empty.${role ?? "all"}.lead`), steps }
 }

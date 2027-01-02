@@ -88,7 +88,7 @@ describe("docMenuSections", () => {
   it("leaves out a section without any group", () => {
     const volunteersOnly = units.filter((u) => u.group === "inscription")
     expect(docMenuSections(volunteersOnly, "seul").map((s) => s.title)).toEqual(["Bénévoles"])
-    expect(DOC_MENU_SECTIONS.map((s) => s.title)).toEqual(["Bénévoles", "Organisateurs", "Commun"])
+    expect(docMenuSections(readDocUnits(), "rappels").map((s) => s.title)).toEqual(["Bénévoles", "Organisateurs", "Commun"])
   })
 
   it("calls a group shared when a unit is for both roles or its units cover both", () => {
@@ -104,7 +104,7 @@ describe("docMenuSections", () => {
     const ids = menu.flatMap((s) => s.groups.map((g) => g.group.id))
     expect(new Set(ids).size).toBe(ids.length)
     expect([...ids].sort()).toEqual(docUnitsByGroup(real).map((g) => g.group.id).sort())
-    expect(menu.map((s) => s.title)).toEqual(DOC_MENU_SECTIONS.map((s) => s.title).filter((t) => menu.some((s) => s.title === t)))
+    expect(menu.map((s) => s.audience)).toEqual(DOC_MENU_SECTIONS.filter((a) => menu.some((s) => s.audience === a)))
   })
 })
 

@@ -3,7 +3,10 @@
 "use client"
 
 import { createContext, useContext, type ReactNode } from "react"
+import { currentLocale } from "@/i18n/current"
+import { siteHref } from "@/i18n/site-paths"
 import { apexHref } from "@/lib/apex-links"
+import { useEnglishSite } from "./EnglishSite"
 import PublicFooter, { type FooterSite, type FooterTexts } from "./PublicFooter"
 
 /**
@@ -22,10 +25,12 @@ export function FooterSiteProvider({ site, children }: { site: FooterSite; child
 /**
  * The address of one of the site's own pages (/doc/..., /legal/...) from a component shown on an
  * organisation's host too: on the site's address, never a relative link the host answers with a
- * 308 (src/lib/apex-links.ts). Unchanged locally, or outside the provider.
+ * 308 (src/lib/apex-links.ts). Unchanged locally, or outside the provider. On a page in English, the
+ * English page when there is one and the site in English is open (#1981).
  */
 export function useApexHref(path: string): string {
-  return apexHref(path, useContext(FooterSiteContext)?.apexBase)
+  const { open } = useEnglishSite()
+  return apexHref(open ? siteHref(path, currentLocale()) : path, useContext(FooterSiteContext)?.apexBase)
 }
 
 /** PublicFooter for a client page, with the server's footer site. */

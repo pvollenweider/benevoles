@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useEffect, useId, useRef, useState } from "react"
-import Link from "next/link"
 import type MiniSearch from "minisearch"
 import { docFilterNextSteps, docFilterStatus, matchesDocTerms, matchingDocSectionLinks, searchTerms, type DocSearchEntry } from "@/lib/doc-search"
 import { DOC_INDEX_OPTIONS, docSearchQuery, docSearchScores, type DocSearchDocument } from "@/lib/doc-search-index"
@@ -12,7 +11,10 @@ import type { DocRole } from "@/lib/doc-units"
 import { useHydrated } from "@/lib/use-hydrated"
 import { docUnitHref } from "@/lib/doc-href"
 import type { Freshness } from "@/lib/freshness"
+import { isFrench } from "@/i18n/current"
+import { siteGuides } from "@/lib/guide-texts"
 import FreshnessBadge from "./FreshnessBadge"
+import SiteLink from "./SiteLink"
 
 /**
  * A unit of the index as the server sends it; `questionIds[i]` is the heading id of `questions[i]`
@@ -118,7 +120,8 @@ export default function DocUnitFilterList({ groups, role, indexVersion }: { grou
     if (indexRequested.current) return
     indexRequested.current = true
     // The version (a fingerprint of the guides, DocUnitIndex) changes the URL when a guide changes.
-    fetch(indexVersion ? `/api/public/doc-index?v=${indexVersion}` : "/api/public/doc-index")
+    const address = `/api/public/doc-index${isFrench() ? "" : "/en"}`
+    fetch(indexVersion ? `${address}?v=${indexVersion}` : address)
       .then((response) => (response.ok ? response.text() : null))
       .then(async (json) => {
         if (!json) return
@@ -138,7 +141,7 @@ export default function DocUnitFilterList({ groups, role, indexVersion }: { grou
     <>
       <search className={`not-prose mt-4 block noscript:hidden ${hydrated ? "" : "invisible"}`}>
         <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Filtrer les fiches
+          {siteGuides("index.filter")}
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <input
@@ -167,7 +170,7 @@ export default function DocUnitFilterList({ groups, role, indexVersion }: { grou
               }}
               className="min-h-11 rounded-xl border border-blue-600 dark:border-blue-400 bg-transparent px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
             >
-              Effacer le filtre
+              {siteGuides("index.clear")}
             </button>
           )}
         </div>
@@ -178,26 +181,23 @@ export default function DocUnitFilterList({ groups, role, indexVersion }: { grou
       {terms.length > 0 && shown === 0 && <EmptyState role={role} />}
       {terms.length > 0 && shown > 0 && (
         <>
-          <h3 className="sr-only">Résultats</h3>
+          <h3 className="sr-only">{siteGuides("index.results")}</h3>
           <ul>
             {ranked.map(({ entry: item, group }) => {
               const sections = matchingDocSectionLinks(item, query)
               return (
                 <li key={item.slug}>
-                  <Link href={docUnitHref(item.slug)} className="font-medium">
+                  <SiteLink href={docUnitHref(item.slug)} className="font-medium">
                     {item.title}
                     {item.freshness && <FreshnessBadge kind={item.freshness} separated className="ml-2 align-text-bottom" />}
-                  </Link>
-                  <span className="mt-0.5 block text-sm text-gray-600 dark:text-gray-400">
-                    {item.summary}
-                    {item.audience && <> Pour&nbsp;: {item.audience}.</>}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-gray-600 dark:text-gray-400">Rubrique&nbsp;: {group.title}</span>
+                  </SiteLink>
+                  <ItemSummary item={item} />
+                  <span className="mt-0.5 block text-sm text-gray-600 dark:text-gray-400">{siteGuides("index.group", { group: group.title })}</span>
                   {sections.length > 0 && (
-                    <ul aria-label="Sections correspondantes">
+                    <ul aria-label={siteGuides("index.sections")}>
                       {sections.map((section) => (
                         <li key={section.id}>
-                          <Link href={`${docUnitHref(item.slug)}#${section.id}`}>{section.text}</Link>
+                          <SiteLink href={`${docUnitHref(item.slug)}#${section.id}`}>{section.text}</SiteLink>
                         </li>
                       ))}
                     </ul>
@@ -219,19 +219,16 @@ export default function DocUnitFilterList({ groups, role, indexVersion }: { grou
                 const sections = shownItem ? matchingDocSectionLinks(item, query) : []
                 return (
                   <li key={item.slug} hidden={!shownItem}>
-                    <Link href={docUnitHref(item.slug)} className="font-medium">
+                    <SiteLink href={docUnitHref(item.slug)} className="font-medium">
                       {item.title}
                       {item.freshness && <FreshnessBadge kind={item.freshness} separated className="ml-2 align-text-bottom" />}
-                    </Link>
-                    <span className="mt-0.5 block text-sm text-gray-600 dark:text-gray-400">
-                      {item.summary}
-                      {item.audience && <> Pour&nbsp;: {item.audience}.</>}
-                    </span>
+                    </SiteLink>
+                    <ItemSummary item={item} />
                     {sections.length > 0 && (
-                      <ul aria-label="Sections correspondantes">
+                      <ul aria-label={siteGuides("index.sections")}>
                         {sections.map((section) => (
                           <li key={section.id}>
-                            <Link href={`${docUnitHref(item.slug)}#${section.id}`}>{section.text}</Link>
+                            <SiteLink href={`${docUnitHref(item.slug)}#${section.id}`}>{section.text}</SiteLink>
                           </li>
                         ))}
                       </ul>
@@ -247,6 +244,18 @@ export default function DocUnitFilterList({ groups, role, indexVersion }: { grou
   )
 }
 
+/** A unit's summary, and who it is for on /doc. A guide listed in another language has no summary. */
+function ItemSummary({ item }: { item: DocIndexItem }) {
+  if (!item.summary && !item.audience) return null
+  return (
+    <span className="mt-0.5 block text-sm text-gray-600 dark:text-gray-400">
+      {item.summary}
+      {item.summary && item.audience && " "}
+      {item.audience && siteGuides("index.audience", { audience: item.audience })}
+    </span>
+  )
+}
+
 /** The advice when no unit matches, then where to look next (docFilterNextSteps). */
 function EmptyState({ role }: { role?: DocRole }) {
   const { advice, lead, steps } = docFilterNextSteps(role)
@@ -257,8 +266,9 @@ function EmptyState({ role }: { role?: DocRole }) {
       <ul>
         {steps.map((step) => (
           <li key={step.href}>
-            <Link href={step.href}>{step.label}</Link>
-            {step.note && <>&nbsp;: {step.note}</>}
+            {step.text === "help" || step.text === "helpOrganisers"
+              ? siteGuides.rich(`empty.${step.text}`, { link: (text) => <SiteLink href={step.href}>{text}</SiteLink> })
+              : <SiteLink href={step.href}>{siteGuides(step.text)}</SiteLink>}
           </li>
         ))}
       </ul>

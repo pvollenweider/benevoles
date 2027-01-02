@@ -56,6 +56,7 @@ export const NOT_PERSONAL_API_ROUTES = [
   "/api/public/[eventSlug]",
   "/api/public/organizations/[id]/logo",
   "/api/public/doc-index",
+  "/api/public/doc-index/en",
   "/api/public/video-feedback",
 ] as const
 

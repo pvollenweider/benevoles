@@ -52,7 +52,7 @@
   "notStarted": {
     "lead": "This page has not finished loading.",
     "text": "The form cannot be sent yet. If this message stays, your browser is probably too old for this site: update your phone or your browser, or open this page on another device.",
-    "guide": "Supported browsers (in French)"
+    "guide": "Supported browsers"
   },
   "confirm": {
     "title": "Confirm your address",

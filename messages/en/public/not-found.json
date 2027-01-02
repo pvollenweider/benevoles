@@ -21,23 +21,23 @@
   "links": {
     "features": {
       "label": "Features",
-      "description": "What {site} does, need by need (in French)."
+      "description": "What {site} does, need by need."
     },
     "documentation": {
       "label": "Documentation",
-      "description": "All the guides, in one place (in French)."
+      "description": "All the guides, in one place."
     },
     "volunteerGuide": {
       "label": "Volunteer guide",
-      "description": "Signing up for a shift, managing your schedule (in French)."
+      "description": "Signing up for a shift, managing your schedule."
     },
     "organiserGuide": {
       "label": "Organiser guide",
-      "description": "Preparing an event and its shifts (in French)."
+      "description": "Preparing an event and its shifts."
     },
     "videos": {
       "label": "Video tutorials",
-      "description": "The main steps, in a few minutes (in French)."
+      "description": "The main steps, in a few minutes."
     },
     "organiserSpace": {
       "label": "Organiser area",

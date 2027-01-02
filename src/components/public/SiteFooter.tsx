@@ -13,7 +13,7 @@ import french from "../../../messages/fr/public/footer.json"
 const STATUS_URL = "https://statut.benevol.app"
 
 /** What an English page links to although it exists in French only; the other French pages are left out. */
-const FRENCH_LINKS_KEPT: readonly string[] = ["/doc", "/videos", INSTANCE_OPERATOR_PATH]
+const FRENCH_LINKS_KEPT: readonly string[] = ["/videos", INSTANCE_OPERATOR_PATH]
 
 /** The links of a column on an English page (#1981): the English pages, and a few French ones that say so. */
 function englishLinks(links: readonly FooterLink[]): FooterLink[] {

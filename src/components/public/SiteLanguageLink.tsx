@@ -19,14 +19,14 @@ const linkClass =
  * reader says the new page's title. Nothing on a French page while the English site is closed.
  */
 export default function SiteLanguageLink({ className = "", tone = "" }: { className?: string; /** Colours for a page with its own, after the usual ones. */ tone?: string }) {
-  const { open, units } = useEnglishSite()
+  const { open } = useEnglishSite()
   const pathname = usePathname() ?? "/"
   const english = isEnglishSitePath(pathname)
   if (!english && !open) return null
   const language = english ? DEFAULT_LOCALE : ENGLISH
   return (
     <p className={className}>
-      <a href={otherLanguageHref(pathname, units)} hrefLang={language} lang={language} rel="external" className={tone || linkClass}>
+      <a href={otherLanguageHref(pathname)} hrefLang={language} lang={language} rel="external" className={tone || linkClass}>
         {LANGUAGE_NAMES[language]}
       </a>
     </p>

@@ -108,11 +108,11 @@ function makeRenderer(
   return renderer
 }
 
-/** An example quote: a paragraph between « », then a one-line caption of 80 characters at most. */
+/** An example quote: a paragraph between « » (“ ” in English), then a one-line caption of 80 characters at most. */
 export function isExampleQuote(quote: string, caption: string): boolean {
   const q = quote.trim()
   const c = caption.trim()
-  return q.startsWith("«") && q.endsWith("»") && c.length > 0 && c.length <= 80 && !c.includes("\n") && !c.startsWith("«")
+  return ((q.startsWith("«") && q.endsWith("»")) || (q.startsWith("“") && q.endsWith("”"))) && c.length > 0 && c.length <= 80 && !c.includes("\n") && !/^[«“]/.test(c)
 }
 
 const escapeAttr = (s: string) =>

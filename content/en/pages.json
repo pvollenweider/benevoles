@@ -54,5 +54,26 @@
     "metaTitle": "List of sub-processors",
     "metaDescription": "The providers that process your organisation's data for {site}: hosting, email, backups and error tracking, with their location and safeguards.",
     "source": "content/en/legal/SUB-PROCESSORS.md"
+  },
+  "/doc": {
+    "title": "Documentation",
+    "summary": "The starting point for all the guides.",
+    "metaTitle": "Documentation for organisers and volunteers",
+    "metaDescription": "Guides to {site} for organisers who prepare an event and its shifts, and for volunteers who sign up for a schedule.",
+    "source": null
+  },
+  "/doc/admin": {
+    "title": "Organiser guide",
+    "summary": "Create an event, set up the shifts, invite members and follow sign-ups, up to the day itself.",
+    "metaTitle": "Organiser guide, step by step",
+    "metaDescription": "Create an event, organise roles and shifts, invite your members, follow sign-ups and get ready for the day with {site}, step by step.",
+    "source": "content/en/guide/ORGANISER-GUIDE.md"
+  },
+  "/doc/benevole": {
+    "title": "Volunteer guide",
+    "summary": "Sign up for a shift, get your confirmation, manage your sign-up.",
+    "metaTitle": "Volunteer guide: sign up and manage your shifts",
+    "metaDescription": "Sign up for a shift without creating an account, get your confirmation, find your schedule again and change or cancel your sign-up on {site}.",
+    "source": "content/en/guide/VOLUNTEER-GUIDE.md"
   }
 }

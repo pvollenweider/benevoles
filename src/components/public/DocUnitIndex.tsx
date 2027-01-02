@@ -1,6 +1,7 @@
 import { createHash } from "crypto"
 import { docUnitAudience, docUnitsByGroup, type DocRole, type DocUnit } from "@/lib/doc-units"
 import { docUnitQuestionAnchors, docUnitSections } from "@/lib/doc-search"
+import { siteGuides } from "@/lib/guide-texts"
 import DocUnitFilterList, { type DocIndexGroup } from "./DocUnitFilterList"
 import { freshness } from "@/lib/freshness"
 
@@ -43,7 +44,7 @@ export default function DocUnitIndex({ units, role, now = new Date() }: { units:
   if (groups.length === 0) return null
   return (
     <section aria-labelledby={INDEX_HEADING_ID}>
-      <h2 id={INDEX_HEADING_ID}>Toutes les fiches</h2>
+      <h2 id={INDEX_HEADING_ID}>{siteGuides("index.title")}</h2>
       <DocUnitFilterList groups={groups} role={role} indexVersion={docIndexVersion(units)} />
     </section>
   )
