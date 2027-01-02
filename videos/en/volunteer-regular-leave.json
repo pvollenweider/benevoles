@@ -1,0 +1,84 @@
+{
+  "revision": 1,
+  "title": "When you can't do your regular shift any more",
+  "description": "Add an absence from a certain date, or hand all your dates over to someone else.",
+  "feature": "Long absences and handing over a series",
+  "viewer": {
+    "summary": "Free your dates from a certain day with an absence, or hand your whole series over to someone.",
+    "steps": [
+      "Open the page with all your sign-ups with your personal link.",
+      "In “Your absences”, choose “Add an absence” and your dates.",
+      "Check what will be cancelled, then confirm.",
+      "To have someone take over, open the event's page and choose “Hand the series over to someone else”.",
+      "Enter the person's email address and send the offer.",
+      "They open the email, check the dates and accept."
+    ],
+    "remember": [
+      "An absence keeps your dates before and after that time.",
+      "A handover covers all your upcoming dates that you can still cancel.",
+      "The offer runs out after 7 days without an answer."
+    ]
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "startMs": 149,
+      "endMs": 7486,
+      "text": "You do a regular shift, but you won't be able to come any more? Tell the team in one go, without cancelling your dates one by one."
+    },
+    {
+      "id": "situation",
+      "startMs": 7939,
+      "endMs": 19260,
+      "text": "Léa helps at the grocery on the second Thursday of the month. From April, she can't any more. She opens the page with all her sign-ups, with her personal link. She scrolls down to “Your absences”."
+    },
+    {
+      "id": "range",
+      "startMs": 19715,
+      "endMs": 28408,
+      "text": "She chooses “Add an absence”. She enters the first of April, then the thirtieth of June, the end of the season. She doesn't have to give a reason."
+    },
+    {
+      "id": "preview",
+      "startMs": 28864,
+      "endMs": 36594,
+      "text": "Before she confirms, she sees what will be cancelled: her dates in April, May and June. That's right. She confirms the absence."
+    },
+    {
+      "id": "result",
+      "startMs": 37048,
+      "endMs": 44255,
+      "text": "The organisation is told, and someone else can take those places. Léa keeps her dates in January, February and March."
+    },
+    {
+      "id": "relay",
+      "startMs": 44707,
+      "endMs": 59602,
+      "text": "Nicolas has to stop right now, and Sarah is happy to take over. On the card for his series, he chooses “Hand the series over to someone else”. He types Sarah's address and sends the offer. Until she accepts, the dates are still his."
+    },
+    {
+      "id": "offer",
+      "startMs": 60054,
+      "endMs": 66747,
+      "text": "Sarah gets an email. She opens the offer, with no account to create. She sees all the dates she'd take on."
+    },
+    {
+      "id": "accept",
+      "startMs": 67200,
+      "endMs": 72090,
+      "text": "She enters her name, then looks at what will happen. It all works for her: she accepts."
+    },
+    {
+      "id": "done",
+      "startMs": 72543,
+      "endMs": 77640,
+      "text": "Done: all the dates are Sarah's. The places were never up for grabs in between."
+    },
+    {
+      "id": "outro",
+      "startMs": 78095,
+      "endMs": 85541,
+      "text": "Remember the difference: an absence frees your dates, a handover gives them to someone. Thanks for letting the team know!"
+    }
+  ]
+}

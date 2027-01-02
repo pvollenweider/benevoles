@@ -1,0 +1,53 @@
+{
+  "revision": 2,
+  "title": "Put a member on several shifts",
+  "description": "Choose an existing member, add several shifts together and read their confirmation email.",
+  "feature": "Putting a member on several shifts",
+  "viewer": {
+    "summary": "Put an existing member on two shifts and check their confirmation email.",
+    "steps": [
+      "In Sign-ups, open “+ Add by hand”.",
+      "Search for the member by name or email, then click “Choose”.",
+      "Choose a shift, then “+ Add another shift”.",
+      "Read what it says about the confirmation before you click “Add”.",
+      "A single email lists the shifts and the personal link."
+    ],
+    "remember": [
+      "The member's contact details are reused, without creating a duplicate.",
+      "A single email goes out about ten minutes after the last shift you add for this person and this event.",
+      "Without an email address, for yourself, or for a shift that's already started, no confirmation goes out."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 161,
+      "endMs": 15152,
+      "text": "Has a member confirmed two shifts with you? You can save them together, without copying their contact details. Let's open Sign-ups, then “Add by hand”. The form starts with “Existing member”: it searches your list of members."
+    },
+    {
+      "id": "member",
+      "startMs": 15607,
+      "endMs": 33509,
+      "text": "Let's look for Sarah by name, then click “Search”. The result also shows her email, so you don't mix people up. Click “Choose”. “Member chosen” shows her contact details. “Choose someone else” lets you correct it before you confirm."
+    },
+    {
+      "id": "shifts",
+      "startMs": 33964,
+      "endMs": 55940,
+      "text": "Let's choose a first shift, on the welcome desk from 15:00 to 18:00. Then click “Add another shift”. A line for the second, optional shift appears, with its “Remove” button. Let's choose the next day's packing up, also from 15:00 to 18:00. Both shifts will be added together."
+    },
+    {
+      "id": "add",
+      "startMs": 56394,
+      "endMs": 73527,
+      "text": "Before you confirm, read the sentence below the note. Sarah will get a confirmation email in about ten minutes, with all the shifts added for her at this event. Click “Add”. Both sign-ups appear, and the message confirms that she's on both shifts."
+    },
+    {
+      "id": "email",
+      "startMs": 73982,
+      "endMs": 95180,
+      "text": "Ten minutes later, let's open the demo mailbox. The real email says who signed Sarah up, and for which organisation. It lists her two shifts, then her personal link to see her sign-ups. If you add several shifts for the same person and event, they're grouped together after the last one. Without an email address, no message goes out."
+    }
+  ]
+}

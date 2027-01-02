@@ -1,0 +1,71 @@
+{
+  "library": {
+    "name": "Bibliothèque vidéo",
+    "intro": "{count, plural, one {# tutoriel} other {# tutoriels}} vidéo pour prendre en main {site}, par thème et par public.",
+    "path": "Pour débuter, le parcours <link>Se former en une heure</link> enchaîne treize de ces vidéos dans l'ordre d'une première activité."
+  },
+  "meta": {
+    "title": "Tutoriels vidéo pour organiser vos bénévoles | {site}",
+    "description": "{count, plural, =0 {Des tutoriels vidéo} one {Un tutoriel vidéo} other {# tutoriels vidéo}} pour prendre en main {site} : créer un événement, bâtir le planning, inscrire les bénévoles, communiquer, préparer le jour J.",
+    "cardAlt": "Tutoriels vidéo {site}",
+    "tutorial": "Tutoriel vidéo {site}",
+    "video": "Vidéo {site}",
+    "preview": "Aperçu de la vidéo « {title} »"
+  },
+  "card": {
+    "title": "Tutoriels vidéo {site}",
+    "count": "{count} vidéos pour organiser vos bénévoles, pas à pas.",
+    "footer": "Gratuit · Open source · En français, avec transcription"
+  },
+  "filters": {
+    "legend": "Filtrer les vidéos",
+    "search": "Recherche",
+    "searchHint": "Titre, description, étiquette, contenu du script…",
+    "theme": "Thème",
+    "allThemes": "Tous les thèmes",
+    "level": "Niveau",
+    "allLevels": "Tous les niveaux",
+    "audience": "Public",
+    "allAudiences": "Tous les publics",
+    "tag": "Étiquette",
+    "allTags": "Toutes les étiquettes",
+    "reset": "Réinitialiser les filtres",
+    "noneAnnounced": "Aucune vidéo ne correspond.",
+    "none": "Aucune vidéo ne correspond à ces critères.",
+    "shown": "{count, plural, one {# vidéo affichée.} other {# vidéos affichées.}}"
+  },
+  "soon": "À venir",
+  "page": {
+    "summary": "Dans cette vidéo",
+    "more": "Pour aller plus loin",
+    "steps": "Les étapes ({count})",
+    "remember": "À retenir ({count})",
+    "transcript": "Transcription complète",
+    "about": "À propos de cette vidéo",
+    "duration": "Durée",
+    "feature": "Fonctionnalité liée",
+    "updated": "Mise à jour",
+    "related": "Vidéos liées"
+  },
+  "themes": {
+    "decouvrir-administration": "Découvrir et prendre en main l'administration",
+    "organisation-equipe": "Configurer l'organisation et son équipe",
+    "evenement-cycle-de-vie": "Créer et faire vivre un événement",
+    "planning-creneaux": "Construire un planning précis",
+    "parcours-benevole": "Le parcours complet du bénévole",
+    "membres-invitations": "Membres, invitations et responsabilités",
+    "inscriptions-communication": "Suivre les inscriptions et communiquer",
+    "jour-j": "Préparer et vivre le jour J",
+    "tracabilite-donnees": "Traçabilité, données et administration avancée"
+  },
+  "audiences": {
+    "organisateur": "Organisateur",
+    "benevole": "Bénévole",
+    "super-admin": "Super admin"
+  },
+  "levels": {
+    "decouverte": "Découverte",
+    "essentiel": "Essentiel",
+    "avance": "Avancé"
+  }
+}

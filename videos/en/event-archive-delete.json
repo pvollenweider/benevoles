@@ -1,0 +1,66 @@
+{
+  "revision": 5,
+  "title": "Archive, then delete for good",
+  "description": "Close an old event properly, save what matters, and understand a deletion you can't undo.",
+  "feature": "Archiving and deleting",
+  "viewer": {
+    "summary": "In this video, you learn to close sign-ups, archive an event and, if you have to, delete it for good.",
+    "steps": [
+      "Check the sign-ups, the invitations, the log and the reports before you archive.",
+      "Cancel the shifts if volunteers need to be told.",
+      "Click “Archive” and confirm: the sign-up page disappears, but the team can still see the data.",
+      "Download the PDF if you want to keep a record of the schedule and the volunteers.",
+      "To delete for good (owners only, once archived), check the summary.",
+      "Type the event's title to confirm."
+    ],
+    "remember": [
+      "Once it's deleted, personal links stop working and the data can't be recovered.",
+      "Your members are kept, even when the event is deleted.",
+      "Keep deletion for test events or mistakes; archiving is the normal way to end."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1218,
+      "endMs": 16883,
+      "text": "Closing sign-ups, archiving and deleting are for three different needs. Closing only stops new sign-ups. Archiving takes the event away from the public, and you can still look at its data. Deleting erases it for good."
+    },
+    {
+      "id": "prepare",
+      "startMs": 17338,
+      "endMs": 32288,
+      "text": "For this demo, we're working on a throwaway copy of an old event. In real life, first check the sign-ups, the invitations, the log and the reports. If volunteers need to be told, cancel the shifts before you archive."
+    },
+    {
+      "id": "archive",
+      "startMs": 32741,
+      "endMs": 47097,
+      "text": "The “Archive” button asks for a clear confirmation. After that, the sign-up page disappears, but the team still has the schedule, the sign-ups, the reports and the log. So you keep the history, and nobody thinks that the event still needs people."
+    },
+    {
+      "id": "delete-open",
+      "startMs": 47553,
+      "endMs": 62274,
+      "text": "You can only delete an event once it's archived, and only as an owner. The summary says exactly how many shifts, sign-ups and invitations will disappear. Your members are kept."
+    },
+    {
+      "id": "backup",
+      "startMs": 62728,
+      "endMs": 76939,
+      "text": "Before you go any further, open the PDF export. It has the schedule, the summary by role and the list of volunteers. Save it if your association needs a record, or may have to answer a question about this event later."
+    },
+    {
+      "id": "confirm",
+      "startMs": 77394,
+      "endMs": 91615,
+      "text": "To confirm, you have to type the event's title. Until it matches, the button isn't available. Once the event is deleted, personal links stop working and its data can't be recovered from the application."
+    },
+    {
+      "id": "result",
+      "startMs": 92069,
+      "endMs": 104674,
+      "text": "The event disappears from the list. So archive your events as the normal way to end, and keep deletion for tests, mistakes or cases where there's no reason to keep anything."
+    }
+  ]
+}

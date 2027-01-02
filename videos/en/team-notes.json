@@ -1,0 +1,89 @@
+{
+  "revision": 1,
+  "title": "Leave a note for the next team",
+  "description": "Turn on Notes between teams, leave a practical note after a shift, read it before coming, and delete a note from Event day.",
+  "feature": "Notes between teams",
+  "viewer": {
+    "summary": "Volunteers in the same role leave each other practical information from one shift to the next. You turn on the setting and stay in control of the notes.",
+    "steps": [
+      "In the event's Settings, on the Information page, tick “Notes between teams”.",
+      "During or after their shift, the volunteer opens “My sign-ups” and scrolls down to “Notes from the team”.",
+      "They write their note, then choose “Leave this note”.",
+      "Volunteers in the same role read it on their own page.",
+      "You'll find all the notes at the bottom of the “Event day” page, and you can delete them."
+    ],
+    "remember": [
+      "The setting is off to begin with.",
+      "Volunteers can write from the start of their shift until 7 days afterwards.",
+      "No email is sent, and each note is erased after 90 days."
+    ]
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "startMs": 1250,
+      "endMs": 6530,
+      "text": "When shifts follow one another, teams rarely meet. So how do you pass the word on?"
+    },
+    {
+      "id": "enable",
+      "startMs": 6985,
+      "endMs": 17320,
+      "text": "With “Notes between teams”. You turn it on yourself: in the event's Settings, on the Information page, tick the box. It saves by itself."
+    },
+    {
+      "id": "write-hook",
+      "startMs": 17778,
+      "endMs": 20220,
+      "text": "At the community café, they've run out of milk!"
+    },
+    {
+      "id": "write",
+      "startMs": 20674,
+      "endMs": 29873,
+      "text": "Sarah is finishing her shift at the bar. On her “My sign-ups” page, she finds the notes from the team. She writes what's missing, and the delivery day."
+    },
+    {
+      "id": "post",
+      "startMs": 31171,
+      "endMs": 40007,
+      "text": "The page reminds her: nothing personal or sensitive about anyone. Her note is signed with her first name. She leaves it for the team."
+    },
+    {
+      "id": "read-hook",
+      "startMs": 40463,
+      "endMs": 42773,
+      "text": "And how will the next team know?"
+    },
+    {
+      "id": "read",
+      "startMs": 43229,
+      "endMs": 52166,
+      "text": "Lucas has the next shift, in the same role. Before coming, he opens his page, and there's Sarah's note. He'll buy some milk on the way."
+    },
+    {
+      "id": "who",
+      "startMs": 52620,
+      "endMs": 63069,
+      "text": "Every volunteer confirmed for the role can read these notes, before their shift and up to seven days after. So can the organisers. No email is sent."
+    },
+    {
+      "id": "organiser-hook",
+      "startMs": 63523,
+      "endMs": 66475,
+      "text": "As for you, you stay in control of all the notes."
+    },
+    {
+      "id": "organiser",
+      "startMs": 66929,
+      "endMs": 74703,
+      "text": "They're at the bottom of the “Event day” page, sorted by role. Is a note out of date? Delete it, and volunteers won't see it any more."
+    },
+    {
+      "id": "outro",
+      "startMs": 75161,
+      "endMs": 80457,
+      "text": "Each note disappears after ninety days. And the next team arrives knowing what matters!"
+    }
+  ]
+}

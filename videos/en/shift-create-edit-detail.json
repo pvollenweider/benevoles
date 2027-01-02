@@ -1,0 +1,66 @@
+{
+  "revision": 6,
+  "title": "Add a shift and edit its details",
+  "description": "Set a volunteering shift precisely, with its practical information, and see what a change means.",
+  "feature": "Shifts: creating and details",
+  "viewer": {
+    "summary": "In this video, you create and edit a shift in detail, field by field.",
+    "steps": [
+      "Choose the role and, if you need one, a more precise label.",
+      "Set the date, the start, the end and the number of places.",
+      "Turn on the waiting list or approval if you need them.",
+      "Add a meeting point, an instruction, a contact and a point on the map.",
+      "Save the shift and check where it is in the schedule.",
+      "Open the editor again to correct a time or a detail, and tell the volunteers who are already signed up."
+    ],
+    "remember": [
+      "A shift without its own place uses the event's.",
+      "The more reliable the information, the less your team has to answer the same questions.",
+      "If people are already on a shift, check the new day and times before you confirm."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1203,
+      "endMs": 14235,
+      "text": "A shift turns a role into a real need. It says which job needs doing, when, by how many people and with what practical information. Let's take the time to go through each field, and what it gives volunteers."
+    },
+    {
+      "id": "identity",
+      "startMs": 16498,
+      "endMs": 35490,
+      "text": "First choose the role and, if you need one, a more precise label. When the role already exists, the text below the field reminds you that its settings apply to new shifts. The date, the start and the end put the bar in the schedule. The number of places says how many people can be confirmed at that time."
+    },
+    {
+      "id": "availability",
+      "startMs": 37753,
+      "endMs": 52255,
+      "text": "Two options complete how the shift works. The waiting list collects volunteers when all the places are taken. “Needs approval” turns each sign-up into a request that the organiser accepts or refuses."
+    },
+    {
+      "id": "practical",
+      "startMs": 54520,
+      "endMs": 79976,
+      "text": "Let's start with the meeting point: artists' entrance, north gate. We add an instruction: come ten minutes early, in closed shoes. The contact says who to call on site: here Léa, artists' welcome, with her demo phone number. The GPS coordinates put this meeting point on the map. If a shift doesn't have its own place, it uses the event's. People who sign up will see these details."
+    },
+    {
+      "id": "save",
+      "startMs": 82239,
+      "endMs": 96082,
+      "text": "Let's save the shift and check where it is in the schedule. The label adds to the role's name without replacing it, the number of places appears in the figures, and the detailed view brings together the instructions that matter on the day."
+    },
+    {
+      "id": "change",
+      "startMs": 98337,
+      "endMs": 115251,
+      "text": "In the list, the status says whether sign-ups are open or closed, or whether the shift is cancelled. Open the editor again to correct the times and the practical information. If people are already on the shift, always read the new day, the times and the meeting point again before you confirm and tell the volunteers."
+    },
+    {
+      "id": "result",
+      "startMs": 117520,
+      "endMs": 132861,
+      "text": "A good shift is quick to read but has all you need: the job, the times, the places, where to go and what to do. The more reliable it is, the less your team has to answer the same questions by email or phone."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "question": "Was this video useful?",
+  "yes": "Yes",
+  "no": "No",
+  "thanks": "Thank you for your answer.",
+  "alreadyAnswered": "You've already answered for this video. Thank you.",
+  "error": "Your answer couldn't be saved. Try again in a moment.",
+  "stale": "This video has been updated. Reload the page to answer.",
+  "tooMany": "Too many answers sent from this connection. Try again later."
+}

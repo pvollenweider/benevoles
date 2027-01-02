@@ -137,6 +137,8 @@ COPY --from=builder /app/videos/catalog.json ./videos/catalog.json
 # Durée réelle, taille et affiches des rendus publiés (videos/tools/posters.ts).
 COPY --from=builder /app/videos/renders.json ./videos/renders.json
 COPY --from=builder /app/videos/manifests ./videos/manifests
+# Textes et sous-titres anglais (#1981, src/lib/video-languages.ts).
+COPY --from=builder /app/videos/en ./videos/en
 COPY --from=builder /app/videos/scripts ./videos/scripts
 COPY --from=builder /app/videos/MASTERCLASS_PLAN.md ./videos/MASTERCLASS_PLAN.md
 

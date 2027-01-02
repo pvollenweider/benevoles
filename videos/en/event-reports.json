@@ -1,0 +1,86 @@
+{
+  "revision": 4,
+  "title": "Prepare the right documents for the day",
+  "description": "Choose, read and print the reports, with the right information for each person.",
+  "feature": "Printable reports",
+  "viewer": {
+    "summary": "In this video, you choose the right document in Documents for each use on site, you read it, and you check the version to print.",
+    "steps": [
+      "Open Documents: the sheets to put up or hand to volunteers come first, then the documents for organisers only.",
+      "For an overview of the shifts and how many people there are, open “Full export” in the section for organisers only.",
+      "Print the schedule by day for the welcome desk, and the schedule by role for someone in charge on site.",
+      "Make a volunteer's own schedule: their contacts at the top, then their shifts day by day with their teammates, and hand it to them.",
+      "Use the attendance sheet to check people in on paper, then copy the arrivals into the application.",
+      "For T-shirts and meals, open “Questions to volunteers”, then the summary of answers.",
+      "Before you print the whole set, check the final document or save it as a PDF."
+    ],
+    "remember": [
+      "A document describes the schedule when you open it: make a new version after a change.",
+      "Someone signed up hasn't necessarily arrived: a schedule isn't proof of attendance.",
+      "Ticking a box with a pen doesn't update the application.",
+      "The list with phone numbers is for the organisation only: contact details never go on a public board."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1395,
+      "endMs": 25280,
+      "text": "At the welcome desk, a clear document saves the whole team time. Let's open Documents: the page is called “Documents to print”. The sheets to put up or hand to volunteers come first. The ones for organisers only come next, then the badges, the event's summary and the archive. Let's choose the right document together, with several days and people on several roles."
+    },
+    {
+      "id": "complete",
+      "startMs": 27540,
+      "endMs": 54358,
+      "text": "For an overview, go down to the section for organisers only and open “Full export”. This colour document brings together the schedule, the shifts and a summary of the volunteers. Let's read one day, then find Léa. The numbers show where people are needed. The document describes the schedule as it was when you opened it, not who came: someone signed up hasn't necessarily arrived."
+    },
+    {
+      "id": "day",
+      "startMs": 60779,
+      "endMs": 86628,
+      "text": "For the welcome desk, the schedule by day is more direct. Here's the first day, then the next. The roles and the shifts are grouped by date, with the people and the places left. Let's find the morning welcome desk and the refreshment stand. This sheet helps you point people in the right direction without handing out an address book. Check what's on the sheet, not just its title: volunteers' private details must never end up on a public poster."
+    },
+    {
+      "id": "role",
+      "startMs": 93024,
+      "endMs": 117290,
+      "text": "If you run a role, choose the schedule by role. The refreshment stand has its own page, with its times, its volunteers and its leader. Let's look at the other roles too, to see how it's divided up. Giving this sheet to someone in charge on site helps them know who's coming, and when. It doesn't create an organiser's account or any extra access: it's a document for the person who needs it."
+    },
+    {
+      "id": "individual",
+      "startMs": 123629,
+      "endMs": 158968,
+      "text": "Léa's own schedule brings together her five shifts on three roles. Her contacts are listed once at the top of the page, with the person in charge of each role. Each day's table gives the time, the role and the teammates on the same shift. You also find the place, the instructions and the contact on site, if they've been filled in. Here, her schedule fits on a single page. Her last shift is in the dressing room, at the bottom of the table. Give Léa her own schedule. And if two people have the same name, check the shifts before you hand out the documents."
+    },
+    {
+      "id": "attendance",
+      "startMs": 165438,
+      "endMs": 191776,
+      "text": "The attendance sheet is for checking people in on paper. Everyone has their box, and there are extra lines for people you didn't expect. Here's an arrival already recorded in the application, shown on the sheet. But ticking a box with a pen doesn't update the site. If you use paper on site, you'll have to copy what matters into the application afterwards. Being on the schedule and having arrived are two different things."
+    },
+    {
+      "id": "contacts",
+      "startMs": 198207,
+      "endMs": 224746,
+      "text": "The list with phone numbers is for the organisation only. It lets you find a person, their email, their phone number and their shifts. In our example, the number given at sign-up isn't the one in the member's record: let's see which one the document uses. This list has personal contact details. It doesn't go on the stand's public board, and you don't hand it out to everyone. Keep it for those who really need to contact the team."
+    },
+    {
+      "id": "answers",
+      "startMs": 228312,
+      "endMs": 261513,
+      "text": "To prepare T-shirts and meals, open “Questions to volunteers”, then the “Summary of answers”. Everyone counts once, even with several shifts. Let's read the sizes and the diets. Confirmed people and those waiting are kept apart; cancelled sign-ups don't count. You can download this summary as a CSV to work with the figures, or open its printable version. Let's look at the real document: the answers are grouped, without giving out the whole team's contact details."
+    },
+    {
+      "id": "print",
+      "startMs": 263784,
+      "endMs": 294509,
+      "text": "Before you print the whole set, check the real pages. Your browser lets you print or save as a PDF. Here, we're looking at a preview of the real A4 file, not at the print window. This is Léa's schedule: we check the contacts, the margins, then the table of shifts further down. The last shift is at the bottom of the table. All five are on the same page. Always check the final document: it's the one your team will use on site."
+    },
+    {
+      "id": "result",
+      "startMs": 298061,
+      "endMs": 327022,
+      "text": "We now have one sheet for the welcome desk, another for a role, a personal schedule and a list of contacts for the organisation only. A saved file doesn't update itself. If the schedule changes, make a new version and replace the old copies. As for contact details and personal answers, only keep what's still useful. The right document for the right person: that's often the simplest way to a calm event day."
+    }
+  ]
+}

@@ -8,6 +8,8 @@ summary: Read an event's schedule, understand what the colours of the shifts mea
 >
 > Zoé, regular volunteer
 
+<!-- video: VOLUNTEER_CHOOSE_SHIFTS -->
+
 The page shows a **schedule for each day**. Each row is a role (welcome desk, photos, bar…) and each coloured bar is a shift you can take. Each kind of role has its own default colour, the same from one event to the next (blue for the welcome desk, red for first aid, amber for the bar…). The organisers can change it, and the name of the role is always written next to the colour.
 
 ![Public schedule of an event over several days, with the roles as rows, the shifts as coloured bars, and links to the event's own pages (access and parking, questions and answers)](/doc-img/public-timeline.png)
@@ -88,6 +90,8 @@ Otherwise the page shows no names, only the free places. That's the case if you'
 In the **List** view, a line below each shift says who is signed up for it, for example “On this shift: Aline M., Luc D. and 2 other volunteers.”, or “With you: …” on one of your own shifts, or the number of volunteers without a name shown. In the **Timeline** view, the bars don't change: below each day's schedule, a line shows who is signed up for the last shift you tapped, hovered over or reached with the keyboard (“Tap, hover over or move to a shift with the keyboard to see who is signed up. The List view shows all the names.”). With the keyboard, each day of the timeline is a single Tab stop: the left and right arrows move between shifts of the same role, up and down go to the next role, including a shift that is full, already yours or reserved, which says why you can't choose it.
 
 ![Sign-up page with the “See who is signed up” switch turned on, next to “Timeline” and “List”, its explanation, the day's timeline, then the line of the shift being hovered over: its times and role, its state (places left or full), then the first names and initials of the volunteers who agreed to be shown and the number of others](/doc-img/public-roster-switch.png)
+
+Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 ## An event that lasts a whole season
 

@@ -1,0 +1,65 @@
+{
+  "revision": 5,
+  "title": "Places, waiting lists and offering a place",
+  "description": "Follow a full shift, free a place and understand how the waiting list moves forward in order.",
+  "feature": "Waiting list and places offered",
+  "viewer": {
+    "summary": "In this video, you turn on the waiting list and follow what happens when a place is freed and offered automatically.",
+    "steps": [
+      "Turn on the waiting list for the shift.",
+      "Let volunteers join it once the shift is full: they see their position.",
+      "When someone confirmed cancels, the first person waiting is offered the place automatically.",
+      "Follow the answer: they have twenty-four hours to accept or refuse from their personal link.",
+      "If they don't answer in time, check that the place is offered to the next person."
+    ],
+    "remember": [
+      "Opening the link doesn't book the place: it takes the “Take the place” button on the offer's page.",
+      "An offer that runs out goes to the next person automatically, without blocking the place.",
+      "Always check the places, the order and the time limits before you promise a place some other way."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1253,
+      "endMs": 15793,
+      "text": "A limit on places keeps you from having too many people, but a full shift shouldn't make you lose those who are still available. The waiting list keeps their interest, in a clear order, and offers them a place automatically when one is freed."
+    },
+    {
+      "id": "setup",
+      "startMs": 18111,
+      "endMs": 31452,
+      "text": "You turn on the waiting list for the shift. As long as there are places, sign-ups are confirmed as usual. Once the shift is full, the next volunteer joins the waiting list and sees their position, instead of a false confirmation."
+    },
+    {
+      "id": "admin",
+      "startMs": 31906,
+      "endMs": 44246,
+      "text": "In Sign-ups, the status shows who is confirmed and who is waiting for a place. The order depends on when they signed up. So you can answer a question without moving lines by hand or losing the history."
+    },
+    {
+      "id": "release",
+      "startMs": 46495,
+      "endMs": 68514,
+      "text": "When someone confirmed cancels, the place isn't given away silently. The first person waiting gets an offer. Let's open the email Camille received. The “Confirm that I'm coming” button opens this exact offer. She has twenty-four hours at most to answer, and never past the start of the shift. A place freed less than an hour before the start is no longer offered."
+    },
+    {
+      "id": "volunteer",
+      "startMs": 68980,
+      "endMs": 89371,
+      "text": "On her page, she sees the offer, when it runs out, and “Take the place” or “Turn down the place”. The “Take the place” link opens a page that shows the offer, without accepting it. Only the “Take the place” button on that page confirms the shift. “Turn down the place” records a clear answer, so the next person can be contacted."
+    },
+    {
+      "id": "expiry",
+      "startMs": 89826,
+      "endMs": 100811,
+      "text": "If the offer runs out without an answer, it doesn't block the place for ever: it goes to the next person. In the organisers' area, you can follow the current offer and the position of everyone still waiting."
+    },
+    {
+      "id": "result",
+      "startMs": 101264,
+      "endMs": 113248,
+      "text": "The waiting list is useful for popular shifts, but it has to stay clear. Check the places, the order, the current offer and the time limits before you promise someone a place some other way."
+    }
+  ]
+}

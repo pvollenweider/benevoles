@@ -4,6 +4,8 @@ summary: Name, address, logo, public title, “volunteer” or “member”, typ
 
 # Customise your organisation
 
+<!-- video: ORG_PUBLIC_IDENTITY -->
+
 These settings are on the **Settings** page, for owners only.
 
 ## Name and address of the organisation
@@ -52,7 +54,7 @@ Your organisation's public page follows this choice too: with **Activity**, its 
 
 ## Who is signed up, default setting
 
-**Who is signed up** section. The **By default, show volunteers who is signed up** box, ticked by default, gives the starting value of the setting with the same name in events created from then on, from a blank page or from a template (see the setting in [Create an event](create-an-event.md#blank-page)). Below the box, a sentence sums it up and the **Learn more** link opens this page. Tick or untick it, then **Save**. Existing events don't change: each keeps its own value, which you can edit in its settings. A copy made with **Duplicate** takes the original event's value when its settings are copied, and this default otherwise (see [Duplicate an event](duplicate-an-event.md)). In all cases, a name only appears if the volunteer agrees.
+**Who is signed up** section. The **By default, show volunteers who is signed up** box, ticked by default, gives the starting value of the setting with the same name in events created from then on, from a blank page or from a template (see the setting in [Create an event](create-an-event.md#blank-page)). Below the box, a sentence sums it up and the **Learn more** link opens this page. Tick or untick it, then **Save**. Existing events don't change: each keeps its own value, which you can edit in its settings. A copy made with **Duplicate** takes the original event's value when its settings are copied, and this default otherwise (see [Duplicate an event](duplicate-an-event.md)). In all cases, a name only appears if the volunteer agrees. Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 ## Value of volunteer work
 

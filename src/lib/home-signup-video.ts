@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { docVideoDuration, docVideoPlayer } from "@/lib/doc-video-references"
+import { localHref } from "@/lib/site-texts"
 import type { Video, VideoMediaUrls } from "@/lib/video-catalog"
 import type { VideoFrame } from "@/lib/video-frame"
 
@@ -35,7 +36,7 @@ export function homeSignupVideo(catalog: Video[], mediaBaseUrl: string | undefin
   return {
     id: player.id,
     title: player.title,
-    href: `/videos/${player.id}`,
+    href: localHref(`/videos/${player.id}`),
     duration: docVideoDuration(video.durationMs),
     media: player.media,
     frame: player.frame,

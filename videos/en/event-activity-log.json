@@ -1,0 +1,79 @@
+{
+  "revision": 3,
+  "title": "Understand what's changed in your event",
+  "description": "Read the log, filter it, replay an item, and see what is a story of causes and effects and what is a generated starting point.",
+  "feature": "The event's log",
+  "viewer": {
+    "summary": "In this video, you find what's changed in an event thanks to its log: read a line, filter, go step by step through a shift's changes and follow a chain of actions.",
+    "steps": [
+      "From the event, open the “Log” and read a line: type of item, date, who did it and what was changed.",
+      "Filter by type of item, by who (volunteer, organiser or system) or by action.",
+      "Limit the period with a start and “Until”, then use “Load more” if the list goes on.",
+      "Open “Replay” to go step by step through what happened to a shift or a sign-up.",
+      "Switch to “Story” to see which action caused another.",
+      "For an old event with no history, save how things are now as a starting point."
+    ],
+    "remember": [
+      "Filters limit what you see without deleting anything: an empty list doesn't prove that nothing happened.",
+      "“Replay” lets you read the history; it doesn't bring it back.",
+      "A generated starting point is marked as such: it doesn't recover what was done before.",
+      "The log doesn't copy volunteers' contact details, but it does have names: be careful who you share it with."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1343,
+      "endMs": 28215,
+      "text": "A sign-up has disappeared, a time has changed: before you look for someone to blame, let's find out what happened. From our demo event, we open the “Log”. Its history covers this event's shifts, sign-ups and settings. We'll read a line, filter the list and follow a chain of actions. The people and the story are made up, but the screens are the application's own."
+    },
+    {
+      "id": "read",
+      "startMs": 30482,
+      "endMs": 58154,
+      "text": "In “Explore”, each line gives the type of item, the date and who did it. Something automatic appears under the system, not under an organiser's name. Let's read a sign-up, then a change to a shift. When values have changed, the lines below show what was saved. The log helps you understand a change; don't confuse the person who made it with the person who's signed up."
+    },
+    {
+      "id": "filters",
+      "startMs": 60420,
+      "endMs": 88354,
+      "text": "To find a cancellation, let's start with “Type of item”, then choose the sign-ups. Another filter tells volunteers, organisers and the system apart. It doesn't search for a first name. The “Action” filter also lets you focus on sign-ups, shifts or pages. We watch the list change, then go back to everything. Filters limit what you see; they don't delete anything from the history."
+    },
+    {
+      "id": "period",
+      "startMs": 90630,
+      "endMs": 115779,
+      "text": "Do you know when it changed? Fill in a start date and “Until” to limit the period. We choose a few days of our example, then widen the search again. An empty list may just come from the filters: it isn't proof that nothing ever happened. When there's more to read, “Load more” adds to the list. The number shown is what's been loaded, not always the event's whole history."
+    },
+    {
+      "id": "replay",
+      "startMs": 118046,
+      "endMs": 148367,
+      "text": "To understand what happened to one shift, let's open “Replay”. We choose an item with several lines, then go forward step by step. The buttons, like the slider, take you through the changes that were saved. Look at the number of places before and after the change. “Replay” doesn't put the event back the way it was: you're reading its history, not bringing it back. “Change item” then lets you follow a sign-up instead of a shift."
+    },
+    {
+      "id": "story",
+      "startMs": 150629,
+      "endMs": 176533,
+      "text": "“Story” answers another question: which action caused another? In our example, a cancellation frees a place, which triggers an offer to the waiting list. Let's open this chain and read the result. Two actions close together in time aren't automatically a chain. The story uses the causes that the application recorded; it doesn't make up an explanation just because of the order."
+    },
+    {
+      "id": "baseline",
+      "startMs": 179998,
+      "endMs": 207640,
+      "text": "An old event can have shifts and sign-ups without any history. “Generate the initial state” then adds a starting point for what's already there. Let's do it on our second example, then read the grey label: “Generated, not a real action”. This button doesn't recover old, forgotten changes. Doing it again shouldn't create duplicates. It lets you start from what we know, without pretending to know the whole past."
+    },
+    {
+      "id": "privacy",
+      "startMs": 211131,
+      "endMs": 234137,
+      "text": "The log isn't an address book. It doesn't copy the content of your custom pages or volunteers' contact details. It shows which fields changed, and the name of whoever did it if their account still exists. To reach someone, go back to the sign-ups or the members, with the right access. A screenshot of the history can still have names in it: only share it with people who need it."
+    },
+    {
+      "id": "result",
+      "startMs": 236403,
+      "endMs": 266063,
+      "text": "We've found an action, seen what happened to an item and read a chain, without changing the schedule. To act on it, go back to the sign-ups or the shifts concerned. The right habit is to check the type, the period and who did it before you decide. The log makes it easier when several people organise together. It helps you ask a precise question and fix the right problem, calmly, rather than starting the whole schedule again."
+    }
+  ]
+}

@@ -4,6 +4,8 @@ summary: For a sensitive role, each sign-up becomes a request that the organiser
 
 # Sign-ups that need approval
 
+<!-- video: SHIFT_APPROVAL -->
+
 For a sensitive role (driving, handling money, security, a qualification), the organisers can choose who does it: on a shift that **needs approval**, a sign-up becomes a **request**, which they accept or refuse. The request holds its place until they decide.
 
 ## For volunteers

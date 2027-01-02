@@ -1,0 +1,85 @@
+{
+  "revision": 8,
+  "title": "Build your list of members and keep it up to date",
+  "description": "Create records, find the right people and keep the information that helps you get organised.",
+  "feature": "List of members",
+  "viewer": {
+    "summary": "In this video, you build and look after your association's list of members: records, search, tags, availability and activity.",
+    "steps": [
+      "Click “New member”, and enter the first name, the last name and, if you have them, the email and the phone number.",
+      "With “Edit”, add tags separated by commas and, if you need one, a short practical note.",
+      "Say when the member is usually available: morning, afternoon, evening and any exception.",
+      "Find someone by name, email or phone number, then filter by tag or sort the list.",
+      "Deactivate a record to put it aside, and find it again with “Include inactive”.",
+      "Open “Activity” to see what someone has done, just the facts."
+    ],
+    "remember": [
+      "Adding a member doesn't sign them up for any event.",
+      "Without an email address, they can't get any message: plan another way to tell them.",
+      "Two people with the same name aren't always a duplicate: check their contact details.",
+      "When someone leaves before the end, it stays recorded but adds no certified hours: we don't know exactly how long they stayed."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 20724,
+      "text": "The list of members brings together the people your association wants to find easily. Here, dozens of records show what a real team looks like, with all sorts of contact details and categories. Adding a member doesn't sign them up for a party automatically. Their record and their sign-ups are two different things. Let's see how to keep this list useful and up to date."
+    },
+    {
+      "id": "create",
+      "startMs": 21179,
+      "endMs": 42112,
+      "text": "To add someone, click “New member”. Enter their first name and last name, then their email and phone number if you have them. We're adding Maya Berger with demo details. Take the time to check the address before you create the record: one typo can stop future messages from arriving. Once created, Maya appears in the list."
+    },
+    {
+      "id": "edit",
+      "startMs": 42566,
+      "endMs": 63976,
+      "text": "With “Edit”, you can correct the record and add information. Tags, separated by commas, help you find a group, like the welcome desk or people with a driving licence. The note can keep a practical detail. Keep it short, and avoid personal information you don't need. We save, then open the record again to check that the changes are there."
+    },
+    {
+      "id": "availability",
+      "startMs": 64430,
+      "endMs": 85384,
+      "text": "Availability gives a general idea: morning, afternoon, evening, and a short exception if needed. It can help when you offer another shift. It doesn't book a place or replace people's own choice. Here, Maya is available in the evening, except on Fridays. Once saved, it appears with her contact details in the list."
+    },
+    {
+      "id": "no-email",
+      "startMs": 85835,
+      "endMs": 103450,
+      "text": "Someone can have a record without an email address. We create René Aubert with just his phone number. So you can keep a contact and sign him up by hand. But we can't send him an email as long as there's no address. Agree with him on another way to hear about times and changes."
+    },
+    {
+      "id": "search",
+      "startMs": 103906,
+      "endMs": 124943,
+      "text": "The search helps you find someone by name, email or phone number. Accents shouldn't get in the way. Watch out for people with the same name too: here, two people called Stéphane Favre have different contact details. The same first and last name doesn't prove that it's a duplicate. Check the contact details and the sign-ups before you change a record."
+    },
+    {
+      "id": "filter",
+      "startMs": 125397,
+      "endMs": 159810,
+      "text": "With the tag filter, you can show only the people in one category, then go back to “All tags”. The headings also sort the list. Planned hours count confirmed shifts, past and future, without counting overlapping times twice. Certified hours count past shifts where the person was marked present, except when they left before the end. Those departures stay recorded, but don't certify any hours: we don't know how long they stayed. It isn't a stopwatch on real work. These figures help you get organised; they don't rank your volunteers."
+    },
+    {
+      "id": "deactivate",
+      "startMs": 160265,
+      "endMs": 182077,
+      "text": "To put a record aside, you can deactivate it. Here, Maya has no sign-ups: we confirm, and she leaves the usual list. With “Include inactive”, we find her again. In “Edit”, the “Active member” box brings her back. Once saved, she's among the members you normally see."
+    },
+    {
+      "id": "activity",
+      "startMs": 182531,
+      "endMs": 202389,
+      "text": "The “Activity” link opens what someone has done, just the facts. For Camille, the page already has plenty: you can go through what was recorded, the dates and the event concerned. It brings together sign-ups in particular, and the other things in her history. It doesn't give a score. A sign-up alone isn't proof that someone came."
+    },
+    {
+      "id": "result",
+      "startMs": 202842,
+      "endMs": 227285,
+      "text": "A well-kept list means the right contact details, a few useful categories and information that makes sense. Update records when people tell you about a change. Use availability to start a conversation, not to decide for them. And only keep the notes you need: the aim is to make organising easier, not to build a file on your volunteers."
+    }
+  ]
+}

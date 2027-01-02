@@ -1,0 +1,104 @@
+{
+  "revision": 6,
+  "title": "Write to the right people, with a message that speaks to them",
+  "description": "Choose who to write to, reuse a template, personalise the instructions and check a targeted message.",
+  "feature": "Targeted messages and templates",
+  "viewer": {
+    "summary": "In this video, you write to a particular group from your event, reuse a message template with variables, and check the preview before you really send it.",
+    "steps": [
+      "In Messages, choose who to write to: everyone signed up, a role, a shift, the waiting list, or people invited without a shift.",
+      "Check the number of recipients after each choice.",
+      "Start from “Add templates” to reuse a text from the library. For your own template, fill in the name, the category, the subject and the message.",
+      "In the message, choose the template, then click “Use this template”; “Restore the previous text” brings your version back.",
+      "Only use the variables offered, the ones that fit the people you chose.",
+      "Open the preview, read the first recipient's email, then confirm.",
+      "Look at the result, and at the history of your messages."
+    ],
+    "remember": [
+      "The number counts people you can reach by email: someone signed up several times gets a single message.",
+      "A shift variable only works when you write to a single shift.",
+      "Notifications only reach devices that have turned them on, and don't replace the email.",
+      "A message that was sent isn't proof that it was read."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 257,
+      "endMs": 24125,
+      "text": "Instructions for the whole team, a briefing for the refreshment stand, or an offer for people waiting for a place: the right message doesn't always go to everyone. From your event, open Messages. We'll choose who to write to, prepare a text that speaks to them, check the preview, then follow a real message. You don't have to write to each person separately."
+    },
+    {
+      "id": "audiences",
+      "startMs": 26386,
+      "endMs": 54155,
+      "text": "Start with the people. “All the volunteers signed up” means confirmed sign-ups. For a role, choose the refreshment stand, for example; for a shift, also pick the date and times. The waiting list covers people waiting for a place, including those who've been offered one. Finally, people invited without a confirmed shift lets you get back to those who haven't confirmed anything yet. Look at the number after each choice."
+    },
+    {
+      "id": "count",
+      "startMs": 56421,
+      "endMs": 79777,
+      "text": "This number counts the people who can get an email, not their sign-ups. A volunteer signed up for two shifts gets a single message. Without an email address, someone isn't part of it. A request to approve isn't confirmed yet. By checking this number and the group you chose, you avoid sending the refreshment stand's instructions to the whole party by mistake."
+    },
+    {
+      "id": "template-library",
+      "startMs": 82044,
+      "endMs": 96981,
+      "text": "To start from a ready-made text, open your organisation's message templates. Click “Add templates”. The library sorts its texts by category, with a preview of the email. The tutorial about templates goes into the details."
+    },
+    {
+      "id": "template-create",
+      "startMs": 99246,
+      "endMs": 139922,
+      "text": "To write your own text, close the library and click “New template”. Its name helps you find it again: volunteers don't see it. Let's take “Briefing before the shift”: a precise name helps the other organisers find the right text. For the category, let's choose “Practical information”. The subject says what the email is about. In the message, a greeting, the meeting point and the instructions are enough: volunteers don't need a novel. We write a short subject and a friendly message, with one clear instruction. We save. The template is now ready for another message, but creating it hasn't sent any email."
+    },
+    {
+      "id": "variables",
+      "startMs": 142189,
+      "endMs": 169749,
+      "text": "The words in curly brackets are replaced for each person. The first name variable gives their first name, and the event variable gives the event's name. The role variable needs a role or a shift to be chosen. The shift variable needs a single shift. You can't make up your own: if we put a place in curly brackets, the application says that it doesn't know this variable. Let's correct the text. Even a real variable can be refused if it makes no sense for the people you chose."
+    },
+    {
+      "id": "apply",
+      "startMs": 172014,
+      "endMs": 196336,
+      "text": "Back in the message, here's a first version written by hand. Choosing a template in the list doesn't replace it yet: you have to click “Use this template”. The subject and the text then change together. If that isn't what you wanted, “Restore the previous text” brings your version back. Let's use our briefing again, then choose a shift so that all its variables can be replaced."
+    },
+    {
+      "id": "context",
+      "startMs": 198608,
+      "endMs": 222608,
+      "text": "A template with the shift variable doesn't suit the whole team: everyone may have different times. If we choose that group, the error explains why the text isn't ready to go. Let's go back to a single shift. To write to everyone, you can also adapt the template with general instructions, and keep only the first name and the event. The idea is to personalise well, not to fill in curly brackets at random."
+    },
+    {
+      "id": "preview",
+      "startMs": 224868,
+      "endMs": 251308,
+      "text": "You can send it “Now”, or schedule it. For this briefing, we'll send it straight away. Let's open the preview. This is the email prepared for the first person: their first name, the event's name, the role and the right times are already in the text. Take the time to read it as if it were sent to you. It isn't a preview of everyone at once. If a sentence isn't clear, go back to the message, correct it, and open the preview again before you carry on."
+    },
+    {
+      "id": "push",
+      "startMs": 253574,
+      "endMs": 276190,
+      "text": "You can also ask for a notification on phones and computers. It only goes to devices that have turned notifications on; it doesn't replace the email, and it won't magically reach every phone. The subject becomes the title, and the first line that isn't empty becomes the short text. So the number of devices isn't the number of people. Put what matters first, and check what will be sent."
+    },
+    {
+      "id": "confirm",
+      "startMs": 278462,
+      "endMs": 300570,
+      "text": "The send button in the preview opens a second confirmation. Read again who it's for, and how many people, before you confirm. We cancel the first time: no message has gone out. Then we start again, and really send our briefing. These steps are there to prevent a click that's too quick, especially when you write to lots of people. Wait for the result rather than sending again straight away."
+    },
+    {
+      "id": "result",
+      "startMs": 302836,
+      "endMs": 346648,
+      "text": "The application shows the result. In the test mailbox, let's open the first email: it has the volunteer's first name, the instructions and the right shift. In the second email, the instructions are the same and the first name changes. The “My sign-ups” button opens all the volunteer's sign-ups with this organisation. The sentence below it reminds them to keep this link to themselves. Someone signed up several times gets a single copy of this message. “Scheduled messages” is separate from the messages already sent. The history then keeps the message and who it went to. A message that was sent isn't proof that it was read; for something urgent, also plan to tell people on site."
+    },
+    {
+      "id": "maintain",
+      "startMs": 348909,
+      "endMs": 378294,
+      "text": "Templates can change along with your organisation. Open “Edit”, adjust the name or the text, and save. Deleting asks for a confirmation: you can still cancel. A template isn't the history of a message already sent. For each new briefing, keep the same habits: choose the right people, check the personalised text, confirm, then look at the result. Simple instructions and a little thank you also help your team to feel welcome."
+    }
+  ]
+}

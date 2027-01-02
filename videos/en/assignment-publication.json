@@ -1,0 +1,96 @@
+{
+  "revision": 2,
+  "title": "Publish the assignments and follow the answers",
+  "description": "Publish the drafts, see each volunteer's email, then what you see when someone cancels a shift or corrects their availability.",
+  "feature": "Publishing draft assignments",
+  "viewer": {
+    "summary": "In this video, you publish an event's draft assignments, you see the email each volunteer gets, then what a volunteer can do next and what you see of it.",
+    "steps": [
+      "On the “Draft assignments” page, choose “Publish the assignments”, then confirm with “Publish”.",
+      "Read “Publication done”: how many assignments were published, and for how many people; “See the sign-ups” goes to the list, where each one's source is “Published assignment”.",
+      "About ten minutes later, everyone with an email address gets a single email with all their shifts and a “My sign-ups” button for the whole organisation.",
+      "From “My sign-ups”, “See the event” opens the details, where the volunteer can cancel a shift with a message for the organisation: a few minutes later, an email tells you, with “Find a replacement”.",
+      "With the link for their availability, people can correct it; in “Draft assignments”, the shift concerned appears as one to review, and “See the sign-up” goes to it."
+    ],
+    "remember": [
+      "Everything is published at once, or nothing if something's blocking it; places are taken as soon as you publish.",
+      "Volunteers can't move a published assignment themselves. They can cancel it until the shift starts, or until an earlier limit if the event has one. If shift swaps are turned on for the event (a beta feature), they can also offer to swap a shift in the same role or the same sector.",
+      "After you publish, people with a shift can correct their availability until the end of the event's last shift. Nobody is moved or removed: you get a summary by email, and decide what to do.",
+      "This is a beta feature: your organisation has to take part in the beta."
+    ]
+  },
+  "segments": [
+    {
+      "id": "pb-welcome",
+      "startMs": 8,
+      "endMs": 6739,
+      "text": "The assignments are ready as drafts. Let's see what publishing changes, for you and for volunteers."
+    },
+    {
+      "id": "pb-ready",
+      "startMs": 7195,
+      "endMs": 17551,
+      "text": "At the Val d'Orsel festival, twenty-nine draft assignments are waiting, for eleven people. On the schedule, they're still drafts: no volunteer can see them."
+    },
+    {
+      "id": "pb-publish",
+      "startMs": 19815,
+      "endMs": 31515,
+      "text": "Let's click “Publish the assignments”. The confirmation reminds us: the places are taken now, and each person gets a single email with their shifts. We confirm with “Publish”."
+    },
+    {
+      "id": "pb-done",
+      "startMs": 31970,
+      "endMs": 42483,
+      "text": "“Publication done”: twenty-nine assignments published for eleven people, and no drafts left. On the schedule, each one is now “Confirmed”."
+    },
+    {
+      "id": "pb-registrations",
+      "startMs": 44748,
+      "endMs": 53487,
+      "text": "Let's open “See the sign-ups”. The list has twenty-nine active sign-ups, each with the source “Published assignment”."
+    },
+    {
+      "id": "pb-email",
+      "startMs": 55753,
+      "endMs": 72950,
+      "text": "The emails go out about ten minutes after you publish: just one per person, with all their shifts. Here's Emma's, with her two evenings at the lime tree bar. Below the “My sign-ups” button, the text says that the link covers the whole organisation. This link is personal."
+    },
+    {
+      "id": "pb-volunteer",
+      "startMs": 75228,
+      "endMs": 96115,
+      "text": "Noah got the same email, with two shifts. The “My sign-ups” button opens a page with every upcoming shift with the organisation. “See the event” shows all the details. There's no button here to change to another shift: Noah can cancel one, or “Write to the organisation”."
+    },
+    {
+      "id": "pb-cancel",
+      "startMs": 96570,
+      "endMs": 109161,
+      "text": "Sunday's parking shift no longer works for Noah: a tap on “Cancel”. There's room for a message to the organisation. Noah writes one, then confirms with “Yes, cancel it”. Saturday's shift is still there."
+    },
+    {
+      "id": "pb-withdrawal",
+      "startMs": 111426,
+      "endMs": 124391,
+      "text": "On your side, a few minutes later, an email tells you who's cancelled, which shift, their message, and the place that's now missing. “Find a replacement” goes to the members who are free at that time."
+    },
+    {
+      "id": "pb-correct",
+      "startMs": 126657,
+      "endMs": 141926,
+      "text": "Emma is no longer free on Friday evening. Here's what she sees with the link she got for her availability. The page says so: she can correct it, and it doesn't change or cancel her shifts. For Friday, she chooses “Not available”."
+    },
+    {
+      "id": "pb-saved",
+      "startMs": 142381,
+      "endMs": 150044,
+      "text": "Then she saves her availability. The page confirms it: the organisation is told, and her shifts stay the same."
+    },
+    {
+      "id": "pb-review",
+      "startMs": 152314,
+      "endMs": 167583,
+      "text": "In “Draft assignments”, you see one shift to review after a change of availability: Emma, Friday, at the lime tree bar. Nobody was moved or removed. In her box, “See the sign-up” goes to it."
+    }
+  ]
+}

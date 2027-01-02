@@ -1,0 +1,79 @@
+{
+  "revision": 4,
+  "title": "Choose one or more shifts",
+  "description": "Put your schedule together, and understand the places left and the limits before you carry on with your sign-up.",
+  "feature": "Choosing shifts on the sign-up page",
+  "viewer": {
+    "summary": "In this video, you put your schedule together by choosing one or more shifts before you carry on with your sign-up.",
+    "steps": [
+      "Click a shift that's free to select it: it's added to your summary.",
+      "Add more shifts, even on two different days, and remove one by clicking it again or with the cross in the summary.",
+      "Check the places shown on each bar: a full shift without a waiting list can't be chosen any more.",
+      "Join the waiting list of a full shift if there is one: your choice shows as “Waiting”.",
+      "Look out for shifts marked “Needs approval” or reserved for some members: they follow different rules.",
+      "If two shifts overlap, drop the one that suits you least.",
+      "Read your summary again before you click “Continue” to go to the form."
+    ],
+    "remember": [
+      "No place is saved for you until you've completed the form and confirmed.",
+      "If a role has a limit of shifts per person, you can't choose more than that.",
+      "Really want a shift that seems unavailable? Ask the association rather than sharing a personal link."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 631,
+      "endMs": 14730,
+      "text": "Choosing your shifts is about finding something that works for you before you give your details. Try different combinations, drop one, read the rules: nothing is saved. Your sign-up only goes off once you've filled in the form and confirmed."
+    },
+    {
+      "id": "select",
+      "startMs": 16889,
+      "endMs": 35019,
+      "text": "Click a shift that's free to select it. It changes its look and joins the summary on the right. You can add more, even on two different days. Changed your mind? Click its bar again or use the cross in the summary. No place has been taken yet."
+    },
+    {
+      "id": "capacity",
+      "startMs": 35473,
+      "endMs": 53344,
+      "text": "Each bar shows how many people have signed up out of all the places. Two out of three means there's one place left. A full shift without a waiting list can't be chosen any more. If it really matters to you, ask the association rather than standing in for someone or sharing an invitation."
+    },
+    {
+      "id": "waitlist",
+      "startMs": 53800,
+      "endMs": 71354,
+      "text": "When the organiser has turned on a waiting list, you can still click a full shift. Your choice shows as “Waiting”, and the summary keeps it apart from the places you can confirm. Click again to remove it. You only get a position, and maybe an offer, once you've sent the form."
+    },
+    {
+      "id": "approval-reserved",
+      "startMs": 72597,
+      "endMs": 92022,
+      "text": "Some shifts have a rule of their own. Shuttle driver says “Needs approval”: you can ask for it, then the organiser decides. Security is reserved for some members, and stays locked without their personal invitation. So neither of them means full, and what happens next isn't the same."
+    },
+    {
+      "id": "conflict",
+      "startMs": 94189,
+      "endMs": 110914,
+      "text": "As soon as you choose a shift, any others that overlap it become unavailable. Here, the Welcome desk from 15:00 to 18:00 rules out the Shuttle from 14:00 to 18:00. Drop the first one if you'd rather have the second. We check this again when you confirm."
+    },
+    {
+      "id": "known",
+      "startMs": 111366,
+      "endMs": 128028,
+      "text": "From her personal link, Camille automatically finds the shifts she already has. They're in her summary and won't be added twice. She can add another one, but cancelling a shift she already has asks for a separate confirmation, so a stray click won't do it."
+    },
+    {
+      "id": "limit",
+      "startMs": 128481,
+      "endMs": 143934,
+      "text": "The Refreshment stand is limited to two shifts per person. Camille already has two: she can still see the others, but they mention the limit and can't be added. She'd have to cancel one first, or ask the organiser to change her schedule."
+    },
+    {
+      "id": "result",
+      "startMs": 144388,
+      "endMs": 163859,
+      "text": "Before you carry on, read your summary again: days, times, roles, what's waiting and what needs approval. You can still change everything, and nothing's been sent. Once you're happy with your picks, the “Continue” button opens the form. Nothing's confirmed until you've finished the last step."
+    }
+  ]
+}

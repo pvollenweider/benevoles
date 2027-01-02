@@ -5,6 +5,8 @@ meta_title: Follow the sign-ups of an event
 
 # Follow sign-ups
 
+<!-- video: REGISTRATIONS_MANAGEMENT -->
+
 **Events**, then the event, then the **Sign-ups** tab
 
 A table of the sign-ups, in four columns:
@@ -93,7 +95,7 @@ The protection only covers this event's shifts: those of other events aren't kno
 
 ## Add someone by hand
 
-**+ Add by hand** opens the **Add a sign-up by hand** form.
+**+ Add by hand** opens the **Add a sign-up by hand** form. Video: [putting a member on several shifts](/en/videos/REGISTRATIONS_PLACE_MEMBER).
 
 - **Existing member**: search by name or email for someone already in the list of members, yourself included, then **Choose**. Their details are taken as they are, with nothing to retype, even without an email, and the sign-up is attached to their record. **Choose someone else** goes back to the search.
 - For a new person: first and last name (required), email, phone. If the email belongs to someone already signed up to the event, their availability is shown below the field.

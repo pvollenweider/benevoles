@@ -1,0 +1,80 @@
+{
+  "revision": 5,
+  "title": "Programme, information pages and QR code",
+  "description": "Add a programme, practical pages and ready-to-share QR codes to the sign-up page.",
+  "feature": "Information pages and QR code",
+  "viewer": {
+    "summary": "In this video, you complete your sign-up page with a programme, information pages and a QR code to hand out.",
+    "steps": [
+      "Add each show to the programme with its name, date and times, and correct it with “Edit” if you need to.",
+      "Create pages for directions, frequent questions or the rules, in Markdown.",
+      "Change the order of the pages with “Move up” and “Move down”: it's saved straight away.",
+      "In “Edit”, link the page to the roles concerned; confirmed volunteers find it in “My sign-ups”.",
+      "Check that the programme and the pages look right on the sign-up page.",
+      "Download the QR code as a PNG or an SVG, or print the ready-made sheet.",
+      "Scan the code with a real phone before you hand it out."
+    ],
+    "remember": [
+      "The QR code goes straight to the event's sign-up page.",
+      "Information pages keep the sign-up form short.",
+      "Always read your public pages again before you share the code.",
+      "A page linked to a role stays public: anyone can read its title and its content."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1253,
+      "endMs": 12949,
+      "text": "A good sign-up page shows more than shifts. The programme, practical information and a QR code that's easy to put up give volunteers what they need to know, without making the form longer."
+    },
+    {
+      "id": "program",
+      "startMs": 13402,
+      "endMs": 31791,
+      "text": "In the event's settings, let's add a show to the programme. We enter a village concert, on 14 November 2026, from 11:00 to 12:30, then click “Add”. Its times are a landmark in the schedule: they don't take up any volunteers or create a shift."
+    },
+    {
+      "id": "program-edit",
+      "startMs": 32246,
+      "endMs": 48653,
+      "text": "You can correct the programme without starting again. Let's open the concert with “Edit”, move its end to 13:00 and confirm. It keeps its name and its date. If you added something by mistake, you can delete it on its own, without touching the volunteers' shifts."
+    },
+    {
+      "id": "pages",
+      "startMs": 49108,
+      "endMs": 70676,
+      "text": "Let's create a “What to bring” page, to go with the directions and the frequent questions. The title becomes its address. In the content, a hash sign makes a heading, dashes make a list, and two asterisks make bold. We type a short list, then save. This page is there to give practical information, not to ask people to sign up again."
+    },
+    {
+      "id": "page-order",
+      "startMs": 71130,
+      "endMs": 90515,
+      "text": "The “Move up” and “Move down” arrows change the order of the pages and save it straight away. Let's move “What to bring” up. Then we open “Edit” to add a water bottle to the list, and save. If you delete a page, a confirmation still lets you cancel: let's look at it without losing our content."
+    },
+    {
+      "id": "post-pages",
+      "startMs": 90968,
+      "endMs": 125429,
+      "text": "Now let's link this page to the Welcome desk role. In “Edit”, under “For the volunteers of these roles”, we tick Welcome desk, then save. The warning reminds us that this page stays public: don't write any access code there. Here's Aline's real “My sign-ups” page; she has a confirmed place on the welcome desk. Under “To read before your shift”, she finds the link to “What to bring”. Let's open it: the instructions are the same. With no role ticked, the page can still be opened from the sign-up page, just without this reminder."
+    },
+    {
+      "id": "public",
+      "startMs": 125885,
+      "endMs": 145699,
+      "text": "Now let's open the sign-up page. The concert is there as a landmark in the schedule. The information links follow the order we chose. Let's open “What to bring”: the title, the bold text and the list look right, and the water bottle is there. Volunteers can get ready without hunting for an old email."
+    },
+    {
+      "id": "qr",
+      "startMs": 146153,
+      "endMs": 163669,
+      "text": "The QR code goes to this event's sign-up page. Download the PNG to put it in a document, or the SVG for a sharp print. “Print” prepares a sheet to put up on a stand. Check the event's name and the address before you hand it out."
+    },
+    {
+      "id": "result",
+      "startMs": 164123,
+      "endMs": 183527,
+      "text": "You now have a corrected programme, clear practical pages and two QR code files. Before you share it, scan the code with a real phone: that check is up to you, on your own device. Make sure that the right page opens, and that sign-ups are open when they should be. A QR code makes it easier to get there; it doesn't change the sign-up rules."
+    }
+  ]
+}

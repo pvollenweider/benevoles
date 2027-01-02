@@ -1,0 +1,59 @@
+{
+  "revision": 5,
+  "title": "Find anything with the global search",
+  "description": "Search for a person, a sign-up, an event or a shift across the whole organisation.",
+  "feature": "Global search",
+  "viewer": {
+    "summary": "In this video, you use the global search to quickly find a person, an event or a role.",
+    "steps": [
+      "Open the search with the magnifying glass or Ctrl+K (Cmd+K on a Mac).",
+      "Type a name to find a member's record and their sign-ups.",
+      "Type a role's name to find all its shifts.",
+      "Add a second word if there are more than twenty results.",
+      "Click a result to open the right record or list."
+    ],
+    "remember": [
+      "Accents and capitals don't matter.",
+      "Searching never changes or sends anything.",
+      "To work on a whole group, use the lists and their filters instead."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 12829,
+      "text": "When an association has several events and lots of volunteers, opening each schedule soon takes time. The global search finds a person, their sign-up, an event or a role from any screen in the organisers' area."
+    },
+    {
+      "id": "open",
+      "startMs": 13283,
+      "endMs": 25717,
+      "text": "Open the magnifying glass in the top bar. You can also press Ctrl+K, or Cmd+K on a Mac: the field opens, ready to type in. Escape closes it without searching and takes you back to the button."
+    },
+    {
+      "id": "person",
+      "startMs": 27879,
+      "endMs": 44581,
+      "text": "Let's look for Léa Morel. The results keep her member record and her sign-ups apart. Let's open her record first, then a sign-up: the event's list is already filtered on Léa. The “Waiting list” tag shows a request for a place, not a confirmed sign-up. The search itself doesn't change anything."
+    },
+    {
+      "id": "shift",
+      "startMs": 45035,
+      "endMs": 60406,
+      "text": "With “Refreshment”, you find shifts from several events. Each result gives the event, the date and the times. Let's add the word “village” to keep only the one we want, then open the result: the list of sign-ups is filtered on this shift."
+    },
+    {
+      "id": "limits",
+      "startMs": 60860,
+      "endMs": 76601,
+      "text": "The search shows twenty results at most in each category. Here, lots of members are called Morel: the message says there are more. Add a first name to narrow it down. Accents and capitals don't matter: typing “zoe” finds Zoé too."
+    },
+    {
+      "id": "result",
+      "startMs": 77054,
+      "endMs": 89336,
+      "text": "You get to the right record or list, and no message is sent. Use the search when you know what you're after. To look at everyone or work on several people at once, go back to the lists of members and sign-ups, with their filters."
+    }
+  ]
+}

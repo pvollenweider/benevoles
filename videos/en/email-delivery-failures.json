@@ -1,0 +1,72 @@
+{
+  "revision": 4,
+  "title": "Understand an email that's waiting or has failed",
+  "description": "Read the delivery statuses, deal with a failure, and know when to send the same email again or write a new one.",
+  "feature": "Following email delivery",
+  "viewer": {
+    "summary": "In this video, you read an email's delivery status, deal with a failure, and see when to send the same email again or write a new one.",
+    "steps": [
+      "In Settings, then “Emails”, read the type of email, the recipient, the date and the delivery status on each line.",
+      "Tell apart “Waiting to be sent”, “Another try planned”, “Sent” and “Permanently failed”, and read the details.",
+      "Once the cause is fixed, click “Send again” to put the same email back in the queue.",
+      "If the address was wrong, correct the member's record, then prepare a new message.",
+      "In “Messages sent”, use “Send the failed email again” to reach only the people whose email failed."
+    ],
+    "remember": [
+      "“Sent” means that the mail server accepted the email, not that it was read.",
+      "“Send again” uses the old address: it doesn't follow a corrected record.",
+      "Organisers can follow emails, but only owners can change the email settings.",
+      "You only see the last few days: sent emails are deleted every night, and failures are kept for thirty days."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 2278,
+      "endMs": 43933,
+      "text": "You've sent a message, but someone can't find it. Before you send it to the whole team again, look at what happened. In Settings, then “Emails”, the latest lines show the type of email, the recipient, the date and the delivery status. We start in the owner's account, which can also change the settings. Now let's sign in as Marc, our demo organiser. He can follow emails and deal with a failure, but the settings are for the owner only. The page says so. We'll carry on with this organiser's account, with made-up people and emails."
+    },
+    {
+      "id": "states",
+      "startMs": 46217,
+      "endMs": 85813,
+      "text": "“Waiting to be sent” means that the email is in the queue: nothing has been tried for Jules yet. For Sarah, “Another try planned” means a temporary failure: look at when, and how many tries so far. Nicolas is marked “Sent”: handed to the server, not read by the volunteer. Emma has reached six tries, after a temporary problem that wouldn't go away. Léa was refused for good: the application stops at the first try, without waiting for six. In this training, the time between tries was shortened, but the exchanges with the mail server really took place. Let's read the details before we choose what to do."
+    },
+    {
+      "id": "reason",
+      "startMs": 88077,
+      "endMs": 116155,
+      "text": "For Léa, the cause is given in plain words: refused for good by the mail server, mailbox not found, address to check. For Sarah, the problem is temporary and another try is planned. The raw technical details aren't shown. This page doesn't always know about emails that bounce later, after the server has accepted them. “Sent” doesn't prove that the email reached the inbox, or that it was read. If it's urgent, contact the person directly too."
+    },
+    {
+      "id": "retry",
+      "startMs": 118440,
+      "endMs": 145224,
+      "text": "For Emma, our test server no longer refuses. On “Permanently failed”, “Send again” puts the same email back in the queue. It isn't a new message to everyone. Let's wait for the result and reload the page. The line changes to “Sent”, with a time. Then let's open the email that really arrived in the local mailbox. If the problem weren't fixed, clicking again wouldn't make it go away."
+    },
+    {
+      "id": "address",
+      "startMs": 147557,
+      "endMs": 213141,
+      "text": "A wrong address needs something else. Let's open the members, then Léa's record. We correct her email and save. Back to the list: the failed email still has its old address. “Send again” doesn't rebuild that message from the corrected record. To write to the new address, let's prepare a new message. In our training event, Léa and Emma are signed up, so it will go to both of them. We choose a clear subject, then write our instructions. The first name variable personalises the text for each of them. Let's take the time to check the preview, the two recipients and the confirmation. This creates a new message; it doesn't repair the old one. Now let's open the one Léa really received: the corrected address is there as the recipient. The “My sign-ups” button opens her sign-ups with the organisation. The sentence next to it reminds her to keep the link private. Correcting a record and sending an old email again are two different things."
+    },
+    {
+      "id": "campaign",
+      "startMs": 215411,
+      "endMs": 261248,
+      "text": "Let's prepare another message for these two people. Our demo server refuses Emma for good, but accepts Léa. One try is enough for a failure like this. Let's open “Messages sent”, below the form. The history keeps the subject, who it was for, who wrote it and the result: one sent, one failed. “See the text sent” lets you read the original instructions and their variable again. The server no longer refuses. Let's click “Send the failed email again”: only Emma goes back in the queue, not Léa. The button changes to “Waiting to be sent again”. Asking once more doesn't send anything else. Finally, let's reload to see both emails delivered to the server. Automatic reminders and confirmations aren't part of this list."
+    },
+    {
+      "id": "retention",
+      "startMs": 263577,
+      "endMs": 291042,
+      "text": "This list is kept short on purpose: sent emails are deleted every night, and failures stay for thirty days. The page shows the latest two hundred lines. The history of targeted messages is different, and stays for twelve months. So don't count on the list of emails as a permanent archive. To understand a problem, look at it in time, without keeping personal data for no reason."
+    },
+    {
+      "id": "result",
+      "startMs": 293340,
+      "endMs": 320541,
+      "text": "The right habit is to read the status and the details, check the cause, then choose what to do. Trying the same email again after a breakdown, or preparing a new one when the address has changed: those aren't the same thing. Our test mailbox confirms that these examples arrived, but not that someone read them. With clear instructions, and a personal word if you need to, you help your team find what they need without flooding them with messages."
+    }
+  ]
+}

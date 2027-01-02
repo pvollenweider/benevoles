@@ -5,6 +5,8 @@ meta_title: Duplicate member records and merging
 
 # Duplicate records and merging
 
+<!-- video: MEMBERS_DUPLICATES_MERGE -->
+
 ## Possible duplicates
 
 The **Possible duplicates (N)** link, in the header of the **Members** page, only appears if there's at least one pair to look at. Each pair shows the two records and the reasons, in words, why they look alike: same first and last name (ignoring capitals, accents, spaces, hyphens and apostrophes), same phone number (once the usual Swiss and French formats are made the same), email addresses very close to each other (a probable typing mistake on the same domain, or a misspelt domain; two addresses that only differ by their digits, such as `benevole1` and `benevole2`, don't count, and a short address can only differ by one letter), one of the two records has an address to check that's close to the other, or same date of birth. An identical name alone is always presented as uncertain (two people can have the same name); a shared number or address alone is never presented as probably the same person (a family or a common switchboard explains a shared number just as well). **Nothing is merged or changed from this page**: these are only suggestions.

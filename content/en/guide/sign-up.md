@@ -9,6 +9,8 @@ meta_title: Sign up for a volunteer shift
 >
 > Léa, occasional volunteer
 
+<!-- video: VOLUNTEER_FORM_RECAP -->
+
 Once you've chosen your shifts, click **Continue**.
 
 If the organisers wrote to you about one shift in particular, the **I'll take this shift** link in their email opens the page with that shift at the top. Click **I'll take this shift** to choose it (or **Join the waiting list** if it's full), then carry on as usual. If someone took the place in the meantime, the page says so and you see the other shifts that are still open.
@@ -55,7 +57,7 @@ You can change your mind whenever you like on your [My sign-ups](my-sign-ups.md#
 
 **Under 18**, there's no choice to make: if the form asks for your date of birth, a sentence replaces the field. When the organisers know that date, your name is never shown to others.
 
-To see who is signed up, go to [See who is signed up](choose-your-shifts.md#see-who-is-signed-up).
+To see who is signed up, go to [See who is signed up](choose-your-shifts.md#see-who-is-signed-up). Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
 ## Practical details of a shift
 

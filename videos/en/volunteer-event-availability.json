@@ -1,0 +1,78 @@
+{
+  "revision": 1,
+  "title": "Say when you're available, date by date",
+  "description": "Answer the organisation with the link you got by email: for each date of the event, the times you're free or “Not available”.",
+  "feature": "Dated availability for an event",
+  "viewer": {
+    "summary": "In this video, you tell an organisation when you're available for an event: with the link you got by email, you give the times you're free date by date, then save.",
+    "steps": [
+      "In the organisation's email, press “Give my availability”: the “My availability for” page opens, with the name of the event. No account needed.",
+      "For each date, choose “Available at certain times” and give the start and the end, or choose “Not available”.",
+      "For a second moment on the same day, press “Add another time slot”. An evening can end the next morning, like 20:00 to 03:00.",
+      "“Use the times from” copies your answer for the previous date.",
+      "Press “Save my availability” and read the confirmation."
+    ],
+    "remember": [
+      "Your personal link lets you see and change your availability. Only the organisation sees your answers.",
+      "You can change your answers with the same link until the deadline at the top of the page. After that, write to the organisation.",
+      "Can't come at all? The “Not available during the whole event” button ticks “Not available” for every date. You then have to save.",
+      "This is about one event only. Your usual availability, on your “My sign-ups” page, is something else."
+    ]
+  },
+  "segments": [
+    {
+      "id": "va-welcome",
+      "startMs": 5,
+      "endMs": 7908,
+      "text": "Has an association asked when you're free for its next event? You answer for that event, date by date, with the link you got by email."
+    },
+    {
+      "id": "va-email",
+      "startMs": 8364,
+      "endMs": 17220,
+      "text": "Morgane got this email from the association. It gives the deadline for her answer. She presses “Give my availability”."
+    },
+    {
+      "id": "va-page",
+      "startMs": 17674,
+      "endMs": 32029,
+      "text": "The “My availability” page opens. No account needed, and only the organisation sees your answers. Just below is the deadline: until then, you can answer or change your answers. So far, Morgane hasn't answered."
+    },
+    {
+      "id": "va-hours",
+      "startMs": 34289,
+      "endMs": 41518,
+      "text": "For Friday, Morgane chooses “Available at certain times”. She gives the start, 09:00, and the end, 12:00."
+    },
+    {
+      "id": "va-night",
+      "startMs": 41973,
+      "endMs": 52454,
+      "text": "She's free in the evening too: “Add another time slot”, from 20:00 to 03:00. An evening can end the next morning, and the page says so below the end time."
+    },
+    {
+      "id": "va-copy",
+      "startMs": 52909,
+      "endMs": 58610,
+      "text": "On Saturday, “Use the times from Friday” copies both time slots at once."
+    },
+    {
+      "id": "va-unavailable",
+      "startMs": 59064,
+      "endMs": 67561,
+      "text": "On Sunday, she can't come: “Not available”. Can't come at all? There's the “Not available during the whole event” button."
+    },
+    {
+      "id": "va-save",
+      "startMs": 69824,
+      "endMs": 79173,
+      "text": "Finally, “Save my availability”. The page confirms it, and says until when this same link lets you change your answers."
+    },
+    {
+      "id": "va-change",
+      "startMs": 81436,
+      "endMs": 89107,
+      "text": "Change of plans? Open the same link again: Morgane's answers are there, and she can still change them until the deadline."
+    }
+  ]
+}

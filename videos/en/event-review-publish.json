@@ -1,0 +1,66 @@
+{
+  "revision": 5,
+  "title": "Check, preview and publish",
+  "description": "Check what's required, try the volunteer's whole path, then publish without sending any message.",
+  "feature": "Publishing an event",
+  "viewer": {
+    "summary": "In this video, you check your event, then publish it with confidence.",
+    "steps": [
+      "Look at the checking page: title, dates and schedule ticked, place and instructions optional.",
+      "Open the preview to see the real sign-up page as a volunteer, with no consequences.",
+      "Select a shift and go on to the form, to read the questions and the volunteer agreement.",
+      "Simulate the sign-up to see the confirmation and the automatic email with test values.",
+      "Go back to the checking page and click “Publish”.",
+      "Share the link, the QR code or an invitation to tell your volunteers: nothing is sent automatically."
+    ],
+    "remember": [
+      "The “Publish” button stays blocked until there's an active shift.",
+      "No email is sent automatically when you publish.",
+      "Remember to check the sign-ups and where people are needed regularly after you publish."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1302,
+      "endMs": 11258,
+      "text": "Before you publish, the checking page brings together what really matters. It saves you from opening an empty or confusing page, and reminds you that you can still change everything afterwards."
+    },
+    {
+      "id": "checks",
+      "startMs": 11715,
+      "endMs": 32517,
+      "text": "The lines marked as done cover the title, the dates and the schedule. If something required is missing, the “Publish” button is blocked, in particular when there's no active shift. Optional lines, like the place, the instructions or a sector leader, make things better but don't stop you from opening."
+    },
+    {
+      "id": "preview-start",
+      "startMs": 34692,
+      "endMs": 51582,
+      "text": "Previewing as a volunteer opens the real sign-up page, in a mode with no consequences. First check the header, the place, the instructions, the programme and the shifts, exactly as they'll look on a phone or a computer."
+    },
+    {
+      "id": "preview-form",
+      "startMs": 52042,
+      "endMs": 83383,
+      "text": "Let's select a shift and go on to the form. For this test, we'll use a made-up person: Alex Martin. We add his demo email address and his made-up phone number. We also choose a T-shirt size, as this question is required for our event. The form lets you read again what you're asking for, along with the volunteer agreement. Let's accept it, then the use of the data by the association to manage its volunteers. We're trying the whole path without creating a real sign-up."
+    },
+    {
+      "id": "preview-result",
+      "startMs": 83838,
+      "endMs": 98089,
+      "text": "The simulation button then shows the confirmation and the automatic email with test values. This is where you spot a vague message, a missing instruction or a misplaced variable, before a real volunteer gets them."
+    },
+    {
+      "id": "publish",
+      "startMs": 98543,
+      "endMs": 114513,
+      "text": "Let's go back and publish. Anyone with the link can now open the page, but no email is sent automatically to the members. To tell them, share the QR code, send invitations or use a targeted message."
+    },
+    {
+      "id": "result",
+      "startMs": 114968,
+      "endMs": 129928,
+      "text": "You now have a published event, with its public link, its QR code and its invitations. Publishing opens the door; it doesn't replace telling people, or checking the sign-ups and where people are needed regularly."
+    }
+  ]
+}

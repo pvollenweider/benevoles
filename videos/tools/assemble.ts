@@ -3,12 +3,14 @@
 
 import { execFile } from "node:child_process"
 import { createHash } from "node:crypto"
+import { existsSync } from "node:fs"
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { promisify } from "node:util"
-import { loadManifest, videoDir, type AudioMetadata, type Timeline } from "../lib/manifest"
+import { loadManifest, videoDir, videosRoot, type AudioMetadata, type Timeline } from "../lib/manifest"
 import { readableCaptions } from "../lib/captions"
+import { withSegmentTimes } from "../lib/english-times"
 import { inputAudio } from "../lib/input-audio"
 import { videoTargetCommit } from "../lib/product-build"
 import { frameLevels, MUSIC_LOOP, MUSIC_MIX, MUSIC_RULE, musicLevelIssues, musicLevelSummary, musicLoopCopies, musicWindows, NARRATION_LEVEL, parseEbur128Integrated, parseEbur128Momentary, segmentGainDb } from "../lib/music-levels"
@@ -291,6 +293,13 @@ async function main() {
   await writeFile(path.join(dir, "audio-levels.json"), `${JSON.stringify({ rule: MUSIC_RULE, loop: MUSIC_LOOP, mix: musicMix, narration: { ...narrationLevel, segmentGainsDb: segmentGains }, videoSha256, summary: musicLevelSummary(windows), issues: levelIssues, windows }, null, 2)}\n`)
 
   await writeFile(path.join(dir, `${manifest.slug}.vtt`), `${vtt.join("\n")}\n`)
+  // The English subtitles follow the same voice (#1981): their file keeps the time of each segment.
+  const englishFile = path.join(videosRoot, "en", `${manifest.slug}.json`)
+  if (existsSync(englishFile)) {
+    const times = Object.fromEntries(manifest.segments.map((segment) => [segment.id, { startMs: cues.get(segment.id)!.startMs, endMs: cues.get(segment.id)!.startMs + audio.segments[segment.id].durationMs }]))
+    await writeFile(englishFile, `${JSON.stringify(withSegmentTimes(await json<Parameters<typeof withSegmentTimes>[0]>(englishFile), times), null, 2)}\n`)
+    console.log(`  ${manifest.id}: times of videos/en/${manifest.slug}.json updated; read its texts again, then set its revision`)
+  }
   await writeFile(path.join(dir, `${manifest.slug}.txt`), `${transcript.join("\n").trim()}\n`)
   await writeFile(path.join(dir, "audio-mix.json"), JSON.stringify({ effectsPreset: "soft-input-v2", music: path.basename(music), clicks: timeline.inputEvents!.filter(event => event.kind === "click").length, keys: timeline.inputEvents!.filter(event => event.kind === "key").length, effectsSha256: createHash("sha256").update(await readFile(effects)).digest("hex"), timelineSha256: createHash("sha256").update(await readFile(path.join(dir, "timeline.json"))).digest("hex"), videoSha256 }, null, 2))
   if (levelIssues.length) throw new Error(`Music level outside the rule (low but audible, never over the narration):\n- ${levelIssues.join("\n- ")}`)

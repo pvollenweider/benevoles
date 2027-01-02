@@ -1,0 +1,85 @@
+{
+  "revision": 5,
+  "title": "Invite the right people to your event",
+  "description": "Send an invitation to one person or a group, see the pre-filled link and follow who's confirmed.",
+  "feature": "Inviting members",
+  "viewer": {
+    "summary": "In this video, you invite members to your event, one person or a whole group, and you follow who has confirmed a shift.",
+    "steps": [
+      "In Invitations, first send a test email to your own address to check how it looks.",
+      "Click “Invite members”, search for someone and tick their record.",
+      "For a group, filter by tag, select the members shown and check the number; “Clear” empties the selection.",
+      "Add a short message if you like, then send: everyone gets their own email and their personal link.",
+      "Follow who's confirmed in the table.",
+      "Keep “Hide those already invited” ticked, so that you don't invite the same people twice."
+    ],
+    "remember": [
+      "An invitation isn't a sign-up: each member then chooses their shifts.",
+      "The invitation link is personal, and doesn't replace the event's public address.",
+      "A role reserved for a tag is only open to people who still have that tag when they sign up.",
+      "A record without an email doesn't get anything: contact the person another way."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 23865,
+      "text": "Your party is ready, and you'd like to offer shifts to your association's members? In Invitations, you can contact one person or a group. An invitation isn't a sign-up: everyone then chooses for themselves. The figures tell people invited from those with a confirmed shift. Let's see it all, from sending the invitation to the volunteer's choice."
+    },
+    {
+      "id": "test",
+      "startMs": 24321,
+      "endMs": 44094,
+      "text": "Before you contact the team, you can test the email. Enter an address you use to check your messages, then send the test. Here, we open the message in our demo mailbox. So you can see how it looks. A test email doesn't sign anyone up, and doesn't replace a real invitation to a member."
+    },
+    {
+      "id": "individual",
+      "startMs": 44548,
+      "endMs": 67951,
+      "text": "Click “Invite members”. For a single invitation, search for Aline, then tick only her record. The number says that one person is selected. You can add a few words: “Hi Aline, we'd love to see you on the welcome desk again.” Check who it's for, then send it. She then appears in the event's table."
+    },
+    {
+      "id": "group",
+      "startMs": 68406,
+      "endMs": 92284,
+      "text": "For a group, use the tag filter. It can find the welcome desk people, for example. “Select all” adds the members shown to your selection. Be careful: someone you've already ticked can stay selected after you change the filter. The number tells you where you are. With “Clear”, you start from an empty selection, then choose exactly the people you want to invite."
+    },
+    {
+      "id": "send",
+      "startMs": 92737,
+      "endMs": 114664,
+      "text": "Now we select two people and add a message for both. Sending two invitations means two separate emails. In the demo mailbox, each person gets their own email and their own link. They don't see the other guests' contact details. What you see here is our test server receiving them. We don't know whether the volunteer has read the message."
+    },
+    {
+      "id": "personal-link",
+      "startMs": 115114,
+      "endMs": 138378,
+      "text": "Let's open the link Aline received. It goes to the party, with her details already filled in. She can look at the times and choose a shift that's available. She then fills in the rest. We do a real demo sign-up, right up to the confirmation. The link is personal, so it has to stay private. To show the party to everyone, use its public address."
+    },
+    {
+      "id": "reserved",
+      "startMs": 138831,
+      "endMs": 163163,
+      "text": "An invitation can also open a role that's reserved for some members. Here, Nicolas has the security tag. With his valid invitation, he can choose the role reserved for it. His tags are checked again when he signs up. It only works for the roles his tags allow. A role that needs approval is different: you have to accept the request before the place is confirmed."
+    },
+    {
+      "id": "status",
+      "startMs": 163617,
+      "endMs": 185911,
+      "text": "Back in Invitations, Aline is now confirmed. Other people still have no confirmed shift. We don't know whether they've read their email. They may also be on a waiting list, or have a request that's still waiting for approval. Use this table to follow who's taking part. It doesn't tell you who's read your messages."
+    },
+    {
+      "id": "existing",
+      "startMs": 186363,
+      "endMs": 206968,
+      "text": "“Hide those already invited” helps you avoid sending the same people another invitation. Untick it if you want to find them. If you invite someone again, their invitation to this party is reused, and there's no second one. Check the group each time before you send. Several identical messages soon become annoying."
+    },
+    {
+      "id": "no-email",
+      "startMs": 208231,
+      "endMs": 232770,
+      "text": "Finally, you can select a record without an email. Without an address, no message can go out. René will have to be contacted another way. So the number of people invited isn't always the number of emails sent. And we don't know how many were read. A clear invitation, the right group and a few checks: that's all you need to get people on board."
+    }
+  ]
+}

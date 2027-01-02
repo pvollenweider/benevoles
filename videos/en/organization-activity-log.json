@@ -1,0 +1,79 @@
+{
+  "revision": 3,
+  "title": "Work together with the organisation's log",
+  "description": "Find what was done on members and the team, filter the log and read its full export, without confusing it with an event's log.",
+  "feature": "The organisation's activity log",
+  "viewer": {
+    "summary": "In this video, you look at the organisation's log to find what was done on members and the team, you filter it and you read its full export.",
+    "steps": [
+      "In the settings, open the activity log.",
+      "Read each line: who, what and when.",
+      "Find what was done on members' records, then open someone's activity to understand their sign-ups.",
+      "Find invitations to organisers, role changes and people removed from the team.",
+      "Filter by type, go back to “All types”, and use “Load more” to read on.",
+      "Click “Export the whole log” to download the CSV file."
+    ],
+    "remember": [
+      "The export has the whole history, even if the screen is filtered, from the oldest to the newest.",
+      "This log doesn't replace an event's log, which keeps the times and the sign-ups.",
+      "The log describes what was done: it doesn't give anyone access or bring back the past.",
+      "Only share the file with people who need it, then delete it."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1177,
+      "endMs": 29764,
+      "text": "When several people prepare a party, you can easily wonder who changed a record or a setting. The organisation's log helps you find these things. Let's open “Activity log” from the settings. Our team's names and the data are made up. We'll read what was done, filter the list and open the exported file. This log doesn't replace an event's: times and sign-ups have their own history."
+    },
+    {
+      "id": "read",
+      "startMs": 32028,
+      "endMs": 59732,
+      "text": "Each line says who, what and when. Let's read two actions by different people. That way, you can ask the right person why they made a change. The name comes from the account, if it still exists; if not, a general label may take its place. So the log isn't a signature on a contract, or proof that someone read the instructions. It's there to help you work together."
+    },
+    {
+      "id": "members",
+      "startMs": 61993,
+      "endMs": 90191,
+      "text": "Here's a member created, then edited, then deactivated. These are things done to the organisation's record, not the list of all this person's shifts. To understand their sign-ups, let's open their record and their activity. Then we can go back to the main log. That way, you don't mistake a new phone number for a cancellation. Reading a line doesn't change the record or bring a member back."
+    },
+    {
+      "id": "team",
+      "startMs": 92462,
+      "endMs": 120354,
+      "text": "Invitations to organisers, role changes and people removed from the team are here too. Let's find an invitation, then a role change. The log describes what was done; it doesn't give you the right to do it again. What you can do still depends on your account. You can also find a change to the notification settings. An email sent again appears as sent, not as proof that it was read."
+    },
+    {
+      "id": "filters",
+      "startMs": 122615,
+      "endMs": 152224,
+      "text": "“Filter by type” lets you focus on members, organiser accounts, emails or the organisation. Let's choose the members, then “Organiser accounts”, and watch the lines change. Then we go back to “All types”. The filter doesn't delete anything; it just limits the list. This screen doesn't have the same filters as an event's log, or its “Replay” and “Story”. If you can't see a button here, it isn't hidden."
+    },
+    {
+      "id": "pages",
+      "startMs": 154488,
+      "endMs": 184456,
+      "text": "If the history goes past the first page, “Load more” shows the rest. We scroll down, use the button and find the new lines. The number of lines loaded so far isn't always everything that happened. If a selection shows nothing, try “All types” before you decide that there's no history. The list is for reading; to correct a record or a role, go back to the page that really lets you change it."
+    },
+    {
+      "id": "export",
+      "startMs": 189156,
+      "endMs": 222230,
+      "text": "“Export the whole log” downloads a CSV file. The word “whole” matters: even if the screen is filtered, this file has the organisation's history, not just the lines you see. Let's open the real file. It has the date, who did it, the type of user, the action, the item, its ID and the changes that were saved. The lines go from the oldest to the newest, the opposite of the list on screen. This file is a copy at this moment; it won't update itself."
+    },
+    {
+      "id": "limits",
+      "startMs": 224497,
+      "endMs": 251467,
+      "text": "The log shouldn't become a collection of screenshots sent everywhere. Even if contact details aren't copied into the changes, people's names can still be seen. Keep the file for those who need it, and for as long as it's useful. The CSV isn't a full backup of the organisation, and it can't bring back the past. If something goes wrong, compare the information with what really happened, rather than blaming someone because of a single line."
+    },
+    {
+      "id": "result",
+      "startMs": 253731,
+      "endMs": 283448,
+      "text": "We've found what was done on members and the team, read the rest of the list and opened the full export. To move forward, a simple question often works best: I saw this change, could you tell me about it? The log makes that conversation easier. It helps when several people organise together, without replacing what they say to each other or what they're allowed to do. Once it's clear, go back to the record or the settings to make the right correction, in your own time."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "revision": 6,
+  "title": "Send reminders, and tell people when the schedule changes",
+  "description": "Prepare a reminder, set the automatic ones, and tell volunteers about a change or a cancellation.",
+  "feature": "Reminders and change messages",
+  "viewer": {
+    "summary": "In this video, you prepare an event's reminder message, set the automatic reminders, and see what volunteers get when a shift changes or is cancelled.",
+    "steps": [
+      "In the event's settings, write the reminder message and wait until it says it's been saved.",
+      "In Messages, send the reminder, then confirm.",
+      "In Settings, then “Emails”, choose the organisation's automatic reminders and save.",
+      "In Messages, under “Reminders”, choose “This event's own times”, prepare up to three and save. “Next reminder” gives you a preview.",
+      "Change a shift's times: confirmed volunteers get a message with the new ones.",
+      "To cancel a whole shift, read the summary before you confirm."
+    ],
+    "remember": [
+      "Only confirmed sign-ups get reminders, not requests or the waiting list.",
+      "An event's own times replace the usual reminders and the organisation's choices. Only published events get automatic reminders.",
+      "Closing a shift to new sign-ups doesn't cancel it.",
+      "Sent doesn't mean read: for something urgent, keep a direct contact."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 241,
+      "endMs": 22766,
+      "text": "A little reminder helps volunteers remember when they're expected. And if the times change, it's better to tell them clearly. Here, we'll look at three things: the reminder you send yourself, the automatic reminders and the change messages. We'll use a demo event and its real test mailbox, to see what people get."
+    },
+    {
+      "id": "manual-message",
+      "startMs": 25029,
+      "endMs": 55549,
+      "text": "In the event's settings, the reminder message goes with the summary of the shifts. Let's write something simple: “Meet us at the stand fifteen minutes before you start. Bring a water bottle. Thanks for your help!” The text saves itself: wait for “Changes saved” before you leave the page. This message belongs to this event. It isn't a campaign template or a new invitation: it goes with the schedule of people who are already confirmed."
+    },
+    {
+      "id": "manual-send",
+      "startMs": 57812,
+      "endMs": 93382,
+      "text": "In Messages, sending the reminder asks for a confirmation. We cancel the first time. Let's start again, and really send it. Let's open Léa's email: her two shifts are together in one message, with our instructions. Below the “My sign-ups” button, it says that the link covers the whole organisation and should stay private. People who only have a request or a place on the waiting list don't get this reminder. Look at the result once it's sent, not just at the number shown before."
+    },
+    {
+      "id": "organization",
+      "startMs": 95644,
+      "endMs": 122028,
+      "text": "In Settings, then “Emails”, you choose the automatic reminders for the whole organisation: two days before, the day before, and on the day. Unticking a box isn't enough: you have to save the change. We turn off the one for the day before, save, then turn it back on. You'll also find the reply address here: that's where volunteers' replies go, the same one for every reminder."
+    },
+    {
+      "id": "event-switch",
+      "startMs": 124288,
+      "endMs": 151877,
+      "text": "The three boxes we've just seen cover the whole organisation. In the event's form, you can also turn off its own automatic reminders. Let's untick “Automatic reminders” and wait for it to save. We turn them back on to carry on with our example. This setting doesn't change the reminder you send by hand. Now let's look at our draft event. It doesn't get automatic reminders, as they're for published events only."
+    },
+    {
+      "id": "event-delays",
+      "startMs": 154138,
+      "endMs": 190459,
+      "text": "An event can have its own times. In Messages, under “Reminders”, let's choose “This event's own times”. We prepare one reminder three days before, then another two hours before, and save. You can have up to three. They replace the usual reminders and the organisation's choices for this event. “Next reminder” gives the day, the time and the people concerned. Each one counts back from the volunteer's first shift of the day. Let's go back to the usual times and save, to see the three reminders in our example."
+    },
+    {
+      "id": "timing",
+      "startMs": 192733,
+      "endMs": 231683,
+      "text": "Reminders go out about two days before, about the day before, then between two and four hours before the shift starts. It's not a promise to the minute. Times are in the organisation's time zone, here Europe/Zurich. Here's the reminder two days before. The volunteer finds their role, their local time and where to go. Here's the one the day before. It confirms the place and the start time. And here's the one on the day. Like the other two, it has the “My sign-ups” button, which opens the page for the whole organisation. The sentence below it is a reminder to keep the link private."
+    },
+    {
+      "id": "exclusions",
+      "startMs": 233945,
+      "endMs": 259377,
+      "text": "A request to approve or a place on the waiting list isn't a confirmed sign-up, so it doesn't get these reminders. The same goes for our draft, and for the event whose reminders are off. But closing a shift to new sign-ups doesn't cancel it. People who are already confirmed can still get their reminder. In our demo, when the reminders run a second time, those already marked as sent don't go out again."
+    },
+    {
+      "id": "changed",
+      "startMs": 261642,
+      "endMs": 293180,
+      "text": "If the times change, open the shift concerned. We move its start and its end, then save. The change message is prepared automatically for everyone confirmed for this shift. Here's the real email, with the new times. The “My sign-ups” button still opens the page for the whole organisation. The person whose request is still waiting for a decision didn't get this message. So check the result in the schedule and in the mailbox, rather than taking a click as proof."
+    },
+    {
+      "id": "cancelled",
+      "startMs": 295445,
+      "endMs": 330787,
+      "text": "To cancel a whole shift, read the summary carefully before you confirm. This isn't the same as taking one person off it. In our example, a confirmed sign-up and a request are both cancelled, and both people are told. Let's open the message for the confirmed shift. The volunteer can see which shift is cancelled. Now the message for the request. It also says that the shift is cancelled. Back to the schedule. Remind, change, cancel: three different things. And for something urgent, keep a direct contact with your team too: sent doesn't mean read."
+    }
+  ]
+}

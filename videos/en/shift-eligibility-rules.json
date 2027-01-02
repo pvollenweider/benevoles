@@ -1,0 +1,73 @@
+{
+  "revision": 5,
+  "title": "Age, limits and reserved roles",
+  "description": "Set simple rules about who can sign up, and show what they do before people sign up.",
+  "feature": "Who can sign up for a role",
+  "viewer": {
+    "summary": "You set the minimum age, the limit on shifts, and who can take a role, by tag or by their answer to a question.",
+    "steps": [
+      "Set the minimum age on the shift.",
+      "Set the limit on shifts per person and the reserved tags for the whole role.",
+      "Check that the public schedule clearly gives the minimum age before people choose.",
+      "Check that someone who's reached their limit sees that the other shifts aren't available to them.",
+      "Check that a reserved role shows a neutral message and asks for the personal link sent by email.",
+      "In the role's access rules, choose a question with set answers, asked to everyone, and the accepted answers; check that the wrong answer is refused, then sign up with the right one."
+    ],
+    "remember": [
+      "The server checks the minimum age: changing something in the browser doesn't get round it.",
+      "The message volunteers see never reveals your internal tags.",
+      "Always give the conditions in the description, and plan a way to correct a record or a sign-up.",
+      "A condition on an answer belongs to the role; its shifts are still visible, and the answer is checked at sign-up."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 578,
+      "endMs": 14806,
+      "text": "Some jobs need a simple rule: a minimum age, a limit on shifts, or being part of a team you've already put together. These checks prevent sign-ups that can't work, and explain things clearly before people sign up."
+    },
+    {
+      "id": "settings",
+      "startMs": 15265,
+      "endMs": 33464,
+      "text": "Each rule has its place. The minimum age belongs to the shift. The limit, the reserved tags and the condition on an answer belong to the whole role, so that they're the same for all its shifts. Here, the Refreshment stand is limited to two shifts, and Security needs the security tag."
+    },
+    {
+      "id": "age",
+      "startMs": 33920,
+      "endMs": 47395,
+      "text": "On the public schedule, the evening Refreshment stand says eighteen or over before anyone chooses it. The date of birth in the form lets the server check the rule; so changing the browser or hiding the text doesn't get round it."
+    },
+    {
+      "id": "quota",
+      "startMs": 49559,
+      "endMs": 64516,
+      "text": "Camille already has two Refreshment stand shifts. When she comes back to the schedule from her personal link, it knows about them: the other shifts are still there, but say that she's reached the limit of two. She can give one up first if she'd rather have another."
+    },
+    {
+      "id": "reserved",
+      "startMs": 64973,
+      "endMs": 80281,
+      "text": "Without an invitation, the Security role is still there, but marked as reserved for some members. The message doesn't reveal your internal tags: it just asks people to use the personal link they got by email. An invitation without the right tag doesn't open it either."
+    },
+    {
+      "id": "eligible",
+      "startMs": 80732,
+      "endMs": 95585,
+      "text": "Julien has the security tag. When he opens his invitation, he can select the same role: the link proves which member was invited, and the server checks his tags when he signs up. So there's no account to create, and no code to copy."
+    },
+    {
+      "id": "answer",
+      "startMs": 96037,
+      "endMs": 126913,
+      "text": "The Shuttle role asks for a driving licence. In “Manage roles”, let's open its access rules. We choose the “Driving licence” question, asked to all volunteers, then tick “Yes” under the accepted answers and save. On the public page, the shift says that you need to answer “Yes”. Let's try to sign up with “No”. When we confirm, the form refuses this answer for the Shuttle. Now we choose “Yes” and confirm: the sign-up is accepted."
+    },
+    {
+      "id": "result",
+      "startMs": 127370,
+      "endMs": 152834,
+      "text": "These rules have to make sense to people. In the event's settings, use the description to explain the conditions. Let's also check that the phone number is required if the team has to call on the day. To correct a record, we find Julien in the members, then open “Edit”: his security tag is internal information. Here, we look at the record without changing it, then cancel."
+    }
+  ]
+}

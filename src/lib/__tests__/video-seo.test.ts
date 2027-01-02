@@ -19,6 +19,7 @@ import {
   videoLibraryMetadata,
   videoPageUrl,
   videoSitemapEntries,
+  videoSitemapUrls,
   videoSitemapXml,
   videoUploadDate,
   VIDEO_LIBRARY_PRIORITY,
@@ -70,6 +71,8 @@ function makeVideo(overrides: Partial<Video> = {}): Video {
 
 const ctx: VideoSeoContext = { siteBase: "https://www.benevol.app/", mediaBaseUrl: "https://medias.benevol.app" }
 const offline: VideoSeoContext = { siteBase: "https://www.benevol.app", mediaBaseUrl: undefined }
+
+const sitemapOf = (videos: Video[], at: VideoSeoContext) => videoSitemapXml(videoSitemapUrls(videos, at))
 
 describe("which video pages are indexed", () => {
   it("indexes a published video with a render to play, not an unpublished one nor one without media", () => {
@@ -210,7 +213,7 @@ describe("the gallery", () => {
 
 describe("videoSitemapXml", () => {
   it("lists the gallery and each indexed video with Google's video extension", () => {
-    const out = videoSitemapXml([makeVideo(), makeVideo({ id: "SOON", slug: "soon", published: false })], ctx)
+    const out = sitemapOf([makeVideo(), makeVideo({ id: "SOON", slug: "soon", published: false })], ctx)
     expect(out).toContain('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"')
     expect(out).toContain("<loc>https://www.benevol.app/videos</loc>")
     expect(out).toContain("<loc>https://www.benevol.app/videos/EVENT_CREATE_BLANK</loc>")
@@ -229,12 +232,12 @@ describe("videoSitemapXml", () => {
   })
 
   it("escapes XML in titles and descriptions", () => {
-    const out = videoSitemapXml([makeVideo({ title: `Q&A <"rapide">` })], ctx)
+    const out = sitemapOf([makeVideo({ title: `Q&A <"rapide">` })], ctx)
     expect(out).toContain("<video:title>Q&amp;A &lt;&quot;rapide&quot;&gt;</video:title>")
   })
 
   it("is an empty urlset without media", () => {
-    const out = videoSitemapXml([makeVideo()], offline)
+    const out = sitemapOf([makeVideo()], offline)
     expect(out).toContain("<urlset")
     expect(out).not.toContain("<url>")
   })
@@ -255,7 +258,7 @@ describe("videoSitemapEntries", () => {
 
   it("lists the same pages as the video sitemap", () => {
     const videos = [makeVideo(), makeVideo({ id: "SOON", slug: "soon", published: false })]
-    const locs = [...videoSitemapXml(videos, ctx).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    const locs = [...sitemapOf(videos, ctx).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
     expect(videoSitemapEntries(videos, ctx).map((e) => e.url)).toEqual(locs)
   })
 
@@ -271,7 +274,7 @@ describe("lastmod after a change to the pages' own code", () => {
   const withPages: VideoSeoContext = { ...ctx, pagesModifiedAt: { library: "2026-10-12", video: "2026-10-13" } }
 
   it("dates each page by the later of its video's update and its code's last change", () => {
-    const out = videoSitemapXml(videos, withPages)
+    const out = sitemapOf(videos, withPages)
     const lastmods = [...out.matchAll(/<loc>([^<]+)<\/loc>\n<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]])
     expect(lastmods).toEqual([
       ["https://www.benevol.app/videos", "2026-10-14"],
@@ -286,7 +289,7 @@ describe("lastmod after a change to the pages' own code", () => {
   })
 
   it("keeps the publication date on the video's own update", () => {
-    expect(videoSitemapXml(videos, withPages)).toContain("<video:publication_date>2026-10-11T00:00:00+00:00</video:publication_date>")
+    expect(sitemapOf(videos, withPages)).toContain("<video:publication_date>2026-10-11T00:00:00+00:00</video:publication_date>")
   })
 
   it("dates the library by its code when that is the latest change", () => {

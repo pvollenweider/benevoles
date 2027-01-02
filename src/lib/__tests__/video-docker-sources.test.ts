@@ -39,11 +39,13 @@ describe("video catalogue sources in the Docker image", () => {
     for (const f of importing) expect(f).toMatch(/^seed-video-.*\.ts$/)
   })
 
-  it("copies the four sources into the runtime image", () => {
+  it("copies the sources into the runtime image", () => {
     expect(dockerfile).toMatch(/COPY --from=builder .*\/app\/videos\/catalog\.json .\/videos\/catalog\.json/)
     // Real duration, frame size and posters of the published renders (videos/tools/posters.ts).
     expect(dockerfile).toMatch(/COPY --from=builder .*\/app\/videos\/renders\.json .\/videos\/renders\.json/)
     expect(dockerfile).toMatch(/COPY --from=builder .*\/app\/videos\/manifests .\/videos\/manifests/)
+    // What the English pages say of each video, and its subtitles (#1981).
+    expect(dockerfile).toMatch(/COPY --from=builder .*\/app\/videos\/en .\/videos\/en/)
     expect(dockerfile).toMatch(/COPY --from=builder .*\/app\/videos\/scripts .\/videos\/scripts/)
     expect(dockerfile).toMatch(/COPY --from=builder .*\/app\/videos\/MASTERCLASS_PLAN\.md .\/videos\/MASTERCLASS_PLAN\.md/)
   })

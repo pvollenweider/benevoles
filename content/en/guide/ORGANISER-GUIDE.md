@@ -6,6 +6,8 @@ Welcome! The organisers' documentation consists of short guides, one per task: c
 >
 > Camille, festival committee
 
-The guides are in English; the screenshots and videos still show the application in French.
+<!-- video: ADMIN_FEATURES_OVERVIEW -->
+
+The guides are in English; the screenshots still show the application in French, and so do the videos, which have English subtitles.
 
 Got a question? See the [organisers' questions](organiser-questions.md). Found a problem, or have an idea to make things better? See [Report a problem or suggest an improvement](help-and-feedback.md#report-a-problem-or-suggest-an-improvement).

@@ -13,11 +13,6 @@ export const FRESHNESS_DAYS = 30
 
 export type Freshness = "new" | "updated"
 
-export const FRESHNESS_LABEL: Record<Freshness, string> = {
-  new: "Nouveau",
-  updated: "Mis à jour",
-}
-
 /** The dates as written by the author, `YYYY-MM-DD`; `hidden` is `new: false`. */
 export type FreshnessDates = { added?: string; updated?: string; hidden?: boolean }
 

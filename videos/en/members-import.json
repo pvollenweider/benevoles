@@ -1,0 +1,86 @@
+{
+  "revision": 7,
+  "title": "Import your members without starting from scratch",
+  "description": "Prepare a CSV or an Excel file, check what it contains, and import the right records without confusing duplicates and people with the same name.",
+  "feature": "Importing members",
+  "viewer": {
+    "summary": "In this video, you import a list of volunteers from a CSV or Excel file, you check what it contains, then you confirm only the right records.",
+    "steps": [
+      "Prepare a CSV or Excel file whose first line names the columns: first name, last name, email, phone number and tags.",
+      "Click “Import CSV/Excel”, choose the file and what to do with emails that already exist, then click “Check the file”.",
+      "Read the summary: records to create, people who are already there and lines with an error.",
+      "Correct the errors in the original file, then check it again.",
+      "Only choose “Update” if the file's values should replace the ones in the existing records.",
+      "Confirm the import, then check one of the new records in the list of members.",
+      "To remove records you don't need, filter the list, select them and choose “Delete the selection”; read the confirmation first."
+    ],
+    "remember": [
+      "Nothing is saved before you confirm, and an import is limited to 2 MB and 5,000 lines.",
+      "Records are matched by email: two people with the same name aren't merged, and a record without an email can be created twice.",
+      "Availability isn't imported, and importing someone doesn't sign them up for any shift.",
+      "Members with sign-ups are kept; the box in the confirmation lets you deactivate them."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 187,
+      "endMs": 22566,
+      "text": "Is this your first time here, with a list of volunteers already? An import saves you from typing everyone in again. It can also add to an existing list. We'll use forty made-up records, check the errors, then confirm only when everything's clear. Of course, you can always create members by hand with “New member”."
+    },
+    {
+      "id": "file",
+      "startMs": 23021,
+      "endMs": 46806,
+      "text": "The file can be a CSV or an Excel file. The first line has the names of the columns: first name, last name, email, phone number and tags. The first and last names are required. A record without an email is possible, but the person won't get any messages by email. Separate the tags with commas. Availability is filled in later, in the record: it isn't imported."
+    },
+    {
+      "id": "preview",
+      "startMs": 47258,
+      "endMs": 71739,
+      "text": "Open the import and choose the file to check. If an email already exists, “Skip” keeps the current record. Click “Check the file”. The summary shows the records to create, the people who are already there and the lines with an error. You also see the columns it recognised and the tags. Nothing's saved yet: you can take your time to check."
+    },
+    {
+      "id": "errors",
+      "startMs": 72192,
+      "endMs": 95484,
+      "text": "Here, line six has no first name, and line seven has an email address that isn't valid. Line nine repeats the email on line eight: this duplicate in the file is pointed out too. These lines won't be imported. Correct the original file rather than leaving a mistake in someone's contact details. Two people with the same name aren't merged automatically: the comparison uses the email."
+    },
+    {
+      "id": "update",
+      "startMs": 95937,
+      "endMs": 122843,
+      "text": "With “Back”, you can change the option, then check the file again. “Update” replaces the first name, last name, phone number and tags in the record with the same email. It also brings an inactive record back. So tags aren't just added to the old ones: check the file's values carefully. Here, Camille and Julien go from “Skip” to “Update”, and no new records are created for these addresses."
+    },
+    {
+      "id": "corrected",
+      "startMs": 123294,
+      "endMs": 147916,
+      "text": "Now we choose the corrected Excel file and check it again. The errors are gone. All forty lines are recognised, including the two addresses that were already there. René has no email: his record can be created with his phone number. Check the names, the categories and the summary one last time. A file can have two megabytes and five thousand lines at most."
+    },
+    {
+      "id": "confirm",
+      "startMs": 148367,
+      "endMs": 171917,
+      "text": "When you're happy with the preview, confirm the import. This time, the records are saved. The result says how many were created, updated or skipped, and points out any lines that weren't imported. Close the window and search for Maya: she's now in the list. Open her record to check her phone number and her tags. Importing someone doesn't sign them up for any shift."
+    },
+    {
+      "id": "repeat",
+      "startMs": 172369,
+      "endMs": 191925,
+      "text": "If you check this file again with “Skip”, the emails that already exist are recognised. But watch out for records without an email: they can't be matched by address, and the same name isn't enough. So don't confirm a second time without thinking. Always look at how many records will be created, then cancel if you don't want to add anything."
+    },
+    {
+      "id": "cleanup",
+      "startMs": 192811,
+      "endMs": 216757,
+      "text": "There are a few records we don't need. Let's filter the list, then tick “Select all”: the selection follows the filter. With “Delete the selection”, a single confirmation says which records will be deleted and which will stay. Members who have sign-ups are never deleted. We tick the box to deactivate them, then confirm. The other records are deleted; the sign-ups stay in the history."
+    },
+    {
+      "id": "result",
+      "startMs": 217210,
+      "endMs": 239613,
+      "text": "Your list is ready for your next invitations. Keep the file simple, check the contact details and read the preview before you confirm. If a few people are missing, add them by hand. And if their availability changes, update their record separately. An import saves time, and you still have the last word on what's saved."
+    }
+  ]
+}

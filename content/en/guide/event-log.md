@@ -5,6 +5,8 @@ meta_title: Event log and its history
 
 # Event log
 
+<!-- video: EVENT_ACTIVITY_LOG -->
+
 **Events**, then the event, then the **⋯** button (**More actions**) at the top of its pages, and **Log**
 
 The full history of what happened in an event: its creation (by whom, from a template or a copy), shifts created or edited, sign-ups, cancellations, pages added, leaders chosen, milestones… It has three modes:

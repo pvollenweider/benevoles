@@ -4,24 +4,30 @@
 import { dateText } from "@/lib/dates"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import Link from "next/link"
-import { notFound, permanentRedirect } from "next/navigation"
+import { notFound, permanentRedirect, redirect } from "next/navigation"
 import { preload } from "react-dom"
 import { posterPreloadOptions } from "@/lib/video-cors"
 import {
   relatedVideos,
-  videoMediaUrls,
+  pageMediaUrls,
+  audienceLabel,
   formatDuration,
+  levelLabel,
   themeLabel,
-  AUDIENCE_LABELS,
-  LEVEL_LABELS,
   type Video,
 } from "@/lib/video-catalog"
 import { loadVideoCatalog } from "@/lib/video-catalog-load"
+import { currentLocale, isFrench } from "@/i18n/current"
+import { englishPathOf } from "@/i18n/site-paths"
+import { withLanguageAlternates } from "@/lib/english-pages"
+import { localHref } from "@/lib/site-texts"
+import { englishVideo, loadSiteVideos } from "@/lib/video-languages"
+import { siteVideos } from "@/lib/video-texts"
 import { videoFrame } from "@/lib/video-frame"
 import { env } from "@/lib/env"
 import { serializeJsonLd, videoDetailMetadata, videoJsonLd } from "@/lib/video-seo"
 import { videoSeoContext } from "@/lib/video-seo-context"
+import SiteLink from "@/components/public/SiteLink"
 import VideoPlayer from "@/components/videos/VideoPlayer"
 import AutoplayLink from "@/components/videos/AutoplayLink"
 import VideoFeedback from "@/components/videos/VideoFeedback"
@@ -50,11 +56,13 @@ export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { id } = await params
-  const { video } = findVideo(loadVideoCatalog(), id)
+  const { video } = findVideo(loadSiteVideos(), id)
   if (!video) return { robots: { index: false, follow: false } }
   // Indexed only when published with a render to play (src/lib/video-seo.ts); canonical is always
   // the absolute /videos/<ID>, without the `#doc` fragment and for the slug alias too.
-  return videoDetailMetadata(video, videoSeoContext())
+  const ctx = videoSeoContext()
+  const french = `/videos/${video.id}`
+  return withLanguageAlternates(videoDetailMetadata(video, ctx), ctx.siteBase, french, englishVideo(video.slug) ? englishPathOf(french) : null)
 }
 
 export default async function VideoDetailPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SearchParams> }) {
@@ -64,12 +72,17 @@ export default async function VideoDetailPage({ params, searchParams }: { params
   // the slug → id redirect by itself. The former `?from=doc`, still in shared and crawled links, is
   // sent to the video's one URL with the fragment, so the variant URL leaves the index.
   const legacyFromDoc = isLegacyFromDoc((await searchParams)[LEGACY_FROM_DOC_PARAM])
-  const catalog = loadVideoCatalog()
+  const catalog = loadSiteVideos()
   const { video, isSlug } = findVideo(catalog, id)
-  if (!video) notFound()
-  if (isSlug || legacyFromDoc) permanentRedirect(`/videos/${video.id}${legacyFromDoc ? `#${FROM_DOC_FRAGMENT}` : ""}`)
+  if (!video) {
+    // Not translated (#1981): its French page, never an error.
+    const french = isFrench() ? null : findVideo(loadVideoCatalog(), id).video
+    if (french) redirect(`/videos/${french.id}`)
+    notFound()
+  }
+  if (isSlug || legacyFromDoc) permanentRedirect(`${localHref(`/videos/${video.id}`)}${legacyFromDoc ? `#${FROM_DOC_FRAGMENT}` : ""}`)
 
-  const mediaUrls = videoMediaUrls(video.slug, env.VIDEO_MEDIA_BASE_URL, video.render)
+  const mediaUrls = pageMediaUrls(video, env.VIDEO_MEDIA_BASE_URL)
   // The poster is this page's largest element (#773, Lighthouse LCP): `<video>` has no
   // `fetchpriority`, so a high-priority image preload (sent by Next.js as a `Link` response header)
   // starts it with the response, before the HTML is parsed. Same request as the poster's own, in the
@@ -78,7 +91,7 @@ export default async function VideoDetailPage({ params, searchParams }: { params
   if (mediaUrls?.poster) preload(mediaUrls.poster, posterPreloadOptions())
   const jsonLd = videoJsonLd(video, videoSeoContext())
   const related = relatedVideos(video, catalog)
-  const updatedAtLabel = dateText(new Date(`${video.updatedAt}T00:00:00Z`), "fr", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
+  const updatedAtLabel = dateText(new Date(`${video.updatedAt}T00:00:00Z`), currentLocale(), { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })
 
   const viewer = video.manifest.viewer
 
@@ -87,7 +100,7 @@ export default async function VideoDetailPage({ params, searchParams }: { params
       {/* VideoObject + BreadcrumbList, only for an indexed video; « < » escaped (serializeJsonLd). */}
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />}
       <div>
-        <Link href="/videos" className="text-sm text-blue-600 dark:text-blue-400 hover:underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">← Bibliothèque vidéo</Link>
+        <SiteLink href={localHref("/videos")} className="text-sm text-blue-600 dark:text-blue-400 hover:underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">← {siteVideos("library.name")}</SiteLink>
       </div>
 
       {/* The player comes right under the title (watch page): Google indexed these pages with the
@@ -98,7 +111,7 @@ export default async function VideoDetailPage({ params, searchParams }: { params
         <VideoPlayer title={video.title} mediaUrls={mediaUrls} frame={videoFrame(video)} />
         <div>
           <p className="max-w-[70ch] text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{video.description}</p>
-          <FreshnessNote dates={video.freshness} subject="Vidéo" className="mt-2" />
+          <FreshnessNote dates={video.freshness} subject="video" className="mt-2" />
         </div>
       </div>
 
@@ -108,7 +121,7 @@ export default async function VideoDetailPage({ params, searchParams }: { params
           narration — never the internal editorial script (Utilité/Démonstration/Résultat
           visible/Points d'attention), which is production material and isn't shown here. */}
       <section aria-labelledby="video-summary-heading" className="space-y-2">
-        <h2 id="video-summary-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100">Dans cette vidéo</h2>
+        <h2 id="video-summary-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100">{siteVideos("page.summary")}</h2>
         <p className="max-w-[70ch] text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{viewer.summary}</p>
       </section>
 
@@ -117,22 +130,22 @@ export default async function VideoDetailPage({ params, searchParams }: { params
           read the same label twice. Closed by default, still in the DOM, reachable by keyboard and
           screen reader. The transcript comes from the manifest's segments, committed to the repo. */}
       <section aria-labelledby="video-more-heading" className="space-y-3">
-        <h2 id="video-more-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100">Pour aller plus loin</h2>
-        <Disclosure label={`Les étapes (${viewer.steps.length})`}>
+        <h2 id="video-more-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100">{siteVideos("page.more")}</h2>
+        <Disclosure label={siteVideos("page.steps", { count: viewer.steps.length })}>
           <ol className="mt-3 max-w-[70ch] list-decimal list-inside space-y-1.5 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
             {viewer.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
         </Disclosure>
-        <Disclosure label={`À retenir (${viewer.remember.length})`}>
+        <Disclosure label={siteVideos("page.remember", { count: viewer.remember.length })}>
           <ul className="mt-3 max-w-[70ch] list-disc list-inside space-y-1.5 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
             {viewer.remember.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </Disclosure>
-        <Disclosure label="Transcription complète">
+        <Disclosure label={siteVideos("page.transcript")}>
           <div className="mt-3 max-w-[70ch] text-sm text-gray-600 dark:text-gray-400 leading-relaxed space-y-3">
             {video.manifest.segments.map((segment) => (
               <p key={segment.id}>{segment.transcript}</p>
@@ -143,26 +156,26 @@ export default async function VideoDetailPage({ params, searchParams }: { params
 
       {/* Named for heading navigation, so these details don't read as part of « Pour aller plus loin ». */}
       <section aria-labelledby="video-about-heading" className="space-y-4">
-        <h2 id="video-about-heading" className="sr-only">À propos de cette vidéo</h2>
+        <h2 id="video-about-heading" className="sr-only">{siteVideos("page.about")}</h2>
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <div>
-            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">Durée</dt>
+            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">{siteVideos("page.duration")}</dt>
             <dd className="text-gray-800 dark:text-gray-200">{formatDuration(video.durationMs)}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">Niveau</dt>
-            <dd className="text-gray-800 dark:text-gray-200">{LEVEL_LABELS[video.level]}</dd>
+            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">{siteVideos("filters.level")}</dt>
+            <dd className="text-gray-800 dark:text-gray-200">{levelLabel(video.level)}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">Public</dt>
-            <dd className="text-gray-800 dark:text-gray-200">{video.audience.map((a) => AUDIENCE_LABELS[a]).join(", ")}</dd>
+            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">{siteVideos("filters.audience")}</dt>
+            <dd className="text-gray-800 dark:text-gray-200">{video.audience.map(audienceLabel).join(", ")}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">Fonctionnalité liée</dt>
+            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">{siteVideos("page.feature")}</dt>
             <dd className="text-gray-800 dark:text-gray-200">{video.feature}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">Mise à jour</dt>
+            <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">{siteVideos("page.updated")}</dt>
             <dd className="text-gray-800 dark:text-gray-200">{updatedAtLabel}</dd>
           </div>
         </dl>
@@ -175,18 +188,18 @@ export default async function VideoDetailPage({ params, searchParams }: { params
             <span key={t} className="inline-flex items-center rounded-full border border-transparent bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200 text-xs font-medium px-2 py-0.5">{t}</span>
           ))}
           {!video.published && (
-            <span className="inline-flex items-center rounded-full border border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 text-xs font-medium px-2 py-0.5">À venir</span>
+            <span className="inline-flex items-center rounded-full border border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 text-xs font-medium px-2 py-0.5">{siteVideos("soon")}</span>
           )}
         </div>
       </section>
 
       {related.length > 0 && (
         <section aria-labelledby="video-related-heading">
-          <h2 id="video-related-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Vidéos liées</h2>
+          <h2 id="video-related-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">{siteVideos("page.related")}</h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {related.map((r) => (
               <li key={r.id}>
-                <AutoplayLink href={`/videos/${r.id}`} className="block bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-4 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">
+                <AutoplayLink href={localHref(`/videos/${r.id}`)} className="block bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-4 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">
                   <span className="block text-sm font-medium text-gray-900 dark:text-gray-100">{r.title}</span>
                   <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">{formatDuration(r.durationMs)}</span>
                 </AutoplayLink>

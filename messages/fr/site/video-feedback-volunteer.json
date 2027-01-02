@@ -1,0 +1,8 @@
+{
+  "question": "Cette vidéo t'a-t-elle été utile ?",
+  "thanks": "Merci pour ta réponse.",
+  "alreadyAnswered": "Tu as déjà répondu pour cette vidéo. Merci.",
+  "error": "Ta réponse n'a pas pu être enregistrée. Réessaie dans un moment.",
+  "stale": "Cette vidéo a été mise à jour. Recharge la page pour répondre.",
+  "tooMany": "Trop de réponses envoyées depuis cette connexion. Réessaie plus tard."
+}

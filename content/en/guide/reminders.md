@@ -4,6 +4,8 @@ summary: Reminders sent before each day of shifts, by email or as a notification
 
 # Reminders and shift changes
 
+<!-- video: REMINDERS_CHANGES -->
+
 Each confirmed volunteer of a published event gets email reminders before each day of shifts, and an email when one of their shifts is moved or cancelled. Requests waiting for approval and spots on a waiting list get no reminders until they're confirmed.
 
 ## For volunteers

@@ -1,0 +1,78 @@
+{
+  "revision": 4,
+  "title": "Export your data and keep a useful copy",
+  "description": "Download the members, the log and an event's archive, read what's in them and protect these copies.",
+  "feature": "Exports and an event's archive",
+  "viewer": {
+    "summary": "In this video, you download the list of members, the organisation's log and an event's archive, then you read what each file has in it.",
+    "steps": [
+      "In Members, click “Export the members (CSV)” to get a CSV file of all the records, including inactive ones, with the latest emails sent and the last time the agreement was accepted.",
+      "Open the file in your spreadsheet: if the accents or the columns look wrong, choose UTF-8 and the semicolon as the separator.",
+      "In the settings, open the activity log and click “Export the whole log”.",
+      "In Documents, download the event's archive as a JSON file before you leave the tool or delete the event.",
+      "Keep these copies somewhere safe, and limit who gets them."
+    ],
+    "remember": [
+      "The members' export ignores the search on screen and has the internal notes: it isn't a directory to hand out.",
+      "Some values start with an apostrophe: it's a protection, so don't remove it.",
+      "The exported log has the organisation's whole history, even if the screen is filtered.",
+      "A downloaded file doesn't update itself, and you can't import the JSON archive to bring an event back."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1592,
+      "endMs": 26777,
+      "text": "Do you need to keep a copy of your data, or use it in another tool? The exports let you download it without asking anyone. We'll get the members, the organisation's log and an event's archive. Each file has its use. The people and the information in this demo are made up. We'll open the real files in a viewer, to understand what they have in them and what they don't do."
+    },
+    {
+      "id": "members",
+      "startMs": 29043,
+      "endMs": 55094,
+      "text": "From Members, “Export the members (CSV)” downloads a CSV file. It has all the organisation's members, including inactive records. A search on screen doesn't turn this export into a list of a few people. Let's keep a filter on, download, then compare the file with the full list. We also find someone inactive. Downloading doesn't bring anyone back, change any sign-up, or replace an import."
+    },
+    {
+      "id": "columns",
+      "startMs": 57357,
+      "endMs": 97278,
+      "text": "One line is one member's record. We read the first name, the last name, the email and the phone number, then the tags and whether the record is active. As we go through the columns, we find the date of birth, the availability and its comment, the internal notes, the number of active sign-ups and when the record was created. The latest emails show what happened to them, with the date and the reason if we know it, without the server's raw answer. The last acceptance of the agreement says when it was accepted at a sign-up. An empty box isn't proof of anything. So your notes are in this file: it isn't just a directory to hand out. And the number of sign-ups isn't a total of hours, or proof that someone came."
+    },
+    {
+      "id": "csv",
+      "startMs": 99541,
+      "endMs": 130661,
+      "text": "The accents are kept, and the columns are separated by semicolons. If your spreadsheet asks, choose UTF-8 and this separator. Look at this number that starts with +41: there's an apostrophe before it. That's on purpose. A value that starts with an equals, plus, minus or at sign is protected, so that it's read as text and not run as a formula. Our example, =1+1, stays as text. Don't remove this protection just to make the column look nicer."
+    },
+    {
+      "id": "journal",
+      "startMs": 134066,
+      "endMs": 163509,
+      "text": "To keep a copy of what the team has done, let's open the activity log in the settings. We choose a type, then “Export the whole log”. Even with this filter, the CSV has the organisation's whole log. It gives the date, who did it, the type of user, the action, the item, its ID and the changes. The lines go from the oldest to the newest. This file helps you read what happened; it isn't a full backup, or a way to undo things."
+    },
+    {
+      "id": "archive",
+      "startMs": 166999,
+      "endMs": 194550,
+      "text": "To keep a whole event, open Documents and go right down to “Archive”. The link to the event's archive downloads a JSON file. Make this copy before you leave the tool or delete the event. JSON isn't a sheet to put up on a stand: it's a structured format for keeping or processing data. It only covers this event, not the others or the organisation's whole directory. Downloading it doesn't create a new edition of the party."
+    },
+    {
+      "id": "contents",
+      "startMs": 196817,
+      "endMs": 226892,
+      "text": "Let's open the different parts of the real file. We find the settings, the shifts and the sign-ups, with the data of the volunteers concerned. The pages, the questions and their answers, the leaders, the milestones and the log are there too. Some figures sum up several of these. We check one shift and one answer from our example. Access keys and personal links aren't exported. That doesn't make the file anonymous: contact details and other personal information are still in it."
+    },
+    {
+      "id": "privacy",
+      "startMs": 229157,
+      "endMs": 263037,
+      "text": "Once downloaded, this copy doesn't update itself. If a record changes in the application, the old file stays the same. Keep it somewhere safe, limit who gets it, and delete copies you no longer need. Archiving an event in the application isn't deleting it; deleting erases its data and its history. Look at how long data is kept in the guide before you decide. There's no button to bring an event back from this JSON. Don't present it as a backup that the application could import again automatically."
+    },
+    {
+      "id": "result",
+      "startMs": 266501,
+      "endMs": 296395,
+      "text": "To work on your records, take the members' CSV. To read what the organisation has done, take the log's CSV. To keep an event and everything that goes with it, take its JSON archive. Schedules and lists to hand out on site are in Documents: they're for something else. We've downloaded, opened and checked each type of file. The right export, in the right place and for the right people: it's a simple way to stay in control of your data."
+    }
+  ]
+}

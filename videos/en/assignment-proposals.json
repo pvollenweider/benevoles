@@ -1,0 +1,91 @@
+{
+  "revision": 5,
+  "title": "Generate a proposal for who does what",
+  "description": "Generate draft assignments, read the result, lock and correct them, then decide when to publish.",
+  "feature": "Proposed assignments",
+  "viewer": {
+    "summary": "In this video, you generate a proposal for an event that collects people's availability, you read the result, then you lock, correct and decide when to publish.",
+    "steps": [
+      "On the “Draft assignments” page, open “Generate a proposal”.",
+      "In “New proposal”, read “What is checked”, then choose the dates and roles to fill.",
+      "Include people, choose “Apply the suggestion” to fill in the target hours, and adjust each person's.",
+      "If you like, choose a “Preferred role” or a “Role to avoid”, open the settings about rotation, nights and reserve if you need them, then choose “Generate a proposal”.",
+      "Read the result at the top of the page: the places covered, the status, the places left empty with the reason, the “Workload per person” and the assignments. “Propose another arrangement” looks for another one, for the same dates and roles and with the same settings.",
+      "In “Draft assignments”, lock or correct the drafts (removing one asks for a confirmation), then choose “Publish the assignments” when you're ready."
+    ],
+    "remember": [
+      "People are only put on a shift if they're available for all of it, following the event's rules and the break and workload protection, which has to be on.",
+      "With the same choices and the same data, a first proposal is always the same; “Propose another arrangement” looks for a different one, if there is one.",
+      "A new proposal never replaces a locked draft, marked with a padlock, or a draft you made by hand.",
+      "Nothing is published, and no volunteer is told, before “Publish the assignments”. This is a beta feature: your organisation has to take part in the beta."
+    ]
+  },
+  "segments": [
+    {
+      "id": "ap-welcome",
+      "startMs": 1362,
+      "endMs": 15176,
+      "text": "Proposed assignments, in beta, prepare a draft schedule from people's availability, the event's rules and everyone's target hours. Nothing is published, and no volunteer is told, unless you decide to."
+    },
+    {
+      "id": "ap-drafts",
+      "startMs": 15628,
+      "endMs": 34657,
+      "text": "At the Val d'Orsel festival, eleven people have said when they're available. From the availability page, let's open “Draft assignments”: a line for each person, a column for each date with the places to fill, and no assignments yet. We click “Generate a proposal”."
+    },
+    {
+      "id": "ap-scope",
+      "startMs": 36919,
+      "endMs": 49708,
+      "text": "“What is checked” lists the rules that are always followed, including the break and workload protection, which is on here. Under “Dates and roles”, all three dates and all five roles are ticked: fourteen shifts, thirty-one places to fill."
+    },
+    {
+      "id": "ap-targets",
+      "startMs": 51969,
+      "endMs": 65384,
+      "text": "Jules hasn't answered, so he isn't included. The target hours are empty: “Apply the suggestion” fills them in, six hours for each date when the person is free. Noah only wants six hours in all: let's type six."
+    },
+    {
+      "id": "ap-wishes",
+      "startMs": 66311,
+      "endMs": 75931,
+      "text": "For Emma, the lime tree bar as her preferred role; for Lucas, Parking as the role to avoid. These wishes come after the rules and balancing the hours."
+    },
+    {
+      "id": "ap-launch",
+      "startMs": 78200,
+      "endMs": 90260,
+      "text": "The settings about rotation, nights and reserve stay folded away, and we don't change them. Then “Generate a proposal”: with the same data and the same settings, this first one is always the same."
+    },
+    {
+      "id": "ap-result",
+      "startMs": 92528,
+      "endMs": 111458,
+      "text": "In a few seconds, the result appears at the top of the page: twenty-nine places covered out of thirty-one, saved as drafts. “Full coverage impossible”: nobody is available for the whole packing-up shift at the bandstand on Sunday evening, and the reason is there. “Propose another arrangement” would look for a different one, for the same dates and roles."
+    },
+    {
+      "id": "ap-load",
+      "startMs": 111911,
+      "endMs": 127398,
+      "text": "“Workload per person” compares the planned hours with each person's target: Noah has the six hours asked for. In the list of assignments, each line says why. Emma is on the bar on Friday: she's free for the whole shift, and it's her preferred role."
+    },
+    {
+      "id": "ap-lock",
+      "startMs": 129666,
+      "endMs": 142620,
+      "text": "Back to the schedule, each draft from the proposal is marked “Proposed”. Let's open Emma's, then “Lock”: a new proposal won't replace it. The padlock shows it on the schedule."
+    },
+    {
+      "id": "ap-adjust",
+      "startMs": 144892,
+      "endMs": 161229,
+      "text": "Léa has to leave early on Friday: let's open her ticket office draft, then “Remove this draft”, and confirm. In Lou's box, we add a draft on the ticket office. A proposal never replaces a draft you made by hand."
+    },
+    {
+      "id": "ap-publish",
+      "startMs": 163494,
+      "endMs": 181579,
+      "text": "“Publish the assignments” asks for a confirmation: only then are the places taken, and everyone gets their email. Here, let's cancel. Until you publish, the proposal is just a draft, and no volunteer is told. The next video shows how to publish, and what volunteers get."
+    }
+  ]
+}

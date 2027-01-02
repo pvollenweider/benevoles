@@ -1,0 +1,8 @@
+{
+  "soon": "Video coming soon.",
+  "captions": "English",
+  "language": "The video is in French, voice and screen. The English subtitles use the English names of the buttons.",
+  "watch": "Watch the video: {title} ({duration})",
+  "transcript": "Transcript",
+  "openInLibrary": "Open in the library<hidden>: {title}</hidden>"
+}

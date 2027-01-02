@@ -3,13 +3,16 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { announce } from "@/lib/announce"
 import { focusFirstAvailableNextFrame } from "@/lib/focus-return"
 import { consumeAutoplayIntent, shouldAutoplay } from "@/lib/video-autoplay"
 import type { VideoMediaUrls } from "@/lib/video-catalog"
 import { VIDEO_CROSS_ORIGIN } from "@/lib/video-cors"
 import { frameOrDefault, type VideoFrame } from "@/lib/video-frame"
+import { videoPlayerTexts } from "@/lib/video-player-texts"
+import { currentLocale, isFrench } from "@/i18n/current"
+import { LANGUAGE_NAMES } from "@/i18n/language-choice"
 
 /**
  * The detail page's player (#644). `mediaUrls` is `null` without `VIDEO_MEDIA_BASE_URL` — no
@@ -42,18 +45,25 @@ import { frameOrDefault, type VideoFrame } from "@/lib/video-frame"
  * unknown) from the first paint, so neither the metadata, the poster, the captions track nor a
  * swap to the fallback moves what follows. The poster's preload is the page's job (only the
  * detail page, where it is the largest element: src/app/videos/[id]/page.tsx).
+ *
+ * On an English page (#1981) the video is the same, spoken and filmed in French: a sentence above it
+ * says so (or the page's own, whose id is `describedBy`), and its English subtitles are shown from
+ * the start, since they carry what the voice says. The French ones stay in the captions menu.
  */
 export default function VideoPlayer({
   title,
   mediaUrls,
   galleryAutoplay = true,
   frame,
+  describedBy,
 }: {
   title: string
   mediaUrls: VideoMediaUrls | null
   galleryAutoplay?: boolean
   /** The frame's size in pixels (videos/renders.json); 16:9 when missing. */
   frame?: VideoFrame
+  /** The id of the sentence on the video's language, when the page writes it elsewhere. */
+  describedBy?: string
 }) {
   const [failed, setFailed] = useState(false)
   const [statusText, setStatusText] = useState("")
@@ -68,7 +78,7 @@ export default function VideoPlayer({
 
   useEffect(() => {
     if (!failed) return
-    announce(setStatusText, "Vidéo bientôt disponible.")
+    announce(setStatusText, videoPlayerTexts("soon"))
     if (focusWasOnPlayerRef.current) focusFirstAvailableNextFrame([fallbackRef.current])
   }, [failed])
 
@@ -90,10 +100,13 @@ export default function VideoPlayer({
   const unavailable = !mediaUrls || failed
   const { width, height } = frameOrDefault(frame)
   const aspectRatio = `${width} / ${height}`
+  const noteId = useId()
+  const note = !describedBy && !isFrench() && !unavailable
 
   return (
     <>
       <div role="status" aria-live="polite" className="sr-only">{statusText}</div>
+      {note && <p id={noteId} className="mb-3 max-w-[70ch] text-sm text-gray-700 dark:text-gray-300">{videoPlayerTexts("language")}</p>}
       {/* A portrait capture (a phone screen) never grows taller than the screen: its width is capped
           so that its height stays within 80vh, controls in view, ratio kept. */}
       <div className="mx-auto w-full" style={{ aspectRatio, maxWidth: height > width ? `min(100%, calc(80vh * ${width} / ${height}))` : undefined }}>
@@ -103,7 +116,7 @@ export default function VideoPlayer({
             tabIndex={-1}
             className="h-full w-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl flex items-center justify-center focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
           >
-            <p className="text-sm text-gray-600 dark:text-gray-300">Vidéo bientôt disponible.</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{videoPlayerTexts("soon")}</p>
           </div>
         ) : (
           <video
@@ -115,6 +128,7 @@ export default function VideoPlayer({
             // Only set when the poster was generated (videos/renders.json): never a broken image.
             poster={mediaUrls.poster}
             aria-label={title}
+            aria-describedby={describedBy ?? (note ? noteId : undefined)}
             width={width}
             height={height}
             className="block h-full w-full rounded-2xl border border-gray-200 dark:border-gray-700 bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
@@ -122,11 +136,12 @@ export default function VideoPlayer({
             onError={handleError}
           >
             <source src={mediaUrls.video} type="video/mp4" />
-            {/* Off by default (owner decision): still selectable from the native controls'
+            {/* In French, off by default (owner decision): still selectable from the native controls'
                 captions menu, WCAG 1.2.2 is met either way: a full transcript always follows the
                 player, in a closed <details> that stays in the DOM (video page and documentation
                 unit alike, DocVideoInline.tsx). */}
-            <track kind="captions" srcLang="fr" label="Français" src={mediaUrls.captions} />
+            <track kind={isFrench() ? "captions" : "subtitles"} srcLang={currentLocale().split("-")[0]} label={videoPlayerTexts("captions")} src={mediaUrls.captions} default={!isFrench()} />
+            {mediaUrls.frenchCaptions && <track kind="captions" srcLang="fr" label={LANGUAGE_NAMES.fr} src={mediaUrls.frenchCaptions} />}
           </video>
         )}
       </div>

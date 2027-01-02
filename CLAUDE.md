@@ -31,6 +31,6 @@
 
 1. Mettre à jour dans la même PR le script, la narration et le bloc `viewer` du manifeste, et les sélecteurs de capture (sinon la prochaine capture échoue).
 2. Si l'image ou la narration ne correspond plus au produit, régénérer : capture depuis un checkout à jour de `origin/main`, navigateur en français, fuseau `Europe/Zurich`, rien de technique à l'écran, base remise à zéro ; puis `make video ID=…` et `npm run video:validate`.
-3. Incrémenter `revision` et mettre à jour `updatedAt` dans `videos/catalog.json`, ajouter une entrée au CHANGELOG, commiter les sources.
+3. Incrémenter `revision` et mettre à jour `updatedAt` dans `videos/catalog.json`, relire le texte anglais de `videos/en/<slug>.json` et y recopier cette `revision`, ajouter une entrée au CHANGELOG, commiter les sources.
 4. Publier sur `medias.benevol.app` : `make video-publish KUBE_CONTEXT=default ID=…` pour l'aperçu, puis la même commande avec `APPLY=1`. La commande compare les empreintes et n'efface rien sur le serveur.
 5. Si la régénération n'est pas possible dans le même travail (voix, capture longue), le dire et noter la vidéo et l'écart dans `videos/FINAL_REVIEW_EVIDENCE.md` ou l'issue #644.

@@ -1,0 +1,109 @@
+{
+  "revision": 7,
+  "title": "Prepare, publish and share a volunteer schedule",
+  "description": "Create an event from a template or a blank page, prepare its roles, schedule sign-ups, preview, publish and invite your members.",
+  "feature": "Creating and publishing a schedule",
+  "viewer": {
+    "summary": "In this video, you prepare a complete schedule, from creating the event to inviting your volunteers.",
+    "steps": [
+      "Create the event with a title, a description, a place and dates.",
+      "Add shifts by hand, or in a series for times that repeat.",
+      "Turn on approval for a sensitive role.",
+      "Check the summary, then preview the volunteer's path before you publish.",
+      "Publish the schedule: the page opens up, and nothing is sent automatically.",
+      "Download the QR code and import your members from a CSV or Excel file.",
+      "Invite the members concerned, together or one by one."
+    ],
+    "remember": [
+      "Publishing doesn't send any message automatically: you decide who hears about it.",
+      "The volunteer preview doesn't create a sign-up or send anything for real.",
+      "Importing members shows what will be created before you confirm."
+    ]
+  },
+  "segments": [
+    {
+      "id": "overview",
+      "startMs": 0,
+      "endMs": 11584,
+      "text": "Here's how to prepare and share a volunteer schedule. To get started, you can choose a ready-made template, with its roles and times, or start from a blank page. Here, we'll create everything from scratch."
+    },
+    {
+      "id": "basics",
+      "startMs": 12043,
+      "endMs": 21888,
+      "text": "Give it a clear name, and add a short description, the place and the dates. The event stays a draft: nobody sees anything until you've finished your schedule."
+    },
+    {
+      "id": "series",
+      "startMs": 22344,
+      "endMs": 36400,
+      "text": "You can add roles and their shifts one by one, by hand. When times repeat, a series is faster: for the welcome desk, enter the time range, the length and the number of places, and the shifts are prepared automatically."
+    },
+    {
+      "id": "delivery",
+      "startMs": 36855,
+      "endMs": 48663,
+      "text": "Then add a Delivery role by hand. People have to be eighteen or over and have a valid car driving licence. Volunteers can see these conditions, with a note saying that the vehicle is provided."
+    },
+    {
+      "id": "cash",
+      "startMs": 49569,
+      "endMs": 59519,
+      "text": "For a sensitive role like the Till, turn on “Needs approval”. Anyone can offer to help, but the organiser accepts or refuses the request before it's confirmed."
+    },
+    {
+      "id": "registration",
+      "startMs": 59977,
+      "endMs": 70982,
+      "text": "You can also decide when sign-ups start and end, in your organisation's time zone. If you don't schedule an opening date, they open as soon as you publish."
+    },
+    {
+      "id": "review",
+      "startMs": 71443,
+      "endMs": 80555,
+      "text": "The checking page now sums up the three roles, the four shifts and all the places. You can still go back and correct a time, a number or an instruction."
+    },
+    {
+      "id": "preview",
+      "startMs": 81011,
+      "endMs": 95735,
+      "text": "Before you publish, open the volunteer preview and simulate a real sign-up. Choose a shift, fill in the volunteer's details and confirm. You see the whole path just as they will, without creating a real sign-up."
+    },
+    {
+      "id": "preview-result",
+      "startMs": 96189,
+      "endMs": 108567,
+      "text": "The preview also shows the message after the sign-up, and the automatic email that would be sent, with its subject, its content and its personal link. Nothing is really saved or sent during this test."
+    },
+    {
+      "id": "publish",
+      "startMs": 109022,
+      "endMs": 117814,
+      "text": "When everything's ready, publish the schedule. The sign-up page opens up, but no message is sent automatically: you decide who hears about it."
+    },
+    {
+      "id": "qr",
+      "startMs": 118268,
+      "endMs": 129040,
+      "text": "For a poster, a counter or social media, open the QR code. You can download it as a PNG or an SVG, or print this sheet, ready to be scanned."
+    },
+    {
+      "id": "import",
+      "startMs": 129494,
+      "endMs": 144547,
+      "text": "If this is your first time here, an import quickly builds your list of members from a CSV or an Excel file. The application looks at the columns, the tags and the duplicates, then shows exactly what will be created before you confirm."
+    },
+    {
+      "id": "invite",
+      "startMs": 145002,
+      "endMs": 158991,
+      "text": "Then go back to the event's invitations. Filter your members by tag and select the people concerned. You can send the invitations together, or invite just one person, with a little personal note."
+    },
+    {
+      "id": "public",
+      "startMs": 159448,
+      "endMs": 170430,
+      "text": "And here's the result for volunteers: several clearly explained roles, the important conditions, and the requests that need approval. Your schedule is ready to go out by link, QR code or invitation!"
+    }
+  ]
+}

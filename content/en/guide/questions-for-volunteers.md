@@ -4,6 +4,8 @@ summary: Add up to 5 questions to the sign-up form, then count the answers so yo
 
 # Questions for volunteers
 
+<!-- video: EVENT_QUESTIONS -->
+
 **Events**, then the event, then the **Settings** tab, and **Questions** among its pages.
 
 ![An event's questions page: “T-shirt size” (single choice from S to XL, required), “Diet” and “Driving licence” (short text), each with its number of answers and the Move up, Move down, Edit and Remove actions, then the start of the summary of answers](/doc-img/admin-questions.png)

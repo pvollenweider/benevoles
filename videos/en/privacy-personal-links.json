@@ -1,0 +1,85 @@
+{
+  "revision": 6,
+  "title": "The right links for the right people",
+  "description": "Understand public links, personal links and leaders' links, get your access back and share only what's useful.",
+  "feature": "Public, personal and leaders' links",
+  "viewer": {
+    "summary": "In this video, you tell apart the public link, a volunteer's personal link and a leader's link, and you see how to get a lost link back and what information to share.",
+    "steps": [
+      "Share the public link or its QR code to present the event and find volunteers.",
+      "Keep the personal link you got by email. It opens all your sign-ups with the organisation. Renew it if you think someone else has it.",
+      "If you've lost the link, use the recovery page with the address you signed up with.",
+      "Only use a personal invitation for the person invited: never on a poster.",
+      "Only give a leader's link to the person in charge; removing the leader turns the link off.",
+      "Before you pass on a document, choose the one that fits the person and their task."
+    ],
+    "remember": [
+      "The recovery page always gives the same answer, and never reveals whether an address is known.",
+      "The “My sign-ups” page doesn't show internal notes, and a leader only sees their own team's contact details.",
+      "The members' CSV has contact details and internal notes: don't hand it out to the whole team.",
+      "If a link was shared by mistake, tell the organisation and don't pass it on any further."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 8,
+      "endMs": 29468,
+      "text": "One link to find volunteers, one to manage your sign-up, one to look after a team: they aren't for the same thing. Let's see which ones to share, which ones to keep to yourself, and how to get a lost link back. In our demo, two organisations each have a Léa Müller, and an event with the same web address ending. The names look alike, but the records and the email addresses are different. Each organisation only finds its own event in its organisers' area. All the people and details here are made up."
+    },
+    {
+      "id": "signup",
+      "startMs": 31747,
+      "endMs": 66916,
+      "text": "The public link, or its QR code, is for looking at the shifts and signing up. Jules chooses a shift and fills in his details. First name, last name, email address and phone number: that's how the organisation recognises Jules and reaches him. He then accepts the form's conditions. Once it's sent, his sign-up is saved and he gets an email. For a sign-up without an invitation, this screen doesn't show his personal link. Typing an address doesn't prove you can read its emails. So let's open the real message Jules got, then his personal link. Below the “My sign-ups” button, it says that the link opens all his sign-ups with this organisation and should stay private. Here's his personal page."
+    },
+    {
+      "id": "personal",
+      "startMs": 71528,
+      "endMs": 103158,
+      "text": "On the “My sign-ups” page, Jules finds his upcoming shifts with this organisation. The “Your personal link” panel reminds him that it also lets him change his sign-ups. If Jules thinks someone else has his link, he can choose “Renew my link”. A new link comes by email. The “See my sign-ups” button opens Jules's shifts again, and the message reminds him to keep the link to himself. The old link no longer works. Let's open the new one to find his shifts. To invite other volunteers, share the event's public page."
+    },
+    {
+      "id": "recovery",
+      "startMs": 105434,
+      "endMs": 142125,
+      "text": "You've lost the link, or the page says it no longer works? On the recovery page, let's type the address used to sign up. The answer says what to do next, without showing any contact details or personal link. Let's check Léa's mailbox. The email has a single link, for her sign-ups with organisation A. Let's try again with a made-up address nobody knows: the answer on screen is the same. Finally, from organisation A, let's ask for the link of an address that only belongs to B. The answer doesn't give away that other record, and no email from B is sent. If you get nothing, check your address and your spam folder, then contact the organisation if need be."
+    },
+    {
+      "id": "invitation",
+      "startMs": 144391,
+      "endMs": 171498,
+      "text": "A personal invitation isn't the same as a public link. The organisation sends one to Zoé. Let's open her message. The “See the shifts and sign up” button takes her to the form prepared for her, with the details that go with this invitation. It makes signing up easier for her; it isn't a poster to hand out to everyone. Let's check the first name, the address and the shift before we continue. If you're looking for lots of volunteers, use the public link or its QR code, not an invitation addressed to someone else."
+    },
+    {
+      "id": "leader",
+      "startMs": 173761,
+      "endMs": 206090,
+      "text": "The leader has a link made for their task too. Let's open Camille's, the leader of the welcome desk. It shows the volunteers in this role, their times and how to reach them. People in logistics or in the other organisation aren't part of this team. This link gives access to working information: don't put it on a poster. Back in the organisers' area, let's remove this leader. When we open the old link again, there's no access any more. That's how you take it back when someone is no longer in charge."
+    },
+    {
+      "id": "admin",
+      "startMs": 208354,
+      "endMs": 245536,
+      "text": "Organisers work in their own area, with their own sign-in. In Sign-ups, they find the people and their answers to the event's questions. In Members, they can look at availability and internal notes. Let's look at Léa's record, then compare it with the two previous views. Her “My sign-ups” page doesn't show the internal notes. The leader gets the team's contact details, not the full member record. Before you pass anything on, ask yourself who needs it, and what for. A note that's useful to the organisation doesn't always belong in a document you hand out."
+    },
+    {
+      "id": "legal",
+      "startMs": 247801,
+      "endMs": 283552,
+      "text": "Public information is also in the page footer. Let's open “Privacy”. This page describes what the data is used for and who receives it. It also says how long it's kept and how to get in touch. If you have a question or a request about your data, start from this information and the organisation concerned. Now the terms of use, which go with it. This video shows you what to do in the tool; it doesn't replace reading the current texts, or legal advice. There's no single retention period that applies whatever the situation."
+    },
+    {
+      "id": "copies",
+      "startMs": 285819,
+      "endMs": 317969,
+      "text": "On the day, a well-chosen list can be enough. Let's open the report for the stand and see what's in it. Compare it with the members' CSV: that file has contact details and internal notes, so it isn't for the whole team. Choose the document that fits the person who needs it, keep it somewhere safe and don't make too many copies. A downloaded file is a snapshot: it doesn't update when the schedule changes. Think about old copies you don't need any more, too."
+    },
+    {
+      "id": "result",
+      "startMs": 320802,
+      "endMs": 352907,
+      "text": "Back to the “My sign-ups” page and its reminder. To find volunteers, share the sign-up page. To manage sign-ups with an organisation, the personal link stays with its owner. To run a role, give the leader's link to the person in charge. If a link was shared by mistake, contact the organisation rather than letting it go round. And before you send a document, check what's in it and who it's going to. A few simple habits keep things welcoming, while taking care of what volunteers have trusted you with."
+    }
+  ]
+}

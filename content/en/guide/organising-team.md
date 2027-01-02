@@ -4,6 +4,8 @@ summary: The two roles, owner and organiser, and how to invite an organiser, cha
 
 # Manage the organising team
 
+<!-- video: ORG_TEAM_PERMISSIONS -->
+
 **Settings**, in the top bar
 
 The organising team is made up of the organisers of your space. There are two roles:

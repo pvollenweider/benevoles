@@ -5,6 +5,8 @@ meta_title: Your organisation's dashboard
 
 # Dashboard
 
+<!-- video: ADMIN_NAVIGATION -->
+
 **Dashboard**, in the top bar; it's also the page that opens after you sign in, and when you click the organisation's name at the top left.
 
 At the top, **What needs your attention** lists the situations to act on in your published events, from most to least urgent, each with a link to the place where you can deal with it:

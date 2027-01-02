@@ -1,0 +1,66 @@
+{
+  "revision": 6,
+  "title": "Create, duplicate and resize from the Timeline",
+  "description": "Use the schedule's quick gestures, then go back to the detailed editor when you need to be precise.",
+  "feature": "The schedule's Timeline",
+  "viewer": {
+    "summary": "In this video, you build and adjust a schedule straight from the Timeline.",
+    "steps": [
+      "Click and drag in an empty area to draw a new shift.",
+      "Fill in the role, the label and the places, then save.",
+      "Grab the right edge of a shift to change how long it lasts.",
+      "Click a bar to open its quick actions.",
+      "Click “Duplicate” to create a copy right after the original, then rename it and move its times.",
+      "Open the detailed editor for the place, the contact or the sign-up rules."
+    ],
+    "remember": [
+      "Always check the times shown after you resize a shift.",
+      "A copied shift is independent, and can have another label.",
+      "Go through the List to check the values after you've worked on the Timeline."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1215,
+      "endMs": 13796,
+      "text": "The Timeline isn't just for reading. It also lets you build a schedule quickly and visually: draw a shift, change how long it lasts, duplicate it and open its details, without losing sight of the day."
+    },
+    {
+      "id": "draw",
+      "startMs": 14251,
+      "endMs": 31600,
+      "text": "On a role's line, click an empty area, then drag to the end time you want. The shift is created, and its quick actions open with the times worked out for you. Give it a label, adjust the places, then click “Close and save”."
+    },
+    {
+      "id": "resize",
+      "startMs": 32054,
+      "endMs": 45407,
+      "text": "To correct how long a shift lasts, grab its right edge and move it. Here, the bar gets forty-five minutes longer, in steps of fifteen minutes. Then open the quick actions again: the end time has changed. Check it before you close."
+    },
+    {
+      "id": "popover",
+      "startMs": 45862,
+      "endMs": 64459,
+      "text": "Click the bar to open its quick actions. You find the times, the status of the sign-ups and some useful buttons. You can also apply the settings to the whole role, for “This day” or “The whole event”. It's the right place for a small correction, without going through the whole form."
+    },
+    {
+      "id": "copy",
+      "startMs": 64913,
+      "endMs": 85901,
+      "text": "“Duplicate” copies the role, the length, the places and the shift's details. The new shift starts right after the original. Open this copy: it's independent. Call it “Next team”, then adjust its times. Here, we move it by fifteen minutes with the “Move” button. “Close and save” keeps the new label."
+    },
+    {
+      "id": "detail",
+      "startMs": 86356,
+      "endMs": 107740,
+      "text": "To add an instruction to this new shift, go to the List, then click “Edit”. The detailed editor also has the place, the contact, the minimum age and the sign-up rules. Here, type “Come ten minutes early” under “Practical instructions”, then save. This advice belongs to the copy, and doesn't change the original."
+    },
+    {
+      "id": "result",
+      "startMs": 110253,
+      "endMs": 125881,
+      "text": "Back in the List, both shifts are still there after reloading. The original keeps its label, and the copy has its own times and three places. Reading it again like this lets you check what your gestures on the Timeline really did, before you publish."
+    }
+  ]
+}

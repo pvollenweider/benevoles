@@ -28,7 +28,7 @@ import { createServer } from "node:http"
 import { homedir, tmpdir } from "node:os"
 import path from "node:path"
 import { chromium } from "playwright"
-import { THEMES } from "../../src/lib/video-catalog"
+import { themeLabel, THEMES } from "../../src/lib/video-catalog"
 import { catalogEntry, loadCatalog, loadManifest, videosRoot } from "../lib/manifest"
 import { framePlacement, frameHtml, FRAME_SCALE, isPhoneRecording, thumbnailContent, thumbnailHtml, thumbnailKey, type ThumbnailContent } from "../lib/youtube-thumbnail"
 import {
@@ -326,7 +326,8 @@ async function removeFromPlaylist(token: string, playlistId: string, videoId: st
 }
 
 function themeTitle(id: string): string {
-  return THEMES.find((t) => t.id === id)?.label ?? id
+  const theme = THEMES.find((t) => t.id === id)
+  return theme ? themeLabel(theme.id) : id
 }
 
 function describe(item: PlanItem): string {

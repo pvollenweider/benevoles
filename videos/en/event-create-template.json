@@ -1,0 +1,60 @@
+{
+  "revision": 6,
+  "title": "Start an event from a template",
+  "description": "Compare the templates, preview the roles they create, then adapt the draft.",
+  "feature": "Event templates",
+  "viewer": {
+    "summary": "In this video, you save time by creating an event from a template that's already filled in.",
+    "steps": [
+      "Compare the templates: festival, refreshment stand, sports event, village fair, set-up, running and packing up; and for something that runs every week: community grocery, food distribution, helpdesk or repair café.",
+      "Choose the one closest to your event, for example the village fair.",
+      "Check the preview of the roles, shifts and places that will be created.",
+      "Enter a title and a start date, then click “Create the draft”.",
+      "Adjust each role: rename it, or change its times, its places or its colour to fit what you really need.",
+      "Carry on with the volunteer preview before you publish."
+    ],
+    "remember": [
+      "A template never publishes anything or sends any email automatically.",
+      "Check each role it creates: don't trust the template blindly.",
+      "The final schedule is up to you."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 11658,
+      "text": "A template saves time when your event looks like a common case. It creates a draft with roles, shifts, times and numbers of places that already make sense. Nothing is published automatically, and you can change everything."
+    },
+    {
+      "id": "compare",
+      "startMs": 13820,
+      "endMs": 47846,
+      "text": "For an event with dates, there are five starting points. The festival covers several evenings; the refreshment stand organises the bar and the till over one day; the sports event gets bibs, the course and refreshments ready; the village fair runs over two days; and the last one clearly separates setting up, running and packing up. For something that happens every week, four other templates prepare a season: community grocery, food distribution, helpdesk and repair café. They have their own video. A blank page is still better for something very unusual."
+    },
+    {
+      "id": "preview",
+      "startMs": 48298,
+      "endMs": 62801,
+      "text": "Let's choose the village fair. The preview sums up the roles, the number of shifts and the places that will be created. Before you continue, give this edition a title and its first day; let's say Saturday the 21st of November. The template works out the second day by itself."
+    },
+    {
+      "id": "create",
+      "startMs": 63256,
+      "endMs": 77202,
+      "text": "Here, “Create the draft” makes ten shifts and opens the schedule step. The bar says “Ready to publish”, but the event is still a draft. The template doesn't send any email or open any sign-ups: it just gives you a starting point that's quicker to correct than an empty page."
+    },
+    {
+      "id": "adapt",
+      "startMs": 79388,
+      "endMs": 95835,
+      "text": "In this schedule, each line is an ordinary one. You can rename a role, or change its label, times, places, conditions or colour; you can also delete a shift you don't need and add others. For example, let's adjust the places on the first Refreshment stand shift to the real size of the team."
+    },
+    {
+      "id": "result",
+      "startMs": 98919,
+      "endMs": 114889,
+      "text": "You have a draft with ten shifts, and the first Refreshment stand shift now has five places. Choose the template closest to what you need, check the roles and the times, then try the volunteer preview before you publish. The template gives you a base; you make the real schedule."
+    }
+  ]
+}

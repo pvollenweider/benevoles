@@ -4,6 +4,8 @@ summary: Schedules and lists to print, volunteers' badges, the summary to look b
 
 # Printed documents, badges and summary
 
+<!-- video: EVENT_REPORTS -->
+
 ## Documents to print
 
 **Events**, then the event, then the **Documents** tab. Documents to print or save as PDF from the browser, each opened in a new tab; the event archive is downloaded:

@@ -1,0 +1,79 @@
+{
+  "revision": 4,
+  "title": "Clear badges to welcome your team",
+  "description": "Make a set of badges, filter a role and print one person's again, then check the sheets before you cut them out.",
+  "feature": "Volunteer badges",
+  "viewer": {
+    "summary": "In this video, you make a set of badges for the team from Documents, filter a role, print one person's badge again, and check the sheets before you cut them out.",
+    "steps": [
+      "In Documents, open the badge options and make the set for all roles and all volunteers.",
+      "Choose a role to prepare only that team's badges.",
+      "If a badge is lost, choose the person to print it for again; their email address helps you tell people with the same name apart.",
+      "Choose the colour of the banner: the role's, the event's, or black and white.",
+      "If you like, remove the last name or the shifts from the badge.",
+      "Check the first and last sheets, then print in A4 or save as a PDF."
+    ],
+    "remember": [
+      "One badge per confirmed person, not per sign-up: requests and the waiting list don't get one.",
+      "The role filter still applies when you print one person's badge again: go back to “All roles” if you need to.",
+      "The badge shows four shifts at most, and doesn't replace the volunteer's own schedule.",
+      "With no photo or QR code, the badge doesn't give access to anything."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1180,
+      "endMs": 23258,
+      "text": "A first name you can read and the right role: sometimes a badge is all it takes to make the welcome warmer and simpler. From Documents, let's open the badge options. We'll prepare a set, print one person's again, and check the sheets before we cut them out. This badge shows who's on the team; it isn't an access pass, or proof that someone was there."
+    },
+    {
+      "id": "all",
+      "startMs": 25522,
+      "endMs": 50720,
+      "text": "Let's keep “All roles” and all the volunteers, then open the badges. There's one badge per confirmed person, not one per sign-up. Léa has several shifts: she only has one badge. We look at the first sheet, then the next. There are ten badges on each A4 page, in two columns and five rows. People with only a request or a place on the waiting list aren't shown as confirmed volunteers."
+    },
+    {
+      "id": "role",
+      "startMs": 52983,
+      "endMs": 75587,
+      "text": "To prepare only the refreshment stand, let's go back to the form and choose this role. The people included have a confirmed sign-up for it. Compare Léa's badge with the full version: her other roles aren't on this one. The filter changes what's printed, not her sign-ups. If you want her badge for the whole party, go back to “All roles” before you make it again."
+    },
+    {
+      "id": "individual",
+      "startMs": 77859,
+      "endMs": 102273,
+      "text": "Lost a badge? Choose someone under “Volunteer (reprint)”. We have two people called Camille Berger: the address in the list tells them apart. It isn't printed on the badge. Watch out if a role filter is still on: it also applies to a single person. We select the right Camille, then make the sheet. Checking who it is before you click means you don't hand out the other person's schedule."
+    },
+    {
+      "id": "empty",
+      "startMs": 104539,
+      "endMs": 126943,
+      "text": "If you choose a role and a person who isn't signed up for it, you don't get any badge. Here's the application's real message. Your printer isn't to blame. Let's go back to the filters and choose “All roles”, then open the document again. The result has to match the person you chose and their confirmed shifts, not just a similar name."
+    },
+    {
+      "id": "colors",
+      "startMs": 129207,
+      "endMs": 153381,
+      "text": "The banner can have the role's colour, the event's, or stay black and white. Let's make all three to compare them. With several roles, the banner doesn't turn multicoloured: it takes one role's colour, or the event's if there isn't one. For simple printing, black and white is handy. Either way, the first name and the role should be easy to read."
+    },
+    {
+      "id": "fields",
+      "startMs": 155648,
+      "endMs": 182335,
+      "text": "You can make the badge lighter by removing the last name or the shifts. Let's untick both boxes, make it and see what goes: the first name stays. Then we put them back. Léa has five shifts: the badge shows four lines at most, then says that there are more. So it doesn't replace her own schedule. For all her times and instructions, use the schedule rather than trying to squeeze everything in here."
+    },
+    {
+      "id": "print",
+      "startMs": 184599,
+      "endMs": 220082,
+      "text": "Before you print lots of them, look at the first sheet and the last one. Here's the printable document: two columns, five rows and the cutting marks. Let's also check Jean-Baptiste and Marie-Charlotte, whose names are longer. We're not filming the browser's print window here. When you open it, choose A4 and check the scale; you can also save as a PDF. Let's look at the real PDF, first page then last. This preview is for checking the file; it isn't a fake print window. One test sheet costs less than a whole set to do again."
+    },
+    {
+      "id": "result",
+      "startMs": 227152,
+      "endMs": 252390,
+      "text": "The badge is ready for the welcome desk. It has no photo, no personal QR code, and no link to the volunteer's data. Someone can lose their badge, or have it photographed: don't treat it as an automatic pass. Its job is simpler: recognise the person, find their team and welcome them with a smile. Who gets in, and who's marked present, is still up to the organiser."
+    }
+  ]
+}

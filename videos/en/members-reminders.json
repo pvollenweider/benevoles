@@ -1,0 +1,73 @@
+{
+  "revision": 6,
+  "title": "Remind people you invited who have no confirmed shift",
+  "description": "Understand the statuses, send an invitation again and write the right message, without confusing a reminder with a sign-up.",
+  "feature": "Reminding people you invited",
+  "viewer": {
+    "summary": "In this video, you remind the members you invited who don't have a confirmed shift yet, by simply sending the invitation again or with a message of your own.",
+    "steps": [
+      "In Invitations, look at each person's status and when they were invited.",
+      "Check in Sign-ups who's on a waiting list, has been offered a place or is waiting for approval.",
+      "Click the button that reminds people without a shift, read the summary, then confirm.",
+      "For something more personal, choose to write a message instead.",
+      "Open the preview to check the content and how many people will get it, adapt the wording for those on a waiting list, then send.",
+      "Look at the result and at the history of your messages."
+    ],
+    "remember": [
+      "A reminder sends the same invitation link: it doesn't create a new invitation or a sign-up.",
+      "Members already signed up, inactive records and those without an email don't get a reminder.",
+      "An email that was sent isn't proof that it was read.",
+      "If someone has told you that they can't come, respect their answer."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 237,
+      "endMs": 22063,
+      "text": "A few members have been invited, but don't have a confirmed shift yet. A reminder can help them find their link, without any pressure. In Invitations, start with the date and the statuses. An old invitation doesn't prove that someone forgot to answer. They may just be waiting to find out when they're free."
+    },
+    {
+      "id": "statuses",
+      "startMs": 22517,
+      "endMs": 48065,
+      "text": "No confirmed shift doesn't always mean that someone hasn't done anything. In Sign-ups, Anna is on a waiting list. Tom has been offered a place. Lucas is waiting for his request to be approved. And Camille's place is already confirmed. Check all this before you send a reminder. The right message will be more useful than asking someone to sign up when they already have."
+    },
+    {
+      "id": "confirm",
+      "startMs": 48523,
+      "endMs": 75896,
+      "text": "The button that reminds people without a shift opens a summary. You can still cancel. Let's open it again and read how many people it's for. We really send it. Members already signed up don't get a reminder. Nor do inactive records or those without an email. The result says how many really went out: read it, rather than relying on the first number."
+    },
+    {
+      "id": "link",
+      "startMs": 76350,
+      "endMs": 99262,
+      "text": "Let's open the email in the demo mailbox. Its button goes back to the invitation for this event, to see the shifts and sign up. The link is the same: a reminder doesn't create a second invitation or sign anyone up automatically. Someone who's waiting can also be in this group if they have no confirmed shift. That's why it's worth understanding the statuses before you send."
+    },
+    {
+      "id": "message",
+      "startMs": 99718,
+      "endMs": 122072,
+      "text": "To explain a bit more, write a message to the people without a shift. The group is already chosen in the message page. We type a clear subject and a few kind words: you can still choose a shift if you'd like to. Before you send, preview the people and the content. That's how you check who you're really writing to."
+    },
+    {
+      "id": "waitlist",
+      "startMs": 122528,
+      "endMs": 146776,
+      "text": "In this preview, also look at the people who are only on a waiting list. They need different words. Let's go back to the message. You can remind them that they don't have to ask again, and that they'll be offered a place the way the waiting list works. A simple reminder doesn't wait three days by itself: you choose the right moment. Let's check the new preview."
+    },
+    {
+      "id": "send",
+      "startMs": 147230,
+      "endMs": 179322,
+      "text": "Once the group and the text are checked, let's open the confirmation. We confirm with the button in the summary. We open the real message Anna received. The “Choose my shifts” button keeps her invitation to this event. The text tells her that her request is still there. Now for the history, in the organisers' area. An email handed to the server isn't proof that someone read it. The history helps you know what was sent, without turning it into surveillance."
+    },
+    {
+      "id": "result",
+      "startMs": 179777,
+      "endMs": 199304,
+      "text": "Back in Invitations, nobody's participation has changed just because a message went out. The next step is up to the volunteers. A short reminder, at the right time, with a link that's easy to find: that's often enough. And if you know that someone can't come, respect their answer rather than sending more messages."
+    }
+  ]
+}

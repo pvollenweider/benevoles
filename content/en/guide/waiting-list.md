@@ -5,6 +5,8 @@ meta_title: Waiting list for full shifts
 
 # Waiting list
 
+<!-- video: SHIFT_WAITLIST_OFFER -->
+
 A full shift can have a waiting list: the next sign-ups join it in the order they arrive, without being confirmed. When a place opens up, it's offered to the first person in line, who has **24 hours** to take it before it goes to the next. That time stops when the shift starts: a place freed the evening before can only be taken until the shift starts, and a place freed less than an hour before is no longer offered (the organisers are told about the cancellation straight away and find someone themselves).
 
 On an event that asks people to confirm their email address, a request for a full shift with a waiting list only joins the line **when the volunteer confirms**: before that click, nothing is held and no position is taken. Their position is the one they get when they confirm.

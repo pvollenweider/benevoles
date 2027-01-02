@@ -1,0 +1,72 @@
+{
+  "revision": 1,
+  "title": "Do the same shift every month",
+  "description": "Sign up once for all the dates of a shift, cancel just one date and choose your reminders.",
+  "feature": "Coming every week or every month",
+  "viewer": {
+    "summary": "Sign up once for all the dates of a repeating shift, and manage them from a single card.",
+    "steps": [
+      "Choose a first date on the sign-up page.",
+      "In the form, tick “Come on the 2nd Thursday of the month” (it depends on the day).",
+      "Open the email that asks you to confirm the series, and check the dates on your page.",
+      "Tap “Sign me up on the 2nd Thursday of the month”.",
+      "To miss just one date, open the list of dates and cancel that one.",
+      "Choose your reminders: none, the day before, or a summary every month."
+    ],
+    "remember": [
+      "Already know you'll stop earlier? Choose another end date before you confirm the series.",
+      "Until you've confirmed the series, only the first date is yours.",
+      "“Stop coming” cancels all your upcoming dates, except those past the time limit for cancelling."
+    ]
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "startMs": 224,
+      "endMs": 6066,
+      "text": "Like to do the same shift every month, without signing up again each time? Once is enough."
+    },
+    {
+      "id": "choose",
+      "startMs": 6520,
+      "endMs": 14318,
+      "text": "Léa wants to help at the grocery on the second Thursday of the month. On the sign-up page, she chooses the first date, in January. Then she continues."
+    },
+    {
+      "id": "option",
+      "startMs": 14770,
+      "endMs": 26321,
+      "text": "She enters her name and email address. Then she ticks “Come on the 2nd Thursday of the month”. It covers all the following dates, until the end of June. She confirms her sign-up."
+    },
+    {
+      "id": "email",
+      "startMs": 26849,
+      "endMs": 35665,
+      "text": "For now, only the January date is hers. Léa gets an email asking her to confirm the others. She taps the “Confirm” button."
+    },
+    {
+      "id": "panel",
+      "startMs": 36116,
+      "endMs": 48107,
+      "text": "Her page reminds her of the day, the times, the role and the last date. It also shows how many dates have a free place. Just one tap left: “Sign me up on the 2nd Thursday of the month”."
+    },
+    {
+      "id": "dates",
+      "startMs": 48560,
+      "endMs": 58589,
+      "text": "All her dates now fit in a single card. Léa opens the list. In February, she'll be on holiday, so she cancels just that date. The others don't change."
+    },
+    {
+      "id": "reminders",
+      "startMs": 59043,
+      "endMs": 69934,
+      "text": "Reminders are up to her. She can have none, one the day before, or a summary every month. Her choice is saved straight away."
+    },
+    {
+      "id": "outro",
+      "startMs": 70386,
+      "endMs": 76597,
+      "text": "And if she ever wants to stop altogether, the button is at the bottom of the card. Thanks, and enjoy your shifts!"
+    }
+  ]
+}

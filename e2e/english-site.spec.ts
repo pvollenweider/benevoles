@@ -27,7 +27,7 @@ test.afterAll(async () => {
 })
 
 test("is closed to visitors, and shown to the super admin only", async ({ page }) => {
-  for (const path of ["/en", "/en/pricing"]) expect((await page.goto(path))!.status(), path).toBe(404)
+  for (const path of ["/en", "/en/pricing", "/en/videos", "/en/videos/VOLUNTEER_REGISTER", "/en/videos/VOLUNTEER_REGISTER/captions.vtt"]) expect((await page.goto(path))!.status(), path).toBe(404)
   await page.goto("/tarifs")
   await expect(page.getByRole("link", { name: "English" })).toHaveCount(0)
   expect(await (await page.request.get("/sitemap.xml")).text()).not.toContain("/en/pricing")
@@ -84,6 +84,38 @@ test("leads from one language to the other, each page in its own", async ({ page
   await page.goto("/blog")
   await page.getByRole("banner").getByRole("link", { name: "English" }).click()
   await expect(page).toHaveURL(/\/en$/)
+})
+
+test("has the videos in English: library, page, subtitles and guide", async ({ page }) => {
+  await page.goto("/en/videos")
+  expect(await language(page)).toBe("en")
+  await expect(page.getByRole("heading", { level: 1, name: "Video library" })).toBeVisible()
+  await page.getByRole("searchbox").fill("waiting list")
+  await expect(page.getByRole("status").filter({ hasText: /video/ })).toBeVisible()
+  expect.soft(await seriousViolations(page), "library").toEqual([])
+
+  expect((await page.goto("/en/videos/volunteer-register-mobile"))!.status()).toBe(200)
+  await expect(page).toHaveURL(/\/en\/videos\/[A-Z_]+$/)
+  const id = page.url().split("/").at(-1)!
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+  for (const summary of await page.locator("main summary").all()) await summary.click()
+  // The player and its question need VIDEO_MEDIA_BASE_URL, unset in CI: the transcript is always there.
+  await expect(page.getByText("Fancy lending a hand?", { exact: false })).toBeVisible()
+  expect.soft(await seriousViolations(page), "video").toEqual([])
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}`).toBeLessThanOrEqual(0)
+  }
+  const captions = await page.request.get(`/en/videos/${id}/captions.vtt`)
+  expect([captions.status(), captions.headers()["content-type"]]).toEqual([200, "text/vtt; charset=utf-8"])
+  expect(await captions.text()).toMatch(/^WEBVTT\n\n\d\d:\d\d:\d\d\.\d{3} --> /)
+  expect((await page.request.get("/en/videos/NO_SUCH_VIDEO")).status()).toBe(404)
+  expect((await page.request.get("/en/videos/og-image.png")).headers()["content-type"]).toBe("image/png")
+
+  await page.getByRole("banner").getByRole("link", { name: "Français" }).click()
+  await expect(page).toHaveURL(new RegExp(`/videos/${id}$`))
+  await expect.poll(() => language(page)).toBe("fr")
+  expect(new URL(page.url()).pathname).toBe(`/videos/${id}`)
 })
 
 test("answers every frequent question in English", async ({ page }) => {

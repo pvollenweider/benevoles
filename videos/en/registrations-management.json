@@ -1,0 +1,110 @@
+{
+  "revision": 4,
+  "title": "Read, filter and manage sign-ups",
+  "description": "Find a sign-up, add someone, check their times, and act on several sign-ups at once with the real result.",
+  "feature": "List of sign-ups",
+  "viewer": {
+    "summary": "In this video, you read and filter the list of sign-ups, add someone by hand, and act on several sign-ups at once, checking the result.",
+    "steps": [
+      "In Sign-ups, read a line: contact details, answers, role, times, source and note.",
+      "Search by name or email, then filter by role and by shift; “Requests to deal with” brings together what's waiting for a decision.",
+      "Click “Add by hand”, then search for an existing member and choose them, or fill in someone new. Read the warnings and what it says about the confirmation before you confirm.",
+      "Tick one or more sign-ups to send the personal link again, name a leader or remove someone.",
+      "Before you remove someone, read the confirmation: “Undo the removal” is there for a few seconds.",
+      "Keep the “Heavy workload” alert in mind before you offer someone more shifts.",
+      "Find each action in the event's log."
+    ],
+    "remember": [
+      "A line is a sign-up for one shift, not a person. A single confirmation goes out about ten minutes after the last shift you add; without an email address, for yourself, or for a shift that's already started, nothing goes out.",
+      "A filter doesn't change your selection: always check how many are selected.",
+      "Sending the link again means one email per person, and doesn't change their sign-ups.",
+      "“Heavy workload” is advice: it doesn't mean an overlap, or an automatic refusal."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 153,
+      "endMs": 23091,
+      "text": "The schedule is filling up: it's time to know who's coming, and when. In Sign-ups, each line is a sign-up for one shift, not always a different person. Our party has eighty lines, in several situations. We'll find the right people, add a shift and do a few things, looking each time at what really changes."
+    },
+    {
+      "id": "columns",
+      "startMs": 23547,
+      "endMs": 47185,
+      "text": "Let's look at Camille. You see her name, her email, her phone number, when she's available and her answers, here her T-shirt size. On the right, there's the role and its times. The source shows whether someone used the public form or was added by hand. A note, like “signed up by phone”, gives some background. It's normal for Camille to have several lines: she's on several shifts."
+    },
+    {
+      "id": "filters",
+      "startMs": 47642,
+      "endMs": 69596,
+      "text": "To find someone, type their name or email. You can then filter by role, then by shift. We choose the Welcome desk, and only the afternoon shift: the list is reduced to the sign-ups that match. The link to write to people follows the filter too. To get the whole list back, choose all the roles and all the shifts again, then clear the search."
+    },
+    {
+      "id": "requests",
+      "startMs": 70051,
+      "endMs": 90757,
+      "text": "The “Requests to deal with” filter shows people who are waiting for a decision. They aren't confirmed yet. Lucas has asked for a place on the Shuttle; his answers can help you check the role's conditions. The “Accept” button opens a confirmation that says what will happen. Here, we cancel: his request is still waiting, and no email about a decision goes out."
+    },
+    {
+      "id": "manual-identity",
+      "startMs": 91219,
+      "endMs": 118957,
+      "text": "Does a volunteer confirm a new shift by phone? Click “Add by hand”. Under “Existing member”, search for Camille by name or email, then click “Search”. Click “Choose”. “Member chosen” shows her contact details, without creating a new record. Let's add a short note: shift agreed by phone. For someone new, you can also fill in the fields below the search. Without an email address, no confirmation goes out."
+    },
+    {
+      "id": "manual-check",
+      "startMs": 119412,
+      "endMs": 143506,
+      "text": "Let's open the choice of shifts. “Already signed up” points to the one Camille already has. If we try to add it a second time, it's refused. On the morning Refreshment stand, “conflict” means that it overlaps with her welcome desk shift. When you add someone by hand, it's a warning to read before you decide: it won't stop you. Let's choose a time that works instead."
+    },
+    {
+      "id": "manual-result",
+      "startMs": 143962,
+      "endMs": 175492,
+      "text": "We choose the welcome desk from 15:00 to 18:00. Before you confirm, read what it says: Camille will get a confirmation email in about ten minutes. It brings together the shifts added for her at this event, after the last one. Click “Add”. The new line appears, added by hand, with our note. Ten minutes later, let's open the real email. It says who signed Camille up, with her shift and her personal link. Then we go back to the list of sign-ups."
+    },
+    {
+      "id": "selection",
+      "startMs": 175945,
+      "endMs": 198017,
+      "text": "The boxes let you select one sign-up, or several. The bar offers what you can do: attendance, leader, personal link or removal. Sign-ups stay selected even when a search hides their lines, so a filter isn't a new selection. Always look at how many are selected. “Clear the selection” brings that back to zero before you do something else."
+    },
+    {
+      "id": "resend",
+      "startMs": 198471,
+      "endMs": 220511,
+      "text": "Let's select two of Camille's confirmed sign-ups, then “Send the link again”. The summary says that a single email goes to her, even with several lines ticked. Only confirm once you've read it. We open the real email: Camille finds her personal link, which opens her summary. Her sign-ups aren't changed."
+    },
+    {
+      "id": "leader",
+      "startMs": 220968,
+      "endMs": 245509,
+      "text": "To name a leader from a sign-up, select the person, then “Put in charge”. Here, Sarah takes over the welcome desk. Check the role and the address that will get the link, then confirm. The email opens her team's view, not the whole organisers' area. Once the page is reloaded, the leader's badge appears on her sign-ups for this role."
+    },
+    {
+      "id": "undo",
+      "startMs": 245964,
+      "endMs": 269599,
+      "text": "To remove someone from a shift, first read the confirmation: sign-up cancelled, place freed, a possible email and the waiting list. Once you confirm, a bar gives you ten seconds to change your mind. The countdown waits as long as your pointer or the focus is on it. We use “Undo the removal”: the line comes back, with no cancellation saved and no email sent."
+    },
+    {
+      "id": "remove",
+      "startMs": 270053,
+      "endMs": 295657,
+      "text": "This time, Camille has told us that she can't do the afternoon welcome desk. We remove her again, then use “Remove now” to confirm it without waiting. The sign-up disappears and the place is free. An email tells Camille which shift was removed. Let's open the message that really arrived in our demo mailbox. It doesn't prove that she's read it. The log keeps what was done, even if the cancelled line is no longer here."
+    },
+    {
+      "id": "workload",
+      "startMs": 297393,
+      "endMs": 319251,
+      "text": "Another useful check: how much people have planned. Noah is setting up, then on the refreshment stand in the morning and again in the evening, with real breaks in between. That's ten hours over the day. The “Heavy workload” alert is advice for the organiser; it doesn't mean an overlap, proven attendance or an automatic refusal. Talk to the person before you offer them more."
+    },
+    {
+      "id": "result",
+      "startMs": 319704,
+      "endMs": 340356,
+      "text": "The list is for doing things; the log is for understanding what happened. Let's open the removal in the event's log: you see who did it, and when. Before you move on, check the filters and clear the selection. You now have a clear schedule, and changes you fully understand."
+    }
+  ]
+}

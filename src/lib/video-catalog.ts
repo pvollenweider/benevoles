@@ -3,6 +3,9 @@
 
 import type { VideoManifest, VideoRender, ViewerContent } from "@/lib/video-catalog-schema"
 import { freshness, type Freshness, type FreshnessDates } from "@/lib/freshness"
+import { currentLocale, isFrench } from "@/i18n/current"
+import { siteHref } from "@/i18n/site-paths"
+import { siteVideos } from "@/lib/video-texts"
 import { trimEndChars } from "./trim-chars"
 
 export type { VideoCatalogEntry, VideoManifest, VideoRender, ViewerContent } from "@/lib/video-catalog-schema"
@@ -22,40 +25,29 @@ export type { VideoCatalogEntry, VideoManifest, VideoRender, ViewerContent } fro
 // (computed from the loaded catalogue), but the full registry keeps every video's theme label
 // stable as new themes are recorded.
 export const THEMES = [
-  { id: "decouvrir-administration", order: 1, label: "Découvrir et prendre en main l'administration" },
-  { id: "organisation-equipe", order: 2, label: "Configurer l'organisation et son équipe" },
-  { id: "evenement-cycle-de-vie", order: 3, label: "Créer et faire vivre un événement" },
-  { id: "planning-creneaux", order: 4, label: "Construire un planning précis" },
-  { id: "parcours-benevole", order: 5, label: "Le parcours complet du bénévole" },
-  { id: "membres-invitations", order: 6, label: "Membres, invitations et responsabilités" },
-  { id: "inscriptions-communication", order: 7, label: "Suivre les inscriptions et communiquer" },
-  { id: "jour-j", order: 8, label: "Préparer et vivre le jour J" },
-  { id: "tracabilite-donnees", order: 9, label: "Traçabilité, données et administration avancée" },
+  { id: "decouvrir-administration", order: 1 },
+  { id: "organisation-equipe", order: 2 },
+  { id: "evenement-cycle-de-vie", order: 3 },
+  { id: "planning-creneaux", order: 4 },
+  { id: "parcours-benevole", order: 5 },
+  { id: "membres-invitations", order: 6 },
+  { id: "inscriptions-communication", order: 7 },
+  { id: "jour-j", order: 8 },
+  { id: "tracabilite-donnees", order: 9 },
 ] as const
 
 export type ThemeId = (typeof THEMES)[number]["id"]
 
-export function themeLabel(id: ThemeId): string {
-  return THEMES.find((t) => t.id === id)?.label ?? id
-}
+/** The labels, in the language of the page (messages/<language>/site/site-videos.json). */
+export const themeLabel = (id: ThemeId): string => siteVideos(`themes.${id}`)
+export const audienceLabel = (audience: Audience): string => siteVideos(`audiences.${audience}`)
+export const levelLabel = (level: Level): string => siteVideos(`levels.${level}`)
 
 export const AUDIENCES = ["organisateur", "benevole", "super-admin"] as const
 export type Audience = (typeof AUDIENCES)[number]
 
-export const AUDIENCE_LABELS: Record<Audience, string> = {
-  organisateur: "Organisateur",
-  benevole: "Bénévole",
-  "super-admin": "Super admin",
-}
-
 export const LEVELS = ["decouverte", "essentiel", "avance"] as const
 export type Level = (typeof LEVELS)[number]
-
-export const LEVEL_LABELS: Record<Level, string> = {
-  decouverte: "Découverte",
-  essentiel: "Essentiel",
-  avance: "Avancé",
-}
 
 // --- videos/scripts/*.md -------------------------------------------------------------------
 
@@ -223,7 +215,7 @@ export function applyVideoFilters<T extends GalleryVideo>(videos: T[], filters: 
 /** The themes actually used by at least one video, in carousel order — what the filter form offers. */
 export function themesInUse(videos: GalleryVideo[]): { id: ThemeId; label: string }[] {
   const used = new Set(videos.flatMap((v) => v.themes))
-  return THEMES.filter((t) => used.has(t.id)).map((t) => ({ id: t.id, label: t.label }))
+  return THEMES.filter((t) => used.has(t.id)).map((t) => ({ id: t.id, label: themeLabel(t.id) }))
 }
 
 /** The levels actually used by at least one video, in the fixed `LEVELS` order (progression). */
@@ -234,7 +226,7 @@ export function levelsInUse(videos: GalleryVideo[]): Level[] {
 
 /** The tags actually used by at least one video, alphabetically. */
 export function tagsInUse(videos: GalleryVideo[]): string[] {
-  return [...new Set(videos.flatMap((v) => v.tags))].sort((a, b) => a.localeCompare(b, "fr"))
+  return [...new Set(videos.flatMap((v) => v.tags))].sort((a, b) => a.localeCompare(b, currentLocale()))
 }
 
 /** The audiences actually used by at least one video, in the fixed `AUDIENCES` order. */
@@ -256,6 +248,8 @@ export function formatDuration(durationMs: number): string {
 export type VideoMediaUrls = {
   video: string
   captions: string
+  /** What the voice says, on an English page, whose `captions` are a translation. */
+  frenchCaptions?: string
   transcript: string
   /** Only when the render's posters were generated (`render.poster`): never a broken image. */
   poster?: string
@@ -281,13 +275,19 @@ export function videoMediaUrls(slug: string, baseUrl: string | undefined | null,
   }
 }
 
+/** The same for a page: an English one has the English subtitles, which the application writes (/en/videos/<ID>/captions.vtt, #1981). */
+export function pageMediaUrls(video: Pick<Video, "id" | "slug" | "render">, baseUrl: string | undefined | null): VideoMediaUrls | null {
+  const media = videoMediaUrls(video.slug, baseUrl, video.render)
+  return media && !isFrench() ? { ...media, frenchCaptions: media.captions, captions: `${siteHref(`/videos/${video.id}`, currentLocale())}/captions.vtt` } : media
+}
+
 /** Related videos: other published-or-not videos sharing at least one theme, closest first. */
 export function relatedVideos(video: Video, catalog: Video[], limit = 4): Video[] {
   return catalog
     .filter((v) => v.id !== video.id)
     .map((v) => ({ v, shared: v.themes.filter((t) => video.themes.includes(t)).length }))
     .filter((x) => x.shared > 0)
-    .sort((a, b) => b.shared - a.shared || a.v.title.localeCompare(b.v.title, "fr"))
+    .sort((a, b) => b.shared - a.shared || a.v.title.localeCompare(b.v.title, currentLocale()))
     .slice(0, limit)
     .map((x) => x.v)
 }

@@ -8,6 +8,8 @@ summary: On the day, follow current and upcoming shifts on your phone, and mark 
 >
 > Noah, team leader
 
+<!-- video: ATTENDANCE_CHECK_IN -->
+
 From the day before the first day to the last day of the event, its pages show an **Event day** tab and, for a published event, the main **Open Event day** button at the top. This page is made for your phone, on site, when your team arrives:
 
 - **Now**: the shifts that have started and aren't over yet, including a night shift that started the day before. **In the next 3 hours**: the ones starting soon, even after midnight. Times are in the organisation's time zone. Shifts are grouped by start time, then by role.
@@ -31,7 +33,7 @@ A need comes up that the schedule hadn't foreseen: the bar is busier than expect
 1. **The need.** Enter the role (an existing one, or a new name), the day, the start (the current time is suggested, rounded down to the quarter of an hour), the end, the number of places and, if useful, the meeting place. The day is **Today**, or **Tomorrow** as long as the next day is part of the event: at 23:50, a need from 00:30 to 02:00 is created for **Tomorrow**. A shift that's already over is refused (“This shift is already over. Check the date and times.”); one that has started but isn't finished is still possible. The shift is created like any other: the role's settings apply, so do the usual checks, and it's noted in the log. A shift that starts now or started a few minutes ago can still be taken; once it's over, it can't.
 2. **Tell people.** The **Find volunteers** list opens for this shift, with the **Signed up today** filter on: the people who already have a shift today, on site, are suggested first. Tick the people, or **Tick all** to take everyone the filter shows who can actually receive the email, then send. Each of them gets the usual email with **I'll take this shift** and **I can't**, and a notification on their phone if they've turned notifications on: the box is ticked in advance here, and the number of devices is shown before you send. The filter is checked again at the moment of sending: someone who's no longer signed up today receives nothing.
 
-The shift appears on the board straight away, with its missing places, and the screen says where it is. A shift dated tomorrow is only shown there if it starts in the next three hours; otherwise the screen says that it will be shown tomorrow and is already on the **Shifts** page. If it starts in more than three hours, it's only counted in “N more shifts later today”; if a search or the **Sector** filter hides it, the screen says that too. The automatic update doesn't close the form or move the focus while you're using it.
+The shift appears on the board straight away, with its missing places, and the screen says where it is. A shift dated tomorrow is only shown there if it starts in the next three hours; otherwise the screen says that it will be shown tomorrow and is already on the **Shifts** page. If it starts in more than three hours, it's only counted in “N more shifts later today”; if a search or the **Sector** filter hides it, the screen says that too. The automatic update doesn't close the form or move the focus while you're using it. Video: [adding a need on the day](/en/videos/LAST_MINUTE_CHANGES).
 
 If sign-ups are closed, the shift is still created, but step 2 is replaced by a sentence that says what's in the way (the switch, an opening date not reached yet, a closing date that has passed) and by two actions: **Open the sign-ups**, or **Add someone by hand from the sign-ups**. A role that only the organisation assigns is never offered by email: the screen goes straight to adding someone by hand.
 
@@ -64,6 +66,8 @@ Can't your note wait? **Send by email**, below the note, opens [Write to volunte
 If you untick **Notes between teams**, volunteers no longer see the notes; any that remain are still in **Event day**, where you can delete them.
 
 If you include the settings when you duplicate the event, this choice is kept; the notes are never copied.
+
+Video: [leaving a note for the next team](/en/videos/TEAM_NOTES).
 
 ## From the sign-ups
 

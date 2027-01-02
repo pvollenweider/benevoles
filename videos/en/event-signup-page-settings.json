@@ -1,0 +1,66 @@
+{
+  "revision": 1,
+  "title": "Choose what volunteers see on the sign-up page",
+  "description": "Default view, overlapping shifts, volunteer agreement and grouping by sector: four settings for the sign-up page.",
+  "feature": "Sign-up page settings",
+  "viewer": {
+    "summary": "In this video, you change the four settings that decide what volunteers see on the sign-up page, and you see what each one does.",
+    "steps": [
+      "In the event's information, under “Default view of the shifts”, choose Automatic, Timeline or List.",
+      "Under “Overlapping shifts”, “Allow overlaps” lets people take two shifts at the same time, once they confirm.",
+      "In the organisation's Settings, turn off “Ask volunteers to accept an agreement” if you don't want one, then save.",
+      "Once the first sector is created, turn on “Group the shifts by sector on the sign-up page” on the “Sectors” card.",
+      "Check the result on the sign-up page each time, in the List and in the Timeline."
+    ],
+    "remember": [
+      "Visitors can always switch between the Timeline and the List, and their choice is kept on their device.",
+      "When overlaps are allowed, the summary points out each one to the volunteer instead of refusing the sign-up.",
+      "The agreement is set for the whole organisation; without one, no proof of acceptance is kept.",
+      "Without grouping, volunteers never see the names of your sectors."
+    ]
+  },
+  "segments": [
+    {
+      "id": "settings-welcome",
+      "startMs": 1350,
+      "endMs": 9131,
+      "text": "Four settings decide what volunteers see on the sign-up page. Each one takes a few seconds to change, and you see the effect straight away."
+    },
+    {
+      "id": "settings-view",
+      "startMs": 11396,
+      "endMs": 30727,
+      "text": "In the event's information, “Default view of the shifts” is on “Automatic”: the Timeline when it's easy to read, otherwise the List. Let's choose “List”. On the sign-up page, the shifts now appear in a list. The “Timeline” and “List” buttons are still there: visitors can switch, and their choice is kept on their device."
+    },
+    {
+      "id": "settings-overlaps",
+      "startMs": 32993,
+      "endMs": 59128,
+      "text": "By default, nobody can take two shifts at the same time. Let's choose the 18:00 Bar: the Cloakroom at the same time can't be chosen any more. Back to the event's form. Under “Overlapping shifts”, the “Allow overlaps” button opens a confirmation that explains what it means. Let's confirm. On the sign-up page, both shifts can now be chosen together. The summary points out the overlap and asks the volunteer to check that they can do both."
+    },
+    {
+      "id": "settings-convention",
+      "startMs": 61393,
+      "endMs": 79427,
+      "text": "The volunteer agreement is set for the whole organisation, in its Settings, by an owner. Let's turn off “Ask volunteers to accept an agreement”, then save. The sign-up form no longer shows a box or a link to an agreement, and no proof of acceptance is kept."
+    },
+    {
+      "id": "settings-sectors",
+      "startMs": 81691,
+      "endMs": 103847,
+      "text": "In the event, once the first sector is created, the “Sectors” card offers “Group the shifts by sector on the sign-up page”. It's off by default: without it, volunteers never see the names of your sectors. Let's turn it on. In the List, each day sorts its shifts below their sector's name, in the order of your sectors, with “Other roles” at the end. In the Timeline, the same groups appear under a banner."
+    },
+    {
+      "id": "settings-details",
+      "startMs": 106112,
+      "endMs": 112960,
+      "text": "Back to the List. Below a shift, “Details” shows its description, place and instructions, without choosing it."
+    },
+    {
+      "id": "settings-recap",
+      "startMs": 113414,
+      "endMs": 123379,
+      "text": "Default view, overlaps, agreement and grouping by sector: four settings for a sign-up page that suits your event."
+    }
+  ]
+}

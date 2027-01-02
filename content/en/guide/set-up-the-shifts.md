@@ -5,6 +5,8 @@ meta_title: Set up the shifts of an event
 
 # Set up the shifts
 
+<!-- video: SHIFTS_ROLES_VIEWS -->
+
 **Events**, then the event, then the **Shifts** tab
 
 A shift is a role held by a volunteer or a staff member over a given time slot.

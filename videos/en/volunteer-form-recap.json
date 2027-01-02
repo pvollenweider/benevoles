@@ -1,0 +1,73 @@
+{
+  "revision": 3,
+  "title": "Fill in the form and check your schedule",
+  "description": "Understand the details, questions, agreements and warnings before you confirm.",
+  "feature": "Sign-up form and summary",
+  "viewer": {
+    "summary": "In this video, you fill in the sign-up form and check your schedule before you confirm.",
+    "steps": [
+      "Choose your shifts, then click “Continue”.",
+      "Enter your first name, last name and phone number, and double-check your email address.",
+      "Answer the association's questions, whether they're required or optional.",
+      "Read the volunteer agreement, then accept it, along with the use of your data for this event.",
+      "Check the days, the times, the breaks and what's shared with the organisation.",
+      "If you see “A busy day”, go back to the schedule and remove a shift.",
+      "Have one last look before “Confirm my sign-up”."
+    ],
+    "remember": [
+      "Nothing is sent until you confirm.",
+      "You're only asked for your date of birth if a shift has a minimum age.",
+      "The busy day warning is just advice: it doesn't stop you from confirming."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 18123,
+      "text": "The form gives the association what it needs, and lets you check what you're signing up for before you confirm. We'll fill in a full example, read the questions and the agreement, then fix a schedule that's too busy on purpose. Take your time: nothing is sent while you're typing."
+    },
+    {
+      "id": "selection",
+      "startMs": 18579,
+      "endMs": 37827,
+      "text": "Here are four shifts: Welcome desk in the morning, Logistics straight after, Packing up in the evening until 02:00, then the Refreshment stand on Sunday. The “Continue” button opens the form with these choices. The summary puts them in order of time, whatever order you picked them in."
+    },
+    {
+      "id": "identity",
+      "startMs": 38282,
+      "endMs": 56149,
+      "text": "Enter your first and last names, then double-check your email address: that's where your confirmation and your personal link will go. This event needs a phone number. You see the date of birth because Packing up is for people aged eighteen or over; it's used to check your age on the day."
+    },
+    {
+      "id": "questions",
+      "startMs": 56605,
+      "endMs": 76449,
+      "text": "The association has added its own questions. T-shirt size is required, while diet and driving licence are optional. Only share what's useful to the organisers. Use the comment for something practical, like needing a break. If it's urgent, talk to the team instead."
+    },
+    {
+      "id": "agreement",
+      "startMs": 76903,
+      "endMs": 93795,
+      "text": "Open the volunteer agreement to see what you're agreeing to, and accept it if you're happy with it. Your data has its own box: it's about how it's used for this event. Read first, then tick both, so there are no surprises."
+    },
+    {
+      "id": "recap",
+      "startMs": 94251,
+      "endMs": 116381,
+      "text": "Now check the days and times again. The night shift clearly says that it ends the next day. The gaps show you where your breaks are. Places, instructions and map links stay within reach, but you only get the contact person's details once you've signed up. At the bottom, you'll find what's shared with the organisation: your details and the questions you answered."
+    },
+    {
+      "id": "workload",
+      "startMs": 116838,
+      "endMs": 139934,
+      "text": "This schedule says “A busy day”: Welcome desk and Logistics make nine hours in a row without a thirty-minute break, and the night adds four more. It's advice to take another look, but you can still confirm. To lighten the load, go back to the schedule and remove Logistics: the hours are worked out again straight away."
+    },
+    {
+      "id": "result",
+      "startMs": 140397,
+      "endMs": 159557,
+      "text": "The new summary keeps three shifts, with a real break between the morning and the night. What you typed is still there. Have one last look at your email, your answers and the times before “Confirm my sign-up”. In this demo, we stop just before that button: nothing has been sent."
+    }
+  ]
+}

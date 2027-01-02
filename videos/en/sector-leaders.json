@@ -1,0 +1,104 @@
+{
+  "revision": 8,
+  "title": "Role and sector leaders: support your team",
+  "description": "Put someone in charge of a role or a whole sector, and see their team's schedule from their personal link.",
+  "feature": "Sector leaders",
+  "viewer": {
+    "summary": "In this video, you put someone in charge of a role or a whole sector, and see what they know about their team from their personal link.",
+    "steps": [
+      "In the event, open Settings, then “Sector leaders”, and add someone.",
+      "Choose the role, then enter their name and email, checking the address carefully.",
+      "If they're already signed up, reuse their contact details from the list.",
+      "Send them their personal link: it opens without an account or a password.",
+      "With this link, they find the people signed up for their role, shift by shift, with their contact details.",
+      "In an event organised by sectors, choose “A whole sector” or “One particular role”: a sector's leader sees all its roles.",
+      "When someone else takes over, remove the person from the role and put the next one in charge."
+    ],
+    "remember": [
+      "A leader's link is confidential: it opens the team's contact details, and never goes on a public page.",
+      "Leaders can only read, and only see their role, or their sector's roles.",
+      "Being a leader doesn't replace a sign-up, and doesn't publish their details as the shift's contact.",
+      "To put someone in charge of a whole sector, the event has to be organised by sectors."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 609,
+      "endMs": 23469,
+      "text": "On the day, you don't have to run everything by yourself. The person in charge of a role can look after their team, find the shifts and contact the volunteers. We'll choose someone, open their real personal link and see what they can look at. In an event organised by sectors, a leader can also look after a whole sector. They don't need access to the whole organisers' area."
+    },
+    {
+      "id": "nominate",
+      "startMs": 23927,
+      "endMs": 45669,
+      "text": "In the event, open the leaders and add someone. Choose the role, then enter their name and email. Check this address carefully: that's where their link will go. You can choose someone who isn't signed up for a shift themselves. “Add and send the link” saves it and prepares their email."
+    },
+    {
+      "id": "registered",
+      "startMs": 46126,
+      "endMs": 64203,
+      "text": "If the person is already taking part, the list of people signed up lets you reuse their contact details without typing them again. Check the role it suggests before you confirm. Being in charge of a role and volunteering on a shift are two different things: one doesn't replace the other, or add anything to the schedule."
+    },
+    {
+      "id": "email",
+      "startMs": 68089,
+      "endMs": 84843,
+      "text": "Here's the email. The leader opens their personal link directly, without creating an account or choosing a password. This link is confidential: it opens the team's contact details. They keep it to themselves, and it never goes on a public page or on the QR code you use to find volunteers."
+    },
+    {
+      "id": "roster",
+      "startMs": 85896,
+      "endMs": 104682,
+      "text": "With this link, the Refreshment stand's leader finds only the sign-ups for her role. People are grouped by shift, with the date and times. Each line has the name, the email, the phone number if there is one, and any comment. “Waiting list” shows who doesn't have a confirmed place yet."
+    },
+    {
+      "id": "mobile",
+      "startMs": 105137,
+      "endMs": 123542,
+      "text": "On a phone, the same page goes with the leader wherever she's needed. The email and phone links open the phone's own applications to write or call. So she can find the next shift's team and check the times. The contact details are for organising the work, not for building a personal mailing list."
+    },
+    {
+      "id": "scope",
+      "startMs": 123997,
+      "endMs": 137948,
+      "text": "This page is read-only: the leader doesn't edit shifts or remove sign-ups. She doesn't see the other roles' teams. To change the schedule or decide on a sign-up, she talks to the organiser."
+    },
+    {
+      "id": "new-signup",
+      "startMs": 138401,
+      "endMs": 169312,
+      "text": "To see how a team changes, let's sign up someone new for Sunday's Refreshment stand. Nora chooses this shift, then goes on to the form. She fills in her first name, her last name, her email address and her phone number. The T-shirt size is required for this event. She chooses one, and accepts the volunteer agreement and the use of her data to organise her participation. Before she confirms, she checks her details and the shift. Now we confirm: the page says that her sign-up is saved."
+    },
+    {
+      "id": "notification",
+      "startMs": 173180,
+      "endMs": 193070,
+      "text": "On the leader's side, here's the real email that followed. It gives Nora's name and Sunday's Refreshment stand shift. The link opens the whole team. When we open the page again, Nora is now on the right shift, with her contact details. So the leader can follow what changes without access to the whole organisers' area."
+    },
+    {
+      "id": "contact",
+      "startMs": 193529,
+      "endMs": 210646,
+      "text": "One more difference to watch: a shift's contact is the person volunteers should reach on site. Putting someone in charge doesn't automatically publish their details as the contact. The organiser fills in this contact separately in the shift, if that's really who to call."
+    },
+    {
+      "id": "remove",
+      "startMs": 211101,
+      "endMs": 232197,
+      "text": "When someone else takes over, remove the person from this role and confirm. Their old link no longer opens this team. This takes away the responsibility, not any sign-ups they have as a volunteer. You can then put the new person in charge and send them their own link: everyone has the right access at the right time."
+    },
+    {
+      "id": "leaders-sector-scope",
+      "startMs": 233903,
+      "endMs": 265896,
+      "text": "Now let's look at an event organised by sectors, the Montvert Festival. Its page is called “Role and sector leaders”, and sorts the leaders by sector. When you add a leader, start with “Leader of”. “A whole sector”, or “One particular role”, as in an event without sectors. Let's put Paul in charge of the whole Parking sector. We enter his name and email, then add him and send his link. You can do this as soon as the event uses sectors."
+    },
+    {
+      "id": "leaders-sector-roster",
+      "startMs": 266391,
+      "endMs": 289268,
+      "text": "Paul's personal link shows all the roles now in the Parking sector, role by role: North car park and Town hall car park. A “Day” filter keeps the list to one day. A role added to the sector later appears there straight away. Paul also gets an email when someone signs up or drops out, for all the sector's roles. Volunteers don't see the sectors."
+    }
+  ]
+}

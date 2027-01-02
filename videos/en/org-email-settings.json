@@ -1,0 +1,84 @@
+{
+  "revision": 7,
+  "title": "Set up your organisation's emails",
+  "description": "Choose the organisation's reminders and alerts, set the reply address and check a real test email.",
+  "feature": "Email settings",
+  "viewer": {
+    "summary": "In this video, you set up your organisation's automatic emails and check a real test email.",
+    "steps": [
+      "In Settings, then “Emails”, turn on the reminders you need: two days before, the day before and on the day.",
+      "Choose whether organisers and leaders are told when someone cancels.",
+      "Keep the daily summary of addresses to check, to spot contact problems.",
+      "Save, then wait for “Settings saved”.",
+      "Send yourself a test email, and check the sender and the reply address."
+    ],
+    "remember": [
+      "Only the owner can change these settings; organisers can follow the emails.",
+      "A volunteer with several shifts on the same day gets one reminder for all of them.",
+      "An event can replace the usual times and the organisation's choices with its own, or turn all its reminders off.",
+      "“Sent” means that the mail server accepted it, not that it was delivered or read."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1175,
+      "endMs": 17645,
+      "text": "In Settings, then “Emails”, the owner chooses which messages are useful for the whole organisation. Organisers can follow the emails, but not change these settings. Let's look at the reminders, the alerts and the reply address, then check a real test message, without contacting any volunteers."
+    },
+    {
+      "id": "reminders",
+      "startMs": 19833,
+      "endMs": 39044,
+      "text": "You can turn on the reminder two days before, one day before, then on the day, two to four hours before the first shift. Let's untick the first one. We tick it again to keep it. If someone has several shifts at the same event on the same day, each reminder puts them together in a single email, not one email per shift."
+    },
+    {
+      "id": "event-reminders",
+      "startMs": 39498,
+      "endMs": 61512,
+      "text": "Let's open our event's settings. Untick “Automatic reminders” to turn them off for this event. Its Messages tab shows what will really go out. A draft doesn't send any reminders. For a published event, the usual reminders follow the organisation's choices. An event's own times replace them. The organisation's time zone still applies."
+    },
+    {
+      "id": "admin-alert",
+      "startMs": 61969,
+      "endMs": 75942,
+      "text": "“Tell the organisers about each sign-up” sends an email to each active organiser when someone signs up from the sign-up page. It helps you follow a small event, but can get noisy when lots of people sign up."
+    },
+    {
+      "id": "withdrawal",
+      "startMs": 76398,
+      "endMs": 95367,
+      "text": "“Tell us when someone cancels” is a separate setting. It tells the organisers and the role's leaders when a confirmed place or a request is cancelled, with how many places are missing and the volunteer's message, if there is one. If you untick it, the leaders don't get that email either. Leaving a waiting list or refusing a place that was offered doesn't send this alert."
+    },
+    {
+      "id": "addresses",
+      "startMs": 95821,
+      "endMs": 113965,
+      "text": "The daily summary of addresses to check helps you spot contact problems. It only goes out if a confirmation, an offer of a place or a reminder has failed for good since the day before. A temporary problem alone doesn't trigger it. The team gets one summary a day at most, even after several failures."
+    },
+    {
+      "id": "reply-to",
+      "startMs": 116136,
+      "endMs": 134433,
+      "text": "The reply address is where a message goes when a volunteer replies to one of our emails. We type benevoles@example.org. If the field is empty, the default address is used. This address also appears in the details of the event's sign-ups, so that people can write to the organisation."
+    },
+    {
+      "id": "save",
+      "startMs": 134887,
+      "endMs": 150246,
+      "text": "Save your settings before you test them. “Settings saved” confirms that your choices are kept. Ticking boxes without saving doesn't change future emails. The test uses the last settings you saved too."
+    },
+    {
+      "id": "test",
+      "startMs": 152406,
+      "endMs": 179162,
+      "text": "“Send me a test email” sends an example to your own account, not to volunteers. Let's open the message in the local demo mailbox. Check the sender and the reply address, here benevoles@example.org, then the text that says where replies will go. This example is meant for the organiser's account. In this training, emails stay on our local server and never go out on the Internet."
+    },
+    {
+      "id": "result",
+      "startMs": 179619,
+      "endMs": 197906,
+      "text": "The settings are saved, and the test message is in the demo mailbox. In “Emails sent”, “Sent” means that the mail server accepted it, not that the volunteer got it or read it. To write to a group now and then, use the event's targeted messages instead."
+    }
+  ]
+}

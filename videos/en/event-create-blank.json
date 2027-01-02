@@ -1,0 +1,72 @@
+{
+  "revision": 7,
+  "title": "Create an event from a blank page",
+  "description": "Create a complete draft with its dates, its place, its map and the information shown to volunteers.",
+  "feature": "Creating an event",
+  "viewer": {
+    "summary": "In this video, you create a complete event from a blank page, ready to be filled in before you publish it.",
+    "steps": [
+      "Choose “Blank page”, then enter a title, a description and the event's real dates.",
+      "Enter the place, then paste coordinates or a link to get a “See on the map” link.",
+      "Write the public instructions and the confirmation message shown after the sign-up.",
+      "Make the phone number required if you need it, and choose a colour for the sign-up page.",
+      "Click “Create the event”: it's saved as a draft, and you go on to the shifts.",
+      "Come back to the settings whenever you like: they're saved automatically."
+    ],
+    "remember": [
+      "The event stays a private draft until you publish it.",
+      "You can't publish without at least one active shift.",
+      "You can still change the required phone number and the colour later."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 0,
+      "endMs": 14141,
+      "text": "When no template really fits, start from a blank page. The event is created as a draft first, so you can prepare the information and the schedule in peace before volunteers see them. Let's create a two-day neighbourhood party together."
+    },
+    {
+      "id": "identity-dates",
+      "startMs": 16302,
+      "endMs": 34216,
+      "text": "Let's start with a title that says it all, a short description, then the event's real dates. The end date first follows the start date; for this two-day party, we'll make it end on Sunday. The shifts and any shows then fit within these dates."
+    },
+    {
+      "id": "location",
+      "startMs": 34668,
+      "endMs": 54658,
+      "text": "The place reads like an address. Just below, paste a pair of coordinates or a map link we recognise. The application picks out the point and prepares a link so that you can check it on the map. Volunteers will find “See on the map” on the sign-up page. The external map only opens when someone follows that link."
+    },
+    {
+      "id": "public-content",
+      "startMs": 56817,
+      "endMs": 76637,
+      "text": "The public instructions appear before people sign up: say which entrance to use and when to arrive. The confirmation message comes right after the sign-up, and can have formatted text and variables. It should reassure people and tell them what's next, without replacing each shift's own instructions."
+    },
+    {
+      "id": "phone-color",
+      "startMs": 77091,
+      "endMs": 95251,
+      "text": "Only make the phone number required if the team has to reach volunteers on the day. The colour personalises the public header, from a palette chosen to keep the text easy to read. Let's choose “Emerald” and look at the preview. You can change both settings later."
+    },
+    {
+      "id": "create",
+      "startMs": 95705,
+      "endMs": 110342,
+      "text": "The “Create the event” button now saves a draft, then goes straight to the shifts. Nothing is published yet. The progress bar clearly shows what's left: build the schedule, check what volunteers will see, and decide when to publish."
+    },
+    {
+      "id": "autosave",
+      "startMs": 110795,
+      "endMs": 131660,
+      "text": "Once the event exists, changes to its settings are saved automatically after a short pause. Let's correct the description, then wait for “Changes saved at”, followed by the time. That's how you know it's safe. If the page says “Changes not saved”, stay there and try again before you leave."
+    },
+    {
+      "id": "result",
+      "startMs": 132112,
+      "endMs": 149535,
+      "text": "You get a well-organised draft that the public can't see yet: its identity, dates, address, point on the map and messages are ready. You'll find it in Events. All that's left is to create the shifts, try the volunteer's path in the preview, then publish when everything's ready."
+    }
+  ]
+}

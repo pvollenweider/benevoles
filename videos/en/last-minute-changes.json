@@ -1,0 +1,98 @@
+{
+  "revision": 8,
+  "title": "Deal with a surprise without losing track",
+  "description": "React when someone drops out, move a shift, look for a replacement and check the new schedule.",
+  "feature": "Dealing with a surprise",
+  "viewer": {
+    "summary": "Someone drops out: you look for a replacement, add a need on the day, and check the schedule after each change.",
+    "steps": [
+      "When someone drops out, check in Sign-ups that the place was offered to the person on the waiting list, and wait until they accept before you count them as confirmed.",
+      "Open “Where are people needed?” to find the exact shift that still needs volunteers. Share its direct link if you're looking for help.",
+      "On “Event day”, create the shift with “Add a need”, then offer it to volunteers with “Signed up today”.",
+      "Once a volunteer has said yes, add them to the right shift with “Add by hand”.",
+      "To move a shift, edit it and save: confirmed people get an email about the change.",
+      "If something is no longer happening, read the confirmation, then delete the whole shift.",
+      "Then look at the event's log and at “Where are people needed?” again to check the new schedule."
+    ],
+    "remember": [
+      "A place that's been offered isn't confirmed yet, and being available doesn't sign anyone up or mean that they've said yes.",
+      "Never share a volunteer's personal link to find them a replacement.",
+      "An email that was sent isn't proof that it was read: for an urgent change, contact people directly too.",
+      "“I can't come” is for a single shift: “Find volunteers” keeps the person in the list and shows their answer."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 890,
+      "endMs": 30767,
+      "text": "Someone drops out, a shift moves, something's no longer needed: surprises happen, even with a good schedule. What matters most is to check the facts, tell the right people and look at the result. In our made-up party, we'll follow a place that's freed, look for more help, move a shift and cancel another. The people and the messages are made up. Each change will really be saved in our training environment."
+    },
+    {
+      "id": "withdrawal",
+      "startMs": 33035,
+      "endMs": 68648,
+      "text": "Aline can't come to the welcome desk any more. From her personal link, she cancels her sign-up. It's just her: the shift still exists. Let's go back to Sign-ups on the organiser's side. She's no longer confirmed. As someone was waiting for this place, the application offers it to them. Let's open the real email Nicolas received. It has the shift and a time limit to answer. The “Confirm that I'm coming” button is for this one place. Don't share Aline's personal link to ask someone to replace her."
+    },
+    {
+      "id": "offer",
+      "startMs": 70919,
+      "endMs": 97803,
+      "text": "A place that's been offered isn't a confirmed person yet. Nicolas has to answer in time. Let's open his link and accept the place, for this example. Then we check the status in Sign-ups. Only now is he confirmed. If someone doesn't answer or says no, don't assume that they'll be there. The waiting list's statuses tell what's been offered from what's really been accepted."
+    },
+    {
+      "id": "coverage",
+      "startMs": 100073,
+      "endMs": 129617,
+      "text": "Where are people still needed? Let's open the event's view of its needs. The welcome desk is full again, but another shift is still short of people. We read the role, the date, the times and the number of places missing. A request to approve already holds a place, without being confirmed. So a total number of people isn't enough to understand what you need. Let's start from the exact shift and its statuses, rather than writing to the whole organisation."
+    },
+    {
+      "id": "share",
+      "startMs": 131888,
+      "endMs": 154166,
+      "text": "We still need someone to set up the equipment tomorrow. From this shift, open “Share this shift”. Click “Copy the link” and send it to your group chat. Volunteers land right on the shift from 12:00 to 14:00. If the event's sign-ups are closed, this box keeps this shift open to them as long as there's a place left and it hasn't started."
+    },
+    {
+      "id": "availability",
+      "startMs": 157219,
+      "endMs": 195939,
+      "text": "To look for help, let's see in Members when people are usually available. Zoé said mornings, with a comment. It helps you offer her a shift; it doesn't sign her up automatically, or promise that she's free that day. Let's look at her sign-ups too, to avoid an overlap. If the role needs a certain age or skill, check that and talk to the person. Being available doesn't mean agreeing to be moved. From the link in the “We still need people” email, Sarah answers “I can't come” for this one shift. In “Find volunteers”, her answer is shown, and she stays in the list."
+    },
+    {
+      "id": "message",
+      "startMs": 198209,
+      "endMs": 271371,
+      "text": "From the event's messages, let's choose the volunteers of one shift, then the equipment set-up. Emma is already signed up for it: this message will go to her, not to the whole organisation. We write a clear subject and a short request. There's one place left from 12:00 to 14:00; does she know anyone who could help? The role, the times and how to answer have to be clear. Let's open the preview. We check the message and Emma's name, the only recipient. On to the confirmation. We really send it. The form says that the message was sent. Let's open the real email. The “My sign-ups” button brings together her sign-ups with this organisation. The sentence below it is a reminder that the link is personal. This message doesn't create any sign-up. Let's say that Zoé has agreed. We go to Sign-ups to add her by hand. We type Zoé's first name and last name, then the email address in her member's record. We choose the logistics shift, from 12:00 to 14:00, and add her. Finally, back to where people are needed: the role is full. We've checked a new sign-up, not just sent a request for help."
+    },
+    {
+      "id": "need",
+      "startMs": 273640,
+      "endMs": 308599,
+      "text": "The equipment arrives early, and another pair of hands would be useful. On the “Event day” page, let's open “Add a need”. We enter the role, “Equipment support”, the start, the end and one place. “Add the shift” first saves the need. The next step lets you tell volunteers. “Signed up today” is already ticked, like the notification on phones. We select one of the people suggested, check the preview, then send. The email offers the shift; it doesn't sign anyone up automatically."
+    },
+    {
+      "id": "schedule",
+      "startMs": 310866,
+      "endMs": 353371,
+      "text": "The equipment arrives late: we have to move a shift. Let's open it, and read the date, the start and the end before we edit. We move both times, then save. The application tells the people who are already confirmed, with an email about the change. Let's read the old and the new times in the message. The old ones are crossed out, and the new ones stand out. The “My sign-ups” button opens the page for the whole organisation. The sentence below it is a reminder to keep the link private. Back to the schedule, to check the new start time. An email that was sent doesn't prove that everyone read it. If the change is urgent, contact people directly too."
+    },
+    {
+      "id": "cancel",
+      "startMs": 355640,
+      "endMs": 392621,
+      "text": "Something's no longer happening: this time, we cancel the whole shift, not just one person. Let's open the confirmation and take the time to read what it means. Once we confirm, the sign-ups concerned are cancelled and the people are told. That includes a request that's still waiting. Let's check the status. We open the cancellation email. It names the cancelled shift and lets people see the shifts still available at this event. If attendance has already been recorded, don't erase it to tidy up the schedule. Cancelling isn't the same as closing new sign-ups."
+    },
+    {
+      "id": "journal",
+      "startMs": 394897,
+      "endMs": 424646,
+      "text": "To understand what happened afterwards, let's open the event's log. We find the cancellation, the offer and its acceptance, then the shift that moved and the one that was cancelled. “Story” can show what an action led to. Two lines close together in time don't prove that one caused the other. The log helps the team work together; it doesn't bring back an old schedule. And to find contact details, use the views made for that, rather than passing around pictures of the log."
+    },
+    {
+      "id": "result",
+      "startMs": 426911,
+      "endMs": 455179,
+      "text": "Let's finish with where people are needed, and the updated sign-ups. Nicolas has accepted his place, Zoé is on the shift she agreed to, the new times are there, and the cancelled shift no longer needs anyone. We've checked the results, not just clicked buttons. When something unexpected happens: a precise need, a clear offer, people's agreement and a last look at the schedule. That leaves room for changes, without losing volunteers along the way."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "revision": 4,
+  "title": "Set up your organisation's public identity",
+  "description": "For owners: choose the public title, add the logo and understand your association's address and its old ones.",
+  "feature": "The organisation's public identity",
+  "viewer": {
+    "summary": "In this video, you set your organisation's public title, logo and address.",
+    "steps": [
+      "Tell the organisation's name from the title on the public page, then edit that title and save.",
+      "Add your association's logo, check the preview, then click “Save the logo”.",
+      "Check the address of your public page.",
+      "Open the public page to see the title, the logo and the events that are published and listed.",
+      "To take the logo away, use “Remove the logo” and confirm."
+    ],
+    "remember": [
+      "Old addresses, listed below the current one in the organisation's settings, redirect to it as long as you keep them; deleting them breaks old links and QR codes.",
+      "A “Published, unlisted” event can still be opened with its direct link, without a password.",
+      "The logo doesn't replace your association's name, which is still shown.",
+      "Only the owner can change these settings."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 575,
+      "endMs": 13567,
+      "text": "Your organisation's identity gives all its events the same front door. It introduces your association clearly, gives you an address that's easy to share, and keeps volunteers from confusing a technical name with the title they see."
+    },
+    {
+      "id": "names",
+      "startMs": 14022,
+      "endMs": 34271,
+      "text": "In Settings, the organisation's name is used in the organisers' area, in emails and above the public title. The public page's title can be more welcoming. Let's replace it with “The volunteers of the Montvert festivals”, then save. “Title saved” confirms the change: the events' titles stay the same."
+    },
+    {
+      "id": "logo",
+      "startMs": 34725,
+      "endMs": 52436,
+      "text": "Let's add the association's logo. Choose an image in one of the formats shown, check the preview, then click “Save the logo”. The logo appears on the public pages, in emails and on documents. The association's name is still written next to it: the logo doesn't replace it."
+    },
+    {
+      "id": "slug",
+      "startMs": 52892,
+      "endMs": 77418,
+      "text": "This short name makes up your association's address on benevol.app. Here, the addresses belong to our demo environment. If you change it while events are published, you're asked to confirm. The old addresses keep redirecting to the current one as long as you keep them. It's deleting them that breaks old links and QR codes. Here, let's keep the current address."
+    },
+    {
+      "id": "public-page",
+      "startMs": 78458,
+      "endMs": 97242,
+      "text": "Let's open the public page. The new title and the logo appear above the two events that are published and listed. The organisers' meeting isn't in this list: it's published, but unlisted. Let's open its direct link to check that people who have it can still get in. Unlisted doesn't mean protected by a password."
+    },
+    {
+      "id": "event-result",
+      "startMs": 97699,
+      "endMs": 115092,
+      "text": "When we open the village fair, we find the organisation's identity together with this event's own information. The event's name, place and schedule are its own. So you can use the same organisation page for several events over the year."
+    },
+    {
+      "id": "remove-logo",
+      "startMs": 115546,
+      "endMs": 137111,
+      "text": "To take the logo away, go back to Settings and choose “Remove the logo”. You can still cancel in the confirmation. After that, it disappears from the pages and from future documents, but the name and the title are still there. It doesn't take back a copy that's already been downloaded, or an old email."
+    },
+    {
+      "id": "result",
+      "startMs": 137566,
+      "endMs": 158466,
+      "text": "You now have an identity that holds together: your association's name, a welcoming public title, a logo if you like, and an address people recognise. Only the owner can change these settings. To correct a text people can see, edit its title rather than the address, and keep the old addresses if you've already shared their links."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "revision": 5,
+  "title": "Add your shifts to your calendar",
+  "description": "Subscribe your calendar to your confirmed shifts with the organisation, or download a file to import once.",
+  "feature": "Subscribing to a calendar of your shifts",
+  "viewer": {
+    "summary": "Subscribe your calendar to all your confirmed shifts with the organisation, or download a file to import once.",
+    "steps": [
+      "Open your “My sign-ups” page with your personal link and find “My calendar”.",
+      "On a device that supports it, choose “Subscribe with this device's calendar” and confirm in your calendar.",
+      "For Google Calendar, copy the address and add it on a computer, under “Other calendars”, then “From URL”.",
+      "For a one-off copy, download your whole schedule and open the file with your calendar.",
+      "If your personal link is renewed, subscribe with the new address and remove the old subscription."
+    ],
+    "remember": [
+      "The subscription has all your confirmed shifts with the organisation. How fast it updates depends on your calendar.",
+      "The address lets someone see your shifts, not change them: keep it to yourself.",
+      "The downloaded file doesn't update: download it again after a change.",
+      "If in doubt, trust your “My sign-ups” page and the organisation's emails."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 661,
+      "endMs": 8950,
+      "text": "Your confirmed shifts can go into the calendar you already use. The easiest way is to subscribe: your calendar then keeps itself up to date."
+    },
+    {
+      "id": "page",
+      "startMs": 9409,
+      "endMs": 20437,
+      "text": "Open your “My sign-ups” page from your personal link. The “My calendar” card brings together all your confirmed shifts with the organisation, whatever the event."
+    },
+    {
+      "id": "device",
+      "startMs": 20889,
+      "endMs": 36787,
+      "text": "On an iPhone, an iPad, a Mac, or with Outlook or Thunderbird, choose “Subscribe with this device's calendar”. Your calendar opens and asks you to confirm. That part happens in your own calendar, so we don't show it here."
+    },
+    {
+      "id": "online",
+      "startMs": 37239,
+      "endMs": 53466,
+      "text": "For Google Calendar, and so for Android phones, open “Google Calendar or another online calendar”, then copy the subscription address. On a computer, in Google Calendar, choose “Other calendars”, then “From URL”, and paste it."
+    },
+    {
+      "id": "privacy",
+      "startMs": 53920,
+      "endMs": 64787,
+      "text": "You only get your confirmed shifts: no waiting lists, no requests waiting for approval. The address lets someone see your shifts, not change them. Keep it to yourself all the same."
+    },
+    {
+      "id": "change",
+      "startMs": 65239,
+      "endMs": 75298,
+      "text": "If the organisation changes a time, you get an email, and your calendar picks up the new time by itself. Depending on the calendar, it takes a few hours, sometimes a day."
+    },
+    {
+      "id": "file",
+      "startMs": 75752,
+      "endMs": 87234,
+      "text": "Prefer a file? “Download my whole schedule” gives you an .ics file to import once. That one doesn't update: after a change, download it again."
+    },
+    {
+      "id": "renew",
+      "startMs": 87687,
+      "endMs": 96576,
+      "text": "If your personal link is renewed, the subscription address changes too. Subscribe again from the new link, then remove the old subscription from your calendar."
+    },
+    {
+      "id": "result",
+      "startMs": 97028,
+      "endMs": 101609,
+      "text": "If in doubt, trust your “My sign-ups” page and the organisation's emails."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "revision": 4,
+  "title": "See exactly where people are needed",
+  "description": "Read what each role and shift needs, see confirmed places and requests separately, and act straight from the report.",
+  "feature": "Where are people needed?",
+  "viewer": {
+    "summary": "In this video, you open “Where are people needed?” to spot the roles and shifts to fill, and you act straight from this report.",
+    "steps": [
+      "In Overview, follow the link to the shifts to fill to open “Where are people needed?”, and compare the places filled with the total.",
+      "Spot the roles with nobody and open them to check the dates, the times and what there is to do.",
+      "Go through the shifts to fill, from the emptiest to the nearly full, and open the filtered list of sign-ups.",
+      "In “Share this shift”, copy the direct link for your group chat, or download the QR code.",
+      "Follow the requests to deal with and the waiting lists, so that you know where you stand.",
+      "Check the roles without a sector leader.",
+      "Add someone who's available with “Add by hand”, then go back to the report to see the need go down."
+    ],
+    "remember": [
+      "Places filled are confirmed sign-ups, not different people.",
+      "A request holds a place until you accept or refuse it.",
+      "The report never signs anyone up for another shift automatically.",
+      "Full doesn't mean that everyone has arrived, or that every decision has been made."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 199,
+      "endMs": 26225,
+      "text": "Volunteers have signed up, but some shifts still need help. From the event, open “Where are people needed?”. This view brings the needs together so you know where to put your efforts, rather than going through the whole schedule. Our party has empty roles, half-filled shifts, people waiting and requests to approve. Let's see how to tell them apart."
+    },
+    {
+      "id": "overview",
+      "startMs": 26678,
+      "endMs": 49731,
+      "text": "At the top, the places filled are the confirmed sign-ups, compared with all the places. Someone signed up for two shifts takes two places: it isn't a count of different people. The sentence and the bar give you an idea, but look at the waiting lists and the requests too. A good overall figure can hide a shift where someone's still missing."
+    },
+    {
+      "id": "empty",
+      "startMs": 50183,
+      "endMs": 73939,
+      "text": "“Roles with nobody” points to a role that's completely empty. Here, Photos has two shifts and six places to fill. Click the role to go to the schedule, and check the dates, the times and what there is to do. Before you look for people, make sure that it's clear: they need to understand what they'll do, where, and for how long."
+    },
+    {
+      "id": "needs",
+      "startMs": 74391,
+      "endMs": 99744,
+      "text": "“Shifts to fill” goes from the emptiest to the nearly full. Each line gives the date, the times, the confirmed places and how many are missing. Shifts closed to sign-ups aren't included. Let's click the evening Refreshment stand: the list of sign-ups opens, already filtered. The “Write to this shift” link then prepares a message for the people on this shift, not to find new ones."
+    },
+    {
+      "id": "share",
+      "startMs": 103420,
+      "endMs": 131114,
+      "text": "To find some help, open “Share this shift” on the evening Refreshment stand's line. Click “Copy the link”. Paste it into your team's group chat: anyone who opens it lands right on this shift. You can also download the QR code. If the event's sign-ups are already closed, this box lets you make an exception. It's for this shift only, as long as there's a place left and it hasn't started."
+    },
+    {
+      "id": "requests",
+      "startMs": 132351,
+      "endMs": 158859,
+      "text": "Requests keep their place while you decide. On the Shuttle, two requests take up both places, even though neither is confirmed yet. The report doesn't count them as two missing places. Follow the link to the requests to find Lucas and Marc, then look at their details before you decide. Confirmed and waiting for a decision are two different things."
+    },
+    {
+      "id": "waiting",
+      "startMs": 160714,
+      "endMs": 186469,
+      "text": "In “People on the waiting list”, you spot the shifts where people are waiting for a place. The afternoon Refreshment stand shows its confirmed sign-ups and its three people waiting separately. Click to find their names and their positions in the list. You can then think about adding a place or offering another time; this report doesn't put them on a different shift automatically."
+    },
+    {
+      "id": "leaders",
+      "startMs": 186922,
+      "endMs": 210671,
+      "text": "“Roles without a sector leader” is another kind of need, and this one's optional. A role can have volunteers and just need someone in charge on site. The link opens the sector leaders. Those already named for the Refreshment stand and the Welcome desk are still there. Their job is to look after their team; it doesn't automatically give them an organiser's access."
+    },
+    {
+      "id": "full",
+      "startMs": 211123,
+      "endMs": 235445,
+      "text": "“Full shifts” brings together those that don't need anyone else and have no waiting list. The midday Welcome desk is filled with confirmed sign-ups. The Shuttle is full because of requests that are holding their place. So read the status too, not just the figures. Full doesn't mean that everyone has arrived, or that every decision has been made."
+    },
+    {
+      "id": "action",
+      "startMs": 235903,
+      "endMs": 265206,
+      "text": "To finish, Julien has told us that he can help with photos on Saturday. We open the right shift, then “Add by hand”. His email finds his record; we choose the right time and save. The new sign-up appears. Back in the report, there's one less place to fill, and Photos is no longer completely empty. You can check the result, then move on to the next need."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "revision": 2,
+  "title": "Beta features: open and try an advanced feature",
+  "description": "The operator opens a feature for trial, then the owner has their organisation join the beta from Settings.",
+  "feature": "Beta features",
+  "viewer": {
+    "summary": "In this video, the platform's operator opens an advanced feature for trial, then an organisation's owner joins the beta from Settings.",
+    "steps": [
+      "In the super admin area, open “Beta features”, tick the features to open and save.",
+      "In Settings, on the “Beta features” card, the owner turns on “Try the advanced beta features”.",
+      "Then open an event's information: each open feature has its own option there, to turn on event by event.",
+      "On the operator's side, find the organisations that are taking part."
+    ],
+    "remember": [
+      "It takes three yeses: the feature opened by the operator, the organisation taking part, then the option chosen in the event.",
+      "Joining the beta doesn't change any event, and nothing is sent to volunteers.",
+      "Closing a feature or leaving the beta only prevents new uses: what's already in use keeps working.",
+      "Only owners can have the organisation join; organisers just see whether it's taking part."
+    ]
+  },
+  "segments": [
+    {
+      "id": "beta-welcome",
+      "startMs": 1172,
+      "endMs": 22075,
+      "text": "Some advanced features start in beta, before they're released to everyone. It takes three yeses. The platform's operator opens a feature for trial. An owner of the organisation chooses to join the beta. Then each event uses the feature, or not, in its own settings. Let's look at the first two steps."
+    },
+    {
+      "id": "beta-operator",
+      "startMs": 24336,
+      "endMs": 48666,
+      "text": "In the super admin area, let's open “Beta features” from the “Super Admin” menu. The page lists the features available in this version, with a sentence about each one. We tick the shift swaps, and save. Organisations taking part in the beta can use a feature once it's open. For now, none of them is taking part. Each change goes into the operator's log."
+    },
+    {
+      "id": "beta-owner",
+      "startMs": 52120,
+      "endMs": 78422,
+      "text": "Now let's go to the association's side, with its owner. In Settings, a new “Beta features” card has appeared. It lists what the beta lets you try. Let's switch on “Try the advanced beta features”. The sentence above says since when the organisation has been taking part, and who turned it on. Only owners see this switch. Organisers see “Taking part in the beta”, which they can't change."
+    },
+    {
+      "id": "beta-event",
+      "startMs": 80684,
+      "endMs": 95883,
+      "text": "Joining the beta doesn't change any event, and nothing is sent to volunteers. Let's open the Montvert Festival's information. The card about shift swaps now has its option, still turned off. Each event chooses what it uses."
+    },
+    {
+      "id": "beta-close",
+      "startMs": 98147,
+      "endMs": 120172,
+      "text": "Back to the operator. The association is now among those taking part, with the date it joined. If the operator closes a feature, only new uses are blocked: events that already use it keep it. And if the owner turns the switch off, what their events already use keeps working. Nothing is deleted."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "revision": 6,
+  "title": "Ask your volunteers the right questions",
+  "description": "Create four sample questions, discover “Number” and follow-up questions, and read and protect the answers.",
+  "feature": "Questions for volunteers",
+  "viewer": {
+    "summary": "In this video, you add questions to an event's sign-up form, follow one volunteer's answers, and change the form without losing the answers you already have.",
+    "steps": [
+      "Open “Questions to volunteers” and click “Add a question”: single choice, yes or no, multiple choice or short text.",
+      "For a choice, type one option per line, then only tick “Answer required” if you can't do without it.",
+      "Set the order of the questions with “Move up” and “Move down”.",
+      "Find the answers below each sign-up, then in the “Summary of answers”.",
+      "Download the summary as a CSV to prepare an order without passing on names or contact details.",
+      "To add to a question that's already been used, add a new option rather than changing its type.",
+      "Click “Remove” when a question is no longer useful: it leaves the form, but its answers stay."
+    ],
+    "remember": [
+      "Ask for as little as you can, and never for sensitive information about health, religion or opinions.",
+      "Answers are saved once per volunteer and per event, not for each shift.",
+      "From the ordinary public form, an existing answer isn't replaced: the volunteer uses their personal link or invitation to correct it.",
+      "The type of a question with answers is locked, and you can't remove an option someone has chosen."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 3569,
+      "endMs": 36875,
+      "text": "T-shirts to order, equipment to organise: a few well-chosen questions can really help. Let's open “Questions to volunteers” for our training event. You can add up to five questions. But the best habit is to ask for as little as you can, just what you need to get organised. No sensitive information about health, religion or opinions. Here, the people and their answers are all made up. We'll prepare four examples, then follow what Aline sees and what the organisation gets."
+    },
+    {
+      "id": "create-single",
+      "startMs": 39133,
+      "endMs": 76358,
+      "text": "Let's start with the T-shirt size. We click “Add a question”, then type its wording. The list also has “Number”, for a quantity. Under “Type of answer”, let's choose “Single choice”: people can pick one size only. Write one option per line. Here are S, M, L and XL. You need at least two, and twelve at most. For our order, we can't do without this, so let's tick “Answer required”. We save. The question is now in the list, with its options, and marked as required."
+    },
+    {
+      "id": "create-yesno",
+      "startMs": 78623,
+      "endMs": 115356,
+      "text": "For the driving licence, a simple answer is enough. Let's add a new question and call it “Driving licence”. We choose “Yes / no” as the type of answer. “Show only if…” lets you prepare a follow-up question that depends on an earlier answer. Here, we'll show the question to everyone. No list to type: the two answers are there automatically. In this example, let's make it required too, then save. Be careful: asking about the licence here collects information. By itself, it doesn't reserve a role or check the document."
+    },
+    {
+      "id": "create-multiple",
+      "startMs": 117618,
+      "endMs": 149777,
+      "text": "Now for transport. Let's create the question, then choose “Multiple choice”. We type Bike, Trailer and Car, again one option per line. This time, people can tick several boxes: Aline may have a bike and a trailer. We leave “Answer required” unticked, so someone with no equipment can leave it empty. We save and check the three options in the list. Choose the type that fits what you really want to know."
+    },
+    {
+      "id": "create-text",
+      "startMs": 152038,
+      "endMs": 178673,
+      "text": "For a preferred meeting point, let's leave some freedom. We add “Preferred meeting point” and keep “Short text”: people write their answer instead of choosing from a list. This question is optional. It can be a useful hint, but it isn't the official meeting point. We save. We now have our four sample questions, two required and two optional."
+    },
+    {
+      "id": "order",
+      "startMs": 180935,
+      "endMs": 204522,
+      "text": "The order also helps to make the form pleasant. Let's put the licence before the T-shirt size, with “Move up” on the licence's line. The question goes up one place. “Move down” does the opposite. Let's reload the page: the new order is kept, and volunteers will see it in their form. You don't have to delete a question and create it again to move it."
+    },
+    {
+      "id": "required-validation",
+      "startMs": 207950,
+      "endMs": 235662,
+      "text": "Now let's see the public form with Aline. We choose the first shift and continue. We fill in her details and tick the boxes. Let's try to confirm without answering our two required questions. The form says what's missing and goes to the first answer it needs. No sign-up is created. Optional questions can stay empty. That way, nobody gets stuck on something you could do without."
+    },
+    {
+      "id": "volunteer-form",
+      "startMs": 237920,
+      "endMs": 270632,
+      "text": "Now let's answer. Aline chooses M for her T-shirt, then “Yes” for the licence. For transport, she ticks Bike and Trailer: that's what multiple choice is for. In the free text, we write “North entrance”. Before sending, the summary shows what will be shared with the organisation. We check it, then really confirm the sign-up. These answers are saved once for Aline for this event, not again for each shift."
+    },
+    {
+      "id": "email-proof",
+      "startMs": 272892,
+      "endMs": 305490,
+      "text": "Aline was already in the list of members. On the public form, typing her address isn't enough to prove who's at the screen. So her personal link isn't shown right away: it's sent to her by email. Let's open the new message that really arrived in our local test mailbox. The “My sign-ups” button opens all her sign-ups with the organisation. The sentence below it reminds her to keep the link private. The test mailbox proves that the message arrived here, not that someone read it, or that it would reach an outside mailbox."
+    },
+    {
+      "id": "admin-read",
+      "startMs": 307753,
+      "endMs": 338066,
+      "text": "Back to the organiser's side, in Sign-ups. Below Aline's, her answers help you prepare her T-shirt and the equipment. Then let's open Questions: the “Summary of answers” counts the options. Aline is counted once among the confirmed volunteers, even if she takes several shifts. With multiple choice, she appears on several lines, so the totals can be higher than the number of people. People who are waiting are kept apart from those confirmed."
+    },
+    {
+      "id": "summary-export",
+      "startMs": 340330,
+      "endMs": 368578,
+      "text": "To prepare an order, let's download the summary as a CSV. The file brings together the questions, the answers and their totals, for confirmed people and those waiting. It has no names or contact details: you can share these quantities with a supplier without giving them the list of volunteers. The summary shows how things stand now, and sign-ups can still change. Keep that in mind before you place a final order."
+    },
+    {
+      "id": "invited-update",
+      "startMs": 370844,
+      "endMs": 402115,
+      "text": "Aline now signs up again from her real invitation link, for a second shift. This invitation proves who she is, so she can change her answers. Let's choose L instead of M. We keep “Yes” for the licence, then leave the equipment and the meeting point empty. We confirm. The new size replaces the old one. The two optional answers left empty are erased. The answers still belong to Aline for this event, whatever her two shifts are."
+    },
+    {
+      "id": "unverified-update",
+      "startMs": 404381,
+      "endMs": 438381,
+      "text": "Compare that with a sign-up from the ordinary public form, without an invitation. Let's type the same address for a third shift, but choose S. The sign-up can be created, but the answer we already have isn't replaced. The address alone doesn't prove who's typing it. So the size stays L. From this form, only the answers still missing can be added. To correct an existing answer, volunteers have to come through a link that proves who they are."
+    },
+    {
+      "id": "answered-lock",
+      "startMs": 440646,
+      "endMs": 473173,
+      "text": "The form now has answers, so let's go back and edit the T-shirt size. The type is locked. Turning a single choice into free text would make the existing answers hard to read. Let's also try to remove L from the options. The application refuses, because someone has already chosen it. We cancel this change, and Aline's answer is untouched. If you need a completely different question, create a new one rather than giving past answers a new meaning."
+    },
+    {
+      "id": "edit-choices",
+      "startMs": 475435,
+      "endMs": 502607,
+      "text": "You can still add to the list without losing anything. Let's open the question again and add XXL, keeping S, M, L and XL. We save. The new option appears in the list, and Aline still has her L. Adding an option and removing one that's been used aren't the same thing. Take the time to read the options again before you save."
+    },
+    {
+      "id": "retire",
+      "startMs": 504872,
+      "endMs": 539354,
+      "text": "We don't need to ask new people for their size any more. Let's click “Remove”, then read the confirmation: the question leaves the form, but its answers stay in the sign-ups and the exports. We confirm. In Aline's sign-up, you can still see her L, with a note that the question was removed. Finally, let's open another public shift: the question isn't asked any more, the others still are. A simple form, useful answers, and changes that respect the past: that's the right balance."
+    }
+  ]
+}

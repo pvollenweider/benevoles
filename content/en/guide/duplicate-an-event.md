@@ -5,6 +5,8 @@ meta_title: Duplicate an event for the next edition
 
 # Duplicate an event
 
+<!-- video: EVENT_DUPLICATE -->
+
 **Start from an existing event** (the next edition of a festival, or the same set-up from one year to the next): **Duplicate**, from the list of events or the **⋯** button (**More actions**) at the top of the event's pages, opens a page where you choose:
 
 - the **title** of the copy (“(copie)” is added by default, in French);

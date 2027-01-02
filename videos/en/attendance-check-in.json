@@ -1,0 +1,116 @@
+{
+  "revision": 5,
+  "title": "Welcome volunteers and correct attendance",
+  "description": "Check in the right sign-up, correct a mistake and read the result without confusing attendance with hours worked.",
+  "feature": "Checking people in",
+  "viewer": {
+    "summary": "Record who's here, who's absent and who left early, from Sign-ups and from “Event day”, correct each mark and read the export.",
+    "steps": [
+      "In Sign-ups, filter on the shift you want, for example the morning welcome desk.",
+      "Select the line of the person who's arrived, check how many are selected, then click “Mark present”.",
+      "For a group, tick several lines before you mark them all at once. If someone has several shifts, check them in for each one separately.",
+      "If you make a mistake, select the line and undo it: the sign-up and the place stay.",
+      "If someone you expected doesn't come, use “Mark absent”. If someone who came leaves early, use “Mark as left before the end”. Correct with “Undo absent” or “Undo departure”.",
+      "Download the export and read “Present”, “Checked in at”, “Marked absent” and “Left before the end”.",
+      "On site, open “Event day”: search for someone by first name or role, click “Mark present”, then “Refresh” to see the latest arrivals."
+    ],
+    "remember": [
+      "Being signed up and being marked present are two different things.",
+      "An absence is always marked by an organiser, never guessed. Someone who leaves early stays recorded, and no certified hours are added. Checking in doesn't time how long people work.",
+      "The export only has active sign-ups: one that was cancelled after the person was checked in is no longer there.",
+      "A request waiting for approval is a request to deal with first, not someone to check in."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 214,
+      "endMs": 25755,
+      "text": "On the day, knowing who's arrived helps you welcome the team and keep track of who's here and who isn't. Let's open Sign-ups and use the filters to choose the morning welcome desk. Each line is a sign-up for one shift. Signed up is what was planned. Marked present is something else. We'll check someone in, correct a mistake and look at the real result."
+    },
+    {
+      "id": "one",
+      "startMs": 28092,
+      "endMs": 51618,
+      "text": "Aline has just arrived. Let's select only her line, then read how many are selected before we mark her present. The mark appears on her sign-up. We reload the page: it's still there. That way, you don't confuse something ticked on screen with something really saved. The number of sign-ups shown describes the filtered list, not how many people are here."
+    },
+    {
+      "id": "group",
+      "startMs": 53882,
+      "endMs": 78329,
+      "text": "Nicolas and Léa arrive together. Let's select both their lines and check the number before we click “Mark present”. Here are both marks, while someone who hasn't arrived yet has none. A request waiting for approval isn't a confirmed sign-up to check in. Don't turn it into a presence just to complete your figures: deal with the request first, following the event's rules."
+    },
+    {
+      "id": "correction",
+      "startMs": 80593,
+      "endMs": 103763,
+      "text": "Did you check in Léa by mistake? Let's select her line and undo it. The mark disappears, but her sign-up and her place stay. It isn't the same as removing someone from their shift. When the right person arrives, you can mark them present. Read the name and the times before each correction: it's easier than rebuilding a sign-up you deleted by accident."
+    },
+    {
+      "id": "multiple",
+      "startMs": 106028,
+      "endMs": 133455,
+      "text": "Someone can help on several shifts. Let's search for Léa to find her two sign-ups. She helps in the morning, then on the refreshment stand. You check in the line you select, not her whole day. Being there for the first shift doesn't prove that she came to the second. Let's look at both lines side by side: one is checked in, the other isn't. So each team has the right information, and one arrival doesn't count for every role."
+    },
+    {
+      "id": "absence-departure",
+      "startMs": 135717,
+      "endMs": 178029,
+      "text": "Noah won't be coming. Let's select that line and choose “Mark absent”. An absence is always marked by an organiser, never guessed because someone wasn't checked in. “Undo absent” corrects it. We mark the absence again for the result. Aline arrived, then leaves before the end. Let's select her line and choose “Mark as left before the end”. The “Left before the end” badge sets this apart from an absence. “Undo departure” corrects a mistake and marks her present again. We mark her departure once more for the result. Her help stays recorded, but it doesn't add any certified hours: we don't know how long she really stayed."
+    },
+    {
+      "id": "limits",
+      "startMs": 180295,
+      "endMs": 204803,
+      "text": "Checking in records an arrival. It doesn't measure how long someone really works. In a member's record, planned hours count confirmed shifts, past and future. Certified hours count past shifts where the person was present, except when they left before the end. So these hours aren't timed. Arriving late isn't worked out automatically either: keep that in mind when you read the result."
+    },
+    {
+      "id": "cancelled",
+      "startMs": 207065,
+      "endMs": 245729,
+      "text": "Here's a case to look at closely: Sarah arrived, but her shift has to be cancelled after all. First we mark her present, then we open her shift in the list. We read the summary and confirm that we want to delete it. Back to Sign-ups: her line is gone. Let's download the file to check. Sarah isn't in it, because this export only has active sign-ups. Her arrival, recorded before the cancellation, is still kept though. So this file isn't a full record of everything that happened. Before you cancel a shift that's already started, agree with your organisation on how to keep a useful record."
+    },
+    {
+      "id": "export",
+      "startMs": 249258,
+      "endMs": 282935,
+      "text": "Now let's download the real attendance export. We compare a line that's checked in with one that isn't, their shifts, and the “Present” and “Checked in at” columns. “Marked absent” and “Left before the end” also set Noah and Aline apart. This file doesn't work out the hours people really did. It can also have contact details and answers to questions: only share what's needed. Now let's see a simpler screen to use on site, from your phone."
+    },
+    {
+      "id": "dayof-window",
+      "startMs": 286447,
+      "endMs": 314782,
+      "text": "The “Event day” page focuses on the people you're expecting now. “Now” brings together the shifts that have started, including a night shift that began yesterday and isn't over yet. The next three hours show who's taking over. “Earlier today” takes you back to shifts that are over, for example to correct an arrival you forgot. Times are in the organisation's time zone. Here, we show this page in a window the size of a phone, not on a real one."
+    },
+    {
+      "id": "dayof-search",
+      "startMs": 318258,
+      "endMs": 340567,
+      "text": "Looking for Zoé? Type her name without the accent: her line is still easy to find. You can also search for a role, like the Welcome desk. Its people stay together, which helps you look after the team. Let's clear the search to go back to the current schedule. This page shows confirmed sign-ups: a request that's still waiting for approval isn't someone to check in."
+    },
+    {
+      "id": "dayof-phone",
+      "startMs": 342828,
+      "endMs": 366296,
+      "text": "If there's a phone number, a link lets you get a call ready. Here's Zoé's. The shift's contact can also be on its card. We show the link, without calling anyone. This page only keeps what's useful on site: names, times, phone numbers and attendance. It doesn't give out emails, answers to questions or internal notes."
+    },
+    {
+      "id": "dayof-checkin",
+      "startMs": 368558,
+      "endMs": 392928,
+      "text": "Zoé arrives at the welcome desk. “Mark present” records that she's here for this shift, and the button changes to “Undo present”. Let's reload the page: the mark is still there. It's the same one you see in Sign-ups, not a second system. If someone helps on several shifts, checking them in here doesn't mark all the others. It confirms an arrival; it doesn't start a stopwatch."
+    },
+    {
+      "id": "dayof-refresh",
+      "startMs": 395193,
+      "endMs": 417607,
+      "text": "“Refresh” gets the latest information saved on the server. The page shows when it was updated. That's useful when several people are welcoming volunteers on different devices. In this demo, we really refresh the page; we're not pretending that someone else has just marked an arrival elsewhere. Read the names and the numbers again before you do anything, especially when a new team arrives."
+    },
+    {
+      "id": "dayof-undo",
+      "startMs": 419870,
+      "endMs": 461142,
+      "text": "Checked in the wrong person? “Undo present” removes the mark, not the sign-up. We check after reloading: Zoé keeps her place, and she's no longer marked as arrived. If she doesn't come, “Mark absent” records it. The “Absent” badge and the count show it. “Undo absent” puts her back among the people you're expecting. Let's mark her present again. If she leaves early, “Mark as left before the end” records it for this shift, with its own badge and its own count. “Undo departure” marks her present again. So there are four different states: not marked yet, present, absent and left before the end. Always check the person and the shift before you correct anything."
+    }
+  ]
+}

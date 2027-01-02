@@ -8,6 +8,8 @@ summary: Invite someone at the front desk to mark attendance for a single event 
 >
 > Sacha, chair of a village fair committee
 
+<!-- video: FRONT_DESK_ACCESS -->
+
 **Front desk access** lets someone from outside your team mark attendance on the Event day page of a single event. They don't have an organiser account: they don't see the other events, the members or the organisation's settings.
 
 ## What this access allows

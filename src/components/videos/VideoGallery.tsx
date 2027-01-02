@@ -9,18 +9,20 @@ import { announce } from "@/lib/announce"
 import FreshnessBadge from "@/components/public/FreshnessBadge"
 import {
   applyVideoFilters,
+  audienceLabel,
   audiencesInUse,
   formatDuration,
+  levelLabel,
   levelsInUse,
   tagsInUse,
   themesInUse,
-  AUDIENCE_LABELS,
-  LEVEL_LABELS,
   type Audience,
   type Level,
   type GalleryVideo,
   type ThemeId,
 } from "@/lib/video-catalog"
+import { localHref } from "@/lib/site-texts"
+import { siteVideos } from "@/lib/video-texts"
 
 // Only what the cards, the filters and the search read (`toGalleryVideo`): the whole catalogue
 // entry, narration and script included, made the page's payload ten times heavier (#759).
@@ -50,7 +52,7 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
     // combining several in one gesture still announces once.
     const t = setTimeout(() => {
       const n = filtered.length
-      announce(setResultAnnouncement, n === 0 ? "Aucune vidéo ne correspond." : `${n} vidéo${n > 1 ? "s" : ""} affichée${n > 1 ? "s" : ""}.`)
+      announce(setResultAnnouncement, n === 0 ? siteVideos("filters.noneAnnounced") : siteVideos("filters.shown", { count: n }))
     }, 400)
     return () => clearTimeout(t)
   }, [theme, audience, level, tag, query, filtered.length])
@@ -69,25 +71,25 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
     <div className="space-y-8">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-5 sm:p-6 space-y-5">
         <fieldset className="space-y-4">
-          <legend className="text-sm font-semibold text-gray-800 dark:text-gray-200">Filtrer les vidéos</legend>
+          <legend className="text-sm font-semibold text-gray-800 dark:text-gray-200">{siteVideos("filters.legend")}</legend>
 
           <div>
-            <label htmlFor="video-search" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Recherche</label>
+            <label htmlFor="video-search" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{siteVideos("filters.search")}</label>
             <input
               id="video-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Titre, description, étiquette, contenu du script…"
+              placeholder={siteVideos("filters.searchHint")}
               className="input w-full"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label htmlFor="video-theme" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Thème</label>
+              <label htmlFor="video-theme" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{siteVideos("filters.theme")}</label>
               <select id="video-theme" value={theme} onChange={(e) => setTheme(e.target.value as ThemeId | "")} className="input w-full">
-                <option value="">Tous les thèmes</option>
+                <option value="">{siteVideos("filters.allThemes")}</option>
                 {themeOptions.map((t) => (
                   <option key={t.id} value={t.id}>{t.label}</option>
                 ))}
@@ -95,29 +97,29 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
             </div>
 
             <div>
-              <label htmlFor="video-level" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Niveau</label>
+              <label htmlFor="video-level" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{siteVideos("filters.level")}</label>
               <select id="video-level" value={level} onChange={(e) => setLevel(e.target.value as Level | "")} className="input w-full">
-                <option value="">Tous les niveaux</option>
+                <option value="">{siteVideos("filters.allLevels")}</option>
                 {levelOptions.map((l) => (
-                  <option key={l} value={l}>{LEVEL_LABELS[l]}</option>
+                  <option key={l} value={l}>{levelLabel(l)}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label htmlFor="video-audience" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Public</label>
+              <label htmlFor="video-audience" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{siteVideos("filters.audience")}</label>
               <select id="video-audience" value={audience} onChange={(e) => setAudience(e.target.value as Audience | "")} className="input w-full">
-                <option value="">Tous les publics</option>
+                <option value="">{siteVideos("filters.allAudiences")}</option>
                 {audienceOptions.map((a) => (
-                  <option key={a} value={a}>{AUDIENCE_LABELS[a]}</option>
+                  <option key={a} value={a}>{audienceLabel(a)}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label htmlFor="video-tag" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Étiquette</label>
+              <label htmlFor="video-tag" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{siteVideos("filters.tag")}</label>
               <select id="video-tag" value={tag} onChange={(e) => setTag(e.target.value)} className="input w-full">
-                <option value="">Toutes les étiquettes</option>
+                <option value="">{siteVideos("filters.allTags")}</option>
                 {tagOptions.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -127,7 +129,7 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
 
           {hasFilters && (
             <button type="button" onClick={resetFilters} className="text-sm text-blue-600 dark:text-blue-400 hover:underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400">
-              Réinitialiser les filtres
+              {siteVideos("filters.reset")}
             </button>
           )}
         </fieldset>
@@ -136,7 +138,7 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
       <div role="status" aria-live="polite" className="sr-only">{resultAnnouncement}</div>
 
       {filtered.length === 0 ? (
-        <p className="text-sm text-gray-600 dark:text-gray-400">Aucune vidéo ne correspond à ces critères.</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">{siteVideos("filters.none")}</p>
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((video) => (
@@ -149,7 +151,7 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                     <AutoplayLink
-                      href={`/videos/${video.id}`}
+                      href={localHref(`/videos/${video.id}`)}
                       className="after:absolute after:inset-0 hover:text-blue-700 dark:hover:text-blue-300 hover:underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400"
                     >
                       {video.title}
@@ -169,9 +171,9 @@ export default function VideoGallery({ videos }: { videos: GalleryVideo[] }) {
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                  <span>{LEVEL_LABELS[video.level]}</span>
-                  <span>{video.audience.map((a) => AUDIENCE_LABELS[a]).join(", ")}</span>
-                  {!video.published && <span className="inline-flex items-center rounded-full border border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 text-xs font-medium px-2 py-0.5">À venir</span>}
+                  <span>{levelLabel(video.level)}</span>
+                  <span>{video.audience.map(audienceLabel).join(", ")}</span>
+                  {!video.published && <span className="inline-flex items-center rounded-full border border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 text-xs font-medium px-2 py-0.5">{siteVideos("soon")}</span>}
                 </div>
               </article>
             </li>

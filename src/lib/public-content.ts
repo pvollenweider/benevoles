@@ -7,9 +7,9 @@ import { renderEventPageMarkdown, type MarkdownImage } from "@/lib/event-page-ma
 import { docImageFile, docImageFromBytes, docImageTag, type DocImage } from "@/lib/doc-images"
 import { linkSourcesToRoutes, splitTitle } from "@/lib/doc-pages"
 import { docVideoLink, docVideoPlayer, findVideoReferences, renderDocVideoCard, renderDocVideoSlot, splitAtDocVideoSlots, type DocUnitPart, type DocVideoPlayer } from "@/lib/doc-video-references"
-import { resolveVideoReference, videoMediaUrls, type Video } from "@/lib/video-catalog"
+import { pageMediaUrls, resolveVideoReference, type Video } from "@/lib/video-catalog"
 import { parseFaqSource, parseFeaturesPage, plainAnswer, type FeatureAction, type FeatureBlock, type FeatureBlockSegment, type FeatureCitation, type FeatureImage, type FeatureScreenshot, type FeatureStep } from "@/lib/features-page"
-import { loadVideoCatalog } from "@/lib/video-catalog-load"
+import { loadSiteVideos } from "@/lib/video-languages"
 import { homeSignupVideo, type HomeSignupVideo } from "@/lib/home-signup-video"
 import type { DocUnit } from "@/lib/doc-units"
 import { hideLineArrows, type BlogPost } from "@/lib/blog"
@@ -19,8 +19,8 @@ import { REPOSITORY_URL, type FaqItem } from "@/lib/structured-data"
 import { createRenderCache } from "@/lib/render-cache"
 import { localizeInstanceText } from "@/lib/site"
 
-// Read once in production, again on each render in development (src/lib/video-catalog-load.ts).
-const videoCatalog = (): Video[] => loadVideoCatalog()
+// In the language of the page; read once in production, again on each render in development.
+const videoCatalog = (): Video[] => loadSiteVideos()
 
 /** The homepage phone's video (#765), or null when it can't play here. */
 export function loadHomeSignupVideo(mediaBaseUrl?: string | null): HomeSignupVideo | null {
@@ -121,7 +121,7 @@ export function docUnitHeadingIds(unit: DocUnit): string[] {
 /** The Markdown of a public source, without its title, as the page's HTML. */
 function renderPublicMarkdown(body: string, mediaBaseUrl?: string | null): string {
   const catalog = findVideoReferences(body).length > 0 ? videoCatalog() : []
-  const hasRender = (video: Video) => videoMediaUrls(video.slug, mediaBaseUrl) !== null
+  const hasRender = (video: Video) => pageMediaUrls(video, mediaBaseUrl) !== null
   const videoCard = (id: string) => {
     const link = docVideoLink(id, catalog, hasRender)
     return link ? renderDocVideoCard(link) : ""
@@ -209,7 +209,7 @@ function renderFeaturesPageNow(mediaBaseUrl: string | null | undefined, source: 
   const still = (image: FeatureImage): FeatureStill | null => {
     const video = resolveVideoReference(image.videoId, catalog)
     if (!video || !video.published || !video.render) return null
-    const poster = videoMediaUrls(video.slug, mediaBaseUrl, video.render)?.poster
+    const poster = pageMediaUrls(video, mediaBaseUrl)?.poster
     return poster ? { src: poster, width: video.render.width, height: video.render.height, alt: image.alt } : null
   }
   // A capture of public/doc-img (#872): its real size and versioned URL; a missing file shows nothing.

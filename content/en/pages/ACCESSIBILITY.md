@@ -44,7 +44,7 @@ Paths concerned: discovering an event; choosing one's shifts; filling in and sen
 - Content written by organisers (messages, information pages, instructions) depends on how they write it.
 - In the **super administrator's profile** and in the organisation's **hourly rate** setting, a field's error message may still be announced twice by a screen reader.
 - **Sign-up shown on an association's website** also depends on that website: the code provided gives the frame a title (“Inscription bénévoles –” followed by the name of the event), which the association can change or remove. Without automatic height adjustment, the page scrolls inside a frame that is itself inside a scrolling page. Reminders by notification are not offered in this frame: they remain available from the **My sign-ups** page.
-- The documentation **videos** are in French. They are narrated, captioned and come with a transcript, but have no separate audio description: the narration explains what is done on screen, without guaranteeing that it describes every purely visual piece of information (colour, position, a state shown without being named). The text of each page describes the same steps.
+- The documentation **videos** are narrated and filmed in French. They have English subtitles, where the buttons have their English names, and an English transcript, but no separate audio description: the narration explains what is done on screen, without guaranteeing that it describes every purely visual piece of information (colour, position, a state shown without being named). The text of each page describes the same steps.
 
 ## Reporting a problem
 

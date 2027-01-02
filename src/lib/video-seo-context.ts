@@ -3,6 +3,11 @@
 
 import { env } from "@/lib/env"
 import { apexBaseUrl } from "@/lib/urls"
+import { englishSiteOpen } from "@/i18n/english-site"
+import { inLanguage } from "@/i18n/language-scope"
+import { DEFAULT_LOCALE, ENGLISH } from "@/i18n/locales"
+import { loadSiteVideos } from "@/lib/video-languages"
+import type { Video } from "@/lib/video-catalog"
 import { loadDocLastmod } from "@/lib/doc-lastmod-load"
 import { lastModifiedDay, VIDEO_PAGE_SOURCES, type VideoSeoContext } from "@/lib/video-seo"
 
@@ -24,3 +29,10 @@ export function videoSeoContext(): VideoSeoContext {
     },
   }
 }
+
+/**
+ * What a sitemap says of the videos, in French, then in English once that site is open (#1981):
+ * whoever asks for it, whatever their language.
+ */
+export const inSiteLanguages = <T>(write: (videos: Video[], ctx: VideoSeoContext) => T[]): T[] =>
+  ([DEFAULT_LOCALE, ...(englishSiteOpen() ? [ENGLISH] as const : [])] as const).flatMap((language) => inLanguage(language, () => write(loadSiteVideos(), videoSeoContext())))

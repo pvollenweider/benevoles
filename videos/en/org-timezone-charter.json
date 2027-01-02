@@ -1,0 +1,70 @@
+{
+  "revision": 5,
+  "title": "Set the time zone and the volunteer agreement",
+  "description": "Set the reference time, and the text each volunteer accepts before they sign up.",
+  "feature": "Time zone and volunteer agreement",
+  "viewer": {
+    "summary": "In this video, you set your organisation's time zone and its volunteer agreement.",
+    "steps": [
+      "Choose the time zone of the place where your events happen.",
+      "Save: the times in your schedule don't change, only the automatic calculations adapt.",
+      "Write the volunteer agreement, with commitments that mean something.",
+      "Check what volunteers see: the agreement appears before they confirm, with “I have read and accept it”."
+    ],
+    "remember": [
+      "The time zone is used for reminders, waiting-list offers, the log and the documents.",
+      "A change to the agreement only applies to new sign-ups.",
+      "Before you change an active organisation's time zone, check the next reminders and the night shifts."
+    ]
+  },
+  "segments": [
+    {
+      "id": "welcome",
+      "startMs": 1189,
+      "endMs": 11943,
+      "text": "Two shared settings prevent a lot of misunderstandings: the time zone gives automatic calculations the right reference, and the volunteer agreement explains clearly what people accept before each sign-up."
+    },
+    {
+      "id": "timezone",
+      "startMs": 14111,
+      "endMs": 28115,
+      "text": "In Settings, choose the time zone of the place where your events happen. Europe/Zurich takes winter and summer time into account. It gives the right reference to the reminders, to the time limits on waiting-list offers, and to the dates in the log and the documents."
+    },
+    {
+      "id": "timezone-result",
+      "startMs": 28569,
+      "endMs": 41238,
+      "text": "Saving the time zone doesn't move the times in your schedule: a shift planned for 09:00 still says 09:00. It just lets the system turn that local time into the right moment, even on the Sunday when the clocks change."
+    },
+    {
+      "id": "charter",
+      "startMs": 43413,
+      "endMs": 68018,
+      "text": "The “Volunteer agreement” explains what people commit to. “Liability insurance provided by the organisation” changes the matching clause and fills in the suggested text again: choose what's true for your association. Here, we keep the full text, including the request to let you know as soon as possible. “Restore the default agreement” fills in the field, but you then have to click “Save”."
+    },
+    {
+      "id": "public-setup",
+      "startMs": 70179,
+      "endMs": 84264,
+      "text": "Let's check what volunteers see. Open the public event, select a shift, then click “Continue”. You get to the form, with the details and the boxes to tick, before anything is confirmed."
+    },
+    {
+      "id": "public-result",
+      "startMs": 84716,
+      "endMs": 100013,
+      "text": "Open the agreement from the form. Volunteers see the text you saved: let's scroll to read the organisation's commitments and the insurance clause too. “I have read and accept it” closes the window and ticks the box in the form."
+    },
+    {
+      "id": "attention",
+      "startMs": 100466,
+      "endMs": 118058,
+      "text": "When a volunteer confirms, the exact version of the agreement they accepted is kept, with the date. If you change your text, it applies to future sign-ups; it doesn't automatically send a message to people who are already signed up. If something's urgent, use the event's messages."
+    },
+    {
+      "id": "result",
+      "startMs": 118518,
+      "endMs": 132862,
+      "text": "You know what to expect: everything automatic uses the right local time, and everyone who signs up accepts the same agreement. These two settings are shared by the whole organisation, while times and detailed instructions are set in each event and each shift."
+    }
+  ]
+}

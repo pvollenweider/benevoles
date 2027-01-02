@@ -4,6 +4,8 @@ summary: Describe a shift that comes back every week or month once: all its date
 
 # Repeating shifts
 
+<!-- video: SHIFT_RECURRENCE -->
+
 For an activity that comes back all year round (the welcome desk on Wednesday afternoons, the food distribution on Saturday mornings, the till of a community shop, a repair café on the 2nd Saturday of the month), click **Repeat a shift** on the shifts page: you describe the shift once, and all its dates are created.
 
 The event sets the period: for a season from September to June, give the event those start and end dates, then add your repeating shifts to it.

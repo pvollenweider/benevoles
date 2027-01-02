@@ -19,6 +19,7 @@ import { socialCardFor } from "@/lib/social-card"
 import { docUnitJsonLd } from "@/lib/structured-data"
 import { metaLengthProblems } from "@/lib/meta-length"
 import { pageTitle } from "@/lib/seo-metadata"
+import { loadSiteVideos } from "@/lib/video-languages"
 
 const BASE = "https://www.benevol.app"
 const english = <T,>(fn: () => T) => inLanguage("en", fn)
@@ -27,6 +28,8 @@ afterEach(() => keepEnglishSite(false))
 const french = loadDocUnits()
 const guides = loadGuides("en")
 const pairs = Object.entries(ENGLISH_GUIDES).map(([fr, en]) => [en, french.find((u) => u.slug === fr)!, guides.find((u) => u.slug === en)!] as const)
+const videoPages = new Set(loadSiteVideos("en").map((v) => `/en/videos/${v.id}`))
+const videosOf = (unit: DocUnit) => [...unit.body.matchAll(/(?:<!-- video: |\/videos\/)([A-Z_]+)/g)].map((m) => m[1])
 const images = (unit: DocUnit) => [...unit.body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)/g)].map((m) => ({ alt: m[1], file: path.basename(m[2]) }))
 const levels = (unit: DocUnit) => [...renderDocUnit(unit).matchAll(/<h([1-6]) id=/g)].map((m) => m[1])
 
@@ -49,6 +52,7 @@ describe("the guides in English", () => {
   it.each(pairs)("%s has the sections and the pictures of the French one, and no French left", (_, fr, en) => {
     expect(levels(en)).toEqual(levels(fr))
     expect(images(en).map((i) => i.file)).toEqual(images(fr).map((i) => i.file))
+    expect(videosOf(en)).toEqual(videosOf(fr))
     for (const { alt } of images(en)) expect(alt).not.toBe("")
     expect(metaLengthProblems(pageTitle(en.metaTitle ?? en.title), en.summary)).toEqual([])
     // The address of a French page is not text.
@@ -56,6 +60,9 @@ describe("the guides in English", () => {
   })
   it("link to guides and sections that exist, and say when the page is in French", () => {
     const problems: string[] = []
+    // Each guide drawn once, however many links lead to it.
+    const sections = new Map<DocUnit, string[]>()
+    const sectionsOf = (unit: DocUnit) => sections.get(unit) ?? sections.set(unit, docUnitHeadingIds(unit)).get(unit)!
     const files = globSync("content/en/guide/*.md").map((f) => [f, readFileSync(f, "utf8")] as const)
     for (const [file, text] of files) {
       const own = guides.find((u) => u.source === file)
@@ -64,9 +71,10 @@ describe("the guides in English", () => {
         const [target, anchor] = href.split("#")
         if (target.endsWith("SE-FORMER.md")) continue
         if (target.startsWith("/en/") && Object.values(SITE_PATHS).includes(target)) continue
+        if (videoPages.has(target)) continue
         const unit = target ? [...guides.filter((u) => isEnglishGuide(u.slug)), ...french].find((u) => path.join(path.dirname(file), target) === u.source) : own
         if (!unit) problems.push(`${file}: ${href}`)
-        else if (anchor && !docUnitHeadingIds(unit).includes(anchor)) problems.push(`${file}: ${href} has no such section`)
+        else if (anchor && !sectionsOf(unit).includes(anchor)) problems.push(`${file}: ${href} has no such section`)
         else if (!isEnglishGuide(unit.slug) && ENGLISH_GUIDES[unit.slug]) problems.push(`${file}: ${href} exists in English`)
         else if (!isEnglishGuide(unit.slug) && !/in French/.test(label)) problems.push(`${file}: “${label}” does not say that its page is in French`)
       }

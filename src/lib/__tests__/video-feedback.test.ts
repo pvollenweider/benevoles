@@ -1,3 +1,5 @@
+import everyone from "../../../messages/fr/site/video-feedback.json"
+import volunteer from "../../../messages/fr/site/video-feedback-volunteer.json"
 import { describe, it, expect } from "vitest"
 import {
   checkFeedbackTarget,
@@ -115,20 +117,18 @@ describe("feedbackStorageKey", () => {
 
 describe("feedbackWording", () => {
   it("says « tu » for a volunteer-only video", () => {
-    expect(feedbackWording(["benevole"]).question).toBe("Cette vidéo t'a-t-elle été utile ?")
-    expect(feedbackWording(["benevole"]).thanks).toBe("Merci pour ta réponse.")
+    expect(feedbackWording(["benevole"])("question")).toBe("Cette vidéo t'a-t-elle été utile ?")
+    expect(feedbackWording(["benevole"])("thanks")).toBe("Merci pour ta réponse.")
   })
 
   it("says « vous » for organizers, the super admin and mixed audiences", () => {
     for (const audience of [["organisateur"], ["super-admin"], ["organisateur", "benevole"], ["benevole", "organisateur"]] as const) {
-      expect(feedbackWording(audience).question).toBe("Cette vidéo vous a-t-elle été utile ?")
+      expect(feedbackWording(audience)("question")).toBe("Cette vidéo vous a-t-elle été utile ?")
     }
   })
 
   it("uses no middle dot or em dash", () => {
-    for (const w of [feedbackWording(["benevole"]), feedbackWording(["organisateur"])]) {
-      for (const text of Object.values(w)) expect(text).not.toMatch(/[·—]/)
-    }
+    for (const text of [...Object.values(everyone), ...Object.values(volunteer)]) expect(text).not.toMatch(/[·—]/)
   })
 })
 

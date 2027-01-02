@@ -5,6 +5,8 @@ meta_title: Event milestones and key dates
 
 # Event milestones
 
+<!-- video: EVENT_MILESTONES -->
+
 The **Milestones** section of the event's **Overview** tab (**Events**, then the event).
 
 A simple checklist of key dates for the event (for example “Close sign-ups”, “Send the reminders”): a title, a due date, the person who looks after it if you choose one, ticked or not. Ticking a milestone doesn't trigger anything automatically. A milestone that isn't ticked is late from the day after its due date, in the organisation's time zone: it's then flagged in **To deal with**, in the event's overview, and in **What needs your attention** on the [dashboard](dashboard.md), with its title and the person who looks after it.

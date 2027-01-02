@@ -1,0 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Philippe Vollenweider
+// SPDX-License-Identifier: AGPL-3.0-only
+
+export { default, viewport } from "@/app/videos/layout"

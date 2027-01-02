@@ -4,6 +4,8 @@ summary: Cover a stretch of time with shifts of the same length, one after the o
 
 # Create a series of shifts
 
+<!-- video: SHIFT_CREATE_SERIES -->
+
 To cover a stretch of time with shifts that follow each other (a refreshment stand from 10:00 to 22:00 in two-hour shifts, three people each time), click **Create a series** on the shifts page instead of entering every shift.
 
 | Field | Description |

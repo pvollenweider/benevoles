@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { parseVideoReference, resolveVideoReference, videoMediaUrls, type Audience, type Video, type VideoMediaUrls } from "@/lib/video-catalog"
+import { localHref } from "@/lib/site-texts"
+import { videoPlayerTexts } from "@/lib/video-player-texts"
+import { pageMediaUrls, parseVideoReference, resolveVideoReference, type Audience, type Video, type VideoMediaUrls } from "@/lib/video-catalog"
 import { videoFrame, type VideoFrame } from "@/lib/video-frame"
 import { FROM_DOC_FRAGMENT } from "@/lib/video-feedback"
 import { escapeHtml } from "@/lib/html-escape"
@@ -78,7 +80,7 @@ export function docVideoLink(id: string, catalog: Video[], hasRender: (video: Vi
   const video = resolveVideoReference(id, catalog)
   if (!video || !video.published || !hasRender(video)) return null
   // Non-breaking space before the colon (French typography): the colon never starts a line.
-  return { href: `/videos/${video.id}${DOC_VIDEO_FROM}`, label: `Voir la vidéo\u00a0: ${video.title} (${docVideoDuration(video.durationMs)})` }
+  return { href: localHref(`/videos/${video.id}${DOC_VIDEO_FROM}`), label: videoPlayerTexts("watch", { title: video.title, duration: docVideoDuration(video.durationMs) }) }
 }
 
 
@@ -123,7 +125,7 @@ export type DocVideoPlayer = {
 
 export function docVideoPlayer(id: string, catalog: Video[], mediaBaseUrl: string | undefined | null): DocVideoPlayer | null {
   // With the poster when the render has one (videos/renders.json): the inline player shows it too.
-  const media = (video: Video) => videoMediaUrls(video.slug, mediaBaseUrl, video.render)
+  const media = (video: Video) => pageMediaUrls(video, mediaBaseUrl)
   const link = docVideoLink(id, catalog, (video) => media(video) !== null)
   const video = link ? resolveVideoReference(id, catalog) : null
   const urls = video ? media(video) : null

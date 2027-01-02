@@ -4,6 +4,8 @@ summary: Change a shift's places, times or status, duplicate it or delete it, al
 
 # Make quick changes from the schedule
 
+<!-- video: SHIFT_TIMELINE_QUICK_ACTIONS -->
+
 Click a bar on the shift schedule to open a small window where you can make changes without leaving the view:
 
 ![Window open on the Refreshment stand bar from 10:00 to 14:00 in the timeline: the Label, Places and Minimum fields, the “This day” and “The whole event” buttons to apply them to the role, the times with “Move”, the choice for sign-ups (Open, Full, Closed, Shift cancelled) and the number of existing sign-ups](/doc-img/admin-shift-quick-edit.png)
