@@ -73,8 +73,12 @@ test("leads from one language to the other, each page in its own", async ({ page
   await page.getByRole("navigation", { name: "Useful links" }).getByRole("link", { name: "Documentation" }).click()
   await expect(page).toHaveURL(/\/en\/doc$/)
   expect(await language(page)).toBe("en")
-  await page.getByRole("link", { name: "Event milestones (in French)" }).click()
-  await expect(page).toHaveURL(/\/doc\/jalons$/)
+  await page.getByRole("main").getByRole("link", { name: "Event milestones", exact: true }).first().click()
+  await expect(page).toHaveURL(/\/en\/doc\/event-milestones$/)
+  expect(await language(page)).toBe("en")
+  await page.goto("/en/features")
+  await page.getByRole("link", { name: "release notes, in French" }).click()
+  await expect(page).toHaveURL(/\/nouveautes$/)
   await expect.poll(() => language(page)).toBe("fr")
   // From a page without an English version, the English home.
   await page.goto("/blog")
@@ -82,11 +86,12 @@ test("leads from one language to the other, each page in its own", async ({ page
   await expect(page).toHaveURL(/\/en$/)
 })
 
-test("says which frequent questions open in French", async ({ page }) => {
+test("answers every frequent question in English", async ({ page }) => {
   await page.goto("/en/doc/organisers")
   const questions = page.getByRole("region", { name: "Frequently asked questions" })
-  await expect(questions.getByRole("link", { name: "How do I reuse last year's event? (in French)" })).toBeVisible()
+  await expect(questions.getByRole("link", { name: "How do I reuse last year's event?", exact: true })).toBeVisible()
   await expect(questions.getByRole("link", { name: "A role is full: how can I keep the extra volunteers?", exact: true })).toBeVisible()
+  await expect(questions.getByRole("link", { name: "in French" })).toHaveCount(0)
 })
 
 test("finds a guide by its words, and its French page", async ({ page }) => {

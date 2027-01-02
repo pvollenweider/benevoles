@@ -36,7 +36,7 @@ The service is hosted in France. It suits a village fête or a refreshment stand
 
 <!-- video: EVENT_CREATE_PUBLISH_OVERVIEW -->
 
-Find out more: [creating an event](/en/doc/create-an-event), [setting up shifts](/en/doc/set-up-the-shifts), [publishing an event](/en/doc/publish-an-event). In French: [running classes or workshops](/doc/organiser-des-cours-ou-des-ateliers), [grouping roles into sectors](/doc/gerer-les-postes#organiser-les-postes-par-secteurs).
+Find out more: [creating an event](/en/doc/create-an-event), [setting up shifts](/en/doc/set-up-the-shifts), [publishing an event](/en/doc/publish-an-event), [running classes or workshops](/en/doc/run-classes-or-workshops), [grouping roles into sectors](/en/doc/manage-roles#sort-roles-by-sector).
 
 ## Signing volunteers up
 
@@ -75,7 +75,7 @@ Find out more: [signing up](/en/doc/sign-up), [the waiting list](/en/doc/waiting
 
 <!-- video: MESSAGE_TEMPLATES -->
 
-Find out more: [reminders](/en/doc/reminders). In French: [writing to volunteers](/doc/ecrire-aux-benevoles).
+Find out more: [reminders](/en/doc/reminders), [writing to volunteers](/en/doc/write-to-volunteers).
 
 ## Seeing where more people are needed
 
@@ -92,7 +92,7 @@ Find out more: [reminders](/en/doc/reminders). In French: [writing to volunteers
 
 <!-- video: STAFFING_GAPS -->
 
-Find out more, in French: [where more people are needed](/doc/ou-manque-t-il-du-monde), [the dashboard](/doc/tableau-de-bord).
+Find out more: [where more people are needed](/en/doc/where-are-people-needed), [the dashboard](/en/doc/dashboard).
 
 ## Running the day
 
@@ -107,7 +107,7 @@ Find out more, in French: [where more people are needed](/doc/ou-manque-t-il-du-
 
 <!-- video: ATTENDANCE_CHECK_IN -->
 
-Find out more: [attendance on the day](/en/doc/attendance-on-the-day). In French: [giving front desk access for the day](/doc/acces-accueil-jour-j), [printed documents, badges and summary](/doc/rapports-badges-et-resume), [sector leaders](/doc/responsables-de-secteur).
+Find out more: [attendance on the day](/en/doc/attendance-on-the-day), [giving front desk access for the day](/en/doc/front-desk-access), [printed documents, badges and summary](/en/doc/printed-documents-badges-and-summary), [sector leaders](/en/doc/sector-leaders).
 
 ## Large events, in beta
 
@@ -121,7 +121,7 @@ For events with many roles or volunteers, several advanced features can be tried
 
 <!-- video: ASSIGNMENT_PROPOSALS -->
 
-Find out more: [protecting breaks and workload](/en/doc/follow-sign-ups#protecting-breaks-and-workload-beta), [shift swaps](/en/doc/follow-sign-ups#shift-swaps-between-volunteers-beta). In French: [collecting availability](/doc/recueillir-les-disponibilites), [beta features](/doc/personnaliser-l-organisation#fonctions-beta).
+Find out more: [protecting breaks and workload](/en/doc/follow-sign-ups#protecting-breaks-and-workload-beta), [shift swaps](/en/doc/follow-sign-ups#shift-swaps-between-volunteers-beta), [collecting availability](/en/doc/collect-availability), [beta features](/en/doc/customise-your-organisation#beta-features).
 
 ## An AI assistant by your side, in beta
 
@@ -131,7 +131,7 @@ Do you use an AI assistant such as Claude? You can allow it to work on your orga
 - **It prepares messages** that you find in **Messages**, read through and send yourself.
 - **It proposes changes**: shifts and sectors to add or edit, sign-up questions, or a whole new event. A page shows before and after; nothing changes until you apply it.
 
-Find out more, in French: [AI assistants](/doc/assistants-ia).
+Find out more: [AI assistants](/en/doc/ai-assistants).
 
 ## After the event
 
@@ -145,7 +145,7 @@ Find out more, in French: [AI assistants](/doc/assistants-ia).
 
 <!-- video: EVENT_REPORTS -->
 
-Find out more, in French: [printed documents, badges and summary](/doc/rapports-badges-et-resume), [the event log](/doc/journal-de-l-evenement).
+Find out more: [printed documents, badges and summary](/en/doc/printed-documents-badges-and-summary), [the event log](/en/doc/event-log).
 
 ## Your members and their data
 
@@ -161,7 +161,7 @@ Find out more, in French: [printed documents, badges and summary](/doc/rapports-
 
 <!-- video: MEMBERS_MANAGEMENT -->
 
-Find out more, in French: [managing members](/doc/gerer-les-membres), [duplicates and merging](/doc/doublons-et-fusion), [exporting and keeping your data](/doc/exporter-et-conserver-ses-donnees).
+Find out more: [managing members](/en/doc/manage-members), [duplicates and merging](/en/doc/duplicates-and-merging), [exporting and keeping your data](/en/doc/export-and-keep-your-data).
 
 ## In your association's image
 
@@ -172,7 +172,7 @@ Find out more, in French: [managing members](/doc/gerer-les-membres), [duplicate
 - **Your time zone**, so that reminders and times are right.
 - **Your pages in English too (beta)**: once the organisation has joined the beta, an owner offers English in the **Settings**. The sign-up pages, the personal pages, the emails and the organisers' space then exist in both languages. Each person sees the one their browser asks for and can change it; what you write stays as you wrote it.
 
-Find out more, in French: [customising the organisation](/doc/personnaliser-l-organisation), [the volunteer agreement](/doc/convention-des-benevoles), [languages](/doc/personnaliser-l-organisation#langues-beta).
+Find out more: [customising the organisation](/en/doc/customise-your-organisation), [the volunteer agreement](/en/doc/volunteer-agreement), [languages](/en/doc/customise-your-organisation#languages-beta).
 
 ## A tool you can rely on
 
@@ -185,7 +185,7 @@ Find out more, in French: [customising the organisation](/doc/personnaliser-l-or
 
 ## Learning to use it
 
-The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step; for now, its more detailed guides are in French, like the [video tutorials](/videos), which show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
+The [volunteer guide](/en/doc/volunteers) shows what your volunteers see. The [organiser guide](/en/doc/organisers) explains how to set things up step by step. The [video tutorials, in French](/videos), show each step in a few minutes, with a full transcript. A question, a problem or an idea? Write to [contact@benevol.app](mailto:contact@benevol.app), in English or in French; no account is needed.
 
 > **Are you a volunteer?** Nothing to install, no account to create: just open the link you received by email or that the association shared. Lost your link? [How to get it again](/en/doc/your-personal-link#you-no-longer-have-the-link).
 

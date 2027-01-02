@@ -24,13 +24,13 @@ Once you're signed in, the **First steps** list appears at the top of the dashbo
 
 ## 3. Add the roles and shifts
 
-On the **Shifts** page, click **+ Add a shift**: a role (“Welcome desk”, for example), a day, times and a number of places, then **Add**. The role is created along with its first shift. With a template, the shifts are already there: just adjust them. See [Set up the shifts](set-up-the-shifts.md), and [Manage roles, in French](../../guide/gerer-les-postes.md) to rename or reorder the roles.
+On the **Shifts** page, click **+ Add a shift**: a role (“Welcome desk”, for example), a day, times and a number of places, then **Add**. The role is created along with its first shift. With a template, the shifts are already there: just adjust them. See [Set up the shifts](set-up-the-shifts.md), and [Manage roles](manage-roles.md) to rename or reorder the roles.
 
 You need at least one shift to publish. Then click **Continue: check and publish**.
 
 ## 4. Open sign-ups
 
-The **Check before publishing** page tells you whether sign-ups will be open. An event created from a blank page opens them as soon as it's published; from a template, they're closed: the **Change** link on the “Sign-ups” line leads to the **Sign-ups open** box. See [Open and close sign-ups, in French](../../guide/ouvrir-et-fermer-les-inscriptions.md).
+The **Check before publishing** page tells you whether sign-ups will be open. An event created from a blank page opens them as soon as it's published; from a template, they're closed: the **Change** link on the “Sign-ups” line leads to the **Sign-ups open** box. See [Open and close sign-ups](open-and-close-sign-ups.md).
 
 ## 5. Publish
 
@@ -42,8 +42,8 @@ In the event's **Share** tab, **Open the sign-up page** takes you to the sign-up
 
 ## 7. Share the link
 
-The event's **Share** tab (the **Share the link** button at the top of its pages) offers **Copy the link** and, on most phones, **Share**. For a poster, download the **QR code**, another page of the same tab. See [Share the event link](share-the-event-link.md), and [Invite members to an event, in French](../../guide/inviter-des-membres.md) to write to your team directly.
+The event's **Share** tab (the **Share the link** button at the top of its pages) offers **Copy the link** and, on most phones, **Share**. For a poster, download the **QR code**, another page of the same tab. See [Share the event link](share-the-event-link.md), and [Invite members to an event](invite-members.md) to write to your team directly.
 
 ## 8. Follow sign-ups
 
-The event's **Sign-ups** tab lists every sign-up with its contact details and its shift. To remove your test sign-up, tick its line, then **Remove from their shift**. See [Follow sign-ups](follow-sign-ups.md), and [Where are people needed?, in French](../../guide/ou-manque-t-il-du-monde.md) to spot the shifts that still need filling.
+The event's **Sign-ups** tab lists every sign-up with its contact details and its shift. To remove your test sign-up, tick its line, then **Remove from their shift**. See [Follow sign-ups](follow-sign-ups.md), and [Where are people needed?](where-are-people-needed.md) to spot the shifts that still need filling.

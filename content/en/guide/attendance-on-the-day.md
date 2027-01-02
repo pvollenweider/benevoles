@@ -41,7 +41,7 @@ In an event organised by sector, the **Sector** field, above the search, limits 
 
 ## Team tasks
 
-If a role has a [task list, in French](../../guide/gerer-les-postes.md#donner-des-taches-a-un-poste), it's shown below the board, one per shift, from 30 minutes before the start. Each shift says how many tasks aren't ticked, and you can tick or untick them yourself. Shifts that ended more than 12 hours ago are folded away at the bottom; after 7 days, they no longer appear.
+If a role has a [task list](manage-roles.md#give-a-role-some-tasks), it's shown below the board, one per shift, from 30 minutes before the start. Each shift says how many tasks aren't ticked, and you can tick or untick them yourself. Shifts that ended more than 12 hours ago are folded away at the bottom; after 7 days, they no longer appear.
 
 An empty box doesn't mean the task wasn't done: the team may have forgotten to tick it. The name of the person who ticks isn't recorded. To see what other phones have ticked, come back to the page or tap **Refresh the tasks**.
 
@@ -49,7 +49,7 @@ An empty box doesn't mean the task wasn't done: the team may have forgotten to t
 
 When teams work one after the other, they don't always get to meet. With notes between teams, a volunteer leaves some practical information for the next team of the same role, from their **My sign-ups** page.
 
-To turn them on, open the event's **Settings** tab, **Information** page, and tick **Notes between teams**. The box is unticked to begin with, and hidden for an activity (see [Run classes or workshops, in French](../../guide/organiser-des-cours-ou-des-ateliers.md#ce-qui-n-existe-pas-pour-une-activite)).
+To turn them on, open the event's **Settings** tab, **Information** page, and tick **Notes between teams**. The box is unticked to begin with, and hidden for an activity (see [Run classes or workshops](run-classes-or-workshops.md#what-an-activity-doesn-t-have)).
 
 - **Who reads them**: the volunteers confirmed for the role, before their shift and up to 7 days after it, and the organisers. So if your sign-ups are open to everyone, anyone who gets a confirmed place for the role reads its notes.
 - **Who writes them**: a confirmed volunteer, from the start of their shift and up to 7 days after it.
@@ -59,7 +59,7 @@ You can also write to a role's team, for example “The cold room has been repai
 
 Each note is erased after 90 days. No email is sent by itself: people read the notes when they come. The event log records who shows or deletes a note, never the text.
 
-Can't your note wait? **Send by email**, below the note, opens [Write to volunteers, in French](../../guide/ecrire-aux-benevoles.md) with the role and the text already filled in. Read it over, then send. The email goes to everyone confirmed for the role, including for past shifts, and its text stays in the sent messages even if you delete the note. This link doesn't exist below volunteers' notes.
+Can't your note wait? **Send by email**, below the note, opens [Write to volunteers](write-to-volunteers.md) with the role and the text already filled in. Read it over, then send. The email goes to everyone confirmed for the role, including for past shifts, and its text stays in the sent messages even if you delete the note. This link doesn't exist below volunteers' notes.
 
 If you untick **Notes between teams**, volunteers no longer see the notes; any that remain are still in **Event day**, where you can delete them.
 
@@ -75,4 +75,4 @@ People who are present and leave before the end are marked with **Mark as left b
 
 **Export attendance (CSV)**, at the top of the sign-ups page, downloads the attendance sheet: one line per confirmed sign-up with first name, last name, email, phone, role, shift, date, times, present yes/no, the date and time of check-in (in the organisation's time zone), “Marked absent” (yes when an absence has been noted, empty otherwise), “Left before the end” (yes when the person left early, empty otherwise), then one column per question of the event and, last, “Not volunteering” (yes for a [place that isn't volunteering](follow-sign-ups.md#places-that-aren-t-volunteering), empty otherwise). Someone absent stays “no” in the “Present” column; someone who came and then left before the end stays “yes” and keeps their arrival time. The file opens directly in Excel or LibreOffice.
 
-The attendance you record makes up members' certified hours (see [Manage members, in French](../../guide/gerer-les-membres.md)). A noted absence certifies no hours, and neither does someone not marked yet. Someone who left before the end took part, but for an unknown length of time: that certifies no hours and isn't counted as a planned shift without attendance; it's counted separately, as having ended before the end.
+The attendance you record makes up members' certified hours (see [Manage members](manage-members.md)). A noted absence certifies no hours, and neither does someone not marked yet. Someone who left before the end took part, but for an unknown length of time: that certifies no hours and isn't counted as a planned shift without attendance; it's counted separately, as having ended before the end.

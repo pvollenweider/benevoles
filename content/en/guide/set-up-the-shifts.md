@@ -17,10 +17,10 @@ A bar shows the shift's times, its label if it differs from the role, then the p
 
 | Field | Description |
 |-------|-------------|
-| Role | A general name (e.g. `Welcome desk`). Shifts with the same role are grouped on the same row of the schedule. The field first suggests the event's roles that still have a shift that isn't cancelled, on any day, then examples. If you choose an existing role (capitals and spaces don't matter), the shift joins it and takes its settings: a sentence below the field says so (see [Manage roles, in French](../../guide/gerer-les-postes.md)). If the event sorts its roles by sector, a **Sector** field comes first: it follows the existing role you type, and once a sector is chosen, only its roles are suggested (see [Sort roles by sector, in French](../../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs)). |
+| Role | A general name (e.g. `Welcome desk`). Shifts with the same role are grouped on the same row of the schedule. The field first suggests the event's roles that still have a shift that isn't cancelled, on any day, then examples. If you choose an existing role (capitals and spaces don't matter), the shift joins it and takes its settings: a sentence below the field says so (see [Manage roles](manage-roles.md)). If the event sorts its roles by sector, a **Sector** field comes first: it follows the existing role you type, and once a sector is chosen, only its roles are suggested (see [Sort roles by sector](manage-roles.md#sort-roles-by-sector)). |
 | Label | A specific name (e.g. `Main entrance`). Leave empty if it's the same as the role. |
 | Date | The day of the shift |
-| Times | Start and end times, from `00:00` to `23:59` (see [Times and night shifts, in French](../../guide/horaires-et-nuit.md)) |
+| Times | Start and end times, from `00:00` to `23:59` (see [Times and night shifts](times-and-night-shifts.md)) |
 | Places | Maximum number of volunteers |
 | Minimum (optional) | The number of people below which the shift can't run, from 1 to the number of places (e.g. `2` for a bar planned for 4). Empty: the shift needs all its places filled. See [Minimum number of people](#minimum-number-of-people). |
 | Description | A short text, shown on the sign-up page, under **Details**, to anyone who has the link; it isn't repeated in the emails. For what must stay within the organisation, use the internal notes; for what people signed up should also find in their emails, the practical information |
@@ -48,13 +48,13 @@ Confirmed sign-ups count, and so do pending requests for shifts that need approv
 
 The minimum goes from 1 to the number of places. To bring the places below the minimum, lower the minimum first (a message reminds you). A shift without a minimum is shown without these words.
 
-The minimum appears on the shift schedule (with a dotted outline around a shift below its minimum), in [Where are people needed?, in French](../../guide/ou-manque-t-il-du-monde.md), in **Find volunteers**, on the dashboard, on the sector leaders' page, in the event summary and in the schedules printed by day and by role. The sign-up page doesn't mention it: volunteers only see the free places. You set it in the shift form, in [Create a series of shifts, in French](../../guide/creer-une-serie-de-creneaux.md) and from the schedule (see [Make quick changes from the schedule, in French](../../guide/modifier-vite-depuis-le-planning.md), where **Apply to the role** applies it along with the places, for that day or the whole event). It's copied when you duplicate the shift or the event.
+The minimum appears on the shift schedule (with a dotted outline around a shift below its minimum), in [Where are people needed?](where-are-people-needed.md), in **Find volunteers**, on the dashboard, on the sector leaders' page, in the event summary and in the schedules printed by day and by role. The sign-up page doesn't mention it: volunteers only see the free places. You set it in the shift form, in [Create a series of shifts](create-a-series-of-shifts.md) and from the schedule (see [Make quick changes from the schedule](quick-changes-from-the-schedule.md), where **Apply to the role** applies it along with the places, for that day or the whole event). It's copied when you duplicate the shift or the event.
 
 ## Get an alert below the minimum
 
 To know in time that a shift won't be able to run, open the event's **Settings** tab, **Information** page, and choose a time under **Alert below the minimum**: the day before, 2 days before or 3 days before. Unless you choose one, no alert is sent.
 
-The organisation's administrators then get a single email listing the shifts still below their minimum, with the number of confirmed sign-ups and the pending requests. It leads to [Where are people needed?, in French](../../guide/ou-manque-t-il-du-monde.md), to look for volunteers. Volunteers receive nothing.
+The organisation's administrators then get a single email listing the shifts still below their minimum, with the number of confirmed sign-ups and the pending requests. It leads to [Where are people needed?](where-are-people-needed.md), to look for volunteers. Volunteers receive nothing.
 
 - The alert only covers open shifts **that have a minimum**, in a published event.
 - Only **confirmed sign-ups** count: a pending request isn't enough to secure the shift.
@@ -63,9 +63,9 @@ The organisation's administrators then get a single email listing the shifts sti
 
 If you include the settings when you duplicate the event, this choice is kept.
 
-A shift is created open; you then change its state (sign-ups open, closed, full, shift cancelled) from the schedule (see [Make quick changes from the schedule, in French](../../guide/modifier-vite-depuis-le-planning.md)).
+A shift is created open; you then change its state (sign-ups open, closed, full, shift cancelled) from the schedule (see [Make quick changes from the schedule](quick-changes-from-the-schedule.md)).
 
-To cover a stretch of time with shifts that follow one another, see [Create a series of shifts, in French](../../guide/creer-une-serie-de-creneaux.md); for a shift that comes back every week, see [Repeating shifts, in French](../../guide/permanences-recurrentes.md). To rename, reorder or colour the roles, see [Manage roles, in French](../../guide/gerer-les-postes.md).
+To cover a stretch of time with shifts that follow one another, see [Create a series of shifts](create-a-series-of-shifts.md); for a shift that comes back every week, see [Repeating shifts](repeating-shifts.md). To rename, reorder or colour the roles, see [Manage roles](manage-roles.md).
 
 ## Frequently asked questions
 
