@@ -16,7 +16,7 @@ A table of the sign-ups, in four columns:
 - **Source**: **Form** (signed up from the sign-up page) or **By hand** (added from the organisers' area);
 - **Status**: **Waiting list** (with the position in the queue, for example “position 2”), **Place offered**, **Request to deal with** or **Waiting for email confirmation** (with the deadline, for example “Until Wednesday 11 November at 11:00”); nothing for a confirmed sign-up.
 
-![An event's sign-ups page: counts (active, waiting list, requests to deal with), search and filters, then the table with the volunteer and their contact details, shift and source](/doc-img/admin-registrations.png)
+![An event's sign-ups page: counts (active, waiting list, requests to deal with), search and filters, then the table with the volunteer and their contact details, shift and source](/doc-img/en/admin-registrations.png)
 
 When the event asks people to **confirm their email address** (an option in the event's information, off by default), the requests waiting for that click appear under **Waiting for email confirmation**, with their deadline. The count keeps them apart from confirmed sign-ups. So does the schedule, below the shift's places. While they wait, these places are held like places taken, but they don't get reminders, targeted messages or a badge, and aren't in the attendance export. You can remove them with **Remove from their shift**, like any sign-up; you can't confirm on the volunteer's behalf. At the deadline, the places are freed and the waiting list is told, as after a cancellation.
 

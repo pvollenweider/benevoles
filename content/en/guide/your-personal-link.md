@@ -10,7 +10,7 @@ The confirmation email and the reminders have a **My sign-ups** button that open
 
 On your **My sign-ups** page, the **Your personal link** card reminds you of the date of the last email that had it. **Email me this link** sends it to your inbox again (three times an hour at most). If the organisers gave a contact address, a **Contact** link followed by the association's name opens your email app with the subject already filled in.
 
-![“Your personal link” card: a sentence saying that with this personal link you can see, change and cancel your sign-ups, the date of the last email that had it, and the “Email me this link” button](/doc-img/public-personal-link.png)
+![“Your personal link” card: a sentence saying that with this personal link you can see, change and cancel your sign-ups, the date of the last email that had it, and the “Email me this link” button](/doc-img/en/public-personal-link.png)
 
 ## One link for all your sign-ups with the association
 
@@ -40,7 +40,7 @@ The page lets you get a new link: enter the email address you signed up with. If
 
 You cancelled all your dates of a regular activity but still follow it? The link of a cancelled sign-up still lets you stop it: the page shows the activity and the **Stop coming every Tuesday** button (with your own days). That's all this link shows, and all it lets you do. If you still have an upcoming shift on the event, stop the activity from that shift's link.
 
-![“This link does not work” page: “Sign-up not found or already cancelled.”, three numbered explanations, the “Email address you signed up with” field and the “Get a new link” button](/doc-img/public-link-invalid.png)
+![“This link does not work” page: “Sign-up not found or already cancelled.”, three numbered explanations, the “Email address you signed up with” field and the “Get a new link” button](/doc-img/en/public-link-invalid.png)
 
 ## You no longer have the link
 

@@ -11,7 +11,7 @@ meta_title: Manage your organisation's members
 
 The member directory is the pool of volunteers your organisation knows.
 
-![Member directory: export, import and add, the banner for hours per volunteer and the link to the volunteering report, search and filter by tag, then for each member their contact details, tags, planned and certified hours and the Activity, Edit and Deactivate links](/doc-img/admin-members.png)
+![Member directory: export, import and add, the banner for hours per volunteer and the link to the volunteering report, search and filter by tag, then for each member their contact details, tags, planned and certified hours and the Activity, Edit and Deactivate links](/doc-img/en/admin-members.png)
 
 - **To put a member on one or more shifts**, go to the event's Sign-ups page; you don't have to type their contact details again: see [follow sign-ups](follow-sign-ups.md#add-someone-by-hand).
 - **Add** a member: first name, last name, email, phone, **Tags** (separated by commas; they give access to [reserved roles](manage-roles.md)), internal notes, and their general **availability** (morning, afternoon, evening, plus a remark such as “not on Sundays”), which is optional. Volunteers can fill it in themselves from their **My sign-ups** page. It's shown in the list of members and below each name in the sign-ups, and when you add someone by hand, as soon as their email matches a person already signed up for the event. It's information for you: nothing is filtered or assigned automatically.
@@ -35,7 +35,7 @@ The **Hours per volunteer, for a period (CSV)** banner, above the list, exports 
 
 If your organisation has set an hourly rate (see [Value of volunteer work](customise-your-organisation.md#value-of-volunteer-work)), the file has four more columns: the estimated value of the planned hours, that of the certified hours, the hourly rate and the currency. The total row adds up the members' amounts. Without a rate, the file doesn't change.
 
-![“Activity of Camille Rochat” page: a summary in one sentence, the “Absences” section (no current or upcoming absence, “Enter an absence” button), then the dated timeline, from the most recent to the oldest, of their sign-ups, their place on the waiting list and their invitation, each linked to the event](/doc-img/admin-member-activity.png)
+![“Activity of Camille Rochat” page: a summary in one sentence, the “Absences” section (no current or upcoming absence, “Enter an absence” button), then the dated timeline, from the most recent to the oldest, of their sign-ups, their place on the waiting list and their invitation, each linked to the event](/doc-img/en/admin-member-activity.png)
 
 ## Enter a member's absence
 

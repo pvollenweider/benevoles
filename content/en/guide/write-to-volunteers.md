@@ -9,7 +9,7 @@ meta_title: Write to an event's volunteers
 
 From the event's **Messages** tab (**Events**, then the event, then **Messages**), **Write to volunteers** section, or from the sign-ups (the button keeps the role or shift you've filtered on).
 
-![“Write to volunteers” page: a choice of recipients (everyone signed up, a role, a shift, the waiting list, the people invited without a shift) with the number of people, a choice of template, then the subject and the message](/doc-img/admin-message.png)
+![“Write to volunteers” page: a choice of recipients (everyone signed up, a role, a shift, the waiting list, the people invited without a shift) with the number of people, a choice of template, then the subject and the message](/doc-img/en/admin-message.png)
 
 A simple email, to the people it's useful to:
 

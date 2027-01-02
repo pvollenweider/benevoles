@@ -20,9 +20,9 @@ Once you're signed in, the **First steps** list appears at the top of the dashbo
 
 ## 2. Create the event
 
-**Events**, then **New event**. Under **What are you preparing?**, choose between a **One-off event** and **Regular openings**. Under **How do you want to start?**, choose a template (festival, refreshment stand, village fair…) or **Blank page**, then give a title and dates. The event is created as a draft: nobody sees it until it's published. See [Create an event](create-an-event.md).
+**Events**, then **New event**. Under **What are you preparing?**, choose between a **One-off event** and **Regular openings**. Under **How do you want to start?**, choose a template (festival, refreshment stand, village fête…) or **Blank page**, then give a title and dates. The event is created as a draft: nobody sees it until it's published. See [Create an event](create-an-event.md).
 
-![“New event” page with the “Village fair” template selected: the “One-off event” (selected) and “Regular openings” cards, then the Blank page, multi-day festival, refreshment stand, sports event, village fair and set-up, running and take-down choices, the title and first day already filled in, the “What will be created” list role by role, then the “Create the draft (10 shifts)” button](/doc-img/admin-new-event.png)
+![“New event” page with the “Village fête” template selected: the “One-off event” (selected) and “Regular openings” cards, then the Blank page, multi-day festival, refreshment stand, sports event, village fête and set-up, running and take-down choices, the title and first day already filled in, the “What will be created” list role by role, then the “Create the draft (10 shifts)” button](/doc-img/en/admin-new-event.png)
 
 ## 3. Add the roles and shifts
 

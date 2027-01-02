@@ -16,9 +16,9 @@ Four templates for regular openings create a one-year event already filled with 
 
 | Template | Shifts |
 |--------|-------------|
-| Community shop | Till and welcome on Tuesdays and Thursdays from 17:00 to 19:30 and on Saturdays from 09:00 to 12:00; shelf stocking on Saturdays from 08:00 to 09:00; receiving deliveries on Wednesdays from 18:00 to 19:30 |
+| Cooperative grocery shop | Till and welcome on Tuesdays and Thursdays from 17:00 to 19:30 and on Saturdays from 09:00 to 12:00; stocking shelves on Saturdays from 08:00 to 09:00; receiving deliveries on Wednesdays from 18:00 to 19:30 |
 | Food distribution | Sorting the food on Fridays from 14:00 to 17:00; transport on Saturdays from 08:00 to 09:00; distribution on Saturdays from 09:00 to 12:00 |
-| Helpdesk | Welcome desk on Mondays, Wednesdays and Fridays from 14:00 to 17:00 |
+| Drop-in welcome desk | Welcome desk on Mondays, Wednesdays and Fridays from 14:00 to 17:00 |
 | Repair café | Welcome and repairs every other Saturday, in the afternoon |
 
 Public holidays follow the organisation's country (France or Switzerland, depending on its time zone). For a longer season, extend the event, then add a repeating shift with **Repeat a shift** from the next date.
@@ -37,7 +37,7 @@ Public holidays follow the organisation's country (France or Switzerland, depend
 
 The preview gives the number of dates and shifts, the first dates, and each date left out with its reason (public holiday or closure). A repeating shift can have 500 shifts at most: for more, shorten the period or space the shifts out.
 
-![“Repeat a shift” form filled in: Welcome desk role, from 19 October 2026 to 17 January 2027, every Friday from 14:00 to 17:00 in a single shift, 2 people, Swiss public holidays left out and a closure on Friday 30 October 2026; the preview announces 10 dates and 3 dates left out (the closure, Christmas and New Year's Day), above the “Create 10 shifts” button](/doc-img/admin-recurrence-form.png)
+![“Repeat a shift” form filled in: Welcome desk role, from 4 January 2027 to 2 January 2028, every Friday from 14:00 to 17:00 in a single shift, 2 people, Swiss public holidays left out and a closure on Friday 15 January 2027; the preview announces 50 dates and 2 dates left out (the closure and Good Friday), above the “Create 50 shifts” button](/doc-img/en/admin-recurrence-form.png)
 
 Once created, they're ordinary shifts: the team signs up for them like any others, reminders go out before each one, and you can edit or delete each date separately.
 
@@ -45,7 +45,7 @@ Once created, they're ordinary shifts: the team signs up for them like any other
 
 The event's repeating shifts are listed under **Repeating shifts**, with their rhythm (“every Tuesday and Thursday”, “the last Wednesday of the month”), their period and the number of dates to come.
 
-![“Repeating shifts” list for a community shop's season, all from 19 October 2026 to 17 January 2027: Till and welcome on Tuesdays and Thursdays, Till and welcome on Saturdays, Shelf stocking on Saturdays and Receiving deliveries on Wednesdays, each with its times, its number of dates to come and the “Change from a date” and “Stop from a date” buttons](/doc-img/admin-recurrences.png)
+![“Repeating shifts” list for a community shop's season, all from 4 January 2027 to 2 January 2028: Till and welcome on Tuesdays and Thursdays, Till and welcome on Saturdays, Stocking shelves on Saturdays and Receiving deliveries on Wednesdays, each with its times, its number of dates to come and the “Change from a date” and “Stop from a date” buttons](/doc-img/en/admin-recurrences.png)
 
 - **Change from a date**: the **Places per shift**, and the times if there's a single shift per day, change on all the dates from the day you choose. Earlier dates and cancelled shifts stay as they are. The volunteers signed up get an email if the time changes. If you enter fewer people than are signed up for a date, it's refused and those dates are listed.
 - **Stop from a date**: the dates nobody has signed up for are deleted. If some dates already have people signed up, they're first listed with how many, and nothing changes; they're only cancelled, with an email to each person, if you confirm. Stopping from the first date takes the repeating shift off the list.

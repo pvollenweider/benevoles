@@ -11,7 +11,7 @@ meta_title: Event log and its history
 
 The full history of what happened in an event: its creation (by whom, from a template or a copy), shifts created or edited, sign-ups, cancellations, pages added, leaders chosen, milestones… It has three modes:
 
-![An event's “Log” page: the filters by type of item, author, action and period, the “Explore”, “Replay” and “Story” tabs, then the dated list of entries (event published, shifts created and edited, invitation sent, Camille Rochat signed up, someone added by hand, a cancellation, someone marked present and the event edited), each with “See the story”](/doc-img/admin-event-log.png)
+![An event's “Log” page: the filters by type of item, author, action and period, the “Explore”, “Replay” and “Story” tabs, then the dated list of entries (event published, shifts created and edited, invitation sent, Camille Rochat signed up, someone added by hand, a cancellation, someone marked present and the event edited), each with “See the story”](/doc-img/en/admin-event-log.png)
 
 - **Explore**: a list you can filter by type of item, author (organiser, volunteer or system), action or period
 - **Replay**: rebuilds the state of a shift or a sign-up at a given moment

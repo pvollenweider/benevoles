@@ -14,7 +14,7 @@ Your **My sign-ups** page opens with your **personal link**, which you get by em
 
 Instead of `[token]`, your link has a series of characters that belongs to you alone.
 
-![“My sign-ups” page: the “Before your shift” card (role, times, place, person in charge, instructions and the event's pages), then the “My calendar” card: subscribe with this device's calendar, Google Calendar or another online calendar, and the link to download your whole schedule as a calendar file](/doc-img/public-my-page.png)
+![“My sign-ups” page: the “Before your shift” card (role, times, place, person in charge, instructions and the event's pages), then the “My calendar” card: subscribe with this device's calendar, Google Calendar or another online calendar, and the link to download your whole schedule as a calendar file](/doc-img/en/public-my-page.png)
 
 ## All your sign-ups with the association
 
@@ -78,7 +78,7 @@ If the organisers turned it on for the event, and as soon as you have a confirme
 
 To choose more shifts with people you know, **See who is signed up for the other shifts** opens the sign-up page with **See who is signed up** already turned on: the **List** view shows the names on every shift, the **Timeline** those of the shift you tap (see [See who is signed up](choose-your-shifts.md#see-who-is-signed-up)).
 
-![“Who is signed up” card on Léa's “My sign-ups” page: her confirmed shifts, each with its date and times, the volunteers who chose to show their name, such as “Aline M.”, the number of others, the link to the other shifts, then the “Visibility” choice between “Léa F.” and “Anonymous volunteer”, and the “Save” button](/doc-img/public-roster-card.png)
+![“Who is signed up” card on Léa's “My sign-ups” page: her confirmed shifts, each with its date and times, the volunteers who chose to show their name, such as “Aline M.”, the number of others, the link to the other shifts, then the “Visibility” choice between “Léa F.” and “Anonymous volunteer”, and the “Save” button](/doc-img/en/public-roster-card.png)
 
 Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
@@ -120,7 +120,7 @@ The email shows you the shift and has a link just for you. Opening the link does
 
 ## My answers
 
-![“My answers” card: “T-shirt size” with the answer M, then “Diet (volunteers' meal)” and “Driving licence”, each with “No answer”, and the “Change my answers” button](/doc-img/public-my-answers.png)
+![“My answers” card: “T-shirt size” with the answer M, then “Diet (volunteers' meal)” and “Driving licence”, each with “No answer”, and the “Change my answers” button](/doc-img/en/public-my-answers.png)
 
 If the organisers asked questions at sign-up (T-shirt size, meals, driving licence…), the **My answers** card, below your shifts, lists each of them in the order of the form, with what you answered, or **No answer**. You only see your own answers, and only the questions about your shifts: some questions are only asked to volunteers in certain roles.
 

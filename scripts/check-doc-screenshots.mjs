@@ -34,6 +34,10 @@ if (hasOptOut([process.env.PR_BODY ?? "", messages])) {
 }
 
 for (const s of stale) console.error(`✖ public/doc-img/${s.name}.png shows a changed screen: ${s.changedSources.join(", ")}`)
-console.error(`\nRegenerate them (ONLY=${stale.map((s) => s.name).join(",")} npm run screenshots, procedure in scripts/screenshots.mjs)`)
+const french = stale.filter((s) => !s.name.startsWith("en/")).map((s) => s.name)
+const english = stale.filter((s) => s.name.startsWith("en/")).map((s) => s.name.slice(3))
+console.error("\nRegenerate them (procedure in scripts/screenshots.mjs):")
+if (french.length > 0) console.error(`  ONLY=${french.join(",")} npm run screenshots`)
+if (english.length > 0) console.error(`  DEMO_LANG=en ONLY=${english.join(",")} npm run screenshots`)
 console.error(`or, if nothing visible changed, write « ${OPT_OUT} » in the PR description.`)
 process.exit(1)

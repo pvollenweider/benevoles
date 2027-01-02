@@ -20,8 +20,7 @@
  * scripts/screenshots.mjs can open Léa's page; never use it outside a demo database.
  */
 
-import { PrismaClient } from "../src/generated/prisma/client"
-import { pgAdapter } from "../src/lib/prisma-adapter"
+import { demoClient, offerDemoLanguage } from "./demo-texts"
 import { assertDisposableDatabase } from "../src/lib/disposable-database"
 import { registrationToken } from "../src/lib/token-vault"
 import { ROSTER_NOTICE_VERSION } from "../src/lib/shift-roster"
@@ -34,7 +33,7 @@ export const DEMO_ROSTER_TOKEN = "demo-roster-lea-0001"
 
 // Wipes demo data first: never on a database that is not disposable (#1874).
 assertDisposableDatabase("scripts/seed-demo-roster.ts")
-const prisma = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL!) })
+const prisma = demoClient()
 
 const DAY = 86_400_000
 const today = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()))
@@ -60,6 +59,7 @@ async function main() {
   const org = await prisma.organization.create({
     data: { name: "Amicale du Marché", slug: DEMO_ROSTER_ORG_SLUG, publicTitle: "Bénévoles de l'Amicale du Marché", timeZone: "Europe/Zurich" },
   })
+  await offerDemoLanguage(prisma, org.id)
   // Reuse the demo admin's password hash (like scripts/seed-demo-permanences.ts): no other secret.
   const demoAdmin = await prisma.adminUser.findFirstOrThrow({
     where: { organizationId: "default", email: process.env.ORG_ADMIN_EMAIL ?? "org-admin@localhost" },

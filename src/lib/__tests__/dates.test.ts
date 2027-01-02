@@ -28,6 +28,12 @@ describe("dateText writes a day and an hour (#1981)", () => {
     expect(dayOfMonthText(FIRST, "de", "UTC")).toBe("1")
   })
 
+  it("writes an English day the same way with and without its year", () => {
+    expect(dateText(FIRST, "en", LONG)).toBe("Monday 1 June")
+    expect(dateText(FIRST, "en", { ...LONG, year: "numeric" })).toBe("Monday 1 June 2026")
+    expect(dateText(FIRST, "en", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" })).toBe("Mon 1 Jun 2026")
+  })
+
   it("does not throw on a wrong date", () => {
     expect(dateText(new Date("x"), "fr", LONG)).toBe("Invalid Date")
   })

@@ -24,7 +24,7 @@
     "recipient": "Recipient",
     "state": "Status",
     "detail": "Detail",
-    "sentAt": "Sent at {time}",
+    "sentAt": "Sent on {time}",
     "nextAttempt": "Next try {time}",
     "error": "Error: {error}",
     "ofBatch": "Emails from the message “{kind}” of {date} at {time} ({event}), still in the list. <link>See all the organisation's emails</link>",

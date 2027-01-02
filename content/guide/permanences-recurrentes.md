@@ -44,7 +44,7 @@ Les jours fériés suivent le pays de l'organisation (France ou Suisse, selon so
 
 L'aperçu donne le nombre de dates et de créneaux, les premières dates, et chaque date exclue avec sa raison (jour férié ou fermeture). Une permanence compte au plus 500 créneaux : pour plus, raccourcissez la période ou espacez les créneaux.
 
-![Formulaire « Répéter un créneau » rempli : poste Accueil, du 19 octobre 2026 au 17 janvier 2027, chaque vendredi de 14:00 à 17:00 en un seul créneau, 2 personnes, jours fériés de Suisse exclus et une fermeture le vendredi 30 octobre 2026 ; l'aperçu annonce 10 dates et 3 dates exclues (la fermeture, Noël et Nouvel an), au-dessus du bouton « Créer 10 créneaux »](/doc-img/admin-recurrence-form.png)
+![Formulaire « Répéter un créneau » rempli : poste Accueil, du 4 janvier 2027 au 2 janvier 2028, chaque vendredi de 14:00 à 17:00 en un seul créneau, 2 personnes, jours fériés de Suisse exclus et une fermeture le vendredi 15 janvier 2027 ; l'aperçu annonce 50 dates et 2 dates exclues (la fermeture et le Vendredi saint), au-dessus du bouton « Créer 50 créneaux »](/doc-img/admin-recurrence-form.png)
 
 Une fois créés, ce sont des créneaux ordinaires : l'équipe s'y inscrit comme aux autres, les rappels partent avant chacun, et chaque date se modifie ou se supprime séparément.
 

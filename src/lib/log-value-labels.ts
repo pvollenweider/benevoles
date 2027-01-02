@@ -20,6 +20,7 @@ const VALUES: Record<string, string> = {
   source: "source",
   publicStatus: "publicStatus",
   publicShiftView: "publicShiftView",
+  reminderRulesMode: "reminderRulesMode",
   rosterName: "rosterName",
   rosterAudience: "rosterAudience",
   swapStatus: "swapStatus",

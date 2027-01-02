@@ -12,7 +12,7 @@ These settings are on the **Settings** page, for owners only.
 
 **Name of the organisation** and **Address of your space** sections:
 
-![“Address of your space” section: the “Address name” field and the “Change” button, the full address shown below the field, the rule of 2 to 40 characters, then “Old address names (they redirect to the current one)” with the old address name and its “Delete” button](/doc-img/admin-organisation-settings.png)
+![“Address of your space” section: the “Address name” field and the “Change” button, the full address shown below the field, the rule of 2 to 40 characters, then “Old address names (they redirect to the current one)” with the old address name and its “Delete” button](/doc-img/en/admin-organisation-settings.png)
 
 - **Name of the organisation**: 2 to 100 characters. Shown in the administration, in emails and above the title of the public page.
 - **Address of your space**: the **Address name** that makes up the address (`address-name.benevol.app`, shown below the field as you type), 2 to 40 characters: lower-case letters, numbers and hyphens, with no hyphen at the start or end. If some events are published, you're asked to confirm before the change. Once it's saved, you're taken to the new address.

@@ -198,6 +198,8 @@
     "endDate": "date de fin",
     "publicInstructions": "instructions publiques",
     "remindersEnabled": "rappels automatiques",
+    "reminderRulesMode": "rappels automatiques, délais",
+    "reminderRules": "délais des rappels",
     "requirePhone": "téléphone obligatoire",
     "shiftRosterEnabled": "qui est inscrit, visible des bénévoles confirmés et des membres invités",
     "publicShiftView": "affichage des créneaux par défaut",
@@ -277,6 +279,10 @@
       "draft": "brouillon",
       "published": "publié",
       "archived": "archivé"
+    },
+    "reminderRulesMode": {
+      "default": "habituels",
+      "custom": "propres à l'événement"
     },
     "publicShiftView": {
       "auto": "automatique",

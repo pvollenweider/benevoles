@@ -15,8 +15,8 @@ You create an event in three steps, shown at the top of the page: **1. Informati
 
 At the top of the page, **What are you preparing?** offers two starting points:
 
-- **One-off event** (chosen by default): a party, a festival, a race. Templates: multi-day festival, refreshment stand, sports event, village fair, set-up / running / take-down.
-- **Regular openings**: a season or all year round. Templates: community shop, food distribution, helpdesk, repair café (see [Repeating shifts](repeating-shifts.md)). The **Open the shifts week by week** box is already ticked, with 6 weeks ahead: keep it, change the number or untick it (see [Open the shifts week by week](open-and-close-sign-ups.md#open-the-shifts-week-by-week)).
+- **One-off event** (chosen by default): a party, a festival, a race. Templates: festival over several days, refreshment stand, sports event, village fête, set-up / running / take-down.
+- **Regular openings**: a season or all year round. Templates: cooperative grocery shop, food distribution, drop-in welcome desk, repair café (see [Repeating shifts](repeating-shifts.md)). The **Open the shifts week by week** box is already ticked, with 6 weeks ahead: keep it, change the number or untick it (see [Open the shifts week by week](open-and-close-sign-ups.md#open-the-shifts-week-by-week)).
 
 This choice suggests suitable templates and that option. It doesn't restrict what you can do: all the features stay available either way.
 
@@ -55,7 +55,7 @@ The edit form also has the **Automatic reminders** box (ticked by default): if y
 
 A new event starts with the organisation's default setting, which is usually on. For an event where it's off, you can tick the **Show volunteers who is signed up** box at any time, even when volunteers are already signed up. A sentence below the box sums it up: “Confirmed volunteers and invited members see the first name and initial of those who agree to it.” While it's ticked, including when you create a new event, a reminder is added: “Tell your volunteers, including the people already signed up: their confirmed place is counted even if their name stays hidden.” Turning the setting on doesn't count as the volunteers' consent, and refusing or withdrawing consent has no effect on their sign-up. The checking page before publication says so too (see [Publish an event](publish-an-event.md)).
 
-![“Show volunteers who is signed up” box ticked in the event's settings, with its sentence, the “Tell your volunteers…” reminder and the “Learn more” link](/doc-img/admin-roster-setting.png)
+![“Show volunteers who is signed up” box ticked in the event's settings, with its sentence, the “Tell your volunteers…” reminder and the “Find out more” link](/doc-img/en/admin-roster-setting.png)
 
 Video: [showing volunteers who is signed up](/en/videos/SHIFT_ROSTER_VISIBILITY#doc).
 
@@ -94,6 +94,6 @@ Once created, each event has its own pages, gathered under the same header:
 
 The **Overview** tab follows the order of the tasks: **Where are people needed?** (the places left, in sentences), **To deal with** (pending requests, offered places about to expire, late milestones…), **Next steps** (the checklist while the event is a draft, then what its stage still needs; once it's published, a link to invite members), **Milestones**, and **Messages** (the last message sent and the next automatic reminder).
 
-![Overview of a published event: header with the title, the “Published” badge, the “Share the link” button, the “More actions” button and the tabs, then the “Where are people needed?”, “To deal with”, “Next steps”, “Milestones” and “Messages” sections](/doc-img/admin-event-overview.png)
+![Overview of a published event: header with the title, the “Published” badge, the “Share the link” button, the “More actions” button and the tabs, then the “Where are people needed?”, “To deal with”, “Next steps”, “Milestones” and “Messages” sections](/doc-img/en/admin-event-overview.png)
 
 To start again from an existing event (the next edition of a festival), see [Duplicate an event](duplicate-an-event.md).

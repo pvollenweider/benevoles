@@ -11,7 +11,7 @@ meta_title: Your organisation's dashboard
 
 At the top, **What needs your attention** lists the situations to act on in your published events, from most to least urgent, each with a link to the place where you can deal with it:
 
-![Dashboard: “What needs your attention” with, from most to least urgent, two sign-up requests to deal with, a late milestone with the name of the person looking after it, two volunteers with a heavy workload, an unanswered invitation and roles without a sector leader, then the key figures](/doc-img/admin-dashboard.png)
+![Dashboard: “What needs your attention” with, from most to least urgent, two sign-up requests to deal with, a late milestone with the name of the person looking after it, shifts of the next 7 days that are not full, someone invited who has no shift yet, roles with nobody in charge and the start of the event in 7 days, then the key figures](/doc-img/en/admin-dashboard.png)
 
 - shifts in the next 7 days that aren't full yet (urgent when less than 2 days away, unless all of those have reached their minimum number of people), with the number of shifts below their minimum; the link then goes to **Where are people needed?**;
 - sign-up requests to accept or refuse, for shifts that need approval (urgent);

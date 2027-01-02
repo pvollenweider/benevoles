@@ -15,7 +15,7 @@
     "free": "Free",
     "openSource": "Open source",
     "hosted": "Hosted in France",
-    "phone": "The sign-up page on a phone, here in French: the Montvert village fair, its roles (setting up, welcome desk, bar, shuttle, security) on a timeline, with the places taken and the full shifts."
+    "phone": "The sign-up page on a phone: the Montvert Village Fête and its roles (Set-up, Welcome desk, Refreshment stand, Shuttle, Security) on a timeline, with the places taken and the full shifts."
   },
   "video": {
     "open": "Watch a sign-up",
@@ -48,17 +48,17 @@
     "staffing": {
       "title": "You know where more people are needed",
       "text": "The dashboard starts with what is urgent: shifts that are not full yet, requests to approve, waiting-list places about to expire. Each event also has a page that sorts its shifts from those with the most places to fill to those nearly full, and each line takes you straight to the screen where you can act.",
-      "image": "The page that shows where more people are needed, here in French: 29 places filled out of 44, then the shifts to fill, each with its progress bar and the number of people still needed."
+      "image": "The “Where are people needed?” page: 30 places filled out of 44, then the shifts to fill, each with its progress bar and the number of people missing."
     },
     "messages": {
       "title": "Messages send themselves",
       "text": "Each volunteer gets a confirmation when they sign up, then a reminder two days before, the day before and on the day. When a place becomes free, the next person on the waiting list is told. For everything else, you write to everyone who signed up, to one role or to one shift, and check the preview before sending.",
-      "image": "The page for writing to volunteers, here in French: the choice of recipients (everyone signed up, one role, one shift, the waiting list, people invited who have no shift) and reusable message templates."
+      "image": "The page for writing to volunteers: the choice of recipients (everyone signed up, one role, one shift, the waiting list, people invited who have no shift) and reusable message templates."
     },
     "print": {
       "title": "Event day fits on a sheet of paper",
       "text": "Print the schedule by day, by role or by volunteer, the attendance sheet to tick and the badges to cut out. Everything stays readable in black and white, and each document can also be saved as a PDF.",
-      "image": "The reports page, here in French: full export, event archive, and schedules by day, by role and by person, ready to print."
+      "image": "The “Documents to print” page: schedules per day, per role, per week and per person, ready to print."
     },
     "features": "See all the features",
     "audiences": "Who is it for? Fairs, festivals, races, regular shifts (in French)"

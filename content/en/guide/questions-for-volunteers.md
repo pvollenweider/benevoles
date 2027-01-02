@@ -8,7 +8,7 @@ summary: Add up to 5 questions to the sign-up form, then count the answers so yo
 
 **Events**, then the event, then the **Settings** tab, and **Questions** among its pages.
 
-![An event's questions page: “T-shirt size” (single choice from S to XL, required), “Diet” and “Driving licence” (short text), each with its number of answers and the Move up, Move down, Edit and Remove actions, then the start of the summary of answers](/doc-img/admin-questions.png)
+![An event's questions page: “T-shirt size” (single choice from S to XL, required), “Diet” and “Driving licence” (short text), each with its number of answers and the Move up, Move down, Edit and Remove actions, then the start of the summary of answers](/doc-img/en/admin-questions.png)
 
 Up to 5 questions added to the sign-up form, when the event needs one more piece of information: T-shirt size, driving licence, diet, experience, transport. Types: **short text**, **yes / no**, **single choice**, **multiple choice** (one choice per line, at least two) or **number**, required or optional. Change the order with **Move up** and **Move down**.
 

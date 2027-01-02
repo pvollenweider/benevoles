@@ -11,12 +11,12 @@ meta_title: Sector leaders and their personal link
 
 Put one or more volunteers in charge of a role (“Bar”, for example). Each of them gets a personal link, with no account to create, that shows a read-only list of the volunteers signed up for that role (name, email, phone). For shifts with a minimum number of people, the page also says “2/4 · minimum reached” or “1/4 · below the minimum (2)”, and lists the shifts below their minimum at the top, even those nobody has signed up for yet. A role [that only the organisation assigns](manage-roles.md) works the same way: its leader sees the people you've added to it, and nothing more than for any other role.
 
-![List of an event's sector leaders, with the role, the name and the remove action](/doc-img/admin-sector-leaders.png)
+![List of an event's sector leaders, with the role, the name and the remove action](/doc-img/en/admin-sector-leaders.png)
 
 - **+ Add a leader**: role (suggested from the roles with at least one shift that isn't cancelled), name, email, or **From the people signed up (optional)** to choose a volunteer already signed up to the event, which fills in these fields
 - From the sign-ups page, select a single line, then **Put in charge**: that shift's role is suggested straight away
 
-  ![“Put Camille Rochat in charge” window: a choice of role among those the person is signed up for, and the email already filled in](/doc-img/admin-make-leader-modal.png)
+  ![“Put Camille Rochat in charge” window: a choice of role among those the person is signed up for, and the email already filled in](/doc-img/en/admin-make-leader-modal.png)
 - The leader automatically gets an email with their personal link; they're also told about every new sign-up for their role, and every time someone gives up a confirmed place or withdraws a request (**Tell us when someone cancels** setting, see [Email settings and tracking](email-settings-and-tracking.md#email-settings)). If a question for volunteers is linked to their role, they also get the changes of answers to that question, in place of the organisers, grouped in one email (see [Questions for volunteers](questions-for-volunteers.md#link-a-question-to-a-role))
 - If an [information page](custom-pages.md) is linked to their role, their page names it under “To read before the shifts”: it's the link their volunteers get with their confirmation and reminders
 - **Remove** a leader at any time (you're asked to confirm)
@@ -37,7 +37,7 @@ In an event that [uses sectors](manage-roles.md), a leader can follow **a whole 
 - Being a leader doesn't take a place or count any hours. Volunteers don't see the sectors, except on the sign-up page when the event [groups its shifts by sector](manage-roles.md#group-the-shifts-by-sector-on-the-sign-up-page): on their own page, they only see the names of their role's leaders
 - Changes of answers to a question linked to a role go to that role's leaders, not to those of the sector
 
-![Page of the leader of the Refreshment stand role: each shift with the volunteers signed up, their email and phone number, and the people on the waiting list](/doc-img/leader-page.png)
+![Page of the leader of the Refreshment stand role: each shift with the volunteers signed up, their email and phone number, and the people on the waiting list](/doc-img/en/leader-page.png)
 
 ## Frequently asked questions
 

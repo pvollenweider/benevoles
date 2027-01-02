@@ -77,7 +77,7 @@ const IMAGE_RE = /^<!--\s*image:\s*([A-Z][A-Z0-9_]+)\s*\|\s*([\s\S]+?)\s*-->$/
 const ACTIONS_RE = /^<!--\s*actions\s*-->$/i
 const CITATION_RE = /^<!--\s*citation(?:\s*:\s*(en))?\s*-->$/i
 const LINK_ITEM_RE = /^[-*]\s+\[([^\]]+)\]\(([^)\s]+)\)\s*$/
-const SCREENSHOT_RE = /^!\[([^\]]+)\]\((\/doc-img\/[a-z0-9-]+\.png)\)$/
+const SCREENSHOT_RE = /^!\[([^\]]+)\]\((\/doc-img\/(?:en\/)?[a-z0-9-]+\.png)\)$/
 
 /**
  * An action's address as the site serves it: a link to a source file (`content/guide/premiers-pas.md`,

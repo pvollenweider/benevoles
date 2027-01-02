@@ -10,7 +10,7 @@ summary: Schedules and lists to print, volunteers' badges, the summary to look b
 
 **Events**, then the event, then the **Documents** tab. Documents to print or save as PDF from the browser, each opened in a new tab; the event archive is downloaded:
 
-![An event's “Documents to print” page: the schedules to hand to volunteers (per day, per role, per week and its CSV version, individual), then the section for organisers, which starts with the full export](/doc-img/admin-print.png)
+![An event's “Documents to print” page: the schedules to hand to volunteers (per day, per role, per week and its CSV version, individual), then the section for organisers, which starts with the full export](/doc-img/en/admin-print.png)
 
 | Document | Content | For whom |
 |---|---|---|
@@ -36,11 +36,11 @@ Numbers in a frame point out a shift below its minimum. The key explains the fra
 
 The sheet and the CSV only count confirmed sign-ups. **Where are people needed?** also counts pending requests that hold a place. With three places, a minimum of two, one confirmed sign-up and one pending request, the sheet therefore frames `1/3` while the dashboard says “minimum reached”.
 
-![Week schedule for a season of regular openings, with the days in columns and the times per role in rows. The cells give first names and initials. A frame around the numbers 1/2 for shelf stocking points out a shift below its minimum, as the key explains. A dash marks a day without a shift at that time.](/doc-img/admin-print-week.png)
+![Week schedule for a season of regular openings, with the days in columns and the times per role in rows. The cells give first names and initials. A frame around the numbers 1/2 for Stocking shelves points out a shift below its minimum, as the key explains. A dash marks a day without a shift at that time.](/doc-img/en/admin-print-week.png)
 
 The same week with **Hide the number of people signed up**, for a poster: only the names, and a dash in a cell without anyone signed up, as for a day without that time.
 
-![Week schedule in poster view: the same week of regular openings, with only the volunteers' first names and initials in the cells, without numbers, hatching or key, and a dash in the cells without anyone signed up](/doc-img/admin-print-week-names.png)
+![Week schedule in poster view: the same week of regular openings, with only the volunteers' first names and initials in the cells, without numbers, hatching or key, and a dash in the cells without anyone signed up](/doc-img/en/admin-print-week-names.png)
 
 The **Week schedule (CSV)** file opens in a spreadsheet, with columns separated by semicolons. Each week starts with its own title row, after an empty row. An empty cell means that the day doesn't have that time; a shift without anyone signed up says so, with its numbers (0/2).
 

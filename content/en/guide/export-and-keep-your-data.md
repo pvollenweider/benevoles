@@ -16,7 +16,7 @@ Your data belongs to you, and you can take it out of the application at any time
 | The schedule, the list of volunteers, the sheets to print | the event's **Documents** tab | PDF (from the browser) |
 | The attendance sheet | the event's **Sign-ups** → **Export attendance (CSV)** | CSV |
 
-![“Archive” section of an event's “Documents to print” page: the “Event archive (JSON)” link, which downloads its settings, shifts, sign-ups, pages, leaders, milestones and log in one file](/doc-img/admin-event-archive.png)
+![“Archive” section of an event's “Documents to print” page: the “Event archive (JSON)” link, which downloads its settings, shifts, sign-ups, pages, leaders, milestones and log in one file](/doc-img/en/admin-event-archive.png)
 
 CSV files open as they are in Excel or LibreOffice (UTF-8, semicolon). A value that starts with `=`, `+`, `-` or `@` (a `+41…` number, for example) has an apostrophe in front of it: the spreadsheet shows it as text instead of running it as a formula. Archives never contain a personal link or an access token.
 

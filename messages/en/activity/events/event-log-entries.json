@@ -60,7 +60,7 @@
     "sectorsEnabled": "activities organised by sectors",
     "publicSectorGrouping": "sessions grouped by sector on the sign-up page",
     "shiftSwapsEnabled": "session swap requests",
-    "shiftOverride": "adding confirmed on a full or closed session",
+    "shiftOverride": "confirmed addition to a full or closed session",
     "postes": "activities"
   },
   "values": {

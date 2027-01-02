@@ -11,7 +11,7 @@ The **Milestones** section of the event's **Overview** tab (**Events**, then the
 
 A simple checklist of key dates for the event (for example “Close sign-ups”, “Send the reminders”): a title, a due date, the person who looks after it if you choose one, ticked or not. Ticking a milestone doesn't trigger anything automatically. A milestone that isn't ticked is late from the day after its due date, in the organisation's time zone: it's then flagged in **To deal with**, in the event's overview, and in **What needs your attention** on the [dashboard](dashboard.md), with its title and the person who looks after it.
 
-![“Milestones” section of the Overview tab: “Order the T-shirts” ticked, “Confirm the marquee hire” late, with its due date in red and “Looked after by: Samira Diallo”, “Send the schedule to the leaders” still to come with Colette Favre, each with the Edit and Delete actions, then “+ Add a milestone”](/doc-img/admin-milestones.png)
+![“Milestones” section of the Overview tab: “Order the T-shirts” ticked, “Confirm the marquee hire” late, with its due date in red and “Looked after by: Samira Diallo”, “Send the schedule to the leaders” still to come with Colette Favre, each with the Edit and Delete actions, then “+ Add a milestone”](/doc-img/en/admin-milestones.png)
 
 ## Who looks after a milestone
 

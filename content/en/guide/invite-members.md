@@ -40,7 +40,7 @@ For each member invited, the table shows one of three statuses:
 
 The counters at the top sum it up: **Invited**, **Signed up**, **Not available** and **No answer**; the last three always add up to the number of people invited. Click a counter to filter the table on that status; click **Invited** to clear the filter.
 
-![“Invitations” page: the counters 9 Invited, 8 Signed up, 0 Not available and 1 No answer, the “+ Invite members” button, the “Remind the person without a shift” button and the “Write to the person without a shift” link, then the table of the members invited with their tags, the date of the invitation and the “Taking part, confirmed” or “No answer” status](/doc-img/admin-invitations.png)
+![“Invitations” page: the counters 9 Invited, 8 Signed up, 0 Not available and 1 No answer, the “+ Invite members” button, the “Remind the person without a shift” button and the “Write to the person without a shift” link, then the table of the members invited with their tags, the date of the invitation and the “Taking part, confirmed” or “No answer” status](/doc-img/en/admin-invitations.png)
 
 **Test the email** sends a sample of the invitation email to the address of your choice, so you can check how it looks before you invite people. Your organisation can send five test emails an hour at most.
 

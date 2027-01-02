@@ -18,8 +18,7 @@
  * pages; never use them outside a demo database.
  */
 
-import { PrismaClient } from "../src/generated/prisma/client"
-import { pgAdapter } from "../src/lib/prisma-adapter"
+import { demoClient, offerDemoLanguage } from "./demo-texts"
 import { assertDisposableDatabase } from "../src/lib/disposable-database"
 import { encryptValue, linkToken, registrationToken } from "../src/lib/token-vault"
 import { resolveDay, type DayAnswerInput } from "../src/lib/event-availability"
@@ -38,7 +37,7 @@ export const DEMO_TOKENS = {
 
 // Wipes demo data first: never on a database that is not disposable (#1874).
 assertDisposableDatabase("scripts/seed-demo.ts")
-const prisma = new PrismaClient({ adapter: pgAdapter(process.env.DATABASE_URL!) })
+const prisma = demoClient()
 
 const DAY = 86_400_000
 const today = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()))
@@ -102,6 +101,8 @@ async function main() {
       betaOptInById: null,
     },
   })
+
+  await offerDemoLanguage(prisma, org.id)
 
   // An old address, so « Paramètres → Adresse de votre espace » shows the redirect history.
   await prisma.orgSlugHistory.deleteMany({ where: { organizationId: org.id, slug: { not: "fetes-montvert" } } })

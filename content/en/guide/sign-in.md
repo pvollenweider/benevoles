@@ -7,7 +7,7 @@ meta_title: Sign in to the organisers' area
 
 Click **Sign in**, at the top right of the site's pages (home, guides, blog), or **Organisers' area**, at the bottom of the public pages, including an event's sign-up page, then enter your organiser details. On a sign-up page shown inside an association's own website, neither link appears: open the `/admin` page of benevol.app directly, and it takes you to the sign-in page if you aren't signed in. Once you're in, the [Dashboard](dashboard.md) opens, starting with what needs your attention. If you had opened a link to a page of the organisers' area without being signed in, that page opens straight after you sign in.
 
-![“Organisers' area” sign-in page: the Email and Password fields, the “Sign in” button, the “Forgotten password?” link and the link to reactivate a deactivated space](/doc-img/admin-login.png)
+![“Organisers' area” sign-in page: the Email and Password fields, the “Sign in” button, the “Forgotten password?” link and the link to reactivate a deactivated space](/doc-img/en/admin-login.png)
 
 On the hosted service, one last link below the form, “No space yet? Ask for one”, lets you request a new space for your organisation.
 
