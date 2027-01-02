@@ -6,6 +6,6 @@ Welcome! The organisers' documentation consists of short guides, one per task: c
 >
 > Camille, festival committee
 
-For now, the guides you need for a first event are in English, and so are those shared with the volunteers. The others are listed here with their title in English and open in French.
+The guides are in English; the screenshots and videos still show the application in French.
 
-Got a question? See the [organisers' questions, in French](../../guide/questions-frequentes-organisateurs.md). Found a problem, or have an idea to make things better? See [Report a problem or suggest an improvement, in French](../../guide/aide-et-retours.md#signaler-un-probleme-ou-proposer-une-amelioration).
+Got a question? See the [organisers' questions](organiser-questions.md). Found a problem, or have an idea to make things better? See [Report a problem or suggest an improvement](help-and-feedback.md#report-a-problem-or-suggest-an-improvement).

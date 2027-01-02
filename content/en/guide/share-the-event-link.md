@@ -15,7 +15,7 @@ The link you share is always the event's public address, never a volunteer's or 
 
 A messaging app may keep the old preview for a while after you change the title or the description.
 
-Before you share the link, you can set what volunteers see on the sign-up page: the default view of the shifts, overlapping shifts, the volunteer agreement and grouping by sector (see [Create an event](create-an-event.md#blank-page) and [Sort roles by sector, in French](../../guide/gerer-les-postes.md#regrouper-les-creneaux-par-secteur-sur-la-page-d-inscription)).
+Before you share the link, you can set what volunteers see on the sign-up page: the default view of the shifts, overlapping shifts, the volunteer agreement and grouping by sector (see [Create an event](create-an-event.md#blank-page) and [Sort roles by sector](manage-roles.md#group-the-shifts-by-sector-on-the-sign-up-page)).
 
 ## QR code
 
@@ -53,11 +53,11 @@ Then **Create the link**. Do the same for the brass band, with the Refreshment s
 
 **Edit** changes the name, the roles or the full shifts option; the address and the QR code stay the same, so the ones already printed keep working. Renaming the event or a role doesn't break the link either: a renamed role stays in the link under its new name. A deleted role leaves it, and the link carries on with the others. If none of its roles are left on the schedule, the link shows the whole event, with a short sentence saying so.
 
-**Delete** asks you to confirm. The sign-ups that came from this link are kept, but no longer counted for that group. The deleted link's address and QR code then open the whole event, with the sentence “This group link no longer exists: all the roles of the event are shown.” Creating, editing and deleting a link are all recorded in the [event log, in French](../../guide/journal-de-l-evenement.md).
+**Delete** asks you to confirm. The sign-ups that came from this link are kept, but no longer counted for that group. The deleted link's address and QR code then open the whole event, with the sentence “This group link no longer exists: all the roles of the event are shown.” Creating, editing and deleting a link are all recorded in the [event log](event-log.md).
 
 ## A link for a single shift
 
-When a place opens up at the last minute, share the shift itself rather than the whole event: in [Where are people needed?, in French](../../guide/ou-manque-t-il-du-monde.md#partager-un-creneau-dans-un-groupe-de-discussion), **Share this shift** gives a public link that shows only that shift, with its free places, to paste in the group chat or on the association's page. The panel also offers **Copy the link**, **Share**, **QR code PNG** and the option **Accept a sign-up even if the event's sign-ups are closed**.
+When a place opens up at the last minute, share the shift itself rather than the whole event: in [Where are people needed?](where-are-people-needed.md#share-a-shift-in-a-group-chat), **Share this shift** gives a public link that shows only that shift, with its free places, to paste in the group chat or on the association's page. The panel also offers **Copy the link**, **Share**, **QR code PNG** and the option **Accept a sign-up even if the event's sign-ups are closed**.
 
 ## Add sign-up to your website
 

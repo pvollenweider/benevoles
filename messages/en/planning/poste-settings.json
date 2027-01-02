@@ -9,7 +9,7 @@
     "condition": "Access condition (optional): question whose answer reserves the role “{role}”",
     "noCondition": "No condition",
     "answers": "Accepted answers (at least one)",
-    "conditionHint": "Only choice questions asked to all volunteers are offered: volunteers must see the question before choosing the role. The shift shows “Answer required: question, answer”; the sign-up checks the saved answer, and you can always add someone by hand.",
+    "conditionHint": "Only choice questions asked to all volunteers are offered: volunteers must see the question before choosing the role. The shift shows “Answer needed: question, answer”; the sign-up checks the saved answer, and you can always add someone by hand.",
     "noQuestion": "No choice question asked to all volunteers for now: create one in “Questions to volunteers”.",
     "openToAll": "Open to everyone",
     "tagsFormat": "Separated by commas, 10 at most. Leave empty to open the role to everyone.",

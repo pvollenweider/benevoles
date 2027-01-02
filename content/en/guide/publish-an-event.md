@@ -18,7 +18,7 @@ meta_title: Publish an event and check it first
 
 **Unlisted** is for keeping audiences apart: for example, a schedule meant for the organisers only, with the same roles as your volunteers' one, that you don't want on the home page. In the edit form, untick **Show this event on the organisation's public page**, then share the link or the QR code with the people concerned. The organisers' area then shows “Published, unlisted”.
 
-This doesn't restrict access: anyone who has the link, or guesses it, can open the event and sign up, and the application doesn't offer a password. To keep a role for certain members, use the role's **Access** button (see [Manage roles, in French](../../guide/gerer-les-postes.md)). A copy, or an event created from a template, is always listed: you make the choice again for each event.
+This doesn't restrict access: anyone who has the link, or guesses it, can open the event and sign up, and the application doesn't offer a password. To keep a role for certain members, use the role's **Access** button (see [Manage roles](manage-roles.md)). A copy, or an event created from a template, is always listed: you make the choice again for each event.
 
 ## Checking and publishing
 
@@ -29,7 +29,7 @@ The **Check before publishing** page (the last step of [creating the event](crea
 - **Practical information for the shifts**: the number of shifts without a meeting place or a contact person (“3 shifts without a place or a contact”), which volunteers find in the confirmation email, the reminders and their **My sign-ups** page. The event's place applies to all its shifts, just as its **Contact on the day** applies to all the shifts without a contact. Links to the shifts.
 - **Sign-ups**: open as soon as you publish (with the closing time if one is scheduled), opening scheduled for a given date, or closed with no opening date, in the organisation's time zone. A scheduled opening only counts if the **Sign-ups open** box is ticked, and the check reminds you. Links to the event's settings.
 - **Automatic reminders**, only if there's still a shift to come: all sent, partly or entirely turned off for the organisation (link to **Settings**, then **Emails**), or turned off for this event (**Edit** link to the **Automatic reminders** box in the event form).
-- **Coverage**, once the event is published: places filled and incomplete shifts (“46 places filled out of 52, 3 incomplete shifts”), with the **See the incomplete shifts** link to the [Where are people needed?, in French](../../guide/ou-manque-t-il-du-monde.md) page.
+- **Coverage**, once the event is published: places filled and incomplete shifts (“46 places filled out of 52, 3 incomplete shifts”), with the **See the incomplete shifts** link to the [Where are people needed?](where-are-people-needed.md) page.
 
 ![“Checks” section of a published event: eight ticked points (dates, shifts, place, confirmation message, instructions, people in charge, sign-ups open, reminders 2 days before, the day before and on the day), each with an “Edit” or “Email settings” link, and two “To check” points marked with a question mark, “11 shifts without a contact” with the “Add” link, and “30 places filled out of 44, 8 incomplete shifts” with the “See the incomplete shifts” link](/doc-img/admin-event-review.png)
 

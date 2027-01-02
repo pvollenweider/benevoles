@@ -4,7 +4,7 @@
     "assignedOnlyHint": "The activity is not on the sign-up page, in group links or on the embedded page, and nobody can sign up for it, even with an invitation link. You add people by hand; they see it on their “My sign-ups” page. Sign-ups already made are kept. Tags do not apply while this box is ticked.",
     "tags": "Tags that give access to the activity “{role}”",
     "condition": "Access condition (optional): question whose answer reserves the activity “{role}”",
-    "conditionHint": "Only choice questions asked to all participants are offered: participants must see the question before choosing the activity. The session shows “Answer required: question, answer”; the sign-up checks the saved answer, and you can always add someone by hand.",
+    "conditionHint": "Only choice questions asked to all participants are offered: participants must see the question before choosing the activity. The session shows “Answer needed: question, answer”; the sign-up checks the saved answer, and you can always add someone by hand.",
     "noQuestion": "No choice question asked to all participants for now: create one in “Questions to participants”.",
     "tagsFormat": "Separated by commas, 10 at most. Leave empty to open the activity to everyone.",
     "tagsHint": "Only members with one of these tags can take it, and only with the invitation link received by email: without this link, the sign-up page shows the activity as “Reserved”. Tags are never shown there. You can always add someone by hand.",

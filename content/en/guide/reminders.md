@@ -59,18 +59,18 @@ With **A summary every month**, no reminder goes out before each date. From the 
 
 ### Notifications of a change
 
-- **A shift is cancelled**: the volunteers signed up are told automatically by email and their sign-up is cancelled. When you cancel a shift from the schedule (**Shift cancelled**), you can tick **Do not tell the people signed up**: their sign-ups are cancelled without an email, and the choice is recorded in the log (see [Make quick changes from the schedule, in French](../../guide/modifier-vite-depuis-le-planning.md)).
+- **A shift is cancelled**: the volunteers signed up are told automatically by email and their sign-up is cancelled. When you cancel a shift from the schedule (**Shift cancelled**), you can tick **Do not tell the people signed up**: their sign-ups are cancelled without an email, and the choice is recorded in the log (see [Make quick changes from the schedule](quick-changes-from-the-schedule.md)).
 - **The times change**: an email goes to the volunteers signed up.
 
 ### Set up the reminders
 
-Reminders are sent without you doing anything for published events, except the ones turned off for the whole organisation in **Settings**, then **Emails** (see [Email settings, in French](../../guide/parametres-et-suivi-des-emails.md#parametres-des-emails)). To turn off all the reminders of a single event, untick **Automatic reminders** in its form. When it's ticked, the organisation's settings apply, unless the event has its own times, which then replace them.
+Reminders are sent without you doing anything for published events, except the ones turned off for the whole organisation in **Settings**, then **Emails** (see [Email settings](email-settings-and-tracking.md#email-settings)). To turn off all the reminders of a single event, untick **Automatic reminders** in its form. When it's ticked, the organisation's settings apply, unless the event has its own times, which then replace them.
 
 The automatic reminders box, in the event's **Messages** tab (**Reminders** section), says what will really be sent for this event: the reminders and when they go out, the ones turned off for the organisation, or why there are none (turned off for the organisation, turned off for this event, or no more upcoming shifts). For an event with its own times, it lists those instead of the three usual reminders. For a draft, it says that reminders only go out once the event is published. Its links lead to the event's **Automatic reminders** box and to the organisation's email settings. The **Messages** section of the event's overview sums it up: the next automatic reminder and its date.
 
 ![Box in the Messages tab saying that automatic reminders are turned on: 2 days before, about 48 hours before the first shift of the day; the day before, about 24 hours before; on the day, 2 to 4 hours before; a sentence about grouping into a single email per day, and links to the event's automatic reminders and the organisation's email settings](/doc-img/admin-reminders.png)
 
-To send a reminder to everyone signed up yourself, see [One-off reminder, in French](../../guide/ecrire-aux-benevoles.md#rappel-manuel). For a reminder at a date and time you choose, on top of the automatic ones, see [Schedule a message, in French](../../guide/ecrire-aux-benevoles.md#programmer-l-envoi).
+To send a reminder to everyone signed up yourself, see [One-off reminder](write-to-volunteers.md#manual-reminder). For a reminder at a date and time you choose, on top of the automatic ones, see [Schedule a message](write-to-volunteers.md#schedule-a-message).
 
 ### Give an event its own reminder times
 

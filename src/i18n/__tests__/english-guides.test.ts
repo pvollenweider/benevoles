@@ -59,7 +59,7 @@ describe("the guides in English", () => {
     const files = globSync("content/en/guide/*.md").map((f) => [f, readFileSync(f, "utf8")] as const)
     for (const [file, text] of files) {
       const own = guides.find((u) => u.source === file)
-      for (const [, label, href] of text.matchAll(/(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+      for (const [, label, href] of text.replace(/`[^`\n]*`/g, "").matchAll(/(?<!!)\[([^\]]+)\]\(([^)\s]+)\)/g)) {
         if (/^(https?:|mailto:)/.test(href)) continue
         const [target, anchor] = href.split("#")
         if (target.endsWith("SE-FORMER.md")) continue
@@ -90,7 +90,6 @@ describe("a guide's page in English", () => {
     const meta = english(() => docUnitMetadata(reminders, BASE))
     expect(meta.alternates).toEqual({ canonical: `${BASE}/en/doc/reminders`, languages })
     expect(docUnitMetadata(french.find((u) => u.slug === "rappels")!, BASE).alternates).toMatchObject({ canonical: `${BASE}/doc/rappels`, languages })
-    expect(docUnitMetadata(french.find((u) => u.slug === "jalons")!, BASE).alternates?.languages).toBeUndefined()
   })
   it("has its menu, its card and its structured data in English", () => {
     english(() => {
@@ -129,7 +128,7 @@ describe("the links of the application to a guide", () => {
   it("name the guide in English on the organisers' screens", () => {
     expect(adminHelpLink("/admin/events/[id]/qr", french).section).toBe("QR code")
     expect(english(() => adminHelpLink("/admin/events/[id]/qr", guides))).toEqual({ section: "Share the event link", href: "/doc/partager-le-lien#qr-code" })
-    expect(english(() => adminHelpLink("/admin/events/[id]/log", guides)).section).toBe("Event log (in French)")
+    expect(english(() => adminHelpLink("/admin/events/[id]/log", guides)).section).toBe("Event log")
   })
   it("reach a guide from every frequent question", () => {
     for (const role of DOC_ROLES) for (const item of DOC_FAQ[role]) {

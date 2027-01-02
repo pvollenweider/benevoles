@@ -10,7 +10,7 @@ You create your association's space online, from the [Request a space](/en/reque
 
 On the [Request a space](/en/request-a-space) page, fill in the four required fields:
 
-- **Name of the association**: it becomes the name of your space and gives it its address (`village-fair.benevol.app`, for example), which you can change later in the [organisation's settings, in French](../../guide/personnaliser-l-organisation.md). Just a name, with no link or address.
+- **Name of the association**: it becomes the name of your space and gives it its address (`village-fair.benevol.app`, for example), which you can change later in the [organisation's settings](customise-your-organisation.md). Just a name, with no link or address.
 - **Your association and what you need**: in a few sentences, what your association does and which event you need volunteers for, in 20 to 1000 characters. We read it before approving your space. You can include your association's website.
 - **Your name**, with no link or address.
 - **Your email address**: it receives the confirmation link and becomes the address you sign in with.
@@ -25,7 +25,7 @@ Then click **Create my space**. The “Check your inbox” message appears whate
 
 You get an email called “Confirm your address to create your benevol.app space”. Open its link, **valid for 24 hours**: it leads to a page with the **Confirm and create my space** button. Opening the link creates nothing; only the button creates the space.
 
-Your address also becomes the space's reply address: when a volunteer replies to one of its emails, the reply comes to you. You can change it in the [email settings, in French](../../guide/parametres-et-suivi-des-emails.md).
+Your address also becomes the space's reply address: when a volunteer replies to one of its emails, the reply comes to you. You can change it in the [email settings](email-settings-and-tracking.md).
 
 You then go straight to the page where you choose your password. The same link also reaches you by email, “Welcome to benevol.app: choose your password”, valid for 7 days, in case you close the page first. That email also lists the guides that help you get started. The password rules are the ones in [Sign in](sign-in.md).
 

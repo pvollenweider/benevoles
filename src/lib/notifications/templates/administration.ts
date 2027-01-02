@@ -8,8 +8,7 @@
 import type { NotificationPayload } from "../types"
 import type { AddressAlertMember } from "@/lib/address-alert"
 import { renderMarkdown } from "@/lib/markdown"
-import { escapeHtml, btn, wrap, adminShiftUrl, adminStaffingUrl, adminFindReplacementUrl, adminRecentCancellationsUrl, BASE_URL, type RenderedEmail } from "./shared"
-import { docUnitHref } from "@/lib/doc-href"
+import { escapeHtml, btn, wrap, adminShiftUrl, adminStaffingUrl, adminFindReplacementUrl, adminRecentCancellationsUrl, BASE_URL, docUrl, type RenderedEmail } from "./shared"
 import { WELCOME_HELP_SLUG, welcomeDocLinks } from "@/lib/signup-welcome"
 import { siteName } from "@/lib/site"
 import { lateLineIn, shiftNameIn, spotLineIn, whenIn } from "./organiser-words"
@@ -349,7 +348,7 @@ export function renderSignupAccountLink(p: NotificationPayload): RenderedEmail {
   const say = of("accountEmails")
   const values = { site: siteName(), days: d.days }
   const docs = welcomeDocLinks(BASE_URL)
-  const help = `${BASE_URL}${docUnitHref(WELCOME_HELP_SLUG)}`
+  const help = docUrl({ unit: WELCOME_HELP_SLUG })
   const [title, hello, created, waiting] = [say("start.title", values), say("hello"), say("start.created", values), say("start.waiting")]
   const text = [
     title.text,
@@ -416,7 +415,7 @@ export function renderPastEventNotice(p: NotificationPayload): RenderedEmail {
   const { locale, of } = emailTexts(p)
   const say = of("accountEmails")
   const day = { day: d.firstBatchOn }
-  const guideUrl = `${BASE_URL}${docUnitHref("exporter-et-conserver-ses-donnees")}`
+  const guideUrl = docUrl({ unit: "exporter-et-conserver-ses-donnees" })
   const membersUrl = `${BASE_URL}/admin/members`
   const [title, hello, before, after] = [say("pastEvents.title"), say("hello"), say("pastEvents.before", day), say("pastEvents.after")]
   const intro = say("pastEvents.intro", { ...day, site: siteName(), organisation: d.organizationName, events: d.events.length, registrations: d.registrations })

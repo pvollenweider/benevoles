@@ -20,17 +20,17 @@ When the event asks people to **confirm their email address** (an option in the 
 
 Above the table are the search (name, email) and the filters by role and by shift. When the event has [group links](share-the-event-link.md#one-link-per-group), a filter (**All group links**) shows the sign-ups that came from one link (“Link: …”), or those with **No group link**.
 
-In an event organised by sector (see [Manage roles, in French](../../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs)), the **Sector** field, above the filters, limits the page to one sector's roles, or to “Other roles” for the roles without a sector: the table, the counts, the recent cancellations and the **Export attendance (CSV)** link. The choice is part of the page's address, which you can pass on to another organiser. A sector limits what you see, not what you can do. The **Write to the sector Parking** button then opens [writing to volunteers, in French](../../guide/ecrire-aux-benevoles.md) for that sector; a role or shift chosen in the filters comes first (**Write to this role**, **Write to this shift**).
+In an event organised by sector (see [Manage roles](manage-roles.md#sort-roles-by-sector)), the **Sector** field, above the filters, limits the page to one sector's roles, or to “Other roles” for the roles without a sector: the table, the counts, the recent cancellations and the **Export attendance (CSV)** link. The choice is part of the page's address, which you can pass on to another organiser. A sector limits what you see, not what you can do. The **Write to the sector Parking** button then opens [writing to volunteers](write-to-volunteers.md) for that sector; a role or shift chosen in the filters comes first (**Write to this role**, **Write to this shift**).
 
 Only requests for a shift that needs approval have their own buttons, **Accept** and **Refuse**, on the line (see [Sign-ups that need approval](sign-ups-that-need-approval.md)). Everything else works by selection: ticking one or more sign-ups (the box in the header selects them all at once) brings up a toolbar that applies to the whole selection, even to a sign-up hidden in the meantime by a filter or a search:
 
 - **Mark present** and **Undo present**, **Mark absent** and **Undo absent**, **Mark as left before the end** and **Undo departure**: see [Attendance on the day](attendance-on-the-day.md).
 - **Mark as not volunteering** and **Count as volunteering**: see [Places that aren't volunteering](#places-that-aren-t-volunteering).
-- **Put in charge** of their role. With a single line selected, a window opens where you choose the role (if the volunteer has several sign-ups) and adjust the name and email before sending. With several lines, each volunteer is put in charge of their own shift's role directly, with no step in between (see [Sector leaders, in French](../../guide/responsables-de-secteur.md)).
+- **Put in charge** of their role. With a single line selected, a window opens where you choose the role (if the volunteer has several sign-ups) and adjust the name and email before sending. With several lines, each volunteer is put in charge of their own shift's role directly, with no step in between (see [Sector leaders](sector-leaders.md)).
 - **Send the link again**: emails each selected volunteer their personal link (`/my/[token]`) again, useful if they've lost it or deleted it by mistake. The link gives access to all the volunteer's active sign-ups for this event, not just the shift on that line. Each volunteer gets a single email, even if several of their lines are ticked; it appears in “Emails sent” and waits its turn if a sending limit has been reached. A second click within ten minutes doesn't send another one.
 - **Remove from their shift**: cancels each confirmed sign-up in the selection; a sign-up on the waiting list, with an offered place or with a request to deal with stays as it is. Each person removed gets a single cancellation email, even if several of their sign-ups are removed. It lists the shifts concerned and gives their personal link if they still have other shifts at the event, otherwise the link to the sign-up page; someone without an email address receives nothing. The lines leave the list straight away, but nothing is saved or sent for 10 seconds: **Undo the removal** puts them back (no email is sent), and **Remove now** doesn't wait. The countdown stops while the pointer or the keyboard focus is on this bar. Leaving the page confirms the removal; confirming a second removal during the wait joins it to the first and restarts the 10 seconds.
 
-**Put in charge**, **Send the link again** and **Remove from their shift** first ask you to confirm, with a summary of what will happen: people concerned, emails sent, places offered to the waiting list, and the fact that the action is logged. Once it's done, the **See this action in the log** link opens the [event log, in French](../../guide/journal-de-l-evenement.md) on today's date so you can find it.
+**Put in charge**, **Send the link again** and **Remove from their shift** first ask you to confirm, with a summary of what will happen: people concerned, emails sent, places offered to the waiting list, and the fact that the action is logged. Once it's done, the **See this action in the log** link opens the [event log](event-log.md) on today's date so you can find it.
 
 An **In charge** badge appears on a line when that volunteer is already in charge of their shift's role.
 
@@ -46,7 +46,7 @@ If someone replies “it wasn't me” after the email confirming a cancellation,
 
 ## Shift swaps between volunteers (beta)
 
-For an organisation taking part in the beta, the **Shift swaps** card in the event's information offers **Allow shift swap requests**. Two volunteers confirmed for two shifts of the same role, or of two roles in the same sector if the event sorts its roles by sector (see [Sort roles by sector, in French](../../guide/gerer-les-postes.md#organiser-les-postes-par-secteurs)), can then swap their shifts from their “My sign-ups” page: one posts their request, another offers one of their shifts, and the first accepts. Each keeps their sign-up and their personal link; only the shifts are swapped, in one go, and both get an email to say the swap is done. New events take the value chosen in the Settings; existing events stay without swaps until you turn them on.
+For an organisation taking part in the beta, the **Shift swaps** card in the event's information offers **Allow shift swap requests**. Two volunteers confirmed for two shifts of the same role, or of two roles in the same sector if the event sorts its roles by sector (see [Sort roles by sector](manage-roles.md#sort-roles-by-sector)), can then swap their shifts from their “My sign-ups” page: one posts their request, another offers one of their shifts, and the first accepts. Each keeps their sign-up and their personal link; only the shifts are swapped, in one go, and both get an email to say the swap is done. New events take the value chosen in the Settings; existing events stay without swaps until you turn them on.
 
 A swap follows the rules of a sign-up (overlaps, unless the event allows them, number of shifts per person, minimum age, reserved roles) and the event's cancellation limit for each shift given up; it has to be made before the first of the two shifts starts. A role that only the organisation assigns can't be swapped.
 
@@ -56,7 +56,7 @@ A request ends by itself, and the people are told, when one of the places is can
 
 ## Protecting breaks and workload (beta)
 
-This protection and the **Heavy workload** warnings don't apply to an activity (see [Run classes or workshops, in French](../../guide/organiser-des-cours-ou-des-ateliers.md#ce-qui-n-existe-pas-pour-une-activite)).
+This protection and the **Heavy workload** warnings don't apply to an activity (see [Run classes or workshops](run-classes-or-workshops.md#what-an-activity-doesn-t-have)).
 
 For an organisation taking part in the beta, the **Break and workload protection** card in the event's information sets limits that nobody can go over, neither a volunteer signing up nor an organiser adding someone:
 
@@ -128,7 +128,7 @@ Is an employee, an intern or someone doing civic service covering a shift alongs
 The mark is on the sign-up, not the person: someone can be at work on Thursday and volunteer on Saturday.
 
 - **What doesn't change**: the place counts in the shift's numbers, attendance, reminders and **Event day**, where **Not volunteering** is shown.
-- **Where the hours no longer count**: members' hours and their export, the hours and number of volunteers in the event summary, the report on volunteer activity, the estimated value, and the [volunteering certificate, in French](../../guide/gerer-les-membres.md#attestation-de-benevolat).
+- **Where the hours no longer count**: members' hours and their export, the hours and number of volunteers in the event summary, the report on volunteer activity, the estimated value, and the [volunteering certificate](manage-members.md#volunteering-certificate).
 - **Who sees it**: the organisers, and the person themselves on their “My sign-ups” page. The printed attendance sheet and the attendance export show it too, so keep them among organisers. The other printed documents don't say it.
 
 benevol.app doesn't replace a staff management tool: no contracts, no working time, no payroll.
