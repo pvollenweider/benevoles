@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LANGUAGE_NAMES } from "../locales"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { fmtRange } from "@/lib/gantt-utils"
 import { recipientLanguage, signupLanguage } from "@/lib/recipient-language"
@@ -61,8 +62,8 @@ describe("the language to write in", () => {
   })
 
   it("gives the ready-made content in it", () => {
-    expect(readerTexts({ fr: 1, en: 2 })).toBe(1)
-    expect(english(() => readerTexts({ fr: 1, en: 2 }))).toBe(2)
+    expect(readerTexts(LANGUAGE_NAMES)).toBe("Français")
+    expect(english(() => readerTexts(LANGUAGE_NAMES))).toBe("English")
     expect(english(libraryTemplates).map((t) => t.id)).toEqual(libraryTemplates().map((t) => t.id))
   })
 })

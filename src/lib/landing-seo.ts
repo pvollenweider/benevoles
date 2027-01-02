@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Philippe Vollenweider
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isFrench } from "@/i18n/current"
 import type { Metadata } from "next"
 import { CONTACT_EMAIL, REPOSITORY_URL, faqPageNode, jsonLdGraph, organizationNode, softwareApplicationNode, softwareSourceCodeNode, websiteNode, type FaqItem } from "@/lib/structured-data"
 import { withMarkdownAlternate } from "@/lib/markdown-paths"
 import { INDEXABLE, SITE_NAME, ogLocale, SOCIAL_IMAGE } from "@/lib/seo-metadata"
-import { readerTexts } from "@/i18n/current"
 import { ENGLISH_HOME_SOURCE, withLanguageAlternates } from "@/lib/english-pages"
 import { siteHome } from "@/lib/home-texts"
 import { localHref } from "@/lib/site-texts"
@@ -35,7 +35,7 @@ export const landingDescription = () => siteHome("meta.description")
 export const LANDING_FAQ_SOURCE = "content/pages/FAQ-ACCUEIL.md"
 /** The same in English (#1981). */
 export const LANDING_FAQ_ENGLISH = ENGLISH_HOME_SOURCE
-export const landingFaqSource = () => readerTexts({ fr: LANDING_FAQ_SOURCE, en: LANDING_FAQ_ENGLISH })
+export const landingFaqSource = () => (isFrench() ? LANDING_FAQ_SOURCE : LANDING_FAQ_ENGLISH)
 
 /** Metadata of the apex home: canonical, Open Graph and Twitter card, fully indexable, with its Markdown variant (`/index.html.md`). */
 export function landingMetadata(base: string): Metadata {
