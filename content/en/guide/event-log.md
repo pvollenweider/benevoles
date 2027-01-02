@@ -1,5 +1,5 @@
 ---
-summary: The history of everything that happened on an event, to explore, replay at a given moment or read as a short story.
+summary: The history of everything that happened in an event, to explore, replay at a given moment or read as a short story.
 meta_title: Event log and its history
 ---
 
@@ -7,7 +7,7 @@ meta_title: Event log and its history
 
 **Events**, then the event, then the **⋯** button (**More actions**) at the top of its pages, and **Log**
 
-The full history of what happened on an event: its creation (by whom, from a template or a copy), shifts created or edited, sign-ups, cancellations, pages added, leaders chosen, milestones… It has three modes:
+The full history of what happened in an event: its creation (by whom, from a template or a copy), shifts created or edited, sign-ups, cancellations, pages added, leaders chosen, milestones… It has three modes:
 
 ![An event's “Log” page: the filters by type of item, author, action and period, the “Explore”, “Replay” and “Story” tabs, then the dated list of entries (event published, shifts created and edited, invitation sent, Camille Rochat signed up, someone added by hand, a cancellation, someone marked present and the event edited), each with “See the story”](/doc-img/admin-event-log.png)
 

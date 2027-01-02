@@ -27,6 +27,6 @@ Milestones are never copied when you duplicate an event.
 
 ## Frequently asked questions
 
-### How do I know before the day that my event will go well, without checking everything by hand?
+### How can I tell in advance that my event is on track, without checking everything by hand?
 
 In the event's **Overview** tab, **Where are people needed?** tells you in sentences which places are still free, **To deal with** shows what's waiting for a decision, and the milestones (key dates such as “Close sign-ups” or “Send the reminders”) complete the picture: a milestone that's overdue and not ticked is easy to spot. For the details of the places to fill, see [Where are people needed?](where-are-people-needed.md).

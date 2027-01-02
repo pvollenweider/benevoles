@@ -51,7 +51,7 @@ You can see at a glance who's there and who does what: Bastien is at the till on
 
 - **A role's name is public.** The sign-up page opens for anyone who has its link, and the names of the roles can be read there. A task's name must never identify a person or a case: a code or a general title is enough.
 - **Only organisers create roles.** Volunteers can only change their own sign-ups, which avoids accidental changes. If several people need to add tasks, give them an organiser account (see [Manage the organising team](organising-team.md)).
-- **A task is read by the week**, not hour by hour: the schedule says who's doing a task this week, and when each person is there.
+- **Tasks are shown by week**, not hour by hour: the schedule says who's doing a task this week, and when each person is there.
 
 ## What this set-up doesn't do
 

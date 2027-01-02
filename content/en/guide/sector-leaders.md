@@ -11,7 +11,7 @@ Put one or more volunteers in charge of a role (“Bar”, for example). Each of
 
 ![List of an event's sector leaders, with the role, the name and the remove action](/doc-img/admin-sector-leaders.png)
 
-- **+ Add a leader**: role (suggested from the roles with at least one shift that isn't cancelled), name, email, or **From the people signed up** to choose a volunteer already signed up to the event, which fills in these fields
+- **+ Add a leader**: role (suggested from the roles with at least one shift that isn't cancelled), name, email, or **From the people signed up (optional)** to choose a volunteer already signed up to the event, which fills in these fields
 - From the sign-ups page, select a single line, then **Put in charge**: that shift's role is suggested straight away
 
   ![“Put Camille Rochat in charge” window: a choice of role among those the person is signed up for, and the email already filled in](/doc-img/admin-make-leader-modal.png)

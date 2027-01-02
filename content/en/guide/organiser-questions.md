@@ -10,7 +10,7 @@ Each question leads to its answer, on the documentation page that covers it.
 ## Prepare the event
 
 - [I'm running an event over several days with different roles each day: how do I set it up?](set-up-the-shifts.md#i-m-organising-an-event-over-several-days-with-different-roles-each-day-how-do-i-structure-it)
-- [My activity comes back every week, all year round: do I have to create every date?](repeating-shifts.md)
+- [My activity runs every week, all year round: do I have to create every date?](repeating-shifts.md)
 - [One of my roles is for adults only, or has a specific minimum age: what do I do?](minimum-age.md#for-organisers)
 - [I want to give practical information (directions, parking, what to bring) without overloading the main message.](custom-pages.md#i-want-to-give-practical-information-directions-parking-what-to-bring-without-overloading-the-main-message)
 - [I want someone to follow “their” role without giving them access to the whole organisers' area.](sector-leaders.md#i-want-someone-to-follow-their-role-without-giving-them-access-to-the-whole-organisers-area)
@@ -21,7 +21,7 @@ Each question leads to its answer, on the documentation page that covers it.
 
 ## Follow the event
 
-- [How do I know before the day that my event will go well, without checking everything by hand?](event-milestones.md#how-do-i-know-before-the-day-that-my-event-will-go-well-without-checking-everything-by-hand)
+- [How can I tell in advance that my event is on track, without checking everything by hand?](event-milestones.md#how-can-i-tell-in-advance-that-my-event-is-on-track-without-checking-everything-by-hand)
 - [A critical role may be short of people (security, first aid…): how do I keep an eye on it?](where-are-people-needed.md#a-critical-role-may-be-short-of-people-security-first-aid-how-do-i-keep-an-eye-on-it)
 - [A role is full but people are still asking: am I losing these volunteers?](waiting-list.md#a-role-is-full-but-people-are-still-asking-am-i-losing-these-volunteers)
 - [I made a mistake on a shift or a sign-up: how do I find out what happened?](event-log.md#i-made-a-mistake-on-a-shift-or-a-sign-up-how-do-i-find-out-what-happened)

@@ -20,7 +20,7 @@ At the top, **What needs your attention** lists the situations to act on in your
 - volunteers with a heavy workload (more than 8 hours in the day, or more than 6 hours in a row without a real break); in an event that protects breaks and workload, volunteers whose schedule goes over its limits, and protection that isn't complete;
 - an event that starts within the week;
 - an event that's over but still published: **Archive it** asks you to confirm right there, then archives it without leaving the page;
-- several events that have been over for more than 30 days and are still published: a single line, **Archive them…**, which lists the events (all ticked, untick any you want to keep) and archives them together once you confirm;
+- several events that have been over for more than 30 days and are still published: a single line, **Archive them**, which lists the events (all ticked, untick any you want to keep) and archives them together once you confirm;
 - members with an address to check, when an important message (confirmation, waiting-list offer or reminder) was permanently refused: a link to the list of members, already filtered.
 
 When nothing needs your attention, the section says so.
